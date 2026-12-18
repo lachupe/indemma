@@ -610,8 +610,9 @@ def column_sets(width: Fraction, family: str) -> tuple[tuple[tuple[Fraction, str
 
 
 def window_sets(width: Fraction, storeys: int, real: bool, family: str, rng: random.Random):
+    extras = P.KITS[family].extras
     layouts = [(c, d) for c in column_sets(width, family) for d in (range(len(c)) if real else (None,))
-               if d is None or _front_fits(width, c, d, family)]
+               if (d is None or _front_fits(width, c, d, family)) and any(p not in extras for _, p in c)]
     counts = sorted({len(c) for c, _ in layouts})
     while True:
         count = rng.choice(counts)
@@ -630,7 +631,13 @@ def window_sets(width: Fraction, storeys: int, real: bool, family: str, rng: ran
                 row = (i,)
                 used[i].add(n)
             rows.append(row)
-        yield WindowSet(columns, door, tuple(rows))
+        if all(_rooms_read(columns, door, n, row, extras) for n, row in enumerate(rows)):
+            yield WindowSet(columns, door, tuple(rows))
+
+
+def _rooms_read(columns, door: int | None, storey: int, row: tuple[int, ...], extras: tuple[str, ...]) -> bool:
+    windows = [columns[i][1] for i in row if not (storey == 0 and i == door)]
+    return not windows or any(p not in extras for p in windows)
 
 
 def front_face(fixture: plan.Fixture, exit: str) -> tuple:
@@ -1185,6 +1192,9 @@ def _front_faults(s: Split, h: House) -> list[str]:
     rows = [(r, front_openings(h.fixture, s.exit, r)) for r in sorted(h.fixture.rooms, key=lambda r: r.storey)]
     faults = [f"storey {r.storey} of {h.key} shows {len(row)} openings to the {s.exit}, a narrow front holds 1 to 3"
               for r, row in rows if not 1 <= len(row) <= 3]
+    slits = {P.PARTS[p].length for p in P.KITS[h.fixture.family].extras}
+    faults += [f"storey {r.storey} of {h.key} shows only slits to the {s.exit}, a storey needs a room window"
+               for r, row in rows if (w := [o for o in row if o.kind == "window"]) and all(o.span in slits for o in w)]
     if len(rows) > 1:
         faults += [f"{o.source} of {h.key} stands in no column: no other storey opens at {float(o.at):g}"
                    for r, row in rows for o in row

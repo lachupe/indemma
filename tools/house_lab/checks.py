@@ -1134,36 +1134,80 @@ def level_faults(doc: dict) -> list[str]:
     return out
 
 
+def _front_pieces(doc: dict, run: dict) -> list[tuple[float, float, float, float, str]]:
+    verts = set(run["vertices"])
+    out = []
+    for p in doc["placements"]:
+        s = p["source"]
+        if p["storey"] != run["storey"] or p["shape"] != "box" or p["role"] not in ("frame", "exterior", "solid", "walls", "clear"):
+            continue
+        if s.get("run") != run["key"] and s.get("vertex") not in verts:
+            continue
+        box = _local_box(p)
+        if box is None or _span(run, box, False)[1] < -GRID:
+            continue
+        t0, t1 = _span(run, box, True)
+        if min(t1, run["length"]) - max(t0, 0.0) > -GRID:
+            out.append((t0, t1, box[0][1], box[1][1], "clear" if p["role"] == "clear" else p["material"]))
+    return out
+
+
 def front_shares(doc: dict) -> list[tuple[str, float, float]]:
     out = []
     for run in doc["runs"]:
         if run["kind"] != "exterior":
             continue
-        verts = set(run["vertices"])
-        frame = plaster = 0.0
-        for p in doc["placements"]:
-            s = p["source"]
-            if p["storey"] != run["storey"] or p["shape"] != "box" or p["role"] not in ("frame", "exterior", "solid", "walls"):
-                continue
-            if s.get("run") != run["key"] and s.get("vertex") not in verts:
-                continue
-            box = _local_box(p)
-            if box is None or _span(run, box, False)[1] < -GRID:
-                continue
-            t0, t1 = _span(run, box, True)
-            area = max(0.0, min(t1, run["length"]) - max(t0, 0.0)) * (box[1][1] - box[0][1])
-            if p["material"] == "timber":
-                frame += area
-            elif p["material"] == "plaster":
-                plaster += area
+        pieces = _front_pieces(doc, run)
+        length = run["length"]
+        frame = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat == "timber")
+        plaster = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat == "plaster")
         if plaster > 0:
             out.append((run["key"], frame, plaster))
     return out
 
 
+def _spans_cover(spans: list[tuple[float, float]], a: float, c: float) -> bool:
+    reach = a
+    for t0, t1 in sorted(spans):
+        if t0 > reach + GRID:
+            return False
+        reach = max(reach, t1)
+    return reach >= c - GRID
+
+
+def frame_gaps(doc: dict, m) -> list[str]:
+    beam = float(m.trim)
+    foot_line = doc["inputs"]["stone_to"]
+    vertices = {v["key"]: v for v in doc["vertices"]}
+    out = []
+    for run in doc["runs"]:
+        if run["kind"] != "exterior":
+            continue
+        pieces = _front_pieces(doc, run)
+        if not any(mat == "plaster" for *_, mat in pieces):
+            continue
+        foot, top, length = max(run["base"], foot_line), run["top"], run["length"]
+        timber = [(t0, t1, y0, y1) for t0, t1, y0, y1, mat in pieces if mat == "timber"]
+        for end, sides in zip(run["vertices"], (((0.0, beam), (-beam, 0.0)), ((length - beam, length), (length, length + beam)))):
+            v = vertices.get(end)
+            if v is None or v["part"] is None or v["face"] is None:
+                continue
+            if not any(_spans_cover([(y0, y1) for t0, t1, y0, y1 in timber if t0 <= a + GRID and t1 >= c - GRID], foot, top)
+                       for a, c in sides):
+                out.append(f"{run['key']}: the post at {end} shows no {beam:g} m timber face from {foot:g} to {top:g}")
+        bands = []
+        for y in sorted({y0 for *_, y0, _ in timber if foot - GRID <= y0 <= top - beam + GRID}):
+            spans = [(t0, t1) for t0, t1, y0, y1, mat in pieces if mat in ("timber", "clear") and y0 <= y + GRID and y1 >= y + beam - GRID]
+            if _spans_cover(spans, 0.0, length):
+                bands.append(y)
+        if not bands:
+            out.append(f"{run['key']}: storey {run['storey']} shows no {beam:g} m timber rail across its front")
+    return out
+
+
 def front_faults(doc: dict, m) -> list[str]:
     return [f"{key}: frame {frame:.1f} is more than {float(m.frame_share):.2f} of plaster {plaster:.1f}"
-            for key, frame, plaster in front_shares(doc) if frame > float(m.frame_share) * plaster + 1e-6]
+            for key, frame, plaster in front_shares(doc) if frame > float(m.frame_share) * plaster + 1e-6] + frame_gaps(doc, m)
 
 
 def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:

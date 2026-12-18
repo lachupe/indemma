@@ -2097,6 +2097,15 @@ class NarrowPlots(unittest.TestCase):
         found = self.faults(self.with_fixture(h, openings=openings))
         self.assertTrue(any(moved.source in f and "stands in no column" in f for f in found), found)
 
+    def test_a_storey_whose_only_front_window_is_a_slit_is_refused(self):
+        h = next(self.by_key[k] for k in self.split.plots if len(self.by_key[k].fixture.rooms) > 1)
+        top = max(h.fixture.rooms, key=lambda r: r.storey)
+        slit = P.PARTS[P.KITS[h.fixture.family].extras[0]].length
+        openings = tuple(replace(o, span=slit) if o.room == top.key and o.side == self.split.exit else o
+                         for o in h.fixture.openings)
+        found = self.faults(self.with_fixture(h, openings=openings))
+        self.assertTrue(any(h.key in f and "shows only slits" in f for f in found), found)
+
     def test_two_plots_sharing_a_face_are_refused(self):
         a, b = (self.by_key[k] for k in self.split.plots[:2])
         found = self.faults({b.key: replace(b, fixture=replace(a.fixture, key=b.fixture.key))}, self.docs)
@@ -2159,11 +2168,34 @@ class TimberFronts(unittest.TestCase):
         found = checks.front_faults(dict(doc, placements=placements), m)
         self.assertTrue(any("is more than" in f for f in found), found)
 
+    def test_every_timber_front_shows_its_posts_and_a_rail_on_every_storey(self):
+        seen = 0
+        for key, doc in self.docs.items():
+            self.assertEqual(checks.frame_gaps(doc, P.MEASURES[self.fixtures[key].family]), [], key)
+            seen += bool(checks.front_shares(doc))
+        for h in self.town.houses:
+            doc = town.built(h)
+            if doc and P.MEASURES[doc["inputs"]["family"]].trim is not None:
+                self.assertEqual(checks.frame_gaps(doc, P.MEASURES[doc["inputs"]["family"]]), [], h.key)
+        self.assertTrue(seen)
+
+    def test_a_front_without_its_rail_is_refused(self):
+        doc = self.docs["short"]
+        placements = [dict(p, material="plaster") if p["part"] == "sill_beam" else p for p in doc["placements"]]
+        found = checks.front_faults(dict(doc, placements=placements), P.MEASURES[self.fixtures["short"].family])
+        self.assertTrue(any("timber rail" in f for f in found), found)
+
+    def test_a_front_without_its_post_faces_is_refused(self):
+        doc = self.docs["short"]
+        placements = [p for p in doc["placements"] if not (p["source"].get("vertex") and P.material(p["part"]) == "timber")]
+        found = checks.front_faults(dict(doc, placements=placements), P.MEASURES[self.fixtures["short"].family])
+        self.assertTrue(any("timber face" in f for f in found), found)
+
     def _posts_on(self, key, axis, line):
         d = self.dumps[key]
         out = []
         for p in d["placements"]:
-            if p["key"].startswith("post/") and p["material"] == "timber" and p["shape"] == "box":
+            if p["key"].startswith("post/") and "/fill-" not in p["key"] and p["material"] == "timber" and p["shape"] == "box":
                 lo = [d["origin"][i] + p["origin"][i] - p["size"][i] / 2 for i in range(3)]
                 hi = [d["origin"][i] + p["origin"][i] + p["size"][i] / 2 for i in range(3)]
                 if lo[axis] - 1e-6 <= line <= hi[axis] + 1e-6:

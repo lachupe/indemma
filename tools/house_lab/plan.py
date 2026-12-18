@@ -178,6 +178,24 @@ class Builder:
             return [(y0, y1, False)]
         return [(y0, line, True), (line, y1, False)]
 
+    def wall_bands(self, base: float, top: float, y0: float, y1: float) -> list[tuple[float, float, str]]:
+        cuts = [(lo, hi, "stone" if stone else "") for lo, hi, stone in self.stone_bands(y0, y1)]
+        if self.m.trim is None:
+            return cuts
+        foot = max(base, float(self.fixture.stone_to))
+        rail = (foot, foot + float(self.m.trim))
+        if rail[1] > top + 1e-9:
+            return cuts
+        out = []
+        for lo, hi, kind in cuts:
+            if kind:
+                out.append((lo, hi, kind))
+                continue
+            for a, c, k in ((lo, min(hi, rail[0]), ""), (max(lo, rail[0]), min(hi, rail[1]), "rail"), (max(lo, rail[1]), hi, "")):
+                if c - a > 1e-9:
+                    out.append((a, c, k))
+        return out
+
     def run_point(self, run, t: float, z: float) -> tuple[float, float]:
         sx, sz = float(run.start[0]), float(run.start[1])
         a = math.radians(run.yaw)
@@ -291,9 +309,13 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
             b.box_on_run(line, f"{key}/{name}", part_key, role, layer, src or source, a, c, z0, z1, base + y0, base + y1, var,
                          storey)
             return
-        for lo, hi, stone in b.stone_bands(base + y0, base + y1):
-            b.box_on_run(line, f"{key}/{name}" + ("/stone" if stone and hi < base + y1 else ""),
-                         "base_course" if stone else part_key, role, layer, src or source, a, c, z0, z1, lo, hi, var, storey)
+        railed = P.material(part_key) == "plaster" and z1 >= -1e-9
+        cuts = (b.wall_bands(base, base + top, base + y0, base + y1) if railed else
+                [(lo, hi, "stone" if stone else "") for lo, hi, stone in b.stone_bands(base + y0, base + y1)])
+        for lo, hi, kind in cuts:
+            b.box_on_run(line, f"{key}/{name}" + ("/stone" if kind == "stone" and hi < base + y1 else "/rail" if kind == "rail" else ""),
+                         "base_course" if kind == "stone" else "sill_beam" if kind == "rail" else part_key, role, layer, src or source,
+                         a, c, z0, z1, lo, hi, var, storey)
 
     if part.opening is None:
         box("exterior", outer_part or seg.part, outer, t0, t1, -skin, 0.0, 0.0, top)
@@ -680,10 +702,11 @@ def _posts(b: Builder, table: dict) -> None:
                       "solid", "walls", source, ((fx0 + fx1) / 2, (lo + hi) / 2, (fz0 + fz1) / 2), (fx1 - fx0, hi - lo, fz1 - fz0),
                       storey=v.storey)
         fill = dict(source, rule=f"the {v.kind} post's depth behind its face" if face else "a touching side shows the neighbour's post")
+        cuts = [(base, base + top, "")] if plain else b.wall_bands(base, base + top, base, base + top)
         for i, (a0, c0, a1, c1) in enumerate(_around(v.box, face)):
-            for lo, hi, stone in bands:
-                b.add(f"post/{v.key}/fill-{i}" + ("/stone" if stone and hi < base + top else ""),
-                      "base_course" if stone else b.kit.end, "box", "solid", "walls", fill,
+            for lo, hi, kind in cuts:
+                b.add(f"post/{v.key}/fill-{i}" + ("/stone" if kind == "stone" and hi < base + top else "/rail" if kind == "rail" else ""),
+                      "base_course" if kind == "stone" else "sill_beam" if kind == "rail" else b.kit.end, "box", "solid", "walls", fill,
                       ((a0 + a1) / 2, (lo + hi) / 2, (c0 + c1) / 2), (a1 - a0, hi - lo, c1 - c0), storey=v.storey)
         b.markers.append({"key": f"{v.key}/axes", "kind": "axes", "at": b.world(float(v.at[0]), base, float(v.at[1])),
                           "yaw": b.heading % 360})
