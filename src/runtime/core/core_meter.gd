@@ -69,9 +69,11 @@ static func summary(counts: Dictionary[int, int], core_kinds: Dictionary[int, St
 				on_p += times
 			E:
 				on_e += times
+	if total == 0:
+		return {}
 	seen.sort()
 	var line: Dictionary = {"core_samples": total, "cores_seen": Array(seen)}
-	if not core_kinds.is_empty() and total > 0:
+	if not core_kinds.is_empty():
 		line["core_p_share"] = snappedf(float(on_p) / total, 0.001)
 		line["core_e_share"] = snappedf(float(on_e) / total, 0.001)
 	return line

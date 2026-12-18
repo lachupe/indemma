@@ -47,6 +47,12 @@ func shares() -> void:
 	var none: Dictionary[int, String] = {}
 	var plain: Dictionary = CoreMeter.summary(counts, none)
 	check(not plain.has("core_p_share") and plain["cores_seen"] == [0, 2], "unknown kinds give the cores seen and no shares (%s)" % [plain])
+	var empty: Dictionary[int, int] = {}
+	check(CoreMeter.summary(empty, kinds).is_empty(), "a minute without samples gives no core fields")
+	var unread := CoreMeter.new()
+	unread.start("")
+	unread.sample(0)
+	check(unread.take().is_empty(), "where the stat file cannot be read the minute line gets no core fields")
 
 func sampled_from_files() -> void:
 	var stat: String = folder.path_join("stat")
