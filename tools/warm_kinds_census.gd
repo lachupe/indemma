@@ -132,16 +132,18 @@ func catalogues() -> void:
 	weapons()
 
 
-static func owner_scripts(folder: String) -> Array[Script]:
+static func owner_scripts(folder: String, broken: PackedStringArray = []) -> Array[Script]:
 	var found: Array[Script] = []
 	for file: String in DirAccess.get_files_at(folder):
 		var name: String = file.trim_suffix(".remap")
 		if name.ends_with(".gd"):
 			var script := load(folder.path_join(name)) as Script
-			if script != null and asks(script):
+			if script == null:
+				broken.append(folder.path_join(name))
+			elif asks(script):
 				found.append(script)
 	for under: String in DirAccess.get_directories_at(folder):
-		found.append_array(owner_scripts(folder.path_join(under)))
+		found.append_array(owner_scripts(folder.path_join(under), broken))
 	return found
 
 
@@ -153,7 +155,11 @@ static func asks(script: Script) -> bool:
 
 
 func drawn_by_owners() -> void:
-	for script: Script in owner_scripts(OWNERS_UNDER):
+	var broken: PackedStringArray = []
+	var asked: Array[Script] = owner_scripts(OWNERS_UNDER, broken)
+	for path: String in broken:
+		unread.append("%s does not load, so its %s is not asked" % [path, ASK])
+	for script: Script in asked:
 		owners.append(script.resource_path)
 		for entry: Dictionary in script.call(ASK):
 			var piece: Node = entry.get("piece")

@@ -33,6 +33,8 @@ func run() -> void:
 	for path: String in unheld:
 		print("warm_kinds: a spatial shader file held on no format: ", path)
 	print("warm_kinds: %d spatial shader files held on no format" % unheld.size())
+	for line: String in census.unread:
+		print("warm_kinds: unread: ", line)
 	var alone: PackedStringArray = census.walk_only()
 	for material: String in alone:
 		print("warm_kinds: held by the walk alone, no owner declares it: ", material)
@@ -40,7 +42,7 @@ func run() -> void:
 	if checking:
 		var stale: bool = FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) != text
 		print("warm_kinds: ", "stale, run tools/warm_kinds.sh" if stale else "current", " (%s)" % census.counts())
-		quit(1 if stale or not alone.is_empty() else 0)
+		quit(1 if stale or not alone.is_empty() or not census.unread.is_empty() else 0)
 		return
 	var out := FileAccess.open(ShaderWarmup.SHIPPED, FileAccess.WRITE)
 	out.store_string(text)

@@ -61,14 +61,16 @@ static func warm_drawn() -> Array[Dictionary]:
 
 static func named_in(value: Variant, into: Dictionary[String, bool]) -> void:
 	if value is Dictionary:
-		for key: Variant in value:
-			var inner: Variant = (value as Dictionary)[key]
+		var table: Dictionary = value
+		for key: Variant in table:
+			var inner: Variant = table[key]
 			if str(key) in ["procedural", "built"] and inner is String:
 				into[str(inner)] = true
 			else:
 				named_in(inner, into)
 	elif value is Array:
-		for inner: Variant in value:
+		var items: Array = value
+		for inner: Variant in items:
 			named_in(inner, into)
 
 func build(kind: String, variant: String = "") -> void:
