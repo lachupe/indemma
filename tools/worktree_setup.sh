@@ -107,3 +107,4 @@ elif [[ -d "$main/.godot" ]]; then
 fi
 mkdir -p .godot && extension_list > .godot/extension_list.cfg
 python3 tools/native_libs.py restore || echo "native libraries: the GDScript fallback is used (native/README.md)" >&2
+python3 tools/records.py ensure > /dev/null || echo "records: no copy of the records branch here (tools/records.py ensure, above)" >&2

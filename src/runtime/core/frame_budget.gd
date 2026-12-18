@@ -1,7 +1,7 @@
 class_name FrameBudget
 extends RefCounted
 
-enum Mode { REST, FILLING, STEP }
+enum Mode { REST, FILLING, STEP, HOLD }
 
 const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
@@ -10,10 +10,11 @@ const SLICE_CAP_USEC: int = 12000
 const BASE_WEIGHT: int = 8
 const LONG_FRAME_USEC: int = 25000
 const LONG_FRAME_SLACK_USEC: int = 8000
+const FILL_MOST_USEC: int = 50000
 const FLUSH_USEC: int = 2000000
 const LINES_PER_SECOND: int = 8
 const LOG_LIMIT_BYTES: int = 1 << 20
-const MODE_NAMES: PackedStringArray = ["rest", "filling", "step"]
+const MODE_NAMES: PackedStringArray = ["rest", "filling", "step", "hold"]
 const SHARED: StringName = &"MumeFrameBudget"
 const TOP_OWNERS: int = 6
 const TOLD_USEC: int = 250000
@@ -53,6 +54,7 @@ var _dropped: int = 0
 var last_frame: Dictionary = {}
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
+var cores: CoreMeter = CoreMeter.new()
 var play_source: Callable
 var play_turn: Callable
 var pacing := PlayPacing.new()
@@ -107,6 +109,11 @@ func watch(tree: SceneTree) -> void:
 	unwatch()
 	_tree = tree
 	if tree != null:
+		cores.start()
+		if not log_path.is_empty():
+			var header: Dictionary = {"header": true, "time": Time.get_datetime_string_from_system(true)}
+			header.merge(cores.header())
+			_lines.append(JSON.stringify(header))
 		tree.process_frame.connect(_on_process_frame)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 		RenderingServer.frame_post_draw.connect(_on_post_draw)
@@ -340,7 +347,11 @@ func begin_frame(frame_mode: Mode, standing_still: bool = false, nearby: int = 0
 
 func frame_target() -> int:
 	var fps: int = Engine.max_fps
-	if not pacing.online or pacing.reason != "clear" or fps <= 0:
+	if not pacing.online or pacing.reason != "clear":
+		return target_held_usec
+	if mode == Mode.HOLD:
+		return maxi(target_held_usec, base_held_usec + held_slice())
+	if fps <= 0:
 		return target_held_usec
 	@warning_ignore("integer_division")
 	var period: int = 1000000 / fps
@@ -363,11 +374,20 @@ func yield_scenery() -> bool:
 	return _turn_pending or (pacing.online and remaining() == 0)
 
 func stream_slice() -> int:
+	var paced: int = paced_slice()
+	if pacing.online and pacing.reason != "clear":
+		return paced
+	return maxi(paced, held_slice()) if mode == Mode.HOLD else paced
+
+func paced_slice() -> int:
 	if pacing.online:
 		return pacing.allowance(frame_target(), base_held_usec, still, SLICE_FLOOR_USEC, catch_up)
 	if still:
 		return SLICE_CAP_USEC
 	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
+
+func held_slice() -> int:
+	return clampi(FILL_MOST_USEC - base_held_usec, SLICE_FLOOR_USEC, FILL_MOST_USEC)
 
 func note_base(held: int, streamed: int) -> void:
 	if held < 0:
@@ -578,11 +598,13 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
 	meter.add(held, closed_at, gpu)
+	cores.sample(closed_at)
 	sample_play(closed_at, held, _cap_used, cap_usec)
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
 		minute.merge(delays.summary())
+		minute.merge(cores.take())
 		minute["stream_slice_ms"] = _slice / 1000.0
 		minute["base_held_ms"] = base_held_usec / 1000.0
 		_lines.append(JSON.stringify(minute))
@@ -767,6 +789,9 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		line["pacing"] = pacing.reason
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if cores.core >= 0:
+		line["core"] = cores.core
+		line["core_kind"] = cores.kind_of(cores.core)
 	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
 		line["gpu_ms"] = snappedf(TypedRead.int_val(last_frame["gpu_usec"]) / 1000.0, 0.01)
 	if _tree != null and is_instance_valid(_tree) and _tree.root != null:

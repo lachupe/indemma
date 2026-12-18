@@ -1,7 +1,7 @@
 """ADR 0294 (FEAT.557): the ask-user route into stage `user`. `task_index.py stage ID ask-user --why=...` moves a landed
 ticket waiting for pictures to the user's acceptance page on the user's word and writes `asked_user:` (only this verb
 writes it, sealed); `check` rejects a hand-written or hand-edited one; the verb is refused without a why naming the user
-and the day; the page lists such a ticket with its why and question and no pictures. Made-up records, no git.
+and the day; the page lists such a ticket with its why and question and no pictures. Made-up records on a scratch records branch.
 
     python3 -m unittest tests/test_ask_user.py
 """
@@ -12,12 +12,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from unittest import mock
+
+from tests.records_support import AUTHOR, ledger_checkout
 from tests.status_support import copy_status_tools
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import accept  # noqa: E402
+import records  # noqa: E402
 import task_index  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
@@ -29,15 +33,24 @@ class AskUser(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        patch = mock.patch.dict("os.environ", AUTHOR)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.root = ledger_checkout(Path(tmp.name))
         (self.root / "tools").mkdir()
-        for name in ("task_index.py", "status_store.py", "verification_routes.py"):
+        for name in ("task_index.py", "status_store.py", "verification_routes.py", "records.py"):
             shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
         copy_status_tools(self.root / "tools")
         write_record(self.root, "FEAT.1", "feature", status="needs-verification", stage="shots")
         write_record(self.root, "MAPEDIT.2", "mapedit", status="needs-verification", stage="shots")
         write_record(self.root, "FIX.3", "fix", stage="fixing")
         write_record(self.root, "FIX.4", "fix", status="needs-verification", stage="shots")
+        head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--short=12", "HEAD"], capture_output=True,
+                              text=True, check=True).stdout.strip()
+        for path in (self.root / "docs/tasks/backlog").glob("*/*.md"):
+            path.write_text(path.read_text().replace('landed: "abc1234 ', f'landed: "{head} '))
+        records.commit(self.root, [p.relative_to(self.root).as_posix()
+                                   for p in (self.root / "docs/tasks/backlog").glob("*/*.md")], "fixture records")
 
     def tool(self, *args):
         return subprocess.run([sys.executable, str(self.root / "tools/task_index.py"), *args], cwd=self.root,
@@ -98,7 +111,10 @@ class AskUser(unittest.TestCase):
     def test_a_new_landing_needs_a_new_ask(self):
         self.tool("stage", "FEAT.1", "ask-user", f"--why={WHY}")
         task_index.set_stage(self.root, self.record("FEAT.1"), "fixing")
-        task_index.set_landed(self.root, self.record("FEAT.1"), "def5678 2026-12-09")
+        subprocess.run(["git", "-C", str(self.root), "commit", "-q", "--allow-empty", "-m", "a new landing"], check=True)
+        later = subprocess.run(["git", "-C", str(self.root), "rev-parse", "--short=12", "HEAD"], capture_output=True,
+                               text=True, check=True).stdout.strip()
+        task_index.set_landed(self.root, self.record("FEAT.1"), f"{later} 2026-12-09")
         task_index.set_stage(self.root, self.record("FEAT.1"), "shots")
         self.assertFalse(task_index.asked_user(self.record("FEAT.1")))
         self.assertRaises(task_index.StageRefused, task_index.set_stage, self.root, self.record("FEAT.1"), "user")

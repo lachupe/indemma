@@ -16,8 +16,8 @@
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
 #      tools/worktree_setup.sh, then reused, so that data/world's outputs stay and the bake's stage 2 starts where it can)
 #      goes to a fresh branch land/NAME on origin/main;
-#   2. each origin/BRANCH is merged. Conflicts in the hand layers (tools/hand_merge.py), ticket
-#      records and task views (tools/merge_task_views.py) and those git rerere replays are resolved by script; any other
+#   2. each origin/BRANCH is merged. Conflicts in the hand layers (tools/hand_merge.py), the fact registry
+#      (tools/facts.py merge) and those git rerere replays are resolved by script; any other
 #      conflict DROPS that branch (named in the log);
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
 #   4. the hand specs whose content the package changed (tools/place_by_hand/*.json) are applied with --force (which takes
@@ -229,24 +229,18 @@ if (( ! continuing )); then
   for b in "${branches[@]}"; do
     if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
     mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
-    resolved=1 views=0 facts=0
+    resolved=1 facts=0
     for f in "${conflicted[@]}"; do
       case "$f" in
         docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
-        docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
         data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
-        *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
-           elif python3 tools/merge_task_views.py record "$f" >> "$log_dir/merge.log" 2>&1; then git add "$f" && views=1
-           elif [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
+        *) if [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
            else resolved=0; fi ;;
       esac
     done
     if (( resolved && facts )); then
       python3 tools/facts.py merge >> "$log_dir/merge.log" 2>&1 \
         && git add docs/contracts/facts.json docs/architecture/where-things-are-decided.md || resolved=0
-    fi
-    if (( resolved && views )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
-      python3 tools/task_index.py rebuild >> "$log_dir/merge.log" 2>&1 && git add TODO.md docs/tasks/pipeline.md || resolved=0
     fi
     if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
       echo "$b" >> "$log_dir/merged"; step "merged $b (resolved by script: ${conflicted[*]})"; continue
@@ -397,22 +391,10 @@ room_prints_after() {
 }
 feed_tied() {
   [[ -f "$log_dir/feed.json" ]] || return 0
-  python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; git checkout -q -- docs/tasks 2>/dev/null; return 0; }
+  python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; return 0; }
   while IFS= read -r line; do step "feed: $line"; done < <(grep -E '^(staged|unchanged|already|trial)' "$log_dir/feed.log")
   python3 tools/room_changes.py report "--package=$name" > "$log_dir/feed-report.txt" 2>&1
   while IFS= read -r line; do step "report: $line"; done < "$log_dir/feed-report.txt"
-  git diff --quiet -- docs/tasks && return 0
-  python3 tools/task_index.py rebuild > /dev/null 2>&1
-  git add docs/tasks TODO.md && git -c user.email=lachupe@gmail.com commit -q -m "Pipeline: tied tickets whose rooms changed in package $name to shots (tools/land_stages.py feed)" \
-    || { step "feed: the records commit could not be made (feed.log)"; return 0; }
-  tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1
-  local code=$?
-  if (( code == 0 || code == 7 )); then
-    step "feed: records landed $(git rev-parse --short HEAD) (feed-land.log)"
-    (( code == 0 )) || step "feed: $(grep -F 'land.sh: RED: ' "$log_dir/feed-land.log" | tail -n 2 | paste -sd' ')"
-  else
-    step "feed: the records commit did not land (feed-land.log); land it from $wt: tools/land.sh --session=Coordinator --no-tests"
-  fi
 }
 drop_red_branches() {
   local record reds rest=() drop=() b orig
