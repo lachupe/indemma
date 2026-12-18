@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 10, package 0, baking 0, shots 28, live 38, user 19 (95 in flight).
+Counts: fixing 0, gate 10, package 0, baking 0, shots 30, live 38, user 19 (97 in flight).
 
 ## fixing (0) — a worker is on it
 
@@ -31,7 +31,7 @@ none
 
 none
 
-## shots (28) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (30) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.793](../../docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, d… (needs-verification, P1) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
@@ -59,6 +59,8 @@ none
 - [FIX.1024](../../docs/tasks/backlog/fixes/FIX.1024.md) Two ways on the real map point the wrong way at their ends (aim_bad 2… (needs-verification, P2) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (needs-verification, P2) — records/landed-trailers-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.1197](../../docs/tasks/backlog/mapedits/MAPEDIT.1197.md) hmmm, gravel! we missed this floor type (needs-verification, P2) — fix/gravel-floor-1217 — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1247](../../docs/tasks/backlog/mapedits/MAPEDIT.1247.md) no walls in this room and also wall to the north with an opening and… (needs-verification, P2) — no branch — landed 2026-12-18: its rooms changed in the package of FIX.793 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1256](../../docs/tasks/backlog/mapedits/MAPEDIT.1256.md) this probably is hewn stone, but it needs a better texture then (needs-verification, P2) — no branch — landed 2026-12-18: its rooms changed in the package of FIX.793 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.361](../../docs/tasks/backlog/fixes/FIX.361.md) No test keeps the mapper's social lines in step with data/socials/soc… (needs-verification, P3) — no branch — landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.846](../../docs/tasks/backlog/fixes/FIX.846.md) A hand prop's settle handler outlives a freed figure (lambda capture… (needs-verification, P3) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 

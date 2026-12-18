@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1247"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "53189fc27ccc69f35d584f823f27453c"
 requested_at: "2026-11-26T22:19:28Z"
 covered_by: "FIX.793"
+landed: "97fcf0ea9d09 2026-12-18"
+stage: "shots"
+stage_note: "landed 2026-12-18: its rooms changed in the package of FIX.793 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1247 — no walls in this room and also wall to the north with an opening and no door. I ALSO can see some st
