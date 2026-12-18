@@ -97,7 +97,7 @@ PERF.23 is answered by it. The user, 2026-12-11, on finding two sessions in the 
   rows over a model table), P (placement groups and rows); byte planes + delta, zstd 19 per tile. Format in
   docs/current/bake-steps.md ("The tile store format"); facts row `tiles.store`.
 - The cave shell is its first user: its batches are G batches whose material index names `cave|floor` .. `cave|bed`
-  (header `materials`); `CaveShellDraw.batches_of()` reads and decodes a tile on a worker, `meshes_of()` makes its
+  (header `materials`); `CaveShellMeshes.batches_of()` reads and decodes a tile on a worker, `meshes_of()` makes its
   meshes on the main thread, as before. Its formations and fields stay blocks of their own in the same file.
 - File decision: `cave_shell.bin` stays its own file with the same magic and reader; room tiles (session 5) get their own
   file (two bake steps, each replayed alone; one format either way).

@@ -1,7 +1,7 @@
 ---
 id: "PERF.140"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -36,6 +36,8 @@ Fact and owner: who times the ladder: `RoomLadder`, `MapWindow.make_view`, `MapR
 - Deep: the study's probe `rb.gd` warm and cold, owners table before and after; update the study's table in indemma-knowledge.
 
 ## Decisions and evidence
+
+- 2026-12-17 (the Performance session, FEAT.664): folded into FEAT.664 as slice 3 (its first measurement), the same work under ADR 0428 (rooms as baked chunks); continue there.
 
 - Study recommended order step 3: "Scope the ladder's own time ... and fix the probe's RoomPhases hookup, so row 1 splits into measured pieces. Size: half a day. Needed before choosing what moves."
 - Priority P2: a measuring ticket that unblocks the others rather than serving the goal's path by itself (indemma-prioritize rule 3); move to P1 if PERF.141's design waits on it.

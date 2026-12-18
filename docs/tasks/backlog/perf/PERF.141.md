@@ -1,7 +1,7 @@
 ---
 id: "PERF.141"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -37,6 +37,8 @@ Fact and owner: when a relocation's arrival view shows: the start monitor / relo
 - Deep: the study's probe, legs Bree and forest, cold and warm, Full and Laptop: owners and long-frame logs before and after; the hold's length reported.
 
 ## Decisions and evidence
+
+- 2026-12-17 (the Performance session, FEAT.664): folded into FEAT.664 as slice 5 (the ring and the arrival hold), the same work under ADR 0428 (rooms as baked chunks); continue there.
 
 - Study inventory rows 1, 2, 6, 8, 12 and recommended order step 5: "hold the view (as the spawn already is, inside the Loading step) until the arrival ring's shells, ground, props, cover chunks, ring-0 tiles, mask and minimap are done; build them at full budget then ... it turns the 9-18 s relocation fill into a short hold of measured length." Item 8 of the user's list (the 684 ms cave open) is folded in here.
 - Priority P1: serves goal 5 and "everything loaded before we actually let player in".
