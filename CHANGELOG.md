@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — Entering a cave no longer freezes for seconds while a missing shader compiles
+
 ## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
 
 ## 2026-12-18 — In a town drawn on its own land, the ground no longer opens under a house whose floor is hidden by its model.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Worker gates check direct dependencies and prop fit, leaving broader suites to landing and verification.
 
 ## 2026-12-15 — The bake plan lists five follow-ups for incremental calculation and export, with test cases and measurements.
-
-## 2026-12-15 — The fast-loop test plan links the four follow-ups and the evidence each needs.
