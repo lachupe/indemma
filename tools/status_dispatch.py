@@ -94,16 +94,16 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
     return sorted(set(found))
 
 
-def command(config: dict, root: Path, result: Path) -> list[str]:
+def command(config: dict, root: Path, result: Path, text: str) -> tuple[list[str], str | None]:
     if config["adapter"] == "command":
-        return list(config["command"])
+        return list(config["command"]), text
     if config["adapter"] != "codex":
-        return status_providers.alternate_command(config["adapter"], config["model"], coordinator=True)
+        return status_providers.alternate_command(config["adapter"], config["model"], text, coordinator=True)
     executable = config.get("executable") or shutil.which("codex")
     if not executable:
         raise ValueError("Codex CLI is unavailable; configure a command adapter or install it")
     return [executable, "exec", "--sandbox", "danger-full-access", "-c", 'approval_policy="never"',
-            "--cd", str(root), "--output-last-message", str(result), "-"]
+            "--cd", str(root), "--output-last-message", str(result), "-"], text
 
 
 def prompt(root: Path, inputs: list[str], previous: dict) -> str:
@@ -195,10 +195,11 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                    INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run, INDEMMA_WAKE="adapter")
         try:
             with open(log, "w") as output:
-                child = subprocess.Popen(command(config, root, result), stdin=subprocess.PIPE, text=True,
+                argv, stdin = command(config, root, result, prompt(root, inputs, state))
+                child = subprocess.Popen(argv, stdin=subprocess.PIPE, text=True,
                                          stdout=output, stderr=subprocess.STDOUT, env=env, cwd=root, start_new_session=True)
                 try:
-                    child.communicate(prompt(root, inputs, state), timeout=1200)
+                    child.communicate(stdin or "", timeout=1200)
                 except subprocess.TimeoutExpired:
                     os.killpg(child.pid, signal.SIGTERM)
                     try:

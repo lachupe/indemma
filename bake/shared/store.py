@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS held_key (name TEXT NOT NULL, kind TEXT NOT NULL, key
 """
 BUSY_MS = 120_000
 ENV = STORE_ENV
+LOOSE = "loose:"
 
 
 def _plain(o):
@@ -499,6 +500,7 @@ class Tx:
         self.db.executemany("DELETE FROM step WHERE name=?", [(name,) for name in names])
         self.db.executemany("DELETE FROM held WHERE name=?", [(name,) for name in names])
         self.db.executemany("DELETE FROM held_key WHERE name=?", [(name,) for name in names])
+        self.db.executemany("DELETE FROM meta WHERE name=?", [(LOOSE + name,) for name in names])
 
     def step(self, name):
         """{"code", "seen"} of a transformer: the code key it last ran with and the seq it has seen ({None, -1} for a new store)."""
@@ -508,6 +510,14 @@ class Tx:
     def set_step(self, name, code):
         self.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (name, code, self.seq))
         _note("s", name)
+
+    def loose(self, name):
+        """The parts of keyed tables the transformer's runs read with no room's reads open (code_ran.loose_parts()); None before any run kept them."""
+        row = self.db.execute("SELECT value FROM meta WHERE name=?", (LOOSE + name,)).fetchone()
+        return frozenset(json.loads(row[0])) if row else None
+
+    def set_loose(self, name, parts):
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (LOOSE + name, json.dumps(sorted(parts))))
 
     def made(self, step, call):
         """[(kind, key)] the call last made."""

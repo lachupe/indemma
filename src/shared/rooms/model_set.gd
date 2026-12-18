@@ -7,9 +7,9 @@ static func entry_in(piece: String, kit_light: bool) -> Dictionary:
 	var name: String = replaced.get(piece, piece)
 	if kit_light:
 		var light_of: Dictionary = models["light_of"]
-		if light_of.has(name) and NatureKit.imported_pieces().has(light_of[name]):
+		if light_of.has(name) and ImportedPieces.has(str(light_of[name])):
 			name = light_of[name]
-	return {} if name == piece else NatureKit.imported_pieces().get(name, {})
+	return {} if name == piece else ImportedPieces.row(name)
 
 const LEAF_CROWN: String = "m1121_leaf_crown"
 

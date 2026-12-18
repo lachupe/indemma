@@ -353,6 +353,15 @@ the `SPELLS` and `CASTS` tables of `tools/sound_loops.py`, none longer than 1.5 
 The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the
 class of the listener's room picks a row of `data/audio/acoustics.json`, and one reverb on the World bus glides to it.
 
+Which file a sound id plays is `SoundCatalogue.resolve()` (fact `sound.file`, FEAT.544): at each step of the
+fallback chain the player's file in `user://sounds/` named after the id (`ogg`, `mp3` or `wav`, `PlayerSounds`) comes
+before the game's takes; bus, placement, reach and budgets stay the catalogue's. A file whose name the catalogue lacks
+is a new id on the bus chosen in Settings › Sound & Alerts › New sounds, with the command sounds' caps. Player files
+are read off the main thread by `SoundEngine.read_audio()`; one that will not read is warned once and the game's file
+plays until `#audio {reload}` reads the folder again. Music: with "Mine first", `user://sounds/music.zone/<zone
+key>.<kind>` replaces that zone's track and `music.default` fills zones with none; "None" fades the music out without
+muting the bus. Only an engine whose settings are kept reads the folder, so tests use a made one.
+
 Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on

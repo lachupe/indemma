@@ -11,6 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import records
 import status_board
 import status_dispatch
 import status_page
@@ -20,6 +21,7 @@ import status_store as store
 import status_workers
 import task_index
 from tests.status_support import copy_status_tools
+from tests.records_support import ledger_checkout
 from tests.test_accept import write_record
 
 
@@ -170,16 +172,17 @@ class Service(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         home = Path(temp.name)
-        self.root, self.state = home / "repo", home / "store"
+        self.state = home / "store"
         env = patch.dict(os.environ, HOME=temp.name, INDEMMA_STATUS_REPO=str(self.state),
                          INDEMMA_MACHINE="test", INDEMMA_SESSION_ID="builder",
                          GIT_AUTHOR_NAME="test", GIT_COMMITTER_NAME="test",
                          GIT_AUTHOR_EMAIL="test@example.com", GIT_COMMITTER_EMAIL="test@example.com")
         env.start()
         self.addCleanup(env.stop)
-        for folder in (self.root, self.state):
-            folder.mkdir()
-            self.git(folder, "init", "-q", "-b", "work")
+        self.state.mkdir()
+        self.git(self.state, "init", "-q", "-b", "work")
+        self.root = ledger_checkout(home, "repo")
+        self.git(self.root, "checkout", "-qb", "work")
         self.path = write_record(self.root, "FIX.1", "fix")
         copy_status_tools(self.root / "tools")
         for tool in ("task_index.py", "verification_routes.py"):
@@ -191,13 +194,11 @@ class Service(unittest.TestCase):
         return subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, check=True).stdout.strip()
 
     def commit(self):
-        self.git(self.root, "add", "docs")
-        self.git(self.root, "commit", "-qm", "record")
-        self.git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
+        records.commit(self.root, ["docs/tasks/backlog/fixes/FIX.1.md"], "record")
 
-    def stage(self, stage):
-        subprocess.run([sys.executable, "tools/task_index.py", "stage", "FIX.1", stage],
-                       cwd=self.root, capture_output=True, text=True, check=True)
+    def stage(self, stage, check=True):
+        return subprocess.run([sys.executable, "tools/task_index.py", "stage", "FIX.1", stage],
+                              cwd=self.root, capture_output=True, text=True, check=check).returncode
 
     def test_real_stage_clear_and_hold_in_isolated_board(self):
         self.stage("fixing")
@@ -216,6 +217,7 @@ class Service(unittest.TestCase):
         other = self.root.parent / "other"
         self.git(self.root, "worktree", "add", "-qb", "other", str(other))
         shutil.copytree(self.root / "tools", other / "tools")
+        records.ensure(other)
         return other
 
     def assert_assigned(self, owner):
@@ -225,17 +227,15 @@ class Service(unittest.TestCase):
         raw = status_board.records_at(self.root)[0]
         self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": raw}, board["events"]))
 
-    def test_stale_checkout_cannot_hide_active_pickup_or_clear_it(self):
+    def test_an_older_checkout_writes_on_the_published_record(self):
         other = self.second_checkout()
         self.path.write_text(self.path.read_text() + "\nChanged requirement\n")
         self.commit()
         self.stage("fixing")
         with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="oldreader"):
             self.stage("gate")
-        self.assert_assigned("builder")
-        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="oldreader"):
-            self.stage("none")
-        self.assert_assigned("builder")
+        self.assert_assigned("oldreader")
+        self.assertIn("Changed requirement", (other / "docs/tasks/backlog/fixes/FIX.1.md").read_text())
 
     def test_previous_worker_cannot_gate_or_release_a_handover(self):
         other = self.second_checkout()
@@ -243,28 +243,24 @@ class Service(unittest.TestCase):
         with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
             self.stage("fixing")
         self.assert_assigned("newreader")
-        self.stage("gate")
+        self.assertEqual(self.stage("gate", check=False), 1)
         self.assert_assigned("newreader")
-        self.stage("none")
+        self.assertEqual(self.stage("none", check=False), 1)
         self.assert_assigned("newreader")
         with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
             self.stage("none")
         board = status_workers.board_at(self.root)
         self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
 
-    def test_committed_assignment_cleared_on_same_branch_keeps_branch_guard(self):
+    def test_a_cleared_assignment_is_published_at_once(self):
         self.stage("fixing")
-        self.commit()
         self.stage("none")
         board = status_workers.board_at(self.root)
         row = board["records"][0]
         self.assertNotIn("assignment", row)
         self.assertNotIn("stage", row)
-        self.assertEqual(row["branch"], "work")
-        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
-        self.commit()
-        board = status_workers.board_at(self.root)
-        self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
+        self.assertNotIn("branch", row)
+        self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
 
     def test_transferred_clear_never_resurrects_previous_assignee(self):
         self.stage("fixing")
@@ -283,22 +279,21 @@ class Service(unittest.TestCase):
         self.assertNotIn("assignment", row)
         self.assertNotIn("stage", row)
         self.assertFalse(status_dispatch.signals(board["events"], []))
-        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
+        self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
         with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="nextreader"):
-            self.commit()
-            board = status_workers.board_at(self.root)
-            self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
             self.stage("fixing")
         self.assert_assigned("nextreader")
 
-    def test_gate_still_claims_original_record_after_local_commit(self):
+    def test_gate_is_on_the_record_after_a_code_commit(self):
         self.stage("fixing")
-        self.git(self.root, "commit", "-qam", "working")
+        (self.root / "work.py").write_text("x = 1\n")
+        self.git(self.root, "add", "work.py")
+        self.git(self.root, "commit", "-qm", "working")
         self.stage("gate")
         projected = status_workers.board_at(self.root)["records"][0]
         self.assertEqual(projected["stage"], "gate")
         self.assertEqual(projected["assignment"]["session"], "builder")
-        self.assertTrue(projected["_projected"])
+        self.assertFalse(projected["_projected"])
 
     def test_release_checks_local_edits_and_rechecks_before_append(self):
         self.stage("gate")
@@ -348,7 +343,6 @@ class Service(unittest.TestCase):
         self.assertFalse(refresh("message_state", of=ident, state="done", text="Handed over"))
 
     def test_paused_service_only_refreshes(self):
-        self.git(self.root, "remote", "add", "origin", str(self.root))
         with patch.object(store, "sync", return_value=(True, "")), patch.object(status_dispatch, "read", return_value={}), patch.object(reconcile, "tick") as tick:
             state = status_service.refresh({}, lambda: dict(machine="test"), self.root)
         self.assertEqual(state["state"], "online")
@@ -357,8 +351,6 @@ class Service(unittest.TestCase):
     def test_refresh_landing_restart_and_writeback_only_on_exact_record(self):
         self.stage("gate")
         self.commit()
-        self.git(self.root, "remote", "add", "origin", str(self.root))
-        self.git(self.root, "branch", "main")
         now = store.now()
         snapshot = dict(machine="test", at=store.stamp(now), worktrees_at=store.stamp(now), worktrees=[])
         with patch.object(store, "sync", return_value=(True, "")), patch.object(status_dispatch, "read", return_value={"enabled": True}):

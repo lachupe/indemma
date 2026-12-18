@@ -39,10 +39,7 @@ static func load_from(path: String = PATH) -> ZoneBook:
 		var doc: Dictionary = parsed
 		book.zones = TypedRead.dict_of(doc.get("zones", {}))
 		book.credit = str(doc.get("credit", book.credit))
-	var keys: Array = book.zones.keys()
-	keys.sort()
-	for key: Variant in keys:
-		book.number_of(str(key))
+	book.number_zones()
 	var named: String = OS.get_environment(IMAGES_ENV)
 	book.images_folder = named if not named.is_empty() else PACK_FOLDER
 	return book
@@ -54,16 +51,20 @@ static func key_of(area: String) -> String:
 		words = words.substr(4)
 	return words.replace(" ", "-")
 
-## A Zone's number (1 up), given it here if it has none yet; 0 for no Zone ("").
+func number_zones() -> void:
+	_numbers.clear()
+	_keys = PackedStringArray([""])
+	var keys: Array = zones.keys()
+	keys.sort()
+	for key: Variant in keys:
+		var named: String = str(key)
+		if named.is_empty() or _numbers.has(named) or _keys.size() > 255:
+			continue
+		_numbers[named] = _keys.size()
+		_keys.append(named)
+
 func number_of(key: String) -> int:
-	if key.is_empty():
-		return 0
-	if not _numbers.has(key):
-		if _keys.size() > 255:
-			return 0
-		_numbers[key] = _keys.size()
-		_keys.append(key)
-	return _numbers[key]
+	return _numbers[key] if _numbers.has(key) else 0
 
 ## The Zone a number stands for, "" for none.
 func key_at(number: int) -> String:

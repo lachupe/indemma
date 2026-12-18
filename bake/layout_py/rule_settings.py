@@ -7,6 +7,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 
 from bake.shared.keys import SERVER_PREFIX
 from bake.layout_py.godot_values import GodotObject, native, load_json, var_to_str, godot_str
@@ -18,8 +19,20 @@ PATH = "res://data/world/rule_settings.json"
 SCHEMA = 1
 SOURCE_DEFAULT = "built-in defaults"
 ROOM_WORDS = "data/vocab/room_words.json"
-RULES_VERSION = 13
-RULES_CODE = "938505882edb4003780760cb45daa224"
+RULES_HASH_GD = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tools", "found_gd", "layout", "rules_hash.gd")
+
+
+def ledger(path=RULES_HASH_GD):
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    version = re.search(r"^const RULES_VERSION: int = (\d+)$", text, re.M)
+    code = re.search(r'^const RULES_CODE: String = "([0-9a-f]{32})"$', text, re.M)
+    if not version or not code:
+        raise ValueError("%s: no RULES_VERSION or RULES_CODE line" % path)
+    return int(version.group(1)), code.group(1)
+
+
+RULES_VERSION, RULES_CODE = ledger()
 POCKET_ROOMS = 6
 WATER_ROOMS = 80
 GRID_OFFSETS = "[(-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0)]"

@@ -13,7 +13,7 @@ import numpy as np  # noqa: E402
 import shader_inputs  # noqa: E402
 from bake.surface import cover_field as cf, land_table
 from bake.far import far_levels as fl, far_levels_file as flf, far_packed
-from bake.shared import manifest  # noqa: E402
+from bake.shared import keyed_table, manifest  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 from far_draw_fake import Drawer, packet  # noqa: E402
 
@@ -395,7 +395,10 @@ class FarLevels(unittest.TestCase):
             if driver:
                 with open(os.path.join(jobs, "driver.json"), "w") as handle:
                     json.dump({"driver": driver}, handle)
-            return 0 if seen[-1][2] == 0 else status
+            code = 0 if seen[-1][2] == 0 else status
+            if code == 0:
+                open(os.path.join(env[keyed_table.PARTS_ENV], "%s1.txt" % keyed_table.PARTS_FILE), "w").close()
+            return code
         return seen, call
 
     def test_harness_files_survive_recording_then_disappear_and_the_next_draw_replays(self):

@@ -92,7 +92,7 @@ var inaudible: Array[StringName] = []
 func _init(owner_engine: SoundEngine, catalogue: SoundCatalogue = null) -> void:
 	name = "Shots"
 	engine = owner_engine
-	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
+	sounds = catalogue if catalogue != null else owner_engine.catalogue()
 	for index: int in SPOTS:
 		var voice := Voice.new()
 		voice.spot = engine.spot_voice(SoundMix.WORLD)
