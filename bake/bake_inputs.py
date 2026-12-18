@@ -64,6 +64,7 @@ INPUTS = {
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     keyed_table.PIECES: "solve",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
+    "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
