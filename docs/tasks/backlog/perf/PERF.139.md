@@ -47,6 +47,8 @@ Fact and owner: how a prop kind is drawn: `MapProps.place`/`dress`, `RoomObjectV
 
 ## Handoff / resume
 
+Updated: 2026-12-18 evening: not yet brought onto FEAT.664's new tip (feat/room-chunks-1217, main and FEAT.655 merged); still perf/props-prefabs-1218 @ 652dc66416. Next: worktree off it, merge origin/feat/room-chunks-1217, gate, fresh review, hand over after FEAT.664.
+
 Updated: 2026-12-18 (CET)
 Commit: perf/props-prefabs-1218 (off feat/room-chunks-1217 @ 88163885ca; FEAT.664's slice 4 as its own branch)
 Implemented: switch prepare_props (PerformanceSwitches, default off). PropPrefabs (src/runtime/bodies/prop_prefabs.gd, held in
