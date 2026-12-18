@@ -4,15 +4,13 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 6, package 0, baking 0, shots 22, live 36, user 19 (83 in flight).
-Counts: fixing 0, gate 10, package 0, baking 0, shots 30, live 39, user 19 (98 in flight).
+Counts: fixing 0, gate 11, package 0, baking 0, shots 30, live 39, user 19 (99 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (6) — branch waiting for or in the quick gate
-## gate (10) — branch waiting for or in the quick gate
+## gate (11) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.1020](../../docs/tasks/backlog/fixes/FIX.1020.md) Door 18534 south: its leaf reaches 4.05 into the lid of its building (open, P1) — fix/1020-found-built-face-1217 — no note
