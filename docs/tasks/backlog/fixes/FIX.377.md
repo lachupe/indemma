@@ -24,6 +24,8 @@ From the in-game requests MAPEDIT.348 (triage 2026-11-07, docs/tasks/mapedit-bat
 
 Focused check for the rule; `tools/quick_gate.sh --auto`.
 
+Named checks: tests/test_ledge_courses.py and zigzag_ledge_smoke assert that the lanes of a ledge course rise and never stack on one another in plan.
+
 ## Decisions and evidence
 
 Room ids and cells: the MAPEDIT tickets above.
@@ -57,3 +59,8 @@ is no longer whole and seat_queue would draw a ladder. Reverted; not committed.
 Choices for the coordinator/user (a visible change at about 35 places): (1) a ledge on a steep face built as its own mesh or with
 lanes far enough apart for the land grid (a planner and notch design), or (2) `seated_whole()` also requires the seated heights
 never to fall, so these 35 become ladders until (1). Either needs a bake.
+
+## Capture
+
+Capture rooms: 110245
+Look from the south at the ledge up the goat trail.
