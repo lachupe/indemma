@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-18 — The shader warm-up holds every kind the drawers declare, so a changed mesh format can no longer cause a compile freeze
+
+## 2026-12-18 — A land tile beside the player no longer shows as a black square with colour noise when the game window is in the background while the land bakes.
+
 ## 2026-12-18 — Entering a cave no longer freezes for seconds while a missing shader compiles
 
 ## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Bells keep their direction, closed doors quiet nearby rooms, and distance and echo follow the listener as you move or peek.
 
 ## 2026-12-15 — The Messages request checkbox sits beside its label, including on narrow phones.
-
-## 2026-12-15 — Worker gates check direct dependencies and prop fit, leaving broader suites to landing and verification.
-
-## 2026-12-15 — The bake plan lists five follow-ups for incremental calculation and export, with test cases and measurements.

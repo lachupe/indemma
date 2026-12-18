@@ -556,12 +556,28 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 			var face := MeshInstance3D.new()
 			face.name = "Face"
 			face.mesh = face_mesh(fall)
-			face.material_override = MaterialLibrary.standard(Color.WHITE, 1.0,
-				MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
+			face.material_override = face_material()
 			DrawReach.none(face)
 			DrawReach.camera_end(face, SHEET_REACH)
 			node.add_child(face)
 	return node
+
+static func warm_drawn() -> Array[Dictionary]:
+	var fall: Dictionary = {"out": Vector3.LEFT, "lip": Vector3.ZERO, "scale": 1.0, "width": 2.0, "drop": 1.6, "tint": Color.WHITE,
+		"profile": PackedVector3Array([Vector3(1.0, 1.6, 0.0), Vector3(0.0, 1.6, 0.0), Vector3(-0.5, 0.0, 0.0), Vector3(-1.0, 0.0, 0.0)])}
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = sheet_mesh(fall)
+	sheet.material_override = MaterialLibrary.shaded(SHADER)
+	var hole := MeshInstance3D.new()
+	hole.mesh = opening_mesh(fall)
+	hole.material_override = OpeningDark.fan()
+	var face := MeshInstance3D.new()
+	face.mesh = face_mesh(fall)
+	face.material_override = face_material()
+	return [{"piece": sheet}, {"piece": crash_of(fall)}, {"piece": hole}, {"piece": face}]
+
+static func face_material() -> Material:
+	return MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
 
 static func face_point(fall: Dictionary) -> Vector3:
 	var section: PackedVector3Array = fall["profile"]
@@ -587,14 +603,14 @@ static func opening_at(fall: Dictionary) -> Array:
 		base = Vector3(reach_lip.x, foot_y - SINK * scale, reach_lip.z) - out * REACH_BEHIND * scale
 	return [base, out]
 
-func opening_mesh(fall: Dictionary) -> ArrayMesh:
+static func opening_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)
 	var scale: float = float(fall["scale"])
 	var high: float = minf(float(fall["drop"]) * OPENING_SHARE, OPENING_HIGH * scale) + SINK * scale
 	var half: float = minf(float(fall["width"]) * 0.32, (high - SINK * scale) * OPENING_ASPECT)
 	return OpeningDark.arch_fan(placed[0], placed[1], half, high)
 
-func face_mesh(fall: Dictionary) -> ArrayMesh:
+static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)
 	var out: Vector3 = placed[1]
 	var along := Vector3(-out.z, 0.0, out.x)
@@ -636,7 +652,7 @@ static func hashed(point: Vector3, salt: int) -> float:
 	var z: int = int(roundf(point.z * 4.0))
 	return ValueHash.cell(x, z, salt)
 
-func sheet_mesh(fall: Dictionary) -> ArrayMesh:
+static func sheet_mesh(fall: Dictionary) -> ArrayMesh:
 	var lip: Vector3 = fall["lip"]
 	var out: Vector3 = fall["out"]
 	var along := Vector3(-out.z, 0.0, out.x)
@@ -693,7 +709,7 @@ func sheet_mesh(fall: Dictionary) -> ArrayMesh:
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
-func path_of(fall: Dictionary) -> PackedVector3Array:
+static func path_of(fall: Dictionary) -> PackedVector3Array:
 	var section: PackedVector3Array = fall["profile"]
 	var scale: float = float(fall["scale"])
 	var line := PackedVector3Array()
@@ -729,7 +745,7 @@ func path_of(fall: Dictionary) -> PackedVector3Array:
 		line.append(lip + out * push * sqrt(v) + Vector3.DOWN * v * (drop + SINK * scale))
 	return line
 
-func crash_of(fall: Dictionary) -> MeshInstance3D:
+static func crash_of(fall: Dictionary) -> MeshInstance3D:
 	var out: Vector3 = fall["out"]
 	var scale: float = float(fall["scale"])
 	var line: PackedVector3Array = path_of(fall)

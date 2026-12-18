@@ -162,6 +162,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		var trim_mat: ShaderMaterial = Palette.shade(MaterialLibrary.standard(Color(0.23, 0.17, 0.12), 0.82), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
 		add_batch(room, "RoomWindowShutters", ShapeLibrary.make_box(Vector3.ONE), trim_xforms, trim_mat)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var panes := MeshInstance3D.new()
+	panes.mesh = ShapeLibrary.make_quad(Vector2(WINDOW_WIDTH, WINDOW_HEIGHT))
+	panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+	return [{"piece": panes}]
+
 static func _add_window_trim(out: Array[Transform3D], basis: Basis, at: Vector3, normal: Vector3,
 		tangent: Vector3, sx: float, sy: float, shutters: bool) -> void:
 	var w: float = WINDOW_WIDTH * sx

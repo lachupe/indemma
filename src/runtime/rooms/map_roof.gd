@@ -764,9 +764,7 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 	if not any:
 		return
 	var board: ArrayMesh = GpuReadback.made(surface)
-	var material: StandardMaterial3D = MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5,
-		0.95, MaterialLibrary.CULL_OFF)
-	add_mesh(board, material, "Fascia")
+	add_mesh(board, fascia_material(look), "Fascia")
 	fascia = pieces.back()
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
 	set_fascia(walls)
@@ -1022,6 +1020,23 @@ func add_cell(slopes: SurfaceTool, gables: SurfaceTool, origin: Vector3, cell: V
 		else:
 			triangle(gables, right, left, peak)
 	return gabled
+
+static func fascia_material(look: Dictionary) -> StandardMaterial3D:
+	return MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5, 0.95, MaterialLibrary.CULL_OFF)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	quad(surface, Vector3.ZERO, Vector3.RIGHT, Vector3(1.0, 1.0, 0.0), Vector3.UP)
+	var board: ArrayMesh = GpuReadback.made(surface)
+	var drawn: Array[Dictionary] = []
+	var solid: Material = fascia_material({})
+	for look: Material in [solid, Chamber.translucent_copy(solid)]:
+		var view := MeshInstance3D.new()
+		view.mesh = board
+		view.material_override = look
+		drawn.append({"piece": view})
+	return drawn
 
 static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	triangle(surface, a, b, c)

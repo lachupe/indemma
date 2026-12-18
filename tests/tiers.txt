@@ -677,6 +677,7 @@ baked_fixture_smoke fast
 system_report_smoke fast
 start_ladder_smoke fast
 land_bake_plan_smoke fast
+land_bake_held_smoke fast
 detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
