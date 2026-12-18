@@ -257,7 +257,7 @@ def river_joins(rooms, edges, flagged, reach, longest):
 
 def channel_flows(rooms, ids, settings):
     """The channel as room_heights() finds it, without the solve: (upstream room, downstream room) for MMapper's
-    FLOW exits between the rooms `ids` and for the unflagged water river_joins() joins to them, sorted. For a tool
+    FLOW exits between the rooms `ids` and for the unflagged water river_joins() joins to them, water to water (river_channel()), sorted. For a tool
     that needs the rivers' way as the bake has it (tools/relief_read.py: one owner of the channel); the bake's own
     check (--check) holds the two to the same list."""
     members = set(ids)
@@ -275,8 +275,26 @@ def channel_flows(rooms, ids, settings):
                     e["flow"] -= 1 if key == (i, j) else -1
     flagged = sorted(((a, b) if e["flow"] < 0 else (b, a) for (a, b), e in edges.items() if e["flow"]), key=lambda f: (int(f[0]), int(f[1])))
     joins, _ = river_joins(rooms, edges, flagged, settings.get("river_join_rooms", 2), settings.get("river_line_rooms", 40))
-    return sorted(set(flagged) | {pair for join in joins for pair in zip(join["rooms"], join["rooms"][1:])},
-                  key=lambda f: (int(f[0]), int(f[1])))
+    return river_channel(rooms, flagged, joins)
+
+
+def river_channel(rooms, flagged, joins):
+    """The river's channel, (upstream room, downstream room) sorted: the FLOW exits `flagged` and the water river_joins() joined
+    to them, kept where both rooms are water (water_rules.channel_pairs()). A FLOW exit onto a dry bank is none of it."""
+    pairs = set(flagged) | {pair for join in joins for pair in zip(join["rooms"], join["rooms"][1:])}
+    return sorted(water_rules.channel_pairs(pairs, rooms), key=lambda f: (int(f[0]), int(f[1])))
+
+
+def rising_flows(flows, rooms, level):
+    """The pairs of the channel `flows` (solve["flows"], river_channel(): never a FLOW exit onto a dry bank) whose lower room stands over
+    its upper room by more than RIVER_TOLERANCE on `level(room)`, the most first: the one walk of every river-rising list."""
+    rows = []
+    for up, down in flows:
+        rise = level(down) - level(up)
+        if rise > RIVER_TOLERANCE:
+            rows.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
+                         "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]]})
+    return sorted(rows, key=lambda row: -row["by"])
 
 
 def river_spread(ids, rooms, neighbours, moved, leak, silent=frozenset()):
@@ -484,11 +502,9 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         wire_d[(a, b)] = (target, weight)
         neighbours[a].append((b, target, weight))
         neighbours[b].append((a, -target, weight))
-    # The rivers' FLOW exits and the water joined to them (the channel, below), found here for the silent rooms.
     flagged = sorted(((a, b) if e["flow"] < 0 else (b, a) for (a, b), e in edges.items() if e["flow"]), key=lambda f: (int(f[0]), int(f[1])))
     joins, joins_left = river_joins(rooms, edges, flagged, settings.get("river_join_rooms", 2), settings.get("river_line_rooms", 40))
-    flows = sorted(set(flagged) | {pair for join in joins for pair in zip(join["rooms"], join["rooms"][1:])},
-                   key=lambda f: (int(f[0]), int(f[1])))
+    flows = river_channel(rooms, flagged, joins)
     channel = {i for pair in flows for i in pair}
     # The hand's silent rooms (heights.silent, FEAT.122): `heard` is the exits as the solve's rooms hear them, a silent room
     # left out of every other room's; it hears all of its own.

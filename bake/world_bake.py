@@ -98,7 +98,7 @@ from bake.shared import game_rows, godot_variant, stage_clocks  # noqa: E402
 from bake.shared.common import flow_order  # noqa: E402,F401
 from bake.shared.ctx import configured_workers  # noqa: E402
 from bake.shared.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
-from bake.land.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
+from bake.land.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT, rising_flows,  # noqa: E402,F401
                                SEEN, UP_WORDS, channel_flows, corridor_cells, exit_edges, flat_clusters,
                                main_body, profile, river_fall, river_joins, river_profile, river_spread,
                                river_stretches, room_heights, slope_cues)
@@ -550,7 +550,6 @@ def write_stage(ctx):
     derived = derived_coarse(fine, texels)
     surface = derived.reshape(-1).astype(np.float32).tolist()
     _, land_at = room_land(surface, box, texels, width)
-    final_rising = []
     reach_level = {}
     shipped_water = (fine_extra.get("surface") or {}).get("water")
     if shipped_water:
@@ -559,16 +558,12 @@ def write_stage(ctx):
 
     def running(i):
         return reach_level[i] if i in reach_level else land_at(rooms[i])
-    for up, down in solve["flagged"]:
-        rise = running(down) - running(up)
-        if rise > RIVER_TOLERANCE:
-            final_rising.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
-                                 "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]]})
+    final_rising = rising_flows(solve["flows"], rooms, running)
     height_report["rivers"]["on_the_land"]["rising_on_the_derived_land"] = {"count": len(final_rising), "most": max([r["by"] for r in final_rising] or [0.0]),
                                                                              "note": "height.bin is the mean of the points of a cell, bands included; the water runs on the floors (heights.json), which do not rise",
-                                                                             "exits": sorted(final_rising, key=lambda row: -row["by"])[:40]}
-    log("  the rivers on the derived land: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
-        len(final_rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in final_rising] or [0.0])))
+                                                                             "exits": final_rising[:40]}
+    log("  the rivers on the derived land: %d of %d channel pairs rise by more than %.2f (the most %.2f)" % (
+        len(final_rising), len(solve["flows"]), RIVER_TOLERANCE, max([r["by"] for r in final_rising] or [0.0])))
     write_deflated(os.path.join(args.out, "height.bin"), derived.astype("<f2").tobytes())
     surface_entry = write_surface(args.out, fine_extra.get("surface"), box, texels) if fine_extra.get("surface") else None
     if ctx.settle is not None:
@@ -757,9 +752,9 @@ def planes_stage(ctx):
         if message:
             log(message)
             sys.exit(message)
-        rising = relist_rising(args.out, solve["flagged"], rooms)
-        log("  the rivers after the planes and faces: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
-            len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
+        rising = relist_rising(args.out, solve["flows"], rooms)
+        log("  the rivers after the planes and faces: %d of %d channel pairs rise by more than %.2f (the most %.2f)" % (
+            len(rising), len(solve["flows"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     if args.tail_steps:
         if not args.tile_pieces:
             sys.exit("--tail-steps goes with --tile-pieces: the release steps read the stage's pieces")

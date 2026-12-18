@@ -9,6 +9,7 @@ import re
 
 from bake.inputs.rect_points import drawn_at
 from bake.shared.common import WATERY, flow_order
+from bake.shared.surface_recipe import MARSH_WORDS
 
 ROUGH = frozenset({"HILLS", "MOUNTAINS"})
 SAME_LEVEL, HELD_SHORT = 0.3, 0.02
@@ -79,6 +80,18 @@ def let_down_water(height, banks, below, drop, channel=(), let_down=None):
                 let_down[i] = let_down.get(i, 0.0) + moved
             lowered.append(moved)
     return lowered, over_a_cliff
+
+
+def water_room(room):
+    """Whether a room is a room of water to the water stage (hand.water_floors()): its natural place's terrain, else its map terrain, a
+    terrain of water (WATER, RAPIDS, SHALLOW), and no marsh by its name."""
+    return (room.get("natural") or room["terrain"]) in WATERY and not MARSH_WORDS.search(room.get("name", ""))
+
+
+def channel_pairs(flows, rooms):
+    """The FLOW pairs of `flows` that run in the river's channel (the user, 2026-12-17: "We should cover channel only and channel is where
+    the river flows"): both rooms a water_room(). A FLOW exit onto a dry bank is no part of it: the bank stands over its water."""
+    return [(up, down) for up, down in flows if water_room(rooms[up]) and water_room(rooms[down])]
 
 
 def cut_channel(flows, height, movable=None):
