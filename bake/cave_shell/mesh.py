@@ -116,13 +116,17 @@ def blended(f, px, py):
         fl += w * r.floor
         ce += w * (r.floor + room_height(f.place, r))
     fl, ce = fl / total, ce / total
+    return fl, np.minimum(ce, fl + headroom(f, px, py))
+
+
+def headroom(f, px, py):
+    top = np.full(np.shape(px), np.inf)
     for o in f.place.rooms.values():
         if o.storey > f.storey and not o.shell and o not in f.place.voids:
             (cx, cy), (hx, hy) = o.centre, o.half
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
-            top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
-            ce = np.where(under, np.minimum(ce, fl + top), ce)
-    return fl, ce
+            top = np.where(under, np.minimum(top, UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3), top)
+    return top
 
 
 WALK_APART = 0.5
@@ -430,10 +434,23 @@ def seed_of(f):
 
 def roof_field(f, X, Y, F, base, seed):
     """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
-    Finish.lump. What hangs from it reads this same height."""
-    soft, rise, lump = (f.blended(X, Y, name) for name in ("soft", "rise", "lump"))
-    return base + soft * (np.clip(-F, 0, 6) * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
-                                                                   + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35))
+    Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
+    soft, rise, lump, slab = (f.blended(X, Y, name) for name in ("soft", "rise", "lump", "slab"))
+    away = np.clip(-F, 0, 6)
+    roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
+                                                      + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
+        + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
+    return np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y))
+
+
+SLAB_SIZE, SLAB_STEPS, SLAB_IN = 2.7, 4, 1.5
+
+
+def slabs(X, Y, seed):
+    """0..1 at plan points: how far the roof's slab there has fallen out, in SLAB_STEPS flat steps over cells about SLAB_SIZE across, so that
+    the broken roof stands in blocks with edges between them, not in rounded lumps."""
+    turned_x, turned_y = X * 0.83 + Y * 0.56, Y * 0.83 - X * 0.56
+    return np.floor(value_noise(np.floor(turned_x / SLAB_SIZE) + seed * 0.37, np.floor(turned_y / SLAB_SIZE) + 2.9) * SLAB_STEPS) / (SLAB_STEPS - 1)
 
 
 def room_field(f, r):
@@ -572,6 +589,15 @@ def shelf(px, py, h):
     tilt = 1.6 * value_noise(px / 8.0 + 1.3, py / 8.0) + 0.5 * value_noise(px / 2.6, py / 2.6 + 7.7)
     wave = np.sin((h + tilt) * 2.0 * np.pi / SHELF_HEIGHT)
     return np.sign(wave) * np.abs(wave) ** 0.6 * (0.45 + 1.1 * value_noise(px / 6.1 - 2.0, py / 6.1 + 5.0))
+
+
+WATER_LINES, WATER_LINE_HALF = (0.75, 1.55, 2.5), 0.22
+
+
+def water_lines(over):
+    """0..1 at heights `over` the floor: the grooves the water cut along a water-worn wall where it stood a while (WATER_LINES), each a
+    smooth notch WATER_LINE_HALF high, the lowest the deepest."""
+    return sum(np.exp(-((over - line) / WATER_LINE_HALF) ** 2) * (1.0 - 0.25 * i) for i, line in enumerate(WATER_LINES))
 
 
 def by_void(f, px, py):
@@ -966,6 +992,7 @@ def walls(f, loops, seed):
         top = np.maximum(top, fl - SINK + 0.05)
         natural = f.blended(px, py, "soft")
         rough = f.blended(px, py, "fine") / fields.FINISHES["natural"].fine
+        notch = f.blended(px, py, "notch")
         n = len(px)
         tall = ce - fl
         rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
@@ -979,7 +1006,7 @@ def walls(f, loops, seed):
             lean = lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
             bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
-            push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t))) * kept
+            push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - notch * water_lines(h - fl)) * kept
             push = np.minimum(np.minimum(push, room), clear)
             push = off_built_push(f, px, py, nx, ny, push)
             return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)

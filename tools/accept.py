@@ -5,7 +5,7 @@
     python3 tools/accept.py MAPEDIT.467 FIX.12    # these tickets (each must be at stage `user`)
     python3 tools/accept.py --port=8765           # the port on 127.0.0.1 (default 8765)
     python3 tools/accept.py --questions           # only the open questions for the user
-    python3 tools/accept.py apply RESULTS.json    # the coordinator, on a branch: hand the results to the records
+    python3 tools/accept.py apply RESULTS.json    # the results, written on the records branch at once (ADR 0400)
 
 Only `user` tickets reach the page (AGENTS.md: no ticket reaches the user unchecked): a ticket gets there through
 tools/verify_tickets.py apply (a verifier passed its off-screen pictures), or on the user's own word through
@@ -53,6 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
+import records  # noqa: E402
 import task_index  # noqa: E402
 from bake.shared import code_ran  # noqa: E402
 
@@ -638,8 +639,6 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
             with path.open("a") as file:
                 file.write(section)
             changes.append(f"{ident}: added '## Acceptance {day}: {verdict}' with the user's words")
-    if changes:
-        task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
     return changes
 
 
@@ -663,7 +662,8 @@ def main(argv: list[str] | None = None) -> int:
         if len(args.ids) != 2:
             parser.error("apply RESULTS.json")
         try:
-            changes = apply(Path(args.ids[1]))
+            with records.write(f"accept.py apply {Path(args.ids[1]).name}: the user's acceptance results", task_index.ROOT):
+                changes = apply(Path(args.ids[1]))
         except ValueError as error:
             print(error, file=sys.stderr)
             return 1
@@ -693,7 +693,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     path = serve(rows, args.port, storage, questions)
     if path:
-        print(f"Results: {path}\nApply on a branch: python3 tools/accept.py apply {path}")
+        print(f"Results: {path}\nApply (written on the records branch at once): python3 tools/accept.py apply {path}")
     return 0
 
 

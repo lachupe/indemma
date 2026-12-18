@@ -4,9 +4,11 @@ extends Node3D
 const Draw = preload("res://tools/lib/house_lab_draw.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const FAR_FACTOR: float = 0.35
+const DETAILS: Array[String] = ["auto", "near", "far"]
+const SWAP_MARGIN: float = 8.0
 const LEGEND: String = "LMB orbit   RMB/MMB pan   wheel zoom   Tab/Shift+Tab next/previous house   F frame house   T frame town\n" \
 	+ "R roofs on/off   X section   C clean/debug   Z far/near scale (outer houses only)   1 entrance  2 miniature  3 placeholder\n" \
-	+ "H hide legend"
+	+ "M detail auto/near/far (far model past the dial's far distance)   H hide legend"
 
 @export var dump_path: String = ""
 
@@ -18,6 +20,10 @@ var roles: Dictionary = {}
 var keys: Array[String] = []
 var selected: String = ""
 var far_scale: bool = false
+var detail: String = "auto"
+var far_from: float = 96.0
+var boxes: Dictionary = {}
+var drawn_far: Dictionary = {}
 var roof_off: bool = false
 var section: bool = false
 var clean: bool = false
@@ -43,6 +49,7 @@ func _ready() -> void:
 	_light()
 	Draw.build_ground(world, dump)
 	houses = Draw.house_nodes(world, dump, _options())
+	far_from = float(dump["far_from"])
 	for entry: Variant in dump["houses"] as Array:
 		var h: Dictionary = entry as Dictionary
 		var key: String = str(h["key"])
@@ -50,6 +57,8 @@ func _ready() -> void:
 		records[key] = h
 		near[key] = (houses[key] as Node3D).transform
 		roles[key] = str(h["role"])
+		boxes[key] = Draw.silhouette(h)
+		drawn_far[key] = false
 	camera = Camera3D.new()
 	camera.far = 3000.0
 	camera.fov = 45.0
@@ -61,6 +70,36 @@ func _ready() -> void:
 
 func _options() -> Dictionary:
 	return {"clean": clean, "roof_off": roof_off, "section": section}
+
+
+func _house_options(key: String) -> Dictionary:
+	var opts: Dictionary = _options()
+	opts["far"] = drawn_far[key]
+	return opts
+
+
+func wants_far(key: String) -> bool:
+	if detail != "auto":
+		return detail == "far"
+	var box: AABB = world_box(key)
+	var at: Vector3 = camera.position.clamp(box.position, box.end)
+	var away: float = camera.position.distance_to(at)
+	return away >= far_from - (SWAP_MARGIN if bool(drawn_far[key]) else 0.0)
+
+
+func update_detail() -> void:
+	for key: String in keys:
+		var want: bool = wants_far(key)
+		if want == bool(drawn_far[key]):
+			continue
+		drawn_far[key] = want
+		Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, str(roles[key]), _house_options(key))
+
+
+func set_detail(value: String) -> void:
+	detail = value
+	update_detail()
+	_refresh_list()
 
 
 func _light() -> void:
@@ -114,8 +153,8 @@ func _refresh_list() -> void:
 	var at: int = keys.find(selected)
 	if at >= 0:
 		list.select(at)
-	status.text = "house %s   roofs %s   section %s   %s   scale %s" % [selected if not selected.is_empty() else "-",
-			"off" if roof_off else "on", "on" if section else "off", "clean" if clean else "debug", "far" if far_scale else "near"]
+	status.text = "house %s   roofs %s   section %s   %s   scale %s   detail %s" % [selected if not selected.is_empty() else "-",
+			"off" if roof_off else "on", "on" if section else "off", "clean" if clean else "debug", "far" if far_scale else "near", detail]
 
 
 func _on_list(index: int) -> void:
@@ -124,7 +163,7 @@ func _on_list(index: int) -> void:
 
 func world_box(key: String) -> AABB:
 	var node: Node3D = houses[key]
-	return node.transform * Draw.silhouette(records[key] as Dictionary)
+	return node.transform * (boxes[key] as AABB)
 
 
 func select_house(key: String) -> void:
@@ -155,11 +194,12 @@ func _place_camera() -> void:
 	var flat := Vector3(sin(deg_to_rad(bearing)), 0.0, cos(deg_to_rad(bearing)))
 	camera.position = target + flat * cos(pitch) * distance + Vector3.UP * sin(pitch) * distance
 	camera.look_at(target, Vector3.UP)
+	update_detail()
 
 
 func redraw() -> void:
 	for key: String in keys:
-		Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, str(roles[key]), _options())
+		Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, str(roles[key]), _house_options(key))
 	_refresh_list()
 
 
@@ -180,7 +220,7 @@ func set_clean(value: bool) -> void:
 
 func set_role(key: String, role: String) -> void:
 	roles[key] = role
-	Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, role, _options())
+	Draw.draw_role(houses[key] as Node3D, records[key] as Dictionary, role, _house_options(key))
 	_refresh_list()
 
 
@@ -236,6 +276,8 @@ func _key(event: InputEventKey) -> void:
 			set_clean(not clean)
 		KEY_Z:
 			set_far(not far_scale)
+		KEY_M:
+			set_detail(DETAILS[(DETAILS.find(detail) + 1) % DETAILS.size()])
 		KEY_TAB:
 			_step(-1 if event.shift_pressed else 1)
 		KEY_F:

@@ -9,6 +9,8 @@ Each name is a compiled, case-insensitive pattern with word boundaries; the `*_A
 """
 import re
 
+from bake.shared import vocab
+
 # A face that says it is sheer (cliff, escarpment, a wall of rock): the tiles' 84 degree face (planes_faces), the sides' facts
 # (side_facts), the fine grid's cliff by words (grid.CLIFF_WORDS adds OVERHANG_ALT), a fall's depth class (falls).
 SHEER_ALT = r"cliffs?|sheer|precipices?|escarpments?|scarps?|vertical|flume|rock ?walls?|walls? of (?:rock|stone)"
@@ -93,3 +95,9 @@ GROWN_WALL = re.compile(r"\b(?:brush|thorn\w*|hedge\w*|bramble\w*|vines?|trees?|
 def built_wall(sentence):
     """Whether the sentence names a built wall: a wall that is not a rock, cliff, canyon or mountain one."""
     return bool(WALL.search(sentence)) and not NATURAL_WALL_PHRASE.search(sentence) and not HARD_ROCK.search(sentence) and not GROWN_WALL.search(sentence)
+
+
+def home_named(name):
+    """True where a room's or a place's name says a hobbit's home ("hobbit hole", "smial": smial.HOME_WORDS of
+    data/vocab/room_words.json), never a bare hole or burrow."""
+    return bool(re.compile(vocab.table("room_words")["smial.HOME_WORDS"], re.ASCII).search(str(name or "")))

@@ -53,6 +53,7 @@ tools/store.sh pull --local          # the same without fetching (a worktree's s
 tools/store.sh push --only=world -m "Release bake 2026-10-24"   # the bake to the world branch (force-pushed), store.json's world entry
 tools/store.sh record                # only rewrite data/store.json from the store checkout's HEAD
 tools/store.sh restore [NAME]        # the sets a pull kept (storage/store-kept/), or put one back whole
+tools/store.sh provenance [--record] # FIX.605: data/asset-provenance.json's sha256 against the installed files (land.sh refuses a mismatch); --record writes the installed ones
 ```
 
 **See** (check): a table `pack  want  have  missing  differing  extra  folder` per pack, last line `OK: every file the

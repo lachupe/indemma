@@ -195,7 +195,7 @@ class StubRelease(unittest.TestCase):
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
         real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
-                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
+                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest
@@ -388,7 +388,7 @@ class ReleaseResume(StubRelease):
         done = self.release("--resume=" + folder, "--manual")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
 
-    def test_success_keeps_the_folder_in_bake_kept(self):
+    def test_success_keeps_the_folder_in_bake_kept_and_names_it_in_the_record(self):
         record = os.path.join(self.tmp, "bake-kept")
         with open(record, "w") as handle:
             handle.write("an old run\n")
@@ -397,8 +397,10 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.traced()[-2:], ["11", "12"])
         self.assertEqual(self.scratch_left(), [])
         self.assertEqual(self.kept(), [])
-        self.assertEqual(len(os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))), 1)
-        self.assertFalse(os.path.exists(record))
+        kept = os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))
+        self.assertEqual(len(kept), 1)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), os.path.join(self.tmp, "scratch", "bake-kept", kept[0]))
 
 
 class Tiers(unittest.TestCase):

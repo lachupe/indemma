@@ -55,7 +55,7 @@ class HoldProofs(unittest.TestCase):
 
 
 class HandUnlaid(unittest.TestCase):
-    """1618 W / 1619 E (FIX.843): a hand line whose family nothing fits (Fable's call C: its family or nothing) is held `hand_unlaid`, proven by
+    """1618 W / 1619 E (FIX.1228): a hand line whose family nothing fits (Fable's call C: its family or nothing) is held `hand_unlaid`, proven by
     the hand line's own receipt (side_hand.note_fates(): waiting, unlaid, in the one receipt book), never by a second list; one the hand's kind stands on
     proves nothing."""
 
@@ -76,7 +76,7 @@ class HandUnlaid(unittest.TestCase):
     def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
         from bake.side_plan import side_hand
         self.assertIn("hand_unlaid", hold_proofs.HOLD_PROOFS)
-        self.assertEqual(hold_proofs.HOLD_TICKETS["hand_unlaid"], "FIX.843")
+        self.assertEqual(hold_proofs.HOLD_TICKETS["hand_unlaid"], "FIX.1228")
         self.assertEqual(self.unproven(("waiting", side_hand.UNLAID)), {})
         self.assertTrue(side_hand.refused(self.book("waiting", side_hand.UNLAID), "1618:west|1619:east"))
 

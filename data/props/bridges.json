@@ -8,7 +8,7 @@
  "kinds": {
   "plank": {
    "title": "Plank bridge",
-   "rooms": 32,
+   "rooms": 33,
    "builds": [
     "bridge (default: planks on two beams, posts and a rail)",
     "build_ruined_planks() and build_pilings() (piers only today)"
@@ -2628,6 +2628,24 @@
    "said": "A sturdy rope bridge stretches across to another tree in the distance to the west.",
    "today": "bridge:rope@east",
    "note": "High in a Tree: the anchor of a rope bridge west"
+  },
+  "mm:752": {
+   "map_id": 752,
+   "name": "Platform over the Fiery Pit",
+   "kind": "plank",
+   "role": "platform",
+   "material": "wood",
+   "rails": "unstated",
+   "arch": "flat",
+   "condition": "frail",
+   "width": "unstated",
+   "features": [
+    "suspended above a deep pit",
+    "lava several yards below"
+   ],
+   "said": "At the moment, you are standing on a frail-looking platform suspended above a large and deep pit.",
+   "today": "bridge",
+   "note": "Platform over the Fiery Pit (FIX.813)"
   },
   "mume:14414370": {
    "map_id": 118677,
