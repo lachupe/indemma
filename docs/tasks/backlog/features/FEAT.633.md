@@ -10,6 +10,10 @@ verification: {"visual": "Complete and modular houses share convincing detail at
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "gate"
+branch: "feat/lab-bree-roofs-1218"
+assignment: {"session": "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f", "machine": "archalpha", "started": "2026-12-18T02:20:43Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
@@ -161,6 +165,12 @@ Bree block pilot (stage 6), after its listed gaps. Recommended: yes, the Pony bl
 
 - The user, relayed by the coordinator: "Is it a bad idea to have like 3-4 houses in one room may be? Shall we go with 2-3 max?"; then "Decision for the narrow houses - do as you say. My 4 or so in the room was exaggeration, i guess."; and "Meters are not important - look yourself."
 - Decision: a split cell holds at least 2 and at most 3 houses where the frontage allows (`town.PLOT_COUNT`); narrow plots are 5 to 8 m wide (`parts.NARROW_HOUSE.plot`), varied, no two neighbours equal. A frontage two or three such plots cannot fill (under 10.25 m or over 23.75 m) is refused by design.
+
+## Decisions
+
+- 2026-12-18, the House kit session, on the jetty sides and sizes. The Bree reading (knowledge repository `readings/bree-2026-12-18/houses.md`, rule 2): "Framed storeys jut 0.3-0.6 m over the street front only, never the sides". The user, 2026-12-18: "upper storeys do not sit straight on top of the lower storeys". Decision: a storey jetty juts only over sides that face a street. That is the front; a back or an end juts only on a through or corner plot, where it faces a street too, and never on a touching side (`town.reach`). Sizes: small 0.3 m, large up to 0.6 m (`parts.TIMBER_HOUSE.jetty`, inherited by the narrow house). Facts row `lab.house_jetty`.
+- 2026-12-18, the House kit session, on the Bree split-plot roofs (review F7 of slice 20): a narrow (Bree timber) house wears a steep gable of thatch, the main cover, with gable, half-hip or hip ends, or a gable of shingle; never flat, slab, slate or mono (`parts.ROOF_LOOKS`, `parts.wears`, refused as `roof_not_of_family`). A flat roof takes no ridge word (`ridge_on_flat_roof`). Facts row `lab.frontage_split`.
+- 2026-12-18, the user: "Btw, dunlending? huts will stay huts, right?" and "May be we should only do the inner of the dunlendings and hobbit homes". Meaning, as a later step: for Dunland huts and hobbit smials the kit builds only the insides, with a fit rule against the outer model or the hill. Not in slice 20.
 
 ## Handoff
 
@@ -444,7 +454,7 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
 - Plot range (the coordinator, 2026-12-18: the 4-6 m range is the user's accepted target, so the plot count follows from it, not a fixed four): `parts.Measures.plot` holds the family's target plot widths, (4, 6) for the narrow house, beside the kit's hard narrowest (`least_plot` 3.4, and 4.2 for the real plot with its table). The checks enforce the narrowest; the range is the split's target.
 - Split: `town.split_frontage(key, street, exit, span)` derives the plot count from the range: `plot_layouts` finds the most plots that fill the frontage with every plot in the range (the real one also over its narrowest) and no two neighbours equal, on the 0.25 grid; the variation picks where the real plot stands among the layouts that fill, and `plot_widths` draws the widths per seed, each step kept only if the rest can still fill. A 16 m cell takes three plots; 14 m three, 18-20 m four, 22-24 m five, 26-28 m six, 30-32 m seven; exactly 12 m has no split (three 4 m plots are equal, two plots would pass 6) and is refused. The real plot has one real ground room, the exit door and a back window; decorative plots are sealed (every room decorative, windows only, on the street front) and draw storeys, roof form with covering and stone base from tables so that no two neighbours share any of them.
 - Lab fixture: the narrow street's south row now ends in the split cell, exit north to the street: `cell-0` 5.0, `cell-1` 5.25, `cell-2` 5.75 (fake, fake, real). The far model holds for every plot (`tests/test_lab_far.py`).
-- Checks: `town.split_faults` (town_faults "splits") refuses other than one real plot, a real plot with no door on the exit side or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under the kit's narrowest, a plot count other than the most the frontage takes, equal neighbours, and a gap or overlap in the frontage; each has a mutation test in `tests/test_lab_town.py` (NarrowPlots), with rule tests over every frontage from 12 to 32 m and several seeds (the count is the most: one more plot never fills; widths in range, unequal, summing to the frontage), the least plot holding the door and no less, and the real plot at its least holding its table. Fact row `lab.frontage_split`; `lab.joint_size` names the flush slim post.
+- Checks: `town.split_faults` (town_faults "splits") refuses other than one real plot, a real plot with no door on the exit side or no table, a decorative plot with a real room, door, climb, furnishing or a window on a touching stretch, a plot under the kit's narrowest, a plot count other than the most the frontage takes, equal neighbours, and a gap or overlap in the frontage; each has a mutation test in `tests/test_lab_plots.py` (NarrowPlots), with rule tests over every frontage from 12 to 32 m and several seeds (the count is the most: one more plot never fills; widths in range, unequal, summing to the frontage), the least plot holding the door and no less, and the real plot at its least holding its table. Fact row `lab.frontage_split`; `lab.joint_size` names the flush slim post.
 - Look fixes (the coordinator, 2026-12-18, judged on the narrow row's elevation, "judge by look, not numbers"):
   - Frame under plaster: each timber family's measures now set the frame width round an opening (`Measures.trim`, 0.3 timber, 0.15 narrow), the half-width of an outer post's timber face (`Measures.face`, 0.4 timber, 0.25 narrow) and the most frame a front may show (`Measures.frame_share`, half). `plan._trimmed` lays trim-wide jambs, lintel and sill with plaster field pieces round them; an outer post shows only its face and plaster fills the rest of its box. `checks.front_faults` (run_all "front") sums the frame and plaster each exterior front shows and refuses frame over the share; every town front is now 5 to 25 percent frame.
   - One post line at a touching side: of two houses wall to wall the one standing west or north keeps its outer posts on the shared side; the other's yield (`plan.post_face` returns none, the post is plaster). `checks.vertex_faults` refuses a yielding corner that shows a post. All 16 touching pairs of the town show one line.
@@ -469,3 +479,127 @@ User, verbatim (2026-12-17): "But the buildings have to stand wall to the wall, 
 - Re-review 2 (review of 432365733b, HOLD on the lift skip):
   - Posts across lifts: two houses touching on different lifts (h15|h16, h16|h9 on the slope) each keep their own posts, side by side, because the neighbour's post stands at another height and yielding would leave an exposed corner. Only on the same lift does one house show the shared post line. The fact `lab.timber_front` says so, and `test_a_touching_side_shows_one_line_of_posts_at_one_lift_and_two_across_lifts` asserts both cases instead of skipping the sloped pairs (pairs with a placeholder are still skipped: it draws no posts). One post line on a slope would be a user call on the look.
   - Slits built in: `town.window_sets` no longer redraws a set whose storey shows only slits. `town.storey_layouts` offers only layouts whose columns can open on enough storeys, a slit opens on the ground only where a room window can share it, and a row that would show only slits gets a room window of the layout; `_rooms_read` stays as a guard that raises.
+
+### Slice 20 — the Bree body, part 1: jetties (2026-12-18, branch feat/lab-bree-body-1218 on feat/lab-plots-1217; tools only)
+
+- The user, 2026-12-18: "For bree I noticed - upper storeys do not sit straight on top of the lower storeys. Roofs are not two sides. Lots of little detail - how can we make our houses standout? Look different? Every house should be a bit individual?" and "continue work on getting the kit ready, get the bree look first."
+- Reach: `town.reach` gives each house per side how far it may stand out. The street front gets the street's allowance. A free back gets the least of the allowance, half the gap to the next house and the gap to another street (rounded down to the 0.25 grid). A touching side gets nothing. `town._abut` sets `abut` and `reach` together.
+- Jetty: `Fixture.jetty` holds one word per upper storey (none, small, large). The sizes come from `parts.Measures.jetty` (timber 0.25 and 0.5; none for dwarven). `plan.jettied` grows, by the summed steps, only room edges on the plot line of a side with reach. Floors, walls, posts, stairs and roof follow the jettied storey. `vary` draws a word per storey and keeps the largest set that builds; the room's words fix it (a fixed jetty that does not build is refused). The overhang rests on joist ends and brackets (`plan.overhangs`, the doc's `jetty.overhangs`).
+- Roof: `roof.derive_ranges` now anchors its span lines on the ground plot, not on the outermost room edge. Before, a one-sided jetty moved the anchor and split the roof into a range plus a sliver whose flush end overreached the plot line. An overhang now widens its edge band.
+- Checks: `plan_faults` past_reach refuses drawn pieces, eaves included, past a side's allowance. `checks.jetty_faults` (run_all "jetty") refuses a joist end or bracket over a door swing or approach, an overhang with no joists, a joist gap wider than the family's spacing allows, and an overhang on no bracket. Plan diagnostics: jetty_unknown, jetty_storeys, jetty_without_reach, reach_side, jetty_family. Mutation and rule tests are in `tests/test_lab_town.py` (Jetties). Fact row `lab.house_jetty`.
+- Elevations (storage tmp, scratch only; front of h1 to h5, side of h2 and h5): h2 shows a large jetty under its top storey, with joist ends and brackets, and h5 a small one. Compared with the Bree row reference: there, every storey and the gable steps out, and all gables face the street. Here most houses draw no jetty, because the eave (0.75 to 0.8) plus even a small step is more than the 1 m street allowance on a side where the eave faces the street.
+- Left for part 2 (roofs, in the one RoofBuilder): front gable or along the street drawn per house (a front gable puts the verge, not the eave, over the street, so jetties fit), a cross gable over a bay, 0 to 2 dormers, half-hipped ends, a slight ridge sag, and the jettied gable. The far model, its checks and the slice-18 flush sides must still hold.
+- Not seen by eye: no capture taken.
+
+### Slice 20 — the Bree body, part 2a: ridge direction and street reach (2026-12-18, branch feat/lab-bree-roofs-1218 on feat/lab-bree-body-1218; tools only; WIP)
+
+- Ridge: `Fixture.ridge` holds the room's word, across or along the street. `Fixture.street` is the house's street front, which `town._abut` sets. `plan.ridge_axis` turns the words into the roof's axis: across puts the gable ends, and so the verge, over the street. `vary._ridge` draws across for most houses (`ACROSS_SHARE` 0.7) and keeps the other word when the drawn one does not build. A named word that does not build is refused. Harry's words keep the ridge along the street. Checks: the plan diagnostic ridge_word_unknown, and `checks.ridge_faults`, which refuses a built roof whose street side contradicts the words. Fact row `lab.house_ridge`.
+- Reach, the root cause of "most houses draw no jetty": `STREET_EDGE_ALLOWANCE` (1 m) was the narrow street's number, applied to every street. `town.allowance` now gives a front half its own street's width, floored to 0.25 m, so two fronts facing across a street can never meet. `House.allow` may only lower it. No check was loosened. Now h2, h5, h15, h16, h9, h6, h11, h14, cell-0 and cell-2 jut. Harry, Tharbad and the mages stay unjettied: they face the narrow street (1 m each) with an eave.
+- Fixed on the way: `plan.jetty_steps` was a list indexed by storey, so a cellar (storey -1) took the top storey's step. h16's cellar floor overlapped the footing. It is now keyed by storey 1..n, and a cellar takes no step. Test: CellarJetty.
+- Tests in `tests/test_lab_town.py`: RidgeWords, StreetAllowance and CellarJetty. Mutation checks: making ridge_axis return the fixture axis fails three ridge tests, and a cellar taking a step fails CellarJetty. The Roofs and Jetties tests now state their rule per roof field, and per side against the same house without a jetty, rather than today's axis.
+- Left for part 2b, in the one RoofBuilder: a cross gable, 0 to 2 dormers, half-hipped, hipped and mono-pitch ends, a ridge sag on old houses, and a gable that juts with the top storey.
+- Not seen by eye: no capture taken. Elevations exist only as scratch drawings in storage tmp.
+
+### Slice 20 — the Bree body, part 2b: the jettied gable (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Jettied gable: `Fixture.gable_jetty` holds one word (none, small, large; plan.JETTY_WORDS). `RoofBuilder.stepped` steps a gable end out by the family's jetty size only when the range is a gable, the end is free, it is on the plot line and that side has reach. `extent` adds the step to the verge, so the fields, ridge and far model follow it, and the gable prism moves out with it. The step rests on joist ends and brackets placed by `plan._jetty` (the storey jetty's code, now shared), and its overhang rows go into the doc's `jetty.overhangs`, so `jetty_faults` covers them. `past_reach` refuses a step past the street allowance.
+- Words and variation: plan diagnostics gable_jetty_unknown, gable_jetty_without_jetty (no stepped storey) and gable_jetty_no_end (no free gable end on a reach side, e.g. ridge along). `vary._gable` draws a word for a house with a stepped jetty and keeps the largest that builds; a named word that does not build is refused. Today h5, h6 and h14 draw large and h11 small.
+- Check: `checks.gable_step_faults` (in roof_faults) refuses a gable face or verge not at the step its words and reach call for, a wanted step missing from the roof's steps, and a listed step on no reach side. Tests: JettiedGables in `tests/test_lab_town.py` (moved gable, short verge, popped reach side, cleared steps, removed joists, wrong words, vary). Fact row `lab.house_gable_jetty`.
+- Empty upper fronts (bree-roofs-lane-front.png): that drawing looks from the north, at the backs of the lane houses, and blind backs are right. The real gap is fixture data: h5 (h5-up) and h9 (h9-up) give their upper storeys no openings on the street, and `_front_faults` checks only split plots. Not a roof or jetty cause; left for a fixture pass.
+- Left, and why: hipped and half-hipped ends and a ridge sag cannot be built from the box and prism unions that the far model and far_faults use; they need a new far shape first. Then cross gables, 0 to 2 dormers and mono-pitch drawn by vary.
+- Not seen by eye: no capture taken. Scratch elevations (bree-roofs2-*.png in storage tmp) show the h5 and h6 gables stepping out on joists and brackets. No soffit or floor closes the underside of the gable step, so one can see up between the joists.
+
+### Slice 20 — the Bree body, part 2c: hipped and half-hipped ends (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Done (item 2 of 4): roof surfaces are convex solids, not boxes and prisms. `tools/house_lab/hull.py` cuts a column under a set of roof planes (`column`, `section`, `plan`). Each roof field, hip plate and gable band is one `hull` placement with `points` and `faces`, laid out through the same `Frame` as before. The dump keeps the points, `town.py` measures a hull by its section, and `house_lab_draw.gd` meshes it.
+- Words: `Fixture.roof_ends` is gable (the default), half or hip (`parts.ROOF_ENDS`; the half-hip knee is `parts.HALF_HIP_KNEE` = 0.6). `RoofBuilder.choose_ends` hips only free ends. An end that is flush on the plot line, stepped, joined, or too short stays a gable. The diagnostics are `roof_ends_word_unknown` and `roof_ends_no_end`; h5 and h6 refuse both words because their ends are stepped. The doc carries `roof_ends` (word and abut sides), and each range row carries `cover_ends`.
+- Check: `checks.roof_end_faults` (in roof_faults) refuses:
+  - a gable end with a hip field reaching past it;
+  - a hip or half end on a flush abut side;
+  - a hip end with no hip field, or with a gable;
+  - a half end without its gable.
+- Tests: RoofEnds in `tests/test_lab_town.py` (4 headings, flush sides, five mutations, a removed or lifted hip plate). The thickness, eave, apex and flush tests now measure the hull. Facts row `lab.house_roof_ends`.
+- Sweep: 172 roofed builds (every plan and town fixture, as gable, hip and half, at headings 0 and 90) give no roof_faults, with 168 hip or half ends drawn.
+- Open, in order:
+  1. Far model: `far.py` still builds its roof from the old box and prism fields. It needs one hull per field, with `_field_top`, `_near_roof_top`, `_spans` and `_footprint` reading the hull. The far checks hold today only because no town house draws a hip yet.
+  2. `vary` drawing the ends and mono-pitch, from its own rng stream (`f"{key}:{seed}:roof"`), keeping what builds; thatch does not build as mono.
+  3. Ridge sag of at most 1° on old houses: the hull is the lower envelope of planes, so a sag needs a ridge split into two planes per side.
+  4. A soffit under the part 2b gable step, placed at its cause in `RoofBuilder.stepped`, with a check.
+- Not seen by eye: no capture taken. Scratch elevations (bree-roofs3-a.png and bree-roofs3-b.png in storage tmp, drawn from the build doc) show h1, h13, thatched and h4 as gable, hip and half. The hips close to a point, half-hips show their gable below the knee, and h4 keeps a gable on its flush side.
+
+### Slice 20 — the Bree body, part 2d: far roofs, drawn ends, soffit (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Far model: `far.py` stands one `far_roof` hull per roof field, built by `roof.field_solid` under the field's own `top_plane`. Each field row now carries its `plane`, and `_near_roof_top`, `_spans` and `_footprint` read the hulls. `far_faults` refuses a field with no far roof over it. Tests are in `tests/test_lab_far.py`.
+- Drawn ends and mono: `vary` uses its own stream (`f"{key}:{seed}:roof"`). `_form` turns a plain gable house mono with share `MONO_SHARE` (0.15), with the high side from `plan.HIGH_SIDES` for the ridge axis. `_ends` draws gable, half or hip by `END_WEIGHTS` (2, 1, 1). Each draw is kept only if it builds.
+- The room's words win: a stated form, high side or end is never redrawn. A stated end that does not build is refused (ValueError).
+- Thatch: its pitch (50 to 55°) does not overlap the mono range (35 to 45°), so a thatched house never builds as mono and keeps its gable form. Coverings themselves are not drawn.
+- Today's town draws hip on h1, mono (west) on h4 and half on h9. h14 now draws mono and so loses its jettied gable. Tests in RoofEnds: draws build over 16 seeds, words win, thatch never mono.
+- Soffit: each gable step gets a `soffit` plank board (`parts.SOFFIT_BOARD` = 0.05) under its top, across the whole step. `checks.gable_step_faults` refuses a step whose underside no soffit closes, by sampling the step. The test covers removed, halved and dropped soffits.
+- Pale triangles in bree-roofs3-a.png: an artefact of the scratch drawer's painter's sort by centroid depth, not a gap in the model. The z-buffer drawings (bree-roofs4-*.png) show none. Likewise, part 2b's "see up between the joists": the gable band's plaster bottom (1 deep) already closed the step (0.5 or less); the soffit now states it.
+- Facts rows: `lab.house_gable_jetty` and `lab.house_roof_ends` updated.
+- Left: the ridge sag (up to 1° on old houses). A sag dips mid-ridge, so each roof side is the upper envelope of two planes, which is not one convex column under a lower envelope. It needs per-half field hulls, each under only its own plane, plus a split, tilted ridge, ridge_faults and the seat and form checks taught the two halves, and an "old" word on the fixture to gate it.
+- Not seen by eye: no capture taken. The scratch z-buffer drawings in storage tmp are bree-roofs4-row-front/side, h1, h4, h5 (plus h5-under) and h9 (plus h9-side-back). The h4 mono high wall is a blank plaster face with no framing or openings, left for a fixture or wall pass.
+
+### Slice 20 — the Bree body, part 2e: offers, not retries (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; WIP)
+
+- Done (item 1 of 2): `vary` no longer keeps a draw only if it builds. Each word is drawn once from the offers that fit, and `plan.build` diagnostics remain as one guard (ValueError). The offer filter is `plan.roof_fit`, which runs the word checks, a scratch `roof_layout` build and `reach_out` (an upper bound on `checks.reach_past`, through the new `checks.reach_of` and `parts.proud_of`). Wall fit is `plan.wall_wrong`.
+- Loops replaced (8):
+  - `_ends`, `_form` (mono), `_gable`, `_jetty` and `_ridge` became `end_offers`, `mono_offers`, `gable_offers`, `jetty_offers` and `ridge_offers`.
+  - The look eave, `_shifts` and `_chimney` became `eave_room`, `shift_room` and `chimney_room`.
+  - The ridge is drawn before the form. A stated gable jetty forces a jettied storey.
+  - Named shifts and chimney moves are checked directly and refused when wrong.
+- Cause found on the way: gable-step joists ignored the doors below (shut=[]), so a drawn step over a door reached over its clear approach (h2, jetty_faults). `plan._shut(b, side, storey)` now gives storey jetties and gable steps one rule.
+- Tests: VaryOffers in `tests/test_lab_town.py` checks:
+  - offers equal what builds;
+  - each draw is an offer;
+  - mutations: no roof rules, no reach rule, no wall rules, `_shut` removed.
+  JettiedGables, Climbs, flat and hypostyle now choose fixtures by rule, not by today's draws. Facts rows updated: `lab.house_jetty`, `lab.house_gable_jetty`, `lab.house_ridge` and `lab.house_roof_ends`.
+- Open (item 2): ridge sag of up to 1° on old houses, not started. The design is:
+  - an `old` word on the fixture, drawn by vary on its own stream and fixed by the words;
+  - each roof side split at mid-ridge into two field halves, each a hull under only its own plane;
+  - a split, tilted ridge;
+  - `ridge_faults` and the seat and form checks taught the halves;
+  - `far.py` reading the same half fields, so the far model follows from one source.
+- Not seen by eye: no capture taken. Scratch elevations in storage tmp: bree-roofs5-lane-row, narrow-row, h2-front and h2-side. There is no old-house close-up yet because sag is not built.
+
+### Slice 20 — the Bree body, part 2f: offers from the house's own facts (2026-12-18, branch feat/lab-bree-roofs-1218; tools only; review HOLD F1, F2)
+
+- F1: no offer builds anything. Before, the offers were the scratch builds `plan.roof_fit` and `plan.wall_wrong`; both are deleted.
+  - `RoofBuilder` now lays its fields, plates, valleys and wrongs at init, and `build(b)` only plates them.
+  - The word offers read `plan.roof_wrong`: the word checks, then the laid-out roof's wrongs, then the reach.
+  - `vary.column_slack` gives a column's exact shift from the line margins and the family's surround gap to the other apertures.
+  - `vary.chimney_fits` reads the roof's covering at the moved chimney, plus the reach.
+  - The final build guard in `vary.vary` stays.
+- F2: `plan.reach` is the one writer of how far a house reaches past its plot. It counts:
+  - jettied walls;
+  - roof fields;
+  - the chimney cap;
+  - porch and detail pieces (`plan.porch_pieces`, `plan.detail_pieces`).
+
+  The offers (`roof_wrong`, `chimney_fits`) and the guard (`doc["jetty"]["reached"]`, `past_reach`) both read it. For stepped houses, `plan_faults` raises `reach_unruled` when `checks.reach_past` disagrees with it. `plan.reach_out` is deleted.
+- Sweep: seeds 0-149 over 131 clean town and fixture houses gave 19650 draws, 0 guard hits and 0 other errors, in 279 s. The review's sweep took 780 s for 5586 draws.
+- Tests (VaryOffers):
+  - the words offered equal the words the guard accepts;
+  - a window column builds at the edge of its wall slack and not past it;
+  - a chimney's room is what builds, out to the house's size;
+  - an eave varies only as far as its roof accepts;
+  - a gable step at an edge off the binary grid (16.3) is kept.
+- Mutations, each red once and restored:
+
+  | Mutation | Red in |
+  |---|---|
+  | F1a: no surround gap | the window-slack test |
+  | F1b: roof wrongs ignored | the vary guard (h3 `roof_ends_no_end`) |
+  | F1c: no covering check | the chimney test |
+  | F2: reach without roof fields | the vary guard |
+  | F3: reach over the free back | StreetAllowance |
+  | F6: unclipped far field | test_lab_far, 125 failures |
+  | F7: every family wears every roof | the family roofs test |
+  | stepped comparing a float | the 16.3 test |
+- Timings, before and after:
+
+  | Module | Before | After |
+  |---|---|---|
+  | test_lab_plots | 63 s | 29 s |
+  | test_lab_town | 161 s | 135 s |
+- Open: `column_slack` does not model a door's clear approach. Only a door moved 4.7 m (h2, h6) blocks it, well past `SHIFT_SWING` 1.5. Today the swing and the guard cover it; a door near furniture inside the swing would reach the guard.

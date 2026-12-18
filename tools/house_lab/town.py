@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from tools.house_lab import checks, plan
+from tools.house_lab import hull as H
 from tools.house_lab.climb import Climb
 from tools.house_lab import parts as P
 from tools.house_lab.footprint import Opening, Shared, room
@@ -19,11 +20,10 @@ WIDE_WIDTH = P.q(16)
 CROSS_WIDTH = P.q(8)
 SQUARE_SIDE = P.q(48)
 NARROW_WIDTH = P.LEVEL / 2
-STREET_EDGE_ALLOWANCE = P.q("1.0")
+REACH_STEP = P.q("0.25")
 HEADINGS = (0, 90, 180, 270)
-OPEN_ROLES = ("clear", "reserve", "anchor")
 ROOF_ROLES = ("roof_plane", "gable", "ridge")
-TOUCH = 10.0 ** (1 - plan.ROUND)
+TOUCH = plan.TOUCH
 FLUSH_SLACK = 10.0 * TOUCH
 
 
@@ -52,7 +52,7 @@ class House:
     size_class: str
     fixture: plan.Fixture | None
     design: str = ""
-    allow: Fraction = STREET_EDGE_ALLOWANCE
+    allow: Fraction | None = None
     scale: Fraction = P.q(1)
     rows: tuple[str, ...] = ()
     hidden: tuple[str, ...] = ()
@@ -445,7 +445,7 @@ def _fornost() -> plan.Fixture:
 
 def _harry() -> plan.Fixture:
     return _row_house("harry", "Harry's Manor: the roof slopes only northwards, a tall front to the road", 16, 2, "south",
-                      roof_form="mono", roof_high="south")
+                      roof_form="mono", roof_high="south", ridge="along")
 
 
 def _tharbad() -> plan.Fixture:
@@ -507,7 +507,6 @@ def _lay(key: str, members: list[House | Gap], street: Street, start, face: str 
     return out, Frontage(key, street.key, tuple(m if isinstance(m, Gap) else m.key for m in members))
 
 
-PLOT_LOOKS = (("gable", "thatch"), ("gable", "shingle"), ("low", "slate"), ("flat", "slab"), ("gable", "slate"))
 PLOT_STOREYS = (1, 2, 3)
 FRONT_OPENINGS = (1, 3)
 COLUMN_STOREYS = 2
@@ -733,7 +732,7 @@ def split_frontage(key: str, street: Street, exit: str, span=P.CELL, family: str
     houses, prior, faces = [], None, set()
     for i, (kind, width) in enumerate(zip(kinds, widths)):
         plot, real = f"{key}-{i}", kind == "real"
-        choices = [(n, look, base) for n in PLOT_STOREYS for look in PLOT_LOOKS for base in plot_bases(width, real, family)
+        choices = [(n, look, base) for n in PLOT_STOREYS for look in P.roof_covers(family) for base in plot_bases(width, real, family)
                    if storey_layouts(width, base, n, real, family) and (n, look) not in faces and (prior is None or (n != prior[0] and look != prior[1] and base != prior[2]))]
         if not choices:
             raise ValueError(f"{key}: plot {plot} finds no storeys, look and base its row does not already show")
@@ -844,6 +843,46 @@ def lost_shifts(variation: Variation, fixture: plan.Fixture) -> list[str]:
     return sorted({name for name, _ in variation.shifts if name not in there and any(m[0] == name for m in fixture.moved)})
 
 
+def _gap(extent, side: str, other) -> float | None:
+    x0, z0, x1, z1 = extent
+    ox0, oz0, ox1, oz1 = other
+    if side in ("north", "south"):
+        if min(x1, ox1) - max(x0, ox0) <= TOUCH:
+            return None
+        return z0 - oz1 if side == "north" and oz1 <= z0 + TOUCH else oz0 - z1 if side == "south" and oz0 >= z1 - TOUCH else None
+    if min(z1, oz1) - max(z0, oz0) <= TOUCH:
+        return None
+    return x0 - ox1 if side == "west" and ox1 <= x0 + TOUCH else ox0 - x1 if side == "east" and ox0 >= x1 - TOUCH else None
+
+
+def street_side(h: House, street: Street) -> str | None:
+    return next((s for s in plan.SIDES if _gap(h.extent(), s, street.rect()) is not None
+                 and abs(_gap(h.extent(), s, street.rect())) <= TOUCH), None)
+
+
+def street_width(street: Street) -> Fraction:
+    return min(street.x1 - street.x0, street.z1 - street.z0)
+
+
+def allowance(h: House, street: Street) -> Fraction:
+    half = street_width(street) / 2 // REACH_STEP * REACH_STEP
+    return half if h.allow is None else min(h.allow, half)
+
+
+def street_front(h: House, streets: dict[str, Street], abut: tuple[str, ...]) -> str:
+    front = street_side(h, streets[h.street]) if h.street in streets else None
+    return "" if front is None or front in abut else front
+
+
+def reach(h: House, streets: dict[str, Street], abut: tuple[str, ...]) -> tuple[tuple[str, Fraction], ...]:
+    out: dict[str, Fraction] = {}
+    for s in streets.values():
+        side = street_side(h, s)
+        if side is not None and side not in abut:
+            out[side] = min(out.get(side, allowance(h, s)), allowance(h, s))
+    return tuple(sorted((side, allow) for side, allow in out.items() if allow > 0))
+
+
 def touch(house: House, houses) -> tuple[tuple[str, Fraction, Fraction], ...]:
     (x, z), (w, d) = house.at, house.footprint
     out = set()
@@ -873,33 +912,52 @@ def shown(house: House, houses) -> tuple[tuple[int, Fraction, Fraction], ...]:
         sides = {s for s in touching(house, o) if s in ("west", "north")}
         if not sides or plan.lift(o.plain) != lift:
             continue
-        for n, vx, vz in _corners(o.plain):
+        for n, vx, vz in _corners(o.fixture):
             px, pz = o.at[0] + vx - x, o.at[1] + vz - z
             if ("west" in sides and px == 0 and 0 <= pz <= d) or ("north" in sides and pz == 0 and 0 <= px <= w):
                 out.add((n, px, pz))
     return tuple(sorted(out))
 
 
-def _abut(houses: list[House]) -> list[House]:
-    out = []
-    for h in houses:
-        touched_local = touch(h, houses)
-        posts = shown(h, houses) if h.plain is not None else ()
-        if h.plain is None or (touched_local, posts) == (h.plain.touch, h.plain.shown):
-            out.append(h)
-            continue
-        touched = stretches(h, houses)
-        plain = replace(h.plain, touch=touched_local, shown=posts)
-        moves = []
-        for o in h.plain.openings:
-            if o.kind == "window" and walled(h, plain, o, touched):
-                plain, move = _move(h, plain, o, touched)
-                moves.append(move)
-        plain = replace(plain, moved=tuple(moves))
-        kept = plan.stranded_wrong(plain) or lost_shifts(h.variation, plain)
-        fixture = None if h.fixture is None else plain if kept else vary(plain, h.variation)
-        out.append(replace(h, plain=plain, fixture=fixture))
-    return out
+def _abut(houses: list[House], streets: tuple[Street, ...]) -> list[House]:
+    by_key = {s.key: s for s in streets}
+    settled: dict[int, House] = {}
+
+    def settle(i: int) -> None:
+        if i in settled:
+            return
+        h = houses[i]
+        for j, o in enumerate(houses):
+            if j != i and any(s in ("west", "north") for s in touching(h, o)):
+                settle(j)
+        settled[i] = _abut_one(h, [settled.get(j, o) for j, o in enumerate(houses)], by_key)
+
+    for i in range(len(houses)):
+        settle(i)
+    return [settled[i] for i in range(len(houses))]
+
+
+def _abut_one(h: House, houses: list[House], by_key: dict[str, Street]) -> House:
+    if h.plain is None:
+        return h
+    touched_local = touch(h, houses)
+    sides = tuple(sorted({side for side, _, _ in touched_local}))
+    posts = shown(h, houses)
+    reaches = reach(h, by_key, sides)
+    front = street_front(h, by_key, sides)
+    if (touched_local, posts, reaches, front) == (h.plain.touch, h.plain.shown, h.plain.reach, h.plain.street):
+        return h
+    touched = stretches(h, houses)
+    plain = replace(h.plain, touch=touched_local, shown=posts, reach=reaches, street=front)
+    moves = []
+    for o in h.plain.openings:
+        if o.kind == "window" and walled(h, plain, o, touched):
+            plain, move = _move(h, plain, o, touched)
+            moves.append(move)
+    plain = replace(plain, moved=tuple(moves))
+    kept = plan.stranded_wrong(plain) or lost_shifts(h.variation, plain)
+    fixture = None if h.fixture is None else plain if kept else vary(plain, h.variation)
+    return replace(h, plain=plain, fixture=fixture)
 
 
 def build_town() -> Town:
@@ -933,7 +991,7 @@ def build_town() -> Town:
         _house("h6", _h6(), "wide", "playable", "third", "big",
                rows=("D1", "D2", "Q2", "FIX.1192", "E4", "F4")),
         Gap("ruin", q(6)),
-        _house("h7", _pony(), "wide", "playable", "none", "big", allow=q(5), rows=("C5", "F2", "F3", "A4")),
+        _house("h7", _pony(), "wide", "playable", "none", "big", rows=("C5", "F2", "F3", "A4")),
     ], wide, 4)
 
     square_row, square_front = _lay("square", [
@@ -961,7 +1019,7 @@ def build_town() -> Town:
     ] + plots, narrow, 220, face="south")
     frontages = (lane_front, wide_front, square_front, slope_front, north_front, south_front)
     town_rows = _abut([replace(h, fixture=None) if h.role == "placeholder" else h
-                       for h in lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south])
+                       for h in lane_row + wide_row + square_row + slope_row + narrow_north + narrow_south], streets)
 
     outer = [
         replace(_house("khuzur", _khuzur(), "camp", "walkable_outer_house", "none", "big", rows=("C1", "B1", "B2", "B3"),
@@ -1036,19 +1094,6 @@ def plain(key: str) -> plan.Fixture:
     return {h.key: h.plain for h in build_town().houses if h.plain is not None}[key]
 
 
-def extents(placement: dict) -> tuple[float, float, float, float, float, float]:
-    sx, sy, sz = placement["size"]
-    yaw = math.radians(placement["yaw"])
-    pitch = math.radians(placement["pitch"])
-    cp, sp = abs(math.cos(pitch)), abs(math.sin(pitch))
-    rz, ry = sz * cp + sy * sp, sz * sp + sy * cp
-    hx = abs(math.cos(yaw)) * sx / 2 + abs(math.sin(yaw)) * rz / 2
-    hz = abs(math.sin(yaw)) * sx / 2 + abs(math.cos(yaw)) * rz / 2
-    hy = ry / 2
-    o = placement["origin"]
-    return o[0] - hx, o[1] - hy, o[2] - hz, o[0] + hx, o[1] + hy, o[2] + hz
-
-
 def built(house: House) -> dict | None:
     return plan.build(house.fixture, 0) if house.fixture is not None else None
 
@@ -1061,11 +1106,12 @@ def placed(house: House, doc: dict | None = None) -> list[dict]:
     dz = float(house.at[1] + house.fixture.pivot[1])
     out = []
     for p in doc["placements"]:
-        e = extents(p)
+        e = checks.extents(p)
         o = p["origin"]
         out.append({"key": p["key"], "role": p["role"], "part": p["part"], "shape": p["shape"], "size": p["size"],
                     "yaw": p["yaw"], "pitch": p["pitch"], "apex": p.get("apex", 0.5), "origin": (o[0] + dx, o[1], o[2] + dz),
-                    "box": (e[0] + dx, e[1], e[2] + dz, e[3] + dx, e[4], e[5] + dz)})
+                    "box": (e[0] + dx, e[1], e[2] + dz, e[3] + dx, e[4], e[5] + dz),
+                    **({"points": p["points"], "faces": p["faces"]} if p["shape"] == "hull" else {})})
     return out
 
 
@@ -1074,6 +1120,9 @@ def section(p: dict, x: float, z: float) -> tuple[float, float] | None:
     sx, sy, sz = p["size"]
     yaw, pitch = math.radians(p["yaw"]), math.radians(p["pitch"])
     cy, sn = math.cos(yaw), math.sin(yaw)
+    if p["shape"] == "hull":
+        cut = H.section(p["points"], p["faces"], (x - ox) * cy - (z - oz) * sn, (x - ox) * sn + (z - oz) * cy, TOUCH)
+        return None if cut is None else (oy + cut[0], oy + cut[1])
     if p["shape"] == "prism" and abs(pitch) < 1e-9:
         s = (x - ox) * cy - (z - oz) * sn
         w = (x - ox) * sn + (z - oz) * cy
@@ -1127,14 +1176,15 @@ def street_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
                 continue
             sx0, sz0, sx1, sz1 = s.rect()
             for p in cache[h.key]:
-                if p["role"] in OPEN_ROLES or p["box"][4] < 0.25:
+                if not checks.reaching(p["role"], p["box"][4]):
                     continue
                 ox, oz = _overlap_2d(_flat(p["box"]), (sx0, sz0, sx1, sz1))
                 if ox <= 1e-6 or oz <= 1e-6:
                     continue
                 depth = min(ox, oz) if s.kind == "square" else (oz if sx1 - sx0 > sz1 - sz0 else ox)
-                if depth > float(h.allow) + 1e-6:
-                    out.append(f"{h.key} {p['key']} reaches {depth:.2f} into {s.key} (allowed {float(h.allow):g})")
+                allow = float(allowance(h, s))
+                if depth > allow + TOUCH:
+                    out.append(f"{h.key} {p['key']} reaches {depth:.2f} into {s.key} (allowed {allow:g})")
         for prop in town.props:
             for p in cache[h.key]:
                 bx = _flat(p["box"])
@@ -1146,7 +1196,7 @@ def street_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
 
 
 def _solid(p: dict) -> bool:
-    return p["role"] not in OPEN_ROLES
+    return p["role"] not in checks.OPEN_ROLES
 
 
 def hull(house: House, pieces: list[dict]) -> tuple[float, float, float, float]:
@@ -1319,6 +1369,9 @@ def split_faults(town: Town, docs: dict[str, dict | None] | None = None) -> list
                 out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, under the {s.family} least of {float(least):g}")
             if h.footprint[0] > most:
                 out.append(f"{s.key}: plot {h.key} is {float(h.footprint[0]):g} wide, over the {s.family} most of {float(most):g}")
+        out.extend(f"{s.key}: plot {h.key} wears a {h.fixture.roof_form} {h.fixture.look.covering} roof with {h.fixture.roof_ends} ends, "
+                   f"not one of the {s.family} roofs" for h in plots
+                   if not P.wears(s.family, h.fixture.roof_form, h.fixture.look.covering, h.fixture.roof_ends))
         if not PLOT_COUNT[0] <= len(plots) <= PLOT_COUNT[1]:
             out.append(f"{s.key}: holds {len(plots)} plots, a split holds {PLOT_COUNT[0]} to {PLOT_COUNT[1]}")
         out.extend(f"{s.key}: plots {a.key} and {b.key} are both {float(a.footprint[0]):g} wide"
