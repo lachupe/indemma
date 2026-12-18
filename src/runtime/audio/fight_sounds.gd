@@ -20,6 +20,8 @@ const OTHERS_DB: float = -6.0
 const LIGHT_DB: float = -6.0
 const LIGHT_PITCH: float = 1.08
 const HEAVY_PITCH: float = 0.94
+const HEAVY_CRY_DB: float = 3.0
+const HEAVY_CRY_PITCH: float = 0.9
 const BUSY: int = 4
 const YOURS: int = 2
 const GROUPS: int = 1
@@ -102,13 +104,19 @@ func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, l
 	var involved: int = involvement(event, attacker, defender)
 	if involved == OTHERS and sounding > BUSY:
 		return null
-	var shot: ShotVoices.Shot = shot_on(SWING + SoundCatalogue.PART + EntityView.WeaponKinds.class_of_verb(TypedRead.text(event, "verb")), involved)
+	var shot: ShotVoices.Shot = shot_on(blow_event(SWING, TypedRead.text(event, "verb")), involved)
 	if shot == null:
 		return null
 	shot.span = maxf(0.0, lands - SWING_EARLY)
 	if not by_you(event, attacker):
 		shot.place = SoundPlace.point(attacker.hand_point(EntityView.RIGHT))
 	return shot
+
+static func blow_event(root: String, verb: String) -> String:
+	var kind: String = EntityView.WeaponKinds.class_of_verb(verb)
+	if kind.is_empty():
+		return root
+	return SoundCatalogue.PART.join([root, kind, EntityView.WeaponKinds.verb_root(verb)])
 
 func shot_on(event: String, involved: int) -> ShotVoices.Shot:
 	var id: String = sounds.heard_on(event)
@@ -136,21 +144,28 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 	if on_you(event, defender):
 		cry(CombatBlows.hard_blow(event))
 	else:
-		speak(MobVoices.HURT, TypedRead.text(event, "target"), defender, involvement(event, attacker, defender))
+		speak(MobVoices.HURT, TypedRead.text(event, "target"), defender, involvement(event, attacker, defender),
+			CombatBlows.hard_blow(event))
 
 func on_slain(event: Dictionary, fallen: EntityView) -> void:
 	speak(MobVoices.DEATH, TypedRead.text(event, "actor"), fallen, GROUPS)
 
-func voice_shot(moment: String, mob: String, figure: EntityView, involved: int, sounding: int) -> ShotVoices.Shot:
+func voice_shot(moment: String, mob: String, figure: EntityView, involved: int, sounding: int, heavy: bool = false) -> ShotVoices.Shot:
 	if mobs == null or (involved == OTHERS and sounding > BUSY):
 		return null
-	var shot: ShotVoices.Shot = shot_on(mobs.said(moment, mob, now()), involved)
-	if shot != null:
-		shot.place = SoundPlace.figure(figure)
+	var event: String = mobs.said(moment, mob, now(), heavy)
+	var shot: ShotVoices.Shot = shot_on(event, involved)
+	if shot == null:
+		return null
+	shot.place = SoundPlace.figure(figure)
+	if heavy and sounds.heard.get(event, "") != shot.id:
+		shot.gain_db += HEAVY_CRY_DB
+		shot.pitch = HEAVY_CRY_PITCH
+		shot.rank += 1
 	return shot
 
-func speak(moment: String, mob: String, figure: EntityView, involved: int) -> void:
-	var shot: ShotVoices.Shot = voice_shot(moment, mob, figure, involved, shots.sounding())
+func speak(moment: String, mob: String, figure: EntityView, involved: int, heavy: bool = false) -> void:
+	var shot: ShotVoices.Shot = voice_shot(moment, mob, figure, involved, shots.sounding(), heavy)
 	if shot != null and shots.play(shot):
 		mobs.spoken(mob, now())
 
@@ -184,7 +199,7 @@ func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView
 	match outcome:
 		"hit":
 			var weight: float = CombatBlows.blow_weight(event)
-			first = shot_on(HIT + SoundCatalogue.PART + EntityView.WeaponKinds.class_of_verb(TypedRead.text(event, "verb")), involved)
+			first = shot_on(blow_event(HIT, TypedRead.text(event, "verb")), involved)
 			if first != null:
 				first.gain_db += lerpf(LIGHT_DB, 0.0, weight)
 				first.pitch = lerpf(LIGHT_PITCH, HEAVY_PITCH, weight)

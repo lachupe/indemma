@@ -112,3 +112,13 @@ Implemented: diagnosis and proposed rule only; no code.
 Validation: census run on the branch's code against the baked world; 26-room count by a scratch script (same rule as closing_sides).
 Next action: coordinator picks Rule A or B; land after fix/b2-owner-rule.
 Blockers / unverified: the real picture of the three rooms is not looked at (no capture was allowed); the Rule A risk above is a prediction.
+
+## State 2026-12-17 (old-bugs batch 11)
+
+Still open on main c52e8a20d8: bake/cave_shell/rooms.py closing_sides() still skips a room whose storey the shell does not draw, and
+bake/side_pieces/frame_land.py shell_plane()/shell_rock() is still one plane over every storey. FIX.974 names this record's root ("one
+plane per frame over every storey"), and the bake reshaping coordinator chose for it on 2026-12-07 option (B), a plane per storey, on
+its own branch, sized first: that is this record's Rule A in form. So no separate fix: this lands with FIX.974 (the plane file and its
+runtime reader change, a bake). tools/cave_owner_census.py, the acceptance's census, is not on main (it lived on fix/b2-owner-rule);
+FIX.974's branch should bring a census or a rule test for "no ruined kit side faces no rock where the plane gives way".
+Pictures wanted after FIX.974's bake: 120784 from inside toward west, 119035 toward north and south, 60832 toward east and south.

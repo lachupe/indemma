@@ -26,6 +26,8 @@ height; no lid or rim may hang over a side passage's mouth.
 
 cave_shell_census on a baked world; a look at 118889 (eyes).
 
+Named checks: tests/test_cave_shell_census.py asserts that no way's mouth stands under a lid or overhang, map-wide.
+
 ## Decisions and evidence
 
 Routed to Caves by BM via the Coordinator, 2026-11-30. BM's FIX.537 fix touches the shell in the same package: check for clashes.
@@ -51,3 +53,22 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: an eye-level view standing in 118889 toward the side passage on the left: is the opening cut to the way's height with no rock lid hanging over it
 
 Pictures:
+
+## Capture
+
+Capture rooms: 118889
+Look from the south from inside the room at the side passage.
+## State 2026-12-17 (old-bugs batch 12): the rule is on main and the census is clean; an eye-level picture wanted
+
+- The rule is on main: bake/cave_shell/rooms.py walking_path() and way_leg(): a way between two adjacent shell rooms runs
+  straight from each room's middle to where it crosses the shared side, no L leg. Rule test: tests/test_cave_shell.py
+  test_a_way_between_adjacent_rooms_runs_straight_through_the_middle_of_their_shared_side.
+- The detector for a mouth hidden from its room is the census class way_uncut (bake/tools/cave_shell_census.py: the way's
+  walking line at eye height meets the shell's wall before its opening), counted map-wide.
+- The census on the shipped world of 2026-12-17 (602 frames, 3745 shell rooms): way_uncut 15 rooms map-wide. 118889
+  Expansive Cavern and 118892 Troll Home (118889's north way; the Troll Caves, storey -1) are in no way class (way_uncut,
+  exit_uncut, way_covered, frame_gap, way_out_rock); both are only in rim_step (2 steps, worst 2.91 and 2.95), which could
+  be a rock lip near the mouth.
+- Picture wanted (today's main): standing in 118889 at the eyes camera looking north toward 118892, noon; and one low orbit
+  from the south of 118889 toward the same mouth. Judge: the opening open from the floor to the way's height, no rock
+  hanging over it.

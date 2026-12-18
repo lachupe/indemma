@@ -122,7 +122,7 @@ func figure_rule() -> void:
 	check(figure.model == null or is_equal_approx(figure.model.position.y, foot_y), "held frame after frame, the body stays where it stood: %.3f" % foot_y)
 	figure.plate.frame(0.1)
 	var plate_far: float = figure.plate.global_transform.basis.get_scale().x
-	var want: float = figure.plate.correction(camera, camera.global_position.distance_to(figure.plate.global_position))
+	var want: float = figure.plate.correction(camera, figure.plate.global_position)
 	check(is_equal_approx(plate_far, want), "the plate keeps its pixels, held or not: %.3f against %.3f (near %.3f)" % [plate_far, want, plate_near])
 	# Off (the eyes, a room off the dial): true size at any zoom.
 	view(figure.global_position, 400.0, figure.global_position, 300.0, false)

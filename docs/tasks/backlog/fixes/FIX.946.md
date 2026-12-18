@@ -37,6 +37,8 @@ Depends on: the bake reshaping round-2 merge (the solve stage in regions, feat/r
 A rule test on a made map: a lifted room ends exactly its lift above its unlifted solve; neighbours move only by the
 step rule. quick_gate; the baseline list and pictures above.
 
+Named checks: a new test: test_hand_lift_after_clamps.py (to be written by the fix: a lifted room ends exactly its lift above its unlifted solve, and neighbours move only by the step rule).
+
 ## Decisions and evidence
 
 The user approved the fix, 2026-12-05 (verbatim): "Sounds good for the handlift".
@@ -50,3 +52,8 @@ Implemented: nothing
 Validation: none
 Next action: after the round-2 merge, move the hand-lift application after clamp_steps in bake/room_heights.py
 Blockers / unverified: depends on feat/r2-C
+
+## Capture
+
+Capture rooms: 118647, 118646
+Look from the south at the lifted room and its neighbour.

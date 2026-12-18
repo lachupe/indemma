@@ -3,7 +3,7 @@ refused, and the pack carries the worker card and the ticket brief.
 
     python3 -m unittest tests.test_context_pack
 """
-# guards: tools/context_pack.py .claude/agents/* docs/agents/worker-card.md
+# guards: tools/context_pack.py docs/agents/types/* .claude/agents/* docs/agents/worker-card.md
 import subprocess
 import sys
 import unittest
@@ -40,7 +40,7 @@ class Pack(unittest.TestCase):
 
     def test_board_started_claude_workers_skip_connected_services(self):
         import status_providers
-        command = status_providers.alternate_command("claude", "sonnet")
+        command, _ = status_providers.alternate_command("claude", "sonnet", "P")
         self.assertIn("--strict-mcp-config", command)
         self.assertIn("--disallowedTools=mcp__*", command)
 

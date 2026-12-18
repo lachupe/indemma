@@ -27,6 +27,8 @@ The [area definition](../../../../data/world/pandora_areas.json) owns the scope 
 - `python3 -m bake.inputs.pandora_match --all` exited 0. The output reports seven rooms at 100.0% high or medium with anchors OK. The JSON confirms seven high-confidence matches and C2 passing through the east exit to the hut.
 - `python3 -m unittest -v tests.test_ledge_trail tests.test_terrain_facts_readings tests.test_pandora_match tests.test_room_keys` passed all 41 tests. An existing terrain-facts test emitted an unclosed-file `ResourceWarning`.
 
+Named checks: tests/test_pandora_match.py asserts that the mask crosses room area labels, follows door and climb exits and excludes the entrance, on a synthetic traversal.
+
 ## Decisions and evidence
 
 All seven rooms in the [current map](../../../../data/map/rooms/008.txt) carry the area label `the Misty Mountains`. The old `stop.areas` filter only admitted rooms with an empty label. The matcher seeded the Mountain River directly from C1 and then rejected its west neighbor on the first traversal step.

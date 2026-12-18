@@ -78,10 +78,22 @@ loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `
 | 6 | FEAT.651 | Fornost_Tile.glb: shrink or retire (the user's choice) |
 | 7 | PERF.131 | The study's probes on the laptop, cold and warm |
 | 8 | FIX.1198 | Figures' rig reads off the pool's low lanes too (RigPool to KitLoad's reader) |
+| 9 | PERF.137 | Side tiles in reach of the start room built in the Loading step, a relocation's before its view shows |
+| 10 | PERF.138 | Far levels, mesh copies and nature pieces built in the Loading step on a worker (stop-gap before PERF.128, ~0.5 GB) |
+| 11 | PERF.139 | Procedural props as prefabs: one merged mesh per kind, look, variety and material; no glow, lamp or window mesh per instance |
+| 12 | PERF.140 | Timing scopes for the room build ladder's unmeasured ~3.4 s |
+| 13 | PERF.141 | A relocation holds the view until the arrival ring is built (with PERF.137; includes the cave store's first open) |
+| 14 | PERF.142 | Ring-0 land tiles from the bake; zone map in the Loading step (minimap ticket: see its own row) |
+| 15 | PERF.143 | Share materials: 678 made in code against 79 shared kinds |
+| 16 | FIX.1225 | Two model files with a space in the name never load, their stand-in stays |
 
 1 and 2 are built together first (one branch). 5 gives the measurement 1 and 2 are judged by; until it lands the
 study's `walls.gd` measures. 3 removes the main-thread work and makes "a read, not a rebuild" true for models. 4 does
 the same for rooms. 7 replaces the laptop estimates.
+
+Rows 10-16 come from the runtime-built study of 2026-12-17 (indemma-knowledge `studies/loading-1216/runtime-built.md`; the
+user: "File all as tickets, go one by one, though start with the minimap!"); the minimap ticket is filed separately and
+goes first, then PERF.137 (row 9), then these in order. The study also updates PERF.36 and PERF.129 with its numbers.
 
 ## Related tickets
 

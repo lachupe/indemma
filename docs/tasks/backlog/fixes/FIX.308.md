@@ -6,9 +6,6 @@ priority: "P1"
 area: "presentation/icons"
 legacy_id: "FIX.308"
 owner: "unassigned"
-stage: "fixing"
-branch: "feat/icons-rivendell-minhiriath-1130"
-stage_note: "steps 1-3 in data, waits for the package bake and pictures"
 ---
 
 # FIX.308 — City icons stand on a bulky plinth strip and carry their own hill (Bree; Fornost likely)
