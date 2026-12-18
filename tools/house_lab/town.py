@@ -19,7 +19,7 @@ WIDE_WIDTH = P.q(16)
 CROSS_WIDTH = P.q(8)
 SQUARE_SIDE = P.q(48)
 NARROW_WIDTH = P.LEVEL / 2
-STREET_EDGE_ALLOWANCE = P.q("1.0")
+REACH_STEP = P.q("0.25")
 HEADINGS = (0, 90, 180, 270)
 ROOF_ROLES = ("roof_plane", "gable", "ridge")
 TOUCH = plan.TOUCH
@@ -51,7 +51,7 @@ class House:
     size_class: str
     fixture: plan.Fixture | None
     design: str = ""
-    allow: Fraction = STREET_EDGE_ALLOWANCE
+    allow: Fraction | None = None
     scale: Fraction = P.q(1)
     rows: tuple[str, ...] = ()
     hidden: tuple[str, ...] = ()
@@ -446,7 +446,7 @@ def _fornost() -> plan.Fixture:
 
 def _harry() -> plan.Fixture:
     return _row_house("harry", "Harry's Manor: the roof slopes only northwards, a tall front to the road", 16, 2, "south",
-                      roof_form="mono", roof_high="south")
+                      roof_form="mono", roof_high="south", ridge="along")
 
 
 def _tharbad() -> plan.Fixture:
@@ -817,17 +817,32 @@ def street_side(h: House, street: Street) -> str | None:
                  and abs(_gap(h.extent(), s, street.rect())) <= TOUCH), None)
 
 
-def reach(h: House, houses: list[House], streets: dict[str, Street], abut: tuple[str, ...]) -> tuple[tuple[str, Fraction], ...]:
+def street_width(street: Street) -> Fraction:
+    return min(street.x1 - street.x0, street.z1 - street.z0)
+
+
+def allowance(h: House, street: Street) -> Fraction:
+    half = street_width(street) / 2 // REACH_STEP * REACH_STEP
+    return half if h.allow is None else min(h.allow, half)
+
+
+def street_front(h: House, streets: dict[str, Street], abut: tuple[str, ...]) -> str:
     front = street_side(h, streets[h.street]) if h.street in streets else None
-    if front is None or front in abut:
+    return "" if front is None or front in abut else front
+
+
+def reach(h: House, houses: list[House], streets: dict[str, Street], abut: tuple[str, ...]) -> tuple[tuple[str, Fraction], ...]:
+    front = street_front(h, streets, abut)
+    if not front:
         return ()
-    out = [(front, h.allow)]
+    allow = allowance(h, streets[h.street])
+    out = [(front, allow)]
     back = OPPOSITE[front]
     if back in abut:
         return tuple(out)
     gaps = [g / 2 for o in houses if o is not h for g in [_gap(h.extent(), back, o.extent())] if g is not None]
     gaps += [g for s in streets.values() if s.key != h.street for g in [_gap(h.extent(), back, s.rect())] if g is not None]
-    room = min([h.allow] + [Fraction(g).limit_denominator(4) // P.q("0.25") * P.q("0.25") for g in gaps])
+    room = min([allow] + [Fraction(g).limit_denominator(4) // REACH_STEP * REACH_STEP for g in gaps])
     if room > 0:
         out.append((back, room))
     return tuple(sorted(out))
@@ -839,11 +854,12 @@ def _abut(houses: list[House], streets: tuple[Street, ...]) -> list[House]:
     for h in houses:
         sides = tuple(sorted({s for o in houses if o is not h for s in touching(h, o)}))
         reaches = reach(h, houses, by_key, sides) if h.plain is not None else ()
-        if h.plain is None or (sides, reaches) == (h.plain.abut, h.plain.reach):
+        front = street_front(h, by_key, sides) if h.plain is not None else ""
+        if h.plain is None or (sides, reaches, front) == (h.plain.abut, h.plain.reach, h.plain.street):
             out.append(h)
             continue
         touched = stretches(h, houses)
-        plain = replace(h.plain, abut=sides, reach=reaches)
+        plain = replace(h.plain, abut=sides, reach=reaches, street=front)
         moves = []
         for o in h.plain.openings:
             if o.kind == "window" and walled(h, plain, o, touched):
@@ -887,7 +903,7 @@ def build_town() -> Town:
         _house("h6", _h6(), "wide", "playable", "third", "big",
                rows=("D1", "D2", "Q2", "FIX.1192", "E4", "F4")),
         Gap("ruin", q(6)),
-        _house("h7", _pony(), "wide", "playable", "none", "big", allow=q(5), rows=("C5", "F2", "F3", "A4")),
+        _house("h7", _pony(), "wide", "playable", "none", "big", rows=("C5", "F2", "F3", "A4")),
     ], wide, 4)
 
     square_row, square_front = _lay("square", [
@@ -1075,8 +1091,9 @@ def street_faults(town: Town, cache: dict[str, list[dict]]) -> list[str]:
                 if ox <= 1e-6 or oz <= 1e-6:
                     continue
                 depth = min(ox, oz) if s.kind == "square" else (oz if sx1 - sx0 > sz1 - sz0 else ox)
-                if depth > float(h.allow) + TOUCH:
-                    out.append(f"{h.key} {p['key']} reaches {depth:.2f} into {s.key} (allowed {float(h.allow):g})")
+                allow = float(allowance(h, s))
+                if depth > allow + TOUCH:
+                    out.append(f"{h.key} {p['key']} reaches {depth:.2f} into {s.key} (allowed {allow:g})")
         for prop in town.props:
             for p in cache[h.key]:
                 bx = _flat(p["box"])

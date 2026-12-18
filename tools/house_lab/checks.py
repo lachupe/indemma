@@ -8,6 +8,7 @@ from tools.house_lab import far as far_mod
 from tools.house_lab import parts as P
 from tools.house_lab import plan as plan_mod
 from tools.house_lab.wall_fit import coverage_faults
+from tools.house_lab.roof import Frame
 
 JOINT_TOLERANCE = 0.001
 GRID = plan_mod.GRID
@@ -1559,7 +1560,17 @@ def roof_form_faults(doc: dict) -> list[str]:
 
 def roof_faults(doc: dict) -> list[str]:
     return (roof_cover_faults(doc) + seam_faults(doc) + valley_faults(doc) + seat_faults(doc) + clash_faults(doc)
-            + roof_form_faults(doc))
+            + roof_form_faults(doc) + ridge_faults(doc))
+
+
+def ridge_faults(doc: dict) -> list[str]:
+    words, street = doc["ridge"]["words"], doc["ridge"]["street"]
+    if not words or not street:
+        return []
+    ends = Frame(doc["roof"]["axis"]).side(street)[0] == "u"
+    if ends != (words == "across"):
+        return [f"the ridge should run {words} the {street} street, but the street side is a roof {'end' if ends else 'eave'}"]
+    return []
 
 
 def seam_faults(doc: dict) -> list[str]:

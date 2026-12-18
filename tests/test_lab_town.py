@@ -806,13 +806,15 @@ class Roofs(unittest.TestCase):
         self.assertTrue(eaves)
         for p in eaves:
             self.assertAlmostEqual(p["source"]["pitch_deg"], roofing.pitch, places=3)
-        ridge = doc["roof"]["fields"][0]["ridge"]
-        half = float(house.size[1]) / 2
+        across = doc["roof"]["axis"] == "x"
+        fields = {(f["range"], f["side"]): f for f in doc["roof"]["fields"]}
         reach = []
         for p in eaves:
+            f = fields[(p["source"]["range"], p["source"]["side"])]
             o, size, pitch = p["local"]["origin"], p["size"], math.radians(p["pitch"])
-            reach.append(abs(o[2] - ridge) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch))
-        self.assertAlmostEqual(max(reach) - half, float(roofing.eave), places=3)
+            out = abs(o[2 if across else 0] - f["ridge"]) + size[2] / 2 * math.cos(pitch) + size[1] / 2 * math.sin(pitch)
+            reach.append(out - abs(f["edge_at"] - f["ridge"]))
+        self.assertAlmostEqual(max(reach), float(roofing.eave), places=3)
 
 
 class CellarJoint(unittest.TestCase):
@@ -1798,8 +1800,9 @@ class Jetties(unittest.TestCase):
             past = checks.reach_past(doc)
             for side, allow in f.reach:
                 self.assertLessEqual(past[side], float(allow) + plan.TOUCH, (h.key, side))
+            flat = checks.reach_past(plan.build(replace(f, jetty=()), 0))
             for side in set(plan.SIDES) - sides:
-                self.assertLessEqual(past[side], max(past[s] for s in sides) if side not in f.abut else plan.TOUCH, (h.key, side))
+                self.assertLessEqual(past[side], flat[side] + plan.TOUCH if side not in f.abut else plan.TOUCH, (h.key, side))
             self.assertEqual(checks.jetty_faults(doc), [], h.key)
 
     def test_a_jettied_storey_stands_out_by_the_family_size_on_its_reach_sides_only(self):
@@ -1834,7 +1837,9 @@ class Jetties(unittest.TestCase):
         base = self.by_key["mages"].plain
         for seed in range(6):
             f = vary.vary(base, vary.Variation(seed=seed, amount=1.0))
-            self.assertIn(f.jetty, ((), ("none",), ("small",)), seed)
+            past = checks.reach_past(plan.build(f, 0))
+            for side, allow in f.reach:
+                self.assertLessEqual(past[side], float(allow) + plan.TOUCH, (seed, side))
         self.assertEqual(vary.vary(base, vary.Variation()).jetty, ())
 
     def test_a_jetty_piece_over_a_door_swing_is_refused(self):
@@ -2315,3 +2320,69 @@ class TimberFronts(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+
+
+class RidgeWords(unittest.TestCase):
+    def test_every_house_with_ridge_words_turns_its_gable_ends_by_them(self):
+        for key, f in town.fixtures().items():
+            if not f.ridge:
+                continue
+            doc = plan.build(f, 0)
+            ends = doc["roof"]["axis"] == ("z" if f.street in ("north", "south") else "x")
+            self.assertEqual(ends, f.ridge == "across", key)
+            self.assertEqual(checks.ridge_faults(doc), [], key)
+
+    def test_a_roof_turned_against_its_words_is_a_fault(self):
+        for key, f in town.fixtures().items():
+            if not f.ridge:
+                continue
+            doc = plan.build(f, 0)
+            doc["roof"]["axis"] = "x" if doc["roof"]["axis"] == "z" else "z"
+            self.assertTrue(checks.ridge_faults(doc), key)
+
+    def test_an_unknown_ridge_word_does_not_build(self):
+        f = replace(town.fixtures()["h6"], ridge="diagonal")
+        self.assertIn("ridge_word_unknown", [d["code"] for d in plan.build(f, 0)["diagnostics"]])
+
+    def test_a_named_ridge_turns_the_roof_and_a_drawn_one_is_kept_by_the_words(self):
+        base = replace(town.fixtures()["h3"], ridge="")
+        for word in plan.RIDGE_WORDS:
+            f = vary.vary(base, vary.Variation(seed=1, ridge=word))
+            self.assertEqual(f.ridge, word)
+            self.assertEqual(checks.ridge_faults(plan.build(f, 0)), [])
+        for seed in range(4):
+            self.assertEqual(vary.vary(town.fixtures()["harry"], vary.Variation(seed=seed, amount=1.0)).ridge, "along")
+
+    def test_a_house_without_a_street_keeps_its_roof(self):
+        f = town.fixtures()["khuzur"]
+        self.assertEqual(plan.ridge_axis(replace(f, ridge="across")), f.roof)
+
+
+class StreetAllowance(unittest.TestCase):
+    def test_every_front_may_reach_half_its_street_in_whole_steps(self):
+        t = town.build_town()
+        streets = {s.key: s for s in t.streets}
+        for h in t.houses:
+            if h.street not in streets:
+                continue
+            a = town.allowance(h, streets[h.street])
+            self.assertLessEqual(2 * a, town.street_width(streets[h.street]), h.key)
+            self.assertEqual(a % town.REACH_STEP, 0, h.key)
+
+    def test_a_wider_street_lets_a_front_reach_further(self):
+        t = town.build_town()
+        s = min(t.streets, key=town.street_width)
+        h = next(h for h in t.houses if h.street == s.key)
+        wide = replace(s, z1=s.z1 + 4 * town.REACH_STEP, x1=s.x1 + 4 * town.REACH_STEP)
+        self.assertGreater(town.allowance(replace(h, allow=None), wide), town.allowance(replace(h, allow=None), s))
+
+
+class CellarJetty(unittest.TestCase):
+    def test_a_cellar_takes_no_jetty_step(self):
+        for key, f in town.fixtures().items():
+            if not f.jetty or not any(r.storey < 0 for r in f.rooms):
+                continue
+            rooms = {r.key: r for r in f.rooms}
+            for r in plan.jettied(f):
+                if r.storey <= 0:
+                    self.assertEqual(r, rooms[r.key], (key, r.key))

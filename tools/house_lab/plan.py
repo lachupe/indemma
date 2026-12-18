@@ -97,6 +97,8 @@ class Fixture:
     moved: tuple[tuple[str, str, str, str, str], ...] = ()
     jetty: tuple[str, ...] = ()
     reach: tuple[tuple[str, Fraction], ...] = ()
+    ridge: str = ""
+    street: str = ""
 
 
 SIDES = ("north", "south", "east", "west")
@@ -129,14 +131,14 @@ def jetty_wrong(fixture: Fixture) -> list[Diagnostic]:
     return out
 
 
-def jetty_steps(fixture: Fixture) -> list[Fraction]:
+def jetty_steps(fixture: Fixture) -> dict[int, Fraction]:
     if jetty_wrong(fixture) or not fixture.jetty:
-        return []
+        return {}
     m = P.MEASURES[fixture.family]
-    out, total = [P.q(0)], P.q(0)
-    for word in fixture.jetty:
+    out, total = {}, P.q(0)
+    for storey, word in enumerate(fixture.jetty, 1):
         total += P.jetty_size(m, word)
-        out.append(total)
+        out[storey] = total
     return out
 
 
@@ -148,7 +150,7 @@ def jettied(fixture: Fixture) -> tuple[Room, ...]:
     sides = {side for side, _ in fixture.reach}
     out = []
     for r in fixture.rooms:
-        o = steps[r.storey]
+        o = steps.get(r.storey, P.q(0))
         out.append(replace(r, x0=r.x0 - o if "west" in sides and r.x0 == 0 else r.x0,
                            x1=r.x1 + o if "east" in sides and r.x1 == w else r.x1,
                            z0=r.z0 - o if "north" in sides and r.z0 == 0 else r.z0,
@@ -1706,6 +1708,20 @@ def plan_faults(doc: dict) -> list[dict]:
 
 
 HIGH_SIDES = {"x": {"north": -1, "south": 1}, "z": {"west": -1, "east": 1}}
+RIDGE_WORDS = ("across", "along")
+
+
+def ridge_axis(fixture: Fixture) -> str:
+    if not fixture.roof or fixture.roof == BATTLEMENTS or not fixture.ridge or not fixture.street:
+        return fixture.roof
+    return "z" if (fixture.street in ("north", "south")) == (fixture.ridge == "across") else "x"
+
+
+def ridge_wrong(fixture: Fixture) -> list[Diagnostic]:
+    if not fixture.ridge or fixture.ridge in RIDGE_WORDS:
+        return []
+    return [Diagnostic("ridge_word_unknown", "roof", P.q(0), P.q(0), "roof",
+                       f"the ridge runs {fixture.ridge}; a ridge runs {' or '.join(RIDGE_WORDS)} the street")]
 
 
 @dataclass(frozen=True)
@@ -1736,7 +1752,8 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
     span = P.pitch_range(form, look.covering)
     pitch = look.pitch if look.pitch is not None else default_pitch(form, covering, span)
     eave = look.eave if look.eave is not None else covering.eave_default
-    high = HIGH_SIDES.get(fixture.roof, {}).get(fixture.roof_high, 0)
+    axis = ridge_axis(fixture)
+    high = HIGH_SIDES.get(axis, {}).get(fixture.roof_high, 0)
     wrong = []
     if not fixture.roof or fixture.roof == BATTLEMENTS:
         return RoofLook(form, covering, pitch, eave, high, span), wrong
@@ -1753,8 +1770,8 @@ def roof_look(fixture: Fixture) -> tuple[RoofLook, list[Diagnostic]]:
                                 f"not {float(eave):g}"))
     if (form == "mono") != bool(fixture.roof_high) or (fixture.roof_high and not high):
         wrong.append(Diagnostic("mono_without_its_high_side", "roof", P.q(0), P.q(0), "roof",
-                                f"a {form} roof along {fixture.roof} names the high side {fixture.roof_high or 'nowhere'}; "
-                                f"a one-sided roof names one of {', '.join(HIGH_SIDES.get(fixture.roof, {}))}"))
+                                f"a {form} roof along {axis} names the high side {fixture.roof_high or 'nowhere'}; "
+                                f"a one-sided roof names one of {', '.join(HIGH_SIDES.get(axis, {}))}"))
     return RoofLook(form, covering, pitch, eave, high or -1, span), wrong
 
 
@@ -1779,7 +1796,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                                     f"({float(P.LEVEL):g}); give the house a storey below"))
     fits = _fits(lines, fixture.family)
     roofing, roof_wrong = roof_look(fixture)
-    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture)
+    wrong = wrong + hall_wrong(rooms, list(fixture.shared)) + drop_wrong(rooms, lines, fixture.stairs) + battlement_wrong(fixture, rooms, table) + roof_wrong + stranded_wrong(fixture) + jetty_wrong(fixture) + ridge_wrong(fixture)
     if fixture.roof and fixture.roof != BATTLEMENTS:
         wrong += [Diagnostic("tall_room_under_a_roof", r.key, r.x0, r.x1, "hall", f"{r.key} is {r.levels} storeys tall under a "
                              "roof the roof builder does not raise") for r in rooms if r.levels > 1]
@@ -1835,7 +1852,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         else:
             _floor_strip(b)
         if fixture.roof and fixture.roof != BATTLEMENTS and rooms:
-            roof = RoofBuilder(b, [r for r in rooms], fixture.roof, fixture.roof_span, fixture.chimney, roofing.form,
+            roof = RoofBuilder(b, [r for r in rooms], ridge_axis(fixture), fixture.roof_span, fixture.chimney, roofing.form,
                                roofing.high, roofing.pitch, roofing.eave, roofing.covering)
             roof.build()
             diagnostics.extend(d.row() for d in roof.wrong)
@@ -1854,6 +1871,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "decorative": r.decorative, "hall": r.hall, "levels": r.levels, "top": r.key in tops,
                    "columns": r.columns, "vault": r.vault, "drop": float(r.drop), "floor": b.floor(r.key)} for r in rooms],
         "holes": [[float(v) for v in h] for h in fixture.holes],
+        "ridge": {"words": fixture.ridge, "street": fixture.street},
         "jetty": {"words": list(fixture.jetty), "reach": {side: float(v) for side, v in fixture.reach},
                   "plot": [float(fixture.size[0]), float(fixture.size[1])],
                   "overhangs": [{"room": r.key, "side": side, "line": float(line), "depth": float(depth), "span": [float(a), float(c)]}

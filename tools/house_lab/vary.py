@@ -11,6 +11,7 @@ from tools.house_lab import parts as P
 from tools.house_lab import plan
 
 TINT_SWING, SHIFT_SWING, CHIMNEY_SWING = 0.15, 1.5, 2.0
+ACROSS_SHARE = 0.7
 STEP = Fraction(1, 4)
 SHIFTED = ("window", "door")
 
@@ -24,6 +25,7 @@ class Variation:
     tint: float | None = None
     shifts: tuple[tuple[str, Fraction], ...] = ()
     chimney: Fraction | None = None
+    ridge: str | None = None
 
 
 def _swing(rng: random.Random, width: float, amount: float, step: Fraction = STEP) -> Fraction:
@@ -92,7 +94,23 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
             out = trial
         elif shift and v.chimney is not None:
             raise ValueError(f"{fixture.key}: the chimney cannot move by {shift}")
-    return _jetty(rng, out, v)
+    return _jetty(rng, _ridge(rng, out, v), v)
+
+
+def _ridge(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.ridge or not fixture.street or not fixture.roof or fixture.roof == plan.BATTLEMENTS:
+        return fixture
+    if v.ridge is None and not v.amount:
+        return fixture
+    across = rng.random() < ACROSS_SHARE
+    drawn = v.ridge or plan.RIDGE_WORDS[0 if across else 1]
+    for word in (drawn,) if v.ridge else dict.fromkeys((drawn,) + plan.RIDGE_WORDS):
+        trial = replace(fixture, ridge=word)
+        if _builds(trial):
+            return trial
+    if v.ridge:
+        raise ValueError(f"{fixture.key}: the ridge cannot run {v.ridge} the street")
+    return fixture
 
 
 def _jetty(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
