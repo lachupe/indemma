@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from dataclasses import dataclass, replace
@@ -60,9 +61,10 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
     eave = v.eave if v.eave is not None else roofing.eave + _within(rng, float(roofing.eave - e0), float(e1 - roofing.eave),
                                                                      v.amount, Fraction(1, 20))
     tint = v.tint if v.tint is not None else round(rng.uniform(-1.0, 1.0) * TINT_SWING * v.amount, 3)
-    out = replace(fixture, look=plan.Look(pitch, eave, tint, fixture.look.covering))
-    if not _builds(out):
-        raise ValueError(f"{fixture.key}: the look {out.look} does not build")
+    looks = [plan.Look(pitch, e, tint, fixture.look.covering) for e in dict.fromkeys((eave, roofing.eave if v.eave is None else eave))]
+    out = next((t for t in (replace(fixture, look=k) for k in looks) if _builds(t)), None)
+    if out is None:
+        raise ValueError(f"{fixture.key}: the look {looks[0]} does not build")
     asked = dict(v.shifts)
     unknown = set(asked) - {o.source for o in out.openings if o.kind in SHIFTED}
     if unknown:
@@ -90,4 +92,21 @@ def vary(fixture: plan.Fixture, v: Variation) -> plan.Fixture:
             out = trial
         elif shift and v.chimney is not None:
             raise ValueError(f"{fixture.key}: the chimney cannot move by {shift}")
-    return out
+    return _jetty(rng, out, v)
+
+
+def _jetty(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:
+    if fixture.jetty:
+        if not _builds(fixture):
+            raise ValueError(f"{fixture.key}: the jetty {', '.join(fixture.jetty)} does not build")
+        return fixture
+    upper = max([r.storey for r in fixture.rooms] or [0])
+    if not fixture.reach or not upper or P.MEASURES[fixture.family].jetty is None or not v.amount:
+        return fixture
+    drawn = [rng.randrange(len(P.JETTY_WORDS)) for _ in range(upper)]
+    trials = sorted(itertools.product(*(range(d, -1, -1) for d in drawn)), key=lambda t: (-sum(t), t))
+    for t in trials:
+        trial = replace(fixture, jetty=tuple(P.JETTY_WORDS[i] for i in t))
+        if not any(t) or _builds(trial):
+            return trial
+    return fixture

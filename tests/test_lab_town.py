@@ -150,7 +150,7 @@ class LabTown(unittest.TestCase):
         sides = tuple(s for s in ("east", "north", "south", "west")
                       if not any(o.kind != "window" and o.side == s and town.on_side(h.plain, o) for o in h.plain.openings))
         openings = tuple(o for o in h.plain.openings if o.side not in sides or not town.on_side(h.plain, o))
-        plain = replace(h.plain, abut=sides, openings=openings)
+        plain = replace(h.plain, abut=sides, openings=openings, reach=tuple(r for r in h.plain.reach if r[0] not in sides))
         closed = replace(h, plain=plain, fixture=vary.vary(plain, h.variation))
         x0, z0, x1, z1 = closed.extent()
         full = {"east": (z0, z1), "west": (z0, z1), "north": (x0, x1), "south": (x0, x1)}
@@ -318,14 +318,14 @@ class LabTown(unittest.TestCase):
         lone = replace(h, at=(P.q(1000), P.q(1000)), plain=town._h16(), fixture=town._h16())
         around = [replace(lone, key=f"n{i}", at=(lone.at[0] + P.q(dx), lone.at[1] + P.q(dz)))
                   for i, (dx, dz) in enumerate(((w, 0), (-w, 0), (0, d), (0, -d)))]
-        out = town._abut([lone] + around)[0]
+        out = town._abut([lone] + around, ())[0]
         self.assertTrue(any(m[0] == "window:side" and not m[3] for m in out.plain.moved), out.plain.moved)
         codes = [d["code"] for d in town.built(out)["diagnostics"]]
         self.assertIn("window_without_front", codes)
         self.assertTrue(any("window_without_front" in r for rows in town.house_faults(out).values() for r in rows))
 
     def _raw(self):
-        with unittest.mock.patch.object(town, "_abut", lambda houses: list(houses)):
+        with unittest.mock.patch.object(town, "_abut", lambda houses, streets: list(houses)):
             return [h for h in town.build_town().houses if h.plain is not None and h.fixture is not None]
 
     def _walled_on(self, h: town.House, side: str, **lone) -> list[town.House]:
@@ -333,7 +333,7 @@ class LabTown(unittest.TestCase):
         alone = replace(h, at=(P.q(1000), P.q(1000)), **lone)
         dx, dz = {"east": (w, 0), "west": (-w, 0), "south": (0, d), "north": (0, -d)}[side]
         wall = replace(alone, key="wall", at=(alone.at[0] + dx, alone.at[1] + dz), plain=None, fixture=None)
-        return town._abut([alone, wall])
+        return town._abut([alone, wall], ())
 
     def _unstacked(self, h: town.House, touched) -> list[tuple]:
         out = []
@@ -721,7 +721,7 @@ class Climbs(unittest.TestCase):
         self.assertTrue(any("risers" in f for f in checks.climb_faults(doc)))
 
     def test_a_climb_through_a_wall_is_refused(self):
-        astray = replace(self.fixtures["h2"], climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
+        astray = replace(self.fixtures["h2"], jetty=(), climbs=(C.Climb("stair", "h2", "h2-up", (P.q(2), P.q(12)), 90),))
         self.assertTrue(any("outside h2" in f for f in checks.climb_faults(plan.build(astray, 0))))
 
     def test_a_missing_floor_piece_leaves_a_hole_to_walk_into(self):
@@ -1775,6 +1775,89 @@ class Irregular(unittest.TestCase):
             with self.assertRaises(ValueError):
                 vary.vary(base if asked.chimney is None else replace(base, chimney=None), asked)
 
+
+
+class Jetties(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.town = town.build_town()
+        cls.by_key = {h.key: h for h in cls.town.houses}
+        cls.mages = replace(cls.by_key["mages"].plain, jetty=("small",))
+
+    def codes(self, fixture):
+        return {d["code"] for d in plan.build(fixture, 0)["diagnostics"]}
+
+    def test_some_house_steps_out_and_every_step_keeps_to_its_free_sides(self):
+        stepped = [h for h in self.town.houses if h.fixture and any(w != "none" for w in h.fixture.jetty)]
+        self.assertTrue(stepped)
+        for h in stepped:
+            f = h.fixture
+            sides = {side for side, _ in f.reach}
+            self.assertFalse(sides & set(f.abut), h.key)
+            doc = plan.build(f, 0)
+            past = checks.reach_past(doc)
+            for side, allow in f.reach:
+                self.assertLessEqual(past[side], float(allow) + plan.TOUCH, (h.key, side))
+            for side in set(plan.SIDES) - sides:
+                self.assertLessEqual(past[side], max(past[s] for s in sides) if side not in f.abut else plan.TOUCH, (h.key, side))
+            self.assertEqual(checks.jetty_faults(doc), [], h.key)
+
+    def test_a_jettied_storey_stands_out_by_the_family_size_on_its_reach_sides_only(self):
+        f = self.mages
+        size = P.jetty_size(P.MEASURES[f.family], "small")
+        plot = {r.key: r for r in f.rooms}
+        for r in plan.jettied(f):
+            p = plot[r.key]
+            grow = size if r.storey else 0
+            self.assertEqual((p.z0 - r.z0, r.z1 - p.z1), (grow if p.z0 == 0 else 0, grow if p.z1 == f.size[1] else 0), r.key)
+            self.assertEqual((r.x0, r.x1), (p.x0, p.x1), r.key)
+
+    def test_a_jetty_builds_and_passes_every_check(self):
+        self.assertEqual(checks.run_all(self.mages, headings=(0, 90)), {})
+
+    def test_wrong_jetty_words_are_refused(self):
+        f = self.mages
+        self.assertIn("jetty_unknown", self.codes(replace(f, jetty=("huge",))))
+        self.assertIn("jetty_storeys", self.codes(replace(f, jetty=("small", "small"))))
+        self.assertIn("jetty_without_reach", self.codes(replace(f, reach=())))
+        self.assertIn("reach_side", self.codes(replace(f, reach=f.reach + (("east", P.q(1)),))))
+        self.assertIn("jetty_family", self.codes(replace(f, family="dwarven")))
+
+    def test_a_jetty_past_the_street_allowance_is_refused(self):
+        tight = replace(self.mages, reach=tuple((side, P.q("0.25")) for side, _ in self.mages.reach))
+        self.assertIn("past_reach", self.codes(tight))
+        with self.assertRaises(ValueError):
+            vary.vary(tight, vary.Variation(amount=1.0))
+
+    def test_the_rooms_words_fix_the_jetty_and_the_draw_respects_the_allowance(self):
+        self.assertEqual(vary.vary(self.mages, vary.Variation(seed=3, amount=1.0)).jetty, ("small",))
+        base = self.by_key["mages"].plain
+        for seed in range(6):
+            f = vary.vary(base, vary.Variation(seed=seed, amount=1.0))
+            self.assertIn(f.jetty, ((), ("none",), ("small",)), seed)
+        self.assertEqual(vary.vary(base, vary.Variation()).jetty, ())
+
+    def test_a_jetty_piece_over_a_door_swing_is_refused(self):
+        doc = plan.build(self.mages, 0)
+        bracket = next(p for p in doc["placements"] if p["part"] == "jetty_bracket")
+        swing = next(p for p in doc["placements"] if p["source"].get("rule") == "door swing")
+        doc["placements"].append(dict(bracket, key="moved/bracket", origin=[swing["origin"][0], bracket["origin"][1], swing["origin"][2]]))
+        self.assertTrue(any("reaches over" in f for f in checks.jetty_faults(doc)))
+
+    def test_a_jetty_without_joists_or_brackets_is_refused(self):
+        doc = plan.build(self.mages, 0)
+        bare = dict(doc, placements=[p for p in doc["placements"] if p["part"] != "jetty_bracket"])
+        self.assertTrue(any("no bracket" in f for f in checks.jetty_faults(bare)))
+        thin = dict(doc, placements=[p for p in doc["placements"] if not (p["part"] == "joist_end" and p["key"].endswith(tuple(f"joist{i}" for i in range(2, 12))))])
+        self.assertTrue(any("without a joist" in f for f in checks.jetty_faults(thin)))
+        none = dict(doc, placements=[p for p in doc["placements"] if p["part"] != "joist_end"])
+        self.assertTrue(any("no joists" in f for f in checks.jetty_faults(none)))
+
+    def test_a_jetty_into_a_tighter_street_is_refused(self):
+        h = self.by_key["mages"]
+        tight = replace(self.town, houses=tuple(replace(x, fixture=self.mages, allow=P.q(0)) if x.key == "mages" else x
+                                                for x in self.town.houses))
+        self.assertTrue(any(r.startswith("mages") for r in town.town_faults(tight)["streets"]), h.key)
 
 
 class RoofFormsAndFoundations(unittest.TestCase):

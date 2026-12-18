@@ -12,6 +12,74 @@ from tools.house_lab.wall_fit import coverage_faults
 JOINT_TOLERANCE = 0.001
 GRID = plan_mod.GRID
 SOLID_ROLES = ("exterior", "interior", "frame", "solid", "furnishing")
+OPEN_ROLES = ("clear", "reserve", "anchor")
+LOW_PIECE = 0.25
+
+
+def reaching(role: str, top: float) -> bool:
+    return role not in OPEN_ROLES and top >= LOW_PIECE
+
+
+def extents(placement: dict) -> tuple[float, float, float, float, float, float]:
+    sx, sy, sz = placement["size"]
+    yaw = math.radians(placement["yaw"])
+    pitch = math.radians(placement["pitch"])
+    cp, sp = abs(math.cos(pitch)), abs(math.sin(pitch))
+    rz, ry = sz * cp + sy * sp, sz * sp + sy * cp
+    hx = abs(math.cos(yaw)) * sx / 2 + abs(math.sin(yaw)) * rz / 2
+    hz = abs(math.sin(yaw)) * sx / 2 + abs(math.cos(yaw)) * rz / 2
+    hy = ry / 2
+    o = placement["origin"]
+    return o[0] - hx, o[1] - hy, o[2] - hz, o[0] + hx, o[1] + hy, o[2] + hz
+
+
+def reach_past(doc: dict) -> dict[str, float]:
+    w, d = doc["jetty"]["plot"]
+    out = {"north": 0.0, "south": 0.0, "west": 0.0, "east": 0.0}
+    for p in doc["placements"]:
+        e = extents(dict(p, origin=p["local"]["origin"], yaw=p["local"]["yaw"]))
+        if not reaching(p["role"], e[4]):
+            continue
+        out["west"], out["east"] = max(out["west"], -e[0]), max(out["east"], e[3] - w)
+        out["north"], out["south"] = max(out["north"], -e[2]), max(out["south"], e[5] - d)
+    return out
+
+
+JETTY_KINDS = ("joist_end", "jetty_bracket")
+KEPT_CLEAR = ("door swing", "clear approach")
+
+
+def jetty_faults(doc: dict) -> list[str]:
+    out = []
+    m = P.MEASURES[doc["inputs"]["family"]]
+    spacing = float(m.joist[0])
+    pieces = [p for p in doc["placements"] if p["part"] in JETTY_KINDS]
+    keep = [p for p in doc["placements"] if p["role"] == "reserve" and p["source"].get("rule") in KEPT_CLEAR]
+    for p in pieces:
+        e = extents(p)
+        for r in keep:
+            k = extents(r)
+            if min(e[3], k[3]) - max(e[0], k[0]) > plan_mod.TOUCH and min(e[5], k[5]) - max(e[2], k[2]) > plan_mod.TOUCH:
+                out.append(f"{p['key']} reaches over {r['key']} ({r['source']['rule']})")
+                break
+    for o in doc["jetty"]["overhangs"]:
+        mine = [p for p in pieces if p["source"].get("room") == o["room"] and p["source"].get("side") == o["side"]]
+        joists = [p for p in mine if p["part"] == "joist_end"]
+        if not joists:
+            out.append(f"{o['room']} steps out {o['depth']:g} on {o['side']} with no joists under it")
+            continue
+        along = 0 if o["side"] in ("north", "south") else 2
+        local = sorted(p["local"]["origin"][along] for p in joists)
+        a, c = o["span"]
+        gaps = [y - x for x, y in zip([a] + local, local + [c])]
+        door = max([0.0] + [d["span"][1] - d["span"][0] + 2 * float(m.bracket[1]) for d in doc["doors"] if d["exterior"]])
+        if max(gaps) > 2 * spacing + door + plan_mod.TOUCH:
+            out.append(f"{o['room']} {o['side']} jetty leaves {max(gaps):.2f} without a joist")
+        if not any(p["part"] == "jetty_bracket" for p in mine):
+            out.append(f"{o['room']} {o['side']} jetty stands on no bracket")
+    return out
+
+
 KEPT_ROLES = SOLID_ROLES + ("clear", "reserve")
 
 
@@ -1229,6 +1297,8 @@ def run_all(fixture, headings=(0, 90, 180, 270)) -> dict[str, list[str]]:
         if doc["roof"] is not None:
             found_all.append(("roof", roof_faults(doc)))
         found_all.append(("footing", footing_faults(doc)))
+        if doc["jetty"]["overhangs"]:
+            found_all.append(("jetty", jetty_faults(doc)))
         if doc["rooms"]:
             found_all.append(("far", far_mod.far_faults(far_mod.far_of(fixture, doc))))
         if doc["inputs"]["setting"] == "rock":
@@ -1331,18 +1401,18 @@ def roof_cover_faults(doc: dict, step: float = 1.0) -> list[str]:
     roof = doc["roof"]
     fields = roof["fields"]
     rooms = doc["rooms"]
-    top = {}
+    points = set()
     for r in rooms:
         x0, z0, x1, z1 = r["rect"]
         i = 0
         while x0 + (i + 0.5) * step < x1:
             j = 0
             while z0 + (j + 0.5) * step < z1:
-                key = (round(x0 + (i + 0.5) * step, 3), round(z0 + (j + 0.5) * step, 3))
-                top[key] = max(top.get(key, 0), r["storey"] + 1)
+                points.add((round(x0 + (i + 0.5) * step, 3), round(z0 + (j + 0.5) * step, 3)))
                 j += 1
             i += 1
-    for (x, z), h in top.items():
+    for x, z in sorted(points):
+        h = max(r["storey"] + 1 for r in rooms if r["rect"][0] <= x < r["rect"][2] and r["rect"][1] <= z < r["rect"][3])
         over = [f for f in fields if f["height"] == h and f["plan"][0] <= x < f["plan"][1] and f["plan"][2] <= z < f["plan"][3]]
         if len(over) != 1:
             out.append(f"({x}, {z}) at height {h} lies under {len(over)} roof fields")

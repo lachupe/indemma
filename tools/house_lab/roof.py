@@ -66,24 +66,26 @@ def _height_at(rooms: list[Room], frame: Frame, u: Fraction, v: Fraction) -> int
     return best
 
 
-def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None) -> tuple[Frame, list[Range]]:
+def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None, plot: list[Room]) -> tuple[Frame, list[Range]]:
     frame = Frame(axis)
     us, vs = set(), set()
     for r in rooms:
         u0, u1, v0, v1 = frame.rect(r)
         us |= {u0, u1}
         vs |= {v0, v1}
-    lo, hi = min(vs), max(vs)
-    t = lo
-    while span and t < hi:
-        vs.add(t)
+    lo, hi = min(frame.rect(r)[2] for r in plot), max(frame.rect(r)[3] for r in plot)
+    lines = set()
+    t = lo + span if span else hi
+    while t < hi:
+        lines.add(t)
         t += span
+    vs |= lines
     us, vs = sorted(us), sorted(vs)
     bands: list[list] = []
     for v0, v1 in zip(vs, vs[1:]):
         vm = (v0 + v1) / 2
         profile = tuple(_height_at(rooms, frame, (u0 + u1) / 2, vm) for u0, u1 in zip(us, us[1:]))
-        if bands and bands[-1][2] == profile and (span is None or (v1 - bands[-1][0] <= span and (v0 - lo) % span != 0)):
+        if bands and bands[-1][2] == profile and v0 not in lines:
             bands[-1][1] = v1
         else:
             bands.append([v0, v1, profile])
@@ -129,7 +131,7 @@ class RoofBuilder:
         self.b = b
         self.rooms = rooms
         self.form = form
-        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None)
+        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(b.fixture.rooms))
         self.chimney = chimney
         self.fields: list[dict] = []
         self.valleys: list[dict] = []

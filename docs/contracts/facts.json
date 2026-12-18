@@ -12701,6 +12701,27 @@
    "state": "open"
   },
   {
+   "id": "lab.house_jetty",
+   "sees": "how far each upper storey of a house lab house stands out over the storey below: the town gives each house its reach per side (the street front the street's allowance, a free back the smaller of the allowance, half the gap to the next house and the gap to another street, none on a touching side), the variation draws per upper storey none, small or large (parts.Measures.jetty, the family's sizes, none for a family without jetties) and the room's words fix it; the step grows only room edges on the plot line of a side with reach, floors, walls, posts, stairs and the roof follow the jettied storey, the roof's span lines stay on the ground plot so an overhang widens its edge band, and the overhang rests on joist ends at the family's spacing and brackets",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/plan.py:jettied",
+   "record": "",
+   "readers": [
+    "tools/house_lab/town.py",
+    "tools/house_lab/vary.py",
+    "tools/house_lab/roof.py",
+    "tools/house_lab/checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_town.py"
+   ],
+   "drawn_check": "tools/house_lab/checks.py jetty_faults() reads the built pieces and refuses a joist end or bracket over a door swing or approach, an overhang with no joists, a joist gap wider than the family's spacing allows and an overhang on no bracket; plan.py plan_faults() refuses a house whose drawn pieces (eaves included) reach past a side's allowance; tests/house_lab_town_smoke.gd draws every placement the lab dumps",
+   "ticket": "FEAT.633 slice 20",
+   "state": "open"
+  },
+  {
    "id": "lab.timber_front",
    "sees": "how much of a house lab timber front is frame and how much plaster, and which house shows the post line at a touching side: each family's measures set the frame width round an opening (parts.Measures.trim), the half-width of an outer post's timber face (Measures.face) and the most the frame may take of a front (Measures.frame_share, half), and every storey's plaster front carries a trim-high timber sill beam at its foot (plan.Builder.wall_bands); a timber front shows its corner posts trim wide and a rail across every storey (checks.frame_gaps); an opening's jambs, lintel and sill are trim wide and plaster field fills the rest of its surround; an outer post shows only its face, plaster fills the rest of its box; of two houses touching wall to wall only one shows the post line on the shared side, the one standing west or north, the other's outer posts there yield (plan.post_face)",
    "stage": "shared rule",
