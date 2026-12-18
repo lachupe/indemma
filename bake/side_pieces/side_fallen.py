@@ -30,13 +30,13 @@ def ruin_makes(edges):
     return out
 
 
-def desolation_of(sp, key):
-    """The worst desolation state (bake/surface/desolation.py STATES) of the rooms of edge `key` ("room:dir|room:dir") in sp.DESOLATION; "kept" for none."""
-    from bake.surface import desolation as dz
+def desolation_of(states, key):
+    """The worst desolation state (bake/surface/desolation.py STATES) of the rooms of edge `key` ("room:dir|room:dir") in `states` ({room: (state,
+    ...)}, the world's desolation record); "kept" for none."""
     worst = "kept"
     for half in str(key).split("|"):
-        state = (sp.DESOLATION.get(half.split(":")[0]) or ("kept", ()))[0]
-        if state in dz.STATES and dz.STATES.index(state) > dz.STATES.index(worst):
+        state = (states.get(half.split(":")[0]) or ("kept", ()))[0]
+        if state in desolation.STATES and desolation.STATES.index(state) > desolation.STATES.index(worst):
             worst = state
     return worst
 
@@ -44,7 +44,7 @@ def desolation_of(sp, key):
 def fallen_fences(sp, g, rng, kind, ps):
     """FEAT.318: a fence course of an overgrown, ruined or razed room (FALLEN_SHARE of its panels): each fallen panel is the fallen-fence model lying
     on the line (low, closes nothing) under a bramble mound that closes the side in its place, so a closed side stays closed."""
-    share = FALLEN_SHARE.get(desolation_of(sp, g.key), 0.0)
+    share = FALLEN_SHARE.get(desolation_of(sp.DESOLATION, g.key), 0.0)
     if share <= 0.0:
         return ps
     out = []

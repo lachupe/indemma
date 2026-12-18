@@ -3,6 +3,7 @@ facts read). Each function reads a World (world.py)."""
 from __future__ import annotations
 
 from bake.shared import vocab
+from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_rules.room_facts import look, sky as sky_mod, words
 from bake.room_rules.room_facts.world import is_span, kind_of
@@ -580,8 +581,7 @@ def house_inside(w, rooms):
 
 
 def is_home(w, rooms):
-    home_words = words.rx("smial.HOME_WORDS")
-    named = any(rid in w.catalogue.rooms and home_words.search(w.catalogue.name(rid)) for rid in rooms)
+    named = any(rid in w.catalogue.rooms and shared_words.home_named(w.catalogue.name(rid)) for rid in rooms)
     return named and region_around(w, rooms) not in SMIAL_REGIONS
 
 

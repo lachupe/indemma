@@ -19,9 +19,9 @@ THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rul
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
-  the area masks (pieces) and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading's map
-  stamp is step 1r's; checked here: data/world/relief.json against this map as step 1r checks it (knowledge.relief_area_problem() and relief_problem(): its area one of pandora_areas.json's,
-  bake.json's relief_with, every room a room of this map);
+  the area masks (pieces) and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading
+  is step 1r's; checked here: data/world/relief.json against this map as step 1r checks it (knowledge.relief_area_problem() and relief_problem(): its area one of pandora_areas.json's,
+  bake.json's relief_with, every room it read a room of this map, read at its cell with its name and terrain);
   keyed by room (every key a room of this map): data/door_reads.json, data/sides/barrier_words.json, data/overlays/readings_places.json;
   checked by a test of the tier: the props registry (test_props_registry), barrier
   words as the tool builds them (test_barrier_words), the readings_places layers (test_readings_places). `map-bound` fails when one of
@@ -120,7 +120,7 @@ def map_bound(map_path, root=ROOT, tier=None):
     if relief is not None and recipe is not None and areas is not None:
         area = relief.get("area")
         problem = (knowledge.relief_area_problem(relief, RELIEF, [config["name"] for config in areas.get("areas", [])], AREAS)
-                   or knowledge.relief_problem(relief, RELIEF, area, id_of, knowledge.layer_settings(recipe, area)["relief_with"]))
+                   or knowledge.relief_problem(relief, RELIEF, area, {key: mm[i] for key, i in id_of.items()}, knowledge.layer_settings(recipe, area)["relief_with"]))
         if problem:
             problems.append((RELIEF, problem))
     for rel, tool in KEYED:
@@ -238,8 +238,14 @@ def edge_schema(world):
         return json.load(handle).get("schema")
 
 
+def side_schema(world):
+    with open(os.path.join(world, "sides.json"), encoding="utf-8") as handle:
+        return json.load(handle).get("schema")
+
+
 def layout_changes(world, record):
     from bake.edges import edge_pieces
+    from bake.side_pieces import side_compose
     from bake.shared import manifest
     held = set(record.get("outputs") or {})
     changes = ["%s (this code's bake writes it)" % name for name in sorted(manifest.OUTPUTS)
@@ -247,6 +253,9 @@ def layout_changes(world, record):
     schema = edge_schema(world)
     if schema != edge_pieces.SCHEMA:
         changes.append("edges.json.gz of schema %r (this code's edge stage writes %d)" % (schema, edge_pieces.SCHEMA))
+    plan = side_schema(world)
+    if plan != side_compose.SCHEMA:
+        changes.append("sides.json of schema %r (this code's side plan writes %d)" % (plan, side_compose.SCHEMA))
     return changes
 
 

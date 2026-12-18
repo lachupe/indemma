@@ -1,5 +1,5 @@
 # 0126 — Hobbit looks need the Shire region, never a word like "hole"; elven places get no mannish huts
-Status: accepted
+Status: accepted, revised in part by 0422
 Date: 2026-09-26; huts 2026-10-04   Decided by: the user
 Tags: houses, culture
 

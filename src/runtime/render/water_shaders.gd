@@ -45,3 +45,11 @@ static func sync_tree(tree: SceneTree, ssr: bool) -> void:
 		var mat: ShaderMaterial = node.get("material") as ShaderMaterial
 		if mat != null and mat.shader != reach:
 			mat.shader = reach
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for pair: Array in [[SURFACE_PLAIN, SURFACE_SSR], [REACH_PLAIN, REACH_SSR]]:
+		var on: Array[String] = [(pair[0] as Shader).resource_path, (pair[1] as Shader).resource_path]
+		drawn.append({"material": MaterialLibrary.shaded(pair[0]), "on": on, "needs": {"feature": FeatureGroups.WATER_PLAIN}})
+		drawn.append({"material": MaterialLibrary.shaded(pair[1]), "on": on, "needs": {"feature": FeatureGroups.WATER_SSR}})
+	return drawn
