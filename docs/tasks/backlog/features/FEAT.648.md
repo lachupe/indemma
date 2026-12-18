@@ -120,6 +120,13 @@ deletion ends `.deleted`; merge-file runs with 41-character markers (a heading r
 the stage write once under the landing lock; on failure it releases the lock, retries after the post-push steps and, if
 all fail, tells the coordinator on the status board with the exact rerun.
 
+Cutover on the branch (2026-12-18): ledger seeded from main c4b9f6ae60 (`records.py seed`), origin/main merged into the
+branch with its 244 record paths dropped from the merge (192 modify/delete, 52 added by main; each one's main text equals
+ledger's), links restored. land.sh now does this itself: after a merge that brings records back into a branch that
+holds none, `tools/records.py absorb --from=<main>` seeds ledger from that main, drops them and relinks (test_records).
+After the landing main holds no records, so it cannot recur; the absorb only acts in the cutover window. AGENTS.md step 2
+says the ADR index is a record that step 1's brief links.
+
 ## Handoff / resume
 
 Updated: 2026-12-18 CET
