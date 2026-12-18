@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1427"
 kind: "mapedit"
-status: "done"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,7 @@ request_id: "db85897bcb9f71d979396a66250d2467"
 requested_at: "2026-12-11T12:15:29Z"
 landed: "24d2ebd8d58d 2026-12-12"
 asked_user: "2026-12-16 24d2ebd8d58d d8b8cc0b5dc9d278 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+superseded_by: "MAPEDIT.1462"
 ---
 
 # MAPEDIT.1427 — why is this an extra room? It should be in the same space as rooms north
@@ -123,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1427.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-17 by MAPEDIT.1462
+
+A fresh request on the same room (MAPEDIT.1462, 2026-12-17) carries its ask; the page shows the new one only (FIX.791 step 6).

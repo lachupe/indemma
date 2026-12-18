@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1302"
 kind: "mapedit"
-status: "done"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,7 @@ request_id: "8fb2894e390db60fa406ec51b717a747"
 requested_at: "2026-11-28T11:45:06Z"
 landed: "9ea818bbe17c 2026-12-15"
 asked_user: "2026-12-16 9ea818bbe17c 4e0c5b2beaa53d8d the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
+superseded_by: "MAPEDIT.1466"
 ---
 
 # MAPEDIT.1302 — the fireplace to the north is BROKEN. we need a proper model and no fire in it.
@@ -149,3 +150,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Importance: P2
 
 Waits on model: prop:fireplace-ruined-broken
+
+## Superseded 2026-12-17 by MAPEDIT.1466
+
+A fresh request on the same room (MAPEDIT.1466, 2026-12-17) carries its ask; the page shows the new one only (FIX.791 step 6).

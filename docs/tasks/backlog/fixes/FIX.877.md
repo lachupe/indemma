@@ -1,7 +1,7 @@
 ---
 id: "FIX.877"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -39,3 +39,10 @@ Implemented: nothing yet
 Validation: none
 Next action: one tools-only branch
 Blockers / unverified: none
+
+## Superseded 2026-12-17 (old bugs batch 18)
+
+The thing to measure no longer exists. 6826788b6d (2026-12-06, "A release bakes into its own folder; NEEDS BAKE has one answer
+(A1a)", ADR 0273) removed release.sh's `--probe` and gate_auto's probe from tools/quick_gate.sh: a gate runs no bake probe, so it takes
+no Godot outside its slots, and there is no probe time to write in the manual. NEEDS BAKE is bake/needs.py, a manifest-against-tree
+answer with no Godot run. Guard: tests/test_bake_needs.py forbids `release.sh --probe` and bake/stale.py anywhere in the tree.

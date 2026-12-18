@@ -39,3 +39,8 @@ Implemented: optional catalogue in side_facts and border_place; the smoke passes
 Validation: see the hand-over line.
 Next action: land
 Blockers / unverified: none
+
+## Check 2026-12-17
+
+Verdict: done. Landed as 6458e4bfa8 (merge 259509fff0): side_facts/border_place take the catalogue. tests/borders_smoke.gd passes on
+main with 865 room views checked and 0 bad.

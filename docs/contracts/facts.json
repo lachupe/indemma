@@ -575,7 +575,7 @@
   },
   {
    "id": "land.pictures",
-   "sees": "the land's baked pictures in play: country, regions' rock, owned cells, plate cuts and palette read from the bake's land_inputs.bin (LandInputsFile) on the loader's thread (BakedMapLoad.Options.land_prep, layout-free: no stamp) and shown by WorldTerrain.show_country(), show_owned() and configure(); nothing in the game or its tools computes them again. The place labels' candidates are made on the committed map, never on the loader",
+   "sees": "the land's baked pictures in play: country, regions' rock, owned cells, plate cuts and palette read from the bake's land_inputs.bin (LandInputsFile) on the loader's thread (BakedMapLoad.Options.land_prep, layout-free: no stamp) and shown by WorldTerrain.show_country(), show_owned() and configure(); nothing in the game or its tools computes them again. The place labels' candidates and the Zone rows are made on the loader for the layout the map commits with (StartupWatch.prepared(), PERF.144: equal to the committed map's on the shipped map, 313 of 313) and made again on the committed map when the commit moved the layout (StartupWatch.prepared_fits())",
    "stage": "game runtime",
    "owner": "src/runtime/world/world_terrain.gd:land_pictures",
    "record": "",
@@ -586,16 +586,6 @@
    ],
    "mirrors": [],
    "forbid": [
-    {
-     "pattern": "PlaceLabels\\.candidates\\(",
-     "paths": [
-      "src/runtime/app/startup_watch.gd",
-      "src/runtime/app/baked_map_load.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "PERF.54"
-    },
     {
      "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
      "paths": [
@@ -3844,7 +3834,7 @@
    "id": "label.screen_size",
    "sees": "how many pixels a word, icon or marker takes at a distance and zoom (S4; S10's exit words range, room_exits.gd and far_ways.gd, belongs here)",
    "stage": "game runtime",
-   "owner": "src/runtime/bodies/label_kinds.gd:pixels_per_unit",
+   "owner": "src/runtime/bodies/label_kinds.gd:world_per_pixel",
    "record": "",
    "readers": [
     "src/runtime/bodies/nameplate.gd",
@@ -3853,33 +3843,34 @@
     "src/runtime/bodies/social_billboard.gd",
     "src/runtime/bodies/cast_ring.gd",
     "src/runtime/bodies/ground_items_view.gd",
-    "src/runtime/world/place_label_view.gd"
+    "src/runtime/world/place_label_view.gd",
+    "src/runtime/bodies/floating_text.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "tan\\(deg_to_rad\\(\\w+\\.fov\\)",
+     "paths": [
+      "src/**/*.gd"
+     ],
      "allow": [
       "src/runtime/bodies/label_kinds.gd",
       "src/runtime/world/camera_rig.gd",
       "src/runtime/world/wall_fade.gd"
      ],
-     "known": [
-      "src/runtime/bodies/cast_ring.gd",
-      "src/runtime/bodies/ground_items_view.gd",
-      "src/runtime/bodies/nameplate.gd",
-      "src/runtime/bodies/readable_size.gd",
-      "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/bodies/steady_label.gd",
-      "tools/animlab/lab.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.809 (one projection helper)"
     }
    ],
-   "guards": [],
-   "drawn_check": "",
+   "guards": [
+    "tests/room_chars_smoke.gd",
+    "tests/readable_size_smoke.gd",
+    "tests/label_kinds_smoke.gd",
+    "tests/socials_smoke.gd"
+   ],
+   "drawn_check": "tests/room_chars_smoke.gd drawn_size_checks() (a plate in the middle and near the edge of the screen: a line is drawn at its pixels by unproject_position, and the crowding box measures that same size)",
    "ticket": "FIX.809",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "draw.reach",
@@ -12677,5 +12668,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 27
+ "unchecked_ceiling": 26
 }
