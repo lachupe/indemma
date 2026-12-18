@@ -304,6 +304,37 @@ func check_explorer() -> void:
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
 	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
 
+func check_held_floor(window: MapWindow, surround: InstanceSurround) -> void:
+	var court_view: MapRoomView = window.view_of("61")
+	check(court_view != null and window.floor_drawn("61"), "The court's floor draws")
+	if court_view == null:
+		return
+	var held := LandInputsFile.new()
+	var court: Dictionary[String, bool] = {"61": true}
+	held.held_rooms[str(&"inst:test")] = court
+	surround.land_inputs = held
+	surround.process_frame_work(0.0)
+	var drawn_key: String = surround.key
+	check(not left_hole(surround, "61"), "A held room whose floor draws is no room left to the land")
+	court_view.ground.visible = false
+	surround.process_frame_work(0.0)
+	check(surround.key != drawn_key and left_hole(surround, "61"),
+		"The surround is made again when a held room's floor stops drawing, the room left to the land: %s" % surround.key)
+	court_view.ground.visible = true
+	surround.process_frame_work(0.0)
+	check(surround.key == drawn_key and not left_hole(surround, "61"), "and again when it draws once more")
+	surround.land_inputs = null
+	surround.process_frame_work(0.0)
+	surround.finish()
+
+static func left_hole(surround: InstanceSurround, id: String) -> bool:
+	var known: Dictionary = surround._gathered.get(surround.key, {})
+	var rect: Rect2 = SurroundMesh.window_rect(surround._catalogue.layout.rect_of(id), surround.map_window.origin)
+	for hole: Dictionary in known.get("holes", []):
+		if bool(hole.get("left_to_land", false)) and (hole["rect"] as Rect2).is_equal_approx(rect):
+			return true
+	return false
+
 func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
@@ -394,6 +425,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
+	check_held_floor(window, surround)
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit("60")
 	DiscoveryPolicy.of(app.catalogue).visit("2")
