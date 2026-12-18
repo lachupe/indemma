@@ -24,6 +24,8 @@ static var _meshes: Dictionary = {}
 
 const ROCK_MATERIALS: Array[String] = ["stone", "rock"]
 
+const CLIMB_UP_CLIP: String = "Climb_Up"
+const CLIMB_DOWN_CLIP: String = "Climb_Down"
 const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
@@ -444,13 +446,26 @@ const CLIMB_PACE_RANGE := Vector2(0.6, 3.0)
 static func climb(figure: EntityView, climb_seconds: float, facing: Vector3, walk_speed: float, rise: float = 1.0) -> void:
 	if figure.saddle.mount != null or climb_seconds <= 0.0 or not figure.is_inside_tree():
 		return
-	BodyModel.override_clips(figure, {"climb": CLIMB_CLIP})
+	var down: bool = rise < 0.0
+	if not figure.clips.has("climb") and not figure.clips.has("climb_down"):
+		BodyModel.override_clips(figure, {"climb": CLIMB_UP_CLIP, "climb_down": CLIMB_DOWN_CLIP})
+		if not figure.clips.has("climb"):
+			BodyModel.override_clips(figure, {"climb": CLIMB_CLIP})
+	var pose: String = "climb_down" if down and figure.clips.has("climb_down") else "climb"
+	var reverse: bool = down and pose != "climb_down"
+	var clip: String = str(figure.clips.get(pose, ""))
+	if figure.animator != null and not clip.is_empty() and figure.animator.has_animation(clip):
+		var anim: Animation = figure.animator.get_animation(clip)
+		if anim.loop_mode == Animation.LOOP_NONE:
+			anim.loop_mode = Animation.LOOP_LINEAR
 	figure.face_towards(facing, 0.0)
-	figure.actions.play("climb", 0.1)
-	var length: float = figure.clip_length("climb")
+	figure.actions.play(pose, minf(0.1, climb_seconds * 0.5))
+	var length: float = figure.clip_length(pose)
 	if length > 0.0:
 		var pace: float = clampf(absf(rise) / CLIMB_CLIP_RISE * length / climb_seconds, CLIMB_PACE_RANGE.x, CLIMB_PACE_RANGE.y)
-		figure.actions.set_speed(-pace if rise < 0.0 else pace)
+		figure.actions.set_speed(-pace if reverse else pace)
+		if reverse and figure.animator != null:
+			figure.animator.seek(maxf(length - 0.001, 0.0), true)
 	var target: Vector3 = figure.target_position
 	Later.after(figure, climb_seconds, func() -> void:
 		if not figure.moving() or figure.target_position != target:
