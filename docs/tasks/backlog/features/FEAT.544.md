@@ -1,14 +1,15 @@
 ---
 id: "FEAT.544"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
-stage: "gate"
+owner: "unassigned"
+landed: "c9538ed978ea 2026-12-18"
+stage: "shots"
 branch: "feat/player-sounds-1217"
-assignment: {"session": "c67ccd5f-3872-563f-9b98-3787ef7966cf", "machine": "archalpha", "started": "2026-12-17T20:55:23Z"}
+stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.544 — Player sounds and music: a sounds folder that overrides catalogue sounds by name and adds the player's own

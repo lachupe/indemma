@@ -4,18 +4,17 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 0, gate 11, package 0, baking 0, shots 30, live 39, user 19 (99 in flight).
+Counts: fixing 0, gate 10, package 0, baking 0, shots 31, live 39, user 19 (99 in flight).
 
 ## fixing (0) — a worker is on it
 
 none
 
-## gate (11) — branch waiting for or in the quick gate
+## gate (10) — branch waiting for or in the quick gate
 
 - [FEAT.517](../../docs/tasks/backlog/features/FEAT.517.md) Piece store ownership, parity and the change log per kind (open, P1) — feat/517-mask-needles-1216 — no note
 - [FIX.1020](../../docs/tasks/backlog/fixes/FIX.1020.md) Door 18534 south: its leaf reaches 4.05 into the lid of its building (open, P1) — fix/1020-found-built-face-1217 — no note
 - [PERF.127](../../docs/tasks/backlog/perf/PERF.127.md) A Loading models step at start fills a never-released models cache wi… (open, P1) — fix/loading-next-1217 — no note
-- [FEAT.544](../../docs/tasks/backlog/features/FEAT.544.md) Player sounds and music: a sounds folder that overrides catalogue sou… (open, P2) — feat/player-sounds-1217 — no note
 - [FEAT.657](../../docs/tasks/backlog/features/FEAT.657.md) Rooms inside a tree trunk are round wooden hollows of the cave shell,… (open, P2) — feat/tree-hollows-1217 — no note
 - [FIX.484](../../docs/tasks/backlog/fixes/FIX.484.md) Instance culture mannish picks a town house for mud huts (12864) and… (open, P2) — fix/484-hut-culture-1217@e51bb5e6fe — people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands
 - [FIX.957](../../docs/tasks/backlog/fixes/FIX.957.md) Open sides of model-building rooms whose kit pieces stand on another… (open, P2) — fix/957-storey-off-land-1217 — no note
@@ -32,7 +31,7 @@ none
 
 none
 
-## shots (30) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (31) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.793](../../docs/tasks/backlog/fixes/FIX.793.md) One course per closed stretch, one material resolver (double walls, d… (needs-verification, P1) — no branch — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.928](../../docs/tasks/backlog/fixes/FIX.928.md) A door needs both faces (or a one-way's one face): a door flagged on… (needs-verification, P1) — fix/928-door-faces-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
@@ -40,6 +39,7 @@ none
 - [FIX.1118](../../docs/tasks/backlog/fixes/FIX.1118.md) A cave crystal formation stands on open ground at Rocky Hills (113543… (needs-verification, P1) — fix/1118-crystals-1216 — landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1173](../../docs/tasks/backlog/fixes/FIX.1173.md) Give single-room, single-entry caves a full entrance when space permi… (needs-verification, P1) — fix/1173-cave-entrances — Verifier · visual · Full entrance where space allows and compact fallback where constrained · capture --queue
 - [MAPEDIT.1450](../../docs/tasks/backlog/mapedits/MAPEDIT.1450.md) Bree, restore the Game Room and the inn entrance to full size (needs-verification, P1) — fix/1172-pony-in-bree — Verifier · visual · Full-size west and entrance rooms with connected rear pair · capture --queue
+- [FEAT.544](../../docs/tasks/backlog/features/FEAT.544.md) Player sounds and music: a sounds folder that overrides catalogue sou… (needs-verification, P2) — feat/player-sounds-1217 — landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FEAT.629](../../docs/tasks/backlog/features/FEAT.629.md) Fine ground in local spaces — scanned materials on paths and paving,… (needs-verification, P2) — feat/ground-material-dec15 — Verifier · visual · Roads show finer texture without seams, double joints, wet glare or interference with special floors · capture --queue
 - [FEAT.630](../../docs/tasks/backlog/features/FEAT.630.md) Hand-laid town paving without repeating waves in the courses (needs-verification, P2) — feat/handlaid-paving-dec15 — Verifier · visual · Straight but uneven stone courses, soft shoulders, wet material differences and contact below buildings and props in matching Bree views · capture --queue
 - [FEAT.632](../../docs/tasks/backlog/features/FEAT.632.md) Worn paving gaps and contact shadows beneath scenery (needs-verification, P2) — feat/paving-wear-dec15 — Verifier · visual · Broken stones leave uneven pockets and grounded scenery keeps legible bases in Bree daylight without a dark rim · capture --queue
