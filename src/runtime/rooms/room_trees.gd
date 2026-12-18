@@ -203,7 +203,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.use_colors = true
-	instances.mesh = TerrainDressing.canopy_mesh(view, TreeLeaves.crown(view.edge_key(0).hash()))
+	instances.mesh = TerrainDressing.canopy_mesh(RoomTone.of_view(view), TreeLeaves.crown(view.edge_key(0).hash()))
 	instances.instance_count = placements.size()
 	for i: int in range(placements.size()):
 		instances.set_instance_transform(i, placements[i])

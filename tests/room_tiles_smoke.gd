@@ -163,8 +163,16 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
 	var fill: RoomFill = RoomFill.of(catalogue)
 	check(fill.store == store, "the fill reads the store the catalogue holds")
-	fill.start(str(chosen.keys()[0]))
+	var lazy := RoomFill.new()
+	lazy.store = store
+	OS.set_environment(GraphicsSettings.PREPARE_WORLD_ENV, "0")
+	lazy.start(catalogue, overlay, str(chosen.keys()[0]))
+	lazy.fill_now()
+	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0, "switched off, the fill reads the tiles and prepares nothing ahead")
+	OS.set_environment(GraphicsSettings.PREPARE_WORLD_ENV, "1")
+	fill.start(catalogue, overlay, str(chosen.keys()[0]))
 	fill.fill_now()
+	OS.set_environment(GraphicsSettings.PREPARE_WORLD_ENV, "")
 	check(fill.ready(), "the fill reads every tile and makes every floor")
 	check(fill.tile_count() > 0, "the store holds tiles")
 	for at: int in fill.tile_count():
@@ -179,9 +187,41 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 		for k: int in mini(sink.floors.size(), again.floors.size()):
 			check(sink.floors[k] == again.floors[k], "%s: a floor is made once and kept" % id)
 			check(sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
+	fill_makes_every_dressing(fill, chosen, policy)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 	check(RoomFill.of(catalogue) != fill, "a new store gets a new fill")
 	catalogue.set_meta(RoomTiles.META, store)
+
+func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	var key: Array = RoomFill.dressing_key(catalogue)
+	var dressed: int = 0
+	var rows_of: Dictionary[int, ReadyDressing] = {}
+	for id: String in chosen:
+		var row: int = RoomTiles.dressing_row(catalogue, id, str(key[0]), overlay, policy)
+		if row < 0:
+			continue
+		dressed += 1
+		check(fill.dressing_ready(row, key), "%s: the fill made the room's dressing while it read the tiles" % id)
+		var ready: ReadyDressing = fill.dressing(row, key, catalogue)
+		check(ready != null and ready == fill.dressing(row, key, catalogue), "%s: the dressing is made once and kept" % id)
+		if ready == null:
+			continue
+		for rows: DressingRows in ready.own.rows:
+			check(rows.laid.size() == rows.count * rows.stride, "%s %s: the kept buffer holds every laid row" % [id, rows.kind])
+			check(rows.where.is_empty(), "%s %s: only the laid buffer is kept" % [id, rows.kind])
+		rows_of[row] = ready
+	check(dressed > 0, "the made-up map's dressed rooms are stored with their dressing")
+	if not rows_of.is_empty():
+		var row: int = rows_of.keys()[0]
+		var ready: ReadyDressing = rows_of[row]
+		var other: Array = [key[0], key[1], (key[2] as Dictionary).duplicate(true), key[3]]
+		check(not fill.dressing_ready(row, other), "another dial is not taken for this one")
+		var again: ReadyDressing = fill.dressing(row, other, catalogue)
+		check(again != null and again != ready and again.own.rows.size() == ready.own.rows.size(), "another dial's dressing is made again from the kept tile")
+		if again != null and again.own.rows.size() == ready.own.rows.size():
+			for k: int in ready.own.rows.size():
+				check(again.own.rows[k].laid == ready.own.rows[k].laid, "%s: the same dial lays the same buffer" % ready.own.rows[k].kind)
+	check(fill.dressings_made >= dressed, "switched on, the fill prepared every stored dressing (%d)" % fill.dressings_made)
 
 func check_slots(plan: Dictionary, id: String) -> void:
 	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)

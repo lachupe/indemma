@@ -24,6 +24,20 @@ var _order := PackedInt32Array()
 var _to_make: Array[int] = []
 var _lock := Mutex.new()
 var _task: int = -1
+var _catalogue: WeakRef = null
+var _overlay: MapOverlay = null
+var _to_look: Array[int] = []
+var looks_made: int = 0
+var prepare: bool = false
+var _dressed_of: Array[PackedInt32Array] = []
+var _dressings: Dictionary[int, ReadyDressing] = {}
+var _dressing_key: Array = []
+var _fill_key: Array = []
+var _key_stored: bool = false
+var dressings_made: int = 0
+var dressing_instances: int = 0
+var dressings_used: int = 0
+var dressings_produced: int = 0
 
 static func of(catalogue: Object) -> RoomFill:
 	if catalogue == null:
@@ -48,10 +62,10 @@ func progress() -> Vector2i:
 	if stage == READING:
 		return Vector2i(0, tile_count())
 	if stage == MAKING:
-		return Vector2i(floors_made, floors_made + _to_make.size())
-	return Vector2i(floors_made, floors_made)
+		return Vector2i(floors_made + looks_made, floors_made + _to_make.size() + looks_made + _to_look.size())
+	return Vector2i(floors_made + looks_made, floors_made + looks_made)
 
-func start(near: String) -> void:
+func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String) -> void:
 	if stage != IDLE:
 		return
 	var count: int = tile_count()
@@ -59,13 +73,26 @@ func start(near: String) -> void:
 		stage = MISSING
 		return
 	started_ms = Time.get_ticks_msec()
+	_catalogue = weakref(catalogue)
+	_overlay = overlay
+	prepare = GraphicsSettings.live_prepare_world()
+	_dressing_key = dressing_key(catalogue)
+	_fill_key = _dressing_key
+	_key_stored = dressing_stored(catalogue)
 	_tiles.resize(count)
 	_sinks.resize(count)
 	_rooms_of.resize(count)
-	for row: int in store.room_count():
+	_dressed_of.resize(count)
+	var trees: int = int(RoomTileKeys.TREES.get(str(_dressing_key[0]), 0)) if _key_stored else 0
+	for row: int in store.room_count() if prepare else 0:
 		var tile: int = store.room_rows.decode_u32(TileStore.ROOM_ROW * row + 4)
-		if tile < count and store.room_families(row) & RoomTileKeys.GROUND:
+		if tile >= count:
+			continue
+		var families: int = store.room_families(row)
+		if families & RoomTileKeys.GROUND:
 			_rooms_of[tile].append(row)
+		if families & trees:
+			_dressed_of[tile].append(row)
 	var home: int = store.room_row(near)
 	var from: int = store.room_rows.decode_u32(TileStore.ROOM_ROW * home + 4) if home >= 0 else -1
 	var order: Array = range(count)
@@ -85,7 +112,10 @@ func step(until: int, block: bool = false) -> void:
 		for at: int in _order:
 			for row: int in _rooms_of[at]:
 				_to_make.append(row)
+			for row: int in _dressed_of[at]:
+				_to_look.append(row)
 		_to_make.reverse()
+		_to_look.reverse()
 		stage = MAKING
 	if stage != MAKING:
 		return
@@ -97,8 +127,18 @@ func step(until: int, block: bool = false) -> void:
 			(_sinks[at] as Dictionary).erase(row)
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
+	if not _to_look.is_empty() and not block and not KitLoad.is_ready():
+		return
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	while not _to_look.is_empty() and catalogue != null:
+		_look(_to_look.pop_back(), catalogue)
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			return
+	_to_look.clear()
+	_overlay = null
 	_sinks.clear()
 	_rooms_of.clear()
+	_dressed_of.clear()
 	stage = READY
 	took_ms = Time.get_ticks_msec() - started_ms
 
@@ -192,12 +232,113 @@ static func placed_bytes(raw: PackedByteArray) -> PackedByteArray:
 		at += TileStore.SECTION_HEAD + length
 	return PackedByteArray()
 
-func placements_of(row: int) -> Array:
-	var bytes: PackedByteArray = tile_of_room(row).get(PLACED, PackedByteArray())
-	if bytes.is_empty():
-		return []
-	var index: int = store.room_index(row)
-	return TileStore.placements(bytes, 0, bytes.size(), store).filter(func(group: Dictionary) -> bool: return int(group["room"]) == index)
+static func dressing_key(catalogue: MapCatalogue) -> Array:
+	var dial: Dictionary = DistanceDial.numbers(catalogue)
+	return [GraphicsWords.live_kit(), DistanceDial.tier_of(dial), dial, NatureKit.trial_on()]
+
+func dressing_stored(catalogue: MapCatalogue) -> bool:
+	return store != null and str(store.code.get(RoomTileKeys.DIAL, "")) == RoomTileKeys.dial_digest(catalogue)
+
+func same_key(key: Array) -> bool:
+	return _dressing_key.size() == 4 and key[0] == _dressing_key[0] and key[1] == _dressing_key[1] and is_same(key[2], _dressing_key[2]) \
+		and key[3] == _dressing_key[3]
+
+func dressing_ready(row: int, key: Array) -> bool:
+	_lock.lock()
+	var held: bool = same_key(key) and _dressings.has(row)
+	_lock.unlock()
+	return held
+
+func dressing(row: int, key: Array, catalogue: MapCatalogue) -> ReadyDressing:
+	_lock.lock()
+	var changed: bool = not same_key(key)
+	_lock.unlock()
+	if changed:
+		var stored: bool = dressing_stored(catalogue)
+		_lock.lock()
+		if not same_key(key):
+			_dressings.clear()
+			_dressing_key = key
+			_key_stored = stored
+		_lock.unlock()
+	_lock.lock()
+	var held: ReadyDressing = _dressings.get(row)
+	var stored_now: bool = _key_stored
+	_lock.unlock()
+	if held != null or not stored_now:
+		return held
+	var at: int = _tile_of(row)
+	var tile_held: Dictionary = tile(at)
+	_make_dressings(at, tile_held, tile_held.get(PLACED, PackedByteArray()), PackedInt32Array([row]), key, catalogue)
+	_lock.lock()
+	held = _dressings.get(row)
+	_lock.unlock()
+	return held
+
+func _look(row: int, catalogue: MapCatalogue) -> void:
+	_lock.lock()
+	var ready: ReadyDressing = _dressings.get(row)
+	_lock.unlock()
+	if ready == null:
+		return
+	var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
+	var patch: Dictionary = _overlay.resolve(catalogue, id) if _overlay != null else {}
+	var site: DressingSite = DressingSite.laid_of(catalogue, id, patch, str(_fill_key[0]) == "light")
+	var tone: RoomTone = RoomTone.of_room(catalogue, _overlay, id, patch)
+	var tint := Color(str(patch.get("ground_color", Vocab.ground_colour(site.terrain))))
+	var made: Dictionary = {DressingStore.OWN: DressingJob.looks_of(ready.own, tone, site.deep or site.canopy_tier != Canopy.NONE, tint)}
+	if ready.features != null:
+		made[DressingStore.FEATURES] = DressingJob.looks_of(ready.features, tone, false, tint)
+	for looks: Array in made.values():
+		for look: Array in looks:
+			if ModelMeshes.is_stand_in(look[DressingLook.SHOWN]):
+				return
+	ready.looks = made
+	looks_made += 1
+
+func note_dressing(ready: bool) -> void:
+	_lock.lock()
+	if ready:
+		dressings_used += 1
+	else:
+		dressings_produced += 1
+	_lock.unlock()
+
+func dressing_counts() -> Dictionary:
+	return {"made": dressings_made, "looks": looks_made, "instances": dressing_instances, "used": dressings_used, "produced": dressings_produced}
+
+func _make_dressings(at: int, whole: Dictionary, placed: PackedByteArray, rows: PackedInt32Array, key: Array, catalogue: MapCatalogue) -> void:
+	if rows.is_empty() or catalogue == null:
+		return
+	var kit: String = key[0]
+	var dial: Dictionary = key[2]
+	var slot: int = 1 + DressingStore.TREE_KITS.find(kit)
+	var by_room: Dictionary[int, Array] = {}
+	for group: Dictionary in TileStore.placements(placed, 0, placed.size(), store) if not placed.is_empty() else []:
+		var index: int = int(group["room"])
+		if not by_room.has(index):
+			by_room[index] = []
+		by_room[index].append(group)
+	var kinds: Array = (whole.get(TileStore.KEYS, [[], []]) as Array)[1]
+	var geometry: Dictionary = whole.get(TileStore.GEOMETRY, {})
+	var made: Dictionary[int, ReadyDressing] = {}
+	var instances: int = 0
+	for row: int in rows:
+		var index: int = store.room_index(row)
+		var id: String = str(store.room_rows.decode_u32(TileStore.ROOM_ROW * row))
+		var dialled: bool = DressingSite.dialled(catalogue, id, dial, catalogue.layout.realised(id), BakedRooms.word(catalogue, id, "floor_terrain"))
+		var ready: ReadyDressing = ReadyDressing.of(TileStore.room_record(geometry, index, slot), by_room.get(index, []), kinds, kit, dial, dialled)
+		if ready != null:
+			made[row] = ready
+			instances += ready.instances()
+	_lock.lock()
+	if same_key(key):
+		for row: int in made:
+			if not _dressings.has(row):
+				_dressings[row] = made[row]
+				dressings_made += 1
+		dressing_instances += instances
+	_lock.unlock()
 
 func _keep_light(at: int, whole: Dictionary) -> Dictionary:
 	var light: Dictionary = whole.duplicate()
@@ -227,6 +368,7 @@ func _read_at(index: int) -> void:
 	var at: int = _order[index]
 	var whole: Dictionary = _whole_tile(at)
 	_keep_light(at, whole)
+	_make_dressings(at, whole, whole[PLACED], _dressed_of[at], _fill_key, _catalogue.get_ref() as MapCatalogue)
 	var made: Dictionary = {}
 	for row: int in _rooms_of[at]:
 		var source := RoomSink.from_tile(whole, store.room_index(row), store, "")

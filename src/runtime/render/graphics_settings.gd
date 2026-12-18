@@ -25,6 +25,9 @@ const LAND_MESH_CHOICES: Array[String] = ["4", "adaptive", "2", "1"]
 const LAND_MESH_DEFAULT: String = "adaptive"
 const LAND_FEATURES_DEFAULT: bool = true
 const LAND_FEATURES_ENV: String = "INDEMMA_FEATURE_DRESSING"
+const PREPARE_WORLD_KEY: String = "prepare_world"
+const PREPARE_WORLD_DEFAULT: bool = false
+const PREPARE_WORLD_ENV: String = "INDEMMA_PREPARE_WORLD"
 const WATER_KEY: String = "water"
 const WATER_CHOICES: Array[String] = ["plain", "low", "high"]
 const WATER_DEFAULT: String = "low"
@@ -292,6 +295,20 @@ static func live_land_features() -> bool:
 
 static func write_land_features(on: bool, path: String = CFG) -> bool:
 	return store(LAND_FEATURES_KEY, on, path)
+
+static func prepare_world_in(path: String = CFG) -> bool:
+	var value: Variant = stored(PREPARE_WORLD_KEY, PREPARE_WORLD_DEFAULT, path)
+	return value if value is bool else PREPARE_WORLD_DEFAULT
+
+static func live_prepare_world() -> bool:
+	var asked: String = OS.get_environment(PREPARE_WORLD_ENV)
+	if asked == "1" or asked == "0":
+		return asked == "1"
+	var value: Variant = live(PREPARE_WORLD_KEY, PREPARE_WORLD_DEFAULT)
+	return value if value is bool else PREPARE_WORLD_DEFAULT
+
+static func write_prepare_world(on: bool, path: String = CFG) -> bool:
+	return store(PREPARE_WORLD_KEY, on, path)
 
 static func atlas_in(path: String = CFG) -> bool:
 	var value: Variant = stored(ATLAS_KEY, false, path)

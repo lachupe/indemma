@@ -1,0 +1,35 @@
+class_name RoomTone
+extends RefCounted
+
+var id: String = ""
+var region: String = ""
+var tint := Color.WHITE
+var saturation: float = Palette.SATURATION
+
+static func of_view(view: MapRoomView) -> RoomTone:
+	var tone := RoomTone.new()
+	tone.id = view.id
+	tone.region = view.region
+	tone.tint = view.kit_tint
+	tone.saturation = view.kit_saturation
+	return tone
+
+static func of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary) -> RoomTone:
+	var tone := RoomTone.new()
+	var colours: Array = Palette.for_room(patch)
+	tone.id = id
+	tone.region = overlay.region_of(catalogue, id) if overlay != null else ""
+	tone.tint = colours[0]
+	tone.saturation = float(colours[1])
+	return tone
+
+static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturation: float) -> ShaderMaterial:
+	if WallKits.own_colour(CaveKit.kit_of(mesh)):
+		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
+	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, kit_tint, kit_saturation)
+
+func surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
+	return kit_surface(mesh, surface, tint, saturation)
+
+func material(mesh: Mesh) -> ShaderMaterial:
+	return surface_material(mesh, 0)

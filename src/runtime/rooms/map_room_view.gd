@@ -77,8 +77,6 @@ var bake_sides: Array[Dictionary] = []
 var _piece: Dictionary = {}
 var ground_facts := RoomGroundFacts.new()
 var side_facts := SideFacts.new()
-var tree_mood: String = ""
-var tree_species: String = ""
 var band_depths: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var band_ends: Array[Vector2] = [Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF)]
 var phases: RoomPhases
@@ -792,9 +790,7 @@ func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
 func kit_surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	if WallKits.own_colour(CaveKit.kit_of(mesh)):
-		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
-	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, kit_tint, kit_saturation)
+	return RoomTone.kit_surface(mesh, surface, kit_tint, kit_saturation)
 
 func wall_rock(family: String) -> Color:
 	var wall: Mesh = CaveKit.mesh("wall", family, wall_kit)

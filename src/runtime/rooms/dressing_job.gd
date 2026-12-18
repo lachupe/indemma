@@ -10,23 +10,29 @@ var ground_tint := Color.WHITE
 var plan: DressingPlan = null
 var feature_plan: DressingPlan = null
 var marks: Dictionary = {}
-var stored: bool = false
+var row: int = -1
+var key: Array = []
+var looks: Dictionary = {}
 
 func deferrable(_plans: RoomPlans) -> bool:
-	return true
+	return row < 0 or not RoomFill.of(catalogue).dressing_ready(row, key)
 
 func compute(_frozen: bool) -> void:
-	var made: Dictionary = RoomTiles.dressing_of(catalogue, site.id, site.kit_word(), overlay, DiscoveryPolicy.of(catalogue))
-	stored = not made.is_empty()
-	if not stored:
-		made = site.place()
-		made["marks"] = DressingStore.marks_of(site)
+	var ready: ReadyDressing = RoomFill.of(catalogue).dressing(row, key, catalogue) if row >= 0 else null
+	if ready != null:
+		site.on_dial = ready.on_dial
+		looks = ready.looks
+		marks = ready.marks
+		feature_plan = ready.features if features_on else null
+		plan = ready.own
+		return
+	var made: Dictionary = site.place()
 	var own: DressingPlan = made["own"]
 	own.lay_out(site.dial, site.on_dial)
 	var features: DressingPlan = made.get("features") if features_on else null
 	if features != null:
 		features.lay_out(site.dial, false)
-	marks = made["marks"]
+	marks = DressingStore.marks_of(site)
 	feature_plan = features
 	plan = own
 
@@ -40,12 +46,16 @@ func budget() -> StringName:
 	return &"dress.lay"
 
 func lay(view: MapRoomView, _shift: int) -> int:
-	var from_above: bool = site.deep or site.canopy_tier != Canopy.NONE
-	for rows: DressingRows in plan.rows:
-		lay_rows(view, rows, from_above, "Terrain_", site.on_dial)
+	var tone: RoomTone = RoomTone.of_view(view)
+	FrameBudget.begin(&"dress.lay.mesh")
+	var own_looks: Array = looks.get(DressingStore.OWN, []) if not looks.is_empty() else DressingJob.looks_of(plan, tone, site.deep or site.canopy_tier != Canopy.NONE, ground_tint)
+	var feature_looks: Array = [] if feature_plan == null else looks.get(DressingStore.FEATURES, []) if not looks.is_empty() else DressingJob.looks_of(feature_plan, tone, false, ground_tint)
+	FrameBudget.end(&"dress.lay.mesh")
+	for k: int in plan.rows.size():
+		lay_rows(view, plan.rows[k], own_looks[k], "Terrain_", site.on_dial)
 	if feature_plan != null:
-		for rows: DressingRows in feature_plan.rows:
-			lay_rows(view, rows, false, FeatureDressing.BATCH_PREFIX, false)
+		for k: int in feature_plan.rows.size():
+			lay_rows(view, feature_plan.rows[k], feature_looks[k], FeatureDressing.BATCH_PREFIX, false)
 	mark(view)
 	FrameBudget.begin(&"dress.close")
 	var rng: RandomNumberGenerator = site.closers_rng()
@@ -57,6 +67,12 @@ func lay(view: MapRoomView, _shift: int) -> int:
 		TerrainDressing.watch_eyes(view, rng, float(patch.get("eyes", 0.0)))
 	FrameBudget.end(&"dress.close")
 	return 0
+
+static func looks_of(laid: DressingPlan, tone: RoomTone, from_above: bool, tint: Color) -> Array:
+	var out: Array = []
+	for rows: DressingRows in laid.rows:
+		out.append(DressingLook.of(tone, rows.kind, from_above, tint))
+	return out
 
 func mark(view: MapRoomView) -> void:
 	view.remove_meta(DialRanks.COUNTED)
@@ -83,18 +99,15 @@ func reset(_kit: Dictionary) -> PlanJob:
 	again.patch = patch
 	again.features_on = features_on
 	again.ground_tint = ground_tint
+	again.row = row
+	again.key = key
 	return again
 
-func lay_rows(view: MapRoomView, rows: DressingRows, from_above: bool, prefix: String, dial: bool) -> void:
+func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String, dial: bool) -> void:
 	var kind: String = rows.kind
-	FrameBudget.begin(&"dress.lay.mesh")
-	var mesh: Mesh = TerrainDressing.mesh_for(kind)
-	var toned: bool = mesh.get_surface_count() > 1 and not kind in TerrainPlacing.GROUND_PIECES
-	var crown: bool = kind.begins_with("tree_")
-	var shown: Mesh = TerrainDressing.canopy_mesh(view, mesh, from_above) if crown else TerrainDressing.toned_mesh(view, mesh) if toned else mesh
-	var material: Material = DressingLook.material_of(view, kind, mesh, toned, crown, from_above, ground_tint)
-	var on: bool = dial and DialRanks.palette_drawn(shown, material)
-	FrameBudget.end(&"dress.lay.mesh")
+	var shown: Mesh = look[DressingLook.SHOWN]
+	var material: Material = look[DressingLook.MATERIAL]
+	var on: bool = dial and bool(look[DressingLook.PALETTE])
 	var count: int = rows.count if on else rows.own
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
@@ -116,7 +129,7 @@ func lay_rows(view: MapRoomView, rows: DressingRows, from_above: bool, prefix: S
 	if on: DialRanks.keep(view, batch, rows.custom, rows.starts, rows.feet)
 	if NatureKit.is_rock(kind, site.light):
 		batch.set_meta("tones", TerrainPlacing.rock_tone(site.terrain, tone_rng()))
-	if NatureKit.is_kit_tree(kind, site.light) and not crown and not on:
+	if NatureKit.is_kit_tree(kind, site.light) and not kind.begins_with("tree_") and not on:
 		DrawReach.decor(batch, shown.get_aabb().size.y if shown != null else 0.0)
 	if NatureKit.is_tree(kind, site.light):
 		DrawReach.tree(batch)

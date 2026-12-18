@@ -23,6 +23,7 @@ const NOTE_PROPS: String = "How far off small things are drawn; rooms drawn from
 const NOTE_TREES: String = "The full models of trees, greenery, rocks and fences; applies at once"
 const NOTE_TREES_LIGHT: String = "Light low-poly models of trees, greenery, rocks and fences; applies at once"
 const NOTE_TREE_SHADOWS: String = "Near limits tree shadows to save GPU time in forests"
+const NOTE_PREPARE: String = "Makes every room's floors and dressing once while Loading and keeps them in memory; takes effect at the next start"
 const NOTE_FEATURES: String = "Boulders, scree, crags and ruins the room words name; applies at once"
 const NOTE_BARRIER: String = "Thickets and hedges; Light draws fewer stems and no scrub; rooms drawn from now on"
 const LIGHTING_NAMES: Dictionary[String, String] = {"ssao": "Contact shadows", "ssr": "Surface reflections",
@@ -130,6 +131,7 @@ func _init() -> void:
 	add_heading("Terrain & water")
 	add_row("water", "Water")
 	add_row("features", "Land features")
+	add_row("prepare", "Prepare the whole world at start")
 	add_row("barrier", "Barrier detail")
 	add_row("land", "Land detail")
 	add_row("land_mesh", "Land mesh")
@@ -283,6 +285,8 @@ func refresh() -> void:
 	notes["tree_shadows"].text = NOTE_TREE_SHADOWS if shadows else "Requires sun shadows"
 	fill("features", [true, false], ["On", "Off"], GraphicsSettings.land_features_in(path))
 	notes["features"].text = NOTE_FEATURES
+	fill("prepare", [false, true], ["Off", "On"], GraphicsSettings.prepare_world_in(path))
+	notes["prepare"].text = NOTE_PREPARE
 	fill("barrier", GraphicsSettings.BARRIER_DETAIL_CHOICES, ["Auto (Full on Forward+)", "Full", "Light"],
 		GraphicsSettings.barrier_detail_in(path))
 	notes["barrier"].text = NOTE_BARRIER
@@ -448,6 +452,9 @@ func picked(key: String, index: int) -> void:
 		"features":
 			GraphicsSettings.write_land_features(bool(value), path)
 			said.emit("Land features: %s. %s" % [pickers[key].get_item_text(index), NOTE_FEATURES])
+		"prepare":
+			GraphicsSettings.write_prepare_world(bool(value), path)
+			said.emit("Prepare the whole world at start: %s. %s" % [pickers[key].get_item_text(index), NOTE_PREPARE])
 		"barrier":
 			GraphicsSettings.write_barrier_detail(str(value), path)
 			said.emit("Barrier detail: %s. %s" % [pickers[key].get_item_text(index), NOTE_BARRIER])

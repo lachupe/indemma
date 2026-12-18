@@ -37,17 +37,5 @@ static func props_of(catalogue: MapCatalogue, id: String, overlay: MapOverlay, k
 	var held: Dictionary = RoomFill.of(catalogue).tile_of_room(row)
 	return TileStore.room_record(held.get(TileStore.GEOMETRY, {}), store.room_index(row), RoomTileKeys.PROPS_SLOT)
 
-static func dressing_of(catalogue: MapCatalogue, id: String, kit: String, overlay: MapOverlay, knowledge: WayKnowledge) -> Dictionary:
-	var store: TileStore = of(catalogue)
-	if str(store.code.get(RoomTileKeys.DIAL, "")) != RoomTileKeys.dial_digest(catalogue):
-		return {}
-	var row: int = usable_row(catalogue, id, overlay, knowledge, int(RoomTileKeys.TREES.get(kit, 0)))
-	if row < 0:
-		return {}
-	var index: int = store.room_index(row)
-	var held: Dictionary = RoomFill.of(catalogue).tile_of_room(row)
-	var record: Dictionary = TileStore.room_record(held.get(TileStore.GEOMETRY, {}), index, 1 + DressingStore.TREE_KITS.find(kit))
-	if record.is_empty():
-		return {}
-	var groups: Array = RoomFill.of(catalogue).placements_of(row)
-	return DressingStore.read(record, groups, (held.get(TileStore.KEYS, [[], []]) as Array)[1], kit)
+static func dressing_row(catalogue: MapCatalogue, id: String, kit: String, overlay: MapOverlay, knowledge: WayKnowledge) -> int:
+	return usable_row(catalogue, id, overlay, knowledge, int(RoomTileKeys.TREES.get(kit, 0)))

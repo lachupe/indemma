@@ -1,25 +1,30 @@
 class_name DressingLook
 extends RefCounted
 
-## The material over a batch of `kind` drawn with `mesh` (null: the mesh's own surfaces', a toned piece's or a dark wood's
-## crown's). `toned`: drawn by TerrainDressing.toned_mesh(); `crown`: a dark wood's tree, its crown opening from above;
-## `deep`: in a dark wood.
-static func material_of(room: MapRoomView, kind: String, mesh: Mesh, toned: bool, crown: bool, deep: bool, ground_tint: Color) -> Material:
+const SHOWN: int = 0
+const MATERIAL: int = 1
+const PALETTE: int = 2
+
+static func of(tone: RoomTone, kind: String, from_above: bool, ground_tint: Color) -> Array:
+	var mesh: Mesh = TerrainDressing.mesh_for(kind)
+	var toned: bool = mesh.get_surface_count() > 1 and not kind in TerrainPlacing.GROUND_PIECES
+	var crown: bool = kind.begins_with("tree_")
+	var shown: Mesh = TerrainDressing.canopy_mesh(tone, mesh, from_above) if crown else TerrainDressing.toned_mesh(tone, mesh) if toned else mesh
+	var material: Material = material_of(tone, kind, mesh, toned, crown, from_above, ground_tint)
+	return [shown, material, DialRanks.palette_drawn(shown, material)]
+
+static func material_of(tone: RoomTone, kind: String, mesh: Mesh, toned: bool, crown: bool, deep: bool, ground_tint: Color) -> Material:
 	if kind in TerrainPlacing.GROUND_PIECES:
-		return TerrainDressing.ground_material(room, mesh, ground_tint)
+		return TerrainDressing.ground_material(tone, mesh, ground_tint)
 	if crown:
 		return null
 	if NatureKit.is_kit_tree(kind):
-		# A kit's tree is one textured surface, drawn through the room's palette like every kit piece, and for the
-		# trial with the `tint`, `saturation` and `lift` of the trial's wood the room stands in, else its region's (TreeSpecies.tone()), over it (white, 1
-		# and 0: the palette alone). In a dark wood it is the roof too, and opens from above as the wood's own do; elsewhere
-		# its leaves open where they stand in front of the room the figure is in (Palette.foliage()).
-		var wood: Dictionary = NatureKit.trial_wood(room.id)
+		var wood: Dictionary = NatureKit.trial_wood(tone.id)
 		var shaded: ShaderMaterial = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-			room.kit_tint * Color(str(TreeSpecies.tone(wood, room.region, "tint", "ffffff"))),
-			room.kit_saturation * float(TreeSpecies.tone(wood, room.region, "saturation", 1.0)),
-			clampf(float(TreeSpecies.tone(wood, room.region, "lift", 0.0)), -0.4, 0.4))
+			tone.tint * Color(str(TreeSpecies.tone(wood, tone.region, "tint", "ffffff"))),
+			tone.saturation * float(TreeSpecies.tone(wood, tone.region, "saturation", 1.0)),
+			clampf(float(TreeSpecies.tone(wood, tone.region, "lift", 0.0)), -0.4, 0.4))
 		return Palette.crowned(Palette.canopy(shaded) if deep else Palette.foliage(shaded), mesh, 0)
 	if not toned:
-		return room.kit_material(mesh)
+		return tone.material(mesh)
 	return null

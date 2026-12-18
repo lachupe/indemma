@@ -99,6 +99,22 @@ Fact and owner: new: `room_chunks.ready` (the RAM level of room tiles and the me
   noise 1.2-1.7 %). The fill: 3,098 tiles, 11,317 floors, 8.4-9.3 s at Loading beside the rooms step; settled 59.5 s
   against 56.2 s warm (the shader step dominates). Static memory +250 MB. A first version kept the placements decoded
   (329,142 group dictionaries, 688 MB); they are kept as bytes and decoded per room on the dressing job's worker.
+- 2026-12-18, the user's decision (through the coordinator): "Ok, lets first create code, which loads everything and
+  prepares everything once every startup. Possibly as a on/off option? Can we do it switchable for now?". It overrides
+  "no second path" for now: one switch, the graphics setting "Prepare the whole world at start" (`prepare_world`, env
+  `INDEMMA_PREPARE_WORLD`, default Off), facts row `room_chunks.ready` (owner `RoomFill`). Off: the room tiles are read
+  into RAM at Loading (slice 1's RAM level) and every part is made when its room is built, as before. On: at Loading
+  every room of the world gets what can be made ahead from today's runtime code and data (no new bake step): floors,
+  dressing buffers; the room's build only takes the ready parts. Both use the same making functions (`RoomFill.ground_sink`,
+  `RoomFill.dressing`): Off makes a part when a room first asks for it, On makes them all at Loading.
+- 2026-12-18, the user asked whether the room buffer (MapWindow's FrameCache) is what this builds. Decided (the worker):
+  two layers, not two caches of one thing. FrameCache holds built windows (a frame's room nodes, detached, ~1.15 MB a
+  room, 12-48 frames, evicted by MemoryBudget); `RoomFill` holds the inputs to building (decoded room tiles, floor
+  ArrayMeshes, laid MultiMesh buffers), for every room of the world, without nodes. A cached window's nodes reference the
+  prepared parts (the same ArrayMesh and the same PackedFloat32Array, copy on write), so the parts are not held twice.
+  FrameCache builds nothing itself: every window it keeps was built by the room build, which takes the prepared parts
+  when the switch is on. Once slice 5 hands static families to the renderer per chunk, FrameCache holds only the live
+  layer (ADR 0428's consequence for ADR 0404 items 1, 2, 5) and its budget shrinks; until then it stays as it is.
 - Shader kinds: PERF.126 part 2 (`static func warm_drawn()`) has not landed on this branch's base; the kinds of each slice
   are recorded here as they are added. Slice 1 adds none (floors keep their materials).
 

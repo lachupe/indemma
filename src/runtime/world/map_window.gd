@@ -469,7 +469,7 @@ func follow_fill() -> void:
 	if tiles.ready():
 		return
 	FrameBudget.begin(FILL_ROOMS)
-	tiles.start(current)
+	tiles.start(catalogue, overlay, current)
 	tiles.step(Time.get_ticks_usec() + RoomFill.MAKE_USEC)
 	FrameBudget.end(FILL_ROOMS)
 

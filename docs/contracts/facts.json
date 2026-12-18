@@ -694,13 +694,15 @@
   },
   {
    "id": "room_chunks.ready",
-   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes, and every baked room's floor mesh made once and kept; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
+   "sees": "the RAM level of the bake's room tiles: every tile of room_tiles.bin read once on worker threads at Loading (nearest the login room first) and kept for the session, the room records with the placements as bytes; each baked room's floor mesh and laid dressing buffers (ReadyDressing, per room and tree kit and dial) made once and kept, all at Loading when the setting prepare_world is on, else when the room first asks; the rows' use still asks the player's knowledge (RoomTiles.usable_row)",
    "stage": "game runtime",
    "owner": "src/runtime/rooms/room_fill.gd:RoomFill",
    "record": "data/world/room_tiles.bin",
    "readers": [
     "src/runtime/rooms/room_tiles.gd",
     "src/runtime/rooms/room_attach.gd",
+    "src/runtime/rooms/dressing_job.gd",
+    "src/runtime/rooms/terrain_dressing.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/app/startup_watch.gd"
    ],

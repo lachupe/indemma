@@ -158,6 +158,20 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 		site.input["placed"] = placed
 	return site
 
+static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit_light: bool) -> DressingSite:
+	var site := DressingSite.new()
+	var layout: MapLayout = catalogue.layout
+	site.id = room
+	site.key = OverlayKeys.stable_key(catalogue, room)
+	site.terrain = BakedRooms.word(catalogue, room, "floor_terrain")
+	site.patch = look
+	site.light = kit_light
+	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
+	site.deep = float(look.get("canopy", 0.0)) > 0.0 and site.terrain in TerrainPlacing.DEEP_TERRAINS and not site.tree_raised
+	site.canopy_tier = Canopy.NONE if site.deep or site.tree_raised else BakedRooms.canopy(catalogue, room)
+	site.dial = DistanceDial.numbers(catalogue)
+	return site
+
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
