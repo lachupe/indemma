@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript comms/group-tell routing smoke test"
 deep_check: "quick_gate.sh"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 1 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1268-group-tells-log-comms-1219@4ffa6597089f159d3f827f0cc3d7cae4aacde7ef"
+stage_note: "quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:46:11Z"}
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
