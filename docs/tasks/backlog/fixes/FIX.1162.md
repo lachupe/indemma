@@ -1,15 +1,13 @@
 ---
 id: "FIX.1162"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "55a0497644b2 2026-12-15"
 asked_user: "2026-12-16 55a0497644b2 c2f746b18e0e32a4 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
-branch: "fix/sound-assets-dec15"
 ---
 
 # FIX.1162 — Sound: Finish failed sound loads and bound command playback
