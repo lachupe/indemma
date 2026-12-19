@@ -10,6 +10,9 @@ verification: {"visual": "No green sheet appears beside the stair at The Great G
 topic_plan: "self"
 fast_check: "Focused stair/land/green-sheet smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1245 — The green sheet next to the stair at The Great Gates (17903) is back
