@@ -61,7 +61,6 @@ var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var _fill := SideFill.new()
-var _stale: bool = false
 var masks: Dictionary[Vector4i, PackedByteArray] = {}
 var _wanted: Array[Vector4i] = []
 var _ring_dirty: bool = true
@@ -201,7 +200,6 @@ func follow_trees() -> void:
 func _reset_models() -> void:
 	clear()
 	_fill.reset()
-	_stale = false
 	_meshes.clear()
 	_facts = {}
 
@@ -215,26 +213,32 @@ func take_pieces(wanted: SidePieces) -> void:
 func follow_fill(near: Vector2, frame: int) -> void:
 	if pieces == null or catalogue == null:
 		return
+	_fill.aim(frame, near)
 	var source: Dictionary = DistanceDial.numbers(catalogue)
 	if not is_same(source, _dial_source):
 		_dial_source = source
 		_dial = source.duplicate(true)
 		_dial.make_read_only()
 		if _fill.stage != SideFill.IDLE:
-			_stale = not built.is_empty()
-			start_fill(near, frame)
+			start_fill(near, frame, true)
 			return
 	if _fill.stage == SideFill.IDLE:
 		start_fill(near, frame)
-	elif _fill.filling() and _fill.step(self):
-		if _stale:
-			_stale = false
-			for tile: Vector4i in built.keys():
-				release(tile)
-		_ring_dirty = true
+	elif _fill.filling():
+		_fill.step(self)
+	take_filled()
 
-func start_fill(near: Vector2, frame: int) -> void:
-	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks)
+func take_filled() -> void:
+	var filled: Array[Vector4i] = _fill.take_finished()
+	if filled.is_empty():
+		return
+	for tile: Vector4i in filled:
+		if built.has(tile):
+			release(tile)
+	_ring_dirty = true
+
+func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
+	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -470,7 +474,7 @@ func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
 func building() -> bool:
-	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and _fill.ready())))
+	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and not _fill.posed.is_empty())))
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
@@ -497,7 +501,7 @@ func upload_p90() -> int:
 	return sorted[mini(sorted.size() - 1, int(sorted.size() * 0.9))]
 
 func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
-	if _frame < 0 or not _fill.ready():
+	if _frame < 0:
 		return
 	var reach: float = reach_now()
 	if _ring_dirty or reach != _reach or centre.distance_to(_here) > SidePieces.TILE * 0.25:
@@ -510,6 +514,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 				release(tile)
 		_wanted = waiting()
 		FrameBudget.end(&"side_draw.free")
+	draw_under_body(centre, budget)
 	if _wanted.is_empty() and _steps.is_empty():
 		return
 	if _near_since < 0:
@@ -544,6 +549,30 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_last_near_ms = Time.get_ticks_msec() - _near_since
 		_near_since = -1
 
+func draw_under_body(centre: Vector2, budget: FrameBudget) -> void:
+	if _wanted.is_empty() and _steps.is_empty():
+		return
+	var body := Rect2(centre - Vector2.ONE * Grid.SIZE, Vector2.ONE * Grid.SIZE * 2.0)
+	var started: int = Time.get_ticks_usec()
+	FrameBudget.begin(&"side_draw.under_body")
+	if not _steps.is_empty() and tile_rect(_steps_tile).intersects(body):
+		while not _steps.is_empty():
+			_steps.pop_back().call()
+	var at: int = 0
+	while at < _wanted.size():
+		var tile: Vector4i = _wanted[at]
+		if tile_rect(tile).intersects(body):
+			_wanted.remove_at(at)
+			if not built.has(tile):
+				upload(tile)
+		else:
+			at += 1
+	FrameBudget.end(&"side_draw.under_body")
+	budget.spent(&"side_draw.under_body", Time.get_ticks_usec() - started)
+
+static func tile_rect(tile: Vector4i) -> Rect2:
+	return Rect2(Vector2(tile.z, tile.w) * SidePieces.TILE, Vector2.ONE * SidePieces.TILE)
+
 func draw_near(centre: Vector2) -> void:
 	_ring_dirty = true
 	follow_ring(centre, FrameBudget.new())
@@ -556,7 +585,7 @@ func draw_near(centre: Vector2) -> void:
 
 func waiting() -> Array[Vector4i]:
 	var missing: Array[Vector4i] = []
-	if _frame < 0 or not _fill.ready() or not _here.is_finite():
+	if _frame < 0 or not _here.is_finite():
 		return missing
 	var radius: float = tile_reach()
 	var first := Vector2i(((_here - Vector2.ONE * radius) / SidePieces.TILE).floor())
