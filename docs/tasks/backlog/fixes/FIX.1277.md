@@ -1,7 +1,7 @@
 ---
 id: "FIX.1277"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/launcher_run_smoke.gd, tests/launcher_install_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "gate"
+landed: "9c5f16425aa6 2026-12-19"
+stage: "live"
 branch: "fix/1277-launcher-notes-after-restart"
-assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:02:23Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1277 — Launcher: release notes do not appear after restarting the launcher
