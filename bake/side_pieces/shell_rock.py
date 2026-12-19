@@ -16,10 +16,9 @@ def shell_rock(rects, shell, order, px, py):
 
 
 def nearer(rects, shell, others, px, py):
-    """The points nearer a room the cave shell draws (`shell`) than any other room's rectangle: the shell's rock, not the land
-    (FIX.640/641). The land of a frame's open rooms spread over the whole frame, its caves too; the surround's rock stood over it there,
-    but where the shell is the rock (FEAT.212) the surround gives way round its rooms (the shell's rock, shell_rock(): FIX.652) and
-    the land lay bare: a flat sheet with the rooms cut out, 8438 at Goblin-town's mouth floating on it. Rectangle by rectangle."""
+    """The points nearer (or at equal distance to) a room the cave shell draws (`shell`) than any other room's rectangle: the shell's rock,
+    not the land (FIX.640/641, FIX.1279). Ties go to the shell so a shell room's closed side keeps its band when touching a kept room at a
+    corner. Rectangle by rectangle."""
     if not shell:
         return np.zeros((py.size, px.size), bool)
     if not others:
@@ -33,7 +32,7 @@ def nearer(rects, shell, others, px, py):
             dy = np.maximum(np.maximum(y0 - py, py - y1), 0.0)[:, None]
             np.minimum(best, np.hypot(dx, dy), out=best)
         return best
-    return nearest(shell) < nearest(others)
+    return nearest(shell) <= nearest(others)
 
 
 def outside_box(rect, side):

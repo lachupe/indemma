@@ -6,6 +6,158 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
+
+## 2026-12-19 — Coordinator runs now use cheaper models on medium effort (Sonnet for Claude, Gemini Helium for Antigravity, GPT-6.2-Sol for Codex).
+
+## 2026-12-19 — Interrupted record syncs that left unpublished edits aside are now reported by every status command, and a test keeps the hidden LET ME IN button hidden.
+
+## 2026-12-19 — After map requests or finds could not be sent, the log now says how many went once the project answers again.
+
+## 2026-12-19 — Down ways drawn as a floor opening now say where the traveller arrives, and the yard-gate door check measures a yard face against its own gate.
+
+## 2026-12-19 — Front stairs in realised spaces no longer lean against neighbouring rooms of their own space as if they were another frame's exterior front.
+
+## 2026-12-19 — A kit gate or blind arch now stands only when wall modules stand on both its sides, removing lone doorway arches on narrow stretches.
+
+## 2026-12-19 — Low rock borders such as Rocky Crag's eastern edge now place properly between open city tiles instead of being left unlaid.
+
+## 2026-12-19 — Stone arch, narrow stone, ruined, rotten plank, fallen trunk, elven and spider-web bridges now have real models instead of plain built decks, and cobwebs are thick hanging webs instead of a see-through square.
+
+## 2026-12-19 — The grass of open fields no longer stands in square blocks: tall grass grows across the whole field.
+
+## 2026-12-19 — A secret door in a dry-stone wall or hedge is now closed, until found, by the same wall continued across the doorway, instead of a row of pale upright panels.
+
+## 2026-12-19 — Replace remaining Kenney and Quaternius prop references with existing own models for tents, carts, crates, coffins, altars, urns, pots, columns, banners, and workshop/ruin props
+
+## 2026-12-19 — Slopes in Ost-in-Edhil's narrow temple rooms no longer reach into the next room.
+
+## 2026-12-19 — A trapdoor at the top of a house's stairs no longer hangs over the walls as a plank when you are inside, and the lid of a ruin's way down now lies over the ruin's own opening instead of at its edge.
+
+## 2026-12-19 — Down exits whose ladder or stairs are drawn in the room below now show an opening in the upper room's floor.
+
+## 2026-12-19 — An archway over an open indoor way out now lays its wall and kit arch on both sides of the opening instead of standing nowhere.
+
+## 2026-12-19 — Connected cave shell passages now keep one consistent rock material until room descriptions name a different one.
+
+## 2026-12-19 — Bridge ladders now reach down to the low bank or water clear of rock, align their rungs with the bridge edge, and land climbers on the deck instead of floating beside it.
+
+## 2026-12-19 — A climb face and its shaft rim now match the stone, rock, or timber material named by the room and way instead of always drawing as rough rock.
+
+## 2026-12-19 — Deathtrap exits on open land no longer draw floating stone slabs or ladders across open land; only the warning marker and skull post appear.
+
+## 2026-12-19 — Walkable openings beside steep hills no longer inherit green earth mounds across the way.
+
+## 2026-12-19 — Mixed yard/indoor doors keep the indoor face's own leaf when the outdoor yard face uses a field gate.
+
+## 2026-12-19 — Trees and coarse forest borders no longer grow inside moved rooms like Animal Pen
+
+## 2026-12-19 — Door leaves now match and sit in the opening they close, including cave mouths, boulder doors, and low field walls.
+
+## 2026-12-19 — Doors inside buildings and fortresses entered through an exterior model now show their door leaf in the doorway instead of standing empty.
+
+## 2026-12-19 — Cave rock corners where a cave shell room touches another room on the same level no longer show a stray step of surround rock.
+
+## 2026-12-19 — Move the underwater room below On the Shore of a Lake into its own instance and add the missing small lake beside the shore
+
+## 2026-12-19 — Lower Dum Khazdul room 97310 to match the surrounding level section.
+
+## 2026-12-19 — Multi-room miniatures whose shell model only covers part of their footprint now keep their outer walls visible from the street on the uncovered sides, closing the gap north of Old East Road and south of Sharp Bend in the Cobble Street in Bree.
+
+## 2026-12-19 — Cave crystal clusters no longer appear on the floor of built halls, cities, roads, or indoor rooms such as Felak Barazinkheled.
+
+## 2026-12-19 — Fix the cave shell no longer swallowing timber- or tent-walled indoor rooms such as Bree's East Gate guardhouse and blocking its north door.
+
+## 2026-12-19 — A named house model now fits inside its drawn room.
+
+## 2026-12-19 — Oversized named house models shrink evenly to stay inside their room instead of poking out past the doorway.
+
+## 2026-12-19 — Named house models keep their proportions under a lid drawn smaller than its cell
+
+## 2026-12-19 — Agents have a new skill for drawing player body pictures for Tripo (proportions and five open fingers checked before any credit) and the steps for making bodies through the Tripo Studio MCP.
+
+## 2026-12-19 — Mountain, cavern, and carved-rock room floors now render with crisp fractured rock plates, grain, and surface relief instead of a washed-out blur, including on the Laptop preset.
+
+## 2026-12-19 — Entering the world for the first time no longer freezes while building the ground mask or loading culture floor textures
+
+## 2026-12-19 — Floor props and littered clutter in cave rooms now place across the real cave floor instead of being blocked by the cave play zone, and every asked prop reports an explicit drawn, partial, or dropped fate via tools/props_drawn.py.
+
+## 2026-12-19 — Travelling across multiple areas no longer stalls or logs shader instance buffer errors.
+
+## 2026-12-19 — Players and mobs now walk in and out briskly (under a second) and spamming in/out no longer leaves a duplicate figure walking away
+
+## 2026-12-19 — Opening a room's details right after a map loads no longer stops with a script error.
+
+## 2026-12-19 — Keys follow one rule now: a plain letter acts (T tell, R reply, G group tell, N narrate), Alt with a letter is its alternative, and Ctrl with a letter sets something (Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L switches the world, the log and the full transcript). #tellto and #reply are gone: the tell keys are ordinary #prompt bindings over the new $tell and $tellers, and your own files are rewritten once.
+
+## 2026-12-19 — Entering an instance now draws its walls with its floor, instead of a bare floor for many seconds after starting the game.
+
+## 2026-12-19 — Entering an instance now draws its walls with its floor, instead of a bare floor for many seconds after starting the game.
+
+## 2026-12-19 — Landings refuse a ticket branch that does not name its ticket in a Fixes: or Root: trailer, and scratch test runs no longer post to the live status board.
+
+## 2026-12-19 — Ceilings across open indoor doorways now match scale, size, alignment, and floor height before running on as one, closing seams in halls like the Hall of Lore.
+
+## 2026-12-19 — Deduplicate the water-bed floor set across Python tools and bake rules.
+
+## 2026-12-19 — Sound settings page now shares the engine's sound catalogue, bed stingers cache settings across frames, and voiced mobs reach kind-level heavy hurt cries before falling back to boosted cries.
+
+## 2026-12-19 — Multi-storey buildings no longer poke through upper floors or hide your character beneath upper storeys.
+
+## 2026-12-19 — Fixed flickering ground west of End of the Path and under other standalone portal buildings whose footprint is drawn by the world terrain.
+
+## 2026-12-19 — Rock floors now show carved rock texture and relief instead of a washed-out blur, and outdoor land keeps ground texture detail even when live land baking is off or still filling in.
+
+## 2026-12-19 — Fix room_materials_smoke test setup so floor records are seeded before room views build their shell facts.
+
+## 2026-12-19 — Curtains now hang flush against their wall instead of floating out in the room.
+
+## 2026-12-19 — Domed and vaulted ceilings no longer have a splitting bar down their middle, and dome murals follow the dome's curve without stretching.
+
+## 2026-12-19 — In an instance, clicking a door opens the door instead of the outside map's region, and outside region marks stay hidden there.
+
+## 2026-12-19 — Fixed: in an instance, the door is clicked instead of the outside map's region, whose marks are hidden there.
+
+## 2026-12-19 — Fixed: in an instance a click on a door no longer picks the outside region behind it, and region names and tint are no longer shown there.
+
+## 2026-12-19 — Entering a new zone no longer freezes for the ground mask or a 50 ms arrival budget: you can see, move, read text and run commands at once while the surrounding rooms stream in
+
+## 2026-12-19 — Eliminates periodic minimap re-renders caused by the FPS counter and turns on dynamic resolution scaling for the Laptop preset
+
+## 2026-12-19 — Default keybindings now put doors on F5-F8 and Ctrl/Alt/Shift+Numpad, hit target on F1, and class combat bindings on F2-F4
+
+## 2026-12-19 — Doors on house and smial models and shared two-room doors now keep one consistent open/shut state across room transitions and late model builds instead of appearing or vanishing with the viewer's room.
+
+## 2026-12-19 — Procedural props and bridges can now be prepared ahead of time as shared prefabs, and fire glows, lamp glows, and room windows share their meshes.
+
+## 2026-12-19 — Highlight the current step and show inline short descriptions and hints in the startup details window
+
+## 2026-12-19 — Fixed down exits in outdoor terrain tearing a gap into the ground around the opening
+
+## 2026-12-19 — Fixed the dark translucent polygon sheet covering the ground inside Barazinbar (and Zirakzigil) when entering the carved mountains.
+
+## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
+
+## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
+
+## 2026-12-19 — Added a Group action to player and mob menus.
+
+## 2026-12-19 — Going down ladders and cliff steps now walks smoothly across flat ground and plays a smooth looping climb-down animation on the steep face instead of a reversed ledge-vault loop.
+
+## 2026-12-19 — Sun shadows under Enhanced atmosphere are now smooth and solid on mobs, characters, and street props instead of stippled with dots.
+
+## 2026-12-19 — Your own group tells now appear in the Log, and both incoming and outgoing group tells land in the Communications Group tab.
+
+## 2026-12-19 — Clicking a mob now opens only one window instead of both the small card and the large examine dialog, and the examine dialog's right-side stats table no longer wraps labels vertically.
+
+## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
+
+## 2026-12-19 — Lower-right effect notifications now recognize effects and heals cast on you, including the first spell before running stat, refreshes of previously unseen effects, and re-applied spells.
+
+## 2026-12-19 — Group members with numeric labels now show their real name and stats instead of appearing as 'someone' with empty stats.
+
+## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
+
 ## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
 
 ## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads (the forest's cover took a third of its former main-thread time).
@@ -145,155 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-17 — Board messages go to one session; broadcasts need --alert.
 
 ## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
-
-## 2026-12-17 — Elven towers in Valinor and the elven lands draw the new elven tower model
-
-## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
-
-## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
-
-## 2026-12-17 — Doors in carved doorways (dwarven halls and others) now close inside the doorway instead of standing just in front of it.
-
-## 2026-12-17 — The Minimum graphics preset now compiles its shaders at the start, so play no longer freezes while they compile.
-
-## 2026-12-17 — Bodies of mobs are read only by the loading step, and any model read after Play is reported.
-
-## 2026-12-17 — Caras Galadhon's wall walks carry their green turf crest instead of a grey stone kerb.
-
-## 2026-12-17 — Ladders and climbs the room text names are drawn as ladders and climbs, standing free where nothing holds them.
-
-## 2026-12-17 — Cave ways on open flat land now sit in a rounded natural hill instead of a small rock; the small rock, where it stays, is bigger.
-
-## 2026-12-17 — A bake step with forked workers no longer fails when it reads a code record a worker is still writing.
-
-## 2026-12-17 — Inside walls of a miniature under a building model (the Bree gate tower, the decaying tower) no longer show from the street; they appear when you walk in.
-
-## 2026-12-17 — The walls inside the Prancing Pony and the Bree gate tower no longer stand round the building from the street; they show once you walk in.
-
-## 2026-12-17 — The kit-folder ratchet no longer counts the generated list of placed models.
-
-## 2026-12-17 — Rooms of an inn or house that say nothing of their floor now share the floor their building states, so the Prancing Pony's rooms no longer differ.
-
-## 2026-12-17 — Caves whose words name granite, marble or basalt draw in that stone; basalt caves stand in hexagonal columns.
-
-## 2026-12-17 — The status board's landing rows say what each job does, for which ticket, by whom and how long; ticket ids open a ticket page.
-
-## 2026-12-17 — A house's roof now sits on its walls, with no gap or board band, also over a house with a way up.
-
-## 2026-12-16 — Every model is loaded before you enter the world, so walls and models no longer appear late.
-
-## 2026-12-16 — Walls and models now load with the room on a cold start; every placed model is preloaded at start and kept.
-
-## 2026-12-16 — The cave shell's kept tasks now read back in any worktree with the same files, instead of rebuilding them in every new package or preview folder.
-
-## 2026-12-16 — An opened door now swings open on its hinge instead of disappearing.
-
-## 2026-12-16 — The minimap probe starts by a room's server key; main's room-key test is green again.
-
-## 2026-12-16 — ADR 0405 records that board-started Claude workers run with a shell.
-
-## 2026-12-16 — The Loading topic is planned: models and rooms caches of 4-8 GB, preload every placed model at start
-
-## 2026-12-16 — Removed the half-timbered facade layer that was drawn onto town walls across the map (a second wall over the real one).
-
-## 2026-12-16 — The bake binds hand-set sea, open-water and play-zone rooms by their stable room keys, so they hold on every map of the same lineage.
-
-## 2026-12-16 — The cave mouth north of Perilous Path stands on its path with a foot of rock instead of floating over the valley.
-
-## 2026-12-16 — A hand side line on a land room's face crossed by a way from a local space (12379 north) is laid; the way is drawn as its marker.
-
-## 2026-12-16 — Rivers no longer run uphill where a re-solved area or a canyon raised a room downstream, and the bake's floor check lists any river room a later step raised above the room upstream.
-
-## 2026-12-16 — The Prancing Pony's five rooms stand in Bree at full size; the inn model and its miniature are gone.
-
-## 2026-12-16 — Four rooms near Bywater and the hidden trail stand where the later hand edits put them.
-
-## 2026-12-16 — Board updates no longer wait for a bake; jobs survive a board restart.
-
-## 2026-12-16 — The bake no longer fails when it moves portals or builds the room-facts fixture; both read the doors of the whole map.
-
-## 2026-12-16 — The Ruined Bridge on the Great Causeway is drawn by the same dwarven span model as the rest of the causeway again.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door.
-
-## 2026-12-16 — The light and materials layers no longer carry input sums, so a pure room-key rename no longer makes them look stale.
-
-## 2026-12-16 — The land no longer keeps one-point needles and pits where the water, the rivers, the borders and the ledges reshape it.
-
-## 2026-12-16 — Rock flecks on open hills no longer stand as a cave crystal cluster (Rocky Hills, Rocky Plains).
-
-## 2026-12-16 — Questions the user already decided elsewhere can be closed on the board, by the user ("Already decided") or by the session that heard the answer.
-
-## 2026-12-16 — The status board's parallel worker limit can be set up to 10.
-
-## 2026-12-16 — Packages with a map edit no longer stop in their sync step before their bake.
-
-## 2026-12-16 — A frozen game now ends itself after 30 s, saying in its log what was running; the game's log lines carry times, and the launcher's next start offers the log of a run that froze, crashed or was killed.
-
-## 2026-12-16 — Claude workers started by the status board can run commands and are no longer stopped by the waiter reminder.
-
-## 2026-12-16 — The Group window: choose who of your group is shown as a card, as small bars or not at all, how many, the card size and where they stand; new members can wait until you enable them, and hidden members leave the minimap too.
-
-## 2026-12-16 — A map request typed before joining the data program now asks the picture question and carries the view as it was.
-
-## 2026-12-16 — The status board starts workers on accounts that only have a weekly limit.
-
-## 2026-12-16 — Prepare wall instances in the bake and reuse repeated pieces of shelves, benches and chessboards.
-
-## 2026-12-16 — Speed up preparing nearby walls and props and spread cold wall model loading over multiple frames.
-
-## 2026-12-16 — Give nearby walls, grass and ground cover a fair turn while loading scenery.
-
-## 2026-12-16 — Waiting shows finished handovers until testing starts. Machine jobs have their own queue.
-
-## 2026-12-16 — See limits and quota together on Workers. Edit shared settings and per-account exceptions in one save.
-
-## 2026-12-16 — See eligible work alongside ticket holds, identify running workers and follow one progress row per landing package.
-
-## 2026-12-16 — See current work, queued tickets, priorities and decisions on Topics. Keep prior blockers inside report history.
-
-## 2026-12-16 — Default to no local token cap for workers and keep finite budgets available.
-
-## 2026-12-16 — Rename Arch account profiles on Workers and preserve assignment names at launch.
-
-## 2026-12-16 — Configure parallel workers, session starts, distinct topics and reserve by account on Workers.
-
-## 2026-12-16 — Landings groups unmerged local and remote tips by activity and lists worktrees with tracked edits.
-
-## 2026-12-16 — Quiet play loads nearby scenery faster when frame time is available and yields between more room-building steps.
-
-## 2026-12-16 — The board shows requested landings, live Godot slot use and recent slot runs.
-
-## 2026-12-16 — Nearby walls need fewer loading passes, and the play trace records how long the side queue takes to finish.
-
-## 2026-12-16 — Street flagstones are smaller relative to people and buildings, with proportionate joints, chips and depth.
-
-## 2026-12-16 — Missing paving stones leave shallow pockets of grit and broken stone. Enhanced contact shadows give gates and scenery more depth in daylight.
-
-## 2026-12-16 — The world bake now chooses positions for common props, including lamps, and keeps live edits responsive to changes in the room.
-
-## 2026-12-16 — Town paving has straighter, uneven courses, worn joints and softer transitions into tracks. Wet stone and contact shading respond to the surface.
-
-## 2026-12-15 — A wall or model refresh no longer throws away work on other nearby walls.
-
-## 2026-12-15 — Miniature buildings now preload their exterior model before the queue places them.
-
-## 2026-12-15 — The coordinator reports free space and expired graphics cache cleanup on the status board.
-
-## 2026-12-15 — Check installed sounds, fallbacks and zone music and record the offline listening route with per-channel loudness.
-
-## 2026-12-15 — Fine ground adds scanned soil, gravel and stone grain to nearby streets.
-
-## 2026-12-15 — Drag the main view with the left mouse button and use Reset view to return. Find room artwork under the minimap and room mode in the gear.
-
-## 2026-12-15 — Cache cleanup defers while a bake or landing package holds the bake lock, including during Python steps.
-
-## 2026-12-15 — The Journal names acceptance decisions, team waits stay out of Issues and resumed sessions clear old blockers.
-
-## 2026-12-15 — The board shows running and waiting jobs, slot availability and usage for four CLI profiles with separate worker and coordinator priorities.

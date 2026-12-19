@@ -90,6 +90,10 @@ func toggle() -> void:
 	set_shown(not shown)
 
 func use_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	if not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay):
+		_jumps.clear()
+		_wells.clear()
+		_version = -1
 	_catalogue = catalogue
 	_overlay = overlay
 

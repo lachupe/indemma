@@ -1,0 +1,10 @@
+# Scout starter. This file belongs to this character.
+
+# --- Combat keys
+#bind F2=shoot $target
+#bind F3=backstab $target
+#bind F4=shoot
+
+# --- Action bar
+#button Backstab=backstab $target
+#button Flee=flee

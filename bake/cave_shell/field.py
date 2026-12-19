@@ -300,7 +300,7 @@ def kept_seats(place, storey):
         room = place.rooms.get(k)
         if not anchor.get("stays") or room is None or room.storey != storey:
             continue
-        box = ways.piece_box(direction, anchor, room)
+        box = ways.piece_box(direction, anchor, room) or ways.hole_box(anchor, room)
         if box is not None:
             x0, y0, x1, y1 = box
             out.append(((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0 + SEAT_CLEAR, (y1 - y0) / 2.0 + SEAT_CLEAR))

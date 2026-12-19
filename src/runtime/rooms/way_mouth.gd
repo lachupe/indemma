@@ -24,14 +24,16 @@ const NATURAL: String = WayShape.FINISH_NATURAL
 const ROUGH: String = WayShape.FINISH_ROUGH
 const FINISHED: String = WayShape.FINISHED
 
-## The anchor keys RoomWaysBuilder.build() sets for the Mesher (shape()): the finish, the ring's variant, the lip's height over the
-## way's floor at each ring point and the arrow's (a way whose foot is on the land, WayShape.FOOT_LAND).
 const FINISH: String = "way_finish"
 const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
+const SKIRT_TOPS: String = "mouth_skirt_tops"
 const OPEN_AIR: String = "open_air"
-## How many ring variants there are (a way's is a hash of its room and direction): meshes are shared among the ways that match.
+const DECK: String = "way_deck"
+const COLUMN_COLLAR: float = 0.35
 const SEEDS: int = 8
+const SKIRT_OVER: float = 0.12
+const SKIRT_DROP: float = 0.04
 
 ## The ring: its edge stands CLEAR to CLEAR + BAND out from the floor's cut, by the value noise (ValueHash.noise()) the cave shell
 ## wobbles its openings with in the bake (bake/shared/noise.py, bake/cave_shell/ways.py opening_field()): a coarse wander of grain GRAIN and a fine one of FINE_GRAIN, FINE_SHARE of
@@ -88,6 +90,7 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction)
+	out[DECK] = view.aloft
 	return out
 
 static func open_air(catalogue: MapCatalogue, id: String, direction: String) -> bool:
@@ -107,6 +110,9 @@ static func open_air(catalogue: MapCatalogue, id: String, direction: String) -> 
 static func rock_faced(kind: String, direction: String, anchor: Dictionary) -> bool:
 	return direction == "up" and bool(anchor.get(OPEN_AIR, false)) and kind in WayShape.open_air_faced() \
 		and str(anchor.get("way_model", "")).is_empty()
+
+static func face_material(material: String) -> String:
+	return material if material in ["stone", "rock", "wood", "iron"] else "rock"
 
 static func cover(anchor: Dictionary, direction: String) -> Dictionary:
 	var place: Dictionary = WayShape.hatch(anchor, direction)
@@ -166,29 +172,48 @@ static func to_edge(cut: Rect2, dir: Vector2) -> float:
 	var ty: float = hy / absf(dir.y) if absf(dir.y) > 0.0001 else INF
 	return minf(tx, ty)
 
-## The lip's height over the way's floor at each ring point (TOPS), where the way is set into the drawn
-## ground (its foot on the land, WayShape.FOOT_LAND): `ground` reads the land at (x, z) of the room's frame, `floor_y` the way's floor.
+static func skirt_ring(cut: Rect2, outline: PackedVector2Array) -> PackedVector2Array:
+	var c: Vector2 = cut.get_center()
+	var outer: Rect2 = cut.grow(WayShape.opening_margin() + SKIRT_OVER)
+	var out := PackedVector2Array()
+	for p: Vector2 in outline:
+		var dir: Vector2 = (p - c).normalized()
+		var dist: float = maxf(p.distance_to(c), to_edge(outer, dir))
+		out.append(c + dir * dist)
+	return out
+
 static func on_ground(anchor: Dictionary, direction: String, ground: Callable, floor_y: float) -> void:
 	var over: Callable = func(local: Vector2) -> float:
 		var at: Vector3 = WayShape.in_room(direction, anchor, Vector3(local.x, 0.0, local.y))
 		var y: float = float(ground.call(Vector2(at.x, at.z)))
 		return 0.0 if is_nan(y) else maxf(snappedf(y - floor_y, 0.05), 0.0)
 	if direction == "down" and round_opening(anchor):
+		var cut: Rect2 = WayShape.hole(anchor)
+		var outline: PackedVector2Array = ring(cut, int(anchor.get(SEED, 0)))
 		var tops := PackedFloat32Array()
-		for p: Vector2 in ring(WayShape.hole(anchor), int(anchor.get(SEED, 0))):
+		for p: Vector2 in outline:
 			tops.append(over.call(p))
 		anchor[TOPS] = tops
+		var skirt_tops := PackedFloat32Array()
+		for p: Vector2 in skirt_ring(cut, outline):
+			skirt_tops.append(over.call(p))
+		anchor[SKIRT_TOPS] = skirt_tops
 
-# --- Drawn into the way's Mesher (RoomWaysBuilder.shape()) -----------------------------------------------------------------------
-
-## The opening of a way down and its rim, into `m`: the ring's well and stones (round_opening()), else the straight well and its kerb.
-## `floored`: the well has a dark floor of its own (no stair model standing on its bottom).
 static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, lining_stuff: String, anchor: Dictionary, floored: bool) -> void:
 	if WayShape.shell_cut(anchor):
 		return
 	var cut: Rect2 = WayShape.hole(anchor)
+	if not cut.has_area():
+		return
+	var arrow_down: bool = WayShape.arrow_only(anchor)
+	if arrow_down and bool(anchor.get(DECK, false)):
+		m.frame(cut, 0.13, "wood")
+		m.edges += 1
+		return
+	var open_through: bool = arrow_down and anchor.has("column")
 	if not round_opening(anchor):
-		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored)
+		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored,
+			anchor.get("lining_skirt_tops", PackedFloat32Array()), open_through)
 		kerb(m, kind, material, cut)
 		return
 	var outline: PackedVector2Array = ring(cut, int(anchor.get(SEED, 0)))
@@ -196,7 +221,9 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 	if tops.size() != outline.size():
 		tops = PackedFloat32Array()
 		tops.resize(outline.size())
-	well(m, cut, outline, tops, lining_stuff, floored)
+	var skirt_tops: PackedFloat32Array = anchor.get(SKIRT_TOPS, PackedFloat32Array())
+	var skirt: PackedVector2Array = skirt_ring(cut, outline) if skirt_tops.size() == outline.size() else PackedVector2Array()
+	well(m, cut, outline, tops, lining_stuff, floored, skirt, skirt_tops, open_through)
 	for corners: Array[Vector3] in stones(outline, tops, cut.get_center(), int(anchor.get(SEED, 0))):
 		m.hexa(corners, "rock")
 	m.edges += 1
@@ -215,11 +242,10 @@ static func kerb(m: RoomWaysBuilder.Mesher, kind: String, material: String, cut:
 		"tree":
 			m.frame(cut, 0.06, "bark")
 
-## The ring's well: a lip lying over the floor from the ring in to the cut, darkening as it goes (OpeningDark.shaft()), then the walls
-## down to the dark bottom, one storey down.
-static func well(m: RoomWaysBuilder.Mesher, cut: Rect2, outline: PackedVector2Array, tops: PackedFloat32Array, stuff: String, floored: bool) -> void:
+static func well(m: RoomWaysBuilder.Mesher, cut: Rect2, outline: PackedVector2Array, tops: PackedFloat32Array, stuff: String, floored: bool,
+		skirt: PackedVector2Array = PackedVector2Array(), skirt_tops: PackedFloat32Array = PackedFloat32Array(), open_through: bool = false) -> void:
 	var c: Vector2 = cut.get_center()
-	var bottom: float = -m.height if floored else -m.height - 0.05
+	var bottom: float = -COLUMN_COLLAR if open_through else (-m.height if floored else -m.height - 0.05)
 	m.shaft_stuff = stuff
 	var n: int = outline.size()
 	var inner := PackedVector2Array()
@@ -233,12 +259,17 @@ static func well(m: RoomWaysBuilder.Mesher, cut: Rect2, outline: PackedVector2Ar
 		var ia := Vector3(inner[k].x, LIP_IN, inner[k].y)
 		var ib := Vector3(inner[j].x, LIP_IN, inner[j].y)
 		m.shaft_quad(a, b, ib, ia, Vector3.UP, 0.0, LIP_DEPTH)
+		if skirt.size() == n and skirt_tops.size() == n:
+			var sa := Vector3(skirt[k].x, skirt_tops[k] - SKIRT_DROP, skirt[k].y)
+			var sb := Vector3(skirt[j].x, skirt_tops[j] - SKIRT_DROP, skirt[j].y)
+			m.shaft_quad(sa, sb, b, a, Vector3.UP, 0.0, 0.0)
 		var toward: Vector3 = Vector3(c.x, 0.0, c.y) - (ia + ib) / 2.0
 		toward.y = 0.0
 		m.shaft_quad(ia, ib, Vector3(ib.x, bottom, ib.z), Vector3(ia.x, bottom, ia.z), toward, LIP_DEPTH, 1.0)
-	var y: float = bottom + 0.02 * float(floored)
-	m.dark_quad(Vector3(cut.position.x, y, cut.position.y), Vector3(cut.end.x, y, cut.position.y), Vector3(cut.end.x, y, cut.end.y),
-		Vector3(cut.position.x, y, cut.end.y))
+	if not open_through:
+		var y: float = bottom + 0.02 * float(floored)
+		m.dark_quad(Vector3(cut.position.x, y, cut.position.y), Vector3(cut.end.x, y, cut.position.y), Vector3(cut.end.x, y, cut.end.y),
+			Vector3(cut.position.x, y, cut.end.y))
 
 ## The stones on a ring's rim, each eight corners (Mesher.hexa()): STONES_LEAST to STONES_MOST of mixed size, on the ring (REACH),
 ## none in the gap toward the side one walks in from (-z, the way's mouth, WayShape.mouth()).

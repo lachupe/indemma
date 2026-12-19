@@ -173,6 +173,59 @@ def misfits(rows, edges):
     return out
 
 
+OFFSET_LIMIT = 0.1
+_openings = {}
+
+
+def opening_models():
+    if not _openings:
+        with open(TABLE) as handle:
+            _openings.update(json.load(handle).get("openings", {}))
+    return _openings
+
+
+def leaf_in_opening(row, edge):
+    opening = opening_of(row, edge)
+    if not opening.get("width") or not opening.get("height"):
+        return {}
+    leaf = row.get("leaf") or {}
+    size = leaf.get("size") or []
+    offsets = {}
+    if len(size) == 2:
+        offsets["width"] = round(abs(float(size[0]) - float(opening["width"])), 4)
+        offsets["height"] = round(abs(float(size[1]) - float(opening["height"])), 4)
+    op_depth = float(opening.get("depth", 0.0) or 0.0)
+    drawn_file = (edge.get("doorway") or {}).get("drawn") or ""
+    table_depth = float((opening_models().get(drawn_file) or {}).get("depth", 0.0) or 0.0) if drawn_file else 0.0
+    throat = table_depth if table_depth > 0.0 else op_depth
+    leaf_op_depth = float((leaf.get("opening") or {}).get("depth", 0.0) or 0.0)
+    hinge = str(leaf.get("hinge", ""))
+    win = ((row.get("faces") or {}).get(hinge) or {}).get("window") or {}
+    if throat > 0.0:
+        if leaf_op_depth > 0.0:
+            offsets["depth"] = round(abs(leaf_op_depth - throat) * 0.5, 4)
+        else:
+            win_depth = float(win.get("depth", 0.0) or 0.0)
+            offsets["depth"] = round(max(0.0, (win_depth - throat) * 0.5), 4)
+    if win.get("width") and win.get("height"):
+        offsets["window_width"] = round(abs(float(win["width"]) - float(opening["width"])), 4)
+        own = ((leaf.get("per_face") or {}).get(hinge) or {}).get("size") or []
+        want = float(own[1]) if len(own) == 2 else float(opening["height"])
+        offsets["window_height"] = round(abs(float(win["height"]) - want), 4)
+    return offsets
+
+
+def leaf_offsets(rows, edges, limit=OFFSET_LIMIT):
+    out = {}
+    for key, row in rows.items():
+        if not leaf_row(row):
+            continue
+        bad = {axis: val for axis, val in leaf_in_opening(row, edges.get(key) or {}).items() if val > limit}
+        if bad:
+            out[key] = bad
+    return out
+
+
 def crossed(rows, ways, head, rec):
     import numpy as np
     from bake.side_pieces import side_pieces_file

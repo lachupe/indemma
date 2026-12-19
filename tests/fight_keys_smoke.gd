@@ -368,8 +368,8 @@ func the_mood() -> void:
 	answered()
 	hud.stats.pending.clear()
 	hud.stats.refresh()
-	check(InputBindings.normal(keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("Ctrl+P").event())) == "#peek stat",
-		"Ctrl+P is bound to #peek stat (FEAT.479)")
+	check(InputBindings.normal(keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("Alt+P").event())) == "#peek stat",
+		"Alt+P is bound to #peek stat (FEAT.479, FEAT.670)")
 	say("Char.Vitals", {"mood": "normal", "opponent": "", "opponent-hits": "", "position": "standing"})
 
 # -- The slots -----------------------------------------------------------------------------------

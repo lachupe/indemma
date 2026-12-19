@@ -553,6 +553,7 @@ mouse_look_smoke fast
 label_kinds_smoke fast
 readable_size_smoke fast
 side_dial_smoke fast
+instance_walls_on_arrival_smoke fast
 probe_empty_view_smoke fast
 prop_tooltip_pointer_smoke fast
 far_levels_smoke fast
@@ -769,3 +770,14 @@ arrival_hold_smoke fast
 player_sounds_smoke fast
 model_door_passage_smoke fast
 core_meter_smoke fast
+climb_way_animation_smoke fast
+prop_prefabs_smoke fast
+door_over_zone_smoke fast
+dome_ceiling_smoke fast
+curtain_wall_seat_smoke fast
+foot_ground_owned_smoke fast
+storey_rendering_smoke fast
+rock_floor_detail_smoke capture
+door_leaf_fit_smoke fast
+named_house_lid_smoke fast
+loading_panel_let_in_hidden_smoke fast

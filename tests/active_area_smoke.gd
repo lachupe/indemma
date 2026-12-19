@@ -68,6 +68,10 @@ func check_low_on_ways() -> void:
 	check(open.allows(doors[0], 0.0, ActiveArea.LOW) == ActiveArea.low_kept(doors[0]), "an open room's exit is no door: low grass may stand there")
 	var walled := ActiveArea.inside(Rect2(-8.0, -8.0, 16.0, 16.0), doors)
 	check(walled.at_door(doors[0]) and not walled.allows(doors[0], 0.0, 0.05), "nothing at all stands at a walled room's door")
+	for k: int in range(64):
+		var at := Vector3(-8.0 + 16.0 * (k % 8) / 7.0, 0.0, -8.0 + 16.0 * (k / 8) / 7.0)
+		check(open.grows(at), "the land's grass grows on an open room's area and ways alike at %s" % at)
+	check(not walled.grows(doors[0]), "no grass grows at a walled room's door")
 
 func check_shape(views: Dictionary[String, MapRoomView]) -> void:
 	for id: String in views:

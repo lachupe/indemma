@@ -68,7 +68,8 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			else:
 				hang_furniture_leaf(view, holder, turn, side, family, size, leaf.get("furniture", {}) as Dictionary if leaf.get("furniture") is Dictionary else {})
 		"cloth":
-			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")), carved)
+			var opening_depth: float = float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0
+			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")), carved, opening_depth, catalogue)
 		"thicket":
 			if not NatureKit.available():
 				return false
@@ -190,12 +191,12 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()
-	# As wide as the leaf (the row's leaf.size) and BOULDER_LAP more, its ends in the bank either side; as tall as the leaf.
 	var across: float = size.x * BOULDER_LAP
+	var need_tall: float = size.y / (1.0 - BOULDER_SINK)
 	var wide: float = across / maxf(bounds.size.x, 0.01)
-	# As tall as a man or more, as the bank's big stones stand, and about as deep as it is tall, near its own shape.
-	var stretch := Vector3(wide, clampf(size.y / maxf(bounds.size.y, 0.01), wide * 0.8, wide * 1.15),
-		clampf(BOULDER_DEPTH / maxf(bounds.size.z, 0.01), wide * 0.75, wide * 1.1))
+	var tall_scale: float = need_tall / maxf(bounds.size.y, 0.01)
+	var deep: float = clampf(BOULDER_DEPTH / maxf(bounds.size.z, 0.01), minf(wide, tall_scale) * 0.65, maxf(wide, tall_scale) * 1.1)
+	var stretch := Vector3(wide, tall_scale, deep)
 	var tall: float = bounds.size.y * stretch.y
 	var leaf := MeshInstance3D.new()
 	leaf.name = PIECE
@@ -205,11 +206,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	leaf.set_meta("opaque_material", material)
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
-	# Set into the ground by BOULDER_SINK where it lies level, and never over the frame's foot: in a natural side that is the
-	# lowest ground drawn under its whole footprint (RoomSides.door_seat()), so on a slope its low side stands on the land and its
-	# high side is in it. It stood on the ground under its middle alone, sunk, and hung 0.35 over the low side of 15257's way north
-	# (FIX.255), whatever the seat.
-	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO) - tall * BOULDER_SINK, 0.0)
+	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO), 0.0) - tall * BOULDER_SINK
 	var pivot := Vector3(size.x * 0.5 + BOULDER_PIVOT * across, 0.0, 0.0)
 	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 	# From the pivot to the boulder's foot in the middle of the gap, in the mesh's own units.
@@ -241,7 +238,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		shoulder.set_meta("opaque_material", stone_material)
 		var stone_stretch := Vector3(scale, high / maxf(stone_bounds.size.y, 0.01), scale)
 		var stone_foot := Vector3(stone_bounds.get_center().x, stone_bounds.position.y, stone_bounds.get_center().z)
-		var sunk: float = RoomDoors.ground_at(view, holder, turn, at) - high * BOULDER_SINK
+		var sunk: float = minf(RoomDoors.ground_at(view, holder, turn, at), 0.0) - high * BOULDER_SINK
 		shoulder.transform = turn * Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stone_stretch),
 			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
 		holder.add_child(shoulder, true)
@@ -464,12 +461,29 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
 	return result
 
+static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> Vector2:
+	if catalogue != null and side >= 0 and side < view.normals.size():
+		var ways: BakedEdges = BakedEdges.of(catalogue)
+		var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+		if pieces != null:
+			var baked: Vector2 = pieces.wall_face_depths(ways, view.id, side, view.normals[side])
+			if baked.x >= 0.0:
+				return baked
+	if not kit_family.is_empty():
+		var wall_kit: String = view.side_kits[side] if side >= 0 and side < view.side_kits.size() else ""
+		var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, wall_kit)
+		if kit_wall != null:
+			var face: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH
+			return Vector2(face, face)
+	if opening_depth > 0.0:
+		return Vector2(opening_depth * 0.5, opening_depth * 0.5)
+	return Vector2(0.1, 0.1)
+
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
-		make: String = "folded", carved: Dictionary = {}) -> void:
-	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family) if not kit_family.is_empty() else null
-	var width: float = size.x + (0.1 if kit_wall != null else 0.2)
+		make: String = "folded", carved: Dictionary = {}, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> void:
+	var near_faces: Vector2 = cloth_wall_faces(view, side, kit_family, opening_depth, catalogue)
+	var width: float = size.x + (0.1 if not kit_family.is_empty() else 0.2)
 	var top: float = size.y + 0.1
-	var near: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH if kit_wall != null else 0.2 * 0.5
 	var height: float = top - 0.05
 	var named: String = str(carved.get("named", "")).to_lower()
 	var file: String = str(carved.get("file", ""))
@@ -497,6 +511,7 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 		var depth: float = leaf.mesh.get_aabb().size.z
 		leaf.set_meta("made", "cloth")
 		leaf.set_meta("face", face)
+		var near: float = near_faces.x if face == 1 else near_faces.y
 		var out: float = -1.0 if face == 1 else 1.0
 		var hinge := Vector3(0.0, top, out * (near + 0.03))
 		var rest := Transform3D(Basis(), Vector3(0.0, top - height * 0.5, out * (near + 0.03 + depth * 0.5))) * fit

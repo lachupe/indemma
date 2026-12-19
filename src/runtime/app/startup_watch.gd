@@ -93,6 +93,9 @@ static func played_files() -> PackedStringArray:
 	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
 		if path.begins_with("res://"):
 			out.append(path)
+	for path: String in CultureFloors.pictures():
+		if path.begins_with("res://") and not path in out:
+			out.append(path)
 	return out
 
 static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
@@ -279,6 +282,7 @@ func begin_settling() -> void:
 func distant_level_made(made_frame: StringName, made_level: int) -> void:
 	if ports.map.catalogue() == null or ports.body_view.current.is_empty() or made_frame != MapLayout.WORLD:
 		return
+	ports.map.terrain.defer_base()
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	if made_level == 0:
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
@@ -314,7 +318,7 @@ func watch_startup() -> void:
 			if startup.state_of("tiles") == "running":
 				var tiles: RoomFill = RoomFill.of(ports.map.catalogue())
 				if tiles.ready():
-					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms" % [tiles.tile_count(), tiles.took_ms]})
+					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})
 				else:
 					var made: Vector2i = tiles.progress()
 					startup.count("tiles", made.x, made.y)

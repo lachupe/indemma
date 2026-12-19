@@ -52,6 +52,9 @@ const ECHO_KEPT: int = 8
 ## The Gags' rules use $, braces and * of their own (FEAT.34).
 ## The roots of the read-only names (FEAT.369): what the game sends, and the client's local map.
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map"]
+const TELLER: String = "tell"
+const TELLERS: String = "tellers"
+const READ_ONLY_NAMES: PackedStringArray = [TELLER, TELLERS]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
 	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction"]
 const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction"}
@@ -554,8 +557,10 @@ static func _word_end(text: String, from: int) -> int:
 		end += 1
 	return end
 
-## Whether `name` is read-only game data ($gmcp.…, $map.…): never set by #var, empty with a notice where unknown.
+## Whether `name` is read-only game data ($gmcp.…, $map.…, $tell, $tellers): never set by #var, empty with a notice where unknown.
 static func read_only(name: String) -> bool:
+	if name in READ_ONLY_NAMES:
+		return true
 	for root: String in READ_ONLY_ROOTS:
 		if name == root or name.begins_with(root + "."):
 			return true

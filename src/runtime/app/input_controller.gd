@@ -19,7 +19,6 @@ var camera_controller: CameraController
 var navigator: Navigator
 var room_menu: RoomMenu
 var thing_card: ThingCard
-var zones: ZoneController
 var profiles_controller: ProfilesController
 var document: OverlayDocument
 var editor: OverlayEditor
@@ -96,14 +95,8 @@ func _input(event: InputEvent) -> void:
 	if released != null and not released.pressed:
 		run_presses(presses_of().release(released))
 		return
-	# A mouse press on the view that a Binding of the play context names (TODO 9.7): "Left on mob", "Mouse 4" ...,
-	# ahead of the view's own handling; one no Binding names goes on to it (the camera, the room menu).
 	if event is InputEventMouseButton:
-		# Zoomed out, a left click on a Zone opens its card (FEAT.6); at a play distance it is never taken.
 		var press := event as InputEventMouseButton
-		if zones.mouse(press):
-			ports.ui.viewport().set_input_as_handled()
-			return
 		if not pickers_open() and commands.mouse(press):
 			ports.ui.viewport().set_input_as_handled()
 		return

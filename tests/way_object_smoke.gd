@@ -29,9 +29,10 @@ func parts(node: Node) -> Vector2i:
 func bounds(way: Node3D) -> AABB:
 	var box := AABB()
 	var first: bool = true
-	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
-		var m := found as MeshInstance3D
-		var local: AABB = way.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+	for found: Node in way.find_children("*", "MeshInstance3D", true, false) + way.find_children("*", "MultiMeshInstance3D", true, false):
+		var m := found as GeometryInstance3D
+		var own: AABB = m.custom_aabb if m.custom_aabb.has_volume() else m.get_aabb()
+		var local: AABB = way.global_transform.affine_inverse() * m.global_transform * own
 		box = local if first else box.merge(local)
 		first = false
 	return box
@@ -45,8 +46,8 @@ func run() -> void:
 		var row: Dictionary = rows[key]
 		for f: String in ["a", "b"]:
 			var way: WayObject = WayObject.make(row, f)
-			if str(row["drawer"]) != WayObject.DRAWER or not (row["faces"] as Dictionary).has(f):
-				check(way == null, "%s %s: a model's row or a missing face gets no WayObject" % [key, f])
+			if not WayObject.draws_face(row, f):
+				check(way == null, "%s %s: a model's outside face or a missing face gets no WayObject" % [key, f])
 				continue
 			holder.add_child(way)
 			var face: Dictionary = row["faces"][f]
@@ -146,6 +147,7 @@ func run() -> void:
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
+	check_portal_model_inside()
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
 	sides.free()
@@ -235,8 +237,10 @@ func check_creation_orders(row: Dictionary) -> void:
 		check(way.shown == WayObject.LEAF, "%s: shut, the leaf (%s)" % [order, way.shown])
 		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door"]}}})
 		check(way.shown == WayObject.LEAF and WayFixture.swung_open(way), "%s: MUME says open, the leaf swings open (%s)" % [order, way.shown])
+		doors.call(&"read_room_info", {"id": "S3", "exits": {"n": {"flags": ["door"]}}})
+		check(way.shown == WayObject.LEAF and WayFixture.swung_open(way), "%s: moving to the adjacent room keeps the open leaf open (%s)" % [order, way.shown])
 		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door", "closed"]}}})
-		check(way.shown == WayObject.LEAF, "%s: shut again, the leaf is back (%s)" % [order, way.shown])
+		check(way.shown == WayObject.LEAF and not WayFixture.swung_open(way), "%s: shut again, the leaf is back (%s)" % [order, way.shown])
 		holder.free()
 		doors.free()
 	check(WayObject.doors_in(self) == null, "a door state gone is followed by no way")
@@ -390,23 +394,39 @@ func check_both_secret() -> void:
 	holder.free()
 
 func course_half(cover: Dictionary) -> float:
-	var laid: Dictionary = sides.course_piece(str(cover["mesh"]), float(cover["piece"]))
-	return 0.0 if laid.is_empty() else float(laid["depth"]) * 0.5
+	var laid: Node3D = sides.course_stones(cover.get("stones", []))
+	if laid == null:
+		return 0.0
+	var half: float = (laid.get_meta(&"box") as AABB).size.z * 0.5
+	laid.free()
+	return half
 
 func course_holder() -> Node3D:
 	var view := MapRoomView.new()
-	view.course_piece = sides.course_piece
+	view.course_stones = sides.course_stones
 	root.add_child(view)
 	var holder := Node3D.new()
 	holder.name = WayObject.HOLDER
 	view.add_child(holder)
 	return holder
 
+func laid_wall(mesh_name: String, width: float, top: float, rows: int, colour: String) -> Array:
+	var stones: Array = []
+	var each: float = top / rows
+	for course: int in rows:
+		var count: int = 5 - course % 2
+		for i: int in count:
+			var wide: float = width / count
+			stones.append([mesh_name, 0, -width * 0.5 + wide * (i + 0.5), each * course, 0.0, wide, each, 0.03 * (i - 2), colour])
+	return stones
+
+func wall_cover(kind: String, mesh_name: String, colour: String) -> Dictionary:
+	return {"of": "course", "kind": kind, "mesh": mesh_name, "piece": 0.6, "colour": colour, "stones": laid_wall(mesh_name, 2.95, 1.79, 3, colour)}
+
 func check_course_halves() -> void:
 	var holder: Node3D = course_holder()
 	var said: PackedStringArray = []
-	for cover: Dictionary in [{"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"},
-			{"of": "course", "kind": "hedgerow", "mesh": "thicket", "piece": 1.8, "colour": "3f6232"}]:
+	for cover: Dictionary in [wall_cover("drystone_wall", "block", "9a9486"), wall_cover("hedgerow", "thicket", "3f6232")]:
 		var half: float = course_half(cover)
 		check(half > 0.0, "the %s course's own piece is there to continue it" % cover["kind"])
 		for both: bool in [false, true]:
@@ -432,6 +452,11 @@ func check_course_halves() -> void:
 	print("course cover depths: ", ", ".join(said))
 	holder.get_parent().free()
 
+func dict_without(source: Dictionary, field: String) -> Dictionary:
+	var out: Dictionary = source.duplicate(true)
+	out.erase(field)
+	return out
+
 func plain_boxes(node: Node) -> Array[String]:
 	var out: Array[String] = []
 	for found: Node in node.find_children("*", "MeshInstance3D", true, false):
@@ -450,16 +475,28 @@ func covered_row(cover: Dictionary, flanks: Array = []) -> Dictionary:
 
 func check_covers() -> void:
 	var holder: Node3D = course_holder()
-	var drystone: Dictionary = covered_row({"of": "course", "kind": "drystone_wall", "mesh": "block", "piece": 0.6, "colour": "9a9486"}, [1.74, 1.79])
+	var cover: Dictionary = wall_cover("drystone_wall", "block", "9a9486")
+	var drystone: Dictionary = covered_row(cover, [1.74, 1.79])
 	var way: WayObject = WayObject.make(drystone, "a")
 	holder.add_child(way)
 	way.draw_state(false, false)
-	var pieces: Array[MeshInstance3D] = WayFixture.pieces(way, WayObject.COVER_NODE)
+	var stones: Array[Node] = way.find_children("*", "MultiMeshInstance3D", true, false)
+	var drawn: int = 0
+	var tinted: bool = true
+	for layer: Node in stones:
+		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
+		drawn += multi.instance_count
+		tinted = tinted and multi.use_colors and (layer as MultiMeshInstance3D).material_override == sides.material()
 	var box: AABB = bounds(way)
-	check(way.shown == WayObject.COVER and pieces.size() >= 5 and pieces.all(func(p: MeshInstance3D) -> bool: return str(p.name).begins_with("CoverPiece")),
-			"a dry-stone course is continued by its own blocks across the window: %d pieces" % pieces.size())
-	check(absf(box.size.x - 2.95) < 0.05 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and in_own_half(box, course_half(drystone["faces"]["a"]["cover"])),
-			"the course's blocks span the window, as tall as the course beside it, in its own face's half of the course: %s" % box)
+	check(way.shown == WayObject.COVER and drawn == (cover["stones"] as Array).size() and WayFixture.pieces(way, WayObject.COVER_NODE).is_empty() and tinted,
+			"a dry-stone course is continued by its own stones, drawn as the side tiles draw them, each with its tint in their material: %d of %d" % [drawn, (cover["stones"] as Array).size()])
+	check(absf(box.size.x - 2.95) < 0.1 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and in_own_half(box, course_half(cover)),
+			"the course's stones span the window, as tall as the course beside it, in its own face's half of the course: %s" % box)
+	var bare: Dictionary = covered_row(dict_without(cover, "stones"), [1.74, 1.79])
+	var old: WayObject = WayObject.make(bare, "a")
+	holder.add_child(old)
+	old.draw_state(false, false)
+	check(parts(old) == Vector2i.ZERO and plain_boxes(old).is_empty(), "a course cover with no stones of its own draws nothing, never a stretched block")
 	way.draw_state(false, true)
 	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "found: the door its words name, no cover")
 	var shell: WayObject = WayObject.make(covered_row({"of": "shell"}), "a")
@@ -489,12 +526,54 @@ func check_no_board(rows: Dictionary) -> void:
 	root.add_child(holder)
 	for key: String in rows:
 		var row: Dictionary = rows[key]
-		if str(row["drawer"]) != WayObject.DRAWER:
-			continue
 		for f: String in (row["faces"] as Dictionary):
+			if not WayObject.draws_face(row, f):
+				continue
 			var way: WayObject = WayObject.make(row, f)
 			holder.add_child(way)
 			for found: bool in [false, true]:
 				way.draw_state(false, found)
 				check(plain_boxes(way).is_empty(), "%s %s found=%s: no plain block in the window (%s)" % [key, f, found, plain_boxes(way)])
+	holder.free()
+
+func check_portal_model_inside() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for drawer: String in ["model:space:fortress", "model:gem:space:fortress"]:
+		var row: Dictionary = {
+			"key": "10:east|11:west",
+			"drawer": drawer,
+			"kind": "portal",
+			"states": ["open", "closed"],
+			"leaf": {"kind": "kit", "material": "timber", "size": [2.75, 3.4], "pivot": "left"},
+			"faces": {
+				"a": {"room": "10", "dir": "east", "frame": "world", "wall": "land", "secret": false, "cover": null,
+					"window": {"at": [8.0, 0.0], "width": 2.75, "height": 3.4, "depth": 1.2}},
+				"b": {"room": "11", "dir": "west", "frame": "space:fortress", "wall": "kit", "secret": false, "cover": null,
+					"window": {"at": [-8.0, 0.0], "width": 2.75, "height": 3.4, "depth": 0.6}},
+			},
+		}
+		check(WayObject.make(row, "a") == null, "%s outside face gets no WayObject" % drawer)
+		var inside: WayObject = WayObject.make(row, "b")
+		check(inside != null, "%s inside face in separate portal frame gets a WayObject" % drawer)
+		if inside != null:
+			holder.add_child(inside)
+			inside.draw_state(false, true)
+			check(inside.shown == WayObject.LEAF, "%s inside face draws its door leaf (%s)" % [drawer, inside.shown])
+			check(WayObject.seats(row) == ["b"], "%s only the inside face is seated (%s)" % [drawer, WayObject.seats(row)])
+	var same_frame: Dictionary = {
+		"key": "20:east|21:west",
+		"drawer": "model:space:hut",
+		"kind": "door",
+		"states": ["open", "closed"],
+		"leaf": {"kind": "plank", "material": "timber", "size": [1.4, 2.4], "pivot": "left"},
+		"faces": {
+			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "model:world", "secret": false, "cover": null,
+				"window": {"at": [8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+			"b": {"room": "21", "dir": "west", "frame": "world", "wall": "kit", "secret": false, "cover": null,
+				"window": {"at": [-8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+		},
+	}
+	check(WayObject.make(same_frame, "a") == null and WayObject.make(same_frame, "b") == null,
+		"same-frame model door gets no WayObject on either face")
 	holder.free()

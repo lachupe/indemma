@@ -16,11 +16,10 @@ signal answered(text: String, command: String)
 
 var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
-var whom := LineEdit.new()
-var whom_pick := MenuButton.new()
-var whom_row := HBoxContainer.new()
-## Who told the player something, newest first: what Up and Down step through in a tell.
-var tellers: PackedStringArray = []
+var pick := LineEdit.new()
+var pick_button := MenuButton.new()
+var pick_row := HBoxContainer.new()
+var picks: PackedStringArray = []
 ## The Command run with the answer.
 var command: String = ""
 ## Takes the answer in place of `answered` where set (an action bar cell's input or one of its variables, FEAT.60):
@@ -42,23 +41,21 @@ func _init() -> void:
 	row.add_theme_constant_override("separation", 6)
 	add_child(row)
 	row.add_child(caption)
-	whom_row.add_theme_constant_override("separation", 2)
-	whom_row.visible = false
-	whom.name = "Whom"
-	whom.placeholder_text = "name"
-	whom.custom_minimum_size.x = 110.0
-	whom.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	whom.keep_editing_on_text_submit = false
-	whom.text_submitted.connect(func(_t: String) -> void: field.grab_focus(); field.edit())
-	whom.gui_input.connect(_step_keys)
-	whom_row.add_child(whom)
-	whom_pick.name = "WhomPick"
-	whom_pick.text = "▾"
-	whom_pick.tooltip_text = "Who told you something, newest first"
-	whom_pick.focus_mode = Control.FOCUS_NONE
-	whom_pick.get_popup().id_pressed.connect(func(id: int) -> void: pick_whom(whom_pick.get_popup().get_item_text(id)))
-	whom_row.add_child(whom_pick)
-	row.add_child(whom_row)
+	pick_row.add_theme_constant_override("separation", 2)
+	pick_row.visible = false
+	pick.name = "Pick"
+	pick.custom_minimum_size.x = 110.0
+	pick.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	pick.keep_editing_on_text_submit = false
+	pick.text_submitted.connect(func(_t: String) -> void: field.grab_focus(); field.edit())
+	pick.gui_input.connect(_step_keys)
+	pick_row.add_child(pick)
+	pick_button.name = "PickList"
+	pick_button.text = "▾"
+	pick_button.focus_mode = Control.FOCUS_NONE
+	pick_button.get_popup().id_pressed.connect(func(id: int) -> void: choose(pick_button.get_popup().get_item_text(id)))
+	pick_row.add_child(pick_button)
+	row.add_child(pick_row)
 	field.custom_minimum_size.x = 260.0
 	field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	field.keep_editing_on_text_submit = false
@@ -102,56 +99,48 @@ func ask_search() -> void:
 		search.grab_focus()
 		search.edit()
 
-## Opens the field labelled `label` for `run_command`, holding `initial` (an entry being edited) or nothing.
-## `taker`, where given, takes the answer (handler) instead of `run_command`.
-func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable()) -> void:
+func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable(),
+		pick_from: PackedStringArray = PackedStringArray(), picking: bool = false) -> void:
 	leave_search()
-	whom_row.visible = false
 	caption.text = label if label.ends_with(":") else label + ":"
 	command = run_command
 	handler = taker
-	field.text = initial
-	come_forward()
-	if is_inside_tree():
-		field.grab_focus()
-		field.edit()
-
-func ask_whom(label: String, run_command: String, named: String, recent: PackedStringArray) -> void:
-	ask(label, run_command)
-	whom_row.visible = true
-	whom.text = named
-	tellers = recent
-	var popup: PopupMenu = whom_pick.get_popup()
+	pick_row.visible = picking
+	picks = pick_from if picking else PackedStringArray()
+	pick.text = initial if picking else ""
+	field.text = "" if picking else initial
+	var popup: PopupMenu = pick_button.get_popup()
 	popup.clear()
-	for person: String in recent:
-		popup.add_item(person)
-	whom_pick.disabled = recent.is_empty()
-	if is_inside_tree() and named.is_empty():
-		whom.grab_focus()
-		whom.edit()
-
-## The name `by` places further down the tellers (1: the one before, -1: the newer one); the newest where the box
-## holds none of them.
-func step_whom(by: int) -> void:
-	if not whom_row.visible or tellers.is_empty():
+	for option: String in picks:
+		popup.add_item(option)
+	pick_button.disabled = picks.is_empty()
+	come_forward()
+	if not is_inside_tree():
 		return
-	var at: int = tellers.find(whom.text.strip_edges())
-	whom.text = tellers[clampi(at + by, 0, tellers.size() - 1)] if at >= 0 else tellers[0]
-	whom.caret_column = whom.text.length()
+	var first: LineEdit = pick if picking and initial.is_empty() else field
+	first.grab_focus()
+	first.edit()
+
+func step_pick(by: int) -> void:
+	if not pick_row.visible or picks.is_empty():
+		return
+	var at: int = picks.find(pick.text.strip_edges())
+	pick.text = picks[clampi(at + by, 0, picks.size() - 1)] if at >= 0 else picks[0]
+	pick.caret_column = pick.text.length()
 
 func _step_keys(event: InputEvent) -> void:
-	if not whom_row.visible:
+	if not pick_row.visible:
 		return
 	if event.is_action_pressed("ui_down", true):
-		step_whom(1)
+		step_pick(1)
 	elif event.is_action_pressed("ui_up", true):
-		step_whom(-1)
+		step_pick(-1)
 	else:
 		return
 	accept_event()
 
-func pick_whom(person: String) -> void:
-	whom.text = person
+func choose(option: String) -> void:
+	pick.text = option
 	if is_inside_tree():
 		field.grab_focus()
 		field.edit()
@@ -165,13 +154,13 @@ func come_forward() -> void:
 func submit(text: String) -> void:
 	if not visible:
 		return
-	if whom_row.visible:
-		if whom.text.strip_edges().is_empty():
+	if pick_row.visible:
+		if pick.text.strip_edges().is_empty():
 			if is_inside_tree():
-				whom.grab_focus()
-				whom.edit()
+				pick.grab_focus()
+				pick.edit()
 			return
-		text = whom.text.strip_edges() + " " + text
+		text = pick.text.strip_edges() + " " + text
 	visible = false
 	field.release_focus()
 	if handler.is_valid():
@@ -186,7 +175,7 @@ func cancel() -> void:
 	handler = Callable()
 	field.text = ""
 	field.release_focus()
-	whom.release_focus()
+	pick.release_focus()
 	leave_search()
 
 ## Back from search mode to the binding's line; the search keeps what it found.

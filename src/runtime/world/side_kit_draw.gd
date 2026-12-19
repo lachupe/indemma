@@ -326,7 +326,8 @@ static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 		changed = changed or (n == 1 and faded) or (n <= 0 and not faded)
 	return changed
 
-static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null) -> bool:
+static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null,
+		over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}) -> bool:
 	var changed: bool = false
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
@@ -334,26 +335,65 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			continue
 		for child: Node in node.get_children():
 			var holder := child as Node3D
-			if holder == null or not holder.has_meta("plane_span"):
+			if holder == null:
 				continue
-			var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
+			var holder_rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
+			var over: bool = false
+			if not over_rooms.is_empty():
+				for id: String in holder_rooms:
+					if over_rooms.has(id):
+						over = true
+						break
+			var cut_y: float = WallFade.STOREY_UNCUT
+			if not cut_rooms.is_empty():
+				for id: String in holder_rooms:
+					if cut_rooms.has(id):
+						cut_y = minf(cut_y, float(cut_rooms[id]))
+			var was_cut: float = float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT))
+			var cut_changed: bool = not is_equal_approx(cut_y, was_cut)
 			var was: bool = bool(holder.get_meta("faded", false))
+			var was_over: bool = bool(holder.get_meta("over_deck", false))
 			var faded: bool = false
-			if holder.visible and not bool(holder.get_meta(MASKED_META, false)) and Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
-				var span: Array = holder.get_meta("plane_span")
-				faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
-					transparent, drawn_scale(holder, layout))
-			if faded == was:
+			if camera != null and holder.has_meta("plane_span") and holder.visible and not bool(holder.get_meta(MASKED_META, false)):
+				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
+				if Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
+					var span: Array = holder.get_meta("plane_span")
+					faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+						transparent, drawn_scale(holder, layout))
+			if faded == was and over == was_over and not cut_changed:
 				continue
-			holder.set_meta("faded", faded)
-			changed = count_faded(holder, faded, rooms) or changed
+			if cut_changed:
+				holder.set_meta("storey_cut_y", cut_y)
+			if faded != was:
+				holder.set_meta("faded", faded)
+				changed = count_faded(holder, faded, rooms) or changed
+			if over != was_over:
+				holder.set_meta("over_deck", over)
+			var cut_active: bool = cut_y < WallFade.STOREY_UNCUT * 0.5
 			for layer: Node in holder.get_children():
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and mesh.has_meta("fades_over"):
 					continue
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
-				if opaque != null:
-					mesh.material_override = Chamber.translucent_copy(opaque) if faded else opaque
+				if opaque == null:
+					continue
+				if over:
+					if not mesh.has_meta("over_shadow"):
+						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
+						DrawReach.none(mesh)
+					mesh.material_override = WallFade.see_through(opaque, WallFade.DECK_OPACITY)
+					mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
+				else:
+					if mesh.has_meta("over_shadow"):
+						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
+						mesh.remove_meta("over_shadow")
+					if faded:
+						mesh.material_override = Chamber.translucent_copy(opaque)
+						mesh.set_instance_shader_parameter(&"cut_y", cut_y if cut_active else WallFade.STOREY_UNCUT)
+					elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
+						mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
+					else:
+						mesh.material_override = opaque
 	return changed
 
 static func drawn_scale(holder: Node3D, layout: MapLayout) -> float:

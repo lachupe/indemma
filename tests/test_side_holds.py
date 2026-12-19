@@ -55,35 +55,15 @@ class HoldProofs(unittest.TestCase):
 
 
 class HandUnlaid(unittest.TestCase):
-    """1618 W / 1619 E (FIX.1228): a hand line whose family nothing fits (Fable's call C: its family or nothing) is held `hand_unlaid`, proven by
-    the hand line's own receipt (side_hand.note_fates(): waiting, unlaid, in the one receipt book), never by a second list; one the hand's kind stands on
-    proves nothing."""
-
-    @staticmethod
-    def book(verdict, why=""):
-        from bake.side_plan import side_hand
-        from bake.inputs import hand_receipts
-        book = hand_receipts.new_book()
-        hand_receipts.note(book, side_hand.FILE, "mapedit-test 1619 east", side_hand.FIELD, verdict, why)
-        return book
-
-    def unproven(self, fate):
+    def test_hand_unlaid_is_no_longer_a_hold(self):
         from bake.side_pieces import side_frames as sf
         key = "1618:west|1619:east"
-        result = {"held": {key: "hand_unlaid"}, "receipts": self.book(*fate)}
-        return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
-
-    def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
-        from bake.side_plan import side_hand
-        self.assertIn("hand_unlaid", hold_proofs.HOLD_PROOFS)
-        self.assertEqual(hold_proofs.HOLD_TICKETS["hand_unlaid"], "FIX.1228")
-        self.assertEqual(self.unproven(("waiting", side_hand.UNLAID)), {})
-        self.assertTrue(side_hand.refused(self.book("waiting", side_hand.UNLAID), "1618:west|1619:east"))
-
-    def test_a_hand_line_taken_is_no_hand_unlaid_hold(self):
-        from bake.side_plan import side_hand
-        self.assertEqual(self.unproven(("taken",)), {"1618:west|1619:east": "hand_unlaid"})
-        self.assertFalse(side_hand.refused(self.book("taken"), "1618:west|1619:east"))
+        self.assertNotIn("hand_unlaid", hold_proofs.HOLD_PROOFS)
+        self.assertNotIn("hand_unlaid", hold_proofs.HOLD_TICKETS)
+        self.assertFalse(hold_proofs.header_proof("hand_unlaid", {"key": key, "kind": "closed"}))
+        result = {"held": {key: "hand_unlaid"}}
+        unproven = sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
+        self.assertEqual(unproven, {key: "hand_unlaid"})
 
 
 class Holds(unittest.TestCase):

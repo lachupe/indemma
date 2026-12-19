@@ -388,6 +388,12 @@ class TheOneDrawer(MadeUpSides):
             dict.__getitem__(step.layout.rooms, rid).update(space="space:home", own_space=self.HOME)
             self.assertEqual(way_sides.row(step, edge())["drawer"], "model:space:home", rid)
 
+    def test_an_interior_door_between_two_rooms_of_a_house_model_is_way_objects(self):
+        step = world_of(self.rooms)
+        for rid in ("1", "2"):
+            dict.__getitem__(step.layout.rooms, rid).update(space="space:home", own_space=self.HOME)
+        self.assertEqual(way_sides.row(step, edge())["drawer"], "way_object")
+
     def test_a_space_that_is_no_house_model_and_the_world_draw_none(self):
         self.piece("1").update(space="space:home", own_space={"space": "space:home", "house_model": False})
         self.piece("2").update(own_space={"space": "", "house_model": True})

@@ -61,7 +61,6 @@ var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var _fill := SideFill.new()
-var _stale: bool = false
 var masks: Dictionary[Vector4i, PackedByteArray] = {}
 var _wanted: Array[Vector4i] = []
 var _ring_dirty: bool = true
@@ -145,11 +144,13 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
-			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current)
+			var over_rooms: Dictionary = fade.over_rooms if fade != null else {}
+			var cut_rooms: Dictionary = fade.cut_rooms if fade != null else {}
+			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
 			if key != _fade_key:
 				_fade_key = key
-				if camera != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout):
+				if fade != null:
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
 						fade.kit_walls_changed()
 				if window.catalogue.rooms.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here))
@@ -159,9 +160,9 @@ func _process(_delta: float) -> void:
 var _fade_key: Array = []
 var tiles_version: int = 0
 
-func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String) -> Array:
+func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String, over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}) -> Array:
 	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
-	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version]
+	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version, over_rooms.hash(), cut_rooms.hash()]
 
 func follow_frame(frame: int, storeys: Array[int]) -> void:
 	if frame == _frame and storeys == _storeys:
@@ -199,7 +200,6 @@ func follow_trees() -> void:
 func _reset_models() -> void:
 	clear()
 	_fill.reset()
-	_stale = false
 	_meshes.clear()
 	_facts = {}
 
@@ -213,26 +213,32 @@ func take_pieces(wanted: SidePieces) -> void:
 func follow_fill(near: Vector2, frame: int) -> void:
 	if pieces == null or catalogue == null:
 		return
+	_fill.aim(frame, near)
 	var source: Dictionary = DistanceDial.numbers(catalogue)
 	if not is_same(source, _dial_source):
 		_dial_source = source
 		_dial = source.duplicate(true)
 		_dial.make_read_only()
 		if _fill.stage != SideFill.IDLE:
-			_stale = not built.is_empty()
-			start_fill(near, frame)
+			start_fill(near, frame, true)
 			return
 	if _fill.stage == SideFill.IDLE:
 		start_fill(near, frame)
-	elif _fill.filling() and _fill.step(self):
-		if _stale:
-			_stale = false
-			for tile: Vector4i in built.keys():
-				release(tile)
-		_ring_dirty = true
+	elif _fill.filling():
+		_fill.step(self)
+	take_filled()
 
-func start_fill(near: Vector2, frame: int) -> void:
-	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks)
+func take_filled() -> void:
+	var filled: Array[Vector4i] = _fill.take_finished()
+	if filled.is_empty():
+		return
+	for tile: Vector4i in filled:
+		if built.has(tile):
+			release(tile)
+	_ring_dirty = true
+
+func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
+	_fill.start(BakeFolder.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
 	follow_fill(near, frame)
@@ -468,7 +474,7 @@ func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
 
 func building() -> bool:
-	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and _fill.ready())))
+	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and not _fill.posed.is_empty())))
 
 func reach_now() -> float:
 	return DrawReach.far_reach(detail, DrawReach.in_eyes())
@@ -495,7 +501,7 @@ func upload_p90() -> int:
 	return sorted[mini(sorted.size() - 1, int(sorted.size() * 0.9))]
 
 func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
-	if _frame < 0 or not _fill.ready():
+	if _frame < 0:
 		return
 	var reach: float = reach_now()
 	if _ring_dirty or reach != _reach or centre.distance_to(_here) > SidePieces.TILE * 0.25:
@@ -508,6 +514,7 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 				release(tile)
 		_wanted = waiting()
 		FrameBudget.end(&"side_draw.free")
+	draw_under_body(centre, budget)
 	if _wanted.is_empty() and _steps.is_empty():
 		return
 	if _near_since < 0:
@@ -542,6 +549,30 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 		_last_near_ms = Time.get_ticks_msec() - _near_since
 		_near_since = -1
 
+func draw_under_body(centre: Vector2, budget: FrameBudget) -> void:
+	if _wanted.is_empty() and _steps.is_empty():
+		return
+	var body := Rect2(centre - Vector2.ONE * Grid.SIZE, Vector2.ONE * Grid.SIZE * 2.0)
+	var started: int = Time.get_ticks_usec()
+	FrameBudget.begin(&"side_draw.under_body")
+	if not _steps.is_empty() and tile_rect(_steps_tile).intersects(body):
+		while not _steps.is_empty():
+			_steps.pop_back().call()
+	var at: int = 0
+	while at < _wanted.size():
+		var tile: Vector4i = _wanted[at]
+		if tile_rect(tile).intersects(body):
+			_wanted.remove_at(at)
+			if not built.has(tile):
+				upload(tile)
+		else:
+			at += 1
+	FrameBudget.end(&"side_draw.under_body")
+	budget.spent(&"side_draw.under_body", Time.get_ticks_usec() - started)
+
+static func tile_rect(tile: Vector4i) -> Rect2:
+	return Rect2(Vector2(tile.z, tile.w) * SidePieces.TILE, Vector2.ONE * SidePieces.TILE)
+
 func draw_near(centre: Vector2) -> void:
 	_ring_dirty = true
 	follow_ring(centre, FrameBudget.new())
@@ -554,7 +585,7 @@ func draw_near(centre: Vector2) -> void:
 
 func waiting() -> Array[Vector4i]:
 	var missing: Array[Vector4i] = []
-	if _frame < 0 or not _fill.ready() or not _here.is_finite():
+	if _frame < 0 or not _here.is_finite():
 		return missing
 	var radius: float = tile_reach()
 	var first := Vector2i(((_here - Vector2.ONE * radius) / SidePieces.TILE).floor())
@@ -757,15 +788,10 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			var layer: Dictionary = facts.get(drawn, {})
 			if layer.is_empty() or not bool(layer["shape"]):
 				continue
-			var fit: Vector2 = layer["fit"]
-			var wide: float = float(one["w"]) * fit.x
-			var high: float = float(one["h"]) * fit.y
-			if not low_tone(drawn).is_empty():
-				high = minf(wide, high)
-			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
-			if bool(layer["own"]):
-				local.y -= float(layer["foot"]) * high
-			elif mesh_name in UNDERGROWTH:
+			var posed: Transform3D = piece_pose(mesh_name, drawn, float(one["w"]), float(one["h"]), float(one["yaw"]), local, layer)
+			basis = posed.basis
+			local = posed.origin
+			if not bool(layer["own"]) and mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
@@ -826,6 +852,76 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 	for line: Dictionary in decoded["lines"] as Array:
 		lines[edge_names[int(line["edge"])]] = [line["sum"], int(line["count"]), line["z"], line["x"], float(line["lo"]), float(line["hi"])]
 	return {"layers": made, "banks": banks, "kits": kits, "lines": lines, "edges": game_edges}
+
+static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw: float, local: Vector3, layer: Dictionary) -> Transform3D:
+	var fit: Vector2 = layer["fit"]
+	var wide: float = w * fit.x
+	var high: float = h * fit.y
+	if not low_tone(drawn).is_empty():
+		high = minf(wide, high)
+	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
+	if bool(layer["own"]):
+		local.y -= float(layer["foot"]) * high
+	return Transform3D(basis, local)
+
+func course_stones(stones: Array) -> Node3D:
+	var poses: Dictionary = {}
+	var colours: Dictionary = {}
+	var box := AABB()
+	var first: bool = true
+	for stone: Variant in stones:
+		if not stone is Array or (stone as Array).size() < 9:
+			continue
+		var row: Array = stone
+		var mesh_name: String = str(row[0])
+		var drawn: String = drawn_of(mesh_name, int(row[1]))
+		learn(PackedStringArray([drawn]))
+		var layer: Dictionary = _facts.get(drawn, {})
+		if layer.is_empty() or not bool(layer["shape"]):
+			continue
+		var pose: Transform3D = piece_pose(mesh_name, drawn, float(row[5]), float(row[6]), float(row[7]),
+				Vector3(float(row[2]), float(row[3]), -float(row[4])), layer)
+		var mesh: Mesh = mesh_of(shape_of(drawn))
+		if mesh == null:
+			continue
+		var placed: AABB = pose * mesh.get_aabb()
+		box = placed if first else box.merge(placed)
+		first = false
+		if not poses.has(drawn):
+			poses[drawn] = []
+			colours[drawn] = []
+		(poses[drawn] as Array).append(pose)
+		(colours[drawn] as Array).append(Color.html(str(row[8])))
+	if poses.is_empty():
+		return null
+	var node := Node3D.new()
+	for drawn: String in poses:
+		var own: bool = bool((_facts[drawn] as Dictionary)["own"])
+		var mesh: Mesh = mesh_of(shape_of(drawn))
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.use_colors = not own
+		multi.mesh = mesh
+		multi.instance_count = (poses[drawn] as Array).size()
+		var placed: Array = poses[drawn]
+		var tints: Array = colours[drawn]
+		var reach := AABB()
+		for i: int in multi.instance_count:
+			multi.set_instance_transform(i, placed[i] as Transform3D)
+			reach = (placed[i] as Transform3D) * mesh.get_aabb() if i == 0 else reach.merge((placed[i] as Transform3D) * mesh.get_aabb())
+			if not own:
+				multi.set_instance_color(i, tints[i] as Color)
+		var layer := MultiMeshInstance3D.new()
+		layer.name = "Side_" + drawn.replace(VARIANT, "_v")
+		layer.multimesh = multi
+		var look: Material = layer_material(drawn, mesh, own, false)
+		if look != null:
+			layer.material_override = look
+		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		layer.custom_aabb = reach
+		node.add_child(layer)
+	node.set_meta(&"box", box)
+	return node
 
 static func layer_of(key: String, list: Array, colours: Array, customs: Array, edges: PackedInt32Array, fact: Dictionary) -> Dictionary:
 	var mesh_name: String = base_of(key)
@@ -909,14 +1005,6 @@ func canopy_material(shape: Mesh) -> Material:
 
 func mesh_of(mesh_name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
-
-func course_piece(mesh_name: String, wide: float) -> Dictionary:
-	var mesh: Mesh = mesh_of(mesh_name)
-	if mesh == null:
-		return {}
-	var base: String = base_of(mesh_name)
-	var fit: Vector2 = fit_of(base, mesh)
-	return {"mesh": mesh, "depth": mesh.get_aabb().size.z * deep_of(base, mesh_name, wide * fit.x, fit.x), "modelled": modelled(mesh_name)}
 
 static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)

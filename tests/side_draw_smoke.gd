@@ -633,7 +633,7 @@ func check_near_lookup() -> void:
 	draw.pieces = SidePieces.new()
 	var anchor := Vector2i(-5, -2)
 	var centre: Vector2 = SideDraw.centre_of(SideDraw.key_of(anchor))
-	var some: Dictionary = {"layers": {"rock": {}}, "banks": [], "kits": [], "lines": {}, "edges": []}
+	var some: Dictionary = {"layers": {"rock": {"parts": {}}}, "banks": [], "kits": [], "lines": {}, "edges": []}
 	for x: int in range(-12, 4):
 		for y: int in range(-8, 6):
 			for frame: int in [0, 1]:

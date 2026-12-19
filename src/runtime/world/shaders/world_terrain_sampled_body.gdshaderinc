@@ -114,9 +114,14 @@ void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out 
 
 #ifdef GROUND_SURFACE
 float bake_texel_at(vec2 xz, float pixel) {
-	float t = bake_rect[2].z / bake_rect[2].w;
-	t = mix(t, bake_rect[1].z / bake_rect[1].w, bake_use(1, xz, pixel));
-	return mix(t, bake_rect[0].z / bake_rect[0].w, bake_use(0, xz, pixel));
+	float t = bake_rect[2].w > 0.0 ? bake_rect[2].z / bake_rect[2].w : max(far_shape[0].x, 1.0);
+	if (bake_rect[1].w > 0.0) {
+		t = mix(t, bake_rect[1].z / bake_rect[1].w, bake_use(1, xz, pixel));
+	}
+	if (bake_rect[0].w > 0.0) {
+		t = mix(t, bake_rect[0].z / bake_rect[0].w, bake_use(0, xz, pixel));
+	}
+	return t;
 }
 
 bool land_near_at(vec2 xz, float pixel, out LandNear n) {
@@ -137,15 +142,21 @@ bool land_near_at(vec2 xz, float pixel, out LandNear n) {
 	return true;
 }
 
-vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, float country, bool has_near, LandNear cm, out vec3 slope) {
+vec3 land_near_detail(vec2 xz, float road, float marsh, vec3 normal, float eye_away, vec3 to_eye, float share, float country, bool has_near, LandNear cm, out vec3 slope) {
 	vec2 dx = dFdx(xz);
 	vec2 dy = dFdy(xz);
 	float texel = bake_texel_at(xz, length(fwidth(xz)));
-	if (!has_near || cm.layers.x < 0) {
+	share *= 1.0 - smoothstep(0.3, 0.56, country);
+	if (!has_near) {
+		float fallback_texel = max(far_shape[0].x, 1.0);
+		int fallback_layer = road > 0.35 ? GS_PATH : (marsh > 0.35 ? GS_MUD_LAYER : (country > 0.45 || normal.y < 0.78 ? GS_STONY : GS_GRASS_SHORT));
+		return gs_near_detail(xz, dx, dy, fallback_texel, share, ivec2(fallback_layer, -1), vec2(1.0, 0.0),
+			bvec2(false, false), 1.0, false, 1.0, slope);
+	}
+	if (cm.layers.x < 0) {
 		slope = vec3(0.0);
 		return vec3(1.0);
 	}
-	share *= 1.0 - smoothstep(0.3, 0.56, country);
 	int way_surface = cm.road_surface > 0 ? cm.road_surface : COVER_ROAD_DIRT;
 	int way_condition = cm.road_surface > 0 ? cm.road_condition : COVER_ROAD_WORN;
 	bool way_stones = road_stones_kind(way_surface, way_condition) != ROAD_STONES_NONE;
@@ -274,7 +285,7 @@ void fragment() {
 	float near_share = gs_detail_share(near_away) * (1.0 - max(sea, river));
 	if (near_share > 0.001 || fwidth(near_share) > 0.0) {
 		vec3 near_slope;
-		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, country, has_near, marsh_near, near_slope);
+		color *= land_near_detail(world_xz, road_here, marsh_here, normal, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, country, has_near, marsh_near, near_slope);
 		lit_bump = normalize(lit_bump + near_slope);
 	}
 #endif

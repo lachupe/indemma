@@ -23,7 +23,7 @@ func section(words: String) -> void:
 		add_child(gap)
 	HudStyle.group_heading(self, words)
 
-func bind(source: SoundSettings) -> void:
+func bind(source: SoundSettings, catalogue: SoundCatalogue = null) -> void:
 	settings = source
 	section("Sound")
 	tick(SoundSettings.MUTE, "Mute", "Every sound off; the Sound button over the minimap has the same switch")
@@ -38,7 +38,7 @@ func bind(source: SoundSettings) -> void:
 	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
 	slider(SoundSettings.AMBIENCE, "Ambience volume")
 	tick(SoundSettings.STINGERS_ON, "Occasional sounds", "Single sounds over the land: birds, drips, a far dog, falling stones")
-	var sounds: SoundCatalogue = SoundCatalogue.shipped()
+	var sounds: SoundCatalogue = catalogue if catalogue != null else SoundCatalogue.shipped()
 	for id: String in BedStingers.sounds_of(sounds):
 		var what: String = TypedRead.text(sounds.entry(id), "what")
 		stinger_tick(id, what.left(1).to_upper() + what.substr(1))

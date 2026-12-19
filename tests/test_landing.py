@@ -21,11 +21,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import changelog_add  # noqa: E402
 import merge_allowlist  # noqa: E402
+import status_store  # noqa: E402
 from test_task_index import Scratch, git, write_new_record
 from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
+from tests.status_support import board_writes, parent_board  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
-ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+ENV = {**status_store.scratch_env(os.environ), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
        "WORKTREE_READY_SKIP": "1", "LAND_EMAIL": "t@t", "ROLE": "integrator"}
 for key in [k for k in ENV if k.startswith(("GATE_", "LANDING_")) or k in ("STUB_GATE_STATUS", "SYNC_LOG", "LAND_QUEUE_HELD")]:
     ENV.pop(key, None)
@@ -238,8 +240,8 @@ class LandBase(unittest.TestCase):
         git(tmp, "clone", "-q", str(self.scratch.origin), str(self.main))
         (self.main / ".git/info").mkdir(exist_ok=True)
         (tmp / "scratch").mkdir()
-        self.env = {**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
-                    "MUME_GATE_STORAGE": str(tmp / "gate-store")}
+        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
+                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
 
     def worktree(self, name):
         path = Path(self.tmp.name, name)
@@ -266,6 +268,11 @@ class LandBase(unittest.TestCase):
 
     def origin_changelog(self):
         return git(self.scratch.origin, "show", "main:CHANGELOG.md").stdout
+
+    def claim(self, ident, branch, stage="gate"):
+        path = write_new_record(self.scratch.seed, ident, f"Handed over on {branch}")
+        path.write_text(path.read_text().replace('area: "fix"', f'area: "fix"\nstage: "{stage}"\nbranch: "{branch}"', 1))
+        self.scratch.publish(f"docs/tasks/backlog/fixes/{ident}.md")
 
 
 class LandShTest(LandBase):
@@ -374,6 +381,44 @@ class LandShTest(LandBase):
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertIn("FIX.77", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_branch_its_record_hands_over_without_a_trailer_is_refused_until_it_names_the_ticket(self):
+        """FIX.1189: PERF.112, PERF.117, PERF.98, PERF.105 and FIX.1166 landed with the id in the subject only and stayed at
+        stage gate."""
+        self.claim("FIX.5", "handed")
+        wt = self.worktree("handed")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        self.commit(wt, "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)", bridge_dot_txt="x")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("FIX.5", done.stderr)
+        self.assertIn("Fixes:", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+        git(wt, "commit", "-q", "--amend", "-m", "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)\nFixes: FIX.5")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
+
+    def test_a_root_trailer_names_the_ticket_and_a_landed_one_is_not_asked_again(self):
+        self.claim("FIX.6", "rooted")
+        self.claim("FIX.7", "rooted", stage="shots")
+        wt = self.worktree("rooted")
+        self.commit(wt, "the root\n\nChangelog: Root (FIX.6)\nRoot: FIX.6", root_dot_txt="x")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_a_text_landing_from_a_sha_is_refused_for_a_record_naming_its_pushed_branch_or_its_sha(self):
+        wt = self.worktree("words")
+        self.commit(wt, "FIX.8 words\n\nChangelog: Words (FIX.8)", notes_dot_md="words\n")
+        git(wt, "push", "-q", "origin", "words")
+        sha = git(wt, "rev-parse", "HEAD").stdout.strip()
+        self.claim("FIX.8", "words")
+        self.claim("FIX.9", f"elsewhere@{sha[:12]}")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(self.main, f"--sha={sha}", "--name=w1", "--no-tests", DISK_FREE_GB="500")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("FIX.8, FIX.9", done.stderr)
         self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
 
     def test_failed_gate_leaves_no_changelog_commit_and_the_retry_lands(self):
@@ -867,6 +912,20 @@ class MainMovedByABakeInput(LandBase):
         self.assertEqual(code, 0, out)
         self.assertIn("merged under the lock without another test round", out)
         self.assertIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+
+
+class AParentBoard(unittest.TestCase):
+    """FIX.1170: a direct unittest run from a session whose board and identity are set left a `landed` event per scratch
+    landing on that board."""
+
+    def test_a_direct_run_leaves_the_callers_board_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env, board = parent_board(Path(tmp))
+            test = "tests.test_landing.LandShTest.test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay"
+            done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=ROOT, env=env, capture_output=True,
+                                  text=True, timeout=300)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual(board_writes(board), [])
 
 
 if __name__ == "__main__":

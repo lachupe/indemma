@@ -13,42 +13,56 @@ const HEADINGS: Dictionary[String, String] = {
 }
 const STAGES: Array[Dictionary] = [
 	{"id": "boot", "name": "Starting the program", "part": LOADING,
+		"short": "Engine and screens · before first frame",
 		"explain": "The engine, the window, and the game's scripts and screens made, before the first frame: the"
 			+ " splash screen stands meanwhile."},
 	{"id": "map", "name": "Reading the map", "part": LOADING, "unit": "rooms",
+		"short": "Index rooms and exits · scales with world size",
 		"why": "Every room of MMapper's export is read and indexed; a bigger world takes longer.",
 		"explain": "Every room, exit and mark of MMapper's XML export, indexed. Takes longer the bigger the world."},
 	{"id": "overlay", "name": "Reading the overlay", "part": LOADING, "unit": "layers",
+		"short": "Apply map layers and your edits",
 		"explain": "The shipped layers and your own edits laid over the map and checked against it."},
 	{"id": "land", "name": "Reading the land", "part": LOADING,
+		"short": "World terrain heights · kept for next map",
 		"explain": "The heights of the whole world's land and sea: read once per run, kept for the next map."},
 	{"id": "layout", "name": "Reading the layout", "part": LOADING, "unit": "spaces",
+		"short": "Baked room positions",
 		"explain": "Where every room and space stands, as the bake laid them out."},
 	{"id": "ground", "name": "Working out the roads of the ground", "part": LOADING, "unit": "roads",
+		"short": "Ground road crossings · once per load",
 		"explain": "Where each road of the world's ground floor crosses into the room beside it, for the land to draw:"
 			+ " worked out here once, not on the first step out."},
 	{"id": "edges", "name": "Reading the sides of the rooms", "part": LOADING,
+		"short": "Baked wall and door table",
 		"explain": "The bake's table of every room's sides (walls, doors, openings), read here so that the first room"
 			+ " built does not stop the screen to read it."},
 	{"id": "view", "name": "Opening the view", "part": LOADING, "unit": "rooms",
+		"short": "Open 3D view · pauses one frame",
 		"explain": "One frame on the main thread: the window of rooms, the minimap, the land. The screen stands still.",
 		"why": "One long frame; the screen and this clock stand still. On the first start after an update or a shader"
 			+ " change it compiles the shaders for your graphics card, which can take a minute; later starts reuse them.",
 		"why_at_once": true},
 	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
+		"short": "Detailed nearby rooms · you can move",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
 	{"id": "tiles", "name": "Filling the rooms' tiles", "part": SETTLING, "unit": "floors",
+		"short": "Room floor meshes · background threads",
 		"explain": "Every room tile of the bake read into memory on worker threads, nearest you first, and every room's"
 			+ " floor made from it once and kept, so that no step or relocation reads or builds them while you play."},
 	{"id": "models", "name": "Loading models", "part": SETTLING, "unit": "models",
+		"short": "Props, walls and bodies · kept for session",
 		"explain": "Every model the world can use (walls, kits, props, bodies, animation libraries, room pictures), read"
 			+ " beside the shaders and kept for the whole session. Play waits for it; shaders may finish later (ADR 0404).",
 		"why": "Reading every model once before play; they are kept, so nothing is read from disk once you play."},
 	{"id": "distant", "name": "Drawing the distant map", "part": SETTLING, "unit": "rooms",
+		"short": "Flat level overview · built in slices",
 		"explain": "The flat map of the whole level, out to the edge: thousands of rooms, made a slice a frame."},
 	{"id": "mask", "name": "Preparing the land's mask", "part": SETTLING, "unit": "roads",
+		"short": "Land-to-room cutouts · background",
 		"explain": "Where the land gives way to the rooms, worked out ahead so the first step out finds it ready."},
 	{"id": "graphics", "name": "Compiling shaders", "part": SETTLING, "unit": "shaders",
+		"short": "GPU shaders · slow on first start only",
 		"explain": "Every kind of surface the game draws is made once off screen, so that the graphics card's programs for"
 			+ " it are compiled now, a few a frame, rather than in the frame that first shows it (the Mobile and"
 			+ " Compatibility renderers; with --warm-up=on, Forward+ too); the view opens when they are ready. Without"
@@ -58,8 +72,10 @@ const STAGES: Array[Dictionary] = [
 			+ " take a few minutes on an integrated one; later starts reuse them. Where they are compiled ahead, the"
 			+ " view opens when they are ready."},
 	{"id": "horizon", "name": "Drawing the horizon", "part": SETTLING,
+		"short": "Far mountains and landmarks · background",
 		"explain": "The mountains and landmarks the eyes see far off, built once per map on a worker thread."},
 	{"id": "renderer", "name": "Renderer", "part": SETTLING,
+		"short": "Graphics backend · Settings › Graphics",
 		"explain": "What draws the world: Forward+ on a discrete GPU, Mobile on an integrated one, or what"
 			+ " Settings › Graphics fixed. Decided before the load; a change applies on the next start."},
 ]

@@ -121,7 +121,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	if dug_in:
 		covering = "turf"
 	house = (cluster.get("roof", {}) as Dictionary).get("house", {})
-	named_model = str(house.get("model", ""))
+	named_model = named_model_of(cluster)
 	model_over = TypedRead.flag(roof_facts, "model_over")
 	if not named_model.is_empty():
 		covering = "turf"
@@ -267,13 +267,16 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 const TURF_MODEL_ASPECT: float = 1.5
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
-	var area := Rect2()
+	var drawn := Rect2()
 	for spec: Dictionary in specs:
-		var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
-		area = rect if area.size == Vector2.ZERO else area.merge(rect)
+		var rect: Rect2 = spec["rect"]
+		drawn = rect if drawn.size == Vector2.ZERO else drawn.merge(rect)
+	var area: Rect2 = drawn.grow(Smial.WALL_OUT)
 	var sideways: bool = absf(normal.x) > 0.5
 	var across: float = area.size.y if sideways else area.size.x
 	var deep: float = area.size.x if sideways else area.size.y
+	var drawn_across: float = drawn.size.y if sideways else drawn.size.x
+	var drawn_deep: float = drawn.size.x if sideways else drawn.size.y
 	var pool: Array[String] = SmialModel.names()
 	if not named_model.is_empty():
 		pool = [named_model]
@@ -305,7 +308,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			continue
 		if parts.is_empty():
 			continue
-		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y)
+		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y) if named_model.is_empty() else SmialModel.named_fit(drawn_across, drawn_deep, size)
 		if named_model.is_empty() and scale < maxf(wide, long) * SmialModel.HOUSE_COVER:
 			continue
 		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
@@ -350,7 +353,7 @@ func on_house_floor() -> bool:
 	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
 
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
-	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
+	if catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)
@@ -368,6 +371,11 @@ var house: Dictionary = {}
 var keeps_inside: bool = false
 var dug_in: bool = false
 var model_over: bool = false
+
+static func named_model_of(cluster: Dictionary) -> String:
+	var roof: Dictionary = cluster.get("roof", {}) if cluster.get("roof") is Dictionary else {}
+	var named: Dictionary = roof.get("house", {}) if roof.get("house") is Dictionary else {}
+	return str(named.get("model", ""))
 
 static func file_parts(path: String) -> Array[Array]:
 	var found: Array[Array] = []

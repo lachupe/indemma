@@ -34,6 +34,7 @@ class Voice:
 	var ends_at: float = INF
 	var level: float = 1.0
 	var stream: AudioStream = null
+	var ticket: SoundEngine.Request = null
 	var started: bool = false
 
 	func free_now() -> bool:
@@ -76,6 +77,7 @@ class Voice:
 		shot = null
 		playing = ""
 		stream = null
+		ticket = null
 		started = false
 		ends_at = INF
 
@@ -115,8 +117,13 @@ func update_channels(_key: StringName = &"") -> void:
 		if TypedRead.flag(levels[bus], "mute") or TypedRead.num(levels[bus], "db") <= SoundMix.SILENT_DB:
 			inaudible.append(bus)
 	for voice: Voice in voices():
-		if voice.shot != null and muted(voice.shot.bus(sounds, voice.playing)):
+		if voice.shot == null:
+			continue
+		var bus: StringName = voice.shot.bus(sounds, voice.playing)
+		if muted(bus):
 			voice.end()
+		else:
+			voice.to_bus(bus)
 
 func muted(bus: StringName) -> bool:
 	return SoundMix.MASTER in inaudible or bus in inaudible
@@ -124,13 +131,42 @@ func muted(bus: StringName) -> bool:
 func warm(ids: Array[String]) -> void:
 	for id: String in ids:
 		for path: String in sounds.paths_of(sounds.playable(id)):
-			stream_of(id, path)
+			request_of(id, path)
+
+func pick_path(id: String) -> String:
+	return sounds.resolve(id, engine.available).path
+
+func request_of(id: String, path: String) -> SoundEngine.Request:
+	if not asked.has(path) or (asked[path].state == SoundEngine.Request.State.FAILED and engine.available(path)):
+		var ticket := engine.request(id, path, Callable(), pick_path.bind(id))
+		asked[path] = ticket
+		ticket.completed = arrived.bind(ticket)
+		engine.read_audio(ticket)
+	return asked[path]
 
 func stream_of(id: String, path: String) -> AudioStream:
-	if not asked.has(path) or (asked[path].state == SoundEngine.Request.State.FAILED and engine.available(path)):
-		asked[path] = engine.request(id, path)
-		engine.read_audio(asked[path])
-	return asked[path].stream
+	return request_of(id, path).stream
+
+func arrived(stream: AudioStream, ticket: SoundEngine.Request) -> void:
+	if stream != null and not asked.has(ticket.path):
+		asked[ticket.path] = ticket
+	for voice: Voice in voices():
+		if voice.ticket != ticket:
+			continue
+		voice.ticket = null
+		if stream == null:
+			voice.end()
+			continue
+		var close: float = heard(voice.playing, voice.shot.place)
+		if close <= 0.0:
+			voice.end()
+			continue
+		voice.stream = stream
+		voice.starts_at = maxf(voice.starts_at, clock)
+		voice.ends_at = voice.starts_at + voice.shot.span if voice.shot.span > 0.0 else INF
+		voice.mix(close, 1.0)
+		if clock >= voice.starts_at:
+			begin(voice)
 
 func voices() -> Array[Voice]:
 	var all: Array[Voice] = spots.duplicate()
@@ -171,8 +207,8 @@ func play(shot: Shot) -> bool:
 	var close: float = heard(playable, shot.place)
 	if level <= 0.0 or close <= 0.0:
 		return false
-	var stream: AudioStream = stream_of(shot.id, recording.path)
-	if stream == null:
+	var ticket: SoundEngine.Request = request_of(shot.id, recording.path)
+	if ticket.state != SoundEngine.Request.State.LOADED and ticket.state != SoundEngine.Request.State.PENDING:
 		return false
 	var pool: Array[Voice] = spots if shot.place.placed else flats
 	var all: Array[Voice] = voices()
@@ -202,13 +238,16 @@ func play(shot: Shot) -> bool:
 	voice.shot = shot
 	voice.playing = playable
 	voice.to_bus(bus)
-	voice.stream = stream
 	voice.starts_at = clock + wait
 	voice.ends_at = voice.starts_at + shot.span if shot.span > 0.0 else INF
 	voice.level = level
 	voice.mix(close, 1.0)
-	if wait <= 0.0:
-		begin(voice)
+	if ticket.stream != null:
+		voice.stream = ticket.stream
+		if wait <= 0.0:
+			begin(voice)
+	else:
+		voice.ticket = ticket
 	return true
 
 func begin(voice: Voice) -> void:
@@ -244,6 +283,10 @@ func tick(delta: float) -> void:
 	clock += delta
 	for voice: Voice in voices():
 		if voice.shot == null:
+			continue
+		if voice.stream == null:
+			if heard(voice.playing, voice.shot.place) <= 0.0:
+				voice.end()
 			continue
 		if clock >= voice.ends_at or (voice.started and not voice.sounding()):
 			voice.end()

@@ -281,6 +281,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	runner.start_controller = explorer.start_controller
 	runner.thing_card = explorer.thing_card
 	runner.ground_loot = explorer.ground_loot
+	runner.land_zones = explorer.zones
 	runner.examine_popup = explorer.examine_popup
 	explorer.walker.camera_controller = explorer.camera_controller
 	var input: InputController = explorer.input_controller
@@ -290,7 +291,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	input.navigator = explorer.navigator
 	input.room_menu = explorer.room_menu
 	input.thing_card = explorer.thing_card
-	input.zones = explorer.zones
 	input.profiles_controller = explorer.profiles_controller
 	input.document = explorer.document
 	input.editor = explorer.editor

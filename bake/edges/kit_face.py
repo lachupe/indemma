@@ -98,13 +98,13 @@ def open_place(step, rid):
     return words.names_word(c.name(rid).lower(), p.OPEN_PLACE_NAMES)
 
 
-def stated(step, rid, side, narrowed=False):
+def stated(step, rid, side, narrowed=False, walled_arch=False):
     c, layout = step.catalogue, step.layout
     if not rid or side < 0 or side > 3 or rid not in c.rooms:
         return {}
     if p.stands_aloft(step, rid) or layout.fall_cell(rid):
         return {}
-    face = room_face(step, rid, side, narrowed)
+    face = room_face(step, rid, side, narrowed, walled_arch)
     if not face or not taken_off(step, rid):
         return face
     if face["cause"] == "stone":
@@ -146,7 +146,7 @@ def bordered_model(step, rid, side, narrowed):
     return kind != "none" or narrowed or SIDES[side] in step.catalogue.exits_of(rid)
 
 
-def room_face(step, rid, side, narrowed):
+def room_face(step, rid, side, narrowed, walled_arch=False):
     c, layout = step.catalogue, step.layout
     beside = layout.beside(rid, side)
     if layout.family_of(layout.space_of(rid)) in NATURAL_FAMILIES:
@@ -155,7 +155,7 @@ def room_face(step, rid, side, narrowed):
         return {}
     said = boundary.boundary(step, rid, side, step.land)
     kind = str(said.get("kind", "none"))
-    if kind == "none" and not narrowed:
+    if kind == "none" and not narrowed and not walled_arch:
         return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     patch = step.resolve(rid)
     terrain = c.field(rid, "terrain", "FIELD")
@@ -166,7 +166,7 @@ def room_face(step, rid, side, narrowed):
     family = p.cave_masonry(step, rid, side, beside)
     if not family or not available(family):
         family = str(patch.get("masonry", look.default_family(terrain)))
-        if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid))) or not available(family):
+        if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     wears = room_wear.of(step, rid, patch, family)
@@ -259,12 +259,12 @@ def one_wall(record, a, b):
     record["owned_by"] = {"room": a_id if side == "a" else b_id, "by": by}
 
 
-def of(step, rid, side, narrowed=False):
-    mine = stated(step, rid, side, narrowed)
+def of(step, rid, side, narrowed=False, walled_arch=False):
+    mine = stated(step, rid, side, narrowed, walled_arch)
     if not mine:
         return {}
     for other in step.layout.beside(rid, side):
-        theirs = stated(step, other, (side + 2) % 4, narrowed) if other in step.catalogue.rooms else {}
+        theirs = stated(step, other, (side + 2) % 4, narrowed, walled_arch) if other in step.catalogue.rooms else {}
         if theirs:
             one_wall({"a": rid, "b": other}, mine, theirs)
             return mine
@@ -335,9 +335,24 @@ def way_piece(record, family, piece):
     return {"file": "%s/%s" % (pack, wall_kits.way_files()[piece]), "kit": "", "own": False, "piece": piece}
 
 
+CLIENT_ARCHES = ("ruin", "timber", "growth")
+
+
 def prop_stands(record):
     prop = record.get("doorway_prop", {})
     return isinstance(prop, dict) and bool(prop) and not prop.get("dropped", False)
+
+
+def client_arch(record):
+    arch = record.get("arch", {})
+    prop = record.get("doorway_prop", {})
+    if isinstance(arch, dict) and (str(arch.get("kind", "")) in CLIENT_ARCHES or bool(arch.get("bars", False))):
+        return True
+    return isinstance(prop, dict) and str(prop.get("kind", "")) == "portcullis" and not prop.get("dropped", False)
+
+
+def arch_way(record):
+    return record.get("kind", "") in WAY_KINDS and record.get("passage", "") != "water" and (prop_stands(record) or bool(record.get("arch")))
 
 
 def walled_door(door):
@@ -349,18 +364,18 @@ def walled_door(door):
 
 
 def piece_in(record, family, door, mouth, arch, open_arch):
-    if not door and prop_stands(record):
+    if not door and client_arch(record):
         return ""
     if mouth:
         return mouth_piece(family)
     if door and not walled_door(door):
         return "gate"
     if open_arch["own"]:
-        return "gate_open" if str(record.get("arch", {}).get("kind", "")) == "elven_open" else ""
+        return "gate_open" if str(record.get("arch", {}).get("kind", "")) == "elven_open" or prop_stands(record) else ""
     if not door and arch["file"]:
         kind = str(record.get("kind", ""))
         stone = any(str(record.get(closure, {}).get("kind", "")) == "stone" for closure in CLOSURES)
-        if (arch["own"] and kind in WAY_KINDS) or (kind == "open" and stone):
+        if (arch["own"] and kind in WAY_KINDS) or (kind == "open" and stone) or (prop_stands(record) and kind in WAY_KINDS):
             return "gate"
     return ""
 
@@ -430,9 +445,10 @@ def wear(step, record, narrowing):
         record["outdoors_a"] = True
     if a_id in c.rooms and b_id in c.rooms and step.layout.eased(a_id, b_id) and record["kind"] in WAY_KINDS:
         record["eased"] = True
+    walled_arch = arch_way(record)
     for face in ("a", "b"):
         direction = str(record.get("dir_" + face, ""))
-        said = stated(step, str(record.get(face, "")), SIDES.index(direction) if direction in SIDES else -1, narrowing)
+        said = stated(step, str(record.get(face, "")), SIDES.index(direction) if direction in SIDES else -1, narrowing, walled_arch)
         if said:
             record["kit_" + face] = said
     a, b = record.get("kit_a", {}), record.get("kit_b", {})

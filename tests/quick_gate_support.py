@@ -12,6 +12,7 @@ from pathlib import Path
 REAL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REAL / "tools"))
 import pick_tests  # noqa: E402
+import status_store  # noqa: E402
 import test_cache  # noqa: E402
 sys.path.insert(0, str(REAL))
 from bake.shared import manifest  # noqa: E402
@@ -94,8 +95,8 @@ class Scratch(unittest.TestCase):
         (profile / "powerprofilesctl").chmod(0o755)
         (self.tmp / "map.xml").write_text("<map/>\n")
         self.engine_log = self.tmp / "engine.log"
-        self.env = {k: v for k, v in os.environ.items()
-                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_"))}
+        self.env = status_store.scratch_env({k: v for k, v in os.environ.items()
+                    if not k.startswith(("GODOT_SLOT", "VERIFIER", "TEST_CACHE", "MUME", "SHARED_GROUPS", "GIT_", "GATE_", "NICE", "SCRATCH", "STAGGER", "LANDING_"))}, self.tmp)
         self.env.update(
             PATH=f"{profile}:{self.env['PATH']}", GODOT_BIN=str(engine), ENGINE_LOG=str(self.engine_log),
             MUME_MAP=str(self.tmp / "map.xml"), MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), INDEMMA_TEST_DATA=str(self.tmp / "user"), TMPDIR=str(self.tmp),

@@ -6,6 +6,7 @@ from bake.room_rules.side_records import door_models
 
 MINIATURE = "miniature"
 FRONT = "front"
+SHELL_FIELDS = ("at", "fit", "facing", "model_height", "model_scale", "model_shift")
 
 
 def by_id(rid):
@@ -43,7 +44,12 @@ def miniature_shell(step, rid):
     for found in step.layout.portals(front):
         model = str(found.get("model", ""))
         if str(found.get("space", "")) == space and str(found.get("by", "")) == FRONT and str(found.get("dir", "")) in SIDES and model and model != MODEL_BUILT:
-            return {"space": space, "model": model}
+            into = found.get("into") or {}
+            record = {"space": space, "model": model}
+            for field in SHELL_FIELDS:
+                if field in into:
+                    record[field] = into[field]
+            return record
     return {}
 
 
@@ -52,7 +58,8 @@ def shells(shell_by_room):
     for rid in sorted(shell_by_room, key=by_id):
         found = shell_by_room[rid]
         if found:
-            out.setdefault(found["space"], {"model": found["model"], "rooms": []})["rooms"].append(rid)
+            entry = out.setdefault(found["space"], {**{k: v for k, v in found.items() if k != "space"}, "rooms": []})
+            entry["rooms"].append(rid)
     return out
 
 

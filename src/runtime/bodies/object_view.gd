@@ -2,16 +2,33 @@ class_name RoomObjectView
 extends Node3D
 
 const COMPONENT_SIZE: StringName = &"prop_component_size"
+const DETAIL_PIECE: float = 0.4
+const READ_VARIETY: int = 1
+const READ_TURN: int = 2
+const READ_OPENINGS: int = 4
 
 var shape_kind: String
 var appearance: String
 var wood: StandardMaterial3D
 var iron: StandardMaterial3D
 var stone: StandardMaterial3D
-var openings: Array[Vector3] = []
-var turn: int = 0
-var variety: int = 0
+var read: int = 0
+var openings: Array[Vector3] = []:
+	get:
+		read |= READ_OPENINGS
+		return openings
+var turn: int = 0:
+	get:
+		read |= READ_TURN
+		return turn
+var variety: int = 0:
+	get:
+		read |= READ_VARIETY
+		return variety
 var shapes: ShapeLibrary = MaterialLibrary.shapes()
+var model: Mesh
+const COBWEB_HEIGHT: float = 1.6
+const COBWEB_TOP: float = 2.6
 
 func material(color: Color, roughness: float = 0.85, flags: int = 0, metallic: float = 0.0,
 		emission: Color = Color.BLACK, emission_energy: float = 1.0) -> StandardMaterial3D:
@@ -642,12 +659,14 @@ func build_ladder() -> void:
 		box(Vector3(0, 0.18 + i * 0.36, 0), Vector3(0.42, 0.05, 0.05), wood)
 
 func build_cobweb() -> void:
-	var silk: StandardMaterial3D = material(Color(0.85, 0.85, 0.82, 0.4), 0.85, MaterialLibrary.ALPHA)
-	var sheet: MeshInstance3D = box(Vector3(0, 0.3, 0), Vector3(0.5, 0.5, 0.01), silk)
-	sheet.rotation.z = PI / 4
-	for angle: float in [0.5, -0.5]:
-		var strand: MeshInstance3D = box(Vector3(0, 0.3, 0.01), Vector3(0.55, 0.015, 0.01), silk)
-		strand.rotation.z = angle
+	if model == null:
+		return
+	var box: AABB = model.get_aabb()
+	var drawn := MeshInstance3D.new()
+	drawn.mesh = model
+	drawn.scale = Vector3.ONE * COBWEB_HEIGHT / box.size.y
+	drawn.position = Vector3(-box.get_center().x, COBWEB_TOP - box.end.y, -box.position.z) * drawn.scale.x
+	add_child(drawn)
 
 func build_wall_painting() -> void:
 	box(Vector3(0, 1.5, -0.02), Vector3(0.62, 0.48, 0.03), wood)

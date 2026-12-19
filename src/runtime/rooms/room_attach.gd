@@ -24,6 +24,7 @@ static func bind_floor_maps(catalogue: MapCatalogue, maps: Dictionary[String, Te
 		"earth_sample": floor_sample(CoverCodecs.LAYER_PACKED_EARTH),
 		"gravel_sample": floor_sample(CoverCodecs.LAYER_GRAVEL),
 		"stone_sample": floor_sample(CoverCodecs.LAYER_GRANITE),
+		"rock_sample": floor_sample(CoverCodecs.LAYER_CAVE_ROCK),
 	}
 	params.merge(maps)
 	catalogue.derived_set(FLOOR_MAPS, GroundProducer.LAND, params)
