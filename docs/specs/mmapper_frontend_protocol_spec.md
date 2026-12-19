@@ -542,11 +542,12 @@ MMapper -> that frontend
 MMapper.Terminal.Filter {"roomDescriptions":true}
 ```
 
-A frontend asks to be spared parts of its own `MMapper.Terminal.Output`. One filter today:
+A frontend asks to be spared parts of its own `MMapper.Terminal.Output`. Two filters today:
 
 | Field | Type | Meaning |
 |---|---|---|
 | `roomDescriptions` | bool | leave the description paragraph of every room display out of this frontend's terminal output |
+| `stat` | bool | leave the lines of a typed `stat` reply (the ones MMapper reads into `MMapper.Char.Stat`) out of this frontend's terminal output; `MMapper.Char.Stat` still comes, the prompt stays, and no `MMapper.Terminal.Hidden` is sent for them. Since `hidden` 2 (FEAT.679) |
 
 - **Per frontend connection.** Nothing is set when a frontend connects; the filter lasts until it
   disconnects and is not kept between connections, so a frontend sends it at attach, after its
@@ -827,8 +828,10 @@ MMapper.Session.State {
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
-  9.3); it is 1 today: the filter `roomDescriptions` and the kinds `room.description`,
-  `quiet.command` and `char.level`. Absent from an MMapper without them.
+  9.3); 1: the filter `roomDescriptions` and the kinds `room.description`,
+  `quiet.command` and `char.level`; 2 (FEAT.679): the filter `stat` as well. Absent from an MMapper
+  without them. An MMapper with 1 ignores `stat` (a key it does not know), so a frontend sends it only
+  where `hidden` >= 2.
 - `packages` (ARCH.8 part 2) is the list of the packages, and package fields, this MMapper sends that a client can stop
   parsing MUME's text for, named without the `MMapper.` prefix; a field is `Package.field`. One name is added per
   package or field, when MMapper starts sending it, from one constant list (`g_sentPackages`,

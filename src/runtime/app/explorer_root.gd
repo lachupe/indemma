@@ -119,10 +119,12 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.profiles_controller.set_spiders_as_ladybirds(TypedRead.flag(kept, SpiderComfort.PREF, false)))
 	store.section(&"transcript", Settings.CHARACTER,
 		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown,
-			"transcript_boards": explorer.session_controller.transcript.show_boards},
+			"transcript_boards": explorer.session_controller.transcript.show_boards,
+			"transcript_stat": explorer.session_controller.transcript.show_stat},
 		func(kept: Dictionary) -> void:
 			explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false))
-			explorer.session_controller.transcript.set_boards_shown(TypedRead.flag(kept, "transcript_boards", false)))
+			explorer.session_controller.transcript.set_boards_shown(TypedRead.flag(kept, "transcript_boards", false))
+			explorer.session_controller.transcript.set_stat_shown(TypedRead.flag(kept, "transcript_stat", true)))
 	store.section(&"comms_channels", Settings.CHARACTER,
 		func() -> Dictionary:
 			var feed: CommsFeed = explorer.readers.comms_feed

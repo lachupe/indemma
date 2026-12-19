@@ -123,6 +123,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Developer menu",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
+	"Settings › Log & Transcript › Stat in the transcript",
 	"Settings › Log & Transcript › Automatic commands in the Log",
 	"Minimap › View › High view",
 	"Minimap › View › Third person",
@@ -738,6 +739,13 @@ func transcript_checks(registry: MenuRegistry) -> void:
 		and app.settings.saved(Settings.CHARACTER).get("transcript_boards") == true, "choosing it shows them, kept with the profile")
 	app.settings.restore_one(&"transcript", {})
 	check(not filter.show_boards and not app.console.show_boards, "a profile without the key leaves them out")
+	var stat: MenuRegistry.Entry = registry.find(&"view.transcript_stat")
+	check(stat != null and stat.kind == MenuRegistry.Kind.CHECK and stat.is_ticked() and filter.show_stat,
+		"Stat in the transcript is a check, ticked as shipped (FEAT.679)")
+	check(registry.run(&"view.transcript_stat") and not filter.show_stat
+		and app.settings.saved(Settings.CHARACTER).get("transcript_stat") == false, "choosing it leaves stat out, kept with the profile")
+	app.settings.restore_one(&"transcript", {})
+	check(filter.show_stat, "a profile without the key shows stat")
 
 func index_of(popup: PopupMenu, label: String) -> int:
 	for index: int in range(popup.item_count):
