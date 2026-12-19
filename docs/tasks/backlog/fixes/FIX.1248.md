@@ -25,6 +25,8 @@ Fact and owner: to look up (`tools/facts.py who way.vertical`) when work starts.
 - 8537: coming up, the figure stands on the deck or ground.
 - A rule test: no ladder's rungs inside rock or land; the arrival spot of every way up is on a walkable surface.
 
+Capture rooms: 8537
+
 ## Validation
 
 The rule test; pictures at 8537 after the bake.
