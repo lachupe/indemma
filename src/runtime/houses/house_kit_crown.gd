@@ -4,14 +4,9 @@ extends RefCounted
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
-
-static var _loaded: bool = false
-static var _crowns: Dictionary = {}
-static var _spec: Dictionary = {}
-static var _layer_index: Dictionary = {}
-static var _albedo: TextureLayered = null
-static var _normals: TextureLayered = null
-static var _mats: Dictionary = {}
+const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
+const ALBEDO_ATLAS: TextureLayered = preload("res://assets/house_materials/house_albedo_height.webp")
+const NORMAL_ATLAS: TextureLayered = preload("res://assets/house_materials/house_normal_rough.webp")
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -42,56 +37,54 @@ static func _as_vec3(v: Variant) -> Vector3:
 	return Vector3.ZERO
 
 
-static func _ensure() -> void:
-	if _loaded:
-		return
-	_loaded = true
-	if FileAccess.file_exists(PATH):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-		if parsed is Dictionary:
-			var root: Dictionary = parsed
-			var table: Variant = root.get("crowns")
-			if table is Dictionary:
-				_crowns = table
-	if FileAccess.file_exists(MATERIALS_PATH):
-		var mp: Variant = JSON.parse_string(FileAccess.get_file_as_string(MATERIALS_PATH))
-		if mp is Dictionary:
-			_spec = mp
-			var layers_v: Variant = _spec.get("layers")
-			if layers_v is Array:
-				var layers: Array = layers_v
-				for i: int in range(layers.size()):
-					var item: Variant = layers[i]
-					if item is Dictionary:
-						var d: Dictionary = item
-						_layer_index[str(d.get("id", ""))] = i
-			var pack_v: Variant = _spec.get("pack")
-			if pack_v is Dictionary:
-				var pack: Dictionary = pack_v
-				var folder: String = "res://" + str(pack.get("folder", "assets/house_materials"))
-				var a_path: String = folder + "/" + str(pack.get("albedo", "house_albedo_height.webp"))
-				var n_path: String = folder + "/" + str(pack.get("normals", "house_normal_rough.webp"))
-				_albedo = _load_atlas(a_path)
-				_normals = _load_atlas(n_path)
+static func _root_doc() -> Dictionary:
+	var raw: Variant = JsonFile.fixed(PATH)
+	if raw is Dictionary:
+		var d: Dictionary = raw
+		return d
+	return {}
 
 
-static func _load_atlas(path: String) -> TextureLayered:
-	if not ResourceLoader.exists(path):
-		return null
-	var res: Resource = ResourceLoader.load(path)
-	if res is TextureLayered:
-		var ready: TextureLayered = res
-		return ready
-	return null
+static func _crowns_table() -> Dictionary:
+	var table: Variant = _root_doc().get("crowns")
+	if table is Dictionary:
+		var d: Dictionary = table
+		return d
+	return {}
 
 
-static func _material_for(kind: String, painted: String) -> Material:
-	var cache_key: String = kind + "|" + painted
-	if _mats.has(cache_key):
-		var cached: Variant = _mats.get(cache_key)
-		if cached is Material:
-			return cached
-	var table_v: Variant = _spec.get("materials")
+static func _room_groups() -> Dictionary:
+	var table: Variant = _root_doc().get("room_groups")
+	if table is Dictionary:
+		var d: Dictionary = table
+		return d
+	return {}
+
+
+static func _spec_doc() -> Dictionary:
+	var raw: Variant = JsonFile.fixed(MATERIALS_PATH)
+	if raw is Dictionary:
+		var d: Dictionary = raw
+		return d
+	return {}
+
+
+static func _layer_index_of(spec: Dictionary, layer_name: String) -> int:
+	var layers_v: Variant = spec.get("layers")
+	if layers_v is Array:
+		var layers: Array = layers_v
+		for i: int in range(layers.size()):
+			var item: Variant = layers[i]
+			if item is Dictionary:
+				var d: Dictionary = item
+				if str(d.get("id", "")) == layer_name:
+					return i
+	return -1
+
+
+static func material_for(kind: String, painted: String = "") -> Material:
+	var spec: Dictionary = _spec_doc()
+	var table_v: Variant = spec.get("materials")
 	var entry: Dictionary = {}
 	if table_v is Dictionary:
 		var table: Dictionary = table_v
@@ -99,12 +92,12 @@ static func _material_for(kind: String, painted: String) -> Material:
 		if ev is Dictionary:
 			entry = ev
 	var layer_name: String = str(entry.get("layer", ""))
-	if _albedo != null and _normals != null and _layer_index.has(layer_name):
-		var mat := ShaderMaterial.new()
-		mat.shader = RELIEF_SHADER
-		mat.set_shader_parameter("albedo_height", _albedo)
-		mat.set_shader_parameter("normal_rough", _normals)
-		mat.set_shader_parameter("layer", float(_as_float(_layer_index.get(layer_name, 0))))
+	var layer_idx: int = _layer_index_of(spec, layer_name)
+	if ALBEDO_ATLAS != null and NORMAL_ATLAS != null and layer_idx >= 0:
+		var mat: ShaderMaterial = MaterialLibrary.shaded(RELIEF_SHADER).duplicate() as ShaderMaterial
+		mat.set_shader_parameter("albedo_height", ALBEDO_ATLAS)
+		mat.set_shader_parameter("normal_rough", NORMAL_ATLAS)
+		mat.set_shader_parameter("layer", float(layer_idx))
 		mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
 		var base_tint := Color(str(entry.get("tint", "ffffff")))
 		var tint: Color = Color(painted) if not painted.is_empty() else base_tint
@@ -112,17 +105,14 @@ static func _material_for(kind: String, painted: String) -> Material:
 		mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
 		mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
 		mat.set_shader_parameter("painted_coat", 0.72 if not painted.is_empty() else 0.0)
-		_mats[cache_key] = mat
 		return mat
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	var std: Material = MaterialLibrary.standard(Color(col_str))
-	_mats[cache_key] = std
-	return std
+	return MaterialLibrary.standard(Color(col_str))
 
 
-static func _hull_mesh(points_v: Variant, faces_v: Variant) -> Mesh:
+static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D) -> void:
 	if not points_v is Array or not faces_v is Array:
-		return BoxMesh.new()
+		return
 	var points_arr: Array = points_v
 	var faces_arr: Array = faces_v
 	var at: Array[Vector3] = []
@@ -132,8 +122,7 @@ static func _hull_mesh(points_v: Variant, faces_v: Variant) -> Mesh:
 		at.append(pt)
 		centre += pt
 	centre /= maxf(1.0, float(at.size()))
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var basis: Basis = xform.basis
 	for fv: Variant in faces_arr:
 		if not fv is Array:
 			continue
@@ -155,19 +144,81 @@ static func _hull_mesh(points_v: Variant, faces_v: Variant) -> Mesh:
 			var outward: bool = normal.dot(mid - centre) > 0.0
 			if not outward:
 				normal = -normal
-			tool.set_normal(normal)
-			tool.add_vertex(first)
-			tool.set_normal(normal)
-			tool.add_vertex(c if outward else b)
-			tool.set_normal(normal)
-			tool.add_vertex(b if outward else c)
-	return tool.commit()
+			var wn: Vector3 = (basis * normal).normalized()
+			tool.set_normal(wn)
+			tool.add_vertex(xform * first)
+			tool.set_normal(wn)
+			tool.add_vertex(xform * (c if outward else b))
+			tool.set_normal(wn)
+			tool.add_vertex(xform * (b if outward else c))
 
 
-static func _shape_mesh(p: Dictionary, size: Vector3) -> Mesh:
+static func _append_primitive(tool: SurfaceTool, mesh: PrimitiveMesh, xform: Transform3D) -> void:
+	var arrays: Array = mesh.get_mesh_arrays()
+	if arrays.size() <= Mesh.ARRAY_NORMAL:
+		return
+	var verts_v: Variant = arrays[Mesh.ARRAY_VERTEX]
+	var norms_v: Variant = arrays[Mesh.ARRAY_NORMAL]
+	if not verts_v is PackedVector3Array or not norms_v is PackedVector3Array:
+		return
+	var verts: PackedVector3Array = verts_v
+	var norms: PackedVector3Array = norms_v
+	var idx_v: Variant = arrays[Mesh.ARRAY_INDEX]
+	var basis: Basis = xform.basis
+	if idx_v is PackedInt32Array:
+		var idx: PackedInt32Array = idx_v
+		if idx.size() > 0:
+			for i: int in range(idx.size()):
+				var k: int = idx[i]
+				tool.set_normal((basis * norms[k]).normalized())
+				tool.add_vertex(xform * verts[k])
+			return
+	for k: int in range(verts.size()):
+		tool.set_normal((basis * norms[k]).normalized())
+		tool.add_vertex(xform * verts[k])
+
+
+static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
+	var hx: float = size.x * 0.5
+	var hy: float = size.y * 0.5
+	var hz: float = size.z * 0.5
+	var c0: Vector3 = xform * Vector3(-hx, -hy, -hz)
+	var c1: Vector3 = xform * Vector3(hx, -hy, -hz)
+	var c2: Vector3 = xform * Vector3(hx, hy, -hz)
+	var c3: Vector3 = xform * Vector3(-hx, hy, -hz)
+	var c4: Vector3 = xform * Vector3(-hx, -hy, hz)
+	var c5: Vector3 = xform * Vector3(hx, -hy, hz)
+	var c6: Vector3 = xform * Vector3(hx, hy, hz)
+	var c7: Vector3 = xform * Vector3(-hx, hy, hz)
+	var b: Basis = xform.basis
+	var nx: Vector3 = (b * Vector3.RIGHT).normalized()
+	var ny: Vector3 = (b * Vector3.UP).normalized()
+	var nz: Vector3 = (b * Vector3.BACK).normalized()
+	_emit_quad(tool, c4, c5, c6, c7, nz)
+	_emit_quad(tool, c1, c0, c3, c2, -nz)
+	_emit_quad(tool, c5, c1, c2, c6, nx)
+	_emit_quad(tool, c0, c4, c7, c3, -nx)
+	_emit_quad(tool, c7, c6, c2, c3, ny)
+	_emit_quad(tool, c0, c1, c5, c4, -ny)
+
+
+static func _emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+	tool.set_normal(n)
+	tool.add_vertex(a)
+	tool.set_normal(n)
+	tool.add_vertex(c)
+	tool.set_normal(n)
+	tool.add_vertex(b)
+	tool.set_normal(n)
+	tool.add_vertex(a)
+	tool.set_normal(n)
+	tool.add_vertex(d)
+	tool.set_normal(n)
+	tool.add_vertex(c)
+
+
+static func _primitive_mesh(p: Dictionary, size: Vector3) -> PrimitiveMesh:
 	var kind: String = str(p.get("shape", "box"))
-	if kind == "hull":
-		return _hull_mesh(p.get("points"), p.get("faces"))
 	var apex: float = _as_float(p.get("apex", 0.5), 0.5)
 	if kind == "cylinder" or kind == "frustum":
 		var cyl := CylinderMesh.new()
@@ -187,29 +238,36 @@ static func _shape_mesh(p: Dictionary, size: Vector3) -> Mesh:
 
 
 static func has_plan(anchor_id: String) -> bool:
-	_ensure()
-	return _crowns.has(anchor_id)
+	return _crowns_table().has(anchor_id)
 
 
-static func build(roof: Node3D, anchor_id: String) -> bool:
-	_ensure()
-	if not _crowns.has(anchor_id):
-		return false
-	var raw: Variant = _crowns.get(anchor_id)
-	if not raw is Dictionary:
-		return false
-	var src: Dictionary = raw
+static func owns_room(room_id: String) -> bool:
+	return _room_groups().has(room_id)
+
+
+static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
+	var groups: Dictionary = _room_groups()
+	var seen: Dictionary[String, bool] = {}
+	var out := PackedStringArray()
+	for rid: String in room_ids:
+		var gv: Variant = groups.get(rid)
+		if gv is Array:
+			var glist: Array = gv
+			for member_v: Variant in glist:
+				var member: String = str(member_v)
+				if not seen.has(member):
+					seen[member] = true
+					out.append(member)
+	return out
+
+
+static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[String, SurfaceTool],
+		key_mats: Dictionary[String, Material], pane_xforms: Array[Transform3D],
+		pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
 	var placements_v: Variant = src.get("placements")
 	if not placements_v is Array:
-		return false
+		return
 	var placements: Array = placements_v
-	var holder := Node3D.new()
-	holder.name = "HouseKitCrown"
-	roof.add_child(holder)
-	var is_old: bool = src.get("old", false) == true
-	var bounds := AABB()
-	var first: bool = true
-	var map_roof := roof as MapRoof
 	for item: Variant in placements:
 		if not item is Dictionary:
 			continue
@@ -218,26 +276,127 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 		var kind: String = str(p.get("shape", "box"))
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
 			continue
-		var node := MeshInstance3D.new()
-		node.mesh = _shape_mesh(p, sz)
-		var mat: Material = _material_for(str(p.get("material", "plaster")), str(p.get("colour", "")))
-		node.material_override = mat
-		node.set_meta("opaque_material", mat)
-		if is_old:
-			node.set_instance_shader_parameter("house_age", 0.55)
-		node.rotation = Vector3(
+		var part: String = str(p.get("part", ""))
+		var rot := Vector3(
 			deg_to_rad(_as_float(p.get("pitch", 0.0))),
 			deg_to_rad(_as_float(p.get("yaw", 0.0))),
 			deg_to_rad(_as_float(p.get("roll", 0.0))),
 		)
-		node.position = _as_vec3(p.get("origin"))
+		var pos: Vector3 = _as_vec3(p.get("origin")) + shift
+		var mat_name: String = str(p.get("material", "plaster"))
+		if part == "mid_rail" and mat_name == "plaster":
+			mat_name = "timber"
+		if part == "window_pane" or part == "blind_glass" or mat_name == "glass":
+			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
+			var basis := Basis.from_euler(rot) * Basis.from_scale(scale_v)
+			pane_xforms.append(Transform3D(basis, pos))
+			var lit: float = 1.0 if rng.randf() <= 0.85 else 0.0
+			pane_data.append(Color(lit, rng.randf(), 0.0, 0.0))
+			continue
+		var colour: String = str(p.get("colour", ""))
+		var mkey: String = mat_name + "|" + colour
+		var tool: SurfaceTool
+		if builders.has(mkey):
+			tool = builders[mkey]
+		else:
+			tool = SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			builders[mkey] = tool
+			key_mats[mkey] = material_for(mat_name, colour)
+		var xform := Transform3D(Basis.from_euler(rot), pos)
+		if kind == "box":
+			_append_box(tool, sz, xform)
+		elif kind == "hull":
+			_append_hull(tool, p.get("points"), p.get("faces"), xform)
+		else:
+			_append_primitive(tool, _primitive_mesh(p, sz), xform)
+
+
+static func build(roof: Node3D, anchor_id: String) -> bool:
+	var crowns: Dictionary = _crowns_table()
+	var map_roof := roof as MapRoof
+	var targets: Array[Dictionary] = []
+	var used: Dictionary[String, bool] = {}
+	if map_roof != null and not map_roof.rooms.is_empty() and map_roof.rooms.size() == map_roof.cells.size():
+		var anchor_idx: int = map_roof.rooms.find(anchor_id)
+		var anchor_cell: Vector3i = map_roof.cells[maxi(anchor_idx, 0)]
+		for i: int in range(map_roof.rooms.size()):
+			var rid: String = map_roof.rooms[i]
+			if used.has(rid) or not crowns.has(rid):
+				continue
+			var cv: Variant = crowns.get(rid)
+			if not cv is Dictionary:
+				continue
+			var cd: Dictionary = cv
+			var rv: Variant = cd.get("rooms")
+			if rv is Array:
+				var rlist: Array = rv
+				for member: Variant in rlist:
+					used[str(member)] = true
+			else:
+				used[rid] = true
+			var delta: Vector3i = map_roof.cells[i] - anchor_cell
+			var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
+			targets.append({"crown": cd, "shift": shift})
+	elif crowns.has(anchor_id):
+		var cv: Variant = crowns.get(anchor_id)
+		if cv is Dictionary:
+			targets.append({"crown": cv, "shift": Vector3.ZERO})
+	if targets.is_empty():
+		return false
+	var holder := Node3D.new()
+	holder.name = "HouseKitCrown"
+	roof.add_child(holder)
+	var builders: Dictionary[String, SurfaceTool] = {}
+	var key_mats: Dictionary[String, Material] = {}
+	var pane_xforms: Array[Transform3D] = []
+	var pane_data: Array[Color] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (anchor_id + "|kitwin").hash()
+	var is_old: bool = false
+	for entry: Dictionary in targets:
+		var src: Dictionary = entry["crown"]
+		var shift: Vector3 = entry["shift"]
+		if src.get("old", false) == true:
+			is_old = true
+		_append_crown(src, shift, builders, key_mats, pane_xforms, pane_data, rng)
+	var bounds := AABB()
+	var first: bool = true
+	for mkey: String in builders.keys():
+		var tool: SurfaceTool = builders[mkey]
+		var mesh: ArrayMesh = tool.commit()
+		if mesh.get_surface_count() == 0:
+			continue
+		var mat: Material = key_mats[mkey]
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.material_override = mat
+		node.set_meta("opaque_material", mat)
+		if is_old:
+			node.set_instance_shader_parameter("house_age", 0.55)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		holder.add_child(node)
-		var b: AABB = node.transform * node.get_aabb()
+		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
 		first = false
 		if map_roof != null:
 			map_roof.pieces.append(node)
+	if not pane_xforms.is_empty():
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_custom_data = true
+		batch.mesh = MaterialLibrary.shapes().box(Vector3.ONE)
+		batch.instance_count = pane_xforms.size()
+		for i: int in range(pane_xforms.size()):
+			batch.set_instance_transform(i, pane_xforms[i])
+			batch.set_instance_custom_data(i, pane_data[i])
+		var panes := MultiMeshInstance3D.new()
+		panes.name = "HouseKitWindowPanes"
+		panes.multimesh = batch
+		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		holder.add_child(panes)
+		if map_roof != null:
+			map_roof.window_panes = panes
 	if map_roof != null:
 		map_roof.extent = bounds
 	return true

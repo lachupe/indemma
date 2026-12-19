@@ -19,6 +19,8 @@ CROWN_PARTS = frozenset((
     "chimney", "chimney_pot", "gable_beam", "gable_post", "bargeboard",
     "dormer_wall", "dormer_roof", "thatch_eave",
 ))
+EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
+GROUND_EXPAND = 0.06
 
 q = P.q
 
@@ -75,23 +77,23 @@ def _dainty_full() -> plan.Fixture:
 
 
 NAMED_ANCHORS = {
-    "117079": (bree._prancing_pony, (40.0, 24.0), False),
-    "117613": (bree._towering_stable, (8.0, 8.0), False),
-    "117691": (bree._harrys_manor, (7.0, 5.0), False),
-    "117690": (bree._small_green_house, (8.0, 8.0), True),
-    "117705": (bree._white_timber_house, (8.0, 8.0), True),
-    "117658": (bree._bakery, (8.0, 8.0), True),
-    "117657": (bree._bazaar, (8.0, 8.0), True),
-    "117655": (bree._rope_carver, (8.0, 8.0), True),
-    "117654": (bree._fletcher, (8.0, 8.0), True),
-    "117650": (bree._armour_shop, (8.0, 8.0), True),
-    "117649": (bree._bill_ferny, (8.0, 8.0), True),
-    "117660": (_dainty_full, (8.0, 8.0), True),
-    "117662": (bree._rangers_retreat, (8.0, 8.0), True),
-    "117681": (bree._shaded_stone, (8.0, 8.0), True),
-    "117682": (bree._planning_office, (8.0, 8.0), True),
-    "117684": (bree._clints_house, (8.0, 8.0), True),
-    "117704": (bree._tanner_workshop, (8.0, 8.0), True),
+    "117079": (bree._prancing_pony, (40.0, 24.0)),
+    "117613": (bree._towering_stable, (8.0, 8.0)),
+    "117691": (bree._harrys_manor, (7.0, 5.0)),
+    "117690": (bree._small_green_house, (8.0, 8.0)),
+    "117705": (bree._white_timber_house, (8.0, 8.0)),
+    "117658": (bree._bakery, (8.0, 8.0)),
+    "117657": (bree._bazaar, (8.0, 8.0)),
+    "117655": (bree._rope_carver, (8.0, 8.0)),
+    "117654": (bree._fletcher, (8.0, 8.0)),
+    "117650": (bree._armour_shop, (8.0, 8.0)),
+    "117649": (bree._bill_ferny, (8.0, 8.0)),
+    "117660": (_dainty_full, (8.0, 8.0)),
+    "117662": (bree._rangers_retreat, (8.0, 8.0)),
+    "117681": (bree._shaded_stone, (8.0, 8.0)),
+    "117682": (bree._planning_office, (8.0, 8.0)),
+    "117684": (bree._clints_house, (8.0, 8.0)),
+    "117704": (bree._tanner_workshop, (8.0, 8.0)),
 }
 
 MULTI_ANCHORS = {
@@ -116,20 +118,39 @@ AUTO_PAINTS = ("warm_cream", "ochre", "pale_blue", "sage", "cream", "yellow", "w
 AUTO_COVERINGS = (("shingle", 56.0, "gable"), ("thatch", 54.0, "gable"), ("shingle", 48.0, "half"), ("thatch", 52.0, "hip"))
 
 
-def _compact_placement(p: dict, ox: float, oy: float, oz: float) -> dict:
+def _nudge_ground_outward(o: list[float], w: float, d: float) -> tuple[float, float]:
+    x, z = o[0], o[2]
+    if abs(x) < 1.0:
+        x -= GROUND_EXPAND
+    elif abs(x - w) < 1.0:
+        x += GROUND_EXPAND
+    if abs(z) < 1.0:
+        z -= GROUND_EXPAND
+    elif abs(z - d) < 1.0:
+        z += GROUND_EXPAND
+    return x, z
+
+
+def _compact_placement(p: dict, ox: float, oy: float, oz: float, is_ground: bool, w: float, d: float) -> dict:
     o = p["origin"]
+    gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
+    mat = p.get("material", "")
+    if p["part"] == "mid_rail" and mat == "plaster":
+        mat = "timber"
     out = {
         "key": p["key"],
         "part": p["part"],
         "shape": p["shape"],
         "role": p["role"],
         "layer": p["layer"],
-        "origin": [round(o[0] - ox, 4), round(o[1] - oy, 4), round(o[2] - oz, 4)],
+        "origin": [round(gx - ox, 4), round(o[1] - oy, 4), round(gz - oz, 4)],
         "size": [round(v, 4) for v in p["size"]],
         "yaw": round(float(p["yaw"]), 2),
         "pitch": round(float(p["pitch"]), 2),
-        "material": p.get("material", ""),
+        "material": mat,
     }
+    if is_ground:
+        out["ground"] = True
     if p.get("roll"):
         out["roll"] = round(float(p["roll"]), 2)
     if p.get("colour"):
@@ -142,25 +163,86 @@ def _compact_placement(p: dict, ox: float, oy: float, oz: float) -> dict:
     return out
 
 
-def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], roof_only: bool) -> dict:
+def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
+    if p["layer"] in ("floor", "ceiling", "roof") or p["role"] not in EXTERIOR_ROLES:
+        return False
+    if p["part"] in ("backing", "door_leaf", "threshold"):
+        return False
+    key = str(p.get("key", ""))
+    if "/interior" in key or "partition" in key:
+        return False
+    ox, oz = float(p["origin"][0]), float(p["origin"][2])
+    near_edge = ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
+    return near_edge
+
+
+def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str]) -> dict:
     doc = plan.build(fixture, 0)
     ox, oz = anchor_xz
     oy = float(P.LEVEL)
+    w, d = float(fixture.size[0]), float(fixture.size[1])
     kept = []
+    win_lintels: dict[str, dict] = {}
+    win_sills: dict[str, dict] = {}
     for p in doc["placements"]:
-        if p["role"] in ("reserve", "clear"):
+        if p["role"] in ("reserve", "clear", "interior", "furnishing"):
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
-        is_upper = int(p.get("storey", 0)) >= 1
-        if (roof_only and is_roof) or (not roof_only and (is_upper or is_roof)):
-            cy = float(p["origin"][1]) - oy
-            if not is_roof and cy < 0.0:
-                continue
-            kept.append(_compact_placement(p, ox, oy, oz))
+        st = int(p.get("storey", 0))
+        if is_roof or st >= 1:
+            kept.append(_compact_placement(p, ox, oy, oz, False, w, d))
+        elif _is_ground_exterior(p, w, d):
+            cp = _compact_placement(p, ox, oy, oz, True, w, d)
+            kept.append(cp)
+            if p["part"] == "window":
+                key = str(p.get("key", ""))
+                if key.endswith("/lintel"):
+                    win_lintels[key[:-7]] = cp
+                elif key.endswith("/sill"):
+                    win_sills[key[:-5]] = cp
+            if p["part"] in ("wall", "wall_half"):
+                kept.append({
+                    "key": cp["key"] + "/plinth",
+                    "part": "plinth",
+                    "shape": "box",
+                    "role": "exterior",
+                    "layer": "wall",
+                    "ground": True,
+                    "origin": [cp["origin"][0], round(-0.30 - oy, 4), cp["origin"][2]],
+                    "size": [cp["size"][0], 1.10, round(cp["size"][2] + 0.08, 4)],
+                    "yaw": cp["yaw"],
+                    "pitch": 0.0,
+                    "material": "rubble",
+                })
+    for prefix, lintel in win_lintels.items():
+        sill = win_sills.get(prefix)
+        if sill is None:
+            continue
+        gh = round(lintel["origin"][1] - sill["origin"][1] - 0.28, 4)
+        if gh <= 0.2:
+            continue
+        kept.append({
+            "key": prefix + "/glass",
+            "part": "blind_glass",
+            "shape": "box",
+            "role": "detail",
+            "layer": "window",
+            "ground": True,
+            "origin": [
+                round((lintel["origin"][0] + sill["origin"][0]) * 0.5, 4),
+                round((lintel["origin"][1] + sill["origin"][1]) * 0.5, 4),
+                round((lintel["origin"][2] + sill["origin"][2]) * 0.5, 4),
+            ],
+            "size": [round(max(0.4, lintel["size"][0] - 0.08), 4), gh, 0.12],
+            "yaw": lintel["yaw"],
+            "pitch": 0.0,
+            "material": "glass",
+        })
     return {
         "key": fixture.key,
         "family": fixture.family,
         "old": bool(fixture.old),
+        "rooms": member_rooms,
         "placements": kept,
     }
 
@@ -191,7 +273,7 @@ def build_crowns() -> dict:
     roofed = {rid: row for rid, row in bree_rows.items() if row[4] == 0 and row[8] == "roofed"}
 
     seen: set[str] = set()
-    anchors: list[tuple[str, int]] = []
+    components: list[list[str]] = []
     for rid in sorted(roofed, key=int):
         if rid in seen:
             continue
@@ -208,25 +290,30 @@ def build_crowns() -> dict:
                     seen.add(t)
                     q_bfs.append(t)
         comp.sort(key=int)
-        anchors.append((comp[0], len(comp)))
+        components.append(comp)
 
     crowns = {}
-    for idx, (anchor, count) in enumerate(anchors):
+    for idx, comp in enumerate(components):
+        anchor = comp[0]
         if anchor in SKIP_ANCHORS:
             continue
         if anchor in NAMED_ANCHORS:
-            fn, axz, roof_only = NAMED_ANCHORS[anchor]
-            crowns[anchor] = _extract_crown(fn(), axz, roof_only)
+            fn, axz = NAMED_ANCHORS[anchor]
+            crowns[anchor] = _extract_crown(fn(), axz, comp)
         elif anchor in MULTI_ANCHORS:
             cells, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
             fix, axz = _multi_room_fixture(f"bree-multi-{anchor}", cells, st, roof, cov, pitch, face)
-            crowns[anchor] = _extract_crown(fix, axz, False)
-        elif count == 1:
+            crowns[anchor] = _extract_crown(fix, axz, comp)
+        elif len(comp) == 1:
             fix = _auto_single_fixture(anchor, idx)
-            roof_only = max(r.storey for r in fix.rooms) == 0
-            crowns[anchor] = _extract_crown(fix, (8.0, 8.0), roof_only)
+            crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp)
 
-    return {"schema": "house-kit-crowns-1", "crowns": crowns}
+    room_groups = {}
+    for crown in crowns.values():
+        group = crown["rooms"]
+        for rid in group:
+            room_groups[rid] = group
+    return {"schema": "house-kit-crowns-1", "crowns": crowns, "room_groups": room_groups}
 
 
 def main() -> None:
@@ -234,7 +321,7 @@ def main() -> None:
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     total_pieces = sum(len(v["placements"]) for v in doc["crowns"].values())
-    print(f"wrote {OUT_PATH}: {len(doc['crowns'])} Bree crowns, {total_pieces} pieces")
+    print(f"wrote {OUT_PATH}: {len(doc['crowns'])} Bree full exteriors, {total_pieces} pieces")
 
 
 if __name__ == "__main__":

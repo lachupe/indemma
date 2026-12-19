@@ -231,10 +231,16 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
 		if locals.has(edge):
 			holder.set_meta(EDGE_META, int(locals[edge]))
-		holder.set_meta("rooms", PackedStringArray(Array(edge.split("|", false)).map(func(face: String) -> String: return face.get_slice(":", 0))))
+		var edge_rooms := PackedStringArray(Array(edge.split("|", false)).map(func(face: String) -> String: return face.get_slice(":", 0)))
+		holder.set_meta("rooms", edge_rooms)
 		if pieces.inside_only.has(edge):
 			holder.set_meta(InsideOnly.META, PackedStringArray(pieces.inside_only[edge] as Array))
 			holder.visible = inside_shows(holder, here)
+		else:
+			var kit_rooms: PackedStringArray = HouseKitCrown.owned_in(edge_rooms)
+			if not kit_rooms.is_empty():
+				holder.set_meta(InsideOnly.META, kit_rooms)
+				holder.visible = inside_shows(holder, here)
 		if lines.has(edge):
 			var line: Array = lines[edge]
 			var middle: Vector3 = (line[0] as Vector3) / maxf(float(line[1]), 1.0)

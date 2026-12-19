@@ -13376,10 +13376,10 @@
   },
   {
    "id": "lab.house_surface",
-   "sees": "how a house lab house's surfaces look in the textured looks: each kit material's layer, scale, tint, roughness and relief (tools/house_lab/materials.json), the house's own tint and age, and where weathering marks go and how big (streaks under sills and eaves, a damp band and moss at the foot, soot over a chimney, wear on corners and jambs, shade in inside corners and under eaves, a crack over an old lintel, a damp patch)",
+   "sees": "how a house lab house's surfaces look in the textured looks: each kit material's layer, scale, tint, roughness and relief (data/house_kit/materials.json), the house's own tint and age, and where weathering marks go and how big (streaks under sills and eaves, a damp band and moss at the foot, soot over a chimney, wear on corners and jambs, shade in inside corners and under eaves, a crack over an old lintel, a damp patch)",
    "stage": "lab drawing",
    "owner": "tools/lib/house_lab_looks.gd:marks",
-   "record": "tools/house_lab/materials.json",
+   "record": "data/house_kit/materials.json",
    "readers": [
     "tools/lib/house_lab_draw.gd",
     "tools/house_lab/materials.py"

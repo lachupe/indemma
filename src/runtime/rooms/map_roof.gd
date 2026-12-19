@@ -498,7 +498,7 @@ static func over_face(piece: Node, node: Node) -> bool:
 	return false
 
 func seat_on(height: float, lowest: float) -> void:
-	if covering == "turf":
+	if covering == "turf" or get_node_or_null("HouseKitCrown") != null:
 		return
 	var amount: float = height - base
 	base = height
