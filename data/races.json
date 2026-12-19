@@ -44,7 +44,7 @@
 				{"name": "Tharbad", "room": "mume:4217921"},
 				{"name": "Anduin Vale", "room": "mume:4091363", "subraces": ["beorning"]}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Farmer.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb"]
+			"parked_bodies": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Farmer.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb", "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb"]
 		},
 		{
 			"id": "elf", "name": "Elf", "side": "free", "mume": ["Elf"], "height": 1.80, "tint": "#7f8f76",
@@ -65,7 +65,7 @@
 				{"name": "Lórien", "room": "mume:12711706"},
 				{"name": "Rivendell", "room": "mume:377071"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb"]
+			"parked_bodies": ["res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb"]
 		},
 		{
 			"id": "half-elf", "name": "Half-Elf", "side": "free", "mume": ["Half-Elf"], "height": 1.75, "tint": "#75857e",
@@ -98,7 +98,7 @@
 			"homes": [
 				{"name": "The Shire", "room": "mume:13574054"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb"],
+			"parked_bodies": ["res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb", "res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb"],
 			"note": "Grown townsfolk at hobbit height stand in, as the creature catalogue's hobbits do, so that a hobbit reads as a small adult; no hobbit model is installed yet. The child is kept last for anyone who wants it."
 		},
 		{
@@ -116,7 +116,7 @@
 			"homes": [
 				{"name": "Blue Mountains", "room": "mume:5583725"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb"]
+			"parked_bodies": ["res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb", "res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb"]
 		},
 		{
 			"id": "orc", "name": "Orc", "side": "shadow", "mume": ["Orc"], "height": 1.55, "tint": "#5a6b3f",
@@ -130,7 +130,7 @@
 				{"name": "Goblin Town", "room": "mume:9940890", "subraces": ["tarkhnarb"], "note": "The Great Hall, with the Tarkhnarb board; info says Tarkhnarb orcs are welcome in Goblin Town. Not a known landing room."},
 				{"name": "Zaugurz Outpost", "room": "mume:13086033", "subraces": ["zaugurz"], "note": "The Gathering Hall, with the Zaugurz board; info says Zaugurz orcs are welcome in the Zaugurz Outpost. Not a known landing room."}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"]
+			"parked_bodies": ["res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb", "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb", "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb"]
 		},
 		{
 			"id": "troll", "name": "Troll", "side": "shadow", "mume": ["Troll"], "height": 2.30, "tint": "#5e6b57",
