@@ -197,6 +197,9 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
   in it (one instance stays one instance; storey rendering is the fix there); full-size miniatures stay as they are until
   the user decides them place by place (the user, 2026-12-16, [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md)). A portal/instance is a distinct
   presentation choice, with an appropriate entrance, model and surroundings.
+- Inside an instance, huts or buildings standing beside each other are separate buildings, with or without a way between
+  them; they are one building only where a hand's `one_roof` on the space says so, as for the east priest's temple (the user,
+  2026-12-19, [0434](../adr/0434-inside-an-instance-two-buildings-join-only-by-a-hand-s-one-roof.md), revising part of 0334).
 - A side-entered miniature is walked in the parent world since R3; older prose
   describing entry into its separate inside is superseded. Authoring coordinates
   still belong to its own frame. Vertical spaces and portals may retain separate

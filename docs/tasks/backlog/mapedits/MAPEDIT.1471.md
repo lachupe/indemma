@@ -134,3 +134,9 @@ Asked whether roofed rooms that only touch inside an instance should keep joinin
 Decision: rooms in an instance join into one building only by their ways, as in the world; the touching join goes. The temple of MAPEDIT.1427 (5704 Entrance Hall) stays one building by an explicit hand line, because we placed it in one instance ourselves.
 
 The user, confirming (2026-12-19): "Yes, only by rule two separate huts or buildings are joined". Two separate huts or buildings become one only through a rule (the explicit hand join, like the temple), never because they touch.
+
+## Root cause and change (2026-12-19)
+
+- One hut to the west: ADR 0334's rule (MapBuildings.joined(): inside an instance every roofed room beside another is one building) joined the Dog Cage 13227 and the Dunlending Hut 13229 under one round hut. By the user's answer (ADR 0434) touching rooms in an instance are separate buildings; a way between huts is a door between them (inside an instance ways join only rooms stacked over each other, so the Chieftain's Quarters 13233, Storage Hut 13234 and Private Corral 13235 are three buildings too). The temple keeps one roof by a hand's `one_roof` (spec tools/place_by_hand/mapedit1471_one_roof.json). Branch claude/mapedit-1471-1470-1465-973457.
+- Ground under the huts: FIX.1289 (the class of MAPEDIT.1390), not in this branch.
+- Pictures after the package bake: 13228 looking south (two huts west, the cage and the hut), 13230 from above.

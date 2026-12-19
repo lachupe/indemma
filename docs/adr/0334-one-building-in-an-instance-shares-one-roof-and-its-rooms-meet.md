@@ -1,5 +1,5 @@
 # 0334 — One building in an instance shares one roof, and its rooms meet
-Status: accepted
+Status: accepted, revised in part by 0434
 Date: 2026-12-11   Decided by: the user (requests at the east priest's temple; rules drawn by the coordinator from their words)
 Tags: rooms, roofs, instances, layout   Tickets: MAPEDIT.1427, MAPEDIT.1437, MAPEDIT.1438, MAPEDIT.1428
 
@@ -26,6 +26,8 @@ as one tile per world cell, so a dome sat off its room.
   miniatures keep the square-root rule).
 - Inside an instance, roofed rooms side by side are one building under one roof, with or without an exit between them
   (MapBuildings.joined()); the world keeps its party-wall rule for houses in a row.
+  Revised by 0434 (2026-12-19): only in an instance whose space line a hand marks `one_roof` (this temple's); elsewhere
+  touching rooms are separate buildings.
 - Indoor rooms on neighbouring cells of one storey meet: the room whose side lies on the cell line grows to the narrowed
   one, never over a third room or off its cell (RoomPositions.meet_neighbours()).
 - A ceiling picture that is a scene (a dome, a painting) is laid once over its room, centred and turned with it; only
