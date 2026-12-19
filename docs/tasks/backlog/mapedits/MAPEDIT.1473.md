@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6aa0cd499a90909f5deed1eb516d443f"
 requested_at: "2026-12-18T22:48:22Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Room 97310 lowered to continuous lower section S W W W"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1473 — this room shall go LOWER to the ground of the lower section S W W W should be all one continuous sec
