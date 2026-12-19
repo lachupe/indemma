@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_land_package.py passes (12 tests) covering origin/ normalization, missing branch fail-fast, and resume conflict fail-fast"}
+topic_plan: "self"
+fast_check: "tests/test_land_package.py"
+deep_check: "none (tools-only script fix covered by disposable-repo integration tests in tests/test_land_package.py)"
 ---
 
 # FIX.1286 — land_package.sh: normalize origin/ prefix and refuse to continue when a requested resume branch or nonexistent branch fails to merge
