@@ -305,8 +305,9 @@ func check_comms_feed() -> void:
 	check(comms.all_shown() and comms.messages_shown().size() == comms.messages_for("all").size(),
 		"every channel is shown at first")
 	check(comms.show_command("only tales").is_empty() and comms.shown == PackedStringArray(["narrate"])
-		and comms.show_command("tells").is_empty() and comms.show_command("group").is_empty()
-		and comms.shown == PackedStringArray(["tell", "group"]),
+		and comms.show_command("group").is_empty() and comms.show_command("tells").is_empty()
+		and comms.shown == PackedStringArray(["tell", "group", "narrate"])
+		and comms.show_command("tales").is_empty() and comms.shown == PackedStringArray(["tell", "group"]),
 		"only CHANNEL shows one channel and CHANNEL adds another, in the chips' order: %s" % [comms.shown])
 	var mixed: Array[Dictionary] = comms.messages_shown()
 	var mixed_ok: bool = not mixed.is_empty()
