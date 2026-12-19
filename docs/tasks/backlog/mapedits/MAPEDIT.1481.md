@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1481"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "c501bae4c3adc49a30ce51d1f9f36b17"
+requested_at: "2026-12-19T23:33:24Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1481 — There the house is flickering due to terrain conflicting with the house wall
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117092",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117092"
+  },
+  "created_at": "2026-12-19T23:33:24Z",
+  "description": "There the house is flickering due to terrain conflicting with the house wall",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 258490,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 19.7,
+      "looking_down_degrees": 17.1,
+      "position": [
+        3412.52,
+        9.32,
+        1239.65
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "c501bae4c3adc49a30ce51d1f9f36b17",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          240,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          240,
+          -111,
+          0.217391297221184
+        ]
+      },
+      "key": "mume:6234266",
+      "map_id": "117092",
+      "mmapper_cell": [
+        240,
+        -111,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:33:29.713Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera is at height about 9 (display y), looking north-northeast (heading 19.7°) and tilted about 17° down, with a 40° field of view. The viewed and current room is Old East Road (map id 117092). The player's figure stands on the cobbles in the lower centre, so the player is most likely in that room.
+
+**2. What is drawn:**
+- **Ahead, centre:** a tall gabled house with a pale beige/grey plaster wall and ochre thatched roof. It has two dark-brown framed windows on the lower wall and small stub details under the eaves.
+- **Base of the centre house:** the lower wall is covered with dark green and brown blotches, like ground texture showing through the plaster. A grey ledge or step runs along the base.
+- **Left, near:** a large thatched building with a brown wooden door on its front face.
+- **Right, far:** a blue half-timbered house with a thatched roof, and a stone wall or low ruin at the far right edge. A lamp post stands on the right side of the street.
+- **Ground:** grey-beige cobblestones across the whole view.
+- **Props:** a dark stone or wooden post and a small cross-like post on the right side of the street.
+- **Figure:** a dark cloaked figure stands centre-low with a cyan ring under its feet.
+- **Overlay:** a translucent brown tint covers the right half of the street and a large brownish slab fills the bottom right corner.
+
+**3. What looks wrong against the request:** The request says the house flickers because terrain conflicts with its wall. The centre house's lower wall, just above the grey ledge, shows terrain-coloured green and brown patches. That is the clash: ground geometry or texture is poking through the wall base, which matches the flicker. The wall should stand cleanly on the ground with no terrain showing through.
+
+Also seen: the translucent tinted overlay across the right street and the brown slab at bottom right look like ghosted or misplaced pieces. A greenish slab sits at the bottom edge near the left.
+
+**4. Likely target:** Old East Road (117092) is the only captured room, so the request almost certainly points at this room's centre house. Confidence is moderate on the room and fairly high on the wall-base clash. Whether the house belongs to this room or a neighbour is a guess.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1481.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
