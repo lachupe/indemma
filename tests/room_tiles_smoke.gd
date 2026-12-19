@@ -167,6 +167,9 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	lazy.store = store
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
+	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
 	lazy.start(catalogue, overlay, str(chosen.keys()[0]))
 	lazy.fill_now()
 	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
@@ -192,7 +195,7 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	faces.store = store
 	faces.start(catalogue, overlay, str(chosen.keys()[0]))
 	faces.fill_now()
-	switch_env(PerformanceSwitches.PREPARE_FACES, "")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 	check(faces.ready() and faces.prepare_faces and faces.floors_made > 0, "the rock faces are made with the whole world, by their own switch")
 	check_eq(faces.face_misses, 0, "nothing asked the faces' rows before a room was built")
 	var id_built: String = str(chosen.keys()[0])
@@ -205,6 +208,9 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	fill.fill_now()
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "")
 	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "")
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "")
+	switch_env(PerformanceSwitches.PREPARE_PROPS, "")
 	check(fill.ready(), "the fill reads every tile and makes every floor")
 	check(fill.tile_count() > 0, "the store holds tiles")
 	for at: int in fill.tile_count():
@@ -231,7 +237,7 @@ func fill_makes_the_pieces(store: TileStore, near: String) -> void:
 	switch_env(PerformanceSwitches.PREPARE_PIECES, "1")
 	pieces.start(catalogue, overlay, near)
 	pieces.fill_now()
-	switch_env(PerformanceSwitches.PREPARE_PIECES, "")
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
 	check(pieces.ready() and pieces.pieces_made >= WallPieces.PIECES.size() * BakedRooms.PIECE_LOOKS.size() and pieces.floors_made == 0,
 		"the side pieces are made by their own switch, every wall piece of every look among them")
 	for look: String in BakedRooms.PIECE_LOOKS:

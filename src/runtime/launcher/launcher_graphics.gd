@@ -29,6 +29,7 @@ var settings_path: String = ""
 var adapter: String = ""
 var pick: Dictionary = {}
 var selection: Dictionary = {}
+var performance: Dictionary[String, bool] = {}
 var why: String = ""
 var first_start: bool = false
 var unclean: bool = false
@@ -45,6 +46,7 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 	state.machine = seen
 	state.unclean = StartLadder.unfinished(record)
 	state.first_start = not StartLadder.clean_on(state.adapter, record)
+	state.performance = read_performance(cfg)
 	if not state.unclean and not state.first_start:
 		state.selection = read_current(cfg)
 		return state
@@ -194,8 +196,41 @@ func choose(key: String, value: Variant) -> void:
 	selection = with_row(selection, key, value)
 
 
+static func performance_rows() -> Array[Dictionary]:
+	return GraphicsSettings.performance_switches()
+
+
+static func read_performance(path: String = RendererChoice.CFG) -> Dictionary[String, bool]:
+	var values: Dictionary[String, bool] = {}
+	for entry: Dictionary in GraphicsSettings.performance_switches():
+		var key: String = str(entry["key"])
+		values[key] = GraphicsSettings.performance_stored(key, path)
+	return values
+
+
+func choose_performance(key: String, on: bool) -> void:
+	for entry: Dictionary in GraphicsSettings.performance_switches():
+		if str(entry["key"]) == key:
+			performance[key] = on
+			return
+
+
+static func write_performance(values: Dictionary[String, bool], path: String = RendererChoice.CFG) -> PackedStringArray:
+	var problems := PackedStringArray()
+	for entry: Dictionary in GraphicsSettings.performance_switches():
+		var key: String = str(entry["key"])
+		var fallback: bool = GraphicsSettings.performance_default(key)
+		var on: bool = values.get(key, fallback)
+		if on == fallback:
+			GraphicsSettings.performance_forget(key, path)
+		elif not GraphicsSettings.performance_write(key, on, path):
+			problems.append(str(entry["name"]))
+	return problems
+
+
 func apply() -> PackedStringArray:
 	var problems: PackedStringArray = write(selection, cfg_path)
+	problems.append_array(write_performance(performance, cfg_path))
 	StartLadder.launch(machine, cfg_path, record_path)
 	note_started()
 	return problems
