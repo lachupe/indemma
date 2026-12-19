@@ -24,6 +24,8 @@ Fact and owner: to look up (`tools/facts.py who deathtrap`) when work starts.
 - 8548: no floating slab west.
 - A rule test: no exit leading to a deathtrap draws a solid piece off the ground or across open land.
 
+Capture rooms: 8548
+
 ## Validation
 
 The rule test; picture of 8548 after the bake.
