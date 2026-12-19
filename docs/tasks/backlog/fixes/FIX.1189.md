@@ -1,7 +1,7 @@
 ---
 id: "FIX.1189"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_handover_check.py and tests/test_landing.py untrailed cases"
 deep_check: "land.sh --sha, a package merge of origin/BRANCH and a text-only landing on scratch repositories"
 implementers: ["c75224d1-dc25-47c7-b0c4-9944f29bac88"]
-stage: "gate"
+landed: "f9ad1e03142c 2026-12-19"
+proven: "c5ccb6885bdd 2026-12-19 test_handover_check.py"
+proof_landing: "f9ad1e03142c 2026-12-19"
+stage: "live"
 branch: "claude/fix-1189-1170-landing-tools-edd37c"
-assignment: {"session": "c75224d1-dc25-47c7-b0c4-9944f29bac88", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T07:48:57Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1189"
 ---
 
 # FIX.1189 — Hand-over and landing refuse a ticket branch without a Fixes or Root trailer

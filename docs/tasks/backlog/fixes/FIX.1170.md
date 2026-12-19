@@ -1,7 +1,7 @@
 ---
 id: "FIX.1170"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,9 @@ verification: {"test": "Scratch failures stay local across both entry points and
 topic_plan: "docs/plan/fast-loop-tests.md"
 fast_check: "Trigger a direct scratch gate failure with a disposable parent board and check for zero parent writes"
 deep_check: "Compare direct and runner entry points, nested landing processes and real notification deduplication on disposable stores"
+landed: "f9ad1e03142c 2026-12-19"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1170 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 name the shared docs plan with --topic-plan or use self for standalone work"
 ---
 
 # FIX.1170 — Keep direct scratch gate and landing tests off the live status board
