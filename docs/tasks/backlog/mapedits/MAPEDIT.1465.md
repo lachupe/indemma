@@ -14,9 +14,10 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for coast/sea classification or displaced patch sea mask"
 deep_check: "visual capture of room 1647 looking east after bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
-stage: "baking"
-branch: "claude/mapedit-1471-1470-1465-973457@29638f99f894c0554874b7302d5b747a7b513357"
-stage_note: "package bake1219night"
+stage: "gate"
+branch: "fix/1465-grey-havens-east-sea-1647-1219"
+stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T22:12:30Z"}
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!
