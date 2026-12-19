@@ -800,12 +800,14 @@ class Mesher:
 			var at: Vector3 = foot.lerp(top, t)
 			box(at, Vector3(width, 0.045, 0.05), "wood", turn)
 
-	func rope_ladder(top: Vector3, foot: Vector3) -> void:
+	func rope_ladder(top: Vector3, foot: Vector3, across: Vector3 = Vector3.RIGHT) -> void:
+		var span: Vector3 = across.normalized() if across.length() > 0.001 else Vector3.RIGHT
+		var turn: float = atan2(-span.z, span.x)
 		for side: float in [-0.25, 0.25]:
-			tube(top + Vector3(side, 0.0, 0.0), foot + Vector3(side, 0.0, 0.0), 0.022, 0.022, "rope", 4)
+			tube(top + span * side, foot + span * side, 0.022, 0.022, "rope", 4)
 		var rungs: int = int((top.y - foot.y) / 0.33)
 		for i: int in range(rungs):
-			box(Vector3(top.x, top.y - 0.2 - i * 0.33, top.z), Vector3(0.56, 0.04, 0.07), "wood")
+			box(Vector3(top.x, top.y - 0.2 - i * 0.33, top.z), Vector3(0.56, 0.04, 0.07), "wood", turn)
 
 	func rope(top: Vector3, foot: Vector3) -> void:
 		tube(top, foot, 0.035, 0.035, "rope", 5)
