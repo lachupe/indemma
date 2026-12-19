@@ -305,20 +305,20 @@ func check_dialogs_and_layouts() -> void:
 		check(drawer_rect.end.y <= hud.status_corner.rest_top() + 0.5
 			and Rect2(Vector2.ZERO, Vector2(screen)).encloses(drawer_rect),
 			"CommsDrawer sits above StatusCorner and inside screen at %s: %s" % [screen, drawer_rect])
-		comms_drawer.select_channel("tell")
+		comms_feed.show_command("only tell")
 		comms_drawer.reply_input.text = "Almost there"
 		comms_drawer.send_reply()
 		check(sent[-1] == "tell Elrond Almost there", "CommsDrawer quick reply sends tell: %s" % sent[-1])
 		comms_drawer.reply_input.insert_text_at_caret("Private reply")
 		comms_feed.on_speech({"tag": "tell", "text": "Beren tells you 'Wait!'"})
 		check(comms_drawer.reply_prefix.text == "tell Elrond", "an incoming tell cannot redirect a draft")
-		comms_drawer.select_channel("room")
+		comms_feed.show_command("only room")
 		check(comms_drawer.reply_input.text.is_empty(), "a private draft does not follow a switch to public speech")
-		comms_drawer.select_channel("tell")
+		comms_feed.show_command("only tell")
 		comms_drawer.send_reply()
 		check(sent[-1] == "tell Elrond Private reply" and comms_drawer.reply_prefix.text == "tell Beren",
 			"send uses the displayed recipient and the next draft follows the latest tell")
-		comms_drawer.select_channel("watched")
+		comms_feed.show_command("only watched")
 		comms_feed.on_watch_line("Elrond", {"text": "Elrond has arrived."})
 		comms_drawer.reply_input.text = "Hello"
 		comms_drawer.send_reply()
@@ -327,7 +327,7 @@ func check_dialogs_and_layouts() -> void:
 		comms_drawer.reply_input.text = "Unsent"
 		comms_feed.forget()
 		comms_feed.on_speech({"tag": "say", "text": "Beren says 'Hello'"})
-		comms_drawer.select_channel("tell")
+		comms_feed.show_command("only tell")
 		check(comms_drawer.reply_input.text.is_empty() and comms_drawer.send_button.disabled,
 			"session reset drops drafts and room speech cannot become the default tell target")
 		comms_drawer.close()
@@ -542,7 +542,7 @@ func check_window_link() -> void:
 	app.readers.comms_feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Wait!'"})
 	dialogs.open_comms()
 	var drawer := dialogs.comms_drawer
-	drawer.select_channel("tell")
+	app.readers.comms_feed.show_command("only tell")
 	drawer.reply_input.text = "private"
 	link.sent.clear()
 	link.driving = false

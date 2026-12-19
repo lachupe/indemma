@@ -123,6 +123,14 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void:
 			explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false))
 			explorer.session_controller.transcript.set_boards_shown(TypedRead.flag(kept, "transcript_boards", false)))
+	store.section(&"comms_channels", Settings.CHARACTER,
+		func() -> Dictionary:
+			var feed: CommsFeed = explorer.readers.comms_feed
+			return feed.shown_settings() if feed != null else {},
+		func(kept: Dictionary) -> void:
+			var feed: CommsFeed = explorer.readers.comms_feed
+			if feed != null:
+				feed.restore_shown(kept))
 	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,
 		explorer.profiles_controller.restore_view_prefs, PackedStringArray(["first_person"]))
 

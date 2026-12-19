@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
+
+## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
+
+## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
+
+## 2026-12-19 — In the Communications window a click on a name now shows your own tells to that player too, and the tales and songs switches send MUME's listen commands.
+
+## 2026-12-19 — Ticket stage moves no longer fail for tickets that name a shared plan under docs/plan.
+
+## 2026-12-19 — The status board marks each handed-over branch needs bake, full bake (maybe), docs only or runtime code only, and lists the ones that need a bake apart with their bake window.
+
 ## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
 
 ## 2026-12-19 — Coordinator runs now use cheaper models on medium effort (Sonnet for Claude, Gemini Helium for Antigravity, GPT-6.2-Sol for Codex).
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-17 — House lab: every house a little different, or exactly as asked
 
 ## 2026-12-17 — House lab: castle keep and curtain wall with battlements, towers and a columned undercroft
-
-## 2026-12-17 — The Lhun coast north of the Grey Havens is a shore again: no sea shows through the rooms along it.
-
-## 2026-12-17 — The Platform over the Fiery Pit is a frail deck over the glowing lava pit
-
-## 2026-12-17 — Skills load on demand by group; typed workers with context packs.
-
-## 2026-12-17 — Releases now ship precompiled shaders for the Mobile renderer too, so weaker machines start faster.
-
-## 2026-12-17 — Board messages go to one session; broadcasts need --alert.
-
-## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
