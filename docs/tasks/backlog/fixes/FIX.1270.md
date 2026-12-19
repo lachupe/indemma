@@ -1,7 +1,7 @@
 ---
 id: "FIX.1270"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused vertical-exit transition / animation perf smoke test"
 deep_check: "quick_gate.sh"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "f1bef829a7f0 2026-12-19"
+stage: "live"
 branch: "fix/1270-down-exit-stutter-1219@f1bef829a7f0eb3d614ada7ca69f22767b6ef628"
-stage_note: "quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T00:12:02Z"}
+stage_note: "Coordinator \u00b7 measurement \u00b7 Moving down from room 614 completes without severe frame-time hitch or animation struggle"
 ---
 
 # FIX.1270 — Severe animation stutter when moving down from Passage through the Trees (614)
