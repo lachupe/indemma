@@ -81,3 +81,34 @@ as icons).
    gables, walkable roofs. Then FEAT.652.
 
 Dunland huts and hobbit smials: the kit builds only their insides, later (the user, 2026-12-18).
+
+
+## Topic acceptance
+
+On 2026-12-20 the user put the rollout on hold during Bree testing. “Do not push out into the wild yet.
+Research, refine, get ready.” “But first we will have to fix the bugs”. Coordinator confirmation 4704bfdf0eed covers
+b8003c82d8. The miniature is local WIP 5e6605efd0. Do not expand city or cultural kits during the hold.
+The December 18 sequence above resumes only after the bugs and release of the hold.
+
+- Establish a single floor datum for terrain, door, building and roof. Check placed vertices at street level on flat
+  and rising plots, including adjacent rooms at different heights. The West Gate view must show the ground storey.
+- Each occupied wall stretch owns one structure, both finishes and the same real openings (ADRs 0234, 0402 and 0403).
+  On entry only visibility changes. The jamb, leaf, sill, foundation and ground stay put. Closed, open, secret and
+  shared ways keep their interaction and clearance. Leave squeezed plots, walkable roofs and special models intact.
+- Treat the interior finish separately from terrain overlap. Check material scale and filtering from the doorway
+  and in cutaway, then move the camera and re-enter from cache. No doubled surfaces or flashes.
+- One town representation occupies its accepted socket. Verify each approach, land contact, visibility and return
+  before retiring the prior representation. A second icon on the road fails even if the new houses look correct.
+- Keep the five reports below independently verifiable. Evidence comes from the affected prototype and the corrected
+  build at matched cameras. A pass on main without the prototype cannot clear them.
+
+### Bree triage order, 2026-12-20
+
+1. MAPEDIT.1478, buried West Gate buildings. Trace the floor through export, layout and rendering first.
+2. MAPEDIT.1480, moving interior walls, and MAPEDIT.1481, street flicker. Isolate geometry owners before changing texture work.
+3. MAPEDIT.1479, pixelated interior finish. Compare like materials on the two faces after placement is stable.
+4. MAPEDIT.1477, duplicate town. Use the existing special-place socket, with the old composition removed in the same change.
+
+The automatic single-house fixture also needs an opening audit before release. At 5e6605efd0 the Bree export includes
+28 automatic singles. Of these, 16 have their only cardinal exit to an open room on a different side from the fixed
+south door, six have a south exit and six need separate investigation. Check offsets even when the direction matches.

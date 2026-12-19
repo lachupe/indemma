@@ -111,15 +111,21 @@ Also seen: the translucent tinted overlay across the right street and the brown 
 
 **4. Likely target:** Old East Road (117092) is the only captured room, so the request almost certainly points at this room's centre house. Confidence is moderate on the room and fairly high on the wall-base clash. Whether the house belongs to this room or a neighbour is a guess.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- House and ground meet cleanly without flashing during motion. Preserve uphill support and clear street access.
+
+### Investigation, 2026-12-20
+
+Old East Road 117092. Terrain conflict is the reported explanation. Isolate terrain, retaining surfaces, plinth and wall separately to establish which surfaces overlap.
+
+See [House kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Keep with the held Bree prototype for diagnosis. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

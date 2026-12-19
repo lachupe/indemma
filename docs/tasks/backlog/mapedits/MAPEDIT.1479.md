@@ -109,15 +109,21 @@ Also seen: the dark grey back panel is flat and untextured. The front-right camo
 
 **4. Likely pieces:** The room A Small House (117690) is the viewed room, and I am confident of that. The pixelated pieces are most likely its wall textures on the north, east and west sides. I am less sure whether the cause is the room data or the texture assets, since the picture alone cannot show that.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Timber reads as grain and boards at the submitted camera and doorway distance. Preserve intentional seams and the room’s own finish. No enlarged texel blocks.
+
+### Investigation, 2026-12-20
+
+Small House 117690 has large square colour blocks on the timber. The kit export excludes interior pieces and SideKitDraw reveals legacy walls inside. Identify the visible mesh and sampler before attributing this to the exterior atlas.
+
+See [House kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Keep with the held Bree prototype for diagnosis. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

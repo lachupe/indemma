@@ -110,15 +110,21 @@ Also seen: a grey box-like slab at the dark house's doorway, which may be a crat
 
 **4. Likely pieces:** The request most likely points at the cream-roofed building in the bottom foreground, or whatever building sits there, within room 117094's area. Confidence is low (about 40%), since only room 117094 was captured and its coordinates do not clearly match the camera.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Street-facing ground floors, sills and doors stand above their own foundations. No roof meets the road or covers a live door. Preserve designed changes in grade.
+
+### Investigation, 2026-12-20
+
+West Gate 117094 shows a roof reaching the road. At 5e6605efd0 bree_crowns subtracts P.LEVEL (4.6 m), putting 117690 wall bottoms at −4.6 m. LocalSpaceRoot.fit_lid sets the roof origin to the room floor. Verify final transforms before changing either path.
+
+See [House kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Keep with the held Bree prototype for diagnosis. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

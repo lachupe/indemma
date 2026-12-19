@@ -116,15 +116,21 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** The request points at the walls and floor of room 117690 "A Small House". I am fairly confident (about 80%) because it is the only captured and viewed room. The interior props (table, stove, bed, barrel) are the "inner stuff" the request would replace.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Walls stay fixed to the room floor as terrain and cutaway visibility change. The inner and outer faces share openings. The floor, threshold and nearby furnishings remain visible and stable.
+
+### Investigation, 2026-12-20
+
+Small House 117690. The still shows exposed lower faces. Motion requires reproduction. Inspect InsideOnly changes, floor elevations and terrain faces separately from the texture report.
+
+See [House kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Keep with the held Bree prototype for diagnosis. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

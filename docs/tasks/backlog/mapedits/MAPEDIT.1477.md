@@ -113,15 +113,21 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **4. Likely target:** Room 117097 (Old East Road) is the only captured room, but the picture does not clearly show it. Which pieces are meant is a guess (moderate confidence for the eastern buildings and the grey slabs, low confidence for which building is the "miniature").
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- One town occupies gem.bree. Replace its old houses, preserve gatehouse, hedge, ditch and both passages. No second footprint on either road, grey piece, slab, floating or buried houses. Preserve local terrain finish and hill.
+
+### Investigation, 2026-12-20
+
+Old East Road 117097 shows the new miniature west of the existing town. The baked gem.bree is laid and drawn at (213, -78), size 15 × 15, with a gatehouse and five house parts. PortalIcon also accepts a generated city for space:bree. Trace both grey surfaces independently.
+
+See [House kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Keep with the held Bree prototype for diagnosis. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
