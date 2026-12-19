@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests.test_status_workers and tests.test_status_reconcile: a run that changed nothing or is marked reviewed frees its ticket (ready), a run in review keeps it (Worker review)"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_status_workers tests.test_status_reconcile"
+deep_check: "tools-only board change: the landing gate's Python selection is the deeper check"
 ---
 
 # FIX.1186 — A finished board worker run leaves its ticket assigned, so the ticket cannot be queued again
