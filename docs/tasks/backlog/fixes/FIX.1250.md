@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused coplanar/z-fight side-piece rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1250-end-of-path-flicker-1219@c6bf362d3b4209926fc3463653111e3e00600472"
+stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:38:09Z"}
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
