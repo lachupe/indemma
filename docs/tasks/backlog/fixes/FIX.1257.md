@@ -10,6 +10,10 @@ verification: {"measurement": "test_bake_recipe and test_bake_import_contracts e
 topic_plan: "self"
 fast_check: "time each module alone"
 deep_check: "quick_gate.sh --landing beside another gate"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+stage: "gate"
+branch: "fix/1257-1219"
+assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T20:48:13Z"}
 ---
 
 # FIX.1257 — test_bake_recipe and test_bake_import_contracts pass 300 s when the gate runs Python tests in parallel under load
