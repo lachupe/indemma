@@ -6,10 +6,9 @@ priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "baking"
 branch: "feat/484-comms-chips-1219@9f12c40c15"
-stage_note: "comments removed; gate on the laptop passed; PLEASE LAND resent"
-assignment: {"session": "107d7a6a-eec1-4343-8023-0e28eec14d4a", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T18:42:21Z"}
+stage_note: "package nobake1219zi"
 ---
 
 # FEAT.484 — Communications reader: tells, group, say, narrate, sing, pray and the rest filtered, with short timestamps and channel switches

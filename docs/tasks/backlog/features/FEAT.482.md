@@ -6,9 +6,9 @@ priority: "P2"
 area: "gameplay/group"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "baking"
 branch: "claude/feat-482-42-group-59cef5@938e2f150e"
-assignment: {"session": "3ac86c06-a432-42a4-b195-82e78b18f399", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T18:23:37Z"}
+stage_note: "package nobake1219zi"
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
