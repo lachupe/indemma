@@ -14,6 +14,7 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
+blocked_on: "user"
 ---
 
 # MAPEDIT.1460 — move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it t
@@ -140,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Question for the user
+
+- Moving Narrow Pier 110713 to storey 0 ([51,-87.25], size [1,0.5]) and squeezing Shallow Shoreline 110704 to [51,-86.75] places 110713 between 110704 and Sandy Beach 110563 (51,-88,0), which hand_exits_meet refuses (separating 110563 <-> 110704 north). Should we keep 110713 on storey 1, or re-lay out 110563/110704/110713 together?
