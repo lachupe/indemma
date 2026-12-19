@@ -145,7 +145,7 @@ static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
 
 static func has_down_opening(anchor: Dictionary) -> bool:
-	return anchor.has("way") and not anchor.has("ground_way")
+	return anchor.has("way") and not anchor.has("ground_way") and not bool(anchor.get("no_opening", false))
 
 static func drawn_room_end(anchor: Dictionary) -> bool:
 	return anchor.has("way") and not arrow_only(anchor) and not anchor.has("ground_way")
