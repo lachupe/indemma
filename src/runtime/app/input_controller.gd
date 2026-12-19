@@ -302,7 +302,6 @@ func text_dialogs() -> Node:
 			return feature
 	return null
 
-## #comms [CHANNEL|all|only CHANNEL]: bare, the Communications window opens or closes; else its channel chips change.
 func comms(args: String) -> String:
 	var dialogs: Node = text_dialogs()
 	if dialogs == null or not dialogs.has_method("comms_command"):

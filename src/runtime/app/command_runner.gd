@@ -14,7 +14,7 @@ extends RefCounted
 #   a click               mouse() from InputController._input(), ahead of the view: "Left on mob" first, then "Left"
 #
 # The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
-# Windows #window #comms #dismiss #leave #back #menu; Text
+# Windows #window #dismiss #leave #back #menu; Text
 # #print #show #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
 # Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
 

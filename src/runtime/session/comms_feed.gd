@@ -158,8 +158,6 @@ func set_shown(channels: PackedStringArray) -> void:
 	shown = next
 	shown_changed.emit(shown.duplicate())
 
-## The one rule for a chip: CHANNEL flips it, `all` shows every channel, `only CHANNEL` shows that one alone; the
-## reason on a word that names no channel.
 func show_command(args: String) -> String:
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
 	if words.is_empty():
@@ -343,8 +341,6 @@ static func format_hhmm(wall_seconds: float) -> String:
 	var parts: Dictionary = Time.get_datetime_dict_from_unix_time(int(wall_seconds))
 	return "%02d:%02d" % [int(parts.get("hour", 0)), int(parts.get("minute", 0))]
 
-## Where the quick reply goes: the one channel shown, else a tell back to the narrowed speaker when their last line
-## was a tell or a watched line, else "all" (a say).
 func reply_channel(speaker_filter: String) -> String:
 	if shown.size() == 1:
 		return shown[0]
