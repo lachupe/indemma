@@ -1,7 +1,7 @@
 ---
 id: "FIX.1187"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "room_card_smoke, hud_resize_smoke"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
-stage: "baking"
+landed: "27431337fdf7 2026-12-20"
+stage: "live"
 branch: "fix/1187-1219"
-stage_note: "package nobake1219zl"
+stage_note: "Coordinator \u00b7 scenario \u00b7 At 1280x800 and 1920x1080 a drag past 0.45 widens Room Info up to the free space beside the minimap and no further; a saved width wider than the free space shows at the free space and reads back"
 ---
 
 # FIX.1187 — Room Info drags as wide as the free space beside it; no fixed screen share

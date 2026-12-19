@@ -1,7 +1,7 @@
 ---
 id: "FEAT.677"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_message_places.py"
 deep_check: "ctest in indemma-libs; tools/messages_census.py"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "baking"
+landed: "401977190360 2026-12-20"
+stage: "live"
 branch: "feat/681-677-group-leader-after-effects-1219@2dc7fc7720"
-stage_note: "package nobake1219zl"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FEAT.677 — After-effects: one game line ends one effect and starts the next (haste recovery, winded, faded senses, faded dark aura)

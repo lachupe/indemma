@@ -1,7 +1,7 @@
 ---
 id: "FIX.1288"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "frame_land_made_up_smoke"
 deep_check: "picture of 1647 looking east after the package bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd"]
-stage: "baking"
+landed: "7084d8f6e628 2026-12-20"
+stage: "shots"
 branch: "claude/mapedit-1471-1470-1465-973457@29638f99f894c0554874b7302d5b747a7b513357"
-stage_note: "package bake1219night"
+stage_note: "Verifier \u00b7 visual \u00b7 from 1647 looking east the far plane is land save the north-east sea band; frame_land_made_up_smoke check_far_runs passes \u00b7 capture --queue"
 ---
 
 # FIX.1288 — Instance far plane: a side of a frame's land turns to sea to the horizon when one border point is sea (Grey Havens east, MAPEDIT.1465)

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1465"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,10 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for coast/sea classification or displaced patch sea mask"
 deep_check: "visual capture of room 1647 looking east after bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
-stage: "baking"
+landed: "7084d8f6e628 2026-12-20"
+stage: "shots"
 branch: "fix/1465-grey-havens-east-sea-1647-1219"
-stage_note: "package nobake1219zl"
+stage_note: "Verifier \u00b7 visual \u00b7 Looking east from room 1647 in the Grey Havens shows land rather than sea \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!

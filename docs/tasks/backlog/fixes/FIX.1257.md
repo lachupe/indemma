@@ -1,7 +1,7 @@
 ---
 id: "FIX.1257"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "time each module alone"
 deep_check: "quick_gate.sh --landing beside another gate"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
-stage: "baking"
+landed: "4636baf6eae1 2026-12-20"
+stage: "live"
 branch: "fix/1257-1219"
-stage_note: "package nobake1219zl"
+stage_note: "Coordinator \u00b7 measurement \u00b7 test_bake_recipe and test_bake_import_contracts each finish well inside 300 s in quick_gate.sh --landing with PYTHON_JOBS=6 under load; both pass with every assertion kept"
 ---
 
 # FIX.1257 — test_bake_recipe and test_bake_import_contracts pass 300 s when the gate runs Python tests in parallel under load

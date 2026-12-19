@@ -1,7 +1,7 @@
 ---
 id: "FIX.1186"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_workers tests.test_status_reconcile"
 deep_check: "tools-only board change: the landing gate's Python selection is the deeper check"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
-stage: "baking"
+landed: "b3419188bf0a 2026-12-20"
+proven: "acfc9005fb02 2026-12-20 test_status_reconcile.py,test_status_workers.py"
+proof_landing: "b3419188bf0a 2026-12-20"
+stage: "live"
 branch: "fix/1186-1219"
-stage_note: "package nobake1219zl"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1186"
 ---
 
 # FIX.1186 — A finished board worker run leaves its ticket assigned, so the ticket cannot be queued again

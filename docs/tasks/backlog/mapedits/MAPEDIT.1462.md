@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1462"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,10 @@ topic_plan: "self"
 fast_check: "Focused roof-style rule smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "5f8d848e743f 2026-12-20"
+stage: "shots"
 branch: "fix/1462-roof-style-5704-1219"
-stage_note: "package nobake1219zl"
+stage_note: "Verifier \u00b7 visual \u00b7 Roofs at 5704 match building style instead of generic normal house roofs \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1462 — Roofs are still the same as normal houses use

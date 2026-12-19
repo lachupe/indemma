@@ -1,7 +1,7 @@
 ---
 id: "FEAT.684"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/window_move_resize_smoke.gd: move, resize, least size, reopen, settings round trip"
 deep_check: "Room Details and Field Intel smokes on the shared frame"
 implementers: ["3998b205-81cc-50a1-b751-3a9f4c397f13"]
-stage: "baking"
+landed: "398fc2b7cc88 2026-12-20"
+stage: "live"
 branch: "feat/hud-movable-windows-1219@398fc2b7cc"
-stage_note: "package nobake1219zl"
+stage_note: "Coordinator \u00b7 scenario \u00b7 A window dragged and resized in the HUD stands where left after its settings are read back"
 ---
 
 # FEAT.684 — Game windows move, resize and keep their place between starts

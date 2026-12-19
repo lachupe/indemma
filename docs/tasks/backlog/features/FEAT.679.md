@@ -1,7 +1,7 @@
 ---
 id: "FEAT.679"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/transcript_filter_smoke.gd"
 deep_check: "ctest in indemma-libs"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e", "d4d7765a-d1bc-46f5-8b82-d239f08c7618"]
-stage: "baking"
+landed: "c6c5398dec49 2026-12-20"
+stage: "live"
 branch: "feat/679-stat-box-1219@c6c5398dec"
-stage_note: "package nobake1219zl"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FEAT.679 — MMapper.Terminal.Filter key stat: leave a typed stat reply out of a frontend's terminal (indemma-libs, for FEAT.491's Show stat)

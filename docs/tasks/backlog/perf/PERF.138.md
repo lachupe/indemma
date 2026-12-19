@@ -1,7 +1,7 @@
 ---
 id: "PERF.138"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -10,8 +10,9 @@ verification: {"measurement": "After Play opens a normal tour builds 0 far level
 fast_check: "Contract check: after the Loading step ModelMeshes holds far levels and copies for every listed model and a later of() builds nothing"
 deep_check: "The study probe cold and warm, Full and Laptop; owners and census before and after; pictures of the Dwarven Halls and Bree"
 topic_plan: "docs/plan/loading-track.md"
-stage: "baking"
-stage_note: "package nobake1219zl"
+landed: "82844ec0ef9d 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.138 --session=ID \u00b7 Coordinator \u00b7 scenario \u00b7 Cold start, then spawn, Bree 117089 and forest 6321: every model and nature piece the tour shows already has its far levels and copy"
 ---
 
 # PERF.138 — Far levels, mesh copies and nature pieces built in the Loading step on a worker (stop-gap before PERF.128)
