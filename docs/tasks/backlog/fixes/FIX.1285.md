@@ -41,3 +41,11 @@ Implemented: nothing yet
 Validation: none
 Next action: compare the plan's path without following the record links (or against the copy's docs too), then route FIX.1170.
 Blockers / unverified: none
+
+## Hand-over 2026-12-19 (Laptop stabilization)
+
+Commit: fix/1285-plan-link-1219 @ 1281be57fa7279f842dd9ee5c0978e718f5ecef4
+Implemented: verification_routes.requirements() checks the plan path lexically (normpath on the absolute root) instead of after resolve(), so a plan under docs is accepted through the docs/plan -> .records link and a path that leaves docs is still refused. Tests: a linked docs/plan folder is accepted; docs/../plan.md is refused.
+Validation: quick_gate PASSED on the test machine (1555 s, reds shared with main: none), handover_check ok. Independent review (fresh agent): PASS WITH NITS. Nits left: Path(root).absolute() computed twice; no test for an absolute plan path outside docs or a link under docs pointing outside (accepted by design).
+Next action: land.
+Blockers / unverified: none.
