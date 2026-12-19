@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1482"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "eb9fc9e63eb9e349e263b36605eb92c2"
+requested_at: "2026-12-19T23:33:55Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1482 — Bed is looking out of the house wall. Props placement issue?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117661",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117661"
+  },
+  "created_at": "2026-12-19T23:33:55Z",
+  "description": "Bed is looking out of the house wall. Props placement issue?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 154432,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 67.8,
+      "looking_down_degrees": 21.6,
+      "position": [
+        3443.97,
+        8.44,
+        1217.9
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "eb9fc9e63eb9e349e263b36605eb92c2",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          242,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          242,
+          -111,
+          0.56521737575531
+        ]
+      },
+      "key": "mume:14712462",
+      "map_id": "117661",
+      "mmapper_cell": [
+        242,
+        -111,
+        0
+      ],
+      "name": "Open Yard"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:34:02.214Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south-west of the yard and looks north-east (heading 67.8°, about east-north-east). It is raised (height 8.44) and tilted down 21.6°. The viewed room is Open Yard (map id 117661), and the player's figure stands on its green ground.
+
+**What is drawn:**
+- **Left (north-west):** A blue half-timbered building wall with brown beams and framed windows. A lantern stands on a post in front of it, with cobblestone ground beside it.
+- **Centre-left:** The grey-beige cobblestone area sits behind the yard's north-west edge.
+- **Centre:** The flat green-grey ground of Open Yard, with a hooded, cloaked figure standing on a cyan selection ring.
+- **Centre-top:** A tan arched wooden door in a low wall. A basin or fountain sits behind it.
+- **Right-back:** A darker wooden plank area with a bench at its front edge and another bench further back. Thatched buildings and a lantern post are at the top right.
+- **Overlays:** Translucent yellow light beams cross the upper right. Small dark shrubs are scattered on the green ground.
+
+**What looks wrong against the request:**
+- The request says a bed sticks out of a house wall. I cannot see a bed in this picture. The nearest candidates are the wooden bench at the dark plank area's front edge and the flat dark rectangles on the planks, but I cannot confirm either is a bed.
+- No house wall visibly intersects a bed in this view. The blue timber building is on the far left, not on the yard's edge.
+
+**Also seen:**
+- Translucent grey box-like slabs run along the south (near) edge of the green ground, looking like ghost or unfinished wall geometry.
+- Shrub clusters are drawn as loose, floating triangle fragments.
+- Light beam overlays and a flat dark plank panel appear over the ground.
+
+**Likely target:** Open Yard, map id 117661. I am fairly confident about the room, since it is the only captured room and the viewed room. I am unsure which prop is the bed, since the bed is not clearly visible.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1482.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

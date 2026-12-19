@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1489"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "1daba17f30c11e96717af5787df9428f"
+requested_at: "2026-12-19T23:37:50Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1489 — also no entrance N
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117081",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117081"
+  },
+  "created_at": "2026-12-19T23:37:50Z",
+  "description": "also no entrance N",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 222702,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 347.8,
+      "looking_down_degrees": 36.8,
+      "position": [
+        3515.17,
+        52.52,
+        1265.57
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "1daba17f30c11e96717af5787df9428f",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          245,
+          -110
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          245,
+          -110,
+          0.347826093435287
+        ]
+      },
+      "key": "mume:3936837",
+      "map_id": "117081",
+      "mmapper_cell": [
+        245,
+        -110,
+        0
+      ],
+      "name": "Cobble Street"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:37:56.123Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View**
+The camera stands high and well back, looking north-northwest (heading 347.8°) and angled about 37° down. The viewed room is Cobble Street (117081), which appears to be the cobbled plaza in the lower centre of the view. The translucent pyramid sits over that plaza and may be a room marker or an exit indicator (a guess).
+
+**What is drawn**
+- **Viewed room, ground:** large grey cobblestone plaza in the centre and lower right. A sandy dirt track runs along its north-west edge.
+- **North side (far, upper centre):** a long blue half-timbered building with a yellow-brown tiled roof, and a darker brown timber house at its east end. Between them and the plaza lies a dirt path. No clear doorway is visible on the plaza's north face in this view.
+- **Centre:** a small stone fountain on the sandy ground, and lamp posts near the plaza edge.
+- **East (right):** a yellow-roofed house with a dirt yard, a hedged garden, and a grey dome-like monument.
+- **South (near, bottom):** a brown-roofed timber building partly hidden by the translucent pyramid.
+- **Far background:** more roofs, hedges and a sloped terrain edge at the top right.
+
+**What looks wrong**
+- **Translucent yellow pyramid:** a large see-through pyramid covers the south-centre of the plaza. It looks like an overlay or marker, not a building. The request ("also no entrance N") suggests the north exit of Cobble Street should be absent, so this pyramid may be an arrow or marker drawn for the north exit. This is unconfirmed because the view does not show the exit clearly.
+- **Also seen:** the pyramid hides much of the plaza and the south building, so no walls or doors on the south side can be checked.
+
+**Likely target**
+- Cobble Street (117081) is the room most likely meant, with high confidence since it is the current and viewed room.
+- The north exit or the translucent pyramid is the likely piece in question. Confidence is low, because the picture alone does not show whether a north entrance exists.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1489.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1483"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "b31c0dc6dab079d7c4c8c7941c2d27a4"
+requested_at: "2026-12-19T23:34:06Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1483 — Why is this terrain so plain?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117661",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117661"
+  },
+  "created_at": "2026-12-19T23:34:06Z",
+  "description": "Why is this terrain so plain?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 71866,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 181.5,
+      "looking_down_degrees": 32.3,
+      "position": [
+        3456.31,
+        10.76,
+        1201.2
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "b31c0dc6dab079d7c4c8c7941c2d27a4",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          242,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          242,
+          -111,
+          0.56521737575531
+        ]
+      },
+      "key": "mume:14712462",
+      "map_id": "117661",
+      "mmapper_cell": [
+        242,
+        -111,
+        0
+      ],
+      "name": "Open Yard"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:34:13.025Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks south (heading 181.5°, so the far edge is north), tilted about 32° down, from a raised position above the yard. The player stands in the middle of room 117661 (Open Yard), which is also the viewed room and the current room.
+
+**2. What is drawn:**
+- **Ground:** A large, flat, pale olive-grey surface fills most of the view with almost no tonal variation.
+- **Far (north):** A darker, brownish raised or shaded platform runs across the top edge, with a small stone step at its upper left. A faint grey rectangular slab sits on it near the centre top, with a faint outline at upper right.
+- **Right (east):** A tall grey stone wall with block texture runs diagonally, casting a dark shadow across the ground.
+- **Left (west):** Semi-transparent buildings or walls with a wooden bench standing at the edge of the yard.
+- **Near (south):** A cobblestone-paved area occupies the bottom left, outside the olive ground.
+- **Props and scatter:** Dark, angular shrub or debris clumps are scattered across the ground, densest at lower right. A small rock pile with a plant stands at right-middle.
+- **Figure:** A player in a dark coat stands centre, with a cyan selection ring at their feet.
+
+**3. What looks wrong against the request:** The request asks why the terrain is so plain. The olive ground in room 117661 is a single flat colour with no grass, dirt, or surface variation. Only the dark clumps and the rock pile break it up. The cobblestone patch at bottom left is textured, so the plain yard stops abruptly at its edge.
+
+Also seen:
+- The left-side buildings are semi-transparent.
+- The dark clumps look flat or floating rather than rooted.
+- The faint grey slab and outline on the far platform look like stray geometry.
+- The cast shadows along the east wall are hard-edged.
+
+**4. Likely target:** Room 117661 (Open Yard, map id 117661), the only captured room. I am highly confident, since it is the viewed and current room. The most likely subject is its ground surface.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1483.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

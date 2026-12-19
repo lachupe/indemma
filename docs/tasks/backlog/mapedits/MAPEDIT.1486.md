@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1486"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "4b9b433189eef13b67e7be5e54884d52"
+requested_at: "2026-12-19T23:36:28Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1486 — Why is exit north jumping somewhere with an arrow connection? This should about never be the case. I
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117712",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117712"
+  },
+  "created_at": "2026-12-19T23:36:28Z",
+  "description": "Why is exit north jumping somewhere with an arrow connection? This should about never be the case. In this situation add a house to the north. Make the house an instance.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 142388,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 359.6,
+      "looking_down_degrees": 43.3,
+      "position": [
+        3504.41,
+        62.34,
+        1161.95
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "4b9b433189eef13b67e7be5e54884d52",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          245,
+          -104
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          245,
+          -104,
+          0.91304349899292
+        ]
+      },
+      "key": "mume:8339377",
+      "map_id": "117712",
+      "mmapper_cell": [
+        245,
+        -103,
+        0
+      ],
+      "name": "Cobblestone Avenue"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:36:33.850Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks almost straight north (heading 359.6°) from high above, tilted down about 43° at a height of about 62. The viewed room is Cobblestone Avenue (117712), which is also the current room. The small figure on the cobbled courtyard near the picture centre is probably the player, but that is a guess.
+
+**What is drawn:**
+- **Centre:** A sandy dirt road runs north to south with wheel ruts. Its surface is flat.
+- **South-centre:** A cobbled courtyard with a low wall on its north side. Below it sits a large brown-roofed building with a wooden-looking roof.
+- **North-centre:** A stone-walled yard with an arched door in a stone building. Further north are a wall, a grey stone path and a larger brown-roofed building with a door.
+- **East (right):** A thatched building with a stone base, hedged on its west side. Further east is a walled plaza with a round well-like feature and a dark-roofed building.
+- **Far east and south-east:** Orange-brown stepped lines and small cone markers trail across the grey-green ground, with a translucent grey-green slab beneath them. These look like exit arrows.
+- **West:** Several timber-framed houses with yellow and brown roofs, and hedges.
+
+**What looks wrong against the request:**
+- The north exit does not reach the room directly north. Its arrow runs north-east, away from the road, toward the cone markers at upper right. The request says the exit should almost never jump like this, so this arrow is the wrong connection.
+- The open dirt area north of the stone yard, around the road's north end, is where the new north house should be. It is currently empty.
+
+**Also seen:**
+- Arrows and the translucent slab float over the east ground, not on a room tile.
+- The cone markers sit in a line away from any room.
+- The hedges and walls around the courtyard appear to overlap the neighbouring buildings.
+
+**Likely target:** Cobblestone Avenue (117712), with high confidence. The north exit's arrow connection to the east is the piece the request points at, with moderate confidence. No other captured rooms appear in the context.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1486.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

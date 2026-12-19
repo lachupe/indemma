@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1487"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e4d52aafc393c3822916af66e1cc7653"
+requested_at: "2026-12-19T23:36:46Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1487 — this is a legendhome
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "119462",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "119462"
+  },
+  "created_at": "2026-12-19T23:36:46Z",
+  "description": "this is a legendhome",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 52544,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 359.6,
+      "looking_down_degrees": 43.3,
+      "position": [
+        3501.27,
+        42.46,
+        1111.99
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "e4d52aafc393c3822916af66e1cc7653",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          245,
+          -102
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          245,
+          -102,
+          0.89130437374115
+        ]
+      },
+      "key": "mm:119462",
+      "map_id": "119462",
+      "mmapper_cell": [
+        245,
+        -101,
+        0
+      ],
+      "name": "Sapo's Smial"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:36:52.697Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks almost straight north (heading 359.6°) and tilts down about 43° from a high vantage, with a 40° field of view. The viewed room is Sapo's Smial (map id 119462), a walled stone courtyard in Bree. The player is probably standing in it: a small dark figure with a glowing ring sits near the centre-left.
+
+**2. What is drawn:**
+- **Ground:** The courtyard floor is grey-brown cobblestone, lit warmly in the middle by a lamp glow. South of it, pale grey flagstone continues outside.
+- **North (far) wall:** A low stone wall with an arched doorway (orange-lit) left of centre, a dark slot or window above it, and a wooden crate or box at the right end.
+- **East (right) wall:** A stone wall with a lit lantern or torch at mid-height, and a dark green hedge column just outside it.
+- **West (left) wall:** A stone wall with a railing or grille along its top.
+- **South (near) edge:** Several grey stone steps step down from the courtyard to the pale ground. A dark signpost with a small sign stands at the south-east corner.
+- **Outside:** A dirt road with dark wheel ruts runs north–south on the left. Half-timbered buildings with orange-tiled roofs sit to the north-west, east and south-east. Trees stand to the north.
+
+**3. What looks wrong:** The request says only "this is a legendhome", which does not state what should change. I can't see any legend-home marker, label or tag in the 3D view, so I can't say what it should look like. The room's walls and floor look intact.
+
+Also seen:
+- A small yellow up-arrow floats above the pale ground near the bottom centre, below the steps. It may be a guide or exit marker rather than scenery.
+- The signpost and crate are dark and hard to read at this lighting.
+
+**4. Likely target:** Sapo's Smial (119462), since it is both the current and viewed room. I'm fairly confident about the room, but not about what "legendhome" means.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1487.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
