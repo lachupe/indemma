@@ -12,8 +12,9 @@ fast_check: "rock meshes closed check"
 deep_check: "capture of 120520 after landing"
 implementers: ["9ede0b25-0325-42b0-b190-0bb62d02a354"]
 stage: "fixing"
-branch: "claude/fix-1204-1205-greenway-e7ae5f"
-assignment: {"session": "9ede0b25-0325-42b0-b190-0bb62d02a354", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:18:43Z"}
+branch: "claude/fix-1204-1205-greenway-e7ae5f@29f0ce902b"
+stage_note: "rule check lands with the branch (Refs); the look waits on the six broken rock models (docs/model-requests.md): finishing pass or redo, the user's call"
+assignment: {"session": "9ede0b25-0325-42b0-b190-0bb62d02a354", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T09:03:18Z"}
 ---
 
 # FIX.1205 — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock
