@@ -6,6 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "feat-526-491 worker (Laptop stabilization)"
+stage: "gate"
+branch: "feat/526-491-info-window-1219@0deee6a01d"
+stage_note: "PLEASE LAND sent; laptop quick_gate passed"
+assignment: {"session": "5ae359a5-9f0f-4573-9cfa-f17ff01f761e", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:00:54Z"}
 ---
 
 # FEAT.491 — Transcript settings: show boards, show stat, show descriptions (off where the client shows them elsewhere)
