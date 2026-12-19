@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "tests/request_picture_smoke.gd"
 deep_check: "finds_share_smoke, menu_smoke; live #createticket on a drawn screen"
 implementers: ["aa8fe95b-af56-4d9b-9b64-e42ee5f1d3e9"]
-stage: "gate"
+stage: "baking"
 branch: "feat/686-hud-pictures-1220"
-stage_note: "8313b4a9e1; quick gate 4/4 PASSED; handover_check ok; ADR 0438"
-assignment: {"session": "aa8fe95b-af56-4d9b-9b64-e42ee5f1d3e9", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T23:23:06Z"}
+stage_note: "package nobake-685-686"
 ---
 
 # FEAT.686 — Request pictures show the whole screen, HUD included
