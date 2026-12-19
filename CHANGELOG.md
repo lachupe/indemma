@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Entering a new zone no longer freezes for the ground mask or a 50 ms arrival budget: you can see, move, read text and run commands at once while the surrounding rooms stream in
+
 ## 2026-12-19 — Eliminates periodic minimap re-renders caused by the FPS counter and turns on dynamic resolution scaling for the Laptop preset
 
 ## 2026-12-19 — Default keybindings now put doors on F5-F8 and Ctrl/Alt/Shift+Numpad, hit target on F1, and class combat bindings on F2-F4
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — See current work, queued tickets, priorities and decisions on Topics. Keep prior blockers inside report history.
 
 ## 2026-12-16 — Default to no local token cap for workers and keep finite budgets available.
-
-## 2026-12-16 — Rename Arch account profiles on Workers and preserve assignment names at launch.
