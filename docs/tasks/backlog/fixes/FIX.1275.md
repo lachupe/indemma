@@ -10,6 +10,9 @@ verification: {"visual": "Floor of Barazinbar (72) renders cleanly without dark 
 topic_plan: "self"
 fast_check: "Focused room/prop/shadow geometry rule test"
 deep_check: "quick_gate.sh + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 3 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1275 — Dark circular translucent mesh artifact on the ground in Barazinbar (72)
