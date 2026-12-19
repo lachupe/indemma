@@ -1,6 +1,6 @@
 shader_type spatial;
 
-#include "res://tools/house_lab/shaders/house_surface.gdshaderinc"
+#include "res://src/runtime/houses/shaders/house_surface.gdshaderinc"
 
 instance uniform float house_shade = 0.0;
 instance uniform float house_age = 0.0;

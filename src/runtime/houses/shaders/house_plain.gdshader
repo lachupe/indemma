@@ -1,6 +1,6 @@
 shader_type spatial;
 
-#include "res://tools/house_lab/shaders/house_surface.gdshaderinc"
+#include "res://src/runtime/houses/shaders/house_surface.gdshaderinc"
 
 varying vec3 local_position;
 varying vec3 local_normal;

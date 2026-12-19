@@ -161,6 +161,8 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
+	elif HouseKitCrown.build(self, anchor_id):
+		pass
 	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
 		if covering == "elven":
 			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)

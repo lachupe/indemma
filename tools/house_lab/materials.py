@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tools.house_lab import parts as P
 
-PATH = Path(__file__).with_name("materials.json")
+PATH = Path(__file__).resolve().parents[2] / "data" / "house_kit" / "materials.json"
 SCHEMA = "house-materials-1"
 
 
