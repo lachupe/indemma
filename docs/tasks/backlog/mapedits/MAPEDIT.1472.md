@@ -13,10 +13,9 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "mapedit/dec17-batch-a-1219"
-stage_note: "quick_gate --landing PASS, fresh review PASS; queued for next bake"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T21:48:51Z"}
+stage_note: "package bake1219night-r3"
 ---
 
 # MAPEDIT.1472 — Cant see myself below the house above. 1 its a bug with the disappearing storeys. 2 actually make th

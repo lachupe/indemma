@@ -14,10 +14,9 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for portal/entrance icon selection"
 deep_check: "visual capture of room 6559 looking north after bake"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1457-fortress-gate-entrance-6559-1219"
-stage_note: "quick_gate --landing PASS, fresh review PASS; queued for next bake"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T21:20:44Z"}
+stage_note: "package bake1219night-r3"
 ---
 
 # MAPEDIT.1457 — WTF is this gate as an entrance??

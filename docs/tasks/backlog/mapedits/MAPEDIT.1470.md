@@ -13,10 +13,9 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for chasm trail open-side rule"
 deep_check: "visual capture of room 60842 after bake"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1470-chasm-trail-ledge-60842-1219"
-stage_note: "quick_gate --landing PASS, fresh review R2 PASS; queued for next bake"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T21:30:51Z"}
+stage_note: "package bake1219night-r3"
 ---
 
 # MAPEDIT.1470 — this is broken now :(( This is a chasm trail, trail going down like on the ledge. Right now it looks
