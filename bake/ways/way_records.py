@@ -444,6 +444,8 @@ def yard_face_gates(row, faces, leaf):
         leaf.setdefault("per_face", {})[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall]}
         changed = True
     if changed:
+        for other in faces:
+            leaf["per_face"].setdefault(other, {})
         said = str(row.get("by", {}).get("leaf", ""))
         if YARD_GATE_BY not in said:
             row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY

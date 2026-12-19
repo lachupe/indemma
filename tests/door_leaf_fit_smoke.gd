@@ -186,6 +186,33 @@ func check_field_wall_gate() -> void:
 	var way_b: WayObject = WayObject.make(per_row, "b")
 	holder.add_child(way_b)
 	check(way_b.leaf_kind() == "kit", "indoor barn face keeps kit kind (%s)" % way_b.leaf_kind())
+	var plank_row: Dictionary = {
+		"key": "20:east|21:west",
+		"drawer": WayObject.DRAWER,
+		"kind": "door",
+		"states": ["open", "closed"],
+		"faces": {
+			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "course:drystone_wall", "flanks": [1.65, 1.6], "secret": false, "covered": false, "cover": null, "window": {"at": [8.0, 0.0], "width": 1.5, "height": 1.4, "depth": 0.6}},
+			"b": {"room": "21", "dir": "west", "frame": "space:house", "wall": "kit", "flanks": [3.8, 3.8], "secret": false, "covered": false, "cover": null, "window": {"at": [-8.0, 0.0], "width": 1.5, "height": 2.6, "depth": 0.6}}
+		},
+		"leaf": {
+			"kind": "plank",
+			"material": "timber",
+			"hinge": "a",
+			"pivot": "left",
+			"size": [1.5, 2.6],
+			"per_face": {"a": {"kind": "field_gate", "material": "timber", "size": [1.5, 1.4]}, "b": {}}
+		},
+		"frame": {"kind": "none", "file": "", "piece": ""}
+	}
+	var plank_a: WayObject = WayObject.make(plank_row, "a")
+	var plank_b: WayObject = WayObject.make(plank_row, "b")
+	holder.add_child(plank_a)
+	holder.add_child(plank_b)
+	check(plank_a.leaf_kind() == "field_gate" and absf(plank_a.leaf_size().y - 1.4) < 0.01,
+		"mixed plank door yard face uses field_gate 1.4m (%s, %.2f)" % [plank_a.leaf_kind(), plank_a.leaf_size().y])
+	check(plank_b.leaf_kind() == "plank" and absf(plank_b.leaf_size().y - 2.6) < 0.01,
+		"mixed plank door indoor face keeps plank 2.6m (%s, %.2f)" % [plank_b.leaf_kind(), plank_b.leaf_size().y])
 	root.remove_child(holder)
 	holder.free()
 

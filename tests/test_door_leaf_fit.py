@@ -82,6 +82,41 @@ class DoorLeafFitTest(unittest.TestCase):
         self.assertEqual(got["leaf"]["size"], [1.5, 1.05])
         self.assertEqual(got["faces"]["a"]["window"]["height"], 1.05)
 
+    def test_mixed_plank_door_without_per_face_preserves_indoor_face(self):
+        decided = {
+            "key": "20:east|21:west",
+            "drawer": "way_object",
+            "kind": "door",
+            "leaf": {"kind": "plank", "material": "timber", "size": [1.5, 2.6]},
+            "faces": {
+                "a": {"room": "20", "dir": "east", "frame": "world", "window": {"at": [8.0, 0.0], "width": 1.5, "height": 2.6}},
+                "b": {"room": "21", "dir": "west", "frame": "space:house", "window": {"at": [-8.0, 0.0], "width": 1.5, "height": 2.6}},
+            },
+            "by": {"leaf": "EdgeWays.door()"},
+        }
+        doc = {"sides": {"schema": 1, "rows": {decided["key"]: copy.deepcopy(decided)}}}
+        answers = {
+            decided["key"]: {
+                "faces": {
+                    "a": {"wall": "course:drystone_wall", "depth": 0.6, "flanks": [1.65, 1.6]},
+                    "b": {"wall": "kit", "depth": 0.6, "flanks": [3.8, 3.8]},
+                },
+                "hinge": "a",
+                "framed": True,
+            }
+        }
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"][decided["key"]]
+        self.assertEqual(got["leaf"]["per_face"]["a"], {"kind": "field_gate", "material": "timber", "size": [1.5, way_records.FIELD_GATE_H]})
+        self.assertIn("b", got["leaf"]["per_face"])
+        self.assertEqual(got["leaf"]["per_face"]["b"], {})
+        self.assertEqual(got["faces"]["a"]["window"]["height"], way_records.FIELD_GATE_H)
+        self.assertEqual(got["faces"]["b"]["window"]["height"], 2.6)
+        self.assertTrue(test_way_sides_carried.yard_gated(
+            test_way_sides_carried.unstaged(decided),
+            test_way_sides_carried.unstaged(got),
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
