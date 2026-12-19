@@ -1,0 +1,41 @@
+# 0432 — A lone room up a tree is one tree model from outside and its deck inside
+Status: accepted
+Date: 2026-12-19   Decided by: the user (via the Laptop stabilization session)
+Tags: trees, bake, models   Tickets: FIX.1120
+
+## Evidence
+The user, 2026-12-19, on the flat leaf slab floating over Sandy Ground (1158), which is room 1379 Up in a Tree:
+"The upper platform should not be visible at all, i guess. We probably need some special tree model, well sized one, with a
+platform in its branches. When you go up, the model is hidden and the platform shown instead."
+
+## Context
+A room up a tree over open land drew a 16 m square plank deck at its storey with straight 16 m leaf hedges along every side
+(the bake's side canopy, `bake/side_pieces/side_canopy.py`) and a second crown from the game (`RoomTrees.build_tree_crown`).
+From outside it read as a flying platform. Two writers drew the crown.
+
+## Decision
+- A lone room up a tree is a room the bake draws up a tree (found.json `bake.aloft`) with no other such room in a cell beside it
+  on its storey. `bake/shared/aloft_tree.py` decides it, once, for the side stage and the room facts.
+- Such a room is drawn from outside, and from the room below, as one tree model with a platform in its branches: the piece named
+  by `data/props/aloft_tree.json`, scaled so its platform meets the room's deck. The side canopy lays no leaves round it and its
+  deck is hidden.
+- With the figure in that room the model hides and the deck shows (`RoomTrees.show_up`, from `WallFade.update_tree`).
+- Every room up a tree has one crown writer: its tree model, or else the bake's side canopy. The game draws no crown of its own.
+- While the named piece is not installed no room is drawn as a tree model and the rooms keep the canopy and the deck, so a
+  requested model drops in by being installed under the name in `data/props/aloft_tree.json`.
+
+## Why
+The user's words above: the platform must not be seen from outside, a well sized tree with a platform in its branches shows the
+place, and the platform is what the figure stands on inside.
+
+## Consequences
+- The game's runtime crown (TreeCrown, TreeLeaves) is removed; rooms up a tree beside another keep the side canopy and the game's
+  trunk and boughs.
+- The model: `houses_treehouse` was looked at off screen on 2026-12-19 and does not fit (a cabin with a door on its platform,
+  bright leaves); `building:tree-platform-eriador` is requested in docs/model-requests.md and waits on the user's yes on the price.
+- Consistent with FIX.903 (a tree way drawn as a miniature is a trunk with its door that fades as a roof when the figure is inside).
+- Open: lone rooms in Lorien draw the same model as Eriador's until a per-culture choice is made.
+
+## Sources
+FIX.1120; data/props/aloft_tree.json; bake/shared/aloft_tree.py; src/runtime/rooms/room_trees.gd; docs/contracts/facts.json
+`tree.aloft_model`.
