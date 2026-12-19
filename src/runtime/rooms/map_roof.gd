@@ -350,7 +350,7 @@ func on_house_floor() -> bool:
 	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
 
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
-	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
+	if catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)

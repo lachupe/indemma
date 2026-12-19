@@ -171,6 +171,9 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		if ground_too:
 			build_ground()
 		ModelFooting.seat(self, origin, look()); ModelFooting.knob_on_land(self, origin)
+		if icon != null and not icon.earthen:
+			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:

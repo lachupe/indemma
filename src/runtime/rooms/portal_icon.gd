@@ -380,6 +380,8 @@ func add_smial_parts(placed: Dictionary) -> bool:
 	for each: Array in parts:
 		var piece: MeshInstance3D = add_piece(each[0], (placed["transform"] as Transform3D) * (each[1] as Transform3D), each[2], "Model")
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true))
+		if each.size() > 3 and not str(each[3]).is_empty():
+			piece.set_meta(HouseDoor.LEAF, str(each[3]))
 	set_meta("smial_model", str(placed["name"]))
 	set_meta("smial_door", placed["door"])
 	set_meta("smial_size", placed["size"])
