@@ -14,6 +14,10 @@ topic_plan: "self"
 fast_check: "Focused roof-style rule smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
+stage: "gate"
+branch: "fix/1462-roof-style-5704-1219"
+stage_note: "quick_gate --landing PASS, fresh review R2 PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T20:03:19Z"}
 ---
 
 # MAPEDIT.1462 — Roofs are still the same as normal houses use
