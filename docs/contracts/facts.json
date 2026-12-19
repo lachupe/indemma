@@ -13835,6 +13835,61 @@
    "state": "settled"
   },
   {
+   "id": "bridge.model_walk",
+   "sees": "where people stand on a bridge drawn by a model: its roadway's width between whatever rises over it (parapets, banisters, root plates) or falls away (a trunk's round sides), the roadway's middle across, its top at the walk, and only the level part of an arch along it; measured from the model's own upward faces when it is installed or named a bridge model, never its bounding box; a model with no measure is not stood as a deck",
+   "stage": "game runtime",
+   "owner": "tools/meshy_kit/bridge_walk.py:measure",
+   "record": "data/props/imported_pieces.json `walk` (width, across, top, level, profile)",
+   "readers": [
+    "src/runtime/rooms/bridge_model.gd",
+    "tools/meshy_kit/install.py"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/test_bridge_walk.py",
+    "tests/bridge_placeholders_smoke.gd"
+   ],
+   "forbid": [
+    {
+     "pattern": "walk_top\\(",
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.672 (removed: the highest vertex near the middle, a parapet on a narrow bridge, was the walk)",
+     "sample": [
+      "\tdrawn.position = Vector3(-middle.x, -walk_top(piece, mesh) * grown - SINK, -middle.z)"
+     ]
+    }
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (a full room on narrow model decks: every figure drawn stands inside the roadway's rectangle)",
+   "ticket": "FEAT.672",
+   "state": "open"
+  },
+  {
+   "id": "crowd.spacing",
+   "sees": "how close and how large the room's crowd stands: a lattice and a person's room 1.25 and 1.0 apart, tightened together step by step down to TIGHTEST when the floor's seen and spare places cannot hold everyone (a narrow deck, a ledge); past that every figure of the room, the player too, shrinks together and gradually (SHRINK_SECONDS) down to SMALLEST (0.75, the user, 2026-12-19: \"Yes, shrink to 0.75\"), the spacing with it; back to full size and spacing as the crowd leaves; the rows ahead only past the smallest",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_crowd.gd:fit_pitch",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_floor.gd",
+    "src/runtime/world/room_occupants_fight.gd",
+    "src/runtime/world/room_occupants_party.gd",
+    "src/runtime/world/room_occupants_bodies.gd",
+    "src/runtime/app/walker.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd (crowds on 4 x 8 and 3 x 6 floors: everyone has a figure, the spacing never under TIGHTEST, figures shrink only once it is at its tightest and never under SMALLEST, all drawn at the crowd's size, the rows only past the smallest, everyone on the floor and apart; with two left back to their own size, no closer)",
+   "ticket": "FEAT.673",
+   "state": "open"
+  },
+  {
    "id": "tree.aloft_model",
    "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. Every room up a tree has one crown writer: its tree model, or else the bake's side canopy (the game draws no crown of its own)",
    "stage": "room facts",

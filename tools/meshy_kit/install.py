@@ -15,6 +15,7 @@ this tool's:
 3. measure each finished model and register it as a piece in data/props/imported_pieces.json, which NatureKit
    reads beside its own PIECES (path, width, depth, height; centred on its bounds); an item with a `way` (a stair
    model standing in for a built way) keeps it there, a spiral with where its treads start and how far they turn;
+   a piece data/props/bridges.json names as a `model` gets its roadway's `walk` (tools/meshy_kit/bridge_walk.py);
 4. give each assigned kind its new pieces in data/props/rules.json, rewriting only those kinds' blocks;
 5. import the new files in Godot (./run.sh --headless --import), set their pictures to the import rule
    (texture_imports.compress_pictures) and import again; record every file with its size and hash
@@ -53,6 +54,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.shared import paths as store_paths
 from bake.props.fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bridge_walk  # noqa: E402
 
 # Triangle caps by class (docs/current/model-process.md step 4); a model is refused above CAP_SLACK times its cap.
 # tree: a whole tree (FEAT.321 round 2, the batch notes of indemma-knowledge generations/image-batches/2026-11-19-trees.md: 10k goal, 12k cap); a small tree
@@ -527,6 +530,8 @@ def main():
             elif way.get('kind') == 'stairs':
                 way.update(flight(os.path.join(ROOT, out)))
             reg['pieces'][piece]['way'] = way
+        if piece in bridge_walk.bridge_pieces():
+            bridge_walk.record(reg['pieces'][piece])
         tris = triangles(os.path.join(ROOT, out))
         over = cap_problem(tris, item, cat, f'item {n} ({piece})')
         if over: print('warning: ' + over, file=sys.stderr)   # an item installed before the rule, registered again by --no-blender

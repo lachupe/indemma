@@ -236,7 +236,7 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.body.actor.visible = true
 	show_observed()
 	var view: MapRoomView = ports.map.window().view_of(id)
-	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return RoomArea.hold_in(ports.map.window().view_of(id), at)
+	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return walker.hold_on_floor(id, RoomArea.hold_in(ports.map.window().view_of(id), at))
 	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())
