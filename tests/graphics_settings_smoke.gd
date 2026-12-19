@@ -140,9 +140,12 @@ func check_presets() -> void:
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
 	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
 		"Laptop preset enables dynamic_scale, 2x2 land mesh and low model textures")
+	GraphicsSettings.write_model_textures("high", PATH)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "raising model_textures after Laptop reads Custom")
 	check(GraphicsSettings.store_preset("balanced", PATH), "balanced preset stored after laptop")
-	check(not GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "adaptive",
-		"switching from Laptop to Balanced resets dynamic_scale and land_mesh to defaults")
+	check(not GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "adaptive"
+		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
+		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
 		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
 		"cascades": 2, "cache_max": 0},
