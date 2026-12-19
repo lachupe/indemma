@@ -12,6 +12,9 @@ verification: {"visual": "Room 97310 lowered to continuous lower section S W W W
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 3 map edits batch (2026-12-19)"
 ---
 
 # MAPEDIT.1473 — this room shall go LOWER to the ground of the lower section S W W W should be all one continuous sec

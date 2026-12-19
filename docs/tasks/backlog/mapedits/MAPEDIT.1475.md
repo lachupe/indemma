@@ -12,6 +12,9 @@ verification: {"visual": "Lake water visible at On the Shore of a Lake 606"}
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 3 map edits batch (2026-12-19)"
 ---
 
 # MAPEDIT.1475 — and where it the lace, btw?
