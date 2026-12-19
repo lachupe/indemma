@@ -25,6 +25,7 @@ const SOUNDS: Dictionary = {
 func run() -> void:
 	check_table()
 	check_filters()
+	check_settings_persist()
 	check_wait()
 	await check_rate()
 	await check_muted()
@@ -128,6 +129,21 @@ func check_filters() -> void:
 	settings.listed(SoundSettings.STINGERS_OFF, "pt.drip", true)
 	check(held.at("bed.wood", BedStingers.moment_of(1.0, "rain", "summer", settings)).is_empty(), "a switch read them again at once")
 	check(BedStingers.sounds_of(sounds) == PackedStringArray(["pt.bird", "pt.drip", "pt.rock"]), "the switches list every sound a bed can sting with")
+
+func check_settings_persist() -> void:
+	var cfg: String = test_path("bed-stingers-persist.cfg")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg))
+	var saved := SoundSettings.new(cfg, true)
+	saved.listed(SoundSettings.STINGERS_OFF, "pt.rock", true)
+	saved.listed(SoundSettings.STINGERS_OFF, "pt.bird", true)
+	var loaded := SoundSettings.new(cfg, true)
+	check(loaded.list(SoundSettings.STINGERS_OFF) == PackedStringArray(["pt.bird", "pt.rock"]),
+		"STINGERS_OFF survives a ConfigFile save and reload")
+	loaded.listed(SoundSettings.STINGERS_OFF, "pt.bird", false)
+	var reloaded := SoundSettings.new(cfg, true)
+	check(reloaded.list(SoundSettings.STINGERS_OFF) == PackedStringArray(["pt.rock"]),
+		"removing a muted stinger persists through ConfigFile")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg))
 
 func check_wait() -> void:
 	var drip: BedStingers.Stinger = BedStingers.of(made_sounds(), "bed.cave", BedStingers.moment_of(1.0))[0]
@@ -291,6 +307,15 @@ func check_follows_bed() -> void:
 	var engine: SoundEngine = made_engine()
 	var seen: Dictionary = {}
 	await walk_to(engine, "1")
+	var first_stingers: Array[BedStingers.Stinger] = engine.beds.now.stingers
+	engine.beds.tick(STEP)
+	check(is_same(engine.beds.now.stingers, first_stingers), "an unchanged tick reuses the cached stinger list")
+	engine.settings.listed(SoundSettings.STINGERS_OFF, "pt.drip", true)
+	engine.beds.tick(STEP)
+	check(engine.beds.now.stingers.is_empty(), "muting a stinger via settings updates the cached list on the next tick")
+	engine.settings.listed(SoundSettings.STINGERS_OFF, "pt.drip", false)
+	engine.beds.tick(STEP)
+	check(engine.beds.now.stingers.size() == 1, "unmuting restores the cached stinger list")
 	var in_cave: Array[Dictionary] = walk(engine, 240.0, seen)
 	check(not of_id(in_cave, "pt.drip").is_empty(), "in the cave the cave bed's stingers sound")
 	engine.beds.ports.body_view.stand("2")
