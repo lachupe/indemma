@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7c752f5b0e5fb8cd82fa685388f9cdcb"
 requested_at: "2026-12-19T23:31:51Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Compare 117094 with 117690 and 117691, then enter, leave and revisit. Check upper floors and the separate outer icon transform."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Measure wall bottoms, thresholds and eaves relative to the final floor for single and multi-room plans. Include a sloping street."
+deep_check: "Compare 117094 with 117690 and 117691, then enter, leave and revisit. Check upper floors and the separate outer icon transform."
 ---
 
 # MAPEDIT.1478 — The buildings, i guess are sinking in the terrain. I see roofs here
