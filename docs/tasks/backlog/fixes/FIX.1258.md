@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_records.py: a report on a code tip finds its ticket on the records branch; a leftover in-sync folder is said to every reader"}
+topic_plan: "self"
+fast_check: "tests/test_records.py"
+deep_check: "none: the records tests already run real scratch repositories and the lock"
 ---
 
 # FIX.1258 — status.py report and leftover record-sync folders after the records branch cutover (FEAT.648)
