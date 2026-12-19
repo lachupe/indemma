@@ -1,7 +1,7 @@
 ---
 id: "PERF.153"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -107,3 +107,11 @@ performance profile (a system setting: the user's yes first). Decision: PERF.153
 The user, 2026-12-18: "No, it crashes. We will have to measure everything without the performance profile." All
 laptop measurements stay on the balanced profile; the iGPU clock limit there is part of the target, not a setting to
 change.
+
+### Closed 2026-12-19: not landed (laptop session)
+
+Pinning the main thread to the P cores slowed the user's laptop (the user, 2026-12-18: "it feels like pinned one runs
+slower"; pinned GPU median 51.5 / 37.4 ms against 12.5 unpinned, the iGPU at 600 MHz pinned; the off-screen tours the
+same way). On this 15 W chip the CPU and iGPU share one power budget. Branch perf/main-thread-pcores-1218 is kept,
+never landed. The kernel-file reader it found (KernelText) landed on its own (PERF.152, aaf712d5f4). Any new try at
+core placement starts as a new ticket with a measured pair on the balanced profile.
