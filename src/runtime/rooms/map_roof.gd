@@ -29,6 +29,11 @@ const CHIMNEY_CHANCE: float = 0.45
 
 const ELVEN_CULTURE: String = "elven"
 const ELVEN_CULTURES: Array[String] = ["elven", "silvan"]
+const STONE_COVERING: Dictionary = {"tint": Color(0.62, 0.60, 0.57), "detail": Palette.DETAIL_ROCK, "rise": Vector2(0.85, 0.85)}
+const STONE_DECK_HEIGHT: float = 0.28
+const STONE_PARAPET_HEIGHT: float = 0.85
+const STONE_PARAPET_THICK: float = 0.45
+const STONE_CORNICE: float = 0.22
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
 const ELVEN_LOOKS: Dictionary = {
 	"white_tile": {"tint": Color(1.6, 1.6, 1.6), "detail": 4, "rise": Vector2(4.6, 5.2)},
@@ -161,11 +166,14 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
-	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
-		if covering == "elven":
-			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
-		else:
-			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
+	else:
+		if lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
+			if covering == "elven":
+				build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
+			elif covering == "stone":
+				build_stone_roof(covered, present, eaves, anchor, look)
+			else:
+				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 		add_domes(covered, anchor, look)
 	refresh_extent()
 
@@ -604,6 +612,10 @@ func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapO
 		var steep: Vector2 = covering_kind()["rise"]
 		rise = snappedf(rng.randf_range(steep.x, steep.y), 0.05)
 		return
+	if cluster_is_stone(cluster, catalogue, overlay):
+		covering = "stone"
+		rise = STONE_PARAPET_HEIGHT
+		return
 	var place: String = place_of(cluster, catalogue)
 	var area: String = catalogue.field(place, "area", "") if not place.is_empty() else ""
 	var weights: Array = (COVERING_WEIGHTS.get(area, DEFAULT_WEIGHTS) as Array).duplicate()
@@ -635,7 +647,35 @@ func covering_material(look: Dictionary, source: StandardMaterial3D) -> ShaderMa
 func covering_kind() -> Dictionary:
 	if covering == "elven":
 		return ELVEN_LOOKS.get(elven_look, ELVEN)
+	if covering == "stone":
+		return STONE_COVERING
 	return COVERINGS.get(covering, COVERINGS["thatch"])
+
+static func cluster_is_stone(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
+	if not TypedRead.arr_of((cluster.get("roof", {}) as Dictionary).get("domes", [])).is_empty():
+		return true
+	if catalogue == null or overlay == null or (not overlay.looks.is_valid() and not overlay.look_rule.is_valid()):
+		return false
+	var stone: int = 0
+	var timber: int = 0
+	var check_rooms: Array = cluster.get("rooms", [])
+	if check_rooms.is_empty():
+		var place: String = place_of(cluster, catalogue)
+		if not place.is_empty():
+			check_rooms = [place]
+	for room: Variant in check_rooms:
+		var id: String = str(room)
+		if not catalogue.rooms.has(id):
+			continue
+		var materials: Variant = overlay.resolve(catalogue, id).get("materials")
+		if not materials is Dictionary:
+			continue
+		var roof_mat: String = str((materials as Dictionary).get("roof", ""))
+		if roof_mat == "stone":
+			stone += 1
+		elif roof_mat == "timber":
+			timber += 1
+	return stone > 0 and stone >= timber
 
 static func elven_lid_look(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if catalogue == null or overlay == null:
@@ -734,7 +774,7 @@ func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Diction
 	roof.add_child(view)
 
 func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
-		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, look: Dictionary) -> void:
+		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, look: Dictionary, out: float = FASCIA_OUT) -> void:
 	var walls: float = wall_height()
 	if walls <= 0.0 or base - walls < FASCIA_MIN:
 		return
@@ -754,9 +794,9 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 				continue
 			var normal: Vector3 = sides[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
-			var before: float = FASCIA_OUT if open[sides.find(-tangent)] else 0.0
-			var after: float = FASCIA_OUT if open[sides.find(tangent)] else 0.0
-			var plane: Vector3 = origin + normal * (half + FASCIA_OUT)
+			var before: float = out if open[sides.find(-tangent)] else 0.0
+			var after: float = out if open[sides.find(tangent)] else 0.0
+			var plane: Vector3 = origin + normal * (half + out)
 			var a: Vector3 = plane - tangent * (half + before)
 			var b: Vector3 = plane + tangent * (half + after)
 			quad(surface, a, b, b + Vector3.UP, a + Vector3.UP)
@@ -899,6 +939,65 @@ static func facing_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vec
 static func facing_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3) -> void:
 	facing_triangle(surface, a, b, c, toward)
 	facing_triangle(surface, a, c, d, toward)
+
+func build_stone_roof(cells: Array, present: Dictionary[Vector3i, bool],
+		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, look: Dictionary) -> void:
+	var sides: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
+	var half: float = Grid.SIZE / 2.0
+	var y_deck: float = base + STONE_DECK_HEIGHT
+	var y_top: float = base + rise
+	var parapet := SurfaceTool.new()
+	parapet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var deck := SurfaceTool.new()
+	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for cell: Vector3i in cells:
+		var origin: Vector3 = offset(cell - anchor)
+		var reach: Array = eaves.get(cell, [true, true, true, true])
+		var exposed: Array[bool] = []
+		var out_reach: Array[float] = []
+		for side: int in range(4):
+			var is_out: bool = not present.has(cell + Grid.OFFSETS[side])
+			exposed.append(is_out)
+			out_reach.append(STONE_CORNICE if is_out and bool(reach[side]) else 0.0)
+		var x0: float = origin.x - (half + out_reach[0])
+		var x1: float = origin.x + (half + out_reach[2])
+		var z0: float = origin.z - (half + out_reach[1])
+		var z1: float = origin.z + (half + out_reach[3])
+		facing_quad(deck, Vector3(x0, y_deck, z0), Vector3(x1, y_deck, z0), Vector3(x1, y_deck, z1), Vector3(x0, y_deck, z1), Vector3.UP)
+		facing_quad(deck, Vector3(x0, base, z0), Vector3(x1, base, z0), Vector3(x1, base, z1), Vector3(x0, base, z1), Vector3.DOWN)
+		for side: int in range(4):
+			if not exposed[side]:
+				continue
+			var normal: Vector3 = sides[side]
+			var tangent := Vector3(-normal.z, 0.0, normal.x)
+			var before_side: int = sides.find(-tangent)
+			var after_side: int = sides.find(tangent)
+			var outer_dist: float = half + out_reach[side]
+			var inner_dist: float = outer_dist - STONE_PARAPET_THICK
+			var out_before: float = half + out_reach[before_side]
+			var out_after: float = half + out_reach[after_side]
+			var in_before: float = out_before - (STONE_PARAPET_THICK if exposed[before_side] else 0.0)
+			var in_after: float = out_after - (STONE_PARAPET_THICK if exposed[after_side] else 0.0)
+			var a_out: Vector3 = origin + normal * outer_dist - tangent * out_before
+			var b_out: Vector3 = origin + normal * outer_dist + tangent * out_after
+			var a_in: Vector3 = origin + normal * inner_dist - tangent * in_before
+			var b_in: Vector3 = origin + normal * inner_dist + tangent * in_after
+			facing_quad(parapet, a_out + Vector3.UP * base, b_out + Vector3.UP * base,
+				b_out + Vector3.UP * y_top, a_out + Vector3.UP * y_top, normal)
+			facing_quad(parapet, a_in + Vector3.UP * y_deck, b_in + Vector3.UP * y_deck,
+				b_in + Vector3.UP * y_top, a_in + Vector3.UP * y_top, -normal)
+			facing_quad(parapet, a_out + Vector3.UP * y_top, b_out + Vector3.UP * y_top,
+				b_in + Vector3.UP * y_top, a_in + Vector3.UP * y_top, Vector3.UP)
+			if not exposed[before_side]:
+				facing_quad(parapet, a_out + Vector3.UP * base, a_in + Vector3.UP * base,
+					a_in + Vector3.UP * y_top, a_out + Vector3.UP * y_top, -tangent)
+			if not exposed[after_side]:
+				facing_quad(parapet, b_out + Vector3.UP * base, b_in + Vector3.UP * base,
+					b_in + Vector3.UP * y_top, b_out + Vector3.UP * y_top, tangent)
+	var stone_tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.45) * (STONE_COVERING["tint"] as Color) * weathering()
+	add_surface(parapet, Palette.both(Palette.shade(null, stone_tint, 1.0, 0.02, Palette.DETAIL_ROCK)), "StoneRoof")
+	add_surface(deck, Palette.both(Palette.shade(null, stone_tint.darkened(0.14), 1.0, 0.02, Palette.DETAIL_ROCK)), "StoneDeck")
+	build_fascia(cells, present, eaves, anchor, look, STONE_CORNICE)
 
 func build_plain_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, ridge_x: bool, look: Dictionary) -> void:
