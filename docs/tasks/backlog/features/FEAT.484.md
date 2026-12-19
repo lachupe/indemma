@@ -182,3 +182,7 @@ player's first line in the room may be the emote itself.
 ### 2026-12-06 (Fable client review)
 
 - Fable's client review (<storage>/ui/client-review-fable.md, 4 row 9, 5.4 step 9): this is step 9 of the client-language plan (comms filters and short stamps; a player tab is a later slice), as priced; any time after FEAT.457 slice 3.
+
+## The user's answer 2026-12-19 (tabs or chips)
+
+Asked whether the Communications window keeps single-choice channel tabs (All, Tells, Group, Room, Tales, Songs, Yells, Prayers, Watched) or switches to on/off chips as this ticket asked, the user answered: "On/off chips". Several channels can be shown at once; the follow-up slice replaces the tabs with chips, keeping what FIX.1268 built on the Group tab.
