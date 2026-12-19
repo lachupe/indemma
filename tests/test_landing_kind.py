@@ -37,7 +37,7 @@ class Decide(unittest.TestCase):
             self.assertEqual(self.kind(changed)["kind"], landing_kind.DOCS, changed)
 
     def test_code_with_no_bake_input_is_runtime_code_only(self):
-        found = self.kind(rows("docs/a.md", "src/runtime/ui/panel.gd", "tools/x.py"))
+        found = self.kind(rows("docs/setup.md", "src/runtime/ui/panel.gd", "tools/x.py"))
         self.assertEqual((found["kind"], found["label"], found["bake"], found["alone"]),
                          (landing_kind.RUNTIME, "runtime code only", False, False))
 
@@ -100,7 +100,7 @@ class Board(unittest.TestCase):
                 "landing_kinds": {name: landing_kind.decide(rows(path), "", name, bake_inputs) for name, path in kinds.items()}}
 
     def test_bake_branches_wait_in_their_own_bucket_with_the_window(self):
-        data = self.board({"docs/a": "docs/a.md", "fix/b": "src/runtime/ui/x.gd", "fix/c": "data/world/rooms.json",
+        data = self.board({"docs/a": "docs/setup.md", "fix/b": "src/runtime/ui/x.gd", "fix/c": "data/world/rooms.json",
                            "feat/d": "bake/release.sh"})
         found = status_board.queue(data, NOW)
         self.assertEqual(sorted(one["branches"][0] for one in found["waiting"]), ["docs/a", "fix/b"])
