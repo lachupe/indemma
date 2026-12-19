@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No trees stand inside Animal Pen (8343) or fenced enclosures"}
+topic_plan: "self"
+fast_check: "Focused foliage/tree clearance smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1246 — Trees stand inside Animal Pen (8343)
