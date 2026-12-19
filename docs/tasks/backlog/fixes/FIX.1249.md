@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Deathtrap exit west of On the Edge (8548) does not render as a floating dark monolith"}
+topic_plan: "self"
+fast_check: "Focused deathtrap exit presentation smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1249 — A deathtrap exit is drawn as a floating dark monolith beside the room (8548 On the Edge, west)
