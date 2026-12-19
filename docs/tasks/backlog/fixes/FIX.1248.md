@@ -1,7 +1,7 @@
 ---
 id: "FIX.1248"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused ladder/arrival-spot footing smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "555788ae0b0f 2026-12-19"
+stage: "shots"
 branch: "fix/1248-creaking-bridge-ladder-1219@555788ae0b0f6166914346b45574a994f0bcbe40"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Ladder at A Creaking Bridge (8537) does not sink into rock and figure lands on solid footing when coming up \u00b7 capture --queue"
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up

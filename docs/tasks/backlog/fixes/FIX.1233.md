@@ -1,7 +1,7 @@
 ---
 id: "FIX.1233"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused down-way floor opening rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "db056fd04385 2026-12-19"
+stage: "shots"
 branch: "fix/1233-down-way-floor-opening-1219@e8389c8967b9948c0f6d855c12053c3a834a090b"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Top of an Enormous Yew (118101) and similar rooms show a visible opening in their floor for a down climb drawn below \u00b7 capture --queue"
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)

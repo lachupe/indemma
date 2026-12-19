@@ -1,7 +1,7 @@
 ---
 id: "FIX.1249"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused deathtrap exit presentation smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "e3e982dfa9ff 2026-12-19"
+stage: "shots"
 branch: "fix/1249-deathtrap-monolith-1219@2ba25bb87eb4a31d34f796234b3fc7a0db9bb05a"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Deathtrap exit west of On the Edge (8548) does not render as a floating dark monolith \u00b7 capture --queue"
 ---
 
 # FIX.1249 — A deathtrap exit is drawn as a floating dark monolith beside the room (8548 On the Edge, west)

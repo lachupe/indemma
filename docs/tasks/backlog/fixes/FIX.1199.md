@@ -1,20 +1,20 @@
 ---
 id: "FIX.1199"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "749fa49ab840 2026-12-17"
 verification: {"visual": "with Discovery on 3029 north, 6859 east, 106590 east, 5617 west and 891 show the face's own wall across the doorway; found, the door"}
 topic_plan: "self"
 fast_check: "tests/test_face_cover.py"
 deep_check: "tests/way_object_smoke.gd check_covers and check_kit_fronts"
 implementers: ["36f60157-aa50-45f7-9bd0-54ab25b2770b", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "baking"
+landed: "ece4ca4536bc 2026-12-19"
+stage: "shots"
 branch: "claude/fix-928-1199-doors-2ba7d1"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 with Discovery on 3029 north, 6859 east, 106590 east, 5617 west and 891 show the face's own wall across the doorway; found, the door \u00b7 capture --queue"
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block

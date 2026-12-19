@@ -1,7 +1,7 @@
 ---
 id: "FIX.1272"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused bake/surround door-clearance rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "568bf8b6a059 2026-12-19"
+stage: "shots"
 branch: "fix/1272-bree-north-door-mound-1219@568bf8b6a059fdc6497cd65068b338f632532b2b"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 North door at East Gate of Bree (120219) is unobstructed by terrain mounding \u00b7 capture --queue"
 ---
 
 # FIX.1272 — Earth mound blocks north door at East Gate of Bree (120219)

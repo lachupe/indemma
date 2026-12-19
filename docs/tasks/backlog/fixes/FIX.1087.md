@@ -1,19 +1,19 @@
 ---
 id: "FIX.1087"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "622ea7723c0f 2026-12-12"
 verification: {"visual": "Inside 11532 and 114395 (lid taken off) no trapdoor plank stands over the walls at the stair's top"}
 topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone"
-stage: "baking"
+landed: "963421b4cc54 2026-12-19"
+stage: "shots"
 branch: "claude/fix-1087-1092-way-lids-ddc0c6"
-stage_note: "package bake1219-1300"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1087 --session=ID \u00b7 Verifier \u00b7 visual \u00b7 Inside 11532 and 114395 (lid taken off) no trapdoor plank stands over the walls at the stair's top \u00b7 capture --queue"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)

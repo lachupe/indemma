@@ -1,7 +1,7 @@
 ---
 id: "FIX.1239"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused door-leaf/opening fit smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "f85a77eefc86 2026-12-19"
+stage: "shots"
 branch: "fix/1239-door-leaf-fit-opening-1219@2b6254aee6bfe5a7cee55e90f7ae7062a7a241d9"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Door leaves fit their own openings (sill, width, height) in 8567, 116313, 117114, 11995 \u00b7 capture --queue"
 ---
 
 # FIX.1239 — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)

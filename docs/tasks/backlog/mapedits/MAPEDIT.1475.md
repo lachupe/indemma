@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1475"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "01bdd0946b37 2026-12-19"
+stage: "shots"
 branch: "mapedit/1474-1475-lake-shore-606-1219@01bdd0946b371a427211af753f344a5e1bc643db"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Lake water visible at On the Shore of a Lake 606 \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1475 — and where it the lace, btw?

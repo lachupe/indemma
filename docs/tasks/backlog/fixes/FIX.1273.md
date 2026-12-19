@@ -1,7 +1,7 @@
 ---
 id: "FIX.1273"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused bake instance-wall rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "4433d3a87fb9 2026-12-19"
+stage: "shots"
 branch: "fix/1273-instance-missing-walls-1219@4433d3a87fb92f143eb6e6d56157d2ca95f19bf1"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Instance between Old East Road (117072) and Sharp Bend in the Cobble Street (117086) has proper walls/enclosure instead of flat open void \u00b7 capture --queue"
 ---
 
 # FIX.1273 — Open empty space and missing walls for instance between 117072 and 117086

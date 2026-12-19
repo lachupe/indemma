@@ -1,7 +1,7 @@
 ---
 id: "FIX.1228"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused side_pieces hand-line rock fit test"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "884d48dfef15 2026-12-19"
+stage: "shots"
 branch: "fix/1228-havens-rocky-crag-hand-line-1219@884d48dfef"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Hand side line mapedit1119-havens-rocky-crag (1619 E) lays cleanly instead of hand_unlaid \u00b7 capture --queue"
 ---
 
 # FIX.1228 — Hand side line 1619 E (mapedit1119-havens-rocky-crag): no rock kind of its family fits its band, held hand_unlaid

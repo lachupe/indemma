@@ -1,7 +1,7 @@
 ---
 id: "FIX.1243"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused door-presence smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "9e386b9f3cf5 2026-12-19"
+stage: "shots"
 branch: "fix/1243-guardroom-missing-door-1219@9e386b9f3cf5c443e37b46b4ad1ff58122a45d14"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 The Guardroom (103155) arched doorway shows its door instead of standing empty \u00b7 capture --queue"
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty

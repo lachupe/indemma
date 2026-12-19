@@ -1,7 +1,7 @@
 ---
 id: "FIX.1246"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused foliage/tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "b4e26aec7bac 2026-12-19"
+stage: "shots"
 branch: "fix/1246-trees-in-animal-pen-1219@6fd4e4c115acde7ef7f6a783beb1d543a7938d53"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 No trees stand inside Animal Pen (8343) or fenced enclosures \u00b7 capture --queue"
 ---
 
 # FIX.1246 — Trees stand inside Animal Pen (8343)

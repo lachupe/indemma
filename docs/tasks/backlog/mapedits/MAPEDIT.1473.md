@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1473"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "53467f21163a 2026-12-19"
+stage: "shots"
 branch: "mapedit/1473-dum-khazdul-lower-1219@53467f21163a139b71460311eb4ebcda5992c78b"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Room 97310 lowered to continuous lower section S W W W \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1473 — this room shall go LOWER to the ground of the lower section S W W W should be all one continuous sec

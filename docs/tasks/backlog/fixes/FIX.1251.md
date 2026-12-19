@@ -1,7 +1,7 @@
 ---
 id: "FIX.1251"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "30d5847bcc40 2026-12-19"
+stage: "shots"
 branch: "fix/1251-cave-junction-materials-1219@30d5847bcc40b18792d0ec754e560a34418e7b0e"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Cave junction shell at 60833 renders in one consistent rock material instead of five patched materials \u00b7 capture --queue"
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)

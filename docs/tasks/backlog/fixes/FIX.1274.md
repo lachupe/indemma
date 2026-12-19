@@ -1,7 +1,7 @@
 ---
 id: "FIX.1274"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused prop/crystal placement rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "9e300a2672d2 2026-12-19"
+stage: "shots"
 branch: "fix/1274-felak-crystals-1219@9e300a2672d20434da4501037f3158c86f0806db"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 No unwanted crystal clusters appear in Felak Barazinkheled (33) or similar dwarf halls \u00b7 capture --queue"
 ---
 
 # FIX.1274 — Crystal clusters still appear on floor in Felak Barazinkheled (33)

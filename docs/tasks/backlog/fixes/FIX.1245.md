@@ -1,7 +1,7 @@
 ---
 id: "FIX.1245"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused stair/land/green-sheet smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "8a0d7eb5ef5d 2026-12-19"
+stage: "shots"
 branch: "fix/1245-great-gates-green-sheet-1219@8a0d7eb5ef5d6a7ca5b1f1a3cc9d3ee7cf7a78f0"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 No green sheet appears beside the stair at The Great Gates (17903) \u00b7 capture --queue"
 ---
 
 # FIX.1245 — The green sheet next to the stair at The Great Gates (17903) is back

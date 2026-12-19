@@ -1,15 +1,15 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "30a70acc89cb 2026-12-16"
 stage: "shots"
 branch: "main"
 stage_note: "checked 2026-12-19: main has no door at 6919 west; the picture showed 116313 west's true door; shoot from 116313"
+landed: "926ecf006f8a 2026-12-19"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)

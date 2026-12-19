@@ -1,19 +1,19 @@
 ---
 id: "FIX.1092"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "8b82c1d93467 2026-12-12"
 verification: {"visual": "At 10972 and 3965 the lid lies over the ruin's pit, on its paving, not at its edge"}
 topic_plan: "self"
 fast_check: "tests/test_way_head_mouths.py"
 deep_check: "catacomb_entrance_smoke alone"
-stage: "baking"
+landed: "963421b4cc54 2026-12-19"
+stage: "shots"
 branch: "claude/fix-1087-1092-way-lids-ddc0c6"
-stage_note: "package bake1219-1300"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1092 --session=ID \u00b7 Verifier \u00b7 visual \u00b7 At 10972 and 3965 the lid lies over the ruin's pit, on its paving, not at its edge \u00b7 capture --queue"
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)

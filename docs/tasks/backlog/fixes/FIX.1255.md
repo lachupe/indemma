@@ -1,7 +1,7 @@
 ---
 id: "FIX.1255"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused archway-wall continuity rule test"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "4d292b79b130 2026-12-19"
+stage: "shots"
 branch: "fix/1255-archway-without-wall-1219@4d292b79b130432c665afb5743760830a4daaa8b"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Archway at 5621 south stands in a proper side wall rather than floating alone \u00b7 capture --queue"
 ---
 
 # FIX.1255 — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1256"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_never_a_lone_arch.py"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "4ea140c6c89f 2026-12-19"
+stage: "shots"
 branch: "fix/1256-one-sided-kit-gate-1219@4ea140c6c8"
-stage_note: "package bake1219-1300"
+stage_note: "Verifier \u00b7 visual \u00b7 Kit gate at 96683 north / 96979 south has walls on both sides (LONE_PIECES_MOST == 0) \u00b7 capture --queue"
 ---
 
 # FIX.1256 — A kit gate on a way out with wall on one side only stands as a lone arch (96683 north / 96979 south)

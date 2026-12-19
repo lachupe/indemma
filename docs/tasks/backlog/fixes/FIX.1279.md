@@ -1,7 +1,7 @@
 ---
 id: "FIX.1279"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_shell_rock.py + tests/sloping_runs_smoke.gd"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "ac0b2dac52a9 2026-12-19"
+stage: "live"
 branch: "fix/1279-shell-plane-corner-tie-1219@ac0b2dac52a9ed4c825a6ee4c1bf32dbffd6ee51"
-stage_note: "package bake1219-1300"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1279 — Shell-plane 2-unit tie on corner-touching rooms draws rock under shell floor (sloping_runs_smoke, 38115)

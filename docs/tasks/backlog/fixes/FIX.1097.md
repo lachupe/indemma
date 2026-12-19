@@ -1,14 +1,15 @@
 ---
 id: "FIX.1097"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "baking"
+landed: "5c84a4276703 2026-12-19"
+stage: "shots"
 branch: "main"
-stage_note: "package bake1219-1300"
+stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1097 — Ost-in-Edhil: five ways reach into the next room (13253, 13254, 13255, 13294 slopes; 99129 stairs)
