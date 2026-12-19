@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8c3fb316bb95b09526d9282092b97a8d"
 requested_at: "2026-12-17T22:18:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Chasm trail room 60842 keeps an open chasm side along the ledge rather than a closed cave wall with windows"}
+topic_plan: "self"
+fast_check: "unit/smoke tests for chasm trail open-side rule"
+deep_check: "visual capture of room 60842 after bake"
 ---
 
 # MAPEDIT.1470 — this is broken now :(( This is a chasm trail, trail going down like on the ledge. Right now it looks
