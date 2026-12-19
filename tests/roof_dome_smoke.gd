@@ -19,6 +19,29 @@ func piece(roof: MapRoof, label: String) -> MeshInstance3D:
 			return one
 	return null
 
+func make_room(id: String, cell: Array, area: String) -> Dictionary:
+	return {
+		"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+		"map_position_enu": cell,
+		"fields": {"terrain": ["INDOORS"], "area": [area], "description": ["Stone walls."], "sundeath": ["NO_SUNDEATH"]},
+		"exits": {},
+	}
+
+func build_cluster(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array, cells: Array, roof_facts: Dictionary = {}, culture: String = "") -> MapRoof:
+	var roof := MapRoof.new()
+	roof.map_catalogue = catalogue
+	roof.map_overlay = overlay
+	root.add_child(roof)
+	var eaves: Array = []
+	for _i: int in range(cells.size()):
+		eaves.append([true, true, true, true])
+	var cluster: Dictionary = {
+		"anchor": str(rooms[0]), "rooms": rooms, "cells": cells, "eaves": eaves,
+		"ridge_x": true, "roof": roof_facts, "culture": culture,
+	}
+	roof.build(cluster, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
+	return roof
+
 func run() -> void:
 	for words: String in ["Domed Chamber . The chamber is covered with a low ornamented dome.",
 			"far above it in the domed roof of the hall there is a louver", "The ceiling is a great dome, decorated with frescoes",
@@ -49,5 +72,64 @@ func run() -> void:
 	roof = roof_over(["2"], [Vector3i(0, 0, 0)])
 	check(piece(roof, "Dome") == null, "a domed room this roof does not cover gets no dome from it")
 	roof.free()
+
+	var catalogue := MapCatalogue.new()
+	catalogue.index_room(make_room("10", [0, 0, 0], "the Old East Road"))
+	catalogue.index_room(make_room("11", [1, 0, 0], "the Old East Road"))
+	catalogue.index_room(make_room("20", [5, 0, 0], "Bree"))
+	catalogue.index_room(make_room("30", [10, 0, 0], "Rivendell"))
+	BakedFixture.ways(catalogue)
+	BakedFixture.room_rows(catalogue, {})
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
+	overlay.data["rooms"]["10"] = {"materials": {"roof": "stone"}}
+	overlay.data["rooms"]["11"] = {"materials": {"roof": "stone"}}
+	overlay.data["rooms"]["20"] = {"materials": {"roof": "timber"}}
+	overlay.data["rooms"]["30"] = {"materials": {"roof": "stone"}}
+
+	var temple: MapRoof = build_cluster(catalogue, overlay, ["10", "11"], [Vector3i(0, 0, 0), Vector3i(1, 0, 0)], {"domes": ["10"]})
+	check(temple.covering == "stone", "stone-roofed temple chooses stone covering, not house thatch/shingles: %s" % temple.covering)
+	check(temple.lid_kit().is_empty(), "stone-roofed temple never uses the town house kit: %s" % temple.lid_kit())
+	check(piece(temple, "StoneRoof") != null and piece(temple, "StoneDeck") != null, "stone-roofed temple builds stone parapet and deck")
+	check(piece(temple, "Roof") == null, "stone-roofed temple does not build normal town house kit pieces")
+	check(piece(temple, "Dome") != null and piece(temple, "DomeDrum") != null, "build() draws domes on a domed stone temple")
+	var parapet: MeshInstance3D = piece(temple, "StoneRoof")
+	if parapet != null:
+		var box: AABB = parapet.mesh.get_aabb()
+		check(is_equal_approx(box.position.y, temple.base) and is_equal_approx(box.end.y, temple.base + temple.rise),
+			"stone parapet spans base to base + rise: %s" % box)
+		var mat := parapet.material_override as ShaderMaterial
+		check(mat != null and int(mat.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
+			"stone roof uses rock detail grain")
+	var before_y: float = temple.base
+	temple.seat_on(before_y + 0.5, before_y - 0.5)
+	check(is_equal_approx(temple.base, before_y + 0.5), "stone roof seats cleanly on wall height")
+	temple.free()
+
+	var house: MapRoof = build_cluster(catalogue, overlay, ["20"], [Vector3i(5, 0, 0)])
+	check(house.covering in MapRoof.COVERINGS, "timber house keeps normal house covering: %s" % house.covering)
+	check(house.lid_kit() == "town", "timber house keeps town kit: %s" % house.lid_kit())
+	house.free()
+
+	var elven: MapRoof = build_cluster(catalogue, overlay, ["30"], [Vector3i(10, 0, 0)], {}, "elven")
+	check(elven.covering == "elven", "elven culture keeps elven roof even with stone roof material: %s" % elven.covering)
+	elven.free()
+
+	var smial: MapRoof = build_cluster(catalogue, overlay, ["10"], [Vector3i(0, 0, 0)], {"smial": true})
+	check(smial.covering == "turf", "smial keeps turf roof even with stone roof material: %s" % smial.covering)
+	smial.free()
+
+	var stepped: MapRoof = build_cluster(catalogue, overlay, ["10", "11"], [Vector3i(0, 0, 0), Vector3i(1, 0, 1)])
+	var stepped_deck: MeshInstance3D = piece(stepped, "StoneDeck")
+	var stepped_parapet: MeshInstance3D = piece(stepped, "StoneRoof")
+	check(stepped_deck != null and stepped_parapet != null, "stepped multi-storey stone roof builds deck and parapet")
+	if stepped_deck != null and stepped_parapet != null:
+		var deck_box: AABB = stepped_deck.mesh.get_aabb()
+		var expected_top: float = stepped.base + Grid.LEVEL_HEIGHT + MapRoof.STONE_DECK_HEIGHT
+		check(is_equal_approx(deck_box.end.y, expected_top),
+			"stepped stone deck follows upper cell's storey height (expected %.2f, got %.2f)" % [expected_top, deck_box.end.y])
+		check(is_equal_approx(stepped_parapet.mesh.get_aabb().end.y, stepped.base + Grid.LEVEL_HEIGHT + stepped.rise),
+			"stepped stone parapet follows upper cell's storey height: %s" % stepped_parapet.mesh.get_aabb())
+	stepped.free()
+
 	print("Roof dome smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
