@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Occupant walk-out completes briskly under 1 s and rapid in/out spam never duplicates the figure"}
+topic_plan: "self"
+fast_check: "tests/creature_entrances_smoke.gd, tests/room_chars_smoke.gd, tests/riding_smoke.gd, tests/spammed_moves_gait_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1280 — Occupant walk-out/walk-in is too slow and duplicates figure on rapid in/out
