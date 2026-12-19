@@ -12,6 +12,9 @@ verification: {"visual": "All three hobbit house rooms are clean instances"}
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Pre-13h-bake sprint (2026-12-19)"
 ---
 
 # MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.

@@ -10,6 +10,9 @@ verification: {"visual": "Props and dressing keep secret doorway ways clear rega
 topic_plan: "self"
 fast_check: "Focused MapProps/Discovery clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Pre-13h-bake sprint (2026-12-19)"
 ---
 
 # FIX.1284 — A room's props stand where an unfound secret door's way runs, and move away once it is found (3029 north / 1930 south: a barn in the doorway)

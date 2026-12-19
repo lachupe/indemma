@@ -10,6 +10,9 @@ verification: {"visual": "Hand side line mapedit1119-havens-rocky-crag (1619 E) 
 topic_plan: "self"
 fast_check: "Focused side_pieces hand-line rock fit test"
 deep_check: "quick_gate --landing + bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Pre-13h-bake sprint (2026-12-19)"
 ---
 
 # FIX.1228 — Hand side line 1619 E (mapedit1119-havens-rocky-crag): no rock kind of its family fits its band, held hand_unlaid

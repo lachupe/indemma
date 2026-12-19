@@ -10,6 +10,9 @@ verification: {"visual": "Kit gate at 96683 north / 96979 south has walls on bot
 topic_plan: "self"
 fast_check: "tests/test_never_a_lone_arch.py"
 deep_check: "quick_gate --landing + bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Pre-13h-bake sprint (2026-12-19)"
 ---
 
 # FIX.1256 — A kit gate on a way out with wall on one side only stands as a lone arch (96683 north / 96979 south)

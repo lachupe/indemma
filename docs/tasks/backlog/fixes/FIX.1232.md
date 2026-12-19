@@ -10,6 +10,9 @@ verification: {"visual": "Front stair at 14417 clears 14416 footing margin clean
 topic_plan: "self"
 fast_check: "Focused front-stair footing clearance test"
 deep_check: "quick_gate --landing + bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Pre-13h-bake sprint (2026-12-19)"
 ---
 
 # FIX.1232 — Room 14417: its front stair at a frame front stands within the footing margin of 14416's core
