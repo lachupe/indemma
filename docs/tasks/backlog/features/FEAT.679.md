@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "TestFrontend and TestMumeCore leave stat lines out with the key and send them whole without; the client box hides the reply"}
+topic_plan: "self"
+fast_check: "tests/transcript_filter_smoke.gd"
+deep_check: "ctest in indemma-libs"
 ---
 
 # FEAT.679 — MMapper.Terminal.Filter key stat: leave a typed stat reply out of a frontend's terminal (indemma-libs, for FEAT.491's Show stat)
