@@ -1273,6 +1273,79 @@ class Rules(unittest.TestCase):
         self.assertEqual((a.ceiling, a.unseen), (9.0, False))
         self.assertTrue(b.unseen)
 
+    def test_trail_beside_a_void_stays_open_the_whole_side(self):
+        a = room(1, 10, 10, owner="finished", chamber=False)
+        b = room(2, 11, 10, owner="finished", chamber=False)
+        v = R.Room("3", "Falling", "INDOORS", 9.5, 8.5, 2.0, 1.0, 0, 0.0, "", "built", False)
+        p = place([a, b], [("1", "2")])
+        p.rooms[v.id] = v
+        p.voids = [v]
+        p.stubs.append(("2", R.STEP["south"], "open", "3"))
+        f = StoreyField(p, 0)
+        xs = np.linspace(a.centre[0] - 2.0, b.centre[0] + 2.0, 41)
+        ys = np.linspace(v.centre[1] + v.half[1], a.centre[1], 17)
+        X, Y = np.meshgrid(xs, ys)
+        self.assertLess(float(f(X, Y).max()), 0.0)
+        north_y = np.full_like(xs, a.centre[1] + a.half[1] - 1.0)
+        self.assertGreater(float(f(xs, north_y).min()), 0.0)
+        parts = mesh.open_voids(mesh.build(f), p.open_over(0))
+        self.assertEqual(len(mesh.loose_edges(f, parts)), 0)
+        rows = zones.rows_of(f)
+        for k in ("1", "2"):
+            sx, sz = rows[k]["stand"]
+            self.assertLess(abs(sx), 6.0)
+            self.assertLess(abs(sz), 6.0)
+
+    def test_adjacent_voids_leave_no_rock_curtain_between_them(self):
+        trail = room(1, 9, 10, owner="finished", chamber=False)
+        v1 = R.Room("2", "Falling", "INDOORS", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False)
+        v2 = R.Room("3", "Falling", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 0.0, "", "built", False)
+        p = place([trail])
+        p.rooms[v1.id] = v1
+        p.rooms[v2.id] = v2
+        p.voids = [v1, v2]
+        f = StoreyField(p, 0)
+        seam_y = v1.centre[1] + v1.half[1]
+        xs = np.linspace(v1.centre[0] - v1.half[0] + 1.0, v1.centre[0] + v1.half[0] - 1.0, 15)
+        self.assertLess(float(f(xs, np.full_like(xs, seam_y)).max()), 0.0)
+        parts = mesh.open_voids(mesh.build(f), p.open_over(0))
+        for name in ("floor", "ceiling"):
+            if name in parts and len(parts[name][2]):
+                mid = parts[name][0][parts[name][2]].mean(axis=1)
+                px, py = mid[:, 0], -mid[:, 2]
+                on_seam = (px > v1.centre[0] - v1.half[0] + 0.1) & (px < v1.centre[0] + v1.half[0] - 0.1) & (np.abs(py - seam_y) < 1e-4)
+                self.assertFalse(on_seam.any())
+
+    def test_unrelated_void_above_does_not_open_a_lower_room(self):
+        low = R.Room("1", "Underwater", "UNDERWATER", 9.5, 9.5, 1.0, 1.0, -2, 0.0, "", "natural", False)
+        high_void = R.Room("2", "Cliff", "INDOORS", 9.5, 10.5, 1.0, 1.0, 0, 0.0, "", "built", False)
+        p = place([low])
+        p.rooms[high_void.id] = high_void
+        p.voids = [high_void]
+        f = StoreyField(p, -2)
+        self.assertGreater(float(f(np.array(low.centre[0]), np.array(low.centre[1] + low.half[1] - 1.0))), 0.0)
+        p.stubs.append(("1", R.STEP["north"], "open", "2"))
+        f_stub = StoreyField(p, -2)
+        self.assertLess(float(f_stub(np.array(low.centre[0]), np.array(low.centre[1] + low.half[1] - 1.0))), 0.0)
+
+    def test_parallel_ledges_at_different_rows_still_merge(self):
+        a1 = room(1, 10, 10, owner="finished", chamber=False)
+        a2 = room(2, 11, 10, owner="finished", chamber=False)
+        v1 = R.Room("3", "Falling", "INDOORS", 9.5, 8.5, 2.0, 1.0, 0, 0.0, "", "built", False)
+        b1 = room(4, 10, 13, owner="finished", chamber=False)
+        b2 = room(5, 11, 13, owner="finished", chamber=False)
+        v2 = R.Room("6", "Falling", "INDOORS", 9.5, 11.5, 2.0, 1.0, 0, 0.0, "", "built", False)
+        p = place([a1, a2, b1, b2], [("1", "2"), ("4", "5")])
+        p.rooms[v1.id] = v1
+        p.rooms[v2.id] = v2
+        p.voids = [v1, v2]
+        f = StoreyField(p, 0)
+        self.assertEqual(len(f.void_ledges), 2)
+        for r1, r2, v in ((a1, a2, v1), (b1, b2, v2)):
+            mid_x = (r1.centre[0] + r2.centre[0]) * 0.5
+            ys = np.linspace(v.centre[1] + v.half[1], r1.centre[1], 9)
+            self.assertLess(float(f(np.full_like(ys, mid_x), ys).max()), 0.0)
+
 
 class ShellFile(unittest.TestCase):
     """FIX.657: the shell file reads whole as the game reads it."""

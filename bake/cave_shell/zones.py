@@ -29,7 +29,8 @@ def floor_mask(f, r):
     piece = largest_piece(open_)
     if piece.sum() < LEAST:
         return None
-    j, i = np.unravel_index(int(np.argmax(np.where(piece, depth, -np.inf))), depth.shape)
+    margin = np.minimum(hx - np.abs(LX), hy - np.abs(LZ))
+    j, i = np.unravel_index(int(np.argmax(np.where(piece, np.minimum(depth, margin), -np.inf))), depth.shape)
     rows = ["".join("1" if cell else "0" for cell in line) for line in piece]
     return rows, (float(ax[i]), float(az[j]))
 
