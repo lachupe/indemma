@@ -1,7 +1,7 @@
 ---
 id: "FIX.1240"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused dome/vault ceiling mesh & UV smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "36bd3100170c 2026-12-19"
+stage: "shots"
 branch: "fix/1240-dome-bar-and-uv-1219@36bd3100170cdba0982ee506670d59937f3185c6"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T05:31:30Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Domed/vaulted ceilings have no splitting middle bar and dome textures use proper dome UV mapping (119746, 103161, 37253) \u00b7 capture --queue"
 ---
 
 # FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)
