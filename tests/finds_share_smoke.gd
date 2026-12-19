@@ -75,6 +75,7 @@ func run() -> void:
 		"another reason is said: %s" % share.said[-1])
 
 	share.batch = share.outbox()
+	share.batch_requests.assign([first, second])
 	share.took_records(200, {"accepted": [first], "duplicate": [], "rejected": [{"id": second, "reason": "too many links"}]})
 	check(share.outbox().is_empty(), "taken and refused records leave the outbox")
 	check(share.said[-1] == "the Indemma project answers again: 1 map request(s) sent.",
