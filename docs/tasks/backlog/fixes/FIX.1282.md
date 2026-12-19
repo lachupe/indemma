@@ -10,6 +10,9 @@ verification: {"test": "Opaque palette shaders declare zero instance uniforms so
 topic_plan: "self"
 fast_check: "tests/storey_rendering_smoke.gd + tests/shell_open_smoke.gd"
 deep_check: "quick_gate --landing"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "P0 regression from FIX.1247 caught during laptop capture"
 ---
 
 # FIX.1282 — instance uniform cut_y in palette.gdshaderinc overflows Godot instance uniform buffer on cached rooms (FIX.1247 regression)
