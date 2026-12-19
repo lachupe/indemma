@@ -95,21 +95,18 @@ static func shape(kind: String, size: Vector3, apex: float) -> Mesh:
 	return box
 
 
-static var pictures: Dictionary[String, Texture2D] = {}
-
-
 static func picture_texture(name: String) -> Texture2D:
-	if pictures.has(name):
-		return pictures[name]
 	var path: String = PICTURE_DIR % name
-	var texture: Texture2D = null
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
 	if FileAccess.file_exists(path):
 		var image: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
 		if image != null and not image.is_empty():
 			image.generate_mipmaps()
-			texture = ImageTexture.create_from_image(image)
-	pictures[name] = texture
-	return texture
+			var made := ImageTexture.create_from_image(image)
+			made.resource_path = path
+			return made
+	return null
 
 
 static func hang_picture(panel: MeshInstance3D, p: Dictionary) -> void:
@@ -124,8 +121,7 @@ static func hang_picture(panel: MeshInstance3D, p: Dictionary) -> void:
 	var face := MeshInstance3D.new()
 	face.name = PICTURE_NODE
 	face.mesh = quad
-	var paint := StandardMaterial3D.new()
-	paint.albedo_texture = texture
+	var paint: StandardMaterial3D = MaterialLibrary.textured("house_lab_picture:" + name, texture)
 	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	face.material_override = paint
 	face.position = Vector3(0.0, 0.0, facing * (size.z / 2.0 + PICTURE_LIFT))

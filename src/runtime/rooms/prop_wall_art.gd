@@ -719,17 +719,11 @@ static func art_choices(spec: Dictionary, art: Dictionary, room: MapRoomView, ca
 	return result
 
 static func picture_aspect(piece: String) -> float:
-	if picture_aspects.has(piece):
-		return float(picture_aspects[piece])
 	var path: String = str(NatureKit.entry_of(piece).get("path", ""))
-	var aspect: float = 0.0
 	if path.ends_with(".tscn") and ResourceLoader.exists(path.trim_suffix(".tscn") + ".jpg"):
-		var texture := load(path.trim_suffix(".tscn") + ".jpg") as Texture2D
-		aspect = texture.get_width() / maxf(texture.get_height(), 1.0) if texture != null else 0.0
-	picture_aspects[piece] = aspect
-	return aspect
-
-static var picture_aspects: Dictionary = {}
+		var texture := KitLoad.loaded(path.trim_suffix(".tscn") + ".jpg") as Texture2D
+		return texture.get_width() / maxf(texture.get_height(), 1.0) if texture != null else 0.0
+	return 0.0
 
 ## Lays a picture panel in its place (art_places()): the picture once, at its own shape, as large as fits from `foot` to `top` and `width` along
 ## (the room's own units, `drawn` to a metre along the wall), centred in it; never repeated, never stretched. Returns the place it then takes, {} for

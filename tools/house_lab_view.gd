@@ -133,8 +133,8 @@ func murals(doc: Dictionary, file: String) -> void:
 		stage.add_child(camera)
 		var away: float = maxf(MURAL_NEAREST, maxf(size.x, size.y * 16.0 / 9.0) * MURAL_ROOM / (2.0 * tan(deg_to_rad(MURAL_FOV / 2.0))))
 		var floor_y: float = at.y - size.y / 2.0 - MURAL_FOOT
-		camera.position = at + front * away
-		camera.position.y = floor_y + EYE
+		var cam_at: Vector3 = at + front * away
+		camera.position = Vector3(cam_at.x, floor_y + EYE, cam_at.z)
 		camera.look_at(at, Vector3.UP)
 		camera.current = true
 		for _frame: int in range(8):
