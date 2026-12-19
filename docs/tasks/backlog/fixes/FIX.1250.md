@@ -10,6 +10,9 @@ verification: {"visual": "West side of End of the Path (8344) renders stably wit
 topic_plan: "self"
 fast_check: "Focused coplanar/z-fight side-piece rule test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
