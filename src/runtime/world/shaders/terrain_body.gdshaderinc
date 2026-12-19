@@ -616,6 +616,17 @@ vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
 	}
 	return bed;
 }
+vec3 rock_floor(vec2 p, vec3 ground, float pixel) {
+	float broad = road_fbm(p * 0.45 + vec2(4.1, 9.3), pixel * 0.45);
+	float grain = road_fbm(p * 2.4 + vec2(11.7, 2.9), pixel * 2.4);
+	float fine = road_fbm(p * 7.5 + vec2(1.3, 6.4), pixel * 7.5);
+	vec2 warp = vec2(road_noise(p * 0.65 + vec2(2.1, 7.3)), road_noise(p * 0.65 + vec2(9.4, 3.8))) * 0.35;
+	float seam_a = abs(road_noise((p + warp) * 1.15) - 0.5);
+	float seam_b = abs(road_noise((p - warp) * 1.9 + vec2(13.1, 5.7)) - 0.5);
+	float crack = (1.0 - smoothstep(0.012, 0.045 + pixel * 0.6, min(seam_a, seam_b))) * (1.0 - smoothstep(0.08, 0.28, pixel));
+	vec3 rock = ground * (0.84 + broad * 0.22 + (grain - 0.5) * 0.24 + (fine - 0.5) * 0.14);
+	return mix(rock, rock * 0.62, crack * 0.65);
+}
 const vec3 BED_SILT = vec3(0.285, 0.27, 0.21);
 const vec3 BED_WET = vec3(0.78, 0.8, 0.8);
 const float BED_TINT = 0.35;
@@ -641,7 +652,7 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 		stones_out.xy *= 0.8 * 0.6;
 		return mix(marble_ground, marble, 0.6);
 	} else if (floor_kind == 7) {
-		return ground * (0.91 + noise(p * 2.0) * 0.18);
+		return rock_floor(p, ground, pixel);
 	} else if (floor_kind == 8) {
 		return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
 	} else if (floor_kind == 9) {
@@ -1450,6 +1461,7 @@ uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_
 uniform vec4 earth_sample;
 uniform vec4 gravel_sample;
 uniform vec4 stone_sample;
+uniform vec4 rock_sample;
 
 void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float amount, inout vec3 colour, inout vec2 detail) {
 	if (amount > 0.001) {
@@ -2125,6 +2137,8 @@ void fragment() {
 		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
 		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
 		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
+		float rock_weight = terrain_type == 3 && culture_floor == 0 && floor_kind == 7 ? grain_share * 0.92 : 0.0;
+		floor_picture(p, grain_dx, grain_dy, rock_sample, 2.4, rock_weight, albedo, floor_slope);
 	}
 #endif
 	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {

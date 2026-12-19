@@ -47,7 +47,7 @@ func check_floor_maps() -> void:
 	for key: String in maps:
 		check(street.get_shader_parameter(key) == maps[key], "the floor shares the world's %s" % key)
 		check(river.get_shader_parameter(key) == null, "water omits the floor's %s" % key)
-	for key: String in ["earth_sample", "gravel_sample", "stone_sample"]:
+	for key: String in ["earth_sample", "gravel_sample", "stone_sample", "rock_sample"]:
 		var profile: Vector4 = street.get_shader_parameter(key)
 		var layer: int = int(profile.w)
 		check(layer >= 0 and layer < CoverCodecs.LAYER_COUNT and minf(profile.x, minf(profile.y, profile.z)) > 0.0,
