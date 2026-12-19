@@ -1,7 +1,7 @@
 ---
 id: "FIX.1250"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused coplanar/z-fight side-piece rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "c6bf362d3b42 2026-12-19"
+stage: "shots"
 branch: "fix/1250-end-of-path-flicker-1219@c6bf362d3b4209926fc3463653111e3e00600472"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:38:09Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 West side of End of the Path (8344) renders stably without z-fighting or flickering \u00b7 capture --queue"
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
