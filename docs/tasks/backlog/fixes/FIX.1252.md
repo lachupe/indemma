@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused climb shaft rim material smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1252-climb-shaft-rim-material-1219@5ee3da7fac7ab619e2bbe43f32fdcd8923a12409"
-stage_note: "NEEDS BAKE (3, 3l, 3r, 6e, 6w, 8, 8s); review r2 PASS, quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T08:50:29Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1252 — A climb's shaft rim is always drawn as rough rock: the dressed white stone well at 2713 (up to 2712 A Water Well) shows a rock face
