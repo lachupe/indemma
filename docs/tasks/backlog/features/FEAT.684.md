@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A window dragged and resized in the HUD stands where left after its settings are read back", "live": "The user moves and resizes windows in play; after a restart they stand where left"}
+topic_plan: "self"
+fast_check: "tests/window_move_resize_smoke.gd: move, resize, least size, reopen, settings round trip"
+deep_check: "Room Details and Field Intel smokes on the shared frame"
 ---
 
 # FEAT.684 — Game windows move, resize and keep their place between starts
