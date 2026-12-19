@@ -91,11 +91,30 @@ and leader lines, quick_gate; the user's live look with a real group.
 
 Display of the group (who shows how) is the group manager window, FEAT.492 (the user, 2026-12-03).
 
+## Built 2026-12-19 (first slice, branch claude/feat-482-42-group-59cef5)
+
+- No MMapper change: `MMapper.Char.Followers` already carries `players` ("X starts following you." / "X now follows
+  you."). GroupAsks gives a player newly in `players`, not grouped, the same "group" button beside the figure as a
+  raised hand; it goes when they stop following, join, are clicked, or after 90 s. Only the click sends `group <Name>`.
+- Group menu (GroupState.group_offers(), GroupFrames): a player member's frame offers Remove from group
+  (`group <word> remove`, which MUME takes in and out of the room, so `group <word>`'s add/remove toggle is never
+  relied on) and Make leader (`group <word> transfer`); the player's own frame offers Leave group (`group me`) and
+  Disband group (`group <own word>`, a confirmation first). Shown only while another player is in the group.
+  Each sends once and waits five seconds or until the group's members or leader change (entry disabled meanwhile).
+- Leader rule (decided here, worker): leader entries show while the player leads or nobody is known to lead; they
+  hide when someone else is known to (MMapper's follow `leader`, GMCP's flag). Leave hides while the player leads.
+  Never from the list's order. MUME refuses a command the player may not give, as with the raised-hand button
+  (Fable 2026-11-12).
+- Split off: FEAT.681, the leader from MUME's group sentences ("You are now a member of X's group.", the transfer
+  lines), an MMapper reader; it fixes follow chains and transfers.
+- Facts: new rows group.leader (GroupState.leader_id) and group.commands (GroupState.group_offers).
+- Tests: tests/group_manage_smoke.gd (new), group_asks_smoke (follow button), follow_protect_smoke (menu labels).
+
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: check whether MMapper.Char.Followers already reports "starts following you"; then the MMapper reader
-Blockers / unverified: the exact wording of MUME's leave/disband/remove answers today (not in the logs)
+Updated: 2026-12-19 CET
+Commit: branch claude/feat-482-42-group-59cef5
+Implemented: follow button, Remove / Make leader / Leave / Disband entries
+Validation: group_asks_smoke and follow_protect_smoke passed on the test machine; group_manage_smoke see the gate
+Next action: coordinator lands; then the user's live look with a real group
+Blockers / unverified: the look in play; MUME's exact answers to remove, leave and disband (not in the logs)
