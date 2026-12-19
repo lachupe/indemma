@@ -68,7 +68,7 @@ class Verification(unittest.TestCase):
         outside = self.root / "plan.md"
         outside.write_text(self.topic.read_text())
         self.plan({"test": "the step runs once"})
-        task_index.set_field(self.root, self.get(), "topic_plan", "docs/../plan.md")
+        task_index.set_field(self.root, self.get(), "topic_plan", str(Path("docs") / ".." / "plan.md"))
         with self.assertRaises(ValueError):
             routes.requirements(self.root, self.get(), (self.root / self.get()["path"]).read_text())
 
