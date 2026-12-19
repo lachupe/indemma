@@ -35,6 +35,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	way_pick_parity()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -233,6 +234,34 @@ func stair_model_checks() -> void:
 			check(high.y > 0.3 if up else high.y < -0.3, "and %s to the back: its high end at %s" % ["rises" if up else "falls", str(high)])
 			flight.free()
 		node.free()
+
+func way_pick_parity() -> void:
+	var fixture: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/way_pick.json")))
+	var probe: Dictionary = TypedRead.dict_of(fixture.get("probe", {}))
+	var rows: Array = TypedRead.arr(fixture, "rows")
+	check(not rows.is_empty(), "the way pick mirror's rows are read")
+	var wrong: Array[String] = []
+	for each: Variant in rows:
+		var row: Dictionary = TypedRead.dict_of(each)
+		var way: Dictionary = TypedRead.dict_of(row.get("way", {}))
+		var picked: Array[String] = []
+		for kind: Variant in TypedRead.arr(probe, "kinds"):
+			if may_pick(way, str(kind), probe):
+				picked.append(str(kind))
+		var want: Array[String] = []
+		want.assign(TypedRead.arr(row, "picked"))
+		if picked != want:
+			wrong.append("%s: %s, not %s" % [row.get("name", ""), picked, want])
+	check(wrong.is_empty(), "The game's way pickers may return the mirror's %d rows for the kinds tools/asset_list.py picked_by() says: %s" % [rows.size(), wrong])
+
+func may_pick(way: Dictionary, kind: String, probe: Dictionary) -> bool:
+	for material: Variant in TypedRead.arr(probe, "materials"):
+		for terrain: Variant in TypedRead.arr(probe, "terrains"):
+			for climb: Variant in TypedRead.arr(probe, "climbs"):
+				if NatureKit.way_serves(way, kind, str(material)) and RoomWaysBuilder.way_allowed(way, str(terrain), false) \
+						and RoomWaysBuilder.climb_fits(way, kind, float(climb), Vector2.ONE):
+					return true
+	return false
 
 func towards(node: MeshInstance3D, box: AABB, low: bool, reach: float) -> Vector2:
 	var sum := Vector2.ZERO
