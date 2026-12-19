@@ -89,6 +89,10 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		earthen = true
 		refresh_extent()
 		return
+	if HouseKitCrown.build_portal(self, str(space)):
+		refresh_extent()
+		attach_inhabited_porch(kind, record)
+		return
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
 		refresh_extent()
@@ -190,7 +194,11 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 		if title.contains(bad) or lower_model.contains(bad):
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
-	PropLights.attach_porch(self, Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35))
+	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
+	if has_meta(HouseKitCrown.DOOR_FOOT_META):
+		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
+		porch_at = Vector3(door_foot.x, extent.position.y + y, door_foot.z - 0.35)
+	PropLights.attach_porch(self, porch_at)
 	if not model_path.is_empty():
 		ModelWindows.attach(self, model_path, model_seat, record)
 

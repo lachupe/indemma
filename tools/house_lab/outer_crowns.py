@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from tools.house_lab import parts as P
+from tools.house_lab import plan
+from tools.house_lab.plan import Face, Look, Opening, Shared, room
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
+
+CROWN_PARTS = frozenset((
+    "chimney", "chimney_cap", "chimney_pot", "gable_beam", "gable_post",
+    "bargeboard", "dormer_wall", "dormer_roof", "thatch_eave",
+))
+EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
+PLINTH_TOP = 0.25
+PLINTH_DEPTH = 5.60
+
+q = P.q
+
+
+def _khuzur_fixture() -> plan.Fixture:
+    rooms = (
+        room("k-west", 0, 0, 8, 10, decorative=True),
+        room("k-east", 8, 0, 16, 10, decorative=True),
+    )
+    shared = (Shared("k-west", "k-east", "open", source="the walls torn down: one hall"),)
+    openings = (
+        Opening("k-west", "north", q(4), "door", q(4), "way:camp"),
+        Opening("k-east", "north", q(12), "window", q(4), "win:north-e"),
+        Opening("k-west", "south", q(4), "window", q(4), "win:south-w"),
+        Opening("k-east", "south", q(12), "window", q(4), "win:south-e"),
+        Opening("k-east", "east", q(5), "window", q(4), "win:east"),
+    )
+    return plan.Fixture(
+        "khuzur",
+        "Khuzur Huge Wooden Building (15120+15121): rough dark-timber 2-room hall",
+        (),
+        rooms,
+        shared,
+        openings,
+        (q(16), q(10)),
+        "x",
+        roof_ends="gable",
+        chimney=(q(12), q(5)),
+        look=Look(pitch=46.0, covering="shingle"),
+        face=Face(pattern="posts", infill="plank", paint="dark_brown", windows="plain"),
+        old=True,
+    )
+
+
+def _compact(p: dict, ox: float, oz: float) -> dict:
+    o = p["origin"]
+    mat = p.get("material", "")
+    if p["part"] == "mid_rail" and mat == "plaster":
+        mat = "timber"
+    out = {
+        "key": p["key"],
+        "part": p["part"],
+        "shape": p["shape"],
+        "role": p["role"],
+        "layer": p["layer"],
+        "origin": [round(float(o[0]) - ox, 4), round(float(o[1]), 4), round(float(o[2]) - oz, 4)],
+        "size": [round(float(v), 4) for v in p["size"]],
+        "yaw": round(float(p["yaw"]), 2),
+        "pitch": round(float(p["pitch"]), 2),
+        "material": mat,
+    }
+    if p.get("roll"):
+        out["roll"] = round(float(p["roll"]), 2)
+    if p.get("colour"):
+        out["colour"] = p["colour"]
+    if p.get("apex") is not None and p.get("apex") != 0.5:
+        out["apex"] = round(float(p["apex"]), 4)
+    if p.get("shape") == "hull":
+        out["points"] = [[round(float(v[0]), 4), round(float(v[1]), 4), round(float(v[2]), 4)] for v in p["points"]]
+        out["faces"] = p["faces"]
+    return out
+
+
+def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
+    if p["layer"] in ("floor", "ceiling", "roof") or p["role"] not in EXTERIOR_ROLES:
+        return False
+    if p["part"] == "backing":
+        return False
+    key = str(p.get("key", ""))
+    if "/interior" in key or "partition" in key:
+        return False
+    ox, oz = float(p["origin"][0]), float(p["origin"][2])
+    return ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
+
+
+def _extract_outer(fixture: plan.Fixture, member_rooms: list[str], door_xz: tuple[float, float]) -> dict:
+    doc = plan.build(fixture, 0)
+    if doc["diagnostics"]:
+        raise RuntimeError(f"fixture {fixture.key} diagnostics: {doc['diagnostics']}")
+    w, d = float(fixture.size[0]), float(fixture.size[1])
+    ox, oz = w * 0.5, d * 0.5
+    door_prefixes = {
+        str(p["key"]).rsplit("/", 1)[0]
+        for p in doc["placements"]
+        if p["part"] == "door" and "/" in str(p["key"])
+    }
+    plinth_h = round(PLINTH_TOP + PLINTH_DEPTH, 4)
+    plinth_y = round(PLINTH_TOP - plinth_h * 0.5, 4)
+    kept = []
+    for p in doc["placements"]:
+        if p["role"] in ("reserve", "clear", "interior", "furnishing", "anchor"):
+            continue
+        is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
+        st = int(p.get("storey", 0))
+        if not (is_roof or st >= 1 or _is_ground_exterior(p, w, d)):
+            continue
+        cp = _compact(p, ox, oz)
+        key_prefix = str(p["key"]).rsplit("/", 1)[0] if "/" in str(p["key"]) else ""
+        if p["part"] == "blind_glass" and key_prefix in door_prefixes:
+            cp["part"] = "door_leaf"
+            cp["material"] = "oak"
+            cp["colour"] = "3b2a1e"
+            cp["size"] = [cp["size"][0], cp["size"][1], 0.16]
+            kept.append(cp)
+            kept.append({
+                "key": cp["key"] + "/plinth",
+                "part": "plinth",
+                "shape": "box",
+                "role": "exterior",
+                "layer": "wall",
+                "origin": [cp["origin"][0], plinth_y, round(cp["origin"][2] - 0.15, 4)],
+                "size": [round(cp["size"][0] + 0.6, 4), plinth_h, 0.72],
+                "yaw": cp["yaw"],
+                "pitch": 0.0,
+                "material": "rubble",
+            })
+            continue
+        kept.append(cp)
+        if p["part"] in ("wall", "wall_half") and not is_roof and st == 0:
+            kept.append({
+                "key": cp["key"] + "/plinth",
+                "part": "plinth",
+                "shape": "box",
+                "role": "exterior",
+                "layer": "wall",
+                "origin": [cp["origin"][0], plinth_y, cp["origin"][2]],
+                "size": [cp["size"][0], plinth_h, round(cp["size"][2] + 0.12, 4)],
+                "yaw": cp["yaw"],
+                "pitch": 0.0,
+                "material": "rubble",
+            })
+    return {
+        "key": fixture.key,
+        "family": fixture.family,
+        "old": bool(fixture.old),
+        "rooms": member_rooms,
+        "door_foot": [round(door_xz[0] - ox, 4), 0.0, round(door_xz[1] - oz, 4)],
+        "placements": kept,
+    }
+
+
+def build_outer_crowns() -> dict:
+    spaces = {
+        "space:house-15120": _extract_outer(_khuzur_fixture(), ["15120", "15121"], (4.0, 0.0)),
+    }
+    return {"schema": "house-kit-outer-1", "spaces": spaces}
+
+
+def main() -> None:
+    doc = build_outer_crowns()
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+    total_pieces = sum(len(v["placements"]) for v in doc["spaces"].values())
+    print(f"wrote {OUT_PATH}: {len(doc['spaces'])} outer house-kit buildings, {total_pieces} pieces")
+
+
+if __name__ == "__main__":
+    main()

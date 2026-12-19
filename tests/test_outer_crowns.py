@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+import json
+import os
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTER_PATH = os.path.join(ROOT, "data", "house_kit", "outer_crowns.json")
+
+
+class OuterCrownsTest(unittest.TestCase):
+    def test_khuzur_outer_crown_valid(self) -> None:
+        with open(OUTER_PATH, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        self.assertEqual(doc.get("schema"), "house-kit-outer-1")
+        spaces = doc.get("spaces") or {}
+        self.assertIn("space:house-15120", spaces)
+        khuzur = spaces["space:house-15120"]
+        self.assertEqual(khuzur.get("rooms"), ["15120", "15121"])
+        self.assertTrue(khuzur.get("old"))
+        door_foot = khuzur.get("door_foot")
+        self.assertIsInstance(door_foot, list)
+        self.assertEqual(len(door_foot), 3)
+        self.assertAlmostEqual(door_foot[1], 0.0, places=4)
+        self.assertLess(door_foot[2], 0.0)
+        placements = khuzur.get("placements") or []
+        self.assertGreater(len(placements), 100)
+        plinths = [p for p in placements if p.get("part") == "plinth"]
+        glass = [p for p in placements if p.get("part") == "blind_glass"]
+        doors = [p for p in placements if p.get("part") == "door_leaf"]
+        self.assertGreaterEqual(len(plinths), 8)
+        self.assertGreaterEqual(len(glass), 4)
+        self.assertEqual(len(doors), 1)
+        for p in plinths:
+            self.assertLess(p["origin"][1] - p["size"][1] * 0.5, -4.0)
+        for p in placements:
+            self.assertIn("origin", p)
+            self.assertIn("size", p)
+            self.assertIn("shape", p)
+            if p["shape"] == "hull":
+                self.assertIn("points", p)
+                self.assertIn("faces", p)
+
+
+if __name__ == "__main__":
+    unittest.main()

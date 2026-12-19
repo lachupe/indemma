@@ -27,6 +27,7 @@ func run() -> void:
 	follows_rule(DistanceDial.with("classes", {"tree": {"size_far": 0.5}, "structure": {"follows": "tree"}}))
 	door_rule()
 	await follow_rule()
+	await khuzur_portal_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -115,7 +116,43 @@ func follow_rule() -> void:
 	house.queue_free()
 	tower.queue_free()
 
-## A space root entered from room `outside`, its icon at `at`.
+func khuzur_portal_rule() -> void:
+	var dial: Dictionary = DistanceDial.numbers()
+	var khuzur := made_root("15104", Vector3(40.0, 2.0, -30.0))
+	khuzur.space = &"space:house-15120"
+	var built: bool = HouseKitCrown.build_portal(khuzur.icon, "space:house-15120")
+	check(built, "HouseKitCrown.build_portal builds space:house-15120")
+	check(khuzur.icon.pieces.size() >= 3, "Khuzur portal has batched wall/timber/roof pieces")
+	var panes := khuzur.icon.get_node_or_null("HouseKitWindowPanes") as MultiMeshInstance3D
+	check(panes != null and panes.multimesh != null and panes.multimesh.instance_count >= 4, "Khuzur portal has batched HouseKitWindowPanes")
+	var plinth := khuzur.icon.get_node_or_null(Placement.FOOT) as MeshInstance3D
+	check(plinth != null and Placement.is_foot(plinth), "Khuzur portal has a deep plinth labelled Foot")
+	var box: AABB = ModelFooting.bounds(khuzur.icon)
+	check(box.position.y >= -0.05 and box.size.x > 10.0 and box.size.y > 6.0, "Khuzur bounds exclude deep plinth and start at floor y=0")
+	check(khuzur.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "Khuzur portal carries DOOR_FOOT_META")
+	var door_local: Vector3 = khuzur.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+	var front: Dictionary = {"width": 10.39, "depth": 8.69}
+	var stood: Transform3D = BuildingFront.placed_of(box, Vector3(40.0, 2.0, -30.0), Vector3.BACK, front)
+	khuzur.icon.transform = stood
+	khuzur.icon.set_meta(BuildingFront.STRUCTURE_META, [stood, door_local, 1.0, box])
+	await process_frame
+	var door_world_near: Vector3 = khuzur.icon.global_transform * door_local
+	var base_scale: float = stood.basis.get_scale().x
+	var roots: Array = [khuzur]
+	var focus: Vector3 = door_world_near + Vector3(0.0, 0.0, -2.0)
+	for zoom: float in [0.0, 0.5, 1.0, 0.0]:
+		BuildingFront.hold_structures(roots, dial, focus, zoom)
+		var expected_factor: float = DistanceDial.structure_at(dial, zoom)
+		var expected_scale: float = base_scale * expected_factor
+		var cur_scale: float = khuzur.icon.transform.basis.get_scale().x
+		check(is_equal_approx(cur_scale, expected_scale), "Khuzur scales to %.3f at zoom %.1f" % [expected_factor, zoom])
+		var door_world: Vector3 = khuzur.icon.global_transform * door_local
+		check(door_world.is_equal_approx(door_world_near), "Khuzur door foot stays pinned at zoom %.1f" % zoom)
+		check(panes.global_transform.is_equal_approx(khuzur.icon.global_transform), "HouseKitWindowPanes stays locked to Khuzur transform at zoom %.1f" % zoom)
+		check(plinth.global_transform.is_equal_approx(khuzur.icon.global_transform), "Khuzur plinth stays locked to Khuzur transform at zoom %.1f" % zoom)
+	check(khuzur.icon.transform.is_equal_approx(stood), "Khuzur restores to exact 1.0 near transform")
+	khuzur.queue_free()
+
 func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 	var made := LocalSpaceRoot.new()
 	made.entry = {"room": outside, "dir": "north"}

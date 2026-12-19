@@ -2,7 +2,9 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
+const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
+const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const ALBEDO_ATLAS: TextureLayered = preload("res://assets/house_materials/house_albedo_height.webp")
@@ -59,6 +61,21 @@ static func _room_groups() -> Dictionary:
 		var d: Dictionary = table
 		return d
 	return {}
+
+
+static func _outer_spaces() -> Dictionary:
+	var raw: Variant = JsonFile.fixed(OUTER_PATH)
+	if raw is Dictionary:
+		var root: Dictionary = raw
+		var table: Variant = root.get("spaces")
+		if table is Dictionary:
+			var d: Dictionary = table
+			return d
+	return {}
+
+
+static func has_space(space_id: String) -> bool:
+	return _outer_spaces().has(space_id)
 
 
 static func _spec_doc() -> Dictionary:
@@ -436,4 +453,116 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 			map_roof.window_panes = panes
 	if map_roof != null:
 		map_roof.extent = bounds
+	return true
+
+
+static func _append_portal_crown(src: Dictionary, body_builders: Dictionary[String, SurfaceTool],
+		foot_builders: Dictionary[String, SurfaceTool], key_mats: Dictionary[String, Material],
+		pane_xforms: Array[Transform3D], pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
+	var placements_v: Variant = src.get("placements")
+	if not placements_v is Array:
+		return
+	var placements: Array = placements_v
+	for item: Variant in placements:
+		if not item is Dictionary:
+			continue
+		var p: Dictionary = item
+		var sz: Vector3 = _as_vec3(p.get("size"))
+		var kind: String = str(p.get("shape", "box"))
+		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
+			continue
+		var part: String = str(p.get("part", ""))
+		var rot := Vector3(
+			deg_to_rad(_as_float(p.get("pitch", 0.0))),
+			deg_to_rad(_as_float(p.get("yaw", 0.0))),
+			deg_to_rad(_as_float(p.get("roll", 0.0))),
+		)
+		var pos: Vector3 = _as_vec3(p.get("origin"))
+		var mat_name: String = str(p.get("material", "plaster"))
+		if part == "mid_rail" and mat_name == "plaster":
+			mat_name = "timber"
+		if part == "window_pane" or part == "blind_glass" or mat_name == "glass":
+			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
+			var basis := Basis.from_euler(rot) * Basis.from_scale(scale_v)
+			pane_xforms.append(Transform3D(basis, pos))
+			pane_data.append(Color(1.0, rng.randf(), 0.0, 0.0))
+			continue
+		var colour: String = str(p.get("colour", ""))
+		var mkey: String = mat_name + "|" + colour
+		var bucket: Dictionary[String, SurfaceTool] = foot_builders if part == "plinth" else body_builders
+		var tool: SurfaceTool
+		if bucket.has(mkey):
+			tool = bucket[mkey]
+		else:
+			tool = SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			bucket[mkey] = tool
+		if not key_mats.has(mkey):
+			key_mats[mkey] = material_for(mat_name, colour)
+		var xform := Transform3D(Basis.from_euler(rot), pos)
+		if kind == "box":
+			_append_box(tool, sz, xform)
+		elif kind == "hull":
+			_append_hull(tool, p.get("points"), p.get("faces"), xform)
+		else:
+			_append_primitive(tool, _primitive_mesh(p, sz), xform)
+
+
+static func build_portal(icon: PortalIcon, space_id: String) -> bool:
+	var spaces: Dictionary = _outer_spaces()
+	if not spaces.has(space_id):
+		return false
+	var src_v: Variant = spaces.get(space_id)
+	if not src_v is Dictionary:
+		return false
+	var src: Dictionary = src_v
+	var body_builders: Dictionary[String, SurfaceTool] = {}
+	var foot_builders: Dictionary[String, SurfaceTool] = {}
+	var key_mats: Dictionary[String, Material] = {}
+	var pane_xforms: Array[Transform3D] = []
+	var pane_data: Array[Color] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (space_id + "|kitwin").hash()
+	_append_portal_crown(src, body_builders, foot_builders, key_mats, pane_xforms, pane_data, rng)
+	if body_builders.is_empty():
+		return false
+	var is_old: bool = src.get("old", false) == true
+	for mkey: String in body_builders.keys():
+		var mesh: ArrayMesh = body_builders[mkey].commit()
+		if mesh.get_surface_count() == 0:
+			continue
+		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, key_mats[mkey], "HouseKit")
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if is_old:
+			node.set_instance_shader_parameter("house_age", 0.55)
+	for mkey: String in foot_builders.keys():
+		var mesh: ArrayMesh = foot_builders[mkey].commit()
+		if mesh.get_surface_count() == 0:
+			continue
+		var plinth := MeshInstance3D.new()
+		plinth.name = Placement.FOOT
+		plinth.mesh = mesh
+		plinth.material_override = key_mats[mkey]
+		plinth.set_meta("opaque_material", key_mats[mkey])
+		plinth.set_meta("label", Placement.FOOT)
+		plinth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if is_old:
+			plinth.set_instance_shader_parameter("house_age", 0.55)
+		icon.add_child(plinth)
+	if not pane_xforms.is_empty():
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.use_custom_data = true
+		batch.mesh = _pane_mesh()
+		batch.instance_count = pane_xforms.size()
+		for i: int in range(pane_xforms.size()):
+			batch.set_instance_transform(i, pane_xforms[i])
+			batch.set_instance_custom_data(i, pane_data[i])
+		var panes := MultiMeshInstance3D.new()
+		panes.name = "HouseKitWindowPanes"
+		panes.multimesh = batch
+		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		icon.add_child(panes)
+	if src.has("door_foot"):
+		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
 	return true
