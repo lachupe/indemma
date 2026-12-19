@@ -14,6 +14,10 @@ topic_plan: "self"
 fast_check: "Focused round-stairwell down-opening smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
+stage: "gate"
+branch: "fix/1464-round-stairwell-down-opening-1219"
+stage_note: "quick_gate --landing PASS, fresh review R2 PASS; queued for next bake"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T22:54:03Z"}
 ---
 
 # MAPEDIT.1464 — Can we make this exit down round, if it leads into the round stairwell?
