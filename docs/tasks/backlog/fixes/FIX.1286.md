@@ -27,8 +27,7 @@ Fact and owner: `tools/land_package.sh`.
 
 ## Validation
 
-- `python3 -m unittest tests.test_land_package`
-- `tools/quick_gate.sh --landing` (tools-only / Python proof, no bake).
+- `tests/test_land_package.py` (test-only proof, no bake).
 
 ## Decisions and evidence
 
