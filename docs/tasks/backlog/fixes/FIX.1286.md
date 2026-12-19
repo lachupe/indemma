@@ -10,6 +10,10 @@ verification: {"test": "tests/test_land_package.py passes (12 tests) covering or
 topic_plan: "self"
 fast_check: "tests/test_land_package.py"
 deep_check: "none (tools-only script fix covered by disposable-repo integration tests in tests/test_land_package.py)"
+implementers: ["agy-ea3b"]
+stage: "gate"
+branch: "fix/1286-land-package-no-silent-drop-1219"
+assignment: {"session": "agy-ea3b", "machine": "archalpha", "started": "2026-12-19T15:59:36Z"}
 ---
 
 # FIX.1286 — land_package.sh: normalize origin/ prefix and refuse to continue when a requested resume branch or nonexistent branch fails to merge
