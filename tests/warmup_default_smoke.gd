@@ -66,6 +66,16 @@ func modes() -> void:
 	check(warmup.modes_default() and warmup.hold == ShaderWarmup.Hold.BLIND and warmup.pass_mode == ShaderWarmup.Pass.BACKGROUND
 		and warmup.graphics_extra().is_empty(), "a warm-up made with no flag has the defaults and adds nothing to the log's line")
 	check(warmup.flags() == "warm-up=default hold=blind pass=background", "its modes in words: %s" % warmup.flags())
+	GraphicsSettings.hold(GraphicsSettings.WARM_KEY, "off")
+	check(warmup.flags() == "warm-up=off hold=blind pass=background", "flags reflects live warm_up=off: %s" % warmup.flags())
+	check(ShaderWarmup.skip_line("") == "Shader warm-up: skipped (warm-up=off).", "skip line names warm-up=off: %s" % ShaderWarmup.skip_line(""))
+	warmup.forced = "on"
+	check(warmup.flags() == "warm-up=on hold=blind pass=background", "CLI forced overrides live warm_up: %s" % warmup.flags())
+	warmup.forced = ""
+	GraphicsSettings.hold(GraphicsSettings.WARM_KEY, "on")
+	check(warmup.flags() == "warm-up=on hold=blind pass=background", "flags reflects live warm_up=on: %s" % warmup.flags())
+	GraphicsSettings.release_hold(GraphicsSettings.WARM_KEY)
+	check(ShaderWarmup.skip_line("off", "auto") == "Shader warm-up: skipped (warm-up=off).", "skip line names forced off")
 	var all: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-hold=hidden", "--warm-free-view=early",
 		"--pipeline-cache-chunk=64", "--warm-pass=background"]))
 	check(all["hold"] == ShaderWarmup.Hold.HIDDEN and all["pass"] == ShaderWarmup.Pass.BACKGROUND
