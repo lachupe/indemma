@@ -824,6 +824,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
+			if piece.has("model"):
+				view.model = NatureMeshes.mesh(str(piece["model"]))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))

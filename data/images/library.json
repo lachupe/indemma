@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1068,
+ "count": 1076,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -7662,6 +7662,35 @@
    ]
   },
   {
+   "id": "elven/bridges/elven-ornate",
+   "file": "elven-ornate.png",
+   "sha256": "791d60ea9074a305ac6d2190f7b08949a9b410d008787b122543201666880c98",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no water, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One graceful elven bridge about 16 m long and 2.5 m wide, a slender high arch of pale white stone with no pillars, the walkway curving up to the middle. Low carved white-stone banisters along both sides with flowing leaf and vine relief, thin inlaid lines of soft silver in the stone. Elegant but solid and thick enough to stand, chunky sculpted forms. Both ends cut square and flat. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours, no glow.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-006-elven-ornate",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-9582-7432-a279-5c2ae34ff35a",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/006-bridge-elven-ornate.png"
+   ]
+  },
+  {
    "id": "elven/buildings/caras-galadhon",
    "file": "caras-galadhon.png",
    "sha256": "6ee7841882171915d1e0a41ec5053d057f8e9411602234f88609799caf0a6ba4",
@@ -13989,6 +14018,151 @@
    ]
   },
   {
+   "id": "spiders/bridges/web-bridge",
+   "file": "web-bridge.png",
+   "sha256": "e72eec955403f3adbc5f26b48a2ae73509457c79fbd83b7fc21cc59d381b71f5",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no trees, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A bridge spun by giant spiders, about 16 m long and 2 m wide: an organic, irregular web of thick grey silk strands pulled taut in tension between its two square-cut ends, the strands converging and twisting into tight knotted bundles, strangled and pinched where they cross, uneven gaps between them, a few strands drooping, sticky glistening beads and dry insect husks and dead leaves caught in it. The walking surface is the densest band of strands down the middle, sagging only slightly; low irregular side strands run tense along the edges, with short torn strands sticking out a little. Nothing man-made: no posts, no poles, no knots like rope, no planks, no cloth. Every strand thick and chunky, no hair-thin threads. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, dim muted greys, ominous.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-007-web-bridge",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-a13c-74e4-8e31-d7133610f97d",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/007-bridge-web.png"
+   ]
+  },
+  {
+   "id": "spiders/webs/cobweb-sheet-thick",
+   "file": "cobweb-sheet-thick.png",
+   "sha256": "2773ffce751e5ca99ae2588aa0826b9e322362bde85d0c984966c0844db96b49",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no wall, no ground, no shadow on the background, no text, seen from a slight three-quarter angle, the whole object visible with empty space all round it. One thick old cobweb sheet about 2.5 m wide and 2 m tall, made to hang across a corner or a passage: a dense, dusty, matted mass of grey spider silk like torn felt, sagging in heavy drapes and folds, thicker toward the top corners where it would cling to the stone, ragged holes and a torn lower edge, a few dry husks caught in it. Solid chunky draped forms, no thin threads, no spider. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, dusty muted greys.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-008-cobweb-sheet-thick",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-acfc-7619-a025-d8c3b8573fd5",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/008-cobweb-sheet-thick.png"
+   ]
+  },
+  {
+   "id": "stone/bridges/narrow-weathered-stone",
+   "file": "narrow-weathered-stone.png",
+   "sha256": "8f5b953e669ac45227e122beb3a0f9639544978b133ba1f79a1c7c0d62ed9f5f",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no water, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One ancient narrow stone footbridge about 16 m long and 1.5 m wide: a single long run of fitted, weather-beaten grey stone slabs on a very shallow low arch, thick and solid underneath, no railings, no kerb, no posts. Edges worn round and sanded smooth by wind, a few chipped corners, faint lichen stains in the paint. Both ends cut square and flat. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-001-narrow-weathered-stone",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-5b51-7423-b8e1-81d25a5d23ab",
+     "credits": 15,
+     "at": "2026-12-19 10:53"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/001-bridge-narrow-weathered-stone.png"
+   ]
+  },
+  {
+   "id": "stone/bridges/ruined-stone",
+   "file": "ruined-stone.png",
+   "sha256": "a1e9c926889464085c9917094b3baf3a68cfb6062f66053b08217add28ef4b79",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no water, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One ruined old stone bridge about 16 m long and 3.5 m wide, a low arch of grey granite blocks, still crossable end to end: the parapet walls broken away in places leaving jagged stumps, two ragged holes in the paved roadway, cracked and slightly sagging slabs, missing blocks at the edges and a few loose fallen blocks clinging below the arch. Chunky, heavy, solid stone. Both ends cut square and flat. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours, no plants.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-003-ruined-stone",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-7255-75c0-ad56-32c4c394ffeb",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/003-bridge-ruined-stone.png"
+   ]
+  },
+  {
+   "id": "stone/bridges/stone-arch",
+   "file": "stone-arch.png",
+   "sha256": "cd016e26cba0e7cc943123134defdcf3cbe257c307bfa5d841457dc51b65c415",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no water, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One sturdy old stone bridge about 16 m long and 4 m wide, a single high round arch of dressed grey stone with clear wedge-shaped arch stones and solid stone walls filling the sides above the arch. A paved stone roadway rising gently to the middle, a low solid stone parapet wall along each side with flat coping stones. Chunky, solid and deep, as deep as it needs to be, worn edges. Both ends cut square and flat. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-002-stone-arch",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-6667-7680-a916-7b2582bd4179",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/002-bridge-stone-arch.png"
+   ]
+  },
+  {
    "id": "things/building/amon-sul-crown-whole",
    "file": "amon-sul-crown-whole.png",
    "sha256": "2bb2e14996368299d42e45df41d9f6f33207de64bea0442198fa612e32638aa2",
@@ -14103,7 +14277,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/019-amon-sul-tower-stump.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/019-amon-sul-tower-stump.png"
    ]
   },
   {
@@ -14134,7 +14308,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/004-amon-sul-tower-stump-tall.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/004-amon-sul-tower-stump-tall.png"
    ]
   },
   {
@@ -14165,7 +14339,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/008-aqueduct-bridge-three-arch.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/008-aqueduct-bridge-three-arch.png"
    ]
   },
   {
@@ -14229,7 +14403,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/004-dunland-cattle-byre.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/004-dunland-cattle-byre.png"
    ]
   },
   {
@@ -14260,7 +14434,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/005-dunland-chiefs-hall.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/005-dunland-chiefs-hall.png"
    ]
   },
   {
@@ -14291,7 +14465,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/003-dunland-granary-raised.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/003-dunland-granary-raised.png"
    ]
   },
   {
@@ -14355,7 +14529,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/002-dunland-longhouse.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/002-dunland-longhouse.png"
    ]
   },
   {
@@ -14386,7 +14560,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/001-dunland-round-house.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/001-dunland-round-house.png"
    ]
   },
   {
@@ -14481,7 +14655,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/003-farmstead-mannish.png"
+    "mume3d-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/003-farmstead-mannish.png"
    ]
   },
   {
@@ -14958,7 +15132,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/005-ruined-village-mannish.png"
+    "mume3d-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/005-ruined-village-mannish.png"
    ]
   },
   {
@@ -14989,7 +15163,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/002-stables-wooden-hamlet.png"
+    "mume3d-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/002-stables-wooden-hamlet.png"
    ]
   },
   {
@@ -15020,7 +15194,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/002-temple-ancient-stone.png"
+    "mume3d-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/002-temple-ancient-stone.png"
    ]
   },
   {
@@ -15051,7 +15225,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/005-town-gatehouse-mannish.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/005-town-gatehouse-mannish.png"
    ]
   },
   {
@@ -15082,7 +15256,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/023-town-house-bree-row.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/023-town-house-bree-row.png"
    ]
   },
   {
@@ -15113,7 +15287,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/026-town-wall-corner-tower.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/026-town-wall-corner-tower.png"
    ]
   },
   {
@@ -15144,7 +15318,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/003-tree-trunk-giant-chamber.png"
+    "mume3d-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/003-tree-trunk-giant-chamber.png"
    ]
   },
   {
@@ -15175,7 +15349,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/022-village-house-thatched-long.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/022-village-house-thatched-long.png"
    ]
   },
   {
@@ -15206,7 +15380,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/021-village-house-timber-mannish.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/021-village-house-timber-mannish.png"
    ]
   },
   {
@@ -15237,7 +15411,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/004-village-small-cluster-mannish.png"
+    "mume3d-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/004-village-small-cluster-mannish.png"
    ]
   },
   {
@@ -15268,7 +15442,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/001-village-small-stone-riverside.png"
+    "mume3d-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/001-village-small-stone-riverside.png"
    ]
   },
   {
@@ -15299,7 +15473,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/006-windmill-post-mill-broken.png"
+    "mume3d-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/006-windmill-post-mill-broken.png"
    ]
   },
   {
@@ -17607,7 +17781,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/005-amon-sul-arch-fragment.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/005-amon-sul-arch-fragment.png"
    ]
   },
   {
@@ -17638,7 +17812,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/018-amon-sul-ring-wall.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/018-amon-sul-ring-wall.png"
    ]
   },
   {
@@ -17669,7 +17843,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/013-bank-cut-face-strip.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/013-bank-cut-face-strip.png"
    ]
   },
   {
@@ -17700,7 +17874,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/010-bank-notched-lip.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/010-bank-notched-lip.png"
    ]
   },
   {
@@ -17740,7 +17914,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/006-cave-mouth-overhang-rock.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/006-cave-mouth-overhang-rock.png"
    ]
   },
   {
@@ -17771,7 +17945,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/011-cave-mouth-rock-shoulder.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/011-cave-mouth-rock-shoulder.png"
    ]
   },
   {
@@ -17802,7 +17976,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/014-crest-overhang-crag.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/014-crest-overhang-crag.png"
    ]
   },
   {
@@ -17833,7 +18007,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/015-dry-stone-field-wall-run.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/015-dry-stone-field-wall-run.png"
    ]
   },
   {
@@ -17897,7 +18071,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/006-dunland-palisade-gate.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/006-dunland-palisade-gate.png"
    ]
   },
   {
@@ -17928,7 +18102,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/001-dwarven-tunnel-portal.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/001-dwarven-tunnel-portal.png"
    ]
   },
   {
@@ -18361,7 +18535,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/008-farm-court-wall-gate.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/008-farm-court-wall-gate.png"
    ]
   },
   {
@@ -18392,7 +18566,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/015-farm-gate-drystone.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/015-farm-gate-drystone.png"
    ]
   },
   {
@@ -18454,7 +18628,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/013-hedgerow-run-laid.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/013-hedgerow-run-laid.png"
    ]
   },
   {
@@ -18485,7 +18659,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/010-hill-bank-grassy-body.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/010-hill-bank-grassy-body.png"
    ]
   },
   {
@@ -18516,7 +18690,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/007-hill-entrance-timber-stone.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/007-hill-entrance-timber-stone.png"
    ]
   },
   {
@@ -19000,7 +19174,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/007-palisade-ring-corner.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/007-palisade-ring-corner.png"
    ]
   },
   {
@@ -19031,7 +19205,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/024-palisade-run-village.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/024-palisade-run-village.png"
    ]
   },
   {
@@ -19062,7 +19236,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/014-post-rail-fence-run.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/014-post-rail-fence-run.png"
    ]
   },
   {
@@ -19186,7 +19360,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/017-ruin-wall-run-mannish.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/017-ruin-wall-run-mannish.png"
    ]
   },
   {
@@ -19217,7 +19391,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/003-stone-arch-elven.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/003-stone-arch-elven.png"
    ]
   },
   {
@@ -19248,7 +19422,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/002-stone-arch-mannish.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/002-stone-arch-mannish.png"
    ]
   },
   {
@@ -19279,7 +19453,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/025-town-wall-stone-module.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/025-town-wall-stone-module.png"
    ]
   },
   {
@@ -19470,7 +19644,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/004-wall-door-stone-mannish.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/004-wall-door-stone-mannish.png"
    ]
   },
   {
@@ -19501,7 +19675,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/002-amon-sul-cairn-burnt.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/002-amon-sul-cairn-burnt.png"
    ]
   },
   {
@@ -19532,7 +19706,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/006-amon-sul-fallen-blocks.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/006-amon-sul-fallen-blocks.png"
    ]
   },
   {
@@ -19563,7 +19737,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/007-amon-sul-flagstones.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/007-amon-sul-flagstones.png"
    ]
   },
   {
@@ -19594,7 +19768,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/001-amon-sul-ring-segment-low.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/001-amon-sul-ring-segment-low.png"
    ]
   },
   {
@@ -19634,7 +19808,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/003-amon-sul-rune-stone.png"
+    "mume3d-models-0711d/docs/image-batches/2026-11-07-amon-sul-inbox/003-amon-sul-rune-stone.png"
    ]
   },
   {
@@ -19752,7 +19926,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/021-cave-door-iron.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/021-cave-door-iron.png"
    ]
   },
   {
@@ -19783,7 +19957,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/012-cave-door-rockslab.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/012-cave-door-rockslab.png"
    ]
   },
   {
@@ -19814,7 +19988,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/019-column-stump-ruin.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/019-column-stump-ruin.png"
    ]
   },
   {
@@ -20029,7 +20203,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/012-ford-stepping-stones.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/012-ford-stepping-stones.png"
    ]
   },
   {
@@ -20060,7 +20234,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/020-forest-edge-thicket-dark.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/020-forest-edge-thicket-dark.png"
    ]
   },
   {
@@ -20246,7 +20420,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/001-hornet-nest-massive.png"
+    "mume3d-models-0711b/docs/image-batches/2026-11-07-mapedits-inbox/001-hornet-nest-massive.png"
    ]
   },
   {
@@ -20277,7 +20451,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/016-hut-hearth-fire-pit.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/016-hut-hearth-fire-pit.png"
    ]
   },
   {
@@ -20308,7 +20482,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/017-hut-sleeping-bed-furs.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/017-hut-sleeping-bed-furs.png"
    ]
   },
   {
@@ -20339,7 +20513,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/011-landing-slab-water.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/011-landing-slab-water.png"
    ]
   },
   {
@@ -20457,7 +20631,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/009-rock-outcrop-rounded-flank.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/009-rock-outcrop-rounded-flank.png"
    ]
   },
   {
@@ -20519,7 +20693,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711/docs/image-batches/2026-11-07-next-inbox/020-rough-bank-step-stone.png"
+    "mume3d-models-0711/docs/image-batches/2026-11-07-next-inbox/020-rough-bank-step-stone.png"
    ]
   },
   {
@@ -20550,7 +20724,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/018-rubble-heap-dressed.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/018-rubble-heap-dressed.png"
    ]
   },
   {
@@ -20581,7 +20755,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/016-scree-talus-skirt.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/016-scree-talus-skirt.png"
    ]
   },
   {
@@ -20676,7 +20850,7 @@
     }
    ],
    "kept_at": [
-    "indemma-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/004-stone-circle-tomb-entrance.png"
+    "mume3d-models-0711e/docs/image-batches/2026-11-07-mapedits-b-inbox/004-stone-circle-tomb-entrance.png"
    ]
   },
   {
@@ -20736,7 +20910,7 @@
     }
    ],
    "kept_at": [
-    "indemma-image-prompts/docs/image-batches/urgent-inbox/009-trail-step-module.png"
+    "mume3d-image-prompts/docs/image-batches/urgent-inbox/009-trail-step-module.png"
    ]
   },
   {
@@ -31069,6 +31243,64 @@
    "credits": 3,
    "kept_at": [
     "/tmp/tmp2ucxzkle/0.png"
+   ]
+  },
+  {
+   "id": "wood/bridges/fallen-trunk",
+   "file": "fallen-trunk.png",
+   "sha256": "3e677d4c9338bec27cc793800bc8f35b765f05192a1e3f1aa4652cb6b1f291b3",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no water, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One great fallen ancient oak trunk lying straight and level, about 16 m long and 1.6 m thick, used as a bridge: deep furrowed dark bark, the top of the trunk worn smoother and paler where feet have walked, patches of rot and a few broken-off branch stubs. At one end a short broad plate of thick torn-up roots, at the other end a jagged broken crown stump. Chunky and solid, round as deep as it is wide. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours, no leaves.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-005-fallen-trunk",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-8a05-7381-b653-b26878e62b73",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/005-bridge-fallen-trunk.png"
+   ]
+  },
+  {
+   "id": "wood/bridges/plank-rotten",
+   "file": "plank-rotten.png",
+   "sha256": "6cbe4e5ccc3ef104ec9db4690ac438be99a6456089cf01148df43e34a3a84a73",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no water, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One rickety rotten wooden footbridge about 16 m long and 2.5 m wide: thick old grey-brown planks laid across two heavy beams, several planks missing, cracked or sunk, the deck sagging slightly, one side with a crooked rail of thick poles, the other rail broken off to a few stumps. Chunky solid timber, dark damp rot stains painted in. Both ends cut square and flat. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours, no plants.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "bridges-1219-004-plank-rotten",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28db8-7e07-7289-ad46-85464b289d9a",
+     "credits": 15,
+     "at": "2026-12-19 10:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/004-bridge-plank-rotten.png"
    ]
   },
   {
