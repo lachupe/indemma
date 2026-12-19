@@ -7,10 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "622ea7723c0f 2026-12-12"
-stage: "fixing"
-branch: "main"
-stage_note: "Laptop stabilization session, 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T07:40:01Z"}
+stage: "gate"
+branch: "claude/fix-1087-1092-way-lids-ddc0c6"
+assignment: {"session": "3706bfde-283a-43d5-a3de-d7557a7a3c05", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:30:52Z"}
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)
