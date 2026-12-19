@@ -10,6 +10,10 @@ landed: "8b82c1d93467 2026-12-12"
 stage: "gate"
 branch: "claude/fix-1087-1092-way-lids-ddc0c6"
 assignment: {"session": "3706bfde-283a-43d5-a3de-d7557a7a3c05", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:31:00Z"}
+verification: {"visual": "At 10972 and 3965 the lid lies over the ruin's pit, on its paving, not at its edge"}
+topic_plan: "self"
+fast_check: "tests/test_way_head_mouths.py"
+deep_check: "catacomb_entrance_smoke alone"
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)
@@ -51,3 +55,23 @@ Blockers / unverified: on very steep land (13612) the lean is capped, so the uph
 The user's words (tools/accept.py, 2026-12-16-1745.json):
 
 > The foliage is not lying where the entrance is. It is at the edge of the model covering the exit down
+
+## Fix 2026-12-19 (Laptop stabilization)
+
+Updated: 2026-12-19 Europe/Riga
+Commit: branch claude/fix-1087-1092-way-lids-ddc0c6 @ 1d204c679d
+Cause: at 10972 the way down is a hand's ruin (way_models down: ruined_catacomb_entrance, a way head). RoomWaysBuilder.head_model()
+shifts it aside and scales it to fit the room (x2.79, 1.5 aside), but the lid was laid over the built way's footprint (WayShape.hole of
+the anchor, 3.1 x 4.5) and then on the land, so it lay across the ruin's edge. The ruin's opening is a pit in its paving near its middle.
+Implemented: a way head piece says where it opens: `mouth` in data/props/imported_pieces.json (shares of its box: `at`, `size`, `rim`;
+measured from the model's paving pit), kept by tools/meshy_kit/install.py. RoomExits.build_vertical_door() lays the lid of a way drawn as a
+head over that mouth, on the ruin's rim and turned with it (WayModel.mouth()); a space's stairwell model keeps the land laying
+(Placement.lay_on_land()). facts.json way.lid.
+Validation: catacomb_entrance_smoke alone on the test machine: ok (166 checks; each ruin's lid covers its mouth and lies on its rim in
+3965, 5640, 18242, 5808, 101155, 10972, 13189); tests/test_way_head_mouths.py; off-screen pictures of 10972: the lid inside the ruin
+over its pit (<storage>/lids1219/shots/10972-close.png, 10972-west.png).
+Next action: land; then a look at 10972.
+Blockers / unverified: in these pictures the lid is a grey slab, where the user saw foliage (the lid record's look, unchanged); 13612's
+lid over a space's stairwell model is not changed.
+
+Capture rooms: 10972, 3965
