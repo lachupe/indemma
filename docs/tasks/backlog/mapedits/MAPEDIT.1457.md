@@ -13,6 +13,9 @@ verification: {"visual": "Entrance north from room 6559 renders as a proper fort
 topic_plan: "self"
 fast_check: "unit/smoke tests for portal/entrance icon selection"
 deep_check: "visual capture of room 6559 looking north after bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing fortress gate entrance at 6559"
 ---
 
 # MAPEDIT.1457 — WTF is this gate as an entrance??
