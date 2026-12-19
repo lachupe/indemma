@@ -40,7 +40,7 @@
     },
     "fill_share": 0.7,
     "budgets": {
-      "near": {"clump": 8000, "model": 150, "clump_kind": 2500, "model_kind": 50, "grass": 5000},
+      "near": {"clump": 4000, "model": 100, "clump_kind": 1200, "model_kind": 40, "grass": 2500},
       "normal": {"clump": 26000, "model": 440, "clump_kind": 7000, "model_kind": 160, "grass": 16000},
       "far": {"clump": 36000, "model": 560, "clump_kind": 9000, "model_kind": 200, "grass": 22000}
     }
