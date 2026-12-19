@@ -31,6 +31,9 @@ STUBS = {
         'if sys.argv[1:2] == ["mark"]:\n'
         '    sys.exit(0)\n'
         'branch = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--branch="))\n'
+        'if branch in os.environ.get("STUB_UNTRAILED_ERROR", "").split():\n'
+        '    print(f"untrailed crashed (stub: {branch})", file=sys.stderr)\n'
+        '    sys.exit(1)\n'
         'if branch in os.environ.get("STUB_UNTRAILED", "").split():\n'
         '    print(f"the branch is handed over for FIX.5 (stub: {branch})")\n'
         '    sys.exit(3)\n'
@@ -220,7 +223,7 @@ class LandPackage(unittest.TestCase):
     def test_a_failed_or_empty_authoring_paths_fails_the_landing(self):
         self.branch("feat/bad-paths", **{"notes.md": "n\n"})
         for flag, pkg in (("paths-red", "pkg-paths-red"), ("paths-empty", "pkg-paths-empty")):
-            with self.subTest(rel=flag):
+            with self.subTest(flag=flag):
                 marker = self.tmp / flag
                 marker.touch()
                 try:
@@ -239,10 +242,33 @@ class LandPackage(unittest.TestCase):
         self.assertIn("change on feat/a", git(self.wt, "log", "--format=%s", "land/pkg"))
         (self.tmp / "land-red").unlink()
         self.branch("feat/fix", **{"data/overlays/fix.json": '{"ok": 1}\n'})
-        done, calls = self.run_package("--resume", "pkg", "origin/feat/fix")
+        done, calls = self.run_package("--resume", "pkg", "refs/remotes/origin/feat/fix")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("change on feat/fix", git(self.wt, "log", "--format=%s", "land/pkg"))
         self.assertEqual(calls, ["publish", "sync", "specs", "found", "preflight", "land"])
+
+    def test_untrailed_unexpected_error_fails_fast_without_running_land(self):
+        self.branch("feat/err", **{"notes.md": "e\n"})
+        self.env["STUB_UNTRAILED_ERROR"] = "feat/err"
+        done, calls = self.run_package("pkg-untrailed-err", "--alone", "feat/err")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        steps = (self.storage / "packages/pkg-untrailed-err/steps.log").read_text()
+        self.assertIn("feat/err: untrailed check failed (exit 1, trailers.log)", steps)
+        self.assertNotIn("DROPPED", steps)
+
+    def test_merge_error_without_conflicts_fails_fast_without_running_land(self):
+        orphan = self.tmp / "branch-orphan"
+        git(self.home, "worktree", "add", "-q", "--orphan", "-b", "feat/unrelated", str(orphan))
+        self.put(orphan, "unrelated.txt", "orphan\n")
+        self.commit(orphan, "unrelated root")
+        git(orphan, "push", "-q", "origin", "feat/unrelated")
+        done, calls = self.run_package("pkg-unrelated", "--alone", "feat/unrelated")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        steps = (self.storage / "packages/pkg-unrelated/steps.log").read_text()
+        self.assertIn("merge of origin/feat/unrelated failed without conflicts", steps)
+        self.assertNotIn("DROPPED", steps)
 
     def test_nonexistent_branch_fails_fast_without_running_land(self):
         self.branch("feat/a", **{"notes.md": "a\n"})
@@ -277,6 +303,25 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(calls, [])
         steps = (self.storage / "packages/pkg-res-conflict/steps.log").read_text()
         self.assertIn("resume branch feat/conflict has unresolved conflicts in shared.txt", steps)
+
+    def test_untrailed_unexpected_error_fails_fast_without_running_land(self):
+        self.branch("feat/a", **{"notes.md": "a\n"})
+        done, calls = self.run_package("pkg-untrailed-err", "--alone", "feat/a", STUB_UNTRAILED_ERROR="feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        steps = (self.storage / "packages/pkg-untrailed-err/steps.log").read_text()
+        self.assertIn("untrailed check failed (exit 1, trailers.log)", steps)
+        self.assertNotIn("DROPPED", steps)
+
+    def test_merge_error_without_conflicts_fails_fast(self):
+        self.branch("feat/a", **{"notes.md": "a\n"})
+        (self.wt / "notes.md").write_text("untracked blocker\n")
+        done, calls = self.run_package("pkg-merge-err", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(calls, [])
+        steps = (self.storage / "packages/pkg-merge-err/steps.log").read_text()
+        self.assertIn("merge of origin/feat/a failed without conflicts (merge.log)", steps)
+        self.assertNotIn("DROPPED", steps)
 
 
 if __name__ == "__main__":
