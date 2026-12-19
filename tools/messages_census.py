@@ -2,10 +2,10 @@
 """FEAT.419 census (a): every effect message the project knows of, joined from its sources, and what is read or not.
 
 Sources, read as text (nothing is run):
-  - the line table of indemma-libs, g_affectLines[] in mumetext/src/mumetext/CombatLines.cpp: what MMapper reads (up,
+  - the line table, g_affectLines[] in indemma-libs mumetext/src/mumetext/CombatLines.cpp: what MMapper reads (up,
     down, refresh, condition, wound; an AFTER_LINE ends one effect and starts its after-effect) and turns into
     MMapper.Char.Affects;
-  - the log rules of indemma-libs, mumeproto/resources/log/rules.json: whether a line reaches the Log, and at which
+  - the log rules, indemma-libs mumeproto/resources/log/rules.json: whether a line reaches the Log, and at which
     priority;
   - data/ui/affects.json: the effects the client can show;
   - data/ui/effect_timings.json: the community table (lines and timings, ADR 0184);
@@ -13,6 +13,8 @@ Sources, read as text (nothing is run):
   - data/ui/message_places.json: each effect's class, and where it is shown.
 
     python3 tools/messages_census.py [--libs DIR] [--out FILE]
+
+--libs defaults to the indemma-libs checkout the native library is built from (tools/native_libs.py libs-dir).
 
 Writes a Markdown report (stdout by default): a summary per class, then one row per effect: the lines MMapper reads
 per phase, the community lines MMapper lacks, the timing, whether the client shows it and whether its lines reach the
@@ -34,8 +36,9 @@ MACRO = re.compile(r'\b(AFFECT_LINE|AFTER_LINE|CONDITION_LINE|WOUND_LINE)\s*\(\s
 
 
 def default_libs():
-    return subprocess.run([sys.executable, os.path.join(ROOT, "tools/native_libs.py"), "libs-dir"],
-                          capture_output=True, text=True).stdout.strip()
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import native_libs
+    return native_libs.core_dir()
 
 
 def mmapper_lines(libs):

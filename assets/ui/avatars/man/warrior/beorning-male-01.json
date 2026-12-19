@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "man--warrior--male--01--beorning",
+  "race": "man",
+  "subrace": "beorning",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/man/warrior/beorning-male-01.png"
+}

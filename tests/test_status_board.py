@@ -326,7 +326,7 @@ class Queue(unittest.TestCase):
                 {"name": "b", "minutes": 50, "what": "tools/run_all.sh"},
                 {"name": "c", "minutes": 9, "what": "tools/land_package.sh p", "branch": "fix/FIX.2-y", "waiting": True}]
         found = status_board.queue(self.board([], jobs), NOW)
-        self.assertEqual(list(found), ["waiting", "in progress", "landed", "job queue"])
+        self.assertEqual(list(found), ["waiting", "waiting for a bake", "in progress", "landed", "job queue"])
         self.assertEqual([i["what"].split(":")[0] for i in found["in progress"]], ["b", "a"])
         first, second = found["in progress"]
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))

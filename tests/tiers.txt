@@ -780,3 +780,4 @@ storey_rendering_smoke fast
 rock_floor_detail_smoke capture
 door_leaf_fit_smoke fast
 named_house_lid_smoke fast
+loading_panel_let_in_hidden_smoke fast
