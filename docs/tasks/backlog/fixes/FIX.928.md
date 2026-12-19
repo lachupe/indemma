@@ -1,15 +1,12 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "30a70acc89cb 2026-12-16"
-stage: "shots"
-branch: "fix/928-door-faces-1216"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
@@ -79,3 +76,15 @@ Decision, the user 2026-12-16, verbatim, after "Double, tripple check the source
 
 Seed edits (data/map, script storage/branch-review-1216/d-928-seed-edits.py, each checked against the seed before applying): the door (DOOR, door flags, door name) removed from 6919 W, 15605 U, 110545 D, 105893 W, 17474 W (Pandora 2016, Barliman 2022-12-25 and MMapper's arda.xml 2025-05 show those sides plain on both faces). The missing face restored on 60846 down (door; Faine 2022-12, MMapper 2025-05), 116335 up (door, HIDDEN, "tombstone"; Barliman 2022-12-25), 5211 west (door; Barliman, MMapper 2025-05, Faine 2022-12/2024-03; 5210 east's door_kept line dropped, both faces now flag it), 20712 east (way back to 100921 restored and UNMAPPED dropped, its door kept; Faine 2022-12, MMapper 2025-05), 116037 down (new exit to 116036, door; Barliman 2022-12-25), 112397 north (way back to 112398, UNMAPPED dropped; Faine, MMapper 2025-05), 17317 west (way back to 3129; Faine, Barliman, MMapper 2025-05), 119700 east (new exit to 7580, door; Faine 2022-12, MMapper 2025-05), 113334 up (way back to 113316, UNMAPPED dropped; Barliman 2022-12-25). Not restored (older maps listed a second target): 20712 east to 20771, 17317 west to 3129+17317, 112397 north to 112394.
 Rule: a one-face door on a two-way side is no door and no secret (the secret hint of those faces is gone; only a real door is a secret). The name stays for typing through ExitRule.map_door(). A `door_kept` face (the Thorny Brush, the user 2026-12-05) stays a door, as ADR 0265 and FIX.927 recorded. 17 one-face two-way sides are left to the rule.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 6919-side-west looks down the west passage to a grey door slab labelled '◇ rock' standing in the opening, i.e. a named door is still drawn on the west side the user says has 'no door. None at all.' (the note says nothing was implemented).
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-play-west.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-side-west.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-close.png

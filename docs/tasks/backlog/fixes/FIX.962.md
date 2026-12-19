@@ -1,15 +1,12 @@
 ---
 id: "FIX.962"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5ed491057423 2026-12-18"
-stage: "shots"
-branch: "fix/962-dim-hobbit-hole-1217"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.962 — Bree: an open stepped hollow with a dark blue floor north of Old East Road 117089, by the Prancing Pony (roofed rooms of space:bree drawn without lid or walls)
@@ -108,3 +105,20 @@ A Hillside Burrow stays mannish. Several of these rooms have no area on the map,
 Needs a bake (people step, then edges and the found refresh). Unverified: pictures of 103074 inside and p1-bree (117089 orbit,
 north, at 117692 and 117697); ADR 0126 says a single hobbit place outside the Shire is a hand entry; this rule widens that to
 places named a hobbit hole or smial, which the user should confirm on the 19 rooms.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the landing did not change its rooms ('unchanged room'), and the place still looks odd: north of the Pony behind 117089 (117089-play-north top middle, 117089-overview top middle) a brown rocky cave-like mound and a flat orange/black patched floor sit in the open beside a green box, not a roofed home
+
+Look at: 117089 orbit, north toward 117692/117697 behind the Prancing Pony, pitch 0.8
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-play-east.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-side-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-side-east.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-far.png

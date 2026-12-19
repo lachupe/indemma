@@ -1,15 +1,12 @@
 ---
 id: "FIX.1118"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "57d8f55b0ab0 2026-12-16"
-stage: "shots"
-branch: "fix/1118-crystals-1216"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
@@ -66,3 +63,17 @@ rules, flag sets, contents) before they can merge. Flag sets take indoor or outd
 word rules lost `indoor: false`. Tests: tests/test_props_bake.py (UnderItsSky, PlacementAtEveryPath); drawn check
 tests/test_props_sky_layer.py, red on the current release with exactly 113543 Rocky Hills and 5679 Rocky Plains, green after
 the bake. Needs a bake. The stones west: FEAT.399 item 4.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: at 113543 the flat untextured blocks are still there. 113543-side-west shows plain dark grey trapezoid blocks at the west and more on the right; 113543-close shows dark angular crystal-like pieces still standing on the open rocky ground beside the player
+
+Look at: room 113543, west side, eye height
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-play-west.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-side-west.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-close.png

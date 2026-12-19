@@ -1,15 +1,12 @@
 ---
 id: "FIX.963"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "695a127a99df 2026-12-18"
-stage: "shots"
-branch: "fix/963-side-variant-rule-1217"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.963 — Side meshes draw one model each: a side's variant is chosen by a rule (words, culture, state, hand), not a single list
@@ -72,3 +69,13 @@ Implemented:
 Validation: tests.test_side_variants, tests.test_side_families, tests.test_variant_census, tests.test_side_closers_census, tests.test_fact_owners, tests.test_side_pieces. Dry run of the rule over the shipped 708704 pieces (people from the store, desolation from the record, kinds from a preflight plan): fence split_rail 25.6%, post-rail run 26.2%, three-post 16.0%, wattle 15.7%, low braced 8.5%, rail heavy 5.9%, broken 2.1%; rock 32/35/33%. Fence reasons: plain 4708, people 2791, kind 1898, desolation 576.
 Next action: land in a package with a bake (schema 2). Then take pictures of a hobbit farm fence and a ruined orc yard fence, room view and side view.
 Blockers / unverified: the drawn result is unverified until a bake. Five shipped-bin tests (test_side_rows.Shipped, test_side_bare_edges.Ratchet, test_side_small x2, test_open_world_kits.Baked) raise OldSidePieces until then. The thicket draws its closed model on 99% of its pieces; that is the existing rule (2 models, under the 3-candidate line).
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> needs a room to check: the change alters which fence and rock models are drawn on the map, and the note asks for pictures of a hobbit farm fence and a ruined orc yard fence; none were taken
+
+Look at: a hobbit farm fence in the Shire and a ruined orc yard fence, room view and side view
+
+Pictures:

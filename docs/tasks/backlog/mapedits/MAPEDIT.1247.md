@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1247"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "53189fc27ccc69f35d584f823f27453c"
 requested_at: "2026-11-26T22:19:28Z"
 covered_by: "FIX.793"
 landed: "97fcf0ea9d09 2026-12-18"
-stage: "shots"
-stage_note: "landed 2026-12-18: its rooms changed in the package of FIX.793 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1247 — no walls in this room and also wall to the north with an opening and no door. I ALSO can see some st
@@ -126,3 +124,18 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no on clauses 2 and 3 (third failure): 6169-close/-play-north show plank walls on west, north and east and none on the south edge; the north wall is now solid planks with a ladder in the NE corner, no opening at all; and 6169-play-north/-up/-overview still show large dark rectangular plates north and west of the room reaching to the fence, the 'stranger room like things to the north'.
+
+Look at: 6169 from inside at eye height toward south
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1247/6169-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1247/6169-side-north.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1247/6169-up.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1247/6169-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1247/6169-close.png

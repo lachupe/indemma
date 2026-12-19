@@ -1,14 +1,12 @@
 ---
 id: "FIX.562"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "6cc0c8073423 2026-12-17"
-stage: "shots"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.562 — Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 east ('the room has no plate on the land'), so the elven tower model never stands there
@@ -90,3 +88,31 @@ Old-bugs batch 8, narrowed after review: 1647 and 1732 are done (below); 1838 st
 - Picture after the bake: Mindon Eldalieva 1838 from the east, its way in east.
 
 Next action: land with a bake, then a picture of 1838 east (the whole room).
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: rooms unchanged in the landing. 1647 north (1647-side-north, -overview): a lighthouse-type tower on a rock islet in the water, apart from the paved pier, no laid land; 1732 south (1732-side-south, -play-south): the same lighthouse on a rock in the water beyond the pier end; 1838 east (1838-close, -overview): a squat round grey tower on a bare green plate half over the water, not the elven tower. The elven tower model stands at none of the three fronts.
+
+Look at: 1838 east side at eye height
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1647-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1647-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1647-side-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1647-side-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1647-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1647-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1732-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1732-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1732-side-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1732-side-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1732-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1732-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-side-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-side-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-close.png

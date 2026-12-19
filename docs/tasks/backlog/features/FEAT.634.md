@@ -12,9 +12,10 @@ fast_check: "Compare the flag dimensions and unaffected layouts, check shader in
 deep_check: "Bree at walking and playing distance, square, rain, zoom and GPU terrain draws"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 landed: "a280824d171e 2026-12-16"
-stage: "shots"
+visual_proof: {"landed": "a280824d171e 2026-12-16", "pictures": ["<keep>/finds/after-pictures/FEAT.634/f7dc49d1248a198904600bd7de3c76cd4f19d011f10c92c2ff324667caafeb15-2026-12-19-117089-play-north.png", "<keep>/finds/after-pictures/FEAT.634/4afd803239bc8af8616911f59f84b5024cbf21c34c46a190c11e216a18b67c6f-2026-12-19-117089-play-south.png", "<keep>/finds/after-pictures/FEAT.634/7ba72557c799bf8f00abcfb2ae3b4e7901827e38e274b98e3d41c2ad9fe13cf8-2026-12-19-117089-overview.png", "<keep>/finds/after-pictures/FEAT.634/cb7a71972f5c183619b1fed4518e1a2d309821b511359eee9237ff1f18b6ce71-2026-12-19-117089-close.png", "<keep>/finds/after-pictures/FEAT.634/7c21ec7eb964f07e9278e92fe8c463b32ae6df046311dc35e550d48c7715c878-2026-12-19-117078-play-north.png", "<keep>/finds/after-pictures/FEAT.634/44d42d870c35239b799a735743db044d14eb7a4db30f505caf930cd8d29a0709-2026-12-19-117078-play-south.png", "<keep>/finds/after-pictures/FEAT.634/063b567c9b67faea7c9d007117043b46bffda100357388c8db4f24ef149f308d-2026-12-19-117078-overview.png", "<keep>/finds/after-pictures/FEAT.634/0339749e778a0ce4aa324ece5aac8f659055f97de1168c60f2c93093204ffdf3-2026-12-19-117078-close.png"], "scope": "022f3d76159a4cb58968b91fd290fb90e1859e20c1d263217f1e3b823f049701", "condition": "Street flags look smaller against the same person and buildings, with distinct joints and relief.", "head": "4f5aab19aeafeeb2743d05c18a6aaffc008c9e26", "reason": "yes: in Bree 117089 (117089-close) and 117078 (117078-close) the street flags are small against the figure (about four flags to its height) and the lamp posts, with clear joints and some relief; the overviews show the same fine paving against the houses"}
+stage: "live"
 branch: "feat/paving-scale-dec15"
-stage_note: "Verifier \u00b7 visual \u00b7 Street flags look smaller against the same person and buildings, with distinct joints and relief. \u00b7 capture --queue"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.634"
 ---
 
 # FEAT.634 — Scale town paving to people and buildings
@@ -90,3 +91,15 @@ First isolate two symptoms. The stipple behind the figure, lamp and signpost and
 - **Bree surfaces and composition.** Inspect the abrupt bare yard and rectangular patches behind the hedge in the wide shots. Identify the ground owner and check the current bake and the building boundary first. Keep dirt, grass, thresholds and roads distinct. Compare the gate in both travel directions. Coordinate with [FEAT.633 city kit](FEAT.633.md). [ADR 0382](../../../adr/0382-build-the-prancing-pony-at-bree-scale-and-use-its-look-across-bree.md) supersedes the earlier Pony model-retention instruction. The five rooms stay at town scale. The building is a style reference. Proofread [Bree](../../../plan/bree-art.md) and [the Pony](../../../plan/prancing-pony-art.md) against room descriptions before dressing. Keep real entrances and sightlines. Work in focused rounds with room for player observations.
 - **Evening lighting and materials.** Compare clear noon, damp dusk and night. Guide the eye to the entrance with selective window light and restrained spill. Preserve actual darkness, carried light, readable routes and the player's silhouette. Check material scale, wet crowns and rougher joints before adding reflection cost. Use one controlled change per comparison. See FEAT.624 for the later bounce, sky visibility, vegetation and water experiments.
 - **Only when the user resumes atlas work.** [FEAT.626 optional terrain trial](FEAT.626.md) is already present. Start outside Bree at 117097. Keep it in the main world beyond bird’s-eye distance. Keep real 3D height, occlusion and picking. Strengthen roads, trails, rivers, settlements, forests and plains from actual terrain. Retain colour and detail with restrained ink and paper. Check the transition both ways, including entry into Bree. [Living atlas](../../../plan/living-atlas.md) records the first trial. [Rivendell](../../../plan/rivendell-art.md) records the private reference, High Moors 7491, the gorge and the limited height samples. Preserve the drops, shelf and hidden valley. Measure what the existing height data can express before proposing extra points.
+
+## Verification 2026-12-19: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FEAT.634/f7dc49d1248a198904600bd7de3c76cd4f19d011f10c92c2ff324667caafeb15-2026-12-19-117089-play-north.png
+- <keep>/finds/after-pictures/FEAT.634/4afd803239bc8af8616911f59f84b5024cbf21c34c46a190c11e216a18b67c6f-2026-12-19-117089-play-south.png
+- <keep>/finds/after-pictures/FEAT.634/7ba72557c799bf8f00abcfb2ae3b4e7901827e38e274b98e3d41c2ad9fe13cf8-2026-12-19-117089-overview.png
+- <keep>/finds/after-pictures/FEAT.634/cb7a71972f5c183619b1fed4518e1a2d309821b511359eee9237ff1f18b6ce71-2026-12-19-117089-close.png
+- <keep>/finds/after-pictures/FEAT.634/7c21ec7eb964f07e9278e92fe8c463b32ae6df046311dc35e550d48c7715c878-2026-12-19-117078-play-north.png
+- <keep>/finds/after-pictures/FEAT.634/44d42d870c35239b799a735743db044d14eb7a4db30f505caf930cd8d29a0709-2026-12-19-117078-play-south.png
+- <keep>/finds/after-pictures/FEAT.634/063b567c9b67faea7c9d007117043b46bffda100357388c8db4f24ef149f308d-2026-12-19-117078-overview.png
+- <keep>/finds/after-pictures/FEAT.634/0339749e778a0ce4aa324ece5aac8f659055f97de1168c60f2c93093204ffdf3-2026-12-19-117078-close.png

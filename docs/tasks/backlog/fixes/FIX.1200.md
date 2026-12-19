@@ -1,7 +1,7 @@
 ---
 id: "FIX.1200"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,6 @@ verification: {"visual": "110713 shows a ladder beside the pier, no stair well u
 topic_plan: "self"
 fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake"
-stage: "shots"
-stage_note: "landed, baked in bake1218b; picture of 110713 (ladder beside the pier)"
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
@@ -65,3 +63,18 @@ To the screenshot list (stage shots). Landed cca743251a and 06e12cd548 (a deck's
 the release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53). Review: <storage>/ticket-analysis-1216/ladder-1200-review.md (HOLD on the acceptance wording only, answered by 06e12cd548).
 Look at: 110713, a ladder beside the pier, no stair well under it into the water.
 Capture rooms: 110713
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the way down at pier 110713 (110713-down, 110713-close, 110713-play-north) is still a grey stone stair block, now standing at the deck's north-west edge over the water, not the ladder the words name; the user called this 'concrete square block' and asked for a ladder
+
+Look at: room 110713, the way down at the deck's edge, eye height
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-down.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-close.png

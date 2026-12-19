@@ -1,15 +1,12 @@
 ---
 id: "FIX.1070"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1d1876007290 2026-12-18"
-stage: "shots"
-branch: "fix/1070-frame-land-floor-1217"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1070 — Frame land under a house model: InstanceSurround cuts a modelled room's rect by layout membership while the window hides its Ground (the body outside), so the frame's land shows a hole
@@ -56,3 +53,13 @@ InstanceSurround.claimed_cut() still cuts by layout membership and the shell pre
 does not rebuild the surround. The acceptance settles what the player sees, but the fix is more than one problem: a baked list of
 frame held rooms (a bake contract, a bake needed), claimed_cut reading it with its own decider deleted, the surround key and a
 rebuild on floor toggles, and the drawn_ground_smoke frame part. Left for a planned branch; nothing started.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> needs a room to check: a hole in the frame land under a house model is visible, but no room was pictured; the note also says nothing was done yet (filed)
+
+Look at: one of FIX.998's 49 frame rooms under a house model, from outside in the child footprint
+
+Pictures:

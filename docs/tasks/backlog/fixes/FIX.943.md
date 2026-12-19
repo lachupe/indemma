@@ -1,15 +1,12 @@
 ---
 id: "FIX.943"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f0273c15be46 2026-12-18"
-stage: "shots"
-branch: "fix/943-river-flow-1216"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut
@@ -114,3 +111,13 @@ Asked in the Stabilize session (the three options above). The user:
 So: option 1. The `flow` guarantee covers the channel only (water to water, or shallows); a FLOW exit onto a dry bank or a
 bridge deck takes none, and the bank stays high. Remaining work: narrow `guarantee_faults` to channel pairs, and name the
 later pass that lifts 7431 over 7457 (0.11).
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> needs a room to check: river heights are a visible fact (nine FLOW pairs rising downstream), but no picture was taken; the note also says nothing has been done yet (filed only)
+
+Look at: river rooms 7194->7349 and 1176->1175, side view along the flow
+
+Pictures:

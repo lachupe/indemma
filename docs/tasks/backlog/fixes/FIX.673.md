@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "530540787089 2026-12-17"
-stage: "shots"
+stage: "user"
 branch: "fix/673-coast-stands-back-1217"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-19: yes: no sea shows inside the dry rooms. 1122 Harlond East Gate (1122-close, 1122-play-east) is dry sand and rock with the water held west behind its shore; 1365"
 ---
 
 # FIX.673 — Sea texels of the coast classes show as water through dry rooms (1122 Harlond East Gate, 1365)
@@ -91,3 +91,15 @@ Shown the census reading (water rooms of the gulf keep their water; the 82 dry t
 under them), the user asked: "But you do sync with the room descs, right? Not sure redo everything into a shore?". Answered: the rule
 follows each room's own terrain and words; rooms keep their own look, only the sea under them goes, water rooms, the Broad Pier and
 lakes keep their water. The user chose "Go ahead (Recommended)".
+
+## Verification 2026-12-19: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1122-play-east.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1122-side-east.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1122-overview.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1122-close.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1365-play-east.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1365-side-east.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1365-overview.png
+- <keep>/finds/after-pictures/FIX.673/2026-12-19-1365-close.png

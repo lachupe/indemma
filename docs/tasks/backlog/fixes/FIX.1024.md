@@ -1,14 +1,12 @@
 ---
 id: "FIX.1024"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dbfbb860bea3 2026-12-18"
-stage: "shots"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1024 — Two ways on the real map point the wrong way at their ends (aim_bad 2, ruled 0)
@@ -70,3 +68,13 @@ Implemented: GroundHeight.edge_point() aims along the room-middle line; fact row
 Validation: planner census 0 of 1332 ways over 30 degrees; ways_ends_smoke needs the new bake
 Next action: the coordinator lands it in a package with a bake, then runs ways_ends_smoke by name
 Blockers / unverified: green smoke only after the bake; other ground-way smokes not yet rerun on the new bake
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> needs a room to check: the two ways that point the wrong way at their ends are visible on the map but are not named and were not pictured
+
+Look at: the two ways ways_ends_smoke names on the new bake, each from its end at eye height
+
+Pictures:

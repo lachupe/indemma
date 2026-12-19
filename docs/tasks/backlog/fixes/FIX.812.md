@@ -1,15 +1,12 @@
 ---
 id: "FIX.812"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ed7966f6c531 2026-12-17"
-stage: "shots"
-branch: "fix/812-test-config-1217"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.812 — MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not
@@ -67,3 +64,11 @@ MMapper2.conf unchanged by sha256; the tests' own settings written under build/t
 rebuild for this (tests only).
 
 MMapper: https://github.com/lachupe/MMapper.git fix/812-test-config-1217 a7ca8abe3975aceb1a4910d34cebf04503a709a2
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no look needed (an MMapper test-settings fix), but the note says 'Implemented: none', so there is nothing to accept
+
+Pictures:

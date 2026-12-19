@@ -1,7 +1,7 @@
 ---
 id: "FIX.1194"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,6 @@ verification: {"visual": "the roof's lowest edge sits on the walls' top with no 
 topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone: 0 lids off their walls"
-stage: "shots"
-stage_note: "landed, baked in bake1218b; pictures of 3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157 (lid on its walls)"
 ---
 
 # FIX.1194 — A lid sits on its walls at every scale and role (full size, squeezed, kit-built): no gap, no float, no plank, never missing while the house is entered
@@ -71,3 +69,45 @@ To the screenshot list (stage shots). Landed cdb4d3b347 and 301b904895 (one lid 
 8010, 106590, 118157: the roof's lowest edge on the walls' top, no plank band; a squeezed house's way up under or through the lid.
 Not decided here: the lid taken off whole while inside (FEAT.293, the user's choice).
 Capture rooms: 3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 'never missing while the house is entered' fails everywhere: the entered house has no lid at all in 3917-close/play-north, 11532-close, 114395-close, 3898-close, 113256-close/play-north (only bare wall tops); 3898-overview and 3917-overview also show a roofless four-room block south of the row that is not entered; 118157-close (Blue Trout Inn) shows the west part as a pale plank-box frame with no lid beside the roofless entered room, the same 'stacked plank boxes' complaint. Lids that are present in these rooms' pictures (Fornost/Tharbad/elven roofs) do look seated on their walls. Side evidence from FEAT.632's Bree pictures (117089-close, 117078-close): the long Bree house there still has a tall black band between its eaves and its wall tops, the 'gap between roofs and the walls'.
+
+Look at: 118157 from outside at eye height, south side, with the figure outside the inn
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3917-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3917-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3917-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3917-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/11532-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/11532-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/11532-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/11532-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/114395-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/114395-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/114395-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/114395-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3898-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3898-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3898-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/3898-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/113256-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/113256-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/113256-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/113256-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/8010-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/8010-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/8010-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/8010-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/106590-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/106590-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/106590-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/106590-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-close.png

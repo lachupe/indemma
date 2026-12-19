@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1256"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,6 @@ request_id: "2e20bacc45867c6f4b95c07c1ec36b4f"
 requested_at: "2026-11-28T00:20:11Z"
 covered_by: "FIX.793"
 landed: "97fcf0ea9d09 2026-12-18"
-stage: "shots"
-stage_note: "landed 2026-12-18: its rooms changed in the package of FIX.793 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then
@@ -135,3 +133,18 @@ Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1256.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 116335's walls (116335-player, 116335-close) are still a flat one-colour brown on the west, east and much of the north wall, the same complaint as before ('Still simple one color texture'); only a strip behind the plain beige pedestal shows rock grain
+
+Look at: room 116335, eye height toward the walls
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-player.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-close.png

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1197"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,9 +9,6 @@ owner: "unassigned"
 request_id: "505b619ff335cddfab519cf67f1d766c"
 requested_at: "2026-11-25T22:45:06Z"
 landed: "034d6ad8f045 2026-12-18"
-stage: "shots"
-branch: "fix/gravel-floor-1217"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1197 — hmmm, gravel! we missed this floor type
@@ -95,3 +92,15 @@ Implemented: gravel and sand beds from the room words; notes <storage>/topics/gr
 Validation: the landing gate; review <storage>/reviews/claude/mapedit-1197-gravel.md
 Next action: a picture of 5939 "A Gravel-bedded Creek" (gravel bed through the water), then visual acceptance
 Blockers / unverified: review nits as follow-ups: the sand/gravel bed pair is decided twice in Python (room_floors.py BEDS, readings_materials.py BED_GROUND), make one owner; mume:5958209 lost its voted flagstones; two sand beds come only from "silt" (mume:3637593, mume:971771)
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 5939-close/-play-north/-play-south show 'A Gravel-bedded Creek' as a small dark, opaque pond in bare dirt; no gravel bed is visible through the water or along its edges, and it reads as a pool, not a creek.
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-close.png

@@ -12,9 +12,10 @@ fast_check: "Shader and graphics smoke tests plus matched Bree street view"
 deep_check: "Compare dry and wet ground, junction, wall and prop bases at play distance and close, including distance fade and renderer fallbacks"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 landed: "ab49e17c3c61 2026-12-16"
-stage: "shots"
+visual_proof: {"landed": "ab49e17c3c61 2026-12-16", "pictures": ["<keep>/finds/after-pictures/FEAT.630/9df3c7041d97097a548d7bb86ce09a560844b60fc6edf95345958f940182569a-2026-12-19-117078-play-north.png", "<keep>/finds/after-pictures/FEAT.630/323ff38f4c65650cfa2a70571e7fc3622818362901f8423d4f54da65525c2a22-2026-12-19-117078-play-south.png", "<keep>/finds/after-pictures/FEAT.630/81b0cf90c167920dac43b88118c0815a1a097e18d78b95baf997fb2c8a10c5f3-2026-12-19-117078-overview.png", "<keep>/finds/after-pictures/FEAT.630/798574cfd43c92a168e63e5c08a2f3195ba32c4ed501843fd40665a5e54eb203-2026-12-19-117078-close.png", "<keep>/finds/after-pictures/FEAT.630/06eccc7b1f68fc011a8035181ac12b4e475a8c97c8ef2d924bade00bc945684e-2026-12-19-117089-play-north.png", "<keep>/finds/after-pictures/FEAT.630/10c0fcc2546c8b2f56c3aa593c98f11beee0da418850025030d93b669339c9d5-2026-12-19-117089-play-south.png", "<keep>/finds/after-pictures/FEAT.630/796d709f52ca774b90e585694e614cacee42a46f13c2bbdb31fc02d586319111-2026-12-19-117089-overview.png", "<keep>/finds/after-pictures/FEAT.630/17815487d28393ce3f68a412bad628759a612db253a71afdcdd76ff47c7c0e45-2026-12-19-117089-close.png"], "scope": "e7b3bc5660d7b0cba46bad6ff77e8b9ed64065ddccc35d76bf3b90fde1d8036f", "condition": "Straight but uneven stone courses, soft shoulders, wet material differences and contact below buildings and props in matching Bree views", "head": "4f5aab19aeafeeb2743d05c18a6aaffc008c9e26", "reason": "yes: in 117089-close and 117078-close the paving runs in straight but uneven courses with varied stone lengths and no repeating wave across the rows; the shoulders into the dirt are soft (117078-close). Only a faint far-distance shimmer band in 117089-play-south, not waves in the courses"}
+stage: "live"
 branch: "feat/handlaid-paving-dec15"
-stage_note: "Verifier \u00b7 visual \u00b7 Straight but uneven stone courses, soft shoulders, wet material differences and contact below buildings and props in matching Bree views \u00b7 capture --queue"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.630"
 ---
 
 # FEAT.630 — Hand-laid town paving without repeating waves in the courses
@@ -71,3 +72,15 @@ The room floor, world bake and sampled terrain all drew with the Mobile and Comp
 ## Handoff / resume
 
 2026-12-15 Europe/Berlin. Ready for the worker gate on feat/handlaid-paving-dec15. First look and independent verification remain open. Check moving-camera stability, additional road styles and lower-end hardware separately. These comparisons used the desktop GPU.
+
+## Verification 2026-12-19: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FEAT.630/9df3c7041d97097a548d7bb86ce09a560844b60fc6edf95345958f940182569a-2026-12-19-117078-play-north.png
+- <keep>/finds/after-pictures/FEAT.630/323ff38f4c65650cfa2a70571e7fc3622818362901f8423d4f54da65525c2a22-2026-12-19-117078-play-south.png
+- <keep>/finds/after-pictures/FEAT.630/81b0cf90c167920dac43b88118c0815a1a097e18d78b95baf997fb2c8a10c5f3-2026-12-19-117078-overview.png
+- <keep>/finds/after-pictures/FEAT.630/798574cfd43c92a168e63e5c08a2f3195ba32c4ed501843fd40665a5e54eb203-2026-12-19-117078-close.png
+- <keep>/finds/after-pictures/FEAT.630/06eccc7b1f68fc011a8035181ac12b4e475a8c97c8ef2d924bade00bc945684e-2026-12-19-117089-play-north.png
+- <keep>/finds/after-pictures/FEAT.630/10c0fcc2546c8b2f56c3aa593c98f11beee0da418850025030d93b669339c9d5-2026-12-19-117089-play-south.png
+- <keep>/finds/after-pictures/FEAT.630/796d709f52ca774b90e585694e614cacee42a46f13c2bbdb31fc02d586319111-2026-12-19-117089-overview.png
+- <keep>/finds/after-pictures/FEAT.630/17815487d28393ce3f68a412bad628759a612db253a71afdcdd76ff47c7c0e45-2026-12-19-117089-close.png

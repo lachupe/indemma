@@ -76,3 +76,8 @@ Validation: none
 Next action: read why 220, 238, 902, 116112 are not held (deck_held) and whether their words call for a crossing over
 open water
 Blockers / unverified: the heights are read from shipped data, not seen in the game
+
+## Retake 2026-12-19
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): all twelve pictures look down on the decks (220 timber deck, 238 grey stone deck, 902 long brown deck); from above the gap between deck underside and water cannot be read (902-play-north hints at posts under the south end, nothing more). 116112 and the falling decks 3080, 11924 are not captured.
+Missing view: 220, 238, 902 and 116112 each from the bank at eye height, looking along the water at the deck's side, so the room under the deck shows

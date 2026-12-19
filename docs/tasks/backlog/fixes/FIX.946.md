@@ -1,14 +1,12 @@
 ---
 id: "FIX.946"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "26aacfad8089 2026-12-18"
-stage: "shots"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.946 — A hand lift pins a room before the step clamps; apply it after them
@@ -69,3 +67,19 @@ Blockers / unverified: none
 
 Capture rooms: 118647, 118646
 Look from the south at the lifted room and its neighbour.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: unchanged room. 118647 and 118646 (rock terraces, stairs and the grassy hollow in all eight pictures) show no lifted room; the fix's own note says no hand lift is listed on main, so nothing the words describe can be seen in the game.
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118647-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118647-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118647-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118647-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-close.png

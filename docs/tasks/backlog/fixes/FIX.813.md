@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9ded4304fd67 2026-12-17"
-stage: "shots"
+stage: "user"
 branch: "fix/813-pit-platform-1217"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-19: yes: 752 (752-close, 752-overview, both play views) is drawn as a railed plank platform across the pit with a lava sheet under it to the north and south and an"
 ---
 
 # FIX.813 — Platform over the Fiery Pit (752) is not drawn as a platform over lava: no deck, no lava sheet under it, no glow
@@ -71,3 +71,11 @@ suspended/above/over a pit, chasm, lava, magma, gorge or void: 5 rooms; 107120 a
 NEEDS BAKE (the room facts and props are baked from readings.json): until the package bake 752 fails the smoke's new
 check (bridge false). Pictures wanted after the bake: 752 Platform over the Fiery Pit from above and from its up exit,
 the deck with the lava sheet several units below and the red glow.
+
+## Verification 2026-12-19: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.813/2026-12-19-752-play-north.png
+- <keep>/finds/after-pictures/FIX.813/2026-12-19-752-play-south.png
+- <keep>/finds/after-pictures/FIX.813/2026-12-19-752-overview.png
+- <keep>/finds/after-pictures/FIX.813/2026-12-19-752-close.png

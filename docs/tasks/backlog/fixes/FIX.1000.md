@@ -1,15 +1,12 @@
 ---
 id: "FIX.1000"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "286a948e8225 2026-12-18"
-stage: "shots"
-branch: "fix/1000-rock-face-climb-1217"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
@@ -118,3 +115,16 @@ at way.kind / way.mouth, and the reading of "hole" for this rock climb.
 
 Capture rooms: 10037
 Look from the north at the rock face with the way up, then from the east.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 10037-up and 10037-close still show the way up as a narrow rock column with a flat timber slab sitting on top of it in an open field, nothing over it, no steps; no massive blue rock with a steep face to climb (10037-play-north/-south show the same slab-topped column NE/SW of the figure).
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-up.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-close.png

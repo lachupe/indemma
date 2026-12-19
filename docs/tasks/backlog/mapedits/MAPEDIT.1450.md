@@ -117,3 +117,9 @@ Capture rooms: 117612 117610 117079 117080 117611
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1450.webp
+
+## Retake 2026-12-19
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the five rooms (117612 TL, 117610 ML with the west double door to the street, 117611 MR, 117079 BL, 117080 BR in the overviews) are all drawn at the same full cell size and joined by openings, but no picture names which cell is '1 west' (the Game Room), which is the entrance '2e', or which are 'E E N' and 'E', so clauses 1-5 cannot each be answered with a place; the before-picture is not readable here
+Missing view: overview of the inn block with room ids/names labelled, plus eye height from 117610 toward east and from the street toward the entrance door
+Capture plan: 5fef60bf38c7e1cfdbd67d3a57edf4dd97c3b4a84bf2ea09adb9c89dbf1e1f79

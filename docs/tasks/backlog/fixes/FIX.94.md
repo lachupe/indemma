@@ -124,3 +124,8 @@ other doorway file unchanged. Shared gate files keep one header depth per mesh: 
 DoorwayWallIsItsLayers (a synthetic ruined kit whose doorway sits in a folder with no wall). Open beside it: since ADR 0403
 the wall a gate stands in is its owner's half plus a 0.15 lining, not +-half the module depth; that span change is FIX.1195,
 not this ticket.
+
+## Retake 2026-12-19
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the elven gate or its right jamb: 1607-close, play-north, play-south and overview show only the street and the city wall on the east (with a second wall stretch standing inside it), seen from high above; no gate is in view
+Missing view: room 1607, the east gate, close at eye height from inside on the gate's right jamb (and from outside)

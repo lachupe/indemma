@@ -1,7 +1,7 @@
 ---
 id: "FIX.1199"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,6 @@ verification: {"visual": "with Discovery on 3029 north, 6859 east, 106590 east, 
 topic_plan: "self"
 fast_check: "tests/test_face_cover.py"
 deep_check: "tests/way_object_smoke.gd check_covers and check_kit_fronts"
-stage: "shots"
-stage_note: "landed, baked in bake1218b; pictures of 3029 N, 6859 E, 106590 E, 5617 W, 891 unfound and found"
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
@@ -96,3 +94,53 @@ Look at, with `#discovery unfound` and `#discovery found`: 3029 north / 1930 sou
 Capture rooms: 3029, 6859, 106590, 5617, 891
 Capture set-up: #discovery unfound
 Capture set-up: #discovery found
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 3029 north with Discovery on (3029-s1-close, s1-play-north) still closes the doorway with a row of pale cream upright panels, not the drystone course continued across it; a large pale slab also stands right behind the wall to the north. 6859 east (s1 cave rock / s2 rootdoor), 106590 east (shell / s2 stickywebs) and 5617 west (brick wall behind the curtains) look right; 891 is too dark to judge its doorway.
+
+Look at: room 3029, north side, Discovery on, eye height from inside
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s1-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s1-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s1-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s1-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s1-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s1-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s1-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s1-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s1-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s1-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s1-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s1-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s1-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s1-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s1-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s1-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s1-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s1-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s1-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s1-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s2-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s2-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s2-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/3029-s2-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s2-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s2-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s2-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/6859-s2-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s2-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s2-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s2-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/106590-s2-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s2-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s2-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s2-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/5617-s2-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s2-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s2-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s2-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.1199/891-s2-close.png

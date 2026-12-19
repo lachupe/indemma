@@ -50,3 +50,8 @@ docs/current/assets-and-models.md updated. Existing models are not refinished.
 Validation: tests/test_meshy_finish_defaults.py (bare run smooth at 1024; flat and smaller only by flag); quick gate.
 Next action: land; no bake (a tool's defaults only; nothing the game or bake reads changes).
 Blockers / unverified: no Blender run of the changed tool (the parser is the change; the finish code paths are unchanged).
+
+## Retake 2026-12-19
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the words concern only tools/blender/meshy_finish.py's default flags (smooth, 1024 px); '1024' was read as a room id, and room 1024 (a grassy field with dry-stone walls in all four pictures) has nothing to do with it. No in-game picture can show a tool default.
+Missing view: none in the game: needs a non-picture check (a bare meshy_finish.py run's output) or removal from the picture queue

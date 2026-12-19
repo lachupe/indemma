@@ -1,14 +1,12 @@
 ---
 id: "FIX.793"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "71de9c00796a 2026-12-18"
-stage: "shots"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.793 — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)
@@ -516,3 +514,25 @@ Named checks: a new test: test_one_course_per_stretch.py (to be written by the f
 
 Capture rooms: 15929, 18106, 2463
 Look from the west at the old barn's west wall, then from the east at the inn.
+
+## Verification 2026-12-19: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 2463 (2463-close, 2463-play-north) still has bare remainders: loose grey wall stubs standing alone on the grass east of the room, a row of short broken pillar stubs, and a short lone wall piece by 'NOT MAPPED' in the south. 18106 (one timber wall a side) and 15929 (one ruined course a side) look right. Failed before, same complaint.
+
+Look at: room 2463, east and south, eye height
+
+Pictures:
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/15929-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/15929-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/15929-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/15929-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/18106-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/18106-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/18106-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/18106-close.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-play-north.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-play-south.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-overview.png
+- <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-close.png
