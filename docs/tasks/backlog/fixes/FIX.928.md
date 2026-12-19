@@ -7,10 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "30a70acc89cb 2026-12-16"
-stage: "fixing"
+stage: "shots"
 branch: "main"
-stage_note: "Laptop stabilization round 2, 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:02:34Z"}
+stage_note: "checked 2026-12-19: main has no door at 6919 west; the picture showed 116313 west's true door; shoot from 116313"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
