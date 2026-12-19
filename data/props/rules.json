@@ -8187,14 +8187,13 @@
 		},
 		{
 			"id": "crystals-desc",
-			"_comment": "Crystals, quartz and veins of ore in a cave or under a roof; not crystal-clear water, ice crystals, crystal lamps or glassware.",
+			"_comment": "Crystals, quartz and veins of ore in a cave or tunnel; not crystal-clear water, ice crystals, crystal lamps or glassware.",
 			"props": [
 				"crystals"
 			],
 			"terrain": [
 				"TUNNEL",
-				"CAVERN",
-				"INDOORS"
+				"CAVERN"
 			],
 			"appearance": "\\b(glowing|black|smoky|blue|azure|indigo|white|purple|amethyst|violet|green|red|rose|ore|copper|gold|golden|silver|iron|mithril)\\b",
 			"name": "\\bcrystal(?:s|line)?\\b|\\bglittering caves?\\b",
