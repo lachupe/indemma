@@ -11,11 +11,10 @@ verification: {"visual": "with Discovery on 3029 north, 6859 east, 106590 east, 
 topic_plan: "self"
 fast_check: "tests/test_face_cover.py"
 deep_check: "tests/way_object_smoke.gd check_covers and check_kit_fronts"
-implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "fixing"
-branch: "main"
-stage_note: "Laptop stabilization round 2, 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:02:47Z"}
+implementers: ["36f60157-aa50-45f7-9bd0-54ab25b2770b", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
+stage: "gate"
+branch: "claude/fix-928-1199-doors-2ba7d1"
+assignment: {"session": "36f60157-aa50-45f7-9bd0-54ab25b2770b", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T11:01:25Z"}
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block
