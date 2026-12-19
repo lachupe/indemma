@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "fixing"
+stage: "gate"
 branch: "feat/669-startup-details"
 assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:42:53Z"}
 ---
