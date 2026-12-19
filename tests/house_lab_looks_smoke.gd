@@ -60,7 +60,7 @@ func _marks(dump: Dictionary) -> void:
 func run() -> void:
 	var dump: Dictionary = Draw.load_dump(Draw.ensure_dump())
 	check(not dump.is_empty(), "the planner dumps the town")
-	check(Looks.LOOKS[0] == "debug" and Looks.next_look("c") == "debug", "the looks cycle back to debug")
+	check(Looks.LOOKS[0] == "debug" and Looks.next_look(Looks.LOOKS[Looks.LOOKS.size() - 1]) == "debug", "the looks cycle back to debug")
 	_materials(dump)
 	_marks(dump)
 	end_test()
