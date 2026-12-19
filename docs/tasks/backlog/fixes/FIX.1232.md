@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Front stair at 14417 clears 14416 footing margin cleanly"}
+topic_plan: "self"
+fast_check: "Focused front-stair footing clearance test"
+deep_check: "quick_gate --landing + bake"
 ---
 
 # FIX.1232 — Room 14417: its front stair at a frame front stands within the footing margin of 14416's core
