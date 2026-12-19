@@ -2,6 +2,8 @@ class_name HouseKitCrown
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
+const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
+const THARBAD_PATH: String = "res://data/house_kit/tharbad_crowns.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -39,28 +41,26 @@ static func _as_vec3(v: Variant) -> Vector3:
 	return Vector3.ZERO
 
 
-static func _root_doc() -> Dictionary:
-	var raw: Variant = JsonFile.fixed(PATH)
-	if raw is Dictionary:
-		var d: Dictionary = raw
-		return d
-	return {}
+static func _merged_section(section: String) -> Dictionary:
+	var merged: Dictionary = {}
+	for path: String in [PATH, FORNOST_PATH, THARBAD_PATH]:
+		var raw: Variant = JsonFile.fixed(path)
+		if raw is Dictionary:
+			var doc: Dictionary = raw
+			var table: Variant = doc.get(section)
+			if table is Dictionary:
+				var d: Dictionary = table
+				for key: Variant in d.keys():
+					merged[key] = d[key]
+	return merged
 
 
 static func _crowns_table() -> Dictionary:
-	var table: Variant = _root_doc().get("crowns")
-	if table is Dictionary:
-		var d: Dictionary = table
-		return d
-	return {}
+	return _merged_section("crowns")
 
 
 static func _room_groups() -> Dictionary:
-	var table: Variant = _root_doc().get("room_groups")
-	if table is Dictionary:
-		var d: Dictionary = table
-		return d
-	return {}
+	return _merged_section("room_groups")
 
 
 static func _outer_spaces() -> Dictionary:
