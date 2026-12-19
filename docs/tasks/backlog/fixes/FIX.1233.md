@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused down-way floor opening rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1233-down-way-floor-opening-1219@e8389c8967b9948c0f6d855c12053c3a834a090b"
+stage_note: "NEEDS BAKE; quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:51:21Z"}
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
