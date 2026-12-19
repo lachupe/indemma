@@ -154,6 +154,9 @@ func allows(point: Vector3, radius: float, height: float, trunk: float = -1.0) -
 		return true
 	return not tree and height <= LOW and low_kept(point)
 
+func grows(point: Vector3) -> bool:
+	return not at_door(point)
+
 func at_door(point: Vector3, radius: float = 0.0) -> bool:
 	if not indoor:
 		return false
