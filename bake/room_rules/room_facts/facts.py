@@ -67,7 +67,8 @@ def room_of(w, rid):
     own = c.rooms[rid]["exits"]
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)
-    family = str(patch.get("masonry", look.default_family(terrain)))
+    look_sky = w.sky.look_sky(rid)
+    family = str(patch.get("masonry", look.default_family(terrain, look_sky)))
     wears = wear.of(w, rid, patch, family)
     materials = w.resolve(wears["from"]).get("materials")
     facts = {
@@ -75,14 +76,14 @@ def room_of(w, rid):
         "kit": wears["kit"],
         "kit_roofed": wears["roofed"],
         "natural_ground": natural_ground(w, rid, floor_terrain),
-        "masonry": str(patch.get("masonry", look.default_family(terrain))),
-        "cave": look.cave(terrain),
+        "masonry": family,
+        "cave": look.cave(terrain) and look_sky != "roofed",
         "under_rock": w.sky.under_rock(rid),
         "floor_terrain": floor_terrain,
         "natural_terrain": w.floors.natural_terrain(rid),
         "indoor": p.is_indoor(w, rid),
         "sky": w.sky.sky(rid),
-        "look_sky": w.sky.look_sky(rid),
+        "look_sky": look_sky,
         "deathtrap": c.deathtrap(rid),
         "built": p.built_room(w, rid),
         "house_inside": p.house_inside(w, [rid]),
