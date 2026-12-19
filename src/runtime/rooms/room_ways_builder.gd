@@ -143,12 +143,22 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 static func model_pieces(view: MapRoomView, kind: String, material: String, said: String) -> Array[String]:
 	var pieces: Array[String] = []
 	for piece: String in NatureKit.way_pieces(kind, material):
-		if bool((NatureKit.entry_of(piece).get("way", {}) as Dictionary).get("hand_only", false)) and piece != said:
-			continue
-		var terrains: Array = (NatureKit.entry_of(piece).get("way", {}) as Dictionary).get("terrains", [])
-		if terrains.is_empty() or view.terrain in terrains:
+		if way_allowed(NatureKit.entry_of(piece).get("way", {}) as Dictionary, view.terrain, piece == said):
 			pieces.append(piece)
 	return pieces
+
+static func way_allowed(way: Dictionary, terrain: String, by_hand: bool) -> bool:
+	if bool(way.get("hand_only", false)) and not by_hand:
+		return false
+	var terrains: Array = way.get("terrains", [])
+	return terrains.is_empty() or terrain in terrains
+
+static func climb_fits(way: Dictionary, kind: String, h: float, size: Vector2) -> bool:
+	if kind != "stairs":
+		return true
+	var steep: float = float(way.get("slope", 0.0))
+	var wanted: float = h / maxf(size.y, 0.1)
+	return steep > 0.0 and steep <= wanted * 2.0 and wanted <= steep * 2.0
 
 static func hand_model(view: MapRoomView, direction: String) -> String:
 	if view._overlay == null or view._catalogue == null or not view._catalogue.rooms.has(view.id):
@@ -259,11 +269,8 @@ static func pick_model(pieces: Array[String], kind: String, h: float, size: Vect
 	var plain: Array[String] = []
 	for piece: String in pieces:
 		var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
-		if kind == "stairs":
-			var steep: float = float(way.get("slope", 0.0))
-			var wanted: float = h / maxf(size.y, 0.1)
-			if steep <= 0.0 or steep > wanted * 2.0 or wanted > steep * 2.0:
-				continue
+		if not climb_fits(way, kind, h, size):
+			continue
 		var tags: Array = way.get("tags", [])
 		var named: bool = false
 		for tag: Variant in tags:

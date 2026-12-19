@@ -677,11 +677,13 @@ static func way_pieces(kind: String, material: String) -> Array[String]:
 	var ways: Dictionary = ImportedPieces.column("way")
 	for piece: String in ways:
 		var way: Dictionary = ways[piece] if ways[piece] is Dictionary else {}
-		if str(way.get("kind", "")) == kind and material in (way.get("materials", []) as Array) \
-				and ResourceLoader.exists(path_of(piece)):
+		if way_serves(way, kind, material) and ResourceLoader.exists(path_of(piece)):
 			found.append(piece)
 	found.sort()
 	return found
+
+static func way_serves(way: Dictionary, kind: String, material: String) -> bool:
+	return str(way.get("kind", "")) == kind and material in (way.get("materials", []) as Array)
 
 static func available() -> bool:
 	return ResourceLoader.exists(path_of("tree_broadleaf"))

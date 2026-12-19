@@ -12,11 +12,11 @@ load the asset ("Failed loading resource: res://assets/props/meshy-icons/Fornost
 from __future__ import annotations
 
 import os
-import re
 import sys
 
-DEST = re.compile(r'^dest_files=\[(.*)\]', re.M)
-RES = re.compile(r'"res://([^"]+)"')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from import_cache import IMPORTED, imported_names  # noqa: E402
+
 SKIP = {".godot", ".git", "storage", "node_modules"}
 
 
@@ -40,11 +40,8 @@ def stale(root: str) -> list[str]:
                     text = handle.read()
             except OSError:
                 continue
-            match = DEST.search(text)
-            if match is None:
-                continue
-            for dest in RES.findall(match.group(1)):
-                if not os.path.exists(os.path.join(root, dest)):
+            for name in imported_names(text):
+                if not os.path.exists(os.path.join(root, IMPORTED, name)):
                     found.append(os.path.relpath(source, root))
                     break
     return sorted(found)
