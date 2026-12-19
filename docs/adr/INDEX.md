@@ -426,6 +426,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0393 — The group view: one owner of how each group member is shown](0393-the-group-view-one-owner-of-how-each-group-member-is-shown.md) · accepted · hud, ui, settings
 - [0394 — Room Info's default width is the log column; the user drags it freely](0394-room-info-s-default-width-is-the-log-column-the-user-drags-it-freely.md) · accepted · hud, room-info, layout
 - [0433 — The information window is the track, locate and scout window: a background window fed by a table of commands](0433-the-information-window-is-the-track-locate-and-scout-window-a-backgrou.md) · accepted · hud, log, transcript, windows
+- [0435 — Game windows move and resize, and keep their place between starts](0435-game-windows-move-and-resize-and-keep-their-place-between-starts.md) · accepted · hud, ui, windows, layout, settings
 
 ## Proposals
 
@@ -495,7 +496,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402, 0416, 0422, 0425
-- **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433
+- **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364, 0430
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334, 0406, 0434
@@ -507,7 +508,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339, 0431
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398, 0409, 0421
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406, 0408, 0426, 0434
+- **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406, 0408, 0426, 0434, 0435
 - **link**: 0313
 - **log**: 0125, 0156, 0213, 0277, 0302, 0304, 0433
 - **lore**: 0124
@@ -553,7 +554,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
 - **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0405, 0411, 0412, 0418
-- **settings**: 0301, 0342, 0344, 0372, 0393
+- **settings**: 0301, 0342, 0344, 0372, 0393, 0435
 - **shaders**: 0293, 0312, 0350, 0410, 0419, 0420, 0429
 - **sheet**: 0246
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331, 0403
@@ -580,7 +581,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433
 - **trees**: 0315, 0432
 - **tripo**: 0112
-- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393, 0430
+- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393, 0430, 0435
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0025
@@ -588,4 +589,4 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **walls**: 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234, 0382, 0402, 0403, 0415
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249, 0414
 - **ways**: 0185, 0228, 0247, 0287, 0327, 0330, 0408, 0424, 0426
-- **windows**: 0433
+- **windows**: 0433, 0435

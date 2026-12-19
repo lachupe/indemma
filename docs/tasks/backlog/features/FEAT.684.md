@@ -12,36 +12,48 @@ verification: {}
 # FEAT.684 — Game windows move, resize and keep their place between starts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-19 (HUD): "Lets make all dialog windows used in game (at least the main playable time)
+resizable (from certain min size) and movable. Rememner sizes and positions for the next start."
+Outcome: one owner, `WindowFrame` (src/runtime/hud/window_frame.gd), gives every game window a move (drag its title or
+free background), a resize (right, bottom and corner grips, the room card's `DockGrip`), a least size, and a kept place
+saved in the HUD settings (`hud.windows`); a double-click puts a window back. Windows: every popup `WindowPlace` places
+(login, account, profile, start, character sheet, inventory, readers, skills, trade windows, keys, docs, log-off,
+fate, char copy/reset, graphics and others), the group window, Settings, the log's settings, the loot dialog, Room
+Details, and Field Intel. Room Details' own dragged size and Field Intel's own drag and saved offset are removed.
+Exclusions: cards tied to a point (examine, thing card, hover card), the room card and the log (own grips, ADR 0394),
+native `AcceptDialog` windows.
+Depends on: FEAT.526 (rewrites Field Intel; Field Intel moves to WindowFrame on top of it once it lands).
+Constraints: ADR 0435 (this decision); ADR 0394 (room card width, unchanged); ADR 0433 (Field Intel's default place).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: ui.window_rect, owner src/runtime/hud/window_frame.gd:settle
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Dragging a game window's title or free background moves it; its size stays.
+- Dragging its right edge, bottom edge or corner resizes it; it never goes under 240 x 140 or what its content needs,
+  and its scrolling body shrinks to the height given.
+- Closing and reopening a window brings it back where it was left; after a restart (settings read back) too.
+- A kept place outside a smaller screen is brought inside it.
+- Double-clicking the window's free background puts it back at its own place and size.
+- Buttons, lists and fields inside windows work as before (a press on them does not move the window).
+- No window keeps its own drag or size code (fact ui.window_rect's forbid).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/window_move_resize_smoke.gd (new): move, resize, least size, reopen, settings round trip, small screen, double-click.
+- tests/room_window_interaction_smoke.gd: Room Details grips on the shared frame.
+- tests/wave4_dialogs_smoke.gd: Field Intel drag and reset on the shared frame.
+- Live: the user drags and resizes a few windows in play and restarts.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The user's request above; ADR 0435.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19
+Commit: branch feat/hud-movable-windows-1219 (worktree mume3d-hud-windows)
+Implemented: WindowFrame and all placers but Field Intel.
+Validation: not run yet (a package held the slots; a fresh import was needed).
+Next action: after the running package lands, rebase on main, move Field Intel onto WindowFrame on top of FEAT.526, run the tests.
+Blockers / unverified: none
