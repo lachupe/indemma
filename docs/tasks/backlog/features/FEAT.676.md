@@ -108,9 +108,9 @@ Baseline after Step B (`feat/399-wire-own-props-1219` @ `402fbde7c6`): `tests/ki
 
 ## Handoff / resume
 
-Updated: 2026-12-19 CET (agy-ea3b)
-Commit: none yet (ticket created after FEAT.399 Step B @ `402fbde7c6`)
-Implemented: full replacement audit and split into Step B2 (wire now), Step C (new models), House kit (held), and UAL (kept).
-Validation: static audit against `tests/kit_folders_allowlist.json` (199 lines) and `data/release/*.txt`.
-Next action: execute Section 1 (Step B2): swap runtime ground dressing, wire `pickaxe`/`timbering`/`Chest_Closed`/`weapons.json` fallbacks, prune the 15+ dead `NatureKit.PIECES` entries, and ratchet `tests/kit_folders_allowlist.json` down.
-Blockers / unverified: wait for `bake1219-1300` (`FEAT.399` Step B) to land first so Step B2 branches cleanly off it without merge conflicts on `nature_kit.gd` / `kit_folders_allowlist.json`.
+Updated: 2026-12-19 23:53 CET (agy-ea3b, track handover)
+Commit: `feat/676-retire-ground-dressing-weapons-1219` @ `8af80aad9d` (worktree `../mume3d-feat676-b2`, queued in `bake1219night-r2`)
+Implemented: Section 1 (Step B2) — replaced 44 runtime ground-dressing models + `pickaxe`, `timbering`, `Chest_Closed` via `data/props/rules.json:model_set.replaced` and `container_view.gd`, replaced 6 of 7 Quaternius weapons class fallbacks in `data/weapons.json`, pruned 73 legacy `NatureKit.PIECES` entries, and ratcheted `tests/kit_folders_allowlist.json` down 199 -> 128 (-71 lines).
+Validation: `quick_gate.sh --landing` PASSED (8/8 Godot smokes + 500/500 Python modules, 0 failed); `handover_check.sh` OK; `asset_census.py check` 20604 files 0 problems; `facts.py check` 440 rows 0 problems; report `060f99b865e6`.
+Next action: remove `../mume3d-feat676-b2` after `bake1219night-r2` lands; remaining work is Section 2 (Step C new models, coordinated with Model Generator session) and Section 3 (House kit, Goal 9), plus post-bake visual check of outdoor ground dressing and replaced props/weapons.
+Blockers / unverified: awaits `bake1219night-r2` landing and post-bake visual verification.

@@ -42,9 +42,9 @@ Fact and owner: `tools/land_package.sh`.
 
 ## Handoff / resume
 
-Updated: 2026-12-19 CET (agy-ea3b)
-Commit: branch `fix/1286-land-package-no-silent-drop-1219`
-Implemented: in progress
-Validation: pending
-Next action: gate, handover_check, push, and hand over to coordinator
-Blockers / unverified: none
+Updated: 2026-12-19 23:53 CET (agy-ea3b, track handover)
+Commit: `fix/1286-land-package-no-silent-drop-1219` @ `c384ed3bd3` (worktree `../mume3d-fix1286-landpkg`, queued in `land-fix1286`)
+Implemented: `tools/land_package.sh` strips `origin/` and `refs/remotes/origin/` prefixes and fails fast before baking on missing refs, unexpected `untrailed` errors (exit != 0, 3), non-conflict merge failures (0 unmerged paths), and `--resume` merge conflicts; 14 integration tests in `tests/test_land_package.py`.
+Validation: ADR 0371 independent review passed (`c0af8532b021`); `quick_gate.sh --landing` PASSED (62/62 Python modules, 0 failed); `handover_check.sh` OK; report `03fc69eabadd`.
+Next action: remove `../mume3d-fix1286-landpkg` once `land-fix1286` lands.
+Blockers / unverified: none (queued in `land-fix1286`).
