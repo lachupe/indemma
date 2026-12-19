@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused multi-storey shell/roof visibility smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "fixing"
 branch: "fix/1247-upper-storey-model-tear-1219@e3f10bb67424f21bf1c51e1567d0bb33e86f5565"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:32:42Z"}
+stage_note: "Fresh review caught open_shell cut_y regression + 4 minor items; fixing now"
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
