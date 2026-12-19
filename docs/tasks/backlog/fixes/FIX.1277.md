@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "LauncherRun.notes keeps release notes after restart or offline check"}
+topic_plan: "self"
+fast_check: "tests/launcher_run_smoke.gd, tests/launcher_install_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1277 — Launcher: release notes do not appear after restarting the launcher
