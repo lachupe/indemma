@@ -13,6 +13,9 @@ verification: {"visual": "Verify requested layout/visual fix in reported room af
 topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing in Map-Edit Batch B"
 ---
 
 # MAPEDIT.1466 — This doesn't really work. This likely has to be an actual full ruined cottage, built using new kit
