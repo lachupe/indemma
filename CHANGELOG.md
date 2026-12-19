@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
+
+## 2026-12-19 — Coordinator runs now use cheaper models on medium effort (Sonnet for Claude, Gemini Helium for Antigravity, GPT-6.2-Sol for Codex).
+
+## 2026-12-19 — Interrupted record syncs that left unpublished edits aside are now reported by every status command, and a test keeps the hidden LET ME IN button hidden.
+
+## 2026-12-19 — After map requests or finds could not be sent, the log now says how many went once the project answers again.
+
 ## 2026-12-19 — Down ways drawn as a floor opening now say where the traveller arrives, and the yard-gate door check measures a yard face against its own gate.
 
 ## 2026-12-19 — Front stairs in realised spaces no longer lean against neighbouring rooms of their own space as if they were another frame's exterior front.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-17 — Board messages go to one session; broadcasts need --alert.
 
 ## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
-
-## 2026-12-17 — Elven towers in Valinor and the elven lands draw the new elven tower model
-
-## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
-
-## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
-
-## 2026-12-17 — Doors in carved doorways (dwarven halls and others) now close inside the doorway instead of standing just in front of it.
