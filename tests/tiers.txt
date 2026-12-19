@@ -775,3 +775,4 @@ door_over_zone_smoke fast
 dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
 dressing_field_variety_smoke fast
+side_rock_faces_smoke fast
