@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "120520 shows no black triangles on the rock", "scenario": "the rock mesh rule check passes: every mesh of the drawer is closed and faces outward"}
+topic_plan: "self"
+fast_check: "rock meshes closed check"
+deep_check: "capture of 120520 after landing"
 ---
 
 # FIX.1205 — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock
