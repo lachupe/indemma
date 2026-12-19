@@ -7,6 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0164239f6cfa 2026-12-12"
+stage: "fixing"
+branch: "main"
+stage_note: "Laptop stabilization round 2, 2026-12-19"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:02:54Z"}
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new
