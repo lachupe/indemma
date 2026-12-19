@@ -1162,13 +1162,14 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		return
 	var rock: bool = way_kind == "climb" or WayMouth.rock_faced(way_kind, "up", stairwell)
 	var material: ShaderMaterial = Palette.shade(null, tint * (KERB_ROCK if rock else LANDING_WOOD), 1.0, 0.0, Palette.DETAIL_ROCK)
-	var landing := ShapeLibrary.make_box(Vector3(size.x + 1.4, 0.35, size.y + 1.4))
-	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.2, 0.0)), material, "Landing")
+	var reach := Vector2(size.x + 1.4, size.y + 1.4)
 	if rock:
-		var face := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		face.rock_face(Vector3(0.0, 0.0, size.y / 2.0), size.x - 0.2, WAY_UP - 0.2, "rock")
-		add_piece(face.plain_mesh(), Transform3D(), material, "RockFace")
+		var mass := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		mass.rock_mass(Rect2(-reach / 2.0, reach), WAY_UP - 0.025, "rock")
+		add_piece(mass.plain_mesh(), Transform3D(), material, "RockFace")
 		return
+	var landing := ShapeLibrary.make_box(Vector3(reach.x, 0.35, reach.y))
+	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.2, 0.0)), material, "Landing")
 	for rail: Array in [[Vector3(size.x + 1.4, 0.12, 0.12), Vector3(0.0, WAY_UP + 0.75, (size.y + 1.4) * 0.5)],
 			[Vector3(0.12, 0.12, size.y + 1.4), Vector3(-(size.x + 1.4) * 0.5, WAY_UP + 0.75, 0.0)],
 			[Vector3(0.12, 0.12, size.y + 1.4), Vector3((size.x + 1.4) * 0.5, WAY_UP + 0.75, 0.0)]]:

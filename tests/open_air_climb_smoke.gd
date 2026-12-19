@@ -55,6 +55,12 @@ func rim_checks() -> void:
 				check(face != null and face.mesh.get_aabb().end.y >= PortalIcon.WAY_UP * 0.8,
 					"%s up under %s into a local space: a rock face up to the landing" % [kind, under])
 				check(face != null and vertices(face.mesh) > bare_face(), "%s up under %s into a local space: the face carries its holds" % [kind, under])
+				for piece: MeshInstance3D in icon.pieces:
+					var box: AABB = piece.transform * piece.mesh.get_aabb()
+					check(box.position.y <= 0.0, "%s up under %s into a local space: %s stands on the ground, nothing in the air (%s)" % [kind, under, piece.get_meta("label", ""), box])
+				if face != null:
+					var mass: AABB = face.mesh.get_aabb()
+					check(mass.size.x >= 3.0 and mass.size.z >= 3.0, "%s up under %s into a local space: a massive rock under the whole landing, not a column (%s)" % [kind, under, mass])
 			else:
 				check(rails > 0 and face == null, "%s up under %s keeps its landing rails" % [kind, under])
 			icon.queue_free()

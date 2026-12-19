@@ -839,6 +839,38 @@ class Mesher:
 				box(Vector3(x, y, z), Vector3(0.24, 0.11, 0.16), stuff, 0.3 * ((k % 3) - 1))
 
 	const ROCK_DEPTHS: Array[float] = [0.85, 0.62, 0.42]
+	const MASS_BATTER: float = 0.7
+	const MASS_FACE_BATTER: float = 0.22
+	const MASS_SUNK: float = 0.25
+	const MASS_JITTER: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.14, -0.1), Vector2(-0.12, 0.08), Vector2(0.0, 0.0)]
+
+	func rock_mass(top: Rect2, top_y: float, stuff: String) -> void:
+		var courses: int = 3
+		var levels: Array[float] = [-MASS_SUNK]
+		for i: int in range(1, courses + 1):
+			levels.append(top_y * i / courses)
+		var rings: Array = []
+		for i: int in range(levels.size()):
+			var below: float = 1.0 - clampf(levels[i] / top_y, 0.0, 1.0)
+			var side: float = MASS_BATTER * below + MASS_JITTER[i].x
+			var face: float = MASS_FACE_BATTER * below
+			var back: float = MASS_BATTER * below + MASS_JITTER[i].y
+			rings.append([
+				Vector3(top.position.x - side, levels[i], top.position.y - face),
+				Vector3(top.end.x + side * 0.9, levels[i], top.position.y - face),
+				Vector3(top.end.x + side, levels[i], top.end.y + back),
+				Vector3(top.position.x - side * 0.85, levels[i], top.end.y + back)])
+		for i: int in range(courses):
+			var lower: Array = rings[i]
+			var upper: Array = rings[i + 1]
+			var p: Array[Vector3] = [lower[0], lower[1], lower[2], lower[3], upper[0], upper[1], upper[2], upper[3]]
+			hexa(p, stuff, [1.0, 0.94, 0.88][i])
+		var rows: int = int(top_y / 0.34)
+		for k: int in range(rows):
+			var y: float = (k + 0.5) * top_y / rows
+			var z: float = top.position.y - MASS_FACE_BATTER * (1.0 - y / top_y) - 0.06
+			var x: float = top.get_center().x + (-0.3 if k % 2 == 0 else 0.28) * top.size.x * 0.4
+			box(Vector3(x, y, z), Vector3(0.26, 0.11, 0.16), stuff, 0.3 * ((k % 3) - 1))
 
 	func trunk(foot: Vector3, height: float, radius: float, sx: float, reach: float) -> void:
 		tube(foot, foot + Vector3.UP * 0.5, radius * 1.45, radius, "bark", 7)
