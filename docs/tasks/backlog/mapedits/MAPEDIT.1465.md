@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f5bb0d02ef5df6f3331199eb725f99d6"
 requested_at: "2026-12-17T21:40:16Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1245"
+verification: {"visual": "Looking east from room 1647 in the Grey Havens shows land rather than sea"}
+topic_plan: "self"
+fast_check: "unit/smoke tests for coast/sea classification or displaced patch sea mask"
+deep_check: "visual capture of room 1647 looking east after bake"
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!
