@@ -115,7 +115,8 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Looking east from room 1647 in the Grey Havens shows land rather than open sea where inland/city areas lie.
+- Capture rooms: 1647
 
 ## Processing and acceptance
 
