@@ -6,10 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "main"
-stage_note: "Laptop stabilization round 2, 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:11Z"}
 ---
 
 # FIX.1103 — Camera line through the land at 8223 Mountain Peak (2 of 144 poses) after pkg29
