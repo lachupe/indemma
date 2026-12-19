@@ -33,6 +33,8 @@ twin way_records.gd the same).
 - Every arrow-only way down (134 ends on the 2026-12-17 data: 98 linked columns, 36 side-by-side pairs) has an opening record,
   checked by a rule test over the bake's way records, not by a list of rooms.
 
+Capture rooms: 118101
+
 ## Validation
 
 A rule test in the ways bake tests: an end with `arrow: true` and no `ground` way carries an opening; quick_gate. Pictures of
