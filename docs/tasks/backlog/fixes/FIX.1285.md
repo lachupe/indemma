@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "tests.test_verification_routes"
 deep_check: "quick_gate"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1285-plan-link-1219@1281be57fa"
-stage_note: "gate passed, review PASS WITH NITS"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T17:52:30Z"}
+stage_note: "package nobake1219zg"
 ---
 
 # FIX.1285 — task_index route refuses every shared topic plan since docs/plan links to the records copy

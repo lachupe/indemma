@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_landing_kind.py"
 deep_check: "tests/test_handover_check.py"
 implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "gate"
+stage: "baking"
 branch: "feat/landing-kind-1218"
-assignment: {"session": "463dedd3-6e37-4dea-8700-09130f7a0ea1", "machine": "archalpha", "started": "2026-12-19T11:53:43Z"}
+stage_note: "package nobake1219zg"
 ---
 
 # FEAT.666 — Landing kind on the status board: needs bake, full bake (maybe), docs only, runtime code only; bake branches as their own bucket with their window
