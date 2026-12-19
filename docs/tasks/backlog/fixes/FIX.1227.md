@@ -1,7 +1,7 @@
 ---
 id: "FIX.1227"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
 landed: "9a97fb7cb22c 2026-12-19"
 proven: "e021c2df7818 2026-12-19 test_status_store.py,test_status_wake.py"
 proof_landing: "9a97fb7cb22c 2026-12-19"
-stage: "live"
-branch: "fix/1227-1219"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1227"
+review: {"reviewer": "coordinator-f0d5badac332", "model": "Gemini Helium (indemma-reviewer)", "day": "2026-12-19", "scope": "82ca3ccdfc9dd4307ceffc9de6c9973f49eb943e8c995931fe17d95f6b9ec0c0", "topic": {}, "checks": {"ticket-1": ["pass", "tools/status_store.py defines UNION = 'events/**/*.jsonl merge=union', writes it to .git/info/attributes (union_merge) and committed .gitattributes (union_tracked, called in pull() after clean pull and in tools/status.py setup() under store.locked). Verified by test_two_appenders_to_one_new_day_file_then_sync_keep_every_line_once and test_the_store_carries_the_union_so_a_hand_run_pull_merges_event_logs in tests/test_status_store.py."], "ticket-2": ["pass", "tools/status_store.py unsettled() checks in-progress git ops and git diff --name-only --diff-filter=U; commit() calls require_settled(); pull() aborts and reports if unsettled() is non-empty and skips union_tracked(); sync() returns (False, undone) on abort."], "ticket-3": ["pass", "tools/status_store.py append() writes each JSON line + newline with one O_APPEND os.write(); read_events() reads only text[: text.rfind('\\n') + 1]; tools/status_wake.py readable_unread() catches BadEvent and logs each error once on stderr. Verified by test_a_line_still_being_written_is_not_read and test_an_unreadable_event_line_does_not_stop_the_waiter."], "fast_check": ["pass", "Fresh reviewer ran python3 -m unittest tests.test_status_store tests.test_status_wake (with inherited INDEMMA_* session env vars unset): Ran 35 tests in 0.899s, OK."], "deep_check": ["pass", "land-fix1227 ran tools/quick_gate.sh --landing: PASSED in 1062 s (5 scripts changed, syntax 0 broken, 197 Python modules passed, 0 failed; landed as 124227724d)."], "test": ["pass", "tests/test_status_store.py covers 3 concurrent appenders to one new day file plus sync (every line once, no conflict markers, settled) and a fresh clone hand-run git pull --rebase union merge."], "regression": ["pass", "Reviewed diff (9a97fb7cb22c, 5 files, +111/-14) and callers: tools/status_wake.py:100 calls status_store.pull(store) under locked(store); tools/status.py:125 calls store.commit only during empty-repo bootstrap before union_merge/union_tracked under lock. No regressions found."]}}
 ---
 
 # FIX.1227 — Board store commits git conflict markers into event logs
@@ -56,3 +54,13 @@ Implemented: nothing
 Validation: none
 Next action: an owner reads tools/status_store.py sync and the store's git setup
 Blockers / unverified: none
+
+## Independent review 2026-12-19 · 9a97fb7cb22c 2026-12-19 · Gemini Helium (indemma-reviewer) · coordinator-f0d5badac332
+
+- ticket-1 pass · tools/status_store.py defines UNION = 'events/**/*.jsonl merge=union', writes it to .git/info/attributes (union_merge) and committed .gitattributes (union_tracked, called in pull() after clean pull and in tools/status.py setup() under store.locked). Verified by test_two_appenders_to_one_new_day_file_then_sync_keep_every_line_once and test_the_store_carries_the_union_so_a_hand_run_pull_merges_event_logs in tests/test_status_store.py.
+- ticket-2 pass · tools/status_store.py unsettled() checks in-progress git ops and git diff --name-only --diff-filter=U; commit() calls require_settled(); pull() aborts and reports if unsettled() is non-empty and skips union_tracked(); sync() returns (False, undone) on abort.
+- ticket-3 pass · tools/status_store.py append() writes each JSON line + newline with one O_APPEND os.write(); read_events() reads only text[: text.rfind('\n') + 1]; tools/status_wake.py readable_unread() catches BadEvent and logs each error once on stderr. Verified by test_a_line_still_being_written_is_not_read and test_an_unreadable_event_line_does_not_stop_the_waiter.
+- fast_check pass · Fresh reviewer ran python3 -m unittest tests.test_status_store tests.test_status_wake (with inherited INDEMMA_* session env vars unset): Ran 35 tests in 0.899s, OK.
+- deep_check pass · land-fix1227 ran tools/quick_gate.sh --landing: PASSED in 1062 s (5 scripts changed, syntax 0 broken, 197 Python modules passed, 0 failed; landed as 124227724d).
+- test pass · tests/test_status_store.py covers 3 concurrent appenders to one new day file plus sync (every line once, no conflict markers, settled) and a fresh clone hand-run git pull --rebase union merge.
+- regression pass · Reviewed diff (9a97fb7cb22c, 5 files, +111/-14) and callers: tools/status_wake.py:100 calls status_store.pull(store) under locked(store); tools/status.py:125 calls store.commit only during empty-repo bootstrap before union_merge/union_tracked under lock. No regressions found.
