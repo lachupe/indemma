@@ -1282,6 +1282,7 @@ def land_world(map_path, floors, overlays_dir, table, off, land_dir):
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)
     world["open_world"], world["over"] = True, small.table_over(table)
     world["buildings"] = small.table_buildings(table)
+    world["shells"] = table.get("shells") or {}
     side_miniature.load(world, table, overlays_dir)
     for rid, row in (table.get("world") or {}).items():
         if rid in world["plates"]:

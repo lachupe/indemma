@@ -970,7 +970,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
                 model_taken = sm.model_spans(model_boxes, e, g0)
                 covered = hold_proofs.holds_cover(model_taken, g0.L)
                 reach = {(r, d): covered for r, d in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))) if r}
-        if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached):
+        if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached, open_world=bool(world.get("open_world"))):
             unseen = sm.model_unseen(world, e, over, rec)
             if not unseen or not sk.kitted(e, unseen):
                 held[key] = "model"
@@ -979,7 +979,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             rec = sides[key] = sk.inside_record(world, e, rec)
             inside[key] = sorted(r for r in sm.rooms_of(e) if r in over)
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
-        elif key in unreached and model_taken:
+        elif key in unreached and model_taken and not sm.inside_kit(rec):
             taken[key] = model_taken
         spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST) if e and not rec.get("same_as") else None
         if spans is not None:

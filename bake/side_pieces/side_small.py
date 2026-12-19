@@ -55,6 +55,7 @@ def join_kind(own, kind, courses):
 
 
 SHELL = "shell"
+SHELL_STOREY = "shell_storey"
 
 
 def model_rooms(world, edges):
@@ -68,10 +69,13 @@ def model_rooms(world, edges):
                 out[room] = "portal"
     built = {str(r) for r in world.get("building_models") or ()}
     out.update({r: "building" for r in built})
-    out.update({str(r): SHELL for shell in (world.get("shells") or {}).values() for r in shell["rooms"] if str(r) not in built})
+    shelled = {str(r) for shell in (world.get("shells") or {}).values() for r in shell["rooms"] if str(r) not in built}
+    out.update({r: SHELL for r in shelled})
     for e in edges:
         if {e.get("a"), e.get("b")} <= built and "down" in (e.get("dir_a"), e.get("dir_b")):
             out[e["a"] if e.get("dir_a") == "down" else e["b"]] = "storey"
+        if {e.get("a"), e.get("b")} <= shelled and "down" in (e.get("dir_a"), e.get("dir_b")):
+            out[e["a"] if e.get("dir_a") == "down" else e["b"]] = SHELL_STOREY
     out.update({str(r): "inside" for r in world.get("models_inside") or () if str(r) in built})
     return out
 
@@ -95,6 +99,32 @@ def drawn_footprint(rects, size):
     scale = min(max((e - w) / mx, (n - s) / mz), HOUSE_TALLEST / sy if sy > 0 else math.inf)
     cx, cy, hx, hy = (w + e) / 2.0, (s + n) / 2.0, mx * scale / 2.0, mz * scale / 2.0
     return (cx - hx, cy - hy, cx + hx, cy + hy)
+
+
+def shell_footprint(shell, size):
+    at, fit = shell.get("at"), shell.get("fit")
+    if not at or not fit or not size:
+        return None
+    at_x, at_y = float(at[0]), float(at[1])
+    fit_x, fit_y = float(fit[0]), float(fit[1])
+    facing = float(shell.get("facing", 0.0))
+    quarter = round(facing / 90.0) % 2 == 1
+    across, deep = (fit_y, fit_x) if quarter else (fit_x, fit_y)
+    grown = float(shell.get("model_scale", 1.0))
+    tallest = float(shell["model_height"]) if "model_height" in shell else math.inf
+    sx, sy, sz = size
+    scale = min(across * grown / max(sx, 0.001), deep * grown / max(sz, 0.001), tallest / max(sy, 0.001))
+    mx, mz = sx * scale, sz * scale
+    theta = -math.radians(facing)
+    ct, st = math.cos(theta), math.sin(theta)
+    moved = shell.get("model_shift") or (0.0, 0.0)
+    mx0, mz0 = float(moved[0]), float(moved[1])
+    xs, ys = [], []
+    for lx in (-mx / 2.0, mx / 2.0):
+        for lz in (-deep / 2.0, -deep / 2.0 + mz):
+            xs.append(at_x * GRID + lx * ct + lz * st + mx0)
+            ys.append(at_y * GRID - (-lx * st + lz * ct) - mz0)
+    return (min(xs), min(ys), max(xs), max(ys))
 
 
 def rect_cells(room):
@@ -138,6 +168,14 @@ def model_boxes(world, over, edges):
         w, s, e, n = drawn_footprint([rect_cells(rooms[r]) for r in members], size)
         for r in members:
             out[r] = (w - GRID / 2.0, s - GRID / 2.0, e - GRID / 2.0, n - GRID / 2.0)
+    for shell in (world.get("shells") or {}).values():
+        box = shell_footprint(shell, model_size(shell.get("model") or ""))
+        if box is None:
+            continue
+        for r in shell.get("rooms") or ():
+            rid = str(r)
+            if (over or {}).get(rid) == SHELL and rid in rooms:
+                out[rid] = box
     world["_model_boxes"] = out
     return out
 
@@ -176,7 +214,21 @@ def legend_house_face(e):
     return bool(e.get("a")) and e["a"] != own
 
 
-def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None):
+def _shell_inside(e, rec, rooms, over, reach, open_world=False):
+    if any(over.get(r) == SHELL_STOREY for r in rooms):
+        return True
+    if len(rooms) > 1 and all(over.get(r) in (SHELL, SHELL_STOREY) for r in rooms):
+        return True
+    if e.get("portal") or reach is None:
+        return True
+    if open_world and inside_kit(rec):
+        return True
+    faces = [(r, d) for r, d in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))) if r and over.get(r) == SHELL]
+    known = [reach[f] for f in faces if f in reach]
+    return not known or any(known)
+
+
+def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None, open_world=False):
     """Whether side `e` (record `rec`) is a model room's own (model_rooms(): `over`), held "model" (side_pieces.run()), never laid:
     - a side of a room drawn by a building model: every side and way of it (the model is its walls, its ways the model's doors; the yard
       round it open ground), but a fence or wall the side's words name (a course `by` words of a BUILT kind), and its kit walls and their
@@ -196,9 +248,12 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
         return False
     rooms = [r for r in (e.get("a"), e.get("b")) if r]
     kinds = {over.get(r) for r in rooms}
-    if SHELL in kinds:
-        if inside is not None:
-            inside[key or e.get("key")] = sorted(r for r in rooms if over.get(r) == SHELL)
+    if kinds & {SHELL, SHELL_STOREY}:
+        if _shell_inside(e, rec, rooms, over, reach, open_world):
+            if inside is not None:
+                inside[key or e.get("key")] = sorted(r for r in rooms if over.get(r) in (SHELL, SHELL_STOREY))
+        elif unreached is not None and len(rooms) == 1:
+            unreached.add(key or e.get("key"))
         return False
     if kinds & {"building", "storey", "inside"}:
         from bake.side_pieces import side_compose as sc
