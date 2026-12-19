@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7dd80c4008089f029b1670287a8704ee"
 requested_at: "2026-12-18T22:49:57Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Room below 606 placed as an instance"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1474 — exit down is tearing the terrain. For one, this is a bug. For other, room below should likely be an 
