@@ -12,10 +12,9 @@ fast_check: "Focused floor/land texture material smoke test"
 deep_check: "quick_gate --landing + visual check"
 landed: "bbbd2839a831 2026-12-19"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1242-5615-floor-detail-1219@3d2243f89ab0b97f4b9cf7bca2454dbfc3cf1d56"
-stage_note: "follow-up for 5615 terrain_type==2; quick_gate --landing PASS (4/4 Godot, 232 Python), handover_check OK (no bake)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T11:21:55Z"}
+stage_note: "package nobake1219ze-perf154"
 ---
 
 # FIX.1242 — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)
