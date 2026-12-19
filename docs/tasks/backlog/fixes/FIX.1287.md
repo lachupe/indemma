@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "stairs_smoke with the map passes on main"}
+topic_plan: "self"
+fast_check: "tools/quick_gate.sh stairs_smoke on the test machine"
+deep_check: "a picture of 113385 down its stair"
 ---
 
 # FIX.1287 — stairs_smoke red on main: room 113385's winding stair down runs into the prop stone_blocks and looks into the void
