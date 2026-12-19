@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The Guardroom (103155) arched doorway shows its door instead of standing empty"}
+topic_plan: "self"
+fast_check: "Focused door-presence smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty
