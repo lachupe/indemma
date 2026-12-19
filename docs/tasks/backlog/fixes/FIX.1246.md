@@ -24,6 +24,8 @@ Fact and owner: to look up (`tools/facts.py who growth`) when work starts.
 - 8343: no trees inside the pen unless its words name them.
 - A rule test: a room whose words name no trees and whose land class has none draws no tree.
 
+Capture rooms: 8343
+
 ## Validation
 
 The rule test; picture of 8343 after the bake.
