@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Door leaves fit their own openings (sill, width, height) in 8567, 116313, 117114, 11995"}
+topic_plan: "self"
+fast_check: "Focused door-leaf/opening fit smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1239 — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)
