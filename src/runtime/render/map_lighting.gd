@@ -271,8 +271,8 @@ func _apply_lighting(lighting: Dictionary) -> void:
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
 	land_natural = lighting["land_light"] == "natural"
-	sun.shadow_blur = ENHANCED_SHADOW_BLUR if atmosphere_enhanced else 1.0
-	sun.light_angular_distance = ENHANCED_SUN_ANGLE if atmosphere_enhanced else 0.0
+	sun.shadow_blur = 1.0
+	sun.light_angular_distance = 0.0
 	lantern.light_color = _effective_lantern_color()
 	_applied_at = -INF
 
@@ -308,8 +308,6 @@ var atmosphere_enhanced: bool = false
 const NATURAL_SKY_SHARE: float = 0.25
 const ENHANCED_SKY_SHARE_DAY: float = 0.45
 const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
-const ENHANCED_SHADOW_BLUR: float = 2.0
-const ENHANCED_SUN_ANGLE: float = 1.2
 const CLASSIC_LANTERN_COLOR := Color(1.0, 0.83, 0.60)
 const ENHANCED_LANTERN_COLOR := Color(1.0, 0.74, 0.42)
 const ENHANCED_SUN_BOOST: float = 1.00

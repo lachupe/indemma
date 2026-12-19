@@ -731,6 +731,8 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	lighting.advance(0.0)
 	var enhanced_contact := contact_profile(lighting.environment)
 	check((lighting.environment.ssao_light_affect > 0.0) == lighting.environment.ssao_enabled, "enhanced contact shadows reach lit surfaces only when active")
+	check(is_zero_approx(lighting.sun.light_angular_distance) and lighting.sun.shadow_blur <= 1.0,
+		"enhanced atmosphere keeps directional sun shadows on clean PCF without PCSS stippling")
 	check(lighting.atmosphere_enhanced and lighting.land_natural, "enhanced atmosphere enables natural sky-lit ground")
 	check(lighting.environment.tonemap_mode == Environment.TONE_MAPPER_AGX and lighting.environment.glow_enabled,
 		"enhanced atmosphere runs AgX and subtle HDR glow")
