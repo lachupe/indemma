@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "619293b0ab662b44efbc05299a9bebcd"
 requested_at: "2026-12-19T23:28:40Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Inspect 117097 east and 117063 west, both transitions and return at near and far distances."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Count town owners and fit transformed bounds to the socket, gate openings and approach clearances."
+deep_check: "Inspect 117097 east and 117063 west, both transitions and return at near and far distances."
 ---
 
 # MAPEDIT.1477 — I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well
