@@ -30,7 +30,7 @@ class FlatLand:
         return [0.0 for _ in xs]
 
 
-def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
+def laid_out(rooms, frames=None, held=(), floors=None, fixed=(), realised=None, spaces=None, claimed=None):
     positions, cells, by_frame = {}, {}, {}
     pieces = {}
     for rid, spec in rooms.items():
@@ -41,6 +41,9 @@ def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
         if frame:
             piece["layout/frames/frame_of"] = frame
             piece["layout/places/local"] = [x, y, z]
+        if realised and rid in realised:
+            piece["layout/rects/realised"] = realised[rid]
+            frame = realised[rid]
         if "centre" in spec:
             piece["layout/rects/centres"] = list(spec["centre"])
         if "size" in spec:
@@ -49,7 +52,8 @@ def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
         by_frame.setdefault(frame, {}).setdefault((x, y, z), []).append(rid)
     grounds = {rid: {"h": rid in held, "f": (floors or {}).get(rid, 0.0)} for rid in rooms}
     fields = {"land": {}, "_world_cells": by_frame.get("", {}),
-              "frames": {"cells": {frame: index for frame, index in by_frame.items() if frame}, "spaces": {}}}
+              "frames": {"cells": {frame: index for frame, index in by_frame.items() if frame}, "spaces": spaces or {}},
+              "claimed": {"cells": claimed or {}}}
     land = FlatLand()
     land.fixed = {rid: True for rid in fixed}
     return land_layout.LandLayout(pieces, grounds, fields, land, positions)
@@ -89,6 +93,26 @@ class Columns(unittest.TestCase):
         self.assertEqual(joined["column"], "2")
         depths = way_columns.under(laid, "1", "2", [1.0, 2.0, 3.0, 4.0])
         self.assertEqual([round(d, 3) for d in depths], [5.0, 2.0, -1.0, 4.0])
+
+    def test_front_side_ignores_the_rooms_own_realised_space(self):
+        laid = laid_out(
+            {"1": {"cell": (0, 0, 0)}, "north": {"cell": (0, 1, 0)}, "cellar": {"cell": (0, 0, -1)},
+             "shed": {"cell": (1, 0, 0)}},
+            frames={"1": "space:town", "north": "space:town", "cellar": "space:cellar", "shed": "space:shed"},
+            realised={"1": "", "north": ""},
+            spaces={"space:town": {"parent": ""}, "space:cellar": {"parent": "space:town"},
+                    "space:shed": {"parent": "space:town"}},
+            claimed={"": {(0, 0, 0): "space:town", (0, 1, 0): "space:town", (1, 0, 0): "space:shed"}},
+        )
+        self.assertEqual(way_columns.front_side(laid, "1", "cellar"), -1)
+        self.assertEqual(way_columns.front_side(laid, "1", "shed"), 2)
+        nested = laid_out(
+            {"outside": {"cell": (0, 0, 0)}, "inner": {"cell": (0, 1, 0)}},
+            frames={"inner": "space:inner"},
+            spaces={"space:outer": {"parent": ""}, "space:inner": {"parent": "space:outer"}},
+            claimed={"": {(0, 1, 0): "space:outer"}},
+        )
+        self.assertEqual(way_columns.front_side(nested, "outside", "inner"), 1)
 
 
 class Reach(unittest.TestCase):
