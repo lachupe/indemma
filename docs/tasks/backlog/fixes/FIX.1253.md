@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "loading_panel_let_in_hidden_smoke fails with the pre-0429 visibility line and passes on the branch"}
+topic_plan: "self"
+fast_check: "loading_panel_let_in_hidden_smoke"
+deep_check: "none: only the panel's refresh shows the button, and the smoke drives it in every warm-up state"
 ---
 
 # FIX.1253 — A test keeps the hidden LET ME IN button hidden (ADR 0429)
