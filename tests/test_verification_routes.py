@@ -314,3 +314,14 @@ class Verification(unittest.TestCase):
         self.assertEqual(self.get()["stage"], "live")
         self.assertEqual(self.get("FIX.2")["stage"], "shots")
         self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.2"])
+
+    def test_external_reviewer_prefix_enforced(self):
+        self.plan({"test": "check step"})
+        row = self.land()
+        task_index.close_proven(self.root, row, "abcdef123456 2026-12-15 test_step.py")
+        batch = {"FIX.1": self.result()}
+        with self.assertRaisesRegex(ValueError, "external:"):
+            ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="other-session")
+        ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="external:chatgpt-instant")
+        self.assertEqual(self.get()["review"]["reviewer"], "external:chatgpt-instant")
+        self.assertTrue(routes.reviewed(self.root, self.get()))
