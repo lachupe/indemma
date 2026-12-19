@@ -9,6 +9,20 @@ CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
 
 
 class BreeCrownsTest(unittest.TestCase):
+    def test_ground_walls_start_at_the_room_floor_or_on_a_base_course(self) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        for anchor, crown in crowns.items():
+            ground = [p for p in crown["placements"] if p.get("ground")]
+            feet = [p for p in ground if p["part"] == "plinth"]
+            walls = [p for p in ground if p["part"] in ("wall", "wall_half")]
+            self.assertTrue(feet and walls, anchor)
+            for foot in feet:
+                self.assertLess(foot["origin"][1] - foot["size"][1] / 2, 0, anchor)
+                self.assertGreater(foot["origin"][1] + foot["size"][1] / 2, 0, anchor)
+            for wall in walls:
+                self.assertGreaterEqual(round(wall["origin"][1] - wall["size"][1] / 2, 4), 0, anchor)
+
     def test_crowns_file_has_prancing_pony_and_valid_pieces(self) -> None:
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             doc = json.load(handle)

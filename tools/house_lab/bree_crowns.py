@@ -132,7 +132,7 @@ def _nudge_ground_outward(o: list[float], w: float, d: float) -> tuple[float, fl
     return x, z
 
 
-def _compact_placement(p: dict, ox: float, oy: float, oz: float, is_ground: bool, w: float, d: float) -> dict:
+def _compact_placement(p: dict, ox: float, oz: float, is_ground: bool, w: float, d: float) -> dict:
     o = p["origin"]
     gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
     mat = p.get("material", "")
@@ -149,7 +149,7 @@ def _compact_placement(p: dict, ox: float, oy: float, oz: float, is_ground: bool
         "shape": p["shape"],
         "role": p["role"],
         "layer": p["layer"],
-        "origin": [round(gx - ox, 4), round(o[1] - oy, 4), round(gz - oz, 4)],
+        "origin": [round(gx - ox, 4), round(o[1], 4), round(gz - oz, 4)],
         "size": [round(v, 4) for v in p["size"]],
         "yaw": yaw_deg,
         "pitch": round(float(p["pitch"]), 2),
@@ -185,7 +185,6 @@ def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
 def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str]) -> dict:
     doc = plan.build(fixture, 0)
     ox, oz = anchor_xz
-    oy = float(P.LEVEL)
     w, d = float(fixture.size[0]), float(fixture.size[1])
     kept = []
     win_lintels: dict[str, dict] = {}
@@ -196,9 +195,9 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
         if is_roof or st >= 1:
-            kept.append(_compact_placement(p, ox, oy, oz, False, w, d))
+            kept.append(_compact_placement(p, ox, oz, False, w, d))
         elif _is_ground_exterior(p, w, d):
-            cp = _compact_placement(p, ox, oy, oz, True, w, d)
+            cp = _compact_placement(p, ox, oz, True, w, d)
             kept.append(cp)
             if p["part"] == "window":
                 key = str(p.get("key", ""))
@@ -214,7 +213,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
                     "role": "exterior",
                     "layer": "wall",
                     "ground": True,
-                    "origin": [cp["origin"][0], round(-0.30 - oy, 4), cp["origin"][2]],
+                    "origin": [cp["origin"][0], -0.30, cp["origin"][2]],
                     "size": [cp["size"][0], 1.10, round(cp["size"][2] + 0.08, 4)],
                     "yaw": cp["yaw"],
                     "pitch": 0.0,
