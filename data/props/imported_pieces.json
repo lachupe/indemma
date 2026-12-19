@@ -2993,7 +2993,8 @@
 			"item": 1,
 			"what": "ruined catacomb entrance: a broken stone portal over steps going down, its door (+Z) dark",
 			"way_head": true,
-			"ground_line": 0.3
+			"ground_line": 0.3,
+			"mouth": {"at": [0.535, 0.515], "size": [0.35, 0.27], "rim": 0.47}
 		},
 		"rustic_banner_post": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Banner_Post.glb",

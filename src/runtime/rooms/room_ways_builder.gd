@@ -159,6 +159,7 @@ static func way_head(view: MapRoomView, direction: String) -> String:
 	var piece: String = hand_model(view, direction)
 	return piece if ImportedPieces.way_head(piece) else ""
 
+const WAY_HEAD: String = "WayHead"
 const HEAD_TALLEST: float = Grid.LEVEL_HEIGHT * 0.85
 const HEAD_SINK: float = 0.15
 const HEAD_INSET: float = 0.3
@@ -206,7 +207,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 				break
 		tall -= 0.25
 	var node := MeshInstance3D.new()
-	node.name = "WayHead"
+	node.name = WAY_HEAD
 	node.mesh = mesh
 	node.basis = Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * fit)
 	var middle := Vector3(shift.x, 0.0, shift.y + box.size.z * fit * 0.5)
@@ -214,6 +215,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	node.position = Vector3(shift.x + box.get_center().x * fit, ground - box.position.y * fit - HEAD_SINK, shift.y + box.end.z * fit)
 	WayModel.seat_head(node, box, piece, ground_of, HEAD_SINK)
 	node.set_meta("head_scale", fit)
+	node.set_meta(WayModel.PIECE, piece)
 	return node
 
 static func space_head(view: MapRoomView, direction: String) -> bool:
