@@ -1,6 +1,6 @@
 # 0430 — Ctrl sets, a letter acts, Alt is the alternative; tells are #prompt bindings over read-only $tell and $tellers
 Status: accepted
-Date: 2026-12-19   Decided by: the user (the key rule and the prompt); the keypad and function-key rows kept by the implementing session (FEAT.670)
+Date: 2026-12-19   Decided by: the user (the key rule and the prompt); the keypad kept as is by the user, 2026-12-19 ("Keep keypad as is")
 Tags: ui, input, client   Tickets: FEAT.670   Refines: ADR 0148, ADR 0238
 
 ## Evidence
@@ -34,7 +34,7 @@ and on `Alt+G` (target), `Alt+O` (door), `Alt+P` (wimpy):
 - Kept as they are: the keypad, a direction pad whose modifiers pick the verb (Ctrl opens, Alt closes, Shift sets
   `$door`, Ctrl+Shift escapes); the function-key row (Ctrl+F orders the followers); the editing keys (Ctrl+C, Ctrl+V,
   the command line's Ctrl+U/W/H) and the developer and keys-window chords. The user's rule names letters; these are
-  rows whose modifier picks a verb, and the door keys are taught in the guide. Open to the user's word.
+  rows whose modifier picks a verb, and the door keys are taught in the guide. The user, asked whether the keypad should follow the Ctrl rule: "Keep keypad as is" (2026-12-19).
 - Players' files are rewritten once (`RulesMigration`, mark `rules-migrated-feat670`, a `.bak` kept): `#tellto [NAME]`
   becomes `#prompt -pick=tellers [-value=NAME] tell: tell $0`, `#reply` the reply prompt. Their own key choices stay.
 

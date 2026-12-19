@@ -42,7 +42,7 @@ Moved:
 - `Ctrl+P=#peek stat` -> `Alt+P=#peek stat` (the alternative of P's sheet; a held peek, not a setter)
 Added: `Ctrl+M=#cycle mood` (Ctrl controls modes; `cast` and `alert` still have no key).
 Kept, fitting the rule: W A S D Q E walk and Alt+them ghost; F flee; G group tell; Ctrl+Tab next ally (sets $target); V, M, I, P windows (ADR 0117's named letters).
-Kept as exceptions (rows whose modifier picks a verb, not letters): the keypad doors (Ctrl opens, Alt closes, Shift sets $door), Ctrl+Shift+keypad escape, Ctrl+F orders, Ctrl+C/V copy and paste, the command line's Ctrl+U/W/H/C/V, Ctrl+Shift+E/B developer, Ctrl+Shift+Escape keys window. Open to the user's word (moving the keypad's door setter to Ctrl would swap Ctrl and Shift there).
+Kept as exceptions (rows whose modifier picks a verb, not letters): the keypad doors (Ctrl opens, Alt closes, Shift sets $door), Ctrl+Shift+keypad escape, Ctrl+F orders, Ctrl+C/V copy and paste, the command line's Ctrl+U/W/H/C/V, Ctrl+Shift+E/B developer, Ctrl+Shift+Escape keys window. The user, 2026-12-19, asked whether the keypad door keys should follow the Ctrl rule: "Keep keypad as is".
 Free now: Alt+T, Alt+N, Alt+G, Alt+O, Ctrl+P.
 
 ## Acceptance
@@ -61,7 +61,7 @@ Smokes: tests/last_teller_smoke.gd (variables, #prompt -value/-pick, T R G N Ctr
 ## Decisions and evidence
 
 - ADR 0430 (the user's rule and words above). The variable stays `$tell` (already read by players' `te` aliases) rather than a new `$teller`; `$tellers` added beside it.
-- Keypad and function-key rows kept by the implementing session; flagged to the user.
+- Keypad kept as is: the user's answer, 2026-12-19.
 - The setup wizard writes `#include core` and a class template only (ADR 0338): the only key text it carries is core.txt's example, now `#bind L=look` (Ctrl+L is taken).
 
 ## Handoff / resume
