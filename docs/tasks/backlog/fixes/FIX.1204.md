@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "120512 shows no field of identical grey cones", "scenario": "the dressing field variety rule check passes: no dense field repeats one model past the stated share unless the words name it"}
+topic_plan: "self"
+fast_check: "test_dressing_field_variety"
+deep_check: "capture of 120512 after landing"
 ---
 
 # FIX.1204 — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask
