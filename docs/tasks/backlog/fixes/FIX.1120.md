@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
-stage: "package"
+stage: "gate"
 branch: "claude/fix-1120-tree-platform-fe48e1"
 stage_note: "Laptop stabilization round 2, 2026-12-19"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:00Z"}
@@ -119,3 +119,5 @@ Hand-over 2026-12-19: claude/fix-1120-tree-platform-fe48e1 @ 1e5063711c543fbdf99
 (python 37 modules; aloft_tree_swap_smoke ok, 5 checks), handover_check ok, reds shared with main: none; NEEDS BAKE. PLEASE LAND sent to the coordinator.
 Next action: the coordinator's package bake, then a look at 1379 from 1158 and from inside. Model: the user's yes on the price for building:tree-platform-eriador,
 then change data/props/aloft_tree.json `model` (and `platform`) to the new piece.
+
+HOLD 2026-12-19: the stabilization session asked to wait for the user's choice between the stand-in houses_treehouse (a) and the new model (b); HOLD sent to the coordinator. Only data/props/aloft_tree.json `model` is left.
