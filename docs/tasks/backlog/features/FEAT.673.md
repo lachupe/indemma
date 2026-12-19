@@ -34,7 +34,10 @@ Depends on: FEAT.672 (the narrow deck's real width); ADR on everyone in plain vi
 
 ## Validation
 
-A smoke with 10+ occupants on a narrow deck and on a small platform; off-screen picture for the user.
+Test-only checks: crowd_smoke small_floor (12 on a 4 x 8 floor and 24 on a 3 x 6 floor: closer first, never under
+TIGHTEST 0.6, shrinking only once at the tightest and never under 0.75, drawn at the crowd's size, rows only past the
+smallest, everyone on the floor and apart, back to full size with two left); bridge_deck_crowd_smoke (14 on narrow decks).
+The other crowd tests (group_figures, occupant_spots, combat) hold their spacing against the crowd's person_room().
 
 ## Decisions and evidence
 
@@ -43,12 +46,10 @@ A smoke with 10+ occupants on a narrow deck and on a small platform; off-screen 
 ## Handoff / resume
 
 Updated: 2026-12-19 (CET)
-Commit: none
-Implemented: ticket only.
-Validation: none.
-Next action: the user's call on spacing versus scaling when the ticket is refined.
-Blockers / unverified: none
-
-## The user's answer 2026-12-19 (shrinking a crowd)
-
-Asked whether, once a small floor cannot hold the crowd even shoulder to shoulder, everyone in the room (the player too) should shrink together, gradually, to a lower limit of about 0.75 of their size and grow back as the crowd leaves (the other option: keep sizes and let the last few stand off camera), the user answered: "Yes, shrink to 0.75". Shrinking starts only after tight spacing has run out.
+Commit: claude/feat-673-672-walkable-2c0312 @ df3fdc3b63
+Implemented: RoomOccupantsCrowd.fit_pitch tightens the lattice and a person's room to TIGHTEST, then shrinks the crowd
+(crowd_scale) to SMALLEST 0.75; every figure and the player drawn at the eased crowd_shown (Walker.fit_figure), the camera
+at the room's scale. Facts row crowd.spacing.
+Validation: plain quick_gate PASSED on the laptop (crowd_smoke green).
+Next action: land.
+Blockers / unverified: not seen in play; the shrink's look (0.6 s ease) not inspected.

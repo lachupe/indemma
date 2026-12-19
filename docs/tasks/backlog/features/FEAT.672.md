@@ -36,8 +36,10 @@ Depends on: FEAT.124; FEAT.673 (crowds on a small area).
 
 ## Validation
 
-A smoke placing a full group plus mobs on a narrow model deck (the trunk, the weathered stone footbridge) finds every one on the
-roadway; off-screen pictures of 118738 and 21229.
+Test-only checks: tests/test_bridge_walk.py (the measurer on a deck with parapets, a round trunk and an arch; every bridge
+model's `walk` equals its model's measure), bridge_placeholders_smoke (BridgeModel stands people on the walk's width and
+level part, the roadway's top at the walk; a model with no walk is no deck), bridge_deck_crowd_smoke (14 figures on the
+narrow decks 118738, 2.0 m, and 21229, 1.4 m, all on the roadway, items too). Off-screen pictures of 118738 and 21229: not taken.
 
 ## Decisions and evidence
 
@@ -46,8 +48,11 @@ roadway; off-screen pictures of 118738 and 21229.
 ## Handoff / resume
 
 Updated: 2026-12-19 (CET)
-Commit: none
-Implemented: ticket only.
-Validation: none.
-Next action: measure the batch's narrow models once installed.
-Blockers / unverified: none
+Commit: claude/feat-673-672-walkable-2c0312 @ df3fdc3b63
+Implemented: tools/meshy_kit/bridge_walk.py measures width, across, top, level and profile from the roadway's upward faces,
+recorded as `walk` in imported_pieces.json (install.py too); BridgeModel reads it (the vertex scan walk_top is gone);
+items held on the walkable rect (Walker.hold_on_floor). Facts row bridge.model_walk.
+Validation: plain quick_gate PASSED on the laptop; bridge_deck_crowd_smoke run: narrow decks green.
+Next action: land; then MAPEDIT.1476 (three models short of the 2.5 m clearance below, 5549 newly by 0.04 m).
+Blockers / unverified: walking an arch's own curve (people only on its level part today; the profile is recorded, unused);
+no pictures taken.
