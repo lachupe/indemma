@@ -1,7 +1,7 @@
 ---
 id: "FIX.1244"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused curtain/wall-face seating smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "96a7a92e5fc3 2026-12-19"
+stage: "shots"
 branch: "fix/1244-curtains-wall-seat-1219@96a7a92e5fc3f68a3c945c04b0b450893f1b3a42"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T05:41:35Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Curtains hang flush on their wall/doorway face in 5616 instead of floating in room air \u00b7 capture --queue"
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)
