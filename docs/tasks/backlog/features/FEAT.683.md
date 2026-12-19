@@ -12,36 +12,34 @@ verification: {}
 # FEAT.683 — Burned farmhouse ruin as a House kit house type (a ruin with no door) for ruined Mannish farmhouses
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-19, item 9 of FEAT.682: "Crumbling ruins: a broken hut on a bare square" (Crumbling Ruins 18763: "A pile
+of blackened stones, rotting boards and two crumbling stone walls are what remains of the farmhouse. By the looks of it, the house has
+been pillaged and burned down"), "Replace all following"; and the standing ask to align buildings with the House kit.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the installed Burned_Farmhouse_Ruin (kit ruins-props-1219, piece ruins1219_burned_farmhouse_ruin) becomes a house type of the
+one chooser: tools/house_models.py entry and tools/house_waves.py type_of choosing it for ruined Mannish farmhouses whose words say
+burned, blackened or pillaged (today House_Ruined, the broken hut). The pipeline cuts a door leaf into every house model; this ruin
+has no door, so the House kit decides how a doorless ruin is entered (an open gap as its way in).
+
+Depends on: FEAT.682; FEAT.633 (House kit), ADR 0134, ADR 0384.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 18763's farmyard draws the burned ruin instead of House_Ruined; other burned farmhouses likewise; no door leaf on a ruin.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+House census check; off-screen picture of the Overgrown Farmyard.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-19: split from FEAT.682 because the house pipeline needs a doorless way-in decision (House kit track).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 (CET)
+Commit: none
+Implemented: model installed on models/ruins-props-1219.
+Validation: none.
+Next action: House kit session: doorless ruin type.
+Blockers / unverified: none
