@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/426-ceiling-seams-1217"
 ---
 
 # FIX.426 — Open neighbours' ceilings run on as one where the game draws them unlike (the Great Hall's rock seams; vaults of rooms of other sizes, scales or floors)
