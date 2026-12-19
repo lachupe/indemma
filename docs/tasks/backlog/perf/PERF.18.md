@@ -180,3 +180,10 @@ main-thread CPU work for one room: room.attach 923 ms on room 1 (the main thread
 room 284; room.shell 3,193 ms and 1,145 ms on room 1 in the laptop tours. Room 1 is Kizdin Crafts (the Blue Mountains,
 CITY, where offline characters start); room 284 The Nan Duin (the Lhun Valley, WATER). Next: profile that room's build
 (what room.shell and room.attach do for it), not the warm-up.
+
+2026-12-19 evening: the room.attach freezes in the user's own laptop runs had a setting as their cause (found by the
+arch Performance session): the user's renderer.cfg held warm_up="off" (since 12-16, likely an older safe-start rung),
+which ShaderWarmup.decided() obeys, so the warm-up was skipped and rooms compiled their pipelines in play. With the
+user's yes it is now warm_up="on" (backup <storage>/perf/renderer.cfg.before-warmup-1219 on the edit machine). The
+off-screen tours run with their own settings (warm-up on): 0 unheld kinds there. Next: the user's next laptop start
+confirms; perf/143-shared-materials-1219 makes a skipped warm-up show in the log.
