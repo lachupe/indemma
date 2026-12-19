@@ -22,6 +22,9 @@ LADDER_LEAST = 1.0
 LADDER_OUT = 0.3
 LADDER_HALF = 0.35
 LADDER_FOOT_OUT = 0.2
+LADDER_FOOT_IN = 0.15
+BANK_ABOVE = 1.5
+BANK_SLOPE_MOST = 1.2
 SAMPLE = 0.5
 NAN = float("nan")
 
@@ -118,13 +121,16 @@ def _water(laid, w, under):
 
 
 def _hung(laid, under, water, head, out, across):
-    foot_out = v.add(head, v.mul(out, LADDER_FOOT_OUT))
-    points = (v.add(head, v.mul(across, LADDER_HALF)), v.sub(head, v.mul(across, LADDER_HALF)), foot_out,
-              v.add(foot_out, v.mul(across, LADDER_HALF)), v.sub(foot_out, v.mul(across, LADDER_HALF)))
-    low = max(_low(laid, under, p) for p in points)
-    bank = math.isnan(water) or low >= water - 0.05
-    foot = v.v3(head[0], low if bank else water, head[2])
-    return foot, bank
+    heights = []
+    for reach_out in (-LADDER_FOOT_IN, 0.0, LADDER_FOOT_OUT):
+        base = v.add(head, v.mul(out, reach_out))
+        for shift in (-LADDER_HALF, 0.0, LADDER_HALF):
+            heights.append(_low(laid, under, v.add(base, v.mul(across, shift))))
+    high = max(heights)
+    low = min(heights)
+    bank = math.isnan(water) or high >= water - 0.05
+    foot = v.v3(head[0], high if bank else water, head[2])
+    return foot, bank, high - low
 
 
 def deck_ladder(laid, w, deck, under, side, aside=0.0):
@@ -133,22 +139,27 @@ def deck_ladder(laid, w, deck, under, side, aside=0.0):
     centre, along = _frame(laid, deck, side)
     top = laid.stand_height(deck)
     water = _water(laid, w, under)
+    under_floor = water if not math.isnan(water) else laid.stand_height(under)
     on_pier = {}
+    high_bank = {}
+    span = CELL - 2.0 * BESIDE_IN
     for sign in ([aside] if aside != 0.0 else [1.0, -1.0]):
         out = v.mul((-along[2], 0.0, along[0]), sign)
         t = 0.0
-        while t <= CELL * 0.5 - BESIDE_IN:
+        while t <= span:
             head = v.add(v.add(centre, v.mul(along, CELL * 0.5 - BESIDE_IN - t)), v.mul(out, ws.number("deck_width") * 0.5 + LADDER_OUT))
             head = v.with_y(head, top)
-            foot, bank = _hung(laid, under, water, head, out, along)
+            foot, bank, spread = _hung(laid, under, water, head, out, along)
             if top - foot[1] >= LADDER_LEAST:
                 found = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
-                if bank:
+                if bank and foot[1] <= under_floor + BANK_ABOVE and spread <= BANK_SLOPE_MOST:
                     return found
-                if not on_pier:
+                if not bank and not on_pier:
                     on_pier = found
+                if bank and (not high_bank or foot[1] < high_bank["foot"][1]):
+                    high_bank = found
             t += SAMPLE
-    return on_pier
+    return on_pier or high_bank
 
 
 def end_ladder(laid, w, deck, under, side):
@@ -159,7 +170,7 @@ def end_ladder(laid, w, deck, under, side):
     reach = (size[2] if OFFSETS[side][0] else size[3]) * CELL * 0.5
     top = laid.stand_height(deck)
     head = v.with_y(v.add(centre, v.mul(out, reach + LADDER_OUT)), top)
-    foot, bank = _hung(laid, under, _water(laid, w, under), head, out, (-out[2], 0.0, out[0]))
+    foot, bank, _ = _hung(laid, under, _water(laid, w, under), head, out, (-out[2], 0.0, out[0]))
     if top - foot[1] < LADDER_LEAST:
         return {}
     return {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}

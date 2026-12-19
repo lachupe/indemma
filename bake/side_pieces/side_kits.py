@@ -787,9 +787,9 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             for lk, _, lrng, _, lfile in lining:
                 out.append(piece(P, g, lining_name(lfile), LINING, u, v, width * stretch * fit, tall, face_yaw + lk * math.pi + lean, looks[lk],
                                  lrng.randrange(SHADES) if natural else 1 + lrng.randrange(3), foot, lifted))
-    if door_mesh(rec, g.key):
+    if door_mesh(rec, g.key) and (WAY_ROLES[way["piece"]] != "kit_door" or fr.walled_both_sides(out, g.L / 2.0)):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, rec["doorway"]))
-    if blind:
+    if blind and fr.walled_both_sides(out, g.L / 2.0):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw, blind))
     if natural and not tiered and not way and not blind and not gaps and not ceded:
         out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])

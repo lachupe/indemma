@@ -287,6 +287,52 @@ func check_comms_feed() -> void:
 		and CommsFeed.group_tell_command_text("tell groupie hi").is_empty()
 		and CommsFeed.group_tell_command_text("tell woden hi").is_empty(),
 		"group_tell_command_text extracts outgoing group tell bodies cleanly")
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell Elrond 'On my way.'"})
+	comms.on_channel_text({"channel": "tells", "talker": "you", "destination": "Beren", "text": "Wait at the gate."})
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell Beren 'Coming.'"})
+	var with_elrond: Array[Dictionary] = comms.messages_for("all", true, "Elrond")
+	var plains: PackedStringArray = []
+	for row: Dictionary in with_elrond:
+		plains.append(str(row["plain"]))
+	check(plains.size() == 2 and plains[0].contains("Meet at the bridge") and plains[1].begins_with("You tell Elrond"),
+		"a speaker filter keeps that speaker's lines and the player's own lines to them: %s" % [plains])
+	check(comms.messages_for("tell", true, "beren").size() == 2,
+		"the player's lines to a speaker are matched by GMCP destination and by the echoed tell")
+	check(CommsFeed.addressee_of("You tell the group 'go'").is_empty() and CommsFeed.addressee_of("You ask Gimli 'why?'") == "Gimli",
+		"addressee_of reads the named player of an own tell or ask, never the group")
+	check(CommsDrawer.SWITCH_ITEMS.map(func(item: Array) -> String: return str(item[1])) == ["listen tales", "listen songs", "ignore"],
+		"the channel switches send MUME's own listen and ignore commands")
+	check(comms.all_shown() and comms.messages_shown().size() == comms.messages_for("all").size(),
+		"every channel is shown at first")
+	check(comms.show_command("only tales").is_empty() and comms.shown == PackedStringArray(["narrate"])
+		and comms.show_command("group").is_empty() and comms.show_command("tells").is_empty()
+		and comms.shown == PackedStringArray(["tell", "group", "narrate"])
+		and comms.show_command("tales").is_empty() and comms.shown == PackedStringArray(["tell", "group"]),
+		"only CHANNEL shows one channel and CHANNEL adds another, in the chips' order: %s" % [comms.shown])
+	var mixed: Array[Dictionary] = comms.messages_shown()
+	var mixed_ok: bool = not mixed.is_empty()
+	for row: Dictionary in mixed:
+		mixed_ok = mixed_ok and str(row["channel"]) in ["tell", "group"]
+	check(mixed_ok and mixed.size() == comms.messages_for("tell").size() + comms.messages_for("group").size(),
+		"several chips on show their channels' lines together and no others")
+	check(comms.messages_shown(true, "Elrond").size() == 2,
+		"the speaker filter narrows within the chips shown")
+	check(comms.show_command("tell").is_empty() and comms.shown == PackedStringArray(["group"])
+		and comms.messages_for("tell").size() == 4,
+		"a chip turned off hides its lines without losing them")
+	check(not comms.show_command("bogus").is_empty() and not comms.show_command("").is_empty()
+		and comms.shown == PackedStringArray(["group"]), "a word that names no channel changes nothing and says why")
+	check(comms.reply_channel("") == "group", "one chip shown is where a quick reply goes")
+	comms.show_command("all")
+	check(comms.reply_channel("") == "all" and comms.reply_channel("Elrond") == "tell",
+		"with several chips a reply is a say, or a tell back to a narrowed teller")
+	comms.restore_shown({"comms_channels": ["songs", "pray", "nonsense"]})
+	check(comms.shown == PackedStringArray(["song", "pray"]) and comms.shown_settings() == {"comms_channels": ["song", "pray"]},
+		"the chips a profile kept come back, unknown names dropped")
+	comms.forget()
+	check(comms.shown == PackedStringArray(["song", "pray"]), "a session reset keeps the chips")
+	comms.restore_shown({})
+	check(comms.all_shown(), "a profile with no chips kept shows every channel")
 	comms.free()
 
 func check_skill_intel() -> void:

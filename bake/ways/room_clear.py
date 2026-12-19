@@ -10,6 +10,7 @@ from bake.ways.way_records import Strings
 
 PIECE_CROSS = 0.3
 ENCLOSE_SLACK = 0.01
+PULL_SLACK = 0.05
 CELL = grid.CELL_UNITS
 
 
@@ -95,13 +96,21 @@ def clear_of_rooms(laid, rid, ways, depths_of, doorways, fars):
         if other_direction in ways and "at" in ways[other_direction]:
             other_rect = ws.rect_grow(ws.stairwell_rect(other_direction, ways[other_direction]), rs.WAY_CLEARANCE)
         depths = list(depths_of[direction]) if direction in depths_of else [0.0, 0.0, 0.0, 0.0]
-        moved = False
+        tries = []
         for slot in rs.STEPS:
             candidate = dict(anchor)
             candidate.update(rs.place_in_slot(str(anchor.get("way", "")), direction, slot, depths, doorways))
+            tries.append((slot, candidate))
+        for name, start in [("", anchor)] + list(tries):
+            pulled = pulled_inside(laid, rid, direction, start)
+            if pulled is not None:
+                tries.append((name + " pulled" if name else "pulled", pulled))
+        moved = False
+        for slot, candidate in tries:
             rect = ws.stairwell_rect(direction, candidate)
             if (other_rect is not None and ws.rect_has_area(other_rect) and ws.rect_intersects(rect, other_rect)) \
-                    or not rs.fits(rect, depths) or crossed_rooms(laid, rid, direction, candidate, far):
+                    or not rs.fits(rect, depths) or crossed_rooms(laid, rid, direction, candidate, far) \
+                    or (slot.endswith("pulled") and rect[1] + rect[3] * 0.5 > 0.0):
                 continue
             anchor.update(candidate)
             anchor["stepped"] = slot
@@ -110,3 +119,18 @@ def clear_of_rooms(laid, rid, ways, depths_of, doorways, fars):
             break
         if not moved:
             anchor["into_rooms"] = crossed
+
+
+def pulled_inside(laid, rid, direction, anchor):
+    piece = piece_rect(laid, rid, direction, anchor)
+    own = laid.rect_of(rid)
+    if piece[2] > own[2] or piece[3] > own[3]:
+        return None
+    shift = [max(own[0] - piece[0], 0.0) + min(own[0] + own[2] - piece[0] - piece[2], 0.0),
+             max(own[1] - piece[1], 0.0) + min(own[1] + own[3] - piece[1] - piece[3], 0.0)]
+    if abs(shift[0]) < 1e-9 and abs(shift[1]) < 1e-9:
+        return None
+    dims = laid.dims_of(rid)
+    at = anchor.get("at") or (0.0, 0.0)
+    moved = [float(at[k]) + (shift[k] * CELL + math.copysign(PULL_SLACK, shift[k]) * (shift[k] != 0.0)) / float(dims[k]) for k in (0, 1)]
+    return dict(anchor, at=[round(moved[0], 2), round(moved[1], 2)])

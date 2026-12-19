@@ -808,49 +808,49 @@ if __name__ == '__main__':
 
 
 class UnderItsSky(unittest.TestCase):
-    """FIX.1118 (the user at 113543 Rocky Hills: "crystals??"): small crystal clusters need a roof or rock over them, and trees and
-    boats afloat an open sky, by the room's one roof answer (its recorded sky or a hand layer's roof)."""
     DESC = 'Small colourless crystals glitter inside the broken rocks.'
     SMALL = {'kind': 'crystals', 'material': 'crystal', 'make': 'natural', 'size': 'small', 'state': 'whole', 'n': 0,
              'place': 'unknown', 'fixed': 'fixed', 'verdict': 'right', 'note': ''}
 
     def crystals(self, **room):
         terrain = room.pop('terrain', 'HILLS')
+        rr7 = room.pop('rr7', self.SMALL)
         return bake(props=[prop('crystals', 'Small colourless crystals')], desc=self.DESC, terrain=terrain, room=room,
-                    rr7_items={'p0': self.SMALL})
+                    rr7_items={'p0': rr7})
 
-    def test_small_crystals_under_an_open_sky_are_left_out(self):
-        entry, report, _ = self.crystals()
-        self.assertEqual(names(entry), [])
-        self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1})
-        self.assertEqual(report[pb.SKY_REPORT], {'crystals': 1})
+    def test_crystals_under_an_open_sky_are_left_out(self):
+        for terrain in ('HILLS', 'CAVERN', 'TUNNEL', 'CITY'):
+            entry, report, _ = self.crystals(terrain=terrain, sky='open')
+            self.assertEqual(names(entry), [], terrain)
+            self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1}, terrain)
+            self.assertEqual(report[pb.SKY_REPORT], {'crystals': 1}, terrain)
 
-    def test_small_crystals_under_rock_or_a_roof_stand_whatever_the_terrain(self):
-        for terrain in ('CAVERN', 'UNDERWATER', 'SHALLOW', 'ROAD', 'CITY'):
+    def test_crystals_stand_only_in_covered_caves_and_tunnels(self):
+        for terrain in ('CAVERN', 'TUNNEL'):
             for sky in ('underground', 'roofed'):
                 entry, _, _ = self.crystals(terrain=terrain, sky=sky)
                 self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'], (terrain, sky))
+        for terrain in ('CITY', 'ROAD', 'INDOORS', 'SHALLOW', 'UNDERWATER', 'HILLS', 'FIELD'):
+            for sky in ('underground', 'roofed'):
+                for size in ('small', 'normal', 'large'):
+                    entry, report, _ = self.crystals(terrain=terrain, sky=sky, rr7=dict(self.SMALL, size=size))
+                    self.assertEqual(names(entry), [], (terrain, sky, size))
+                    self.assertEqual(report[pb.SKY_REPORT], {'crystals': 1}, (terrain, sky, size))
 
-    def test_small_crystals_under_a_hand_layers_roof_stand(self):
-        entry, _, _ = bake(props=[prop('crystals', 'Small colourless crystals')], desc=self.DESC, terrain='HILLS',
+    def test_crystals_under_a_hand_layers_roof_stand_in_a_cave(self):
+        entry, _, _ = bake(props=[prop('crystals', 'Small colourless crystals')], desc=self.DESC, terrain='CAVERN',
                            rr7_items={'p0': self.SMALL}, hand={'mume:1': {'roofed': True}})
         self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'])
 
-    def test_a_refused_crystal_cluster_does_not_shadow_a_large_one(self):
-        desc = self.DESC + ' Large crystals frame a fissure.'
-        props = [prop('crystals', self.DESC), prop('crystals', 'Large crystals frame a fissure')]
-        for order, readings in ((props, {'p0': self.SMALL, 'p1': dict(self.SMALL, size='large')}),
-                                (props[::-1], {'p0': dict(self.SMALL, size='large'), 'p1': self.SMALL})):
-            entry, report, _ = bake(props=order, desc=desc, rr7_items=readings)
-            crystal, = entry['baked_props']
-            self.assertEqual(crystal['size'], 'large')
-            self.assertNotIn('also', crystal)
-            self.assertEqual(report['outcomes, reading props'], {'decided:placement': 1, 'drawn:props': 1})
-
-    def test_crystals_of_no_stated_size_stand_under_an_open_sky(self):
-        entry, _, _ = bake(props=[prop('crystals', 'a garden made of crystal')], desc='A garden made of crystal shines here.',
-                           terrain='CITY')
-        self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'])
+    def test_built_hall_rubies_row_does_not_place_crystals(self):
+        desc = 'The great hall extends before you, an avenue lined by bright rubies. By the light of the glittering gems, Dwarves sit.'
+        rr7 = {'kind': 'crystals', 'material': 'crystal', 'make': 'natural', 'size': 'normal', 'state': 'whole',
+               'n': 0, 'amount': 'many', 'place': 'around', 'fixed': 'fixed', 'verdict': 'right', 'note': 'rubies'}
+        entry, report, _ = bake(features=[['built', 'decoration', 'gems and rubies', 'stated', 'the glittering gems']],
+                                desc=desc, terrain='CITY', room={'sky': 'underground'}, rr7_items={'f0': rr7})
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report['outcomes, feature rows'], {'decided:placement': 1})
+        self.assertEqual(report[pb.SKY_REPORT], {'crystals': 1})
 
     def test_a_hand_roof_keeps_a_tree_out(self):
         desc = 'A great oak tree grows here.'
@@ -868,6 +868,8 @@ class PlacementAtEveryPath(unittest.TestCase):
             ('tree', 'An oak tree grows here.', {'sky': 'open'}, {'sky': 'roofed'}, pb.SKY_REPORT),
             ('boat_afloat', 'A small boat is here.', {'terrain': 'WATER'}, {'terrain': 'WATER', 'sky': 'roofed'},
              pb.SKY_REPORT),
+            ('crystals', 'Glittering crystals grow here.', {'terrain': 'CAVERN', 'sky': 'underground'},
+             {'terrain': 'CITY', 'sky': 'underground'}, pb.SKY_REPORT),
             ('boat_afloat', 'A small boat is here.', {'terrain': 'WATER'}, {'terrain': 'UNDERWATER', 'sky': 'open'},
              pb.WATER_GUARD[0]),
             ('tree', 'An oak tree grows here.', {'terrain': 'WATER'}, {'terrain': 'UNDERWATER'}, pb.WATER_GUARD[0]),

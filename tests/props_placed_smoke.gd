@@ -1,12 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The rule behind tools/props_placed_dump.gd: its rows cover every item of a room's props list, one row each, and an item
-# the game laid fewer times than asked says why (MapProps.build() gives each item it leaves out a reason). Rooms with props
-# of a sample are built alone as the dump builds them.
-#
-#   ./run.sh --headless --script tests/props_placed_smoke.gd -- --map=$(tools/store_paths.py map)
-
 const RoomSignatures = preload("res://tools/room_signatures.gd")
 const PropsPlacedDump = preload("res://tools/props_placed_dump.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -52,7 +46,11 @@ func run() -> void:
 			check(int(by_id.get(str(item["id"]), 0)) == 1, "Room %s: item %s has exactly one row" % [id, item["id"]])
 		for row: Dictionary in rows:
 			rows_seen += 1
-			var short: bool = int(row["placed"]) < int(row["asked"])
+			var placed: int = int(row["placed"])
+			var asked: int = int(row["asked"])
+			var short: bool = placed < asked
+			var want_fate: String = "drawn" if not short else ("dropped" if placed == 0 else "partial")
+			check(str(row.get("fate", "")) == want_fate, "Room %s item %s: fate %s matches %d/%d" % [id, row["id"], row.get("fate", ""), placed, asked])
 			check(short == not str(row["why_not"]).is_empty(), "Room %s item %s: why_not is said exactly when fewer were laid than asked" % [id, row["id"]])
 			check(not str(row["why_not"]).begins_with("not laid, and build()"), "Room %s item %s: an item left out has a reason from MapProps.build()" % [id, row["id"]])
 		view.free()

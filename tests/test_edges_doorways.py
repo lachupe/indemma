@@ -109,9 +109,17 @@ class ADoorThatIsTheWallItself(MadeUpWays):
 
 
 class AWayWithADoorwayProp(MadeUpWays):
-    def test_a_standing_prop_is_the_doorway_and_the_kit_adds_no_piece(self):
-        got = self.stands(face(kit="hall"), face(kit="hall"), doorway_prop={"name": "arch"})
-        self.assertEqual((got["piece"], got["file"], got["arch"]), ("", "", "wallkits/hall/gate"))
+    def test_a_standing_archway_prop_takes_the_kits_gate(self):
+        got = self.stands(face(kit="hall"), face(kit="hall"), doorway_prop={"kind": "archway", "dropped": False})
+        self.assertEqual((got["piece"], got["file"], got["arch"]), ("gate", "wallkits/hall/gate", "wallkits/hall/gate"))
+
+    def test_a_client_arch_leaves_the_gap_for_room_arches(self):
+        for extra in ({"doorway_prop": {"kind": "portcullis", "dropped": False}},
+                      {"doorway_prop": {"kind": "archway", "dropped": False}, "arch": {"kind": "ruin", "bars": False}},
+                      {"doorway_prop": {"kind": "archway", "dropped": False}, "arch": {"kind": "timber", "bars": False}},
+                      {"doorway_prop": {"kind": "archway", "dropped": False}, "arch": {"kind": "kit", "bars": True}}):
+            got = self.stands(face(kit="hall"), face(kit="hall"), **extra)
+            self.assertEqual((got["piece"], got["file"], got["arch"]), ("", "", "wallkits/hall/gate"))
 
     def test_a_dropped_prop_leaves_the_kit_its_gate(self):
         got = self.stands(face(kit="hall"), face(kit="hall"), doorway_prop={"name": "arch", "dropped": True})
@@ -257,7 +265,7 @@ class TheFamilyAWayIsBuiltIn(MadeUpWays):
 
 class WhatARecordIsGiven(MadeUpWays):
     def annotated(self, record, faces):
-        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False, walled_arch=False: dict(faces.get(rid, {}))):
             kit_face.annotate(world(OPEN_PAIR, PAIR), record)
         return record
 
@@ -271,8 +279,8 @@ class WhatARecordIsGiven(MadeUpWays):
         self.assertEqual(got["doorway"]["piece"], "")
         self.assertEqual((got["climb_doorway"]["piece"], got["climb_doorway"]["file"]), ("gate", "wallkits/hall/gate"))
 
-    def test_a_climbs_doorway_stands_where_a_prop_is_the_doorway_of_the_side(self):
-        got = self.annotated(side(kind="drawn", doorway_prop={"name": "arch"}), {"1": face(kit="hall"), "2": face(kit="hall")})
+    def test_a_climbs_doorway_stands_where_a_client_arch_is_the_doorway_of_the_side(self):
+        got = self.annotated(side(kind="drawn", doorway_prop={"kind": "portcullis", "dropped": False}), {"1": face(kit="hall"), "2": face(kit="hall")})
         self.assertEqual(got["doorway"]["piece"], "")
         self.assertEqual(got["climb_doorway"]["piece"], "gate")
 

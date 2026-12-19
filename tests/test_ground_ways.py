@@ -46,6 +46,8 @@ def laid_out(rooms, height=None, held=(), floors=None, fixed=(), water=None, lev
             piece["layout/rects/centres"] = list(spec["centre"])
         if "size" in spec:
             piece["layout/rects/sizes"] = list(spec["size"])
+        if "under" in spec:
+            piece["layout/land/under"] = list(spec["under"])
         pieces[rid] = piece
         by_frame.setdefault((x, y, z), []).append(rid)
     grounds = {rid: {"h": rid in held, "f": (floors or {}).get(rid, 0.0)} for rid in rooms}
@@ -248,6 +250,65 @@ class Decks(unittest.TestCase):
         self.assertTrue(ladder["pier"])
         self.assertEqual(ladder["foot"][1], -1.0)
         self.assertEqual(ladder["head"][1], 3.0)
+
+    def test_a_bridge_ladder_skips_a_high_cliff_abutment_and_lands_on_the_low_bank_clear_of_rock(self):
+        def gorge(x, z):
+            if z < -1.0:
+                return 10.8 + max(0.0, x - 3.8) * 1.5
+            if z < 2.0:
+                return 10.8 - (z + 1.0) * 3.5
+            return 0.2
+
+        laid = laid_out({"deck": {"cell": (0, 0, 0)}, "river": {"cell": (0, 0, 0), "under": ["deck", "n", "s"]}}, height=gorge, held=("river",),
+                        floors={"deck": 12.0, "river": 0.0}, water={"river": 1}, levels=[float("nan"), 0.0])
+        w = type("W", (), {"catalogue": Catalogue({"deck": {}, "river": {}})})()
+        w.catalogue.rooms["river"]["fields"]["terrain"] = ["WATER"]
+        ladder = deck_ends.deck_ladder(laid, w, "deck", "river", 1)
+        self.assertFalse(ladder["pier"])
+        self.assertLessEqual(ladder["foot"][1], deck_ends.BANK_ABOVE)
+        head, out = ladder["head"], ladder["out"]
+        across = (-out[2], 0.0, out[0])
+        for reach_out in (-deck_ends.LADDER_FOOT_IN, 0.0, deck_ends.LADDER_FOOT_OUT):
+            for shift in (-deck_ends.LADDER_HALF, 0.0, deck_ends.LADDER_HALF):
+                px = head[0] + out[0] * reach_out + across[0] * shift
+                pz = head[2] + out[2] * reach_out + across[2] * shift
+                self.assertLessEqual(gorge(px, pz), ladder["foot"][1] + 0.01)
+
+    def test_a_bridge_ladder_over_sheer_cliffs_falls_back_to_a_pier_on_the_water(self):
+        laid = laid_out({"deck": {"cell": (0, 0, 0)}, "river": {"cell": (0, 0, 0), "under": ["deck", "n", "s"]}},
+                        height=lambda x, z: 10.8 if z < 0.0 else -2.0, held=("river",),
+                        floors={"deck": 12.0, "river": 0.0}, water={"river": 1}, levels=[float("nan"), 0.0])
+        w = type("W", (), {"catalogue": Catalogue({"deck": {}, "river": {}})})()
+        w.catalogue.rooms["river"]["fields"]["terrain"] = ["WATER"]
+        ladder = deck_ends.deck_ladder(laid, w, "deck", "river", 1)
+        self.assertTrue(ladder["pier"])
+        self.assertEqual(ladder["foot"][1], 0.0)
+
+    def test_a_deck_ladders_down_record_arrives_on_the_deck_never_in_the_air_outside_it(self):
+        from bake.ways import way_encode
+        from bake.shared import way_shape as ws
+
+        anchor = {"at": [3.8, -3.5, 0.0], "facing": 270.0, "size": [1.6, 2.0], "way": "rope_ladder",
+                  "placed_by": "ground", "beside_deck": True, "facing_way": "arrow", "drawn_here": False,
+                  "ground_way": {"piece": "rope"}, "support": {"kind": "deck", "normal": [1.0, 0.0]}}
+        row = way_encode.encode("down", anchor)
+        self.assertIn(way_encode.ARRIVE_OFF, row)
+        self.assertIn("arrow_off", row)
+        decoded = way_encode.decode(row, "down")
+        at = decoded[ws.ARRIVE_AT]
+        arrived = ws.in_room("down", decoded, (float(at[0]), 0.0, float(at[1])))
+        self.assertLess(abs(float(arrived[0])), ws.number("deck_width") * 0.5)
+        self.assertAlmostEqual(float(arrived[2]), 3.5, places=2)
+
+        pier = {"at": [-8.3, 0.0, 0.0], "facing": 90.0, "size": [1.6, 2.0], "way": "rope_ladder",
+                "placed_by": "ground", "beside_deck": True, "facing_way": "arrow", "drawn_here": False,
+                "ground_way": {"piece": "rope"}, "support": {"kind": "deck", "normal": [-1.0, 0.0]}}
+        pier_row = way_encode.encode("down", pier)
+        pier_decoded = way_encode.decode(pier_row, "down")
+        pier_at = pier_decoded[ws.ARRIVE_AT]
+        pier_arrived = ws.in_room("down", pier_decoded, (float(pier_at[0]), 0.0, float(pier_at[1])))
+        self.assertGreater(float(pier_arrived[0]), -ground_ends.CELL * 0.5)
+        self.assertLess(float(pier_arrived[0]), ground_ends.CELL * 0.5)
 
     def test_the_hands_point_picks_the_bank_and_the_side_of_the_deck(self):
         self.assertEqual(deck_ends.deck_choice(1, (0.0, 2.0)), (1, 1))

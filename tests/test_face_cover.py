@@ -28,19 +28,40 @@ def laying():
     return mock.patch.object(wall_kits, "table", return_value=dict(held, kits=dict(held["kits"], **LAYING)))
 
 
+WIDTH = 2.95
+
+
 def face(room="1", covered=True):
-    return {"room": room, "dir": "north", "covered": covered}
+    return {"room": room, "dir": "north", "covered": covered, "window": {"width": WIDTH, "height": 1.4}}
 
 
 class TheCoverIsTheFacesOwnWall(unittest.TestCase):
-    def test_a_drystone_course_is_continued_by_its_own_blocks(self):
-        got = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {"blocker": "drystone_wall"}, set())
+    def test_a_drystone_course_is_continued_by_its_own_stones_to_its_height(self):
+        got = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {"blocker": "drystone_wall"}, set(), "1:north|2:south", 1.79)
         spec = side_pieces.SPEC["drystone_wall"]
-        self.assertEqual(got, {"of": "course", "kind": "drystone_wall", "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]})
+        self.assertEqual({k: got[k] for k in ("of", "kind", "mesh", "piece", "colour")},
+                         {"of": "course", "kind": "drystone_wall", "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]})
+        stones = got["stones"]
+        self.assertTrue(stones and all(s[0] == "block" for s in stones), stones)
+        base = sorted((s[2] - s[5] / 2.0, s[2] + s[5] / 2.0) for s in stones if s[3] == 0.0)
+        self.assertLessEqual(base[0][0], -WIDTH / 2.0 + 0.01)
+        self.assertGreaterEqual(base[-1][1], WIDTH / 2.0 - 0.01)
+        self.assertTrue(all(b[0] <= a[1] + 0.01 for a, b in zip(base, base[1:])), "the base course leaves no gap across the window: %s" % base)
+        self.assertAlmostEqual(max(s[3] + s[6] for s in stones), 1.79, delta=0.03)
+        self.assertGreater(len({s[3] for s in stones}), 1, "the wall's courses stand one on another, not one stretched block a column")
+        self.assertTrue(all(s[5] <= 1.0 and s[6] <= 0.9 for s in stones), "every stone keeps a stone's size: %s" % stones)
+
+    def test_a_cover_is_laid_by_the_courses_own_laying(self):
+        got = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {}, set(), "1:north|2:south", 1.79)
+        again = side_pieces.cover_of(face(), "a", "course:drystone_wall", "worked", {}, set(), "1:north|2:south", 1.79)
+        self.assertEqual(got["stones"], again["stones"], "the same stones every bake")
+        tints = {int(s[8], 16) for s in got["stones"]}
+        self.assertGreater(len(tints), 1, "each stone its own tint, as the course's")
 
     def test_a_hedge_is_continued_by_its_own_thicket(self):
-        got = side_pieces.cover_of(face(), "b", "course:hedgerow", "natural", {}, set())
+        got = side_pieces.cover_of(face(), "b", "course:hedgerow", "natural", {}, set(), "1:north|2:south")
         self.assertEqual((got["of"], got["kind"], got["mesh"]), ("course", "hedgerow", side_pieces.SPEC["hedgerow"][0]))
+        self.assertTrue(got["stones"] and all(s[0] == side_pieces.SPEC["hedgerow"][0] for s in got["stones"]), got["stones"])
 
     def test_a_cave_shell_room_is_closed_by_the_shells_own_rock(self):
         self.assertEqual(side_pieces.cover_of(face("6859"), "b", "kit", "natural", KIT_REC, {"6859"}), {"of": "shell"})

@@ -393,6 +393,10 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		session_controller.transcript.set_descriptions_shown(not session_controller.transcript.shown)
 		ports.ui.remember_settings(),
 		func() -> bool: return session_controller.transcript.shown, 10)
+	entries.add_check(&"view.transcript_boards", log, "Boards and viewed texts in the transcript", func() -> void:
+		session_controller.transcript.set_boards_shown(not session_controller.transcript.show_boards)
+		ports.ui.remember_settings(),
+		func() -> bool: return session_controller.transcript.show_boards, 11)
 	entries.add_check(&"view.log_auto", log, "Automatic commands in the Log", func() -> void:
 		ports.ui.console.set_auto_shown("", not ports.ui.console.auto_shown()),
 		func() -> bool: return ports.ui.console.auto_shown(), 20)

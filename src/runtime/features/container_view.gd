@@ -21,10 +21,10 @@ const ACTION: String = "interact"
 const CHEST_WORDS: Array[String] = ["chest", "coffer", "casket", "strongbox", "trunk", "box", "cabinet",
 	"cupboard", "wardrobe", "cage"]
 const STAND_INS: Dictionary = {
-	"barrel": {"piece": "barrel_wood", "height": 0.9}, "cask": {"piece": "barrel_wood", "height": 0.7},
-	"keg": {"piece": "barrel_wood", "height": 0.55}, "crate": {"piece": "crate", "height": 0.7},
-	"urn": {"piece": "urn", "height": 0.7}, "coffin": {"piece": "coffin", "height": 0.5},
-	"cart": {"piece": "cart_kit", "height": 1.2}, "table": {"piece": "made_table_trestle", "height": 0.85}, "desk": {"piece": "made_table_trestle", "height": 0.8},
+	"barrel": {"piece": "rustic_barrel", "height": 0.9}, "cask": {"piece": "rustic_barrel", "height": 0.7},
+	"keg": {"piece": "rustic_barrel", "height": 0.55}, "crate": {"piece": "rustic_crate", "height": 0.7},
+	"urn": {"piece": "rustic_urn", "height": 0.7}, "coffin": {"piece": "temple_coffin_and_lid", "height": 0.5},
+	"cart": {"piece": "rustic_cart", "height": 1.2}, "table": {"piece": "made_table_trestle", "height": 0.85}, "desk": {"piece": "made_table_trestle", "height": 0.8},
 	"sarcophagus": {"procedural": "sarcophagus"}, "corpse": {"piece": "corpse_lying_human", "height": 0.36},
 	"remains": {"piece": "skeleton_lying_humanoid", "height": 0.24}, "skeleton": {"procedural": "bones"},
 	"rack": {"procedural": "shelf"}, "peg": {"procedural": "shelf"}, "bookshelf": {"procedural": "shelf"},
@@ -528,11 +528,7 @@ func padlock_for(node: Node3D, pickproof: bool) -> MeshInstance3D:
 	var middle: Vector3 = box.get_center() * scale
 	padlock.position = Vector3(extent.get_center().x - middle.x, extent.position.y + tall * PADLOCK_AT - middle.y,
 		extent.end.z + box.size.z * 0.5 * scale - middle.z)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = DARK_IRON if pickproof else LOCK_COLOUR
-	material.metallic = 0.6
-	material.roughness = 0.45
-	padlock.material_override = material
+	padlock.material_override = MaterialLibrary.standard(DARK_IRON if pickproof else LOCK_COLOUR, 0.45, 0, 0.6)
 	DrawReach.none(padlock)
 	padlock.set_meta("pickproof", pickproof)
 	return padlock

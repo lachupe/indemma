@@ -353,10 +353,7 @@ static func model_height(node: Node3D) -> float:
 
 ## The one material of the pile's shapes, of a tint.
 static func tinted(colour: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = colour
-	material.roughness = 0.8
-	return material
+	return MaterialLibrary.standard(colour, 0.8)
 
 ## One name's width in a row's units: a picture is one high, a name is as high as NAME_PIXELS / ICON_PIXELS and about half as wide
 ## as high per letter, so "bulletin board" is wider than the room ICON_GAP leaves it.

@@ -1500,7 +1500,7 @@ func make_view(id: String, frame: StringName) -> MapRoomView:
 	view.phases = timer
 	view.plans = plans
 	view.edge_layer = edges; view.ground_facts.shaped = shaped
-	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_piece = sides.course_piece
+	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_stones = sides.course_stones
 	add_child(view)
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
 	shaped.shaped_changed()
