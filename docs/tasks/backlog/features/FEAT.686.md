@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "request_picture_smoke green: the grab reads the HUD's own viewport picture, taken before the question"}
+topic_plan: "self"
+fast_check: "tests/request_picture_smoke.gd"
+deep_check: "finds_share_smoke, menu_smoke; live #createticket on a drawn screen"
 ---
 
 # FEAT.686 — Request pictures show the whole screen, HUD included
