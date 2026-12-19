@@ -4,7 +4,6 @@ extends PanelContainer
 signal closed
 signal command_requested(command: String)
 signal open_disc_requested(title: String, disc_text: String)
-signal window_moved(offset: Vector2, custom: bool)
 
 const TABS: PackedStringArray = ["track", "locate", "scout", "custom"]
 const TAB_LABELS: Dictionary = {
@@ -51,15 +50,8 @@ var custom_down := Button.new()
 var tab_buttons: Dictionary = {}
 var state: SkillIntelState = null
 var active_tab: String = "track"
-var drag_offset: Vector2 = Vector2.ZERO
-var has_custom_position: bool = false
 var wanted: bool = false
 var covered: bool = false
-var _default_origin: Vector2 = Vector2.ZERO
-var _last_bounds: Rect2 = Rect2()
-var _dragging: bool = false
-var _drag_pointer: Vector2 = Vector2.ZERO
-var _drag_origin: Vector2 = Vector2.ZERO
 
 func _init() -> void:
 	name = "SkillIntelWindow"
@@ -73,7 +65,7 @@ func _init() -> void:
 	add_child(frame)
 
 	HudStyle.window_button(reset_pos_button, "↺")
-	reset_pos_button.tooltip_text = "Reset window position"
+	reset_pos_button.tooltip_text = "Put the window back in its own place and size"
 	reset_pos_button.custom_minimum_size.x = HudStyle.HIT
 	reset_pos_button.visible = false
 	reset_pos_button.pressed.connect(reset_position)
@@ -81,9 +73,7 @@ func _init() -> void:
 	close_button.name = "Close"
 	close_button.tooltip_text = "Close window"
 	head_row = HudStyle.window_head(title, close, [reset_pos_button], close_button)
-	head_row.mouse_filter = Control.MOUSE_FILTER_STOP
 	head_row.tooltip_text = "Drag to move · double-click to reset position"
-	head_row.gui_input.connect(_on_head_input)
 	frame.add_child(head_row)
 
 	tabs_row.name = "SkillTabs"
@@ -313,7 +303,6 @@ func open(tab: String = "") -> void:
 	refresh_all()
 
 func close() -> void:
-	_dragging = false
 	wanted = false
 	visible = false
 	closed.emit()
@@ -361,63 +350,20 @@ func set_covered(on: bool) -> void:
 func is_open() -> bool:
 	return wanted
 
-func apply_saved_offset(offset: Vector2, custom: bool) -> void:
-	drag_offset = offset
-	has_custom_position = custom
-	reset_pos_button.visible = custom
-
-func place_at_default(default_rect: Rect2, bounds: Rect2) -> void:
-	_default_origin = default_rect.position
-	_last_bounds = bounds
-	WindowPlace.apply_class(self, default_rect.size)
-	WindowPlace.fit_content(self, default_rect.size.y)
+func place_at_default(default_rect: Rect2) -> void:
+	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else default_rect.size
+	WindowPlace.apply_class(self, room)
+	WindowPlace.fit_content(self, room.y)
+	position = default_rect.position
 	size = default_rect.size
-	if _dragging:
-		return
-	var target: Vector2 = default_rect.position + (drag_offset if has_custom_position else Vector2.ZERO)
-	position = clamp_to_bounds(target, size, _bounds_rect())
-	reset_pos_button.visible = has_custom_position
+	WindowFrame.settle(self, func() -> void:
+		var board: Hud = WindowPlace.hud_of(self)
+		if board != null:
+			board.queue_layout())
+	reset_pos_button.visible = WindowFrame.kept(self)
 
 func reset_position() -> void:
-	drag_offset = Vector2.ZERO
-	has_custom_position = false
-	reset_pos_button.visible = false
-	position = clamp_to_bounds(_default_origin, size, _bounds_rect())
-	window_moved.emit(Vector2.ZERO, false)
-
-func _bounds_rect() -> Rect2:
-	return _last_bounds if _last_bounds.has_area() else Rect2(Vector2.ZERO, get_viewport_rect().size)
-
-static func clamp_to_bounds(at: Vector2, box_size: Vector2, bounds: Rect2) -> Vector2:
-	var pad: float = 8.0
-	var max_x: float = maxf(bounds.position.x + pad, bounds.end.x - box_size.x - pad)
-	var max_y: float = maxf(bounds.position.y + pad, bounds.end.y - box_size.y - pad)
-	return Vector2(clampf(at.x, bounds.position.x + pad, max_x), clampf(at.y, bounds.position.y + pad, max_y))
-
-func _on_head_input(event: InputEvent) -> void:
-	var mb := event as InputEventMouseButton
-	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
-		if mb.pressed and mb.double_click:
-			reset_position()
-			return
-		if mb.pressed:
-			_dragging = true
-			_drag_pointer = mb.global_position
-			_drag_origin = position
-			if not has_custom_position:
-				_default_origin = position
-			DialogStack.raise(self)
-		elif _dragging:
-			_dragging = false
-			window_moved.emit(drag_offset, has_custom_position)
-		return
-	var motion := event as InputEventMouseMotion
-	if motion != null and _dragging:
-		var next_pos: Vector2 = clamp_to_bounds(_drag_origin + (motion.global_position - _drag_pointer), size, _bounds_rect())
-		position = next_pos
-		drag_offset = next_pos - _default_origin
-		has_custom_position = true
-		reset_pos_button.visible = true
+	WindowFrame.forget(self)
 
 func _rebuild_tracks() -> void:
 	for child: Node in track_rows_box.get_children():

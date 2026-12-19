@@ -782,3 +782,4 @@ info_window_smoke fast
 door_leaf_fit_smoke fast
 named_house_lid_smoke fast
 loading_panel_let_in_hidden_smoke fast
+window_move_resize_smoke fast
