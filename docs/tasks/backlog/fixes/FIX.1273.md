@@ -39,6 +39,8 @@ Capture rooms: 117072, 117086
 
 ## Decisions and evidence
 
+- 2026-12-19: Fresh independent review PASS (r2) on `fix/1273-instance-missing-walls-1219 @ 4433d3a87f` (r1 blockers fixed: `SHELL_STOREY` + `lone_face` handling and `open_world` `inside_kit` guard for `test_open_world_kits.py`; `quick_gate --landing` PASS 369 Python modules; NEEDS BAKE + visual check of 117072/117086).
+
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Mark proposals and name who decided each change.>
 
