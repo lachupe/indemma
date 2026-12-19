@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused prop/crystal placement rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 3 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1274-felak-crystals-1219@9e300a2672d20434da4501037f3158c86f0806db"
+stage_note: "NEEDS BAKE; quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T02:17:24Z"}
 ---
 
 # FIX.1274 — Crystal clusters still appear on floor in Felak Barazinkheled (33)
