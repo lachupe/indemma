@@ -10,6 +10,9 @@ verification: {"visual": "Archway at 5621 south stands in a proper side wall rat
 topic_plan: "self"
 fast_check: "Focused archway-wall continuity rule test"
 deep_check: "quick_gate --landing + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1255 — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)
