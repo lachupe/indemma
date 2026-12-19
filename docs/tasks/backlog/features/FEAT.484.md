@@ -1,14 +1,15 @@
 ---
 id: "FEAT.484"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
-stage: "baking"
+landed: "9f12c40c15ba 2026-12-19"
+stage: "shots"
 branch: "feat/484-comms-chips-1219@9f12c40c15"
-stage_note: "package nobake1219zi"
+stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.484 — Communications reader: tells, group, say, narrate, sing, pray and the rest filtered, with short timestamps and channel switches
