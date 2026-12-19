@@ -310,6 +310,124 @@ class Placed(unittest.TestCase):
             placed_ways.Ways(w, None, None, (), None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
 
 
+class DeathtrapWays(unittest.TestCase):
+    def _ways(self, rooms, exits, deathtraps, indoor_rooms, held=(), plate_result="kept"):
+        class Cat:
+            def __init__(self):
+                self.rooms = {rid: {"exits": exits.get(rid, {})} for rid in rooms}
+
+            def exits_of(self, rid):
+                return exits.get(rid, {})
+
+            def targets(self, rid, direction):
+                return list((exits.get(rid, {}).get(direction) or {}).get("to") or ())
+
+            def deathtrap(self, rid):
+                return rid in deathtraps
+
+            def name(self, rid):
+                return "Room " + rid
+
+        class Sky:
+            def indoor(self, rid):
+                return rid in indoor_rooms
+
+        class World:
+            def __init__(self):
+                self.catalogue = Cat()
+                self.sky = Sky()
+
+            def resolve(self, rid):
+                return {}
+
+        class GroundStub:
+            def __init__(self):
+                self.calls = []
+
+            def placed(self, ways_obj, rid, direction, far, way, laid_model, deck, point, doorways):
+                self.calls.append((rid, direction, far))
+                return {"way": way["kind"], "at": [0.0, 0.0], "facing": 0.0, "size": [1.6, 2.0], "ground_way": {"piece": "ladder"}}
+
+        laid = laid_out(rooms, held=held)
+        ground = GroundStub()
+        ways_obj = placed_ways.Ways(World(), FlatLand(), laid, (), ground)
+        ways_obj.depths = lambda rid: list(OPEN)
+        ways_obj.way_of = lambda rid, direction: {
+            "kind": "slope", "origin": "words", "evidence": "", "material": "stone", "door": False, "said": "slope", "side": "", "side_room": ""
+        }
+        ways_obj.aloft_climb = lambda rid, direction, far, way: way
+        ways_obj.far = lambda rid, direction: (ways_obj.w.catalogue.targets(rid, direction) or [""])[0]
+        ways_obj.plate_fitted = lambda rid, placed: dict(placed, fit_plate=True, plate_fit=plate_result)
+        return ways_obj, ground
+
+    def test_open_land_vertical_exit_to_deathtrap_draws_no_solid_piece_or_ground_way(self):
+        rooms = {
+            "1": {"cell": (0, 0, 0), "size": (1.0, 0.25)},
+            "2": {"cell": (-1, 0, -1)},
+            "3": {"cell": (1, 0, 1)},
+            "4": {"cell": (0, 0, -1)},
+        }
+        exits = {
+            "1": {"down": {"to": ["2"], "flags": ["EXIT"]}, "up": {"to": ["3"], "flags": ["EXIT"]}},
+            "2": {},
+            "3": {},
+            "4": {},
+        }
+        ways_obj, ground = self._ways(rooms, exits, deathtraps={"2", "3"}, indoor_rooms=set(), held=("1",), plate_result="nowhere")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            placed = ways_obj.placed_ways("1")
+        for direction in ("down", "up"):
+            anchor = placed[direction]
+            self.assertTrue(ws.arrow_only(anchor), direction)
+            self.assertFalse(ws.drawn_room_end(anchor), direction)
+            self.assertNotIn("ground_way", anchor, direction)
+            self.assertNotIn("plate_fit", anchor, direction)
+            self.assertNotIn("fit_plate", anchor, direction)
+            row = way_encode.encode(direction, anchor)
+            self.assertTrue(row["arrow"], direction)
+            self.assertFalse(row["ground"], direction)
+            self.assertNotIn("footprint_off", row, direction)
+            self.assertNotIn("opening_off", row, direction)
+            self.assertNotIn("plate_fit", row, direction)
+        self.assertEqual(ground.calls, [])
+
+        exits_safe = {"1": {"down": {"to": ["4"], "flags": ["EXIT"]}}, "4": {}}
+        safe_ways, _ = self._ways(rooms, exits_safe, deathtraps=set(), indoor_rooms=set(), held=("1",), plate_result="kept")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            safe = safe_ways.placed_ways("1")["down"]
+        self.assertTrue(ws.drawn_room_end(safe))
+        self.assertFalse(ws.arrow_only(safe))
+
+    def test_indoor_deathtrap_exit_off_plate_draws_no_solid_piece(self):
+        rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, -1)}}
+        exits = {"1": {"down": {"to": ["2"], "flags": ["EXIT"]}}, "2": {}}
+        off_ways, _ = self._ways(rooms, exits, deathtraps={"2"}, indoor_rooms={"1"}, held=("1",), plate_result="nowhere")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            off = off_ways.placed_ways("1")["down"]
+        self.assertTrue(ws.arrow_only(off))
+        self.assertFalse(ws.drawn_room_end(off))
+        self.assertNotIn("plate_fit", off)
+        self.assertNotIn("fit_plate", off)
+
+        on_ways, _ = self._ways(rooms, exits, deathtraps={"2"}, indoor_rooms={"1"}, held=("1",), plate_result="kept")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            on = on_ways.placed_ways("1")["down"]
+        self.assertTrue(ws.drawn_room_end(on))
+        self.assertFalse(ws.arrow_only(on))
+
+
 class Numbers(unittest.TestCase):
     def test_a_float_is_written_as_godot_writes_it(self):
         self.assertEqual(way_encode.number_text(0.0984932752388987), "0.0984932752389")
