@@ -385,10 +385,9 @@ func prop_checks() -> void:
 	if not kennels.is_empty():
 		var kinds: Array[String] = PropNames.names(RoomProps.derive(app.catalogue, kennels))
 		check(not "target" in kinds or not "weapon_rack" in kinds, "a guild nothing names is not furnished as a warriors' guild: %s" % [str(kinds)])
-	# The guild's colour reaches the banner's material.
 	var room := MapRoomView.new()
-	var dyed: MeshInstance3D = MapProps.kit_piece({"piece": "banner_long", "height": 2.4, "tint": "#3b4f9a"}, room)
-	var plain: MeshInstance3D = MapProps.kit_piece({"piece": "banner_long", "height": 2.4}, room)
+	var dyed: MeshInstance3D = MapProps.kit_piece({"piece": "night_banner_pole", "height": 2.4, "tint": "#3b4f9a"}, room)
+	var plain: MeshInstance3D = MapProps.kit_piece({"piece": "night_banner_pole", "height": 2.4}, room)
 	check(dyed != null and plain != null, "the banner piece builds")
 	if dyed != null and plain != null:
 		var colour: Color = (dyed.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("tint")
