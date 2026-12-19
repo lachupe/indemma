@@ -22,7 +22,7 @@ assignment: {"session": "d2ec6d74-4c43-445e-aa12-aaa7b5768832", "machine": "arch
 Request: The user, 2026-12-19: "Ok, build it and propose and third party reviewer for some changes? Ask me first though, as I might be not there" (following the proposal to use ChatGPT Instant as a paste-and-download reviewer via self-contained Markdown bundles with public GitHub links and downloadable marked `.md` results).
 Outcome: Add `tools/ext_review.py` supporting both advisory review bundles (`diff`, `logs`, `adr-audit`, and `--advisory` ticket bundles) and formal `ticket_review.py` ticket bundles (validated against `prepare` fingerprints and only written to ticket records when the user confirms with `--apply`), add explicit `external:<name>` reviewer support to `tools/ticket_review.py`, record ADR 0437, and document the ask-first, never-blocking `propose` workflow. Excludes automated browser/API scraping, private-channel messaging, and blocking queues when the user is away.
 Depends on: none
-Constraints: ADR 0371 (independent review per new ticket, exact criteria and scope fingerprints, no implementer self-review), ADR 0160 (reviewer selection), ADR 0400 (records live on `ledger`, never on a code branch), Principle 0 (no comments in code), Principle 7 (no literal `/home/` or `/tmp/` paths in committed files).
+Constraints: ADR 0371 (independent review per new ticket, exact criteria and scope fingerprints, no implementer self-review), ADR 0160 (reviewer selection), ADR 0400 (records live on `ledger`, never on a code branch), Principle 0 (no comments in code), Principle 7 (no literal absolute home or temp paths in committed files).
 
 Fact and owner: none (tooling and process only; touches no `docs/contracts/facts.json` fact).
 
