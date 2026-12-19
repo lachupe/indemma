@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1491"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "f15e3bb3569f0b41f10dcb88c8b19f56"
+requested_at: "2026-12-19T23:41:10Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1491 — This terrain looks very plain from far away. As well as the on S E
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117075",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117075"
+  },
+  "created_at": "2026-12-19T23:41:10Z",
+  "description": "This terrain looks very plain from far away. As well as the on S E",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 182612,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 347.8,
+      "looking_down_degrees": 36.8,
+      "position": [
+        3507.44,
+        69.82,
+        1340.95
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "f15e3bb3569f0b41f10dcb88c8b19f56",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          244,
+          -113
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          244,
+          -113,
+          0.0869565233588219
+        ]
+      },
+      "key": "mume:10599315",
+      "map_id": "117075",
+      "mmapper_cell": [
+        244,
+        -113,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:41:16.585Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands high and behind the scene, looking north, slightly west of north (heading 347.8°), tilted down about 37° with a 40° field of view. The viewed room is Old East Road (117075). The picture does not clearly show which room the player stands in.
+
+**What is drawn:**
+- **Centre:** A pale sandy road runs north-south, then turns east-west along the bottom edge. A translucent, pale-blue glass-like pyramid roof sits on a low grey plinth in the centre-foreground.
+- **West (left):** Grey cobbled plaza ground. Brown-roofed timber-frame buildings, some with yellow-ochre walls, and a dark wooden barn-like building with an arched doorway. A stone gate tower with fences at the far left edge.
+- **East (right):** Flat green-grey grass. A two-storey half-timbered house with a stone base, a round wooden door and a mossy green roof. Low hedges border the grass, and a brown stepped slab edge runs along the far right.
+- **North (far):** A long timber-frame hall with a yellow roof and a blue-grey lower storey. Further back are more roofs, a small well, and a flat green-grey plain.
+- **South (near):** Large brown roofed buildings in the foreground, with a stone wall and fence on the right.
+- **Far field:** Uniform green-grey ground with almost no texture or props, which matches the request's complaint.
+
+**What looks wrong against the request:** The request says the terrain looks very plain from far away, and asks for something "on S E" (southeast; the wording is garbled). The far green plain is flat and untextured. The southeast corner (bottom right) has bare grass and a flat brown slab. The glass-like pyramid roof looks semi-transparent and unfinished compared with the solid buildings around it.
+
+**Also seen:** Brown stepped slabs float at the top-left and top-right edges of the terrain, like terrace edges with no ground under them. A flat brown slab sits in the far right with a fence. Some buildings overlap at the bottom-left.
+
+**Likely target:** Old East Road (117075), since it is the only captured room. I am moderately sure, but the request is too garbled to be certain. The far green terrain and the southeast corner are the most likely pieces it points at.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1491.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

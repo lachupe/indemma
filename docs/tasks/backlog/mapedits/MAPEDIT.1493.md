@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1493"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "599f0b7dfe395d856116a15bb560dcb6"
+requested_at: "2026-12-19T23:42:18Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1493 — Where is the dike, though?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117068",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117068"
+  },
+  "created_at": "2026-12-19T23:42:18Z",
+  "description": "Where is the dike, though?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 97254,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 12.7,
+      "looking_down_degrees": 37,
+      "position": [
+        3547.97,
+        15.12,
+        1268.91
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "599f0b7dfe395d856116a15bb560dcb6",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          248,
+          -113
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          248,
+          -113,
+          0.130434781312943
+        ]
+      },
+      "key": "mume:442926",
+      "map_id": "117068",
+      "mmapper_cell": [
+        248,
+        -113,
+        0
+      ],
+      "name": "Small Bridge over a Dike"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:42:24.112Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks almost due north (heading 12.7°, slightly east), tilted down 37°, from a high vantage point behind and south of the bridge. The viewed room is 117068, "Small Bridge over a Dike". The player's figure stands on the bridge, marked by a cyan ring, and faces away from the camera.
+
+**2. What is drawn:**
+- **Centre:** A long wooden plank bridge runs north–south with dark brown railings on both sides. Its near end is at the bottom of the frame.
+- **Ground:** Pale grey-green earth surrounds the bridge. A dirt track curves in from the top centre and passes under the bridge's far end, and another dirt track shows at the bottom.
+- **Left (west), far:** A large dark blue-black area looks like water or deep shadow. It sits behind a row of olive hedge that runs north–south beside the bridge.
+- **Right (east):** A pale wooden split-rail fence runs diagonally, with olive bushes beyond it.
+- **Edges:** Low brown strips (possibly walls or kerbs) appear at top left and right. A grey stone-like shape sits in the bottom-left corner.
+
+**3. What looks wrong:**
+- The request asks where the dike is. The room name says the bridge crosses a dike, but no dike is clearly drawn. The only water is the dark area on the west side, behind the hedge, not under the bridge. Nothing visible under the planks suggests a channel or embankment.
+- The ground beneath the bridge is flat, the same pale earth as elsewhere, so the bridge seems to span dry ground.
+- Also seen: the brown strips at top left and right look like flat slabs, and the grey stone shape at the bottom left is unclear.
+
+**4. Likely target:** Room 117068 ("Small Bridge over a Dike"), the viewed room. I am fairly confident (about 80%) because it is the only captured room and the bridge is the central object. The water area to the west is the most likely candidate for the dike, though I am unsure of this (about 50%).
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1493.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

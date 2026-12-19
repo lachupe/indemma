@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1492"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "62c89e0d504f8cc6511328eefa012671"
+requested_at: "2026-12-19T23:41:54Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1492 — Seriously? This is the east gate? The gate itself has so thin bars, that they disappear
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "120219",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "120219"
+  },
+  "created_at": "2026-12-19T23:41:54Z",
+  "description": "Seriously? This is the east gate? The gate itself has so thin bars, that they disappear",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 185972,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 76.5,
+      "looking_down_degrees": 18.7,
+      "position": [
+        3522.88,
+        4.23,
+        1266.43
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "62c89e0d504f8cc6511328eefa012671",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          247,
+          -114
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          247,
+          -114,
+          0
+        ]
+      },
+      "key": "mume:4543235",
+      "map_id": "120219",
+      "mmapper_cell": [
+        247,
+        -114,
+        0
+      ],
+      "name": "East Gate of Bree"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:42:00.479Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands on the flat dirt ground inside Bree, a little south-west of the east gate, and looks roughly east-north-east (heading 76.5°). It is about 4 units above the ground and tilted down about 19°. The player's figure stands in the foreground centre, with a cyan selection ring at its feet. The viewed room is 120219, East Gate of Bree.
+
+**What is drawn:**
+- **Ground:** Flat tan dirt fills the foreground and the centre. To the left, the ground drops to a grey-green flat that may be grass or water. To the right, the ground is grey-green.
+- **Gate (centre, middle distance):** Two grey stone wall sections, built from rounded blocks, flank a gate opening. In the opening are a dark wooden frame and thin dark vertical posts with a cross beam. Beneath the gate, two black rectangular openings sit low in the wall to the right of centre.
+- **Left of gate:** A dark wooden gate leaf stands open against the wall, with a small wooden post and sign.
+- **Right:** A tall black iron lamp post stands in front of a longer stone wall that runs off to the right and curves back.
+- **Far:** Wooden rail fences and posts line the road beyond the gate. Green hedges and bushes sit to the left. A large mossy boulder occupies the far left edge. Beyond is a flat grey-green plain under a grey sky.
+
+**What looks wrong against the request:**
+- **Gate bars (centre):** The gate's vertical posts and cross rails are drawn as very thin dark lines. From this distance they nearly vanish into the background, matching the complaint that the bars disappear. They should be thicker, bar-like members that read clearly.
+- **Also seen:** The black rectangles under the gate look like gaps or holes in the wall base. The gate leaf on the left is a solid dark block that does not match the open thin-barred gate. The wall blocks look like separate rounded stones with visible seams.
+
+**Likely target:** Room 120219, East Gate of Bree (high confidence). The request concerns the gate piece in the centre of the view, not any other room, since this is the only captured room.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1492.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
