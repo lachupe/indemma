@@ -132,3 +132,24 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-up.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1000/10037-close.png
+
+## Fix 2026-12-19 (fix/1000-432-way-looks-1219, Laptop stabilization round 2)
+
+Why the 12-18 pictures failed: 10037 up leads into a local space, so its look is PortalIcon.build_shaft_rim, not the room's
+way. Its rock branch kept the timber-sized Landing slab (size + 1.4 square, at the reach height) and put the rock face under
+it only size - 0.2 wide and 0.85 deep: the "narrow rock column with a flat timber slab on top". It also gave the
+vertex-coloured face the landing's material, which darkened the rock a second time (near black).
+
+- The rim of a rock-faced climb (WayMouth.rock_faced, or a climb) is now one Mesher.rock_mass: rock from below the ground
+  up to the landing, under the whole landing, battered on three sides, chamfered and uneven, its flat top the landing,
+  its steep front face carrying the holds. No slab, no piece in the air.
+- Its material is WayMaterial.plain(tint, rock), as every vertex-coloured way piece; PortalIcon.KERB_ROCK had no other
+  reader and is gone.
+- Rule test: tests/open_air_climb_smoke.gd rim_checks: every piece of a rock-faced rim stands on the ground (its box
+  starts at or below 0), and the rock is at least 3 m each way under the landing; 61 checks pass on the test machine.
+- Pictures (test machine, branch b4b31ced9f): <storage>/ticket-shots/fix1000-432-1219/FIX_1000__10037-up.png, -east,
+  -close (after); FIX_1000__10037-up-black-box.png (the first try, before the material change).
+- Not changed: the dark faceted stone south-west of the figure at 10037 is not the way (the rim stands at the way's own
+  anchor, north-east); it is likely the room's dressing for "a massive blue rock juts up". The words' blue tint is not read.
+- Overlap: agy-ca70's FIX.1252 changes the same rim lines (face material); told them on the board. Whichever lands second
+  keeps rock_mass and passes it FIX.1252's material choice.

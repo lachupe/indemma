@@ -77,3 +77,25 @@ ground is gone. Inside: the edge record of 5532:east is a heap leaf "in the cave
 FIX.1173's shots: 5532 east from inside at ground level, 5533 west from the road.
 
 Capture rooms: 5532, 5533
+
+## State (2026-12-19, Laptop stabilization round 2): outside solved, inside is the cave shell's; handed back
+
+Pictures on the test machine (main 4171ecc092 + FIX.1000 only, which does not touch this):
+<storage>/ticket-shots/fix1000-432-1219/FIX_432__5533-side-west.png, -overview (outside), FIX_432__5532-top.png and
+FIX_432__5532-eyes-0/90/180/270.png (inside).
+
+- Outside, 5533 west from the road: a dark round-arched cave mouth set in a rock cliff face. It reads as a way
+  (FIX.1173's pocket and p1_natural_rock_arch). No rock heap shows in it.
+- Inside, 5532: the cave shell is a small closed round bowl. No eye view (0, 90, 180, 270) shows any opening, and the
+  top view puts the "looserocks" label at the room's east edge, outside the bowl. No neck, arch or heap reaches the
+  window. The way out has no mouth at all from inside.
+- Owner: bake/cave_shell (facts `shell.side_end`, owner bake/cave_shell/rooms.py:end_of; `frame.way_out`,
+  bake/side_pieces/frame_land.py:frame_ways_out). The edge 5532:east|5533:west is kind drawn, passage into-space, a
+  hidden door (looserocks, leaf heap in climb_doorway cavekit/gate-rock), so it is a framed window
+  (way_records.framed_windows()) and field.necks() should close the rock round that window with the arch filling it.
+  The bowl stops well short of the room's east side, so either the way is not among the shell's ways out or the neck
+  never reaches the side. Not traced further.
+- Why handed back: a cave-shell change only shows after a bake, and workers do not bake (ADR 0140). Next: in the bake,
+  check whether (5532, east) is in shell_rock.frame_ways_out() and framed_windows() for shallow-cave-2's place, and what
+  necks() returns for it (bake/tools/cave_shell_census.py way_out_rock); then the rule test in tests/test_cave_shell.py:
+  a framed way out of a one-room cave instance reaches the room's side through the shell.
