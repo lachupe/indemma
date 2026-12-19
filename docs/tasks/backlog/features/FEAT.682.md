@@ -37,6 +37,8 @@ installed; its house type is FEAT.683.
 
 props_smoke, spider_comfort_smoke, the landing gate; off-screen pictures of the views list storage/ticket-shots/procedural-pieces-1219.views.
 
+Capture rooms: 16989, 96004, 10345, 119422, 8156, 120144, 145, 5984, 110034, 17880, 118395, 9016, 18763
+
 ## Decisions and evidence
 
 - 2026-12-19, the user (quoted above); pictures and models approved by the user before spend ("Yes, all of it", "Yes, wire them").
