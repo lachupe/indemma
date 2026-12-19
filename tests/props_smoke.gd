@@ -118,7 +118,7 @@ func run() -> void:
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,
 						"Kind %s's piece may be %s, a piece with a mesh" % [kind, entry])
-				if piece.get("any") is Array and (piece["any"] as Array).size() > 1:
+				if piece.get("any") is Array and PropLooks.matching_models(piece["any"]).size() > 1:
 					var picks: Dictionary = {}
 					for i: int in range(40):
 						picks[PropLooks.any_piece(piece["any"], "room%d|(0, 0, 0)|0" % i)] = true
@@ -1290,8 +1290,7 @@ func check_cocoon_placement() -> void:
 	var lowest: float = INF
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		if drawn.mesh is SphereMesh:
-			lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
+		lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
 	check(lowest > 1.0 and lowest < 2.0, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
 	check(extent.end.y > 2.8 and extent.end.y < 3.3, "The web the cocoons hang from is overhead: %.2f" % extent.end.y)
 	check(extent.size.x <= float(spec["footprint"]) * 2.0 + 0.1 and extent.size.z <= float(spec["footprint"]) * 2.0 + 0.1,
