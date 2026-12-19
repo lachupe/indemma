@@ -10,6 +10,10 @@ verification: {"test": "Default keys bind F5-F8 doors, F1 hit target, F2-F4 per-
 topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/map_doors_smoke.gd, tests/client_bindings_smoke.gd, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["side-tickets-f34ea953"]
+stage: "fixing"
+branch: "fix/1278-default-keybindings"
+assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:39:46Z"}
 ---
 
 # FIX.1278 — Default config keybindings: doors on F5-F8 and keypad, combat on F1-F4
