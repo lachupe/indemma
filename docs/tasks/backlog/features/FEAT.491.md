@@ -8,8 +8,8 @@ renamed_from: []
 owner: "feat-526-491 worker (Laptop stabilization)"
 stage: "gate"
 branch: "feat/526-491-info-window-1219@0deee6a01d"
-stage_note: "PLEASE LAND sent; laptop quick_gate passed"
-assignment: {"session": "5ae359a5-9f0f-4573-9cfa-f17ff01f761e", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:00:54Z"}
+stage_note: "handed over 2026-12-19, PLEASE LAND sent; gate passed on the laptop"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:01:48Z"}
 ---
 
 # FEAT.491 — Transcript settings: show boards, show stat, show descriptions (off where the client shows them elsewhere)
