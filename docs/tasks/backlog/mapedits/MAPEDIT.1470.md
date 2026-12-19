@@ -132,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1470.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Root cause (2026-12-19)
+
+Covered by FIX.639 (the cave shell walls the Chasm Trail off from the shaft; open only at the FALL exits). Fix it there, not per room; this map edit closes when FIX.639's pictures of 60842 pass. No hand line written.

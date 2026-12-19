@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1465.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Root cause (2026-12-19)
+
+Covered by FIX.1288: the frame land's far plane turned the whole east side to sea from one sea point on the border (the north-east water band of the Grey Havens' frame). Fixed in the game's FrameLand.add_far() on branch claude/mapedit-1471-1470-1465-973457; no hand line written. Picture after the package bake: 1647 looking east.

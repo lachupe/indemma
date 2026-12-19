@@ -70,3 +70,7 @@ Landed and never pictured: is it right when you look at room 60221 in the game? 
 The user's words (tools/accept.py, 2026-12-17-2319-answers.json):
 
 > No, it is not. Cave system applied here broke it, becaise there must be a huge cavern in the middle - the chasm. Right now its a tunnel with rare windows. Added a ticket as well (board answer d38dbff825fb, 23:19)
+
+## MAPEDIT.1470 (2026-12-17) is this ticket's class
+
+The user at Chasm Trail 60842: "this is broken now :(( This is a chasm trail, trail going down like on the ledge. Right now it looks like a path in the cave with rare windows into the chasm. Chasm should be a side all the time". With the acceptance answer above ("there must be a huge cavern in the middle - the chasm"), the ask is one rule of the cave shell, not a map edit: along a trail room whose side faces the shaft's void rooms (60835, 60836, 60814, 60840, 60845, 60831; the FALL exits are where the words say the drop is), the shell's hollow stays open to the void column the whole length of the side, and the rock stands only on the far (wall) side; today the shell walls each trail room as a narrow passage and opens only where a FALL exit crosses (the "windows"). Found by the MAPEDIT 1471/1470/1465 worker, 2026-12-19; left for a cave-shell worker (bake work: needs a package bake to see). Capture: 60842 looking south-east, 60819, 60190.

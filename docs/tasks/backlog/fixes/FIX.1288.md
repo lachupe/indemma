@@ -12,36 +12,32 @@ verification: {}
 # FIX.1288 — Instance far plane: a side of a frame's land turns to sea to the horizon when one border point is sea (Grey Havens east, MAPEDIT.1465)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: MAPEDIT.1465, the user at Light Jetty 1647 (the Grey Havens), 2026-12-17: "Why the hell east is a sea? There is land! see the writings - thats cities!" (the labels Bree, Tharbad, Isengard, Moria stood over open water to the horizon).
+Outcome: past an instance frame's land, the far plane carries on each stretch of border points what that stretch is: sea where its border points are a sea body's, land where they are land; each corner as its corner point. It was one answer a side: FrameLand.add_far() turned a whole side (and its corners) to sea when any single border point was sea.
+Depends on: none. Related: FEAT.261 (slice 1a made the far plane; its slice 1b, the bake's per-sector intent table, is still open and would read the world beyond the border).
+Constraints: AGENTS.md principle 1 (the class, not the Grey Havens); the frame's own sea (bake/side_pieces/frame_land.py lay_sea(), the world's sea mask, HAND_SEA, HAND_LAND) is unchanged.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: frame.far_plane, owner src/runtime/world/frame_land.gd:add_far.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From Light Jetty 1647 looking east, the far plane past the Grey Havens' east border is land, save the stretch where the frame's own north-east sea reaches the border (rows y -76..-82 of the frame, HAND_SEA's band), which goes on as a sea band.
+- Any other frame whose sea touches a border in part keeps land along the rest of that side.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/frame_land_made_up_smoke.gd check_far_runs (a sea on four rows of the east border reaches the horizon only along them; the old one-answer-a-side code fails it); quick_gate. Pictures: 1647 looking east after the package bake (game-only change; the frame land file is unchanged).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Diagnosis 2026-12-19 (the MAPEDIT 1471/1470/1465 worker): the Grey Havens' frame land (frame_land.bin, frame space:the-grey-havens, west 17, north -70, 35 by 26 cells) holds sea along its east border from y -76 to -82 (the north-east water HAND_SEA states, joined to the mask's); the rest of the east border is open land. add_far() took the first sea point of each side for the whole strip and both its corners, so the east strip and the north-east and south-east corners were sea out to FAR (3000 units).
+Open, for the user if the band still reads wrong: whether the north-east sea band itself should end at the frame's border (the world beyond is the Lhûn's mouth or land); that needs FEAT.261 slice 1b (the world past the border), not this rule.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 (Europe/Berlin)
+Commit: claude/mapedit-1471-1470-1465-973457
+Implemented: FrameLand.add_far() lays each side as runs of equal border points (border_sea()); corners by their corner point. Fact row frame.far_plane. Smoke check_far_runs.
+Validation: pending (test machine)
+Next action: gate, hand over with MAPEDIT.1465
+Blockers / unverified: no picture before the package bake

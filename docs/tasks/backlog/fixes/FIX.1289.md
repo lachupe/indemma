@@ -12,36 +12,32 @@ verification: {}
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user in the Dunlending village (space:dunlending-hut, an instance): MAPEDIT.1390, 2026-12-08 at the Village Circle 13230: "again, broken ground under the huts. This time in an instance" (accepted broken 2026-12-17: "Still broken"); MAPEDIT.1471, 2026-12-17 at the Entrance to a Village 13228: "ground is still broken".
+Outcome: inside an instance, a room drawn under a building model (rooms.json `house_model`, here res://assets/props/meshy-next/Dunland_Round_House.glb) shows the instance's own ground round the model, as the world does for a house on its land (fact room.house_floor), never the room's square cell in another colour round a round model.
+Depends on: none. Related: FIX.1008 (the 2026-12-08 pack that listed MAPEDIT.1390), the building join (MAPEDIT.1471's second ask, in the same village).
+Constraints: AGENTS.md principle 1 (the class: every instance with building models, not this village).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: room.house_floor (owner src/shared/map/map_layout.gd:house_floor, which today speaks of the world's land and a miniature only); check `tools/facts.py who house_floor` before deciding.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 13228 looking south (the request picture's view) and from over 13230, the ground round each hut is the village's sand or the instance land, with no dark square cells round the huts or along the east side.
+- The same in another instance with building models (pick one from rooms.json rows with `house_model` inside a space).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A fast smoke on a made-up instance with one room under a house model: no square plate of the room's floor shows past the model's footprint; captures of 13228 and 13230 after the package bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Seen 2026-12-19 (the MAPEDIT 1471/1470/1465 worker) in both request pictures (keep/finds/request-pictures/MAPEDIT.1390.webp, MAPEDIT.1471.webp): dark slate-blue rectangles exactly the size of the hut rooms' cells (13227 and 13229 on the west, 13231, 13393 south, 13233-13235 east), the round huts standing in them; the sand of the open rooms stops at their edges.
+Leading guess, not proved: these are the hut rooms' own floor plates (INDOORS, closed stone), drawn square because inside an instance the room under a house model is not a house floor (MapLayout.house_floor() -> ground.house(): the baked `H` is laid for the world's land and miniatures only), so the room keeps its plate where the world would level the land under the model. A capture with the floor plates hidden decides it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 (Europe/Berlin)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: one capture of 13228 (orbit south) on main to confirm the plates; then the house floor for instance rooms
+Blockers / unverified: the cause is a guess from the pictures and the code
