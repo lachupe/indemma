@@ -10,6 +10,9 @@ verification: {"visual": "Cave junction shell at 60833 renders in one consistent
 topic_plan: "self"
 fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
