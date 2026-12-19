@@ -779,3 +779,4 @@ foot_ground_owned_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture
 door_leaf_fit_smoke fast
+named_house_lid_smoke fast

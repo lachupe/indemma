@@ -9903,6 +9903,54 @@
    "state": "settled"
   },
   {
+   "id": "house.model_seat",
+   "sees": "how a house model named by its building's roof stands: on its rooms' drawn box (SmialModel.named_area()), at its own proportions, one uniform scale; the lid's fit to rooms drawn smaller than their cells (the stretch across and the lowered height, MAPEDIT.14) is a kit lid's only and never reaches a named model (FIX.935: Roof_17700 and Roof_14432 stood squashed to (1, 0.71, 0.5) under a stretched lid, the cottage's front 0.2 m past 1880's window)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/lid_placement.gd:lid_transform",
+   "record": "",
+   "readers": [
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/rooms/map_roof.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/named_house_lid_smoke.gd"
+   ],
+   "drawn_check": "tools/model_door_check.gd --seat-only (the passage through each model-drawn way as the game draws it, the named models seated on the laid map)",
+   "ticket": "FIX.935",
+   "state": "open"
+  },
+  {
+   "id": "house.model_fit",
+   "sees": "how large a house model named by its building's roof stands over its rooms' drawn box (the drawn rooms, not grown by Smial.WALL_OUT; the bake's box is building_size.drawn_box()): alike every way, its longer side fitted so the whole model stands inside the box (min of across and deep), no taller than one storey (ADR 0425, the user 2026-12-17; FIX.935: the cottage over 1880, scaled to cover its box, stood 15.7 m deep on an 8 m box, its front past the way's window)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/smial_model.gd:named_fit",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "bake/side_pieces/side_small.py",
+    "bake/planes/house_footprint.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/planes/building_size.py",
+     "of": "src/runtime/rooms/smial_model.gd",
+     "parity": "tests/test_named_fit_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_named_fit_parity.py",
+    "tests/named_house_lid_smoke.gd",
+    "tests/test_house_pads.py"
+   ],
+   "drawn_check": "tools/model_door_check.gd --seat-only (a named model's front at or behind its way's window as the game draws it)",
+   "ticket": "FIX.935",
+   "state": "open"
+  },
+  {
    "id": "roof.dome",
    "sees": "a dome on a building's one roof over each room its own words call domed (\"covered with a low ornamented dome\", \"the domed roof of the hall\", \"Domed Chamber\": data/vocab/room_words.json dome_rule.DOME_WORDS) or a hand's `dome` flag says (true or false, the hand wins): a drum from the eaves to past the ridge and a low cap over it, centred on the room inside its own footprint, on the roof that covers that room only (MAPEDIT.1427, the Domed Chamber 103161)",
    "stage": "bake (layout: the buildings' roof facts)",
