@@ -59,7 +59,7 @@ The user's words (tools/accept.py, 2026-12-16-1745.json):
 ## Fix 2026-12-19 (Laptop stabilization)
 
 Updated: 2026-12-19 Europe/Riga
-Commit: branch claude/fix-1087-1092-way-lids-ddc0c6 @ 1d204c679d
+Commit: branch claude/fix-1087-1092-way-lids-ddc0c6 @ 963421b4cc
 Cause: at 10972 the way down is a hand's ruin (way_models down: ruined_catacomb_entrance, a way head). RoomWaysBuilder.head_model()
 shifts it aside and scales it to fit the room (x2.79, 1.5 aside), but the lid was laid over the built way's footprint (WayShape.hole of
 the anchor, 3.1 x 4.5) and then on the land, so it lay across the ruin's edge. The ruin's opening is a pit in its paving near its middle.

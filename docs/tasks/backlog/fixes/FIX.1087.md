@@ -88,7 +88,7 @@ The user's words (tools/accept.py, 2026-12-16-1743.json):
 ## Fix 2026-12-19 (Laptop stabilization)
 
 Updated: 2026-12-19 Europe/Riga
-Commit: branch claude/fix-1087-1092-way-lids-ddc0c6 @ 1d204c679d
+Commit: branch claude/fix-1087-1092-way-lids-ddc0c6 @ 963421b4cc
 The user's new ticket: FIX.1194 (filed 2026-12-16 by the Stabilization session from the user's words, this verdict among them; its
 lid seat landed 2026-12-17), and MAPEDIT.1454 (118157, "This is getting ridiculous"), the user's own ticket that day.
 Cause: on main the five houses are full size (scale 1.0) and their lids sit on their walls (lid 4.15 on walls 4.15, probed with
