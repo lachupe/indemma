@@ -40,6 +40,8 @@ The rule test; pictures at 115506 and 11593 after the bake.
 
 ## Decisions and evidence
 
+- 2026-12-19: Fresh independent review PASS (r2) on `fix/1247-upper-storey-model-tear-1219 @ 0b703ca62c` (all 5 r1 items fixed incl. `open_shell(false)` `cut_y` reset + `shell_open_smoke` guard; `quick_gate --landing` PASS 6/6 Godot, 258 Python; no bake needed; visual check of 115506/11593 pending after landing).
+
 - Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
 
 ## Covers
