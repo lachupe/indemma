@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At 1280x800 and 1920x1080 a drag past 0.45 widens Room Info up to the free space beside the minimap and no further; a saved width wider than the free space shows at the free space and reads back"}
+topic_plan: "self"
+fast_check: "hud_corners_smoke"
+deep_check: "room_card_smoke, hud_resize_smoke"
 ---
 
 # FIX.1187 — Room Info drags as wide as the free space beside it; no fixed screen share
