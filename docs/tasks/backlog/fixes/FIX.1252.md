@@ -40,6 +40,8 @@ The rule test; picture at 2713 after the bake.
 
 ## Decisions and evidence
 
+- 2026-12-19: Fresh independent review PASS (r2) on `fix/1252-climb-shaft-rim-material-1219 @ 5ee3da7fac` (slope fallthrough fixed in both `kinds.py` and `room_ways.gd`; `quick_gate --landing` PASS 5/5 Godot, 420 Python; NEEDS BAKE 3, 3l, 3r, 6e, 6w, 8, 8s + visual check of 2713/2712).
+
 - Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
 
 ## Handoff / resume
