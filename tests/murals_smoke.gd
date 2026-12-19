@@ -238,7 +238,6 @@ func check_every_room(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictio
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
 		RoomMaterials.dress(view, catalogue, overlay)
-		RoomSides.raise_walls(view, catalogue, overlay, null)
 		MapProps.build(view, catalogue, overlay)
 		counts["rooms"] += 1
 		var faults: PackedStringArray = CheckPlaces.report(view, PropWallArt.wall_art(key))
