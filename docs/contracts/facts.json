@@ -13619,6 +13619,34 @@
    "state": "settled"
   },
   {
+   "id": "landing.kind",
+   "sees": "the marker on a handed-over or queued branch on the status board (needs bake, full bake (maybe), docs only, runtime code only), the bucket \"waiting for a bake\" with its ADR 0421 window, and the LANDING note of handover_check's line (FEAT.666): decided from the gate record's NEEDS BAKE, bake/bake_inputs.py's bake inputs and Godot reach, the R3 pipeline files and found's rules, and land.sh's text rule",
+   "stage": "status board",
+   "owner": "tools/landing_kind.py:decide",
+   "record": "",
+   "readers": [
+    "tools/status_board.py",
+    "tools/status_page.py",
+    "tools/status_overview.py",
+    "tools/handover_check.py"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/land.sh",
+     "of": "tools/landing_kind.py",
+     "parity": "tests/test_landing_kind.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_landing_kind.py",
+    "tests/test_handover_check.py"
+   ],
+   "drawn_check": "tests/test_landing_kind.py Board.test_bake_branches_wait_in_their_own_bucket_with_the_window (four handed-over branches, one of each kind: the text board, the page and the pulse show the two buckets, the markers and the window)",
+   "ticket": "FEAT.666",
+   "state": "settled"
+  },
+  {
    "id": "window.storey_rendering",
    "sees": "how drawn storeys of a multi-storey place render together: a lower-storey room under a drawn upper-storey room is clipped just below the upper room floor via cut_y (and non-palette meshes protruding above are hidden), and any room on a storey above the figure has its view faded, its kit walls faded without shadow, and its roof taken off so the figure is never hidden",
    "stage": "runtime",
