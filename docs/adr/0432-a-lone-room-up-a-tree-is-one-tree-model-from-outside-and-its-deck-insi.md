@@ -37,7 +37,7 @@ place, and the platform is what the figure stands on inside.
   bright leaves); `building:tree-platform-eriador` is requested in docs/model-requests.md and waits on the user's yes on the price.
 - Consistent with FIX.903 (a tree way drawn as a miniature is a trunk with its door that fades as a roof when the figure is inside).
 - Lorien keeps the mallorn: the areas in `data/props/aloft_tree.json` `kept_areas` (Lorien, the Lorien Surroundings) are never drawn as the model (the user, 2026-12-19: "Yes, Lórien too", then "or wait, keep the mallorn").
-- Open: whether the model is scaled to meet each deck or kept at its own size (asked of the user).
+- The model is scaled so its platform meets each deck (the user, 2026-12-19: "ok, do the scaling.").
 
 ## Sources
 FIX.1120; data/props/aloft_tree.json; bake/shared/aloft_tree.py; src/runtime/rooms/room_trees.gd; docs/contracts/facts.json
