@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "test_bake_recipe and test_bake_import_contracts each finish well inside 300 s in quick_gate.sh --landing with PYTHON_JOBS=6 under load; both pass with every assertion kept"}
+topic_plan: "self"
+fast_check: "time each module alone"
+deep_check: "quick_gate.sh --landing beside another gate"
 ---
 
 # FIX.1257 — test_bake_recipe and test_bake_import_contracts pass 300 s when the gate runs Python tests in parallel under load
