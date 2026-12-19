@@ -6,6 +6,10 @@ priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/419-484-comms-1219@1e7c2ac113"
+stage_note: "gate passed, PLEASE LAND sent"
+assignment: {"session": "107d7a6a-eec1-4343-8023-0e28eec14d4a", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T14:05:18Z"}
 ---
 
 # FEAT.484 — Communications reader: tells, group, say, narrate, sing, pray and the rest filtered, with short timestamps and channel switches
