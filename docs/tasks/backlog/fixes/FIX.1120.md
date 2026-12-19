@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
-stage: "gate"
+stage: "package"
 branch: "claude/fix-1120-tree-platform-fe48e1"
 stage_note: "Laptop stabilization round 2, 2026-12-19"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:00Z"}
@@ -114,3 +114,8 @@ Tests: tests/test_aloft_tree.py (any made-up lone/joined rooms, the canopy, the 
 tests/terrain_smoke.gd check_tree_drawn (built rooms up a tree).
 Unverified until the coordinator's bake and a look: the model's height and size at 1379, whether a storey cut hides it from 1378,
 Lorien's lone flets drawing the same Eriador stand-in (a per-culture choice is open), the model's tone under the palette.
+
+Hand-over 2026-12-19: claude/fix-1120-tree-platform-fe48e1 @ 1e5063711c543fbdf99a98a4147be1b563fea570; quick_gate PASSED on the test machine
+(python 37 modules; aloft_tree_swap_smoke ok, 5 checks), handover_check ok, reds shared with main: none; NEEDS BAKE. PLEASE LAND sent to the coordinator.
+Next action: the coordinator's package bake, then a look at 1379 from 1158 and from inside. Model: the user's yes on the price for building:tree-platform-eriador,
+then change data/props/aloft_tree.json `model` (and `platform`) to the new piece.
