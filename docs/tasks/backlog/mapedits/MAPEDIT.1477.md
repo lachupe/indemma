@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1477"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "619293b0ab662b44efbc05299a9bebcd"
+requested_at: "2026-12-19T23:28:40Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1477 — I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117097",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117097"
+  },
+  "created_at": "2026-12-19T23:28:40Z",
+  "description": "I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well? Also, the grey piece unterneeth has to go. Plus the grey slab below the miniature also has to go. We have special places solution how to prepare the socket and land the gem - use it",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 246852,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 1.3,
+      "looking_down_degrees": 35,
+      "position": [
+        2978.85,
+        36.85,
+        733.22
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "619293b0ab662b44efbc05299a9bebcd",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          212,
+          -78
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          212,
+          -78,
+          1.07591712474823
+        ]
+      },
+      "key": "mume:9090033",
+      "map_id": "117097",
+      "mmapper_cell": [
+        212,
+        -78,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:28:48.403Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** An elevated, north-facing aerial camera (heading about 1.3°, nearly north) looking down about 35° at a village. The label "Bree" floats over the centre-right of the scene. The captured room, Old East Road (map 117097), is probably not the room in view: its display position (212, -78) is far from the camera position (2978, 36, 733). Treat the view as a general look at the Bree area, not a confirmed look at that room.
+
+**2. What is drawn:**
+- **Centre:** A dense cluster of small orange, brown and blue-roofed houses sits on a dark grey base, extending west and south-west of centre.
+- **East of the cluster:** A two-storey building with a dark roof and a pale stone lower floor, with a dark brown wooden upper storey. Further east are two tall, narrow, dark gabled buildings. The taller one is at upper-right of centre, and a larger dark one lies just south-east of it.
+- **South-east:** A low, flat dark grey shed or slab (about x 1035–1120, y 555–600) runs along the bottom edge of the eastern buildings.
+- **Below the village:** A low grey piece (about x 920–960, y 580–600) sits under the cluster's south edge.
+- **North-west:** A grey wall-like slab with stacked sacks or barrels (about x 580–740, y 390–440).
+- **Far east:** A fenced, pale grey paved rectangle with small posts and figures (about x 1290–1550, y 370–460), with a few trees around it.
+- Surrounding terrain is grassland, scattered trees, dirt roads and a dark grey road to the north-west.
+
+**3. What looks wrong against the request:**
+- **Miniature:** The request says the miniature is misplaced. The most likely candidate is the stone-and-wood building at the centre-right of the village. I cannot confirm this from the image alone.
+- **Eastern one:** The two tall dark gabled buildings on the east side are probably the "eastern one" that takes up space.
+- **Grey piece underneath:** Most likely the low grey piece south of the village, or the grey shed beneath the eastern buildings.
+- **Grey slab below the miniature:** Probably the flat slab south-east of the stone building.
+- **Also seen:** The request's "special places" socket and gem details are not visible in the picture.
+
+**4. Likely target:** Room 117097 (Old East Road) is the only captured room, but the picture does not clearly show it. Which pieces are meant is a guess (moderate confidence for the eastern buildings and the grey slabs, low confidence for which building is the "miniature").
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1477.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
