@@ -150,7 +150,7 @@ func _process(_delta: float) -> void:
 			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
 			if key != _fade_key:
 				_fade_key = key
-				if fade != null and (camera != null or not over_rooms.is_empty() or not cut_rooms.is_empty()):
+				if fade != null:
 					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
 						fade.kit_walls_changed()
 				if window.catalogue.rooms.has(window.current):

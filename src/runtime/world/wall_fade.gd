@@ -412,9 +412,12 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 				piece.remove_meta("storey_hidden")
 		elif piece.mesh != null:
 			var box: AABB = piece.global_transform * piece.get_aabb()
-			if box.end.y > cut_y:
+			if piece.visible and box.end.y > cut_y:
 				piece.set_meta("storey_hidden", true)
 				piece.visible = false
+			elif piece.has_meta("storey_hidden") and box.end.y <= cut_y:
+				piece.visible = true
+				piece.remove_meta("storey_hidden")
 
 static func supports_cut_y(piece: MeshInstance3D) -> bool:
 	if piece.material_override != null:

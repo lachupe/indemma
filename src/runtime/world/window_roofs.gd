@@ -390,9 +390,6 @@ const LID_OVER: float = 3.4
 ## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
-## Opens a shell (open: each mesh drawn in its own material's see-through twin, Chamber.translucent_copy() as a faded
-## wall's, cut above `cut_y` by palette_fade's instance uniform) or closes it again (its own materials back, kept as meta
-## "shell_own").
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -400,6 +397,8 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 			if mesh.has_meta("shell_open"):
 				mesh.material_override = mesh.get_meta("shell_own") as Material
 				mesh.remove_meta("shell_open")
+				mesh.set_instance_shader_parameter(&"cut_y", float(mesh.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)))
+				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 			continue
 		if not mesh.has_meta("shell_open"):
 			var own: Material = mesh.get_active_material(0)
