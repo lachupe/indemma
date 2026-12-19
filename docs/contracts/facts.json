@@ -13375,6 +13375,26 @@
    "state": "open"
   },
   {
+   "id": "lab.house_surface",
+   "sees": "how a house lab house's surfaces look in the textured looks: each kit material's layer, scale, tint, roughness and relief (tools/house_lab/materials.json), the house's own tint and age, and where weathering marks go and how big (streaks under sills and eaves, a damp band and moss at the foot, soot over a chimney, wear on corners and jambs, shade in inside corners and under eaves, a crack over an old lintel, a damp patch)",
+   "stage": "lab drawing",
+   "owner": "tools/lib/house_lab_looks.gd:marks",
+   "record": "tools/house_lab/materials.json",
+   "readers": [
+    "tools/lib/house_lab_draw.gd",
+    "tools/house_lab/materials.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_materials.py",
+    "tests/house_lab_looks_smoke.gd"
+   ],
+   "drawn_check": "tests/house_lab_looks_smoke.gd fills every lab town house in look c: every mesh has a material and every mark names its rule with a positive size",
+   "ticket": "FEAT.633 slice 19",
+   "state": "open"
+  },
+  {
    "id": "lab.house_adjacency",
    "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room (the opposite front first, then the nearer side front, then the farther; on each front first to a spot where another storey's opening stands, so it joins that column) and the move and the front that took it are recorded in the doc; a window no spot takes is dropped and recorded, and a variation that shifts a dropped window is a town fault; a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
    "stage": "shared rule",
@@ -13520,6 +13540,27 @@
    ],
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py front_faults() refuses an exterior front whose visible frame area outgrows its family's frame share of the plaster, frame_gaps() refuses a front whose end posts show no trim-wide timber face, a storey with no timber rail across its front, and vertex_faults() refuses a yielding corner that still shows a post; tools/house_lab/town.py exposed_corner_faults() reads the neighbours' built docs and refuses a corner that yields where no neighbour shows a post at that point and storey",
    "ticket": "FEAT.633 slice 18 part B",
+   "state": "open"
+  },
+  {
+   "id": "lab.bree_face",
+   "sees": "how a house lab Bree timber house dresses its exterior bays, infill, paint and windows: Fixture.face names the framing pattern (posts, braces, cross, boards), infill material (plaster, plank, clay, mud_brick, red_brick, stone), wall paint, frame paint and window style (plain, shuttered, multipane, boarded); plan.face_wrong refuses unknown words; vary._face draws unspecified face fields per house on its own seed stream while preserving room words; _bay_framing and _window_dressing place framing relief and shutters only on non-touching exterior stretches inside the family proud reach",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/plan.py:Face",
+   "record": "",
+   "readers": [
+    "tools/house_lab/plan.py",
+    "tools/house_lab/vary.py",
+    "tools/house_lab/checks.py",
+    "tools/house_lab/bree.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_bree.py"
+   ],
+   "drawn_check": "tests/test_lab_bree.py checks every framing pattern, infill, paint, window style, touching-stretch exclusion, h5-up/h9-up upper street fronts and the full Bree streets mockup against town_faults and checks.run_all",
+   "ticket": "FEAT.633 Bree face and streets mockup",
    "state": "open"
   },
   {
