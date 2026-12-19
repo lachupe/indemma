@@ -20,6 +20,60 @@ CROWN_PARTS = frozenset((
     "dormer_wall", "dormer_roof", "thatch_eave",
 ))
 
+q = P.q
+
+
+def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, roof: str, covering: str,
+                        pitch: float, face: plan.Face, roof_ends: str = "gable", chimney: bool = True) -> tuple[plan.Fixture, tuple[float, float]]:
+    min_x = min(c[0] for c in cells)
+    max_y = max(c[1] for c in cells)
+    w_cells = max(c[0] for c in cells) - min_x + 1
+    d_cells = max_y - min(c[1] for c in cells) + 1
+    rooms = []
+    openings = []
+    shared = []
+    cell_set = set(cells)
+    for st in range(storeys):
+        for idx, (cx, cy) in enumerate(cells):
+            x0 = (cx - min_x) * 16
+            z0 = (max_y - cy) * 16
+            rk = f"{key}-s{st}-r{idx}"
+            rooms.append(plan.room(rk, x0, z0, x0 + 16, z0 + 16, st, decorative=st > 0))
+            if st == 0 and idx == 0:
+                openings.append(bree._w(rk, "south", x0 + 8, "door", source=f"way:{key}"))
+            else:
+                for side, dx, dy, at in (
+                    ("south", 0, -1, x0 + 8),
+                    ("north", 0, 1, x0 + 8),
+                    ("east", 1, 0, z0 + 8),
+                    ("west", -1, 0, z0 + 8),
+                ):
+                    if (cx + dx, cy + dy) not in cell_set:
+                        openings.append(bree._w(rk, side, at, source=f"win:{rk}-{side}"))
+        for i, (cx, cy) in enumerate(cells):
+            for j, (ox, oy) in enumerate(cells):
+                if j <= i:
+                    continue
+                if abs(cx - ox) + abs(cy - oy) == 1:
+                    shared.append(plan.Shared(f"{key}-s{st}-r{i}", f"{key}-s{st}-r{j}", "open"))
+    ax = (cells[0][0] - min_x) * 16.0 + 8.0
+    az = (max_y - cells[0][1]) * 16.0 + 8.0
+    chim = (q(ax), q(max(4.0, az - 4.0))) if chimney else None
+    fix = bree._fix(
+        key, f"Bree multi-room building {key}",
+        tuple(rooms), tuple(shared), tuple(openings), (w_cells * 16, d_cells * 16),
+        roof=roof, roof_ends=roof_ends, chimney=chim,
+        look=plan.Look(pitch=pitch, covering=covering),
+        face=face,
+    )
+    return fix, (ax, az)
+
+
+def _dainty_full() -> plan.Fixture:
+    base = bree._westhill_house("dainty-home", "Dainty Home (117660)", 1, "plaster", "warm_cream", "kopfband", "shuttered")
+    return replace(base, roof="x", roof_ends="gable", look=plan.Look(pitch=52.0, covering="thatch"))
+
+
 NAMED_ANCHORS = {
     "117079": (bree._prancing_pony, (40.0, 24.0), False),
     "117613": (bree._towering_stable, (8.0, 8.0), False),
@@ -32,7 +86,7 @@ NAMED_ANCHORS = {
     "117654": (bree._fletcher, (8.0, 8.0), True),
     "117650": (bree._armour_shop, (8.0, 8.0), True),
     "117649": (bree._bill_ferny, (8.0, 8.0), True),
-    "117660": (bree._dainty_home, (8.0, 8.0), True),
+    "117660": (_dainty_full, (8.0, 8.0), True),
     "117662": (bree._rangers_retreat, (8.0, 8.0), True),
     "117681": (bree._shaded_stone, (8.0, 8.0), True),
     "117682": (bree._planning_office, (8.0, 8.0), True),
@@ -40,10 +94,17 @@ NAMED_ANCHORS = {
     "117704": (bree._tanner_workshop, (8.0, 8.0), True),
 }
 
+MULTI_ANCHORS = {
+    "117699": ([(240, -107), (240, -106), (239, -106)], 2, "z", "shingle", 52.0, plan.Face("strebe", "plaster", "warm_grey", windows="multipane")),
+    "119463": ([(241, -104), (241, -103)], 2, "z", "shingle", 58.0, plan.Face("wilder_mann", "plaster", "cream", windows="bay")),
+    "117652": ([(243, -115), (242, -115)], 2, "x", "shingle", 50.0, plan.Face("double_rail", "plank", "weathered", windows="shuttered")),
+    "117641": ([(247, -113), (246, -113), (246, -112), (247, -112)], 2, "x", "shingle", 48.0, plan.Face("kopfband", "plaster", "warm_cream", windows="multipane")),
+}
+
 SKIP_ANCHORS = frozenset((
-    "117641", "117644", "117645", "117646", "117647",
+    "117644", "117645", "117646", "117647",
     "117694", "117695", "119725", "119731", "117687",
-    "120172", "117699", "117701", "119463", "117652",
+    "120172", "117701",
 ))
 
 AUTO_PATTERNS = (
@@ -92,6 +153,9 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], roof_o
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         is_upper = int(p.get("storey", 0)) >= 1
         if (roof_only and is_roof) or (not roof_only and (is_upper or is_roof)):
+            cy = float(p["origin"][1]) - oy
+            if not is_roof and cy < 0.0:
+                continue
             kept.append(_compact_placement(p, ox, oy, oz))
     return {
         "key": fixture.key,
@@ -132,17 +196,17 @@ def build_crowns() -> dict:
         if rid in seen:
             continue
         comp = []
-        q = deque([rid])
+        q_bfs = deque([rid])
         seen.add(rid)
-        while q:
-            cur = q.popleft()
+        while q_bfs:
+            cur = q_bfs.popleft()
             comp.append(cur)
             exs = (rooms.get(cur) or {}).get("exits") or {}
             for d in ("north", "south", "east", "west"):
                 t = str((exs.get(d) or {}).get("target", ""))
                 if t in roofed and t not in seen:
                     seen.add(t)
-                    q.append(t)
+                    q_bfs.append(t)
         comp.sort(key=int)
         anchors.append((comp[0], len(comp)))
 
@@ -153,6 +217,10 @@ def build_crowns() -> dict:
         if anchor in NAMED_ANCHORS:
             fn, axz, roof_only = NAMED_ANCHORS[anchor]
             crowns[anchor] = _extract_crown(fn(), axz, roof_only)
+        elif anchor in MULTI_ANCHORS:
+            cells, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
+            fix, axz = _multi_room_fixture(f"bree-multi-{anchor}", cells, st, roof, cov, pitch, face)
+            crowns[anchor] = _extract_crown(fix, axz, False)
         elif count == 1:
             fix = _auto_single_fixture(anchor, idx)
             roof_only = max(r.storey for r in fix.rooms) == 0

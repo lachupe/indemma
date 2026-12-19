@@ -205,7 +205,6 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 	var placements: Array = placements_v
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
-	holder.position = Vector3(0.0, 0.15, 0.0)
 	roof.add_child(holder)
 	var is_old: bool = src.get("old", false) == true
 	var bounds := AABB()
@@ -224,8 +223,8 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 		var mat: Material = _material_for(str(p.get("material", "plaster")), str(p.get("colour", "")))
 		node.material_override = mat
 		node.set_meta("opaque_material", mat)
-		node.set_instance_shader_parameter("house_shade", 0.0)
-		node.set_instance_shader_parameter("house_age", 0.55 if is_old else 0.15)
+		if is_old:
+			node.set_instance_shader_parameter("house_age", 0.55)
 		node.rotation = Vector3(
 			deg_to_rad(_as_float(p.get("pitch", 0.0))),
 			deg_to_rad(_as_float(p.get("yaw", 0.0))),
