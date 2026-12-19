@@ -392,6 +392,22 @@ class Rules(unittest.TestCase):
             "34301": ("A Ceremonial Chamber", "Ten rows of obsidian-lined niches ring the walls at even intervals.", ""),
             "96181": ("Cavern", "Further passage is blocked by heavy boulders and natural limestone formations.", ""),
             "115688": ("Abandoned Workshop", "Mounds of sharp obsidian scraps are piled around the table.", ""),
+            "119886": ("An Open Cavern", "The surrounding rock is the same pale, sometimes greenish limestone that forms the rest of this cavern network.", "limestone"),
+            "9260": ("A Cave", "The rock, a light porous limestone, burns at your skin and urges you to leave.", "limestone"),
+            "5129": ("The Vault of Athoin", "The rock seems to be limestone, but the walls are imbedded with mica or quartz.", "limestone"),
+            "115690": ("Tiny Nook", "This strange little nook has been cut neatly from the surrounding obsidian.", "obsidian"),
+            "115686": ("Variegated Cavern", "Stripes and swirls of multicoloured, iridescent obsidian cover every surface of this huge cavern.", "obsidian"),
+            "109703": ("Low Grotto", "The walls of this grotto shift in streaks of white and grey limestone.", "limestone"),
+            "119147": ("Subterranean River", "A rough stairway has been cut into the bare slate on the eastern rockwall.", "slate"),
+            "109795": ("Slanting Burrow", "The black slate underfoot has been worn down, creating a concave trail leading east and west.", "slate"),
+            "109831": ("Tenebrous Cavern", "The air is very damp, and a layer of condensation covers the black slate ground.", "slate"),
+            "109781": ("Slanting Burrow", "A ledge of black slate follows the southern wall of the cavern here.", "slate"),
+            "116770": ("Karst Doline", "A smooth limestone chute descends downwards, while a break in the ceiling provides an exit up.", "limestone"),
+            "116777": ("Sloping Tube", "A natural stair of limestone descends deeper into the cave system while another passage breaks off to the south.", "limestone"),
+            "118322": ("Pillared Chamber", "For this reason the miners left eight large pillars of the native sandstone equally spaced through the cavern.", "sandstone"),
+            "21936": ("Among the Stalactites", "Year after year, water dripping from the ceiling of the cavern dissolved the limestone, allowing it to form icicle-like stalactites on the ceiling and stalagmites below them on the floor.", "limestone"),
+            "18558": ("Collapsed Cavern", "The rocky ceiling of the cavern has collapsed in places, leaving large heaps of broken granite and sandstone.", ""),
+            "119193": ("Mosaicked Stairway", "The stairway made of white marble stone descends deeper under the ground toward the east.", ""),
         }
         for key, (name, desc, want) in cases.items():
             self.assertEqual(tone.rock_of_text(name, desc), want, key)
@@ -409,6 +425,8 @@ class Rules(unittest.TestCase):
         never a thing of crystal in it nor a likeness."""
         self.assertTrue(tone.crystal_of_text("Crystalline Alcove", "This bubble-shaped chamber is completely lined by angular quartz crystals."))
         self.assertTrue(tone.crystal_of_text("Crystal Cave", ""))
+        self.assertTrue(tone.crystal_of_text("Jagged Tunnel", "Sharp, black glass-like crystals protrude from the walls and ceiling like daggers."))
+        self.assertFalse(tone.crystal_of_text("Hall of Ice", "A few large stones, which must have fallen from the walls long ago, now lie on the ground covered in razorlike crystal ice structures."))
         self.assertFalse(tone.crystal_of_text("Gathering Hall", "Crystal lamps, now blackened and broken, hang from the high ceiling."))
         self.assertFalse(tone.crystal_of_text("Eerie Reflections of Light", "The tunnel circles around a large crystal boulder."))
         self.assertFalse(tone.crystal_of_text("Pool", "The water of the pool is as clear as crystal under the cave's roof."))
@@ -437,6 +455,11 @@ class Rules(unittest.TestCase):
             "98847": ("Dark Tunnel", "Sturdy supports line the tunnel, holding up the wooden beams and preventing it from collapsing.", ""),
             "101840": ("A Hole under the Hill", "The roots seem to keep the soil together; a cave-in does not seem likely.", ""),
             "11696": ("A Dark and Damp Cave", "After that you realise you must have fallen into this cave.", ""),
+            "118716": ("Rocky Dome", "The rock here is of a crumbly nature which makes climbing impossible.", ""),
+            "118881": ("Damp Tunnel", "The ground is covered in mushrooms and moist, crumbly rocks.", ""),
+            "5137": ("Long Tunnel", "Sturdy timbers hold up the low ceiling which is crumbly to the touch.", ""),
+            "10346": ("Darkbottom Ravine", "Deeply set sides of the canyon and crumbling earth prevent an easy climb back to the crest of the gully.", ""),
+            "115542": ("In a Sturdy Passage", "While to the north several cave-ins indicate instability in the tunnel, this section looks solid and well-maintained.", ""),
         }
         for key, (name, desc, want) in cases.items():
             self.assertEqual(tone.wear_of_text(name, desc), want, key)
@@ -475,6 +498,17 @@ class Rules(unittest.TestCase):
         kinds = {p["kind"] for p in formations.plan_room(f, fallen)}
         self.assertIn("rubble", kinds)
         self.assertLessEqual(kinds, {"rubble", "stalagmite_broken", "stones", "rim_stones"})
+
+    def test_a_collapsed_roof_stays_under_a_built_room_above(self):
+        for wear in ("", "collapsed"):
+            cave = room(1, 10, 10, wear=wear)
+            over = R.Room("2", "Hall", "INDOORS", 9.5, 9.5, 1.0, 1.0, 1, 0.0, "", "built", False)
+            parts = mesh.build(StoreyField(place([cave, over]), 0))
+            v = parts["ceiling"][0]
+            (cx, cy), (hx, hy) = over.centre, over.half
+            under = (np.abs(v[:, 0] - cx) < hx) & (np.abs(-v[:, 2] - cy) < hy)
+            self.assertTrue(under.any(), wear)
+            self.assertLessEqual(float(v[under, 1].max()), mesh.UNDER_ROOM + 1e-6, wear)
 
     def test_a_water_worn_wall_is_smooth_and_notched_where_the_water_stood(self):
         """FEAT.453 step 4: a water-worn wall carries little of a plain cave's bump and is cut back in grooves at the water's lines."""
