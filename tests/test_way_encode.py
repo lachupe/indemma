@@ -19,6 +19,11 @@ def inside(inner, outer, slack=0.011):
 
 
 class Shape(unittest.TestCase):
+    def test_a_winding_down_hole_is_round_and_straight_stairs_are_not(self):
+        self.assertTrue(ws.round_hole({"way": "winding"}))
+        self.assertFalse(ws.round_hole({"way": "stairs"}))
+        self.assertFalse(ws.round_hole({"way": "ladder"}))
+
     def test_a_turned_way_turns_its_footprint(self):
         size = ws.size("stairs")
         for facing, across in ((0.0, False), (90.0, True), (180.0, False), (270.0, True)):

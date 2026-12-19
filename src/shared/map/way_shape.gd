@@ -71,6 +71,9 @@ static func hole_row(kind: String) -> Dictionary:
 	var row: Dictionary = _rows("holes").get(kind, {})
 	return row.duplicate(true)
 
+static func round_hole(anchor: Dictionary) -> bool:
+	return bool(hole_row(str(anchor.get("way", ""))).get("round", false))
+
 static func default_hole() -> Rect2:
 	return rect(_table()["hole"])
 

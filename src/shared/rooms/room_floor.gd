@@ -21,6 +21,7 @@ var road_data: Dictionary = {}
 var ground_across := PackedColorArray()
 var sides_known: Array[Dictionary] = []
 var down_hole := Rect2()
+var down_round: bool = false
 var facts := RoomGroundFacts.new()
 var metas: Dictionary = {}
 var key: String = ""
@@ -55,18 +56,24 @@ func read() -> void:
 	if not bridge:
 		ground_across = layout.ground.cell_grounds(id)
 	sides_known = KnownWays.side_facts(catalogue, id, knowledge)
-	down_hole = stair_hole(patch)
+	var down_anchor: Dictionary = down_hole_anchor(patch)
+	down_hole = Rect2() if down_anchor.is_empty() else RoomSpots.hole_rect(down_anchor)
+	down_round = not down_anchor.is_empty() and WayShape.round_hole(down_anchor)
 
-func stair_hole(patch: Dictionary) -> Rect2:
+func down_hole_anchor(patch: Dictionary) -> Dictionary:
 	if not BakedRooms.visible(catalogue, id, "down"):
-		return Rect2()
+		return {}
 	var downs: Array[String] = ["down"]
 	var anchor: Dictionary = (RoomAnchors.resolve(catalogue, overlay, id, downs) as Dictionary).get("exit:down", {})
 	if anchor.is_empty() or anchor.has("ground_way") or WayShape.arrow_only(anchor):
-		return Rect2()
+		return {}
 	if ImportedPieces.way_head(str((patch.get("way_models", {}) as Dictionary).get("down", ""))) or space_head("down"):
-		return Rect2()
-	return RoomSpots.hole_rect(anchor)
+		return {}
+	return anchor
+
+func stair_hole(patch: Dictionary) -> Rect2:
+	var anchor: Dictionary = down_hole_anchor(patch)
+	return Rect2() if anchor.is_empty() else RoomSpots.hole_rect(anchor)
 
 func space_head(direction: String) -> bool:
 	var layout: MapLayout = catalogue.layout
@@ -269,6 +276,8 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 			rectangles = with_skirt(rectangles, dims)
 		input["rectangles"] = rectangles
 		input["height"] = height
+		if height == 0.0 and down_round and down_hole.has_area():
+			input["round_holes"] = [down_hole]
 
 func stamp() -> String:
 	var context := HashingContext.new()
