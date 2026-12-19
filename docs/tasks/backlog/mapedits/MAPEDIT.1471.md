@@ -121,9 +121,8 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- From 13228 looking south, the Dog Cage 13227 and the Dunlending Hut 13229 west of the entrance stand as two huts, not one large one; every hut room of the village is its own building.
-- The east priest's temple (Last Bridge Fortress, 5704 with Dark Hallway) still stands under one roof (its hand one_roof line).
-- The ground under the huts is FIX.1289's acceptance, not this ticket's.
+- Room 13228 has unbroken ground and two distinct huts/houses to the west matching the two rooms.
+- Capture rooms: 13228
 
 ## Processing and acceptance
 

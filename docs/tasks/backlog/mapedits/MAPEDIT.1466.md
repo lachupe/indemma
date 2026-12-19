@@ -117,7 +117,8 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 9188 renders as a proper full ruined cottage using the kit.
+- Capture rooms: 9188
 
 ## Processing and acceptance
 

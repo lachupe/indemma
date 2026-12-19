@@ -116,7 +116,8 @@ _Read at intake on 2026-12-16 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The gate at room 11602 (Tharbad) is replaced or refitted so it no longer looks broken/terrible.
+- Capture rooms: 11602
 
 ## Processing and acceptance
 

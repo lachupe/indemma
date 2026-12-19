@@ -112,7 +112,8 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- East of room 9096 (Moria West Gate) is a full room tower with a normal entrance.
+- Capture rooms: 9096
 
 ## Processing and acceptance
 
