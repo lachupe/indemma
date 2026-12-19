@@ -56,6 +56,10 @@ characters/high/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb
 characters/high/creatures/tripo/players/Elf_Warrior_Female_2_Tripo_Image_0.jpg
 characters/high/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb
 characters/high/creatures/tripo/players/Elf_Warrior_Female_Tripo_Image_0.jpg
+characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb
+characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb.import
+characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg
+characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg.import
 characters/high/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb
 characters/high/creatures/tripo/players/Elf_Warrior_Male_Tripo_Image_0.jpg
 characters/high/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb
@@ -462,6 +466,10 @@ characters/medium/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb
 characters/medium/creatures/tripo/players/Elf_Warrior_Female_2_Tripo_Image_0.jpg
 characters/medium/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb
 characters/medium/creatures/tripo/players/Elf_Warrior_Female_Tripo_Image_0.jpg
+characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb
+characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb.import
+characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg
+characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg.import
 characters/medium/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb
 characters/medium/creatures/tripo/players/Elf_Warrior_Male_Tripo_Image_0.jpg
 characters/medium/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb

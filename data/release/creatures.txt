@@ -803,6 +803,10 @@ tripo/players/Elf_Warrior_Female_2_Tripo.glb
 tripo/players/Elf_Warrior_Female_2_Tripo_Image_0.jpg
 tripo/players/Elf_Warrior_Female_Tripo.glb
 tripo/players/Elf_Warrior_Female_Tripo_Image_0.jpg
+tripo/players/Elf_Warrior_Male_2_Tripo.glb
+tripo/players/Elf_Warrior_Male_2_Tripo.glb.import
+tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg
+tripo/players/Elf_Warrior_Male_2_Tripo_Image_0.jpg.import
 tripo/players/Elf_Warrior_Male_Tripo.glb
 tripo/players/Elf_Warrior_Male_Tripo_Image_0.jpg
 tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb

@@ -972,6 +972,13 @@
 			"source": "tripo-studio/player-bodies/pb11/pb11.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.831 --arms 1.232 first"
 		},
+		"res://assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb10/pb10-elf-defensive-warrior-male-02-hardened-mcp-v2.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb",

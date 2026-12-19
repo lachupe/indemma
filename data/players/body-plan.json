@@ -480,6 +480,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb10/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb10/pb10-elf-defensive-warrior-male-02-hardened-mcp-v2.zip",
+     "at": "2026-12-19 21:29",
+     "size": 2327699,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 23942,
+     "turn": -90.0
     }
    ]
   },

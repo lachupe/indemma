@@ -65,7 +65,7 @@
 				{"name": "Lórien", "room": "mume:12711706"},
 				{"name": "Rivendell", "room": "mume:377071"}
 			],
-			"parked_bodies": ["res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb"]
+			"parked_bodies": ["res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb"]
 		},
 		{
 			"id": "half-elf", "name": "Half-Elf", "side": "free", "mume": ["Half-Elf"], "height": 1.75, "tint": "#75857e",

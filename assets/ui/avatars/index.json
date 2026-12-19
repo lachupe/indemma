@@ -347,7 +347,7 @@
       "variation": 2,
       "style": "hardened",
       "image": "assets/ui/avatars/elf/defensive-warrior/hardened-male-02.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
