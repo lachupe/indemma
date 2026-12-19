@@ -10,6 +10,9 @@ verification: {"visual": "Floors and land display full-detail textures (5615, 57
 topic_plan: "self"
 fast_check: "Focused floor/land texture material smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 4 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1242 — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)

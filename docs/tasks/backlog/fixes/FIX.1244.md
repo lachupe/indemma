@@ -10,6 +10,9 @@ verification: {"visual": "Curtains hang flush on their wall/doorway face in 5616
 topic_plan: "self"
 fast_check: "Focused curtain/wall-face seating smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 4 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)

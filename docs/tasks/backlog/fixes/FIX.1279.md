@@ -10,6 +10,9 @@ verification: {"test": "Corner-touching shell and kept rooms on one storey do no
 topic_plan: "self"
 fast_check: "tests/test_shell_rock.py + tests/sloping_runs_smoke.gd"
 deep_check: "quick_gate --landing + bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 4 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1279 — Shell-plane 2-unit tie on corner-touching rooms draws rock under shell floor (sloping_runs_smoke, 38115)

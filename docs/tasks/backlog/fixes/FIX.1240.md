@@ -10,6 +10,9 @@ verification: {"visual": "Domed/vaulted ceilings have no splitting middle bar an
 topic_plan: "self"
 fast_check: "Focused dome/vault ceiling mesh & UV smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 4 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)
