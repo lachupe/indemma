@@ -12,36 +12,35 @@ verification: {}
 # FIX.1283 — Ticket pipeline stages: move package tickets to baking in land_package.sh, update indemma-run-batch for ledger, and add fixing stage at pickup to fixer card and gate skill
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-19): "Do not forget to update and move ticket state, when you work on tickets. Check if the skills we usually move, also for landing etc work properly with ticket states." Followed by: "1 use latest, or fix / 2 improve, coordinator should likely set the tickets to 'landed'? / yes, fix them".
+Outcome:
+1. Update `.claude/skills/indemma-run-batch/SKILL.md` to drop stale pre-`ledger` `feed:` text-only landing instructions and document `package`, `baking`, and `land_stages.py` (`landed:` + `shots`/closed) accurately.
+2. Add `tools/land_stages.py mark` (advancing open `Fixes:` tickets to `package` or `baking` on `ledger` without setting `landed:` or changing `status`, never backwards) and invoke it in `tools/land_package.sh` when a package runs (`--stage=baking`).
+3. Add `stage ID fixing` at pickup to `docs/agents/types/fixer.md` (and regenerate harness agent files with `tools/agent_types.py`) and `.claude/skills/indemma-gate-and-hand-over/SKILL.md`.
+Constraints: ADR 0400 (records live on `ledger`, never `main`), FIX.791 (stages never move backwards; `landed:` is written only by `land_stages.py` on actual landing).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (workflow skills and landing-stage tool).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/land_stages.py mark --base=BASE --head=HEAD --stage=baking --note=...` moves open `Fixes:` tickets whose current stage is before `baking` to `baking` on `ledger`, leaves `landed:` unset and `status` unchanged, and never moves a ticket backwards.
+- `tools/land_package.sh` calls `tools/land_stages.py mark --stage=baking` after merging package branches (non-fatal if `ledger` is busy).
+- `.claude/skills/indemma-run-batch/SKILL.md` reflects `ledger`-based `land_stages.py feed` and `package`/`baking`/`shots` transitions.
+- `docs/agents/types/fixer.md` (plus generated agent files) and `.claude/skills/indemma-gate-and-hand-over/SKILL.md` instruct workers to run `task_index.py stage ID fixing` at pickup.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_records.py, tests/test_land_package.py, tests/test_agent_types.py, tests/test_agent_skills.py.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Audit of 2026-12-19: `land.sh` already sets `landed: <sha> <day>` and moves `Fixes:` tickets to `shots` (or closes test-only tickets) via `tools/land_stages.py` on `ledger`, but `land_package.sh` never moved tickets to `baking`, `indemma-run-batch` still referenced pre-`ledger` `land.sh --no-tests` for `feed:`, and the fixer card / gate skill omitted `stage ID fixing` at pickup.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 (CET)
+Commit: none
+Implemented: ticket filed, worktree `mume3d-fix1283` created.
+Validation: pending
+Next action: implement the three fixes, run covering Python tests and landing gate.
+Blockers / unverified: none
