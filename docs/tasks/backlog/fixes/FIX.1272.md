@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused bake/surround door-clearance rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1272-bree-north-door-mound-1219@568bf8b6a059fdc6497cd65068b338f632532b2b"
+stage_note: "NEEDS BAKE; quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T00:14:44Z"}
 ---
 
 # FIX.1272 — Earth mound blocks north door at East Gate of Bree (120219)
