@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Wall murals hang one real picture per wall bay at proper aspect ratio without tiling or covering doors/windows"}
+topic_plan: "self"
+fast_check: "tests/murals_smoke.gd tests/test_lab_town.py"
+deep_check: "tools/quick_gate.sh --landing + post-bake visual check of mural rooms"
 ---
 
 # FIX.1231 — Wall art repeats one picture along a whole wall, and small art is one metre
