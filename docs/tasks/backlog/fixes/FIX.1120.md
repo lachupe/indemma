@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
-stage: "fixing"
-branch: "main"
+stage: "gate"
+branch: "claude/fix-1120-tree-platform-fe48e1"
 stage_note: "Laptop stabilization round 2, 2026-12-19"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:00Z"}
 ---
@@ -90,3 +90,27 @@ Reuse check (2026-12-19, Laptop stabilization, by file and words only, no render
 - `Talan_Mallorn` (assets/props/meshy-instances/Talan_Mallorn.glb): elven talan of Lorien; wrong culture for the Road to Grey Havens.
 - `building:tree-trunk-giant-chamber`: a giant trunk with a chamber, no platform; does not fit.
 Next: an off-screen render of houses_treehouse on the test machine; ready / fit / new. If new: a request row (an old broad Eriador oak or ash, a plain plank platform in the lower crown, no house, muted, sized to stand over one room cell) and the user's yes on the price.
+
+## Round 3 (2026-12-19, worker on the edit machine): the user's design call built
+
+Model verdict: `houses_treehouse` does NOT fit. Off-screen stills on the test machine (tools/blender/render_views.py, 2026-12-19):
+it reads as a tree with a platform and rope ladder in its branches, 10.4 x 8.3 x 11.7 m, platform 4.79 m over the foot (one storey),
+but a cabin with a door stands on the platform and the leaves are bright cartoon green. Not cut (generated models are never cut).
+Request row `building:tree-platform-eriador` in docs/model-requests.md (P1, requested, waits on the user's yes on the price) and
+data/things/building/tree-platform-eriador.json. Nothing generated.
+
+Rule (ADR 0432; facts.json `tree.aloft_model`, owner bake/shared/aloft_tree.py:tree_model):
+- A lone room up a tree (in found.json `bake.aloft`, no other such room in a cell beside it on its storey; 62 of 94 today, 1379 among them)
+  gets the room fact `tree_model`: the piece named by data/props/aloft_tree.json, only while that piece is installed.
+- The side canopy lays no leaves round it (side_canopy.lay on a record with `tree`); the game stands the model (RoomTrees.build_tree_model,
+  scaled so its platform meets the deck, its foot on the ground under the room) and hides the deck; with the figure in the room
+  WallFade.update_tree hides the model and shows the deck (RoomTrees.show_up), as FIX.903's trunk fades when inside.
+- One crown writer: the game's own crown (TreeCrown, TreeLeaves of RoomTrees.build_tree_crown) is removed; rooms up a tree beside
+  another keep the side canopy and the game's trunk and boughs. tests/test_aloft_tree.py forbids the old crown in src/.
+- The model is data: aloft_tree.json names `houses_treehouse` as a stand-in for this landing (asked of the stabilization session);
+  the requested model drops in by changing that one value once installed.
+
+Tests: tests/test_aloft_tree.py (any made-up lone/joined rooms, the canopy, the forbidden crown), tests/aloft_tree_swap_smoke.gd (swap),
+tests/terrain_smoke.gd check_tree_drawn (built rooms up a tree).
+Unverified until the coordinator's bake and a look: the model's height and size at 1379, whether a storey cut hides it from 1378,
+Lorien's lone flets drawing the same Eriador stand-in (a per-culture choice is open), the model's tone under the palette.
