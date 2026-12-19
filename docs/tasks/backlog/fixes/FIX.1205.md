@@ -42,14 +42,16 @@ Named checks: a new test: test_rock_meshes_closed.py (to be written by the fix: 
 
 Filed 2026-12-17 by the Stabilization session (request intake). Duplicate check: "black triangles", "120520": no hit.
 
+Cause named (2026-12-19): the cliff over 120519/120520 is drawn by the side stage (SideDraw layers Side_rock_v0..v2 = data/props/side_families.json family rock: m1121_boulder, m1121_rock_angular, m1121_rock_slab), stretched tall. The files are closed, manifold and wound outward, but 14, 41 and 66 of their faces carry vertex normals pointing into the rock: those draw black, and the stretch makes them large. Same fault in m1121_stones (7, and 93 open edges), m1121_scree (22, 25 open) and urgent_crest_overhang_crag (31, 93 open). Not cut (generated models are never decimated or remeshed): listed broken on docs/model-requests.md. The cliff band code (SideKindBands.cliff) and the Nature Kit rocks are sound.
+
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: name the model (node picking on 120520's window) and look at its mesh
-Blockers / unverified: none
+Updated: 2026-12-19 CET
+Commit: claude/fix-1204-1205-greenway-e7ae5f @ 29f0ce902b (Refs, not Fixes: the rule check lands; the look waits on the models)
+Implemented: tests/side_rock_faces_smoke.gd (the side stage's rock families rock, stone, rubble, scree, lip_crag: closed, wound outward, no face with inward normals) with tests/side_rock_faces_ratchet.json (may only fall); the six broken files noted on docs/model-requests.md.
+Validation: the smoke passes on the test machine; a capture of 120520 before reproduces the black slits (pure black, rgb 2,2,2, not the sky under the land).
+Next action: the user's call on the models: a finishing pass that makes their normals again (tools/blender/meshy_finish.py shading, indemma-fix-models item 6) or a redo; then lower the ratchet and capture 120520.
+Blockers / unverified: 120520 keeps its black triangles until the model files are repaired.
 
 ## Capture
 

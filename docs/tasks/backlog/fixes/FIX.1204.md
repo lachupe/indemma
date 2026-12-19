@@ -42,14 +42,16 @@ Named checks: a new test: test_dressing_field_variety.py (to be written by the f
 
 Filed 2026-12-17 by the Stabilization session (request intake). Duplicate check: "same cones", "identical props repeated", "120512": no hit.
 
+Drawer named (2026-12-19): the cones are the brush dressing of the BRUSH rooms beside the road (120789 Thick Brush, 120788, 120845; TerrainPlacing.dress_brush under DressingSite.place, owner of room.dressing_rows). Every brush room drew from one pool (bush_dry, bush_thorn, plant, bush_dry_b, bush_small) with a pick biased to the first entries: bush_dry, bush_thorn and bush_dry_b are the same Meshy rustic bush family drawn from their reduced copies in a tan tint, so the field read as one grey cone repeated (120789: 10 bush_dry and 8 bush_thorn of 22 shrubs). The count was five patches of five to nine on a hash, not the words.
+
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: name the drawer (headless room_nodes_probe on 120512)
-Blockers / unverified: none
+Updated: 2026-12-19 CET
+Commit: claude/fix-1204-1205-greenway-e7ae5f @ 29f0ce902b (PLEASE LAND sent; gate 5 of 5, needs a bake)
+Implemented: TerrainPlacing.dress_brush picks the room's shrubs by its words (look thorny/dry/green/mixed, amount dense/some/sparse), four distinct kinds per room by a hash of the room (ADR 0133), dealt evenly; NatureKit.BRUSH_LOOKS; UNDERGROWTH brush is their union.
+Validation: tests/dressing_field_variety_smoke.gd passes on the test machine; capture of 120512 before the change reproduces the grey cones (storage tmp/f1204-before).
+Next action: after the package bake, capture 120512 looking east (the field beside the cart).
+Blockers / unverified: the look in game needs the bake (the game reads the bake's dressing rows).
 
 ## Capture
 
