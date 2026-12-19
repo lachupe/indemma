@@ -184,18 +184,31 @@ Proof rerun (the record still predates the branch, so it prints the same 15 whol
     PROOF 3 (edges): the store's reads hold no part (kept before PERF.146): rooms not known until one run records them
     PROOF 3r (rooms): the store's reads hold no part (kept before PERF.146): rooms not known until one run records them
 
+2026-12-19, fourth slice (worker, Opus; branch claude/fix-1287-perf-146-4be020): the earlier slices landed (3092dc2466, bake1218b).
+The proof on the first release record written with them (data/world/manifest.json at bbf69c3a8e):
+
+    PROOF steps woken by the record data/world/manifest.json: 3 of 32
+      3    parts: *.entrance.looks:white_tower
+      5    whole: its record holds the whole file
+      7    whole: its record holds the whole file
+
+Step 3 wakes by the part it really read (the white_tower pool, door_models.entrance_model()). Steps 5 and 7 held ('f',
+imported_pieces.json) and ('s', ..., 'file 381766'): world_bake's last act, bake_inputs.write() -> input_sums(), is
+code_ran.for_caller, so its sums of every INPUTS file were the world bake's own reads (also the --snapshots calls, world_bake.py
+329/430). Fix: input_sums() sums a VIEWED table's bytes through data_sums.file_sha() (a machinery read, under _MAKING) before any stat; first
+put in keyed_table.bytes_sum(), then moved into the runner modules, because keyed_table.py is in every step's code set and the gate
+asked for a 16-step bake. Same value as before (no stamp or manifest key churn); no step's
+record holds the whole file. Test: tests/test_keyed_table.py ReadParts.test_the_bake_s_record_of_its_inputs_keys_no_step_by_a_whole_table
+(fails with the old for_caller sum, checked by the reviewer). Review (fresh Opus): PASS WITH NITS (bytes_sum a thin wrapper: removed by the move). Reviewer note, not this ticket: step 5 records every other INPUTS file whole through the
+same write; its sources key already holds all INPUTS but VIEWED, so it wakes on nothing more.
+
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
-Commit: see the branch perf/146-piece-views
-Done: first slice (keyed table, Python readers, records of parts); review findings; per-room partial runs in 3 and 3r; the FIX.562
-proof tool (now `--record` required); third slice: Godot reader records parts, 8f/8g/8t no longer declare the catalogue, 8t keyed by
-the parts it read; step 5 shown keyed by its gem parts; MUME_TABLE_PARTS proven through 8f and one 8t shard.
-Validation: tests/test_keyed_table.py (GodotParts: parts handed key the step, a non-table part refused, 8t data moves with a read part
-alone, no Godot step declares a recorded table), test_part_wakes, test_step_folders(_godot), test_bake_manifest, test_data_not_code,
-test_godot_reach, test_runner_reads, test_overlay_check, test_room_tiles(_stamps); headless: a SceneTree with table_read() gets the
-parts ImportedPieces hands out, a bake_step subclass writes them and godot_parts() reads them back; tests/architecture_smoke.gd ok.
-Next action: after the next bake with this branch run `python3 -m bake.tools.part_wakes_proof --record data/world/manifest.json` and
-record the rooms and steps woken.
-Blockers / unverified: no bake, so no record holds parts yet; 8f was proven with no tiles (the folder arrives and is written, but a run
-drawing tiles that reads catalogue parts is not run); 8t is step-level, not per room; step 5 is step-level inside (whole-map stages).
+Updated: 2026-12-19 CET
+Commit: branch claude/fix-1287-perf-146-4be020 (with FIX.1287's proof)
+Done: all four slices; steps 5 and 7 no longer key on the whole catalogue through the bake's record of its inputs.
+Validation: tests/test_keyed_table.py (19 ok); reviewer ran test_bake_needs, test_bake_snapshots.
+Next action: after the next bake, `python3 -m bake.tools.part_wakes_proof --rev 6cc0c80734 --record data/world/manifest.json` must
+list no whole step; then time one replay of the FIX.562 change (acceptance's timing line).
+Blockers / unverified: no bake since this fix, so the record still shows 5 and 7 whole; the timing line is unmeasured; 8t and step 5
+are step-level inside (see above).

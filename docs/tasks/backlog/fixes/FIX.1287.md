@@ -40,11 +40,20 @@ Fast: tests/stairs_smoke.gd with --map. Deep: a picture of 113385 looking down i
 - Same failing line in five gate runs on the test machine on 2026-12-19 (08:25, 15:28, 15:53, 16:57, 17:02; <storage>/tmp/indemma-gate-*/tests/stairs_smoke.log), the first before the reporting branch existed: it is on main, not a branch's.
 - Priority P1: it turns every gate that runs stairs_smoke red (landing gates included).
 
+- 2026-12-19 evening (worker, Opus): covered by the coordinator's post-bake fix, landed on main with its release bake: e1f26f356f
+  ("cobweb and stone_blocks footprints cover their wired models", stone_blocks footprint 1.1 -> 1.9) and db056fd043 (1.9 -> 3.0, to
+  cover single_wagon_stones' 2.97 m reach), merged in land/bake1219-1300 (dba7337103) and baked in 6251118d2c. The cause: data/props/rules.json
+  gave stone_blocks a footprint smaller than its wired models, so the prop's keep-clear held less than the model stood on and the model
+  reached over 113385's way-down well. The fix is at the source: the footprint the placer keeps clear covers the model (one owner,
+  rules.json footprint). Proof: tools/quick_gate.sh stairs_smoke on main's world (bbf69c3a8e plus a bake-tool-only branch,
+  claude/fix-1287-perf-146-4be020), on the laptop by the user's word of 2026-12-19: "stairs_smoke 0 255s", "tests: 1 of 1 passed",
+  "PASSED in 399 s"; its log names 113385 nowhere. Not re-checked: a picture of 113385 down its stair (the deep check).
+
 ## Handoff / resume
 
 Updated: 2026-12-19 (CET)
-Commit: record only
-Implemented: nothing
-Validation: none
-Next action: reproduce with stairs_smoke --map on the test machine; read 113385's way down and the stone_blocks prop placement.
-Blockers / unverified: whether the last landing or the map/world data brought it
+Commit: none of its own; covered by e1f26f356f and db056fd043 (on main)
+Implemented: nothing here; stairs_smoke proved green on main's world
+Validation: tools/quick_gate.sh stairs_smoke PASSED (laptop, 2026-12-19)
+Next action: none; a picture of 113385 is optional
+Blockers / unverified: the picture
