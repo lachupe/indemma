@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f3cd617b3b3130d6b782429bac98fb50"
 requested_at: "2026-12-16T16:50:00Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Room 1940 and room up re-laid out cleanly"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
