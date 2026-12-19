@@ -88,23 +88,27 @@ console_panel smoke with synthetic XML speech of each tag; quick_gate; the user'
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: feat/419-484-comms-1219 @ 1e7c2ac113
-Implemented: the Communications window (comms_drawer.gd, Wave 4, 2026-12-13) already had HH:MM before every line, one
-tab per channel and All, the speaker click, the emote switch and enemy colour. This branch adds: CommsFeed records whom
-the player's own tell or ask went to (GMCP `destination`, else the echoed `You tell X '...'`), so a speaker filter keeps
-the player's lines to them; the switches send `listen tales` and `listen songs` (MUME's own help, keep/mume-help/listen.txt
-and faq1.txt; no log or census line has `change listen`, which the code sent before).
-Validation: wave4_text_core_smoke (the narrowed conversation, GMCP and echo, addressee, the switch commands); quick_gate
-plain on the test machine 3 of 3 PASSED, handover_check ok.
+Commit: slice 1 feat/419-484-comms-1219 @ 1e7c2ac113 (accepted by the coordinator); slice 2 feat/484-comms-chips-1219 @
+7a342c21bd (stacked on slice 1: they land together or slice 2 not at all)
+Implemented: slice 1: the speaker filter keeps the player's own tells and asks to that speaker (GMCP `destination`, else the
+echoed `You tell X '...'`); the switches send `listen tales` / `listen songs` (MUME's help, keep/mume-help/listen.txt).
+Slice 2 (the user, 2026-12-19: "On/off chips"): the tabs became on/off chips, several channels at once. "All" stays as a
+chip shortcut that turns every channel on (the worker's call: it gives back the full stream in one click and never hides
+everything). CommsFeed owns the shown set (`show_command`: CHANNEL flips, `all`, `only CHANNEL`); each chip click runs
+`#comms CHANNEL` through the command runner (FEAT.548: any chip can be bound to a key; bare `#comms` toggles the window);
+the set is kept per character (Settings section `comms_channels`, CHARACTER scope) and survives a session reset. The quick
+reply goes to the one channel shown, else a tell back to the narrowed teller, else a say. FIX.1268's group lines and the
+speaker filter work under any chip set. Facts row `hud.comms_channels_shown`.
+Validation: wave4_text_core_smoke (chips rule, filter within chips, kept set), log_hookup_smoke (`#comms` run as a binding in
+the game, chip clicks, All), wave4_dialogs_smoke (replies and drafts); quick_gate plain on the test machine 5 of 5 PASSED,
+handover_check ok.
 Next action: landing; the user's look.
-Blockers / unverified: the switch state and the beep sound wait for MUME's reply lines (FEAT.678, captures only); not
-seen live.
+Blockers / unverified: not seen live; the switch state and the beep sound wait for MUME's reply lines (FEAT.678).
 
-## Open question: tabs or chips (2026-12-19)
+## Question: tabs or chips (2026-12-19), answered
 
-The ticket (2026-12-03) asked for on/off chips (several channels at once); Wave 4 built single-choice tabs with All, and
-FIX.1268 builds on the Group tab. The worker recommended keeping the tabs; the lead (Laptop stabilization) agreed to carry
-on and put the question to the user. If the user chooses chips, it is a follow-up slice.
+The ticket (2026-12-03) asked for on/off chips; Wave 4 had built single-choice tabs. The user, 2026-12-19: "On/off chips".
+Built in slice 2.
 
 ## Finding: how emotes are marked (2026-12-05)
 
