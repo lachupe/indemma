@@ -4399,7 +4399,7 @@
 		"mume:16551680": {
 			"boundaries": {"north": "none", "south": "none"},
 			"elevation": 7.6667,
-			"lamp": {"evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"the floor of the chasm is plainly visible\" below this turn; the bottom of the shaft lit, so each level reads against it", "dark": true, "from": "below", "kind": "glow", "origin": "hand"},
+			"lamp": {"dark": true, "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"the floor of the chasm is plainly visible\" below this turn; the bottom of the shaft lit, so each level reads against it", "from": "below", "kind": "glow", "origin": "hand"},
 			"local": {"at": [352.0, -191.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Chasm Trail (MMapper 60842): west of the corner, the void south of it (\"Far below ... the floor of the chasm is plainly visible\"); both its exits are steps now; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60842: \"by the southern wall of the cavern, the floor of the chasm\": nothing of built stone"
 		},
@@ -5089,6 +5089,9 @@
 		"mume:2836341": {
 			"position": {"at": [214.0, -83.25, 0.0], "evidence": "MAPEDIT.313 (\"up should be right above there\"): Wooded Glade 110158 keeps the south half of its cell (214,-83) (its west, east and south ways stay), so that the Abandoned Treehouse 110296, up from it, stands in the north half right over it (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-east) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C2)) (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand", "was": [214.0, -83.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.313 (\"up should be right above there\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand"}
+		},
+		"mume:2846677": {
+			"local": {"at": [129.0, -199.5, 14.0], "evidence": "MAPEDIT.1468 (the user, 2026-12-17, at Chamber of Mazarbul 37201: \"this room MUST be of normal size, at least not much\"): Hidden Stairs 37200 pinned at its Pandora cell [129, -199.5, 14] in layout_hand so its west exit meets Chamber of Mazarbul 37201 at [128, -199.5, 14] in hand_exits_meet (MAPEDIT.1432). Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1468)) (tools/place_by_hand.py, hand-mapedit.1468-chamber-of-mazarbul)", "origin": "hand", "space": "space:moria", "was": [128.0, -193.0, 0.0]}
 		},
 		"mume:2848976": {
 			"elevation": 1.801,
@@ -6150,11 +6153,6 @@
 			"elevation": 2.3,
 			"local": {"at": [108.625, -206.5, -6.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-STAIRS (worker \"ledger\", 2026-10-09, from U021, U026 and C028; not the reader's own move, undo with --skip-derived=D-STAIRS): the fix says \"its west way, which slopes down gently, follows\"; laid as: in its cell, the floor a quarter storey under the passage east of it, down to the mine's level at the fourth room west (3196564, which stays) [from (108.625, -206.5) at -27.6 to (108.625, -206.5) at -25.3, units over the main floor; Pandora's line: pandora:mume2015:4365]", "origin": "reading", "space": "space:moria", "was": [108.625, -206.5, -6.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
-		},
-		"mume:4657997": {
-			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
-			"note": "MAPEDIT.323 (the user, 2026-11-04, East of Hobbiton 2427: \"the hobbit houses should NOT be surrounded by the walls\"): A Comfortable Smial 2431, north of East of Hobbiton 2427 ('A cosy little hobbit hole lies to the north'; 'You are now inside a comfortable hobbit hole'): a hobbit hole of the Shire, so a turf hill with a round door stands over its room (a second small round Shire house model, a different one from 2430's) and its stone walls are not drawn round it, not a walled yard with a gate. Its four sides are drawn bounded by nothing (the street side too: the model's own round door is the way in) (the hand's boundaries, MapPresentation.hand_none()): the stone ring round the hole goes, the shop 2429's own wall is kept by its own line below. Undo: drop this line (tools/place_by_hand.py, hand_20261107_e3_shire)"
 		},
 		"mume:4659826": {
 			"local": {"at": [340.0, -200.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dirty Tunnel 13755 east of Dusty Intersection, top level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [340.0, -199.0, 0.0]}
@@ -7590,8 +7588,8 @@
 			"local": {"at": [218.0, -13.0, 1.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase 17855 a storey over The Staircase 3863 it is up from, 218,-13; MMapper drew it at 220,-15; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -14.0, 1.0]}
 		},
 		"mume:7301378": {
-			"sky": "open",
-			"materials": {"evidence": "the user's Coordinator, 2026-11-23, at Before the Castle Gate 5049: the room is flagged INDOORS but stands outside the castle gate, \"a square paved plate with hard edges on the grass\"; the ground before the gate is earth; and `sky` open (2026-11-24, the plate was still there after the earth floor: an INDOORS room is the land only under a stated open sky, PlaceFloor). Undo: drop these two lines", "floor": "earth"}
+			"materials": {"evidence": "the user's Coordinator, 2026-11-23, at Before the Castle Gate 5049: the room is flagged INDOORS but stands outside the castle gate, \"a square paved plate with hard edges on the grass\"; the ground before the gate is earth; and `sky` open (2026-11-24, the plate was still there after the earth floor: an INDOORS room is the land only under a stated open sky, PlaceFloor). Undo: drop these two lines", "floor": "earth"},
+			"sky": "open"
 		},
 		"mume:730180": {
 			"sky": "underground"
@@ -7863,6 +7861,10 @@
 		},
 		"mume:7770752": {
 			"local": {"at": [28.0, -88.0, 2.0], "evidence": "FIX.596 (ship_moorings_smoke; decided by Fable, 2026-11-22, the user may overturn): Avallone's upper storey (the Court of Chimes' row and the Coastal Path's) stood south of the Lamplit Quays (1802), in the column the White Ship (1814, the mooring 1802:south) lies in, so the frame's land rose there to their footing and the ship stood on nan land. The words put them north of the harbour, on the cliff top: 1802 \"the dark walls of the cliff behind ... lighting the crests of waves upon the sea\", the ship south of it; 1808 \"the route along the top of the cliff overlooking the harbour below\"; 1810 \"follows the south-facing cliff\". Moved three cells north to MMapper's own cells (court row y -87, path row y -88; the quay -90), storeys kept (TODO 2.23); the Winding Stairs (1803 up to 1804) climb the cliff north. Undo: take this spec's lines out (tools/place_by_hand.py) and bake again. (Fable for the user, 2026-11-22 (FIX.596)) (tools/place_by_hand.py, avallone-mooring)", "origin": "hand", "space": "space:the-coastal-path", "was": [28.0, -91.0, 1.0]}
+		},
+		"mume:7771581": {
+			"local": {"at": [128.0, -199.5, 14.0], "evidence": "MAPEDIT.1468 (the user, 2026-12-17, at Chamber of Mazarbul 37201: \"this room MUST be of normal size, at least not much\"): Pandora stretched Chamber of Mazarbul to 1x5 cells at [128, -202, 14] to bridge to Hidden Stairs 37200 at [129, -199.5, 14]; sized back to normal 1x1 cells at [128, -199.5, 14] so it stays normal-sized and meets Hidden Stairs cleanly on its east side. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1468)) (tools/place_by_hand.py, hand-mapedit.1468-chamber-of-mazarbul)", "origin": "hand", "space": "space:moria", "was": [127.0, -193.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1468 (the user, 2026-12-17, at Chamber of Mazarbul 37201; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1468-chamber-of-mazarbul)", "in": "local", "origin": "hand"}
 		},
 		"mume:7777410": {
 			"position": {"at": [399.0, -53.0, 0.0], "evidence": "Plain (7566) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [400.0, -53.0, 0.0]}
@@ -8201,7 +8203,7 @@
 			"boundaries": {"south": "none", "west": "none"},
 			"climb": {"evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: the way up to Chasm Trail (MMapper 60219) climbs the face between the two rooms, side by side: \"Looking down, you can see the floor of the cavern\"; \"where the chasm trail meets the cavern floor\"", "origin": "hand", "rise": 13.8},
 			"elevation": -9.2,
-			"lamp": {"evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"A bright light ... glowing beneath the ice\"; the bottom of the shaft lit, so each level reads against it", "dark": true, "from": "below", "kind": "glow", "origin": "hand"},
+			"lamp": {"dark": true, "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": \"A bright light ... glowing beneath the ice\"; the bottom of the shaft lit, so each level reads against it", "from": "below", "kind": "glow", "origin": "hand"},
 			"local": {"at": [351.0, -192.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Silhouettes on the Trail (MMapper 60220): Silhouettes on the Trail: \"where the chasm trail meets the cavern floor\", the void's west cell; no wall to the south and west (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"masonry": "natural",
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60220: \"packed in a crust of ice\": the cavern floor, nothing of built stone",
@@ -8213,9 +8215,6 @@
 		"mume:8369095": {
 			"local": {"at": [184.0, -131.25, -1.0], "evidence": "MAPEDIT.511 (as above): The Hall of the Hobwill Chief, the Tunnelcrossing's room south, squeezed into the south half of its cell, lowered with it. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [184.0, -132.0, -1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.511 (as above); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-barrows)", "in": "local", "origin": "hand"}
-		},
-		"mume:8384325": {
-			"boundaries": {"east": "stone"}
 		},
 		"mume:8386698": {
 			"position": {"at": [331.0, -186.25, 0.0], "evidence": "arrow census A067 (2026-10-10): 13452 squashed into the north half of 13448's cell [331, -186, 0] (as 7515/7516 share (398,-62)) [arrow:A067, squash; removes 2 arrows (13452 north->13453, 13453 south->13452); undo: take the lines tagged arrow:A067 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [331.0, -186.0, 0.0]},
@@ -8521,9 +8520,7 @@
 		},
 		"mume:8937068": {
 			"note": "Among the Ruins (5705), by hand (the user, 2026-10-07 (docs/tasks/mapedit-block-2026-10-07, item 1)): its way down to Forest under the Ridge (5706) at the south end of its east side, where that room's way up was moved to (\"The UP exit should be moved to the S W corner of the room\"). Its way north is the temple's old front door (the user, 2026-12-10); formerly the hut of The Entrance Hall of the Temple (5704), the small room moved into this one (the user, 2026-10-08: \"The hut should be for the room s e n, a small room, which we moved\"), stands in its north-east quarter (exit:north); the castle stands north of it, on the cell the hall left.",
-			"place": {
-				"exit:down": {"at": [6.2, -5.0]}
-			}
+			"place": {"exit:down": {"at": [6.2, -5.0]}}
 		},
 		"mume:8944781": {
 			"elevation": 0.0
@@ -8585,7 +8582,7 @@
 			"boundaries": {"east": "none", "north": "none", "south": "none"},
 			"elevation": -9.2,
 			"hand": [{"at": [4.3, 3.2], "evidence": "by hand (FIX.217): \"The trail comes to a sudden end at a mound of ice.\" Moved north of the way down (4.0, -3.0) so it neither stands on the door nor blocks it.", "facing": 90.0, "prop": "ice_mound"}],
-			"lamp": {"evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": the Ice Mound at the bottom of the chasm, \"the source of the light\" (60196); the bottom of the shaft lit, so each level reads against it", "dark": true, "from": "below", "kind": "glow", "origin": "hand"},
+			"lamp": {"dark": true, "evidence": "the Chasm of Unqalome (FIX.639, the coordinator 2026-11-24 for the user): \"Light the floor as the words say\": the Ice Mound at the bottom of the chasm, \"the source of the light\" (60196); the bottom of the shaft lit, so each level reads against it", "from": "below", "kind": "glow", "origin": "hand"},
 			"local": {"at": [352.0, -192.0, -9.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Ice Mound (MMapper 60221): the Ice Mound, the void's east cell: Unqalome; no wall to the north and east and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"masonry": "natural",
 			"note": "Ice Mound (60221), by hand, 2026-10-16 (FIX.217; the user, 2026-10-15: \"Whats up with the exit down?\"): its way down (a door) to the Crypt Entrance (60222) in the open floor where the trail ends (\"The trail comes to a sudden end at a mound of ice\"), east of the middle and south of it. The default far corner (north-west) stood inside the south face of Chasm Trail (60218) over the room, hidden from the room and the camera. Undo: drop this entry.",
@@ -9060,11 +9057,6 @@
 		"mume:9914998": {
 			"region": "goblin_caves"
 		},
-		"mume:9917856": {
-			"boundaries": {"east": "none", "north": "none", "west": "none"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
-			"note": "MAPEDIT.323 (the user, 2026-11-04, East of Hobbiton 2427: \"the hobbit houses should NOT be surrounded by the walls\"): In a Small Hobbit Hole 2430, north of Small Street 2426 (its only way, a door; 'Small round windows set into the front', 'Like most hobbit holes'): a hobbit hole of the Shire, so a turf hill with a round door stands over its room (a small round Shire house model) and its stone walls are not drawn round it, not a walled yard with a gate. Its west, north and east sides are drawn bounded by nothing (the hand's boundaries, MapPresentation.hand_none()): the stone ring round the hole goes. Its south side (the door to the street 2426) keeps the street wall and gate: map_presentation.gd boundary() turns a 'none' on a side with a door back to stone, no hand data changes that (FIX filed: none on a door side of a house_model room); the model's own round door is not yet the way in. Undo: drop this line (tools/place_by_hand.py, hand_20261107_e3_shire)"
-		},
 		"mume:9927301": {
 			"culture": "orcish",
 			"local": {"at": [369.0, -129.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -129.0, -2.0]},
@@ -9170,6 +9162,19 @@
 			"evidence": "MAPEDIT.1072 (the user, 2026-11-18, at A Captain's Corner 112243: \"both this and lower room -> same instance as 1s\"): the rule's miniature of A Captain's Corner 112243 and the Storage Cave 112482 under it is turned down; the two are rooms of the orc outpost's instance, as At the Outpost's Barracks 112241 south. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)",
 			"origin": "hand",
 			"state": "rejected"
+		},
+		"space:a-comfortable-smial": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): A Comfortable Smial 2431, north of East of Hobbiton 2427, made a clean instance inside space:small-street with the Shire long-burrow model outside and normal walls inside, replacing the broken miniature boundaries. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1461)) (tools/place_by_hand.py, hand-mapedit.1461-small-street-instances)",
+			"family": "house",
+			"front": "mume:2325856 north",
+			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+			"name": "A Comfortable Smial",
+			"number": 1836,
+			"origin": "hand",
+			"parent": "space:small-street",
+			"rooms": ["mume:4657997"]
 		},
 		"space:a-crude-camp": {
 			"display": "miniature",
@@ -11336,8 +11341,6 @@
 			"rooms": ["mume:11373058"]
 		},
 		"space:dol-guldur": {
-			"walls": "dungeon",
-			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"add": [
 				"mume:10100901",
 				"mume:11397908",
@@ -11364,7 +11367,9 @@
 			],
 			"evidence": "MAPEDIT.996 (the user, 2026-11-18, at Massive Pile of Rubble 116618: \"add this instance to the southern instance. or the other way around - doesn't matter\"): the 22 rooms of the Narrow Passage mine (entered west from Under a Stone Bridge 115326) are rooms of the Dol Guldur caves, which Massive Pile of Rubble's south way (through the rubble) reaches at Precarious, Glistening Grotto 116244; one instance with both ways in, its main way still north from Naked Hillside 116022. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)",
 			"front": "mume:12717767 north",
-			"origin": "hand"
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
+			"origin": "hand",
+			"walls": "dungeon"
 		},
 		"space:dome-shaped-passage": {
 			"display": "instance",
@@ -13900,6 +13905,19 @@
 			"evidence": "MAPEDIT.973 (the user, 2026-11-18, at In Front of a Gate 13935: \"the apparently default HUGE stone gate is used there instead of the palisade gate\"): the camp's way in, south from In Front of a Gate 13935 (\"A large wooden gate stands before you, made from the massive hardwood trunks ... The gate forms a break in a tall palisade, extending east and west\"), drawn as the palisade gate (the villages' Dunland palisade gate, Settlements.RING_GATE_DUNLAND) instead of the bake's stone gate. Undo: drop this line (the user, 2026-11-18 (MAPEDIT.973 at In Front of a Gate 13935; map-edit worker, 2026-12-01)) (tools/place_by_hand.py, hand-20261201-land-rest)",
 			"model": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb",
 			"origin": "hand"
+		},
+		"space:in-a-small-hobbit-hole": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): In a Small Hobbit Hole 2430, north of Small Street 2426, made a clean instance inside space:small-street with the Shire hobbit-hole model outside and normal walls inside, replacing the broken miniature boundaries. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1461)) (tools/place_by_hand.py, hand-mapedit.1461-small-street-instances)",
+			"family": "house",
+			"front": "mume:16689405 north",
+			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"name": "In a Small Hobbit Hole",
+			"number": 1835,
+			"origin": "hand",
+			"parent": "space:small-street",
+			"rooms": ["mume:9917856"]
 		},
 		"space:in-a-thistle-patch": {
 			"evidence": "MAPEDIT.365 follow-up (the user, 2026-11-07: \"this and norther rooms are an instance, actually a tree\"): In a Thistle Patch 121461 (the pond hole, south of 120843) is drawn as a displaced one-room stand beside 120843 because the tree room 121459 holds the cell south of 120843 (209,-114), where MMapper puts both; with the tree an instance that cell is the pond room's, so its stand space is turned down. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
@@ -16914,7 +16932,7 @@
 		},
 		"space:small-street": {
 			"display": "miniature",
-			"evidence": "Hobbiton's small street east of Hobbiton Central -- two Small Streets and East of Hobbiton -- with the shops and smials north and south of it: a miniature by hand inside Hobbiton's (village:hobbiton), in its cell between Hobbiton Central and Bywater Road, as the user asked (2026-09-27): \"the miniature should be from the small stree with exits NS NS ... The small street may be a sub-miniature\"",
+			"evidence": "Hobbiton's small street east of Hobbiton Central -- two Small Streets and East of Hobbiton -- with the shops and smials north and south of it: a miniature by hand inside Hobbiton's (village:hobbiton), in its cell between Hobbiton Central and Bywater Road, as the user asked (2026-09-27): \"the miniature should be from the small stree with exits NS NS ... The small street may be a sub-miniature\"; MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): Tembur's Quality Pet Store 2429, In a Small Hobbit Hole 2430, and A Comfortable Smial 2431 leave space:small-street's miniature to stand as three child instances north of the street. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1461)) (tools/place_by_hand.py, hand-mapedit.1461-small-street-instances)",
 			"family": "village",
 			"frame": {"base": [160, -62, 0]},
 			"front": "mume:13574054 east",
@@ -16924,6 +16942,7 @@
 			"origin": "hand",
 			"parent": "space:hobbitonsquare",
 			"portals": {"mume:13574054 east": {"at": [160.0, -62.0], "size": [1.0, 1.0]}},
+			"remove": ["mume:8384325", "mume:9917856", "mume:4657997"],
 			"rooms": ["mume:8135276", "mume:16689405", "mume:2325856", "mume:8384325", "mume:9917856", "mume:4657997", "mume:10825691"]
 		},
 		"space:small-study": {
@@ -17153,6 +17172,19 @@
 			"portals": {"mume:10919198 north": {"look": "door"}},
 			"rooms": ["mume:4393520"]
 		},
+		"space:temburs-quality-pet-store": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): Tembur's Quality Pet Store 2429, north of Small Street 2428, made a clean instance inside space:small-street with the Shire cottage model outside and normal walls inside. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1461)) (tools/place_by_hand.py, hand-mapedit.1461-small-street-instances)",
+			"family": "house",
+			"front": "mume:8135276 north",
+			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"name": "Tembur's Quality Pet Store",
+			"number": 1834,
+			"origin": "hand",
+			"parent": "space:small-street",
+			"rooms": ["mume:8384325"]
+		},
 		"space:temple-ruins": {
 			"display": "instance",
 			"evidence": "MAPEDIT.273/283/284 (the user, 2026-10-31: \"this room and rooms e e n n should also be part of the same instance then\"; Dark Pit: \"this should be part of the instance (one to the west)\"; Temple Crypt: \"also part of the instance\"): Temple Ruins 2147, the four rooms east, east, north, north of it (the Overgrown Valley 116135-116138), Temple Crypt 2152, the Burial Crypt (2153-2156, 2172, 103342) and Dark Pit 2157 (west of it Cave Hollow 2156) are ONE instance, the rule's Temple Ruins space (which had 2147 and 2152) widened; entered from Far Downs Pass 2148 by its south way (the front), and by the way down from Ranger Outpost 2163 into the Dark Pit. The rule's Burial Crypt and Overgrown Valley spaces are rejected below. Undo: drop this line (spec hand-20261101-shire-west) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C)) (tools/place_by_hand.py, hand-20261101-shire-west)",
@@ -17354,8 +17386,6 @@
 			"state": "rejected"
 		},
 		"space:the-dungeons-of-tharbad": {
-			"walls": "dungeon",
-			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"add": [
 				"mume:11595836",
 				"mume:1810617",
@@ -17364,8 +17394,10 @@
 			],
 			"evidence": "FIX.52 V: the Shadow Crypt, up from the Guild of Assassins (11707), is a room of the guild's keep, so that its stacking puts it straight over the guild; it stood alone in the town's frame at 224,-182, beside the guild MAPEDIT.426 (the user, 2026-11-07: \"this room should for sure already be part of the sewers, so this and all doors below belog to the tharbad sewers, which is sort of different zone\") and 438 (\"this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be part of the sewers\"): The Staircase and The Cellar, and the stone building at the north gate with its cellar, join the dungeons' space, which holds the sewers (storey 3) and is entered by the staircase north of the inn and by the stone building; a separate sewer zone is not a thing the layout has yet Undo: drop this line (spec tharbad) MAPEDIT.486 (\"this room should be part of the southern instance\"): the Muddy Cellar (93650) is a room of this space; the stone building above it (93651) is a room of the world (474). (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
 			"front": "mume:4289277 north",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"origin": "hand",
-			"portals": {"mume:4289277 north": {"evidence": "MAPEDIT.426: the way into the sewers is The Staircase (116474) north of the inn; no model at it until the sewers are looked at Undo: drop this line (spec tharbad)", "look": "none"}, "mume:7600984 down": {"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)", "look": "none"}}
+			"portals": {"mume:4289277 north": {"evidence": "MAPEDIT.426: the way into the sewers is The Staircase (116474) north of the inn; no model at it until the sewers are looked at Undo: drop this line (spec tharbad)", "look": "none"}, "mume:7600984 down": {"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)", "look": "none"}},
+			"walls": "dungeon"
 		},
 		"space:the-dwarven-halls-of-the-blue-mountains": {
 			"display": "instance",
@@ -17968,8 +18000,6 @@
 			"rooms": ["mume:12656293", "mume:7201019", "mume:4614520"]
 		},
 		"space:the-troll-caves": {
-			"walls": "dungeon",
-			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"add": [
 				"mume:6168110",
 				"mume:8648222",
@@ -17986,11 +18016,13 @@
 			"icon": "cave",
 			"kind": "cave",
 			"name": "The Troll Caves",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"number": 317,
 			"origin": "hand",
 			"parent": "",
 			"portals": {"mume:12171011 east": {"evidence": "MAPEDIT by the user, 2026-11-23, on the plan of the troll hold's entrances: the way from Cleft in the Hills 118877 east into the Dusty Cavern is a simple cave mouth in the hillside, no model of its own. Undo: drop this portal.", "icon": "cave"}, "mume:4696707 north": {"at": [365.0, -139.0], "size": [1.0, 1.0]}, "mume:5474251 east": {"evidence": "MAPEDIT by the user, 2026-11-23, on the plan of the troll hold's entrances: A Dark, Underground Pool 16165 is already inside the cave by its words (\"a shoreline at the back of the cave\"), so it is a room of this instance and its way in is the swim from Confluence of Two Streams 16026 east, a simple low cave mouth in the rock of the east bank, no model of its own. Undo: drop this portal and mume:4171503 from `add`.", "icon": "cave"}},
-			"rooms": ["mume:727851", "mume:1105543", "mume:4606664", "mume:9149338", "mume:15895841", "mume:4870935", "mume:15443910", "mume:9612232", "mume:12955105", "mume:7601826", "mume:5632193", "mume:1496531", "mume:14919711", "mume:4876734", "mume:14547165", "mume:9232364", "mume:8056247", "mume:5200300", "mume:3884836", "mume:5521272", "mume:14542797", "mume:9306899", "mume:10541342", "mume:12097134", "mume:11163860", "mume:1241789", "mume:10906842", "mume:13540896", "mume:16107863", "mume:11637413", "mume:14667159", "mume:4898982", "mume:4778084", "mume:1304440", "mume:8259589", "mume:9761111", "mume:1397575", "mume:15049292", "mume:16121566", "mume:15536472", "mume:15442027", "mume:14532873", "mume:8549797", "mume:13595205", "mume:936834", "mume:3911057", "mume:9498985", "mume:2077150", "mume:2456347", "mume:15345544", "mume:1449506", "mume:2249195", "mume:13705593", "mume:8796098", "mume:12790259", "mume:11741660", "mume:13530621", "mume:4205003", "mume:12551246", "mume:1713858", "mume:9595685", "mume:14118372", "mume:10598410", "mume:3416349", "mume:12082518", "mume:14905885", "mume:15455029", "mume:7556496", "mume:12584106", "mume:11247292", "mume:2283491", "mume:10773051", "mume:15010901", "mume:5978498", "mume:5828359", "mume:8316450", "mume:12838040", "mume:9927301", "mume:5505341", "mume:11077872", "mume:11599838", "mume:5340201", "mume:7636715", "mume:10914072", "mume:6554656", "mume:4056175", "mume:5516636", "mume:12831158", "mume:5865428", "mume:12858561", "mume:11878183", "mume:14783506", "mume:10236255", "mume:8190386", "mume:12549904", "mume:14584515", "mume:3291702", "mume:13072912", "mume:3281220", "mume:15670765", "mume:2063899", "mume:14398460", "mume:13536666", "mume:3820097", "mume:8930308", "mume:16760413", "mume:11264087", "mume:7518890", "mume:7987331", "mume:9216537", "mume:4662766", "mume:5857628", "mume:6302298", "mume:8903096", "mume:10653840", "mume:15697953", "mume:5259802", "mume:16273032", "mume:15950980", "mume:12555529", "mume:303962", "mume:16267176", "mume:9965773", "mume:9156384", "mume:12358595", "mume:13698748", "mume:8857673", "mume:6316589", "mume:10462734", "mume:12701170", "mume:12854851", "mume:8508702", "mume:5287324", "mume:1088257", "mume:10723594", "mume:15147379", "mume:11752610", "mume:13648554", "mume:4070069", "mume:7291329", "mume:6578299", "mume:14774662", "mume:3225902", "mume:9418824", "mume:15828468", "mume:1445913", "mume:3476934", "mume:13844462", "mume:7449853", "mume:3177356", "mume:13122246", "mume:2258431", "mume:10608069", "mume:12126730", "mume:4564497", "mume:3247717", "mume:13319298", "mume:3065515", "mume:7191479", "mume:8643428", "mume:16109032", "mume:6905309", "mume:523575", "mume:16305033", "mume:6208342", "mume:706440", "mume:1630752", "mume:3788257", "mume:12247505", "mume:5630949", "mume:569466", "mume:15327657", "mume:1973144", "mume:6187769", "mume:7562505", "mume:6314924", "mume:6953826", "mume:4205624", "mume:13371426", "mume:11794046", "mume:11304022", "mume:15933155", "mume:6189413", "mume:4363318", "mume:11021670", "mume:13029169", "mume:16503986", "mume:16546647", "mume:10373074", "mume:14008652", "mume:11687344", "mume:6100945", "mume:8835236", "mume:6890226"]
+			"rooms": ["mume:727851", "mume:1105543", "mume:4606664", "mume:9149338", "mume:15895841", "mume:4870935", "mume:15443910", "mume:9612232", "mume:12955105", "mume:7601826", "mume:5632193", "mume:1496531", "mume:14919711", "mume:4876734", "mume:14547165", "mume:9232364", "mume:8056247", "mume:5200300", "mume:3884836", "mume:5521272", "mume:14542797", "mume:9306899", "mume:10541342", "mume:12097134", "mume:11163860", "mume:1241789", "mume:10906842", "mume:13540896", "mume:16107863", "mume:11637413", "mume:14667159", "mume:4898982", "mume:4778084", "mume:1304440", "mume:8259589", "mume:9761111", "mume:1397575", "mume:15049292", "mume:16121566", "mume:15536472", "mume:15442027", "mume:14532873", "mume:8549797", "mume:13595205", "mume:936834", "mume:3911057", "mume:9498985", "mume:2077150", "mume:2456347", "mume:15345544", "mume:1449506", "mume:2249195", "mume:13705593", "mume:8796098", "mume:12790259", "mume:11741660", "mume:13530621", "mume:4205003", "mume:12551246", "mume:1713858", "mume:9595685", "mume:14118372", "mume:10598410", "mume:3416349", "mume:12082518", "mume:14905885", "mume:15455029", "mume:7556496", "mume:12584106", "mume:11247292", "mume:2283491", "mume:10773051", "mume:15010901", "mume:5978498", "mume:5828359", "mume:8316450", "mume:12838040", "mume:9927301", "mume:5505341", "mume:11077872", "mume:11599838", "mume:5340201", "mume:7636715", "mume:10914072", "mume:6554656", "mume:4056175", "mume:5516636", "mume:12831158", "mume:5865428", "mume:12858561", "mume:11878183", "mume:14783506", "mume:10236255", "mume:8190386", "mume:12549904", "mume:14584515", "mume:3291702", "mume:13072912", "mume:3281220", "mume:15670765", "mume:2063899", "mume:14398460", "mume:13536666", "mume:3820097", "mume:8930308", "mume:16760413", "mume:11264087", "mume:7518890", "mume:7987331", "mume:9216537", "mume:4662766", "mume:5857628", "mume:6302298", "mume:8903096", "mume:10653840", "mume:15697953", "mume:5259802", "mume:16273032", "mume:15950980", "mume:12555529", "mume:303962", "mume:16267176", "mume:9965773", "mume:9156384", "mume:12358595", "mume:13698748", "mume:8857673", "mume:6316589", "mume:10462734", "mume:12701170", "mume:12854851", "mume:8508702", "mume:5287324", "mume:1088257", "mume:10723594", "mume:15147379", "mume:11752610", "mume:13648554", "mume:4070069", "mume:7291329", "mume:6578299", "mume:14774662", "mume:3225902", "mume:9418824", "mume:15828468", "mume:1445913", "mume:3476934", "mume:13844462", "mume:7449853", "mume:3177356", "mume:13122246", "mume:2258431", "mume:10608069", "mume:12126730", "mume:4564497", "mume:3247717", "mume:13319298", "mume:3065515", "mume:7191479", "mume:8643428", "mume:16109032", "mume:6905309", "mume:523575", "mume:16305033", "mume:6208342", "mume:706440", "mume:1630752", "mume:3788257", "mume:12247505", "mume:5630949", "mume:569466", "mume:15327657", "mume:1973144", "mume:6187769", "mume:7562505", "mume:6314924", "mume:6953826", "mume:4205624", "mume:13371426", "mume:11794046", "mume:11304022", "mume:15933155", "mume:6189413", "mume:4363318", "mume:11021670", "mume:13029169", "mume:16503986", "mume:16546647", "mume:10373074", "mume:14008652", "mume:11687344", "mume:6100945", "mume:8835236", "mume:6890226"],
+			"walls": "dungeon"
 		},
 		"space:the-troll-warrens-natural-passageway": {
 			"display": "instance",
