@@ -60,8 +60,13 @@ Fact and owner: new: ui.window_rect, owner src/runtime/hud/window_frame.gd:settl
 ## Handoff / resume
 
 Updated: 2026-12-19
-Commit: branch feat/hud-movable-windows-1219 (worktree mume3d-hud-windows)
-Implemented: WindowFrame and all placers but Field Intel.
-Validation: not run yet (a package held the slots; a fresh import was needed).
-Next action: after the running package lands, rebase on main, move Field Intel onto WindowFrame on top of FEAT.526, run the tests.
-Blockers / unverified: none
+Commit: feat/hud-movable-windows-1219 @ 398fc2b7cc
+Implemented: WindowFrame (move, resize grips, least size, kept place in hud.windows, double-click reset) for every
+WindowPlace popup, the group window, Settings, the log's settings, loot, Room Details and Field Intel (on top of
+FEAT.526); Room Details' and Field Intel's own drag/size code removed; ADR 0435; fact ui.window_rect.
+Validation: quick_gate passed 5/5 (window_move_resize_smoke 10 checks, room_window_interaction_smoke,
+wave4_dialogs_smoke, scripts_compile, overlay_source) and handover_check ok. Also passed by hand: settings_window,
+log_settings, group_window, loot_dialog, window_frame, account_screen, character_sheet_layout, info_window, menu
+smokes. window_region_smoke fails on main as well (FIX.1290), not from this branch.
+Next action: land; then the user moves and resizes windows in play and restarts (live check).
+Blockers / unverified: not yet tried in the live game; UI-scale changes between starts keep the place in HUD units.
