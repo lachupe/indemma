@@ -49,3 +49,11 @@ Updated: 2026-12-17. Not started.
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Worked 2026-12-19 (worker fix-1225-1237-1230-models)
+
+Branch claude/fix-1225-1237-1230-models-a21b41 @ a8c16f84f8. The game's way pickers decide through NatureKit.way_serves(),
+RoomWaysBuilder.way_allowed() and climb_fits() (called by way_pieces, model_pieces and pick_model). tests/fixtures/way_pick.json
+(13 made-up rows and a probe) is read by tests/stairs_smoke.gd way_pick_parity() and tests/test_asset_list.py. picked_by()'s
+entrance half calls model_pool.pieces_of(). facts.json row way.pick added (owner pick_model, mirror picked_by).
+Validation: quick_gate plain PASSED on arch; stairs_smoke run separately (see hand-over).

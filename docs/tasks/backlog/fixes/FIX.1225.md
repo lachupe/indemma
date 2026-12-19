@@ -48,3 +48,18 @@ Implemented: nothing yet
 Validation: none
 Next action: reproduce on the test machine, read the first failing load in the log
 Blockers / unverified: cause unknown; the files live in the store
+
+## Worked 2026-12-19 (worker fix-1225-1237-1230-models)
+
+Branch claude/fix-1225-1237-1230-models-a21b41 (commit 159e9180a9, tip a8c16f84f8 with FIX.1230).
+Cause: not the game. The study ran in a worktree (mume3d-detailnow) whose import cache lacked
+`EA03_Town_Building_Administrative _01a.fbx-<md5>.scn` ("Cannot open file res://.godot/imported/..."; arch's main checkout has it).
+tools/import_cache.py NAME_RE stopped a name at whitespace, so `fill` (tools/worktree_setup.sh) never linked the file into a new
+worktree and `prune` would have deleted it as stale. Reproduced on the laptop: main had the .scn, this worktree lacked it.
+Owner of the path form: tools/import_cache.py imported_names(), now also used by missing_imports and tools/stale_imports.py.
+After the fix a fresh worktree on arch and on the laptop gets the .scn and .md5 (2 of 2).
+Count: the tree holds one source with a space in its name (this one). `EAN_Town_Building_Administrative _Na.fbx` exists nowhere
+(no log, data or asset on either machine).
+Validation: tests/test_import_cache.py SpacesInNames (incl. every spaced .import of the tree), tests/test_stale_imports.py;
+quick_gate plain PASSED on arch.
+Unverified: no cold start with the study probe nor a town hall picture (deep check) was run; the game's KitLoad path is unchanged.
