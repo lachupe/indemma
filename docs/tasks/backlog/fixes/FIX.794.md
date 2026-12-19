@@ -263,6 +263,12 @@ height come from the opening and its plane lies in the opening's depth (request 
 door seen from both rooms is one state and does not appear or vanish with the viewer's room (MAPEDIT.1412, 1413); (c) a census measures
 leaf-in-opening on every leaf way and reports offsets over 0.1. The swing (b of the analysis) is on fix/794-open-leaf-1216.
 
+Landed 2026-12-19 (agy-ea3b, `a73bade952` in `nobake1219h`, branch `fix/794-one-door-state-1219`): parts (b) and (c) — synced
+`HouseDoor.adopt()` to `DoorState` across both rooms, wired generic smial `MapRoof.adopt_door()`, `PortalIcon.add_smial_parts()` leaf
+tagging, and `LocalSpaceRoot.stand_model()` fallback adopt, made `DoorState.read_room_info()` transitions atomic, and added
+`tools/door_fit.py` `leaf_in_opening()` / `leaf_offsets(limit=0.1)` census (0 offsets > 0.1 across all 1,877 shipped leaf ways).
+Remaining on FIX.794: steps 4-6 (window from walk, hand way lines, jambs meet wall) and visual check of 2426/2428.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
