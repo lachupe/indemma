@@ -118,3 +118,14 @@ fill after a relocation (PERF.36's stand-in renew). The 200-300 ms kit.swap/kit.
 | db0ad6e924d9d7969a7c5b0182f6c9ca | 1490 Tower Hills | "fps drops to 16 here#" | `<keep>/finds/request-pictures/db0ad6e924d9d7969a7c5b0182f6c9ca.webp` |
 
 Arrived 2026-12-12T10:32:27Z from the user's install (10947ad3, client 0.2.0); filed here by the Coordinator's call.
+
+### 2026-12-19 laptop walk in the Lhun Valley (laptop session; the user: profile outside the Blue Mountains)
+
+tools/long_frames_probe.gd off-screen on the laptop (Mobile, 1280x800, warm caches, the probe's fixed render settings,
+prepare switches off), --start=local:90 (Worn Trail) --route=90>257>1081, main 0b9adef8c2 + the probe's land-line fix
+(fix/probe-land-line-1219). <storage>/perf/lhun-1219c on the edit machine (godot.log FRAME lines, digest.txt).
+- 1,748 frames, median 70.4 ms, p90 127 ms, 1,347 over 50 ms, 12 over 250 ms; draw is the largest owner (48.7 s summed).
+- No room.attach or room.shell freeze on this land: the 0.9-3.2 s ones on room 1 (Kizdin Crafts) were the first room
+  built after loading in the Blue Mountains, a start cost, not that room's.
+- Spikes: 2,758 ms at room 247 (fill.ladder 1,384, after.other 1,008); after.other 203-528 ms (unnamed, PERF.149);
+  land 335 ms (room 296); cover.settle 298 ms (room 247); audio.steps 159 ms (room 114522); body_room 100 ms (248).
