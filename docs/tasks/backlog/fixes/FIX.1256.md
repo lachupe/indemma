@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_never_a_lone_arch.py"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Pre-13h-bake sprint (2026-12-19)"
+stage: "gate"
+branch: "fix/1256-one-sided-kit-gate-1219@4ea140c6c89fcf645f824e82b963c49033e46b51"
+stage_note: "NEEDS BAKE (5, 7, 7s); quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T11:57:22Z"}
 ---
 
 # FIX.1256 — A kit gate on a way out with wall on one side only stands as a lone arch (96683 north / 96979 south)
