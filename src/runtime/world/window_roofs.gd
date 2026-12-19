@@ -395,10 +395,10 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 		var mesh := node as MeshInstance3D
 		if not open:
 			if mesh.has_meta("shell_open"):
+				mesh.set_instance_shader_parameter(&"cut_y", WallFade.STOREY_UNCUT)
+				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 				mesh.material_override = mesh.get_meta("shell_own") as Material
 				mesh.remove_meta("shell_open")
-				mesh.set_instance_shader_parameter(&"cut_y", float(mesh.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)))
-				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 			continue
 		if not mesh.has_meta("shell_open"):
 			var own: Material = mesh.get_active_material(0)

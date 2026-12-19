@@ -13486,10 +13486,30 @@
     "src/runtime/world/resting_pool.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "\\binstance\\s+uniform\\b",
+     "paths": [
+      "src/runtime/world/shaders/palette.gdshaderinc",
+      "src/runtime/world/shaders/palette_opaque.gdshaderinc",
+      "src/runtime/world/shaders/palette.gdshader",
+      "src/runtime/world/shaders/palette_both.gdshader",
+      "src/runtime/world/shaders/palette_cutout.gdshader",
+      "src/runtime/world/shaders/palette_canopy.gdshader",
+      "src/runtime/world/shaders/palette_cut.gdshader",
+      "src/runtime/world/shaders/way_piece.gdshader"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "instance uniform float cut_y = 1.0e6;"
+     ]
+    }
+   ],
    "guards": [
     "tests/storey_rendering_smoke.gd",
-    "tests/bank_storey_smoke.gd"
+    "tests/bank_storey_smoke.gd",
+    "tests/shader_compile_smoke.gd"
    ],
    "drawn_check": "tests/storey_rendering_smoke.gd: lower-storey tall models and kit walls receive cut_y below the upper floor and clear on descent; upper-storey views, roofs, and kit walls over the figure are cut away or faded and restore when moving aside",
    "ticket": "FIX.1247",
