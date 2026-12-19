@@ -159,18 +159,6 @@
     },
     {
       "schema": 1,
-      "id": "elf--defensive-warrior--female--02",
-      "race": "elf",
-      "subrace": "lorien",
-      "sex": "female",
-      "class": "defensive-warrior",
-      "variation": 2,
-      "style": "lorien",
-      "image": "assets/ui/avatars/elf/defensive-warrior/elvish-female-02.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb"
-    },
-    {
-      "schema": 1,
       "id": "elf--cleric--male--01",
       "race": "elf",
       "subrace": "sindarin",
@@ -444,6 +432,56 @@
       "style": "",
       "image": "assets/ui/avatars/orc/warrior/male-03.png",
       "body": "res://assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb"
+    },
+    {
+      "id": "half-elf--thief--female--01",
+      "race": "half-elf",
+      "subrace": "",
+      "sex": "female",
+      "class": "thief",
+      "variation": 1,
+      "style": "",
+      "image": "assets/ui/avatars/half-elf/thief/female-01.png"
+    },
+    {
+      "id": "half-elf--mage--male--01",
+      "race": "half-elf",
+      "subrace": "",
+      "sex": "male",
+      "class": "mage",
+      "variation": 1,
+      "style": "",
+      "image": "assets/ui/avatars/half-elf/mage/male-01.png"
+    },
+    {
+      "id": "man--warrior--male--01--beorning",
+      "race": "man",
+      "subrace": "beorning",
+      "sex": "male",
+      "class": "warrior",
+      "variation": 1,
+      "style": "",
+      "image": "assets/ui/avatars/man/warrior/beorning-male-01.png"
+    },
+    {
+      "id": "man--cleric--female--01--beorning",
+      "race": "man",
+      "subrace": "beorning",
+      "sex": "female",
+      "class": "cleric",
+      "variation": 1,
+      "style": "",
+      "image": "assets/ui/avatars/man/cleric/beorning-female-01.png"
+    },
+    {
+      "id": "man--warrior--male--01--rohir",
+      "race": "man",
+      "subrace": "rohir",
+      "sex": "male",
+      "class": "warrior",
+      "variation": 1,
+      "style": "",
+      "image": "assets/ui/avatars/man/warrior/rohir-male-01.png"
     }
   ]
 }

@@ -553,7 +553,8 @@
       "undo": "tripo-studio/player-bodies/pb13/before-stretch"
      }
     }
-   ]
+   ],
+   "dropped": "FEAT.661, 2026-12-19: the user dropped this body and its portrait (no replacement); the portrait is in keep/avatars/parked-2026-12-19/"
   },
   {
    "code": "pb14",
@@ -1492,6 +1493,126 @@
      }
     }
    ]
+  },
+  {
+   "code": "pb36",
+   "avatar": "half-elf--thief--female--01",
+   "name": "half-elf-thief-female-01",
+   "kind": "humanoid",
+   "race": "half-elf",
+   "subrace": "",
+   "sex": "female",
+   "class": "thief",
+   "style": "",
+   "reference": "assets/ui/avatars/half-elf/thief/female-01.png",
+   "description": "Subject: adult female half-elf, thief. Born of an elven mother and a mortal father of the Dúnedain; she looks like a tall grave woman of Men at first glance, with only a hint of elvish fineness: high cheekbones, a long straight nose, ears very slightly pointed at the tips and half hidden by hair, clear grey-green eyes that look older than her face. Class cues: Discreet hooded grey-green travelling cloak pushed back off the head, a dark leather jerkin laced at the collar, watchful level gaze.",
+   "tpose": {
+    "picture": "players/tpose/pb36-half-elf-thief-female-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female half-elf, thief. Born of an elven mother and a mortal father of the Dúnedain; she looks like a tall grave woman of Men at first glance, with only a hint of elvish fineness: high cheekbones, a long straight nose, ears very slightly pointed at the tips and half hidden by hair, clear grey-green eyes that look older than her face. Class cues: Discreet hooded grey-green travelling cloak pushed back off the head, a dark leather jerkin laced at the collar, watchful level gaze. About 1.75 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb36-half-elf-thief-female-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": []
+  },
+  {
+   "code": "pb37",
+   "avatar": "half-elf--mage--male--01",
+   "name": "half-elf-mage-male-01",
+   "kind": "humanoid",
+   "race": "half-elf",
+   "subrace": "",
+   "sex": "male",
+   "class": "mage",
+   "style": "",
+   "reference": "assets/ui/avatars/half-elf/mage/male-01.png",
+   "description": "Subject: adult male half-elf, mage. Born of an elven mother and a mortal father; he looks like a tall lean grave man at first glance, with only a hint of elvish fineness: high cheekbones, deep-set grey eyes that look older than his face, ears very slightly pointed at the tips and half hidden by hair. Clean-shaven. Class cues: Plain worn grey-blue wool robe with patched shoulders, learned, inward, focused expression.",
+   "tpose": {
+    "picture": "players/tpose/pb37-half-elf-mage-male-01",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male half-elf, mage. Born of an elven mother and a mortal father; he looks like a tall lean grave man at first glance, with only a hint of elvish fineness: high cheekbones, deep-set grey eyes that look older than his face, ears very slightly pointed at the tips and half hidden by hair. Clean-shaven. Class cues: Plain worn grey-blue wool robe with patched shoulders, learned, inward, focused expression. About 1.75 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb37-half-elf-mage-male-01-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": []
+  },
+  {
+   "code": "pb38",
+   "avatar": "man--warrior--male--01--beorning",
+   "name": "man-warrior-male-01-beorning",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "beorning",
+   "sex": "male",
+   "class": "warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/man/warrior/beorning-male-01.png",
+   "description": "Subject: adult male man of the Beornings, warrior. A huge broad woodsman of the Vales of Anduin, heavy-boned, thick-necked, weathered, natural proportions. Class cues: Sheepskin over a coarse wool tunic, a calm heavy watchful look, the stillness of a big man.",
+   "tpose": {
+    "picture": "players/tpose/pb38-man-warrior-male-01-beorning",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male man of the Beornings, warrior. A huge broad woodsman of the Vales of Anduin, heavy-boned, thick-necked, weathered, natural proportions. Class cues: Sheepskin over a coarse wool tunic, a calm heavy watchful look, the stillness of a big man. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb38-man-warrior-male-01-beorning-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": []
+  },
+  {
+   "code": "pb39",
+   "avatar": "man--cleric--female--01--beorning",
+   "name": "man-cleric-female-01-beorning",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "beorning",
+   "sex": "female",
+   "class": "cleric",
+   "style": "",
+   "reference": "assets/ui/avatars/man/cleric/beorning-female-01.png",
+   "description": "Subject: adult female man of the Beornings, cleric. A tall strong broad-framed woman of the Vales of Anduin, weathered by sun and wind, natural proportions. Class cues: Undyed wool and a sheepskin shawl, warm steady healer's look.",
+   "tpose": {
+    "picture": "players/tpose/pb39-man-cleric-female-01-beorning",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult female man of the Beornings, cleric. A tall strong broad-framed woman of the Vales of Anduin, weathered by sun and wind, natural proportions. Class cues: Undyed wool and a sheepskin shawl, warm steady healer's look. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb39-man-cleric-female-01-beorning-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": []
+  },
+  {
+   "code": "pb40",
+   "avatar": "man--warrior--male--01--rohir",
+   "name": "man-warrior-male-01-rohir",
+   "kind": "humanoid",
+   "race": "man",
+   "subrace": "rohir",
+   "sex": "male",
+   "class": "warrior",
+   "style": "",
+   "reference": "assets/ui/avatars/man/warrior/rohir-male-01.png",
+   "description": "Subject: adult male man of Rohan (the Éothéod's horse-folk), warrior. Tall fair Northman, weathered by wind and sun, natural proportions. Class cues: Green and brown wool and worn riding leather, a proud open direct gaze.",
+   "tpose": {
+    "picture": "players/tpose/pb40-man-warrior-male-01-rohir",
+    "size": "1024x1024",
+    "prompt": "A single full-body character from head to feet in a T-pose, arms straight out to the sides at shoulder height, the arms full length: from fingertip to fingertip as wide as the figure is tall, as a real adult's are. The whole figure, both hands included, fits inside the square picture with a margin; never shorten the arms to fit. Legs slightly apart, facing the viewer, realistic adult proportions, on a plain light grey background, nothing else in the picture, no text. A realistic, finely detailed 3D game character in the reference portrait's own look, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, matte, not cartoonish, not glossy, no glow. The same individual as the reference portrait: the same face, hair, skin, build, clothing, colours and materials, continued down to the feet in the same style. HANDS: both hands open and flat, palms facing down, all five fingers straight and slightly apart so each finger and the thumb are clearly separate. No weapon, no scabbard, no shield, nothing in the hands, no cloak hiding the arms or legs; a cloak or robe may hang to the knees at most, so the legs read. The character: Subject: adult male man of Rohan (the Éothéod's horse-folk), warrior. Tall fair Northman, weathered by wind and sun, natural proportions. Class cues: Green and brown wool and worn riding leather, a proud open direct gaze. About 1.7 m tall."
+   },
+   "tripo": {
+    "zip_name": "pb40-man-warrior-male-01-rohir-tripo.zip",
+    "rig": "biped (rig v3, finger bones)",
+    "texture": "4K"
+   },
+   "models": []
   }
  ],
  "others": [
