@@ -24,6 +24,8 @@ Fact and owner: to look up (`tools/facts.py who shell`) when work starts.
 - 60833: the junction's shell reads as one cave.
 - A rule test: neighbouring shell rooms whose words name the same rock use one material.
 
+Capture rooms: 60833
+
 ## Validation
 
 The rule test; picture of 60833 after the bake.
