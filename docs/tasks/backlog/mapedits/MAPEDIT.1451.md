@@ -111,7 +111,7 @@ _Read at intake on 2026-12-16 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 1940 and the room up (1S) are re-laid out cleanly via place_by_hand.py.
 
 ## Processing and acceptance
 

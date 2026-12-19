@@ -118,7 +118,7 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Down exit at 5625 into round stairwell renders with a round opening.
 
 ## Processing and acceptance
 

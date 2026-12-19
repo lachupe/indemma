@@ -119,7 +119,7 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Pier at 110713 moved south toward ground and room down squeezed in to the north via place_by_hand.py.
 
 ## Processing and acceptance
 

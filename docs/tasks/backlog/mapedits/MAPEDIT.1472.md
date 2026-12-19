@@ -121,7 +121,7 @@ the one above hides the figure); this ticket keeps the squeeze of the house abov
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- House above 11593 is made smaller via place_by_hand.py (disappearing storeys already fixed by FIX.1247).
 
 ## Processing and acceptance
 

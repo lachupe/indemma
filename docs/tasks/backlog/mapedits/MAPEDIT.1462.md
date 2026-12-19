@@ -117,7 +117,7 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Roofs at 5704 match the building style instead of generic normal house roofs.
 
 ## Processing and acceptance
 

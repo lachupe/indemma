@@ -24,6 +24,8 @@ Fact and owner: the doorway's opening (`data/doorway_openings.json`, written onl
 - The troll doorway model's depth is its brief's 1.4 m within a tenth and its passage straddles its origin; `tools/doorway_openings.py` gives it a throat depth below its whole depth.
 - `tests/test_door_fit.py` Table: the troll gate leaves `UNSEATED` and the leaf test holds on it.
 
+Capture rooms: 8567
+
 ## Validation
 
 `python3 -m unittest tests.test_door_fit.Table`; a picture of one troll doorway with its leaf shut, from both rooms.

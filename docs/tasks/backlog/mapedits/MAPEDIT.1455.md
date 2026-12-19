@@ -115,7 +115,7 @@ _Read at intake on 2026-12-16 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- House at room 3029 is sized appropriately via place_by_hand.py.
 
 ## Processing and acceptance
 

@@ -120,7 +120,7 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Second hill layer removed at 5705 and north icon/room levelled via place_by_hand.py.
 
 ## Processing and acceptance
 
