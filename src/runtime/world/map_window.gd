@@ -292,7 +292,6 @@ func refresh(id: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var now_msec: int = Time.get_ticks_msec()
 	var walking: bool = id != current and reach_preload.walking(now_msec)
-	var stepped: bool = stepped_from(current, id)
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
@@ -1260,14 +1259,6 @@ var _pace_short: int = 0
 var _pace_waiting_most: int = 0
 
 static func holds_arrival(_arrived: bool, _waiting: int, _wanted: int) -> bool:
-	return false
-
-func stepped_from(from: String, to: String) -> bool:
-	if from.is_empty() or from == to or catalogue == null or not catalogue.rooms.has(from):
-		return false
-	for direction: String in catalogue.exits_of(from):
-		if to in catalogue.known_targets(from, direction):
-			return true
 	return false
 
 func note_building(fresh: bool) -> void:
