@@ -13,8 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Pre-13h-bake sprint (2026-12-19)"
+stage: "gate"
+branch: "mapedit/1461-1468-pre13h-batch-1219@4d0c9836cb13407e6759ab47e01b1af603ccc2ed"
+stage_note: "NEEDS BAKE; quick_gate --landing PASS (2/2 Godot, 673 Python), handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T12:34:59Z"}
 ---
 
 # MAPEDIT.1468 — this room MUST be of normal size, at least not much
