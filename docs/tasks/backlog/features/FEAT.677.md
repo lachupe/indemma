@@ -12,36 +12,45 @@ verification: {}
 # FEAT.677 — After-effects: one game line ends one effect and starts the next (haste recovery, winded, faded senses, faded dark aura)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: FEAT.419 step 4, "MMapper gaps as MMapper tasks" (the user, 2026-11-29; Fable's order 2026-11-30), and its
+handoff of 2026-11-30: "the after-effects (winded, haste recovery, faded senses and aura) need one line to give two
+events in MMapper".
+Outcome: in the line table (indemma-libs `mumetext/src/mumetext/CombatLines.cpp`, `g_affectLines[]`), one game line may
+end one effect and start the next, so MMapper.Char.Affects sends both events. The lines (community timer table,
+`data/ui/effect_timings.json`, ADR 0184):
+- `You feel less hasty.` ends haste, starts haste (recovery); its end `Your muscles feel normal again.`
+- `Your energy wanes as your second wind fades.` ends second wind, starts winded; its end `You feel less winded.`
+- `Your new-found clarity fades and is replaced by a slight headache.` ends heightened senses, starts heightened senses
+  (faded); its end `The prickly feeling behind your eyes dissipates.`
+- `The dark aura surrounding you fades.` ends dark aura, starts dark aura (faded); its end `The last vestiges of darkness
+  surrounding you dissipates.`
+Excluded: new lines from help pages or guesses (FEAT.678 is for captured lines); invented durations (ADR 0123).
+Depends on: FEAT.419 (done parts: census, place table).
+Constraints: ADR 0184 (one place table), ADR 0123 (affects tracked from their messages). A new event kind is wired end
+to end (AGENTS.md: decoded and exposed by the client, `data/ui/message_places.json` gives each new effect a class).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the effects a line starts and ends; the line table in indemma-libs (`tools/facts.py who affects`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the four lines gives a `down` for the first effect and an `up` for the second in MMapper.Char.Affects.
+- `tools/messages_census.py` no longer lists these eight lines under "Community lines MMapper does not read".
+- Each new effect has a row in `data/ui/message_places.json` and `tests/test_message_places.py` passes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+indemma-libs TestCombatLines with the four lines; `tests/test_message_places.py`; the census run; quick_gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The lines and timings: `data/ui/effect_timings.json` (the community table, copied by the user's decision, ADR 0184).
+- Census of 2026-12-19 (FEAT.419): 18 community lines unread, these eight among them.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: build in indemma-libs, then the client's place rows
+Blockers / unverified: whether MUME's live wording matches the community table (a capture would confirm)
