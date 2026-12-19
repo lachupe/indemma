@@ -258,6 +258,35 @@ func check_comms_feed() -> void:
 	comms.set_drawer_open(true)
 	check(comms.total_unread() == 0 and comms.unread_by_channel.is_empty(),
 		"CommsFeed clears unread counts when drawer opens")
+	comms.set_drawer_open(false)
+	comms.on_speech({
+		"tag": "tell",
+		"category": "communication",
+		"text": "Woden tells the group 'works'",
+		"children": [{"tag": "player", "text": "Woden"}],
+	})
+	comms.on_group_tell({"speaker": "Woden", "text": "works"})
+	comms.on_speech({
+		"tag": "tell",
+		"category": "communication",
+		"text": "You tell your group 'ready now'",
+	})
+	comms.on_group_tell({"speaker": "you", "text": "ready now"})
+	var group_rows: Array[Dictionary] = comms.messages_for("group")
+	var tell_rows: Array[Dictionary] = comms.messages_for("tell")
+	check(group_rows.size() == 3 and tell_rows.size() == 1,
+		"group tells in <tell> markup land once in group tab and never in tells: group=%d tell=%d" % [group_rows.size(), tell_rows.size()])
+	check(str(group_rows[1]["speaker"]) == "Woden" and str(group_rows[2]["speaker"]).is_empty()
+		and bool(group_rows[2]["self"]),
+		"incoming group tell names speaker and outgoing self group tell has empty speaker")
+	check(int(comms.unread_by_channel.get("group", 0)) == 1 and int(comms.unread_by_channel.get("tell", 0)) == 0,
+		"incoming group tell increments group unread while own group tell does not: %s" % [comms.unread_by_channel])
+	check(CommsFeed.group_tell_command_text("tell group hello all") == "hello all"
+		and CommsFeed.group_tell_command_text("gtell watch west") == "watch west"
+		and CommsFeed.group_tell_command_text("tg omw") == "omw"
+		and CommsFeed.group_tell_command_text("tell groupie hi").is_empty()
+		and CommsFeed.group_tell_command_text("tell woden hi").is_empty(),
+		"group_tell_command_text extracts outgoing group tell bodies cleanly")
 	comms.free()
 
 func check_skill_intel() -> void:

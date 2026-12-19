@@ -8,6 +8,7 @@ const PREPARE_WALL_FACTS: String = "prepare_wall_facts"
 const PREPARE_PIECES: String = "prepare_pieces"
 const PREPARE_COVER: String = "prepare_cover"
 const PREPARE_FACES: String = "prepare_faces"
+const PREPARE_PROPS: String = "prepare_props"
 const SWITCHES: Array[Dictionary] = [
 	{"key": PREPARE_WORLD, "name": "Prepare the whole world at start", "default": false, "env": "INDEMMA_PREPARE_WORLD",
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
@@ -24,6 +25,10 @@ const SWITCHES: Array[Dictionary] = [
 	{"key": PREPARE_FACES, "name": "Make the rock faces at start", "default": false, "env": "INDEMMA_PREPARE_FACES",
 		"words": "Works out every rock face and cliff between rooms on worker threads while the loading screen stands, with"
 			+ " the whole world prepared; a room then only hands its faces to the renderer. Takes effect at the next start."},
+	{"key": PREPARE_PROPS, "name": "Prepare the props at start", "default": false, "env": "INDEMMA_PREPARE_PROPS",
+		"words": "Makes every prop the world names once while the loading screen stands: each made-in-code prop (signs,"
+			+ " fingerposts, racks, bridges) as a few merged meshes, and each prop model's mesh (about 30 MB and 5 s more"
+			+ " loading); rooms then place copies. Takes effect at the next start."},
 ]
 
 static func row(key: String) -> Dictionary:

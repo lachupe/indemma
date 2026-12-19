@@ -84,16 +84,19 @@ func run() -> void:
 	check(words(map, never) == ["exit", "exit", "exit"] and MapDoorWord.offered_ways(map, "1", never) == ["west"],
 		"on without hints: `exit` for every way: %s" % [words(map, never)])
 	check(break_west(map, never) == "cast quick 'break door' exit w", "${map.door.$1}, on without hints: %s" % break_west(map, never))
-	# The shipped rules, Discovery off: pick the west door, bash it; open by direction.
 	map = room()
 	var made: CommandEngine = engine(map, found)
-	check(bound(made, "Ctrl+Alt+Keypad 4").is_empty() and str(made.vars.get("door", "")) == "thornyshrubs west",
-		"Ctrl+Alt+keypad 4 makes the west door the current one: \"%s\"" % made.vars.get("door", ""))
+	check(bound(made, "Shift+Keypad 4").is_empty() and str(made.vars.get("door", "")) == "thornyshrubs west",
+		"Shift+keypad 4 makes the west door the current one: \"%s\"" % made.vars.get("door", ""))
 	typed(made, "#alias bashdoor=bash $door")
 	check(typed(made, "bashdoor") == ["bash thornyshrubs west"], "and a player alias bashes it: %s" % [sent])
 	check(bound(made, "Ctrl+Keypad 5") == ["open thornyshrubs west"], "keypad 5 opens it: %s" % [sent])
-	check(bound(made, "Ctrl+Keypad 8") == ["open panel north"] and bound(made, "Ctrl+Shift+Keypad 6") == ["close exit east"],
-		"Ctrl+keypad opens and closes by the way's word: %s" % [sent])
+	check(bound(made, "Alt+Keypad 5") == ["close thornyshrubs west"], "Alt+keypad 5 closes it: %s" % [sent])
+	check(bound(made, "F5") == ["open thornyshrubs west"] and bound(made, "F6") == ["close thornyshrubs west"]
+		and bound(made, "F7") == ["unlock thornyshrubs west"] and bound(made, "F8") == ["lock thornyshrubs west"],
+		"F5-F8 open, close, unlock and lock $door: %s" % [sent])
+	check(bound(made, "Ctrl+Keypad 8") == ["open panel north"] and bound(made, "Alt+Keypad 6") == ["close exit east"],
+		"Ctrl+keypad opens and Alt+keypad closes by the way's word: %s" % [sent])
 	check(typed(made, "oe w") == ["open thornyshrubs w"], "oe w opens the west door by its word: %s" % [sent])
 	# Bare $map.door, and $door before one is picked.
 	made.vars.erase("door")

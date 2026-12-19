@@ -14,6 +14,7 @@ const SECTION_LABELS: Dictionary = {
 }
 
 const ROW_PAGE: int = 150
+const VERTICAL_MARGIN: float = 24.0
 const VIEWED_QUICK_ACTIONS: Array = [
 	["Map", "map", "Show nearby room ASCII map"],
 	["World map", "map global", "Show global Arda ASCII map"],
@@ -64,6 +65,7 @@ func _init() -> void:
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	WindowPlace.fit(self, &"workspace", true)
+	WindowPlace.set_full_height(self, VERTICAL_MARGIN)
 	HudStyle.on_theme(self, repaint)
 
 	var frame := VBoxContainer.new()
@@ -209,7 +211,7 @@ func _init() -> void:
 	pane.command_requested.connect(func(cmd: String) -> void: command_requested.emit(cmd))
 	pane.step_post_requested.connect(_step_post)
 	pane.topic_clicked.connect(func(topic: String) -> void:
-		select_section("help")
+		select_section("help", {}, false)
 		help_input.text = topic
 		_ask_help(topic))
 	split.add_child(pane)
@@ -261,8 +263,8 @@ func bind(source: TextReaderState) -> void:
 
 func open_section(section: String = "") -> void:
 	if section != active_section and section in SECTIONS:
-		select_section(section)
 		DialogStack.present(self)
+		select_section(section)
 	else:
 		open()
 
@@ -271,6 +273,7 @@ func open() -> void:
 	_sync_section_controls()
 	rebuild_index()
 	_sync_post_nav()
+	_load_default_for_section()
 
 func close() -> void:
 	if state != null:
@@ -284,9 +287,9 @@ func forget() -> void:
 	board_query.clear()
 	help_input.clear()
 	pane.forget()
-	select_section("news")
+	select_section("news", {}, false)
 
-func select_section(section: String, received: Dictionary = {}) -> void:
+func select_section(section: String, received: Dictionary = {}, load_default: bool = true) -> void:
 	if not section in SECTIONS:
 		return
 	if received.is_empty() and section != active_section and state != null:
@@ -309,6 +312,30 @@ func select_section(section: String, received: Dictionary = {}) -> void:
 	pane.show_empty("Select a post" if active_section in TextReaderState.GLOBAL_BOARDS else "No entries in %s yet" % str(SECTION_LABELS[active_section]))
 	rebuild_index()
 	_sync_post_nav()
+	if load_default:
+		_load_default_for_section()
+
+func _load_default_for_section() -> void:
+	if not visible or state == null or state.awaiting_reply():
+		return
+	if active_section in TextReaderState.GLOBAL_BOARDS:
+		if not state.posts_for(TextReaderState.SCOPE_GLOBAL, active_section).is_empty():
+			return
+		if not state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section).is_empty():
+			return
+		var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_GLOBAL, active_section)
+		if not str(meta.get("empty_note", "")).is_empty():
+			return
+		if int(state.global_unread.get(active_section, 0)) > 0:
+			_request_board_mode("unread")
+		else:
+			_request_board_mode("tail")
+	elif active_section == "help":
+		if not state.docs_for(TextReaderState.SCOPE_GLOBAL, "help").is_empty():
+			return
+		if not state.help_subjects.is_empty():
+			return
+		_ask_help("")
 
 func refresh_section() -> void:
 	if active_section in TextReaderState.GLOBAL_BOARDS:

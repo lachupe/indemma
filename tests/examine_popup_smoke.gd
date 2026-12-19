@@ -448,7 +448,18 @@ func run() -> void:
 	check("Level" in stat_words and "6" in stat_words and "Animal" in stat_words and "Neutral" in stat_words and "GO" not in stat_words
 		and "good" in stat_words and popup.stats_box.get_node_or_null("Ratings/TileOB") != null,
 		"its level, kind, alignment and OB from the database, as a table and tiles: %s" % [stat_words])
-	# FEAT.58 decision 9: a mount by the database has Lead and Ride after the keeper verbs; a creature that is none has not.
+	var fact_grid: GridContainer = popup.stats_box.get_node_or_null("FactRows") as GridContainer
+	check(fact_grid != null and fact_grid.get_child_count() >= 6, "the stats table has key/value pairs")
+	if fact_grid != null:
+		var fact_cells: Array[Node] = fact_grid.get_children()
+		for index: int in range(fact_cells.size()):
+			var cell := fact_cells[index] as Label
+			if index % 2 == 0:
+				check(cell.autowrap_mode == TextServer.AUTOWRAP_OFF and cell.get_line_count() == 1 and cell.size.x >= 24.0,
+					"fact key '%s' stays horizontal on one line: wrap=%d lines=%d size=%s" % [cell.text, cell.autowrap_mode, cell.get_line_count(), cell.size])
+			else:
+				check(cell.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and cell.size.x >= 180.0 and cell.custom_minimum_size.x >= 180.0,
+					"fact value '%s' wraps across a wide column: wrap=%d min_x=%.0f size=%s" % [cell.text, cell.autowrap_mode, cell.custom_minimum_size.x, cell.size])
 	var wolf_buttons: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
 		wolf_buttons.append(str(child.name))
@@ -647,7 +658,13 @@ func run() -> void:
 	await press_escape()
 	check(not details.visible, "the next the details window")
 
-	# Leaving the room puts it away.
+	popup.close()
+	app.thing_card.close()
+	app.input_controller.select_figure(ORC)
+	await settle(2)
+	check(app.thing_card.up() and not popup.up(), "selecting a mob opens only its thing card, not both cards at once")
+	app.thing_card.close()
+
 	app.session_controller.run_line("examine melrandir")
 	await melrandir_reply()
 	check(popup.up(), "up again")

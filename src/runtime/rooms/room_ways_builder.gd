@@ -24,6 +24,8 @@ static var _meshes: Dictionary = {}
 
 const ROCK_MATERIALS: Array[String] = ["stone", "rock"]
 
+const CLIMB_UP_CLIP: String = "Climb_Up"
+const CLIMB_DOWN_CLIP: String = "Climb_Down"
 const CLIMB_CLIP: String = "ClimbUp_1m"
 
 const FLIGHT_STEPS: int = 16
@@ -48,12 +50,14 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if space_head(view, direction):
 		view.side_facts.model_way[direction] = true
 		return
-	if str(anchor.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND:
+	if str(anchor.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND or (direction == "down" and view.surfaced):
 		var ground: Callable = view_ground(view)
 		var floor_y: float = WayShape.foot_of(anchor)
 		anchor = anchor.duplicate()
 		if direction == "down":
-			anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y)
+			var cut: Rect2 = WayShape.hole(anchor)
+			anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y, cut)
+			anchor["lining_skirt_tops"] = lining_tops(direction, anchor, ground, floor_y, cut.grow(WayShape.opening_margin() + WayMouth.SKIRT_OVER))
 		WayMouth.on_ground(anchor, direction, ground, floor_y)
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
@@ -65,8 +69,9 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		WayShape.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
-		+ "|%s|%d|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
-			anchor.get(WayMouth.OPEN_AIR, false)]
+		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
+		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
+			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -157,12 +162,13 @@ const HEAD_SINK: float = 0.15
 const HEAD_INSET: float = 0.3
 const HEAD_SPOT: float = 0.45
 
-static func lining_tops(direction: String, anchor: Dictionary, ground: Callable, floor_y: float) -> PackedFloat32Array:
-	var cut: Rect2 = WayShape.hole(anchor)
+static func lining_tops(direction: String, anchor: Dictionary, ground: Callable, floor_y: float, cut: Rect2 = Rect2()) -> PackedFloat32Array:
+	var box: Rect2 = cut if cut.has_area() else WayShape.hole(anchor)
 	var tops := PackedFloat32Array()
-	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
+	for corner: Vector2 in [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]:
 		var at: Vector3 = WayShape.in_room(direction, anchor, Vector3(corner.x, 0.0, corner.y))
-		tops.append(maxf(snappedf(float(ground.call(Vector2(at.x, at.z))) - floor_y, 0.05), SurfaceRank.offset(SurfaceRank.Layer.WELL)))
+		var y: float = float(ground.call(Vector2(at.x, at.z)))
+		tops.append(SurfaceRank.offset(SurfaceRank.Layer.WELL) if is_nan(y) else maxf(snappedf(y - floor_y, 0.05), SurfaceRank.offset(SurfaceRank.Layer.WELL)))
 	return tops
 
 static func view_ground(view: MapRoomView) -> Callable:
@@ -444,13 +450,26 @@ const CLIMB_PACE_RANGE := Vector2(0.6, 3.0)
 static func climb(figure: EntityView, climb_seconds: float, facing: Vector3, walk_speed: float, rise: float = 1.0) -> void:
 	if figure.saddle.mount != null or climb_seconds <= 0.0 or not figure.is_inside_tree():
 		return
-	BodyModel.override_clips(figure, {"climb": CLIMB_CLIP})
+	var down: bool = rise < 0.0
+	if not figure.clips.has("climb") and not figure.clips.has("climb_down"):
+		BodyModel.override_clips(figure, {"climb": CLIMB_UP_CLIP, "climb_down": CLIMB_DOWN_CLIP})
+		if not figure.clips.has("climb"):
+			BodyModel.override_clips(figure, {"climb": CLIMB_CLIP})
+	var pose: String = "climb_down" if down and figure.clips.has("climb_down") else "climb"
+	var reverse: bool = down and pose != "climb_down"
+	var clip: String = str(figure.clips.get(pose, ""))
+	if figure.animator != null and not clip.is_empty() and figure.animator.has_animation(clip):
+		var anim: Animation = figure.animator.get_animation(clip)
+		if anim.loop_mode == Animation.LOOP_NONE:
+			anim.loop_mode = Animation.LOOP_LINEAR
 	figure.face_towards(facing, 0.0)
-	figure.actions.play("climb", 0.1)
-	var length: float = figure.clip_length("climb")
+	figure.actions.play(pose, minf(0.1, climb_seconds * 0.5))
+	var length: float = figure.clip_length(pose)
 	if length > 0.0:
 		var pace: float = clampf(absf(rise) / CLIMB_CLIP_RISE * length / climb_seconds, CLIMB_PACE_RANGE.x, CLIMB_PACE_RANGE.y)
-		figure.actions.set_speed(-pace if rise < 0.0 else pace)
+		figure.actions.set_speed(-pace if reverse else pace)
+		if reverse and figure.animator != null:
+			figure.animator.seek(maxf(length - 0.001, 0.0), true)
 	var target: Vector3 = figure.target_position
 	Later.after(figure, climb_seconds, func() -> void:
 		if not figure.moving() or figure.target_position != target:
@@ -650,7 +669,8 @@ class Mesher:
 			triangle(ring_a[0], ring_a[k], ring_a[k + 1], -along, stuff)
 			triangle(ring_b[0], ring_b[k], ring_b[k + 1], along, stuff)
 
-	func lining(cut: Rect2, stuff: String, rim: bool, tops: PackedFloat32Array = PackedFloat32Array(), floored: bool = true) -> void:
+	func lining(cut: Rect2, stuff: String, rim: bool, tops: PackedFloat32Array = PackedFloat32Array(), floored: bool = true,
+			skirt_tops: PackedFloat32Array = PackedFloat32Array()) -> void:
 		var h: float = height
 		var x0: float = cut.position.x
 		var x1: float = cut.end.x
@@ -664,6 +684,22 @@ class Mesher:
 		shaft_quad(Vector3(x1, t[1], z0), Vector3(x1, t[2], z1), Vector3(x1, bottom, z1), Vector3(x1, bottom, z0), Vector3.LEFT)
 		shaft_quad(Vector3(x0, t[0], z0), Vector3(x1, t[1], z0), Vector3(x1, bottom, z0), Vector3(x0, bottom, z0), Vector3.BACK)
 		shaft_quad(Vector3(x0, t[3], z1), Vector3(x1, t[2], z1), Vector3(x1, bottom, z1), Vector3(x0, bottom, z1), Vector3.FORWARD)
+		if tops.size() == 4 and skirt_tops.size() == 4:
+			var outer: Rect2 = cut.grow(WayShape.opening_margin() + WayMouth.SKIRT_OVER)
+			var ox0: float = outer.position.x
+			var ox1: float = outer.end.x
+			var oz0: float = outer.position.y
+			var oz1: float = outer.end.y
+			var st: PackedFloat32Array = PackedFloat32Array([
+				skirt_tops[0] - WayMouth.SKIRT_DROP,
+				skirt_tops[1] - WayMouth.SKIRT_DROP,
+				skirt_tops[2] - WayMouth.SKIRT_DROP,
+				skirt_tops[3] - WayMouth.SKIRT_DROP,
+			])
+			shaft_quad(Vector3(ox0, st[0], oz0), Vector3(ox1, st[1], oz0), Vector3(x1, t[1], z0), Vector3(x0, t[0], z0), Vector3.UP, 0.0, 0.0)
+			shaft_quad(Vector3(ox1, st[1], oz0), Vector3(ox1, st[2], oz1), Vector3(x1, t[2], z1), Vector3(x1, t[1], z0), Vector3.UP, 0.0, 0.0)
+			shaft_quad(Vector3(ox1, st[2], oz1), Vector3(ox0, st[3], oz1), Vector3(x0, t[3], z1), Vector3(x1, t[2], z1), Vector3.UP, 0.0, 0.0)
+			shaft_quad(Vector3(ox0, st[3], oz1), Vector3(ox0, st[0], oz0), Vector3(x0, t[0], z0), Vector3(x0, t[3], z1), Vector3.UP, 0.0, 0.0)
 		var dark: float = bottom + well * float(floored)
 		dark_quad(Vector3(x0, dark, z0), Vector3(x1, dark, z0), Vector3(x1, dark, z1), Vector3(x0, dark, z1))
 		if rim:

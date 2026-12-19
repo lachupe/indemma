@@ -93,6 +93,40 @@ class TheShippedKeys(unittest.TestCase):
     def test_the_file_is_read(self) -> None:
         assert len(entries()) > 50
 
+    def test_default_door_and_combat_bindings(self) -> None:
+        by_key = {(context, event, written): command for _, context, event, written, command in entries()}
+        assert by_key[("play", "", "F1")] == "hit $target"
+        assert by_key[("play", "", "F5")] == "open $door"
+        assert by_key[("play", "", "F6")] == "close $door"
+        assert by_key[("play", "", "F7")] == "unlock $door"
+        assert by_key[("play", "", "F8")] == "lock $door"
+        for digit, direction in [("8", "north"), ("4", "west"), ("2", "south"), ("6", "east"), ("7", "up"), ("1", "down")]:
+            assert by_key[("play", "", f"Ctrl+Keypad {digit}")] == f"open $map.door.{direction} {direction}"
+            assert by_key[("play", "", f"Alt+Keypad {digit}")] == f"close $map.door.{direction} {direction}"
+            assert by_key[("play", "", f"Shift+Keypad {digit}")] == f"#var door=$map.door.{direction} {direction}"
+        assert by_key[("play", "", "Ctrl+Keypad 5")] == "open $door"
+        assert by_key[("play", "", "Alt+Keypad 5")] == "close $door"
+        assert by_key[("play", "", "Shift+Keypad 5")] == "#var door=exit"
+
+    def test_character_templates_bind_f2_f3_f4(self) -> None:
+        templates = ROOT / "data/config/templates/characters"
+        expected = {
+            "warrior": ("bash", "bash $target", "bash dis $target"),
+            "mage": ("cast 'burning hands' $target", "cast 'lightning bolt' $target", "cast 'fireball' $target"),
+            "healer": ("cast 'burning hands' $target", "cast 'lightning bolt' $target", "cast 'harm' $target"),
+            "scout": ("shoot $target", "backstab $target", "shoot"),
+            "ranger": ("shoot $target", "backstab $target", "shoot"),
+        }
+        for name, (f2, f3, f4) in expected.items():
+            lines = (templates / f"{name}.txt").read_text(encoding="utf-8").splitlines()
+            binds = {}
+            for raw in lines:
+                stripped = raw.strip()
+                if stripped.startswith("#bind "):
+                    key, _, cmd = stripped[len("#bind "):].partition("=")
+                    binds[key.strip()] = cmd.strip()
+            assert (binds.get("F2"), binds.get("F3"), binds.get("F4")) == (f2, f3, f4), (name, binds)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -707,6 +707,27 @@
    "state": "open"
   },
   {
+   "id": "props.prefab",
+   "sees": "each made-in-code prop (RoomObjectView kinds: signs, fingerposts, warnings, racks, bridges...) drawn as one merged mesh per material, vertex format and detail band, keyed by kind, appearance and the inputs its build read (variety in a fixed set of eight, turn, openings); a prefab with no live part is laid without building, live parts (fires, lights, labels, scripted or marked nodes) stay nodes; every made-in-code prop and every prop model mesh the world's items name, each bridge in its room's own look (PropLooks.bridge_look) and its deck model, made in the Loading step when the performance switch prepare_props is on, else built as before",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/prop_prefabs.gd:PropPrefabs",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/bodies/sign_kit.gd",
+    "src/runtime/rooms/room_fill.gd",
+    "src/runtime/rooms/props_ahead.gd",
+    "src/runtime/rooms/prop_looks.gd",
+    "src/runtime/render/material_library.gd",
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/render/performance_switches.gd"
+   ],
+   "mirrors": [],
+   "drawn_check": "tests/prop_prefabs_smoke.gd (every made-in-code kind and appearance of the kind table drawn from its prefab: no more nodes, every triangle, the same looks, marks and place, within the pieces' bounds; whole prefabs share their meshes; six warnings of a kind one prefab; fire and lamp glows share one mesh a size)",
+   "ticket": "PERF.139",
+   "state": "open"
+  },
+  {
    "id": "room_shell.facts",
    "sees": "what a room's shell is made of before any node exists (ShellFacts): per side the closure, opening, door, mouth, kit, building, wide and entry flags or, on a long side, each piece's, with the materials across and whether nobody is across; the room's own materials and floor look; all from the layout, the overlay and the player's knowledge, never from nodes. Made at Loading on worker threads for every drawn room when the performance switch prepare_wall_facts is on (RoomFill.close_some, the main thread waiting so the knowledge stands still), else when the room is built; a room whose knowledge changed (DiscoveryPolicy.changes_since, a secret found) and its neighbours (DiscoveryNeighbours.beside) are made again",
    "stage": "game runtime",
@@ -6881,7 +6902,7 @@
   },
   {
    "id": "view.arrival_hold",
-   "sees": "when the fill gets the arrival budget: at the start and on a relocation (an arrival other than a step from a neighbouring room) that leaves more than half of the window and at least 30 rooms to build, the fill runs at the arrival allowance (FrameBudget mode hold, up to FILL_MOST_USEC a frame) from the line `Building PLACE` until the window's rooms are built, the view shown all the while and the character free to move (the user, 2026-12-18: no hold of the view). A step never takes it and ends it; so do a fight or an enemy online, 10 s, and the window leaving the tree",
+   "sees": "whether an arrival holds the view or takes FrameBudget Mode.HOLD: never (the user, 2026-12-19: you are instantly in, can see and move, text and commands stay responsive while the rest streams under normal PlayPacing)",
    "stage": "game runtime",
    "owner": "src/runtime/world/map_window.gd:holds_arrival",
    "record": "",
@@ -6894,9 +6915,9 @@
     "tests/arrival_hold_smoke.gd",
     "tests/frame_budget_smoke.gd"
    ],
-   "drawn_check": "tests/arrival_hold_smoke.gd (a made-up map of six fields: the start and each relocation take the arrival budget with the game's camera showing, it ends once the window is built; a step does not take it and ends it; a fight, the time limit and the window leaving the tree end it) and tests/frame_budget_smoke.gd (check_hold: the arrival allowance; other frames keep main's target) and the `Built PLACE ... S of them past the arrival budget` line of a relocation",
-   "ticket": "PERF.148",
-   "state": "open"
+   "drawn_check": "tests/arrival_hold_smoke.gd (the start, steps and relocations keep the view shown and never take FrameBudget.Mode.HOLD)",
+   "ticket": "PERF.154",
+   "state": "settled"
   },
   {
    "id": "player.body",
@@ -13172,6 +13193,50 @@
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py ceiling_faults() and column_faults() check the vault pieces and the columns under them",
    "ticket": "FEAT.633 slice 16",
    "state": "open"
+  },
+  {
+   "id": "click.target",
+   "sees": "what a click or the pointer picks in the view: a figure, a loot picture, nothing on the player's own figure, a container, a door, a Zone of the outside map, a room, in that order",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/command_runner.gd:thing_at",
+   "record": "",
+   "readers": [
+    "src/runtime/app/command_runner.gd:mouse",
+    "src/runtime/app/command_runner.gd:right_click",
+    "src/runtime/app/world_hover.gd:update"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/keeper_in_view_smoke.gd",
+    "tests/door_over_zone_smoke.gd"
+   ],
+   "drawn_check": "tests/door_over_zone_smoke.gd (a door drawn on the screen is picked over a Zone at the same point; a left click there opens no Zone card)",
+   "ticket": "FIX.1238",
+   "state": "settled"
+  },
+  {
+   "id": "map.outside_marks",
+   "sees": "whether the outside map's region marks (the Zone tint, hover tip and card, the far place names) show and take clicks: only in the world frame, by the camera's share of the outside map's whole size, measured from the world's level-0 ground whatever storey is shown (MapHorizon.ground_span)",
+   "stage": "runtime: camera",
+   "owner": "src/runtime/app/camera_controller.gd:outside_map_size",
+   "record": "",
+   "readers": [
+    "src/runtime/app/camera_controller.gd:area_amount",
+    "src/runtime/app/camera_controller.gd:far_share",
+    "src/runtime/world/map_horizon.gd:ground_span",
+    "src/runtime/app/zone_controller.gd:zone_under",
+    "src/runtime/world/place_label_view.gd:frame"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_over_zone_smoke.gd",
+    "tests/zones_smoke.gd"
+   ],
+   "drawn_check": "tests/door_over_zone_smoke.gd (in an instance's frame the Zone tint is 0, the far names' share INF and no Zone is under the pointer; on an upper world storey the whole size is level 0's)",
+   "ticket": "FIX.1238",
+   "state": "settled"
   },
   {
    "id": "agent.types",

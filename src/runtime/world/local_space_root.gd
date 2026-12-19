@@ -171,6 +171,9 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		if ground_too:
 			build_ground()
 		ModelFooting.seat(self, origin, look()); ModelFooting.knob_on_land(self, origin)
+		if icon != null and not icon.earthen:
+			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:
@@ -918,8 +921,9 @@ func build_ground() -> void:
 	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
+	var land_owned: bool = parent == MapLayout.WORLD and FootRead.land_owns_foot(layout, space, cells)
 	for cell: Vector3i in cells:
-		if parent == MapLayout.WORLD and display != "miniature" and layout.ground.owns(Vector2i(cell.x, cell.y)):
+		if parent == MapLayout.WORLD and display != "miniature" and (land_owned or layout.ground.owns(Vector2i(cell.x, cell.y))):
 			continue
 		var widths := Vector4.ZERO
 		var styles := Vector4.ZERO

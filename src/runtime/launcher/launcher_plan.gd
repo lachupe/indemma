@@ -188,6 +188,8 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 	var floor: int = maxi(installed.newest, installed.serial) if installed != null else 0
 	plan.manifest = {"schema": ReleaseManifest.SCHEMA, "release": release, "base": base.release, "platform": platform,
 		"serial": serial, "newest": maxi(floor, serial), "packs": packs}
+	if not plan.release_notes.is_empty():
+		plan.manifest["notes"] = plan.release_notes
 	if serial < floor:
 		plan.held = true
 		plan.older = true

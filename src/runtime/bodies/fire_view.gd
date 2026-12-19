@@ -92,8 +92,7 @@ func build(fire_kind: String, width: float, height: float) -> void:
 func add_glow(across: float, at: float, strength: float) -> void:
 	var glow := MeshInstance3D.new()
 	glow.name = "Glow"
-	var shape := ShapeLibrary.make_quad(Vector2(across, across))
-	glow.mesh = shape
+	glow.mesh = MaterialLibrary.shapes().quad(Vector2(across, across))
 	glow.material_override = glow_material(strength)
 	glow.position = Vector3(0.0, at, 0.0)
 	DrawReach.none(glow)

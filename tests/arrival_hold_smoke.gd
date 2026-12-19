@@ -17,16 +17,9 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_rule() -> void:
-	check(MapWindow.holds_arrival(true, 49, 49), "a relocation that leaves the whole window to build takes the arrival budget")
-	check(not MapWindow.holds_arrival(false, 49, 49), "a step never takes the arrival budget")
-	check(not MapWindow.holds_arrival(true, MapWindow.NOTICE_ROOMS - 1, MapWindow.NOTICE_ROOMS - 1), "fewer than NOTICE_ROOMS rooms do not hold")
-	check(not MapWindow.holds_arrival(true, 40, 80) and MapWindow.holds_arrival(true, 41, 80), "only more than half of the window takes it")
-	check(MapWindow.hold_release(true, "combat", 0) == "a fight" and MapWindow.hold_release(true, "enemy", 0) == "an enemy",
-		"a fight or an enemy online ends the hold at once")
-	check(MapWindow.hold_release(true, "traffic", 0) == "" and MapWindow.hold_release(false, "offline", 0) == "",
-		"traffic or offline play keep it")
-	check(MapWindow.hold_release(false, "offline", MapWindow.HOLD_MOST_MSEC) == "the time limit"
-		and MapWindow.hold_release(false, "offline", MapWindow.HOLD_MOST_MSEC - 1) == "", "the time limit ends it")
+	check(not MapWindow.holds_arrival(true, 49, 49), "a relocation never holds the view or takes Mode.HOLD")
+	check(not MapWindow.holds_arrival(false, 49, 49), "a step never holds")
+	check(not MapWindow.holds_arrival(true, MapWindow.NOTICE_ROOMS - 1, MapWindow.NOTICE_ROOMS - 1), "fewer than NOTICE_ROOMS rooms never hold")
 
 func room_id(field: int, x: int, y: int) -> String:
 	return "%d_%d_%d" % [field, x, y]
@@ -66,51 +59,35 @@ func check_window() -> void:
 	window.radius = 4
 	root.add_child(window)
 	window.configure(map, overlay, room_id(0, 4, 4))
-	check(window.arriving and camera_shows(own), "the start builds at the arrival budget with the view shown")
+	check(window.frame_mode(false) != FrameBudget.Mode.HOLD and camera_shows(own),
+		"the start streams under normal pacing with the view shown")
 	for frame: int in range(900):
-		if not window.arriving:
+		if window.filled():
 			break
 		await process_frame
-	check(not window.arriving and camera_shows(own) and window.hold_cut.is_empty(), "the arrival budget ends once the window is built")
-	check(window.frames_shown() == 0 and window.hold_cut.is_empty(), "every frame of the build had the arrival budget (%d)" % window.frames_shown())
+	check(window.filled() and camera_shows(own), "the start window finishes streaming cleanly")
 	var announced: Array[String] = []
 	var built: Array[String] = []
 	window.building_place.connect(func(place: String, _rooms: int) -> void: announced.append(place))
 	window.place_built.connect(func(place: String, _rooms: int, _msec: int) -> void: built.append(place))
 	window.refresh(room_id(UPPER, 4, 4))
 	check(window.pending.size() >= MapWindow.NOTICE_ROOMS, "a step up to another storey leaves its rooms to build (%d)" % window.pending.size())
-	check(not window.arriving and camera_shows(own), "a step that leaves most of the window to build does not hold")
-	window.note_building(false, false)
-	check(announced.is_empty(), "neither a frame switch nor an arrival announces nothing")
-	window.note_building(true, false)
-	check(announced.size() == 1 and not window.arriving and camera_shows(own),
-		"a frame switch reached by a step announces the building and does not hold (%s)" % str(announced))
+	check(window.frame_mode(false) != FrameBudget.Mode.HOLD and camera_shows(own),
+		"a step that leaves most of the window to build does not take Mode.HOLD")
+	window.note_building(false)
+	window.note_building(true)
+	check(announced.size() >= 1 and camera_shows(own),
+		"a large build announces and keeps the view shown (%s)" % str(announced))
 	for frame: int in range(900):
 		if not built.is_empty():
 			break
 		await process_frame
-	check(built.size() == 1 and window.frames_shown() > 0 and window.hold_cut.is_empty(),
-		"and says when it is built, the view shown meanwhile (%s, %d)" % [str(built), window.frames_shown()])
+	check(built.size() >= 1, "and says when it is built (%s)" % str(built))
 	window.refresh(room_id(0, 4, 4))
 	window.refresh(room_id(1, 4, 4))
-	check(window.arriving, "a relocation holds")
-	window.refresh(room_id(1, 4, 5))
-	check(not window.arriving and window.hold_cut == "a step" and camera_shows(own), "a step during the hold ends it")
-	window.refresh(room_id(2, 4, 4))
-	check(window.arriving, "a relocation holds again")
-	window.budget.pacing.update(Time.get_ticks_usec(), true, false, true, true, window.budget.delays)
-	await process_frame
-	await process_frame
-	check(not window.arriving and window.hold_cut == "a fight", "a fight ends the hold (%s)" % window.hold_cut)
-	window.budget.pacing.update(Time.get_ticks_usec(), false, false, false, false, window.budget.delays)
-	window.refresh(room_id(3, 4, 4))
-	check(window.arriving, "a relocation out of the fight holds")
-	window.follow_hold(Time.get_ticks_msec() + MapWindow.HOLD_MOST_MSEC)
-	check(not window.arriving and window.hold_cut == "the time limit", "a hold past HOLD_MOST_MSEC ends (%s)" % window.hold_cut)
-	window.refresh(room_id(4, 4, 4))
-	check(window.arriving, "and the next relocation holds")
+	check(window.frame_mode(false) != FrameBudget.Mode.HOLD and camera_shows(own),
+		"a relocation never takes Mode.HOLD")
 	root.remove_child(window)
-	check(not window.arriving and camera_shows(own), "the window leaving the tree ends the hold")
 	window.queue_free()
 	own.queue_free()
 	await process_frame

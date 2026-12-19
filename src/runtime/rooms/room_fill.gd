@@ -79,6 +79,7 @@ var read_ms: int = -1
 var slices: int = 0
 var kit_waits: int = 0
 var spent_usec: Dictionary[StringName, int] = {}
+var props_ahead: PropsAhead = null
 
 static func of(catalogue: Object) -> RoomFill:
 	if catalogue == null:
@@ -148,6 +149,9 @@ func start(catalogue: MapCatalogue, overlay: MapOverlay, near: String, buildings
 	_order = PackedInt32Array(order)
 	stage = READING
 	_task = FanOut.start(_read_at, count, "RoomFill.read")
+	if PropPrefabs.on():
+		props_ahead = PropsAhead.new()
+		props_ahead.plan(catalogue, overlay)
 	if prepare:
 		start_shells(TileStore.of(catalogue))
 	if prepare_pieces:
@@ -255,6 +259,13 @@ func step(until: int, block: bool = false) -> void:
 			_spend(&"pieces", at)
 			return
 	at = _spend(&"pieces", at)
+	if props_ahead != null and props_ahead.planning() and not block and not KitLoad.is_ready():
+		kit_waits += 1
+		return
+	if props_ahead != null and not props_ahead.prepare_some(until):
+		_spend(&"props", at)
+		return
+	at = _spend(&"props", at)
 	while not _to_close.is_empty() and catalogue != null:
 		close_some(catalogue, until)
 		if until >= 0 and Time.get_ticks_usec() >= until:
