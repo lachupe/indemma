@@ -333,6 +333,37 @@ class Workers(unittest.TestCase):
         self.assertEqual(checks(), ("ready", ""))
         self.assertTrue(workers.read()["jobs"][0]["released"])
 
+    def test_release_writes_one_event_and_cancel_of_a_queued_job_writes_none(self):
+        appended = []
+        def append(kind, fields):
+            appended.append(dict(kind=kind, **fields))
+            return appended[-1]
+        job = dict(id="a", ticket="FIX.1", branch="worker/a", basis="abc", pickup=dict(session="worker-a"))
+        with patch.object(status_store, "append", side_effect=append):
+            self.assertTrue(workers.release(job))
+            self.assertTrue(workers.release(job))
+            self.assertEqual(len(appended), 1)
+            self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+            ident = workers.read()["jobs"][0]["id"]
+            self.assertEqual(workers.control(dict(action="cancel", id=ident, revision=1), self.board)[0], 200)
+        self.assertEqual(len(appended), 1)
+        self.assertEqual(workers.read()["jobs"][0]["state"], "cancelled")
+
+    def test_an_unsettled_store_at_the_end_keeps_the_review_and_leaves_the_release_to_reviewed(self):
+        events = []
+        script = "import json; print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text='Nothing to do'))))"
+        def unsettled(job):
+            raise status_store.Unsettled("not settled")
+        with patch.object(workers, "release", side_effect=unsettled):
+            with self.assertRaises(status_store.Unsettled):
+                self.worker_run(script, events)
+        job = workers.read()["jobs"][0]
+        self.assertEqual((job["state"], job["released"], job["report"]), ("review", False, "Nothing to do"))
+        self.assertTrue(events[-1]["request"])
+        with patch.object(status_store, "append", side_effect=lambda kind, fields: dict(kind=kind, **fields)):
+            self.assertEqual(workers.control(dict(action="reviewed", id=job["id"], revision=workers.read()["revision"]), self.board)[0], 200)
+        self.assertTrue(workers.read()["jobs"][0]["released"])
+
     def worker_run(self, script, events):
         for folder in ("docs/plan", "docs/adr", "docs/tasks/backlog/fixes"):
             (self.root / folder).mkdir(parents=True)

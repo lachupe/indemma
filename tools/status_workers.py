@@ -201,6 +201,12 @@ def release(job):
         job["released"] = bool(status_store.append("stage", dict(
             ticket=job["ticket"], stage="none", basis=job.get("basis"), relinquish=job["pickup"],
             assigned_branch=job["branch"], worker_run=job["id"])))
+    return bool(job.get("released"))
+
+
+def mark_released(ident):
+    with locked() as data:
+        next(j for j in data["jobs"] if j["id"] == ident)["released"] = True
 
 
 def authorized(job, events):
