@@ -382,6 +382,27 @@ class RecordsBranchTest(unittest.TestCase):
         self.assertIn(f'landed: "{git(self.a, "rev-parse", "HEAD")[:12]}', text)
         self.assertNotIn("docs/tasks", git(self.a, "ls-tree", "-r", "--name-only", "origin/main"))
 
+    def test_mark_advances_open_tickets_to_baking_without_setting_landed(self):
+        head_sha = git(self.a, "rev-parse", "HEAD")[:12]
+        with records.write("stage fixture", self.a):
+            task_index.set_stage(self.a, next(r for r in task_index.load(self.a) if r["id"] == "FIX.2"), "gate", branch="fix/2")
+            row1 = next(r for r in task_index.load(self.a) if r["id"] == "FIX.1")
+            task_index.set_landed(self.a, row1, f"{head_sha} 2026-12-18")
+            task_index.set_stage(self.a, next(r for r in task_index.load(self.a) if r["id"] == "FIX.1"), "shots")
+        base = git(self.a, "rev-parse", "HEAD")
+        git(self.a, "commit", "-q", "--allow-empty", "-m", "pkg\n\nFixes: FIX.1, FIX.2")
+        self.assertEqual(
+            land_stages.main(["mark", f"--base={base}", "--stage=baking", "--note=package p1", f"--root={self.a}"]),
+            0,
+        )
+        text2 = self.on_branch("docs/tasks/backlog/fixes/FIX.2.md")
+        self.assertIn('stage: "baking"', text2)
+        self.assertIn('stage_note: "package p1"', text2)
+        self.assertIn('status: "open"', text2)
+        self.assertNotIn("landed:", text2)
+        text1 = self.on_branch("docs/tasks/backlog/fixes/FIX.1.md")
+        self.assertIn('stage: "shots"', text1)
+
     def test_a_trailer_naming_an_unknown_ticket_is_named(self):
         base = git(self.a, "rev-parse", "HEAD")
         git(self.a, "commit", "-q", "--allow-empty", "-m", "x\n\nFixes: FIX.2, FIX.99")

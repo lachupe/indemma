@@ -28,6 +28,8 @@ STUBS = {
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "tools/land_stages.py": (
         'import os, sys\n'
+        'if sys.argv[1:2] == ["mark"]:\n'
+        '    sys.exit(0)\n'
         'branch = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--branch="))\n'
         'if branch in os.environ.get("STUB_UNTRAILED", "").split():\n'
         '    print(f"the branch is handed over for FIX.5 (stub: {branch})")\n'
