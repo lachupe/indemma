@@ -245,9 +245,11 @@ class Ways:
                     anchor.pop("plate_fit", None)
                     anchor["facing_way"] = "arrow"
                     anchor["drawn_here"] = False
+                    anchor["no_opening"] = True
             if death_open:
                 anchor["facing_way"] = "arrow"
                 anchor["drawn_here"] = False
+                anchor["no_opening"] = True
             anchor["way"] = kind
             for field in ("origin", "evidence", "material", "door", "said"):
                 anchor["way_" + field] = way[field]
