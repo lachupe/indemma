@@ -7,8 +7,8 @@ area: "gameplay/group"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "claude/feat-482-42-group-59cef5"
-assignment: {"session": "3ac86c06-a432-42a4-b195-82e78b18f399", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T14:52:58Z"}
+branch: "claude/feat-482-42-group-59cef5@938e2f150e"
+assignment: {"session": "3ac86c06-a432-42a4-b195-82e78b18f399", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T18:23:37Z"}
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
