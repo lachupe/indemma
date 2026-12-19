@@ -12,36 +12,42 @@ verification: {}
 # FEAT.672 — Narrow bridge models: the walkable area read from the model's own roadway (width between parapets, arch), people in files on it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-19, during the bridge model batch (2026-12-19-bridges):
+> Do mind, narrow bridge requires playable area adjustment. Do we have to tools for that done?
+> Do we have players scaling if too many land in a small playable area?
+> If not - add both as tickets, mentioning narrow bridges. But keep going and adding
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a bridge drawn by a model gets the walkable area its roadway really has. Today BridgeModel.make()
+(src/runtime/rooms/bridge_model.gd) sets the deck's width (ObjectBridges.WIDTH_META) from the model's whole bounding box across,
+capped at WayShape.deck_width(): parapets, banisters, root plates and arch walls count as walkable, and the walk height is the highest
+point near the middle (WALK_ALONG/WALK_ACROSS), not the curve of an arched roadway. ObjectBridges.deck_rect() and Walker.floor_rect()
+then place people on that rectangle. Narrow pieces of the 2026-12-19 batch are the first users: the narrow weathered stone footbridge
+(118738, about 1.5 m), the fallen trunk (21229, 116166), the elven bridges (105228 "very narrow"), the web bridge (108045).
+Needed: a per-model walkable width (and arch profile) measured from the model or set in its install record, used by deck_rect and the
+walk; people in single or double file along the length on such a deck (FEAT.124 point 2: "narrower bridges must still place everyone
+entering the room on them"). A tool to measure and record it when a bridge model is installed.
+
+Depends on: FEAT.124; FEAT.673 (crowds on a small area).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each installed bridge model has a walkable width and height profile from its roadway, recorded at install.
+- On a narrow model deck the player, group, mobs and items all stand on the roadway, none on a parapet or in the air.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke placing a full group plus mobs on a narrow model deck (the trunk, the weathered stone footbridge) finds every one on the
+roadway; off-screen pictures of 118738 and 21229.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-19, the user (quoted above). Today's state checked in the code the same day: width from the model's box, no file layout.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 (CET)
+Commit: none
+Implemented: ticket only.
+Validation: none.
+Next action: measure the batch's narrow models once installed.
+Blockers / unverified: none

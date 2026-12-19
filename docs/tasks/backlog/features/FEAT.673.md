@@ -12,36 +12,39 @@ verification: {}
 # FEAT.673 — Crowds on a small playable area: scale or tighten the figures instead of overflow rows off the floor (narrow bridges first)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-19, during the bridge model batch (2026-12-19-bridges):
+> Do mind, narrow bridge requires playable area adjustment. Do we have to tools for that done?
+> Do we have players scaling if too many land in a small playable area?
+> If not - add both as tickets, mentioning narrow bridges. But keep going and adding
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: when more people are in a room than its playable area holds, they still stand on it. Today RoomOccupants
+(src/runtime/world/room_occupants.gd) lays out the crowd on floor spots and puts those the floor has no place for in "rows ahead"
+(_overflow); figures are scaled only by the room's drawn size (room_scale, miniatures), never by the crowd. On a narrow bridge deck
+(Walker.floor_rect() = ObjectBridges.deck_rect()) the overflow rows can stand off the deck, in the air or the water. Wanted: a rule
+for a small playable area: tighter spacing first, then smaller figures (scaled together, the player too, readable), never anyone off
+the floor. Narrow bridges first (the 2026-12-19 batch: weathered stone footbridge, fallen trunk, elven and web bridges), then any
+small floor (ledges, platforms, miniature rooms).
+
+Depends on: FEAT.672 (the narrow deck's real width); ADR on everyone in plain view (indemma-everyone-in-plain-view).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A full group plus mobs in a narrow bridge room: every figure on the deck, none overlapping, none behind the camera.
+- The scale-down is gradual and shared, and returns to normal when the crowd leaves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke with 10+ occupants on a narrow deck and on a small platform; off-screen picture for the user.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-19, the user (quoted above). Checked the same day: overflow rows, no crowd scaling.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 (CET)
+Commit: none
+Implemented: ticket only.
+Validation: none.
+Next action: the user's call on spacing versus scaling when the ticket is refined.
+Blockers / unverified: none
