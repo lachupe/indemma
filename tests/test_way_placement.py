@@ -119,6 +119,21 @@ class Clear(unittest.TestCase):
         self.assertEqual(ways["up"]["clear_of"], ["2"])
         self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), [])
 
+    def test_a_slope_too_long_for_a_half_deep_rooms_slots_stands_inside_its_own_room(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0), "centre": (0.0, -0.25), "size": (1.0, 0.5)},
+                         "2": {"cell": (0, 0, 0), "centre": (0.0, 0.25), "size": (1.0, 0.5)},
+                         "3": {"cell": (0, -1, 0), "centre": (0.0, -0.75), "size": (1.0, 0.5)}},
+                        frames={"1": "space:halves", "2": "space:halves", "3": "space:halves"})
+        self.assertEqual(laid.scale_of("1"), 1.0)
+        for at in ((6.5, 4.2), (-6.5, 4.2)):
+            ways = {"up": dict(spot("slope", "up", at, 180.0), placed_by="default")}
+            self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), ["2"])
+            room_clear.clear_of_rooms(laid, "1", ways, {"up": OPEN}, SHUT, {})
+            self.assertNotIn("into_rooms", ways["up"])
+            self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), [])
+            piece = room_clear.piece_rect(laid, "1", "up", ways["up"])
+            self.assertTrue(room_clear.encloses(room_clear.grow(laid.rect_of("1"), room_clear.PIECE_CROSS / room_clear.CELL), piece))
+
     def test_a_hand_way_keeps_its_spot_over_a_neighbour(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)}})
         ways = {"up": dict(spot("stairs", "up", (7.0, 0.0), 90.0), placed_by="hand")}
