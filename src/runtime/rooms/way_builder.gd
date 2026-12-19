@@ -6,6 +6,8 @@ static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: St
 	if anchor.has("ground_way"):
 		return build_ground(view, well, direction, anchor)
 	if not WayShape.drawn_room_end(anchor):
+		if direction == "down" and WayShape.has_down_opening(anchor):
+			return build_room(view, stairs, direction, anchor)
 		return WayShape.exit_pivot(direction) + Vector3.UP * 0.35
 	return build_room(view, stairs, direction, anchor)
 

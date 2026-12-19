@@ -144,6 +144,9 @@ static func way_seconds(on_way: float, duration: float) -> float:
 static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
 
+static func has_down_opening(anchor: Dictionary) -> bool:
+	return anchor.has("way") and not anchor.has("ground_way")
+
 static func drawn_room_end(anchor: Dictionary) -> bool:
 	return anchor.has("way") and not arrow_only(anchor) and not anchor.has("ground_way")
 
@@ -212,8 +215,8 @@ static func hole(anchor: Dictionary) -> Rect2:
 	return Rect2(-whole / 2.0, whole)
 
 static func opening(anchor: Dictionary) -> Vector3:
-	var middle: Vector3 = hatch(anchor, "down")["center"]
-	return Vector3(middle.x, 0.0, middle.z)
+	var cut: Rect2 = hole(anchor).grow(opening_margin())
+	return Vector3(cut.get_center().x, 0.0, cut.get_center().y)
 
 static func mouth(anchor: Dictionary) -> Vector3:
 	var at: Variant = anchor.get(MOUTH_AT)

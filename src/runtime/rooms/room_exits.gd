@@ -496,7 +496,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	if not WayShape.drawn_room_end(anchor):
+	if not WayShape.has_down_opening(anchor):
 		return Rect2()
 	if WayModel.is_way(view, "down"):
 		return Rect2()
