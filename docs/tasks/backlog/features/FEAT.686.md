@@ -1,7 +1,7 @@
 ---
 id: "FEAT.686"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/request_picture_smoke.gd"
 deep_check: "finds_share_smoke, menu_smoke; live #createticket on a drawn screen"
 implementers: ["aa8fe95b-af56-4d9b-9b64-e42ee5f1d3e9"]
-stage: "baking"
+landed: "8313b4a9e1a3 2026-12-20"
+stage: "live"
 branch: "feat/686-hud-pictures-1220"
-stage_note: "package nobake-685-686"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FEAT.686 — Request pictures show the whole screen, HUD included
