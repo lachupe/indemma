@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Ticket stage moves no longer fail for tickets that name a shared plan under docs/plan.
+
+## 2026-12-19 — The status board marks each handed-over branch needs bake, full bake (maybe), docs only or runtime code only, and lists the ones that need a bake apart with their bake window.
+
 ## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
 
 ## 2026-12-19 — Coordinator runs now use cheaper models on medium effort (Sonnet for Claude, Gemini Helium for Antigravity, GPT-6.2-Sol for Codex).
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-17 — Skills load on demand by group; typed workers with context packs.
 
 ## 2026-12-17 — Releases now ship precompiled shaders for the Mobile renderer too, so weaker machines start faster.
-
-## 2026-12-17 — Board messages go to one session; broadcasts need --alert.
-
-## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
