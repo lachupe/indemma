@@ -6,7 +6,10 @@ priority: "P3"
 area: "gameplay/group"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "indemma-libs TestFollowers and TestFrontend frames read each group sentence; follow_protect_smoke shows leader_id taking groupLeader first"}
+topic_plan: "self"
+fast_check: "tests/follow_protect_smoke.gd"
+deep_check: "ctest in indemma-libs"
 ---
 
 # FEAT.681 — Group leader from MUME's group sentences: MMapper reads 'You are now a member of X's group.' and the leadership transfer lines
