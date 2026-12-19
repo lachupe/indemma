@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "inventory and contact sheets of each animation slot on three new Tripo bodies reviewed with keep/fix/replace verdicts and user decision on UAL1/UAL2"}
+topic_plan: "self"
+fast_check: "head_ties_smoke, cast_stance_smoke"
+deep_check: "off-screen capture sheets of each animation slot on three new Tripo bodies"
 ---
 
 # FEAT.675 — Review the animations: clip sources, how they look on the new Tripo bodies, what to replace
