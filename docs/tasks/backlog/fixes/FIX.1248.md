@@ -10,6 +10,9 @@ verification: {"visual": "Ladder at A Creaking Bridge (8537) does not sink into 
 topic_plan: "self"
 fast_check: "Focused ladder/arrival-spot footing smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up
