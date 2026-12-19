@@ -1,7 +1,7 @@
 ---
 id: "FIX.1283"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_records tests.test_land_package tests.test_agent_types tests.test_agent_skills"
 deep_check: "tools/quick_gate.sh --landing (tools/docs only, no bake)"
 implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1"]
-stage: "baking"
+landed: "64358287b30f 2026-12-19"
+stage: "live"
 branch: "fix/1283-ticket-stage-workflow-1219"
-stage_note: "package nobake1219z"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1283 — Ticket pipeline stages: move package tickets to baking in land_package.sh, update indemma-run-batch for ledger, and add fixing stage at pickup to fixer card and gate skill
