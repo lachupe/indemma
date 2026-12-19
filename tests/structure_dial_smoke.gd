@@ -29,6 +29,7 @@ func run() -> void:
 	await follow_rule()
 	await khuzur_portal_rule()
 	house_wall_rule()
+	roof_ownership_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -198,3 +199,17 @@ func house_wall_rule() -> void:
 	check_eq(beam.position.y, 0.5, "Reseating a crown uses the measured wall top once")
 	check_eq(roof.window_panes.position.y, beam.position.y, "Glazing moves with the upper wall")
 	roof.free()
+
+func roof_ownership_rule() -> void:
+	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]
+	var cluster := {"anchor": "1", "rooms": ["1", "2", "3"], "cells": cells,
+		"roof": {"ways": [[cells[0], 3, "street", false, "1"], [cells[2], 3, "street", false, "3"]]}}
+	var owners := {"1": "1", "2": "1", "3": "3"}
+	var parts := BuildingIndex.planned_parts(cluster, owners)
+	check_eq(parts.size(), 2, "Two authored houses touching on a slope have independent roofs")
+	if parts.size() == 2:
+		check_eq(parts[0]["rooms"], ["1", "2"], "The rooms of one house stay together")
+		check_eq(parts[1]["anchor"], "3", "The next house uses its own floor")
+		check_eq(TypedRead.arr(TypedRead.dict(parts[1], "roof"), "ways").size(), 1, "The next house keeps only its own entrance")
+	cluster["capped"] = [true, false, false]
+	check(BuildingIndex.planned_parts(cluster, owners).is_empty(), "A stacked building keeps its storeys together")

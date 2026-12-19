@@ -33,6 +33,10 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertNotIn(rid, doc.get("room_groups", {}))
                 self.assertIn(doc["wall_finishes"][rid]["material"], materials)
             self.assertGreater(crown["wall_top"], 0)
+            upper = [p for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
+            if upper:
+                self.assertAlmostEqual(min(p["origin"][1] - p["size"][1] / 2 for p in upper),
+                                       crown["wall_top"], places=4)
             for piece in crown["placements"]:
                 self.assertFalse(piece.get("ground"), piece["key"])
                 self.assertNotIn(piece["part"], ("door_leaf", "threshold", "plinth"))

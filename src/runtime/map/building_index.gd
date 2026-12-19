@@ -4,8 +4,61 @@ extends RefCounted
 
 var catalogue: MapCatalogue
 
-func configure(map_data: MapCatalogue) -> void:
+var planned_keys: Dictionary[String, String] = {}
+var planned_clusters: Dictionary[String, Dictionary] = {}
+
+func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 	catalogue = map_data
+	planned_keys.clear()
+	planned_clusters.clear()
+	var keys: Dictionary = TypedRead.dict(_held(), "keys")
+	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
+	var by_cluster: Dictionary[String, Dictionary] = {}
+	for anchor: String in plans:
+		var key: String = TypedRead.text(keys, anchor)
+		if key.is_empty():
+			continue
+		var members: Array = TypedRead.arr(TypedRead.dict(plans, anchor), "rooms")
+		if not members.has(anchor) or not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
+			continue
+		if not by_cluster.has(key):
+			by_cluster[key] = {}
+		var owners: Dictionary = by_cluster[key]
+		for room: String in members:
+			owners[room] = anchor
+	for key: String in by_cluster:
+		var parts: Array[Dictionary] = planned_parts(TypedRead.dict(clusters, key), by_cluster[key])
+		for part: Dictionary in parts:
+			var anchor: String = part["anchor"]
+			planned_clusters[anchor] = part
+			for room: String in part["rooms"]:
+				planned_keys[room] = anchor
+
+static func planned_parts(cluster: Dictionary, owners: Dictionary) -> Array[Dictionary]:
+	var parts: Array[Dictionary] = []
+	var rooms: Array = TypedRead.arr(cluster, "rooms")
+	var roof: Dictionary = TypedRead.dict(cluster, "roof")
+	if rooms.size() < 2 or TypedRead.arr(cluster, "capped").has(true) or TypedRead.flag(roof, "smial") or not TypedRead.dict(roof, "house").is_empty():
+		return parts
+	var groups: Dictionary[String, Array] = {}
+	for i: int in rooms.size():
+		var anchor: String = owners.get(rooms[i], "")
+		if not groups.has(anchor):
+			groups[anchor] = []
+		var indices: Array = groups[anchor]
+		indices.append(i)
+	if groups.size() < 2:
+		return parts
+	for anchor: String in groups:
+		var part: Dictionary = footprint_part(cluster, groups[anchor])
+		if not anchor.is_empty():
+			part["anchor"] = anchor
+		var cover: Dictionary = roof.duplicate()
+		cover["ways"] = ways_out(roof, TypedRead.arr(part, "cells"))
+		part["roof"] = cover
+		part["house"] = {"rooms": part["rooms"], "front": front_of(roof, TypedRead.arr(part, "cells"))}
+		parts.append(part)
+	return parts
 
 func _held() -> Dictionary:
 	return catalogue.layout.buildings if catalogue != null and catalogue.layout != null else {}
@@ -13,9 +66,13 @@ func _held() -> Dictionary:
 func key_of(id: String) -> String:
 	if catalogue == null or not catalogue.drawn(id):
 		return ""
+	if planned_keys.has(id):
+		return planned_keys[id]
 	return TypedRead.text(TypedRead.dict(_held(), "keys"), id)
 
 func building(key: String) -> Dictionary:
+	if planned_clusters.has(key):
+		return planned_clusters[key]
 	var held: Variant = TypedRead.dict(_held(), "clusters").get(key)
 	return held if held is Dictionary else {}
 
@@ -110,6 +167,9 @@ static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary
 			best = group
 			best_area = area
 	best.sort()
+	return footprint_part(cluster, best)
+
+static func footprint_part(cluster: Dictionary, best: Array) -> Dictionary:
 	var rooms: Array[String] = []
 	var cells: Array[Vector3i] = []
 	var eaves: Array = []

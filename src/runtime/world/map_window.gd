@@ -206,7 +206,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	catalogue = map_data
 	overlay = visual_data
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data)
+	buildings.configure(map_data, HouseKitCrown.wall_plans())
 	origin = catalogue.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
@@ -1676,7 +1676,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		remove_child(mass)
 		mass.queue_free()
 	masses.clear()
-	buildings.configure(catalogue)
+	buildings.configure(catalogue, HouseKitCrown.wall_plans())
 	surround.key = ""
 	aim_far()
 	_spaces_at_once = true

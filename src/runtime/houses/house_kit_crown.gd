@@ -62,6 +62,11 @@ static func _room_groups() -> Dictionary:
 	return _merged_section("room_groups")
 
 
+static func wall_plans() -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	return doc.get("crowns", {})
+
+
 static func wall_finishes() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	return doc.get("wall_finishes", {})

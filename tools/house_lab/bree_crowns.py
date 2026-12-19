@@ -330,8 +330,12 @@ def build_crowns() -> dict:
             wall_finishes[rid] = finish
         crown["miniature_ground"] = ground
         crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
-        crown["wall_top"] = max(round(p["origin"][1] + p["size"][1] / 2, 4)
-                                for p in ground if p["part"] in ("wall", "wall_half"))
+        upper = [round(p["origin"][1] - p["size"][1] / 2, 4)
+                 for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
+        crown["wall_top"] = min(upper) if upper else max(
+            round(p["origin"][1] + p["size"][1] / 2, 4)
+            for p in ground if p["part"] in ("wall", "wall_half")
+        )
     return {"schema": "house-kit-crowns-1", "crowns": crowns, "wall_finishes": wall_finishes}
 
 
