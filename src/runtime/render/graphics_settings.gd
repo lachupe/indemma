@@ -111,7 +111,8 @@ const PRESETS: Dictionary[String, Dictionary] = {
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2, "cache_max": 4096},
+		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2,
+		"dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
 		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
@@ -757,4 +758,6 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 		held = write_land_light(str(preset["land_light"]), path) and held
 	if preset.has("barrier"):
 		held = write_barrier_detail(str(preset["barrier"]), path) and held
+	if preset.has("dynamic_scale"):
+		held = write_dynamic_scale(bool(preset["dynamic_scale"]), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held

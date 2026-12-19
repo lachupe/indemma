@@ -212,6 +212,17 @@ func water_checks() -> void:
 		and deep.get_luminance() < HudStyle.ink(null, &"map_shallow").get_luminance()
 		and deep.get_luminance() < HudStyle.ink(null, &"map_rapids").get_luminance(),
 		"deep water is darker than the land, the shallows and rapids, and the way under it darker still")
+	minimap.place(Rect2(Vector2(10.0, 20.0), Vector2(170.0, 170.0)), false)
+	minimap._cache.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	minimap.place(Rect2(Vector2(10.0, 20.0), Vector2(170.0, 170.0)), false)
+	check(minimap._cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"placing the minimap at the same rect does not re-render its cache viewport")
+	minimap.place(Rect2(Vector2(14.0, 20.0), Vector2(170.0, 170.0)), false)
+	check(minimap._cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"moving the minimap without resizing does not re-render its cache viewport")
+	minimap.place(Rect2(Vector2(14.0, 20.0), Vector2(190.0, 190.0)), false)
+	check(minimap._cache.render_target_update_mode == SubViewport.UPDATE_ONCE,
+		"resizing the minimap marks its cache viewport stale")
 	minimap.queue_free()
 
 ## The arrow: nothing until a heading is given, north up and east to the right, on the room the eyes
@@ -682,5 +693,16 @@ func mine_checks(path: String) -> void:
 	check(minimap.pan.is_equal_approx(Vector2(maxf(-100.0, union.position.x - cell.x), minf(100.0, union.end.y - 1 - cell.y))),
 		"as far as z 0's rooms: %s" % minimap.pan)
 	print("744: z 1 has %d rooms in sight, z 0 %d drawn behind; right click %s -> %s; pan %s" % [mine.size(), drawn_behind, near, below, minimap.pan])
+	minimap.place(Rect2(Vector2(10.0, 20.0), Vector2(170.0, 170.0)), false)
+	minimap._cache.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	minimap.place(Rect2(Vector2(10.0, 20.0), Vector2(170.0, 170.0)), false)
+	check(minimap._cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"placing the minimap at the same rect does not re-render its cache viewport")
+	minimap.place(Rect2(Vector2(14.0, 20.0), Vector2(170.0, 170.0)), false)
+	check(minimap._cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"moving the minimap without resizing does not re-render its cache viewport")
+	minimap.place(Rect2(Vector2(14.0, 20.0), Vector2(190.0, 190.0)), false)
+	check(minimap._cache.render_target_update_mode == SubViewport.UPDATE_ONCE,
+		"resizing the minimap marks its cache viewport stale")
 	minimap.queue_free()
 	await process_frame
