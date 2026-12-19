@@ -242,7 +242,7 @@ if (( ! continuing )); then
     elif (( untrailed_rc != 0 )); then
       fail "$b: untrailed check failed (exit $untrailed_rc, trailers.log)"
     fi
-    if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
+    if git -c rerere.enabled=false -c rerere.autoupdate=false merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
     mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
     if (( ${#conflicted[@]} == 0 )); then
       git merge --abort 2>/dev/null || true
