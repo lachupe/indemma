@@ -24,6 +24,8 @@ Fact and owner: to look up when the piece is known.
 - 17903: no green sheet or blob beside the stair.
 - A rule test for the class found (not a pin of 17903).
 
+Capture rooms: 17903
+
 ## Validation
 
 The rule test; picture of 17903 after the bake.
