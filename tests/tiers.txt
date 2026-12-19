@@ -777,3 +777,4 @@ dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
 foot_ground_owned_smoke fast
 storey_rendering_smoke fast
+props_secret_exits_smoke fast
