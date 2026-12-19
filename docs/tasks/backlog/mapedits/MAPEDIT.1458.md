@@ -116,7 +116,8 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 120512 no longer shows the unwanted horse prop, and the repeated identical cone/tree clutter source is fixed at its root cause.
+- Capture rooms: 120512
 
 ## Processing and acceptance
 
