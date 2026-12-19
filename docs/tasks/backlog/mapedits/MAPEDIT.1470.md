@@ -119,7 +119,8 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Chasm trail rooms such as 60842 keep an open chasm side along the ledge rather than closing the chasm behind a cave wall with occasional windows.
+- Capture rooms: 60842
 
 ## Processing and acceptance
 
