@@ -3651,7 +3651,8 @@
 			"max": 2,
 			"pieces": [
 				{
-					"procedural": "cobweb"
+					"procedural": "cobweb",
+					"model": "br1219_cobweb_sheet_thick"
 				}
 			]
 		},

@@ -12474,6 +12474,86 @@
 			"kit": "visuals-batch2",
 			"item": 3,
 			"what": "a sturdy two-tier iron-bolted oak barracks bunk bed with front wooden ladder, straw mattresses, olive and russet wool blankets, and linen pillows"
+		},
+		"br1219_cobweb_sheet_thick": {
+			"path": "res://assets/props/meshy-bridges/Cobweb_Sheet_Thick.glb",
+			"width": 2.3015,
+			"depth": 0.5056,
+			"height": 2,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 8,
+			"what": "a thick old cobweb sheet to hang across a corner: dusty matted grey silk in heavy drapes, holes and a torn lower edge (about 2.3 m wide, 2 tall)"
+		},
+		"br1219_elven_ornate": {
+			"path": "res://assets/props/meshy-bridges/Elven_Arched_Bridge.glb",
+			"width": 16.013,
+			"depth": 3.627,
+			"height": 4.91,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 6,
+			"what": "a slender high-arched elven bridge of pale white stone without pillars, carved leaf banisters, thin silver lines in the roadway (16 m long, 3.6 wide)"
+		},
+		"br1219_fallen_trunk": {
+			"path": "res://assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge.glb",
+			"width": 16.0126,
+			"depth": 4.0011,
+			"height": 3.65,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 5,
+			"what": "one great fallen oak trunk lying level as a bridge, furrowed bark, broken ends and branch stubs (16 m long, about 3.6 thick)"
+		},
+		"br1219_narrow_weathered_stone": {
+			"path": "res://assets/props/meshy-bridges/Weathered_Narrow_Bridge.glb",
+			"width": 15.9815,
+			"depth": 2.0792,
+			"height": 1.59,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 1,
+			"what": "a narrow ancient stone footbridge: one long run of weather-beaten grey slabs on a very low arch, no rail or kerb (16 m long, about 2 m wide)"
+		},
+		"br1219_plank_rotten": {
+			"path": "res://assets/props/meshy-bridges/Rotten_Plank_Bridge.glb",
+			"width": 15.9699,
+			"depth": 3.0711,
+			"height": 1.9,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 4,
+			"what": "a rickety rotten plank footbridge on two beams, boards missing, cracked or sunk, one crooked pole rail, the other broken to stumps (16 m long, 3 wide)"
+		},
+		"br1219_ruined_stone": {
+			"path": "res://assets/props/meshy-bridges/Crumbled_Stone_Bridge.glb",
+			"width": 15.9888,
+			"depth": 5.4018,
+			"height": 3.31,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 3,
+			"what": "a ruined low-arched granite bridge, still crossable: two holes in the roadway, the parapets broken to stumps, sagging slabs (16 m long)"
+		},
+		"br1219_stone_arch": {
+			"path": "res://assets/props/meshy-bridges/Stone_Arch_Bridge.glb",
+			"width": 16.0044,
+			"depth": 4.3826,
+			"height": 4.35,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 2,
+			"what": "an old single-arch stone bridge of dressed grey stone, wedge arch stones, a low solid parapet each side with corner posts (16 m long, 4.4 wide)"
+		},
+		"br1219_web": {
+			"path": "res://assets/props/meshy-bridges/Spider_Web_Bridge.glb",
+			"width": 15.9801,
+			"depth": 3.1292,
+			"height": 3.61,
+			"centre": true,
+			"kit": "bridges-1219",
+			"item": 7,
+			"what": "a bridge spun by giant spiders: thick grey silk strands pulled taut and knotted into a walkway, drooping strands under it (16 m long, 3 wide)"
 		}
 	}
 }
