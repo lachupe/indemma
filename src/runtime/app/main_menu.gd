@@ -1,6 +1,7 @@
 class_name MainMenu
 extends RefCounted
 
+signal settings_visibility_changed(shown: bool)
 
 const COLLECTOR_MENU: String = "Examine automatically"
 
@@ -15,8 +16,8 @@ var document: OverlayDocument
 var editor: OverlayEditor
 var navigator: Navigator
 var mob_panel: MobPanel
-var settings := SettingsWindow.new()
-var graphics: GraphicsDialog
+var settings: SettingsWindow = null
+var graphics: GraphicsDialog = null
 var input_page: InputSettingsPage = null
 var connection_page: ConnectionPage = null
 var map_requests: MapRequestsPage = null
@@ -31,6 +32,8 @@ func release() -> void:
 	profiles_controller = null
 	camera_controller = null
 	input_controller = null
+	settings = null
+	graphics = null
 	input_page = null
 	connection_page = null
 	if commands != null:
@@ -148,10 +151,10 @@ func build_menu() -> void:
 	menu.popup_key.connect(input_controller.popup_input)
 	ports.ui.console.completion_words = completion_words
 	ports.ui.hud.bindings.developer = entries.developer
-	graphics.set_developer(entries.developer)
 	entries.developer_changed.connect(func(on: bool) -> void:
 		ports.ui.hud.bindings.developer = on
-		graphics.set_developer(on)
+		if graphics != null:
+			graphics.set_developer(on)
 		if not on and editor.enabled:
 			editor.toggle())
 	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
@@ -412,51 +415,11 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		func() -> bool: return ports.ui.hud.menu.registry.developer, 80)
 
 func build_places(menu: EdgeMenu) -> void:
-	settings.registry = menu.registry
-	settings.words_of = menu.text_of
-	settings.region = ports.ui.hud.settings_region
 	ports.ui.hud.laid_out.connect(func() -> void:
-		if settings.visible:
+		if settings != null and settings.visible:
 			settings.place())
-	if graphics == null:
-		graphics = GraphicsDialog.new()
-		graphics.said.connect(ports.ui.flash)
-		graphics.renderer_chosen.connect(func(choice: String) -> void:
-			ports.ui.set_renderer_choice(choice)
-			ports.ui.remember_settings())
-		graphics.shadows_chosen.connect(ports.ui.lighting.set_sun_shadows)
-		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
-		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
-		ports.ui.lighting.said.connect(ports.ui.flash)
-		graphics.feature_notes = ports.ui.lighting.feature_notes
-	graphics.embed(settings.close)
-	settings.add_page(SettingsWindow.GRAPHICS, graphics)
-	input_page = InputSettingsPage.new()
-	input_page.bind(read_input_state, write_input_state, ports.ui.remember_settings)
-	settings.add_page(SettingsWindow.INPUT, input_page)
-	if ports.ui.sound != null:
-		var sound_page := SoundPage.new()
-		sound_page.bind(ports.ui.sound.settings, ports.ui.sound.catalogue())
-		settings.add_page(SettingsWindow.SOUND, sound_page)
-	var keys: KeysDialog = commands.keys_page()
-	keys.embed(settings.close)
-	settings.add_page(SettingsWindow.CLIENT, keys)
-	connection_page = ConnectionPage.new()
-	connection_page.bind(ports.session)
-	settings.add_page(SettingsWindow.CONNECTION, connection_page)
+	ports.ui.lighting.said.connect(ports.ui.flash)
 	commands.open_keys = func() -> void: open_settings(SettingsWindow.CLIENT)
-	settings.copy_reset_asked.connect(commands.open_copy_reset)
-	settings.tab_shown.connect(func(tab: String) -> void:
-		if tab == SettingsWindow.GRAPHICS:
-			graphics.open(ports.ui.renderer_choice())
-		elif tab == SettingsWindow.INPUT and input_page != null:
-			input_page.refresh()
-		elif tab == SettingsWindow.CONNECTION and connection_page != null:
-			connection_page.refresh()
-		elif tab == SettingsWindow.CLIENT:
-			commands.keys_page().open())
-	ports.ui.hud.add_overlay(settings)
-	DialogStack.join(settings, settings.close)
 	ports.ui.search.placeholder_text = "remote id, local:id or name"
 	ports.ui.search.custom_minimum_size.x = 230
 	ports.ui.search.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -511,8 +474,58 @@ func open_map_requests() -> void:
 		ports.ui.hud.add_child(map_requests)
 	map_requests.open()
 
+func ensure_settings() -> SettingsWindow:
+	if settings != null:
+		return settings
+	settings = SettingsWindow.new()
+	var menu: EdgeMenu = ports.ui.hud.menu
+	settings.registry = menu.registry
+	settings.words_of = menu.text_of
+	settings.region = ports.ui.hud.settings_region
+	if graphics == null:
+		graphics = GraphicsDialog.new()
+		graphics.said.connect(ports.ui.flash)
+		graphics.renderer_chosen.connect(func(choice: String) -> void:
+			ports.ui.set_renderer_choice(choice)
+			ports.ui.remember_settings())
+		graphics.shadows_chosen.connect(ports.ui.lighting.set_sun_shadows)
+		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
+		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
+		graphics.feature_notes = ports.ui.lighting.feature_notes
+	graphics.set_developer(menu.registry.developer)
+	graphics.embed(settings.close)
+	settings.add_page(SettingsWindow.GRAPHICS, graphics)
+	input_page = InputSettingsPage.new()
+	input_page.bind(read_input_state, write_input_state, ports.ui.remember_settings)
+	settings.add_page(SettingsWindow.INPUT, input_page)
+	if ports.ui.sound != null:
+		var sound_page := SoundPage.new()
+		sound_page.bind(ports.ui.sound.settings, ports.ui.sound.catalogue())
+		settings.add_page(SettingsWindow.SOUND, sound_page)
+	var keys: KeysDialog = commands.keys_page()
+	keys.embed(settings.close)
+	settings.add_page(SettingsWindow.CLIENT, keys)
+	connection_page = ConnectionPage.new()
+	connection_page.bind(ports.session)
+	settings.add_page(SettingsWindow.CONNECTION, connection_page)
+	settings.copy_reset_asked.connect(commands.open_copy_reset)
+	settings.tab_shown.connect(func(tab: String) -> void:
+		if tab == SettingsWindow.GRAPHICS:
+			graphics.open(ports.ui.renderer_choice())
+		elif tab == SettingsWindow.INPUT and input_page != null:
+			input_page.refresh()
+		elif tab == SettingsWindow.CONNECTION and connection_page != null:
+			connection_page.refresh()
+		elif tab == SettingsWindow.CLIENT:
+			commands.keys_page().open())
+	settings.visibility_changed.connect(func() -> void:
+		settings_visibility_changed.emit(settings != null and settings.is_visible_in_tree()))
+	ports.ui.hud.add_overlay(settings)
+	DialogStack.join(settings, settings.close)
+	return settings
+
 func open_settings(tab: String) -> void:
-	settings.open(tab)
+	ensure_settings().open(tab)
 
 func open_keymap() -> void:
 	if keymap == null:

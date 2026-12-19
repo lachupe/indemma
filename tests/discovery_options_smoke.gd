@@ -107,7 +107,7 @@ func explorer_checks() -> void:
 		"with Discovery mode off its options are greyed")
 	check(discovery.show_deathtraps() and discovery.exit_signs_early() and discovery.secrets_early()
 		and discovery.minimap_mode() == DiscoveryOptions.MINIMAP_EVERYTHING, "and every answer is the whole map's")
-	var window: SettingsWindow = app.main_menu.settings
+	var window: SettingsWindow = app.main_menu.ensure_settings()
 	window.open(SettingsWindow.GAMEPLAY)
 	await settle(1)
 	var deathtraps := window.controls.get(&"discovery.deathtraps") as CheckBox

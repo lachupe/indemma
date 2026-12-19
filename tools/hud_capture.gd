@@ -530,9 +530,8 @@ func take_windows() -> void:
 			loot.visible = true
 			await take_window("window-loot", loot)
 			loot.visible = false
-	# Keys and aliases where the menu's entry opens it (FIX.458: the Settings window's tab).
 	app.commands.open_dialog()
-	var keys_shown: Control = app.main_menu.settings if app.main_menu.settings.visible else app.commands.dialog
+	var keys_shown: Control = app.main_menu.settings if app.main_menu.settings != null and app.main_menu.settings.visible else app.commands.dialog
 	await take_window("window-keys", keys_shown)
 	keys_shown.hide()
 	var login := LoginDialog.new()
@@ -548,7 +547,7 @@ func take_windows() -> void:
 	log_off.show_elsewhere()
 	await take_window("window-log-off-elsewhere", log_off)
 	log_off.hide()
-	var settings: SettingsWindow = app.main_menu.settings
+	var settings: SettingsWindow = app.main_menu.ensure_settings()
 	settings.open()
 	await take_window("window-settings", settings)
 	# The Graphics and Keys tabs (FIX.458: the notes in plain words; no tab of one button).
@@ -605,7 +604,7 @@ func take_settings() -> void:
 	for line: String in ["#alias -core kk=kill $1;bash $1", "#var -core door=gate", "#bind -core F5=open $door",
 			"#action -core >hunger You are hungry.=eat bread", "#gag -core ^The sun rises", "#action -core >tells ^&1 tells you &2={#show comms $0}"]:
 		engine.run(line)
-	var settings: SettingsWindow = app.main_menu.settings
+	var settings: SettingsWindow = app.main_menu.ensure_settings()
 	for tab: String in SettingsWindow.TABS:
 		settings.open(tab)
 		await take_window("settings-%s" % tab.to_lower().replace(" ", "-"), settings)

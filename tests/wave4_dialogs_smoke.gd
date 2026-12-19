@@ -407,7 +407,7 @@ func check_text_dialogs_auto_open() -> void:
 	hud.add_child(dialogs)
 	await settle(2)
 
-	var reader := dialogs.global_reader
+	var reader := dialogs.ensure_global_reader()
 	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
 	readers.text_reader.on_viewed("Ancient Map", "+---+\n| X |\n+---+")
 	await settle(1)
@@ -463,7 +463,7 @@ func check_window_link() -> void:
 	for feature: Node in app.features:
 		if feature is TextDialogs:
 			dialogs = feature
-	var reader := dialogs.global_reader
+	var reader := dialogs.ensure_global_reader()
 	var state := app.readers.text_reader
 	link.sent.clear()
 	dialogs.open_news_section("help")
