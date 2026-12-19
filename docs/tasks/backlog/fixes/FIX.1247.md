@@ -25,6 +25,8 @@ Fact and owner: to look up (`tools/facts.py who storey`) when work starts; a row
 - 11593: the figure below the house above is seen.
 - A rule test: no piece of another storey intersects the shown storey's room volume, and the figure is never hidden by a storey above it.
 
+Capture rooms: 115506, 11593
+
 ## Validation
 
 The rule test; pictures at 115506 and 11593 after the bake.
