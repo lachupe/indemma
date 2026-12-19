@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/transcript_filter_smoke.gd"
 deep_check: "ctest in indemma-libs"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e"]
-stage: "fixing"
+stage: "gate"
 branch: "feat/681-679-677-mmapper-1219@9bb2206"
-stage_note: "libs @9bb2206 and MMapper feat/681-679-677-libs-1219 @873286ac ready; client box waits for FEAT.526"
+stage_note: "part 1 (libs 9bb2206, MMapper feat/681-679-677-libs-1219 @873286ac) to land; part 2, the client box, follows after FEAT.526 lands"
 assignment: {"session": "0de121d9-d16e-46da-8f0c-a10920a0c98e", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T18:23:51Z"}
 ---
 
