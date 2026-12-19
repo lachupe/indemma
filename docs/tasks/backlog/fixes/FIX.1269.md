@@ -11,8 +11,7 @@ topic_plan: "self"
 fast_check: "Focused GDScript log window layout/style smoke test"
 deep_check: "quick_gate.sh + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
+blocked_on: "user"
 ---
 
 # FIX.1269 — Unexpected white line in the log window
@@ -57,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/84acd5a16ca43c0d52222c41e66eb6a1.webp` (Mill Road (117615))
+
+## Question for the user
+
+- F11 hides the HUD so the request screenshot doesn't show the log window, and a live Godot 4.7.2 audit of ConsolePanel found no spurious white border/scrollbar/separator. Could you share a HUD-visible screenshot or describe where the white line sits (horizontal above the command input, horizontal split-scrollback divider, vertical left scrollbar, or a text line inside the log)?
