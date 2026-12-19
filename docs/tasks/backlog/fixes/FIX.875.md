@@ -1,13 +1,13 @@
 ---
 id: "FIX.875"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/875-input-guards-contract-1217"
+landed: "41c87e675114 2026-12-19"
+proven: "2a78a48a8da6 2026-12-19 test_input_guards.py"
 ---
 
 # FIX.875 — Input guards: plain sys.exit and SystemExit guards in bake/ join the contract (each in GUARDS or an allowlist with a reason, ratchet down)
