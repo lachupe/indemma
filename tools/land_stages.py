@@ -87,7 +87,10 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
             stage, note = ("live", f"Coordinator · blocked · {issue}") if issue else routes.destination(row)
         if not row.get("implementers"):
             note = f"Coordinator · identify builder with ticket_review.py attribute {row['id']} --session=ID · {note}"
-        if not before(row.get("stage", ""), stage):
+        current = row.get("stage", "")
+        if not before(current, stage) and current != stage:
+            return False
+        if previous == row["landed"] and current == "user":
             return False
         task_index.set_stage(root, row, stage, note=note)
     elif before(row.get("stage", ""), stage):

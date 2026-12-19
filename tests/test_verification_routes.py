@@ -297,3 +297,17 @@ class Verification(unittest.TestCase):
         self.assertEqual(self.get()["stage"], "live")
         self.assertEqual(self.get("FIX.2")["stage"], "shots")
         self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.2"])
+
+    def test_relanding_routed_visual_ticket_requeues_shots_and_never_moves_backwards(self):
+        self.plan({"visual": "door fits"}, extra="Capture rooms: 123")
+        self.land()
+        self.assertEqual(self.get()["stage"], "shots")
+        self.assertTrue(land_stages.stage_one(self.root, self.get(), "222222222222", "2026-12-19", "shots", "relanded"))
+        self.assertEqual(self.get()["stage"], "shots")
+        self.assertEqual(self.get()["landed"], "222222222222 2026-12-19")
+        task_index.set_stage(self.root, self.get(), "live")
+        self.assertFalse(land_stages.stage_one(self.root, self.get(), "333333333333", "2026-12-19", "shots", "relanded"))
+        self.assertEqual(self.get()["stage"], "live")
+        task_index.set_field(self.root, self.get(), "stage", "user")
+        self.assertFalse(land_stages.stage_one(self.root, self.get(), "444444444444", "2026-12-19", "shots", "relanded"))
+        self.assertEqual(self.get()["stage"], "user")
