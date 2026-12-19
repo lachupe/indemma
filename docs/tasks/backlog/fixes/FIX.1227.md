@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_status_store.py: concurrent appenders to one day file plus sync keep every line once with no conflict marker"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_status_store tests.test_status_wake"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1227 — Board store commits git conflict markers into event logs
