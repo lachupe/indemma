@@ -40,6 +40,12 @@ class StaleImportsTest(unittest.TestCase):
         self.assertEqual(stale_imports.stale(self.root), ["assets/b.jpg"])
         self.assertEqual(stale_imports.main(["--root=" + self.root, "--quiet"]), 1)
 
+    def test_a_name_with_a_space_is_read_whole(self) -> None:
+        self.asset("Town Hall _01a.fbx", "Town Hall _01a.fbx-5.scn", imported=True)
+        self.assertEqual(stale_imports.stale(self.root), [])
+        self.asset("Town Gate _01a.fbx", "Town Gate _01a.fbx-6.scn")
+        self.assertEqual(stale_imports.stale(self.root), ["assets/Town Gate _01a.fbx"])
+
     def test_asset_not_installed_is_not_stale(self) -> None:
         self.asset("c.glb", "c.glb-3.scn", source=False)
         self.assertEqual(stale_imports.stale(self.root), [])
