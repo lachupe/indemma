@@ -1,0 +1,20 @@
+{
+ "name": "hand-mapedit.1473-dum-khazdul-lower",
+ "who": "the user, 2026-12-18 (MAPEDIT.1473, Dum Khazdul 97310)",
+ "rooms": [
+  {
+   "room": "map:97310",
+   "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+   "fields": {
+    "elevation": 0.0
+   },
+   "evidence": "MAPEDIT.1473 (the user, 2026-12-18, at Dum Khazdul 97310: \"this room shall go LOWER to the ground of the lower section S W W W should be all one continuous section\"): Dum Khazdul 97310 lowered from its leftover elevation 1.5 (from MAPEDIT.569, superseded by FEAT.285 bm-halls-levels which lowered 48 and 97311 back to storey -1 level 0) to elevation 0.0 on storey -1 so it is level with 97311 to the west and continuous with 97309 (S), 50 (S W), and 97313 (S W W). Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  97309,
+  97311,
+  50
+ ]
+}

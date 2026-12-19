@@ -7252,7 +7252,7 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18; the size its position's evidence gives (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand"}
 		},
 		"mume:667641": {
-			"elevation": 1.5,
+			"elevation": 0.0,
 			"local": {"at": [25.0, -42.0, -1.0], "evidence": "MAPEDIT.176 (the user, 2026-10-31, at Top of a Spiral Staircase 48: \"this room and room below are connected by a staircase. move this room and all of the room adjoint to this i guess layer 1n\"; review round 1: \"Keep the slight slope going down as on the left screen. Just move the room north, as you did and then slowly drop the elevation going east, as before.\"): 48 and the spur joined to it (97311, 97310, 97309) moved one cell north and keep their storey -1 of the halls (the first apply raised them to storey 0, which took the slope away), so Top of a Spiral Staircase 48 stands where Base of a Spiral Staircase 18059 (23,-42,-1) is and the spur keeps its order east of 48 (97309 south of 97310). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [25.0, -43.0, -1.0]}
 		},
 		"mume:6678254": {
