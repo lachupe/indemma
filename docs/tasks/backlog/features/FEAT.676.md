@@ -11,7 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_kit_folders_forbid.py"
 deep_check: "props_smoke, containers_smoke, weapons_smoke, side_draw_smoke"
 implementers: ["agy-ea3b"]
-stage: "fixing"
+stage: "gate"
+branch: "feat/676-retire-ground-dressing-weapons-1219"
+assignment: {"session": "agy-ea3b", "machine": "archalpha", "started": "2026-12-19T22:00:07Z"}
 ---
 
 # FEAT.676 — Retire remaining Kenney and Quaternius models: runtime ground dressing, weapons fallbacks, dead NatureKit pruning, and replacement list
