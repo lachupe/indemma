@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2507086cdf07e540830a4d3802cb7f88"
 requested_at: "2026-12-17T21:26:44Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1427"
+verification: {"visual": "Roofs at 5704 match building style instead of generic normal house roofs"}
+topic_plan: "self"
+fast_check: "Focused roof-style rule smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # MAPEDIT.1462 — Roofs are still the same as normal houses use
