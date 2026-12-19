@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1498"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "3eb6fc153124396c2a37cb6886278332"
+requested_at: "2026-12-19T23:47:04Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1498 — this house E N is flickering. The timber horizontal line, like on the next house is overlapping with
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3911",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3911"
+  },
+  "created_at": "2026-12-19T23:47:04Z",
+  "description": "this house E N is flickering. The timber horizontal line, like on the next house is overlapping with something and flickers",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 245082,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 22.6,
+      "looking_down_degrees": 25.4,
+      "position": [
+        3047.89,
+        14.46,
+        -389.27
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "3eb6fc153124396c2a37cb6886278332",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          217,
+          -9
+        ],
+        "frame": "space:fornost-erain",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:fornost-erain",
+        "position": [
+          217,
+          -9,
+          0
+        ]
+      },
+      "key": "mume:7804456",
+      "map_id": "3911",
+      "mmapper_cell": [
+        217,
+        -9,
+        0
+      ],
+      "name": "Junction on the King's Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:47:10.506Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera looks north-northeast (heading 22.6°, north is up on the map), tilted down 25.4° with a 40° field of view. The camera sits far from room 3911's display position (camera x≈3048, z≈-389; room at x≈217, z≈0), so it is not standing in the room. The viewed room is 3911, "Junction on the King's Road", and the scene is a town plaza.
+
+**2. What is drawn:**
+- **Ground:** Large grey-tan cobblestone plaza filling the centre and foreground.
+- **Centre-right:** A two-storey pale stone building with a flat roof, a small chimney, and an arched pale door-window at its base. Lantern posts stand beside it (near the door, and at the right corner).
+- **Right:** A taller stone house with a yellow-brown tiled gable roof and a dark brown horizontal timber band under its upper windows. This is the "next house" the request mentions.
+- **Back-left:** Whitish plaster walls with a small brown wooden door, and a brown tiled roof.
+- **Left foreground:** A large brown tiled roof slope over grey stone wall.
+- **Lower right:** A semi-transparent red-tinted block with a window frame, overlapping the plaza and the building edge.
+- **Figure:** A small dark figure with a cyan ring (the selection/viewed marker) in the middle of the plaza.
+- **Props:** Lanterns on posts, a small box at upper right, and a wooden post with a lamp.
+
+**3. What looks wrong:**
+- **Red translucent block, lower right:** This is the most likely cause of the flicker. It overlaps the ground and building edge and is not a plausible solid building; it should be removed or set to match the surroundings.
+- **Timber band, right house (about x 1235–1515, y 200–240):** It runs into the corner of the stone block and may clip there. The request says it should not overlap the neighbour, so it needs its own clear placement.
+- **Also seen:** A raised grey ledge at lower right (around x 1125–1200, y 690–760) and a thin grey slab along the plaza edge near the left wall. The flicker itself cannot be confirmed from a still image.
+
+**4. Likely target:** Room 3911 (Junction on the King's Road), high confidence it is the viewed room. Medium-low confidence that the flicker comes from the red translucent overlay block in the lower right rather than the timber band. The request's "E N" house label is unclear, so I could not match it to a specific building.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1498.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

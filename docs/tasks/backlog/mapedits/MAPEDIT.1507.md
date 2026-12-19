@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1507"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "93f903a778d37124cacba7c62f90d17d"
+requested_at: "2026-12-19T23:51:14Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1507 — The worst city gate ever, i guess
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11602",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11602"
+  },
+  "created_at": "2026-12-19T23:51:14Z",
+  "description": "The worst city gate ever, i guess",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 106306,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 5.9,
+      "looking_down_degrees": 15.2,
+      "position": [
+        2971.17,
+        13.47,
+        2657.91
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "93f903a778d37124cacba7c62f90d17d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          212,
+          -198
+        ],
+        "frame": "space:tharbad",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:tharbad",
+        "position": [
+          212,
+          -198,
+          0
+        ]
+      },
+      "key": "mume:3763182",
+      "map_id": "11602",
+      "mmapper_cell": [
+        248,
+        -173,
+        0
+      ],
+      "name": "Outside the South Gate of Tharbad"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:51:16.603Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south of the gate, outside the city, and looks north (heading about 6°, so almost straight north with a slight turn east). It is raised and tilted down about 15°. The viewed room is 11602, "Outside the South Gate of Tharbad." The player's figure stands on the paved forecourt in front of the gate, facing it.
+
+**What is drawn:**
+- **Ground:** flat olive-green plane, with no road or texture variation except soft shadows.
+- **Forecourt (near, centre):** a rectangle of grey-brown paving stones, with pale kerb strips along its left and right edges and a low stone wall on each side.
+- **Gate (far side of forecourt, centre):** a stone-block gatehouse with a dark wooden door set in a recess. Above it sits a plain white plastered block that projects forward over the gate.
+- **City wall:** long, ivy-covered stone walls run left and right of the gate. The right wall is taller and longer and runs off-frame. The left wall ends at a rounded tower at the far left edge.
+- **Inside the walls (far):** white-plastered buildings with dark pitched roofs, a small timber-framed cottage at upper left, a blue water strip in a stone basin on the right, and a few more walls and rooftops behind.
+- **Sky:** pale blue band at the top.
+
+**What looks wrong against the request ("the worst city gate ever"):**
+- The request is a complaint without specifics, so no particular fault is named. The most visible oddity is the white plastered block sitting directly on top of the gate recess. It looks like an unrelated building piece rather than part of the wall.
+- The gate passage is narrow and tucked into a short wall stub, while the walls on each side continue far beyond it.
+
+**Also seen:**
+- The forecourt's kerbs are low and end abruptly at the outer edge.
+- A dark shadow blob lies on the ground in front of the player, away from any object.
+- The walls cast long shadows across the ground, and the left wall's shadow ends in an odd hard cut.
+
+**Which rooms:** Only room 11602 ("Outside the South Gate of Tharbad") is captured, and it is clearly the viewed room. The gate and forecourt are its most likely subject. Confidence is high for the room, moderate for the white block over the gate being the target of the complaint. The other buildings are unlabelled and I can't tie them to any listed room.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1507.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

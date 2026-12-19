@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1503"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "e73c57bc62228d3a91c1ec687ebd7860"
+requested_at: "2026-12-19T23:48:58Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1503 — wall south is gone
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3926",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3926"
+  },
+  "created_at": "2026-12-19T23:48:58Z",
+  "description": "wall south is gone",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 290844,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        3117.5,
+        21.39,
+        -395.9
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "e73c57bc62228d3a91c1ec687ebd7860",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          220.75,
+          -9
+        ],
+        "frame": "space:fornost-erain",
+        "size": [
+          0.5,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:fornost-erain",
+        "position": [
+          221,
+          -9,
+          0
+        ]
+      },
+      "key": "mume:13131583",
+      "map_id": "3926",
+      "mmapper_cell": [
+        221,
+        -9,
+        0
+      ],
+      "name": "The Crown of Arnor Inn"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:49:04.113Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks north (heading 0), tilted about 46° down, at height about 21 from a point above the room's south-east area. The viewed room is 3926, The Crown of Arnor Inn. Only that room is captured, so any other walls are unlabelled.
+
+**What is drawn:**
+- **Ground:** Grey-brown cobblestone covers the whole scene, both inside and outside the room.
+- **Walls:** Pale stone walls form the room. The west wall runs north-south down the left side. A north wall runs across the top with a recessed window or niche in its left part and a fireplace with a glowing hearth near its right. An internal divider runs north-south down the middle, and a lower stone wall segment continues along the centre-right. The east wall runs along the right side, with a barred window on it.
+- **Props:** Dark furniture stands along the west wall (a cabinet and a chest). A bench sits in the middle-south. A lit brazier or hearth sits near the bottom centre. A checkered board lies on the floor at the lower right. A figure, probably the player, stands in the centre-left, with a teal ring marking its position.
+- **Outside the room:** Dead trees, lamp posts and a few crates appear on the open ground north and west.
+
+**What looks wrong against the request ("wall south is gone"):**
+- **South wall, left half:** Across the bottom of the room, from the west wall to the centre divider (roughly the lower-left quarter of the picture), there is no wall. The floor runs straight to the picture edge. This matches the request.
+- **South wall, right half:** A faint, semi-transparent slab runs along the bottom right (under the east part of the room). It looks like a ghosted or partly rendered wall, not a solid one. This is ambiguous.
+- **Also seen:** The lower end of the centre divider stops abruptly at the bottom edge. The south-east corner post looks slightly detached from the east wall.
+
+**Likely target:** Room 3926 (The Crown of Arnor Inn, key mume:13131583). I am fairly confident (about 80%) the request concerns its south wall, since that is the only captured room and the south edge is missing or faded. I am less sure whether the missing part is the whole south wall or only the western section.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1503.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

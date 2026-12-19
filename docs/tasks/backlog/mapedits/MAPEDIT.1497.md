@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1497"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "f435b94a3827e040538e432b6ad90457"
+requested_at: "2026-12-19T23:45:47Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1497 — northern wall is gone
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "119654",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "119654"
+  },
+  "created_at": "2026-12-19T23:45:47Z",
+  "description": "northern wall is gone",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 217088,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 7.5,
+      "looking_down_degrees": 40.3,
+      "position": [
+        3084.81,
+        21.44,
+        -346.27
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "f435b94a3827e040538e432b6ad90457",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          219,
+          -11.75
+        ],
+        "frame": "space:fornost-erain",
+        "size": [
+          1,
+          0.5
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:fornost-erain",
+        "position": [
+          219,
+          -12,
+          0
+        ]
+      },
+      "key": "mume:13708690",
+      "map_id": "119654",
+      "mmapper_cell": [
+        219,
+        -12,
+        0
+      ],
+      "name": "Arvedui's Memoir Chamber"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:45:53.250Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks roughly north (heading 7.5°, slightly east of north) from a high angle, tilted about 40° down. The viewed room is Arvedui's Memoir Chamber (map id 119654), which sits near the centre of the picture. The player figure stands inside it near its north edge. The camera position (3084, 21, -346) does not match the room's display position (219, -12, 0), so the two may use different frames.
+
+**What is drawn:**
+- **Viewed room:** Wooden plank floor in the lower centre. Pale stone-block walls form its south and east sides. Its north side is a translucent, ghosted wall running across the centre, from about x 540 to 1160, with stone pillars at both ends.
+- **North, beyond the room:** Cobblestone street. A yellow-lit sign or paper stands on a small lectern-like stand (about x 808, y 330). Brown domed objects (baskets or barrels) sit at the far left and near the right pillar. A dark bench lies near the left pillar.
+- **Northeast and northwest:** A wooden-floored yard with a low grey border at the top left. A stone building with a window at the top right.
+- **West:** A room with stone walls, a brown wooden door, and cobblestone floor.
+- **East:** A room with wooden floor, a brown door, and a wall lamp.
+- **Player:** A small dark figure with a cyan ring at the centre of the room.
+
+**What looks wrong against the request ("northern wall is gone"):**
+- The north wall of 119654 is still drawn, but as a semi-transparent ghost rather than absent. Its stones look faded.
+- The pillars at both ends of the north wall are still standing.
+- Dark cracked patches on the east end of the north wall look like damage.
+
+**Also seen:**
+- Ghosted wall overlaps the south-side floor edge, making the room boundary unclear.
+- Possible overlapping wall pieces near the east corner.
+
+**Likely target:** Arvedui's Memoir Chamber, 119654 (viewed and current room). Confidence is fairly high, since it is the only captured room and it is the viewed room. The exact wall piece is a guess: the translucent north wall.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1497.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

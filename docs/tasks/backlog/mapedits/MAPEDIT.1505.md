@@ -1,0 +1,137 @@
+---
+id: "MAPEDIT.1505"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "b08697bf6591c1bc58423286ee6c40e1"
+requested_at: "2026-12-19T23:50:41Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11603",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11603"
+  },
+  "created_at": "2026-12-19T23:50:41Z",
+  "description": "Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the city look stupid",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 213250,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 347.3,
+      "looking_down_degrees": 34.7,
+      "position": [
+        3560.84,
+        32.71,
+        2263.18
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "b08697bf6591c1bc58423286ee6c40e1",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          248,
+          -174
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          248,
+          -174,
+          0.91287362575531
+        ]
+      },
+      "key": "mume:15428556",
+      "map_id": "11603",
+      "mmapper_cell": [
+        248,
+        -174,
+        0
+      ],
+      "name": "The North-South Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-19T23:50:47.377Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View**
+
+The camera is high and tilted down about 35 degrees, heading roughly north (347.3, so north is up on the picture). It looks over a walled fortress toward the north, with the viewed room, "The North-South Road" (map id 11603), in the open grass courtyard near the bottom centre. The player's figure stands on that grass at about the middle of the picture. The camera position in the context does not match the room's display position, so the room match rests on `viewed_room`.
+
+**What is drawn**
+
+- **Ground:** green grass with sparse tufts in the courtyard. Sandy and brown earth on the left shore. Darker grey-green water fills the far left and far right.
+- **West side (left of view):** a tall grey stone wall with crenellations runs from the foreground toward the back-left, with a round tower at its far end.
+- **South side (bottom, near camera):** a lower grey wall with merlons, with a stepped stair block at its lower left (about x 600–680, y 740–800). A translucent, ghost-like grey slab overlaps the wall between roughly x 580–1100, y 580–720.
+- **East side (right of view):** a tall grey wall with a stepped walkway and merlons, running down to the south-east corner. A dirt road curves past its outside.
+- **North side (far, top):** the gatehouse with arched openings, a squared tower, and a round corner tower. A small blue-grey slab sits near the top centre (about x 875, y 240).
+- **Labels:** "Tharbad" is drawn on the left, over the water.
+
+**What looks wrong against the request**
+
+- **The W, S and E walls of 11603:** the grey crenellated walls on the left, bottom and right of the courtyard are the wall kit the request wants removed. They stand on the room's west, south and east sides, as the request says.
+- **Translucent slab on the south side:** the ghost-like grey slab across the south wall looks like a faded or doubled wall piece and should probably go with the others.
+
+**Also seen:** the stair block at the lower left of the south wall, the blue-grey slab near the north gate, and a small red marker on the grass to the right of the courtyard (about x 1200, y 510). I cannot tell whether that marker is a prop or an exit arrow.
+
+**Likely target**
+
+- **Room 11603, "The North-South Road":** high confidence (about 80%). It is the viewed and current room, and the walls around the courtyard match the W, S and E sides the request names.
+- **Wall pieces:** the W, S and E walls are the likely target; the north gatehouse is probably not part of the request (medium confidence).
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1505.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
