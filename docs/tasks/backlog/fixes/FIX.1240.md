@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused dome/vault ceiling mesh & UV smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 4 parallel Stabilize batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1240-dome-bar-and-uv-1219@36bd3100170cdba0982ee506670d59937f3185c6"
+stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T05:31:30Z"}
 ---
 
 # FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)
