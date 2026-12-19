@@ -14,13 +14,10 @@ var cast_shortest: String = ""
 var commands: Array[Dictionary] = []
 var spells: Array[Dictionary] = []
 
-static var _shipped: InfoCommands = null
-
 static func shipped() -> InfoCommands:
-	if _shipped == null:
-		_shipped = InfoCommands.new()
-		_shipped.load_file(PATH)
-	return _shipped
+	var made := InfoCommands.new()
+	made.load_file(PATH)
+	return made
 
 func load_file(path: String) -> bool:
 	var parsed: Dictionary = TypedRead.dict_of(JsonFile.read(path))

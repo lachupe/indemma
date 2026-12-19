@@ -370,6 +370,7 @@ func place_at_default(default_rect: Rect2, bounds: Rect2) -> void:
 	_default_origin = default_rect.position
 	_last_bounds = bounds
 	WindowPlace.apply_class(self, default_rect.size)
+	WindowPlace.fit_content(self, default_rect.size.y)
 	size = default_rect.size
 	if _dragging:
 		return

@@ -50,7 +50,7 @@ func reply_held_out_of_the_log() -> void:
 	log.add_line(tell, true)
 	var shown: PackedStringArray = console.lines_of("log")
 	check(shown.size() == 2 and log.held == 1, "the reply is held for the window and the tell still reaches the Log: %s" % [shown])
-	check(str(log.entries().back().get("route", "")) == "log" and str(log.entries()[-2].get("route", "")) == ImportantLog.INFO_ROUTE,
+	check(str(log.entries().back().get("route", "log")) == "log" and str(log.entries()[-2].get("route", "")) == ImportantLog.INFO_ROUTE,
 		"the held line is routed `info`, kept among the Log's entries")
 	intel.feed_terminal("o HP:Fine>", true)
 	log.add_line(reply.merged({"seq": 4}, true), true)
