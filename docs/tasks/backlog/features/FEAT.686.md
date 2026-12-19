@@ -12,39 +12,42 @@ verification: {}
 # FEAT.686 — Request pictures show the whole screen, HUD included
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-20 (below): HUD in report pictures; chose "whole screen".
+Outcome: the picture with a #createticket / mrequest is the root viewport's last drawn frame, read when the command is
+typed and before the picture question is drawn: HUD windows, chat and log text included. The question and the menu say
+so. Ask / Always / Never, the 1920 px cap and the WebP encoding stay.
+Depends on: none
+Constraints: ADR 0438 (new, replaces FEAT.363's 3D-view-only picture); ADR 0250 (requests carry no engine errors).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (a client picture, no geometry fact).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the game, #createticket with Attach picture: the uploaded picture shows the HUD windows, chat and log as on screen,
+  and not the picture question.
+- The question reads "Add a picture of your screen to the request?" and names windows, chat and log text.
+- Ask / Always / Never behave as before (request_picture_smoke, finds_share_smoke).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/request_picture_smoke.gd (the grab reads the HUD's own viewport picture; taken before the question is put),
+  tests/finds_share_smoke.gd, tests/menu_smoke.gd (the renamed Always entry): all green on the edit machine.
+- Live follow-up: one #createticket on a drawn screen to see the HUD in the picture (headless draws nothing).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- ADR 0438 records the user's choice (whole screen). Standing summary: "Player requests and their pictures".
+- GpuReadback.screen() reads anew each time: GpuReadback.image() caches on the texture, which would give a later request
+  an earlier screen.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20
+Commit: feat/686-hud-pictures-1220
+Implemented: root viewport grab, dialog and menu wording, docs/mapedit-requests.md, smoke turned to HUD-present.
+Validation: three smokes green; quick gate and handover check at hand-over.
+Next action: land.
+Blockers / unverified: the picture on a real drawn screen is not seen yet (live follow-up).
 
 ## The user, 2026-12-20
 - "Can we enable HUD for screenshots? Quite some bug reports will be about HUD." (FIX.1269's report picture had no log window in it.)

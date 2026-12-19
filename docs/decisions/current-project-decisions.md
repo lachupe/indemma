@@ -367,6 +367,14 @@ The client uses powwow-style command syntax. Rules are lines in configuration fi
 line engine handles log rules, gags and highlights. See [session and protocol](../current/session-and-protocol.md)
 and [player configuration](../current/player-guide.md).
 
+## Player requests and their pictures
+
+ADRs: [0250](../adr/0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md), [0438](../adr/0438-request-pictures-show-the-whole-screen-hud-and-text-included.md).
+
+A picture that goes with a player request (#createticket, mrequest) is the whole screen as the player saw it when
+typing the command, HUD windows, chat and log text included; the picture question says so and Ask / Always / Never
+stay the player's choice (FEAT.686, replacing FEAT.363's 3D-view-only picture).
+
 ## Repositories and where files live
 
 Follow the [repository and storage guide](../manual/store-and-machine.md#where-a-file-goes).

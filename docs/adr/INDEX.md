@@ -366,6 +366,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0347 — Heard rescue calls and Save's pick are quick action buttons](0347-heard-rescue-calls-and-save-s-pick-are-quick-action-buttons.md) · accepted · hud, input, ui
 - [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted, revised in part by 0342 · hud, palette, theme, settings, guide
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
+- [0438 — Request pictures show the whole screen, HUD and text included](0438-request-pictures-show-the-whole-screen-hud-and-text-included.md) · accepted · privacy, ui, requests
 - [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
 - [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
 - [0226 — Tooltips in play name things; they never explain](0226-tooltips-name-never-explain.md) · accepted; amended 2026-12-03 (game-information hovers explain) · ui, hud
@@ -534,7 +535,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210, 0425
-- **privacy**: 0250, 0296
+- **privacy**: 0250, 0296, 0438
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0409, 0411, 0412, 0418, 0421, 0436, 0437
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
@@ -547,6 +548,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **render**: 0242, 0243, 0269, 0271, 0292, 0298, 0413, 0420
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
 - **repositories**: 0096, 0141, 0188
+- **requests**: 0438
 - **review**: 0437
 - **revised in part by 0404 ·**: 0316
 - **roads**: 0076, 0385
@@ -584,7 +586,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433
 - **trees**: 0315, 0432
 - **tripo**: 0112
-- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393, 0430, 0435
+- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393, 0430, 0435, 0438
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0025

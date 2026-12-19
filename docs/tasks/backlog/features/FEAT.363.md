@@ -45,11 +45,11 @@ The user, 2026-11-27: map requests (`mrequest`) should carry a screenshot of wha
 
 ## Design (laptop coordinator, for the user's OK at review)
 
-- Client (src/runtime/features/edit/mapedit_request.gd, finds_share.gd): on `mrequest TEXT`, a small popup: "Add a picture of this view to the request?" [Yes] [No] [Always] [Never] (the choice remembered in settings; Always/Never changeable in Settings > Data and logs). On Yes: grab the 3D view only (no HUD windows, no chat/log text: privacy), at the moment the command was typed (before the popup is drawn), scale to at most 1920 px wide, encode WebP lossy q~80 (Image.save_webp_to_buffer), target <= 300 KB, hard cap 1 MB (lower the quality, then the size, until it fits).
+- Client (src/runtime/features/edit/mapedit_request.gd, finds_share.gd): on `mrequest TEXT`, a small popup: "Add a picture of this view to the request?" [Yes] [No] [Always] [Never] (the choice remembered in settings; Always/Never changeable in Settings > Data and logs). On Yes: grab the whole screen as shown, HUD windows, chat and log text included (FEAT.686, ADR 0438, 2026-12-20; this replaced "the 3D view only (no HUD windows, no chat/log text: privacy)"), at the moment the command was typed (before the popup is drawn), scale to at most 1920 px wide, encode WebP lossy q~80 (Image.save_webp_to_buffer), target <= 300 KB, hard cap 1 MB (lower the quality, then the size, until it fits).
 - The outbox keeps the picture with its request until the upload succeeds (same as text).
 - Worker (services/requests-worker): an R2 bucket for pictures; POST /v1/picture (or a picture part on the record) with the record id; MAX_BODY raised to ~1.1 MB for that route only; the existing per-install and daily limits stay; a picture is deleted with its record (done/reject).
 - Intake (tools/finds.py pull/accept): downloads the picture beside the ticket into storage on arch (not git, e.g. storage/request-shots/MAPEDIT.N.webp) and writes its path into the ticket's captured context; verify_tickets shows it to the picture verifier as "the user's view" next to the after pictures.
-- Tests: client smoke (popup choices, size cap, no HUD in the grab), worker unit tests (size limit, delete with record), finds.py fake-Worker test.
+- Tests: client smoke (popup choices, size cap, the HUD in the grab (FEAT.686; was: no HUD in the grab)), worker unit tests (size limit, delete with record), finds.py fake-Worker test.
 
 ## Numbers (2026-11-27)
 
