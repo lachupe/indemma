@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Ladder at A Creaking Bridge (8537) does not sink into rock and figure lands on solid footing when coming up"}
+topic_plan: "self"
+fast_check: "Focused ladder/arrival-spot footing smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up
