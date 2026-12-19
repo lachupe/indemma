@@ -111,17 +111,16 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 		occ._overflow[rows[index]] = RoomOccupants.row_of(index, rows.size())
 
 static func fit_pitch(occ: RoomOccupants, count: int) -> void:
-	if count == occ._pitch_for:
+	if not occ.claim_pitch_count(count):
 		return
-	occ._pitch_for = count
 	var pitch: float = 1.0
 	var size: float = 1.0
 	while true:
-		if not is_equal_approx(pitch, occ.crowd_pitch) or not is_equal_approx(size, occ.crowd_scale) or occ._spots.is_empty():
+		if not is_equal_approx(pitch, occ.crowd_pitch) or not is_equal_approx(size, occ.crowd_scale) or occ.spot_count() == 0:
 			occ.crowd_pitch = pitch
 			occ.crowd_scale = size
 			take_spots(occ)
-		if occ._spots.size() + occ._spare.size() >= count:
+		if occ.total_spot_count() >= count:
 			return
 		if pitch > RoomOccupants.TIGHTEST + 0.0001:
 			pitch = maxf(RoomOccupants.TIGHTEST, pitch - RoomOccupants.TIGHTEN_STEP)
