@@ -116,7 +116,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Capture everything MUME sends",
 	"Settings › Profiles & Data › Open session logs",
 	"Settings › Profiles & Data › Picture with map requests › Ask each time",
-	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the view",
+	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the screen",
 	"Settings › Profiles & Data › Picture with map requests › Never add a picture",
 	"Settings › Profiles & Data › Data collection program…",
 	"Settings › Profiles & Data › How map requests work…",
