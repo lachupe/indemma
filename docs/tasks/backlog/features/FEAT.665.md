@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_agent_skills.py tests/test_knowledge_push.py"
 deep_check: "none (tools and docs only, no bake)"
 implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "gate"
+stage: "baking"
 branch: "feat/skill-folders-1218"
-assignment: {"session": "463dedd3-6e37-4dea-8700-09130f7a0ea1", "machine": "archalpha", "started": "2026-12-19T11:53:39Z"}
+stage_note: "package nobake1219zh-665"
 ---
 
 # FEAT.665 — Skills in folders by group, a knowledge push tool and knowledge skills
