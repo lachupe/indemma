@@ -233,7 +233,7 @@ unset GODOT_SLOT_KEY
 peaks_record="$dir/peaks.json"
 charge_gb="$godot_gb"
 if [[ "$godot_gb" != 0 ]] && (( ! exclusive )) && command -v python3 > /dev/null 2>&1; then
-  charge_gb="$(python3 -I "$(dirname "$0")/lib/slot_charge.py" charge "$peaks_record" "$what" "$godot_gb" 2>/dev/null)"
+  charge_gb="$(python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" charge "$peaks_record" "$what" "$godot_gb" 2>/dev/null)"
   [[ "$charge_gb" =~ ^[0-9]+(\.[0-9]+)?$ ]] || charge_gb="$godot_gb"
 fi
 # PERF.51 slot rule B: the most memory the command held, in KB, into this file (tools/lib/peak_rss.py); record() writes it.
@@ -410,13 +410,13 @@ stop_hangs() {
 held=() why="" hot_from=-1 hot_said=0 granted=-
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 admit_charges() {
-  local charges=("$dir"/charge.*)
-  if [[ -z "$budget_gb" ]] || (( exclusive || ! $# )); then
+  local charges=("$dir"/charge.*) promises=("$dir"/pool.*)
+  if [[ -z "$budget_gb" ]] || (( exclusive )) || { (( ! $# )) && [[ ! -e "${promises[0]}" ]]; }; then
     [[ -e "${charges[0]}" ]] || return 0
-    python3 -I "$(dirname "$0")/lib/slot_charge.py" sweep "$dir"
+    python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" sweep "$dir"
     return
   fi
-  python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "$@"
+  python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "$@"
 }
 attempt() {
   local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=()
@@ -474,7 +474,7 @@ attempt() {
     granted=$now
     echo "$now" > "$dir/last-start"
     if (( ! exclusive )); then
-      for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/charge.$i"; done
+      for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/.charge.$i.$$" && mv -f "$dir/.charge.$i.$$" "$dir/charge.$i"; done
     fi
   elif (( ! exclusive || ! inside )); then
     release
@@ -488,7 +488,7 @@ record() {
   { read -r peak_kb < "$peak_file"; } 2>/dev/null; rm -f "$peak_file"
   [[ "$peak_kb" =~ ^[0-9]+$ ]] && peak_mb=$(( (peak_kb + 512) / 1024 ))
   [[ "$code" == 0 && "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
-    && python3 -I "$(dirname "$0")/lib/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" 2>/dev/null
+    && python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" 2>/dev/null
   printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s granted=%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
     "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$granted" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
