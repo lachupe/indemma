@@ -32,22 +32,52 @@ class Moment:
 	var off: PackedStringArray = []
 	var layer_on: bool = true
 
-	func key(bed: String) -> String:
-		return "|".join([bed, str(daylight >= BedStingers.DUSK), str(BedStingers.wet(sky)), season, str(layer_on), ",".join(off)])
-
 var catalogue: SoundCatalogue
-var held_key: String = ""
 var held: Array[Stinger] = []
+var held_bed: String = ""
+var held_day: bool = true
+var held_wet: bool = false
+var held_season: String = ""
+var held_valid: bool = false
+var layer_on: bool = true
+var off: PackedStringArray = []
 
 func _init(sounds: SoundCatalogue) -> void:
 	catalogue = sounds
 
-func at(bed: String, moment: Moment) -> Array[Stinger]:
-	var key: String = moment.key(bed)
-	if key != held_key:
-		held_key = key
-		held = BedStingers.of(catalogue, bed, moment)
+func read_settings(settings: SoundSettings) -> void:
+	var next_on: bool = settings.on(SoundSettings.STINGERS_ON) if settings != null else true
+	var next_off: PackedStringArray = settings.list(SoundSettings.STINGERS_OFF) if settings != null else PackedStringArray()
+	if next_on != layer_on or next_off != off:
+		layer_on = next_on
+		off = next_off
+		held_valid = false
+
+func for_sky(bed: String, daylight: float, sky: String = "", season: String = "") -> Array[Stinger]:
+	var is_day: bool = daylight >= DUSK
+	var is_wet: bool = wet(sky)
+	if held_valid and bed == held_bed and is_day == held_day and is_wet == held_wet and season == held_season:
+		return held
+	held_valid = true
+	held_bed = bed
+	held_day = is_day
+	held_wet = is_wet
+	held_season = season
+	var moment := Moment.new()
+	moment.daylight = daylight
+	moment.sky = sky
+	moment.season = season
+	moment.layer_on = layer_on
+	moment.off = off
+	held = BedStingers.of(catalogue, bed, moment)
 	return held
+
+func at(bed: String, moment: Moment) -> Array[Stinger]:
+	if layer_on != moment.layer_on or off != moment.off:
+		layer_on = moment.layer_on
+		off = moment.off
+		held_valid = false
+	return for_sky(bed, moment.daylight, moment.sky, moment.season)
 
 static func moment_of(daylight: float, sky: String = "", season: String = "", settings: SoundSettings = null) -> Moment:
 	var made := Moment.new()

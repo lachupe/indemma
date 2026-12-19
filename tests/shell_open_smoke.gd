@@ -29,6 +29,8 @@ func run() -> void:
 	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), 7.6 + WindowRoofs.LID_OVER), "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)
 	check(meshes[0].material_override == painted and meshes[1].material_override == null, "a closed shell has its own materials back")
+	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), WallFade.STOREY_UNCUT), "a closed shell resets cut_y")
+	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), -1.0e6), "a closed shell resets cut_below")
 	shell.free()
 	check_mountain_shell_bases()
 	print("PASS: an entered mountain is opened, lidless and see-through, and closed again")

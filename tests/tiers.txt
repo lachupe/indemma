@@ -776,3 +776,5 @@ dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
 dressing_field_variety_smoke fast
 side_rock_faces_smoke fast
+foot_ground_owned_smoke fast
+storey_rendering_smoke fast
