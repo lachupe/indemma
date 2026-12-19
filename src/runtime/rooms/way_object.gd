@@ -663,13 +663,6 @@ func cover_node() -> Node3D:
 			course_cover(node, cover, size, view)
 	return node
 
-func course_top() -> float:
-	var flanks: Array = (row["faces"][face] as Dictionary).get("flanks", []) if (row["faces"][face] as Dictionary).get("flanks") is Array else []
-	var top: float = 0.0
-	for value: Variant in flanks:
-		top = maxf(top, float(value))
-	return top if top > 0.0 else window_size().y
-
 func kit_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
 	var family: String = str(cover.get("family", ""))
 	if not WallKits.available(family):
@@ -818,31 +811,19 @@ static func clipped(polygon: Array, axis: int, side: int, limit: float) -> Array
 	return out
 
 func course_cover(node: Node3D, cover: Dictionary, size: Vector3, view: MapRoomView) -> void:
-	var mesh_name: String = str(cover.get("mesh", ""))
-	if view == null or not view.course_piece.is_valid() or mesh_name.is_empty():
+	var stones: Array = cover.get("stones", []) if cover.get("stones") is Array else []
+	if view == null or not view.course_stones.is_valid() or stones.is_empty():
 		return
-	var wide: float = maxf(float(cover.get("piece", size.x)), 0.1)
-	var laid: Dictionary = view.course_piece.call(mesh_name, wide)
-	if laid.is_empty():
+	var laid: Node3D = view.course_stones.call(stones)
+	if laid == null:
 		return
-	var mesh: Mesh = laid["mesh"]
-	var top: float = course_top()
-	var count: int = maxi(1, ceili(size.x / wide))
-	var each: float = size.x / count
-	var box: AABB = mesh.get_aabb()
-	var span: Vector2 = cover_span(row, face, float(laid["depth"]) * 0.5)
-	var depth: float = span.y - span.x
-	var own: Material = null if bool(laid["modelled"]) else MaterialLibrary.standard(Color.html(str(cover.get("colour", "808080"))), 1.0, MaterialLibrary.MATTE)
-	for i: int in count:
-		var piece := MeshInstance3D.new()
-		piece.name = "CoverPiece%d" % i
-		piece.mesh = mesh
-		piece.material_override = own
-		var stretch := Vector3(each / maxf(box.size.x, 0.01), top / maxf(box.size.y, 0.01), depth / maxf(box.size.z, 0.01))
-		piece.transform = Transform3D(Basis.from_scale(stretch), Vector3(-size.x * 0.5 + each * (i + 0.5), top * 0.5, (span.x + span.y) * 0.5)) \
-				* Transform3D(Basis(), -box.get_center())
-		node.add_child(piece)
-	node.add_child(collider(Vector3(size.x, top, depth), Vector3(0.0, top * 0.5, (span.x + span.y) * 0.5)))
+	laid.name = "CoverStones"
+	var box: AABB = laid.get_meta(&"box")
+	var span: Vector2 = cover_span(row, face, box.size.z * 0.5)
+	var press: float = (span.y - span.x) / maxf(box.size.z, 0.001)
+	laid.transform = Transform3D(Basis.from_scale(Vector3(1.0, 1.0, press)), Vector3(0.0, 0.0, (span.x + span.y) * 0.5 - box.get_center().z * press))
+	node.add_child(laid)
+	node.add_child(collider(Vector3(size.x, box.end.y, span.y - span.x), Vector3(0.0, box.end.y * 0.5, (span.x + span.y) * 0.5)))
 
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()

@@ -2558,13 +2558,14 @@
   },
   {
    "id": "face.cover",
-   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces as tall as the course beside the window (a dry-stone wall's blocks, a hedge's thicket), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
+   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's stones in their courses, each with its tint, a hedge's thicket; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:cover_of",
    "record": "data/world/ways.json.gz#sides (faces.*.cover, written with faces.*.wall by bake/ways/way_records.py:set_walls, which refuses a cover that is not the face's wall or a covered face without one; the edge step writes only faces.*.covered)",
    "readers": [
     "bake/ways/way_records.py:set_walls",
-    "src/runtime/rooms/way_object.gd"
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/world/side_draw.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -2590,13 +2591,23 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.1199: the edge step's cover from the kit's wear record (way_sides.cover_of(), cover.of \"wall\" stretched to the window) deleted; the side stage's cover_of() reads the face's stretch owner"
+    },
+    {
+     "pattern": "\\bcourse_piece\\b|\\bcourse_top\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1199: WayObject's own course cover (one piece of the course's mesh per column stretched to the course's height, a flat colour) deleted; the cover draws the bake's laid stones through SideDraw.course_stones()"
     }
    ],
    "guards": [
     "tests/test_face_cover.py",
     "tests/way_object_smoke.gd"
    ],
-   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it, in its own face's half of the doorway piece's depth and in neither room; check_kit_fronts(): the elven, dwarven, mannish, orcish, orcish_hewn and cave kits' covers lie within that half, stop before the other face's curtain and show the wall's front to the face's own room over at least 95 % of the opening, failing where the pack is missing; check_both_secret(): both faces' covers meet back to back on the side line, never overlapping; check_course_halves(): a dry-stone and a hedge cover lie in their own face's half of the course's drawn depth, one face covered and both, the two halves meeting on the side line; found, the leaf)",
+   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it, in its own face's half of the doorway piece's depth and in neither room; check_kit_fronts(): the elven, dwarven, mannish, orcish, orcish_hewn and cave kits' covers lie within that half, stop before the other face's curtain and show the wall's front to the face's own room over at least 95 % of the opening, failing where the pack is missing; check_both_secret(): both faces' covers meet back to back on the side line, never overlapping; check_covers(): a course cover draws its stones as the side tiles do (one instance a stone, its tint), spans the window to the course's height, and a course cover with no stones draws nothing; check_course_halves(): a dry-stone and a hedge cover lie in their own face's half of the course's drawn depth, one face covered and both, the two halves meeting on the side line; found, the leaf)",
    "ticket": "FIX.1199",
    "state": "settled"
   },
