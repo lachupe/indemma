@@ -1,12 +1,14 @@
 ---
 id: "FEAT.655"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "881bebc593 2026-12-18"
+stage: "live"
 ---
 
 # FEAT.655 — Whole world as baked chunks, side tiles first: posed in the bake per 64-unit tile with change detection, all in RAM, a ring handed to the renderer

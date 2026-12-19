@@ -1,12 +1,14 @@
 ---
 id: "FEAT.664"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "93254969d9 2026-12-18"
+stage: "live"
 ---
 
 # FEAT.664 — Rooms as baked chunks: every room's static parts made once (bake or Loading), kept in RAM, a ring handed to the renderer; nothing about rooms built on the main thread in play
