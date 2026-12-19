@@ -11,6 +11,10 @@ topic_plan: "self"
 fast_check: "Focused platform-tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
+stage: "gate"
+branch: "fix/1191-platform-trees-over-below-1219"
+stage_note: "quick_gate --landing PASS, fresh review PASS; queued for 22:00 bake"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T19:09:52Z"}
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
