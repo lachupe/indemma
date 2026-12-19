@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "land_stages mark advances package tickets to baking without setting landed, skills and fixer card match ledger and pickup fixing stage"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_records tests.test_land_package tests.test_agent_types tests.test_agent_skills"
+deep_check: "tools/quick_gate.sh --landing (tools/docs only, no bake)"
 ---
 
 # FIX.1283 — Ticket pipeline stages: move package tickets to baking in land_package.sh, update indemma-run-batch for ledger, and add fixing stage at pickup to fixer card and gate skill
