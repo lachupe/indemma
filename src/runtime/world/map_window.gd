@@ -292,10 +292,6 @@ func refresh(id: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var now_msec: int = Time.get_ticks_msec()
 	var walking: bool = id != current and reach_preload.walking(now_msec)
-	var stepped: bool = stepped_from(current, id)
-	var arrived: bool = id != current and not stepped
-	if stepped:
-		release_hold("a step")
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
@@ -385,7 +381,7 @@ func refresh(id: String) -> void:
 		warmer.arrive(pending.slice(0, ARRIVAL_ROOMS))
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
-	note_building(switched, holds_arrival(arrived, pending.size(), desired.size()))
+	note_building(switched)
 	budget.open(STEP_SPACES)
 	local_spaces.sync_spaces(wanted, not _spaces_at_once)
 	_spaces_at_once = false
@@ -563,7 +559,6 @@ func ladder_priority() -> int:
 	return PRIORITY_FILL
 
 func stream(delta: float) -> void:
-	follow_hold(Time.get_ticks_msec())
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
 	var nearby_count: int = pending.size() + local_spaces.spaces_waiting.size()
@@ -717,7 +712,6 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	QuitClock.mark("the window leaves the tree (its children, the cached frames' among them, have)")
-	arriving = false
 	barrier_preload.drain()
 	KitLoad.history().save()
 	KitLoad.settle(false)
@@ -730,8 +724,6 @@ func _exit_tree() -> void:
 	QuitClock.mark("the window's frame log written")
 
 func frame_mode(stepped: bool) -> FrameBudget.Mode:
-	if arriving:
-		return FrameBudget.Mode.HOLD
 	if stepped:
 		return FrameBudget.Mode.STEP
 	if _filling or horizon.building:
@@ -793,7 +785,7 @@ func can_predict() -> bool:
 	return not reach_preload.memory_short() and (not budget.pacing.online or budget.pacing.reason == "clear")
 
 func warm_ahead(until: int) -> void:
-	if not warmer.enabled or Time.get_ticks_usec() >= until:
+	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:
 		return
 	warmer.follow(catalogue, overlay)
 	warmer.scan(local_spaces.spaces_waiting, pending.slice(0, WARM_SCAN_PENDING), until)
@@ -1257,85 +1249,40 @@ signal building_place(place: String, rooms: int)
 signal place_built(place: String, rooms: int, milliseconds: int)
 signal room_dressed(id: String)
 const NOTICE_ROOMS: int = 30
-const HOLD_MOST_MSEC: int = 10000
-var _held_at: int = -1
-var hold_cut: String = ""
 var _building: String = ""
 var _building_rooms: int = 0
 var _building_started: int = 0
 var _pace_frames: int = 0
-var _pace_shown: int = 0
-var arriving: bool = false
 var _pace_used: int = 0
 var _pace_allowed: int = 0
 var _pace_short: int = 0
 var _pace_waiting_most: int = 0
 
-static func holds_arrival(arrived: bool, waiting: int, wanted: int) -> bool:
-	return arrived and waiting >= NOTICE_ROOMS and waiting * 2 > wanted
-
-static func hold_release(online: bool, reason: String, held_msec: int) -> String:
-	if online and reason == "combat":
-		return "a fight"
-	if online and reason == "enemy":
-		return "an enemy"
-	if held_msec >= HOLD_MOST_MSEC:
-		return "the time limit"
-	return ""
-
-func stepped_from(from: String, to: String) -> bool:
-	if from.is_empty() or from == to or catalogue == null or not catalogue.rooms.has(from):
-		return false
-	for direction: String in catalogue.exits_of(from):
-		if to in catalogue.known_targets(from, direction):
-			return true
+static func holds_arrival(_arrived: bool, _waiting: int, _wanted: int) -> bool:
 	return false
 
-func note_building(fresh: bool, hold: bool) -> void:
+func note_building(fresh: bool) -> void:
 	if catalogue == null:
 		return
 	var place: String = place_name(active_frame)
-	if hold or (fresh and pending.size() >= NOTICE_ROOMS and place != _building):
+	if (fresh or pending.size() * 2 > desired.size()) and pending.size() >= NOTICE_ROOMS and place != _building:
 		_building = place
 		_building_rooms = pending.size()
 		_building_started = Time.get_ticks_msec()
 		_pace_frames = 0
-		_pace_shown = 0
 		_pace_used = 0
 		_pace_allowed = 0
 		_pace_short = 0
 		_pace_waiting_most = 0
-		hold_cut = ""
-		if hold and not arriving:
-			arriving = true
-			_held_at = _building_started
-		print("Building %s: %d rooms%s" % [_building, _building_rooms,
-			", at the arrival budget, the view shown..." if arriving else ", over the next frames..."])
+		print("Building %s: %d rooms, over the next frames..." % [_building, _building_rooms])
 		building_place.emit(_building, _building_rooms)
-
-func frames_shown() -> int:
-	return _pace_shown
-
-func follow_hold(now_msec: int) -> void:
-	if arriving:
-		var why: String = hold_release(budget.pacing.online, budget.pacing.reason, now_msec - _held_at)
-		if not why.is_empty():
-			release_hold(why)
-
-func release_hold(why: String) -> void:
-	if not arriving:
-		return
-	arriving = false
-	hold_cut = why
-	print("The arrival budget for %s ended before it was built: %s, after %d ms." % [_building, why, Time.get_ticks_msec() - _held_at])
 
 func note_built() -> void:
 	if _building.is_empty():
 		return
 	var took: int = Time.get_ticks_msec() - _building_started
-	arriving = false
-	print("Built %s: %d rooms in %d ms over %d frames, %d of them past the arrival budget%s; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
-		% [_building, _building_rooms, took, _pace_frames, _pace_shown, " (the arrival budget ended by %s)" % hold_cut if not hold_cut.is_empty() else "", roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
+	print("Built %s: %d rooms in %d ms over %d frames; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
+		% [_building, _building_rooms, took, _pace_frames, roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
 	place_built.emit(_building, _building_rooms, took)
 	_building = ""
 
@@ -1347,8 +1294,6 @@ func note_pace(since: int, allowed: int) -> void:
 		return
 	var used: int = Time.get_ticks_usec() - since
 	_pace_frames += 1
-	if not arriving:
-		_pace_shown += 1
 	_pace_used += used
 	_pace_allowed += allowed
 	if used < allowed and not filled():
