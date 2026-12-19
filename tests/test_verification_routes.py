@@ -55,6 +55,23 @@ class Verification(unittest.TestCase):
         with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": who}):
             return ticket_review.apply(self.root, {i: self.get(i) for i in results}, results, "Codex")
 
+    def test_a_shared_plan_behind_a_linked_docs_folder_is_accepted(self):
+        records = self.root / ".records" / "docs" / "plan"
+        records.mkdir(parents=True)
+        self.topic.rename(records / "test.md")
+        self.topic.parent.rmdir()
+        self.topic.parent.symlink_to(Path("..") / ".records" / "docs" / "plan")
+        self.plan({"test": "the step runs once"})
+        self.assertIn("topic-1", routes.requirements(self.root, self.get(), (self.root / self.get()["path"]).read_text()))
+
+    def test_a_plan_outside_docs_is_refused(self):
+        outside = self.root / "plan.md"
+        outside.write_text(self.topic.read_text())
+        self.plan({"test": "the step runs once"})
+        task_index.set_field(self.root, self.get(), "topic_plan", str(Path("docs") / ".." / "plan.md"))
+        with self.assertRaises(ValueError):
+            routes.requirements(self.root, self.get(), (self.root / self.get()["path"]).read_text())
+
     def test_refinement_without_a_real_check_cannot_enter_work(self):
         path = self.plan({})
         with self.assertRaisesRegex(ValueError, "method"):

@@ -26,8 +26,9 @@ Fails (exit 1, every failed check named) unless:
      instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner;
  10. every ticket whose record names this branch (stage gate, package or baking) is named by a `Fixes:` or `Root:` trailer of
      one of its commits (FIX.1189, tools/land_stages.py untrailed): else the landing would leave it at its stage.
-Says, without failing: the other unlanded branches this one contains (they land together or not at all), and the checks
-that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh).
+Says, without failing: the other unlanded branches this one contains (they land together or not at all), the checks
+that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh), and the landing kind with its bake window
+(tools/landing_kind.py, FEAT.666).
 On success prints the coordinator handover: branch, SHA, gate line, reds
 shared with main, what is left.
 """
@@ -185,6 +186,16 @@ def check_facts(root: Path) -> str | None:
     return "; ".join(found) if found else None
 
 
+def landing_note(root: Path) -> str:
+    import datetime
+    import landing_kind  # noqa: PLC0415
+    branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
+    one = landing_kind.of_branch(root, git("rev-parse", "HEAD", root=root), branch)
+    alone = "; lands alone (R3)" if one["alone"] else ""
+    window = f"; bake window {landing_kind.window(datetime.datetime.now(datetime.timezone.utc))['label']}" if one["bake"] else ""
+    return f"LANDING: {one['label']}{alone}{window}"
+
+
 def check_trailers(root: Path) -> str | None:
     if not (root / "tools" / "land_stages.py").is_file():
         return None
@@ -228,6 +239,10 @@ def main() -> int:
         notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'data/world'}); waiting for the package's bake: {waiting}")
     if record.get("own_reds"):
         notes.append(f"the branch's own new test(s), red until the bake (main does not have them yet): {', '.join(record['own_reds'])}")
+    try:
+        notes.append(landing_note(root))
+    except Exception as error:
+        notes.append(f"LANDING: unknown ({error})")
     inside = contained(root)
     if inside:
         notes.append(f"CONTAINS {', '.join(inside)}: they land in the same package, or this branch not at all")

@@ -86,9 +86,10 @@ func _ready() -> void:
 		hud.system.set_badge("Comms", comms_feed.total_unread())
 
 	if intel_state != null:
-		intel_state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
-			if not intel_state.dismissed and _can_auto_open(skill_intel):
-				open_intel("track"))
+		intel_state.shown = func() -> bool: return skill_intel != null and skill_intel.visible
+		intel_state.reply_started.connect(func(tab: String) -> void:
+			if (skill_intel != null and skill_intel.wanted) or not _in_fight():
+				open_intel(tab))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			track_pill.show_hunting(active, info)
 			hud.queue_layout())
@@ -142,6 +143,9 @@ func ensure_comms_drawer() -> CommsDrawer:
 	if ctx != null and ctx.session.readers != null:
 		comms_drawer.bind(ctx.session.readers.comms_feed)
 	comms_drawer.send_command = _send
+	if ctx != null:
+		comms_drawer.run_command = ctx.commands.run
+		comms_drawer.channels_changed.connect(ctx.ui.remember_settings)
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.comms_drawer = comms_drawer
@@ -170,8 +174,7 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.skill_intel = skill_intel
-		hud.mount(skill_intel, Hud.Mount.OVERLAY, skill_intel.close)
-		skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
+		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
 		skill_intel.visibility_changed.connect(hud.queue_layout)
 		skill_intel.apply_saved_offset(hud.intel_offset, hud.intel_custom_pos)
 		skill_intel.window_moved.connect(func(offset: Vector2, custom: bool) -> void:
@@ -190,7 +193,7 @@ func is_comms_open() -> bool:
 	return comms_drawer != null and comms_drawer.visible
 
 func is_intel_open() -> bool:
-	return skill_intel != null and skill_intel.visible
+	return skill_intel != null and skill_intel.wanted
 
 func toggle_news() -> void:
 	if is_news_open():
@@ -224,6 +227,15 @@ func open_comms() -> void:
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
 
+func comms_command(args: String) -> String:
+	if args.strip_edges().is_empty():
+		toggle_comms()
+		return ""
+	var feed: CommsFeed = ensure_comms_drawer().feed
+	if feed == null:
+		return "no Communications feed"
+	return feed.show_command(args)
+
 func toggle_intel() -> void:
 	if is_intel_open():
 		skill_intel.close()
@@ -254,6 +266,9 @@ func _can_auto_open(window: Control) -> bool:
 		return false
 	var top: Control = DialogStack.top(get_tree())
 	return top == null or (window != null and top == window)
+
+func _in_fight() -> bool:
+	return ctx != null and ctx.session.gate != null and ctx.session.gate.in_fight_self()
 
 func _boards_hidden_in_transcript() -> bool:
 	if ctx == null or ctx.session.readers == null or ctx.session.readers.transcript == null:

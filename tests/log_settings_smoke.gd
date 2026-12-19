@@ -134,7 +134,7 @@ func gear_and_dialog() -> void:
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was
-	check(filter.shown == (not was) and app.settings.saved().get("transcript_descriptions") == (not was),
+	check(filter.shown == (not was) and app.settings.saved(Settings.CHARACTER).get("transcript_descriptions") == (not was),
 		"Room descriptions in the dialog sets the transcript's switch, kept in the settings")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
 	console.gear.pressed.emit()

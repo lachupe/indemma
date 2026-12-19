@@ -9,6 +9,7 @@ signal watch_line(watch: String, entry: Dictionary)
 const LIMIT: int = 1000
 const WATCH_STUB_UNTIL: String = "FEAT.525"
 const LOCAL_DEDUP_WINDOW: float = 2.0
+const INFO_ROUTE: String = "info"
 
 var version: int = 0
 var received: int = 0
@@ -17,6 +18,8 @@ var gagged: int = 0
 var _last_sequence: int = -1
 var watched: int = 0
 var noticed: Callable
+var held_for_info: Callable
+var held: int = 0
 var ignored_packages: int = 0
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.wall
@@ -105,6 +108,10 @@ func add_line(fields: Dictionary, live: bool = false) -> void:
 			entry["highlight"] = style
 			if int(style["level"]) >= 3 and noticed.is_valid():
 				noticed.call(str(style["line"]), style)
+	if str(entry.get("route", "log")) == "log" and not TypedRead.flag(entry, "local") and held_for_info.is_valid() \
+			and bool(held_for_info.call(entry)):
+		entry["route"] = INFO_ROUTE
+		held += 1
 	_entries.append(entry)
 	while _entries.size() > LIMIT:
 		_entries.pop_front()

@@ -122,6 +122,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Developer menu",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
+	"Settings › Log & Transcript › Boards and viewed texts in the transcript",
 	"Settings › Log & Transcript › Automatic commands in the Log",
 	"Minimap › View › High view",
 	"Minimap › View › Third person",
@@ -721,15 +722,22 @@ func transcript_checks(registry: MenuRegistry) -> void:
 	var entry: MenuRegistry.Entry = registry.find(&"view.transcript_descriptions")
 	check(entry != null and entry.kind == MenuRegistry.Kind.CHECK and not entry.is_ticked() and not filter.shown,
 		"Room descriptions in the transcript is a check, unticked as shipped")
-	check(app.settings.saved().get("transcript_descriptions") == false, "and the settings say so")
+	check(app.settings.saved(Settings.CHARACTER).get("transcript_descriptions") == false, "and the settings say so")
 	check(entry.key.is_empty(), "it has no command")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown, "choosing it shows the descriptions")
-	check(entry.is_ticked() and app.settings.saved().get("transcript_descriptions") == true, "ticked, and kept in the settings")
+	check(entry.is_ticked() and app.settings.saved(Settings.CHARACTER).get("transcript_descriptions") == true, "ticked, and kept in the settings")
 	app.settings.restore_one(&"transcript", {})
 	check(not filter.shown, "a settings file without the key leaves them out")
 	app.settings.restore_one(&"transcript", {"transcript_descriptions": true})
 	check(filter.shown, "one that says shown shows them")
 	app.settings.restore_one(&"transcript", {})
+	var boards: MenuRegistry.Entry = registry.find(&"view.transcript_boards")
+	check(boards != null and boards.kind == MenuRegistry.Kind.CHECK and not boards.is_ticked() and not filter.show_boards
+		and app.console.show_boards == false, "Boards and viewed texts in the transcript is a check, unticked as shipped (FEAT.491)")
+	check(registry.run(&"view.transcript_boards") and filter.show_boards and app.console.show_boards
+		and app.settings.saved(Settings.CHARACTER).get("transcript_boards") == true, "choosing it shows them, kept with the profile")
+	app.settings.restore_one(&"transcript", {})
+	check(not filter.show_boards and not app.console.show_boards, "a profile without the key leaves them out")
 
 func index_of(popup: PopupMenu, label: String) -> int:
 	for index: int in range(popup.item_count):

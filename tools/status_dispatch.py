@@ -102,7 +102,9 @@ def command(config: dict, root: Path, result: Path, text: str) -> tuple[list[str
     executable = config.get("executable") or shutil.which("codex")
     if not executable:
         raise ValueError("Codex CLI is unavailable; configure a command adapter or install it")
+    selected_model = config.get("model") or status_providers.COORDINATOR_MODELS["codex"]
     return [executable, "exec", "--sandbox", "danger-full-access", "-c", 'approval_policy="never"',
+            "-c", 'model_reasoning_effort="medium"', "--model", selected_model,
             "--cd", str(root), "--output-last-message", str(result), "-"], text
 
 
@@ -183,7 +185,8 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
                     state.update(state="waiting", provider="", summary="No selected coordinator provider has verified capacity.")
                     save(home / "state.json", state)
                     return {**state, "automatic_wake": True}
-                config = {**config, "adapter": selected, "model": status_providers.model(selected, capacity[selected])}
+                config = {**config, "adapter": selected,
+                          "model": status_providers.model(selected, capacity[selected], "coordinator")}
         run = uuid.uuid4().hex[:12]
         result, log = home / f"{run}.result", home / f"{run}.log"
         state.update(state="running", provider=config["adapter"], run=run, signals=inputs, started_at=status_store.stamp(), next_check=moment + 300)

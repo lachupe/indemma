@@ -619,15 +619,13 @@ func land_line(place: String, leg: String, id: String, engine_frame: int, ms: fl
 	var bake: Node = terrain.land_bake
 	var held: int = -1
 	var warm: int = -1
-	var draws: String = "live"
 	if bake != null:
 		warm = int(bake.warm_stage)
-		draws = "baked" if bake.drawing else "live"
 		if not bake.levels.is_empty():
 			held = (bake.levels[-1].held as Dictionary).size()
 	var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(get_root().get_viewport_rid())
-	print("LAND %s %s %s room=%s frame=%d ms=%.1f gpu_ms=%.1f land=%s ring0=%s warm=%d coarse_held=%d" % [label, place, leg,
-		id, engine_frame, ms, gpu, "shown" if terrain.visible else "hidden", draws, warm, held])
+	print("LAND %s %s %s room=%s frame=%d ms=%.1f gpu_ms=%.1f land=%s warm=%d coarse_held=%d" % [label, place, leg,
+		id, engine_frame, ms, gpu, "shown" if terrain.visible else "hidden", warm, held])
 
 ## One frame, timed; told where it was long.
 func frame(place: String, leg: String, id: String) -> void:
