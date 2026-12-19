@@ -209,18 +209,68 @@ static func _seed(f: Dictionary) -> int:
 	return roundi(float(f["plane"]) * 7.0 + float(f["lo"]) * 3.0)
 
 
+static func _hull_eaves(p: Dictionary, face: Vector3, lo: float, hi: float) -> bool:
+	var raw_points: Array = p.get("points", [])
+	var faces: Array = p.get("faces", [])
+	if raw_points.is_empty() or faces.is_empty():
+		return false
+	var pts: Array[Vector3] = []
+	for entry: Variant in raw_points:
+		pts.append(_v(entry))
+	var sloped: bool = false
+	for face_entry: Variant in faces:
+		var idx: Array = face_entry as Array
+		if idx.size() < 3:
+			continue
+		var a: Vector3 = pts[int(idx[0])]
+		var b: Vector3 = pts[int(idx[1])]
+		var c: Vector3 = pts[int(idx[2])]
+		var n: Vector3 = (b - a).cross(c - a)
+		if n.length_squared() < 1e-8:
+			continue
+		if n.y < 0.0:
+			n = -n
+		if n.y <= 0.1:
+			continue
+		var horiz := Vector3(n.x, 0.0, n.z)
+		if horiz.length() / n.y < 0.087:
+			continue
+		if horiz.normalized().dot(face) >= 0.9:
+			sloped = true
+			break
+	if not sloped:
+		return false
+	var along: Vector3 = _along(face)
+	var p_lo: float = INF
+	var p_hi: float = -INF
+	for pt: Vector3 in pts:
+		var proj: float = pt.dot(along)
+		p_lo = minf(p_lo, proj)
+		p_hi = maxf(p_hi, proj)
+	return p_hi > lo and p_lo < hi
+
+
 static func _eaved(house: Dictionary, f: Dictionary) -> bool:
 	var face: Vector3 = f["face"]
+	var lo: float = float(f["lo"])
+	var hi: float = float(f["hi"])
 	for entry: Variant in house["placements"] as Array:
 		var p: Dictionary = entry as Dictionary
-		if str(p.get("group", "")) != "lid" or absf(float(p["pitch"])) < 5.0 or str(p["shape"]) != "box":
+		if str(p.get("group", "")) != "lid":
+			continue
+		var shape: String = str(p["shape"])
+		if shape == "hull":
+			if _hull_eaves(p, face, lo, hi):
+				return true
+			continue
+		if absf(float(p["pitch"])) < 5.0 or shape != "box":
 			continue
 		if _normal(p).dot(face) < 0.9:
 			continue
 		var at: Vector3 = _v(p["origin"])
 		var reach: float = _v(p["size"]).x * 0.5
 		var along: float = at.dot(_along(face))
-		if along + reach > float(f["lo"]) and along - reach < float(f["hi"]):
+		if along + reach > lo and along - reach < hi:
 			return true
 	return false
 
