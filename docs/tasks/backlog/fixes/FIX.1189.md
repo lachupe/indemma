@@ -1,7 +1,7 @@
 ---
 id: "FIX.1189"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["c75224d1-dc25-47c7-b0c4-9944f29bac88"]
 landed: "f9ad1e03142c 2026-12-19"
 proven: "c5ccb6885bdd 2026-12-19 test_handover_check.py"
 proof_landing: "f9ad1e03142c 2026-12-19"
-stage: "live"
-branch: "claude/fix-1189-1170-landing-tools-edd37c"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1189"
+review: {"reviewer": "coordinator-14e05a7e4465", "model": "Gemini Helium (Medium)", "day": "2026-12-19", "scope": "1429b6f0576a06c8a9242a15d29a44edc527e151a6219949f49716bfd3b18c8a", "topic": {}, "checks": {"ticket-1": ["pass", "tools/handover_check.py:check_trailers reuses tools/land_stages.py:untrailed (exit 3 on find, 2 on unreadable records) and names missing tickets."], "ticket-2": ["pass", "tools/land.sh:375-383 refuses with exit 5 before merge/changelog/push across plain, --sha, and text-only landings (branch_base set at line 237)."], "ticket-3": ["pass", "tools/land_package.sh:229-236 drops untrailed branches before merge (plain and --resume), logs DROPPED, records in dropped, and continues."], "ticket-4": ["pass", "Fixes: or Root: satisfies the rule; FINAL status and stages outside (gate, package, baking) are skipped; docs/contracts/facts.json row landing.ticket_landed present."], "fast_check": ["pass", "Fresh read-only review ran tests.test_handover_check, tests.test_land_package (85 OK with test_godot_slot, 122.304s) and 3 untrailed tests in tests.test_landing (3 OK, 3.223s)."], "deep_check": ["pass", "Covered by the 3 scratch-repo tests in tests.test_landing (all OK) and test_land_package (stubs land_stages.py, disclosed in commit msg)."], "test": ["pass", "All untrailed tests in test_handover_check, test_land_package, and test_landing passed."], "regression": ["pass", "No blocking or should-fix findings; review notes in scratch/review-fix1189-fix1261.md. Single rule in tools/land_stages.py:untrailed."]}}
 ---
 
 # FIX.1189 — Hand-over and landing refuse a ticket branch without a Fixes or Root trailer
@@ -63,3 +61,14 @@ modules passed (new: three land.sh cases incl. --sha text-only, a hand-over case
 the rule stubbed).
 Next action: land (merged origin/main 32c4f26a24 (facts.py merge), facts check and gate PASSED on the test machine; handover_check ok; fresh review PASS WITH NITS, no blocker).
 Blockers / unverified: a real package run with an untrailed branch (package wiring tested with the rule stubbed).
+
+## Independent review 2026-12-19 · f9ad1e03142c 2026-12-19 · Gemini Helium (Medium) · coordinator-14e05a7e4465
+
+- ticket-1 pass · tools/handover_check.py:check_trailers reuses tools/land_stages.py:untrailed (exit 3 on find, 2 on unreadable records) and names missing tickets.
+- ticket-2 pass · tools/land.sh:375-383 refuses with exit 5 before merge/changelog/push across plain, --sha, and text-only landings (branch_base set at line 237).
+- ticket-3 pass · tools/land_package.sh:229-236 drops untrailed branches before merge (plain and --resume), logs DROPPED, records in dropped, and continues.
+- ticket-4 pass · Fixes: or Root: satisfies the rule; FINAL status and stages outside (gate, package, baking) are skipped; docs/contracts/facts.json row landing.ticket_landed present.
+- fast_check pass · Fresh read-only review ran tests.test_handover_check, tests.test_land_package (85 OK with test_godot_slot, 122.304s) and 3 untrailed tests in tests.test_landing (3 OK, 3.223s).
+- deep_check pass · Covered by the 3 scratch-repo tests in tests.test_landing (all OK) and test_land_package (stubs land_stages.py, disclosed in commit msg).
+- test pass · All untrailed tests in test_handover_check, test_land_package, and test_landing passed.
+- regression pass · No blocking or should-fix findings; review notes in scratch/review-fix1189-fix1261.md. Single rule in tools/land_stages.py:untrailed.
