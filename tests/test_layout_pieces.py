@@ -181,6 +181,24 @@ class PortalEdit(unittest.TestCase):
             layout.frames.children["court"] = ["nest"]
             self.assertIsNone(T.connected(made, {"court": self.space}))
 
+    def test_entered_space_emits_shell_placement_fields(self):
+        from bake.layout_py import map_layout as ml
+        from bake.layout_rooms import layout_emit
+        record = {"display": "miniature", "model": "res://tower.glb",
+                  "front_fit": {"at": (10.5, -4.5), "size": (2.0, 2.0), "facing": 180.0},
+                  "model_height": 24.0, "model_scale": 1.5, "model_shift": (4.0, -2.0)}
+        layout = mock.Mock()
+        with mock.patch.object(ml, "space", return_value=record), \
+                mock.patch.object(ml, "front_way", return_value={"room": "1", "to": "2", "dir": "north"}), \
+                mock.patch.object(layout_emit.space_schema, "number_of", return_value=7):
+            got = layout_emit.entered_space(layout, "space:tower")
+        self.assertEqual(got["fit"], [32.0, 32.0])
+        self.assertEqual(got["at"], [10.5, -4.5])
+        self.assertEqual(got["facing"], 180.0)
+        self.assertEqual(got["model_height"], 24.0)
+        self.assertEqual(got["model_scale"], 1.5)
+        self.assertEqual(got["model_shift"], [4.0, -2.0])
+
 
 class Runs(unittest.TestCase):
     def setUp(self):

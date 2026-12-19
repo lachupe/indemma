@@ -90,7 +90,34 @@ class StandIns(unittest.TestCase):
         self.assertEqual((list(weights), why), (["scree"], {"scree": sc.HAND_MOVED}))
         with unittest.mock.patch.object(sc, "faces_of", lambda w, e: [("1", {}, "north"), ("2", {}, "south")]):
             weights, why = sc.candidates(world, e, drop=3.0)
-        self.assertEqual((list(weights), why), (["cliff_face"], {"cliff_face": sc.HAND_BY}))      # with its step: the cliff itself
+        self.assertEqual((list(weights), why), (["cliff_face"], {"cliff_face": sc.HAND_BY}))
+
+    def test_every_hand_kind_fits_a_two_plate_band(self):
+        from bake.coarse_plan import plan_world as pw
+        band = sc.CELL - 2.0 * max(pw.PLATE_HALF.values())
+        for hand_kind, comp_kind in sh.HAND_KINDS.items():
+            tries = [comp_kind] + [k for k in sc.stand_ins(comp_kind) if k != comp_kind]
+            self.assertTrue(any(sc.fits(k, band, 0.0, False) for k in tries), (hand_kind, comp_kind, band))
+            self.assertTrue(any(sc.fits(k, band, 0.0, False) for k in sc.stand_ins(comp_kind)), (hand_kind, comp_kind, band))
+
+    def test_a_hand_rock_line_between_open_city_plates_seats_its_own_kind(self):
+        from bake.coarse_plan import plan_world as pw
+        rooms = {
+            "1618": {"x": 44, "y": -82, "z": 0, "terrain": "CITY", "floor": 0.0, "name": "Pier", "text": ""},
+            "1619": {"x": 43, "y": -82, "z": 0, "terrain": "CITY", "floor": 0.0, "name": "Rocky Crag", "text": ""},
+        }
+        world = pw.make_world(rooms)
+        world["hand_sides"] = {("1619", "east"): ("boulder_field", "havens-rocky-crag")}
+        edge = {
+            "key": "1618:west|1619:east", "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed",
+            "kit_a": {"built": False}, "kit_b": {"built": False},
+            "closure_a": {"kind": "rock"}, "closure_b": {"kind": "rock"},
+        }
+        rec = sc.compose(world, [edge])["sides"][edge["key"]]
+        self.assertEqual(rec.get("blocker"), "boulder_field")
+        self.assertEqual(rec.get("by"), sc.HAND_BY)
+        self.assertIsNone(rec.get("reason"))
+        self.assertIsNone(rec.get("moved"))
 
 
 class OverWall(unittest.TestCase):

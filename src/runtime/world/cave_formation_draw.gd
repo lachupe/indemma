@@ -118,8 +118,15 @@ static func ways_of(id: String, window: MapWindow) -> Array[Rect2]:
 		return out
 	var anchors: Dictionary = RoomAnchors.resolve(window.catalogue, window.overlay, id, vertical)
 	for direction: String in vertical:
-		if anchors.has("exit:" + direction) and not WayShape.arrow_only(anchors["exit:" + direction]):
-			out.append(WayShape.stairwell_rect(direction, anchors["exit:" + direction]).grow(WAY_MARGIN))
+		var anchor: Dictionary = anchors.get("exit:" + direction, {})
+		if anchor.is_empty():
+			continue
+		if WayShape.drawn_room_end(anchor):
+			out.append(WayShape.stairwell_rect(direction, anchor).grow(WAY_MARGIN))
+		elif direction == "down" and WayShape.has_down_opening(anchor):
+			var cut: Rect2 = RoomSpots.hole_rect(anchor)
+			if cut.has_area():
+				out.append(cut.grow(WAY_MARGIN))
 	return out
 
 static func assemble(rooms: Array, ways: Dictionary, shapes: Array, rock: Color) -> Array:

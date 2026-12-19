@@ -61,20 +61,22 @@ static func cave_terrain(terrain: String) -> bool:
 	return terrain in Vocab.terrain("enclosed") and not wet(terrain)
 const SHELL: String = "shell"
 const BUILDER: String = "builder"
+const BUILT_LOOKS: Array[String] = [MaterialRule.TIMBER, MaterialRule.CANVAS, MaterialRule.LEATHER]
 
 static func _has(key: String, text: String) -> bool:
 	return WordLists.rx(key).search(text) != null
 
 static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, kit: String,
-		family: String) -> Dictionary:
+		family: String, look: String = "") -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
+	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
 	if wet(terrain):
 		if not under_rock and not _has("masonry_rule.INDOOR_CAVE", name):
 			return built
-	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not _has("masonry_rule.INDOOR_CAVE", name)):
+	elif not cave_terrain(terrain) or (terrain == "INDOORS" and not has_walls and not _has("masonry_rule.INDOOR_CAVE", name)):
 		return built
 	var finish: String = ""
-	if kit.is_empty():
+	if not has_walls:
 		finish = "natural"
 	elif bool(answer.get("hewn", false)) or kit.begins_with("orcish") or family == "natural":
 		finish = "finished" if kit.begins_with("dwarven") else "rough"

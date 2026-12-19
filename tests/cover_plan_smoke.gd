@@ -286,16 +286,19 @@ func check_clear(src: CoverPlan.Source) -> void:
 	for c: Vector2i in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(3, 1)]:
 		var middle: Vector2 = CoverPlan.cell_middle(src, c)
 		var room: PiecePlacer.Clear = PiecePlacer.clear_of(RoomArea.plain(), middle)
-		var on_area: int = 0
-		for rows: Array in [CoverPlan.plan_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room]),
-				CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room])]:
-			for r: Array in rows:
-				var local := Vector3((r[1] as Vector2).x - middle.x, 0.0, (r[1] as Vector2).y - middle.y)
-				if not room.area.keeps_clear(local, 0.0):
-					on_area += 1
-					check(float(r[3]) <= ActiveArea.LOW + 1e-6, "%s %.2f tall on cell %s's active area or a way" % [r[0], r[3], c])
-		var free: int = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, []).size()
-		check(free == 0 or on_area < free, "the active area is thinned, not bald nor full (%d of %d)" % [on_area, free])
+		for r: Array in CoverPlan.plan_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room]):
+			var local := Vector3((r[1] as Vector2).x - middle.x, 0.0, (r[1] as Vector2).y - middle.y)
+			if not room.area.keeps_clear(local, 0.0):
+				check(float(r[3]) <= ActiveArea.LOW + 1e-6, "%s %.2f tall on cell %s's active area or a way" % [r[0], r[3], c])
+		var held: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room])
+		var free: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [])
+		check(held == free, "an open room's area and ways leave the land's grass of cell %s as it grows (%d of %d)" % [c, held.size(), free.size()])
+	var doors: Array[Vector3] = [Vector3(8.0, 0.0, 0.0)]
+	var middle_w: Vector2 = CoverPlan.cell_middle(src, Vector2i(0, 0))
+	var walled: PiecePlacer.Clear = PiecePlacer.clear_of(ActiveArea.inside(Rect2(-8.0, -8.0, 16.0, 16.0), doors), middle_w)
+	for r: Array in CoverPlan.plan_grass_cell(src, Vector2i(0, 0), CoverPlan.DETAIL["normal"], dial, [walled]):
+		var local := Vector3((r[1] as Vector2).x - middle_w.x, 0.0, (r[1] as Vector2).y - middle_w.y)
+		check(not walled.area.at_door(local), "no grass at a walled room's door: %s at %s" % [r[0], r[1]])
 
 func check_grass(noise: Image) -> void:
 	var dial: Dictionary = DistanceDial.numbers()

@@ -788,15 +788,10 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 			var layer: Dictionary = facts.get(drawn, {})
 			if layer.is_empty() or not bool(layer["shape"]):
 				continue
-			var fit: Vector2 = layer["fit"]
-			var wide: float = float(one["w"]) * fit.x
-			var high: float = float(one["h"]) * fit.y
-			if not low_tone(drawn).is_empty():
-				high = minf(wide, high)
-			basis = Basis(Vector3.UP, float(one["yaw"])) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
-			if bool(layer["own"]):
-				local.y -= float(layer["foot"]) * high
-			elif mesh_name in UNDERGROWTH:
+			var posed: Transform3D = piece_pose(mesh_name, drawn, float(one["w"]), float(one["h"]), float(one["yaw"]), local, layer)
+			basis = posed.basis
+			local = posed.origin
+			if not bool(layer["own"]) and mesh_name in UNDERGROWTH:
 				colour = lifted_colour(colour)
 		var closes: bool = bool(flags & SideChunks.CLOSES) and (mesh_name in SMALL or mesh_name in LEAFY)
 		var pose := Transform3D(basis, local)
@@ -857,6 +852,76 @@ static func pose_chunk(decoded: Dictionary, table: SidePieces, facts: Dictionary
 	for line: Dictionary in decoded["lines"] as Array:
 		lines[edge_names[int(line["edge"])]] = [line["sum"], int(line["count"]), line["z"], line["x"], float(line["lo"]), float(line["hi"])]
 	return {"layers": made, "banks": banks, "kits": kits, "lines": lines, "edges": game_edges}
+
+static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw: float, local: Vector3, layer: Dictionary) -> Transform3D:
+	var fit: Vector2 = layer["fit"]
+	var wide: float = w * fit.x
+	var high: float = h * fit.y
+	if not low_tone(drawn).is_empty():
+		high = minf(wide, high)
+	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
+	if bool(layer["own"]):
+		local.y -= float(layer["foot"]) * high
+	return Transform3D(basis, local)
+
+func course_stones(stones: Array) -> Node3D:
+	var poses: Dictionary = {}
+	var colours: Dictionary = {}
+	var box := AABB()
+	var first: bool = true
+	for stone: Variant in stones:
+		if not stone is Array or (stone as Array).size() < 9:
+			continue
+		var row: Array = stone
+		var mesh_name: String = str(row[0])
+		var drawn: String = drawn_of(mesh_name, int(row[1]))
+		learn(PackedStringArray([drawn]))
+		var layer: Dictionary = _facts.get(drawn, {})
+		if layer.is_empty() or not bool(layer["shape"]):
+			continue
+		var pose: Transform3D = piece_pose(mesh_name, drawn, float(row[5]), float(row[6]), float(row[7]),
+				Vector3(float(row[2]), float(row[3]), -float(row[4])), layer)
+		var mesh: Mesh = mesh_of(shape_of(drawn))
+		if mesh == null:
+			continue
+		var placed: AABB = pose * mesh.get_aabb()
+		box = placed if first else box.merge(placed)
+		first = false
+		if not poses.has(drawn):
+			poses[drawn] = []
+			colours[drawn] = []
+		(poses[drawn] as Array).append(pose)
+		(colours[drawn] as Array).append(Color.html(str(row[8])))
+	if poses.is_empty():
+		return null
+	var node := Node3D.new()
+	for drawn: String in poses:
+		var own: bool = bool((_facts[drawn] as Dictionary)["own"])
+		var mesh: Mesh = mesh_of(shape_of(drawn))
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.use_colors = not own
+		multi.mesh = mesh
+		multi.instance_count = (poses[drawn] as Array).size()
+		var placed: Array = poses[drawn]
+		var tints: Array = colours[drawn]
+		var reach := AABB()
+		for i: int in multi.instance_count:
+			multi.set_instance_transform(i, placed[i] as Transform3D)
+			reach = (placed[i] as Transform3D) * mesh.get_aabb() if i == 0 else reach.merge((placed[i] as Transform3D) * mesh.get_aabb())
+			if not own:
+				multi.set_instance_color(i, tints[i] as Color)
+		var layer := MultiMeshInstance3D.new()
+		layer.name = "Side_" + drawn.replace(VARIANT, "_v")
+		layer.multimesh = multi
+		var look: Material = layer_material(drawn, mesh, own, false)
+		if look != null:
+			layer.material_override = look
+		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		layer.custom_aabb = reach
+		node.add_child(layer)
+	node.set_meta(&"box", box)
+	return node
 
 static func layer_of(key: String, list: Array, colours: Array, customs: Array, edges: PackedInt32Array, fact: Dictionary) -> Dictionary:
 	var mesh_name: String = base_of(key)
@@ -940,14 +1005,6 @@ func canopy_material(shape: Mesh) -> Material:
 
 func mesh_of(mesh_name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, mesh_name, piece_mesh.bind(mesh_name))
-
-func course_piece(mesh_name: String, wide: float) -> Dictionary:
-	var mesh: Mesh = mesh_of(mesh_name)
-	if mesh == null:
-		return {}
-	var base: String = base_of(mesh_name)
-	var fit: Vector2 = fit_of(base, mesh)
-	return {"mesh": mesh, "depth": mesh.get_aabb().size.z * deep_of(base, mesh_name, wide * fit.x, fit.x), "modelled": modelled(mesh_name)}
 
 static func piece_mesh(key: String) -> Mesh:
 	var mesh_name: String = key.trim_suffix(CLOSING)

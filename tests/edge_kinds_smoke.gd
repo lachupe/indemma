@@ -284,11 +284,13 @@ func doorway_owner() -> void:
 	for kind: String in [EdgeWay.OPEN, EdgeWay.OPENING, EdgeWay.DRAWN]:
 		var road: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven"})
 		check_eq([road.get("piece"), road.get("file")], ["gate", "wallkits/dwarven/gate"], "r8a: a road (%s) through a dwarven wall is its arch" % kind)
-		for faces: Array in [[dwarven, "dwarven"], [elven, "elven"], [orcs, "orcish"]]:
+		for faces: Array in [[dwarven, "dwarven", "gate"], [elven, "elven", "gate_open"], [orcs, "orcish", "gate"]]:
 			var propped: Dictionary = KitFace.doorway({"kind": kind, "kit_a": faces[0], "kit_b": faces[0], "side_kit": faces[1], "doorway_prop": prop})
-			check_eq(str(propped.get("piece", "?")), "", "r8a: a prop in a %s way through %s's wall is the doorway, no arch round it" % [kind, faces[1]])
+			check_eq(str(propped.get("piece", "?")), str(faces[2]), "archway prop in a %s way through %s's wall takes the kit's arch" % [kind, faces[1]])
+			var bars: Dictionary = KitFace.doorway({"kind": kind, "kit_a": faces[0], "kit_b": faces[0], "side_kit": faces[1], "doorway_prop": {"kind": "portcullis", "dropped": false}})
+			check_eq(str(bars.get("piece", "?")), "", "a portcullis in a %s way through %s's wall leaves the gap for RoomArches" % [kind, faces[1]])
 		var mouthed: Dictionary = KitFace.doorway({"kind": kind, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish", "doorway_prop": prop})
-		check_eq(str(mouthed.get("piece", "?")), "", "r8a: a prop in a mouth (%s) is the doorway" % kind)
+		check_eq(str(mouthed.get("piece", "?")), "gate_rock", "an archway prop in a mouth (%s) still stands its mouth piece" % kind)
 		var dropped: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven",
 			"doorway_prop": {"kind": "archway", "dropped": true}})
 		check_eq(str(dropped.get("piece", "")), "gate", "r8a: a dropped prop leaves the kit's arch (%s)" % kind)
