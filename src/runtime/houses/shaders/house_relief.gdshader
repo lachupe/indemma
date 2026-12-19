@@ -5,6 +5,9 @@ shader_type spatial;
 instance uniform float house_shade = 0.0;
 instance uniform float house_age = 0.0;
 
+uniform vec3 outer_normal = vec3(0.0);
+uniform vec3 outer_colour : source_color = vec3(1.0);
+
 varying vec3 world_position;
 varying vec3 world_normal;
 
@@ -65,8 +68,9 @@ void fragment() {
 	float patch_tone = 0.94 + 0.12 * hs_noise(vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 	float age = clamp(house_age, 0.0, 1.0);
 	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
-	vec3 base = mix(a.rgb, vec3(grain), painted_coat);
-	vec3 colour = base * tint * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+	float outer = smoothstep(0.0, 0.7, dot(n, outer_normal));
+	vec3 base = mix(a.rgb, vec3(grain), mix(painted_coat, 0.72, outer));
+	vec3 colour = base * mix(tint, outer_colour, outer) * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * bump, 0.0, 1.0));

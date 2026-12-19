@@ -62,6 +62,11 @@ static func _room_groups() -> Dictionary:
 	return _merged_section("room_groups")
 
 
+static func wall_finishes() -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	return doc.get("wall_finishes", {})
+
+
 static func _outer_spaces() -> Dictionary:
 	var raw: Variant = JsonFile.fixed(OUTER_PATH)
 	if raw is Dictionary:
@@ -407,8 +412,10 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (anchor_id + "|kitwin").hash()
 	var is_old: bool = false
+	var wall_top: float = 0.0
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
+		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true
@@ -452,6 +459,9 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 			map_roof.window_panes = panes
 	if map_roof != null:
 		map_roof.extent = bounds
+		if wall_top > 0.0:
+			map_roof.base = wall_top
+			map_roof.fits_wall_top = true
 	return true
 
 

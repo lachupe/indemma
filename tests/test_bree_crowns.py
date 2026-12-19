@@ -13,7 +13,7 @@ class BreeCrownsTest(unittest.TestCase):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             crowns = json.load(handle)["crowns"]
         for anchor, crown in crowns.items():
-            ground = [p for p in crown["placements"] if p.get("ground")]
+            ground = crown["miniature_ground"]
             feet = [p for p in ground if p["part"] == "plinth"]
             walls = [p for p in ground if p["part"] in ("wall", "wall_half")]
             self.assertTrue(feet and walls, anchor)
@@ -22,6 +22,20 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertGreater(foot["origin"][1] + foot["size"][1] / 2, 0, anchor)
             for wall in walls:
                 self.assertGreaterEqual(round(wall["origin"][1] - wall["size"][1] / 2, 4), 0, anchor)
+
+    def test_playable_ground_has_one_wall_and_door_owner(self) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        with open(os.path.join(ROOT, "data", "house_kit", "materials.json"), encoding="utf-8") as handle:
+            materials = json.load(handle)["materials"]
+        for crown in doc["crowns"].values():
+            for rid in crown["rooms"]:
+                self.assertNotIn(rid, doc.get("room_groups", {}))
+                self.assertIn(doc["wall_finishes"][rid]["material"], materials)
+            self.assertGreater(crown["wall_top"], 0)
+            for piece in crown["placements"]:
+                self.assertFalse(piece.get("ground"), piece["key"])
+                self.assertNotIn(piece["part"], ("door_leaf", "threshold", "plinth"))
 
     def test_crowns_file_has_prancing_pony_and_valid_pieces(self) -> None:
         with open(CROWNS_PATH, encoding="utf-8") as handle:

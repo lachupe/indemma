@@ -183,6 +183,10 @@ def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
 
 
 def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member_rooms: list[str]) -> dict:
+    if len(member_rooms) == 1 and fixture.size != (P.CELL, P.CELL):
+        rooms = tuple(replace(room, x1=P.CELL, z1=P.CELL) for room in fixture.rooms)
+        fixture = replace(fixture, rooms=rooms, size=(P.CELL, P.CELL))
+        anchor_xz = (float(P.CELL / 2), float(P.CELL / 2))
     doc = plan.build(fixture, 0)
     ox, oz = anchor_xz
     w, d = float(fixture.size[0]), float(fixture.size[1])
@@ -317,12 +321,18 @@ def build_crowns() -> dict:
             fix = _auto_single_fixture(anchor, idx)
             crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp)
 
-    room_groups = {}
+    wall_finishes = {}
     for crown in crowns.values():
-        group = crown["rooms"]
-        for rid in group:
-            room_groups[rid] = group
-    return {"schema": "house-kit-crowns-1", "crowns": crowns, "room_groups": room_groups}
+        ground = [p for p in crown["placements"] if p.get("ground")]
+        wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
+        finish = {"material": wall["material"], "colour": wall.get("colour", "")}
+        for rid in crown["rooms"]:
+            wall_finishes[rid] = finish
+        crown["miniature_ground"] = ground
+        crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
+        crown["wall_top"] = max(round(p["origin"][1] + p["size"][1] / 2, 4)
+                                for p in ground if p["part"] in ("wall", "wall_half"))
+    return {"schema": "house-kit-crowns-1", "crowns": crowns, "wall_finishes": wall_finishes}
 
 
 def main() -> None:

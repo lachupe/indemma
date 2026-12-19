@@ -191,7 +191,8 @@ def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float =
         bx = row[0] * 16.0 - cx
         bz = -row[1] * 16.0 - cz
         by = row[5] - base_e
-        for p in crowns[anchor]["placements"]:
+        source = crowns[anchor]
+        for p in source["placements"] + source.get("miniature_ground", []):
             part = p.get("part", "")
             if part not in MINI_PARTS:
                 continue

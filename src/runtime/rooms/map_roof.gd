@@ -85,6 +85,7 @@ var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
 var base: float = BASE
+var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
 var map_overlay: MapOverlay
@@ -506,7 +507,7 @@ static func over_face(piece: Node, node: Node) -> bool:
 	return false
 
 func seat_on(height: float, lowest: float) -> void:
-	if covering == "turf" or get_node_or_null("HouseKitCrown") != null:
+	if covering == "turf" or (not fits_wall_top and get_node_or_null("HouseKitCrown") != null):
 		return
 	var amount: float = height - base
 	base = height
@@ -515,6 +516,8 @@ func seat_on(height: float, lowest: float) -> void:
 	for piece: MeshInstance3D in pieces:
 		if piece != fascia:
 			piece.position.y += amount
+	if fits_wall_top and window_panes != null:
+		window_panes.position.y += amount
 	if fascia != null:
 		set_fascia(lowest)
 	refresh_extent()

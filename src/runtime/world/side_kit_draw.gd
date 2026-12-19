@@ -221,7 +221,36 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
+func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
+	var faces: PackedStringArray = edge.split("|", false)
+	for face: String in faces:
+		var room: String = face.get_slice(":", 0)
+		if not finishes.has(room):
+			continue
+		var side: int = Grid.SIDES.find(face.get_slice(":", 1))
+		if side < 0:
+			continue
+		var finish: Dictionary = finishes[room]
+		var kind: String = str(finish["material"])
+		var coat: String = str(finish.get("colour", ""))
+		for other: String in faces:
+			if other != face and finishes.has(other.get_slice(":", 0)):
+				coat = ""
+		var key: String = "house|%s|%s|%d" % [kind, coat, side]
+		if not _materials.has(key):
+			var mat := HouseKitCrown.material_for(kind) as ShaderMaterial
+			if mat == null:
+				return null
+			if not coat.is_empty():
+				var step: Vector3i = Grid.OFFSETS[side]
+				mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
+				mat.set_shader_parameter("outer_colour", Color(coat))
+			_materials[key] = mat
+		return _materials[key]
+	return null
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
+	var finishes: Dictionary = HouseKitCrown.wall_finishes()
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
 	var locals: Dictionary = prepared["locals"]
@@ -249,6 +278,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			holder.set_meta("plane_center", middle)
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
+		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
 		for group: String in by_edge[edge]:
 			var row: Array = by_edge[edge][group]
 			var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
@@ -265,7 +295,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
 			DrawReach.far(layer, float(row[5]), row[6])
-			var material: ShaderMaterial = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
+			var material: ShaderMaterial = finish if finish != null else material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
 			DrawReach.cast(layer)

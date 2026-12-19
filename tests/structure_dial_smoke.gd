@@ -28,6 +28,7 @@ func run() -> void:
 	door_rule()
 	await follow_rule()
 	await khuzur_portal_rule()
+	house_wall_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -162,3 +163,30 @@ func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 	made.add_child(made.icon)
 	made.icon.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.9), at)
 	return made
+
+func house_wall_rule() -> void:
+	var draw := SideKitDraw.new()
+	var finishes := {"house": {"material": "plank", "colour": "4e8a4e"}}
+	var street := draw.wall_finish("street:north|house:south", finishes)
+	check(street != null, "A house finish applies to the actual edge even when the street owns it")
+	if street != null:
+		check_eq(street.get_shader_parameter("outer_normal"), Vector3.BACK, "The paint faces south toward the street")
+		check(draw.wall_finish("house:south|street:north", finishes) == street, "Edge order does not change the finish")
+	check(draw.wall_finish("field:east|street:west", finishes) == null, "A street edge keeps its own material")
+	finishes["neighbour"] = {"material": "plank", "colour": "d0a840"}
+	var shared := draw.wall_finish("house:south|neighbour:north", finishes)
+	check(shared != null and shared != street, "A shared partition does not inherit the street paint")
+	var roof := MapRoof.new()
+	roof.fits_wall_top = true
+	var beam := MeshInstance3D.new()
+	beam.mesh = BoxMesh.new()
+	roof.add_child(beam)
+	roof.pieces.append(beam)
+	roof.window_panes = MultiMeshInstance3D.new()
+	roof.add_child(roof.window_panes)
+	var start: float = roof.base
+	roof.seat_on(start + 0.5, start)
+	roof.seat_on(start + 0.5, start)
+	check_eq(beam.position.y, 0.5, "Reseating a crown uses the measured wall top once")
+	check_eq(roof.window_panes.position.y, beam.position.y, "Glazing moves with the upper wall")
+	roof.free()
