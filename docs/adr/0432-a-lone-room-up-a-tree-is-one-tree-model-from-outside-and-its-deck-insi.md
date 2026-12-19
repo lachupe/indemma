@@ -15,14 +15,16 @@ From outside it read as a flying platform. Two writers drew the crown.
 
 ## Decision
 - A lone room up a tree is a room the bake draws up a tree (found.json `bake.aloft`) with no other such room in a cell beside it
-  on its storey. `bake/shared/aloft_tree.py` decides it, once, for the side stage and the room facts.
+  on its storey nor stacked over or under it. `bake/room_rules/aloft_tree.py` decides it, once, for the side stage and the room facts, and is the one reader of found.json `bake.aloft` for both.
 - Such a room is drawn from outside, and from the room below, as one tree model with a platform in its branches: the piece named
   by `data/props/aloft_tree.json`, scaled so its platform meets the room's deck. The side canopy lays no leaves round it and its
   deck is hidden.
 - With the figure in that room the model hides and the deck shows (`RoomTrees.show_up`, from `WallFade.update_tree`).
 - Every room up a tree has one crown writer: its tree model, or else the bake's side canopy. The game draws no crown of its own.
-- While the named piece is not installed no room is drawn as a tree model and the rooms keep the canopy and the deck, so a
-  requested model drops in by being installed under the name in `data/props/aloft_tree.json`.
+- While the named piece has no row in data/props/imported_pieces.json no room is drawn as a tree model and the rooms keep the
+  canopy and the deck, so a requested model drops in by being installed under the name in `data/props/aloft_tree.json`. The
+  room facts step and the side stage both take `data/props/aloft_tree.json` as an input and the side stage keys its kept
+  pieces by the model and the kept areas, so the two never go stale apart.
 
 ## Why
 The user's words above: the platform must not be seen from outside, a well sized tree with a platform in its branches shows the
