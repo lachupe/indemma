@@ -7,6 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "286a948e8225 2026-12-18"
+stage: "fixing"
+branch: "main"
+stage_note: "Laptop stabilization round 2, 2026-12-19"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:16Z"}
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
