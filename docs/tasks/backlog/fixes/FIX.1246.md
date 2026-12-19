@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused foliage/tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1246-trees-in-animal-pen-1219@6fd4e4c115acde7ef7f6a783beb1d543a7938d53"
+stage_note: "NEEDS BAKE (5, 7, 7c, 7s); quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T05:49:44Z"}
 ---
 
 # FIX.1246 — Trees stand inside Animal Pen (8343)
