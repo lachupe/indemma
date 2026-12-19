@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Multi-storey buildings no longer poke through upper floors or hide your character beneath upper storeys.
+
 ## 2026-12-19 — Fixed flickering ground west of End of the Path and under other standalone portal buildings whose footprint is drawn by the world terrain.
 
 ## 2026-12-19 — Rock floors now show carved rock texture and relief instead of a washed-out blur, and outdoor land keeps ground texture detail even when live land baking is off or still filling in.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — The Group window: choose who of your group is shown as a card, as small bars or not at all, how many, the card size and where they stand; new members can wait until you enable them, and hidden members leave the minimap too.
 
 ## 2026-12-16 — A map request typed before joining the data program now asks the picture question and carries the view as it was.
-
-## 2026-12-16 — The status board starts workers on accounts that only have a weekly limit.
