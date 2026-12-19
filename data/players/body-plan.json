@@ -621,6 +621,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb14/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb14/pb14-elf-warrior-scout-female-01-mcp.zip",
+     "at": "2026-12-19 17:13",
+     "size": 2172139,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 23480,
+     "turn": -90.0
     }
    ]
   },

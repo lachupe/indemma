@@ -951,6 +951,13 @@
 			"source": "tripo-studio/player-bodies/pb10/pb10.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.826 --arms 1.135 first"
 		},
+		"res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb14/pb14-elf-warrior-scout-female-01-mcp.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb",

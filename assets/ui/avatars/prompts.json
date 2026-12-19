@@ -1120,7 +1120,7 @@
       "prompt": "Use case: stylized-concept. One original adult female Sindarin elf warrior-scout portrait for a fantasy game HUD. Realistic finely sculpted 3D bust on charcoal-grey background. Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate fine silver leaf-pattern mail and forest-green cloak. Cool silver-blue accents and quiet woodland dignity. Detailed natural hair strands and realistic subtle skin texture. Soft cinematic studio lighting. Square composition, entire head and all hair visible, 14 percent empty background above highest hair, generous side margins. Face, crown and ears comfortably inside central 70 percent for circular avatar masking. Upper shoulders visible. No text or border. Light silver scale armour with worn green ranger cloak and leather shoulder straps. Long narrow face, straight centre-parted hair, slim nose and dark silver eyes.",
       "style": "sindarin",
       "generated_source": "/home/db/.codex/generated_images/01a12531-dc94-7483-ac63-6ef7f23246ed/exec-fc56f7b9-9fe9-4826-a367-de7bd5eabffb.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb"
     },
     {
       "id": "elf--warrior-scout--female--02",
