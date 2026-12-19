@@ -132,6 +132,13 @@ def execute(cmd, root, stdin, env, job, report, timeout=1800):
     return data
 
 
+def changed(root, main):
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=120)
+    head, status = git("rev-parse", "HEAD"), git("status", "--porcelain", "--untracked-files=all")
+    return head.returncode != 0 or status.returncode != 0 or head.stdout.strip() != main or bool(status.stdout.strip())
+
+
 def run(ident):
     job = update(ident, state="running")
     root = Path.home() / ".codex/worktrees" / ("worker-" + ident) / "mume3d"
@@ -159,6 +166,7 @@ def run(ident):
         prompt = brief(job, root, status_store.read_events())
         pickup = dict(session=author["session"], machine=status_store.machine(), started=status_store.stamp())
         status_store.append("hello", {**author, "stage": "fixing", "basis": job.get("basis"), "pickup": pickup})
+        job = update(ident, pickup=pickup)
         status_store.append("session", {**author, "state": "working", "doing": f'{name} · reading handover'})
         argv, stdin = arguments(job, prompt)
         result = execute(argv, root, stdin, env, job, progress)
@@ -167,7 +175,9 @@ def run(ident):
         result = {"failed": True, "report": f"Worker stopped ({type(error).__name__}). Check the private log and workspace."}
     finally:
         ended = time.time()
-        update(ident, state="review", finished=ended, **result)
+        if job.get("pickup") and not changed(root, job["main"]):
+            status_workers.release(job)
+        update(ident, state="review", finished=ended, released=bool(job.get("released")), **result)
         status_store.append("session", {**author, "state": "closed", "doing": "Awaiting review"})
         summary = result.get("stop") or result["report"] or "No final report. Inspect worker output."
         status_store.append("note", {**author, "worker_run": ident, "topic": job["topic"], "about": job["ticket"],
