@@ -24,14 +24,15 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Common opaque palette shaders (`palette.gdshaderinc`, `palette_opaque.gdshaderinc`, `palette_both.gdshader`, `palette_cutout.gdshader`, `palette_canopy.gdshader`, `way_piece.gdshader`) declare zero `instance uniform`s so cached rooms across frames never overflow Godot's `global_shader_uniforms.instance_buffer_pos`.
+- Lower-storey clipping (`FIX.1247`, `tests/storey_rendering_smoke.gd`) and mountain shell opening/closing (`tests/shell_open_smoke.gd`) continue to work via `material_override` (or a regular `uniform float cut_y` shader) applied only to actively clipped lower-storey meshes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/storey_rendering_smoke.gd`
+- `tests/shell_open_smoke.gd`
+- `tests/shader_compile_smoke.gd`
+- `tools/quick_gate.sh --landing`
 
 ## Decisions and evidence
 
