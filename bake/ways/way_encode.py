@@ -173,6 +173,9 @@ def encode(direction, place, kept=()):
         row["opening_off"] = offsets(ws.rect_grow(ws.hole_rect(place), ws.opening_margin()), here)
         mouth = ws.in_room(direction, place, ws.mouth(place))
         row["arrow_off"] = [snapped(float(mouth[0]) - float(here[0]), 0.01), snapped(-float(mouth[2]) - float(here[1]), 0.01)]
+        arrive = arrive_spot(direction, place, list(kept) if kept else kept_of({direction: place}))
+        if arrive is not None:
+            row[ARRIVE_OFF] = [snapped(float(arrive[0]) - float(here[0]), 0.01), snapped(-float(arrive[1]) - float(here[1]), 0.01)]
     return row
 
 

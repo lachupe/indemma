@@ -3647,7 +3647,7 @@
 		"cobweb": {
 			"scatter_max": 8,
 			"place": "corner",
-			"footprint": 0.2,
+			"footprint": 1.0,
 			"max": 2,
 			"pieces": [
 				{
@@ -5209,7 +5209,7 @@
 			"scatter_max": 8,
 			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot.",
 			"place": "edge",
-			"footprint": 1.1,
+			"footprint": 1.9,
 			"max": 1,
 			"pieces": [
 				{
