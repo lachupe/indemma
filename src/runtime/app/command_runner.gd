@@ -1175,11 +1175,14 @@ func rules_stamps() -> Dictionary[String, String]:
 	return stamps
 
 func poll_rules() -> bool:
+	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
 	if _stamps.is_empty():
 		_stamps = now
+		FrameBudget.end(&"session.rules")
 		return false
 	if now == _stamps:
+		FrameBudget.end(&"session.rules")
 		return false
 	var changed: PackedStringArray = []
 	for path: String in now:
@@ -1189,6 +1192,7 @@ func poll_rules() -> bool:
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
 		": " + "; ".join(problems) if not problems.is_empty() else ""])
+	FrameBudget.end(&"session.rules")
 	return true
 
 func reload(say: bool = false) -> void:

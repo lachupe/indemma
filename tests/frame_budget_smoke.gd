@@ -7,6 +7,15 @@ const StreamTurns = preload("res://src/runtime/core/stream_turns.gd")
 class ColdLand extends Node:
 	var surface := preload("res://src/shared/map/world_surface.gd").new()
 
+class DeferredTrigger extends Node:
+	var once: LayoutOnce = null
+
+	func _process(_delta: float) -> void:
+		if once != null:
+			var target: LayoutOnce = once
+			once = null
+			target.request()
+
 class Exhausted extends FrameBudget:
 	var waiting: Array[StringName] = []
 
@@ -632,6 +641,24 @@ func check_attribution() -> void:
 		"FrameMarks' pair marks where the nodes' frame begins and ends: %s" % [marked_phases])
 	check(str((marked.last_frame.get("top", [["", 0]]) as Array)[0][0]) == "before.other",
 		"and a frame nobody claimed says in which phase its time went: %s" % [marked.last_frame.get("top", [])])
+	marked.share()
+	var deferred_layout := LayoutOnce.new(func() -> void: OS.delay_usec(30000), "smoke")
+	var trigger := DeferredTrigger.new()
+	root.add_child(trigger)
+	await process_frame
+	trigger.once = deferred_layout
+	await process_frame
+	var deferred_phases: Dictionary = marked.last_frame.get("phases", {})
+	var deferred_noted: Dictionary = marked.last_frame.get("noted", {})
+	var deferred_top: Array = marked.last_frame.get("top", [])
+	check(int(deferred_noted.get(&"hud.layout", 0)) >= 30000
+		and int(deferred_phases.get("after", 0)) >= 30000
+		and int(deferred_phases.get("after.other", 0)) < int(deferred_phases.get("after", 0)) - 20000,
+		"LayoutOnce attributes deferred work and reduces after.other: %s (%s)" % [deferred_phases, deferred_noted])
+	check(not deferred_top.is_empty() and str(deferred_top[0][0]) == "hud.layout",
+		"the deferred frame names hud.layout as its top owner: %s" % [deferred_top])
+	trigger.queue_free()
+	marked.unshare()
 	if marked.main_waits.watching():
 		OS.delay_usec(200000)
 		await process_frame

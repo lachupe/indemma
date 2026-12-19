@@ -780,6 +780,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		if not is_inside_tree():
 			return
 		size = get_viewport().get_visible_rect().size
+	FrameBudget.begin(&"hud.layout")
 	screen = size
 	var margin: float = MARGIN
 	top_status.size = Vector2(top_status.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
@@ -942,6 +943,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
+	FrameBudget.end(&"hud.layout")
 
 func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
 	var screen_rect := Rect2(Vector2.ZERO, screen)

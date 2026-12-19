@@ -1050,7 +1050,9 @@ func flush_render() -> void:
 	if not _render_queued:
 		return
 	_render_queued = false
+	FrameBudget.begin(&"hud.console")
 	render()
+	FrameBudget.end(&"hud.console")
 
 func render() -> void:
 	_render_queued = false
