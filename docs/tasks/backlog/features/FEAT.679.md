@@ -10,6 +10,11 @@ verification: {"test": "TestFrontend and TestMumeCore leave stat lines out with 
 topic_plan: "self"
 fast_check: "tests/transcript_filter_smoke.gd"
 deep_check: "ctest in indemma-libs"
+implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e"]
+stage: "fixing"
+branch: "feat/681-679-677-mmapper-1219"
+stage_note: "libs + MMapper parts pushed; client box waits for FEAT.526"
+assignment: {"session": "0de121d9-d16e-46da-8f0c-a10920a0c98e", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T17:49:59Z"}
 ---
 
 # FEAT.679 — MMapper.Terminal.Filter key stat: leave a typed stat reply out of a frontend's terminal (indemma-libs, for FEAT.491's Show stat)
