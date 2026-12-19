@@ -1805,6 +1805,26 @@ meshy-rivendell-roofs/Rivendell_Roof_Span.glb
 meshy-rivendell-roofs/Rivendell_Roof_Span_Image_0.jpg
 meshy-rivendell-roofs/Rivendell_Roof_Square.glb
 meshy-rivendell-roofs/Rivendell_Roof_Square_Image_0.jpg
+meshy-ruins-props/Beehive_Skep.glb
+meshy-ruins-props/Beehive_Skep_Image_0.jpg
+meshy-ruins-props/Burned_Farmhouse_Ruin.glb  # reserved: FEAT.683 the burned farmhouse ruin as a House kit house type
+meshy-ruins-props/Burned_Farmhouse_Ruin_Image_0.jpg
+meshy-ruins-props/Cocoon_Hanging.glb
+meshy-ruins-props/Cocoon_Hanging_Image_0.jpg
+meshy-ruins-props/Crystal_Cluster.glb
+meshy-ruins-props/Crystal_Cluster_Image_0.jpg
+meshy-ruins-props/Fallen_Masonry_Blocks.glb
+meshy-ruins-props/Fallen_Masonry_Blocks_Image_0.jpg
+meshy-ruins-props/Nest_Large.glb
+meshy-ruins-props/Nest_Large_Image_0.jpg
+meshy-ruins-props/Ore_Vein_Rock.glb
+meshy-ruins-props/Ore_Vein_Rock_Image_0.jpg
+meshy-ruins-props/Rubble_Heap.glb
+meshy-ruins-props/Rubble_Heap_Image_0.jpg
+meshy-ruins-props/Spider_Egg_Sacs.glb
+meshy-ruins-props/Spider_Egg_Sacs_Image_0.jpg
+meshy-ruins-props/Stone_Blocks_Pile.glb
+meshy-ruins-props/Stone_Blocks_Pile_Image_0.jpg
 meshy-rustic-lod/Rustic_Bush_A_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_A_Lod.glb
 meshy-rustic-lod/Rustic_Bush_B_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)

@@ -1,5 +1,16 @@
 class_name ObjectVariety
 extends RefCounted
+
+const CRYSTAL_HEIGHT: float = 1.0
+const ORE_HEIGHT: float = 0.9
+const ORE_TONES: Dictionary = {"copper": Color(1.0, 0.62, 0.38), "gold": Color(1.0, 0.85, 0.4), "golden": Color(1.0, 0.85, 0.4),
+	"silver": Color.WHITE, "mithril": Color(0.92, 0.97, 1.0), "iron": Color(0.62, 0.52, 0.48)}
+const CRYSTAL_TONES: Dictionary = {"black": Color(0.25, 0.24, 0.28), "smoky": Color(0.55, 0.52, 0.55), "blue": Color(0.6, 0.75, 1.0),
+	"azure": Color(0.55, 0.8, 1.0), "indigo": Color(0.5, 0.5, 0.95), "purple": Color(0.8, 0.6, 1.0), "amethyst": Color(0.82, 0.6, 1.0),
+	"violet": Color(0.8, 0.6, 1.0), "green": Color(0.6, 1.0, 0.7), "red": Color(1.0, 0.45, 0.45), "rose": Color(1.0, 0.8, 0.85),
+	"white": Color.WHITE, "glowing": Color(0.75, 1.0, 0.95)}
+const COCOON_TOP: float = 3.2
+const COCOON_HANGING: Array[Vector4] = [Vector4(-0.35, 0.0, -0.2, 1.5), Vector4(0.35, 0.0, 0.0, 1.25), Vector4(0.0, 0.0, 0.35, 1.4)]
 ## The map-variety kinds RoomObjectView builds (the map-variety plan, package 1, and TODO 3.10's small kinds): what the
 ## prose names that no kind drew, the shops' trades, the dressing of guilds, barracks, temples and libraries. Moved out
 ## of RoomObjectView (R5 of docs/tasks/optimize/PLAN.md); each builder takes the view it builds in as `view`.
@@ -43,17 +54,6 @@ static func shelf_frame(view: RoomObjectView, width: float, levels: int, depth: 
 	view.box(Vector3(0, top, 0), Vector3(width + 0.06, 0.05, depth + 0.04), view.wood)
 	return heights
 
-## A heap of fallen stone: broken blocks and chips tumbled together, the largest underneath.
-static func build_rubble(view: RoomObjectView) -> void:
-	var shades: Array[StandardMaterial3D] = [view.material(Color(0.5, 0.49, 0.45)), view.material(Color(0.41, 0.4, 0.37)), view.material(Color(0.57, 0.55, 0.5))]
-	var blocks: Array[Vector4] = [Vector4(-0.3, 0.2, 0.1, 0.5), Vector4(0.35, 0.16, -0.25, 0.42), Vector4(0.05, 0.46, -0.05, 0.36),
-		Vector4(0.6, 0.1, 0.35, 0.26), Vector4(-0.7, 0.09, -0.4, 0.24), Vector4(-0.1, 0.08, 0.6, 0.2), Vector4(0.3, 0.06, 0.65, 0.14),
-		Vector4(-0.55, 0.06, 0.5, 0.16), Vector4(0.75, 0.05, -0.55, 0.13)]
-	for i: int in range(blocks.size()):
-		var b: Vector4 = blocks[i]
-		var piece: MeshInstance3D = view.box(Vector3(b.x, b.y, b.z), Vector3(b.w * 1.25, b.w * 0.75, b.w), shades[i % shades.size()])
-		piece.rotation = Vector3(0.35 * float(i % 3) - 0.35, float(i) * 1.1, 0.3 * float((i + 1) % 3) - 0.3)
-
 ## Bulrushes at the water's edge: tall stalks each topped with a brown seed head, and a few blades.
 static func build_cattails(view: RoomObjectView) -> void:
 	var stalk: StandardMaterial3D = view.material(Color(0.36, 0.44, 0.22))
@@ -90,47 +90,17 @@ static func build_gorse(view: RoomObjectView) -> void:
 		var angle: float = i * 2.4
 		view.sphere(Vector3(cos(angle) * 0.32, 0.3 + (i % 3) * 0.13, sin(angle) * 0.32), 0.045, bloom)
 
-## A cluster of crystals growing out of the rock, points outward, in the colour the words gave them
-## and lit from within where they glow. Ore (`ore`, `copper`, `gold`, `silver`, `iron`, `mithril`)
-## is a lump of rock shot through with bright veins instead.
+## A cluster of crystals growing out of the rock (the crystal cluster model its kind hands the view, data/props/rules.json), tinted
+## the colour the words gave them; ore (`ore`, `copper`, `gold`, `silver`, `iron`, `mithril`) is the ore-vein rock, its veins tinted.
 static func build_crystals(view: RoomObjectView, variant: String) -> void:
-	var rock: StandardMaterial3D = view.material(Color(0.38, 0.37, 0.36))
-	var base: MeshInstance3D = view.sphere(Vector3(0, 0.08, 0), 0.45, rock)
-	base.scale = Vector3(1.0, 0.45, 0.9)
-	if variant in ["ore", "copper", "gold", "golden", "silver", "iron", "mithril"]:
-		var tones: Dictionary = {"copper": Color(0.72, 0.42, 0.22), "gold": Color(0.85, 0.68, 0.25), "golden": Color(0.85, 0.68, 0.25),
-			"silver": Color(0.8, 0.82, 0.85), "mithril": Color(0.82, 0.88, 0.95), "iron": Color(0.45, 0.35, 0.3)}
-		var vein_tone: Color = tones.get(variant, Color(0.78, 0.7, 0.45))
-		var vein: StandardMaterial3D = view.material(vein_tone, 0.35, 0, 0.8)
-		var lump: MeshInstance3D = view.sphere(Vector3(0, 0.42, -0.05), 0.42, rock)
-		lump.scale = Vector3(1.1, 0.9, 0.85)
-		for i: int in range(6):
-			var streak: MeshInstance3D = view.box(Vector3(cos(i * 1.05) * 0.32, 0.3 + (i % 3) * 0.15, sin(i * 1.05) * 0.28),
-				Vector3(0.34, 0.035, 0.05), vein)
-			streak.rotation = Vector3(0.0, -i * 1.05, 0.3 * (i % 2) - 0.15)
+	if view.model == null:
 		return
-	var colours: Dictionary = {"black": Color(0.14, 0.13, 0.16), "smoky": Color(0.3, 0.28, 0.3), "blue": Color(0.4, 0.55, 0.85),
-		"azure": Color(0.35, 0.6, 0.9), "indigo": Color(0.3, 0.3, 0.7), "purple": Color(0.55, 0.35, 0.75),
-		"amethyst": Color(0.58, 0.36, 0.78), "violet": Color(0.55, 0.35, 0.78), "green": Color(0.35, 0.7, 0.45),
-		"red": Color(0.75, 0.2, 0.22), "rose": Color(0.85, 0.6, 0.65), "white": Color(0.88, 0.9, 0.92)}
-	var tone: Color = colours.get(variant, Color(0.72, 0.82, 0.9))
-	var glass: StandardMaterial3D = view.material(Color(0.62, 0.86, 0.82), 0.2, 0, 0.0, Color(0.35, 0.72, 0.66)) \
-		if variant == "glowing" else view.material(tone, 0.2, 0, 0.0, tone * 0.12)
-	for i: int in range(8):
-		var angle: float = i * 2.39
-		var lean: float = 0.0 if i == 0 else 0.3 + (i % 3) * 0.14
-		var height: float = 1.25 if i == 0 else 0.45 + (i * 3 % 5) * 0.13
-		var radius: float = 0.13 if i == 0 else 0.06 + (i % 3) * 0.025
-		var shape: CylinderMesh = view.shapes.cylinder(radius, radius * 0.2, height, 6, 1)
-		var pivot := Node3D.new()
-		pivot.position = Vector3(cos(angle) * 0.16, 0.1, sin(angle) * 0.16) if i > 0 else Vector3(0, 0.1, 0)
-		pivot.rotation = Vector3(sin(angle) * lean, 0.0, -cos(angle) * lean)
-		view.add_child(pivot)
-		var prism := MeshInstance3D.new()
-		prism.mesh = shape
-		prism.material_override = glass
-		prism.position = Vector3.UP * height / 2
-		pivot.add_child(prism)
+	if variant in ORE_TONES or variant == "ore":
+		var vein: Color = ORE_TONES.get(variant, Color.WHITE)
+		view.stand_model(ORE_HEIGHT, Vector3.ZERO, vein)
+		return
+	var tone: Color = CRYSTAL_TONES.get(variant, Color.WHITE)
+	view.stand_model(CRYSTAL_HEIGHT, Vector3.ZERO, tone)
 
 ## A rack of tools against the wall behind: two posts and rails, and a shovel, a rake, a saw and a
 ## hammer hung from pegs.
@@ -374,20 +344,6 @@ static func build_vat(view: RoomObjectView) -> void:
 	tap.rotation.x = PI / 2
 	view.box(Vector3(0, 0.4, 0.79), Vector3(0.04, 0.08, 0.04), view.iron)
 	view.cylinder(Vector3(0, 0.09, 0.82), 0.12, 0.18, view.wood, 0.1)
-
-## A mason's yard: squared blocks of stone stacked and ready, a smaller one set aside, the chips of
-## the work round them.
-static func build_stone_blocks(view: RoomObjectView) -> void:
-	var dressed: StandardMaterial3D = view.material(Color(0.62, 0.6, 0.55))
-	var centres: Array[Vector3] = [Vector3(-0.45, 0.225, -0.2), Vector3(0.4, 0.225, -0.25), Vector3(-0.05, 0.66, -0.22), Vector3(0.6, 0.2, 0.55)]
-	var sizes: Array[Vector3] = [Vector3(0.8, 0.45, 0.5), Vector3(0.8, 0.45, 0.5), Vector3(0.75, 0.42, 0.5), Vector3(0.6, 0.4, 0.45)]
-	var turns: Array[float] = [0.05, -0.08, 0.12, 0.5]
-	for i: int in range(centres.size()):
-		var block_view: MeshInstance3D = view.box(centres[i], sizes[i], dressed if i % 2 == 0 else view.stone)
-		block_view.rotation.y = turns[i]
-	for i: int in range(7):
-		var chip: MeshInstance3D = view.box(Vector3(-0.6 + i * 0.2, 0.03, 0.5 + (i % 3) * 0.12), Vector3(0.08, 0.05, 0.06), dressed)
-		chip.rotation.y = i * 0.8
 
 ## A practice dummy: a post on a crossed foot, a crossbar for arms, a straw-stuffed sack for a body,
 ## a sack head, and a battered wooden shield strapped on.
@@ -671,49 +627,21 @@ static func build_wall_relief(view: RoomObjectView, variant: String) -> void:
 			for y: float in [middle - 0.25, middle + 0.25]:
 				view.box(Vector3(0, y, 0.005), Vector3(width - 0.1, 0.025, 0.02), raised)
 
-## Webbed cocoons (TODO 3.10), the spiders' larder beside the cobweb: by default three man-sized silk-wrapped bundles
-## (1.0 to 1.3 long, so that they read in a dark forest) hanging at
-## different heights on threads from a tangle of web 3.2 up (a ceiling, a branch); `ground` three lying on the floor in
-## loose strands, one burst open; `eggs` a clump of pale egg-sacs glued in a web sheet on the floor, and one hanging.
+## Webbed cocoons (TODO 3.10), the spiders' larder beside the cobweb, from the cocoon model the kind hands the view: three
+## man-sized cocoons hanging from 3.2 up at different heights; `ground` two lying on the floor; `eggs` the egg-sac model.
 static func build_cocoon(view: RoomObjectView, variant: String) -> void:
-	var silk: StandardMaterial3D = view.material(Color(0.8, 0.78, 0.72))
-	var old: StandardMaterial3D = view.material(Color(0.6, 0.58, 0.52))
-	var thread: StandardMaterial3D = view.material(Color(0.88, 0.88, 0.85, 0.45), 0.85, MaterialLibrary.ALPHA | MaterialLibrary.CULL_OFF)
-	var top: float = 3.2
+	if view.model == null:
+		return
 	match variant:
-		"ground":
-			for item: Array in [[Vector3(-0.2, 0.0, -0.1), 0.3, silk], [Vector3(0.25, 0.0, 0.15), -0.6, old], [Vector3(-0.05, 0.0, 0.32), 1.3, old]]:
-				var at: Vector3 = item[0]
-				var wrap: Material = item[2]
-				var body: Node3D = bundle(view, at + Vector3(0, 0.14, 0), 0.14, 0.6, wrap)
-				body.rotation = Vector3(PI / 2, TypedRead.num_of(item[1]), 0)
-			view.box(Vector3(-0.05, 0.12, 0.32), Vector3(0.12, 0.05, 0.2), view.material(Color(0.25, 0.2, 0.16)))
-			for angle: float in [0.2, 1.4, 2.6]:
-				var strand: MeshInstance3D = view.box(Vector3(0, 0.02, 0), Vector3(1.0, 0.01, 0.02), thread)
-				strand.rotation.y = angle
 		"eggs":
-			var sheet: MeshInstance3D = view.box(Vector3(0, 0.45, -0.2), Vector3(0.9, 0.9, 0.01), thread)
-			sheet.rotation.y = 0.2
-			var sacs: Array[Vector4] = [Vector4(0, 0.2, 0, 0.2), Vector4(0.25, 0.16, 0.08, 0.16), Vector4(-0.22, 0.15, 0.1, 0.15),
-				Vector4(0.1, 0.46, -0.08, 0.17), Vector4(-0.12, 0.42, -0.1, 0.14), Vector4(0.05, 0.12, 0.28, 0.12)]
-			for sac: Vector4 in sacs:
-				var egg: MeshInstance3D = view.sphere(Vector3(sac.x, sac.y, sac.z), sac.w, silk if int(sac.y * 100) % 2 == 0 else old)
-				egg.scale = Vector3(1.0, 0.85, 1.0)
-			bundle(view, Vector3(0.2, 1.9, 0.1), 0.16, 0.36, silk)
-			rod(view, Vector3(0.2, 2.08, 0.1), Vector3(0.2, top, 0.1), 0.006, thread)
+			view.stand_model(0.45)
+		"ground":
+			view.stand_model(0.5, Vector3(-0.2, 0.0, -0.1), Color.WHITE, Vector3(PI / 2, 0.3, 0.0))
+			view.stand_model(0.45, Vector3(0.3, 0.0, 0.25), Color(0.85, 0.82, 0.78), Vector3(PI / 2, -0.7, 0.0))
 		_:
-			for item: Array in [[Vector3(-0.3, 1.95, -0.2), 1.2, silk], [Vector3(0.3, 2.35, 0.0), 1.0, old], [Vector3(0.0, 2.05, 0.32), 1.3, silk]]:
-				var at: Vector3 = item[0]
-				var length: float = item[1]
-				var wrap: Material = item[2]
-				var body: Node3D = bundle(view, at, 0.26, length, wrap)
-				body.rotation.z = 0.08 * signf(at.x)
-				rod(view, at + Vector3(0, length / 2, 0), Vector3(at.x * 0.4, top, at.z * 0.4), 0.006, thread)
-	if variant != "ground":
-		# The tangle the threads hang from.
-		for angle: float in [0.0, 1.1, 2.2]:
-			var strand: MeshInstance3D = view.box(Vector3(0, top, 0), Vector3(0.9, 0.01, 0.02), thread)
-			strand.rotation.y = angle
+			for hung: Vector4 in COCOON_HANGING:
+				view.stand_model(hung.w, Vector3(hung.x, 0.0, hung.z), Color.WHITE, Vector3(0.0, hung.x * 2.0, 0.08 * signf(hung.x)),
+					COCOON_TOP - (1.5 - hung.w))
 
 ## The cocoons' stand-in while spiders are drawn as ladybirds (SpiderComfort, FEAT.10): those hanging are strands of ivy
 ## from the same height; those on the floor (`ground`, `eggs`) a low patch of pale mist.
@@ -790,21 +718,6 @@ static func chain(view: RoomObjectView, a: Vector3, b: Vector3, surface: Materia
 	for i: int in range(links):
 		var link: MeshInstance3D = view.box(a.lerp(b, (i + 0.5) / links), Vector3(0.05, 0.16, 0.1), surface)
 		link.basis = Basis(Quaternion(Vector3.UP, along)) * Basis(Vector3.UP, PI / 2 * (i % 2))
-
-## A big bird's nest on the ground or a ledge (TODO Y.13, the readings' `nest`): a ring of grey-brown sticks round a
-## dark hollow of twigs and down, a few sticks poking out across it. No eggs, no bird: the bird is the crowd's.
-static func build_nest(view: RoomObjectView) -> void:
-	var sticks: StandardMaterial3D = view.material(Color(0.36, 0.3, 0.22))
-	var dry: StandardMaterial3D = view.material(Color(0.45, 0.39, 0.29))
-	var ring: MeshInstance3D = view.mesh(view.shapes.torus(0.24, 0.5), Vector3(0, 0.1, 0), sticks)
-	ring.scale = Vector3(1.0, 1.6, 0.9)
-	view.cylinder(Vector3(0, 0.05, 0), 0.32, 0.06, view.material(Color(0.24, 0.2, 0.15)))
-	for i: int in range(9):
-		var angle: float = i * 0.7
-		var reach: float = 0.36 + (i % 3) * 0.06
-		var a := Vector3(cos(angle) * reach, 0.06 + (i % 2) * 0.1, sin(angle) * reach * 0.9)
-		var b := Vector3(cos(angle + 1.9) * reach, 0.12 + ((i + 1) % 2) * 0.08, sin(angle + 1.9) * reach * 0.9)
-		rod(view, a * 1.25, b * 1.25, 0.018, dry if i % 2 == 0 else sticks)
 
 ## Still water lying in a hollow of the floor (TODO Y.13, the readings' `pool` and `pond`): three overlapping flat discs
 ## so its shore wanders, a darker ring of wet ground round it and a few stones at its edge. `frozen` is grey ice,

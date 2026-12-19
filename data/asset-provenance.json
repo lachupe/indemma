@@ -31577,6 +31577,126 @@
 					"sha256": "33686e7bcfbd80e722d2a47958c7ee55f5b379378eafc6c4ef3cb2f137b9129e"
 				}
 			]
+		},
+		{
+			"id": "meshy-ruins-props-1219",
+			"name": "Meshy AI: ruins and room props (2026-12-19)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, meshy-n1) from pictures made with OpenAI gpt-image-2 on the user's API account from Indemma's prompts",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-19",
+			"notes": [
+				"150 credits (2026-12-19, balance 8815 -> 8665): 10 x meshy-t2.5 (15); jobs keep/meshy/ruins-1219-<slug>.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/ruins-props-1219.json."
+			],
+			"imported": "assets/props/meshy-ruins-props",
+			"files": [
+				{
+					"path": "assets/props/meshy-ruins-props/Beehive_Skep.glb",
+					"bytes": 229916,
+					"sha256": "c0fdb39e21a1728024b1ca13a740bababcc7b4f355dfe939b00159af88f6e661"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Beehive_Skep_Image_0.jpg",
+					"bytes": 129032,
+					"sha256": "fe75814e7cb88d25b10230d0615319967defdb7c8357c9dac9d2ee1096f28db0"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Burned_Farmhouse_Ruin.glb",
+					"bytes": 365096,
+					"sha256": "7ae294baaa80ec729a86a04eecc67defe21f28b4c3efa39154ece111e879b20f"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Burned_Farmhouse_Ruin_Image_0.jpg",
+					"bytes": 133349,
+					"sha256": "3766e8a32a0c1c2e81dc7ff0e3e19440cea2ae51d7938d11a8a619087cc558ed"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Cocoon_Hanging.glb",
+					"bytes": 160296,
+					"sha256": "edbc7e19f8a77a265cc679f95fa028780b25345d88c6d08b931f6cb30e7936ef"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Cocoon_Hanging_Image_0.jpg",
+					"bytes": 80547,
+					"sha256": "4be10a17d75e6b2af678ef1442decb139bb281088aa4e530d2fce797962725ca"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Crystal_Cluster.glb",
+					"bytes": 203532,
+					"sha256": "22742daaa2eeb190c0a310ffd946a7e7f5a27986d49b330315351067005bda7e"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Crystal_Cluster_Image_0.jpg",
+					"bytes": 101558,
+					"sha256": "98097d28a771c3fd47fe07c81c6c8ce73f88fe2b49c6188494a26e174cac3af7"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Fallen_Masonry_Blocks.glb",
+					"bytes": 214344,
+					"sha256": "3c0aa8ee4ebc919e1599780c62b9f1003202929ccd837a0814e83c929dec9342"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Fallen_Masonry_Blocks_Image_0.jpg",
+					"bytes": 102230,
+					"sha256": "cb1aefaee4748bea5681c9bd477d85a2fbaa9389d399baafd4c73e91e831ca6b"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Nest_Large.glb",
+					"bytes": 239244,
+					"sha256": "182304b92984325aee684036c4ad2a734cdef008ee4e8e5b69331cc947aa24b5"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Nest_Large_Image_0.jpg",
+					"bytes": 114335,
+					"sha256": "826afb2d0f2faf70b094413a8dc069bae127897b7ceabf6165224ecc192b1a21"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Ore_Vein_Rock.glb",
+					"bytes": 189444,
+					"sha256": "72bb4085f6ece26eaeccd433be7408b5c5dcf61eb60c805f7fb5a79d15167bd9"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Ore_Vein_Rock_Image_0.jpg",
+					"bytes": 96439,
+					"sha256": "236b57ca4eaeca5a793661a1eb660829d057a5286ad9262bdbbebc9fef12f9da"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Rubble_Heap.glb",
+					"bytes": 223396,
+					"sha256": "d90e51a20f506f718b4111d9f4d3be340a1d4fa689aae0c3e1205bcb3df402f0"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Rubble_Heap_Image_0.jpg",
+					"bytes": 103457,
+					"sha256": "96734bc2e661419e87632817a2563f4085fceff07d07c476a2aa6769803b7c14"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Spider_Egg_Sacs.glb",
+					"bytes": 194808,
+					"sha256": "2fcf21be9c21bdeedd3ea91433d99db18533c6237b3414e59fe5dbc5d22b0464"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Spider_Egg_Sacs_Image_0.jpg",
+					"bytes": 101851,
+					"sha256": "5b0a3735431e63879735c07c8f3570bc553e6cc19d55af0e5180e6805e762880"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Stone_Blocks_Pile.glb",
+					"bytes": 192564,
+					"sha256": "2a60299af5a746d1dd20e9cd69c54b59a0b9e92132adc65926085d8f43061c65"
+				},
+				{
+					"path": "assets/props/meshy-ruins-props/Stone_Blocks_Pile_Image_0.jpg",
+					"bytes": 94644,
+					"sha256": "5c20ce84f026bfc77a2ce6b9b4ec9bd35ac57c9685a465ef2450aed32db6a36d"
+				}
+			]
 		}
 	],
 	"_staged": {
