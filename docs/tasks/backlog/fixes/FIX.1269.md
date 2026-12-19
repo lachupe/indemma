@@ -6,48 +6,59 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "Log window renders without spurious white line artifact"}
+verification: {"test": "indemma-libs TestTradeLines charSkillsBoxRuleTest: a prac table ruled in U+2500 is the table's, no Log line"}
 topic_plan: "self"
-fast_check: "Focused GDScript log window layout/style smoke test"
-deep_check: "quick_gate.sh + visual check"
+fast_check: "indemma-libs mumetext TestTradeLines"
+deep_check: "indemma-libs ctest (mumetext); after the libs landing and native rebuild, prac in a live session shows no lone rule in the Log"
 implementers: ["agy-ca702afd"]
-blocked_on: "user"
 ---
 
 # FIX.1269 — Unexpected white line in the log window
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: player request 2026-12-18 "what is this white line in the log window?"; the user 2026-12-20: "The line in
+transcript was something line `------------------------------` right between the lines. But I couldn't tell where it
+comes from."
+Outcome: the rule line of MUME's `prac` table (and of any trade table) is read as the table's own line, so it no longer
+reaches the Log alone. Change in indemma-libs only; the Indemma client shows MMapper.Log.Line as it comes and needs none.
+Depends on: none
+Constraints: new parsing belongs in the shared libraries (AGENTS.md boundaries); the Log's rules are unchanged.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none in docs/contracts/facts.json (the Log's ranking is indemma-libs' ImportantLog, the table reader
+indemma-libs mumetext/src/mumetext/TradeLines.cpp).
 
 ## Acceptance
 
-- Log window renders cleanly without any unexpected/spurious white line artifact.
+- `prac` away from a guild puts no line of its table in the Log, its rule (ASCII or U+2500) included.
 
 ## Validation
 
-- `tests/game_log_smoke.gd` (or focused log window layout smoke test)
-- `tools/quick_gate.sh --landing`
+- indemma-libs `TestTradeLines charSkillsBoxRuleTest` (fails without the change), mumetext ctest 16/16.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Found (2026-12-20): the test machine's live capture `captures/live/all-2026-12-18-223451.log` lines 4073-4099. At
+  22:52:51 the player typed `prac` beside the ranger in White Timber House; MUME drew the rule under the heading as
+  U+2500 `────` (in October's capture it was ASCII dashes). TradeLinesTracker's `g_rule` matched only `^-{5,}$`, so the
+  rule got no GUILD tag, ranked as plain text (priority 2) and went out as MMapper.Log.Line, while the heading and rows
+  stayed out of the Log. The Log thus showed the ranger's two says with a lone rule between them; the user looked 26 s
+  later from Mill Road (117615), one step south.
+- Decided (Claude, under the user's standing rule "remove a class of bug at its source"): one helper
+  `line_text::isRule(text, minLength)` taking `-`, U+2500 and U+2501 replaces both rule patterns of the trade readers
+  (the skills rule and the shop list's group separator). Not a game line to show: it is part of a table the Log already
+  leaves out.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-20 CET
+Commit: indemma-libs fix/1269-prac-rule-line 841c82ab12f94624a14cf56c9e15dfaa1e6a4af2 (no Indemma commit)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: line_text::isRule in indemma-libs mumetext; TradeLines uses it for the skills rule and the list separator.
+Validation: TestTradeLines 33/33 and mumetext ctest 16/16 at 841c82ab on the edit machine; the new test fails on
+origin/main 9bb2206. mumecore/mumeproto not built here (the change is in mumetext only).
+Next action: coordinator merges the indemma-libs branch into its main and rebuilds the native core.
+Blockers / unverified: not checked in a live session after the rebuild.
 
 ## Player request
 - Request `84acd5a16ca43c0d52222c41e66eb6a1` (2026-12-18T21:53:19.570Z, install `2d367134`), rooms: Mill Road (117615)
