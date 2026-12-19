@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "de7af80089579c1d9c11df62fabeec83"
 requested_at: "2026-12-18T22:50:22Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Lake water visible at On the Shore of a Lake 606"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1475 — and where it the lace, btw?
