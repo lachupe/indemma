@@ -87,7 +87,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
             stage, note = ("live", f"Coordinator · blocked · {issue}") if issue else routes.destination(row)
         if not row.get("implementers"):
             note = f"Coordinator · identify builder with ticket_review.py attribute {row['id']} --session=ID · {note}"
-        if previous == row["landed"] and row.get("stage") == "user":
+        if not before(row.get("stage", ""), stage):
             return False
         task_index.set_stage(root, row, stage, note=note)
     elif before(row.get("stage", ""), stage):
@@ -124,7 +124,9 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
          day: str | None = None) -> list[dict]:
     rows = task_index.load(root)
     fixed = fixes(root, base, head)
+    root_ids = {k: v for k, v in fixes(root, base, head, "Root").items() if k not in fixed}
     chosen = landed(rows, fixed)
+    root_rows = [row for row in landed(rows, root_ids) if before(row.get("stage", ""), stage)]
     if not dry:
         day = day or datetime.date.today().isoformat()
         note = f"landed {day}; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
@@ -151,9 +153,20 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                 continue
             if stage_one(root, row, fixed[row["id"]], day, stage, note):
                 pictured.append(row["id"])
+        for row in root_rows:
+            sha = root_ids[row["id"]]
+            task_index.set_landed(root, row, f"{sha[:12]} {day}")
+            row = next(r for r in task_index.load(root) if r["id"] == row["id"])
+            target = stage
+            root_note = f"slice landed {day} ({sha[:12]}); root stays open"
+            if "verification" in row and stage == "shots":
+                issue = routes.readiness(root, row, (root / row["path"]).read_text())
+                target, _ = ("live", "") if issue else routes.destination(row)
+            if before(row.get("stage", ""), target):
+                task_index.set_stage(root, row, target, note=root_note)
         if pictured and stage == "shots":
             queue_quietly(pictured, git(root, "rev-parse", head).strip(), day)
-    return chosen
+    return chosen + root_rows
 
 
 PROVE_FIELD = "prove_by"
@@ -435,7 +448,7 @@ def mark(root: Path, base: str, head: str = "HEAD", stage: str = "baking", note:
     if stage not in PRE_LAND_STAGES:
         raise ValueError(f"mark stage must be one of {PRE_LAND_STAGES}: {stage}")
     rows = task_index.load(root)
-    fixed = fixes(root, base, head)
+    fixed = {**fixes(root, base, head, "Root"), **fixes(root, base, head)}
     targets = [row for row in landed(rows, fixed) if before(row.get("stage", ""), stage)]
     if dry:
         return targets

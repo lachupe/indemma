@@ -124,6 +124,26 @@ class FixesTrailerTest(unittest.TestCase):
         git(self.root, "commit", "-qm", "record")
         self.assertEqual(land_stages.move(self.root, self.base), [])
 
+    def test_root_trailer_marks_staged_root_landed_without_moving_backwards(self):
+        write_record(self.root, "FIX.10", "fix", status="open", stage="package")
+        write_record(self.root, "FIX.11", "fix", status="needs-verification", stage="user")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-qm", "roots")
+        base = git(self.root, "rev-parse", "HEAD").strip()
+        sha = self.commit("Partial slice\n\nRoot: FIX.10, FIX.11")
+        marked = land_stages.mark(self.root, base, stage="baking", note="package p1")
+        self.assertEqual([r["id"] for r in marked], ["FIX.10"])
+        self.assertEqual(self.front("FIX.10")["stage"], "baking")
+        self.assertEqual(self.front("FIX.11")["stage"], "user")
+        moved = land_stages.move(self.root, base, day="2026-12-19")
+        self.assertEqual([r["id"] for r in moved], ["FIX.10"])
+        row10 = self.front("FIX.10")
+        self.assertEqual(row10["landed"], f"{sha[:12]} 2026-12-19")
+        self.assertEqual(row10["stage"], "shots")
+        self.assertEqual(row10["status"], "open")
+        self.assertEqual(self.front("FIX.11")["stage"], "user")
+        self.assertEqual(self.front("FIX.11")["landed"], "abc1234 2026-12-01")
+
 
 class NoTextSweepTest(unittest.TestCase):
     """No tool derives "landed" by reading ticket ids out of commit messages: land_stages.py reads `Fixes:` trailers only,

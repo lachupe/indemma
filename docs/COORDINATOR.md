@@ -63,6 +63,11 @@ only for the specific local evidence needed.
   (skill indemma-run-batch step 6; the release replays from the piece store what did not move). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,
   2026-11-30: "focus on fixing without rebaking and then actually landing things".
+- **Mark every landed ticket immediately (never backwards):** as soon as a ticket or package lands, `tools/land_stages.py`
+  records `landed:` and moves every landed ticket (`Fixes:` and staged `Root:` tickets) to `shots` / `live` (never moving a
+  ticket backwards if already at or past that stage: `shots`, `live`, `user`, `done`, `superseded`). Before replying `LANDED`,
+  confirm `land_stages.py` succeeded; if `land.sh` reported `RED: tools/land_stages.py failed`, re-run the printed
+  `tools/land_stages.py --base=... --head=...` command immediately.
 - **A red ticket is fixed, never thrown out, and the waiting bake tickets bake together.** The user, 2026-12-18 01:50:
   "If it fails again, fix the bugged ticket, do not just throw it out. Take all other tickets waiting for the bake and
   bake together." When a package goes red, fix the causing branch and resume the kept run; fold in every gated bake branch
