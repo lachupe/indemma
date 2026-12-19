@@ -582,11 +582,26 @@ def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, 
 
 def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float, c1: float, sill: float, head: float,
                      skin: float, base: float, storey: int, source: dict) -> None:
+    if line.kind != "exterior":
+        return
+    touching = _on_touch(b.fixture, line, t0, t1)
+    fcol = b.frame_colour()
+    if not touching:
+        sill_src = dict(source, rule="protruding window sill and lintel hood")
+        s0, s1 = max(t0, c0 - 0.14), min(t1, c1 + 0.14)
+        sill_mat = "stone" if b.fixture.face.infill == "stone" or b.m.trim is None else "timber"
+        sill_col = "" if sill_mat == "stone" else fcol
+        b.box_on_run(line, f"{key}/sill-ledge", "window_sill", "detail", "walls", sill_src, s0, s1,
+                     0.0, min(0.08, float(P.proud_of(b.fixture.family))), base + max(0.0, sill - 0.14), base + sill,
+                     storey=storey, material=sill_mat, colour=sill_col)
+        b.box_on_run(line, f"{key}/hood", "window_hood", "detail", "walls", sill_src, s0, s1,
+                     0.0, min(0.07, float(P.proud_of(b.fixture.family))), base + head, base + head + 0.12,
+                     storey=storey, material=sill_mat, colour=sill_col)
     style = b.fixture.face.windows
-    if line.kind != "exterior" or not style or style == "plain":
+    if not style or style == "plain":
         return
     src = dict(source, rule=f"bree window style ({style})")
-    if style == "shuttered" and not _on_touch(b.fixture, line, t0, t1):
+    if style == "shuttered" and not touching:
         sw = min((c1 - c0) / 2, max(0.0, c0 - t0), max(0.0, t1 - c1))
         if sw >= 0.25:
             b.box_on_run(line, f"{key}/shutter-l", "shutter", "detail", "walls", src, c0 - sw, c0 - 0.04, 0.0, P.FACE_RELIEF + 0.01,
@@ -594,7 +609,6 @@ def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float
             b.box_on_run(line, f"{key}/shutter-r", "shutter", "detail", "walls", src, c1 + 0.04, c1 + sw, 0.0, P.FACE_RELIEF + 0.01,
                          base + sill, base + head, storey=storey)
     elif style == "multipane":
-        fcol = b.frame_colour()
         mid = (c0 + c1) / 2
         b.box_on_run(line, f"{key}/pane", "window_pane", "detail", "walls", src, c0, c1, -skin + 0.01, -skin + 0.03,
                      base + sill, base + head, storey=storey)
@@ -611,6 +625,24 @@ def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float
             by = base + sill + h * frac
             b.box_on_run(line, f"{key}/board-{k}", "window_board", "detail", "walls", src, c0, c1, -skin + 0.02, -skin + 0.08,
                          by - 0.09, by + 0.09, storey=storey, colour=P.PAINTS["grime"])
+
+
+def _portcullis(b: Builder, line, key: str, c0: float, c1: float, head: float, skin: float, base: float, storey: int,
+                source: dict) -> None:
+    if line.kind != "exterior" or not b.detail:
+        return
+    src = dict(source, rule="iron portcullis grille in gate arch")
+    y0, y1 = base + max(0.4, head - 1.1), base + head
+    bars = 5
+    span = c1 - c0
+    for i in range(bars):
+        t = c0 + span * (i + 0.5) / bars
+        b.box_on_run(line, f"{key}/portcullis-v-{i}", "portcullis", "detail", "walls", src, t - 0.04, t + 0.04,
+                     -skin + 0.06, -skin + 0.14, y0, y1, storey=storey)
+    for k, frac in enumerate((0.25, 0.7)):
+        hy = y0 + (y1 - y0) * frac
+        b.box_on_run(line, f"{key}/portcullis-h-{k}", "portcullis", "detail", "walls", src, c0, c1,
+                     -skin + 0.05, -skin + 0.15, hy - 0.04, hy + 0.04, storey=storey)
 
 
 def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door_rows: list, state: str) -> None:
@@ -719,6 +751,8 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
                 box(name.replace("_", "-"), seg.part, "reserve", a, c, z0, z1, rise + 0.3, head, "reserve",
                     dict(source, rule="clear approach"))
         if line.kind == "exterior":
+            if seg.part == "gate_arch":
+                _portcullis(b, line, key, c0, c1, head, skin, base, storey, source)
             box("threshold", "threshold", "solid", c0 - 0.2, c1 + 0.2, proj, proj + 0.8, rise, rise + 0.15, "floor")
             box("approach", seg.part, "reserve", c0, c1, proj + 0.8, proj + 3.8, rise + 0.3, head, "reserve",
                 dict(source, rule="clear approach"))

@@ -406,9 +406,11 @@ class RoofBuilder:
                                (seg, float(P.RIDGE_SIZE), float(P.RIDGE_SIZE)),
                                yaw=self.frame.turn, roll=tilt, storey=storey, group="lid")
                 else:
-                    self.place(f"roof/{r.key}/ridge", "ridge", "box", {"rule": "ridge caps the peak", "range": r.key},
-                               (ua + ub) / 2, hr + float(P.RIDGE_SIZE) / 2, vr,
-                               (ub - ua, float(P.RIDGE_SIZE), float(P.RIDGE_SIZE)), storey=storey)
+                    rpart = "thatch_ridge" if self.cover.key == "thatch" else "ridge"
+                    rsize = 0.65 if self.cover.key == "thatch" else float(P.RIDGE_SIZE)
+                    self.place(f"roof/{r.key}/ridge", rpart, "box", {"rule": "ridge caps the peak", "range": r.key},
+                               (ua + ub) / 2, hr + rsize / 2, vr,
+                               (ub - ua, rsize, rsize), storey=storey)
         span = float(r.v1 - r.v0)
         rise = (hr - r.top)
         for idx, u in ((0, float(r.u0)), (1, float(r.u1))):
@@ -445,6 +447,21 @@ class RoofBuilder:
                            {"rule": "flashing against the taller wall", "range": r.key}, u_in, r.top + rise / 2,
                            float(r.v0) + span / 2, (span, rise + 0.2, 0.1), 90.0, storey=storey,
                            apex=high_apex(r))
+        if self.b.detail and self.cover.key == "thatch" and r.kind == "gable":
+            eaves = self.eaves(r)
+            for side in (-1, 1):
+                if eaves[side] <= 0.1:
+                    continue
+                edge = float(r.v1 if side > 0 else r.v0) + side * (eaves[side] - 0.16)
+                ey = hr - abs(edge - vr) * tan
+                for a, c, kind in self.pieces(r, side):
+                    aa, cc = max(a, float(r.u0) + 0.05), min(c, float(r.u1) - 0.05)
+                    if kind == "eave" and cc - aa > 0.6:
+                        cx, cz = self.frame.xz((aa + cc) / 2, edge)
+                        self.b.add(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave", "box",
+                                   "detail", "roof", {"rule": "rolled thatch eave", "range": r.key},
+                                   (cx, ey + 0.12, cz), (cc - aa, 0.34, 0.32), yaw=self.frame.turn,
+                                   storey=storey, group="lid")
         if r.free:
             self.high_wall(r, hr, tan, storey)
         if self.form == "flat":
@@ -567,6 +584,9 @@ class RoofBuilder:
                    group="lid", parent=f["key"])
         self.b.add("roof/chimney/cap", "chimney_cap", "box", "cutaway", "roof", {"rule": "cap on the chimney"},
                    (x, high + 0.1, z), (CHIMNEY_CAP, 0.2, CHIMNEY_CAP), storey=storey, group="lid", parent="roof/chimney")
+        if self.b.detail:
+            self.b.add("roof/chimney/pot", "chimney_pot", "cylinder", "detail", "roof", {"rule": "clay pot on the chimney"},
+                       (x, high + 0.52, z), (0.45, 0.64, 0.45), storey=storey, group="lid", parent="roof/chimney")
 
     def frame_gable(self, r: Range, idx: int, outer: float, inward: int, vr: float, hr: float, span: float, rise: float,
                     storey: int) -> None:
@@ -598,6 +618,14 @@ class RoofBuilder:
                 self.b.add(f"roof/{r.key}/gable-{tag}/stud-{k}", "gable_post", "box", "detail", "roof", src,
                            (cx, r.top + low_h / 2, cz), (relief, low_h, beam), yaw=self.frame.turn, storey=storey,
                            group="lid", colour=fcol)
+        half = span / 2
+        slope_len = math.hypot(half, rise)
+        slope_ang = math.degrees(math.atan2(rise, half))
+        for k, s in enumerate((-1, 1)):
+            cx, cz = self.frame.xz(face_u, vr + s * half / 2)
+            self.b.add(f"roof/{r.key}/gable-{tag}/barge-{k}", "bargeboard", "box", "detail", "roof", src,
+                       (cx, r.top + rise / 2, cz), (relief, beam * 1.1, max(0.2, slope_len - 0.55)), yaw=self.frame.turn,
+                       pitch=s * slope_ang, storey=storey, group="lid", colour=fcol)
 
     def place_dormers(self) -> None:
         want = min(self.fixture.dormers, 2)

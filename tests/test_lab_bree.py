@@ -81,8 +81,21 @@ class BreeFace(unittest.TestCase):
         self.assertIn("dormer_roof", parts)
         self.assertIn("gable_beam", parts)
         self.assertIn("gable_post", parts)
+        self.assertIn("bargeboard", parts)
+        self.assertIn("window_sill", parts)
+        self.assertIn("chimney_pot", parts)
         self.assertTrue(any(p["key"].endswith("/ridge-lo") for p in doc["placements"]))
         self.assertEqual(checks.run_all(f, headings=(0, 90)), {})
+
+    def test_portcullis_and_thatch_eave_details(self) -> None:
+        gate = fornost._south_gatehouse()
+        gdoc = plan.build(gate, 0)
+        self.assertEqual(gdoc["diagnostics"], [])
+        self.assertTrue(any(p["part"] == "portcullis" for p in gdoc["placements"]))
+        pony = bree._prancing_pony()
+        pdoc = plan.build(pony, 0)
+        self.assertEqual(pdoc["diagnostics"], [])
+        self.assertTrue(any(p["part"] == "thatch_eave" for p in pdoc["placements"]))
 
 
 class BreeMockup(unittest.TestCase):
