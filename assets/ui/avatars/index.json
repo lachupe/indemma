@@ -95,7 +95,7 @@
       "variation": 1,
       "style": "",
       "image": "assets/ui/avatars/numenorean/scout/female-01.png",
-      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -179,7 +179,7 @@
       "variation": 2,
       "style": "lorien",
       "image": "assets/ui/avatars/elf/scout/elvish-male-02.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -227,7 +227,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/troll/weapon-warrior/female-02.png",
-      "body": "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -239,7 +239,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/orc/defensive-warrior/male-02.png",
-      "body": "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -263,7 +263,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/orc/warrior-shaman/male-02.png",
-      "body": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -275,7 +275,7 @@
       "variation": 1,
       "style": "",
       "image": "assets/ui/avatars/orc/warrior-shaman/female-01.png",
-      "body": "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb"
     },
     {
       "schema": 1,
@@ -371,7 +371,7 @@
       "variation": 1,
       "style": "uruk-hai",
       "image": "assets/ui/avatars/orc/warrior/uruk-hai-male-01.png",
-      "body": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -383,7 +383,7 @@
       "variation": 1,
       "style": "uruk-hai",
       "image": "assets/ui/avatars/orc/shaman/uruk-hai-male-01.png",
-      "body": "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -395,7 +395,7 @@
       "variation": 3,
       "style": "monstrous",
       "image": "assets/ui/avatars/troll/warrior/monstrous-male-03.png",
-      "body": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -407,7 +407,7 @@
       "variation": 3,
       "style": "monstrous-cave",
       "image": "assets/ui/avatars/troll/defensive-warrior/monstrous-cave-male-03.png",
-      "body": "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -419,7 +419,7 @@
       "variation": 1,
       "style": "uruk-hai",
       "image": "assets/ui/avatars/orc/shaman/uruk-hai-female-01.png",
-      "body": "res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb"
     },
     {
       "schema": 1,

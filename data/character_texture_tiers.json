@@ -881,6 +881,13 @@
 			"source": "tripo-studio/player-bodies/pb06/pb06-numenorean-mage-male-02-mcp-v2.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb09/pb09-numenorean-scout-female-01-mcp-b12.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
@@ -942,6 +949,13 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb15/pb15-elf-cleric-male-01-mcp.glb",
+			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb12/pb12-elf-scout-male-02-mcp-b12.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb": {
@@ -1126,6 +1140,13 @@
 			"source": "tripo-studio/player-bodies/pb29/pb29.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.800 --arms 1.142 first"
 		},
+		"res://assets/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb27/pb27-orc-defensive-warrior-male-02-mcp-b12.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
@@ -1161,12 +1182,33 @@
 			"source": "tripo-studio/player-bodies/pb27/pb27-20261025-094609.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.844 --arms 1.160 first"
 		},
+		"res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb30/pb30-orc-warrior-shaman-female-01-mcp-b12.glb",
+			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb28/pb28-orc-warrior-shaman-male-02-mcp-b12.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb35/pb35-10k.glb",
 			"finish": "--smooth; body_proportions.py --legs 1.000 --arms 1.170 first"
+		},
+		"res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb35/pb35-troll-defensive-warrior-male-03-cave-mcp-b12.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb": {
 			"class": "player",
@@ -1175,12 +1217,26 @@
 			"source": "tripo-studio/player-bodies/pb35/pb35-20261024-172014.glb",
 			"finish": "--smooth; body_proportions.py --legs 1.000 --arms 1.124 first"
 		},
+		"res://assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb34/pb34.glb",
 			"finish": "--smooth; body_proportions.py --legs 1.000 --arms 1.247 first"
+		},
+		"res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb33/pb33-troll-warrior-male-03-monstrous-mcp-b12.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb": {
 			"class": "player",
@@ -1202,6 +1258,27 @@
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb25/pb25.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.842 --arms 1.060 first"
+		},
+		"res://assets/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb26/pb26-orc-shaman-female-01-uruk-hai-mcp-b12.glb",
+			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb25/pb25-orc-shaman-male-01-uruk-hai-mcp-b12.glb",
+			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb24/pb24-orc-warrior-male-01-uruk-hai-mcp-b12.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb": {
 			"class": "player",
