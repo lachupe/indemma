@@ -25,6 +25,8 @@ Fact and owner: prop.arch, the side stage's kit gate placement (`tools/facts.py 
 - 96683 north seen from both rooms: the gate stands in its wall.
 
 
+Capture rooms: 96683, 96979
+
 ## Validation
 
 <route with tools/task_index.py route>

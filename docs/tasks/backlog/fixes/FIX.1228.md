@@ -27,6 +27,8 @@ Fact and owner: side.what_stands (bake/side_pieces/side_compose.py); hand.receip
 - The bake's hand_receipts.json reads `mapedit1119-havens-rocky-crag 1619 east` taken or moved (with its reason), not waiting.
 - No `hand_unlaid` hold left (hold_proofs.HOLD_TICKETS loses the reason).
 
+Capture rooms: 1619, 1618
+
 ## Validation
 
 Side stage trial on the branch; tests/test_side_holds.py and tests/test_side_hand.py; the batch bake's side report.

@@ -113,7 +113,7 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- All three rooms inside the hobbit house are placed as clean instances via place_by_hand.py.
 
 ## Processing and acceptance
 

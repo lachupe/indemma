@@ -25,6 +25,8 @@ Fact and owner: dressing.player_area -> src/shared/rooms/active_area.gd:allows; 
 - A rule test: for a room with an unfound secret door, its props' and dressing's places are the same with the secret found and unfound, and none stands in the door's way.
 - 1930: no prop stands behind 3029's north doorway, found or not.
 
+Capture rooms: 3029, 1930
+
 ## Validation
 
 The rule test; pictures of 3029 north / 1930 south with `#discovery unfound` and `#discovery found`.

@@ -27,6 +27,8 @@ Fact and owner: plate.front_stair, owner bake/planes/planes_region.py:core_holdi
 - 14417's front stair is held: it is not in the planes report's `front_stairs_unheld` of a bake.
 - 14416's plate still holds its own stairs; no stair at a face moves unless the user decides otherwise.
 
+Capture rooms: 14417, 14416
+
 ## Validation
 
 The census (bake/tools/stair_bounds_census.py) and `front_stairs_unheld` on a bake; pictures of 14417 and 14416 on the stair's side.
