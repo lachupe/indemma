@@ -12,6 +12,9 @@ verification: {"visual": "Room 120512 has no unwanted horse prop and no repeated
 topic_plan: "self"
 fast_check: "unit/smoke tests for prop/clutter selection rule"
 deep_check: "visual capture of room 120512 after bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing horse and repeated cones in 120512"
 ---
 
 # MAPEDIT.1458 — Please, get rid of this horse. And check where the cones come from. Why so many, why exactly the sam
