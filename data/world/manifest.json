@@ -561,7 +561,7 @@
     "data/props/imported_pieces.json#stair_passageway_ruin.entrance.storeys": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "data/props/imported_pieces.json#stair_passageway_ruin.path": "353f6ee40ea13f5d11a399bed181adc95d1b2ec48198dd382bb5f03ba102d24c",
     "data/props/imported_pieces.json#stair_passageway_ruin?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/vocab/directions.json": "91b26565afd867df840acabceacb3fc6cb84f2cc124783283c9ea83f687931a0",
     "data/vocab/room_words.json": "6a8875699508bf92e5f41e4476691a91fd72bdce6f1043b45b893c7116cc0a77",
@@ -604,7 +604,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -2210,7 +2210,7 @@
     "data/props/imported_pieces.json#trw_timber_supports?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_cauldron_goo?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_stone_shelves?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/props/ways.json": "5a5a9c10519ff7bd947abc864b880b6e1b78668bd4f5e01eab6525aa03d14e2f",
@@ -2399,7 +2399,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -3080,7 +3080,7 @@
     "data/props/imported_pieces.json#single_tree_hollow_old.entrance.looks": "2a0043cf0dba99e939857a6f166247ae04882cebc2b29110e93a9346456e42f8",
     "data/props/imported_pieces.json#single_tree_hollow_old.path": "e085d1573c31c054b87879d01f04ff4a4db24c89bbfbf4e55fedcd1af094c927",
     "data/props/imported_pieces.json#single_tree_hollow_old?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/vocab/directions.json": "91b26565afd867df840acabceacb3fc6cb84f2cc124783283c9ea83f687931a0",
@@ -3099,7 +3099,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -4910,7 +4910,7 @@
     "data/props/murals.json": "331b3377c853f8b05a3bf5cf5dde212af0426620544091219d4fd7cec8d4f3ce",
     "data/props/readings_rr7.jsonl.gz": "c0e1c97d47035320f0658789f718280092b124a0cd055dff04125796950ba050",
     "data/props/registry.json": "fe9fdccf8cea4fabd9424bf6a0a607760143e0ac10ee0819fd4c0dff7933429e",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/side_families.json": "663e1dcad305eec80098d250acb60afd2856dc078364f5e46c8e65204a299592",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
@@ -6156,7 +6156,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -17883,7 +17883,7 @@
     "data/props/imported_pieces.json#trw_timber_supports?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_cauldron_goo?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_stone_shelves?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/props/ways.json": "5a5a9c10519ff7bd947abc864b880b6e1b78668bd4f5e01eab6525aa03d14e2f",
@@ -17911,7 +17911,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -18584,7 +18584,7 @@
     "data/props/imported_pieces.json#trw_timber_supports?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_cauldron_goo?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_stone_shelves?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/props/ways.json": "5a5a9c10519ff7bd947abc864b880b6e1b78668bd4f5e01eab6525aa03d14e2f",
@@ -18618,7 +18618,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -20100,7 +20100,7 @@
     "data/props/murals.json": "331b3377c853f8b05a3bf5cf5dde212af0426620544091219d4fd7cec8d4f3ce",
     "data/props/readings_rr7.jsonl.gz": "c0e1c97d47035320f0658789f718280092b124a0cd055dff04125796950ba050",
     "data/props/registry.json": "fe9fdccf8cea4fabd9424bf6a0a607760143e0ac10ee0819fd4c0dff7933429e",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/side_families.json": "663e1dcad305eec80098d250acb60afd2856dc078364f5e46c8e65204a299592",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
@@ -21346,7 +21346,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -36516,7 +36516,7 @@
     "data/props/imported_pieces.json#trw_timber_supports?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_cauldron_goo?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_stone_shelves?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/props/ways.json": "5a5a9c10519ff7bd947abc864b880b6e1b78668bd4f5e01eab6525aa03d14e2f",
@@ -36546,7 +36546,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -37252,7 +37252,7 @@
     "data/overlays/land_hand.json": "485139a3189150dc1dac621980ff46463e2cdfedf0ea133cbad80785b8bbc416",
     "data/overlays/rock_hand.json": "1141eccb6e90d1af68577be79c643ca1984b2113904bbfaba18fca85841d4e4e",
     "data/overlays/space_ids.json": "86674debb31526ae49e4fdef536007b82ed7c726fa8962964fb5441f845f39f8",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/vocab/cover_areas.json": "12daf8fcf597afa07b4f64ad3b3ed48cb2093e1f5aa19bdf92ebeb5e2ab3f11a",
     "data/vocab/desolation_words.json": "5128d239dc6ad432ca995c08e4d95b6a2a11b77ea984db749fdb34cb3a8a5653",
@@ -37319,7 +37319,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -37572,7 +37572,7 @@
    },
    "data": {
     "data/overlays/space_ids.json": "86674debb31526ae49e4fdef536007b82ed7c726fa8962964fb5441f845f39f8",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/vocab/cover_areas.json": "12daf8fcf597afa07b4f64ad3b3ed48cb2093e1f5aa19bdf92ebeb5e2ab3f11a",
     "data/vocab/desolation_words.json": "5128d239dc6ad432ca995c08e4d95b6a2a11b77ea984db749fdb34cb3a8a5653",
@@ -37928,7 +37928,7 @@
     "data/props/imported_pieces.json#trw_timber_supports?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_cauldron_goo?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
     "data/props/imported_pieces.json#trw_troll_stone_shelves?": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/props/ways.json": "5a5a9c10519ff7bd947abc864b880b6e1b78668bd4f5e01eab6525aa03d14e2f",
@@ -37962,7 +37962,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -38548,7 +38548,7 @@
     "data/props/imported_pieces.json#trees_1119_mallorn": "32307c633bfc87cca0c2bbb38d39243acce38b4ca1438a6a484124ce84475557",
     "data/props/imported_pieces.json#trees_1119_pine": "77722ca84437ea7fe5a48533f2279121241159d0ae20f232eaeace9c73ee04e2",
     "data/props/imported_pieces.json#trees_1119_willow": "5d28bd1425c90aa0078fb0f59632f601245e6db7e46226efb674a4af3bd78099",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/props/tree_trial.json": "1078a9dbf1f3a8d555ae0b28c6e5c1ba16f9bb08cb1c59bdaf688e64b08b61b3",
     "data/props/way_shapes.json": "03d69502fd7b5dba28625dcecc4a26e45d9814a5a2209184790376e5a23b857f",
     "data/render/distance_dial.json": "9a485b20e31cf2e33954730df063df4f1f6112b964ac2815b5e5349a0eb19da5",
@@ -38585,7 +38585,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -39313,7 +39313,7 @@
     "data/props/contents_kinds.json": "cc372bcd3640cee237b20fd5e096db8a85ceebbea1345c34a0c3a3ec9779cd2b",
     "data/props/readings_rr7.jsonl.gz": "c0e1c97d47035320f0658789f718280092b124a0cd055dff04125796950ba050",
     "data/props/registry.json": "fe9fdccf8cea4fabd9424bf6a0a607760143e0ac10ee0819fd4c0dff7933429e",
-    "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+    "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
     "data/vocab/directions.json": "91b26565afd867df840acabceacb3fc6cb84f2cc124783283c9ea83f687931a0",
     "data/vocab/room_words.json": "6a8875699508bf92e5f41e4476691a91fd72bdce6f1043b45b893c7116cc0a77",
     "data/vocab/terrain_kinds.json": "0c30dcfe1996423b6d1b7ce718c4806b40392853b10864b09480db8e44407730"
@@ -39357,7 +39357,7 @@
     [
      "f",
      "data/props/rules.json",
-     "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef"
+     "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c"
     ],
     [
      "f",
@@ -39444,7 +39444,7 @@
   "data/props/murals.json": "331b3377c853f8b05a3bf5cf5dde212af0426620544091219d4fd7cec8d4f3ce",
   "data/props/readings_rr7.jsonl.gz": "c0e1c97d47035320f0658789f718280092b124a0cd055dff04125796950ba050",
   "data/props/registry.json": "fe9fdccf8cea4fabd9424bf6a0a607760143e0ac10ee0819fd4c0dff7933429e",
-  "data/props/rules.json": "132c9a6775e479f7c3aba0cdc13ce065f9ed4fa8908af58d6dafde5f41e652ef",
+  "data/props/rules.json": "d972207648bf778a0d3420d8c16dce3d70f540654549f26bc037cd995703855c",
   "data/props/side_families.json": "663e1dcad305eec80098d250acb60afd2856dc078364f5e46c8e65204a299592",
   "data/props/wall_kits.json": "bcf4091f9350d8d70dba871693a36cb203b3008b4fad149193afdb90c8332bd9",
   "data/sides/barrier_words.json": "99889ae1b0b56c9071bb6e7bdefb249900b52cdda17ea48c63750ca918d68a30",
@@ -39465,7 +39465,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "70f25005d606fc88e293603e72c1baacda2b6b569eeb25d0d698d936dc340e93",
+ "key": "399a9ba80d6ae56fe1b1c5e2d28faa99fa0efa68bac8cf0cd9b90d882da97177",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -39680,8 +39680,8 @@
    "sha256": "d7605c696e2db22c0a290be0b594ade8e430120460105162306eaa010935462f"
   },
   "room_tiles.bin": {
-   "bytes": 28854677,
-   "sha256": "2d8e5b87e2901edbedd891199619c5474f94604995a3ec3ca0ae248a93da71b2"
+   "bytes": 28846118,
+   "sha256": "443ecd7e34d5a8917be88f5f325b6725fee01144b83684555e29065f3ab16c37"
   },
   "rooms.json.gz": {
    "bytes": 13030939,
