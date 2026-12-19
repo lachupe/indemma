@@ -1,7 +1,7 @@
 ---
 id: "FIX.1282"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/storey_rendering_smoke.gd + tests/shell_open_smoke.gd"
 deep_check: "quick_gate --landing"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "9b020e7974be 2026-12-19"
+stage: "live"
 branch: "fix/1282-palette-instance-uniform-overflow-1219@9b020e7974be145018fb303084fc11c04e22b89c"
-stage_note: "package nobake1219za"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1282 — instance uniform cut_y in palette.gdshaderinc overflows Godot instance uniform buffer on cached rooms (FIX.1247 regression)
