@@ -3,8 +3,12 @@
 
     python3 tools/land_stages.py --base=REV [--head=HEAD] [--stage=shots] [--dry-run]
 
-land.sh runs it under the lock, after the gate passed and beside the CHANGELOG entry, with --base the main it merged
-(so base..head are the landed commits). FIX.791: the ONE source of "landed" is a `Fixes:` trailer in a landed commit,
+land.sh runs it right after its push to main, with --base the main it merged (so base..head are the landed commits); the
+changes are one commit on the records branch (tools/records.py, ADR 0400), never on main. `unknown --base=REV` lists the
+ids a trailer names that no record holds: land.sh refuses such a landing before its merge; `records --base=REV` prints
+the paths of the records the trailers name (land.sh reads their MMapper lines); `untrailed --base=REV --branch=NAME` lists the
+tickets whose record names the landing's branch and that no `Fixes:` or `Root:` trailer of it names (FIX.1189: the hand-over
+check, land.sh and land_package.sh refuse such a branch). FIX.791: the ONE source of "landed" is a `Fixes:` trailer in a landed commit,
 
     Fixes: MAPEDIT.1119, MAPEDIT.795
 
@@ -30,6 +34,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import records
 import task_index
 import verification_routes as routes
 import trailers  # noqa: E402
@@ -329,10 +334,151 @@ def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None
     return path
 
 
+def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
+    """The ids a `Fixes:` trailer of base..head names that no record holds: such a landing is refused."""
+    known = {r["id"] for r in task_index.load(root)}
+    return sorted(i for i in fixes(root, base, head) if i not in known)
+
+
+CLAIMING_STAGES = ("gate", "package", "baking")
+UNTRAILED = 3
+
+
+def _commit(root: Path, rev: str) -> str:
+    done = subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", f"{rev}^{{commit}}"],
+                          capture_output=True, text=True)
+    return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def untrailed(root: Path, base: str, head: str = "HEAD", branch: str = "", remote: str = "origin") -> list[str]:
+    """FIX.1189: the active tickets handed over on this landing that it would not land. A record claims the landing when its
+    stage is gate, package or baking and its `branch:` (`name` or `name@sha`) is the branch, its sha is one of base..head, or
+    the remote's copy of that name has its tip in base..head (land.sh --sha, a package merge). Such a ticket must be named by a
+    `Fixes:` or `Root:` trailer of base..head, else the landing leaves it at its stage with nothing said."""
+    named = set(fixes(root, base, head)) | set(fixes(root, base, head, key="Root"))
+    inside = set(git(root, "rev-list", f"{base}..{head}").split())
+    missing = []
+    for row in task_index.load(root):
+        if row["status"] in task_index.FINAL or row["id"] in named or row.get("stage") not in CLAIMING_STAGES:
+            continue
+        name, _, sha = str(row.get("branch") or "").partition("@")
+        if not name:
+            continue
+        if (name == branch or (sha and _commit(root, sha) in inside)
+                or _commit(root, f"refs/remotes/{remote}/{name}") in inside):
+            missing.append(row["id"])
+    return sorted(missing)
+
+
+def untrailed_line(ids: list[str]) -> str:
+    return (f"the branch is handed over for {', '.join(ids)} (their records name it) and no commit of it carries a "
+            "`Fixes:` or `Root:` trailer naming them, so the landing would leave them at their stage: add the trailer "
+            "(git commit --amend, or a commit on top), or take the branch out of the record (task_index.py stage ID fixing)")
+
+
+def main_untrailed(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py untrailed")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--branch", default="")
+    parser.add_argument("--remote", default="origin")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    try:
+        records.sync(Path(args.root), max_age=records.READ_AGE)
+    except records.RecordsError as error:
+        print(f"the records branch could not be read: {error}", file=sys.stderr)
+        return 2
+    missing = untrailed(Path(args.root), args.base, args.head, args.branch, args.remote)
+    if missing:
+        print(untrailed_line(missing))
+    return UNTRAILED if missing else 0
+
+
+def main_unknown(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py unknown")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    try:
+        records.sync(Path(args.root))
+    except records.RecordsError as error:
+        print(f"the records branch could not be read: {error}", file=sys.stderr)
+        return 2
+    missing = unknown(Path(args.root), args.base, args.head)
+    for ident in missing:
+        print(ident)
+    return 1 if missing else 0
+
+
+def main_records(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py records")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    root = Path(args.root)
+    records.sync(root)
+    named = fixes(root, args.base, args.head)
+    for row in task_index.load(root):
+        if row["id"] in named:
+            print(row["path"])
+    return 0
+
+
+PRE_LAND_STAGES = ("package", "baking")
+
+
+def mark(root: Path, base: str, head: str = "HEAD", stage: str = "baking", note: str = "",
+         dry: bool = False) -> list[dict]:
+    if stage not in PRE_LAND_STAGES:
+        raise ValueError(f"mark stage must be one of {PRE_LAND_STAGES}: {stage}")
+    rows = task_index.load(root)
+    fixed = fixes(root, base, head)
+    targets = [row for row in landed(rows, fixed) if before(row.get("stage", ""), stage)]
+    if dry:
+        return targets
+    for row in targets:
+        task_index.set_stage(root, row, stage, note=note or None)
+    return targets
+
+
+def main_mark(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py mark")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--stage", default="baking", choices=list(PRE_LAND_STAGES))
+    parser.add_argument("--note", default="")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    root = Path(args.root)
+    if args.dry_run:
+        records.sync(root)
+        for row in mark(root, args.base, args.head, args.stage, args.note, True):
+            print(row["id"], row["path"])
+        return 0
+    head = task_index.git_out(root, "rev-parse", "--short", args.head).stdout.strip()
+    label = args.note or head
+    with records.write(f"Pipeline: stage {args.stage} ({label})", root):
+        for row in mark(root, args.base, args.head, args.stage, args.note, False):
+            print(row["id"], row["path"])
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["feed"]:
         return main_feed(argv[1:])
+    if argv[:1] == ["mark"]:
+        return main_mark(argv[1:])
+    if argv[:1] == ["unknown"]:
+        return main_unknown(argv[1:])
+    if argv[:1] == ["records"]:
+        return main_records(argv[1:])
+    if argv[:1] == ["untrailed"]:
+        return main_untrailed(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", required=True, help="the main that was merged (base..head are the landed commits)")
     parser.add_argument("--head", default="HEAD")
@@ -341,16 +487,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     root = Path(args.root)
-    moved = move(root, args.base, args.head, args.stage, args.dry_run)
-    for row in moved:
-        print(row["id"], row["path"])
-    if not args.dry_run and args.head == "HEAD" and args.stage == "shots":
-        import status_reconcile
-        try:
-            for row in status_reconcile.clear_released(root, task_index.load(root)):
-                print(row["id"], row["path"], "released")
-        except (OSError, ValueError, KeyError) as error:
-            print(f"Assignment sync deferred: {error}", file=sys.stderr)
+    if args.dry_run:
+        records.sync(root)
+        for row in move(root, args.base, args.head, args.stage, True):
+            print(row["id"], row["path"])
+        return 0
+    landed = task_index.git_out(root, "rev-parse", "--short", args.head).stdout.strip()
+    with records.write(f"Pipeline: the tickets landed by {landed} (Fixes: trailers of {args.base[:12]}..{landed})", root):
+        for row in move(root, args.base, args.head, args.stage, False):
+            print(row["id"], row["path"])
+        if args.stage == "shots":
+            import status_reconcile
+            try:
+                for row in status_reconcile.clear_released(root, task_index.load(root)):
+                    print(row["id"], row["path"], "released")
+            except (OSError, ValueError, KeyError) as error:
+                print(f"Assignment sync deferred: {error}", file=sys.stderr)
     return 0
 
 
@@ -364,10 +516,16 @@ def main_feed(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     doc = json.loads(args.judged.read_text())
     root = Path(args.root)
-    result = feed(root, doc.get("tied", {}), doc["head"], dry=args.dry_run)
-    for key in ("staged", "already", "unchanged", "gone"):
-        print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
-    if not args.dry_run:
+    if args.dry_run:
+        records.sync(root)
+        result = feed(root, doc.get("tied", {}), doc["head"], dry=True)
+        for key in ("staged", "already", "unchanged", "gone"):
+            print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
+        return 0
+    with records.write(f"Pipeline: tied tickets whose rooms changed in the landing of {doc['head'][:12]} (feed)", root):
+        result = feed(root, doc.get("tied", {}), doc["head"], dry=False)
+        for key in ("staged", "already", "unchanged", "gone"):
+            print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         import room_changes  # noqa: PLC0415
         for line in room_changes.apply_standing_trials(root, {**doc.get("fixes", {}), **doc.get("tied", {})}):
             print(line)

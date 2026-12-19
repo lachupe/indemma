@@ -78,6 +78,8 @@ def main() -> int:
     if args.kind not in types():
         print(f"context_pack: unknown type {args.kind!r}; types: {', '.join(types())}", file=sys.stderr)
         return 2
+    import records  # noqa: PLC0415
+    records.fresh(ROOT)
     files = [f for f in args.files.split(",") if f] or named_files(args.ident)
     sys.stdout.write(pack(args.kind, args.ident, files, args.task))
     return 0

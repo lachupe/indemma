@@ -93,6 +93,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_cuts_pushed = []
 	_holes_key = []
 	window.surround.terrain = self
+	window.surround.land_inputs = null
 	_near_bound = -1
 	_horizon = window.horizon
 	_mask_key = ""
@@ -144,6 +145,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var made: Dictionary = _pictures if not _pictures.is_empty() and _pictures["surface"] == surface else {}
 	_pictures = {}
 	land_inputs = made["inputs"] if made.has("inputs") else LandInputsFile.open(surface.bake_dir)
+	window.surround.land_inputs = land_inputs
 	var made_noise: Variant = made.get("noise")
 	var made_paint: Variant = made.get("paint")
 	FrameBudget.begin(&"terrain.settled")
@@ -204,12 +206,13 @@ static func ring_mesh(index: int, sub: int) -> ArrayMesh:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
-	var material: ShaderMaterial = MaterialLibrary.shaded(SHADER)
-	for index: int in [0, LandRingsScript.LEVELS - 1]:
-		var ring := MeshInstance3D.new()
-		ring.mesh = ring_mesh(index, RING0_SUB)
-		ring.material_override = material
-		drawn.append({"piece": ring, "needs": {"heavy": true}})
+	var looks: Array[ShaderMaterial] = [MaterialLibrary.shaded(SHADER), LandBakeScript.VARIANT_MATERIALS["LAND_SAMPLED LAND_LIT"]]
+	for material: ShaderMaterial in looks:
+		for index: int in [0, LandRingsScript.LEVELS - 1]:
+			var ring := MeshInstance3D.new()
+			ring.mesh = ring_mesh(index, RING0_SUB)
+			ring.material_override = material
+			drawn.append({"piece": ring, "needs": {"heavy": true}})
 	return drawn
 
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:
@@ -581,12 +584,11 @@ func follow_way_holes() -> void:
 func held_rooms() -> Dictionary[String, bool]:
 	if land_inputs == null:
 		return {}
-	return land_inputs.held_rooms
+	return land_inputs.held_in(MapLayout.WORLD)
 
 func floor_drawn(id: String) -> bool:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
-	var view: MapRoomView = window.view_of(id) if window != null else null
-	return view != null and view.floor_drawn()
+	return window != null and window.floor_drawn(id)
 
 func held_floors_drawn() -> String:
 	var drawn := PackedStringArray()
@@ -970,13 +972,19 @@ func hold_base(result: Variant) -> void:
 func defer_base() -> void:
 	_defer = true
 
+func mask_ready() -> bool:
+	return takeup._mask_ready
+
+func reset_mask() -> void:
+	takeup.reset_mask()
+	_mask_key = ""
+
 var _defer: bool = false
 var _base_later: Dictionary = {}
 
 func ask_later(catalogue: MapCatalogue, window: MapWindow) -> bool:
 	var record: Dictionary = window.horizon.kept_level(0)
-	if not record.has("kinds") or (record["indices"] as Dictionary).size() <= MapHorizon.SPREAD_ROOMS \
-			or takeup.base.mask.size() != surface.width * surface.height * MASK_TEXELS * MASK_TEXELS or not takeup._mask_ready:
+	if not record.has("kinds") or (record["indices"] as Dictionary).size() <= MapHorizon.SPREAD_ROOMS:
 		return false
 	var table: GroundTable = window.horizon.ground_table(catalogue)
 	if table == null:

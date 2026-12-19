@@ -486,19 +486,19 @@ func transcript_checks(hud: Hud, screen: Vector2) -> void:
 	console.show_channel("main")
 	check("path found" in console.transcript.get_parsed_text(), "Main still has everything")
 	var height: float = console.size.y
-	await key(KEY_T, true)
+	await key(KEY_L, true)
 	await settle(2)
 	var highest: float = hud.dock_bottom() - hud.dock_limits().y
 	check(console.expanded and near(console.position.y, highest, 1.0) and hud.info.position == Vector2(Hud.INSET, hud.frame.get_rect().end.y + Hud.EDGE_PAD)
 		and hud.info.get_rect().end.y <= console.position.y,
-		"Ctrl+T opens the window up as far as just under the room panel's first lines: %s" % console.get_rect())
+		"Ctrl+L opens the window up as far as just under the room panel's first lines: %s" % console.get_rect())
 	check(not console.expand_button.is_visible_in_tree()
 		and not hud.minimap.get_rect().intersects(hud.info.get_rect()) and not hud.minimap.get_rect().intersects(console.get_rect()),
 		"so the minimap covers neither it nor the room panel, and no expand button is drawn")
 	check(hud.frame.visible and not hud.frame.get_rect().intersects(console.get_rect()), "the player's frame stays, clear of it")
-	await key(KEY_T, true)
+	await key(KEY_L, true)
 	await settle(2)
-	check(not console.expanded and near(console.size.y, height, 0.5) and hud.frame.visible, "and Ctrl+T closes it again, to the height it had")
+	check(not console.expanded and near(console.size.y, height, 0.5) and hud.frame.visible, "and Ctrl+L closes it again, to the height it had")
 
 func minimap_checks(hud: Hud) -> void:
 	var map: Minimap = hud.minimap
@@ -650,12 +650,12 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	await letter(KEY_M, "m")
 	await key(KEY_ESCAPE)
 	check(not hud.map_large and map.get_rect() == corner, "Escape puts it back too")
-	await key(KEY_T, true)
+	await key(KEY_L, true)
 	await letter(KEY_M, "m")
 	check(console.expanded and map.size.y >= screen.y * Hud.LARGE_MAP_SHARE - 0.5,
 		"85%% tall even with the expanded transcript: %s with the transcript at %s" % [map.get_rect(), console.get_rect()])
 	await letter(KEY_M, "m")
-	await key(KEY_T, true)
+	await key(KEY_L, true)
 	check(not console.expanded and console.get_rect() == dock, "and the transcript closes as it was")
 	app.mob_panel.toggle()
 	await settle(2)

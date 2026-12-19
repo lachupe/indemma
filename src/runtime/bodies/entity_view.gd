@@ -84,9 +84,10 @@ const POSE_CLIPS: Array[Array] = [
 	["kneel", "pose_kneel"],
 	# Astride a mount: see set_mounted().
 	["ride", "pose_ride"],
-	# In water too deep to stand in (set_water()): treading water, and swimming along.
 	["swim_idle", "swim_idle"],
 	["swim", "swim_fwd"],
+	["climb", "climb_up", "climbup_1m"],
+	["climb_down", "climb_down"],
 ]
 
 ## What a pose falls back on where the body has no clip for it, tried in turn. An animal has no

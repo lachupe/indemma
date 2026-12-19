@@ -37,7 +37,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/inventory.gd`, `inventory_window.gd`, `inventory_model.gd`, `inventory_operations.gd`, `equipment_doll.gd`, `item_*.gd`, `ground_loot.gd`, `loot_dialog.gd` | The inventory feature, window, model, serialized operations, Equipment doll, item cells/cards/classifier, ground loot |
 | `src/runtime/hud/character_sheet*.gd`, `skills_list.gd`, `skills_window.gd`, `trade_windows.gd` and the shop/guild/inn/trophies windows | Character sheet, skills in any room, the keepers' windows |
 | `src/runtime/hud/link_status.gd`, `loading_panel.gd`, `floating_messages.gd`, `highlight_notice.gd`, `crosshair.gd`, `target_marker.gd` | Link mark, start-up progress, floating tells, Highlight notices, crosshair, opponent marker |
-| `src/runtime/features/console_panel.gd`, `src/runtime/hud/gear_button.gd`, `log_settings_dialog.gd`, `log_menu.gd` | The Log, the full reader (Ctrl+T), the command row; Log & Transcript settings |
+| `src/runtime/features/console_panel.gd`, `src/runtime/hud/gear_button.gd`, `log_settings_dialog.gd`, `log_menu.gd` | The Log, the full reader (Ctrl+L), the command row; Log & Transcript settings |
 | `src/runtime/app/input_controller.gd` | Where every key and click goes: the pad ahead of the GUI, contexts, Play escape, help text |
 | `src/runtime/app/command_runner.gd` | The Command language's sinks, the game's Client commands, key layers from the profiles, mouse Bindings |
 | `src/runtime/app/main_menu.gd` | Registers the game's own menu entries; lays the key layers for whoever is played |
@@ -102,7 +102,7 @@ Three canvas layers keep the order: the HUD, then the game menu, then the minima
 reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
 cells, figures and system strip. The palette (`HudPalette`; Westmarch, Imladris and Gondor, files in data/ui/themes, chosen from preview cards in
 Settings › Interface and in the guide, [ADR 0301](../adr/0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md)) is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
-The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
+The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. The Log has two modes, compact and the full reader (Ctrl+L); its channel tabs
 exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
 reader is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
@@ -198,7 +198,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   `hold:Space=#aim flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
   `#target next`, keypad 9 `look`, Ctrl+keypad `open exit <dir>`, F1–F10, F12 and 1–4 `#slot N` (a key follows what stands on
   the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
-  `I=#window inventory`), the clicks (`Left on mob=#select $mob`), the Prompted bindings (`Alt+T=#tellto`).
+  `I=#window inventory`), the clicks (`Left on mob=#select $mob`), the Prompted bindings (`T=#prompt -pick=tellers tell: tell $0`).
 - The keys window, `#bind` and a hand edit write `config/core.txt` or the character's file; a later file takes an input
   from whoever held it (`taken()`, said in the Info tab and under the keys window's list); `#bind X=` unbinds.
 - The editor lists command line shortcuts (`#edit`) and camera controls (`#camera`) with every other binding.
@@ -302,7 +302,7 @@ or cut off when the window loses the keyboard, a dialog or text field takes it, 
 and the last other one chosen; with the modifier held each further tap steps (`CycleStrip` shows the list beside the
 setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
 setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
-Ctrl+T is `#cycle view`, the three modes ship with no key. What a held key shows is `Peeks`' (`#peek NAME`, a row
+Ctrl+L is `#cycle view` and Ctrl+M `#cycle mood`; the effort and the alertness ship with no key (FEAT.670). What a held key shows is `Peeks`' (`#peek NAME`, a row
 `{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` shows the key hints
 after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
 rows and at the top of its Combos.

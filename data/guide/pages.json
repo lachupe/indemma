@@ -172,7 +172,7 @@
       "id": "words_and_commands",
       "chapter": "feet",
       "headline": "Bottom left: MUME's latest lines",
-      "footer": "Text runs where your client always had it. The Log shows the lines that matter and leaves out what the game already draws; Ctrl+T opens the full transcript, every line MUME sends.",
+      "footer": "Text runs where your client always had it. The Log shows the lines that matter and leaves out what the game already draws; Ctrl+L opens the full transcript, every line MUME sends.",
       "picture": "res://assets/guide/words_and_commands.webp"
     },
     {
@@ -224,7 +224,8 @@
       "footer": "Any binding can prompt: set a variable, or finish an alias or a command before it goes. #bind G=#prompt gtell: tell group $0",
       "body": [
         "G: type your line, Enter tells your group",
-        "R answers whoever told you last: Up and Down pick the name, type, Enter replies; Alt+T tells a name you choose"
+        "R answers whoever told you last: Up and Down pick the name, type, Enter replies; T tells a name you choose",
+        "Ctrl sets: Ctrl+T the target, Ctrl+D the door, Ctrl+W your wimpy"
       ],
       "picture": "res://assets/guide/prompting_keys.webp"
     },
@@ -268,7 +269,7 @@
       "id": "the_action_panel",
       "chapter": "good_to_know",
       "headline": "The quick action bar",
-      "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Ctrl+Shift closes it.",
+      "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Alt closes it.",
       "body": [
         "It appears above your slots: buttons for what you can do right now",
         "Near a door, its own: Open, Close, Lock, Unlock, Pick, Knock",

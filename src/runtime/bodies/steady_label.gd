@@ -42,6 +42,9 @@ static func make(text: String, point: Vector3, colour: Color, pixels: float = 15
 	label.target_pixels = pixels
 	return label
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": make("A", Vector3.ZERO, Color.WHITE)}]
+
 func _ready() -> void:
 	add_to_group(LabelKinds.WORDS)
 	set_process(is_visible_in_tree())

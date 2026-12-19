@@ -109,7 +109,9 @@ func run() -> void:
 		asked.append(from_command_line)
 	listing = listing or HeadlessWorld.flag("list")
 	looking = looking or HeadlessWorld.flag("looks")
-	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
+	var app: MapExplorer = HeadlessWorld.open_world(self, "ways_census")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

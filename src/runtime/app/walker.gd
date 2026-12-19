@@ -656,6 +656,31 @@ func stair_point(id: String, direction: String) -> Vector3:
 		return ports.map.window().in_ground(id, WayShape.point(anchor))
 	return ports.map.window().spot(id, "player")
 
+static func climb_spans(anchor: Dictionary, id: String, route_count: int) -> Array[Vector2i]:
+	var spans: Array[Vector2i] = []
+	if route_count < 2:
+		return spans
+	if not anchor.has("ground_route"):
+		if route_count >= 3:
+			spans.append(Vector2i(0, route_count - 2))
+		return spans
+	var way: Dictionary = anchor.get("ground_way", {})
+	var faces: Array = way.get("faces", [])
+	if not faces.is_empty():
+		var reversed: bool = str(way.get("lo", "")) == id
+		for idx: int in range(faces.size() - 1, -1, -1) if reversed else range(faces.size()):
+			var face: Array = faces[idx]
+			if face.size() < 2:
+				continue
+			var first: int = (route_count - 1 - TypedRead.int_val(face[1])) if reversed else TypedRead.int_val(face[0])
+			var last: int = (route_count - 1 - TypedRead.int_val(face[0])) if reversed else TypedRead.int_val(face[1])
+			if first >= 0 and first < last and last < route_count:
+				spans.append(Vector2i(first, last))
+		return spans
+	if route_count == 2 or TypedRead.num(way, "run", 1.0) < 0.5:
+		spans.append(Vector2i(0, route_count - 1))
+	return spans
+
 func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Vector3, duration: float) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("exit:" + direction, {})
 	if not anchor.has("way"):
@@ -680,34 +705,45 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 			climb_direction = back
 	for local: Vector3 in WayShape.route(anchor, direction):
 		points.append(ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, local)))
-	var on_way: float = 0.0
-	for i: int in range(points.size() - 1):
-		on_way += points[i].distance_to(points[i + 1])
-	var off_way: float = points[points.size() - 1].distance_to(goal)
+	var route_count: int = points.size()
+	var reached: Array[float] = [0.0]
+	for i: int in range(1, route_count):
+		reached.append(reached[i - 1] + points[i - 1].distance_to(points[i]))
+	var on_way: float = reached[route_count - 1]
+	var off_way: float = points[route_count - 1].distance_to(goal)
 	points.append(goal)
+	reached.append(on_way + off_way)
+	var total: float = on_way + off_way
 	var seconds: float = WayShape.way_seconds(on_way, duration)
 	figure.snap(points[0])
-	var off: Vector3 = goal - points[points.size() - 2]
+	var off: Vector3 = goal - points[route_count - 1]
 	off.y = 0.0
 	var climbed: bool = str(climb_anchor["way"]) in WayShape.climbed()
+	var spans: Array[Vector2i] = climb_spans(climb_anchor, id, route_count) if climbed else ([] as Array[Vector2i])
 	var facing: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(climb_direction, climb_anchor)) \
 		* WayShape.climb_facing(climb_anchor, climb_direction)
-	if climbed:
+	var starts_climbing: bool = not spans.is_empty() and spans[0].x == 0
+	if starts_climbing:
 		figure.face_towards(facing, 0.0)
 	else:
 		var first: Vector3 = points[1] - points[0]
 		first.y = 0.0
 		figure.face_towards(first if first.length() > 0.01 else off)
 	figure.move_path(points, seconds)
-	var climbing: float = 0.0
-	for i: int in range(points.size() - 3):
-		climbing += points[i].distance_to(points[i + 1])
-	if climbed:
-		var total: float = on_way + off_way
-		var rise: float = points[points.size() - 3].y - points[0].y if points.size() >= 3 else 0.0
-		RoomWaysBuilder.climb(figure, seconds * climbing / maxf(total, 0.01), facing, total / maxf(seconds, 0.01), rise)
-	elif off.length() > 0.01:
-		var turn_at: float = seconds * on_way / maxf(on_way + off_way, 0.01)
+	var walk_speed: float = total / maxf(seconds, 0.01)
+	if not spans.is_empty():
+		for span: Vector2i in spans:
+			var start_at: float = seconds * reached[span.x] / maxf(total, 0.01)
+			var climb_seconds: float = seconds * (reached[span.y] - reached[span.x]) / maxf(total, 0.01)
+			var rise: float = points[span.y].y - points[span.x].y
+			if start_at <= 0.01:
+				RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise)
+			else:
+				Later.after(figure, start_at, func() -> void:
+					if figure.moving() and figure.target_position == goal:
+						RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise))
+	if off.length() > 0.01 and (spans.is_empty() or spans[spans.size() - 1].y < route_count - 1):
+		var turn_at: float = seconds * on_way / maxf(total, 0.01)
 		Later.after(figure, turn_at, func() -> void:
 			if figure.target_position == goal:
 				figure.face_towards(off))

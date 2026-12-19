@@ -3,12 +3,19 @@
 #include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
 uniform float relief = 0.0;
+#ifdef PALETTE_CUT
+uniform float cut_y = 1.0e6;
+#endif
 global uniform bool ground_fine;
 
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
+#ifdef PALETTE_CUT
+	if (world.y > cut_y || sight_cleared(world, FRAGCOORD.xy)) {
+#else
 	if (sight_cleared(world, FRAGCOORD.xy)) {
+#endif
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;

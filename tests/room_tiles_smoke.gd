@@ -146,6 +146,7 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var store: TileStore = TileStore.read(folder.path_join("room_tiles.bin"))
 	catalogue.set_meta(RoomTiles.META, store)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	fill_keeps_every_tile(store, chosen, policy)
 	for id: String in chosen:
 		check(RoomTiles.sink_of(catalogue, id, overlay, policy) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
 		var row: int = store.room_row(id)
@@ -158,6 +159,145 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		if name == "room_tiles" and id == "2":
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
+
+func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	var fill: RoomFill = RoomFill.of(catalogue)
+	check(fill.store == store, "the fill reads the store the catalogue holds")
+	var lazy := RoomFill.new()
+	lazy.store = store
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
+	lazy.start(catalogue, overlay, str(chosen.keys()[0]))
+	lazy.fill_now()
+	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
+		"switched off, the fill reads the tiles and prepares nothing ahead")
+	fill_makes_the_pieces(store, str(chosen.keys()[0]))
+	var walls_only := RoomFill.new()
+	walls_only.store = store
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
+	walls_only.start(catalogue, overlay, str(chosen.keys()[0]))
+	walls_only.fill_now()
+	check(walls_only.closures_made > 0 and walls_only.floors_made == 0, "the walls' facts are prepared by their own switch")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "1")
+	var floors_only := RoomFill.new()
+	floors_only.store = store
+	floors_only.start(catalogue, overlay, str(chosen.keys()[0]))
+	floors_only.fill_now()
+	check(floors_only.floors_made > 0 and floors_only.closures_made == 0, "the whole world prepared leaves the walls' facts to the room's build")
+	check(floors_only.faces_made == 0 and floors_only.face_rows(str(chosen.keys()[0]), 0, Transform3D.IDENTITY, {}, {}) == null,
+		"with the faces' switch off, the room's build makes its rock faces")
+	switch_env(PerformanceSwitches.PREPARE_FACES, "1")
+	var faces := RoomFill.new()
+	faces.store = store
+	faces.start(catalogue, overlay, str(chosen.keys()[0]))
+	faces.fill_now()
+	switch_env(PerformanceSwitches.PREPARE_FACES, "")
+	check(faces.ready() and faces.prepare_faces and faces.floors_made > 0, "the rock faces are made with the whole world, by their own switch")
+	check_eq(faces.face_misses, 0, "nothing asked the faces' rows before a room was built")
+	var id_built: String = str(chosen.keys()[0])
+	var produced: int = floors_only.closures_produced
+	floors_only.shell_facts(catalogue, overlay, id_built, null)
+	floors_only.shell_facts(catalogue, overlay, id_built, null)
+	check_eq(floors_only.closures_produced, produced + 2, "with the walls' facts off, the room's build makes them each time")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
+	fill.start(catalogue, overlay, str(chosen.keys()[0]))
+	fill.fill_now()
+	switch_env(PerformanceSwitches.PREPARE_WORLD, "")
+	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "")
+	check(fill.ready(), "the fill reads every tile and makes every floor")
+	check(fill.tile_count() > 0, "the store holds tiles")
+	for at: int in fill.tile_count():
+		check(not fill.tile(at).is_empty(), "tile %d is held in memory" % at)
+	for id: String in chosen:
+		var sink: RoomSink = RoomTiles.sink_of(catalogue, id, overlay, policy)
+		if sink == null:
+			continue
+		var grounds: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
+		check_eq(sink.floors.size(), grounds.size(), "%s: every ground batch has a ready floor" % id)
+		var again: RoomSink = RoomTiles.sink_of(catalogue, id, overlay, policy)
+		for k: int in mini(sink.floors.size(), again.floors.size()):
+			check(sink.floors[k] == again.floors[k], "%s: a floor is made once and kept" % id)
+			check(sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
+	fill_makes_every_dressing(fill, chosen, policy)
+	fill_prepares_shell_facts(fill, chosen, policy)
+	catalogue.set_meta(RoomTiles.META, TileStore.new())
+	check(RoomFill.of(catalogue) != fill, "a new store gets a new fill")
+	catalogue.set_meta(RoomTiles.META, store)
+
+func fill_makes_the_pieces(store: TileStore, near: String) -> void:
+	var pieces := RoomFill.new()
+	pieces.store = store
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "1")
+	pieces.start(catalogue, overlay, near)
+	pieces.fill_now()
+	switch_env(PerformanceSwitches.PREPARE_PIECES, "")
+	check(pieces.ready() and pieces.pieces_made >= WallPieces.PIECES.size() * BakedRooms.PIECE_LOOKS.size() and pieces.floors_made == 0,
+		"the side pieces are made by their own switch, every wall piece of every look among them")
+	for look: String in BakedRooms.PIECE_LOOKS:
+		for piece: String in WallPieces.PIECES:
+			var first: Mesh = WallPieces.mesh(piece, look)
+			check(is_same(first, WallPieces.mesh(piece, look)), "wall piece %s of %s is made once and kept" % [piece, look])
+	var gate: Mesh = WayObject.gate_mesh(2.0, 1.5)
+	check(is_same(gate, WayObject.gate_mesh(2.0, 1.5)), "a gate leaf of one size is made once and kept")
+	for kind: String in CaveFormations.SHAPES:
+		check(is_same(pieces.formation(kind), pieces.formation(kind)), "the cave formation %s is made once and kept" % kind)
+
+func switch_env(key: String, word: String) -> void:
+	OS.set_environment(str(PerformanceSwitches.row(key)["env"]), word)
+
+func flat_facts(facts: ShellFacts) -> String:
+	return var_to_str([facts.sides, facts.floor, facts.own, facts.known, facts.whole, facts.indoor, facts.sky, facts.wall_kit, facts.walls_roofed])
+
+func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	check(fill.closures_made > 0, "switched on, the fill prepares the rooms' shell facts ahead")
+	for id: String in chosen:
+		if not catalogue.drawn(id):
+			continue
+		var used: int = fill.closures_used
+		var held: ShellFacts = fill.shell_facts(catalogue, overlay, id, null)
+		check_eq(fill.closures_used, used + 1, "%s: the room build takes the prepared shell facts" % id)
+		check_eq(flat_facts(held), flat_facts(ShellFacts.of(catalogue, overlay, id, null)), "%s: prepared shell facts equal the ones made on demand" % id)
+	var learnt: String = str(chosen.keys()[0])
+	policy.learn(learnt, "north")
+	var produced: int = fill.closures_produced
+	fill.shell_facts(catalogue, overlay, learnt, null)
+	check_eq(fill.closures_produced, produced + 1, "a secret found in a room makes its shell facts anew")
+	policy.configure(catalogue, {}, policy.enabled)
+	produced = fill.closures_produced
+	fill.shell_facts(catalogue, overlay, str(chosen.keys()[-1]), null)
+	check_eq(fill.closures_produced, produced + 1, "new knowledge makes every room's shell facts anew")
+
+func fill_makes_every_dressing(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
+	var key: Array = RoomFill.dressing_key(catalogue)
+	var dressed: int = 0
+	var rows_of: Dictionary[int, ReadyDressing] = {}
+	for id: String in chosen:
+		var row: int = RoomTiles.dressing_row(catalogue, id, str(key[0]), overlay, policy)
+		if row < 0:
+			continue
+		dressed += 1
+		check(fill.dressing_ready(row, key), "%s: the fill made the room's dressing while it read the tiles" % id)
+		var ready: ReadyDressing = fill.dressing(row, key, catalogue)
+		check(ready != null and ready == fill.dressing(row, key, catalogue), "%s: the dressing is made once and kept" % id)
+		if ready == null:
+			continue
+		for rows: DressingRows in ready.own.rows:
+			check(rows.laid.size() == rows.count * rows.stride, "%s %s: the kept buffer holds every laid row" % [id, rows.kind])
+			check(rows.where.is_empty(), "%s %s: only the laid buffer is kept" % [id, rows.kind])
+		rows_of[row] = ready
+	check(dressed > 0, "the made-up map's dressed rooms are stored with their dressing")
+	if not rows_of.is_empty():
+		var row: int = rows_of.keys()[0]
+		var ready: ReadyDressing = rows_of[row]
+		var other: Array = [key[0], key[1], (key[2] as Dictionary).duplicate(true), key[3]]
+		check(not fill.dressing_ready(row, other), "another dial is not taken for this one")
+		var again: ReadyDressing = fill.dressing(row, other, catalogue)
+		check(again != null and again != ready and again.own.rows.size() == ready.own.rows.size(), "another dial's dressing is made again from the kept tile")
+		if again != null and again.own.rows.size() == ready.own.rows.size():
+			for k: int in ready.own.rows.size():
+				check(again.own.rows[k].laid == ready.own.rows[k].laid, "%s: the same dial lays the same buffer" % ready.own.rows[k].kind)
+	check(fill.dressings_made >= dressed, "switched on, the fill prepared every stored dressing (%d)" % fill.dressings_made)
 
 func check_slots(plan: Dictionary, id: String) -> void:
 	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
@@ -256,6 +396,15 @@ func check_resolved_poses() -> void:
 		check(poses >= 2, place + ": multiple props have distinct resolved poses")
 	view.free()
 
+func baked_sink(id: String) -> RoomSink:
+	var store: TileStore = RoomTiles.of(catalogue)
+	var row: int = store.room_row(id)
+	var place: Array = store.room_tile(row)
+	var sink: RoomSink = RoomSink.from_tile(store.tile_at(place[1], [TileStore.GEOMETRY]), store.room_index(row), store, id)
+	for batch: Dictionary in sink.of_part(RoomSink.GROUND):
+		GroundProducer.complete(batch)
+	return sink
+
 static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for child: Node in RoomGroundFrame.ground_node(view).get_children():
@@ -269,7 +418,7 @@ static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 
 func same_ground(id: String, kind: String, made: Dictionary, stored: Dictionary) -> void:
 	var want: Array[Dictionary] = (made["sink"] as RoomSink).of_part(RoomSink.GROUND)
-	var got: Array[Dictionary] = (stored["sink"] as RoomSink).of_part(RoomSink.GROUND)
+	var got: Array[Dictionary] = baked_sink(id).of_part(RoomSink.GROUND)
 	check(want.size() == got.size() and want.size() == 1, "%s %s: one ground batch either way" % [id, kind])
 	if want.size() != 1 or got.size() != 1:
 		return

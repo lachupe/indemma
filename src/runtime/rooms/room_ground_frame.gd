@@ -11,12 +11,15 @@ static func ground_basis(relief: float) -> Basis:
 		return Basis.IDENTITY
 	return Basis.from_scale(Vector3(1.0 / relief, 1.0, 1.0 / relief))
 
+static func whole_ground(relief: float) -> Transform3D:
+	return Transform3D(ground_basis(relief), Vector3.ZERO)
+
 static func make_ground(view: MapRoomView, relief: float) -> void:
 	if view.ground == null or not is_instance_valid(view.ground):
 		view.ground = Node3D.new()
 		view.ground.name = "Ground"
 		view.add_child(view.ground)
-	view.ground.transform = Transform3D(ground_basis(relief), Vector3.ZERO)
+	view.ground.transform = whole_ground(relief)
 
 const LAND_FRAME: StringName = &"LandFrame"
 

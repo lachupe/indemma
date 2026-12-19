@@ -135,8 +135,12 @@ func check_presets() -> void:
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
 		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
-		"cascades": 2, "cache_max": 4096},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, a 4 GB room cache (ADR 0404's floor)")
+		"cascades": 2, "dynamic_scale": true, "cache_max": 4096},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
+	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
+	check(GraphicsSettings.dynamic_scale_in(PATH), "Laptop preset enables dynamic_scale")
+	check(GraphicsSettings.store_preset("balanced", PATH), "balanced preset stored after laptop")
+	check(not GraphicsSettings.dynamic_scale_in(PATH), "switching from Laptop to Balanced resets dynamic_scale to false")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
 		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
 		"cascades": 2, "cache_max": 0},
@@ -682,6 +686,21 @@ func check_menu() -> void:
 	check(GraphicsSettings.land_features_in(PATH), "land features On is stored")
 	dialog.picked("features", (dialog.values["features"] as Array).find(false))
 	check(not GraphicsSettings.land_features_in(PATH), "land features Off is stored")
+	for row: Dictionary in PerformanceSwitches.SWITCHES:
+		var key: String = row["key"]
+		check(not str(row["name"]).is_empty() and not str(row["words"]).is_empty() and row["default"] is bool,
+			"performance switch %s carries its name, words and default" % key)
+		check(PerformanceSwitches.stored(key, PATH + ".none") == row["default"], "performance switch %s is its default where nothing was chosen" % key)
+		check(PerformanceSwitches.write(key, true, PATH) and PerformanceSwitches.stored(key, PATH), "performance switch %s On is stored" % key)
+		check(PerformanceSwitches.write(key, false, PATH) and not PerformanceSwitches.stored(key, PATH), "performance switch %s Off is stored" % key)
+		check(RendererChoice._open(PATH).has_section_key(PerformanceSwitches.SECTION, key), "performance switch %s lives in the performance section" % key)
+		OS.set_environment(str(row["env"]), "1")
+		check(PerformanceSwitches.live(key), "performance switch %s is turned on by its environment word" % key)
+		OS.set_environment(str(row["env"]), "0")
+		check(not PerformanceSwitches.live(key), "performance switch %s is turned off by its environment word" % key)
+		OS.set_environment(str(row["env"]), "")
+	check(not PerformanceSwitches.write("no_such_switch", true, PATH), "only listed performance switches are written")
+	check(PerformanceSwitches.default_of(PerformanceSwitches.PREPARE_WALL_FACTS) == false, "the walls' facts are made when a room is built unless chosen")
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
 		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")

@@ -1,10 +1,9 @@
 class_name PropFates
 extends RefCounted
 
-## Room meta: item id -> why the item (or a copy of it) stands nowhere. Read by tools/props_placed_dump.gd.
 const META: StringName = &"prop_fates"
+const ASKED: StringName = &"prop_asked"
 
-## `items` without those `gone` names, each of them recorded in `fates` with `why`.
 static func lose(items: Array[Dictionary], fates: Dictionary, why: String, gone: Callable) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
 	for item: Dictionary in items:
@@ -14,3 +13,20 @@ static func lose(items: Array[Dictionary], fates: Dictionary, why: String, gone:
 			kept.append(item)
 	return kept
 
+static func asked_of(exact: Array[Dictionary], expanded: Array[Dictionary], dropped: Array[Dictionary] = []) -> Dictionary:
+	var counts: Dictionary = {}
+	for item: Dictionary in exact:
+		var base: String = str(item["id"]).get_slice("~", 0)
+		counts[base] = int(counts.get(base, 0)) + 1
+	for item: Dictionary in expanded:
+		if str(item.get("origin", "")) == "seeded":
+			continue
+		var base: String = str(item["id"]).get_slice("~", 0)
+		counts[base] = int(counts.get(base, 0)) + 1
+	for item: Dictionary in dropped:
+		if str(item.get("origin", "")) == "seeded":
+			continue
+		var base: String = str(item["id"]).get_slice("~", 0)
+		if not counts.has(base):
+			counts[base] = maxi(int(item.get("n", 1)), 1)
+	return counts

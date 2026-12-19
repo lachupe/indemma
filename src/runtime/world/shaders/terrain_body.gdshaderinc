@@ -532,28 +532,69 @@ vec3 broken_paving(vec2 p, vec2 sp, vec3 colour, float pixel, out vec3 stones_ou
 	stones_out.xy *= 1.0 - wet * 0.8;
 	return mix(stone, mud, wet * 0.9);
 }
-// The ground of a room of land in `color`, `kind` being its terrain_type: broad mottling and grain over
-// it, and what each kind has of its own -- drier swathes and lusher clumps in grass, leaf litter on a
-// forest floor, broken ground where it is rocky, flags where it is paved. The same for a room's own
-// ground and for the grounds of the rooms round it that it blends into (blended_ground()). The broad mottling and
-// the grain are read here, where a ground of land is drawn: read once for every floor pixel at the top of fragment()
-// (d4de773), water and marsh pixels included, and held across the whole of it, they cost an Intel Xe iGPU 20.8 ms a
-// frame (archive: perf/igpu-2026-09-30.md (git tag docs-archive-2026-10-21), round 4).
+float rock_plates(vec2 q, out float tone) {
+	vec2 base = floor(q);
+	vec2 frac = fract(q);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	ivec2 best = ivec2(0);
+	for (int dy = -1; dy <= 1; dy++) {
+		for (int dx = -1; dx <= 1; dx++) {
+			ivec2 c = ivec2(base) + ivec2(dx, dy);
+			vec2 o = vec2(cell_hash(c + ivec2(11, 3)), cell_hash(c + ivec2(29, 17))) * 0.78 + 0.11;
+			vec2 r = vec2(float(dx), float(dy)) + o - frac;
+			float d = dot(r, r);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+				best = c;
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	tone = cell_hash(best + ivec2(53, 71));
+	return sqrt(d2) - sqrt(d1);
+}
+float rock_micro_height(vec2 p, float pixel) {
+	float medium = road_fbm(p * 3.6 + vec2(11.7, 2.9), pixel * 3.6);
+	float fine = road_fbm(p * 10.5 + vec2(1.3, 6.4), pixel * 10.5);
+	return medium * 0.65 + fine * 0.35;
+}
+vec3 rock_floor(vec2 p, vec3 ground, float pixel, out vec3 stones_out) {
+	float detail_fade = 1.0 - smoothstep(0.08, 0.28, pixel);
+	vec2 warp = vec2(road_fbm(p * 1.1 + vec2(2.1, 7.3), pixel * 1.1), road_fbm(p * 1.1 + vec2(9.4, 3.8), pixel * 1.1)) - 0.5;
+	vec2 q = p * 0.62 + warp * 0.32;
+	float plate_tone = 0.5;
+	float edge = rock_plates(q, plate_tone);
+	float seam = (1.0 - smoothstep(0.015, 0.055 + pixel * 0.9, edge)) * detail_fade;
+	float bevel = smoothstep(0.03, 0.14, edge);
+	float broad = road_fbm(p * 0.45 + vec2(4.1, 9.3), pixel * 0.45);
+	float strata = road_fbm(vec2(p.x * 1.3 + warp.x * 0.5, p.y * 2.4 + warp.y * 0.5) + vec2(3.7, 11.2), pixel * 1.8);
+	float micro = rock_micro_height(p, pixel);
+	float grit = road_fbm(p * 22.0 + vec2(6.2, 4.7), pixel * 22.0);
+	float shade = 0.80 + broad * 0.18 + (plate_tone - 0.5) * 0.18 + (strata - 0.5) * 0.22 + (micro - 0.5) * 0.30 * detail_fade + (grit - 0.5) * 0.16 * detail_fade;
+	vec3 tint = mix(vec3(0.95, 0.96, 0.99), vec3(1.06, 1.03, 0.98), plate_tone * 0.6 + strata * 0.4);
+	vec3 rock = ground * tint * shade;
+	rock = mix(rock, rock * 0.52, seam * 0.68);
+	float eps = max(0.04, pixel * 1.1);
+	float hx = rock_micro_height(p + vec2(eps, 0.0), pixel);
+	float hz = rock_micro_height(p + vec2(0.0, eps), pixel);
+	vec2 rock_slope = vec2(micro - hx, micro - hz) / eps * (0.22 * detail_fade);
+	stones_out = vec3(rock_slope, clamp(0.45 + bevel * 0.28 + (micro - 0.5) * 0.25 - seam * 0.32, 0.12, 0.92));
+	return rock;
+}
 vec3 land(vec2 p, vec2 sp, vec3 color, int kind, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
 	vec3 ground = color * (0.82 + noise(p * 0.11) * 0.26 + noise(p * 5.0) * 0.06);
 	if (kind == 0) {
-		// Drier, straw-coloured swathes and darker, lusher clumps: grassland in Eriador is not one
-		// green, and a cool blue-green cast read as a lawn.
 		ground = mix(ground, ground * vec3(1.03, 1.0, 0.94), noise(p * 0.055) * 0.55);
 		ground = mix(ground, ground * vec3(0.84, 0.88, 0.82), smoothstep(0.62, 0.87, noise(p * 0.34)) * 0.35);
 	} else if (kind == 1) {
 		float litter = smoothstep(0.55, 0.85, noise(p * 1.3) * 0.7 + noise(p * 4.1) * 0.3);
-		// Leaf litter is brown and a little darker than the moss between it, not paler; fine and
-		// faint, because large dark blotches read as camouflage paint.
 		ground = mix(ground, vec3(0.085, 0.066, 0.042), litter * 0.14);
 	} else if (kind == 2) {
-		ground *= 0.91 + noise(p * 2.0) * 0.18;
+		ground = rock_floor(p, ground, pixel, stones_out);
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_PICTURE) {
 		ground = mix(ground, texture(culture_floor_picture, p / culture_floor_tile).rgb * culture_floor_level, 0.9);
 	} else if (kind == 3 && culture_floor == CULTURE_FLOOR_DWARVEN) {
@@ -641,7 +682,7 @@ vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) 
 		stones_out.xy *= 0.8 * 0.6;
 		return mix(marble_ground, marble, 0.6);
 	} else if (floor_kind == 7) {
-		return ground * (0.91 + noise(p * 2.0) * 0.18);
+		return rock_floor(p, ground, pixel, stones_out);
 	} else if (floor_kind == 8) {
 		return mix(ground, mix(vec3(0.55, 0.51, 0.41), vec3(0.62, 0.58, 0.47), road_fbm(p * 2.5, pixel)), 0.5);
 	} else if (floor_kind == 9) {
@@ -1450,6 +1491,7 @@ uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_
 uniform vec4 earth_sample;
 uniform vec4 gravel_sample;
 uniform vec4 stone_sample;
+uniform vec4 rock_sample;
 
 void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float amount, inout vec3 colour, inout vec2 detail) {
 	if (amount > 0.001) {
@@ -2125,6 +2167,9 @@ void fragment() {
 		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
 		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
 		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
+		float rock_bed = (terrain_type == 3 && culture_floor == 0 && floor_kind == 7) ? 1.0 : rocky;
+		float rock_weight = rock_bed * grain_share * (1.0 - road) * 0.92;
+		floor_picture(p, grain_dx, grain_dy, rock_sample, 2.4, rock_weight, albedo, floor_slope);
 	}
 #endif
 	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {

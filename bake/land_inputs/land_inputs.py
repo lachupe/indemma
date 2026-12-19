@@ -17,7 +17,7 @@ from bake.shared.tile_pieces import digest_of
 STEP = "land_inputs"
 FILE = "land_inputs.bin"
 FORMAT = "land_inputs"
-VERSION = 2
+VERSION = 3
 TILE = 64
 WORLD = ""
 COUNTRY_INNER = 1.5
@@ -284,9 +284,9 @@ def cut(array, box, part):
 
 
 class Inputs:
-    def __init__(self, box, rooms, overlay, ranges, spots, mask, plates, held=()):
+    def __init__(self, box, rooms, overlay, ranges, spots, mask, plates, held=None):
         self.box, self.rooms, self.overlay, self.ranges, self.spots, self.mask, self.plates = box, rooms, overlay, ranges, spots, mask, plates
-        self.held = sorted(held, key=lambda rid: (len(rid), rid))
+        self.held = {frame: sorted(rids, key=lambda rid: (len(rid), rid)) for frame, rids in sorted(dict(held or {}).items())}
         self.palette = palette(overlay)
         self.whole, self.partial = plate_cut(plates)
         self.said = rock_said(rooms, ranges, spots_reaching(spots, box), overlay)
@@ -374,7 +374,7 @@ def game_value(inputs, images):
         "rock": bytes(images["rock"].tobytes()) if "rock" in images else b"",
         "owned": bytes(images["owned"].tobytes()),
         "plate_cuts": [game_file.Rect(x0, y0, x1 - x0, y1 - y0) for x0, y0, x1, y1 in inputs.partial],
-        "held_rooms": list(inputs.held),
+        "held_rooms": {frame: list(rids) for frame, rids in inputs.held.items()},
     }
 
 
@@ -388,7 +388,7 @@ def export(out_dir, inputs, images, say=print):
     with open(os.path.join(out_dir, FILE), "wb") as handle:
         handle.write(file_bytes(inputs, images))
     say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts, %d held until their floor draws)" % (
-        FILE, inputs.box.wide, inputs.box.deep, "yes" if inputs.said else "none", len(inputs.partial), len(inputs.held)))
+        FILE, inputs.box.wide, inputs.box.deep, "yes" if inputs.said else "none", len(inputs.partial), sum(len(rids) for rids in inputs.held.values())))
 
 
 def hand_reads():
@@ -447,12 +447,17 @@ def world_rooms(layout, mm, keys, overlay):
 
 def plates_of(owners):
     from bake.ground_owners import ground_owners
-    plates, held = {}, []
+    plates, held = {}, {}
     for rid, (frame, storey, rect) in owners.rooms.items():
-        if frame != WORLD or storey != 0 or ground_owners.land_draws(owners, rid):
+        floor = ground_owners.drawn_when(owners, rid).startswith(ground_owners.FLOOR)
+        if frame != WORLD:
+            if floor and frame in owners.frame_lands:
+                held.setdefault(frame, []).append(rid)
             continue
-        if ground_owners.drawn_when(owners, rid).startswith(ground_owners.FLOOR):
-            held.append(rid)
+        if storey != 0 or ground_owners.land_draws(owners, rid):
+            continue
+        if floor:
+            held.setdefault(WORLD, []).append(rid)
         else:
             plates[rid] = rect
     return plates, held

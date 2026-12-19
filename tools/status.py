@@ -20,8 +20,8 @@
     tools/status.py lost [--no-fetch] the lost items alone
     tools/status.py priorities [--apply]
                                       the priorities the user set on the page that the records here do not carry yet;
-                                      --apply writes them with `tools/task_index.py set ID --priority=PN` (then commit
-                                      the records and hand them over as records only)
+                                      --apply writes them with `tools/task_index.py set ID --priority=PN`, published on
+                                      the records branch at once
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
                                       it runs in are added)
@@ -644,7 +644,7 @@ def priorities(named: dict) -> int:
         if done.returncode:
             return done.returncode
     status_messages.ack([one["id"] for one in found if one["id"]], root=ROOT)
-    print("status: written; commit the records and hand the branch over as records only (land.sh --no-tests)")
+    print("status: written on the records branch")
     return 0
 
 
@@ -913,6 +913,9 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command not in ("event", "beat"):
+        import records
+        records.fresh(ROOT)
     if command == "report":
         import status_reports
         try:

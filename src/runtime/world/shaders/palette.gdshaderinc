@@ -17,12 +17,7 @@ uniform bool use_texture = true;
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // 0 leaves nothing but brightness, 1 keeps the pack's own colour untouched.
 uniform float saturation : hint_range(0.0, 1.0) = 0.45;
-// Shifts the whole thing lighter or darker after tinting.
 uniform float lift : hint_range(-0.4, 0.4) = 0.0;
-// The piece's own normal map, where its model brings one (most finished Meshy models do): the relief of its stone,
-// timber and carving, which a shape cut down to a few thousand triangles cannot carry. Without it a sculpted wall
-// is drawn as smooth lumps (the user, 2026-10-23, of the Dwarven Guard Tower). Palette.shade passes the source
-// material's map and strength; a piece without one keeps its surface's own normals.
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
 uniform bool use_normal_map = false;
 uniform float normal_depth = 1.0;

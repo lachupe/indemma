@@ -79,6 +79,7 @@ const FRONT_COLOUR_PRIORITY: int = 2
 const PINNED: String = "scene|"
 ## The procedural props' shared meshes (shapes()): one ShapeLibrary, held here so that it needs no static var of its own.
 const SHAPES: String = "shapes|"
+const PREFABS: String = "held|"
 ## A material or a mesh keep_under() has looked at, by instance id: a weak reference to it, so that it is not looked
 ## at again, nor held.
 const SEEN: String = "seen|"
@@ -441,6 +442,13 @@ static func shapes() -> ShapeLibrary:
 		found = ShapeLibrary.new()
 		_cache[SHAPES] = found
 	return found
+
+static func held(key: String) -> RefCounted:
+	return _cache.get(PREFABS + key)
+
+static func hold(key: String, value: RefCounted) -> void:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	_cache[PREFABS + key] = value
 
 ## How many configurations are held, for the tests and the probe.
 static func size() -> int:
