@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from tools.house_lab import bree, checks, plan, scale, town, town_dump
+from tools.house_lab import bree, checks, fornost, plan, scale, town, town_dump
 
 
 def _variants(items: list[str]) -> dict[str, str]:
@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{key:18} {','.join(f.tags):7} {f.about}")
         return 0
     if args.cmd == "dump" and args.town:
-        built = bree.build_bree() if args.town == "bree" else town.build_town()
+        built = bree.build_bree() if args.town == "bree" else fornost.build_fornost() if args.town == "fornost" else town.build_town()
         doc = town_dump.build_dump(built)
         text = json.dumps(doc, indent=None, sort_keys=True, separators=(",", ":")) + "\n"
         if args.out:

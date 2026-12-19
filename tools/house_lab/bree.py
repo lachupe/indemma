@@ -86,18 +86,18 @@ def _towering_stable() -> plan.Fixture:
 
 
 def _harrys_manor() -> plan.Fixture:
-    rooms = (room("harry-g", 0, 0, 16, 16), room("harry-u", 0, 0, 16, 16, 1, decorative=True))
+    rooms = (room("harry-g", 0, 0, 14, 10), room("harry-u", 0, 0, 14, 10, 1, decorative=True))
     openings = (
-        _w("harry-g", "south", 5, "door", source="way:west-gate"),
-        _w("harry-g", "south", 11, source="window:harry-g"),
-        _w("harry-u", "south", 5, source="window:harry-u1"),
-        _w("harry-u", "south", 11, source="window:harry-u2"),
+        _w("harry-g", "south", 4, "door", source="way:west-gate"),
+        _w("harry-g", "south", 10, source="window:harry-g"),
+        _w("harry-u", "south", 4, source="window:harry-u1"),
+        _w("harry-u", "south", 10, source="window:harry-u2"),
     )
     return _fix(
         "harrys-manor",
         "Harry's Manor (117691): tall black-plank gatekeeper's house with mono-pitch roof sloping north",
-        rooms, (), openings, (16, 16), roof="x", roof_form="mono", roof_high="south",
-        look=Look(covering="shingle"),
+        rooms, (), openings, (14, 10), roof="x", roof_form="mono", roof_high="south",
+        look=Look(pitch=20.0, covering="shingle"),
         ridge="along",
         face=Face(pattern="boards", infill="plank", paint="black", windows="shuttered"),
     )
@@ -279,16 +279,16 @@ def _bill_ferny() -> plan.Fixture:
 
 
 def _dainty_home() -> plan.Fixture:
-    rooms = (room("dainty-g", 0, 0, 16, 16),)
+    rooms = (room("dainty-g", 0, 0, 14, 10),)
     openings = (
-        _w("dainty-g", "north", 5, "door", source="way:old-east-road"),
-        _w("dainty-g", "north", 11, source="window:dainty-ne"),
+        _w("dainty-g", "north", 4, "door", source="way:old-east-road"),
+        _w("dainty-g", "north", 10, source="window:dainty-ne"),
     )
     return _fix(
         "dainty-home",
         "Dainty Home (117660): sloping roof and wide windows near the Pony",
-        rooms, (), openings, (16, 16), roof="x", roof_form="mono", roof_high="north",
-        look=Look(covering="shingle"),
+        rooms, (), openings, (14, 10), roof="x", roof_form="mono", roof_high="north",
+        look=Look(pitch=20.0, covering="shingle"),
         ridge="along",
         face=Face(pattern="posts", infill="plaster", paint="cream", windows="multipane"),
     )

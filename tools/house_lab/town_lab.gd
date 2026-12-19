@@ -105,17 +105,29 @@ func set_detail(value: String) -> void:
 
 func _light() -> void:
 	var sun := DirectionalLight3D.new()
-	sun.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(-35.0), 0.0)
+	sun.rotation = Vector3(deg_to_rad(-42.0), deg_to_rad(-38.0), 0.0)
+	sun.light_energy = 1.35
+	sun.light_color = Color("fff4e2")
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 600.0
 	add_child(sun)
 	var sky := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("c8d4e0")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("b0b0b0")
-	env.ambient_light_energy = 0.6
+	var sky_res := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("5882b8")
+	sky_mat.sky_horizon_color = Color("c8d8e6")
+	sky_mat.ground_bottom_color = Color("464e3e")
+	sky_mat.ground_horizon_color = Color("8c9484")
+	sky_res.sky_material = sky_mat
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky_res
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 0.85
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	env.ssao_radius = 1.4
+	env.ssao_intensity = 1.8
 	sky.environment = env
 	add_child(sky)
 

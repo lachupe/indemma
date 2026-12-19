@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from tools.house_lab import bree, checks, parts as P, plan, town, town_dump
+from tools.house_lab import bree, checks, fornost, parts as P, plan, town, town_dump
 from tools.house_lab.plan import Face
 from tools.house_lab.vary import Variation, vary
 
@@ -98,6 +98,19 @@ class BreeMockup(unittest.TestCase):
         doc = town_dump.build_dump(t)
         self.assertEqual(len(doc["houses"]), len(t.houses))
         self.assertEqual(len(doc["props"]), 0)
+
+
+class FornostMockup(unittest.TestCase):
+    def test_fornost_mockup_passes_town_and_house_checks(self) -> None:
+        t = fornost.build_fornost()
+        self.assertGreaterEqual(len(t.houses), 20)
+        self.assertEqual(len(t.props), 0)
+        faults = {k: v for k, v in town.town_faults(t).items() if k not in ("checklist", "rings", "props")}
+        self.assertEqual(faults, {})
+        for h in t.houses:
+            self.assertEqual(checks.run_all(h.fixture, headings=(0,)), {}, h.key)
+        doc = town_dump.build_dump(t)
+        self.assertEqual(len(doc["houses"]), len(t.houses))
 
 
 if __name__ == "__main__":

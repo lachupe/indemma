@@ -14,17 +14,28 @@ void vertex() {
 }
 
 vec3 hs_unpack(vec4 s) {
-	vec2 xy = (s.rg * 2.0 - 1.0) * bump;
+	vec2 xy = (s.rg * 2.0 - 1.0) * bump * 1.4;
 	return vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0)));
+}
+
+vec2 hs_pom(vec2 uv, vec2 dir, float depth) {
+	vec2 cur = uv;
+	float h = 1.0 - texture(albedo_height, vec3(cur, layer)).a;
+	cur -= dir * h * depth * 0.5;
+	h = 1.0 - texture(albedo_height, vec3(cur, layer)).a;
+	cur -= dir * h * depth * 0.5;
+	return cur;
 }
 
 void fragment() {
 	vec3 n = normalize(world_normal);
 	vec3 w = hs_weights(n);
 	vec3 p = world_position / metres;
-	vec2 ux = vec2(p.z * sign(n.x), -p.y);
-	vec2 uy = vec2(p.x, -p.z * sign(n.y));
-	vec2 uz = vec2(-p.x * sign(n.z), -p.y);
+	vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_position);
+	float pdepth = clamp(0.032 * bump, 0.0, 0.05) / max(abs(dot(view_w, n)), 0.35);
+	vec2 ux = hs_pom(vec2(p.z * sign(n.x), -p.y), vec2(view_w.z * sign(n.x), -view_w.y), pdepth);
+	vec2 uy = hs_pom(vec2(p.x, -p.z * sign(n.y)), vec2(view_w.x, -view_w.z * sign(n.y)), pdepth);
+	vec2 uz = hs_pom(vec2(-p.x * sign(n.z), -p.y), vec2(-view_w.x * sign(n.z), -view_w.y), pdepth);
 	vec4 ax = texture(albedo_height, vec3(ux, layer));
 	vec4 ay = texture(albedo_height, vec3(uy, layer));
 	vec4 az = texture(albedo_height, vec3(uz, layer));
@@ -50,10 +61,10 @@ void fragment() {
 	vec3 colour = base * tint * (0.86 + 0.28 * macro) * (1.0 + house_shade * 1.6);
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
-	float cavity = mix(1.0, smoothstep(0.0, 0.55, a.a), clamp(0.45 * bump, 0.0, 1.0));
+	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.68 * bump, 0.0, 1.0));
 	ALBEDO = colour * COLOR.rgb;
 	AO = m.b * cavity;
-	AO_LIGHT_AFFECT = 0.6;
-	ROUGHNESS = clamp(mix(m.a, rough, 0.35) + age * 0.08 + (1.0 - macro) * 0.05, 0.0, 1.0);
+	AO_LIGHT_AFFECT = 0.75;
+	ROUGHNESS = clamp(mix(m.a, rough, 0.2) + age * 0.08 + (1.0 - macro) * 0.06, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 }
