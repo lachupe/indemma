@@ -1,7 +1,7 @@
 ---
 id: "FIX.1247"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused multi-storey shell/roof visibility smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "e3f10bb67424 2026-12-19"
+stage: "shots"
 branch: "fix/1247-upper-storey-model-tear-1219@0b703ca62cfeda55a14957e36134c78e28f5d985"
-stage_note: "review r2 PASS, quick_gate --landing PASS (6/6 Godot, 258 Python), handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:49:13Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Upper rooms in stacked towers (115506, 11593) do not have the lower room's model tearing through or storeys disappearing \u00b7 capture --queue"
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
