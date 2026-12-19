@@ -75,6 +75,8 @@ const ROLE_CLEARANCE: float = 1.2
 const PERSON_ROOM: float = 1.0
 const MOUNT_ROOM: float = 1.6
 const CORPSE_ROOM: float = 0.9
+const TIGHTEST: float = 0.6
+const TIGHTEN_STEP: float = 0.1
 ## Where the first group stands: the free place nearest this far straight ahead. Every later group
 ## takes the free place farthest from the others, counted up to GROUP_SEPARATION, a little farther
 ## in rather than out (group_centre()).
@@ -455,6 +457,15 @@ func water_here(spot: Vector3) -> String:
 ## size: it carries the player through the door, where the explorer changes the size of the pair
 ## (MapExplorer.fit_to_room()). A figure left at another size -- a mount the player got off before the door --
 ## takes the room's at the next call.
+var crowd_pitch: float = 1.0
+var _pitch_for: int = -1
+
+func person_room() -> float:
+	return PERSON_ROOM * room_scale * crowd_pitch
+
+func mount_room() -> float:
+	return MOUNT_ROOM * room_scale * crowd_pitch
+
 var room_scale: float = 1.0
 func set_room_scale(value: float) -> void:
 	var changed: bool = not is_equal_approx(value, room_scale)
@@ -547,6 +558,7 @@ static func flat_distance(a: Vector3, b: Vector3) -> float:
 
 ## Every place given is forgotten: the room is laid out afresh.
 func forget_places() -> void:
+	_pitch_for = -1
 	_spot_of.clear()
 	_fight_at.clear()
 	_fight_point.clear()

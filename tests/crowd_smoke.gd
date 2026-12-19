@@ -39,6 +39,7 @@ func run() -> void:
 	await floors()
 	await line_floor()
 	await beside_the_view()
+	await small_floor()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -142,8 +143,7 @@ func points_of(occupants: RoomOccupants) -> Array[Vector3]:
 		points.append(Vector3(at.x, 0.0, at.z))
 	return points
 
-## Everyone on the floor inside its walls' margin, and nobody nearer anybody than a person's room.
-func on_floor_apart(ground: Floor, points: Array[Vector3], where: String) -> void:
+func on_floor_apart(ground: Floor, points: Array[Vector3], where: String, occupants: RoomOccupants) -> void:
 	var s: float = ground.scale
 	var half := Vector2(maxf(0.0, ground.size.x * 0.5 - RoomOccupants.WALL_MARGIN * s),
 		maxf(0.0, ground.size.y * 0.5 - RoomOccupants.WALL_MARGIN * s))
@@ -155,7 +155,7 @@ func on_floor_apart(ground: Floor, points: Array[Vector3], where: String) -> voi
 	for a: int in range(points.size()):
 		for b: int in range(a + 1, points.size()):
 			nearest = minf(nearest, points[a].distance_to(points[b]))
-	check(nearest >= (RoomOccupants.PERSON_ROOM - 0.01) * s, "%s: nobody stands on anybody, %.2f apart at the nearest (scale %.2f)" % [where, nearest, s])
+	check(nearest >= occupants.person_room() - 0.01 * s, "%s: nobody stands on anybody, %.2f apart at the nearest (scale %.2f)" % [where, nearest, s])
 
 ## Everyone where the view sees them: no nearer than a keeper stands; on the map ahead of the player within its
 ## limits, from the eyes within theirs.
@@ -200,7 +200,7 @@ func floors() -> void:
 				var occupants: RoomOccupants = await stand(ground, side, from_eyes)
 				var points: Array[Vector3] = points_of(occupants)
 				check(points.size() == NAMES.size(), "%s: all twelve have a figure (%d)" % [where, points.size()])
-				on_floor_apart(ground, points, where)
+				on_floor_apart(ground, points, where, occupants)
 				# Whoever the view has no place for stands beside it (beside_the_view()); the rest are in view.
 				var seen: Array[Vector3] = []
 				var beside: int = 0
@@ -250,7 +250,7 @@ func line_floor() -> void:
 			for spot: Vector3 in spots:
 				check(absf(ground.local(spot).x) <= EPSILON, "%s: a place %s is on the middle line" % [where, spot])
 			var points: Array[Vector3] = points_of(occupants)
-			on_floor_apart(ground, points, where)
+			on_floor_apart(ground, points, where, occupants)
 			in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, points, where)
 			check(occupants._overflow.is_empty(), "%s: nobody is left to the rows" % where)
 			await close(occupants)
@@ -266,7 +266,7 @@ func beside_the_view() -> void:
 	var viewer: Vector3 = ground.viewer(side)
 	var facing: Vector3 = ground.facing(side)
 	var points: Array[Vector3] = points_of(occupants)
-	on_floor_apart(ground, points, where)
+	on_floor_apart(ground, points, where, occupants)
 	var beside: Array[int] = []
 	for id: int in occupants.views:
 		var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
@@ -361,7 +361,7 @@ func real_rooms(map_path: String) -> void:
 			var where: String = "%s %s" % [ground.label, "from the eyes" if from_eyes else "on the map"]
 			var occupants: RoomOccupants = await stand(ground, side, from_eyes)
 			var points: Array[Vector3] = points_of(occupants)
-			on_floor_apart(ground, points, where)
+			on_floor_apart(ground, points, where, occupants)
 			var placed_on: int = 0
 			for point_id: int in occupants.views:
 				placed_on += 1 if occupants._spot_of.has(point_id) else 0
@@ -370,3 +370,22 @@ func real_rooms(map_path: String) -> void:
 			check(occupants._spots.size() > 0, "%s: the floor has places in view" % where)
 			check(placed_on == NAMES.size(), "%s: all twelve stand on the floor (%d)" % [where, placed_on])
 			await close(occupants)
+
+func small_floor() -> void:
+	var ground := Floor.new("small deck 4 x 8", 4.0, 8.0, Vector3(60.0, 2.0, -40.0))
+	var side := Vector2(-1.0, 0.0)
+	for from_eyes: bool in [false, true]:
+		var where: String = "%s, %s" % [ground.label, "from the eyes" if from_eyes else "on the map"]
+		var occupants: RoomOccupants = await stand(ground, side, from_eyes)
+		var points: Array[Vector3] = points_of(occupants)
+		check(points.size() == NAMES.size(), "%s: all twelve have a figure (%d)" % [where, points.size()])
+		check(occupants.crowd_pitch < 1.0 and occupants.crowd_pitch >= RoomOccupants.TIGHTEST - 0.0001,
+			"%s: the crowd stands closer, no closer than the tightest (%.2f)" % [where, occupants.crowd_pitch])
+		check(occupants._overflow.is_empty(), "%s: the floor holds them all without the rows (%d in rows)" % [where, occupants._overflow.size()])
+		on_floor_apart(ground, points, where, occupants)
+		occupants.chars.apply_set([{"id": 10, "name": "an orc", "position": "standing"}, {"id": 11, "name": "a warg", "position": "standing"}])
+		occupants.relayout(false)
+		await process_frame
+		check(is_equal_approx(occupants.crowd_pitch, 1.0), "%s: with the crowd gone the spacing is as before (%.2f)" % [where, occupants.crowd_pitch])
+		on_floor_apart(ground, points_of(occupants), where + ", two left", occupants)
+		await close(occupants)

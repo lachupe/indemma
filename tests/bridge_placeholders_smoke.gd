@@ -25,6 +25,7 @@ func run() -> void:
 		check_variant(variant)
 	check_picks()
 	check_corner_model()
+	check_model_walks()
 	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web"]:
 		for turn: int in [1, -1]:
 			check_turn(look, turn)
@@ -127,6 +128,30 @@ func check_corner_model() -> void:
 	check(BridgeModel.stands(span, {"turn": 0}) and not BridgeModel.stands(span, {"turn": 1}), "the span's model is the deck of a straight room, not a turning one")
 	var deck: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
 	check(deck != null and absf((deck.get_child(0) as Node3D).scale.z + 1.0) < 0.001, "a turn of -1 stands the corner mirrored across Z")
+
+func check_model_walks() -> void:
+	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
+	check(not walks.is_empty(), "bridge models carry their roadway's walk")
+	for piece: String in walks:
+		if piece in BridgeModel.CORNER_PIECES or NatureMeshes.mesh(piece) == null:
+			continue
+		var walk: Dictionary = walks[piece]
+		var box: AABB = NatureMeshes.mesh(piece).get_aabb()
+		var across: float = minf(box.size.x, box.size.z)
+		var long: float = maxf(box.size.x, box.size.z)
+		for grown: float in [1.0, 0.8]:
+			var deck: Node3D = BridgeModel.make(piece, grown)
+			var width: float = float(deck.get_meta(ObjectBridges.WIDTH_META))
+			check(is_equal_approx(width, float(walk["width"]) * grown) and width <= across * grown + 0.001,
+				"%s at %.1f: its people stand on its roadway's width, no wider than the model (%.2f of %.2f)" % [piece, grown, width, across * grown])
+			var rect: Rect2 = ObjectBridges.deck_rect(deck)
+			check(rect.position.x >= -long * grown / 2.0 - 0.001 and rect.end.x <= long * grown / 2.0 + 0.001 and rect.has_point(Vector2.ZERO),
+				"%s at %.1f: they stand along the roadway's level part, over the deck's middle: %s" % [piece, grown, rect])
+			var drawn: Node3D = deck.get_child(0) as Node3D
+			var top: float = drawn.position.y + (box.position.y + float(walk["top"])) * grown
+			check(absf(top + BridgeModel.SINK) < 0.001, "%s at %.1f: the roadway's top is at the walk (%.3f)" % [piece, grown, top])
+			deck.free()
+	check(BridgeModel.make("tree_broadleaf") == null, "a model with no roadway measured is no deck")
 
 ## The catalogue's kinds pick their stand-ins by the room's key; the looks that are builds of their own stay.
 func check_picks() -> void:
