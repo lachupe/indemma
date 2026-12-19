@@ -97,6 +97,14 @@ func check_drawer() -> void:
 	check(drawn("cut_rock", "INDOORS", "Inside a Dim Hobbit Hole", "underground", true) == "rough",
 		"A hobbit hole cut in the rock is a hand-cut home, as the Shire's (FIX.962)")
 	check(drawn("", "INDOORS", "A Rabbit Burrow") == "natural", "A burrow nobody built stays rock (FIX.962)")
+	check(drawn("", "CAVERN", "Kitchen", "roofed") == "built", "A roofed cavern not named a cave is built, not rock")
+	check(drawn("", "TUNNEL", "Sleeping Quarters", "roofed") == "built", "A roofed tunnel not named a cave is built, not rock")
+	check(drawn("", "CAVERN", "Canyon Floor", "open") == "built", "An open-sky cavern not named a cave is not rock")
+	check(drawn("", "CAVERN", "A Damp Cave", "open") == "natural", "An open-sky cavern named a cave stays rock")
+	check(CaveRule.default_family("CAVERN", "roofed") == "worked" and CaveRule.default_family("TUNNEL", "roofed") == "worked",
+		"A roofed cavern or tunnel defaults to worked masonry")
+	check(CaveRule.default_family("CAVERN", "underground") == "natural" and CaveRule.default_family("TUNNEL", "underground") == "natural",
+		"An underground cavern or tunnel defaults to natural masonry")
 
 ## FIX.816: rock cut by hand in a tunnel or a cavern (cut_in_rock(); decided by Fable, 2026-12-03, call B).
 func check_cut_in_rock() -> void:

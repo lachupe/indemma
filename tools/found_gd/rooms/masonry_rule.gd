@@ -70,10 +70,12 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 		family: String, look: String = "") -> Dictionary:
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
-	if wet(terrain):
-		if not under_rock and not _has("masonry_rule.INDOOR_CAVE", name):
+	if not wet(terrain) and not cave_terrain(terrain):
+		return built
+	if terrain == "INDOORS":
+		if not has_walls and not _has("masonry_rule.INDOOR_CAVE", name):
 			return built
-	elif not cave_terrain(terrain) or (terrain == "INDOORS" and not has_walls and not _has("masonry_rule.INDOOR_CAVE", name)):
+	elif not under_rock and not _has("masonry_rule.INDOOR_CAVE", name):
 		return built
 	var finish: String = ""
 	if not has_walls:
