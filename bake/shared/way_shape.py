@@ -115,6 +115,10 @@ def arrow_only(anchor):
     return str(anchor.get("facing_way", "")) == "arrow"
 
 
+def has_down_opening(anchor):
+    return "way" in anchor and "ground_way" not in anchor
+
+
 def drawn_room_end(anchor):
     return "way" in anchor and not arrow_only(anchor) and "ground_way" not in anchor
 

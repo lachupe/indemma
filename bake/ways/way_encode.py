@@ -69,10 +69,9 @@ def offsets(rect, here):
 def kept_of(ends):
     kept = []
     for direction, place in ends.items():
-        if not ws.drawn_room_end(place):
-            continue
-        kept.append(ws.rect_grow(ws.stairwell_rect(direction, place), ARRIVE_CLEAR))
-        if direction == "down":
+        if ws.drawn_room_end(place):
+            kept.append(ws.rect_grow(ws.stairwell_rect(direction, place), ARRIVE_CLEAR))
+        if direction == "down" and ws.has_down_opening(place):
             kept.append(ws.rect_grow(ws.hole_rect(place), ARRIVE_CLEAR))
     return kept
 
@@ -169,6 +168,11 @@ def encode(direction, place, kept=()):
             nx, ny = float(normal[0]), float(normal[1])
             row["arrow_off"] = [snapped(-nx * DECK_MOUTH_IN, 0.01), snapped(-ny * DECK_MOUTH_IN, 0.01)]
             row[ARRIVE_OFF] = [snapped(-nx * DECK_ARRIVE_IN, 0.01), snapped(-ny * DECK_ARRIVE_IN, 0.01)]
+    elif direction == "down" and ws.has_down_opening(place):
+        here = (F(at[0]), F(at[1]))
+        row["opening_off"] = offsets(ws.rect_grow(ws.hole_rect(place), ws.opening_margin()), here)
+        mouth = ws.in_room(direction, place, ws.mouth(place))
+        row["arrow_off"] = [snapped(float(mouth[0]) - float(here[0]), 0.01), snapped(-float(mouth[2]) - float(here[1]), 0.01)]
     return row
 
 

@@ -721,7 +721,9 @@ def shell_spots(doc, rooms, hidden):
     members = set(rooms)
     for k in rooms:
         for d, end in (doc["ends"].get(k) or {}).items():
-            if end.get("ground") or end.get("arrow") or end.get("spiral"):
+            if end.get("ground") or end.get("spiral"):
+                continue
+            if end.get("arrow") and (d != "down" or not end.get("opening_off")):
                 continue
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden

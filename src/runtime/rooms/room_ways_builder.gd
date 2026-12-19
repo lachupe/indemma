@@ -59,15 +59,17 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 			anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y, cut)
 			anchor["lining_skirt_tops"] = lining_tops(direction, anchor, ground, floor_y, cut.grow(WayShape.opening_margin() + WayMouth.SKIRT_OVER))
 		WayMouth.on_ground(anchor, direction, ground, floor_y)
+	var arrow_only: bool = WayShape.arrow_only(anchor)
+	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
-	var model: String = chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
+	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
 	var walled: bool = kit and view.in_rock()
 	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
-	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
-		WayShape.reach_of(anchor, direction), model, walled] \
+	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s|%s|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
+		reach, model, walled, arrow_only, anchor.get(WayMouth.DECK, false), anchor.has("column")] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
@@ -117,7 +119,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		bottom.material_override = OpeningDark.flat(view.kit_tint * STONE)
 		parent.add_child(bottom)
 	if not str(meshes[3]).is_empty():
-		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", WayShape.reach_of(anchor, direction), size)
+		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
 		if walled and material in ROCK_MATERIALS:
 			for surface: int in range(stair.mesh.get_surface_count()):
 				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, walls))
@@ -343,12 +345,14 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	var up: bool = direction == "up"
 	var sx: float = 1.0 if up else -1.0
 	var back: float = size.y / 2.0
-	var h: float = WayShape.reach_of(anchor, direction)
+	var h: float = WayShape.reach(direction) if WayShape.arrow_only(anchor) else WayShape.reach_of(anchor, direction)
 	m.height = h
 	if kind == "water":
 		return
 	if not up:
 		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
+	if WayShape.arrow_only(anchor):
+		return
 	if WayMouth.rock_faced(kind, direction, anchor) and not hewn(kind, material, lining):
 		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, "stone" if material == "stone" else "rock")
 		return
@@ -670,7 +674,7 @@ class Mesher:
 			triangle(ring_b[0], ring_b[k], ring_b[k + 1], along, stuff)
 
 	func lining(cut: Rect2, stuff: String, rim: bool, tops: PackedFloat32Array = PackedFloat32Array(), floored: bool = true,
-			skirt_tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+			skirt_tops: PackedFloat32Array = PackedFloat32Array(), open_through: bool = false) -> void:
 		var h: float = height
 		var x0: float = cut.position.x
 		var x1: float = cut.end.x
@@ -678,7 +682,7 @@ class Mesher:
 		var z1: float = cut.end.y
 		var well: float = SurfaceRank.offset(SurfaceRank.Layer.WELL)
 		var t: PackedFloat32Array = tops if tops.size() == 4 else PackedFloat32Array([well, well, well, well])
-		var bottom: float = -h if floored else -h - well
+		var bottom: float = -WayMouth.COLUMN_COLLAR if open_through else (-h if floored else -h - well)
 		shaft_stuff = stuff
 		shaft_quad(Vector3(x0, t[0], z0), Vector3(x0, t[3], z1), Vector3(x0, bottom, z1), Vector3(x0, bottom, z0), Vector3.RIGHT)
 		shaft_quad(Vector3(x1, t[1], z0), Vector3(x1, t[2], z1), Vector3(x1, bottom, z1), Vector3(x1, bottom, z0), Vector3.LEFT)
@@ -700,8 +704,9 @@ class Mesher:
 			shaft_quad(Vector3(ox1, st[1], oz0), Vector3(ox1, st[2], oz1), Vector3(x1, t[2], z1), Vector3(x1, t[1], z0), Vector3.UP, 0.0, 0.0)
 			shaft_quad(Vector3(ox1, st[2], oz1), Vector3(ox0, st[3], oz1), Vector3(x0, t[3], z1), Vector3(x1, t[2], z1), Vector3.UP, 0.0, 0.0)
 			shaft_quad(Vector3(ox0, st[3], oz1), Vector3(ox0, st[0], oz0), Vector3(x0, t[0], z0), Vector3(x0, t[3], z1), Vector3.UP, 0.0, 0.0)
-		var dark: float = bottom + well * float(floored)
-		dark_quad(Vector3(x0, dark, z0), Vector3(x1, dark, z0), Vector3(x1, dark, z1), Vector3(x0, dark, z1))
+		if not open_through:
+			var dark: float = bottom + well * float(floored)
+			dark_quad(Vector3(x0, dark, z0), Vector3(x1, dark, z0), Vector3(x1, dark, z1), Vector3(x0, dark, z1))
 		if rim:
 			edges += 1
 			var lip: float = 0.28

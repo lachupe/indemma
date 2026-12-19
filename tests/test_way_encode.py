@@ -84,6 +84,24 @@ class Shape(unittest.TestCase):
             self.assertEqual(row["ground"], "ground_way" in place)
             self.assertEqual(row["arrow"], "facing_way" in place)
 
+    def test_arrow_down_carries_opening_without_footprint(self):
+        for kind in ("ladder", "stairs", "hole", "climb", "trapdoor", "winding"):
+            place = {"at": [4.45, 0.0], "facing": 90.0, "way": kind, "facing_way": "arrow", "drawn_here": False}
+            drawn = dict(place)
+            drawn.pop("facing_way")
+            drawn.pop("drawn_here")
+            row = way_encode.encode("down", place)
+            want = way_encode.encode("down", drawn)
+            self.assertTrue(row["arrow"])
+            self.assertFalse(row["ground"])
+            self.assertNotIn("footprint_off", row)
+            self.assertEqual(row["opening_off"], want["opening_off"], kind)
+            self.assertEqual(row["arrow_off"], want["arrow_off"], kind)
+        self.assertNotIn("opening_off", way_encode.encode("up", {"at": [0.0, 0.0], "way": "ladder", "facing_way": "arrow"}))
+        self.assertNotIn("opening_off", way_encode.encode("down", {"at": [0.0, 0.0], "way": "ladder", "ground_way": {"lo": "1"}}))
+        kept = way_encode.kept_of({"down": {"at": [0.0, 0.0], "facing": 180.0, "way": "ladder", "facing_way": "arrow"}})
+        self.assertEqual(len(kept), 1)
+
     def test_facing_is_kept_in_one_turn(self):
         row = way_encode.encode("up", {"at": [0.0, 0.0], "facing": -90.0, "way": "stairs"})
         self.assertAlmostEqual(row["facing"], 270.0)
