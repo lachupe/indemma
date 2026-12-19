@@ -6,11 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "indemma-libs TestTradeLines charSkillsBoxRuleTest: a prac table ruled in U+2500 is the table's, no Log line"}
+implementers: ["agy-ca702afd"]
+verification: {"live": "after the indemma-libs landing and native rebuild, prac away from a guild leaves no lone rule line in the Log"}
 topic_plan: "self"
 fast_check: "indemma-libs mumetext TestTradeLines"
-deep_check: "indemma-libs ctest (mumetext); after the libs landing and native rebuild, prac in a live session shows no lone rule in the Log"
-implementers: ["agy-ca702afd"]
+deep_check: "indemma-libs ctest; live prac after the rebuild"
 ---
 
 # FIX.1269 — Unexpected white line in the log window
