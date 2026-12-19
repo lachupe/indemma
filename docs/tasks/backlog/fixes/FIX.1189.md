@@ -43,16 +43,20 @@ Named checks: tests/test_handover_check.py asserts that a branch a ticket record
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Checked first: e305cdf8d8 (ADR 0398) only filed this ticket; no later commit touched the rule. The rule lives in one place,
+`tools/land_stages.py untrailed` (claiming stages gate, package, baking; a record claims a landing by its branch name, its
+`@sha` among the landed commits, or origin's copy of the name being merged). A record still at `fixing` never claims a
+branch, so a partial landing of a ticket's branch stays possible by leaving the ticket at fixing (worker decision,
+2026-12-19). New fact row `landing.ticket_landed`, owner `tools/land_stages.py:fixes`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 CET
+Commit: claude/fix-1189-1170-landing-tools-edd37c @ 784cb45bd66d2c23031a4d429d47e5db92cdde29
+Implemented: handover_check.py check 10, land.sh refusal (exit 5, before the merge), land_package.sh drop before each
+merge (plain and --resume), docs/manual/landing.md rule.
+Validation: on the test machine tools/py_tests.sh over test_landing, test_handover_check, test_land_package and 7 more
+modules passed (new: three land.sh cases incl. --sha text-only, a hand-over case for Fixes and Root, a package drop with
+the rule stubbed).
+Next action: land.
+Blockers / unverified: a real package run with an untrailed branch (package wiring tested with the rule stubbed).
