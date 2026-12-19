@@ -311,7 +311,60 @@ class Workers(unittest.TestCase):
             self.assertEqual(start.call_count, 2)
             self.assertEqual(data["jobs"][1]["ticket"], "FIX.2")
 
-    def test_worker_launch_and_handover_with_isolated_git_and_cli(self):
+    def test_a_reviewed_run_frees_its_ticket_and_a_run_in_review_keeps_it(self):
+        pickup = dict(session="worker-a", machine="host", started=status_store.stamp())
+        self.board["records"][0]["record_blob"] = "abc"
+        self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+        self.board["events"].append(dict(kind="hello", ticket="FIX.1", stage="fixing", basis="abc", branch="worker/a",
+                                         pickup=pickup, session="worker-a", at=status_store.stamp()))
+        with workers.locked() as data:
+            data["jobs"][0].update(state="review", branch="worker/a", basis="abc", pickup=pickup)
+        def checks():
+            board = workers.status_reconcile.project(json.loads(json.dumps(self.board)))
+            return workers.ticket_checks(board, workers.read()["jobs"])["FIX.1"]
+        self.assertEqual(checks(), ("assigned", "Worker review"))
+        def append(kind, fields):
+            event = dict(kind=kind, at=status_store.stamp(), **{k: v for k, v in fields.items() if v is not None})
+            self.board["events"].append(event)
+            return event
+        with patch.object(status_store, "append", side_effect=append):
+            ident = workers.read()["jobs"][0]["id"]
+            self.assertEqual(workers.control(dict(action="reviewed", id=ident, revision=1), self.board)[0], 200)
+        self.assertEqual(checks(), ("ready", ""))
+        self.assertTrue(workers.read()["jobs"][0]["released"])
+
+    def test_release_writes_one_event_and_cancel_of_a_queued_job_writes_none(self):
+        appended = []
+        def append(kind, fields):
+            appended.append(dict(kind=kind, **fields))
+            return appended[-1]
+        job = dict(id="a", ticket="FIX.1", branch="worker/a", basis="abc", pickup=dict(session="worker-a"))
+        with patch.object(status_store, "append", side_effect=append):
+            self.assertTrue(workers.release(job))
+            self.assertTrue(workers.release(job))
+            self.assertEqual(len(appended), 1)
+            self.assertEqual(workers.control(self.queue, self.board)[0], 200)
+            ident = workers.read()["jobs"][0]["id"]
+            self.assertEqual(workers.control(dict(action="cancel", id=ident, revision=1), self.board)[0], 200)
+        self.assertEqual(len(appended), 1)
+        self.assertEqual(workers.read()["jobs"][0]["state"], "cancelled")
+
+    def test_an_unsettled_store_at_the_end_keeps_the_review_and_leaves_the_release_to_reviewed(self):
+        events = []
+        script = "import json; print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text='Nothing to do'))))"
+        def unsettled(job):
+            raise status_store.Unsettled("not settled")
+        with patch.object(workers, "release", side_effect=unsettled):
+            with self.assertRaises(status_store.Unsettled):
+                self.worker_run(script, events)
+        job = workers.read()["jobs"][0]
+        self.assertEqual((job["state"], job["released"], job["report"]), ("review", False, "Nothing to do"))
+        self.assertTrue(events[-1]["request"])
+        with patch.object(status_store, "append", side_effect=lambda kind, fields: dict(kind=kind, **fields)):
+            self.assertEqual(workers.control(dict(action="reviewed", id=job["id"], revision=workers.read()["revision"]), self.board)[0], 200)
+        self.assertTrue(workers.read()["jobs"][0]["released"])
+
+    def worker_run(self, script, events):
         for folder in ("docs/plan", "docs/adr", "docs/tasks/backlog/fixes"):
             (self.root / folder).mkdir(parents=True)
         (self.root / "docs/plan/goals.md").write_text(self.board["goals"])
@@ -329,6 +382,16 @@ class Workers(unittest.TestCase):
             job = data["jobs"][0]
             job.update(main=git("rev-parse", "HEAD"), branch="worker/test", state="starting", pid=os.getpid(),
                        started=self.now, allowance=50000, provider="codex", model="fixture")
+        def append(kind, fields):
+            events.append(dict(kind=kind, at=status_store.stamp(), **fields))
+            return events[-1]
+        with patch.object(status_store, "ROOT", self.root), patch.object(status_store, "read_events", return_value=events), \
+                patch.object(runner, "arguments", side_effect=lambda job, text: ([sys.executable, "-c", script], text)), \
+                patch.object(status_store, "append", side_effect=append):
+            runner.run(job["id"])
+        return workers.read()["jobs"][0]
+
+    def test_worker_launch_and_handover_with_isolated_git_and_cli(self):
         events = [dict(kind="note", topic="Doors", handoff=True, text="Existing hinge approved", at=status_store.stamp())]
         script = """import sys,json,pathlib
 assert "Existing hinge approved" in sys.stdin.read()
@@ -336,12 +399,9 @@ pathlib.Path('.godot/worker-estimate').write_text('12')
 pathlib.Path('made.txt').write_text('door')
 print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text='Ready <test>'))))
 print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_input_tokens=5,output_tokens=9))))"""
-        with patch.object(status_store, "ROOT", self.root), patch.object(status_store, "read_events", return_value=events), \
-                patch.object(runner, "arguments", side_effect=lambda job, text: ([sys.executable, "-c", script], text)), \
-                patch.object(status_store, "append", side_effect=lambda kind, fields: events.append(dict(kind=kind, at=status_store.stamp(), **fields))):
-            runner.run(job["id"])
-        job = workers.read()["jobs"][0]
-        self.assertEqual((job["state"], job["tokens"], job["estimate"]), ("review", 24, 12))
+        job = self.worker_run(script, events)
+        self.assertEqual((job["state"], job["tokens"], job["estimate"], job["released"]), ("review", 24, 12, False))
+        self.assertFalse(any(e.get("relinquish") for e in events))
         self.assertTrue((Path(job["path"]) / "made.txt").exists())
         self.assertFalse((self.root / "made.txt").exists())
         self.assertTrue(events[-1]["request"])
@@ -350,3 +410,16 @@ print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_in
         self.assertIn("Ready &lt;test&gt;", html)
         self.assertIn("estimate 12 min", html)
         self.assertIn('data-worker="configure"', html)
+
+    def test_a_run_that_changed_nothing_frees_its_ticket_when_it_ends(self):
+        events = []
+        script = "import json; print(json.dumps(dict(type='item.completed',item=dict(type='agent_message',text='Nothing to do'))))"
+        job = self.worker_run(script, events)
+        self.assertEqual((job["state"], job["released"]), ("review", True))
+        pickup = next(e for e in events if e.get("pickup"))
+        release = next(e for e in events if e.get("relinquish"))
+        self.assertEqual((release["stage"], release["relinquish"], release["assigned_branch"]),
+                         ("none", pickup["pickup"], pickup["branch"]))
+        row = dict(self.board["records"][0])
+        self.assertTrue(workers.status_reconcile.held(row, [pickup]))
+        self.assertFalse(workers.status_reconcile.held(row, [pickup, release]))

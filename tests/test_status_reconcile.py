@@ -114,6 +114,23 @@ class Assignment(unittest.TestCase):
             self.assertFalse(list(reconcile.assignments([row], self.events)))
         self.assertFalse(list(reconcile.assignments([dict(self.row, record_blob="changed")], self.events)))
 
+    def test_a_worker_release_ends_the_projected_pickup_only_for_its_own_run(self):
+        for field in ("assignment", "stage", "branch"):
+            self.row.pop(field)
+        worker = dict(session="worker-a", machine="host", started=self.at(1))
+        self.events.append(dict(kind="hello", pickup=worker, ticket=self.ticket, branch="worker/a",
+                                stage="fixing", basis="abc", at=self.at(1)))
+        self.assertEqual([r["assignment"] for r in reconcile.assignments([dict(self.row)], self.events)], [worker])
+        job = dict(id="a", ticket=self.ticket, branch="worker/a", basis="abc")
+        appended = []
+        with patch.object(store, "append", side_effect=lambda kind, fields: appended.append(dict(fields, kind=kind)) or fields):
+            status_workers.release(dict(job, pickup=dict(worker, started=self.at(2))))
+            status_workers.release(dict(job, branch="worker/b", pickup=worker))
+            for event in appended:
+                self.assertTrue(list(reconcile.assignments([dict(self.row)], [*self.events, event])))
+            status_workers.release(dict(job, pickup=worker))
+        self.assertFalse(list(reconcile.assignments([dict(self.row)], [*self.events, appended[-1]])))
+
     def test_new_pickup_on_unchanged_branch_has_not_landed(self):
         for stage in ("gate", "fixing"):
             self.row.update(stage=stage, _projected=True)
