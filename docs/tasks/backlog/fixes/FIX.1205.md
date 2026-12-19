@@ -50,11 +50,11 @@ User decision (2026-12-19, relayed by the Laptop stabilization session): the six
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: claude/fix-1204-1205-greenway-e7ae5f @ 29f0ce902b (Refs, not Fixes: the rule check lands; the look waits on the models)
-Implemented: tests/side_rock_faces_smoke.gd (the side stage's rock families rock, stone, rubble, scree, lip_crag: closed, wound outward, no face with inward normals) with tests/side_rock_faces_ratchet.json (may only fall); the six broken files noted on docs/model-requests.md.
-Validation: the smoke passes on the test machine; a capture of 120520 before reproduces the black slits (pure black, rgb 2,2,2, not the sky under the land).
-Next action: the user's call on the models: a finishing pass that makes their normals again (tools/blender/meshy_finish.py shading, indemma-fix-models item 6) or a redo; then lower the ratchet and capture 120520.
-Blockers / unverified: 120520 keeps its black triangles until the model files are repaired.
+Commit: claude/fix-1204-1205-greenway-e7ae5f @ 4100114ff1 (Fixes: FIX.1205; PLEASE LAND sent; gate 5 of 5, needs a bake)
+Implemented: the six rock models' normals made again by tools/blender/meshy_finish.py --smooth --angle 60 (--weld for the three closed rocks; none for m1121_stones and urgent_crest_overhang_crag, where a weld joined touching parts); triangles unchanged, textures at their size; props pack pushed (store commit 73c2ca4a), data/store.json and data/asset-provenance.json recorded; ratchet inward faces at zero.
+Validation: tests/side_rock_faces_smoke.gd passes on the test machine; before/after renders of the slab, angular rock and crest crag look the same apart from the shading.
+Next action: after landing, capture 120520 from the south (orbit) and check the cliff for black triangles.
+Blockers / unverified: the in-game picture of 120520; the open edges of m1121_stones, m1121_scree and urgent_crest_overhang_crag stay (geometry, not shading).
 
 ## Capture
 
