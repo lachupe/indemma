@@ -25,6 +25,8 @@ Fact and owner: to look up (`tools/facts.py who WayObject` / `way.leaf`) when wo
 - 11995: the gate in the field wall is no taller than the wall's opening.
 - A rule test over the drawn ways: every leaf's box lies inside its opening's box and covers it (no leaf larger, smaller beyond a tolerance, or off its sill).
 
+Capture rooms: 8567, 116313, 117114, 11995
+
 ## Validation
 
 The rule test as a smoke over the release map; pictures of 8567, 116313, 117114 and 11995 after the bake.

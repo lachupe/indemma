@@ -25,6 +25,8 @@ Fact and owner: to look up (`tools/facts.py who terrain_land`) when work starts.
 - 5702: the land shows its ground textures.
 - A check that fails when a floor or land material is drawn with its fallback colour or without its texture in the release pack.
 
+Capture rooms: 5615, 5702
+
 ## Validation
 
 The check; pictures of 5615 and 5702 on the user's renderer after the fix (note which renderer the user plays on).

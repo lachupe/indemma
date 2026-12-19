@@ -25,6 +25,8 @@ Fact and owner: to look up (`tools/facts.py who ceiling`) when work starts.
 - 119746: the dome's picture reads undistorted (mapped for a dome, not a flat image bent over it).
 - A rule test: no ceiling piece crosses a domed or vaulted room's ceiling unless its words name a beam.
 
+Capture rooms: 119746, 103161, 37253
+
 ## Validation
 
 The rule test; pictures of the three rooms after the bake, the user judges the dome's look.

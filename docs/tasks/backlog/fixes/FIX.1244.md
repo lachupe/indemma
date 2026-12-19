@@ -24,6 +24,8 @@ Fact and owner: to look up (`tools/facts.py who curtain`) when work starts.
 - 5616: the curtains hang on the wall.
 - A rule test: a curtain's back lies on its wall's face within a small tolerance.
 
+Capture rooms: 5616
+
 ## Validation
 
 The rule test; picture of 5616 after the bake.
