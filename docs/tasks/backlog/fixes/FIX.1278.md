@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/map_doors_smoke.gd, tests/client_bindings_smoke.gd, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "fixing"
+stage: "gate"
 branch: "fix/1278-default-keybindings"
 assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:39:46Z"}
 ---
