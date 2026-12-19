@@ -13,6 +13,9 @@ verification: {"visual": "Looking east from room 1647 in the Grey Havens shows l
 topic_plan: "self"
 fast_check: "unit/smoke tests for coast/sea classification or displaced patch sea mask"
 deep_check: "visual capture of room 1647 looking east after bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing Grey Havens east sea in 1647"
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!
