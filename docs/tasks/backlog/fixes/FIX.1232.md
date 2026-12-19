@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused front-stair footing clearance test"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Pre-13h-bake sprint (2026-12-19)"
+stage: "gate"
+branch: "fix/1232-front-stair-footing-margin-1219@70f356abf1c31f03b4566bfc2268d49b2064a74c"
+stage_note: "NEEDS BAKE (3l, 6e, 6w, 8, 8s); quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T12:09:24Z"}
 ---
 
 # FIX.1232 — Room 14417: its front stair at a frame front stands within the footing margin of 14416's core
