@@ -22,55 +22,49 @@ const EAVE_BAND: float = 1.2
 const STREAK_BAND: float = 2.2
 const SOOT_BAND: float = 2.5
 
-static var _doc: Dictionary = {}
-static var _albedo: TextureLayered = null
-static var _normals: TextureLayered = null
-static var _warned: bool = false
-static var _textures: Dictionary = {}
-
-
 static func doc() -> Dictionary:
-	if _doc.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
-		_doc = parsed as Dictionary if parsed is Dictionary else {}
-	return _doc
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	return parsed as Dictionary if parsed is Dictionary else {}
 
 
 static func next_look(look: String) -> String:
 	return LOOKS[(LOOKS.find(look) + 1) % LOOKS.size()]
 
 
-static func has_pack() -> bool:
-	if _albedo != null:
-		return true
-	var pack: Dictionary = doc()["pack"] as Dictionary
+static func _pack_textures(data: Dictionary) -> Array[TextureLayered]:
+	var pack: Dictionary = data["pack"] as Dictionary
 	var folder: String = "res://" + str(pack["folder"]) + "/"
-	var albedo: String = folder + str(pack["albedo"])
-	var normals: String = folder + str(pack["normals"])
-	if ResourceLoader.exists(albedo) and ResourceLoader.exists(normals):
-		_albedo = load(albedo) as TextureLayered
-		_normals = load(normals) as TextureLayered
-	if _albedo == null and not _warned:
-		_warned = true
-		push_warning("house lab: no house material pack at %s (tools/store_check.py pull house_materials); textured looks fall back to clean colours" % folder)
-	return _albedo != null
+	var albedo_path: String = folder + str(pack["albedo"])
+	var normals_path: String = folder + str(pack["normals"])
+	if ResourceLoader.exists(albedo_path) and ResourceLoader.exists(normals_path):
+		var albedo := load(albedo_path) as TextureLayered
+		var normals := load(normals_path) as TextureLayered
+		if albedo != null and normals != null:
+			return [albedo, normals]
+	return []
+
+
+static func has_pack() -> bool:
+	return not _pack_textures(doc()).is_empty()
 
 
 static func material(kind: String, look: String) -> Material:
-	var entry: Dictionary = (doc()["materials"] as Dictionary).get(kind, {}) as Dictionary
+	var data: Dictionary = doc()
+	var entry: Dictionary = (data["materials"] as Dictionary).get(kind, {}) as Dictionary
 	if entry.is_empty():
 		return null
 	if not entry.has("layer"):
 		return MaterialLibrary.standard(Color(str(entry["colour"])), float(entry["rough"]), 0, float(entry["metal"]))
-	if not has_pack():
+	var pack: Array[TextureLayered] = _pack_textures(data)
+	if pack.is_empty():
 		return null
-	var layers: Array = doc()["layers"] as Array
+	var layers: Array = data["layers"] as Array
 	var index: int = -1
 	for i: int in range(layers.size()):
 		if str((layers[i] as Dictionary)["id"]) == str(entry["layer"]):
 			index = i
 	return MaterialLibrary.shaded_with(RELIEF_SHADER if look in RELIEF else PLAIN, {
-		"albedo_height": _albedo, "normal_rough": _normals, "layer": float(index), "metres": float(entry["metres"]),
+		"albedo_height": pack[0], "normal_rough": pack[1], "layer": float(index), "metres": float(entry["metres"]),
 		"tint": Color(str(entry["tint"])), "rough": float(entry["rough"]), "bump": float(entry["bump"]),
 	})
 
@@ -449,11 +443,12 @@ static func _corners(out: Array[Dictionary], house: Dictionary, fronts: Array[Di
 static func place(house: Node3D, record: Dictionary) -> void:
 	var rules: Dictionary = doc()["marks"] as Dictionary
 	var decals: bool = RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	var textures: Dictionary = {}
 	for m: Dictionary in marks(record):
 		var rule: Dictionary = rules[m["rule"]] as Dictionary
 		var kind: String = str(rule["kind"])
 		var tint := Color(str(rule["colour"]), float(rule["strength"]))
-		var picture: Texture2D = texture(kind, int(m["variant"]))
+		var picture: Texture2D = texture(kind, int(m["variant"]), textures)
 		var size: Vector3 = m["size"]
 		var spot := Transform3D(m["basis"] as Basis, m["at"] as Vector3)
 		var node: Node3D
@@ -482,17 +477,17 @@ static func place(house: Node3D, record: Dictionary) -> void:
 		house.add_child(node)
 
 
-static func texture(kind: String, variant: int) -> Texture2D:
+static func texture(kind: String, variant: int, cache: Dictionary = {}) -> Texture2D:
 	var id: String = "%s/%d" % [kind, variant]
-	if not _textures.has(id):
+	if not cache.has(id):
 		var image := Image.create_empty(PIXELS, PIXELS, false, Image.FORMAT_RGBA8)
 		for y: int in range(PIXELS):
 			for x: int in range(PIXELS):
 				var a: float = clampf(alpha(kind, (x + 0.5) / PIXELS, (y + 0.5) / PIXELS, variant), 0.0, 1.0)
 				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
 		image.generate_mipmaps()
-		_textures[id] = ImageTexture.create_from_image(image)
-	return _textures[id] as Texture2D
+		cache[id] = ImageTexture.create_from_image(image)
+	return cache[id] as Texture2D
 
 
 static func _hash(x: float, y: float, seed: int) -> float:
