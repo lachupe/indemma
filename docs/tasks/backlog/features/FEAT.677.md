@@ -6,7 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "TestCombatLines afterEffectTest and TestMumeCore give the down then the up and Char.Affects lists the after-effect; the census lists none of the eight lines"}
+topic_plan: "self"
+fast_check: "tests/test_message_places.py"
+deep_check: "ctest in indemma-libs; tools/messages_census.py"
 ---
 
 # FEAT.677 — After-effects: one game line ends one effect and starts the next (haste recovery, winded, faded senses, faded dark aura)
