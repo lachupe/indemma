@@ -10,6 +10,10 @@ verification: {"test": "tests.test_status_workers and tests.test_status_reconcil
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_workers tests.test_status_reconcile"
 deep_check: "tools-only board change: the landing gate's Python selection is the deeper check"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+stage: "gate"
+branch: "fix/1186-1219"
+assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T18:02:22Z"}
 ---
 
 # FIX.1186 — A finished board worker run leaves its ticket assigned, so the ticket cannot be queued again
