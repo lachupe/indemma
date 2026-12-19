@@ -705,13 +705,17 @@ func check_lid(key: String, roof: MapRoof) -> bool:
 	check(absf(box.end.y - (roof.base + roof.rise)) < 0.01, "The lid of %s reaches its own ridge (%.2f)" % [key, box.end.y])
 	if NatureMeshes.mesh("roof_gable") != null:
 		var material := lid.material_override as ShaderMaterial
-		check(material != null and int(material.get_shader_parameter("detail_kind")) == int(MapRoof.COVERINGS[roof.covering]["detail"]),
+		check(material != null and int(material.get_shader_parameter("detail_kind")) == int(roof.covering_kind()["detail"]),
 			"The lid is drawn with its covering's grain (%s)" % roof.covering)
 		var parts: Array[String] = []
 		for piece: MeshInstance3D in roof.pieces:
 			parts.append(str(piece.name))
-		check(parts.has("Roof") and not parts.has("Slopes") and not parts.has("Gables"),
-			"The lid of %s is built from the town kit's pieces: %s" % [key, parts])
+		if roof.covering == "stone":
+			check(parts.has("StoneRoof") and parts.has("StoneDeck") and not parts.has("Roof"),
+				"The stone lid of %s is built as stone parapet and deck, not the town kit: %s" % [key, parts])
+		else:
+			check(parts.has("Roof") and not parts.has("Slopes") and not parts.has("Gables"),
+				"The lid of %s is built from the town kit's pieces: %s" % [key, parts])
 	var chimney := lid.get_node_or_null("Chimney") as MeshInstance3D
 	if chimney != null:
 		var stack: AABB = (lid.transform * chimney.transform) * chimney.mesh.get_aabb()

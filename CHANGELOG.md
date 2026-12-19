@@ -6,6 +6,46 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The picture you can add to a map request now shows your whole screen as you saw it, windows, chat and log text included, so reports about the HUD show the problem.
+
+## 2026-12-20 — Added tools/ext_review.py to pack review bundles with pinned GitHub links for third-party reviewers and ingest marked review downloads into advisory reports or user-confirmed ticket reviews.
+
+## 2026-12-20 — Added tests covering untrailed errors, non-conflict merge failures, and full remote ref normalization in tools/land_package.sh.
+
+## 2026-12-20 — tools/land_package.sh now strips leading origin/ prefixes from branch names and fails fast before baking if a requested branch does not exist, errors during merge/trailer checks, or conflicts on --resume.
+
+## 2026-12-20 — Distant ground past a harbour or coastal instance now keeps land where the border is land instead of turning the whole side into open sea.
+
+## 2026-12-20 — Model far levels and nature, town, and cave kit meshes now build on a worker during Loading instead of on the main thread during play.
+
+## 2026-12-20 — The bake recipe and import contract tests run in about half the time and no longer hit the test time limit.
+
+## 2026-12-20 — A ninth player body is remade: the hardened elf defensive warrior.
+
+## 2026-12-20 — Settings > Log and Transcript has "Stat in the transcript": untick it to leave a typed stat reply out of the transcript (the character sheet has it); kept per character.
+
+## 2026-12-20 — Room Info can now be dragged as wide as the free space beside the minimap instead of stopping at 45% of the screen; its default width is unchanged.
+
+## 2026-12-20 — Game windows can now be moved by their title and resized from their right edge, bottom edge or corner, and they open where you left them the next time you start; double-click a window's free background to put it back.
+
+## 2026-12-20 — Eight more player bodies are remade with proper proportions and full hands: a thief, two warrior-mages, two Black Numenorean mages, two dwarf women and a zaugurz woman.
+
+## 2026-12-20 — A finished board worker run frees its ticket for queueing again, and a board store that fails at the end of a run no longer leaves the run stuck as running.
+
+## 2026-12-20 — Keep stone roof decks aligned with their parapets on stepped multi-storey stone buildings.
+
+## 2026-12-20 — Faster startup by building rarely opened HUD windows only when first opened
+
+## 2026-12-20 — A board worker run that ended without changes, or was marked reviewed, no longer keeps its ticket assigned, so the ticket can be queued again.
+
+## 2026-12-20 — The group's leader is now known from MUME's own group sentences, and the haste, second wind, heightened senses and dark aura after-effects show as effects of their own when the first one ends.
+
+## 2026-12-20 — Stone-roofed temples, towers, and fortresses now display stone parapet roofs with their domes instead of normal village house roofs.
+
+## 2026-12-20 — All start-up performance preparation options are now enabled by default and can be toggled under Performance options in the launcher's Graphics settings
+
+## 2026-12-20 — Replace dynamic Python gate picker with fixed quick (tests/quick_tests.txt) and land (tests/land_tests.txt) test lists
+
 ## 2026-12-19 — The status board's event logs no longer collect git conflict markers, and a damaged line no longer stops the waiter.
 
 ## 2026-12-19 — Track, locate and scout replies now go to their own window beside the Log instead of filling the Log; it stays under tells and other pop-ups. Board and news texts are left out of the transcript by default, and the transcript settings are kept per character.
@@ -257,43 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — Rooms inside tree trunks are now read as lying or standing trunks with their axis (nothing drawn yet).
 
 ## 2026-12-18 — A Minimum start compiles fewer shaders before the first view.
-
-## 2026-12-18 — The fact registry refuses a forbidden-copy pattern that can never match anything
-
-## 2026-12-18 — The shader warm-up now compiles every shader file the game draws before the world is shown, including lava, mist, ice, exit lines and terrain rings.
-
-## 2026-12-18 — Rooms drawn a storey above or below the land (cellars, tower floors) get their walls on their own floor instead of on the ground
-
-## 2026-12-18 — The shader warm-up no longer keeps a per-machine list; the shipped list drops walk kinds unseen in three walks.
-
-## 2026-12-18 — Caves of limestone, chalk, sandstone, slate and obsidian now look their own, crystal glints in crystal caves, and tunnels worn by water or fallen in take their own shapes.
-
-## 2026-12-18 — House lab town houses draw their own roof ends and some are mono-pitched; gable steps get a soffit.
-
-## 2026-12-18 — House lab roofs can be hipped or half-hipped at free ends.
-
-## 2026-12-18 — Bree house gables now step out over the top storey on joists and brackets.
-
-## 2026-12-18 — House lab: Bree houses turn their gables to the street and their upper storeys step out over it.
-
-## 2026-12-18 — The mouse pointer no longer costs time every frame looking up the room under it while nothing is hovered.
-
-## 2026-12-18 — Ticket records can ask for exact eye, orbit, side, outside and way views in their screenshot checks.
-
-## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
-
-## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
-
-## 2026-12-18 — the asset list no longer counts stairs and slopes the game picks by their row as unused
-
-## 2026-12-18 — asset list counts pieces named only by catalogues as unused
-
-## 2026-12-18 — Birds and insects now fall quiet in rain and follow the seasons, each occasional sound can be switched off in Settings > Sound, more inns and shops sound like one, found from the game's own room flags, kicks thud instead of biting, and hiding and tracking make their own soft sounds.
-
-## 2026-12-18 — The first frame after loading and the first zoom out to the whole map no longer stall while place names and the Zone map are worked out.
-
-## 2026-12-17 — MMapper's tests no longer read or write the user's own MMapper settings
-
-## 2026-12-17 — House kit lab: colonnades with matching pilasters, and murals laid one per wall bay with a centrepiece facing the entrance.
-
-## 2026-12-17 — Model finishing defaults to smooth shading and 1024 px textures

@@ -222,6 +222,9 @@ func open() -> void:
 	rebuild_index()
 	_sync_post_nav()
 
+func show_document(doc: Dictionary) -> void:
+	_select_doc(doc)
+
 func close() -> void:
 	if state != null:
 		state.dismiss_request(TextReaderState.SCOPE_ROOM)

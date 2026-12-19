@@ -4,10 +4,10 @@ extends Node
 const DIALOGS: StringName = &"one_dialog"
 
 var ctx: Contexts = null
-var global_reader := GlobalReaderWindow.new()
-var room_reader := RoomReaderWindow.new()
-var comms_drawer := CommsDrawer.new()
-var skill_intel := SkillIntelWindow.new()
+var global_reader: GlobalReaderWindow = null
+var room_reader: RoomReaderWindow = null
+var comms_drawer: CommsDrawer = null
+var skill_intel: SkillIntelWindow = null
 var track_pill := TrackPill.new()
 var unread_banner := UnreadBanner.new()
 
@@ -26,22 +26,6 @@ func _ready() -> void:
 	var comms_feed: CommsFeed = readers.comms_feed
 	var intel_state: SkillIntelState = readers.skill_intel
 
-	global_reader.bind(text_reader)
-	room_reader.bind(text_reader)
-	comms_drawer.bind(comms_feed)
-	skill_intel.bind(intel_state)
-
-	global_reader.command_requested.connect(_send)
-	room_reader.command_requested.connect(_send)
-	room_reader.prompt_requested.connect(_prompt)
-	comms_drawer.send_command = _send
-	comms_drawer.run_command = ctx.commands.run
-	comms_drawer.channels_changed.connect(ctx.ui.remember_settings)
-	skill_intel.command_requested.connect(_send)
-	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
-		if text_reader != null:
-			text_reader.add_map_disc(title, disc)
-		open_news_section("viewed"))
 	track_pill.pursue_requested.connect(func() -> void: _send("pursue"))
 	track_pill.tracks_requested.connect(func() -> void: open_intel("track"))
 	track_pill.dismissed.connect(func() -> void:
@@ -52,32 +36,13 @@ func _ready() -> void:
 	if hud == null:
 		return
 
-	hud.add_popup(global_reader)
-	DialogStack.join(global_reader, global_reader.close)
-	global_reader.set_meta(DialogStack.KEEPS_LOOK, true)
-
-	hud.add_popup(room_reader)
-	DialogStack.join(room_reader, room_reader.close)
-	room_reader.set_meta(DialogStack.KEEPS_LOOK, true)
-
-	hud.comms_drawer = comms_drawer
-	hud.skill_intel = skill_intel
 	hud.track_pill = track_pill
 	hud.unread_banner = unread_banner
-	hud.mount(comms_drawer, Hud.Mount.OVERLAY, comms_drawer.close)
-	hud.mount(skill_intel, Hud.Mount.BACKGROUND)
 	hud.mount(track_pill, Hud.Mount.OVERLAY)
 	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
-	comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
 
-	for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
+	for overlay: Control in [track_pill, unread_banner]:
 		overlay.visibility_changed.connect(hud.queue_layout)
-
-	skill_intel.apply_saved_offset(hud.intel_offset, hud.intel_custom_pos)
-	skill_intel.window_moved.connect(func(offset: Vector2, custom: bool) -> void:
-		hud.intel_offset = offset
-		hud.intel_custom_pos = custom
-		ctx.ui.remember_settings())
 
 	if text_reader != null:
 		text_reader.login_unread_noticed.connect(func(summary: String, _counts: Dictionary, primary_board: String) -> void:
@@ -92,9 +57,15 @@ func _ready() -> void:
 			var is_view: bool = str(doc.get("source", "")) == "view"
 			if is_view or scope == TextReaderState.SCOPE_ROOM or sec in ["help", "viewed"] or _boards_hidden_in_transcript():
 				if scope == TextReaderState.SCOPE_ROOM:
+					var created: bool = room_reader == null
 					open_reader()
+					if created:
+						room_reader.show_document(doc)
 				else:
-					open_news_section(sec))
+					var created: bool = global_reader == null
+					open_news_section(sec)
+					if created:
+						global_reader.select_section(sec, doc))
 		text_reader.board_list_updated.connect(func(scope: String, section: String, _posts: Array[Dictionary], _title: String) -> void:
 			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
@@ -115,12 +86,9 @@ func _ready() -> void:
 		hud.system.set_badge("Comms", comms_feed.total_unread())
 
 	if intel_state != null:
-		skill_intel.closed.connect(func() -> void:
-			if intel_state.awaiting_reply():
-				intel_state.dismissed = true)
-		intel_state.shown = func() -> bool: return skill_intel.visible
+		intel_state.shown = func() -> bool: return skill_intel != null and skill_intel.visible
 		intel_state.reply_started.connect(func(tab: String) -> void:
-			if skill_intel.wanted or not _in_fight():
+			if (skill_intel != null and skill_intel.wanted) or not _in_fight():
 				open_intel(tab))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			track_pill.show_hunting(active, info)
@@ -141,17 +109,86 @@ func _ready() -> void:
 	if "--skill-intel" in args:
 		call_deferred("open_intel", "track")
 
+func ensure_global_reader() -> GlobalReaderWindow:
+	if global_reader != null:
+		return global_reader
+	global_reader = GlobalReaderWindow.new()
+	if ctx != null and ctx.session.readers != null:
+		global_reader.bind(ctx.session.readers.text_reader)
+	global_reader.command_requested.connect(_send)
+	if ctx != null and ctx.ui.hud != null:
+		ctx.ui.hud.add_popup(global_reader)
+		DialogStack.join(global_reader, global_reader.close)
+		global_reader.set_meta(DialogStack.KEEPS_LOOK, true)
+	return global_reader
+
+func ensure_room_reader() -> RoomReaderWindow:
+	if room_reader != null:
+		return room_reader
+	room_reader = RoomReaderWindow.new()
+	if ctx != null and ctx.session.readers != null:
+		room_reader.bind(ctx.session.readers.text_reader)
+	room_reader.command_requested.connect(_send)
+	room_reader.prompt_requested.connect(_prompt)
+	if ctx != null and ctx.ui.hud != null:
+		ctx.ui.hud.add_popup(room_reader)
+		DialogStack.join(room_reader, room_reader.close)
+		room_reader.set_meta(DialogStack.KEEPS_LOOK, true)
+	return room_reader
+
+func ensure_comms_drawer() -> CommsDrawer:
+	if comms_drawer != null:
+		return comms_drawer
+	comms_drawer = CommsDrawer.new()
+	if ctx != null and ctx.session.readers != null:
+		comms_drawer.bind(ctx.session.readers.comms_feed)
+	comms_drawer.send_command = _send
+	if ctx != null:
+		comms_drawer.run_command = ctx.commands.run
+		comms_drawer.channels_changed.connect(ctx.ui.remember_settings)
+	if ctx != null and ctx.ui.hud != null:
+		var hud: Hud = ctx.ui.hud
+		hud.comms_drawer = comms_drawer
+		hud.mount(comms_drawer, Hud.Mount.OVERLAY, comms_drawer.close)
+		comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
+		comms_drawer.visibility_changed.connect(hud.queue_layout)
+	return comms_drawer
+
+func ensure_skill_intel() -> SkillIntelWindow:
+	if skill_intel != null:
+		return skill_intel
+	skill_intel = SkillIntelWindow.new()
+	var readers: SessionReaders = ctx.session.readers if ctx != null else null
+	var text_reader: TextReaderState = readers.text_reader if readers != null else null
+	var intel_state: SkillIntelState = readers.skill_intel if readers != null else null
+	skill_intel.bind(intel_state)
+	skill_intel.command_requested.connect(_send)
+	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
+		if text_reader != null:
+			text_reader.add_map_disc(title, disc)
+		open_news_section("viewed"))
+	if intel_state != null:
+		skill_intel.closed.connect(func() -> void:
+			if intel_state.awaiting_reply():
+				intel_state.dismissed = true)
+	if ctx != null and ctx.ui.hud != null:
+		var hud: Hud = ctx.ui.hud
+		hud.skill_intel = skill_intel
+		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
+		skill_intel.visibility_changed.connect(hud.queue_layout)
+	return skill_intel
+
 func is_news_open() -> bool:
-	return global_reader.visible
+	return global_reader != null and global_reader.visible
 
 func is_reader_open() -> bool:
-	return room_reader.visible
+	return room_reader != null and room_reader.visible
 
 func is_comms_open() -> bool:
-	return comms_drawer.visible
+	return comms_drawer != null and comms_drawer.visible
 
 func is_intel_open() -> bool:
-	return skill_intel.wanted
+	return skill_intel != null and skill_intel.wanted
 
 func toggle_news() -> void:
 	if is_news_open():
@@ -160,9 +197,9 @@ func toggle_news() -> void:
 		open_news_section("")
 
 func open_news_section(section: String = "") -> void:
-	if room_reader.visible:
+	if room_reader != null and room_reader.visible:
 		room_reader.close()
-	global_reader.open_section(section)
+	ensure_global_reader().open_section(section)
 
 func toggle_reader() -> void:
 	if is_reader_open():
@@ -171,17 +208,17 @@ func toggle_reader() -> void:
 		open_reader()
 
 func open_reader() -> void:
-	if global_reader.visible:
+	if global_reader != null and global_reader.visible:
 		global_reader.close()
-	room_reader.open()
+	ensure_room_reader().open()
 
 func toggle_comms() -> void:
-	comms_drawer.toggle()
+	ensure_comms_drawer().toggle()
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
 
 func open_comms() -> void:
-	comms_drawer.open()
+	ensure_comms_drawer().open()
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
 
@@ -189,9 +226,10 @@ func comms_command(args: String) -> String:
 	if args.strip_edges().is_empty():
 		toggle_comms()
 		return ""
-	if comms_drawer.feed == null:
+	var feed: CommsFeed = ensure_comms_drawer().feed
+	if feed == null:
 		return "no Communications feed"
-	return comms_drawer.feed.show_command(args)
+	return feed.show_command(args)
 
 func toggle_intel() -> void:
 	if is_intel_open():
@@ -200,15 +238,19 @@ func toggle_intel() -> void:
 		open_intel("")
 
 func open_intel(tab: String = "") -> void:
-	skill_intel.open(tab)
+	ensure_skill_intel().open(tab)
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
 
 func forget() -> void:
-	global_reader.forget()
-	room_reader.forget()
-	comms_drawer.close()
-	skill_intel.close()
+	if global_reader != null:
+		global_reader.forget()
+	if room_reader != null:
+		room_reader.forget()
+	if comms_drawer != null:
+		comms_drawer.close()
+	if skill_intel != null:
+		skill_intel.close()
 	track_pill.hide()
 	unread_banner.dismiss()
 
@@ -218,7 +260,7 @@ func _can_auto_open(window: Control) -> bool:
 	if ctx.session.gate != null and ctx.session.gate.in_fight_self():
 		return false
 	var top: Control = DialogStack.top(get_tree())
-	return top == null or top == window
+	return top == null or (window != null and top == window)
 
 func _in_fight() -> bool:
 	return ctx != null and ctx.session.gate != null and ctx.session.gate.in_fight_self()
@@ -231,8 +273,10 @@ func _boards_hidden_in_transcript() -> bool:
 func _send(cmd: String) -> bool:
 	var sent: bool = _try_send(cmd)
 	if not sent and cmd.is_empty():
-		global_reader.pane.stop_auto_load()
-		room_reader.pane.stop_auto_load()
+		if global_reader != null:
+			global_reader.pane.stop_auto_load()
+		if room_reader != null:
+			room_reader.pane.stop_auto_load()
 	return sent
 
 func _try_send(cmd: String) -> bool:
@@ -249,8 +293,12 @@ func _try_send(cmd: String) -> bool:
 	var intel: SkillIntelState = ctx.session.readers.skill_intel
 	if reader != null and reader.pager_active:
 		var window: Control = room_reader if reader.pager_scope == TextReaderState.SCOPE_ROOM else global_reader
-		var pane: ReaderPane = room_reader.pane if window == room_reader else global_reader.pane
-		if pane.auto_loading and (DialogStack.top(get_tree()) != window or ctx.session.gate.fight_in_room()):
+		var pane: ReaderPane = null
+		if window == room_reader and room_reader != null:
+			pane = room_reader.pane
+		elif window == global_reader and global_reader != null:
+			pane = global_reader.pane
+		if pane != null and pane.auto_loading and (DialogStack.top(get_tree()) != window or ctx.session.gate.fight_in_room()):
 			return false
 		if cmd not in ["", "b", "q"] or reader.page_requested:
 			ctx.ui.flash("Wait for the next page or stop the MUME pager.")

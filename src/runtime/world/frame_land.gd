@@ -343,9 +343,6 @@ static func sheet_quad(sheets: Dictionary, w: int, level: float, x0: float, x1: 
 	quad(sheet["verts"], sheet["norms"], sheet["cols"], Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1),
 		Vector3(x0, level, z1), Vector3.UP, Color.WHITE)
 
-## The far plane past the land's border (FEAT.261): four strips and four corners FAR out, at the far level, in the ground's colour a little
-## darker; a side where a sea body's water reaches the border (its points on the border row) carries that sea's sheet over its strip, and a
-## corner between two such sides too, to the horizon. Nothing where far_level() found no land (all rock or rooms on the border).
 static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByteArray, waters: PackedByteArray, far: float, ground: Color,
 		bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float, lift: float) -> void:
 	if is_nan(far):
@@ -358,20 +355,28 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByte
 	var south: float = window_z(e, per, origin, deep)
 	var plain: Color = ground * FAR_SHADE
 	plain.a = 1.0
-	# The sea body on each side's border (north, south, west, east), 0 for none.
-	var seas: Array[int] = [0, 0, 0, 0]
+	var strips: Array = []
 	for side: int in range(4):
 		var along: int = wide if side < 2 else deep
-		for t: int in range(along):
-			var k: int = [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
-			var w: int = waters[k]
-			if w != 0 and kinds[k] != ROCK and water_kind(e, w) == "sea":
-				seas[side] = w
-				break
-	var strips: Array = [[Rect2(west, north - FAR, east - west, FAR), seas[0]], [Rect2(west, south, east - west, FAR), seas[1]],
-		[Rect2(west - FAR, north, FAR, south - north), seas[2]], [Rect2(east, north, FAR, south - north), seas[3]],
-		[Rect2(west - FAR, north - FAR, FAR, FAR), seas[0] if seas[0] != 0 else seas[2]], [Rect2(east, north - FAR, FAR, FAR), seas[0] if seas[0] != 0 else seas[3]],
-		[Rect2(west - FAR, south, FAR, FAR), seas[1] if seas[1] != 0 else seas[2]], [Rect2(east, south, FAR, FAR), seas[1] if seas[1] != 0 else seas[3]]]
+		var start: int = 0
+		var run: int = border_sea(e, kinds, waters, wide, deep, side, 0)
+		for t: int in range(1, along + 1):
+			var w: int = border_sea(e, kinds, waters, wide, deep, side, t) if t < along else -1
+			if w == run:
+				continue
+			var a: float = window_x(e, per, origin, start) if side < 2 else window_z(e, per, origin, start)
+			var b: float = window_x(e, per, origin, t) if side < 2 else window_z(e, per, origin, t)
+			match side:
+				0: strips.append([Rect2(a, north - FAR, b - a, FAR), run])
+				1: strips.append([Rect2(a, south, b - a, FAR), run])
+				2: strips.append([Rect2(west - FAR, a, FAR, b - a), run])
+				_: strips.append([Rect2(east, a, FAR, b - a), run])
+			start = t
+			run = w
+	strips.append([Rect2(west - FAR, north - FAR, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 0, 0)])
+	strips.append([Rect2(east, north - FAR, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 0, wide - 1)])
+	strips.append([Rect2(west - FAR, south, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 1, 0)])
+	strips.append([Rect2(east, south, FAR, FAR), border_sea(e, kinds, waters, wide, deep, 1, wide - 1)])
 	for strip: Array in strips:
 		var rect: Rect2 = strip[0]
 		var w: int = strip[1]
@@ -379,6 +384,11 @@ static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByte
 			Vector3(rect.end.x, far, rect.end.y), Vector3(rect.position.x, far, rect.end.y), Vector3.UP, bed if w != 0 else plain)
 		if w != 0 and sheet_shown(e, w, shown, cut):
 			sheet_quad(sheets, w, water_level(e, w) - lift, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
+
+static func border_sea(e: Dictionary, kinds: PackedByteArray, waters: PackedByteArray, wide: int, deep: int, side: int, t: int) -> int:
+	var k: int = [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
+	var w: int = waters[k]
+	return w if w != 0 and kinds[k] != ROCK and water_kind(e, w) == "sea" else 0
 
 ## The level the land of a storey over `shown` is cut at, in the frame's units: the shown storey's floor and CUT_RISE.
 static func cut_level(header: Dictionary, shown: int) -> float:

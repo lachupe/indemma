@@ -102,12 +102,12 @@ phase="${GATE_PHASE:-}"
 [[ -z "${GATE_MAIN_REF:-}$phase" ]] || landing=1
 unset GATE_PHASE GATE_MAIN_REF
 (( auto )) && landing=1
-scope=()
+gate_mode=quick
 if (( landing )); then
-  scope=(--landing)
-  echo "quick_gate: landing selection"
+  gate_mode=land
+  echo "quick_gate: landing selection (tests/land_tests.txt)"
 elif (( ${#named[@]} == 0 )); then
-  echo "quick_gate: worker selection (target 60 s). Integration, architecture and map checks run at landing. Full suites run in the verifier."
+  echo "quick_gate: worker selection (tests/quick_tests.txt, target 60 s). Land checks run with --landing; full suite runs in the verifier."
 fi
 source tools/lib/gate_phase.sh
 
@@ -232,13 +232,13 @@ fi
 
 python_pid="" modules=()
 if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
-  if python3 tools/pick_tests.py --python-modules "${scope[@]}" "--base=$base" "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
+  if python3 tools/gate_lists.py "--mode=$gate_mode" --kind=python "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
     mapfile -t modules < "$out/python-modules.txt"
     kept=(); for m in "${modules[@]}"; do in_phase "$m" && kept+=("$m"); done; modules=("${kept[@]}")
-    sed 's/^/quick_gate: /' "$out/python-pick.log"
+    [[ ! -s "$out/python-pick.log" ]] || sed 's/^/quick_gate: /' "$out/python-pick.log"
   else
-    status=1 checks_bad=1; bad_checks+=(python-pick)
-    echo "quick_gate: FAILED: the Python picker (tools/pick_tests.py --python-modules):"
+    status=1 checks_bad=1; bad_checks+=(gate-lists)
+    echo "quick_gate: FAILED: the gate test lists (tools/gate_lists.py):"
     sed 's/^/quick_gate:   /' "$out/python-pick.log"
   fi
 fi
@@ -246,7 +246,6 @@ fi
 tests=("${named[@]}")
 nightly_left=() landing_left=()
 if (( ${#named[@]} == 0 )); then
-  if grep -q -E '(\.gd$|^project\.godot$)' "$out/changed.txt"; then tests+=(scripts_compile_smoke); fi
   while read -r path; do
     [[ "$path" == tests/*_smoke.gd && -f "$path" ]] || continue
     name="$(basename "$path" .gd)"
@@ -258,21 +257,17 @@ if (( ${#named[@]} == 0 )); then
       tests+=("$name")
     fi
   done < "$out/changed.txt"
-  if grep -q -E '(\.gd$|^project\.godot$|^(data|tests)/.*\.json$)' "$out/changed.txt"; then
-    if (( landing )); then
-      while read -r name; do
-        [[ -n "$name" && -f "tests/$name.gd" ]] && tests+=("$name")
-      done < <(python3 tools/pick_tests.py --always)
-    elif [[ -f tests/overlay_source_smoke.gd ]] && grep -qE '(\.gd$|^project\.godot$|^data/overlays/)' "$out/changed.txt"; then
-      tests+=(overlay_source_smoke)
+  if [[ -s "$out/changed.txt" ]]; then
+    if python3 tools/gate_lists.py "--mode=$gate_mode" --kind=godot "--files-from=$out/changed.txt" > "$out/godot-tests.txt" 2> "$out/godot-pick.log"; then
+      while IFS= read -r name; do
+        [[ -n "$name" ]] && tests+=("$name")
+      done < "$out/godot-tests.txt"
+      [[ ! -s "$out/godot-pick.log" ]] || sed 's/^/quick_gate: /' "$out/godot-pick.log"
+    else
+      status=1 checks_bad=1; bad_checks+=(gate-lists)
+      echo "quick_gate: FAILED: the gate test lists (tools/gate_lists.py):"
+      sed 's/^/quick_gate:   /' "$out/godot-pick.log"
     fi
-  fi
-  if grep -qE '^(assets/|data/(creature_catalogue|weapons)\.json$|data/props/wall_kits\.json$|data/render/|src/runtime/(bodies|rooms|ground|render|features|world)/|src/shared/(rooms|map/wall_kits)|tools/warm_kinds)' "$out/changed.txt"; then
-    tests+=(warm_kinds_smoke)
-  fi
-  if grep -qxF data/props/rules.json "$out/changed.txt"; then
-    tests+=(prop_footprint_smoke)
-    (( landing )) && tests+=(props_smoke)
   fi
   tests+=("${extra[@]}")
 fi

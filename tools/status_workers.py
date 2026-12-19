@@ -189,10 +189,24 @@ def control(action, board=None):
             else:
                 job["state"] = "cancelled" if cmd == "cancel" else "reviewed"
                 job.setdefault("finished", time.time())
+                release(job)
         else:
             return 400, "Unknown worker action"
         data["revision"] += 1
         return 200, "Saved"
+
+
+def release(job):
+    if job.get("pickup") and not job.get("released"):
+        job["released"] = bool(status_store.append("stage", dict(
+            ticket=job["ticket"], stage="none", basis=job.get("basis"), relinquish=job["pickup"],
+            assigned_branch=job["branch"], worker_run=job["id"])))
+    return bool(job.get("released"))
+
+
+def mark_released(ident):
+    with locked() as data:
+        next(j for j in data["jobs"] if j["id"] == ident)["released"] = True
 
 
 def authorized(job, events):

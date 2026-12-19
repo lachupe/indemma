@@ -353,21 +353,22 @@ func check_dialogs_and_layouts() -> void:
 		press_ev.button_index = MOUSE_BUTTON_LEFT
 		press_ev.pressed = true
 		press_ev.global_position = Vector2(100.0, 100.0)
-		skill_intel.head_row.gui_input.emit(press_ev)
+		skill_intel.gui_input.emit(press_ev)
 		var drag_ev := InputEventMouseMotion.new()
 		drag_ev.global_position = Vector2(160.0, 60.0)
-		skill_intel.head_row.gui_input.emit(drag_ev)
+		skill_intel.gui_input.emit(drag_ev)
 		var rel_ev := InputEventMouseButton.new()
 		rel_ev.button_index = MOUSE_BUTTON_LEFT
 		rel_ev.pressed = false
 		rel_ev.global_position = Vector2(160.0, 60.0)
-		skill_intel.head_row.gui_input.emit(rel_ev)
+		skill_intel.gui_input.emit(rel_ev)
 		await settle(1)
-		check(skill_intel.has_custom_position and skill_intel.position != before_drag
+		check(WindowFrame.kept(skill_intel) and skill_intel.position != before_drag
 			and Rect2(Vector2.ZERO, Vector2(screen)).encloses(skill_intel.get_global_rect()),
-			"SkillIntelWindow header drag moves and clamps inside %s" % screen)
+			"SkillIntelWindow drag moves and clamps inside %s" % screen)
 		skill_intel.reset_position()
-		check(not skill_intel.has_custom_position and skill_intel.position.is_equal_approx(before_drag),
+		await settle(2)
+		check(not WindowFrame.kept(skill_intel) and skill_intel.position.is_equal_approx(before_drag),
 			"reset_position restores default placement")
 
 		skill_intel.close()
@@ -407,7 +408,7 @@ func check_text_dialogs_auto_open() -> void:
 	hud.add_child(dialogs)
 	await settle(2)
 
-	var reader := dialogs.global_reader
+	var reader := dialogs.ensure_global_reader()
 	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
 	readers.text_reader.on_viewed("Ancient Map", "+---+\n| X |\n+---+")
 	await settle(1)
@@ -463,7 +464,7 @@ func check_window_link() -> void:
 	for feature: Node in app.features:
 		if feature is TextDialogs:
 			dialogs = feature
-	var reader := dialogs.global_reader
+	var reader := dialogs.ensure_global_reader()
 	var state := app.readers.text_reader
 	link.sent.clear()
 	dialogs.open_news_section("help")

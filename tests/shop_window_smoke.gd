@@ -206,7 +206,7 @@ func build() -> void:
 	root.add_child(app)
 	app.add_child(feature)
 	trade = feature.state
-	shop = feature.shop
+	shop = feature.ensure_shop()
 	feed("MMapper.Session.State", {"role": "driving", "trade": 1})
 
 # -- What needs no shop ---------------------------------------------------------------------------

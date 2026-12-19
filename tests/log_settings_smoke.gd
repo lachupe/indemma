@@ -64,11 +64,10 @@ func gear_and_dialog() -> void:
 		and row.get_child(-1) == console.gear and console.input.get_index() < console.gear.get_index(),
 		"room light and mode letters precede command entry, and the gear ends the row")
 	var dialog: LogSettingsDialog = app.session_controller.log_settings
-	var window: SettingsWindow = app.main_menu.settings
-	check(not window.visible, "the Settings window is shut at the start")
+	check(app.main_menu.settings == null or not app.main_menu.settings.visible, "the Settings window is shut at the start")
 	console.gear.pressed.emit()
 	await settle(3)
-	check(dialog.is_visible_in_tree() and not window.visible,
+	check(dialog.is_visible_in_tree() and (app.main_menu.settings == null or not app.main_menu.settings.visible),
 		"the gear opens only the Log & Transcript dialog")
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
@@ -140,10 +139,10 @@ func gear_and_dialog() -> void:
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
 	console.gear.pressed.emit()
 	await settle(1)
-	check(not dialog.visible and not window.visible, "the gear again closes Log & Transcript")
+	check(not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible), "the gear again closes Log & Transcript")
 
 func full_size() -> void:
-	var dialog: SettingsWindow = app.main_menu.settings
+	var dialog: SettingsWindow = app.main_menu.ensure_settings()
 	var hud: Hud = app.hud
 	dialog.open()
 	await settle(2)

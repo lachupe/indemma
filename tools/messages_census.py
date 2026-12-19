@@ -3,7 +3,8 @@
 
 Sources, read as text (nothing is run):
   - the line table, g_affectLines[] in indemma-libs mumetext/src/mumetext/CombatLines.cpp: what MMapper reads (up,
-    down, refresh, condition, wound) and turns into MMapper.Char.Affects;
+    down, refresh, condition, wound; an AFTER_LINE ends one effect and starts its after-effect) and turns into
+    MMapper.Char.Affects;
   - the log rules, indemma-libs mumeproto/resources/log/rules.json: whether a line reaches the Log, and at which
     priority;
   - data/ui/affects.json: the effects the client can show;
@@ -31,7 +32,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 # MMapper's detail words that the affects package publishes under another name (src/parser/CharAffects.cpp, the
 # condition table at its top).
 MMAPPER_NAMES = {"poisoned": "poison", "blind": "blindness"}
-MACRO = re.compile(r'\b(AFFECT_LINE|CONDITION_LINE|WOUND_LINE)\s*\(\s*R"\((.*?)\)"\s*,\s*([^)]*?)\)\s*,', re.S)
+MACRO = re.compile(r'\b(AFFECT_LINE|AFTER_LINE|CONDITION_LINE|WOUND_LINE)\s*\(\s*R"\((.*?)\)"\s*,\s*([^)]*?)\)\s*,', re.S)
 
 
 def default_libs():
@@ -49,6 +50,9 @@ def mmapper_lines(libs):
         args = [a.strip().strip('"') for a in rest.split(",")]
         if macro == "AFFECT_LINE":
             phase, detail = args[0].lower(), args[1]
+        elif macro == "AFTER_LINE":
+            found.append((pattern, "down", MMAPPER_NAMES.get(args[0], args[0])))
+            phase, detail = "up", args[1]
         elif macro == "CONDITION_LINE":
             phase, detail = "up", args[0]
         else:

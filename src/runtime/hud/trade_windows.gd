@@ -49,10 +49,10 @@ var ctx: Contexts = null
 ## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
 var bindings: InputBindings = InputBindings.as_shipped()
 var state: TradeState = null
-var shop := ShopWindowScript.new()
-var guild := GuildWindowScript.new()
-var inn := InnDialogScript.new()
-var trophies := TrophiesWindowScript.new()
+var shop: ShopWindowScript = null
+var guild: GuildWindowScript = null
+var inn: InnDialogScript = null
+var trophies: TrophiesWindowScript = null
 var sheet: CharSheet = null
 var char_items: CharItemsScript = null
 var classifier: ItemClassifier = null
@@ -70,9 +70,6 @@ var _since_redraw: float = 0.0
 func _init() -> void:
 	HeldNodes.own(self)
 	name = "TradeWindows"
-	shop.feature = self
-	for window: Variant in windows():
-		window.closed.connect(func() -> void: close(window))
 	set_process(false)
 
 func use_state(given: TradeState) -> void:
@@ -100,23 +97,17 @@ func _ready() -> void:
 	sheet = ctx.session.char_sheet
 	if sheet != null:
 		sheet.changed.connect(func(section: String) -> void:
-			# A part of the sheet that states the silver or the copper (`info`) puts the purse out of doubt.
 			var said: Dictionary = sheet.sections.get(section, {}) if not section.is_empty() else {}
 			if _purse_doubted and (said.has("silver") or said.has("copper")):
 				_purse_doubted = false
-			if shop.visible:
+			if shop != null and shop.visible:
 				shop.update_purse())
 	classifier = ctx.session.readers.classifier()
-	shop.classifier = classifier
-	shop.item_stats = ctx.session.readers.stats()
-	shop.item_database = ctx.session.collector.items if ctx.session.collector != null else null
 	char_items = ctx.session.readers.char_items
 	if char_items != null:
 		char_items.inventory_changed.connect(func(_items: Array) -> void:
-			# The Offers' answers are kept by selector ("2.helm"), which a new listing may give to another item (a sale, a
-			# mend that took the item): they go with the listing they were asked from.
 			state.values.clear()
-			if shop.visible:
+			if shop != null and shop.visible:
 				shop.refresh())
 	var chars: RoomChars = ctx.session.room_chars
 	if chars != null:
@@ -124,10 +115,38 @@ func _ready() -> void:
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
 		bindings = hud.bindings
-		for window: Control in windows():
-			hud.add_popup(window, false)
-			# Escape is Close dialog's, in the order of every dialog's opening (FIX.233), not read here first.
-			DialogStack.join(window, close.bind(window))
+		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", toggle_trophies, func() -> bool: return trophies != null and trophies.visible, 30)
+
+func _mount_window(window: Control) -> void:
+	window.closed.connect(func() -> void: close(window))
+	if state != null:
+		window.call("bind", state)
+	var hud: Hud = ctx.ui.hud if ctx != null else null
+	if hud != null:
+		hud.add_popup(window, false)
+		DialogStack.join(window, close.bind(window))
+	else:
+		add_child(window)
+
+func ensure_shop() -> ShopWindowScript:
+	if shop != null:
+		return shop
+	shop = ShopWindowScript.new()
+	shop.feature = self
+	shop.classifier = classifier
+	if ctx != null:
+		shop.item_stats = ctx.session.readers.stats()
+		shop.item_database = ctx.session.collector.items if ctx.session.collector != null else null
+	_mount_window(shop)
+	return shop
+
+func ensure_guild() -> GuildWindowScript:
+	if guild != null:
+		return guild
+	guild = GuildWindowScript.new()
+	_mount_window(guild)
+	var hud: Hud = ctx.ui.hud if ctx != null else null
+	if hud != null:
 		guild.slot_of = hud.slot_of
 		var slot_menu := SlotMenu.new()
 		guild.add_child(slot_menu)
@@ -135,53 +154,66 @@ func _ready() -> void:
 			slot_menu.open_for(entry_name, at, hud.slot_of, hud.name_in_slot, func(command: String) -> void:
 				ctx.commands.run(command)
 				guild.rebuild.call_deferred()))
-		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", toggle_trophies, func() -> bool: return trophies.visible, 30)
-	else:
-		# No HUD (a test's bare explorer): the windows still live, out of sight.
-		for window: Control in windows():
-			add_child(window)
+	return guild
+
+func ensure_inn() -> InnDialogScript:
+	if inn != null:
+		return inn
+	inn = InnDialogScript.new()
+	_mount_window(inn)
+	return inn
+
+func ensure_trophies() -> TrophiesWindowScript:
+	if trophies != null:
+		return trophies
+	trophies = TrophiesWindowScript.new()
+	_mount_window(trophies)
+	return trophies
 
 func windows() -> Array[Control]:
-	return [shop, guild, inn, trophies]
+	var out: Array[Control] = []
+	for window: Control in [shop, guild, inn, trophies]:
+		if window != null:
+			out.append(window)
+	return out
 
 
 # -- Opening and closing ------------------------------------------------------------------------
 
-## The shop of `keeper`: MUME's plain `list` is asked for at once.
 func open_shop(keeper: String) -> void:
+	var target: ShopWindowScript = ensure_shop()
 	var here: String = current_room()
-	if here != room_key or keeper != shop.keeper:
+	if here != room_key or keeper != target.keeper:
 		state.reset_shop()
 	room_key = here
 	var flags: Array = room_flags()
-	shop.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
-	on_top(shop)
-	shop.list_by("", AutoCommands.SOURCE_SHOP, "list")
+	target.open_for(keeper, trade_of(flags), "WEAPON_SHOP" in flags or "ARMOUR_SHOP" in flags)
+	on_top(target)
+	target.list_by("", AutoCommands.SOURCE_SHOP, "list")
 	start_redraw()
 
-## The guild of `keeper`: `prac` is asked for at once.
 func open_guild(keeper: String) -> void:
+	var target: GuildWindowScript = ensure_guild()
 	room_key = current_room()
-	guild.open_for(keeper)
-	on_top(guild)
-	guild.ask("guild.list", {}, AutoCommands.SOURCE_GUILD, "prac")
+	target.open_for(keeper)
+	on_top(target)
+	target.ask("guild.list", {}, AutoCommands.SOURCE_GUILD, "prac")
 
-## The inn's dialog; it asks nothing until Offer is pressed, and shows the offer made in this room
-## this visit where there is one (TradeState.offer_here()).
 func open_inn(keeper: String) -> void:
+	var target: InnDialogScript = ensure_inn()
 	room_key = current_room()
-	inn.open_for(keeper)
-	on_top(inn)
+	target.open_for(keeper)
+	on_top(target)
 
-## The trophies, asked for when none were listed yet.
 func open_trophies() -> void:
-	trophies.open()
-	on_top(trophies)
+	var target: TrophiesWindowScript = ensure_trophies()
+	target.open()
+	on_top(target)
 	if state.trophies.is_empty():
-		trophies.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
+		target.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
 
 func toggle_trophies() -> void:
-	if trophies.visible:
+	if trophies != null and trophies.visible:
 		close(trophies)
 	else:
 		open_trophies()
@@ -193,14 +225,15 @@ func on_top(window: Control) -> void:
 		DialogStack.raise(window)
 
 func close(window: Control) -> void:
+	if window == null:
+		return
 	window.visible = false
 	opened.erase(window)
-	# What MMapper has not sent yet for a window no longer open is not wanted.
 	if state.busy() and (window.get("mine") as Dictionary).has(state.current):
 		state.cancel(state.current)
 	if window == shop and ctx != null and ctx.session.quiet != null:
 		ctx.session.quiet.cancel_pending(shop)
-	if not shop.visible:
+	if shop == null or not shop.visible:
 		set_process(false)
 
 func close_all() -> void:
@@ -214,11 +247,11 @@ func any_open() -> bool:
 			return true
 	return false
 
-## For the explorer's keypad: whether a search field here is being typed in.
 func typing() -> bool:
-	for field: LineEdit in [shop.narrow, trophies.search]:
-		if field.is_visible_in_tree() and field.has_focus():
-			return true
+	if shop != null and shop.narrow.is_visible_in_tree() and shop.narrow.has_focus():
+		return true
+	if trophies != null and trophies.search.is_visible_in_tree() and trophies.search.has_focus():
+		return true
 	return false
 
 ## The link went away: nothing observed outlives it.
@@ -248,15 +281,16 @@ func on_position(position: Dictionary) -> void:
 		return
 	room_key = key
 	for window: Control in [shop, guild, inn]:
-		if window.visible:
+		if window != null and window.visible:
 			close(window)
 
-## Someone left the room: the window of a keeper who left closes.
 func on_someone_left(_id: int, mob: Dictionary) -> void:
 	var gone: String = RoomChars.bare_name(mob).to_lower()
 	if gone.is_empty():
 		return
 	for window: Control in [shop, guild, inn]:
+		if window == null:
+			continue
 		var keeper: String = str(window.get("keeper")).to_lower()
 		if window.visible and not keeper.is_empty() and (keeper.contains(gone) or gone.contains(keeper)):
 			close(window)
@@ -444,9 +478,11 @@ func reread_after_deal() -> void:
 ## not known; the purse by a quiet `info` (the character sheet's own read).
 ## Once the shop's list is done (MMapper runs one request at a time, and the quiet reads wait for it) the opening reads go.
 func read_unknowns_later() -> void:
+	if shop == null:
+		return
 	var visit: int = shop.visit
 	await get_tree().create_timer(0.6).timeout
-	if shop.visible and shop.visit == visit:
+	if shop != null and shop.visible and shop.visit == visit:
 		read_unknowns()
 
 func read_unknowns() -> bool:
@@ -504,6 +540,9 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"hud.trade_windows")
 
 func process_frame_work(delta: float) -> void:
+	if shop == null:
+		set_process(false)
+		return
 	_since_redraw += delta
 	if _since_redraw >= REDRAW_S:
 		_since_redraw = 0.0

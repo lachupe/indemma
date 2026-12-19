@@ -52,7 +52,7 @@ def picked_by(base: str, branch: str, root: Path = ROOT) -> tuple[set[str], set[
             found |= {name_of(t) for t in line.split(": ", 1)[1].replace(",", " ").split()}
         elif line and not line.startswith("#"):
             found.add(name_of(line))
-    selection = [*tool, "--python-modules", "--landing", f"--base={base}", f"--head=origin/{branch}"]
+    selection = [sys.executable, str(root / "tools/gate_lists.py"), "--mode=land", "--kind=python", f"--files={listed}"]
     modules = subprocess.run(selection, cwd=root, capture_output=True, text=True).stdout
     found |= {name_of(m) for m in modules.split()}
     return edited, found | edited
