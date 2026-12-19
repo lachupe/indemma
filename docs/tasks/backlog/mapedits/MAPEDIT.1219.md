@@ -8,6 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a6c63c7fbbae1af8ff2b9dd97cbe1f4"
 requested_at: "2026-11-25T23:30:55Z"
+stage: "gate"
+branch: "models/bridges-1219"
+assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T11:38:58Z"}
 ---
 
 # MAPEDIT.1219 — we need better, much better models of the cobwebs
