@@ -70,7 +70,11 @@ for argument in "$@"; do
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
-    *) branches+=("$argument") ;;
+    *)
+      branch_name="${argument#refs/remotes/origin/}"
+      branch_name="${branch_name#origin/}"
+      branches+=("$branch_name")
+      ;;
   esac
 done
 (( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
@@ -97,7 +101,7 @@ if (( dry )); then
   [[ -d "$wt" ]] || echo "  (the worktree $wt is missing: a real run stops there)"
   echo "  1. keep land/$name; abort a half merge; commit tracked leftovers as WIP; remove untracked leftovers except data/world/"
   for b in "${branches[@]}"; do
-    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (it would be dropped)"; continue; }
+    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (a real run refuses)"; continue; }
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
@@ -227,15 +231,23 @@ if (( ! continuing )); then
   premerge="$(git rev-parse HEAD)"
   phase=merge
   for b in "${branches[@]}"; do
+    git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null \
+      || fail "branch origin/$b does not exist (check the branch name or push it first)"
+  done
+  for b in "${branches[@]}"; do
     untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=origin/$b" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
     if (( untrailed_rc == 3 )); then
       step "DROPPED $b: $untrailed"
       echo "$b" >> "$log_dir/dropped"; continue
     elif (( untrailed_rc != 0 )); then
-      step "$b: its records were not checked for a Fixes: or Root: trailer (untrailed exit $untrailed_rc, trailers.log)"
+      fail "$b: untrailed check failed (exit $untrailed_rc, trailers.log)"
     fi
     if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
     mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
+    if (( ${#conflicted[@]} == 0 )); then
+      git merge --abort 2>/dev/null || true
+      fail "merge of origin/$b failed without conflicts (merge.log)"
+    fi
     resolved=1 facts=0
     for f in "${conflicted[@]}"; do
       case "$f" in
@@ -252,8 +264,13 @@ if (( ! continuing )); then
     if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
       echo "$b" >> "$log_dir/merged"; step "merged $b (resolved by script: ${conflicted[*]})"; continue
     fi
-    step "DROPPED $b: conflicts in $(git diff --name-only --diff-filter=U | paste -sd' ')"
-    git merge --abort; echo "$b" >> "$log_dir/dropped"
+    conflict_list="$(git diff --name-only --diff-filter=U | paste -sd' ')"
+    git merge --abort 2>/dev/null || true
+    if (( resume )); then
+      fail "resume branch $b has unresolved conflicts in $conflict_list"
+    fi
+    step "DROPPED $b: conflicts in $conflict_list"
+    echo "$b" >> "$log_dir/dropped"
   done
   [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
   [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
