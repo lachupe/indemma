@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Highlight the current step and show inline short descriptions and hints in the startup details window
+
+## 2026-12-19 — Fixed down exits in outdoor terrain tearing a gap into the ground around the opening
+
+## 2026-12-19 — Fixed the dark translucent polygon sheet covering the ground inside Barazinbar (and Zirakzigil) when entering the carved mountains.
+
 ## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
 
 ## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — Quiet play loads nearby scenery faster when frame time is available and yields between more room-building steps.
 
 ## 2026-12-16 — The board shows requested landings, live Godot slot use and recent slot runs.
-
-## 2026-12-16 — Nearby walls need fewer loading passes, and the play trace records how long the side queue takes to finish.
-
-## 2026-12-16 — Street flagstones are smaller relative to people and buildings, with proportionate joints, chips and depth.
-
-## 2026-12-16 — Missing paving stones leave shallow pockets of grit and broken stone. Enhanced contact shadows give gates and scenery more depth in daylight.
