@@ -45,6 +45,8 @@ Filed 2026-12-17 by the Stabilization session (request intake). Duplicate check:
 
 Cause named (2026-12-19): the cliff over 120519/120520 is drawn by the side stage (SideDraw layers Side_rock_v0..v2 = data/props/side_families.json family rock: m1121_boulder, m1121_rock_angular, m1121_rock_slab), stretched tall. The files are closed, manifold and wound outward, but 14, 41 and 66 of their faces carry vertex normals pointing into the rock: those draw black, and the stretch makes them large. Same fault in m1121_stones (7, and 93 open edges), m1121_scree (22, 25 open) and urgent_crest_overhang_crag (31, 93 open). Not cut (generated models are never decimated or remeshed): listed broken on docs/model-requests.md. The cliff band code (SideKindBands.cliff) and the Nature Kit rocks are sound.
 
+User decision (2026-12-19, relayed by the Laptop stabilization session): the six broken rock models are repaired by a finishing pass on their shading, not generated again. The user's words: "Fix their shading". Never decimated, remeshed or cut; originals stay in keep/.
+
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
