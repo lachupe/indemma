@@ -384,11 +384,22 @@ def depth_of(wall, family=""):
     return DEPTHS.get(family, DEPTHS["worked"])
 
 
+def face_yard(face):
+    wall = str(face.get("wall", ""))
+    kind = wall.split(":", 1)[1] if wall.startswith("course:") else ""
+    return kind if kind in YARD_COURSES else ""
+
+
+def face_flank_height(face):
+    flanks = face.get("flanks")
+    if not isinstance(flanks, (list, tuple)):
+        return None
+    pos = [float(v) for v in flanks if float(v) > 0.0]
+    return min(pos) if pos else None
+
+
 def yard_of(faces):
-    """The yard course a way stands in where every face stands in one (YARD_KINDS), a wall of stone first; "" where a face stands in
-    anything else."""
-    kinds = sorted({str(face.get("wall", "")).split(":", 1)[1] if str(face.get("wall", "")).startswith("course:") else "" for face in faces.values()},
-                   key=lambda kind: kind not in STONE_YARDS)
+    kinds = sorted({face_yard(face) for face in faces.values()}, key=lambda kind: kind not in STONE_YARDS)
     return kinds[0] if kinds and all(kind in YARD_COURSES for kind in kinds) else ""
 
 
@@ -399,6 +410,9 @@ def keeps_leaves(leaf, course):
 def yard_gate(row, leaf):
     width = float((leaf.get("size") or [YARD_GATE_W])[0])
     tall = min(float((leaf.get("size") or [0.0, FIELD_GATE_H])[1]), FIELD_GATE_H)
+    flanks = [h for h in (face_flank_height(face) for face in (row.get("faces") or {}).values()) if h is not None]
+    if flanks:
+        tall = min(tall, min(flanks))
     leaf.update(kind="field_gate", material="timber", size=[width, tall])
     leaf.pop("per_face", None)
     leaf.pop("plain", None)
@@ -410,6 +424,29 @@ def yard_gate(row, leaf):
     said = str(row.get("by", {}).get("leaf", ""))
     if YARD_GATE_BY not in said:
         row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
+
+
+def yard_face_gates(row, faces, leaf):
+    if leaf.get("kind", "none") not in YARD_BOARDS:
+        return
+    width = float((leaf.get("size") or [YARD_GATE_W])[0])
+    base_tall = float((leaf.get("size") or [0.0, FIELD_GATE_H])[1])
+    changed = False
+    for f, face in faces.items():
+        course = face_yard(face)
+        if not course or keeps_leaves(leaf, course):
+            continue
+        tall = min(base_tall, FIELD_GATE_H)
+        flank_h = face_flank_height(face)
+        if flank_h is not None:
+            tall = min(tall, flank_h)
+        face.setdefault("window", {})["height"] = tall
+        leaf.setdefault("per_face", {})[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall]}
+        changed = True
+    if changed:
+        said = str(row.get("by", {}).get("leaf", ""))
+        if YARD_GATE_BY not in said:
+            row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
 
 
 def hangs(row):
@@ -481,6 +518,8 @@ def set_walls(doc, answers):
                 leaf["opening"] = dict(cut)
         if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
             yard_gate(row, leaf)
+        elif isinstance(leaf, dict):
+            yard_face_gates(row, faces, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":

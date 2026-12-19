@@ -190,12 +190,12 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()
-	# As wide as the leaf (the row's leaf.size) and BOULDER_LAP more, its ends in the bank either side; as tall as the leaf.
 	var across: float = size.x * BOULDER_LAP
+	var need_tall: float = size.y / (1.0 - BOULDER_SINK)
 	var wide: float = across / maxf(bounds.size.x, 0.01)
-	# As tall as a man or more, as the bank's big stones stand, and about as deep as it is tall, near its own shape.
-	var stretch := Vector3(wide, clampf(size.y / maxf(bounds.size.y, 0.01), wide * 0.8, wide * 1.15),
-		clampf(BOULDER_DEPTH / maxf(bounds.size.z, 0.01), wide * 0.75, wide * 1.1))
+	var tall_scale: float = need_tall / maxf(bounds.size.y, 0.01)
+	var deep: float = clampf(BOULDER_DEPTH / maxf(bounds.size.z, 0.01), minf(wide, tall_scale) * 0.65, maxf(wide, tall_scale) * 1.1)
+	var stretch := Vector3(wide, tall_scale, deep)
 	var tall: float = bounds.size.y * stretch.y
 	var leaf := MeshInstance3D.new()
 	leaf.name = PIECE
@@ -205,11 +205,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 	leaf.set_meta("opaque_material", material)
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
-	# Set into the ground by BOULDER_SINK where it lies level, and never over the frame's foot: in a natural side that is the
-	# lowest ground drawn under its whole footprint (RoomSides.door_seat()), so on a slope its low side stands on the land and its
-	# high side is in it. It stood on the ground under its middle alone, sunk, and hung 0.35 over the low side of 15257's way north
-	# (FIX.255), whatever the seat.
-	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO) - tall * BOULDER_SINK, 0.0)
+	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO), 0.0) - tall * BOULDER_SINK
 	var pivot := Vector3(size.x * 0.5 + BOULDER_PIVOT * across, 0.0, 0.0)
 	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 	# From the pivot to the boulder's foot in the middle of the gap, in the mesh's own units.
@@ -241,7 +237,7 @@ static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform
 		shoulder.set_meta("opaque_material", stone_material)
 		var stone_stretch := Vector3(scale, high / maxf(stone_bounds.size.y, 0.01), scale)
 		var stone_foot := Vector3(stone_bounds.get_center().x, stone_bounds.position.y, stone_bounds.get_center().z)
-		var sunk: float = RoomDoors.ground_at(view, holder, turn, at) - high * BOULDER_SINK
+		var sunk: float = minf(RoomDoors.ground_at(view, holder, turn, at), 0.0) - high * BOULDER_SINK
 		shoulder.transform = turn * Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stone_stretch),
 			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
 		holder.add_child(shoulder, true)
