@@ -258,8 +258,10 @@ func check_settings() -> void:
 	root.add_child(strip)
 	root.add_child(page)
 	strip.bind(engine.settings)
-	page.bind(engine.settings)
+	page.bind(engine.settings, engine.commands.sounds)
 	await settle()
+	check(page.stingers.size() == 1 and page.stingers.has("pt.crow"),
+		"the page builds its stinger switches from the bound catalogue")
 	audio.run("{volume} {music} {60}")
 	check(is_equal_approx(engine.settings.level(SoundSettings.MUSIC), 0.6) and is_equal_approx(page.sliders[SoundSettings.MUSIC].value, 0.6),
 		"volume music 60 is the page's music slider at once")
