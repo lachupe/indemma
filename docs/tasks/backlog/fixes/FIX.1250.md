@@ -24,6 +24,8 @@ Fact and owner: to look up when the pieces are known.
 - 8344: no flicker to the west, seen live while turning the camera.
 - A rule test for the class found (coplanar surfaces of different pieces).
 
+Capture rooms: 8344
+
 ## Validation
 
 The rule test; a short live check or a pair of frames at 8344 after the bake.
