@@ -1,12 +1,15 @@
 ---
 id: "FIX.1281"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "ee41ff8aa2d8 2026-12-19"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute FIX.1281 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # FIX.1281 — hud_smoke flakes: ExitLines.jumps_of reads a null catalogue when room_id_checks opens the details window

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.670"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "last_teller_smoke"
 deep_check: "client_bindings_smoke (migration); quick_gate --landing"
 implementers: ["14989315-757d-4c8e-b754-f2ecd2226a98"]
-stage: "gate"
+landed: "1d0b164e3516 2026-12-19"
+stage: "live"
 branch: "feat/ctrl-keys-prompt-1219@c5d90c0205"
-assignment: {"session": "14989315-757d-4c8e-b754-f2ecd2226a98", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:48:16Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FEAT.670 — Default keys by modifier (Ctrl sets, letters act, Alt alternates); tells as #prompt with $tell/$tellers
