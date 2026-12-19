@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/794-one-door-state-1219"
+assignment: {"session": "agy-ea3b", "machine": "archalpha", "started": "2026-12-19T01:45:36Z"}
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
