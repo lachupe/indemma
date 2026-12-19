@@ -69,11 +69,20 @@ func pointer(at: Vector2) -> void:
 	await settle(2)
 
 func left_press(at: Vector2) -> void:
+	var mapped: Vector2 = root.get_final_transform() * at
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
-	press.position = at
-	app.input_controller._input(press)
+	press.position = mapped
+	press.global_position = mapped
+	Input.parse_input_event(press)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = mapped
+	release.global_position = mapped
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
 
 func door_wins() -> void:
 	var camera: Camera3D = app.get_viewport().get_camera_3d()
@@ -109,13 +118,21 @@ func door_wins() -> void:
 	every.tip.free()
 
 func outside_marks() -> void:
-	var ground := Vector3(1000, 0, 400)
+	var two_storey := MapCatalogue.new()
+	two_storey.index_room({"room_id": "101", "server_id": "101", "name": "West Field", "map_position_enu": [0, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	two_storey.index_room({"room_id": "102", "server_id": "102", "name": "East Field", "map_position_enu": [40, 0, 0],
+		"fields": {"terrain": ["FIELD"]}, "exits": {}})
+	two_storey.index_room({"room_id": "103", "server_id": "103", "name": "Tower Room", "map_position_enu": [0, 0, 1],
+		"fields": {"terrain": ["INDOORS"]}, "exits": {}})
 	var upper := MapHorizon.new()
-	upper._kept[0] = {"minimum": Vector3.ZERO, "maximum": ground}
-	upper._kept[1] = {"minimum": Vector3.ZERO, "maximum": Vector3(20, 0, 20)}
-	upper.level = 1
-	upper.maximum = Vector3(20, 0, 20)
-	check(upper.ground_span() == maxf(ground.x, ground.z), "on an upper storey the outside map is measured on the world's ground")
+	upper.build_level(two_storey, null, "103", Vector3i.ZERO)
+	var ground_kept: Dictionary = upper.kept_level(0)
+	var ground_span: Vector3 = (ground_kept["maximum"] as Vector3) - (ground_kept["minimum"] as Vector3)
+	var upper_span: Vector3 = upper.maximum - upper.minimum
+	check(upper.level == 1 and upper.ground_span() == maxf(ground_span.x, ground_span.z)
+		and upper.ground_span() > maxf(upper_span.x, upper_span.z),
+		"on an upper storey the outside map is measured on the world's ground")
 	upper.free()
 	check(CameraController.outside_map_size(MapLayout.WORLD, 1000.0) > 0.0, "on the outside map it has a whole size")
 	check(CameraController.outside_map_size(&"instance:alcove", 1000.0) < 0.0 and CameraController.outside_map_size(MapLayout.WORLD, -1.0) < 0.0,
