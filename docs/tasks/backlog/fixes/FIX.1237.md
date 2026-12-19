@@ -1,7 +1,7 @@
 ---
 id: "FIX.1237"
 kind: "fix"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,13 @@ Implemented: none (record only)
 Validation: none yet
 Next action: On the laptop check the four files and their .import entries; find why import skipped them.
 Blockers / unverified: none
+
+## Parked 2026-12-19 (worker fix-1225-1237-1230-models)
+
+Asked the Tripo player model regeneration session (FEAT.661) whether these outfits survive (board message 50e279430c21). Its reply
+(d6f86b3826b5): FEAT.661 remakes only the player bodies of assets/ui/avatars/index.json; the four Quaternius _Arms outfits are not player
+bodies, and nothing in data/, src/, data/release/ or the avatar index names them (git grep 2026-12-19, rechecked here: no hit for
+Peasant_Arms or Ranger_Arms in data, src, tools or bake; the files are not in the laptop's assets either). The user wants all low-poly
+models removed (2026-12-19, FEAT.662 "We got to remove all lowpoly models"). Fixing their laptop import would be spent on files about to
+leave. Parked under FEAT.662: when FEAT.662 retires the Quaternius outfits (or FEAT.399 drops them), close this as superseded; if any of
+the four is kept, reopen and find why the laptop import skips it.
