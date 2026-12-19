@@ -770,3 +770,4 @@ player_sounds_smoke fast
 model_door_passage_smoke fast
 core_meter_smoke fast
 climb_way_animation_smoke fast
+prop_prefabs_smoke fast

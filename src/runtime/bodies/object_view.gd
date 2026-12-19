@@ -2,15 +2,29 @@ class_name RoomObjectView
 extends Node3D
 
 const COMPONENT_SIZE: StringName = &"prop_component_size"
+const DETAIL_PIECE: float = 0.4
+const READ_VARIETY: int = 1
+const READ_TURN: int = 2
+const READ_OPENINGS: int = 4
 
 var shape_kind: String
 var appearance: String
 var wood: StandardMaterial3D
 var iron: StandardMaterial3D
 var stone: StandardMaterial3D
-var openings: Array[Vector3] = []
-var turn: int = 0
-var variety: int = 0
+var read: int = 0
+var openings: Array[Vector3] = []:
+	get:
+		read |= READ_OPENINGS
+		return openings
+var turn: int = 0:
+	get:
+		read |= READ_TURN
+		return turn
+var variety: int = 0:
+	get:
+		read |= READ_VARIETY
+		return variety
 var shapes: ShapeLibrary = MaterialLibrary.shapes()
 
 func material(color: Color, roughness: float = 0.85, flags: int = 0, metallic: float = 0.0,

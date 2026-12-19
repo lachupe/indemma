@@ -1,0 +1,132 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+
+func run() -> void:
+	check_kinds()
+	check_warnings()
+	check_glows()
+	PropPrefabs.choose(false)
+	end_test(0)
+
+func check_kinds() -> void:
+	var kinds: Dictionary = PropNames.kinds()
+	var tried: int = 0
+	var whole: int = 0
+	for name: String in kinds:
+		var spec: Dictionary = kinds[name]
+		var looks: Array[String] = [""]
+		for look: String in TypedRead.dict_of(spec.get("appearances", {})):
+			looks.append(look)
+		for look: String in looks:
+			for kind: String in PropsAhead.procedural_of(spec, look):
+				tried += 1
+				whole += int(check_kind(kind, look))
+	check(tried > 20, "the kind table names made-in-code props: %d" % tried)
+	check(whole * 2 > tried, "most made-in-code props are whole prefabs, laid without building: %d of %d" % [whole, tried])
+
+func check_kind(kind: String, look: String) -> bool:
+	PropPrefabs.choose(false)
+	var plain: RoomObjectView = built(kind, look, 3)
+	PropPrefabs.choose(true)
+	var held: PropPrefabs = PropPrefabs.held()
+	var first: RoomObjectView = built(kind, look, 3)
+	var laid: int = held.laid
+	var second: RoomObjectView = built(kind, look, 3)
+	var label: String = "%s:%s" % [kind, look]
+	check(drawn(first).size() <= drawn(plain).size(), "%s is drawn with no more nodes from its prefab: %d, %d built" % [label, drawn(first).size(), drawn(plain).size()])
+	check(triangles(first) == triangles(plain), "%s keeps every triangle: %d of %d" % [label, triangles(first), triangles(plain)])
+	check(within(extent(first), extent(plain)), "%s stays within its pieces' bounds: %s, %s" % [label, extent(first), extent(plain)])
+	check(looks(first) == looks(plain), "%s keeps its looks: %s, %s" % [label, looks(first), looks(plain)])
+	check(first.get_meta_list() == plain.get_meta_list() and first.transform.is_equal_approx(plain.transform), "%s keeps its marks and place" % label)
+	var shared: bool = shares(first, second)
+	var whole: bool = held.laid > laid
+	check(not whole or shared, "%s laid from its prefab shares its meshes" % label)
+	for view: Node in [plain, first, second]:
+		view.free()
+	return whole
+
+func built(kind: String, look: String, variety: int) -> RoomObjectView:
+	var view := RoomObjectView.new()
+	view.variety = variety
+	PropPrefabs.build(view, kind, look)
+	return view
+
+func check_warnings() -> void:
+	PropPrefabs.choose(true)
+	var held: PropPrefabs = PropPrefabs.held()
+	var made: int = held.size()
+	var signs: Array[Node3D] = []
+	for i: int in range(6):
+		signs.append(SignKit.warning_sign(SignKit.DAMAGE, i))
+	check(held.size() == made + 1, "six warnings of a kind are one prefab: %d" % (held.size() - made))
+	check(shares(signs[0].get_child(0), signs[5].get_child(0)), "and share its meshes")
+	check(not signs[0].get_child(0).transform.is_equal_approx(signs[5].get_child(0).transform), "each still leans its own way")
+	for sign: Node3D in signs:
+		sign.free()
+
+func check_glows() -> void:
+	var fires: Array[FireView] = [FireView.new(), FireView.new()]
+	var orbs: Array[Node3D] = [Node3D.new(), Node3D.new()]
+	for i: int in 2:
+		fires[i].add_glow(0.8, 0.3, 1.0)
+		PropLights.add_glow_orb(orbs[i], Vector3.ZERO, 0.11, Color.ORANGE, true, 1.0)
+	check((fires[0].get_child(0) as MeshInstance3D).mesh == (fires[1].get_child(0) as MeshInstance3D).mesh, "two fires' glows of a size share one mesh")
+	check((orbs[0].get_child(0) as MeshInstance3D).mesh == (orbs[1].get_child(0) as MeshInstance3D).mesh, "two lamps' glows of a size share one mesh")
+	for node: Node in fires + orbs:
+		node.free()
+
+func drawn(view: Node) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for piece: Node in view.find_children("*", "MeshInstance3D", true, false):
+		found.append(piece as MeshInstance3D)
+	return found
+
+func triangles(view: Node) -> int:
+	var count: int = 0
+	for piece: MeshInstance3D in drawn(view):
+		if piece.mesh == null:
+			continue
+		for surface: int in piece.mesh.get_surface_count():
+			var arrays: Array = GpuReadback.arrays(piece.mesh, surface)
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			count += (indices.size() if not indices.is_empty() else points.size()) / 3
+	return count
+
+func extent(view: Node3D) -> AABB:
+	var whole := AABB()
+	var first: bool = true
+	for piece: MeshInstance3D in drawn(view):
+		if piece.mesh == null:
+			continue
+		var place: AABB = NatureMeshes.relative_transform(piece, view) * piece.get_aabb()
+		whole = place if first else whole.merge(place)
+		first = false
+	return whole.grow(0.0)
+
+func looks(view: Node) -> Array[int]:
+	var found: Array[int] = []
+	for piece: MeshInstance3D in drawn(view):
+		if piece.mesh == null:
+			continue
+		for surface: int in piece.mesh.get_surface_count():
+			var look: Material = piece.material_override if piece.material_override != null else piece.mesh.surface_get_material(surface)
+			var id: int = look.get_instance_id() if look != null else 0
+			if not id in found:
+				found.append(id)
+	found.sort()
+	return found
+
+func within(inner: AABB, outer: AABB) -> bool:
+	return outer.grow(0.001).encloses(inner) and inner.size.y >= outer.size.y * 0.5
+
+func shares(a: Node, b: Node) -> bool:
+	var ours: Array[MeshInstance3D] = drawn(a)
+	var theirs: Array[MeshInstance3D] = drawn(b)
+	if ours.size() != theirs.size():
+		return false
+	for i: int in ours.size():
+		if ours[i].mesh != theirs[i].mesh:
+			return false
+	return true

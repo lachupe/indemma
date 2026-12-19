@@ -144,7 +144,7 @@ static func warm_drawn() -> Array[Dictionary]:
 static func add_glow_orb(parent: Node3D, at: Vector3, radius: float, color: Color, night_only: bool, strength: float) -> MeshInstance3D:
 	var orb := MeshInstance3D.new()
 	orb.name = "LampGlow"
-	orb.mesh = ShapeLibrary.make_sphere(radius, radius * 2.0, 8, 5)
+	orb.mesh = MaterialLibrary.shapes().sphere(radius, radius * 2.0, 8, 5)
 	orb.material_override = MaterialLibrary.shaded(GLOW_SHADER)
 	orb.set_instance_shader_parameter("glow_tint", Vector3(color.r, color.g, color.b))
 	orb.set_instance_shader_parameter("night_only", 1.0 if night_only else 0.0)
