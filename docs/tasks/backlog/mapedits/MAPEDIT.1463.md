@@ -13,6 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
+stage: "gate"
+branch: "fix/1463-heights-5705-1219"
+stage_note: "quick_gate --landing PASS, fresh review PASS; queued for next bake"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T22:30:11Z"}
 ---
 
 # MAPEDIT.1463 — This whole second layer of the hill is NOT needed. THe icon to the north and room to the north shoul
