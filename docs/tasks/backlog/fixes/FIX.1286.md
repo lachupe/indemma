@@ -1,7 +1,7 @@
 ---
 id: "FIX.1286"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_land_package.py"
 deep_check: "none (tools-only script fix covered by disposable-repo integration tests in tests/test_land_package.py)"
 implementers: ["agy-ea3b"]
-stage: "baking"
+landed: "78184d161f58 2026-12-20"
+proven: "f9c24b645930 2026-12-20 test_land_package.py"
+proof_landing: "78184d161f58 2026-12-20"
+stage: "live"
 branch: "fix/1286-land-package-no-silent-drop-1219"
-stage_note: "package fix1286-r3"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1286"
 ---
 
 # FIX.1286 — land_package.sh: normalize origin/ prefix and refuse to continue when a requested resume branch or nonexistent branch fails to merge
