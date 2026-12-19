@@ -477,6 +477,21 @@ func spacing() -> float:
 func figure_scale() -> float:
 	return room_scale * crowd_shown
 
+func overflow_count() -> int:
+	return _overflow.size()
+
+func spot_count() -> int:
+	return _spots.size()
+
+func total_spot_count() -> int:
+	return _spots.size() + _spare.size()
+
+func claim_pitch_count(count: int) -> bool:
+	if count == _pitch_for:
+		return false
+	_pitch_for = count
+	return true
+
 func ease_crowd(delta: float) -> void:
 	if is_equal_approx(crowd_shown, crowd_scale):
 		return

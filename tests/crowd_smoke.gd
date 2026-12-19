@@ -392,15 +392,15 @@ func small_floor() -> void:
 			if shrinks:
 				check(is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST), "%s: a crowd past the floor's places shrinks to the smallest (%.2f)" % [where, occupants.crowd_scale])
 			var crowded: float = occupants.crowd_pitch
-			check(occupants._overflow.is_empty() or is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST),
-				"%s: the rows only past the smallest (%d in rows at %.2f)" % [where, occupants._overflow.size(), occupants.crowd_scale])
+			check(occupants.overflow_count() == 0 or is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST),
+				"%s: the rows only past the smallest (%d in rows at %.2f)" % [where, occupants.overflow_count(), occupants.crowd_scale])
 			for id: int in occupants.views:
 				var size: float = occupants.views[id].scale.x
 				check(is_equal_approx(size, ground.scale * occupants.crowd_scale) and size >= RoomOccupants.SMALLEST * ground.scale - 0.0001,
 					"%s: %d is drawn at the crowd's size (%.2f)" % [where, id, size])
-			if occupants._overflow.is_empty():
+			if occupants.overflow_count() == 0:
 				on_floor_apart(ground, points, where, occupants)
-			print("crowd smoke: %s: spacing %.2f, size %.2f, %d in rows" % [where, occupants.crowd_pitch, occupants.crowd_scale, occupants._overflow.size()])
+			print("crowd smoke: %s: spacing %.2f, size %.2f, %d in rows" % [where, occupants.crowd_pitch, occupants.crowd_scale, occupants.overflow_count()])
 			occupants.chars.apply_set([{"id": 10, "name": "an orc", "position": "standing"}, {"id": 11, "name": "a warg", "position": "standing"}])
 			occupants.rebuild()
 			await process_frame
