@@ -25424,8 +25424,8 @@
 				},
 				{
 					"path": "assets/props/meshy-urgent/Crest_Overhang_Crag.glb",
-					"bytes": 206436,
-					"sha256": "4ff23bba119a1f1ae36c8eec7e4552a6a85dfacdc7d1631c020628def17361f1"
+					"bytes": 207588,
+					"sha256": "8a711439857922d0eea08f042713f433396fd4edbae5990a8d7b4be152270de8"
 				},
 				{
 					"path": "assets/props/meshy-urgent/Crest_Overhang_Crag_Image_0.jpg",
@@ -28708,8 +28708,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Boulder_Rounded.glb",
-					"bytes": 3481052,
-					"sha256": "c2293c33868054922ac38143f51db1ef22081c8cef5fab722420fd964f0c0855"
+					"bytes": 3484540,
+					"sha256": "c4fb70ee03b4b578a4b279a980be9e47ce1c03fe797d1a46c1f7288d7b8690ca"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Boulder_Rounded_Image_0.jpg",
@@ -28838,8 +28838,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Rock_Angular.glb",
-					"bytes": 3040892,
-					"sha256": "a59622303581cc2bb6a1d9262fa64ee4d05e630192a3eb343eb21cea7229d4c4"
+					"bytes": 3050044,
+					"sha256": "c88b7cb66c43067c02fb4decbb9c199110f4953175edd54c45781e8b2890f18b"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Rock_Angular_Image_0.jpg",
@@ -28848,8 +28848,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Rock_Flat_Slab.glb",
-					"bytes": 3177996,
-					"sha256": "0d1d006337833846343b3cd3d06db9ec7823ee73e7b8823acf7231293a7b7203"
+					"bytes": 3185292,
+					"sha256": "e13ee6970645db6070a0af9ed67773e5a99fbeab02cbdec2b0994f1ae5f05ed0"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Rock_Flat_Slab_Image_0.jpg",
@@ -28858,8 +28858,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Scree_Heap.glb",
-					"bytes": 2825176,
-					"sha256": "07cf857e59758a324ea97307a83b6385e4dbb2094d0eaf933f4c7fb8bd6f69c1"
+					"bytes": 2854104,
+					"sha256": "b074b88e4599e7bbb9ee1857870af316e80d07cbb05ab0aef330808589a8fb9b"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Scree_Heap_Image_0.jpg",
@@ -28868,8 +28868,8 @@
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Stones_Small_Cluster.glb",
-					"bytes": 2954020,
-					"sha256": "20b7ad33548d006b8f533de1eaddbdb784831571778ad89eab68e6d14610f888"
+					"bytes": 2954436,
+					"sha256": "81119db51e9c4cc89ed64b16c05c9c13e398d89936a44715727d78b927c42285"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Stones_Small_Cluster_Image_0.jpg",
