@@ -170,3 +170,13 @@ TileStore.batch_arrays adds TEX_UV with HAS_UV, TEX_UV2 with HAS_UV2), so a floo
 declared for the land shader. Fix (as CaveShellDraw.warm_drawn, PERF.18 2026-12-18): RoomAttach.warm_drawn reads the
 shipped room_tiles.bin and declares both KEYED_SHADERS on every distinct ground-batch shape through the same decoder
 and GpuReadback.add_shown; then tools/warm_kinds.sh. Not done yet (laptop session, measurement night).
+
+### 2026-12-19 correction: the room.attach freezes are not a shader gap
+
+Withdrawn: the "data-shaped floor format" note above. Declaring every floor shape in the shipped room_tiles.bin
+(branch perf/floor-warm-kinds-1219, not handed over) adds 5 kinds but no terrain_land format 23, and every run of
+2026-12-19 reports 0 kinds drawn but not held (the three laptop tours and arch's overnight trace). The freezes are
+main-thread CPU work for one room: room.attach 923 ms on room 1 (the main thread ran 978 ms, blocked 3 ms) and 833 ms on
+room 284; room.shell 3,193 ms and 1,145 ms on room 1 in the laptop tours. Room 1 is Kizdin Crafts (the Blue Mountains,
+CITY, where offline characters start); room 284 The Nan Duin (the Lhun Valley, WATER). Next: profile that room's build
+(what room.shell and room.attach do for it), not the warm-up.
