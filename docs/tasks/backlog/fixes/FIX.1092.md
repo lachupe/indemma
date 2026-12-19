@@ -7,6 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8b82c1d93467 2026-12-12"
+stage: "fixing"
+branch: "main"
+stage_note: "Laptop stabilization session, 2026-12-19"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T07:40:06Z"}
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)
