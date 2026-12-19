@@ -46,8 +46,8 @@ Audit of 2026-12-19: `land.sh` already sets `landed: <sha> <day>` and moves `Fix
 ## Handoff / resume
 
 Updated: 2026-12-19 (CET)
-Commit: none
-Implemented: ticket filed, worktree `mume3d-fix1283` created.
-Validation: pending
-Next action: implement the three fixes, run covering Python tests and landing gate.
+Commit: 64358287b3 (fix/1283-ticket-stage-workflow-1219)
+Implemented: `tools/land_stages.py mark` (`package`/`baking` on `ledger`, never backwards, no `landed:`/status change) wired into `tools/land_package.sh`; `indemma-run-batch/SKILL.md` updated for `ledger` `feed` and `package`/`baking`/`shots`; pickup `stage ID fixing` added to `docs/agents/types/fixer.md` (regenerated harness files) and `indemma-gate-and-hand-over/SKILL.md`.
+Validation: `tests.test_records`, `tests.test_land_package`, `tests.test_agent_types`, `tests.test_agent_skills` (51/51 OK); `quick_gate.sh --landing` PASSED (199 Python modules, 0 failed); independent review Verdict LAND.
+Next action: coordinator landing (landing-tool branch, no bake needed).
 Blockers / unverified: none
