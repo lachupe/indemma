@@ -6,10 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/419-484-comms-1219@1e7c2ac113"
-stage_note: "census fix rides with FEAT.484, accepted for the batch after bake1219-1300"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T16:33:39Z"}
 ---
 
 # FEAT.419 — Game messages: one catalogue and one table of where each is shown
