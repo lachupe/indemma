@@ -83,12 +83,13 @@ func run() -> void:
 	check_floors(land)
 	check_rock_cap(land)
 	check_edge()
+	check_far_runs()
 	check_rock_kinds()
 	end_test()
 
 ## A frame of 12 by 10 cells (2 points a cell): open land at 3.0, 3.5 or 4.0 by column (a skirt drew a wall at every change along the
 ## border), a room at 3.0 in the middle, the two west columns of points a body of sea (bed -1.5, level 0.0).
-func made_up_wide(rock_east: bool = false) -> PackedByteArray:
+func made_up_wide(rock_east: bool = false, sea_north_east: bool = false) -> PackedByteArray:
 	var wide: int = 24
 	var deep: int = 20
 	var count: int = wide * deep
@@ -122,6 +123,10 @@ func made_up_wide(rock_east: bool = false) -> PackedByteArray:
 				kinds[k] = FrameLandFile.ROOM
 			elif rock_east and i >= 20:
 				kinds[k] = FrameLandFile.ROCK
+			elif sea_north_east and i >= 18 and j < 4:
+				h = -1.5
+				kinds[k] = FrameLandFile.WATER
+				water[k] = 1
 			heights.encode_s16(2 * k, int(round(h * 100.0)))
 	raw.append_array(heights)
 	raw.append_array(kinds)
@@ -178,6 +183,25 @@ func check_edge() -> void:
 		if absf(v.y) >= 0.001:
 			break
 	check(sea_far, "the sea on the west border goes on over the far plane to the horizon")
+
+func check_far_runs() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up_wide(false, true)), "the made-up file with a north-east sea decodes (%s)" % land.reason)
+	var made: Dictionary = FrameLand.make(land, &"w", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], 0)
+	var e: Dictionary = land.entry(&"w")
+	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)
+	var sea_end: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 4)
+	var south: float = FrameLand.window_z(e, 2, Vector3i.ZERO, 20)
+	var sea: PackedVector3Array = ((made["water"] as Dictionary).get(1, [PackedVector3Array()]) as Array)[0]
+	var east_sea: bool = false
+	var past_run: int = 0
+	for v: Vector3 in sea:
+		if v.x > east + 1.0 and v.z < south:
+			east_sea = east_sea or v.x > east + FrameLand.FAR - 1.0
+			if v.z > sea_end + 0.01:
+				past_run += 1
+	check(east_sea, "the sea on four rows of the east border goes on to the horizon along them")
+	check_eq(past_run, 0, "past the east border the sea stands only along the rows its border points are sea; the rest stays land")
 
 ## FIX.519: the sheet of a body, whatever its kind, is water people see: the rooms standing in it have no floor and no water of their own
 ## (FrameLandFile.sheet_room()), so a sheet that is see-through and clears round the character (water_surface.gdshader without `body`,
