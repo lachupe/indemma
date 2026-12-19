@@ -1,7 +1,7 @@
 ---
 id: "FIX.1285"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests.test_verification_routes"
 deep_check: "quick_gate"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "baking"
+landed: "fce8df78cb13 2026-12-19"
+proven: "6c40b27e0736 2026-12-19 test_records.py"
+proof_landing: "fce8df78cb13 2026-12-19"
+stage: "live"
 branch: "fix/1285-plan-link-1219@1281be57fa"
-stage_note: "package nobake1219zg"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1285"
 ---
 
 # FIX.1285 — task_index route refuses every shared topic plan since docs/plan links to the records copy

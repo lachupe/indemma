@@ -1,7 +1,7 @@
 ---
 id: "FEAT.666"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_landing_kind.py"
 deep_check: "tests/test_handover_check.py"
 implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "baking"
+landed: "b8a8142e92ad 2026-12-19"
+proven: "6c40b27e0736 2026-12-19 test_fact_owners.py,test_handover_check.py,test_landing_kind.py,test_status_board.py,test_status_page.py"
+proof_landing: "b8a8142e92ad 2026-12-19"
+stage: "live"
 branch: "feat/landing-kind-1218"
-stage_note: "package nobake1219zg"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.666"
 ---
 
 # FEAT.666 — Landing kind on the status board: needs bake, full bake (maybe), docs only, runtime code only; bake branches as their own bucket with their window
