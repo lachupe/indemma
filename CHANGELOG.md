@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
+
+## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
+
 ## 2026-12-19 — Added a Group action to player and mob menus.
 
 ## 2026-12-19 — Going down ladders and cliff steps now walks smoothly across flat ground and plays a smooth looping climb-down animation on the steep face instead of a reversed ledge-vault loop.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — Street flagstones are smaller relative to people and buildings, with proportionate joints, chips and depth.
 
 ## 2026-12-16 — Missing paving stones leave shallow pockets of grit and broken stone. Enhanced contact shadows give gates and scenery more depth in daylight.
-
-## 2026-12-16 — The world bake now chooses positions for common props, including lamps, and keeps live edits responsive to changes in the room.
-
-## 2026-12-16 — Town paving has straighter, uneven courses, worn joints and softer transitions into tracks. Wet stone and contact shading respond to the surface.
