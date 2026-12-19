@@ -70,6 +70,20 @@ class BreeFace(unittest.TestCase):
             f = town.fixtures()[key]
             self.assertTrue(any(o.room == room_key and o.side == "south" for o in f.openings), key)
 
+    def test_dormers_gable_framing_and_old_ridge_sag(self) -> None:
+        base = plan.fixtures()["cottage"]
+        f = replace(base, face=Face(pattern="braces", infill="plank", paint="pale_blue"), dormers=2, old=True)
+        doc = plan.build(f, 0)
+        self.assertEqual(doc["diagnostics"], [])
+        self.assertEqual(len(doc["roof"]["dormers"]), 2)
+        parts = {p["part"] for p in doc["placements"]}
+        self.assertIn("dormer_wall", parts)
+        self.assertIn("dormer_roof", parts)
+        self.assertIn("gable_beam", parts)
+        self.assertIn("gable_post", parts)
+        self.assertTrue(any(p["key"].endswith("/ridge-lo") for p in doc["placements"]))
+        self.assertEqual(checks.run_all(f, headings=(0, 90)), {})
+
 
 class BreeMockup(unittest.TestCase):
     def test_bree_mockup_passes_town_and_house_checks(self) -> None:

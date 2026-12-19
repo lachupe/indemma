@@ -59,6 +59,7 @@ def _prancing_pony() -> plan.Fixture:
         chimney=(q(24), q(8)),
         look=Look(covering="thatch"),
         ridge="along",
+        dormers=2,
         face=Face(pattern="braces", infill="plank", paint="pale_blue", windows="shuttered"),
     )
 
@@ -272,6 +273,7 @@ def _bill_ferny() -> plan.Fixture:
         "Bill Ferny's House (117649): grimy unpainted dark wood standing out in eastern Bree",
         rooms, (), openings, (16, 16), roof="x",
         look=Look(covering="thatch"),
+        old=True,
         face=Face(pattern="boards", infill="plank", paint="grime", windows="shuttered"),
     )
 
@@ -320,6 +322,7 @@ def _freebooters() -> plan.Fixture:
         "Freebooters' Society (117683): tall dark corner house with windows nailed shut",
         rooms, (), openings, (16, 16), roof="z",
         look=Look(covering="thatch"),
+        old=True,
         face=Face(pattern="posts", infill="plank", paint="grime", frame_paint="dark_timber", windows="boarded"),
     )
 
@@ -367,6 +370,7 @@ def _clints_house() -> plan.Fixture:
         rooms, (), openings, (16, 12), roof="x",
         chimney=(q(6), q(6)),
         look=Look(covering="thatch"),
+        old=True,
         face=Face(pattern="boards", infill="plank", paint="weathered", windows="shuttered"),
     )
 
@@ -551,10 +555,10 @@ def build_bree() -> town.Town:
     westhill_north, wh_front = town._lay("westhill-north", [
         town._house("westhill-rich", _westhill_house("westhill-rich", "Rich Westhill House (117678): tall multi-paned windows",
                     2, "plaster", "cream", "braces", "multipane"), "westhill-way", "playable", "third", "tall"),
-        town._house("westhill-red-brick", _westhill_house("westhill-red-brick", "North Ridge Red Brick House (117721)",
-                    2, "red_brick", "", "plain", "shuttered"), "westhill-way", "playable", "none", "small"),
-        town._house("westhill-mud-brick", _westhill_house("westhill-mud-brick", "Westhill Tall Mud-Brick House (117726)",
-                    2, "mud_brick", "", "plain", "shuttered"), "westhill-way", "playable", "none", "tall"),
+        town._house("westhill-red-brick", replace(_westhill_house("westhill-red-brick", "North Ridge Red Brick House (117721)",
+                    2, "red_brick", "", "plain", "shuttered"), old=True), "westhill-way", "playable", "none", "small"),
+        town._house("westhill-mud-brick", replace(_westhill_house("westhill-mud-brick", "Westhill Tall Mud-Brick House (117726)",
+                    2, "mud_brick", "", "plain", "shuttered"), old=True), "westhill-way", "playable", "none", "tall"),
     ], westhill, 48)
 
     mill_west = _lay_z([

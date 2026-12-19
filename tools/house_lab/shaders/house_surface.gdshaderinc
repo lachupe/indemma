@@ -5,6 +5,7 @@ uniform float metres = 2.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float rough = 0.9;
 uniform float bump = 1.0;
+uniform float painted_coat = 0.0;
 
 float hs_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);

@@ -189,8 +189,13 @@ def _face(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixtu
     else:
         paint = ""
     windows = f.windows or rng.choices(WINDOW_STYLE_POOL, weights=WINDOW_STYLE_WEIGHTS)[0]
+    dormers = fixture.dormers
+    if not dormers and fixture.roof_form == "gable" and fixture.ridge == "along" and max(fixture.size) >= 12:
+        dormers = rng.choices((0, 1, 2), weights=(5, 3, 2))[0]
+    old = fixture.old or (rng.random() < 0.2)
     return replace(fixture, face=plan.Face(pattern=pattern, infill=infill, paint=paint,
-                                           frame_paint=f.frame_paint, windows=windows))
+                                           frame_paint=f.frame_paint, windows=windows),
+                   dormers=dormers, old=old)
 
 
 def _look(rng: random.Random, fixture: plan.Fixture, v: Variation) -> plan.Fixture:

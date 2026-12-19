@@ -153,7 +153,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 		node.mesh = hull(p["points"] as Array, p["faces"] as Array) if str(p["shape"]) == "hull" else shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
 		var painted: String = str(p.get("colour", ""))
 		var kind: String = str(p.get("material", ""))
-		var made: Material = Looks.material(kind, look) if textured and painted == "" else null
+		var made: Material = Looks.material(kind, look, painted) if textured else null
 		node.material_override = made if made != null else MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, kind, clean, tint)
 		if textured:
 			Looks.dress(node, doc)

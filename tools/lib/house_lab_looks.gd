@@ -56,22 +56,25 @@ static func has_pack() -> bool:
 	return _albedo != null
 
 
-static func material(kind: String, look: String) -> Material:
+static func material(kind: String, look: String, painted: String = "") -> Material:
 	var entry: Dictionary = (doc()["materials"] as Dictionary).get(kind, {}) as Dictionary
 	if entry.is_empty():
 		return null
 	if not entry.has("layer"):
-		return MaterialLibrary.standard(Color(str(entry["colour"])), float(entry["rough"]), 0, float(entry["metal"]))
+		return MaterialLibrary.standard(Color(painted) if painted != "" else Color(str(entry["colour"])), float(entry["rough"]), 0, float(entry["metal"]))
 	if not has_pack():
 		return null
+	var layer_id: String = str(entry["layer"])
+	var tint_col: Color = Color(painted) if painted != "" else Color(str(entry["tint"]))
+	var coat: float = 0.85 if painted != "" and kind in ["plank", "timber", "boards"] else 0.0
 	var layers: Array = doc()["layers"] as Array
 	var index: int = -1
 	for i: int in range(layers.size()):
-		if str((layers[i] as Dictionary)["id"]) == str(entry["layer"]):
+		if str((layers[i] as Dictionary)["id"]) == layer_id:
 			index = i
 	return MaterialLibrary.shaded_with(RELIEF_SHADER if look in RELIEF else PLAIN, {
 		"albedo_height": _albedo, "normal_rough": _normals, "layer": float(index), "metres": float(entry["metres"]),
-		"tint": Color(str(entry["tint"])), "rough": float(entry["rough"]), "bump": float(entry["bump"]),
+		"tint": tint_col, "rough": float(entry["rough"]), "bump": float(entry["bump"]), "painted_coat": coat,
 	})
 
 
@@ -83,7 +86,10 @@ static func textured(node: MeshInstance3D) -> bool:
 static func age(house: Dictionary) -> float:
 	var variation: Dictionary = house.get("variation", {}) as Dictionary
 	var name: String = str(house.get("key", house.get("fixture", ""))) + ":" + str(variation.get("seed", 0))
-	return float(posmod(hash(name), 1000)) / 999.0
+	var base: float = float(posmod(hash(name), 1000)) / 999.0
+	if bool((house.get("inputs", {}) as Dictionary).get("old", false)):
+		return 0.75 + 0.25 * base
+	return base
 
 
 static func dress(node: MeshInstance3D, house: Dictionary) -> void:

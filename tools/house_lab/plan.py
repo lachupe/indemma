@@ -113,6 +113,8 @@ class Fixture:
     street: str = ""
     roof_ends: str = ""
     face: Face = Face()
+    dormers: int = 0
+    old: bool = False
 
     @property
     def abut(self) -> tuple[str, ...]:
@@ -177,6 +179,9 @@ def face_wrong(fixture: Fixture) -> list[Diagnostic]:
     if f.windows not in P.WINDOW_STYLES:
         out.append(Diagnostic("face_windows_unknown", fixture.key, P.q(0), P.q(0), "face",
                               f"window style {f.windows} is unknown"))
+    if fixture.dormers < 0 or fixture.dormers > 2:
+        out.append(Diagnostic("dormers_out_of_range", fixture.key, P.q(0), P.q(0), "roof",
+                              f"dormers {fixture.dormers} must be 0, 1 or 2"))
     return out
 
 
@@ -329,7 +334,7 @@ class Builder:
             colour: str = "") -> None:
         mat = material or P.material(part)
         col = colour
-        if self.m.trim is not None and part in ("gable", "mono_wall"):
+        if self.m.trim is not None and part in ("gable", "mono_wall", "dormer_wall"):
             if material is None and self.fixture.face.infill:
                 mat = self.fixture.face.infill
             if not col and self.fixture.face.paint:
@@ -2179,6 +2184,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
         "variants": dict(sorted(b.variants.items())), "detail": detail, "door_state": door_state,
         "inputs": {"cell": float(P.CELL), "level": float(P.LEVEL), "storey": float(P.STOREY), "roof_pitch": roofing.pitch, "roof_range": list(roofing.range) if roofing.range else None,
                    "roof_form": roofing.form, "roof_covering": roofing.covering.key, "tint": fixture.look.tint,
+                   "dormers": fixture.dormers, "old": fixture.old,
                    "face": {"pattern": fixture.face.pattern, "infill": fixture.face.infill, "paint": fixture.face.paint,
                             "frame_paint": fixture.face.frame_paint, "windows": fixture.face.windows},
                    "wall_depth": float(b.m.wall_depth), "corner": float(b.m.corner), "column": float(b.m.column), "proud": float(b.m.proud), "folk": P.FOLK["folk"],

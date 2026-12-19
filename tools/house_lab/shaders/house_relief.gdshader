@@ -45,7 +45,9 @@ void fragment() {
 	vec3 bent = normalize(bx * w.x + by * w.y + bz * w.z);
 	float macro = hs_macro(world_position);
 	float age = clamp(house_age, 0.0, 1.0);
-	vec3 colour = a.rgb * tint * (0.86 + 0.28 * macro) * (1.0 + house_shade * 1.6);
+	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
+	vec3 base = mix(a.rgb, vec3(grain), painted_coat);
+	vec3 colour = base * tint * (0.86 + 0.28 * macro) * (1.0 + house_shade * 1.6);
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.55, a.a), clamp(0.45 * bump, 0.0, 1.0));
