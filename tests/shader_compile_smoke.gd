@@ -31,9 +31,17 @@ extends "res://tests/test_support.gd"
 # fallback). --extra=<res:// or absolute path> adds a shader file to the list, to see the test catch a broken one.
 
 const SHADER_ROOT: String = "res://src"
-## Frames each shader is drawn for before the next: the pipelines are built on the first, and Forward+ may
-## finish building them on worker threads a frame or two later.
 const FRAMES_EACH: int = 4
+const NO_INSTANCE_UNIFORM_SHADERS: PackedStringArray = [
+	"res://src/runtime/world/shaders/palette.gdshaderinc",
+	"res://src/runtime/world/shaders/palette_opaque.gdshaderinc",
+	"res://src/runtime/world/shaders/palette.gdshader",
+	"res://src/runtime/world/shaders/palette_both.gdshader",
+	"res://src/runtime/world/shaders/palette_cutout.gdshader",
+	"res://src/runtime/world/shaders/palette_canopy.gdshader",
+	"res://src/runtime/world/shaders/palette_cut.gdshader",
+	"res://src/runtime/world/shaders/way_piece.gdshader",
+]
 
 ## Every error the shader compilers log while the test runs (a SHADER ERROR, or an error naming a shader, as a GL
 ## program that fails to link does), from any thread, with the shader being compiled at the time.
@@ -103,6 +111,7 @@ func run() -> void:
 		if shader != null:
 			shaders.append({"name": path, "shader": shader})
 	shaders.append_array(check_includes(shaders, includes))
+	check_no_palette_instance_uniforms()
 
 	# The shading language itself, which even the headless renderer runs when a shader is first handed to it.
 	for entry in shaders:
@@ -191,6 +200,14 @@ func check_includes(shaders: Array[Dictionary], includes: PackedStringArray) -> 
 		shader.code = "shader_type spatial;\n#include \"%s\"\nvoid fragment() {\n\tALBEDO = vec3(0.5);\n}\n" % path
 		wrapped.append({"name": path + " (alone)", "shader": shader})
 	return wrapped
+
+func check_no_palette_instance_uniforms() -> void:
+	var rx := RegEx.new()
+	rx.compile("\\binstance\\s+uniform\\b")
+	for path: String in NO_INSTANCE_UNIFORM_SHADERS:
+		var text: String = FileAccess.get_file_as_string(path)
+		check(text != "", "%s is readable for instance uniform check" % path)
+		check(rx.search(text) == null, "%s must not declare instance uniform (overflows 4096 instance buffer)" % path)
 
 ## A camera looking at the origin, a light with shadows (so the shadow pass is built too) and an environment
 ## whose sky each sky shader takes in turn.

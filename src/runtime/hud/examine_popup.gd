@@ -114,12 +114,18 @@ func fill_stats() -> void:
 	if not rows.is_empty():
 		var grid: GridContainer = HudStyle.fact_rows(rows)
 		grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		for cell: Node in grid.get_children():
-			var label := cell as Label
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cells: Array[Node] = grid.get_children()
+		for index: int in range(cells.size()):
+			var label := cells[index] as Label
 			label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-			if cell.name == &"Value":
+			if index % 2 == 0:
+				label.autowrap_mode = TextServer.AUTOWRAP_OFF
+				label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			else:
+				label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+				label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				label.custom_minimum_size.x = INFO_WIDTH - 110.0
 		stats_box.add_child(grid)
 	for warning: String in HoverCard.values_of(sources, "warning"):
@@ -650,8 +656,6 @@ func body_model() -> String:
 		return ""
 	return str(RoomOccupantsBodies.appearance_for(thing_card.occupants, mob).get("model", ""))
 
-## The figure's verbs on the right, keeper role verbs first as ThingCard.figure_verbs() orders them; Examine is what
-## opened the dialog. A press is a press on the thing card's button (ThingCard.take_figure()).
 func build_actions() -> void:
 	for holder: Container in [actions, foot]:
 		for child: Node in holder.get_children():
@@ -664,11 +668,11 @@ func build_actions() -> void:
 	for verb: Dictionary in thing_card.figure_verbs(figure):
 		if verb["id"] == &"examine":
 			continue
-		var own: bool = verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["ask", "tell", "say", "follow", "protect"]
+		var own: bool = verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["ask", "tell", "say", "follow", "protect", "group"]
 		if own and not consider_added:
 			consider_added = true
 			actions.add_child(special_button("consider", "Consider", "asks MUME how the fight would go; the verdict stands under the health", consider))
-		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect"]) and not give_added:
+		if (verb["kind"] == SubjectVerbs.MARK or str(verb["id"]) in ["say", "tell", "follow", "protect", "group"]) and not give_added:
 			give_added = true
 			actions.add_child(special_button("give", "Give", "opens your inventory to give something to them", give))
 		var button := Button.new()

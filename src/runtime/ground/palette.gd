@@ -17,6 +17,7 @@ extends RefCounted
 # whole neighbourhood of one region still batches.
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
+const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
@@ -284,15 +285,36 @@ static func for_room(patch: Dictionary) -> Array:
 static func fades(material: ShaderMaterial) -> bool:
 	return material != null and material.shader in [SHADER, ROCK_SHADER]
 
+static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
+	var copy := ShaderMaterial.new()
+	copy.shader = shader
+	for name: String in SHARED_PARAMETERS:
+		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	return copy
+
 static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
-	var copy := ShaderMaterial.new()
-	copy.shader = FADE_SHADER
-	for name: String in SHARED_PARAMETERS:
-		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	var copy: ShaderMaterial = twin(material, FADE_SHADER)
 	copy.set_shader_parameter("opacity", opacity)
+	_faded[key] = copy
+	return copy
+
+static func cuts(material: ShaderMaterial) -> bool:
+	return material != null and material.shader != null and (
+		is_palette(material.shader) or material.shader == ROCK_SHADER
+		or material.shader.resource_path.ends_with("way_piece.gdshader")
+	)
+
+static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
+	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
+	if _faded.has(key):
+		return _faded[key]
+	var copy: ShaderMaterial = twin(material, CUT_SHADER)
+	if material.shader == SHADER:
+		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
+	copy.set_shader_parameter("cut_y", cut_y)
 	_faded[key] = copy
 	return copy
 
@@ -306,10 +328,7 @@ static func leaf_twin(material: ShaderMaterial, from_above: bool, in_the_way: fl
 	var key: String = "%d|%s|%.3f" % [material.get_instance_id(), from_above, in_the_way]
 	if _canopies.has(key):
 		return _canopies[key]
-	var copy := ShaderMaterial.new()
-	copy.shader = CANOPY_SHADER
-	for name: String in SHARED_PARAMETERS:
-		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	var copy: ShaderMaterial = twin(material, CANOPY_SHADER)
 	copy.set_shader_parameter("from_above", from_above)
 	copy.set_shader_parameter("in_the_way", in_the_way)
 	_canopies[key] = copy
@@ -358,26 +377,22 @@ static func crowned(material: Material, mesh: Mesh, surface: int) -> Material:
 	twin.set_meta(key, copy)
 	return copy
 
-## The twin of a palette material drawn from both faces (palette_both.gdshader): for a surface seen from
-## either side, as a smial's front is from the lane and from inside. One per material, shared.
 static func both(material: ShaderMaterial) -> ShaderMaterial:
 	var key: int = material.get_instance_id()
 	if _both.has(key):
 		return _both[key]
-	var copy := ShaderMaterial.new()
-	copy.shader = BOTH_SHADER
-	for name: String in SHARED_PARAMETERS:
-		copy.set_shader_parameter(name, material.get_shader_parameter(name))
+	var copy: ShaderMaterial = twin(material, BOTH_SHADER)
 	_both[key] = copy
 	return copy
 
-## Whether `shader` is one of the palette's, whose vertex() is palette.gdshaderinc's (the distance dial reads its pieces'
-## custom data there: DialRanks.palette_drawn()).
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+	return shader in [SHADER, CUT_SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
 
 static func warm_drawn() -> Array[Dictionary]:
-	var cut := StandardMaterial3D.new()
-	cut.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
-	cut.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	return [{"material": shade(cut, Color.WHITE), "on": [SHADER.resource_path]}]
+	var cut_mat := StandardMaterial3D.new()
+	cut_mat.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
+	var on: Array[String] = [SHADER.resource_path]
+	return [{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]}]

@@ -56,6 +56,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
+from bake.rooms import room_floors  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 
@@ -142,7 +143,7 @@ FLOOR_WORDS = [
 NATURAL_GROUND = {'earth', 'rock', 'sand', 'gravel'}
 STREET_GROUND = {'earth', 'sand', 'gravel'}
 WATER_TERRAINS = set(vocab.terrain('water'))
-BED_GROUND = {'sand', 'gravel'}
+BED_GROUND = set(room_floors.BEDS)
 # Broken paving, in a sentence of the street's own words: its stones damaged, or under mud. Read only where the street's
 # floor is stone (flagstones, cobbles), or where stones are said to lie under mud (A Small Square, 21424: "a few stones
 # poke out of the mud ... once, this road was paved with cobblestone").

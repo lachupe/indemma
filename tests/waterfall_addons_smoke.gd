@@ -127,15 +127,13 @@ func check_channel() -> void:
 	await frames(2)
 
 func check_opening() -> void:
-	var falls := Waterfalls.new()
 	var fall: Dictionary = {"out": Vector3.LEFT, "scale": 1.0, "width": 6.4, "drop": 1.6, "reaches": true,
 		"profile": PackedVector3Array([Vector3(4.0, 2.18, 0.0), Vector3(0.0, 2.18, 0.0), Vector3(-0.5, 0.58, 0.0), Vector3(-4.0, 0.58, 0.0)]),
 		"reach_lip": Vector3(1.5, 0.0, 0.0), "reach_out": Vector3.LEFT}
-	var mouth: AABB = falls.opening_mesh(fall).get_aabb()
-	var face: AABB = falls.face_mesh(fall).get_aabb()
+	var mouth: AABB = Waterfalls.opening_mesh(fall).get_aabb()
+	var face: AABB = Waterfalls.face_mesh(fall).get_aabb()
 	print("  opening %s, face %s" % [mouth, face])
 	check(mouth.size.y - Waterfalls.SINK > mouth.size.z and mouth.end.y < 2.18,
 		"The opening stands upright, taller over the water than wide, under the lip: %.2f high, %.2f wide" % [mouth.size.y - Waterfalls.SINK, mouth.size.z])
 	check(face.position.x > mouth.position.x and face.end.y < 2.18 and face.size.z <= 6.4 and face.size.z > mouth.size.z * 2.0,
 		"in a rock face behind it, under the lip, no wider than the curtain: %.2f wide" % face.size.z)
-	falls.free()

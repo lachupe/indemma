@@ -3,7 +3,7 @@
 
     python3 tools/verify_tickets.py capture [IDS... | --stage=shots] [--out=DIR] [--plan-only] [--local]
     python3 tools/verify_tickets.py judge DIR                 # the brief for the verifier agent, who writes DIR/verdicts.json
-    python3 tools/verify_tickets.py apply DIR/verdicts.json   # on a branch: pass -> stage user, fail -> open backlog,
+    python3 tools/verify_tickets.py apply DIR/verdicts.json   # on the records branch at once: pass -> stage user, fail -> open backlog,
                                                               # retake (weak, not judged) -> stays at shots, the view named
     python3 tools/verify_tickets.py apply --trial DIR/verdicts.json   # a trial's pictures: kept, stand when the landed print equals
     python3 tools/verify_tickets.py prove ID [ID...]          # landed prove_by tests green on main -> proven, done
@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("VT_ROOT") or Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(ROOT / "tools"))
+import records  # noqa: E402
 import task_index  # noqa: E402
 import accept  # noqa: E402
 import room_changes  # noqa: E402
@@ -481,7 +482,7 @@ def judge(out: Path) -> str:
                  ' "FIX.2": {"verdict": "fail", "reason": "no: what is still wrong", "look_at": "room 123, the east side"},\n'
                  ' "FIX.3": {"verdict": "retake", "reason": "no picture shows the north side", "look_at": "room 9, eye height '
                  'from inside toward north"}}\n\n'
-                 f"Then: python3 tools/verify_tickets.py apply {out / 'verdicts.json'} (on a branch).\n")
+                 f"Then: python3 tools/verify_tickets.py apply {out / 'verdicts.json'} (written on the records branch at once).\n")
     return "".join(parts)
 
 
@@ -677,8 +678,6 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             continue
         task_index.return_to_backlog(root, record, section)
         changes.append(f"{ident}: open backlog, '## Verification {day}: failed' added")
-    if changes:
-        task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
     return changes
 
 
@@ -696,40 +695,53 @@ def run_test(name: str, root: Path = ROOT) -> bool:
     return any(line.split()[:2] == [name, "0"] for line in lines if line.strip())
 
 
-def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None, ref: str = "origin/main") -> str:
+def provable(root: Path, ident: str, head: str, tests: list[str] | None = None) -> tuple[dict, list[str]]:
+    """The active record of `ident` and its tests, when it is a landed test-only ticket at shots whose prove_by names them
+    (`tests`, when given, must be those); ValueError otherwise."""
     record = next((r for r in task_index.load(root) if r["id"] == ident), None)
     if record is None or record["status"] in task_index.FINAL:
         raise ValueError(f"{ident}: no active record")
     if record["kind"] == "mapedit":
         raise ValueError(f"{ident} is a map edit: its room is verified by pictures (capture, judge, apply), not by tests")
-    tests = land_stages.tests_of((root / record["path"]).read_text())
-    if not tests:
+    named = land_stages.tests_of((root / record["path"]).read_text())
+    if not named:
         raise ValueError(f"{ident} names no test (a *_smoke or test_*.py in its record): nothing to prove it by")
+    if tests is not None and named != tests:
+        raise ValueError(f"{ident}: its tests changed while they ran ({', '.join(named)}); nothing written")
+    if (record.get("stage") != "shots" or record.get("blocked_on") or not record.get("landed")
+            or task_index.landed_problem(root, record, head)
+            or record.get(land_stages.PROVE_FIELD) != ",".join(named)):
+        raise ValueError(f"{ident}: prove needs a landed test-only ticket at shots with matching prove_by evidence")
+    return record, named
+
+
+def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None, ref: str = "origin/main",
+          published: str = records.REF, write=records.write) -> str:
+    """Run the ticket's tests, then publish its closure: the records are written only after the tests, never during, and
+    the record is checked again inside the write (it may have changed while the tests ran)."""
     head = git("rev-parse", "HEAD").strip() if root == ROOT else subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    record, tests = provable(root, ident, head)
     target = subprocess.run(["git", "-C", str(root), "rev-parse", ref], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no", "--", ".",
-                            ":!docs/tasks", ":!TODO.md"],
+                            *(f":!{path}" for path in records.LINKS)],
                            capture_output=True, text=True).stdout.strip()
     on_line = bool(head) and subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", head, target],
                                             capture_output=True).returncode == 0
     if not on_line or dirty:
         raise ValueError(f"prove runs on a clean checkout at {ref} or an older commit of it (here {head[:12] or 'no commit'}"
                          f"{', dirty' if dirty else ''})")
-    committed = subprocess.run(["git", "-C", str(root), "show", f"{head}:{record['path']}"],
+    committed = subprocess.run(["git", "-C", str(root), "show", f"{published}:{record['path']}"],
                                capture_output=True, text=True)
     if committed.returncode or committed.stdout != (root / record["path"]).read_text():
-        raise ValueError(f"{ident}: prove needs the committed ticket from main")
-    if (record.get("stage") != "shots" or record.get("blocked_on") or not record.get("landed")
-            or task_index.landed_problem(root, record, head)
-            or record.get(land_stages.PROVE_FIELD) != ",".join(tests)):
-        raise ValueError(f"{ident}: prove needs a landed test-only ticket at shots with matching prove_by evidence")
+        raise ValueError(f"{ident}: prove needs the published ticket (tools/records.py status shows a hand edit)")
     failed = [t for t in tests if not runner(t, root)]
     if failed:
         raise ValueError(f"{ident}: red on {ref} {head[:12]}: {', '.join(failed)}; nothing written")
     day = day or time.strftime("%Y-%m-%d")
-    task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
-    task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
+    with write(f"verify_tickets.py prove {ident}", root):
+        record, _ = provable(root, ident, head, tests)
+        task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")
     if "verification" in record:
         return f"{ident}: proven on {head[:12]}, independent review required"
     return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; done (ADR 0222: no acceptance page)"
@@ -761,7 +773,8 @@ def main() -> int:
                   "landed prints equal the trial's")
             return 0
         try:
-            changes = apply_verdicts(Path(a.args[0]))
+            with records.write(f"verify_tickets.py apply {a.args[0]}", ROOT):
+                changes = apply_verdicts(Path(a.args[0]))
         except ValueError as error:
             print(error, file=sys.stderr)
             return 1

@@ -8,7 +8,7 @@ extends RefCounted
 #   previous or "selected" mode. [...] This would be also interesting for mood, alertness and spellcasting modes -
 #   anywhere where we have this list of options and toggling between two variants"
 #
-# Written `#list view = world, log` (the options, in a bindings file) and `Ctrl+T = #cycle view` (the key):
+# Written `#list view = world, log` (the options, in a bindings file) and `Ctrl+L = #cycle view` (the key):
 #   - a quick tap of the chord (its keys let go, no second tap) toggles between the current option and its partner,
 #     the last other one chosen;
 #   - holding the modifier and tapping the key again steps through the whole list: the strip shows it, the candidate

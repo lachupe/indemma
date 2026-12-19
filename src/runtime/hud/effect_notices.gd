@@ -10,8 +10,10 @@ const ROW: float = 24.0
 const CRITICAL_ROW: float = 30.0
 const ICON: float = 20.0
 const CRITICAL_ICON: float = 26.0
+const FRESH_FIRST_SECONDS: float = 2.0
 const VERBS: Dictionary[String, String] = {
 	MessagePlaces.GOT: "gained", MessagePlaces.REFRESHED: "refreshed", MessagePlaces.LOST: "lost"}
+const COMBAT_NAMES: Dictionary[String, String] = {"poisoned": "poison", "blind": "blindness"}
 
 signal alerted
 
@@ -19,10 +21,12 @@ var affects: CharAffects
 var icons: HudIcons
 var needs: CharNeeds
 var moments: CharMoments
+var combat: CombatFeed
 var gate: SessionGate
 var alert: Callable = Callable()
 var lines: Array[Dictionary] = []
-var _seen: Dictionary[String, float] = {}
+var _seen: Dictionary[String, Dictionary] = {}
+var _live_effects: Dictionary[String, bool] = {}
 var _primed: bool = false
 var _from_package: bool = false
 var _epoch: int = -1
@@ -59,6 +63,7 @@ func bind(source: CharAffects, library: HudIcons, need_source: CharNeeds = null,
 
 func clear_notices() -> void:
 	lines.clear()
+	_live_effects.clear()
 	_drift = 0.0
 	set_process(false)
 	queue_redraw()
@@ -66,32 +71,69 @@ func clear_notices() -> void:
 func on_changed() -> void:
 	if affects == null:
 		return
-	if affects.epoch != _epoch:
+	var epoch_changed: bool = affects.epoch != _epoch
+	if epoch_changed:
 		clear_notices()
-	var now: Dictionary[String, float] = {}
-	var started: Dictionary[String, bool] = {}
+	var now: Dictionary[String, Dictionary] = {}
 	for entry: Dictionary in affects.list():
 		var key: String = str(entry.get("name", ""))
 		if CharNeeds.KEYS.has(str(affects.look_of(key).get("flag", ""))):
 			continue
-		now[key] = float(entry.get("refreshed", -1.0))
-		started[key] = entry.has("since") and str(entry.get("source", "")) == "line"
-	if affects.epoch != _epoch or not _primed or affects.from_package != _from_package:
+		now[key] = {
+			"since": float(entry.get("since", -1.0)),
+			"refreshed": float(entry.get("refreshed", -1.0)),
+			"from_line": str(entry.get("source", "")) == "line",
+		}
+	if epoch_changed or not _primed:
 		_epoch = affects.epoch
 		_primed = true
 		_from_package = affects.from_package
 		_seen = now
+		_live_effects.clear()
+		return
+	var first_package: bool = affects.from_package and not _from_package
+	_from_package = affects.from_package
+	if first_package:
+		var clock_now: float = affects.now()
+		for key: String in now:
+			var item: Dictionary = now[key]
+			if not bool(item["from_line"]):
+				continue
+			var since: float = float(item["since"])
+			var refreshed: float = float(item["refreshed"])
+			var told: float = refreshed if refreshed >= 0.0 else since
+			var fresh: bool = _live_effects.has(key) or (told >= 0.0 and absf(clock_now - told) <= FRESH_FIRST_SECONDS)
+			if not fresh:
+				continue
+			if since >= 0.0 and (refreshed < 0.0 or since >= refreshed):
+				tell(key, MessagePlaces.GOT)
+			elif refreshed >= 0.0:
+				tell(key, MessagePlaces.REFRESHED)
+		_seen = now
+		_live_effects.clear()
 		return
 	for key: String in now:
+		var item: Dictionary = now[key]
+		var from_line: bool = bool(item["from_line"])
+		var since: float = float(item["since"])
+		var refreshed: float = float(item["refreshed"])
 		if not _seen.has(key):
-			if started[key]:
+			if from_line:
+				if since >= 0.0 and (refreshed < 0.0 or since >= refreshed):
+					tell(key, MessagePlaces.GOT)
+				elif refreshed >= 0.0:
+					tell(key, MessagePlaces.REFRESHED)
+		elif from_line:
+			var prev: Dictionary = _seen[key]
+			if refreshed >= 0.0 and refreshed > float(prev["refreshed"]):
+				tell(key, MessagePlaces.REFRESHED)
+			elif since >= 0.0 and since > float(prev["since"]):
 				tell(key, MessagePlaces.GOT)
-		elif now[key] > _seen[key]:
-			tell(key, MessagePlaces.REFRESHED)
 	for key: String in _seen:
 		if not now.has(key):
 			tell(key, MessagePlaces.LOST)
 	_seen = now
+	_live_effects.clear()
 
 func on_need(key: String, on: bool) -> void:
 	if affects == null:
@@ -107,6 +149,52 @@ func follow_moments(source: CharMoments) -> void:
 	moments = source
 	if moments != null:
 		moments.happened.connect(on_moment)
+
+func follow_combat(source: CombatFeed) -> void:
+	if combat != null:
+		if combat.affect.is_connected(on_combat_affect):
+			combat.affect.disconnect(on_combat_affect)
+		if combat.afflicted.is_connected(on_combat_afflicted):
+			combat.afflicted.disconnect(on_combat_afflicted)
+	combat = source
+	if combat != null:
+		combat.affect.connect(on_combat_affect)
+		combat.afflicted.connect(on_combat_afflicted)
+
+func on_combat_affect(who: String, effect: String, phase: String, event: Dictionary) -> void:
+	if not CombatFeed.is_you(who):
+		return
+	var norm: String = CharAffects.normalise(effect)
+	var key: String = str(COMBAT_NAMES.get(norm, norm))
+	if key == "heal":
+		if phase == "up":
+			tell("heal", MessagePlaces.PARTLY_CURED, heal_words(str(event.get("effect", ""))))
+		return
+	if key == "entangled":
+		if phase == "down":
+			tell("entangled", MessagePlaces.LOST)
+		return
+	if phase in ["up", "refresh"] and not key.is_empty():
+		_live_effects[key] = true
+
+func on_combat_afflicted(who: String, detail: String, _event: Dictionary) -> void:
+	if not CombatFeed.is_you(who):
+		return
+	var norm: String = CharAffects.normalise(detail)
+	var key: String = str(COMBAT_NAMES.get(norm, norm))
+	if key == "entangled":
+		tell("entangled", MessagePlaces.GOT)
+		return
+	if not key.is_empty():
+		_live_effects[key] = true
+
+static func heal_words(strength: String) -> String:
+	var clean: String = strength.strip_edges().to_lower()
+	if clean.is_empty() or clean == "heal":
+		return "Healed"
+	if clean == "stone":
+		return "Healing stone"
+	return clean.capitalize()
 
 func on_moment(key: String, phase: String, words: String, at: float) -> void:
 	tell(key, phase, words, at)

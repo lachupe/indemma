@@ -31,6 +31,13 @@ const NAME: String = "OneWayMark"
 
 ## Stands the mark of `look` (LEAVE, BLOCKED) under `parent` at `at`: flat on the floor pointing along `normal`
 ## (horizontal), or, with `vertical` +1 or -1, upright pointing up or down and turned to the eye.
+static func warm_drawn() -> Array[Dictionary]:
+	var holder := Node3D.new()
+	for look: String in COLOURS:
+		for vertical: int in [0, 1]:
+			stand(holder, look, Vector3.ZERO, Vector3.FORWARD, vertical)
+	return [{"piece": holder}]
+
 static func stand(parent: Node3D, look: String, at: Vector3, normal: Vector3, vertical: int = 0) -> MeshInstance3D:
 	var mark := MeshInstance3D.new()
 	mark.name = NAME

@@ -59,11 +59,11 @@ func run() -> void:
 		and hud.skill_buttons.slots.get("bandage") == 1 and hud.skill_buttons.slots.get("kick") == 2,
 		"the picked skills stand in cells 1 and 2, slots 1 and 2: %s" % [hud.skill_buttons.slots])
 	sent.clear()
-	check(press(fight, hud.bindings, "F1") and sent == ["bandage"], "F1 sends bandage: %s" % [sent])
+	check(press(fight, hud.bindings, "1") and sent == ["bandage"], "1 sends bandage: %s" % [sent])
 	sent.clear()
 	check(press(fight, hud.bindings, "F2") and sent == ["kick"], "F2 sends kick: %s" % [sent])
 	sent.clear()
-	check(press(fight, hud.bindings, "F7") and sent == ["cast 'lightning bolt'"], "F7 casts the spells' first cell: %s" % [sent])
+	check(press(fight, hud.bindings, "7") and sent == ["cast 'lightning bolt'"], "7 casts the spells' first cell: %s" % [sent])
 
 	# A binding of the player's own on Alt+Y: the cells keep F2 and F12.
 	var own := InputProfile.new()

@@ -14,7 +14,7 @@ from bake.surface import road_surfaces as rs  # noqa: E402
 WORDS = rs.load_words()
 BUILDERS = rs.load_builders()
 PLAN = open(os.path.join(ROOT, "src/runtime/world/cover_plan.gd"), encoding="utf-8").read()
-CLUTTER = open(os.path.join(ROOT, "src/runtime/world/cover_clutter.gd"), encoding="utf-8").read()
+CLUTTER = open(os.path.join(ROOT, "src/runtime/world/cover_settle.gd"), encoding="utf-8").read()
 with open(os.path.join(ROOT, "data/render/piece_kinds.json"), encoding="utf-8") as _kinds:
     KINDS = json.load(_kinds)["cover"]["kinds"]
 

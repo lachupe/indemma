@@ -4,12 +4,15 @@
 """
 # preflight: change-only
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 from tests.quick_gate_support import REAL, TIERS, Scratch
+from tests.status_support import board_writes, parent_board
 
 
 class Gate(Scratch):
@@ -463,6 +466,21 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: the Python picker", said)
+
+
+class AParentBoard(unittest.TestCase):
+    """FIX.1170: a direct unittest run from a session whose board and identity are set (the coordinator's) left 37 gate
+    events and two false MAIN IS RED messages on that board."""
+
+    def test_a_direct_run_with_a_simulated_main_failure_leaves_the_callers_board_alone(self):
+        tmp = Path(tempfile.mkdtemp(prefix="parent-board-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        env, board = parent_board(tmp)
+        test = "tests.test_quick_gate_gate.Gate.test_record_main_keeps_main_s_map_tier_per_sha_and_a_branch_is_compared_with_it"
+        done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=REAL, env=env, capture_output=True, text=True,
+                              timeout=300)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(board_writes(board), [])
 
 
 if __name__ == "__main__":

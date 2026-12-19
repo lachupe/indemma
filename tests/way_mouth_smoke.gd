@@ -14,6 +14,7 @@ func run() -> void:
 	for kind: String in UP_KINDS:
 		up_checks(kind)
 	shell_checks()
+	surfaced_down_checks()
 	end_test(1 if failed else 0)
 
 func anchor_of(kind: String, variant: int, finish: String = WayMouth.NATURAL) -> Dictionary:
@@ -109,3 +110,39 @@ func shell_checks() -> void:
 			check(piece.ramps == 0 and piece.bare == 0 and piece.steps == 0, "a natural slope down in a shell: no ramp, no wedge")
 	var built_stairs: RoomWaysBuilder.Mesher = built("stairs", "down", anchor_of("stairs", 0, WayMouth.FINISHED))
 	check(built_stairs.shaft_mesh() != null and built_stairs.edges > 0, "stairs down in a built room: its straight well and kerb")
+
+func surfaced_down_checks() -> void:
+	var lift: float = 2.0
+	var relief := PackedFloat32Array()
+	relief.resize(ReliefMaths.LIFT_AT + 10)
+	for i: int in range(9):
+		relief[ReliefMaths.LIFT_AT + i] = lift
+	for spec: Array in [["slope", "CAVERN", ""], ["climb", "CAVERN", ""], ["stairs", "CITY", "worked"]]:
+		var kind: String = str(spec[0])
+		var view := MapRoomView.new()
+		view.id = "surfaced_" + kind
+		view.surfaced = true
+		view.terrain = str(spec[1])
+		view.masonry = str(spec[2])
+		RoomGroundFacts.of(view).relief = relief
+		root.add_child(view)
+		var way := Node3D.new()
+		view.add_child(way)
+		var anchor: Dictionary = {
+			"way": kind,
+			"way_material": "earth" if kind == "slope" else "stone",
+			WayShape.FOOT_BY: "plane",
+			WayShape.REACH: 4.6,
+		}
+		RoomWaysBuilder.build(view, way, "down", anchor)
+		var well_node: MeshInstance3D = way.get_node_or_null("Well") as MeshInstance3D
+		check(well_node != null and well_node.mesh != null, "surfaced %s down builds a well" % kind)
+		if well_node != null and well_node.mesh != null:
+			var aabb: AABB = well_node.mesh.get_aabb()
+			var land_cut: Rect2 = WayShape.hole(anchor).grow(WayShape.opening_margin())
+			check(aabb.end.y >= lift - 0.1,
+				"surfaced %s down with foot_by=plane rises to drawn terrain %.2f (got %.2f)" % [kind, lift, aabb.end.y])
+			check(aabb.position.x <= land_cut.position.x + 0.001 and aabb.end.x >= land_cut.end.x - 0.001
+				and aabb.position.z <= land_cut.position.y + 0.001 and aabb.end.z >= land_cut.end.y - 0.001,
+				"surfaced %s down well (%s) seals past the land cut (%s)" % [kind, aabb, land_cut])
+		view.queue_free()

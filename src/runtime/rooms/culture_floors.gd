@@ -28,6 +28,20 @@ static func picture_of(culture: String, variant: String = "") -> Texture2D:
 	var path: String = str(_row(culture, variant).get("picture", ""))
 	return load(path) as Texture2D if not path.is_empty() else null
 
+static func pictures() -> PackedStringArray:
+	var out := PackedStringArray()
+	for rows: Variant in LOOKS.values():
+		if rows is Dictionary:
+			for row: Variant in (rows as Dictionary).values():
+				var path: String = str((row as Dictionary).get("picture", "")) if row is Dictionary else ""
+				if not path.is_empty() and not path in out:
+					out.append(path)
+	for row: Variant in NAMED.values():
+		var path: String = str((row as Dictionary).get("picture", "")) if row is Dictionary else ""
+		if not path.is_empty() and not path in out:
+			out.append(path)
+	return out
+
 static func picture_scale(culture: String, variant: String = "") -> Vector2:
 	var row: Dictionary = _row(culture, variant)
 	return Vector2(float(row.get("tile", 3.5)), float(row.get("level", 0.6)))

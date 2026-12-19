@@ -101,10 +101,10 @@ func run() -> void:
 	check(app.body_view.body_room == "1" and link.sent.is_empty(), "the body stays, and nothing is sent to MUME: %s" % str(link.sent))
 	await send(KEY_S, true)
 	check(app.body_view.current == "1", "Alt+S brings the ghost back west, behind the eyes: %s" % app.body_view.current)
-	await send(KEY_KP_8, true)
-	check(app.body_view.current == "3", "Alt with the keypad's 8 keeps the compass: the ghost goes north while the eyes face east: %s" % app.body_view.current)
-	await send(KEY_KP_2, true)
-	check(app.body_view.current == "1", "and the keypad's 2 back south: %s" % app.body_view.current)
+	await send(KEY_A, true)
+	check(app.body_view.current == "3", "Alt+A facing east sends the ghost left (north): %s" % app.body_view.current)
+	await send(KEY_D, true)
+	check(app.body_view.current == "1", "and Alt+D back right (south): %s" % app.body_view.current)
 
 	# Looking steeply up in room 1, which has a way up: Alt+W climbs.
 	look(-PI * 0.5, 1.2)

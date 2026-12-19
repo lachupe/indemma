@@ -131,8 +131,9 @@ A step (`refresh(id)`) builds the room stepped into at once and nothing else in 
 `_process()` does the rest under `FrameBudget` (PERF.88, ADR 0313). Every streaming owner takes from one slice a frame,
 `FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop
 preset, 15 ms otherwise, ADR 0251) less the base held time of the frames before (an average of each frame's held time
-with its streaming taken off), between `SLICE_FLOOR_USEC` = 2 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
-slice, so the work spreads over more frames. The owners ask in this order: the kit warmer's scan, the walls and
+with its streaming taken off), between `SLICE_FLOOR_USEC` = 4 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
+slice, so the work spreads over more frames. Combat, an enemy, traffic or a backlog keep their small allowance
+(`PlayPacing`). The owners ask in this order: the kit warmer's scan, the walls and
 ceilings, the plans laid, the rooms woken from rest, the rooms built (the reach's critical rooms, then the window's),
 the lids, the spaces, the stand-ins renewed, the rooms retired, the distant map, the reach's search, the surround
 gathered ahead, the rooms built ahead, the mobs; beside the window the land's ring-0 tiles, the cover, the exit lines and
@@ -141,8 +142,11 @@ the slice is left; nothing is forced, and no owner has a slice or a count of its
 `filling`, `rest`) only labels the frame in the log. The step's own work (`refresh()`) is charged before and leaves
 the rest less.
 
-Above 30 rooms waiting,
-the window emits `building_place` and `place_built` ("Building Bree: 142 rooms…").
+A frame or storey switch, or an arrival, that leaves at least `NOTICE_ROOMS` = 30 rooms to build announces it
+(`building_place`, the line `Building PLACE: N rooms, over the next frames...`, then `place_built` and
+`Built PLACE ...`) and never holds the view or raises the fill budget (`holds_arrival()` returns `false`; the user,
+2026-12-19: you are instantly in, can see some things and move, and text and commands stay responsive while the rest
+streams under `PlayPacing`).
 
 `FrameBudget` writes a long frame as one JSON line to `user://logs/frames.jsonl`. A frame is long when its work is
 over `LONG_FRAME_USEC` = 25 ms, or the whole frame is over that (or the paced frame plus 8 ms). Scopes

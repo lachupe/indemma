@@ -156,16 +156,25 @@ func answering(word: String) -> Array[int]:
 			found.append(id)
 	return found
 
-## The labels the player gave a character (MUME's `label`), lowercased, as Room.Chars carries them.
+static func label_text(value: Variant) -> String:
+	if value is String or value is StringName:
+		return str(value).strip_edges().to_lower()
+	if value is int:
+		return str(value)
+	if value is float:
+		return str(int(value)) if is_equal_approx(value, roundf(value)) else str(value)
+	return ""
+
 static func labels_of(mob: Dictionary) -> PackedStringArray:
 	var words: PackedStringArray = []
 	var given: Variant = mob.get("labels")
-	if given is String:
-		given = PackedStringArray([given])
+	if given is String or given is StringName or given is int or given is float:
+		given = [given]
 	if given is PackedStringArray or given is Array:
 		for word: Variant in given:
-			if not str(word).strip_edges().is_empty():
-				words.append(str(word).strip_edges().to_lower())
+			var text: String = label_text(word)
+			if not text.is_empty():
+				words.append(text)
 	return words
 
 ## The label that can only mean this figure: one of its own that no other figure in the room carries or answers

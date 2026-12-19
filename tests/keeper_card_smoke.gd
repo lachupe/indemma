@@ -30,9 +30,8 @@ extends "res://tests/test_support.gd"
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 
 ## A link that says it is attached, drives or only observes, and records what would have been sent.
-## A creature's marks while nothing speaks for it, and its verbs.
 const MARKS: PackedStringArray = ["Mark as friend", "Do not anger", "(Clear mark)"]
-const CREATURE: PackedStringArray = ["Examine", "Ask", "Say"]
+const CREATURE: PackedStringArray = ["Examine", "Ask", "Say", "Group"]
 ## The rooms' people.
 const ARMOURY: Array = [{"id": 11, "name": "a plump potter", "type": "npc"}, {"id": 12, "name": "a stray dog", "type": "npc"},
 	{"id": 13, "name": "an elven tailor", "type": "npc"}]
@@ -858,16 +857,13 @@ func two_keepers() -> void:
 	await settle(2)
 	check(trade.offer_here().is_empty() and trade.room.is_empty(), "a position MMapper cannot name drops it as well")
 
-## Observing, a fight, an MMapper that does not trade: the role's verbs off, with the reason. A keeper who fights
-## the player: none.
 func refusals() -> void:
 	await enter("5", PONY)
 	var before: int = link.packages.size()
-	# Observing from the first click on: nothing is asked, the reason stands, Rent is there and off.
 	link.driving = false
 	await click_at(row_point(51))
 	var why: String = "Observing: another client drives this session, so nothing is asked from here."
-	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)"]) + marks_of(51),
+	check(card.up() and asked(before).is_empty() and why in card.text() and read(card.verbs) == PackedStringArray(["(Rent)", "(Examine)", "(Ask)", "(Say)", "(Group)"]) + marks_of(51),
 		"observing, a click on the innkeeper asks nothing; the card says why, dim, and has Rent, off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])
 	var reason: Label = null
 	for child: Node in card.column.get_children():

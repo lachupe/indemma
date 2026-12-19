@@ -150,6 +150,26 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 		WayLid.hang_leaf(view, leaf, turn, axis, hinge, Vector3.ONE, Transform3D(Basis(), centre - hinge), WayLid.DOOR_SWING)
 	return ground + FLAT.y * size - SLAB_SINK
 
+static func warm_drawn() -> Array[Dictionary]:
+	var opening: Vector2 = opening_of(Vector2.ONE, 1.0, true)
+	var face := MeshInstance3D.new()
+	face.mesh = face_of(func(_x: float, _z: float) -> float: return 0.0, opening, 1.0, true)
+	face.material_override = RockMass.shared_material(Color.WHITE)
+	var hole := BoxMesh.new()
+	hole.size = Vector3(opening.x, opening.y, RECESS)
+	var dark := MeshInstance3D.new()
+	dark.mesh = hole
+	dark.material_override = OpeningDark.volume(hole, Vector3.BACK)
+	var slab := BoxMesh.new()
+	slab.size = Vector3(opening.x / 2.0, opening.y, LEAF_THICK)
+	var leaf := MeshInstance3D.new()
+	leaf.mesh = slab
+	leaf.material_override = RockMass.shared_material(GRANITE)
+	var lines := MeshInstance3D.new()
+	lines.mesh = stroke_mesh(split_strokes(strokes())[0], 1.0)
+	lines.material_override = MaterialLibrary.shaded(LINE_SHADER)
+	return [{"piece": face}, {"piece": dark}, {"piece": leaf}, {"piece": lines}]
+
 static func scale_of(doorway: Vector2, door_scale: float, pictured: bool) -> float:
 	return door_scale if pictured else doorway.y / OPENING.y
 
