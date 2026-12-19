@@ -6,6 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "main"
+stage_note: "Laptop stabilization session, 2026-12-19"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T07:40:25Z"}
 ---
 
 # FIX.1097 — Ost-in-Edhil: five ways reach into the next room (13253, 13254, 13255, 13294 slopes; 99129 stairs)
