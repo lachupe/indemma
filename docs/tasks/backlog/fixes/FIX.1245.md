@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused stair/land/green-sheet smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1245-great-gates-green-sheet-1219@8a0d7eb5ef5d6a7ca5b1f1a3cc9d3ee7cf7a78f0"
+stage_note: "NEEDS BAKE (5, 7, 7c, 7s); quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T06:22:10Z"}
 ---
 
 # FIX.1245 — The green sheet next to the stair at The Great Gates (17903) is back
