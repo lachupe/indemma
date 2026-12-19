@@ -45,11 +45,14 @@ Step 1: the census script's output checked against MMapper's library. Step 2: a 
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Owner: UI fixes session.
-Commit: docs/feat419-messages-1130 (steps 1-2, data/docs) then feat/message-places-1130 (the code step, stacked on it)
-MMapper: https://github.com/lachupe/MMapper.git Indemma 1ffda9565178948e33dc3d7f966e36dbfa86cc7b
-Implemented: census (a) tools/messages_census.py; data/ui/effect_timings.json (the Khazdul cockpit table, copied by the user's decision); data/ui/message_places.json (places, classes with state and side, rows per class x phase x severity, every effect's class, `word` for FEAT.412); docs/current/game-messages.md; ADR 0184 (with the coordinator's countdown rule). Code: MessagePlaces, the one reader; CharAffects' side from it (affects.json lost `kind`); EffectNotices asks place_of() (alert beside the frame for critical moments, one line per effect in a fight, needs from CharNeeds.changed_need), its own critical list gone. MMapper (landed, the commit in the MMapper line): 47 community lines in g_affectLines, the census's unread lines down from 65 to 18 (all left on purpose, reasons in CombatLines.cpp and the census).
-Validation: tests/test_message_places.py; char_affects_smoke, hud_lower_right_smoke, effects_strip_smoke, effect_bubbles_smoke passed; MMapper TestCombatLines and TestFrontend passed (the coordinator: ctest 39/39).
-Next action: FEAT.412 (icons at the lower right, the `word` column, a countdown ring under ADR 0184's rule); then census (b) from captures; the after-effects (winded, haste recovery, faded senses and aura) need one line to give two events in MMapper.
-Blockers / unverified: live look by the user (a lost shield's alert, hunger notices); the source conflicts in game-messages.md wait for captures.
+Updated: 2026-12-19 CET
+Owner: unassigned (track; children carry the work).
+Commit: feat/419-484-comms-1219 @ 1e7c2ac113 (the census reads indemma-libs; game-messages.md's next steps)
+Implemented (2026-11-30, landed): census (a) tools/messages_census.py; data/ui/effect_timings.json; data/ui/message_places.json;
+docs/current/game-messages.md; ADR 0184; MessagePlaces, the one reader. 2026-12-19: the census pointed at the indemma-libs
+checkout (FEAT.441 moved CombatLines.cpp and rules.json there; the census had stopped running); run: 126 lines read,
+18 community lines unread on purpose. MMapper gaps filed: FEAT.677 (one line ends one effect and starts the next) and
+FEAT.678 (census (b): wound got, partial cure, potions, end of hunger and thirst, from captures only).
+Validation: tests/test_message_places.py; quick_gate on the branch above PASSED.
+Next action: FEAT.412 (icons at the lower right), FEAT.677, FEAT.678.
+Blockers / unverified: the user's live look at each kind (acceptance 3) waits for FEAT.412 and FEAT.678.

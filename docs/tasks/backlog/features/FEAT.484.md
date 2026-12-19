@@ -83,12 +83,24 @@ console_panel smoke with synthetic XML speech of each tag; quick_gate; the user'
 
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: build; check the live Comm.Channel.List for MUME's channel names first
-Blockers / unverified: MUME's live channel names beyond tells, questions, songs, tales
+Updated: 2026-12-19 CET
+Commit: feat/419-484-comms-1219 @ 1e7c2ac113
+Implemented: the Communications window (comms_drawer.gd, Wave 4, 2026-12-13) already had HH:MM before every line, one
+tab per channel and All, the speaker click, the emote switch and enemy colour. This branch adds: CommsFeed records whom
+the player's own tell or ask went to (GMCP `destination`, else the echoed `You tell X '...'`), so a speaker filter keeps
+the player's lines to them; the switches send `listen tales` and `listen songs` (MUME's own help, keep/mume-help/listen.txt
+and faq1.txt; no log or census line has `change listen`, which the code sent before).
+Validation: wave4_text_core_smoke (the narrowed conversation, GMCP and echo, addressee, the switch commands); quick_gate
+plain on the test machine 3 of 3 PASSED, handover_check ok.
+Next action: landing; the user's look.
+Blockers / unverified: the switch state and the beep sound wait for MUME's reply lines (FEAT.678, captures only); not
+seen live.
+
+## Open question: tabs or chips (2026-12-19)
+
+The ticket (2026-12-03) asked for on/off chips (several channels at once); Wave 4 built single-choice tabs with All, and
+FIX.1268 builds on the Group tab. The worker recommended keeping the tabs; the lead (Laptop stabilization) agreed to carry
+on and put the question to the user. If the user chooses chips, it is a follow-up slice.
 
 ## Finding: how emotes are marked (2026-12-05)
 
