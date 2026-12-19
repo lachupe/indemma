@@ -153,3 +153,5 @@ vertex-coloured face the landing's material, which darkened the rock a second ti
   anchor, north-east); it is likely the room's dressing for "a massive blue rock juts up". The words' blue tint is not read.
 - Overlap: agy-ca70's FIX.1252 changes the same rim lines (face material); told them on the board. Whichever lands second
   keeps rock_mass and passes it FIX.1252's material choice.
+- Hand-over: fix/1000-432-way-looks-1219 @ ddf5272e361990e4e373155ab263bb368a56198b; remote gate PASSED (4 of 4, no red
+  beyond main's), handover_check ok; PLEASE LAND sent 2026-12-19. No bake needed.
