@@ -10,6 +10,9 @@ verification: {"visual": "Down exit at On the Shore of a Lake (606) does not tea
 topic_plan: "self"
 fast_check: "Focused terrain/down-exit continuity rule test"
 deep_check: "quick_gate.sh + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 3 parallel stabilization batch (2026-12-19)"
 ---
 
 # FIX.1276 — Down exit tears terrain at On the Shore of a Lake (606)
