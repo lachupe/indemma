@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
+
+## 2026-12-19 — Lower-right effect notifications now recognize effects and heals cast on you, including the first spell before running stat, refreshes of previously unseen effects, and re-applied spells.
+
+## 2026-12-19 — Group members with numeric labels now show their real name and stats instead of appearing as 'someone' with empty stats.
+
+## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
+
 ## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
 
 ## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads (the forest's cover took a third of its former main-thread time).
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-15 — Check installed sounds, fallbacks and zone music and record the offline listening route with per-channel loudness.
 
 ## 2026-12-15 — Fine ground adds scanned soil, gravel and stone grain to nearby streets.
-
-## 2026-12-15 — Drag the main view with the left mouse button and use Reset view to return. Find room artwork under the minimap and room mode in the gear.
-
-## 2026-12-15 — Cache cleanup defers while a bake or landing package holds the bake lock, including during Python steps.
-
-## 2026-12-15 — The Journal names acceptance decisions, team waits stay out of Issues and resumed sessions clear old blockers.
-
-## 2026-12-15 — The board shows running and waiting jobs, slot availability and usage for four CLI profiles with separate worker and coordinator priorities.
