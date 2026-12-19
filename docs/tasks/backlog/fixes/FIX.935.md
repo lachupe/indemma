@@ -6,8 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "package"
+landed: "41cb230cd3 2026-12-19"
+stage: "shots"
 branch: "fix/935-squashed-house-1217@41cb230cd3"
+stage_note: "slice landed 2026-12-19 (41cb230cd3, bake1219-1300); root stays open"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
