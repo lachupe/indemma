@@ -218,11 +218,35 @@ READ_AGE = 60
 
 
 def fresh(root: Path = ROOT) -> None:
-    """A reader's sync: at most every READ_AGE seconds; offline or refused, the copy as it is, said once."""
+    """A reader's sync: at most every READ_AGE seconds; offline or refused, the copy as it is, said once. Every reader
+    also says each folder an interrupted sync left (leftovers())."""
     try:
         sync(root, max_age=READ_AGE)
     except RecordsError as error:
         print(f"records: reading the copy as it is ({error})", file=sys.stderr)
+    for folder in leftovers(root):
+        print(f"records: {leftover_words(folder)}", file=sys.stderr)
+
+
+def leftovers(root: Path = ROOT) -> list[Path]:
+    """The .records.kept/in-sync-* folders no sync is using: a sync makes and removes its folder while it holds the
+    lock, so a folder seen while the lock is free was left by a sync that was killed. While a sync holds the lock,
+    none is named."""
+    kept = Path(root) / KEPT
+    if not any(kept.glob("in-sync-*")):
+        return []
+    with open(Path(root) / LOCK, "w") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return []
+        return sorted(folder for folder in kept.glob("in-sync-*") if folder.is_dir())
+
+
+def leftover_words(folder: Path) -> str:
+    files = sum(1 for file in folder.rglob("*") if file.is_file())
+    return (f"an interrupted sync left {files} unpublished edit(s) in {folder}; compare them with the copy, publish "
+            "what is missing with tools/records.py commit, then remove the folder")
 
 
 def dirty(copy: Path) -> dict[str, str | None]:
@@ -655,6 +679,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "status":
             for path, digest in sorted(dirty(sync(root)).items()):
                 print(("deleted " if digest is None else "changed ") + path)
+            for folder in leftovers(root):
+                print(f"left {folder}: {leftover_words(folder)}")
         elif args.command == "commit":
             pushed = commit(root, args.paths, args.message)
             print(f"records: {pushed[:12]} pushed" if pushed else "records: nothing to publish")
