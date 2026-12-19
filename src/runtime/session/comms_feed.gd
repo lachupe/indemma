@@ -4,6 +4,7 @@ extends Node
 signal message_added(entry: Dictionary)
 signal unread_changed(total: int, by_channel: Dictionary)
 signal cleared
+signal shown_changed(channels: PackedStringArray)
 
 const CHANNELS: PackedStringArray = ["all", "tell", "group", "room", "narrate", "song", "yell", "pray", "watched"]
 const CHANNEL_LABELS: Dictionary = {
@@ -16,6 +17,12 @@ const CHANNEL_LABELS: Dictionary = {
 	"yell": "Yells",
 	"pray": "Prayers",
 	"watched": "Watched",
+}
+const SHOWN_CHANNELS: PackedStringArray = ["tell", "group", "room", "narrate", "song", "yell", "pray", "watched"]
+const SHOWN_PREF: String = "comms_channels"
+const CHANNEL_WORDS: Dictionary = {
+	"tells": "tell", "tales": "narrate", "narrates": "narrate", "songs": "song", "sing": "song",
+	"yells": "yell", "shout": "yell", "prayers": "pray", "prays": "pray", "say": "room", "watch": "watched",
 }
 const TAG_TO_CHANNEL: Dictionary = {
 	"tell": "tell",
@@ -39,6 +46,7 @@ var clock: Callable = default_clock.wall:
 		clock = value
 		feed.clock = value
 
+var shown: PackedStringArray = SHOWN_CHANNELS.duplicate()
 var drawer_open: bool = false
 var unread_by_channel: Dictionary = {}
 var last_watched_speaker: String = ""
@@ -114,7 +122,8 @@ func on_channel_text(payload: Dictionary) -> void:
 	if _is_recent_duplicate(channel, "you" if self_spoken else talker, dedup_body):
 		return
 	var plain: String = "%s (%s): %s" % [talker if not talker.is_empty() else "Someone", raw_chan, text]
-	_record_entry(channel, raw_chan, "" if channel == "group" and self_spoken else talker, plain, AnsiText.escape(plain), false, false, self_spoken)
+	var destination: String = TypedRead.text(payload, "destination").strip_edges() if self_spoken else ""
+	_record_entry(channel, raw_chan, "" if channel == "group" and self_spoken else talker, plain, AnsiText.escape(plain), false, false, self_spoken, destination)
 
 func on_watch_line(watch: String, entry: Dictionary) -> void:
 	var raw_text: String = str(entry.get("text", entry.get("plain", "")))
@@ -125,20 +134,92 @@ func on_watch_line(watch: String, entry: Dictionary) -> void:
 	var bbcode: String = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 	_record_entry("watched", "watch", speaker, plain, bbcode, false, false, false)
 
+static func channel_named(word: String) -> String:
+	var clean: String = word.strip_edges().to_lower()
+	clean = str(CHANNEL_WORDS.get(clean, clean))
+	return clean if clean in SHOWN_CHANNELS else ""
+
+func is_shown(channel: String) -> bool:
+	return channel in shown
+
+func all_shown() -> bool:
+	for channel: String in SHOWN_CHANNELS:
+		if not channel in shown:
+			return false
+	return true
+
+func set_shown(channels: PackedStringArray) -> void:
+	var next := PackedStringArray()
+	for channel: String in SHOWN_CHANNELS:
+		if channel in channels:
+			next.append(channel)
+	if next == shown:
+		return
+	shown = next
+	shown_changed.emit(shown.duplicate())
+
+func show_command(args: String) -> String:
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	if words.is_empty():
+		return "name a channel: all, only CHANNEL or one of " + ", ".join(SHOWN_CHANNELS)
+	if words[0] == "all" and words.size() == 1:
+		set_shown(SHOWN_CHANNELS)
+		return ""
+	var only: bool = words[0] == "only"
+	var channel: String = channel_named(words[1] if only and words.size() > 1 else words[0])
+	if channel.is_empty() or words.size() > (2 if only else 1):
+		return "no channel '%s': all, only CHANNEL or one of %s" % [args.strip_edges(), ", ".join(SHOWN_CHANNELS)]
+	if only:
+		set_shown(PackedStringArray([channel]))
+	elif channel in shown:
+		var next: PackedStringArray = shown.duplicate()
+		next.remove_at(next.find(channel))
+		set_shown(next)
+	else:
+		var next: PackedStringArray = shown.duplicate()
+		next.append(channel)
+		set_shown(next)
+	return ""
+
+func shown_settings() -> Dictionary:
+	return {SHOWN_PREF: Array(shown)}
+
+func restore_shown(kept: Dictionary) -> void:
+	var raw: Variant = kept.get(SHOWN_PREF, null)
+	if not raw is Array:
+		set_shown(SHOWN_CHANNELS)
+		return
+	var named := PackedStringArray()
+	for item: Variant in raw:
+		var channel: String = channel_named(str(item))
+		if not channel.is_empty():
+			named.append(channel)
+	set_shown(named)
+
+func messages_shown(include_emotes: bool = true, speaker_filter: String = "") -> Array[Dictionary]:
+	return _messages(func(channel: String) -> bool: return channel in shown, include_emotes, speaker_filter)
+
 func messages_for(channel: String, include_emotes: bool = true, speaker_filter: String = "") -> Array[Dictionary]:
+	return _messages(func(of: String) -> bool: return channel == "all" or of == channel, include_emotes, speaker_filter)
+
+func _messages(channel_ok: Callable, include_emotes: bool, speaker_filter: String) -> Array[Dictionary]:
 	var clean_filter: String = speaker_filter.strip_edges().to_lower()
 	return feed.filtered(func(item: Dictionary) -> bool:
 		if not include_emotes and bool(item.get("emote", false)):
 			return false
-		if channel != "all" and str(item.get("channel", "")) != channel:
+		if not bool(channel_ok.call(str(item.get("channel", "")))):
 			return false
-		if not clean_filter.is_empty() and str(item.get("speaker", "")).to_lower() != clean_filter:
+		if not clean_filter.is_empty() and str(item.get("speaker", "")).to_lower() != clean_filter \
+				and not (bool(item.get("self", false)) and str(item.get("to", "")).to_lower() == clean_filter):
 			return false
 		return true)
 
 func _record_entry(channel: String, tag_name: String, speaker: String, plain: String, bbcode: String,
-		enemy: bool, emote: bool, self_spoken: bool) -> void:
+		enemy: bool, emote: bool, self_spoken: bool, destination: String = "") -> void:
 	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
+	var to: String = ""
+	if self_spoken:
+		to = destination if not destination.is_empty() else addressee_of(plain)
 	var count_unread: bool = not drawer_open and not self_spoken
 	if not self_spoken and not speaker.is_empty():
 		if channel == "watched":
@@ -154,6 +235,7 @@ func _record_entry(channel: String, tag_name: String, speaker: String, plain: St
 		"enemy": enemy,
 		"emote": emote,
 		"self": self_spoken,
+		"to": to,
 		"received": stamp,
 		"hhmm": format_hhmm(stamp),
 	}, count_unread)
@@ -233,6 +315,22 @@ static func _first_word_cleaned(raw: String) -> String:
 	var parts: PackedStringArray = clean.split(" ", false)
 	return parts[0] if not parts.is_empty() else ""
 
+static func addressee_of(plain: String) -> String:
+	var trimmed: String = plain.strip_edges()
+	var lower: String = trimmed.to_lower()
+	for lead: String in ["you tell ", "you ask ", "you reply to "]:
+		if not lower.begins_with(lead):
+			continue
+		var rest: String = trimmed.substr(lead.length())
+		var quote: int = rest.find("'")
+		var name_part: String = rest.left(quote) if quote > 0 else rest
+		var parts: PackedStringArray = name_part.strip_edges().split(" ", false)
+		if parts.is_empty():
+			return ""
+		var named: String = parts[0].trim_suffix(",")
+		return "" if named.to_lower() in ["the", "your", "group"] else named
+	return ""
+
 static func _is_self_spoken(plain: String) -> bool:
 	var lower: String = plain.strip_edges().to_lower()
 	return lower.begins_with("you ")
@@ -242,6 +340,20 @@ static func format_hhmm(wall_seconds: float) -> String:
 		return "00:00"
 	var parts: Dictionary = Time.get_datetime_dict_from_unix_time(int(wall_seconds))
 	return "%02d:%02d" % [int(parts.get("hour", 0)), int(parts.get("minute", 0))]
+
+func reply_channel(speaker_filter: String) -> String:
+	if shown.size() == 1:
+		return shown[0]
+	var clean: String = speaker_filter.strip_edges().to_lower()
+	if clean.is_empty():
+		return "all"
+	var rows: Array[Dictionary] = messages_shown(true, speaker_filter)
+	for index: int in range(rows.size() - 1, -1, -1):
+		var row: Dictionary = rows[index]
+		if str(row.get("speaker", "")).to_lower() == clean:
+			var channel: String = str(row.get("channel", ""))
+			return channel if channel in ["tell", "watched"] else "all"
+	return "all"
 
 func reply_speaker(channel: String, selected: String) -> String:
 	if channel != "tell" and channel != "watched":

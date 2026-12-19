@@ -123,6 +123,14 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)
 	store.section(&"spiders", Settings.CHARACTER, func() -> Dictionary: return {SpiderComfort.PREF: SpiderComfort.ladybirds},
 		func(kept: Dictionary) -> void: explorer.profiles_controller.set_spiders_as_ladybirds(TypedRead.flag(kept, SpiderComfort.PREF, false)))
+	store.section(&"comms_channels", Settings.CHARACTER,
+		func() -> Dictionary:
+			var feed: CommsFeed = explorer.readers.comms_feed
+			return feed.shown_settings() if feed != null else {},
+		func(kept: Dictionary) -> void:
+			var feed: CommsFeed = explorer.readers.comms_feed
+			if feed != null:
+				feed.restore_shown(kept))
 	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,
 		explorer.profiles_controller.restore_view_prefs, PackedStringArray(["first_person"]))
 
