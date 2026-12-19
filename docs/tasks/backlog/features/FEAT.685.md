@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "External review pack, ingest, apply, propose and ticket_review external reviewer checks pass in unit tests"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_ext_review tests.test_verification_routes"
+deep_check: "tools/quick_gate.sh --landing covering tool, doc-path, skill and verification-route tests"
 ---
 
 # FEAT.685 — External review bundle and ingest tool for third-party reviewers
