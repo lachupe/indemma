@@ -45,6 +45,8 @@ only for the specific local evidence needed.
   no bake. A branch that misses a cut-off waits for the next window; no branch gets a bake of its own. Tell each worker
   which window takes its branch. The window's bake is run nearly by hand: a red is fixed at once and the same package
   continues from that step; nothing is thrown away or baked again from the start (the user, 2026-12-17).
+- **Landing kind** of a handed-over branch: `tools/landing_kind.py BRANCH...` (needs bake, full bake (maybe), docs
+  only, runtime code only; FEAT.666). The board shows bake branches apart, under *waiting for a bake*, with their window.
 - Records (tickets, ADRs, plans, decisions) never land: they are written on the records branch at once (ADR 0400).
   Text only (other docs; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
   tool branches ride with the batch. While a package is live nothing else takes the landing queue except text: never

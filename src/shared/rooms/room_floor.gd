@@ -65,7 +65,7 @@ func down_hole_anchor(patch: Dictionary) -> Dictionary:
 		return {}
 	var downs: Array[String] = ["down"]
 	var anchor: Dictionary = (RoomAnchors.resolve(catalogue, overlay, id, downs) as Dictionary).get("exit:down", {})
-	if anchor.is_empty() or anchor.has("ground_way") or WayShape.arrow_only(anchor):
+	if anchor.is_empty() or not WayShape.has_down_opening(anchor):
 		return {}
 	if ImportedPieces.way_head(str((patch.get("way_models", {}) as Dictionary).get("down", ""))) or space_head("down"):
 		return {}

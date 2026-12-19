@@ -28,6 +28,22 @@ fixed after the model.
 - OpenAI's safety filter sometimes refuses a harmless view (`moderation_blocked`): retry; if it repeats, put "A
   turnaround sheet view of a fully clothed adult ... 3D game character" in front of the prompt.
 
+## The method that works (2026-12-19, batches of 5 and 10)
+
+Two steps, because asking for open palms makes the model drop and shorten the arms at any pose angle:
+1. The front with the arms near level and the hands as they come, measured in a loop until the width is in the build's
+   band (`perfect.py`: the guide rescaled by the miss). Never write "the fingertips come close to the edges of the
+   picture": it forced over-long arms (a dwarf at 1.5).
+2. An edit that changes ONLY the hands to palms forward with five fanned fingers (`twostep.py`, `handedit.py`); the
+   width is measured again and stays in band. Then the views from that front.
+A cloak that spreads under the arms is fixed by a cloak-only edit (`cloakfix2.py`): the cloak hangs from the shoulders
+behind the back, open air under the arms. Trolls: the arms come out ape-long whatever the guide (1.3-1.6); open.
+
+## Checks of the model (after Tripo, before installing)
+
+Facing and feet, the skeleton test, then the game's clips (walk, cast, punch) in the animation lab beside the old body
+(skill indemma-tripo-bodies, step 9). The Tripo session reports per file; one model at a time is tested and installed.
+
 ## The prompt: every front carries these blocks, in this order
 
 1. **Pose** (A-pose, the user 2026-12-19: "go for A pose, with arms visible and open"): one full-body figure, front

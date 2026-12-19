@@ -732,6 +732,36 @@
 			"made": "2026-11-04",
 			"request": "FEAT.197",
 			"reason": "the Muddy Tributary 12181 (282,-167) runs out of the mapped rooms by its east side, no room across it: its water goes on about 10 cells east straight on the way it leaves (upstream) through the cells with no room; the ME-GIS map draws no line of its own for it (the nearest, the Glanduin, is the river it runs into, 6.3 cells off), so no fit point; the water with no room in it; it opens 12181's east side (water_verdict.open_river_end(): no bank wall, no face)"
+		},
+		{
+			"id": "RV.22",
+			"points": [
+				[
+					35.65,
+					-58.65
+				],
+				[
+					35.62,
+					-58.4
+				],
+				[
+					35.42,
+					-58.38
+				],
+				[
+					35.38,
+					-58.58
+				],
+				[
+					35.6,
+					-58.65
+				]
+			],
+			"width": 0.5,
+			"author": "the user, 2026-12-18 (MAPEDIT.1475: \"and where it the lace, btw?\")",
+			"made": "2026-12-18",
+			"request": "MAPEDIT.1475",
+			"reason": "MAPEDIT.1475 (the user, 2026-12-18, at On the Shore of a Lake 606: \"and where it the lace, btw?\"): the very small oval lake between On the Shore of a Lake 606 (36,-58, \"close to the northeastern shore of a very small lake\"), By a Lake 605 (36,-59, \"rounds the southeastern corner of a baby lake, ovally shaped and not much larger than a pool\"), Surrounded by Trees 604 (35,-59, \"North of east you see the muddy marsh envelop a tiny lake\"), Brooding Forest 110129 (35,-58), and overlooked from Passage through the Trees 614 (37,-57, \"an oval basin to the southwest\") has no surface water room on the map (17679 At the Bottom of a Lake is UNDERWATER and placed as an instance in MAPEDIT.1474); this oval loop in the free basin between the four rooms' plates starts at the lowest southeastern corner so the water bakes as one flat pool without touching any room stand or walked corridor. Undo: drop RV.22 from rivers_hand.json"
 		}
 	]
 }

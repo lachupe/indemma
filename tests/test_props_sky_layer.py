@@ -51,12 +51,12 @@ class SkyLayer(unittest.TestCase):
                 kind = pb.kind_of(item['prop'])
                 if roofed and kind in pb.UNDER_A_ROOF_NOT:
                     wrong.append((key, kind, 'under cover'))
-                if not roofed and kind == 'crystals' and item.get('size') == 'small':
-                    wrong.append((key, kind, 'open sky'))
+                if kind in pb.CAVE_ONLY and (not roofed or room.get('terrain') not in pb.CAVE_TERRAIN):
+                    wrong.append((key, kind, 'not a covered cave'))
                 if room.get('terrain') in UNDER_WATER_TERRAIN and (kind in on_land or kind == 'boat_afloat'):
                     wrong.append((key, kind, 'under water'))
-        if ('mume:9723817', 'crystals', 'open sky') in wrong:
-            self.skipTest('the world was baked before FIX.1118: %d props under the wrong sky or ground (NEEDS BAKE)' % len(wrong))
+        if ('mume:9723817', 'crystals', 'not a covered cave') in wrong or ('mume:13159344', 'crystals', 'not a covered cave') in wrong:
+            self.skipTest('the world was baked before FIX.1274: %d props under the wrong sky or ground (NEEDS BAKE)' % len(wrong))
         self.assertEqual(wrong, [], 'props under a sky or on ground they do not stand on (%d): %s' % (len(wrong), wrong[:12]))
 
 

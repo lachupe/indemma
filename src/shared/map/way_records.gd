@@ -175,15 +175,16 @@ const ARRIVE_STEP: float = 3.5
 const ARRIVE_MOST: float = 4.0
 const ARRIVE_CLEAR: float = 0.5
 const ARRIVE_RING: float = 0.5
+const DECK_MOUTH_IN: float = 0.8
+const DECK_ARRIVE_IN: float = 1.5
 
 static func kept_of(ends: Dictionary) -> Array[Rect2]:
 	var kept: Array[Rect2] = []
 	for direction: String in ends:
 		var place: Dictionary = ends[direction]
-		if not WayShape.drawn_room_end(place):
-			continue
-		kept.append(WayShape.stairwell_rect(direction, place).grow(ARRIVE_CLEAR))
-		if direction == "down":
+		if WayShape.drawn_room_end(place):
+			kept.append(WayShape.stairwell_rect(direction, place).grow(ARRIVE_CLEAR))
+		if direction == "down" and WayShape.has_down_opening(place):
 			kept.append(RoomSpots.hole_rect(place).grow(ARRIVE_CLEAR))
 	return kept
 
@@ -253,6 +254,19 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 		var arrive: Vector2 = arrive_spot(direction, place, kept if not kept.is_empty() else kept_of({direction: place}))
 		if arrive.is_finite():
 			row[ARRIVE_OFF] = [snappedf(arrive.x - here.x, 0.01), snappedf(-arrive.y - here.y, 0.01)]
+	elif direction == "down" and bool(place.get("beside_deck", false)):
+		var support: Dictionary = place.get("support", {})
+		var normal: Array = support.get("normal", [])
+		if str(support.get("kind", "")) == "deck" and normal.size() == 2 and (float(normal[0]) != 0.0 or float(normal[1]) != 0.0):
+			var nx: float = float(normal[0])
+			var ny: float = float(normal[1])
+			row["arrow_off"] = [snappedf(-nx * DECK_MOUTH_IN, 0.01), snappedf(-ny * DECK_MOUTH_IN, 0.01)]
+			row[ARRIVE_OFF] = [snappedf(-nx * DECK_ARRIVE_IN, 0.01), snappedf(-ny * DECK_ARRIVE_IN, 0.01)]
+	elif direction == "down" and WayShape.has_down_opening(place):
+		var here := Vector2(float(at[0]), float(at[1]))
+		row["opening_off"] = offsets(RoomSpots.hole_rect(place).grow(WayShape.opening_margin()), here)
+		var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
+		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 	return row
 
 static func stand_box(record: Dictionary, direction: String, dims: Vector2, scale: float) -> Rect2:
