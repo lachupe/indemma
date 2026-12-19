@@ -79,10 +79,7 @@ func set_selected(on: bool) -> void:
 		selection = MeshInstance3D.new()
 		var disc := ShapeLibrary.make_torus(0.52, 0.58, 24)
 		selection.mesh = disc
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color(0.98, 0.94, 0.72)
-		selection.material_override = material
+		selection.material_override = MaterialLibrary.standard(Color(0.98, 0.94, 0.72), 1.0, MaterialLibrary.UNSHADED)
 		selection.position.y = 0.05
 		view.add_child(selection)
 	if selection != null:

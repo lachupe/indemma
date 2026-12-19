@@ -417,9 +417,19 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 	modes["said"] = said
 	return modes
 
+static func warm_up_word(forced_word: String, setting: String = GraphicsSettings.live_warm_up()) -> String:
+	if not forced_word.is_empty():
+		return forced_word
+	if setting in ["on", "off"]:
+		return setting
+	return "default"
+
+static func skip_line(forced_word: String, setting: String = GraphicsSettings.live_warm_up()) -> String:
+	return "Shader warm-up: skipped (warm-up=%s)." % warm_up_word(forced_word, setting)
+
 ## The modes in force as words, for the log and the start record.
 func flags() -> String:
-	var words: PackedStringArray = ["warm-up=%s" % (forced if not forced.is_empty() else "default"),
+	var words: PackedStringArray = ["warm-up=%s" % warm_up_word(forced),
 		"hold=%s" % HOLD_NAMES.find_key(hold), "pass=%s" % PASS_NAMES.find_key(pass_mode)]
 	if free_early:
 		words.append("free-view=early")
@@ -912,6 +922,7 @@ func begin(force: bool = false) -> void:
 		if sentinel_key.is_empty():
 			_read_device()
 	if not force and not wanted():
+		print(skip_line(forced))
 		return
 	begun = true
 	if not modes_default():

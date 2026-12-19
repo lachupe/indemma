@@ -528,11 +528,7 @@ func padlock_for(node: Node3D, pickproof: bool) -> MeshInstance3D:
 	var middle: Vector3 = box.get_center() * scale
 	padlock.position = Vector3(extent.get_center().x - middle.x, extent.position.y + tall * PADLOCK_AT - middle.y,
 		extent.end.z + box.size.z * 0.5 * scale - middle.z)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = DARK_IRON if pickproof else LOCK_COLOUR
-	material.metallic = 0.6
-	material.roughness = 0.45
-	padlock.material_override = material
+	padlock.material_override = MaterialLibrary.standard(DARK_IRON if pickproof else LOCK_COLOUR, 0.45, 0, 0.6)
 	DrawReach.none(padlock)
 	padlock.set_meta("pickproof", pickproof)
 	return padlock
