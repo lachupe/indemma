@@ -1,7 +1,7 @@
 ---
 id: "FIX.1227"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_store tests.test_status_wake"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
-stage: "gate"
+landed: "9a97fb7cb22c 2026-12-19"
+proven: "e021c2df7818 2026-12-19 test_status_store.py,test_status_wake.py"
+proof_landing: "9a97fb7cb22c 2026-12-19"
+stage: "live"
 branch: "fix/1227-1219"
-assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T18:03:22Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1227"
 ---
 
 # FIX.1227 — Board store commits git conflict markers into event logs
