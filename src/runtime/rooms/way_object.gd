@@ -111,13 +111,36 @@ func door_keys() -> PackedStringArray:
 			keys.append(key)
 	return keys
 
-static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
-	if str(row_in.get("drawer", "")) != DRAWER:
-		return null
+static func model_space(row_in: Dictionary) -> String:
+	var drawer: String = str(row_in.get("drawer", ""))
+	if drawer.begins_with("model:gem:"):
+		return drawer.trim_prefix("model:gem:")
+	if drawer.begins_with("model:"):
+		return drawer.trim_prefix("model:")
+	return ""
+
+static func draws_face(row_in: Dictionary, f: String) -> bool:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if not faces.has(f):
+		return false
+	if str(row_in.get("drawer", "")) == DRAWER:
+		return true
+	var space: String = model_space(row_in)
+	if space.is_empty():
+		return false
+	var frame: String = str((faces[f] as Dictionary).get("frame", ""))
+	if frame != space:
+		return false
+	for other: String in faces:
+		if other != f and str((faces[other] as Dictionary).get("frame", "")) != frame:
+			return true
+	return false
+
+static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
+	if not draws_face(row_in, f):
 		return null
-	var why: String = refusal(row_in)
+	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
+	var why: String = refusal(row_in, f)
 	if not why.is_empty():
 		push_error("WayObject: way row %s %s: an unfinished bake (FIX.907, fact face.wall: bake/ways/way_records.py set_walls() never stamped it); nothing drawn"
 				% [str(row_in.get("key", "")), why])
@@ -129,17 +152,22 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	way.transform = window_transform(faces[f], tall)
 	return way
 
-## Why `row_in` cannot be drawn, "" where it can: every face carries the side stage's `wall` and `window.depth`, and a leaf its `hinge`, one
-## of the row's faces (fact face.wall). Nothing is guessed in their place.
-static func refusal(row_in: Dictionary) -> String:
+static func refusal(row_in: Dictionary, f: String = "") -> String:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
-	for f: String in faces:
-		var face_row: Dictionary = faces[f] if faces[f] is Dictionary else {}
+	var own: bool = str(row_in.get("drawer", "")) == DRAWER
+	for key: String in faces:
+		if not own and not f.is_empty() and key != f:
+			continue
+		if not own and f.is_empty() and not draws_face(row_in, key):
+			continue
+		var face_row: Dictionary = faces[key] if faces[key] is Dictionary else {}
 		if str(face_row.get("wall", "")).is_empty():
-			return "face %s has no wall" % f
+			return "face %s has no wall" % key
 		var window: Dictionary = face_row.get("window", {}) if face_row.get("window") is Dictionary else {}
 		if not window.has("depth"):
-			return "face %s's window has no depth" % f
+			return "face %s's window has no depth" % key
+	if not own:
+		return ""
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	if not str(leaf.get("kind", "none")) in ["none", ""] and not faces.has(hinge_of(row_in)):
 		return "its leaf has no seat (leaf.hinge %s)" % [leaf.get("hinge")]
@@ -241,8 +269,13 @@ static func hangs_leaf(row_in: Dictionary, f: String) -> bool:
 
 static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	var hinge: String = hinge_of(row_in)
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
+	if str(row_in.get("drawer", "")) != DRAWER:
+		for f: String in faces:
+			if draws_face(row_in, f):
+				out.append(f)
+		return out
+	var hinge: String = hinge_of(row_in)
 	if not faces.has(hinge):
 		return out
 	var drawn_in: String = str((faces[hinge] as Dictionary).get("frame", ""))
@@ -617,11 +650,13 @@ static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
 static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
 	for row_in: Variant in WayRecords.sides(catalogue).values():
-		if not row_in is Dictionary or str((row_in as Dictionary).get("drawer", "")) != DRAWER or not refusal(row_in).is_empty():
+		if not row_in is Dictionary:
 			continue
-		var faces_of: Dictionary = (row_in as Dictionary).get("faces", {}) if (row_in as Dictionary).get("faces") is Dictionary else {}
+		var row_dict: Dictionary = row_in as Dictionary
+		var faces_of: Dictionary = row_dict.get("faces", {}) if row_dict.get("faces") is Dictionary else {}
 		for f: String in faces_of:
-			out.append(prepare_face.bind(row_in, f))
+			if draws_face(row_dict, f) and refusal(row_dict, f).is_empty():
+				out.append(prepare_face.bind(row_dict, f))
 	return out
 
 static func prepare_face(row_in: Dictionary, f: String) -> void:
@@ -756,7 +791,7 @@ func leaf_node() -> Node3D:
 	var pivot: String = str(leaf.get("pivot", "left"))
 	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")
 	node.set_meta("pivot", side_pivot)
-	node.set_meta("hinge", hinge_of(row))
+	node.set_meta("hinge", hinge_of(row) if not hinge_of(row).is_empty() else face)
 	var board: Vector3 = board_of(row, face)
 	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
