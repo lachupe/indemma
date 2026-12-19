@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "A branch that a ticket record names with no Fixes or Root trailer for it fails the hand-over check, and land.sh and land_package.sh refuse it before any merge"}
+topic_plan: "self"
+fast_check: "tests/test_handover_check.py and tests/test_landing.py untrailed cases"
+deep_check: "land.sh --sha, a package merge of origin/BRANCH and a text-only landing on scratch repositories"
 ---
 
 # FIX.1189 — Hand-over and landing refuse a ticket branch without a Fixes or Root trailer
@@ -17,12 +20,14 @@ Outcome: tools/handover_check.py fails a branch that a ticket record names (bran
 Depends on: none
 Constraints: ADR 0398, FIX.791
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: landing.ticket_landed (which tickets a landing lands or claims), owner tools/land_stages.py:fixes; the new rule tools/land_stages.py:untrailed is read by tools/handover_check.py, tools/land.sh and tools/land_package.sh.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A branch named by an active ticket record (`branch:` set by `stage ID gate --branch=NAME[@SHA]`, stage gate, package or baking) whose commits carry no `Fixes:` or `Root:` trailer naming that ticket fails `tools/handover_check.sh`, naming the ticket.
+- `tools/land.sh` (plain, `--sha`, text only) refuses such a branch with exit 5 before the merge, and nothing reaches origin/main.
+- `tools/land_package.sh` drops such a branch before merging it (plain and `--resume`), named in the log; the other branches go on.
+- A branch whose record names it and whose commit carries `Fixes:` or `Root:` for the ticket lands as before; a ticket already landed (stage shots or later) or done is not asked again.
 
 ## Validation
 
