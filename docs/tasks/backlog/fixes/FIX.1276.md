@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused terrain/down-exit continuity rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 3 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1276-down-exit-terrain-tear-1219@8aef7e3ef02f8b717aa24f6956398f55326f0535"
+stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T01:22:52Z"}
 ---
 
 # FIX.1276 — Down exit tears terrain at On the Shore of a Lake (606)
