@@ -5746,6 +5746,47 @@
    "state": "settled"
   },
   {
+   "id": "group.leader",
+   "sees": "who leads the player's group: MMapper's word of whom the player follows (MMapper.Char.Followers leader, the player where it says you), else a member's own GMCP leader flag; 0 while nobody is known to lead, never guessed from the list's order for anything that decides what may be sent",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/group_state.gd:leader_id",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/session/group_state.gd",
+    "src/runtime/hud/minimap.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/follow_protect_smoke.gd",
+    "tests/group_manage_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FEAT.482",
+   "state": "open"
+  },
+  {
+   "id": "group.commands",
+   "sees": "the group's own commands a frame menu offers and what each sends: on a player member, for the leader or while nobody is known to lead, Remove from group (`group <word> remove`) and Make leader (`group <word> transfer`); on the player's own frame, with company, Leave group (`group me`) unless the player leads and Disband group (`group <own word>`, asked first) for the leader or while unknown; and the 'group' button beside a player who raised a hand or started following, `group <keyword>` on the click; one command a click, then a wait of five seconds or until the group's members or leader change; nothing sent without a click",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/group_state.gd:group_offers",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/group_asks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/group_manage_smoke.gd",
+    "tests/group_asks_smoke.gd"
+   ],
+   "drawn_check": "tests/group_manage_smoke.gd (the menu's labels and what each click sends)",
+   "ticket": "FEAT.482",
+   "state": "open"
+  },
+  {
    "id": "group.shown_as",
    "sees": "how each player of the group is shown: core (a card with a small avatar, the name and thin hp, mana and moves bars), small (the name and three thin lines hp, mana, moves), no place (counted on a +N chip), hidden, or waiting to be enabled (a chip); the core places and most shown cut to what fits, hand choices first in their stored order, then automatic members in the group's order; hidden or waiting means no card, no minimap mark and no group mark on the figure in the world; stored per profile by name",
    "stage": "game runtime",

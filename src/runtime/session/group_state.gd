@@ -227,6 +227,7 @@ func clear() -> void:
 	snapshots = 0
 	snapshot_at = -1.0
 	following.clear()
+	_asked.clear()
 	group_reset.emit()
 
 ## "Frodo: health hurt, now resting in The Prancing Pony", or "" when nothing worth a line changed.
@@ -701,6 +702,77 @@ func leader_id() -> int:
 		if members[id].get("leader") is bool and bool(members[id]["leader"]):
 			return id
 	return 0
+
+const REMOVE: String = "remove"
+const TRANSFER: String = "transfer"
+const LEAVE: String = "leave"
+const DISBAND: String = "disband"
+const ASK_SECONDS: float = 5.0
+const REMOVE_COMMAND: String = "group %s remove"
+const TRANSFER_COMMAND: String = "group %s transfer"
+const LEAVE_COMMAND: String = "group me"
+const DISBAND_COMMAND: String = "group %s"
+var _asked: Dictionary[String, Dictionary] = {}
+
+func has_players() -> bool:
+	for id: int in members:
+		if not is_you(members[id]) and not is_npc(members[id]):
+			return true
+	return false
+
+func you_lead() -> bool:
+	var leads: int = leader_id()
+	return leads != 0 and is_you(members.get(leads, {}))
+
+func may_lead() -> bool:
+	return leader_id() == 0 or you_lead()
+
+static func keyword_of(name: String) -> String:
+	var words: PackedStringArray = RoomChars.bare_name({"name": name}).split(" ", false)
+	return words[0].to_lower() if not words.is_empty() else ""
+
+func group_offers(id: int) -> Array[Dictionary]:
+	var offers: Array[Dictionary] = []
+	if not has_players() or not members.has(id):
+		return offers
+	var member: Dictionary = members[id]
+	if is_npc(member):
+		return offers
+	if is_you(member):
+		var own: String = keyword_of(str(member.get("name", "")))
+		if not you_lead():
+			offers.append(_offer(LEAVE, "Leave group", LEAVE_COMMAND, ""))
+		if may_lead() and not own.is_empty():
+			offers.append(_offer(DISBAND, "Disband group", DISBAND_COMMAND % own, ""))
+		return offers
+	var word: String = keyword_of(str(member.get("name", "")))
+	if word.is_empty() or not may_lead():
+		return offers
+	offers.append(_offer(REMOVE, "Remove from group", REMOVE_COMMAND % word, word))
+	offers.append(_offer(TRANSFER, "Make leader", TRANSFER_COMMAND % word, word))
+	return offers
+
+func _offer(kind: String, label: String, command: String, word: String) -> Dictionary:
+	return {"kind": kind, "label": label, "command": command, "name": word, "waiting": group_waiting(kind, word),
+		"by": "group", "confirm": kind == DISBAND}
+
+func _stands() -> Array:
+	var ids: Array = members.keys()
+	ids.sort()
+	return [ids, leader_id()]
+
+func group_asked(kind: String, word: String) -> void:
+	_asked[kind + ":" + word] = {"at": following.now(), "was": _stands()}
+
+func group_waiting(kind: String, word: String) -> bool:
+	var key: String = kind + ":" + word
+	var wait: Dictionary = _asked.get(key, {})
+	if wait.is_empty():
+		return false
+	if following.now() - float(wait["at"]) >= ASK_SECONDS or wait["was"] != _stands():
+		_asked.erase(key)
+		return false
+	return true
 
 ## The member of the group called `named`, a name with its group label already off ("*Gandalf the Grey*", "gandalf"), the
 ## player aside: its id, or 0. By the bare name, or by its first word where the line adds a title to it.
