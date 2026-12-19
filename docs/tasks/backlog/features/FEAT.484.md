@@ -105,11 +105,6 @@ handover_check ok.
 Next action: landing; the user's look.
 Blockers / unverified: not seen live; the switch state and the beep sound wait for MUME's reply lines (FEAT.678).
 
-## Question: tabs or chips (2026-12-19), answered
-
-The ticket (2026-12-03) asked for on/off chips; Wave 4 had built single-choice tabs. The user, 2026-12-19: "On/off chips".
-Built in slice 2.
-
 ## Finding: how emotes are marked (2026-12-05)
 
 Answer: MUME does mark them. In XML mode the `emote` command's output arrives in an `<emote>` element, and a social in a
