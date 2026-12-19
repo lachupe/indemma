@@ -629,7 +629,7 @@ def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float
 
 def _portcullis(b: Builder, line, key: str, c0: float, c1: float, head: float, skin: float, base: float, storey: int,
                 source: dict) -> None:
-    if line.kind != "exterior" or not b.detail:
+    if line.kind != "exterior":
         return
     src = dict(source, rule="iron portcullis grille in gate arch")
     y0, y1 = base + max(0.4, head - 1.1), base + head
@@ -691,8 +691,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
         box("interior", inner_part or seg.part, inner, t0, t1, -depth, -skin, 0.0, top)
         if variant == "beam":
             box("beam", seg.part, "exterior", t0, t1, 0.0, 0.2, top * 0.5 - 0.15, top * 0.5 + 0.15)
-        if b.detail:
-            _bay_framing(b, line, key, t0, t1, base, top, storey, source)
+        _bay_framing(b, line, key, t0, t1, base, top, storey, source)
         return
     o = part.opening
     mid = float(seg.start + seg.end) / 2
@@ -731,7 +730,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
     if blind:
         box("glass", "blind_glass", "frame", c0, c1, -skin, -skin + 0.1, sill, head)
         box("backing", b.kit.backing, "solid", t0, t1, -depth, -skin, 0.0, top)
-        if b.detail and line.kind == "exterior" and o.sill > 0:
+        if line.kind == "exterior" and o.sill > 0:
             _window_dressing(b, line, key, t0, t1, c0, c1, sill, head, skin, base, storey, source)
         return
     box("clear", seg.part, "clear", c0, c1, -depth, 0.0, sill, head)
@@ -757,8 +756,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
             box("approach", seg.part, "reserve", c0, c1, proj + 0.8, proj + 3.8, rise + 0.3, head, "reserve",
                 dict(source, rule="clear approach"))
     elif line.kind == "exterior":
-        if b.detail:
-            _window_dressing(b, line, key, t0, t1, c0, c1, sill, head, skin, base, storey, source)
+        _window_dressing(b, line, key, t0, t1, c0, c1, sill, head, skin, base, storey, source)
         box("shutter-swing-left", seg.part, "reserve", c0 - float(o.clear) / 2, c0, proj, proj + float(o.clear) / 2,
             sill, head, "reserve", dict(source, rule="shutter swing"))
         box("shutter-swing-right", seg.part, "reserve", c1, c1 + float(o.clear) / 2, proj, proj + float(o.clear) / 2,

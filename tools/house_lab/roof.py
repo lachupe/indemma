@@ -299,7 +299,7 @@ class RoofBuilder:
             self.plate(key, poly, plane, storey, source)
         for r in self.ranges:
             self.range_roof(r)
-        if self.b.detail and self.fixture.dormers > 0 and self.form == "gable":
+        if self.fixture.dormers > 0 and self.form == "gable":
             self.place_dormers()
         if self.chimney is not None:
             self.place_chimney()
@@ -423,7 +423,7 @@ class RoofBuilder:
                 self.b.add_hull(key, "gable", "cutaway", "roof", {"rule": "gable closes the end", "range": r.key},
                                 H.column(self.poly(band[0], band[1], float(r.v0), float(r.v1)), (r.top, 0.0, 0.0),
                                          list(planes.values())), storey=storey, group="lid", material=self.wall_material(r))
-                if (self.b.detail and self.b.m.trim is not None and r.kind == "gable" and self.end(r, idx) == "gable"
+                if (self.b.m.trim is not None and r.kind == "gable" and self.end(r, idx) == "gable"
                         and self.fixture.face.pattern in ("posts", "braces", "cross") and not self.flush("u", idx, u)):
                     self.frame_gable(r, idx, outer, inward, vr, hr, span, rise, storey)
                 x, z = self.frame.xz(u, float(r.v0) + span / 2)
@@ -447,7 +447,7 @@ class RoofBuilder:
                            {"rule": "flashing against the taller wall", "range": r.key}, u_in, r.top + rise / 2,
                            float(r.v0) + span / 2, (span, rise + 0.2, 0.1), 90.0, storey=storey,
                            apex=high_apex(r))
-        if self.b.detail and self.cover.key == "thatch" and r.kind == "gable":
+        if self.cover.key == "thatch" and r.kind == "gable":
             eaves = self.eaves(r)
             for side in (-1, 1):
                 if eaves[side] <= 0.1:
@@ -584,9 +584,8 @@ class RoofBuilder:
                    group="lid", parent=f["key"])
         self.b.add("roof/chimney/cap", "chimney_cap", "box", "cutaway", "roof", {"rule": "cap on the chimney"},
                    (x, high + 0.1, z), (CHIMNEY_CAP, 0.2, CHIMNEY_CAP), storey=storey, group="lid", parent="roof/chimney")
-        if self.b.detail:
-            self.b.add("roof/chimney/pot", "chimney_pot", "cylinder", "detail", "roof", {"rule": "clay pot on the chimney"},
-                       (x, high + 0.52, z), (0.45, 0.64, 0.45), storey=storey, group="lid", parent="roof/chimney")
+        self.b.add("roof/chimney/pot", "chimney_pot", "cylinder", "detail", "roof", {"rule": "clay pot on the chimney"},
+                   (x, high + 0.52, z), (0.45, 0.64, 0.45), storey=storey, group="lid", parent="roof/chimney")
 
     def frame_gable(self, r: Range, idx: int, outer: float, inward: int, vr: float, hr: float, span: float, rise: float,
                     storey: int) -> None:
