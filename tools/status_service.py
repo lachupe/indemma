@@ -62,6 +62,8 @@ def refresh(data: dict, snapshot, root=status_store.ROOT) -> dict:
         machine["service"] = dict(data)
         status_store.put_machine(machine, push=False)
         fetched = status_store.git(root, "fetch", "-q", "origin", timeout=60)
+        import records
+        records.sync(root)
         data["state"] = "online" if synced and fetched.returncode == 0 else "degraded"
         data["message"] = "" if data["state"] == "online" else "Repository synchronization is delayed; showing stored state."
         if synced:

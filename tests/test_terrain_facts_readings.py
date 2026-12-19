@@ -78,7 +78,7 @@ class MadeUp(unittest.TestCase):
     def setUp(self):
         self.mm, self.keys, self.readings = made_up()
         mask = {self.keys[i] for i in (1, 2, 3, 4, 5, 6)}
-        facts, self.info = tf.reading_facts(mask, self.mm, self.keys, self.readings, "rev", "tiny")
+        facts, self.info = tf.reading_facts(mask, self.mm, self.keys, self.readings, "tiny")
         self.by_id = {f["id"]: f for f in facts}
 
     def test_rise_from_both_rooms_once_the_better_basis(self):
@@ -135,7 +135,7 @@ class MadeUp(unittest.TestCase):
     def test_long_range_from_a_quote(self):
         mm, keys, readings = made_up()
         readings[4]["features"].append(["view", "north", "a hilltop", "stated", "you stand below the hilltop"])
-        facts, _ = tf.reading_facts({keys[4]}, mm, keys, readings, "rev", "tiny")
+        facts, _ = tf.reading_facts({keys[4]}, mm, keys, readings, "tiny")
         far = [f for f in facts if f.get("tier") == "long"]
         self.assertEqual([(f["a"], f["b"], f["held"]) for f in far], [("mume:4", "mume:3", True)])
         self.assertEqual(tf.release_long(far, "soft+long")[0].get("held"), None)
@@ -177,12 +177,12 @@ class NoChange(unittest.TestCase):
         bake = os.path.join(ROOT, "data/world/bake.json")
         hand = {"schema": 1, "facts": [], "veto": [], "height": {}}
         readings = {1: reading([("north", "++", "stated", "a steep climb north")], elevation=("peak", "stated", "x"))}
-        plain, _ = tf.generate(mm, k, match, [{"name": "tiny", "step": 2.0}], hand, bake, None, "a" * 40)
-        loaded, _ = tf.generate(mm, k, match, [{"name": "tiny", "step": 2.0}], hand, bake, None, "a" * 40,
+        plain, _ = tf.generate(mm, k, match, [{"name": "tiny", "step": 2.0}], hand, bake, None)
+        loaded, _ = tf.generate(mm, k, match, [{"name": "tiny", "step": 2.0}], hand, bake, None,
                                 readings=readings)
         self.assertEqual(json.dumps(plain, sort_keys=True), json.dumps(loaded, sort_keys=True))
         on, report = tf.generate(mm, k, match, [{"name": "tiny", "step": 2.0, "readings": "soft"}], hand, bake, None,
-                                 "a" * 40, readings=readings)
+                                 readings=readings)
         self.assertEqual(report["problems"], [])
         mine = [f for f in on["facts"] if f["source"] == "reading"]
         rise = "rr:%s>%s" % tuple(sorted((k[1], k[2])))
@@ -206,7 +206,7 @@ class Everywhere(unittest.TestCase):
     def setUp(self):
         mm, keys, readings = made_up()
         readings[4]["features"].append(["view", "north", "a hilltop", "stated", "you stand below the hilltop"])
-        facts, _info = tf.reading_facts(set(keys.values()), mm, keys, readings, "", tf.EVERYWHERE)
+        facts, _info = tf.reading_facts(set(keys.values()), mm, keys, readings, tf.EVERYWHERE)
         self.data = {"facts": facts}
 
     def test_no_context_or_long_fact_unheld(self):

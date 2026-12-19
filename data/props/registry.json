@@ -67,10 +67,8 @@
    "to": "archway"
   },
   "arch_ring": {
-   "decision": "draw",
-   "kind": "arch_ring",
-   "builder": "props",
-   "words_fill": false
+   "decision": "alias",
+   "to": "archway"
   },
   "archer": {
    "decision": "crowd",

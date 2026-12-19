@@ -284,7 +284,7 @@ static func street_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	match MaterialRule.street_floor(catalogue.field(id, "terrain", ""), area, own, PlacePeople.read_culture(catalogue, id)):
 		"earth":
 			return GroundKinds.BARE_EARTH
-		"sand":
+		"sand", "gravel":
 			return GroundKinds.BARE_SAND
 	return GroundKinds.PAVING
 

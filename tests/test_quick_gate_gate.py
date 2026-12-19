@@ -4,12 +4,15 @@
 """
 # preflight: change-only
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 from tests.quick_gate_support import REAL, TIERS, Scratch
+from tests.status_support import board_writes, parent_board
 
 
 class Gate(Scratch):
@@ -61,6 +64,29 @@ class Gate(Scratch):
         refused = self.run_in("python3", "tools/gate_results.py", "accept")
         self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
         self.assertIn("not a full gate", refused.stdout)
+
+    def test_a_gate_waits_for_its_token_and_a_package_member_takes_none(self):
+        tokens = self.tmp / "tokens"
+        tokens.mkdir()
+        ahead = subprocess.Popen(["sleep", "60"])
+        self.addCleanup(ahead.wait)
+        self.addCleanup(ahead.kill)
+        born = Path(f"/proc/{ahead.pid}/stat").read_text().rsplit(") ", 1)[1].split()[19]
+        (tokens / f"{1:016d}{ahead.pid:08d}").write_text(f"{ahead.pid} {born}\n")
+        wait = dict(GATE_TOKEN_DIR=str(tokens), GATE_TOKENS="1", GATE_TOKEN_WAIT="1", GATE_TOKEN_POLL="0.05")
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke", **wait)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("NO GATE TOKEN", done.stdout)
+        self.assertEqual(self.engine_ran(), [])
+        self.assertEqual(len(list(tokens.iterdir())), 1)
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke", GODOT_SLOT_PACKAGE="1", **wait)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke"])
+        ahead.kill()
+        ahead.wait()
+        done = self.run_in("tools/quick_gate.sh", "alpha_smoke", **wait)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(list(tokens.iterdir()), [], "the stale token is removed and the gate's own given back")
 
     def test_full_gate_can_add_tests_for_landing(self):
         (self.repo / "tests/beta_smoke.gd").write_text("changed\n")
@@ -440,6 +466,21 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: the Python picker", said)
+
+
+class AParentBoard(unittest.TestCase):
+    """FIX.1170: a direct unittest run from a session whose board and identity are set (the coordinator's) left 37 gate
+    events and two false MAIN IS RED messages on that board."""
+
+    def test_a_direct_run_with_a_simulated_main_failure_leaves_the_callers_board_alone(self):
+        tmp = Path(tempfile.mkdtemp(prefix="parent-board-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        env, board = parent_board(tmp)
+        test = "tests.test_quick_gate_gate.Gate.test_record_main_keeps_main_s_map_tier_per_sha_and_a_branch_is_compared_with_it"
+        done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=REAL, env=env, capture_output=True, text=True,
+                              timeout=300)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(board_writes(board), [])
 
 
 if __name__ == "__main__":

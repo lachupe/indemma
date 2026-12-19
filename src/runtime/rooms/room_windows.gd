@@ -123,12 +123,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		_add_window_trim(trim_xforms, Basis(Vector3.UP, TypedRead.num(p, "yaw")), p["at"], p["normal"], p["tangent"], 1.0, 1.0, true)
 	if placements.is_empty():
 		return
-	var frame_mesh: BoxMesh = ShapeLibrary.make_box(Vector3(WINDOW_WIDTH + 0.14, WINDOW_HEIGHT + 0.14, FRAME_DEPTH))
+	var frame_mesh: BoxMesh = MaterialLibrary.shapes().box(Vector3(WINDOW_WIDTH + 0.14, WINDOW_HEIGHT + 0.14, FRAME_DEPTH))
 	var frame_batch := MultiMesh.new()
 	frame_batch.transform_format = MultiMesh.TRANSFORM_3D
 	frame_batch.mesh = frame_mesh
 	frame_batch.instance_count = placements.size()
-	var pane_mesh: QuadMesh = ShapeLibrary.make_quad(Vector2(WINDOW_WIDTH, WINDOW_HEIGHT))
+	var pane_mesh: QuadMesh = MaterialLibrary.shapes().quad(Vector2(WINDOW_WIDTH, WINDOW_HEIGHT))
 	var pane_batch := MultiMesh.new()
 	pane_batch.transform_format = MultiMesh.TRANSFORM_3D
 	pane_batch.use_custom_data = true
@@ -160,7 +160,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	room.add_child(panes)
 	if not trim_xforms.is_empty():
 		var trim_mat: ShaderMaterial = Palette.shade(MaterialLibrary.standard(Color(0.23, 0.17, 0.12), 0.82), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
-		add_batch(room, "RoomWindowShutters", ShapeLibrary.make_box(Vector3.ONE), trim_xforms, trim_mat)
+		add_batch(room, "RoomWindowShutters", MaterialLibrary.shapes().box(Vector3.ONE), trim_xforms, trim_mat)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var panes := MeshInstance3D.new()
+	panes.mesh = ShapeLibrary.make_quad(Vector2(WINDOW_WIDTH, WINDOW_HEIGHT))
+	panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+	return [{"piece": panes}]
 
 static func _add_window_trim(out: Array[Transform3D], basis: Basis, at: Vector3, normal: Vector3,
 		tangent: Vector3, sx: float, sy: float, shutters: bool) -> void:

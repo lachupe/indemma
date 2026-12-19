@@ -25,7 +25,9 @@ var PATH: String = test_path("audio-command-smoke.cfg")
 
 const SOUNDS: Dictionary = {
 	"bed.field": {"what": "open grass", "status": "chosen", "files": ["beds/field_day.ogg"], "bus": "ambience"},
-	"bed.marsh": {"what": "reeds", "status": "chosen", "files": ["beds/marsh.ogg"], "bus": "ambience"},
+	"bed.marsh": {"what": "reeds", "status": "chosen", "files": ["beds/marsh.ogg"], "bus": "ambience",
+		"stingers": [{"sound": "pt.crow", "every_s": 60.0, "gap_s": 20.0, "near": 5.0, "far": 20.0, "span_s": 0.0}]},
+	"pt.crow": {"what": "a crow calling", "status": "chosen", "files": ["points/crow_1.ogg"], "bus": "ambience"},
 	"bed.hills": {"what": "wind", "status": "chosen", "files": ["beds/hills.ogg"], "bus": "ambience"},
 	"bed.cave": {"what": "drips", "status": "chosen", "files": ["beds/cave.ogg"], "bus": "ambience"},
 	"weather.rain": {"what": "rain", "status": "chosen", "files": ["beds/rain.ogg"], "bus": "world"},
@@ -256,8 +258,10 @@ func check_settings() -> void:
 	root.add_child(strip)
 	root.add_child(page)
 	strip.bind(engine.settings)
-	page.bind(engine.settings)
+	page.bind(engine.settings, engine.commands.sounds)
 	await settle()
+	check(page.stingers.size() == 1 and page.stingers.has("pt.crow"),
+		"the page builds its stinger switches from the bound catalogue")
 	audio.run("{volume} {music} {60}")
 	check(is_equal_approx(engine.settings.level(SoundSettings.MUSIC), 0.6) and is_equal_approx(page.sliders[SoundSettings.MUSIC].value, 0.6),
 		"volume music 60 is the page's music slider at once")
@@ -280,6 +284,17 @@ func check_settings() -> void:
 	audio.run("{unmute} {effects}")
 	audio.run("{unmute} {notify}")
 	check(engine.settings.on(SoundSettings.EFFECTS_ON) and engine.settings.on(SoundSettings.NOTIFY_ON), "unmute effects and notify turn them on again")
+	audio.run("{mute} {pt.crow}")
+	check(engine.settings.list(SoundSettings.STINGERS_OFF).has("pt.crow") and not page.stingers["pt.crow"].button_pressed,
+		"mute a stinger's sound switches that one off and shows on the page")
+	audio.run("{mute} {occasional}")
+	check(not engine.settings.on(SoundSettings.STINGERS_ON) and not page.ticks[SoundSettings.STINGERS_ON].button_pressed,
+		"mute occasional switches the occasional sounds off")
+	audio.run("{unmute} {occasional}")
+	audio.run("{unmute} {pt.crow}")
+	check(engine.settings.on(SoundSettings.STINGERS_ON) and engine.settings.list(SoundSettings.STINGERS_OFF).is_empty(),
+		"unmute turns them on again")
+	check(audio.run("{mute} {bed.field}").bad, "a sound no bed stings with has no switch of its own")
 	check(audio.run("{volume} {thunder} {50}").bad and audio.run("{volume} {music} {150}").bad and audio.run("{mute} {thunder}").bad,
 		"an unknown bus or a volume past 100 is refused")
 	strip.queue_free()

@@ -3,9 +3,9 @@
 "four road looks meet at one crossing"). Reads the map and the overlay layers only (no bake, no Godot): seconds.
 
 A street's look is what its floor is drawn in, as MaterialRule.street_floor() resolves it for a room of terrain CITY:
-the room's hand `streets`, else its words' `materials.floor` (readings_materials.json: earth, sand, cobbles, broken; a
+the room's hand `streets`, else its words' `materials.floor` (readings_materials.json: earth, sand, gravel, cobbles, broken; a
 floor of other stone is the paving, "flags"), else its area's `streets`, else earth for a timber culture, else flags.
-The road ribbon follows it (MaterialRule.STREET_ROADS: earth a dirt road, sand gravel, else the paved road).
+The road ribbon follows it (MaterialRule.STREET_ROADS: earth a dirt road, sand and gravel a gravel road, else the paved road).
 
 A road is the rooms of terrain CITY joined by exits that bear one name (all of "Old East Road" in Bree). Counted:
 

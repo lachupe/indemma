@@ -65,6 +65,10 @@ func check_vocabulary() -> void:
 	check(not vocab.is_empty(), "the vocabulary file is read")
 	var packages: Dictionary[String, bool] = names_of(vocab.get("packages", []))
 	var modules: Dictionary[String, bool] = names_of(vocab.get("modules", []))
+	for pkg: String in packages:
+		var dot: int = pkg.rfind(".")
+		if dot > 0:
+			modules[pkg.left(dot)] = true
 	var kinds: Dictionary[String, bool] = names_of((vocab.get("enums", {}) as Dictionary).get("CombatKindEnum", []), "wire")
 	var tags: Dictionary[String, bool] = names_of(vocab.get("xml_tags", []), "wire")
 	var room_kinds: Dictionary[String, bool] = names_of((vocab.get("enums", {}) as Dictionary).get("RoomEventKindEnum", []), "wire")
@@ -163,15 +167,12 @@ func check_room_id_of() -> void:
 		check(got == str(case[1]) and got == reference(fields),
 			"room_id_of(%s) is \"%s\" (\"%s\" expected, the old parse \"%s\")" % [str(fields), got, case[1], reference(fields)])
 
-## The subscriptions, as MumeLink wrote them out before package 1.5, in its order; and "MMapper.Input 1" after them
-## since 2026-10-02, for the answer to a quiet command (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"); "MMapper.Log 1" since 2026-10-10, for the
-## prioritised Log (the spec's section 37).
 func check_modules() -> void:
 	var before: PackedStringArray = ["Char 1", "Comm.Channel 1", "Event 1", "Group 1", "Room 1", "Room.Chars 1",
 		"Room.Known 1", "MMapper.Map 1", "MMapper.Session 1", "MMapper.Terminal 1", "MMapper.Time 1",
 		"MMapper.Weather 1", "MMapper.Combat 1", "MMapper.Room 1", "MMapper.Char 1", "MMapper.Xml 1",
 		"MMapper.Shop 1", "MMapper.Guild 1", "MMapper.Inn 1", "MMapper.Trade 1", "MMapper.View 1",
-		"MMapper.Account 1", "MMapper.Input 1", "MMapper.Log 1"]
+		"MMapper.Account 1", "MMapper.Input 1", "MMapper.Log 1", "MMapper.Comm 1"]
 	check(MumeLink.MODULES == before, "MumeLink subscribes to the same %d modules in the same order" % before.size())
 
 ## A package name that arrives as a String still reaches its signal through the constants.

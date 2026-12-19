@@ -5,6 +5,9 @@ framed as any way (side_compose.open_framed()).
 
     python3 -m unittest tests.test_side_portals
 """
+import json
+import os
+import tempfile
 import unittest
 
 import numpy as np
@@ -369,8 +372,8 @@ class ApartInOneFrame(unittest.TestCase):
 
     def test_a_long_way_to_a_room_off_the_land_is_split_alike_by_the_plan_and_the_pieces(self):
         """The release bake's T7 "no record" (95761:north|, 115166:south|...): a ruined hall's way north to the river room drawn a storey under it,
-        in its own cell. The plan's world (side_compose.land_world()) has no such room; the pieces' world has every room. Both name it in `off`
-        (side_portals.land_off()) and split alike: a way from the land to a world room off storey 0 is two faces (world_storeys_apart()), the
+        in its own cell. The plan's world (side_compose.land_world()) has no such room; the pieces' world has every room. The plan names it in `off`,
+        sides.json records it and side_pieces.plan_of() reads it back, so both split alike: a way from the land to a world room off storey 0 is two faces (world_storeys_apart()), the
         land pass laying one, side_frames.world_storeys() the other."""
         e = {"a": "hall", "b": "river", "dir_a": "north", "dir_b": "south", "kind": "opening", "key": "hall:north|river:south", "exit_a": True,
              "kit_a": tk.stone("building", "dwarven"), "closure_a": {"kind": "stone"}, "closure_b": {"kind": "none", "opening": True}}
@@ -382,8 +385,22 @@ class ApartInOneFrame(unittest.TestCase):
         self.assertEqual(planned, {portals.face_key("hall", "north"), portals.face_key("river", "south")})
         self.assertIn(portals.face_key("hall", "north"), {x["key"] for x in portals.split(every, table)})     # a long way: the faces meet on no line
         self.assertEqual({x["key"] for x in portals.split(every, table, off={"river"})}, planned)
-        self.assertEqual(portals.land_off({"hall": {"floor": 10.0}, "river": {"floor": 4.0, "storey": -1}}) - {"river"}, set())
-        self.assertIn("river", portals.land_off({"river": {"floor": 4.0, "storey": -1}}))
+        with tempfile.TemporaryDirectory() as tmp:
+            sc.write_sides({"counts": {}, "runs": {}, "sides": {}}, os.path.join(tmp, "sides.json"), {"river"})
+            off = set(sp.plan_of(tmp)["off"])
+        self.assertEqual({x["key"] for x in portals.split(every, table, off=off)}, planned)
+
+    def test_the_pieces_split_by_the_off_their_plan_recorded_and_refuse_a_plan_without_one(self):
+        """FIX.957: off_land() gained the rooms drawn half a storey off their floor; a plan split by the old `off` and pieces split by the new
+        one keyed the river's ways apart (bake1218all's T7 "no record" on 5992:east, 5993:west...). The pieces take the plan's `off`, never their own."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "sides.json")
+            sc.write_sides({"counts": {}, "runs": {}, "sides": {}}, path, {"b", "a"})
+            self.assertEqual(sp.plan_of(tmp)["off"], ["a", "b"])
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"schema": sc.SCHEMA - 1, "sides": {}}, handle)
+            with self.assertRaisesRegex(ValueError, "bake the side plan again"):
+                sp.plan_of(tmp)
 
     def test_a_side_two_split_ways_come_in_through_has_one_face_laid(self):
         # FIX.417: rooms of the floor above both come in through h0r1's east side (one way back only): one face there, its wall and doorway

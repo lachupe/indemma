@@ -1,13 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A reading's amount stands as many pieces (FEAT.126 amounts, FEAT.306 step 2b; src/runtime/rooms/prop_amounts.gd on the one
-# amount scale, PiecePlacer.of_words() / pieces(), data/render/piece_kinds.json `amounts`): "the floor is littered with bones" is
-# loads of bones, not one and not a few; "two troughs" is exactly two. The counts for each amount and a kind's cap (`scatter_max`),
-# and synthetic rooms of the props layer: bones littered, bones many, bones with no amount, troughs counted.
-#
-#   ./run.sh --headless --script tests/prop_amounts_smoke.gd
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -17,7 +10,6 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) ->
 	map.index_room({"room_id": id, "server_id": str(1000 + int(id)), "name": "Room " + id,
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
-## How many of `kind` room `id` stands, built alone, and the room's unplaced names: [count, unplaced].
 func stood(map: MapCatalogue, overlay: MapOverlay, id: String, kind: String) -> Array:
 	var view := MapRoomView.new()
 	root.add_child(view)
@@ -33,6 +25,75 @@ func stood(map: MapCatalogue, overlay: MapOverlay, id: String, kind: String) -> 
 	view.free()
 	return [count, unplaced]
 
+func pocket_field(half_open: float) -> CaveRoomField:
+	var field := CaveRoomField.new()
+	field.columns = 21
+	field.rows = 21
+	field.west = -10.0
+	field.north = -10.0
+	field.depths.resize(field.columns * field.rows)
+	field.floors.resize(field.columns * field.rows * 2)
+	for j: int in range(field.rows):
+		for i: int in range(field.columns):
+			var x: float = field.west + float(i) * CaveRoomField.STEP
+			var z: float = field.north + float(j) * CaveRoomField.STEP
+			var d: float = clampf(half_open - maxf(absf(x), absf(z)), -4.0, 7.0)
+			field.depths.encode_s8(j * field.columns + i, clampi(roundi(d * CaveRoomField.DEPTH_STEPS), -127, 127))
+			field.floors.encode_s16((j * field.columns + i) * 2, 0)
+	return field
+
+func check_cave_pocket_and_fates() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "10", Vector3i(0, 0, 0), "FIELD")
+	var overlay := MapOverlay.new()
+	var bones: Dictionary = {"prop": "bones", "origin": "reading", "builder": "props", "amount": "littered", "evidence": "reading: bones \"countless bones\""}
+	var corpses: Dictionary = {"prop": "corpse:body", "origin": "reading", "builder": "props", "n": 4, "evidence": "reading: corpse \"littered with corpses\""}
+	for held: Dictionary in [overlay.data, overlay.base]:
+		held["rooms"]["10"] = {"baked_props": [bones, corpses]}
+	overlay.forget_resolved()
+	map.layout = LayoutPipeline.relayout(map, overlay).layout
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "10")
+	if view.has_node("Props"):
+		var old: Node = view.get_node("Props")
+		view.remove_child(old)
+		old.free()
+	var field: CaveRoomField = pocket_field(5.5)
+	CaveRoomField.attach(view, field)
+	view.play_zone = {
+		"scale": 1.0,
+		"zone": [[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]],
+		"stand": [0.0, 0.0],
+		"dressing": PlayZone.SCALED,
+		"source": "cave",
+		"row": "cave_shell",
+	}
+	view.remove_meta(RoomArea.META)
+	view.remove_meta(RoomArea.LAID_META)
+	MapProps.build(view, map, overlay)
+	var placed_bones: int = 0
+	var placed_corpses: int = 0
+	var all_inside: bool = true
+	var group: Node = view.get_node_or_null("Props")
+	if group != null:
+		for child: Node in group.get_children():
+			var node := child as Node3D
+			var kind: String = str(node.get_meta("kind", ""))
+			var foot: float = float(node.get_meta("footprint", 0.5))
+			if CaveRoomField.in_rock(view, node.position, foot):
+				all_inside = false
+			if kind == "bones":
+				placed_bones += 1
+			elif kind == "corpse":
+				placed_corpses += 1
+	var asked_map: Dictionary = view.get_meta(PropFates.ASKED, {})
+	check(placed_bones >= 12 and all_inside, "Cave shell pocket scatters littered bones on the cave floor: %d (inside=%s)" % [placed_bones, all_inside])
+	check(placed_corpses == 4, "Cave shell pocket places all 4 counted corpses on the cave floor: %d" % placed_corpses)
+	check(int(asked_map.get("baked:bones#0", 0)) >= 20 and int(asked_map.get("baked:corpse:body#0", 0)) == 4,
+		"MapProps records expanded asked counts per item: %s" % JSON.stringify(asked_map))
+	view.free()
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var counted := func(n: int) -> Dictionary: return PiecePlacer.amount(PiecePlacer.COUNTED, n)
@@ -40,8 +101,6 @@ func run() -> void:
 	var many: Dictionary = PiecePlacer.amount(PiecePlacer.MANY)
 	var littered: Dictionary = PiecePlacer.amount(PiecePlacer.LITTERED)
 	var most: float = float(PiecePlacer.layer("amounts").get("scale_most", 3.0))
-	# Counted is exactly n whatever the kind's cap (none: 1) and the room; few 2 to 4; many within its row and the cap; littered
-	# above any many and not capped by scatter_max; a kind that does not scatter is one piece unless counted.
 	var ok: bool = true
 	for seed: int in range(40):
 		for n: int in [1, 2, 3, 7, 12, 20]:
@@ -56,8 +115,6 @@ func run() -> void:
 		for cells: float in [1.0, 2.0, 3.0, 6.0]:
 			ok = ok and PiecePlacer.pieces(littered, 12, cells, seed) > PiecePlacer.pieces(many, 99, cells, seed)
 	check(ok, "Counted is exactly n, few 2-4, many within its row and the cap, littered above many and not capped")
-	# A large room (a cavern over many cells) stands more than a small one, its cap raised with its floor but never past
-	# scale_most times a cell's; a room of a cell or less stands as a cell, and a few stays a few.
 	var grows: bool = true
 	for seed: int in range(40):
 		var small: int = PiecePlacer.pieces(many, 8, 1.0, seed)
@@ -67,14 +124,12 @@ func run() -> void:
 		grows = grows and PiecePlacer.pieces(many, 8, 0.5, seed) == small and PiecePlacer.pieces(few, 8, 6.0, seed) <= 4
 		grows = grows and PiecePlacer.pieces(littered, 8, 6.0, seed) > PiecePlacer.pieces(littered, 8, 1.0, seed)
 	check(grows, "A big room's many stands more than a small room's, at most %.0f times a cell's cap" % most)
-	# The layer's words on the scale: a stated number is counted whatever the word; no word is one counted.
 	check(PiecePlacer.of_words("many", 12)["class"] == PiecePlacer.COUNTED and PiecePlacer.of_words("many", 12)["n"] == 12
 		and PiecePlacer.of_words("", 0)["class"] == PiecePlacer.COUNTED and not PiecePlacer.of_words("", 0)["stated"]
 		and PiecePlacer.of_words("one", 1)["stated"] and PiecePlacer.of_words("littered", 0)["class"] == PiecePlacer.LITTERED
 		and PiecePlacer.of_words("few", 1)["class"] == PiecePlacer.FEW, "The layer's words map onto the one scale")
 	check(int(PropNames.kinds()["bones"].get("scatter_max", 1)) >= int(PiecePlacer.amount_row(PiecePlacer.MANY)["least"]), "Bones may be many")
 	check(int(PropNames.kinds()["statue"].get("scatter_max", 1)) <= 3, "A statue caps at a small count")
-	# Copies: after their item, each its own id and place key; none for a hand's placed item.
 	var item: Dictionary = {"id": "baked:bones#0", "prop": "bones", "origin": "reading", "amount": "many"}
 	var expanded: Array[Dictionary] = PropAmounts.expand([item] as Array[Dictionary], "mume:1", 1.0)
 	var ids: Dictionary = {}
@@ -93,7 +148,6 @@ func run() -> void:
 		var told: Array[Dictionary] = PropAmounts.expand([{"id": "c#0", "prop": pair[0], "origin": "reading", "n": pair[1], "amount": "many"}] as Array[Dictionary], "mume:1", 1.0)
 		check(told.size() == int(pair[1]) and told[-1].has("counted") and not PropAmounts.spare(told[-1]),
 			"%d %s the bake counted stand exactly %d, never capped, none spare: %d" % [pair[1], pair[0], pair[1], told.size()])
-	# Rooms of the props layer, outdoors and apart: bones littered, many and with no amount; three troughs counted.
 	var map := MapCatalogue.new()
 	for n: int in range(4):
 		add_room(map, str(n + 1), Vector3i(n * 4, 0, 0), "FIELD")
@@ -123,4 +177,5 @@ func run() -> void:
 	check(one == 1, "A room with bones and no amount stands one: %d" % one)
 	check(troughs[0] == 3 and boulders[0] == 7 and troughs[1].is_empty(),
 		"Three troughs and seven boulders the words count stand exactly so, none unplaced: %d, %d" % [troughs[0], boulders[0]])
+	check_cave_pocket_and_fates()
 	end_test(1 if failed else 0)

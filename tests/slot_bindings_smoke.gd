@@ -71,7 +71,7 @@ func run() -> void:
 	var first: Array = fight.slot_entry(1)
 	check(not first.is_empty() and str((first[1] as Dictionary)["name"]) == "bandage", "#slot 1 bandage puts it in the first cell")
 	sent.clear()
-	await press("F1")
+	await press("1")
 	check(sent == ["bandage"], "and its key uses it: %s" % [sent])
 
 	# The key on the cell.
@@ -88,7 +88,7 @@ func run() -> void:
 	await settle()
 	var dialog: KeysDialog = app.commands.dialog
 	var rows: Array[Array] = dialog.entries()
-	var slot_one: Array = rows.filter(func(row: Array) -> bool: return str(row[0]) == "F1")
+	var slot_one: Array = rows.filter(func(row: Array) -> bool: return str(row[0]) == "1")
 	check(not slot_one.is_empty() and str(slot_one[0][2]) == "#slot 1", "the window lists slot 1's key with its command: %s" % [slot_one])
 	var gone: Array = rows.filter(func(row: Array) -> bool: return str(row[0]) == "F5" and not str(row[2]).is_empty())
 	check(gone.is_empty(), "a key unbound runs nothing in the list: %s" % [gone])

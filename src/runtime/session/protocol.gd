@@ -196,8 +196,8 @@ const SUBSCRIBE_MMAPPER_VIEW: String = "MMapper.View 1"
 const SUBSCRIBE_MMAPPER_ACCOUNT: String = "MMapper.Account 1"
 ## For MMapper.Input.Reply, the answer to a quiet command; sending one needs no subscription.
 const SUBSCRIBE_MMAPPER_INPUT: String = "MMapper.Input 1"
-## The prioritised Log (the spec's section 37): MMapper.Log.Line, Rules, RuleSaved and Explained.
 const SUBSCRIBE_MMAPPER_LOG: String = "MMapper.Log 1"
+const SUBSCRIBE_MMAPPER_COMM: String = "MMapper.Comm 1"
 
 # -- Wire words: the strings MMapper's enums go out as (src/frontend/protocol_vocab.json, "enums" and "xml_tags"). --
 # tests/protocol_smoke.gd holds each to the vocabulary file; a word MMapper renames fails there, not in play.

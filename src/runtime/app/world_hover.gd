@@ -14,10 +14,17 @@ var _meshes: Array[MeshInstance3D] = []
 var _saved: Array = []
 var _hover_marks: BodyMarks = null
 var _cursor_active: bool = false
+var zone: String = ""
+
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
+
+static func rim() -> ShaderMaterial:
+	return MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE})
 
 func _init() -> void:
 	HeldNodes.own(self)
-	material = MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE})
+	material = rim()
 	pill.name = "WorldHoverPill"
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.top_level = true
@@ -70,10 +77,12 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 		clear()
 		return
 	var context: Dictionary = {"point": pos}
-	var kind: String = commands.thing_at(pos, false, context)
+	var kind: String = commands.object_at(pos, false, context)
 	if kind not in ["mob", "player", "door", "item"]:
 		clear()
+		zone = commands.zone_at(pos, false) if kind.is_empty() else ""
 		return
+	zone = ""
 	var colour: Color = color_for(ports, hud, kind, context)
 	var text: String = describe(ports, hud, thing_card, kind, context)
 	var sig: String = signature_of(kind, context)
@@ -122,6 +131,7 @@ func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String 
 		pill.visible = false
 
 func clear() -> void:
+	zone = ""
 	restore_meshes()
 	_signature = ""
 	pill.visible = false

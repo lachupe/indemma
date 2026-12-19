@@ -62,8 +62,8 @@ func alt(held: bool) -> void:
 	Input.parse_input_event(key)
 	await settle(2)
 
-## Ctrl+T as a keyboard sends it: Ctrl down, T down and up, Ctrl up (the cycle commits on Ctrl's release, FEAT.478).
-func ctrl_t() -> void:
+## Ctrl+L as a keyboard sends it: Ctrl down, L down and up, Ctrl up (the cycle commits on Ctrl's release, FEAT.478).
+func ctrl_l() -> void:
 	var ctrl := InputEventKey.new()
 	ctrl.keycode = KEY_CTRL
 	ctrl.physical_keycode = KEY_CTRL
@@ -71,7 +71,7 @@ func ctrl_t() -> void:
 	ctrl.pressed = true
 	Input.parse_input_event(ctrl)
 	await settle(1)
-	await send(KEY_T, 0, KEY_NONE, true)
+	await send(KEY_L, 0, KEY_NONE, true)
 	var up: InputEventKey = ctrl.duplicate()
 	up.pressed = false
 	up.ctrl_pressed = false
@@ -585,8 +585,6 @@ func retired_keys() -> void:
 	check(root.gui_get_focus_owner() == null, "and Tab gives focus to no control")
 	app.camera_controller.focus_room()
 
-## Keypad 0 flees, 5 escapes and Shift with a direction escapes that way: with nothing open, then
-## with a drop-down open, then with the room menu open. A plain direction still only walks.
 func fight_keys(link: OfflineLink) -> void:
 	app.hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
 	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/" + SettingsWindow.INTERFACE + "/Key hints"), app.room_context]
@@ -600,7 +598,7 @@ func fight_keys(link: OfflineLink) -> void:
 				menu.popup(Rect2i(380, 100, 320, 200))
 				await settle(2)
 			var before: int = link.sent.size()
-			await send(press[0], 0, press[0], false, false, press[1])
+			await send(press[0], 0, press[0], press[1], false, press[1])
 			check(link.sent.size() == before + 1 and link.sent.back() == press[2],
 				"%s sends %s: %s" % [where, press[2], str(link.sent)])
 			if menu != null:
@@ -740,9 +738,9 @@ func space_keys(link: OfflineLink) -> void:
 	await type_text("a b")
 	check(app.console.input.text == "a b" and link.sent.size() == before, "typed into the command line Space is a space: '%s'" % app.console.input.text)
 	var expanded: bool = app.console.expanded
-	await ctrl_t()
-	check(app.console.expanded != expanded and app.console.input.text == "a b", "Ctrl+T opens the transcript up while the command line is typed into")
-	await ctrl_t()
+	await ctrl_l()
+	check(app.console.expanded != expanded and app.console.input.text == "a b", "Ctrl+L opens the transcript up while the command line is typed into")
+	await ctrl_l()
 	check(app.console.expanded == expanded, "and closes it again")
 	app.console.input.text = ""
 	await send(KEY_ESCAPE, 0)
@@ -786,8 +784,8 @@ func session_checks(link: OfflineLink) -> void:
 	check(app.body_view.body_room == "3" and app.ghost.visible, "while the body stays where it was")
 	check(link.sent.size() == 2, "and nothing is sent to MUME: %s" % str(link.sent))
 	check(app.hud.info.present_text().begins_with("Nothing observed"), "the room panel says the ghost sees no one")
-	await send(KEY_KP_6, 54, KEY_KP_6, false, true)
-	check(app.body_view.current == "5", "Alt with the keypad steps the ghost on: %s" % app.body_view.current)
+	await send(KEY_D, 0, KEY_NONE, false, true)
+	check(app.body_view.current == "5", "Alt+D steps the ghost east: %s" % app.body_view.current)
 	# The body can still be moved by the game while the ghost is out.
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()

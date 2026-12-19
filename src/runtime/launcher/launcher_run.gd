@@ -179,8 +179,13 @@ func _check(fetch_files: bool, clicked: bool) -> void:
 		await _wait(retry_after_s)
 		result = await installer.install(config.base_source(), config.delta_source(), platform, windows, fetch_files,
 			can_start_offline())
-	var fetched: bool = result.plan != null and (result.pending or not result.plan.fetches.is_empty())
-	notes = result.plan.release_notes if fetched else ""
+	if result.plan != null and result.plan.held:
+		var kept: ReleaseManifest = ReleaseManifest.read(root)
+		notes = kept.notes if kept != null else ""
+	elif result.plan != null:
+		notes = result.plan.release_notes
+	else:
+		notes = ""
 	if result.pending:
 		available_release = str(result.plan.manifest.get("release", ""))
 		available_bytes = result.plan.download_bytes()
@@ -206,17 +211,15 @@ func _check(fetch_files: bool, clicked: bool) -> void:
 	_go(Step.READY)
 
 
-## The update server could not be reached and a whole install is there: READY on the installed release, nothing
-## fetched or switched (ADR 0207, never backwards), no automatic retry; `why` stays in `problem` for the window's details.
 func _ready_offline(why: String) -> void:
 	offline = true
 	problem = why
 	var installed: ReleaseManifest = ReleaseManifest.read(root)
 	release = installed.release if installed != null else ""
+	notes = installed.notes if installed != null else ""
 	_go(Step.READY)
 
 
-## Switches back to the release before the last update, then READY (or a restart when the program changed).
 func go_back() -> void:
 	var back: String = installer.go_back()
 	if not back.is_empty():
@@ -224,6 +227,7 @@ func go_back() -> void:
 		return
 	var installed: ReleaseManifest = ReleaseManifest.read(root)
 	release = installed.release if installed != null else ""
+	notes = installed.notes if installed != null else ""
 	if installer.went_back_restart and OS.get_environment(RESTARTED_ENV) != "1":
 		restart()
 		return

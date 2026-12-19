@@ -27,7 +27,9 @@ func run() -> void:
 	var rooms: PackedStringArray = HeadlessWorld.list("rooms", PackedStringArray())
 	var out_path: String = HeadlessWorld.argument("out", "")
 	var out: FileAccess = FileAccess.open(out_path, FileAccess.WRITE) if out_path != "" else null
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "flicker_census")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

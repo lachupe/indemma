@@ -53,7 +53,7 @@ func ran_clean() -> void:
 func write_death(method: String, minimum: bool) -> void:
 	var found: Dictionary = StartLadder.read(record)
 	found["open"] = StartLadder.entry(StartLadder.WORLD_FRAME, StartLadder.BY_GAME, {"adapter": OTHER, "time": "t0"},
-		{"method": method, "minimum": minimum, "warm": StartLadder.WARM_NONE if minimum else StartLadder.WARM_FULL,
+		{"method": method, "minimum": minimum, "warm": StartLadder.WARM_NONE if minimum else StartLadder.WARM_ON,
 		"land": "off" if minimum else "medium"})
 	StartLadder.write(record, found)
 

@@ -21,11 +21,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import changelog_add  # noqa: E402
 import merge_allowlist  # noqa: E402
+import status_store  # noqa: E402
 from test_task_index import Scratch, git, write_new_record
 from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
+from tests.status_support import board_writes, parent_board  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
-ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+ENV = {**status_store.scratch_env(os.environ), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
        "WORKTREE_READY_SKIP": "1", "LAND_EMAIL": "t@t", "ROLE": "integrator"}
 for key in [k for k in ENV if k.startswith(("GATE_", "LANDING_")) or k in ("STUB_GATE_STATUS", "SYNC_LOG", "LAND_QUEUE_HELD")]:
     ENV.pop(key, None)
@@ -157,6 +159,20 @@ class SyncCheckoutTest(unittest.TestCase):
         done, calls = self.sync(f"--from={self.base}", "--local", "--no-import")
         self.assertIn("store pull --local", calls)
 
+    def test_only_a_landing_that_changes_a_harness_folder_advances_the_workflow_checkout(self):
+        (self.repo / "tools/workspace_links.py").write_text(
+            'import os, sys\nopen(os.environ["SYNC_LOG"], "a").write("links " + " ".join(sys.argv[1:]) + "\\n")\n')
+        Path(self.tmp.name, ".indemma-workflow/.git").mkdir(parents=True)
+        links = lambda *args: [call for call in self.sync(f"--from={self.base}", "--no-import", *args, STUB_CHECK_EXIT="0")[1]
+                               if call.startswith("links")]
+        self.commit(docs__a_dot_md="x\n")
+        self.assertEqual(links("--workflow"), [])
+        self.commit(_dot_claude__skills__s__SKILL_dot_md="x\n")
+        self.calls.write_text("")
+        self.assertEqual(links(), [])
+        self.assertEqual(links("--workflow", "--local"), [])
+        self.assertEqual(links("--workflow"), ["links --workspace=.. --advance"])
+
     def test_failed_pull_and_failed_import_exit_nonzero(self):
         self.commit(data__store_dot_json='{"packs": {"c": 1}}\n')
         done, _ = self.sync(f"--from={self.base}", STUB_STORE_EXIT="1")
@@ -181,23 +197,10 @@ class SyncCheckoutTest(unittest.TestCase):
         self.assertEqual(git(self.repo, "rev-parse", "HEAD").stdout, git(self.repo, "rev-parse", "feat").stdout)
 
 
-ADR_INDEX = """# ADRs
-
-## Entries
-
-- [0001 — One](0001-one.md) · accepted · tests
-- [0157 — Seven](0157-seven.md) · accepted · tests
-
-## By tag
-
-- **tests**: 0001, 0157
-"""
-
-
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
              "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
@@ -231,23 +234,25 @@ class LandBase(unittest.TestCase):
         counts = {"counts": {"k": {"res://a.gd": 5, "res://b.gd": 5}}}
         (seed / "tests/architecture_allowlist.json").write_text(json.dumps(counts, indent="\t") + "\n")
         (seed / "tests/architecture_smoke.gd").write_text("# head\n# tail\n")
-        (seed / "docs/adr").mkdir(parents=True)
-        (seed / "docs/adr/INDEX.md").write_text(ADR_INDEX)
         git(seed, "add", "-A"); git(seed, "commit", "-qm", "landing tools")
         git(seed, "push", "-q", "origin", "main")
         self.main = tmp / "main"
         git(tmp, "clone", "-q", str(self.scratch.origin), str(self.main))
         (self.main / ".git/info").mkdir(exist_ok=True)
-        (self.main / ".git/info/attributes").write_text("TODO.md merge=text\n")
         (tmp / "scratch").mkdir()
-        self.env = {**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
-                    "MUME_GATE_STORAGE": str(tmp / "gate-store")}
+        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
+                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
 
     def worktree(self, name):
         path = Path(self.tmp.name, name)
         git(self.main, "fetch", "-q", "origin")
         git(self.main, "worktree", "add", "-q", str(path), "-b", name, "origin/main")
+        self.scratch.records("ensure", root=path)
         return path
+
+    def ledger(self, path):
+        git(self.main, "fetch", "-q", "origin")
+        return git(self.main, "show", f"origin/ledger:{path}").stdout
 
     def land(self, wt, *args, **env):
         return subprocess.run(["bash", "tools/land.sh", "--session=test", *args], cwd=wt, capture_output=True, text=True,
@@ -263,6 +268,11 @@ class LandBase(unittest.TestCase):
 
     def origin_changelog(self):
         return git(self.scratch.origin, "show", "main:CHANGELOG.md").stdout
+
+    def claim(self, ident, branch, stage="gate"):
+        path = write_new_record(self.scratch.seed, ident, f"Handed over on {branch}")
+        path.write_text(path.read_text().replace('area: "fix"', f'area: "fix"\nstage: "{stage}"\nbranch: "{branch}"', 1))
+        self.scratch.publish(f"docs/tasks/backlog/fixes/{ident}.md")
 
 
 class LandShTest(LandBase):
@@ -306,25 +316,110 @@ class LandShTest(LandBase):
         self.assertIn(f"LANDED {landed} on origin", red[-2])
         self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
-    def test_landed_tickets_move_to_shots_and_others_stay(self):
+    def test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay(self):
+        seed = self.scratch.seed
+        write_new_record(seed, "FIX.2", "Fixed by a trailer", status="open")
+        write_new_record(seed, "FIX.3", "Fixed but not landed here", status="needs-verification")
+        write_new_record(seed, "FIX.4", "Named in the subject only", status="needs-verification")
+        self.scratch.publish(*(f"docs/tasks/backlog/fixes/FIX.{n}.md" for n in (2, 3, 4)))
         wt = self.worktree("tickets")
-        write_new_record(wt, "FIX.2", "Fixed by a trailer", status="open")
-        write_new_record(wt, "FIX.3", "Fixed but not landed here", status="needs-verification")
-        write_new_record(wt, "FIX.4", "Named in the subject only", status="needs-verification")
-        git(wt, "add", "-A"); git(wt, "commit", "-qm", "records FIX.3")
         self.commit(wt, "Fix the bridge, FIX.4 is next\n\nChangelog: Bridge fixed (FIX.2)\nFixes: FIX.2", bridge_dot_txt="x")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def front(ident):
-            return git(self.scratch.origin, "show", f"main:docs/tasks/backlog/fixes/{ident}.md").stdout.split("---")[1]
+            return self.ledger(f"docs/tasks/backlog/fixes/{ident}.md").split("---")[1]
         self.assertIn('stage: "shots"', front("FIX.2"))
         self.assertIn('status: "needs-verification"', front("FIX.2"))
         self.assertRegex(front("FIX.2"), r'landed: "[0-9a-f]{12} \d{4}-\d\d-\d\d"')
         self.assertNotIn("landed:", front("FIX.4"))
         self.assertNotIn("stage:", front("FIX.3"))
         self.assertNotIn("stage:", front("FIX.4"))
-        self.assertIn("Pipeline: landed tickets to shots (FIX.2)", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
-        self.assertIn("FIX.2", git(self.scratch.origin, "show", "main:docs/tasks/pipeline.md").stdout)
+        self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+        self.assertIn("ticket stages written on the records branch: FIX.2", done.stdout)
+
+    def test_a_branch_made_before_the_cutover_carries_its_records_and_lands(self):
+        old = git(self.main, "log", "--format=%H", "--grep=seed with records", "origin/main").stdout.strip()
+        wt = Path(self.tmp.name, "old")
+        git(self.main, "worktree", "add", "-q", "-b", "old", str(wt), old)
+        git(wt, "checkout", "-q", "origin/main", "--", "tools", "bake", "tests", "run.sh")
+        git(wt, "commit", "-qm", "the tools of its day")
+        fix1 = wt / "docs/tasks/backlog/fixes/FIX.1.md"
+        fix1.write_text(fix1.read_text() + "a note from the old branch\n")
+        write_new_record(wt, "FIX.9", "Filed and fixed on the old branch")
+        git(wt, "add", "-f", "docs/tasks")
+        self.commit(wt, "old work\n\nChangelog: Old work (FIX.9)\nFixes: FIX.9", old_dot_txt="x")
+        done = self.land(wt, "--gate")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertIn("record paths carried", said)
+        self.assertIn("a note from the old branch", self.ledger("docs/tasks/backlog/fixes/FIX.1.md"))
+        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.9.md"))
+        self.assertNotIn("docs/tasks", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+        self.assertEqual(git(self.scratch.origin, "show", "main:old.txt").stdout, "x")
+
+    def test_a_branch_made_before_the_cutover_naming_an_unknown_ticket_is_refused(self):
+        old = git(self.main, "log", "--format=%H", "--grep=seed with records", "origin/main").stdout.strip()
+        wt = Path(self.tmp.name, "old-unknown")
+        git(self.main, "worktree", "add", "-q", "-b", "old-unknown", str(wt), old)
+        git(wt, "checkout", "-q", "origin/main", "--", "tools", "bake", "tests", "run.sh")
+        git(wt, "commit", "-qm", "the tools of its day")
+        fix1 = wt / "docs/tasks/backlog/fixes/FIX.1.md"
+        fix1.write_text(fix1.read_text() + "a note from the old branch\n")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        self.commit(wt, "old work\n\nChangelog: Old work (FIX.78)\nFixes: FIX.78", old_dot_txt="x")
+        done = self.land(wt, "--gate")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 5, said)
+        self.assertIn("record paths carried", said)
+        self.assertIn("FIX.78", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_trailer_naming_an_unknown_ticket_is_refused_before_the_merge(self):
+        wt = self.worktree("unknown")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        self.commit(wt, "a fix\n\nChangelog: A fix (FIX.77)\nFixes: FIX.77", fix_dot_txt="x")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("FIX.77", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_branch_its_record_hands_over_without_a_trailer_is_refused_until_it_names_the_ticket(self):
+        """FIX.1189: PERF.112, PERF.117, PERF.98, PERF.105 and FIX.1166 landed with the id in the subject only and stayed at
+        stage gate."""
+        self.claim("FIX.5", "handed")
+        wt = self.worktree("handed")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        self.commit(wt, "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)", bridge_dot_txt="x")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("FIX.5", done.stderr)
+        self.assertIn("Fixes:", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+        git(wt, "commit", "-q", "--amend", "-m", "FIX.5: the bridge\n\nChangelog: Bridge (FIX.5)\nFixes: FIX.5")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('stage: "shots"', self.ledger("docs/tasks/backlog/fixes/FIX.5.md"))
+
+    def test_a_root_trailer_names_the_ticket_and_a_landed_one_is_not_asked_again(self):
+        self.claim("FIX.6", "rooted")
+        self.claim("FIX.7", "rooted", stage="shots")
+        wt = self.worktree("rooted")
+        self.commit(wt, "the root\n\nChangelog: Root (FIX.6)\nRoot: FIX.6", root_dot_txt="x")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_a_text_landing_from_a_sha_is_refused_for_a_record_naming_its_pushed_branch_or_its_sha(self):
+        wt = self.worktree("words")
+        self.commit(wt, "FIX.8 words\n\nChangelog: Words (FIX.8)", notes_dot_md="words\n")
+        git(wt, "push", "-q", "origin", "words")
+        sha = git(wt, "rev-parse", "HEAD").stdout.strip()
+        self.claim("FIX.8", "words")
+        self.claim("FIX.9", f"elsewhere@{sha[:12]}")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(self.main, f"--sha={sha}", "--name=w1", "--no-tests", DISK_FREE_GB="500")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("FIX.8, FIX.9", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
 
     def test_failed_gate_leaves_no_changelog_commit_and_the_retry_lands(self):
         wt = self.worktree("b")
@@ -410,29 +505,6 @@ class LandShTest(LandBase):
         self.assertIn("# from g", smoke)
         self.assertNotIn("<<<<<<<", smoke)
 
-    def test_ticket_blocks_both_branches_appended_are_merged(self):
-        """FIX.789 follow-up: two slice branches each append a block to one ticket's Handoff; the second lands with both."""
-        a, b = self.worktree("ta"), self.worktree("tb")
-        for wt in (a, b):
-            write_new_record(wt, "FIX.9", "Two slices")
-        git(a, "add", "-A"); git(a, "commit", "-qm", "FIX.9 record")
-        self.assertEqual(self.land(a, "--gate").returncode, 0)
-        git(b, "fetch", "-q", "origin"); git(b, "reset", "-q", "--hard", "origin/main")
-        a2, b2 = self.worktree("ta2"), b
-        record = Path("docs/tasks/backlog/fixes/FIX.9.md")
-        for wt, block in ((a2, "Slice 4 (branch ta2)."), (b2, "Slice 5 (branch tb).")):
-            path = wt / record
-            path.write_text(path.read_text().rstrip("\n") + "\n" + block + "\n")
-            git(wt, "commit", "-qam", f"FIX.9 {block}")
-        self.assertEqual(self.land(a2, "--gate").returncode, 0)
-        done = self.land(b2, "--gate")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        landed = git(self.scratch.origin, "show", f"main:{record}").stdout
-        self.assertIn("Slice 4 (branch ta2).", landed)
-        self.assertIn("Slice 5 (branch tb).", landed)
-        self.assertNotIn("<<<<<<<", landed)
-        self.assertIn("ticket records merged", done.stdout, "the two blocks did meet in a conflict")
-
     def test_a_conflict_outside_tickets_still_stops(self):
         a, b = self.worktree("oa"), self.worktree("ob")
         for wt, word in ((a, "one"), (b, "two")):
@@ -441,23 +513,6 @@ class LandShTest(LandBase):
         self.assertEqual(self.land(a, "--gate").returncode, 0)
         done = self.land(b, "--gate")
         self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
-
-    def test_adr_index_conflict_is_merged(self):
-        a, b = self.worktree("p"), self.worktree("q")
-        for wt, num, tag in ((a, "0158", "caves"), (b, "0159", "doors")):
-            path = wt / "docs/adr/INDEX.md"
-            text = path.read_text().replace("\n## By tag", f"- [{num} — N](  {num}-n.md) · accepted · tests, {tag}\n\n## By tag".replace("(  ", "("), 1)
-            path.write_text(text.replace("\n\n\n## By tag", "\n\n## By tag"))
-            git(wt, "commit", "-qam", num)
-        self.assertEqual(self.land(a, "--gate").returncode, 0)
-        done = self.land(b, "--gate")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn("ADR index merged by tools/adr_index.py", done.stdout + done.stderr)
-        text = git(self.scratch.origin, "show", "main:docs/adr/INDEX.md").stdout
-        self.assertNotIn("<<<<<<<", text)
-        self.assertIn("- **tests**: 0001, 0157, 0158, 0159", text.split("\n"))
-        self.assertIn("- **caves**: 0158", text.split("\n"))
-        self.assertIn("- **doors**: 0159", text.split("\n"))
 
     def test_fact_registry_rows_added_by_two_branches_are_merged(self):
         """FIX.854: two branches that each add a facts.json row (and so each regenerate the architecture page's table)
@@ -859,6 +914,20 @@ class MainMovedByABakeInput(LandBase):
         self.assertIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
 
 
+class AParentBoard(unittest.TestCase):
+    """FIX.1170: a direct unittest run from a session whose board and identity are set left a `landed` event per scratch
+    landing on that board."""
+
+    def test_a_direct_run_leaves_the_callers_board_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env, board = parent_board(Path(tmp))
+            test = "tests.test_landing.LandShTest.test_landed_tickets_move_to_shots_on_the_records_branch_and_others_stay"
+            done = subprocess.run([sys.executable, "-m", "unittest", test], cwd=ROOT, env=env, capture_output=True,
+                                  text=True, timeout=300)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual(board_writes(board), [])
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -914,15 +983,18 @@ class MMapperForkBase(LandBase):
         self.pushes = tmp / "pushes.log"
         for repo, label in ((self.bare, "mm"), (self.scratch.origin, "origin")):
             hook = repo / "hooks/pre-receive"
-            hook.write_text(f'#!/usr/bin/env bash\n[ -z "$PUSH_LOG" ] || echo {label} >> "$PUSH_LOG"\nexit 0\n')
+            hook.write_text(f'#!/usr/bin/env bash\nwhile read -r _ _ ref; do [ "$ref" = refs/heads/ledger ] && exit 0; done\n'
+                            f'[ -z "$PUSH_LOG" ] || echo {label} >> "$PUSH_LOG"\nexit 0\n')
             hook.chmod(0o755)
         self.env = {**self.env, "MMAPPER_BRANCH": "tgt", "PUSH_LOG": str(self.pushes)}
         self.log_pushes = lambda: self.pushes.read_text().split() if self.pushes.exists() else []
 
     def needing(self, name, sha, field="MMapper: {url} {branch} {sha}", branch="tgt"):
+        write_new_record(self.scratch.seed, "FIX.5", "Needs the mapper",
+                         body="\n" + field.format(url=self.url, branch=branch, sha=sha) + "\n")
+        self.scratch.publish("docs/tasks/backlog/fixes/FIX.5.md")
         wt = self.worktree(name)
-        write_new_record(wt, "FIX.5", "Needs the mapper", body="\n" + field.format(url=self.url, branch=branch, sha=sha) + "\n")
-        git(wt, "add", "-A"); git(wt, "commit", "-qm", "record\n\nChangelog: Needs the mapper (FIX.5)")
+        self.commit(wt, "the fix\n\nChangelog: Needs the mapper (FIX.5)\nFixes: FIX.5", mapper_dot_txt=name)
         return wt
 
 

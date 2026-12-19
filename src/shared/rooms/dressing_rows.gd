@@ -111,6 +111,16 @@ func lay_out(dial: Dictionary, shown: Dictionary[int, int], with_custom: bool) -
 			if k >= own:
 				starts.append(data.r)
 
+func keep_laid() -> void:
+	where = PackedVector3Array()
+	yaw = PackedFloat32Array()
+	scale = PackedFloat32Array()
+	rise = PackedFloat32Array()
+	colour = PackedColorArray()
+	kind_class = PackedByteArray()
+	rank = PackedInt32Array()
+	start = PackedFloat32Array()
+
 func to_p(room: int, kind_index: int) -> Dictionary:
 	var position: Array = []
 	var tint: Array = []

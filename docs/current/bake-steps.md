@@ -161,7 +161,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | Tag | Name | Engine | Cold | Reads | Writes |
 |---|---|---|---|---|---|
 | 1m | area masks | Python | 5 s | store `room.pm` | store `area_mask` |
-| 1r | relief stamp | Python | 3 s | store `area_mask`, `data/world/relief.json` | store `relief` |
+| 1r | relief reading | Python | 3 s | store `area_mask`, `data/world/relief.json` | store `relief` |
 | 2 | reading facts | Python | 14 s | store `room.pm`, `reading` | store `fact` |
 | 2p | people | Python | 6 s | store `room.rr`, `entry` | `people.json`/`.var` **E**; store `people` |
 | props | props decisions | Python | 22-26 s | store `room.rr`, `reading`, `entry`, `people` | store `props_room`, `props_room_why`, `props_report` |
@@ -232,14 +232,19 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 - **Redo**: whole map each run (5 s), put read-on-write.
 - **Tickets**: FEAT.607.
 
-### 1r: the relief stamp
+### 1r: the relief reading
 
-- **Does**: takes the committed relief reading (`data/world/relief.json`) and puts it into the store stamped with this map's
-  digest (`tools/relief_read.py --restamp`, `restamp()` at `tools/relief_read.py:2792`). Nothing is read again.
-- **Why**: the Misty block's height prior is the relief reading; the stamp proves it was made for this map.
+- **Does**: takes the committed relief reading (`data/world/relief.json`) and puts it into the store
+  (`tools/relief_read.py --restamp`, `bake/land/relief.py put_reading()`). Nothing is read again.
+- **Why**: the Misty block's height prior is the relief reading. It is checked by its rooms, not by a map hash (FIX.937 F3):
+  `relief_problem()` refuses it when a room it read (its area's rooms and its ring) is not on this map, or stands on another
+  cell, or has another name or terrain than the one it read. A room moved outside the reading does not stale it. The store
+  keeps no map digest of it. The cell is MMapper's own on both sides (`knowledge.map_cell()`): a reading made with
+  `--spaces` reads its moved rooms at the client's cell (`at`) and writes MMapper's beside it (`mmapper`), and the bake's
+  moved rooms keep theirs as `mmapper`, so step 1r, preflight and the bake hold it to one rule.
 - **Writes**: `relief` pieces, read by 5 and 7.
 - **Trap**: the reading itself is made outside the bake, by hand runs of `tools/relief_read.py` (3,184 lines). The release
-  only stamps it.
+  only checks and stores it.
 
 ### 2: the reading facts
 
@@ -579,7 +584,7 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
   colour 3 bytes, flags (1 tilted, 2 behaves, 4 pick target, 8 shadow)); **P** placement rows (u32 groups of u16 room,
   kind, own, extra; u32 rows, 3 x i32 base; planes of position u16 x3, yaw u8, scale u8 (log2 x 32 + 128), colour 3 bytes,
   class u8, rank u16, start u8 (255 a 1.0)). The cave shell's tiles hold G only; its formations and fields stay blocks of
-  their own in the same file. A worker reads and unpacks a tile (`CaveShellDraw.batches_of()`); its meshes are made on
+  their own in the same file. A worker reads and unpacks a tile (`CaveShellMeshes.batches_of()`); its meshes are made on
   the main thread (`meshes_of()`): the headless dummy renderer is not safe for meshes made on workers (PERF.36 slice 1).
 - **The room tiles** (`room_tiles.bin`, PERF.36; facts row `room.static_geometry`): RTL1, binary sorted tables then the
   tiles' zstd blocks (`bake/tiles/pack.py write_rooms_file()`, read by `TileStore.read_rooms()`): a string table, the stamps

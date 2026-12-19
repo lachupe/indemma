@@ -52,7 +52,7 @@ static func side_draw_edges(draw: SideDraw) -> Dictionary[int, bool]:
 	for tile: Vector4i in draw.built:
 		if not draw.built[tile].is_visible_in_tree():
 			continue
-		var span: Vector2i = draw.span_of(tile)
-		for at: int in range(span.x, span.x + span.y):
-			present[draw.pieces.data.decode_u32(at * SidePieces.RECORD + 17)] = true
+		for edge: int in PackedInt32Array(draw.posed_of(tile)["edges"]):
+			if edge >= 0:
+				present[edge] = true
 	return present

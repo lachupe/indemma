@@ -29,10 +29,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		items.append(art)
 	var listed: Array[Dictionary] = items.duplicate()
 	items = PropWallArt.settle_wall_art(room, catalogue, overlay, key, items)
+	var art_dropped: Array[Dictionary] = []
 	for gone: Dictionary in listed:
 		if not items.has(gone):
 			fates[str(gone["id"])] = "the room's wall art replaces it (settle_wall_art)"
-	items = ZoneDressing.kept(catalogue, room.id, PropAmounts.expand(items, key, PropAmounts.cells_of(room, catalogue)), fates)
+			art_dropped.append(gone)
+	items = PropAmounts.expand(items, key, PropAmounts.cells_of(room, catalogue))
+	room.set_meta(PropFates.ASKED, PropFates.asked_of(exact, items, art_dropped))
+	items = ZoneDressing.kept(catalogue, room.id, items, fates)
 	if TerrainPlacing.words_rock_is_a_top(catalogue, room.id):
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
@@ -52,7 +56,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var stood: Array = []
 	var hosts: Dictionary = {}
 	for item: Dictionary in exact:
-		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item)
+		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item, fates)
 		if laid == null:
 			continue
 		if not hosts.has(str(item["prop"])):
@@ -89,9 +93,16 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			order.append(index)
 	var hosts_first: Array[int] = []
 	var guests: Array[int] = []
+	var spares: Array[int] = []
 	for index: int in order:
-		(guests if items[index].has("on") and not items[index].has("at") else hosts_first).append(index)
+		if PropAmounts.spare(items[index]):
+			spares.append(index)
+		elif items[index].has("on") and not items[index].has("at"):
+			guests.append(index)
+		else:
+			hosts_first.append(index)
 	hosts_first.append_array(guests)
+	hosts_first.append_array(spares)
 	order = hosts_first
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay, key)
 	var cleared_for_art: Array[String] = []
@@ -144,7 +155,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					if group.get_child_count() > before and not hosts.has(name):
 						hosts[name] = group.get_child(before)
 					continue
-			elif int(grouped[kind]) >= 0:
+			elif int(grouped[kind]) > 0:
 				fates[str(item["id"])] = "part of the arranged set of %s" % kind
 				continue
 		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or edge_shared(catalogue, overlay, room.id, kind, spec, toward) or walled_across(catalogue, room.id, kind, PropNames.side_of(name)):
@@ -194,16 +205,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			continue
 		if item.has("facing") and place_kind != "span":
 			slot["yaw"] = Compass.yaw_of(float(item["facing"]))
-		ArchBearing.face_loose(slot, spec, item, place_kind, catalogue, room.id)
 		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
-		if appearance.is_empty() and not seeded and kind in PropLooks.BRIDGE_KINDS:
-			appearance = PropLooks.banks_look(catalogue, room.id)
-		if not seeded and kind == "bridge":
-			appearance = PropLooks.catalogue_look(key, appearance, slot)
-		if not seeded and kind in PropLooks.BRIDGE_KINDS and PropLooks.natural_bridge(catalogue, room.id):
-			appearance = "natural_turf" if BakedRooms.word(catalogue, room.id, "text").containsn("grass") else "natural"
+		if not seeded and kind in PropLooks.BRIDGE_KINDS:
+			appearance = PropLooks.bridge_look(catalogue, room.id, key, kind, appearance, slot)
 		if bool(spec.get("square", false)) and not item.has("facing") and not fixed:
 			slot["yaw"] = snappedf(float(slot["yaw"]), PI / 2.0)
 		if place_kind == "span" and not room.deck_front.is_empty():
@@ -294,7 +300,7 @@ static func on_top_spec(spec: Dictionary) -> Dictionary:
 	result["place"] = "on"
 	return result
 
-static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary) -> Node3D:
+static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary, fates: Dictionary = {}) -> Node3D:
 	var name: String = str(item["prop"])
 	var kind: String = PropNames.kind_of(name)
 	var kind_spec: Dictionary = PropNames.kinds().get(kind, {})
@@ -311,6 +317,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 		pieces.append(piece)
 	var resolved: Dictionary = PropAnchor.resolve(item, room, catalogue, overlay)
 	if resolved.is_empty():
+		fates[str(item["id"])] = "exact anchor did not resolve"
 		return null
 	var slot: Dictionary = {"position": resolved["position"], "yaw": resolved["yaw"], "side": resolved["side"], "exact": true, "hung": resolved["hung"]}
 	var spec: Dictionary = {"place": str(item["anchor"]), "pieces": pieces, "footprint": float(kind_spec.get("footprint", 0.5))}
@@ -318,6 +325,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	var extent: AABB = extent_of(holder)
 	if extent.size.y <= 0.0:
 		push_error("MapProps: the exact hand item %s of room %s draws nothing (pieces %s)" % [item["id"], room.id if room != null else "", item["pieces"]])
+		fates[str(item["id"])] = "exact hand item drew no geometry"
 		group.remove_child(holder)
 		holder.free()
 		return null
@@ -829,15 +837,15 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
-			view.variety = ("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash()
-			view.build(str(piece["procedural"]), appearance)
+			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
+			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
 			node = kit_piece(piece, room, item_state)
 			if node == null and piece.has("built"):
 				var stand_in := RoomObjectView.new()
-				stand_in.build(str(piece["built"]), appearance)
+				PropPrefabs.build(stand_in, str(piece["built"]), appearance)
 				node = stand_in
 			if node == null:
 				continue

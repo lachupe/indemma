@@ -112,7 +112,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			room * WayShape.point(place)) if not place.is_empty() else to_parent * RectIndex.footprint_transform(map.layout, id)
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
-			"kind": str(place.get("way", ""))}
+			"kind": str(place.get("way", "")), WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way)}
 		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")
 		var head: String = "" if SpaceSchema.door_only(record) else str(record.get("stairwell_model", ""))
@@ -171,6 +171,9 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		if ground_too:
 			build_ground()
 		ModelFooting.seat(self, origin, look()); ModelFooting.knob_on_land(self, origin)
+		if icon != null and not icon.earthen:
+			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
+			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:
@@ -918,8 +921,9 @@ func build_ground() -> void:
 	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
+	var land_owned: bool = parent == MapLayout.WORLD and FootRead.land_owns_foot(layout, space, cells)
 	for cell: Vector3i in cells:
-		if parent == MapLayout.WORLD and display != "miniature" and layout.ground.owns(Vector2i(cell.x, cell.y)):
+		if parent == MapLayout.WORLD and display != "miniature" and (land_owned or layout.ground.owns(Vector2i(cell.x, cell.y))):
 			continue
 		var widths := Vector4.ZERO
 		var styles := Vector4.ZERO
@@ -1144,6 +1148,12 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	return mesh
 
 
+static func warm_drawn() -> Array[Dictionary]:
+	var rim := PackedFloat32Array()
+	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
+	return [{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO)},
+		{"piece": ground_piece(Vector3i.ZERO, Color.WHITE, 0, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)}]
+
 static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
 		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),
 		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:
@@ -1179,19 +1189,22 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	view.position = RectIndex.units(cell) + Vector3(0.0, SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND), 0.0)
 	return view
 
-func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: String = "") -> void:
+func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: String = "", over_rooms: Dictionary = {}) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
-		var inside: bool = roof.holds(current)
+		var over: bool = not over_rooms.is_empty() and roof.rooms.any(func(id: String) -> bool: return over_rooms.has(id))
+		var inside: bool = roof.holds(current) or over
 		roof.take_off(inside)
 		WindowRoofs.follow_turf_walls(window, roof, inside)
-		if inside:
+		if over:
+			roof.set_faded(false)
+		elif inside:
 			roof.set_faded(see_through and roof.front_blocks(eye, focus))
 		else:
 			roof.set_faded(see_through and roof.blocks(eye, focus))
 	if icon != null:
-		icon.set_faded(see_through and not architecture_of(current) and icon.blocks(eye, focus))
+		icon.set_faded(over_rooms.has(outside_room()) or (see_through and not architecture_of(current) and icon.blocks(eye, focus)))
 	if shell != null:
 		var inside: bool = under_shell(current)
 		shell.visible = not inside

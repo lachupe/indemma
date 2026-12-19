@@ -721,16 +721,13 @@ func risen_walls(laid: LayoutPipeline.LayoutResult) -> void:
 		await process_frame
 
 func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
-	var found: Dictionary = {"rooms": 0, "walls": 0, "courses": 0, "short": 0, "short_at": [], "hall_rooms": 0, "crowned": 0, "ridges_apart": 0}
+	var found: Dictionary = {"rooms": 0, "walls": 0, "short": 0, "short_at": [], "hall_rooms": 0, "crowned": 0, "ridges_apart": 0}
 	var centre: MapRoomView = window.views.get(window.current)
 	var hall: String = ""
 	if centre != null and centre.ceiling != null:
 		hall = str((centre.ceiling.get_meta("ceiling_plan") as Dictionary).get("hall_id", ""))
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
-		for group: Node3D in view.wall_groups:
-			for child: Node in group.get_children():
-				found["courses"] += int(child.has_meta(RoomSides.RISEN))
 		if view.ceiling == null:
 			continue
 		var plan: Dictionary = view.ceiling.get_meta("ceiling_plan")
@@ -788,8 +785,6 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 				var thing: Node = furniture_of(piece, group)
 				if thing != null:
 					things[thing] = box if not things.has(thing) else (things[thing] as AABB).merge(box)
-					continue
-				if piece.has_meta(RoomSides.RISEN):
 					continue
 				if box.position.y > DrawnGround.in_room(view, box.get_center()) + 0.05:
 					found["floating"] += 1

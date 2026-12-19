@@ -48,9 +48,11 @@ class RemoteGate(unittest.TestCase):
         # tools/sync_checkout.sh is the real one (the pull and the import go through it); its store record and slot are stand-ins
         shutil.copy2(REAL / "tools/sync_checkout.sh", self.dev / "tools/sync_checkout.sh")
         (self.dev / "tools/godot_slot.sh").write_text('#!/bin/bash\nshift\nexec "$@"\n')
+        (self.dev / "tools/worktree_setup.sh").write_text('#!/bin/bash\necho "setup $(git rev-parse --show-toplevel)" >> "$STEPS_LOG"\n')
         (self.dev / "data").mkdir()
         (self.dev / "data/store.json").write_text('{"packs": {}}\n')
-        for name in ("tools/store.sh", "run.sh", "tools/quick_gate.sh", "tools/sync_checkout.sh", "tools/godot_slot.sh"):
+        for name in ("tools/store.sh", "run.sh", "tools/quick_gate.sh", "tools/sync_checkout.sh", "tools/godot_slot.sh",
+                     "tools/worktree_setup.sh"):
             (self.dev / name).chmod(0o755)
         self.commit(self.dev, "first")
         self.git("push", "-q", "origin", "HEAD:main", cwd=self.dev)
@@ -126,6 +128,26 @@ class RemoteGate(unittest.TestCase):
         self.assertEqual(self.steps(), [])
         code, said = self.gate("--bad")
         self.assertEqual(code, 5, said)
+
+    def test_a_missing_test_checkout_is_made_from_the_main_checkout(self):
+        made = self.tmp / "tests"
+        code, said = self.gate("feat/x", "alpha_smoke", REMOTE_GATE_DIR=str(made), REMOTE_GATE_MAIN=str(self.desk))
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"made the test checkout {made}", said)
+        self.assertEqual(self.steps(), [f"setup {made}", "store check", "store pull", "run --headless --import",
+                                        "store check", "gate alpha_smoke"])
+        self.assertEqual(self.git("rev-parse", "HEAD", cwd=made), self.git("rev-parse", "origin/feat/x", cwd=self.desk))
+        self.assertEqual(self.git("rev-parse", "--git-common-dir", cwd=made), str(self.desk / ".git"))
+        code, said = self.gate("feat/x", "alpha_smoke", REMOTE_GATE_DIR=str(made), REMOTE_GATE_MAIN=str(self.desk))
+        self.assertEqual(code, 0, said)
+        self.assertNotIn("made the test checkout", said)
+        self.assertEqual(sum(step.startswith("setup") for step in self.steps()), 1)
+
+    def test_no_test_checkout_and_no_main_checkout_is_refused(self):
+        code, said = self.gate("feat/x", REMOTE_GATE_DIR=str(self.tmp / "tests"), REMOTE_GATE_MAIN=str(self.tmp / "none"))
+        self.assertEqual(code, 1, said)
+        self.assertIn("no main checkout", said)
+        self.assertEqual(self.steps(), [])
 
     def test_record_main_runs_at_origin_main(self):
         code, said = self.gate("--record-main")

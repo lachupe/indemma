@@ -99,6 +99,42 @@ func run() -> void:
 		and CharAffects.wound_label(wounds[1]) == "Wound, right arm: not bandaged, dirty" and CharAffects.wound_label({}) == "Wound"
 		and affects.has("bleeding") and affects.kind_of("bleeding") == "bad",
 		"two wounds kept apart with their detail, bleeding a trouble: %s" % [wounds.map(func(w: Dictionary) -> String: return CharAffects.wound_label(w))])
+
+	affects.clear()
+	alerts.clear()
+	ticks[0] = 200.0
+	affects.take_package({"affects": [{"name": "bless", "since": 200.0, "source": "line"}]})
+	check(words(notices) == ["Bless gained"], "first cast in a session before any stat is notified: %s" % [words(notices)])
+	affects.take_package({"affects": [{"name": "bless", "since": 200.0, "source": "line"},
+		{"name": "breath of briskness", "refreshed": 201.0, "source": "line"}]})
+	check(words(notices).back() == "Breath Of Briskness refreshed",
+		"refresh of an unseen effect without since is notified: %s" % [words(notices)])
+	affects.take_package({"affects": [{"name": "bless", "since": 202.0, "source": "line"},
+		{"name": "breath of briskness", "refreshed": 201.0, "source": "line"}]})
+	check(words(notices).back() == "Bless gained ×2",
+		"re-applying an existing effect with a new since is notified: %s" % [words(notices)])
+
+	var combat := CombatFeed.new()
+	notices.follow_combat(combat)
+	affects.clear()
+	alerts.clear()
+	ticks[0] = 300.0
+	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "up", "actor": "you", "detail": "shield"})
+	affects.take_package({"affects": [{"name": "shield", "since": 290.0, "source": "line"}]})
+	check(words(notices) == ["Shield gained"],
+		"live combat affect before first affects package is recognized even with clock skew: %s" % [words(notices)])
+	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "up", "actor": "you", "detail": "heal", "effect": "cure critic"})
+	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "up", "actor": "Frodo", "detail": "heal", "effect": "heal"})
+	check(words(notices).back() == "Cure Critic",
+		"heal cast on you is notified while heal on others is ignored: %s" % [words(notices)])
+	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "up", "actor": "you", "detail": "heal", "effect": "heal"})
+	check(words(notices).back() == "Healed ×2",
+		"repeated heals coalesce into one line: %s" % [words(notices)])
+	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "condition", "actor": "you", "detail": "entangled"})
+	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "down", "actor": "you", "detail": "entangled"})
+	check(alerts == ["Entangled gained"] and words(notices).back() == "Entangled lost",
+		"entangled on you alerts on gain and notifies on loss: %s %s" % [alerts, words(notices)])
+	combat.free()
 	notices.queue_free()
 
 	# -- The system strip --

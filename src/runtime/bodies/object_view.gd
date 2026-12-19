@@ -2,15 +2,29 @@ class_name RoomObjectView
 extends Node3D
 
 const COMPONENT_SIZE: StringName = &"prop_component_size"
+const DETAIL_PIECE: float = 0.4
+const READ_VARIETY: int = 1
+const READ_TURN: int = 2
+const READ_OPENINGS: int = 4
 
 var shape_kind: String
 var appearance: String
 var wood: StandardMaterial3D
 var iron: StandardMaterial3D
 var stone: StandardMaterial3D
-var openings: Array[Vector3] = []
-var turn: int = 0
-var variety: int = 0
+var read: int = 0
+var openings: Array[Vector3] = []:
+	get:
+		read |= READ_OPENINGS
+		return openings
+var turn: int = 0:
+	get:
+		read |= READ_TURN
+		return turn
+var variety: int = 0:
+	get:
+		read |= READ_VARIETY
+		return variety
 var shapes: ShapeLibrary = MaterialLibrary.shapes()
 
 func material(color: Color, roughness: float = 0.85, flags: int = 0, metallic: float = 0.0,
@@ -46,6 +60,33 @@ func cylinder(point: Vector3, radius: float, height: float, surface: Material, t
 
 func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 	return mesh(shapes.sphere(radius, radius * 2), point, surface)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var kinds: Dictionary[String, bool] = {}
+	named_in(PropNames.RULES.data, kinds)
+	return built(kinds)
+
+static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kind: String in kinds:
+		var view := RoomObjectView.new()
+		view.build(kind)
+		drawn.append({"piece": view})
+	return drawn
+
+static func named_in(value: Variant, into: Dictionary[String, bool]) -> void:
+	if value is Dictionary:
+		var table: Dictionary = value
+		for key: Variant in table:
+			var inner: Variant = table[key]
+			if str(key) in ["procedural", "built"] and inner is String:
+				into[str(inner)] = true
+			else:
+				named_in(inner, into)
+	elif value is Array:
+		var items: Array = value
+		for inner: Variant in items:
+			named_in(inner, into)
 
 func build(kind: String, variant: String = "") -> void:
 	shape_kind = kind
