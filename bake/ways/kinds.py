@@ -313,7 +313,7 @@ def material_for(kind, said, terrains):
         return "stone" if built and not underground else "rock"
     if kind == "slope" and underground and built:
         return "stone"
-    if said == "stone" or underground or "MOUNTAINS" in terrains or "HILLS" in terrains:
+    if said in ("stone", "rock") or underground or "MOUNTAINS" in terrains or "HILLS" in terrains:
         return "rock" if not built or underground else "stone"
     return "stone" if built else "earth"
 

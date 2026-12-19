@@ -164,6 +164,8 @@ class WayMaterials(unittest.TestCase):
         self.assertEqual(self.material(cliff), "rock")
         timber = pair("A Shaft", "A Clearing", "FIELD", "FIELD", "A timber shaft leads up.")
         self.assertEqual(self.material(timber), "wood")
+        rocky_slope = pair("A Bank", "A Ridge", "FIELD", "FIELD", "A rocky slope leads up.")
+        self.assertEqual(self.material(rocky_slope), "rock")
 
 
 if __name__ == "__main__":

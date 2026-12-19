@@ -338,7 +338,7 @@ static func material_for(kind: String, said: String, terrains: Array[String]) ->
 		return "stone" if built and not underground else "rock"
 	if kind == "slope" and underground and built:
 		return "stone"
-	if said == "stone" or underground or terrains.has("MOUNTAINS") or terrains.has("HILLS"):
+	if said in ["stone", "rock"] or underground or terrains.has("MOUNTAINS") or terrains.has("HILLS"):
 		return "rock" if not built or underground else "stone"
 	return "stone" if built else "earth"
 
