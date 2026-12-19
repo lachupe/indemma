@@ -3,7 +3,9 @@
 events/<machine>/<day>.jsonl   one line per event, appended by the tools on that machine only
 machines/<machine>.json        that machine's last snapshot, rewritten by `tools/status.py beat`
 
-Each machine writes only its own files, so a rebase of one machine's commits on another's never conflicts.
+Several checkouts may write one machine's files. An event file only grows, so its lines merge as a union
+(UNION, set in each checkout's .git/info/attributes); a pull that still conflicts is aborted and reported, and nothing
+is committed while a rebase or merge is in progress.
 """
 import contextlib
 import datetime
@@ -25,6 +27,16 @@ PROJECT = ("indemma", "mume3d")
 STORE = "status"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SESSION_FOLDERS = re.compile(r"^(?:mume|mume3d.*|indemma.*)$", re.I)
+UNION = "events/**/*.jsonl merge=union"
+IN_PROGRESS = {"rebase-merge": "rebase", "rebase-apply": "rebase", "MERGE_HEAD": "merge", "CHERRY_PICK_HEAD": "cherry-pick"}
+
+
+class Unsettled(RuntimeError):
+    pass
+
+
+class BadEvent(ValueError):
+    pass
 
 
 def beside() -> Path:
@@ -119,7 +131,50 @@ def ready(store: Path) -> bool:
     return (store / ".git").exists()
 
 
+def in_progress(store: Path) -> str:
+    for state, operation in IN_PROGRESS.items():
+        if Path(git(store, "rev-parse", "--path-format=absolute", "--git-path", state).stdout.strip()).exists():
+            return operation
+    return ""
+
+
+def unsettled(store: Path) -> str:
+    operation = in_progress(store)
+    if operation:
+        return f"a {operation} is in progress"
+    unmerged = git(store, "diff", "--name-only", "--diff-filter=U").stdout.split()
+    return f"unmerged paths: {', '.join(unmerged)}" if unmerged else ""
+
+
+def require_settled(store: Path) -> None:
+    said = unsettled(store)
+    if said:
+        raise Unsettled(f"status: the state store {store} is not settled ({said}); tools/status.py sync settles it")
+
+
+def union_merge(store: Path) -> None:
+    attributes = Path(git(store, "rev-parse", "--path-format=absolute", "--git-path", "info/attributes").stdout.strip())
+    lines = attributes.read_text().splitlines() if attributes.exists() else []
+    if UNION not in lines:
+        attributes.parent.mkdir(parents=True, exist_ok=True)
+        attributes.write_text("".join(line + "\n" for line in [*lines, UNION]))
+
+
+def pull(store: Path) -> tuple[subprocess.CompletedProcess, str]:
+    union_merge(store)
+    operation = in_progress(store)
+    if operation:
+        git(store, operation, "--abort")
+    pulled = git(store, "pull", "-q", "--rebase", "origin", "main", timeout=90)
+    said = unsettled(store)
+    if said:
+        git(store, in_progress(store) or "rebase", "--abort")
+        return pulled, f"the pull from origin was undone ({said}): {pulled.stderr.strip()[-200:]}"
+    return pulled, ""
+
+
 def commit(store: Path, relative: str, message: str) -> None:
+    require_settled(store)
     git(store, "add", "--", relative)
     git(store, "commit", "-q", "-m", message, "--", relative)
 
@@ -141,6 +196,7 @@ def append(kind: str, fields: dict | Callable[[list[dict]], dict] | None = None,
         print(f"status: no state store at {store}: run tools/status.py setup (the event {kind} was not written)", file=sys.stderr)
         return None
     with locked(store):
+        require_settled(store)
         if callable(fields):
             fields = fields(read_events(store))
         at = at or now()
@@ -161,6 +217,7 @@ def put_machine(snapshot: dict, store: Path | None = None, push: bool = True) ->
     store = store or store_root()
     relative = f"machines/{machine()}.json"
     with locked(store):
+        require_settled(store)
         target = store / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         temporary = target.with_suffix(".tmp")
@@ -178,11 +235,15 @@ def sync(store: Path | None = None) -> tuple[bool, str]:
     if not git(store, "rev-parse", "--verify", "-q", "HEAD").stdout.strip():
         return False, "the state store has no commit yet: run tools/status.py setup"
     with locked(store):
-        pulled = git(store, "pull", "-q", "--rebase", "origin", "main", timeout=90)
+        pulled, undone = pull(store)
+    if undone:
+        return False, undone
     pushed = git(store, "push", "-q", "origin", "HEAD:main", timeout=90)
     if pushed.returncode != 0:
         with locked(store):
-            pulled = git(store, "pull", "-q", "--rebase", "origin", "main", timeout=90)
+            pulled, undone = pull(store)
+        if undone:
+            return False, undone
         pushed = git(store, "push", "-q", "origin", "HEAD:main", timeout=90)
     if pushed.returncode != 0:
         said = (pushed.stderr or pulled.stderr).strip().splitlines()
@@ -197,10 +258,13 @@ def read_events(store: Path | None = None, since: datetime.datetime | None = Non
     for file in sorted((store / "events").glob("*/*.jsonl")):
         if file.stem < first:
             continue
-        for line in file.read_text().splitlines():
+        for number, line in enumerate(file.read_text().splitlines(), 1):
             if not line.strip():
                 continue
-            event = json.loads(line)
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise BadEvent(f"{file}:{number}: not an event line ({error.msg}): {line[:80]}") from error
             if not since or moment(event["at"]) >= since:
                 events.append(event)
     return sorted(events, key=lambda e: e["at"])

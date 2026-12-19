@@ -96,6 +96,12 @@ class Beat(unittest.TestCase):
             self.assertEqual(self.run_beat({"hook_event_name": "Stop"}, [], False), "")
             self.assertNotIn(status_wake.WAITER_LINE, self.run_beat({"hook_event_name": "UserPromptSubmit"}, [], False))
 
+    def test_the_prompt_acks_only_the_broadcasts_it_printed(self):
+        with mock.patch.object(status_messages, "ack") as acked:
+            self.run_beat({"hook_event_name": "UserPromptSubmit"}, [entry("new", "all", 1), entry("old", "all", 30)], True)
+        acked.assert_called_once()
+        self.assertEqual(acked.call_args[0][0], ["new"])
+
     def test_prompt_prints_the_turn_lines(self):
         printed = self.run_beat({"hook_event_name": "UserPromptSubmit"}, [entry("d", "tools", 1)], False)
         self.assertIn("text d", printed)
@@ -172,10 +178,10 @@ class Waiter(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             store = Path(folder)
             (store / ".git").mkdir()
-            with mock.patch.object(status_store, "git") as git:
+            with mock.patch.object(status_store, "pull") as pull:
                 status_wake.pull_if_stale(store)
                 status_wake.pull_if_stale(store)
-            self.assertEqual(git.call_count, 1)
+            self.assertEqual(pull.call_count, 1)
 
 
 if __name__ == "__main__":

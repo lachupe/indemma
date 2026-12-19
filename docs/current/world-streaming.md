@@ -31,10 +31,10 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `tools/found_gd/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
-| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its stage of the start record |
+| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, the count of kinds drawn but not held and its stage of the start record |
 | `src/runtime/render/shape_library.gd`, `src/runtime/rooms/prop_detail.gd` | shared prop meshes; which prop pieces cast shadows and how far they are drawn |
 | `src/runtime/render/renderer_choice.gd`, `src/runtime/render/render_path.gd` | the renderer chosen per adapter, the frame cap and render scale; which renderer runs and the sun's gain |
-| `data/render/warm_kinds.json` (`tools/warm_kinds.sh`), `user://warm_kinds.json` | the warm-up's held set, generated (ADR 0271), and the kinds this machine met |
+| `data/render/warm_kinds.json` (`tools/warm_kinds.sh`) | the warm-up's held set, generated (ADR 0271) |
 | `user://renderer.cfg` | the project-settings override: renderer, frame cap, scale, memory settings |
 | `tools/perf_probe.gd`, `crossing_probe.gd`, `reach_probe.gd`, `long_frames_probe.gd`, `batch_probe.gd`, `bake_probe.gd`, `pipeline_probe.gd`, `thread_bench.gd`, `export_bench.sh`, `export_runner.gd` | probes that print the numbers; none is a test |
 | `tools/room_fingerprint.gd`, `tools/batch_captures.sh`, `tools/capture_diff.py` | a room's whole build as text; batching on and off as captures, and their diff |
@@ -131,8 +131,9 @@ A step (`refresh(id)`) builds the room stepped into at once and nothing else in 
 `_process()` does the rest under `FrameBudget` (PERF.88, ADR 0313). Every streaming owner takes from one slice a frame,
 `FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop
 preset, 15 ms otherwise, ADR 0251) less the base held time of the frames before (an average of each frame's held time
-with its streaming taken off), between `SLICE_FLOOR_USEC` = 2 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
-slice, so the work spreads over more frames. The owners ask in this order: the kit warmer's scan, the walls and
+with its streaming taken off), between `SLICE_FLOOR_USEC` = 4 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
+slice, so the work spreads over more frames. Combat, an enemy, traffic or a backlog keep their small allowance
+(`PlayPacing`). The owners ask in this order: the kit warmer's scan, the walls and
 ceilings, the plans laid, the rooms woken from rest, the rooms built (the reach's critical rooms, then the window's),
 the lids, the spaces, the stand-ins renewed, the rooms retired, the distant map, the reach's search, the surround
 gathered ahead, the rooms built ahead, the mobs; beside the window the land's ring-0 tiles, the cover, the exit lines and
@@ -141,8 +142,11 @@ the slice is left; nothing is forced, and no owner has a slice or a count of its
 `filling`, `rest`) only labels the frame in the log. The step's own work (`refresh()`) is charged before and leaves
 the rest less.
 
-Above 30 rooms waiting,
-the window emits `building_place` and `place_built` ("Building Bree: 142 rooms…").
+A frame or storey switch, or an arrival, that leaves at least `NOTICE_ROOMS` = 30 rooms to build announces it
+(`building_place`, the line `Building PLACE: N rooms, over the next frames...`, then `place_built` and
+`Built PLACE ...`) and never holds the view or raises the fill budget (`holds_arrival()` returns `false`; the user,
+2026-12-19: you are instantly in, can see some things and move, and text and commands stay responsive while the rest
+streams under `PlayPacing`).
 
 `FrameBudget` writes a long frame as one JSON line to `user://logs/frames.jsonl`. A frame is long when its work is
 over `LONG_FRAME_USEC` = 25 ms, or the whole frame is over that (or the paced frame plus 8 ms). Scopes
@@ -350,11 +354,20 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
   The kinds are `data/render/warm_kinds.json`, written by `tools/warm_kinds.sh` from the figures, the catalogues and a
-  headless walk (ADR 0271), plus `user://warm_kinds.json`, the kinds this machine met (up to `RECORD_MOST` = 256; a
-  recorded kind that cannot be made is forgotten). Every spatial shader is a file, so every kind can be named. The pass waits for
+  headless walk (ADR 0271); a walk kind no walk has seen for 3 walks leaves. An owner that builds what the figures
+  and catalogues do not show answers one question, `static func warm_drawn() -> Array[Dictionary]`, found by the
+  census under `src/`: `{"piece": Node}` is built and read like a catalogue piece; `{"material": M, "on": [...]}`
+  holds `M` on every format of the sources (`ShaderWarmup.ON_FIGURES`, `ON_KITS`, `ON_WALKED`) or shader files named
+  in `on`, so an over names the narrowest source it is drawn on (the cutout names `palette.gdshader`). An entry may
+  carry `"needs"` (heavy, setting); the census writes it as the material's needs row and regenerates the owners' rows
+  whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
+  off is left out (ADR 0419). An entry that holds
+  nothing, or needs that differ between owners, fails `tests/warm_kinds_smoke.gd` (PERF.126). Nothing per machine is read or written:
+  a kind drawn but not held is one log line ("drawn but not held") and the `unheld_kinds` tally of the long-frame log
+  (PERF.126). Every spatial shader is a file, so every kind can be named. The pass waits for
   the worker threads to go idle, then shows the batch.
-- Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins, then the recorded kinds (newest
-  first), compile in the tail after the first view.
+- Every drawn kind whose feature is on holds the load, the twins included, on every scope and preset, Minimum too
+  (`pick()`, ADR 0419). LET ME IN lets the player in early; the rest compile in the background after the view.
 - A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
   device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
   nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
@@ -364,13 +377,11 @@ once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_outpu
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
   adapters default to the `blind` hold and the project's chunk. Other flags: `--warm-pass`,
-  `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`, `--warm-twins`.
-- The twins (`twins()`: see-through and faded copies that play swaps onto standing pieces, and kept materials on
-  guessed formats) do not hold the load: they are compiled after the first view opens, by a tail with its own view
-  (`--warm-twins=after`, the default since 2026-10-29; `held` puts them back in the held set). No first view draws
-  them; on a start with no record they are 54 of 122 kinds (FEAT.154).
+  `--warm-free-view`, `--pipeline-cache-chunk`, `--warm-record`.
+- The twins (see-through and faded copies that play swaps onto standing pieces, and kept materials on guessed
+  formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
-  died in it comes up without the heavy kinds in the hold, and after a second death with the warm-up off.
+  died in it comes up with the warm-up off.
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 
@@ -464,7 +475,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |
 | `INDEMMA_PROP_DETAIL=off` | every prop piece casts a shadow |
 | `--render-scale=S`, `--dynamic-scale=on\|off` | the render scale and Dynamic resolution, for one run |
-| `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--warm-twins=`, `--pipeline-cache-chunk=` | the shader warm-up |
+| `--warm-up=on\|off`, `--warm-hold=`, `--warm-pass=`, `--pipeline-cache-chunk=` | the shader warm-up |
 
 ## History
 

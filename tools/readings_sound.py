@@ -12,11 +12,13 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
+from bake.shared import map_seed  # noqa: E402
 ROOT = store_paths.ROOT
 READINGS = 'data/world/readings'
 OUT = 'data/audio/room_sounds.json.gz'
 CATALOGUE = 'data/audio/sound_catalogue.json'
 GROUPS = 'data/world/readings/groups/groups.jsonl.gz'
+SEED = 'data/map'
 SOUNDING = ('sound', 'water_motion', 'wind', 'creatures', 'fire')
 WATER_WORDS = (('rapid', 'pt.rapids'), ('torrent', 'pt.rapids'), ('trickl', 'pt.trickle'), ('spring', 'pt.trickle'),
                ('fountain', 'pt.trickle'), ('stream', 'pt.stream'), ('river', 'pt.stream'), ('brook', 'pt.stream'),
@@ -82,7 +84,31 @@ PLACE_KINDS = (
     ('place.temple', {'temple', 'chapel'}, ('temple', 'chapel', 'shrine', 'sanctuary', 'church', 'altar')),
     ('place.shop', {'shop'}, ('shop',)),
     ('place.street', {'street', 'square', 'market'}, ('market', 'marketplace')),
+    ('place.stable', {'stable'}, ('stable', 'stables')),
+    ('place.barracks', {'barracks', 'guardroom', 'guard_room', 'guardhouse', 'guard_house', 'guard_rest', 'guard_station'},
+     ('barracks', 'guardroom', 'guardhouse', 'garrison')),
+    ('place.guild', {'guild', 'guild_hall', 'guild_entrance'}, ('guild', 'guildhall')),
+    ('place.docks', {'quay', 'pier', 'dock', 'docks', 'harbour', 'jetty', 'wharf'},
+     ('quay', 'pier', 'dock', 'docks', 'wharf', 'harbour', 'harbor', 'jetty')),
+    ('place.graveyard', {'graveyard', 'cemetery', 'burial_ground'}, ('graveyard', 'cemetery', 'churchyard')),
 )
+GUILD_WORDS = frozenset({'hall', 'guild', 'guildhall', 'training', 'academy', 'school', 'barracks', 'lodge'})
+FERRY_WORDS = frozenset({'water', 'landing', 'quay', 'dock', 'docks', 'pier', 'wharf', 'ferry',
+                         'harbour', 'harbor', 'port', 'jetty', 'boathouse', 'slipway'})
+NEIGHBOUR_PREPS = frozenset({
+    'by', 'near', 'of', 'under', 'over', 'beside', 'outside', 'before', 'behind',
+    'above', 'below', 'beyond', 'toward', 'towards', 'facing', 'opposite', 'around',
+    'past', 'to', 'from', 'across', 'along', 'beneath',
+})
+FLAG_PLACES = (
+    ('place.inn', {'RENT'}, True, frozenset()),
+    ('place.shop', {'SHOP', 'FOOD_SHOP', 'WEAPON_SHOP', 'ARMOUR_SHOP'}, True, frozenset()),
+    ('place.stable', {'STABLE', 'PET_SHOP'}, True, frozenset()),
+    ('place.guild', {'GUILD', 'SCOUT_GUILD', 'MAGE_GUILD', 'CLERIC_GUILD', 'WARRIOR_GUILD', 'RANGER_GUILD'}, True,
+     GUILD_WORDS),
+    ('place.docks', {'FERRY'}, False, FERRY_WORDS),
+)
+PLACE_FLAGS = frozenset().union(*(by_flag for _, by_flag, _, _ in FLAG_PLACES))
 DRAWN = {'pt.waterfall', 'pt.drips', 'pt.spray', 'pt.fire', 'pt.torch', 'pt.lava', 'pt.leaves'}
 COMPASS = ('north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest')
 ABOVE = ('above', 'up', 'overhead')
@@ -168,18 +194,44 @@ def bed_of(reading):
     return 'bed.field'
 
 
-def place_of(reading):
+def own_words(name):
+    words = []
+    for word_of in re.findall(r"[a-z]+", name.lower()):
+        if word_of in NEIGHBOUR_PREPS:
+            break
+        words.append(word_of)
+    return set(words)
+
+
+def place_of(reading, flags=frozenset()):
     kinds = {word(v) for k, v in rows(reading) if k == 'place.kind'}
-    named = set(re.findall(r"[a-z]+", reading.get('name', '').lower()))
+    name = reading.get('name', '')
+    all_named = set(re.findall(r"[a-z]+", name.lower()))
+    named = own_words(name)
     state = {word(v) for k, v in rows(reading) if k == 'provenance.state'}
-    if named & LEFT or state & LEFT_STATES:
+    if all_named & LEFT or state & LEFT_STATES:
         return ''
     for sound, by_kind, by_name in PLACE_KINDS:
-        if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and named & WEBBED):
+        if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and all_named & WEBBED):
             return sound
     if 'camp' in kinds and any(burning(prop) for prop in reading.get('props') or []):
         return 'place.camp'
+    inside = verdict(reading, 'indoors') is True
+    for sound, by_flag, roofed, need in FLAG_PLACES:
+        if flags & by_flag and (inside or not roofed) and (not need or named & need):
+            return sound
     return ''
+
+
+def room_flags(folder):
+    if not folder or not map_seed.is_seed(folder):
+        return {}
+    return {room.key: frozenset(room.all('loadflag') + room.all('mobflag')) for room in map_seed.read_cached(folder).rooms}
+
+
+def place_flags_sha256(flags):
+    placed = sorted((key, sorted(held & PLACE_FLAGS)) for key, held in flags.items() if held & PLACE_FLAGS)
+    return hashlib.sha256(json.dumps(placed).encode()).hexdigest()
 
 
 def burning(prop):
@@ -299,7 +351,8 @@ def reading_files(root):
     return sorted(glob.glob(os.path.join(root, READINGS, '*.jsonl.gz')))
 
 
-def table(paths, groups=None):
+def table(paths, groups=None, seed=None):
+    flags = room_flags(seed)
     rooms = {}
     points = {}
     places = {}
@@ -319,11 +372,13 @@ def table(paths, groups=None):
                 heard = points_of(reading)
                 if heard:
                     points[key] = heard
-                place = place_of(reading)
+                place = place_of(reading, flags.get(key, frozenset()))
                 if place:
                     places[key] = place
     inputs = {'readings': READINGS, 'files': len(paths), 'sha256': digest.hexdigest(), 'rooms': len(rooms),
               'read_twice': len(twice)}
+    if flags:
+        inputs['place_flags_sha256'] = place_flags_sha256(flags)
     if groups and os.path.exists(groups):
         with open(groups, 'rb') as raw:
             inputs['groups_sha256'] = hashlib.sha256(raw.read()).hexdigest()
@@ -363,7 +418,7 @@ def main(argv=None):
     if not paths:
         print('no readings under ' + os.path.join(args.root, READINGS), file=sys.stderr)
         return 2
-    made = table(paths, os.path.join(args.root, GROUPS))
+    made = table(paths, os.path.join(args.root, GROUPS), os.path.join(args.root, SEED))
     with open(os.path.join(args.root, CATALOGUE), encoding='utf-8') as fh:
         missing = unknown_beds(made, json.load(fh))
     if missing:

@@ -94,10 +94,11 @@ finish() {
   if (( code == 0 )); then
     if kept="$(python3 -m bake.step_folders keep-good "--work=$work" "--label=$(basename "$(realpath -m "$target")")")"; then
       echo "release bake: the finished run is kept in $kept; restart any step: bake/release.sh --run --resume=$kept --from=TAG" >&2
+      [[ -z "$kept_record" ]] || printf '%s\n' "$kept" > "$kept_record"
     else
       echo "release bake: the finished run could not be kept; its folder is $work" >&2
+      [[ -z "$kept_record" ]] || rm -f -- "$kept_record"
     fi
-    [[ -z "$kept_record" ]] || rm -f -- "$kept_record"
     return
   fi
   if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \
@@ -219,6 +220,8 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
 step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
 step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
+step 8c "the side tiles' model-free rows where a side tile piece moved" python3 -m bake.side_chunks.produce
+step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
   step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "--out=$(out_of 10)"

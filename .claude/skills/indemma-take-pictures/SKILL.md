@@ -1,5 +1,6 @@
 ---
 name: indemma-take-pictures
+disable-model-invocation: true
 description: >-
   The picture taker's job on the second machine (the laptop): take off-screen pictures on a named commit from the
   coordinator's views lists, one picture per view, a sheet per ticket, never judged; keep the capture checkout current,

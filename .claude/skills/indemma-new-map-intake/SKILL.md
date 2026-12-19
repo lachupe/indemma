@@ -1,5 +1,6 @@
 ---
 name: indemma-new-map-intake
+disable-model-invocation: true
 description: >-
   Take a new MMapper map export into Indemma: rekey room keys, found layer, registry rows, barrier words, door reads,
   stamped world files, relief, place readings, hand patches, house exceptions. Use when the user brings a new .mm2 or

@@ -1,6 +1,6 @@
 """FEAT.418: tools/release/packer.py splits one export into packs. A written pack reads back byte for byte, an imported
 file's .godot targets go with its source, the .godot caches stay in code, never-shipped files are left out, and a pack
-whose bytes did not change keeps its version. Only the release set's store files ship (FEAT.440); closed files are
+whose bytes did not change keeps its version. A second export under another renderer adds only its baked shaders. Only the release set's store files ship (FEAT.440); closed files are
 counted and never loose.
 
     python3 -m unittest tests.test_release_packer        (or tests/run_all.sh python_unittests)
@@ -95,6 +95,23 @@ class Packer(unittest.TestCase):
             packer.baked_shader_bytes(path, b"GDSC" + struct.pack("<2I", 5, 0))
         with self.assertRaises(SystemExit):
             packer.baked_shader_bytes(path, linux + b"\x00")
+
+    def test_another_renderers_baked_shaders_join_the_export(self):
+        E = packer.Entry
+        cache = b"GDSC" + struct.pack("<2I", 4, 1) + struct.pack("<I", 0)
+        forward = packer.BAKED_SHADERS + "a/a.vulkan.cache"
+        mobile = packer.BAKED_MOBILE + "b/b.vulkan.cache"
+        shared = packer.SHADER_CACHE + "CanvasShaderRD/c/c.vulkan.cache"
+        files = export() + [E(forward, cache), E(shared, cache)]
+        joined = packer.with_baked(files, [E(mobile, cache), E(shared, cache), E("src/a.gdc", b"other code")])
+        paths = [entry.path for entry in joined]
+        self.assertIn(forward, paths)
+        self.assertIn(mobile, paths)
+        self.assertEqual(paths.count(shared), 1)
+        self.assertEqual(paths.count("src/a.gdc"), 1)
+        self.assertEqual(next(e for e in joined if e.path == "src/a.gdc").data, b"code")
+        with self.assertRaises(SystemExit):
+            packer.with_baked(files, [E(shared, b"GDSC" + struct.pack("<2I", 4, 2) + struct.pack("<2I", 0, 0))])
 
     def test_a_written_pack_reads_back(self):
         with tempfile.TemporaryDirectory() as tmp:

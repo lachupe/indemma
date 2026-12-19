@@ -585,8 +585,6 @@ func retired_keys() -> void:
 	check(root.gui_get_focus_owner() == null, "and Tab gives focus to no control")
 	app.camera_controller.focus_room()
 
-## Keypad 0 flees, 5 escapes and Shift with a direction escapes that way: with nothing open, then
-## with a drop-down open, then with the room menu open. A plain direction still only walks.
 func fight_keys(link: OfflineLink) -> void:
 	app.hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
 	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/" + SettingsWindow.INTERFACE + "/Key hints"), app.room_context]
@@ -600,7 +598,7 @@ func fight_keys(link: OfflineLink) -> void:
 				menu.popup(Rect2i(380, 100, 320, 200))
 				await settle(2)
 			var before: int = link.sent.size()
-			await send(press[0], 0, press[0], false, false, press[1])
+			await send(press[0], 0, press[0], press[1], false, press[1])
 			check(link.sent.size() == before + 1 and link.sent.back() == press[2],
 				"%s sends %s: %s" % [where, press[2], str(link.sent)])
 			if menu != null:
@@ -786,8 +784,8 @@ func session_checks(link: OfflineLink) -> void:
 	check(app.body_view.body_room == "3" and app.ghost.visible, "while the body stays where it was")
 	check(link.sent.size() == 2, "and nothing is sent to MUME: %s" % str(link.sent))
 	check(app.hud.info.present_text().begins_with("Nothing observed"), "the room panel says the ghost sees no one")
-	await send(KEY_KP_6, 54, KEY_KP_6, false, true)
-	check(app.body_view.current == "5", "Alt with the keypad steps the ghost on: %s" % app.body_view.current)
+	await send(KEY_D, 0, KEY_NONE, false, true)
+	check(app.body_view.current == "5", "Alt+D steps the ghost east: %s" % app.body_view.current)
 	# The body can still be moved by the game while the ghost is out.
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()

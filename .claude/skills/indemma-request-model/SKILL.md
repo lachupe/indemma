@@ -1,5 +1,6 @@
 ---
 name: indemma-request-model
+disable-model-invocation: true
 description: >-
   Ask for a Indemma model that does not exist yet, or check and move a model wish: add its one row to
   docs/model-requests.md (the request list), find whether it is already wanted or built, and read or set its status.

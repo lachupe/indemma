@@ -1,0 +1,238 @@
+{
+ "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the variant a closing piece draws (`closed`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
+ "families": {
+  "rock": {
+   "models": [
+    "m1121_boulder",
+    "m1121_rock_angular",
+    "m1121_rock_slab"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "stone": {
+   "models": [
+    "m1121_stones"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "log": {
+   "models": [
+    "m1121_log_fallen"
+   ],
+   "linear": true,
+   "rule": "place"
+  },
+  "wall": {
+   "models": [
+    "urgent_town_wall_stone_module"
+   ],
+   "linear": true,
+   "rule": "place"
+  },
+  "fence": {
+   "models": [
+    "m1121_fence_split_rail",
+    "m1121_fence_wattle",
+    "next_post_rail_fence_run",
+    "rustic_fence_rail_three_post",
+    "rustic_fence_low_braced",
+    "rustic_fence_rail_heavy",
+    "rustic_fence_broken"
+   ],
+   "linear": true,
+   "rule": "fence"
+  },
+  "post": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "mound": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "reed": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "snow": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "ice": {
+   "models": [
+    "mapedit_ice_mound",
+    "mapedit_ice_mound"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "tree": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "tuft": {
+   "models": [
+    "m1121_tussock"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "lintel": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "mouth": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "step": {
+   "models": [
+    "urgent_trail_step_module"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "cobble": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "rubble": {
+   "models": [
+    "m1121_stones"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "scree": {
+   "models": [
+    "m1121_scree"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "thicket": {
+   "models": [
+    "m1121_thicket_dense",
+    "m1121_thicket_open"
+   ],
+   "linear": false,
+   "rule": "place",
+   "closed": 0
+  },
+  "lip_crag": {
+   "models": [
+    "urgent_crest_overhang_crag"
+   ],
+   "linear": false,
+   "rule": "place"
+  },
+  "crown": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "limb": {
+   "models": [],
+   "linear": true,
+   "rule": "place"
+  },
+  "block": {
+   "models": [],
+   "linear": false,
+   "rule": "place"
+  },
+  "wall_broken": {
+   "models": [
+    "desolation_models_dry_stone_field_wall_broken"
+   ],
+   "linear": true,
+   "rule": "place"
+  },
+  "fence_fallen": {
+   "models": [
+    "desolation_models_post_rail_fence_fallen"
+   ],
+   "linear": true,
+   "rule": "place"
+  },
+  "ruin_run": {
+   "models": [
+    "desolation_models_ruin_wall_mannish_run"
+   ],
+   "linear": true,
+   "rule": "place"
+  },
+  "ruin_breach": {
+   "models": [
+    "desolation_models_ruin_wall_mannish_breach"
+   ],
+   "linear": true,
+   "rule": "place"
+  },
+  "ruin_run_numenorean": {
+   "models": [
+    "desolation_models_ruin_wall_numenorean_run"
+   ],
+   "linear": true,
+   "rule": "place"
+  }
+ },
+ "rules": {
+  "place": "a stable hash of the piece's edge and place picks among the family's models; a closing piece draws `closed` where the family names it",
+  "fence": {
+   "about": "a fence course draws one model along its edge: a hand line's `model` wins, then the worst desolation of its rooms, then the people of its rooms, then its course kind, else the plain set; a stable hash of the edge key picks within the set",
+   "desolation": {
+    "ruined": [
+     "rustic_fence_broken",
+     "rustic_fence_rail_heavy"
+    ],
+    "razed": [
+     "rustic_fence_broken"
+    ]
+   },
+   "people": {
+    "hobbit": [
+     "m1121_fence_wattle"
+    ],
+    "elven": [
+     "rustic_fence_low_braced"
+    ],
+    "silvan": [
+     "rustic_fence_low_braced",
+     "m1121_fence_wattle"
+    ],
+    "orc": [
+     "rustic_fence_rail_heavy"
+    ],
+    "troll": [
+     "rustic_fence_rail_heavy"
+    ],
+    "dunland": [
+     "m1121_fence_wattle",
+     "rustic_fence_rail_three_post"
+    ]
+   },
+   "kind": {
+    "field_fence": [
+     "next_post_rail_fence_run",
+     "m1121_fence_split_rail"
+    ]
+   },
+   "plain": [
+    "m1121_fence_split_rail",
+    "next_post_rail_fence_run",
+    "rustic_fence_rail_three_post"
+   ]
+  }
+ }
+}

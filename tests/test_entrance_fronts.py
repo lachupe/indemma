@@ -4,6 +4,7 @@ space's seed over the installed pieces of its look), sizes it by the model's own
     python3 -m unittest tests/test_entrance_fronts.py
 """
 # reads: world
+import functools
 import gzip
 import json
 import os
@@ -162,6 +163,16 @@ class Extra(unittest.TestCase):
         self.assertEqual(front["hand"]["width"], 8.8, "pure")
         self.assertEqual(ef.fit_fronts([front], {}, bf.size_of, recs), [front])
 
+    def test_an_extra_fronts_people_are_the_people_of_the_room_it_leads_into(self):
+        people = {"1": "mannish", "19": "dunland"}
+        asked = []
+        culture = functools.partial(bf.people_of_front, people)
+        fronts = ef.extra_fronts(self.edges(), set(), RECS, self.tmp.name, culture_of=lambda f: asked.append(f) or culture(f))
+        front = next(f for f in fronts if f["room"] == "1")
+        self.assertEqual(front["into"], "19")
+        self.assertEqual(bf.people_of_front(people, front), "dunland")
+        self.assertIn(front, asked)
+
     def test_an_extra_front_is_sized_by_size_and_a_hand_keeps_its_own(self):
         edges = [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="a_house", space="space:a",
                      hand_front={"along": 1.0, "width": 4.0, "depth": 3.0})]
@@ -215,7 +226,7 @@ class RealWorld(unittest.TestCase):
     def test_every_look_way_has_its_piece_or_no_piece_of_its_look(self):
         edges = self.edges()
         got = ef.table(edges)
-        for room, name, p in ef.ways_of(edges):
+        for room, name, p, _ in ef.ways_of(edges):
             if "%s:%s" % (room, name) not in got:
                 self.assertEqual(ef.pieces_of(p["entrance_model"]), [], "%s:%s: a %s way left to the game" % (room, name, p["entrance_model"]))
 
@@ -233,7 +244,7 @@ class RealWorld(unittest.TestCase):
     def test_the_tables_pieces_are_installed_pieces_of_the_ways_look(self):
         edges = self.edges()
         got = ef.table(edges)
-        for room, name, p in ef.ways_of(edges):
+        for room, name, p, _ in ef.ways_of(edges):
             piece = got.get("%s:%s" % (room, name))
             if piece:
                 self.assertIn(piece, ef.pieces_of(p["entrance_model"]))

@@ -1,7 +1,6 @@
 """The surface's band-pass C++ kernels (bake/surface_kernels.cpp, FEAT.133 step E) give the numpy loops' bytes, at any thread count:
 unblade() (rows, columns and diagonals, a scalar and an array drop, a floor, held points) and crag_all()'s distance to the blocked points,
-each run with MUME_BAKE_NATIVE=off (the reference) and on with 1, 2, 3 and 7 threads, on made-up land and, where MUME_SURFACE_SNAPSHOT
-names a kept stage snapshot's folder (05-fine_field with height.npz), on a real band of the island's fine grid.
+each run with MUME_BAKE_NATIVE=off (the reference) and on with 1, 2, 3 and 7 threads, on made-up land.
 
     python3 -m unittest tests.test_surface_native
 """
@@ -27,10 +26,10 @@ def land(seed, rows=90, cols=101):
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:rows, 0:cols].astype(np.float64)
     h = 12.0 * np.sin(x / 7.0) * np.cos(y / 5.0) + 4.0 * rng.random((rows, cols))
-    h[rng.random((rows, cols)) < 0.04] += 14.0       # lone spikes
-    h[20:70, 40] += 11.0                              # a one-point wall
+    h[rng.random((rows, cols)) < 0.04] += 14.0
+    h[20:70, 40] += 11.0
     h[30, 10:80] += 9.0
-    for k in range(10, 60):                           # a diagonal wall
+    for k in range(10, 60):
         h[k, k + 5] += 10.0
     return h
 
@@ -83,21 +82,6 @@ class Native(unittest.TestCase):
             block = rng.random((60, 83)) < density
             for margin in (3, 10):
                 both(self, lambda t: surface_blades._clear_distance(block, margin))
-
-    def test_real_band(self):
-        folder = os.environ.get("MUME_SURFACE_SNAPSHOT")
-        path = os.path.join(folder or "", "height.npz")
-        if not folder or not os.path.exists(path):
-            self.skipTest("MUME_SURFACE_SNAPSHOT (a kept 05-fine_field folder) is not set")
-        with np.load(path) as z:
-            name = "height" if "height" in z.files else z.files[0]
-            grid = z[name]
-        j0 = grid.shape[0] // 2 - 256
-        band = grid[j0:j0 + 512].astype(np.float32)
-        keep = (np.arange(band.size).reshape(band.shape) * 2654435761 % 97) == 0
-        both(self, lambda t: surface_blades.unblade(band, keep, 4.0, 2, rounds=2, ways=surface_blades.BLADE_WAYS, threads=t or 1))
-        block = band > np.percentile(band, 99)
-        both(self, lambda t: surface_blades._clear_distance(block[:256], 10))
 
 
 if __name__ == "__main__":

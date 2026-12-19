@@ -1,5 +1,6 @@
 ---
 name: indemma-rig-and-animate
+disable-model-invocation: true
 description: >-
   Rig a Indemma body, check its skeleton, give it clips, and look at it in the animation lab or demo studio. Use for
   "rig this", "Tripo will not rig it", "check the skeleton", "why does it not animate", retarget, a beast's clips,

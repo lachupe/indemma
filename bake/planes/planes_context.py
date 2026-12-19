@@ -48,6 +48,7 @@ class PlanesContext:
     saddles: list = field(default_factory=list)
     global_planes: dict = field(default_factory=dict)
     front_stairs: dict = field(default_factory=dict)
+    front_stairs_at_face: dict = field(default_factory=dict)
 
     def start_keep(self):
         assert self.world_out is not None and os.path.realpath(self.world_out) == os.path.realpath(self.world)

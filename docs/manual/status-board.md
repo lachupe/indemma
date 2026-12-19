@@ -127,6 +127,15 @@ The board reads landed records. It shows how many tickets contributed hours and 
 unreported. Gate runtime sums recorded tests on branches linked to the topic, once per gate even when
 several tickets share a branch. It is separate from spent hours.
 
+## Addressing
+
+A message goes to one session, a role or a machine (ADR 0411). A session name is pinned to that session's id when the
+message is sent, and a name two live sessions hold is refused: send to one id from the list. Only the addressed session
+can acknowledge a message pinned to it, and a reply goes to the asker's session. Roles (`coordinator`) and machines stay
+group addresses. There are no broadcasts: `say --to=all` needs `--alert` and is only for a red main or a gate freeze.
+Status and landing news go into a note (`tools/status.py note --topic=TOPIC TEXT`); news about a ticket or branch goes
+to its owner session.
+
 ## Reading it
 
     tools/status.py brief                         ordered goals and valid topic names
@@ -263,9 +272,9 @@ Priority: every ticket row (session backlogs, the tickets of a track or topic, A
 you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to
 the ticket's owner (the coordinator when it has none), which the owner reads with `tools/status.py answers`; the asked
 priority is marked *pending* at once. The record stays the only source: a session runs `tools/status.py priorities
---apply` on a branch, which writes each pending request through `tools/task_index.py set ID --priority=PN`, commits the
-records and hands the branch over as records only (`land.sh --no-tests`). The mark stays while the record on main still
-says what it said at the click and goes once the landing moved it (to the asked priority or, by a later call, another);
+--apply`, which writes each pending request through `tools/task_index.py set ID --priority=PN`, published on the records
+branch at once (ADR 0400). The mark stays while the record on the records branch still says what it said at the click and
+goes once the write moved it (to the asked priority or, by a later call, another);
 a click on the record's own priority takes a pending request back. Pick order follows the record: `task_index.py list`
 and each session's backlog sort by it.
 
@@ -386,7 +395,7 @@ The hooks enforce it:
 
 - **Turn start** (`SessionStart`, `UserPromptSubmit`): messages to this session first, in full; broadcasts of the
   last 6 hours in full; older unread broadcasts as one count line; then, when no waiter runs, the line that says to
-  start one.
+  start one. Each broadcast is shown to a session once: the hook acknowledges it for that session (ADR 0411).
 - **Turn end** (`Stop`): Claude Code shows a Stop hook's output to the model only when the hook blocks the stop, so
   `beat` blocks it, with the reason, when a message to this session is unread or no waiter runs. It never blocks a
   stop Claude Code is already continuing because of a Stop hook (`stop_hook_active`), so a session gets one reminder,

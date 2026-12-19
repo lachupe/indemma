@@ -1,17 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A prop that encloses the character's room (a Blue Mountains mountain, FEAT.285) is opened, not hidden, while the
-# character is inside it (the user, 2026-12-01: "remove the \"lid\" and make walls semi transparent"): it stays drawn,
-# every mesh of it wears a see-through material cut above the given height, and closing it gives each mesh back its own.
-#
-#   ./run.sh --headless --script tests/shell_open_smoke.gd
-
 func run() -> void:
 	var shell := Node3D.new()
 	var plain := StandardMaterial3D.new()
 	plain.albedo_color = Color(0.5, 0.4, 0.3)
-	# A mountain as the game draws it: in the palette shader (MapProps); the second mesh in a plain material of its own.
 	var painted: ShaderMaterial = Palette.shade(plain, Color.WHITE)
 	var meshes: Array[MeshInstance3D] = []
 	for i: int in range(2):
@@ -28,14 +21,58 @@ func run() -> void:
 	var faded := meshes[0].material_override as ShaderMaterial
 	check(faded != null and faded.shader == Palette.FADE_SHADER, "a palette mesh of an opened shell wears its faded twin, its own stone colours")
 	check(faded != null and float(faded.get_shader_parameter("opacity")) < 1.0, "an opened shell's walls are see-through")
-	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 7.5, "an opened shell is cut above the floor's lid height")
-	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), 4.15), "an opened shell's base over the floor is cut away")
+	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), 4.1 + WindowRoofs.LID_OVER), "an opened shell is cut above the floor's lid height")
+	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), 4.1 + WindowRoofs.BASE_UNDER), "an opened shell's base over the floor is cut away")
 	check(meshes[1].material_override is BaseMaterial3D and (meshes[1].material_override as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
 		"a plain mesh of an opened shell is see-through")
 	WindowRoofs.open_shell(shell, true, 7.6)
-	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 11.0, "the cut follows the character's floor")
+	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), 7.6 + WindowRoofs.LID_OVER), "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)
 	check(meshes[0].material_override == painted and meshes[1].material_override == null, "a closed shell has its own materials back")
 	shell.free()
+	check_mountain_shell_bases()
 	print("PASS: an entered mountain is opened, lidless and see-through, and closed again")
 	end_test(0)
+
+func check_mountain_shell_bases() -> void:
+	var rules: Dictionary = PropNames.RULES.data as Dictionary
+	var statue: Dictionary = (rules.get("kinds", {}) as Dictionary).get("statue", {}) as Dictionary
+	var appearances: Dictionary = statue.get("appearances", {}) as Dictionary
+	var checked: int = 0
+	for key: String in appearances:
+		if not key.begins_with("bm_"):
+			continue
+		var entry: Dictionary = appearances[key] as Dictionary
+		var piece: String = str(entry.get("piece", ""))
+		var height: float = float(entry.get("height", 0.0))
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		check(mesh != null, "mountain shell mesh loads: %s" % piece)
+		if mesh == null:
+			continue
+		var scale: float = NatureKit.scale_for(piece, height)
+		var base_y: float = NatureKit.base_of(piece)
+		var highest_flat: float = 0.0
+		for surface: int in range(mesh.get_surface_count()):
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var step_count: int = indices.size() if not indices.is_empty() else verts.size()
+			for i: int in range(0, step_count, 3):
+				var a: Vector3 = (verts[indices[i]] if not indices.is_empty() else verts[i])
+				var b: Vector3 = (verts[indices[i + 1]] if not indices.is_empty() else verts[i + 1])
+				var c: Vector3 = (verts[indices[i + 2]] if not indices.is_empty() else verts[i + 2])
+				var pa := Vector3(a.x * scale, (a.y - base_y) * scale, a.z * scale)
+				var pb := Vector3(b.x * scale, (b.y - base_y) * scale, b.z * scale)
+				var pc := Vector3(c.x * scale, (c.y - base_y) * scale, c.z * scale)
+				var cross: Vector3 = (pb - pa).cross(pc - pa)
+				var area: float = cross.length() * 0.5
+				if area <= 1.0:
+					continue
+				var ny: float = absf(cross.y) / (2.0 * area)
+				var ymax: float = maxf(pa.y, maxf(pb.y, pc.y))
+				if ny > 0.85 and ymax < 1.0 and ymax > highest_flat:
+					highest_flat = ymax
+		check(highest_flat < WindowRoofs.BASE_UNDER,
+			"BASE_UNDER (%.3f) clears %s flat base plate (max %.3f m)" % [WindowRoofs.BASE_UNDER, piece, highest_flat])
+		checked += 1
+	check(checked >= 3, "all three Blue Mountains shells were checked")

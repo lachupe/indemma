@@ -20,8 +20,8 @@
     tools/status.py lost [--no-fetch] the lost items alone
     tools/status.py priorities [--apply]
                                       the priorities the user set on the page that the records here do not carry yet;
-                                      --apply writes them with `tools/task_index.py set ID --priority=PN` (then commit
-                                      the records and hand them over as records only)
+                                      --apply writes them with `tools/task_index.py set ID --priority=PN`, published on
+                                      the records branch at once
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
                                       it runs in are added)
@@ -40,7 +40,8 @@
                                       explicitly assign or pause bounded coordinator dispatch
     tools/status.py serve [--port=N]
                                       serve the board and refresh shared state continuously
-    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] [--request] TEXT
+    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] [--request] TEXT   (WHO: one session, a role or a machine;
+                                      --to=all only with --alert, for main red or a gate freeze)
                                       a message to a session (its name), a role, a machine or `all`
     tools/status.py ask --to=WHO [--options='A|B|C'] [--topic=TOPIC] [--about=ID] TEXT
                                       ask a question; the first option is recommended
@@ -570,20 +571,27 @@ def say(named: dict, rest: list[str], question: bool = False) -> int:
         if any(not choice for choice in choices):
             print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
             return 2
-    target = store.store_root()
-    if store.ready(target):
-        now = store.now()
-        held = status_messages.held_names(store.read_events(target, since=now - datetime.timedelta(days=2)), store.read_machines(target), now)
-        if to.casefold() not in held:
-            shown = sorted(name for name in held if not re.fullmatch(r"[0-9a-f-]{8,36}", name))
-            print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(shown)}, "
-                  "or a session id (8 characters or whole)", file=sys.stderr)
-            return 2
-    written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT,
-                                   request=bool(named.get("request")))
+    if named.get("alert") and to.casefold() != status_messages.EVERYONE:
+        print("status: --alert goes with --to=all only", file=sys.stderr)
+        return 2
+    if to.casefold() == status_messages.EVERYONE and not named.get("alert") and store.session()["session"]:
+        print("status: no broadcasts (ADR 0411). Status and landing news: `tools/status.py note --topic=TOPIC TEXT`; "
+              "news for a ticket or branch: --to its owner session; main red or a gate freeze only: --to=all --alert", file=sys.stderr)
+        return 2
+    try:
+        send_to, label = status_messages.route(to)
+    except LookupError:
+        print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(status_messages.receivers())}, "
+              "or a session id (8 characters or whole)", file=sys.stderr)
+        return 2
+    except ValueError as error:
+        print(f"status: {error}", file=sys.stderr)
+        return 2
+    written = status_messages.post(send_to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT,
+                                   request=bool(named.get("request")), named=label, alert=bool(named.get("alert")))
     if not written:
         return 1
-    print(f"status: {'question' if question else 'message'} {written['id']} to {to}")
+    print(f"status: {'question' if question else 'message'} {written['id']} to {to}{f' ({send_to})' if label else ''}")
     return 0
 
 
@@ -636,7 +644,7 @@ def priorities(named: dict) -> int:
         if done.returncode:
             return done.returncode
     status_messages.ack([one["id"] for one in found if one["id"]], root=ROOT)
-    print("status: written; commit the records and hand the branch over as records only (land.sh --no-tests)")
+    print("status: written on the records branch")
     return 0
 
 
@@ -788,8 +796,12 @@ def beat(named: dict) -> int:
         if reason:
             print(json.dumps({"decision": "block", "reason": reason}))
     else:
-        for text in status_wake.turn_lines(found, store.now(), waiting):
+        now = store.now()
+        for text in status_wake.turn_lines(found, now, waiting):
             print(text)
+        shown = [one["id"] for one in status_wake.recent_broadcasts(found, now) if one.get("type") != "question"]
+        if session and shown:
+            status_messages.ack(shown, root=ROOT)
     mine = target / "machines" / f"{store.machine()}.json"
     last = json.loads(mine.read_text()) if mine.is_file() else {}
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
@@ -901,6 +913,9 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command not in ("event", "beat"):
+        import records
+        records.fresh(ROOT)
     if command == "report":
         import status_reports
         try:

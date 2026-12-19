@@ -1,5 +1,6 @@
 ---
 name: indemma-picture-batches
+disable-model-invocation: true
 description: >-
   Make, render, check and take in a picture batch for Indemma models (rendered with the local Codex CLI; no credits).
   Use for "write a picture batch", "render the pictures with Codex", "batch for ChatGPT", "export prompts", "check the pictures",

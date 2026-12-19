@@ -91,6 +91,96 @@ class Store(unittest.TestCase):
         git(two, "pull", "-q", "--rebase", "origin", "main")
         self.assertEqual(len(status_store.read_events(two)), 2)
 
+    def day_lines(self, store, machine="arch"):
+        return sorted((store / f"events/{machine}/2026-12-17.jsonl").read_text().splitlines())
+
+    def two_writers_of_one_machine(self):
+        two = self.clone("two")
+        at = status_store.moment("2026-12-17T10:00:00Z")
+        with self.env(self.one, "arch"):
+            status_store.append("gate", {"text": "one first"}, push=False, at=at)
+            self.assertEqual(status_store.sync(self.one), (True, "in step with origin"))
+        with self.env(two, "arch"):
+            self.assertEqual(status_store.sync(two), (True, "in step with origin"))
+        written = []
+        for store, name in ((self.one, "one"), (two, "two")):
+            with self.env(store, "arch"):
+                for i in range(3):
+                    written.append(status_store.append("note", {"text": f"{name} {i}"}, push=False, at=at))
+        return two, written
+
+    def assert_whole(self, stores, written):
+        expected = sorted(json.dumps(e, sort_keys=True, ensure_ascii=False) for e in written)
+        for store in stores:
+            lines = self.day_lines(store)
+            self.assertFalse([line for line in lines if line.startswith(("<<<<<<<", "=======", ">>>>>>>"))])
+            self.assertEqual([line for line in lines if "one first" not in line], expected)
+            self.assertEqual(status_store.unsettled(store), "")
+            self.assertEqual(git(store, "rev-parse", "--abbrev-ref", "HEAD"), "main")
+            with self.env(store, "arch"):
+                self.assertEqual(len(status_store.read_events(store)), len(written) + 1)
+
+    def sync_in_order(self, first_is_one):
+        two, written = self.two_writers_of_one_machine()
+        first, second = (self.one, two) if first_is_one else (two, self.one)
+        for store in (first, second, first):
+            with self.env(store, "arch"):
+                self.assertEqual(status_store.sync(store), (True, "in step with origin"))
+        self.assert_whole((self.one, two), written)
+
+    def test_two_checkouts_of_one_machine_keep_every_line_when_the_first_syncs_first(self):
+        self.sync_in_order(first_is_one=True)
+
+    def test_two_checkouts_of_one_machine_keep_every_line_when_the_second_syncs_first(self):
+        self.sync_in_order(first_is_one=False)
+
+    def test_a_pull_that_still_conflicts_is_undone_and_reported(self):
+        two = self.clone("two")
+        with self.env(self.one, "arch"):
+            status_store.put_machine({"machine": "arch", "from": "one"}, self.one, push=False)
+            self.assertTrue(status_store.sync(self.one)[0])
+        with self.env(two, "arch"):
+            status_store.put_machine({"machine": "arch", "from": "two"}, two, push=False)
+            before = git(two, "rev-parse", "HEAD")
+            synced, said = status_store.sync(two)
+        self.assertFalse(synced)
+        self.assertIn("undone", said)
+        self.assertEqual(status_store.unsettled(two), "")
+        self.assertEqual(git(two, "rev-parse", "--abbrev-ref", "HEAD"), "main")
+        self.assertEqual(git(two, "rev-parse", "HEAD"), before)
+        self.assertEqual(json.loads((two / "machines/arch.json").read_text())["from"], "two")
+
+    def test_nothing_is_committed_while_a_rebase_is_in_progress(self):
+        two = self.clone("two")
+        with self.env(self.one, "arch"):
+            status_store.put_machine({"machine": "arch", "from": "one"}, self.one, push=False)
+            self.assertTrue(status_store.sync(self.one)[0])
+        with self.env(two, "arch"):
+            status_store.put_machine({"machine": "arch", "from": "two"}, two, push=False)
+        subprocess.run(["git", "-C", str(two), "pull", "-q", "--rebase", "origin", "main"], capture_output=True)
+        self.assertIn("rebase", status_store.unsettled(two))
+        before = git(two, "rev-parse", "HEAD")
+        with self.env(two, "arch"):
+            with self.assertRaises(status_store.Unsettled):
+                status_store.append("note", {"text": "mid-rebase"}, push=False)
+            with self.assertRaises(status_store.Unsettled):
+                status_store.commit(two, "machines/arch.json", "arch: snapshot")
+            with self.assertRaises(status_store.Unsettled):
+                status_store.put_machine({"machine": "arch", "from": "again"}, two, push=False)
+        self.assertEqual(git(two, "rev-parse", "HEAD"), before)
+        self.assertFalse((two / "events").exists())
+        with self.env(two, "arch"):
+            self.assertFalse(status_store.sync(two)[0])
+        self.assertEqual(status_store.unsettled(two), "")
+
+    def test_a_bad_event_line_is_named_by_file_and_line(self):
+        day = self.one / "events/arch/2026-12-17.jsonl"
+        day.parent.mkdir(parents=True)
+        day.write_text('{"at": "2026-12-17T10:00:00Z", "kind": "note"}\n<<<<<<< HEAD\n')
+        with self.assertRaises(status_store.BadEvent) as raised:
+            status_store.read_events(self.one)
+        self.assertIn(f"{day}:2:", str(raised.exception))
+
     def test_an_event_names_the_session_that_ran_the_tool(self):
         (self.sessions / "4242.json").write_text(json.dumps({"sessionId": "abc-1", "name": "Bake reshaping"}))
         with self.env(self.one, "one", CLAUDE_PID="4242", CLAUDE_CODE_SESSION_ID="abc-1"):

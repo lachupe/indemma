@@ -2,9 +2,10 @@
 import json
 import math
 import unittest
+from dataclasses import replace
 from fractions import Fraction
 
-from tools.house_lab import checks, footprint, plan, roof
+from tools.house_lab import checks, footprint, plan, roof, town
 from tools.house_lab import parts as P
 from tools.house_lab.wall_fit import aperture, coverage_faults, fit_run
 
@@ -120,8 +121,13 @@ class WallFit(unittest.TestCase):
                          (14, 16, "wall_half")])
 
     def test_two_windows(self):
-        self.assert_run(fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")]),
-                        [(0, 4, "wall"), (4, 8, "window"), (8, 12, "window"), (12, 16, "wall")])
+        self.assert_run(fit_run("s", 16, [aperture("window", 4, 4, "a"), aperture("window", 12, 4, "b")]),
+                        [(0, 2, "wall_half"), (2, 6, "window"), (6, 10, "wall"), (10, 14, "window"), (14, 16, "wall_half")])
+
+    def test_touching_surrounds_are_refused(self):
+        result = fit_run("s", 16, [aperture("window", 6, 4, "a"), aperture("window", 10, 4, "b")])
+        self.assertEqual([d.code for d in result.diagnostics], ["surrounds_too_close"])
+        self.assertEqual(result.segments, ())
 
     def test_every_door_offset_covers_exactly_once(self):
         centre = Fraction(33, 10)
@@ -335,7 +341,10 @@ class StandIns(unittest.TestCase):
         stand_in = doc["inputs"]["stand_ins"]["roof"]
         self.assertEqual(stand_in["owner"], "roof.numbers")
         self.assertIn('"roof.numbers"', text)
-        self.assertEqual(stand_in["eave"], float(P.ROOF_STAND_IN.eave))
+        roofing, _ = plan.roof_look(FIXTURES["cottage"])
+        self.assertEqual(stand_in["eave"], float(roofing.eave))
+        self.assertEqual(stand_in["thick"], float(roofing.covering.thick))
+        self.assertEqual(stand_in["verge"], float(P.ROOF_STAND_IN.verge))
 
 
 class SharedSides(unittest.TestCase):
@@ -347,7 +356,7 @@ class SharedSides(unittest.TestCase):
         doc = plan.build(FIXTURES["rooms-partition"])
         part = next(r for r in doc["runs"] if r["kind"] == "partition")
         self.assertEqual(part["ends"], ["tee", "tee"])
-        self.assertEqual(part["margins"], [float(P.CORNER)] * 2)
+        self.assertEqual(part["margins"], [float(P.MEASURES[doc["inputs"]["family"]].corner)] * 2)
         self.assertEqual(checks.vertex_faults(doc), [])
 
     def test_open_passage_has_no_wall_and_a_clear_volume(self):
@@ -417,9 +426,13 @@ class SharedSides(unittest.TestCase):
                                  pivot=(length / 2, P.q(0)))
                 doc = plan.build(f)
                 self.assertEqual(doc["diagnostics"], [], f"{length} {centre}")
-                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["part"] == "door"}
-                self.assertAlmostEqual(rows["jamb-left"]["size"][0], 1.0, msg=f"{length} {centre}")
-                self.assertAlmostEqual(rows["jamb-right"]["size"][0], 1.0, msg=f"{length} {centre}")
+                stem = next(p["key"].rsplit("/", 1)[0] for p in doc["placements"] if p["part"] == "door")
+                rows = {p["key"].rsplit("/", 1)[1]: p for p in doc["placements"] if p["key"].rsplit("/", 1)[0] == stem}
+                trim = float(P.MEASURES[P.DEFAULT_FAMILY].trim)
+                for side in ("left", "right"):
+                    self.assertAlmostEqual(rows[f"jamb-{side}"]["size"][0], trim, msg=f"{length} {centre}")
+                    self.assertAlmostEqual(rows[f"jamb-{side}"]["size"][0] + rows[f"field-{side}"]["size"][0], 1.0,
+                                           msg=f"{length} {centre}")
                 self.assertAlmostEqual(rows["clear"]["size"][0], 2.0)
                 for s in fit_run("s", length, [aperture("door", centre, 4, "w")], (True, True)).segments:
                     if s.part == "plain_end":
@@ -484,7 +497,7 @@ class RoofsAndFloors(unittest.TestCase):
     def test_broad_roof_rises_higher_than_the_valley_pair(self):
         pair = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2"])["roof"]["fields"])
         broad = max(f["ridge_y"] for f in plan.build(FIXTURES["block2x2-broad"])["roof"]["fields"])
-        self.assertAlmostEqual(broad - pair, roof.NOMINAL * float(P.CELL) / 2)
+        self.assertAlmostEqual(broad - pair, math.tan(math.radians(plan.roof_look(FIXTURES["block2x2"])[0].pitch)) * float(P.CELL) / 2)
 
     def test_pony_leaves_its_empty_cell_and_courtyard_open(self):
         for key in ("pony", "courtyard"):
@@ -625,3 +638,213 @@ class Scaling(unittest.TestCase):
             previous = f
         off = scale.Dial(False, d.distance, d.zoom, d.structure_far)
         self.assertEqual(scale.structure_at(off, 1.0), 1.0)
+
+
+def _split(drop, kind="door", slope="0.12"):
+    rooms = plan.terrace((plan.room("low", 0, 0, 16, 16, drop=drop), plan.room("high", 16, 0, 32, 16)), P.q(slope))
+    shared = (footprint.Shared("low", "high", kind, P.q(8), source="way:low-high") if kind == "door"
+              else footprint.Shared("low", "high", kind),)
+    return plan.Fixture("split", "split", rooms=rooms, shared=shared, size=(P.q(32), P.q(16)), pivot=(P.q(16), P.q(16)),
+                        slope=P.q(slope))
+
+
+def _level_faults(f) -> dict:
+    return {k: v for k, v in checks.run_all(f, headings=(0, 90)).items() if not k.endswith(" reach")}
+
+
+class SplitLevels(unittest.TestCase):
+    def test_a_terraced_house_keeps_whole_risers_and_passes(self):
+        for slope in ("0.03", "0.06", "0.12"):
+            f = _split(0, slope=slope)
+            for r in f.rooms:
+                self.assertEqual(r.drop % P.RISER, 0, (slope, r.key))
+                self.assertLess(r.drop, P.STOREY)
+            self.assertEqual(_level_faults(f), {}, slope)
+
+    def test_every_seam_kind_within_steps_passes(self):
+        for kind in ("door", "open"):
+            f = _split(0, kind, P.STEPS_DROP / 16)
+            self.assertEqual(f.rooms[0].drop, P.STEPS_DROP)
+            self.assertEqual(_level_faults(f), {}, kind)
+
+    def test_drops_that_cannot_stand_are_named(self):
+        cases = {"drop_off_the_risers": (plan.room("low", 0, 0, 16, 16, drop="0.3"), plan.room("high", 16, 0, 32, 16)),
+                 "drop_without_a_stair": (plan.room("low", 0, 0, 16, 16, drop=P.STEPS_DROP + P.RISER),
+                                          plan.room("high", 16, 0, 32, 16)),
+                 "drop_over_a_room": (plan.room("low", 0, 0, 16, 16), plan.room("high", 16, 0, 32, 16),
+                                      plan.room("up", 0, 0, 16, 16, 1, drop="0.5"))}
+        for code, rooms in cases.items():
+            doc = plan.build(replace(_split(0), rooms=rooms))
+            self.assertIn(code, {d["code"] for d in doc["diagnostics"]}, code)
+            self.assertEqual(doc["placements"], [])
+
+    def _doc(self):
+        doc = plan.build(_split(0))
+        self.assertEqual(doc["diagnostics"], [])
+        self.assertEqual(checks.level_faults(doc), [])
+        return doc
+
+    def test_a_wall_off_the_lower_floor_is_seen(self):
+        doc = self._doc()
+        seam = next(r for r in doc["runs"] if r["kind"] == "door")
+        seam["base"] += float(P.RISER)
+        self.assertTrue(checks.level_faults(doc))
+
+    def test_a_step_off_the_risers_is_seen(self):
+        doc = self._doc()
+        step = next(p for p in doc["placements"] if p["part"] == "step" and p["source"].get("rule") == "steps across a split level")
+        step["size"] = [step["size"][0], step["size"][1] + 0.1, step["size"][2]]
+        self.assertTrue(checks.level_faults(doc))
+
+    def test_low_headroom_over_the_steps_is_seen(self):
+        doc = self._doc()
+        clear = next(p for p in doc["placements"] if p["source"].get("rule") == "stair clear")
+        clear["size"] = [clear["size"][0], clear["size"][1] - 0.5, clear["size"][2]]
+        self.assertTrue(checks.level_faults(doc))
+
+    def test_a_solid_on_the_steps_is_seen(self):
+        doc = self._doc()
+        clear = next(p for p in doc["placements"] if p["source"].get("rule") == "stair clear")
+        doc["placements"].append(dict(clear, key="extra/block", role="solid", source={}))
+        self.assertIn("stair_blocked", {d["code"] for d in plan.plan_faults(doc)})
+
+    def test_a_sunk_room_is_seen(self):
+        doc = self._doc()
+        low = next(r for r in doc["rooms"] if r["key"] == "low")
+        low["floor"] -= 2.0
+        self.assertTrue(any("sunk" in f for f in checks.level_faults(doc)))
+
+    def test_a_floor_off_its_room_level_is_seen(self):
+        doc = self._doc()
+        self.assertEqual(checks.floor_cover_faults(doc), [])
+        low = next(r for r in doc["rooms"] if r["key"] == "low")
+        low["floor"] += float(P.RISER)
+        self.assertTrue(checks.floor_cover_faults(doc))
+
+    def test_the_lower_room_owns_the_seam_wall(self):
+        doc = self._doc()
+        seam = next(r for r in doc["runs"] if r["kind"] == "door")
+        floors = {r["key"]: r["floor"] for r in doc["rooms"]}
+        self.assertEqual(floors[seam["rooms"][0]], min(floors.values()))
+
+
+def _terraced_hall(form="axial", base="solid", drop=4, stairs=True, toward="end", rows=2):
+    f = town._hall("t", "terraced", 2, rows, 1, "square", False)
+    rooms = tuple(replace(r, drop=Fraction(drop)) if r.x0 >= 16 else r for r in f.rooms)
+    return replace(f, rooms=rooms, stairs=(plan.Stair("t-00", "t-10", form=form, base=base, toward=toward),) if stairs else ())
+
+
+def _codes(f) -> set[str]:
+    return {d["code"] for d in plan.build(f)["diagnostics"]}
+
+
+class DwarvenStairs(unittest.TestCase):
+    def test_every_stair_form_and_base_passes(self):
+        for form, base, toward in (("axial", "solid", "end"), ("axial", "arch", "end"), ("wall", "solid", "end"),
+                                   ("wall", "arch", "start")):
+            self.assertEqual(checks.run_all(_terraced_hall(form, base, toward=toward)), {}, (form, base))
+
+    def test_the_stair_holds_the_kit_numbers(self):
+        for form in ("axial", "wall"):
+            doc = plan.build(_terraced_hall(form))
+            s = doc["stairs"][0]
+            self.assertEqual(round((s["high"] - s["low"]) / float(P.RISER)), len(s["walk"]) + 1)
+            self.assertTrue(s["landings"], form)
+            self.assertEqual(doc["terraces"][0]["opening"], s["opening"])
+            self.assertTrue(all(t["rails"] for t in doc["terraces"]))
+
+    def _doc(self, form="axial"):
+        doc = plan.build(_terraced_hall(form))
+        self.assertEqual(doc["diagnostics"], [])
+        self.assertEqual(checks.stair_faults(doc), [])
+        return doc, by_key(doc), doc["stairs"][0]
+
+    def _seen(self, doc, words):
+        faults = checks.stair_faults(doc)
+        self.assertTrue(any(words in f for f in faults), faults)
+
+    def test_a_step_off_the_riser_is_seen(self):
+        doc, keys, s = self._doc()
+        keys[s["walk"][3]]["local"]["origin"][1] += 0.1
+        self._seen(doc, "not one riser")
+
+    def test_a_shallow_tread_is_seen(self):
+        for form in ("axial", "wall"):
+            doc, keys, s = self._doc(form)
+            p = keys[s["walk"][2]]
+            p["size"] = [min(p["size"][0], 0.3), p["size"][1], min(p["size"][2], 0.3)]
+            self._seen(doc, "a tread needs")
+
+    def test_a_long_flight_without_a_landing_is_seen(self):
+        doc, keys, s = self._doc()
+        s["landings"] = []
+        self._seen(doc, "more than a flight")
+
+    def test_a_short_landing_is_seen(self):
+        doc, keys, s = self._doc("wall")
+        p = keys[s["landings"][-1]]
+        p["size"] = [min(p["size"][0], 1.0), p["size"][1], min(p["size"][2], 1.0)]
+        self._seen(doc, "a landing needs")
+
+    def test_a_step_out_of_line_is_seen(self):
+        doc, keys, s = self._doc()
+        keys[s["walk"][5]]["local"]["origin"][2] += 20
+        self._seen(doc, "does not join")
+
+    def test_a_stair_that_misses_its_lower_floor_is_seen(self):
+        doc, keys, s = self._doc()
+        keys[s["foot"]]["local"]["origin"][1] += 0.5
+        self._seen(doc, "does not stand on the floor")
+
+    def test_a_missing_clear_is_seen(self):
+        doc, keys, s = self._doc()
+        doc["placements"].remove(keys[s["clears"][s["walk"][4]]])
+        self._seen(doc, "has no clear")
+
+    def test_low_headroom_over_a_step_is_seen(self):
+        doc, keys, s = self._doc()
+        p = keys[s["clears"][s["walk"][4]]]
+        p["size"] = [p["size"][0], p["size"][1] - 0.5, p["size"][2]]
+        self._seen(doc, "does not keep")
+
+    def test_a_solid_on_the_stair_is_seen(self):
+        doc, keys, s = self._doc()
+        clear = keys[s["clears"][s["walk"][6]]]
+        doc["placements"].append(dict(clear, key="extra/block", role="solid", layer="walls", source={}))
+        self._seen(doc, "extra/block blocks")
+        self.assertIn("stair_blocked", {d["code"] for d in plan.plan_faults(doc)})
+
+    def test_a_terrace_edge_without_its_rail_is_seen(self):
+        doc, keys, s = self._doc()
+        edge = next(t for t in doc["terraces"] if t["opening"] is None)
+        doc["placements"].remove(keys[edge["rails"][0]])
+        self._seen(doc, "misses a rail")
+        edge["rails"] = []
+        self._seen(doc, "has no rail")
+
+    def test_a_deep_seam_without_a_terrace_is_seen(self):
+        doc, keys, s = self._doc()
+        doc["terraces"] = []
+        self._seen(doc, "with no terrace edge")
+
+    def test_a_low_rail_is_seen(self):
+        doc, keys, s = self._doc()
+        p = keys[doc["terraces"][0]["rails"][0]]
+        p["size"] = [p["size"][0], p["size"][1] - 0.5, p["size"][2]]
+        self._seen(doc, "does not stand")
+
+    def test_a_hall_cut_by_a_deep_seam_needs_a_stair(self):
+        self.assertIn("drop_without_a_stair", _codes(_terraced_hall(stairs=False)))
+        self.assertNotIn("drop_without_a_stair", _codes(_terraced_hall()))
+
+    def test_a_stair_off_a_terrace_is_named(self):
+        self.assertIn("stair_off_a_terrace", _codes(_terraced_hall(drop=P.STEPS_DROP)))
+        f = _terraced_hall()
+        self.assertIn("stair_off_a_terrace", _codes(replace(f, stairs=(plan.Stair("t-10", "t-00"),))))
+        self.assertIn("stair_off_a_terrace", _codes(replace(f, stairs=(plan.Stair("t-00", "t-01"),))))
+
+    def test_a_stair_too_long_for_its_room_is_named(self):
+        f = _terraced_hall()
+        self.assertIn("stair_too_long", _codes(replace(f, stairs=(plan.Stair("t-00", "t-10", width=Fraction(15)),))))
+        self.assertIn("stair_too_long", _codes(replace(f, stairs=(plan.Stair("t-00", "t-10", "wall", width=Fraction(15)),))))
+        self.assertIn("stair_too_long", _codes(_terraced_hall("wall", drop=8)))

@@ -1,5 +1,6 @@
 ---
 name: indemma-channel
+disable-model-invocation: true
 description: >-
   Use the status board for Indemma session messages, questions, acknowledgements, waiters and handovers across
   machines. Use for PLEASE LAND, LANDED or an incoming request.

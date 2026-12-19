@@ -204,7 +204,6 @@ func warm_up_made_up(mapped_id: String) -> void:
 ## The shipped list (data/render/warm_kinds.json) and its twins: no kind asks for tangents on a format without them.
 func warm_up_shipped() -> void:
 	var warmup := ShaderWarmup.new()
-	warmup.record_path = ""
 	warmup.read_kinds()
 	var all: Array[Dictionary] = warmup.kinds.duplicate()
 	all.append_array(warmup.twins())

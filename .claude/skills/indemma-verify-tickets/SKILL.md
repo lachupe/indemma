@@ -1,5 +1,6 @@
 ---
 name: indemma-verify-tickets
+disable-model-invocation: true
 description: >-
   Check landed Indemma tickets by off-screen pictures before they reach the user (stage shots: verify_tickets.py
   capture, a verifier reads every picture, verdicts, apply). Use after each landed package as coordinator, when asked

@@ -71,8 +71,8 @@ def dressed(facts):
     return kind == "stone" or (kind == "rock" and bool(str(facts.get("kit", {}).get("kit", ""))))
 
 
-def kit_walled(facts):
-    return bool(facts.get("kit")) and str(facts.get("side_kind", "")) not in ("hedge", "fence")
+def kit_walled(facts, face="kit"):
+    return bool(facts.get(face)) and str(facts.get("side_kind", "")) not in ("hedge", "fence")
 
 
 def made_of(facts):
@@ -407,9 +407,9 @@ def found_of(facts, leaf, by):
     family = str(door.get("family", ""))
     cover = str(door.get("cover", ""))
     kind = str(facts.get("side_kind", ""))
-    kit = facts.get("kit", {})
+    kit = facts.get("built_kit", {})
     named_kit = bool(str(kit.get("kit", ""))) and not family and not cover
-    if kit_walled(facts) and (str(kit.get("family", "")) == "worked" or named_kit):
+    if kit_walled(facts, "built_kit") and (str(kit.get("family", "")) == "worked" or named_kit):
         by["found_leaf"] = "D4: a secret in a built wall shows its own leaf once found (FIX.512)"
         return {}
     if family == "growth" or cover == "curtain" or kind == "hedge":

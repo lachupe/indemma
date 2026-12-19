@@ -1,5 +1,6 @@
 ---
 name: indemma-looksmaxing
+disable-model-invocation: true
 description: >-
   Give one place (a temple, a keep, a halls, a village) its full look, place by place: read every room in and around
   it, draw a new layout from the words and compare it with today's, study what makes the inside special, picture rooms

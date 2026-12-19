@@ -407,7 +407,7 @@ stop_hangs() {
   done
 }
 
-held=() why="" hot_from=-1 hot_said=0
+held=() why="" hot_from=-1 hot_said=0 granted=-
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 admit_charges() {
   local charges=("$dir"/charge.*)
@@ -471,6 +471,7 @@ attempt() {
   if (( ok )) && ! stagger_ok; then why="stagger: another Godot started less than $stagger s ago"; ok=0; fi
   if (( ok )); then
     micros
+    granted=$now
     echo "$now" > "$dir/last-start"
     if (( ! exclusive )); then
       for i in "${!held[@]}"; do echo "$$ $(born $$) $charge_gb" > "$dir/charge.$i"; done
@@ -488,8 +489,8 @@ record() {
   [[ "$peak_kb" =~ ^[0-9]+$ ]] && peak_mb=$(( (peak_kb + 512) / 1024 ))
   [[ "$code" == 0 && "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
     && python3 -I "$(dirname "$0")/lib/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" 2>/dev/null
-  printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
-    "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
+  printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s granted=%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
+    "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$granted" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
 }
 seconds_since() { micros; awk -v a="$1" -v b="$now" 'BEGIN { printf "%.1f", (b - a) / 1000000 }'; }

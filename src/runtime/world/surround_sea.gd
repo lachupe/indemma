@@ -75,6 +75,14 @@ func add_under_sea(under: Dictionary) -> void:
 ## shader's default), mottle, strong waves and caps at the world position, matt (sea_surround.gdshader), so it reads
 ## apart from the instance's rooms of the sea, which can be entered; MaterialLibrary's shared one. It was a smooth plain
 ## material of the sea's colour, still.
+static func warm_drawn() -> Array[Dictionary]:
+	var faces := SurroundFaces.new()
+	faces.triangle(Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, Color.WHITE, Color.WHITE, Color.WHITE, Vector3.UP, Vector3.UP, Vector3.UP)
+	var sea := MeshInstance3D.new()
+	sea.mesh = faces.mesh()
+	sea.material_override = sea_material()
+	return [{"piece": sea}]
+
 static func sea_material() -> Material:
 	return MaterialLibrary.shaded(SEA_SHADER)
 

@@ -8,6 +8,7 @@ signal watch_line(watch: String, entry: Dictionary)
 
 const LIMIT: int = 1000
 const WATCH_STUB_UNTIL: String = "FEAT.525"
+const LOCAL_DEDUP_WINDOW: float = 2.0
 
 var version: int = 0
 var received: int = 0
@@ -49,12 +50,45 @@ func receive(_package: String, payload: Variant) -> void:
 	elif payload is Dictionary:
 		add_line(payload, true)
 
+func add_local_group_tell(line: String) -> void:
+	var clean: String = line.strip_edges()
+	if clean.is_empty():
+		return
+	add_line({
+		"plain": clean,
+		"text": clean,
+		"local": true,
+		"priority": 10,
+		"route": "log",
+		"about": "group",
+		"source": "group_tell",
+		"tags": ["comm", "comm.gtell"],
+	}, false)
+
+func _is_recent_local_group_tell(plain: String) -> bool:
+	var target: String = plain.strip_edges().to_lower()
+	if target.is_empty():
+		return false
+	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
+	var start: int = maxi(_entries.size() - 6, 0)
+	for i: int in range(start, _entries.size()):
+		var prev: Dictionary = _entries[i]
+		if not TypedRead.flag(prev, "local") or str(prev.get("source", "")) != "group_tell":
+			continue
+		if now_t - float(prev.get("received", 0.0)) > LOCAL_DEDUP_WINDOW:
+			continue
+		if str(prev.get("plain", "")).strip_edges().to_lower() == target:
+			return true
+	return false
+
 func add_line(fields: Dictionary, live: bool = false) -> void:
 	var verdict: Dictionary = fate.call(fields) if fate.is_valid() else {}
 	if live:
 		var sequence: int = TypedRead.int_of(fields, "seq", -1)
 		var fresh: bool = sequence < 0 or sequence > _last_sequence
 		_last_sequence = maxi(sequence, _last_sequence)
+		if "comm.gtell" in fields.get("tags", []) and _is_recent_local_group_tell(str(fields.get("plain", ""))):
+			return
 		if fresh and not verdict.is_empty() and not TypedRead.flag(fields, "local") and "echo" not in fields.get("tags", []):
 			incoming.emit(verdict)
 	if not verdict.is_empty() and int(verdict["level"]) == 0:

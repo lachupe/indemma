@@ -111,7 +111,7 @@ def fit_fronts(fronts, pieces, size_of, recs=None, plates=None, culture_of=None)
     for f in fronts:
         piece = pieces.get("%s:%s" % (f["room"], f["dir"])) if f.get("piece") in ("house", "hut", "chapel") and not f.get("only") else None
         if piece and f.get("look") not in TOWER_LOOKS:
-            near = None if said_box(f) else near_fit(piece, f["piece"], f, recs, plates, culture_of(f["key"]) if culture_of else "")
+            near = None if said_box(f) else near_fit(piece, f["piece"], f, recs, plates, culture_of(f) if culture_of else "")
             fit = seat_size(near or fit_of(piece, f["piece"], recs, 1, size_of(f)))
             f = dict(f, hand=dict(f.get("hand") or {}, width=fit[0], depth=fit[1]))
             if near:
@@ -139,7 +139,7 @@ def seat_size(fit):
 
 
 def ways_of(edges):
-    """[(room, dir name, edge portal)] of the portal ways drawn with a look of the bake's (an `entrance_model`) and no hand's `model`. A hobbit's
+    """[(room, dir name, edge portal, the room it leads into)] of the portal ways drawn with a look of the bake's (an `entrance_model`) and no hand's `model`. A hobbit's
     house has none: the edge bake gives it no look (DoorLook.entrance_model_of(), Settlements.hobbit_house(): FIX.872 deleted this module's own
     veto, homes(), which knew only named homes)."""
     letters = vocab.letters(4)
@@ -152,7 +152,7 @@ def ways_of(edges):
         name, room = str(e.get("dir_" + face, "")).lower(), str(e.get(face, ""))
         if name in letters and room and (room, name) not in seen:
             seen.add((room, name))
-            out.append((room, name, p))
+            out.append((room, name, p, str(e.get("b" if face == "a" else "a") or "")))
     return out
 
 
@@ -167,7 +167,7 @@ def table(edges, recs=None, root=ROOT):
     """{"room:dir": piece} for every way with a look that has an installed piece (the game's old EntranceModels.chosen() for it): the
     seats file's `entrances`, read by BuildingFront.entrance_of(). A hand's `model` way is none: the game's drawing of it is unchanged."""
     out = {}
-    for room, name, p in ways_of(edges):
+    for room, name, p, _ in ways_of(edges):
         piece = piece_of_way(p, recs, root)
         if piece:
             out["%s:%s" % (room, name)] = piece
@@ -181,7 +181,7 @@ def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, plates=None, 
     from bake.planes import building_fronts as bf
     letters = vocab.letters(4)
     out = []
-    for room, name, p in ways_of(edges):
+    for room, name, p, into in ways_of(edges):
         if (room, letters[name]) in taken:
             continue
         space, look = str(p.get("space") or ""), str(p["entrance_model"])
@@ -189,8 +189,9 @@ def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, plates=None, 
         if not piece:
             continue
         kind = KIND_OF_LOOK.get(look, "house")
-        front = {"key": "%s:%s" % (room, name), "room": room, "side": letters[name], "dir": name, "look": look, "only": True, "piece": kind}
-        near = near_fit(piece, kind, front, recs, plates, culture_of(front["key"]) if culture_of else "")
+        front = {"key": "%s:%s" % (room, name), "room": room, "side": letters[name], "dir": name, "look": look, "only": True, "piece": kind,
+                 "into": into}
+        near = near_fit(piece, kind, front, recs, plates, culture_of(front) if culture_of else "")
         front["size"] = seat_size(near or fit_of(piece, kind, recs, (storeys or {}).get(space, 1)))
         if near:
             front["near_tall"] = near[2]

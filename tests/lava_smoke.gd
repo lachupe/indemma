@@ -142,22 +142,27 @@ func run() -> void:
 	print("lava_smoke: round 116600 %d pools and %d bridges over lava" % [drawn_pools, spanning])
 	near.queue_free()
 	await process_frame
-	# A bridge over lava: the sheet under its deck.
-	for bridge: String in ["38167", "752"]:
-		if not world.rooms.has(bridge):
+	var decks: Array[String] = []
+	for id: String in world.rooms:
+		if not MapPresentation.over_lava(world, id) or LavaPool.named(world, id):
 			continue
+		for prop: String in visuals.room_props(world, id):
+			if MapOverlay.is_span(PropNames.kind_of(prop)):
+				decks.append(id)
+				break
+	decks.sort()
+	print("lava_smoke: %d rooms the words make a deck over lava %s" % [decks.size(), decks])
+	for deck: String in decks:
 		var over := MapWindow.new()
 		over.radius = 1
 		root.add_child(over)
-		over.configure(world, visuals, bridge)
+		over.configure(world, visuals, deck)
 		over.build_all_pending()
-		var view: MapRoomView = over.views.get(bridge)
-		if view != null and view.bridge and MapPresentation.over_lava(world, bridge):
-			var sheet := RoomGroundFrame.ground_node(view).get_node_or_null(LavaPool.SHEET) as MeshInstance3D
-			check(sheet != null and sheet.mesh.get_aabb().position.y < -1.0 and view.has_node(LavaPool.GLOW),
-				"%s %s, a bridge over lava, has the lava under its deck and its glow" % [bridge, world.rooms[bridge].get("name", "")])
-		else:
-			print("lava_smoke: %s %s is not built as a bridge over lava here (bridge %s)" % [bridge, world.rooms[bridge].get("name", ""), view.bridge if view != null else false])
+		var view: MapRoomView = over.views.get(deck)
+		var sheet: MeshInstance3D = null if view == null else RoomGroundFrame.ground_node(view).get_node_or_null(LavaPool.SHEET) as MeshInstance3D
+		check(view != null and view.bridge and sheet != null and sheet.mesh.get_aabb().position.y < -1.0 and view.has_node(LavaPool.GLOW),
+			"%s %s, a deck over lava by its words, is built as a bridge with the lava under its deck and its glow (bridge %s; a new span reading: NEEDS BAKE)"
+			% [deck, world.rooms[deck].get("name", ""), view.bridge if view != null else false])
 		over.queue_free()
 		await process_frame
 	print("lava_smoke: %s" % ("FAILED" if failed else "ok"))

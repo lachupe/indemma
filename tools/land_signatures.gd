@@ -3,7 +3,7 @@ extends SceneTree
 # The land-loaded equivalence check (TODO T.11): what the rooms of the world do WITH THE LAND UNDER THEM, one line a
 # room, so that two builds of the code can be compared before and after a change to anything that reads the land:
 # the easing (TerrainFacts.eases(), land_edge()), the land across a side (GroundEdges.land_spans()), the faces and
-# plinths against the land (MapRoomView.steps_across()).
+# plinths against the land (MapRoomView.steps_of()).
 #
 # tools/room_signatures.gd cannot see such a change. It loads through MapReportTool.load_map(), which drops the
 # pipeline's result and with it the WorldSurface: the layout holds only a Callable of its height_at(), which does not
