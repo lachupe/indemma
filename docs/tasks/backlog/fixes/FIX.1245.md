@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No green sheet appears beside the stair at The Great Gates (17903)"}
+topic_plan: "self"
+fast_check: "Focused stair/land/green-sheet smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1245 — The green sheet next to the stair at The Great Gates (17903) is back
