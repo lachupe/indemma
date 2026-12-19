@@ -1,7 +1,7 @@
 ---
 id: "FIX.1285"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "fce8df78cb13 2026-12-19"
 proven: "6c40b27e0736 2026-12-19 test_records.py"
 proof_landing: "fce8df78cb13 2026-12-19"
-stage: "live"
-branch: "fix/1285-plan-link-1219@1281be57fa"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1285"
+review: {"reviewer": "coordinator-f0d5badac332", "model": "Gemini Helium (indemma-reviewer)", "day": "2026-12-19", "scope": "8505fda333bdfccbb4b0b59a682751af128e1c4548ef7e944ce31fb4fcb275c1", "topic": {}, "checks": {"ticket-1": ["pass", "tools/verification_routes.py:101-102 normalizes Path(root).absolute()/plan with os.path.normpath instead of .resolve(), keeping linked docs/plan under <root>/docs while .is_file() follows the link. Verified on FIX.1170."], "ticket-2": ["pass", "tools/verification_routes.py:102-103 enforces is_relative_to(Path(root).absolute()/'docs'), suffix == '.md', and is_file(); docs/../plan.md collapses outside docs and raises ValueError."], "ticket-3": ["pass", "tools/status.py brief FIX.1170 confirms FIX.1170 is at stage=live, status=needs-verification (moved past fixing)."], "fast_check": ["pass", "Fresh reviewer ran tests.test_verification_routes: 17 tests passed."], "deep_check": ["pass", "Landed on origin/main via merge 6c40b27e07 (land/nobake1219zg-r2); total 43/43 tests passed across test_landing_kind, test_handover_check, and test_verification_routes."], "test": ["pass", "test_a_shared_plan_behind_a_linked_docs_folder_is_accepted and test_a_plan_outside_docs_is_refused both pass in tests/test_verification_routes.py."], "regression": ["pass", "Minimal 2-line change in tools/verification_routes.py:101-102; all callers (ticket_review.py:54, session_brief.py:88, verification_routes.py:122,131,165) benefit uniformly with no regressions found."]}}
 ---
 
 # FIX.1285 — task_index route refuses every shared topic plan since docs/plan links to the records copy
@@ -59,3 +57,13 @@ Implemented: verification_routes.requirements() checks the plan path lexically (
 Validation: quick_gate PASSED on the test machine (1555 s, reds shared with main: none), handover_check ok. Independent review (fresh agent): PASS WITH NITS. Nits left: Path(root).absolute() computed twice; no test for an absolute plan path outside docs or a link under docs pointing outside (accepted by design).
 Next action: land.
 Blockers / unverified: none.
+
+## Independent review 2026-12-19 · fce8df78cb13 2026-12-19 · Gemini Helium (indemma-reviewer) · coordinator-f0d5badac332
+
+- ticket-1 pass · tools/verification_routes.py:101-102 normalizes Path(root).absolute()/plan with os.path.normpath instead of .resolve(), keeping linked docs/plan under <root>/docs while .is_file() follows the link. Verified on FIX.1170.
+- ticket-2 pass · tools/verification_routes.py:102-103 enforces is_relative_to(Path(root).absolute()/'docs'), suffix == '.md', and is_file(); docs/../plan.md collapses outside docs and raises ValueError.
+- ticket-3 pass · tools/status.py brief FIX.1170 confirms FIX.1170 is at stage=live, status=needs-verification (moved past fixing).
+- fast_check pass · Fresh reviewer ran tests.test_verification_routes: 17 tests passed.
+- deep_check pass · Landed on origin/main via merge 6c40b27e07 (land/nobake1219zg-r2); total 43/43 tests passed across test_landing_kind, test_handover_check, and test_verification_routes.
+- test pass · test_a_shared_plan_behind_a_linked_docs_folder_is_accepted and test_a_plan_outside_docs_is_refused both pass in tests/test_verification_routes.py.
+- regression pass · Minimal 2-line change in tools/verification_routes.py:101-102; all callers (ticket_review.py:54, session_brief.py:88, verification_routes.py:122,131,165) benefit uniformly with no regressions found.

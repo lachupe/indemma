@@ -1,7 +1,7 @@
 ---
 id: "FEAT.666"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1", "bd5b4bb8-3ae3-5b43-b4f3-
 landed: "b8a8142e92ad 2026-12-19"
 proven: "6c40b27e0736 2026-12-19 test_fact_owners.py,test_handover_check.py,test_landing_kind.py,test_status_board.py,test_status_page.py"
 proof_landing: "b8a8142e92ad 2026-12-19"
-stage: "live"
-branch: "feat/landing-kind-1218"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.666"
+review: {"reviewer": "coordinator-f0d5badac332", "model": "Gemini Helium (indemma-reviewer)", "day": "2026-12-19", "scope": "87e626f1108f746342aa9396f65121e0ebaa91743f8f9d4477c506390be69351", "topic": {}, "checks": {"ticket-1": ["pass", "tools/status_board.py:856-857,945-946,961,1126-1127 splits waiting and waiting for a bake (next bake window HH:00 today|tomorrow); queue_line() emits [landing_mark(...)] right after one['what'] before context/about."], "ticket-2": ["pass", "tools/status_page.py:960-962,1004-1010 renders both groups with next bake window in the bake group head and landing-kind span per row; tools/status_overview.py:177-178 sums WAITING_PARTS in pulse(). Covered by tests/test_landing_kind.py:102-117."], "ticket-3": ["pass", "tools/landing_kind.py:28-31,91-110 implements PIPELINE (5 files), pick_tests.rule_code_files, perf/* touching bake/ -> full bake (maybe)+alone; needs_bake/bake_reds, bake_inputs, or bake/ -> needs bake; land.sh text rule (md/docs/, symlink 120000) -> docs only; else runtime code only; tools/land*.sh and godot_slot.sh add lands alone (R3). Registered in docs/contracts/facts.json."], "ticket-4": ["pass", "tools/landing_kind.py:157-176 supports [BRANCH|SHA ...] [--base] [--json]; verified python3 tools/landing_kind.py HEAD prints 'HEAD: docs only (text only)'."], "fast_check": ["pass", "Fresh reviewer ran tests.test_landing_kind: 13 tests passed."], "deep_check": ["pass", "Fresh reviewer ran tests.test_handover_check: 13 tests passed."], "test": ["pass", "tests/test_landing_kind.py passed all 4 kinds, bake bucket with window, unknown-diff fallback (c513924bdc), and land.sh regex/symlink parity (tools/land.sh:245-246)."], "regression": ["pass", "Diff failures return unknown instead of docs only (c513924bdc); callers status_board.py:186-189 and handover_check.py:218-221 catch exceptions safely. Non-blocking notes: TRIGGERS cache uses write_text (falls back cleanly on corrupt JSON) and KNOWN cache keys on (tip, base)."]}}
 ---
 
 # FEAT.666 — Landing kind on the status board: needs bake, full bake (maybe), docs only, runtime code only; bake branches as their own bucket with their window
@@ -68,3 +66,14 @@ Implemented: tools/landing_kind.py; the board, page, pulse and handover_check re
 Validation: see the gate line in the hand-over.
 Next action: land (no bake).
 Blockers / unverified: the served page was not looked at in a browser.
+
+## Independent review 2026-12-19 · b8a8142e92ad 2026-12-19 · Gemini Helium (indemma-reviewer) · coordinator-f0d5badac332
+
+- ticket-1 pass · tools/status_board.py:856-857,945-946,961,1126-1127 splits waiting and waiting for a bake (next bake window HH:00 today|tomorrow); queue_line() emits [landing_mark(...)] right after one['what'] before context/about.
+- ticket-2 pass · tools/status_page.py:960-962,1004-1010 renders both groups with next bake window in the bake group head and landing-kind span per row; tools/status_overview.py:177-178 sums WAITING_PARTS in pulse(). Covered by tests/test_landing_kind.py:102-117.
+- ticket-3 pass · tools/landing_kind.py:28-31,91-110 implements PIPELINE (5 files), pick_tests.rule_code_files, perf/* touching bake/ -> full bake (maybe)+alone; needs_bake/bake_reds, bake_inputs, or bake/ -> needs bake; land.sh text rule (md/docs/, symlink 120000) -> docs only; else runtime code only; tools/land*.sh and godot_slot.sh add lands alone (R3). Registered in docs/contracts/facts.json.
+- ticket-4 pass · tools/landing_kind.py:157-176 supports [BRANCH|SHA ...] [--base] [--json]; verified python3 tools/landing_kind.py HEAD prints 'HEAD: docs only (text only)'.
+- fast_check pass · Fresh reviewer ran tests.test_landing_kind: 13 tests passed.
+- deep_check pass · Fresh reviewer ran tests.test_handover_check: 13 tests passed.
+- test pass · tests/test_landing_kind.py passed all 4 kinds, bake bucket with window, unknown-diff fallback (c513924bdc), and land.sh regex/symlink parity (tools/land.sh:245-246).
+- regression pass · Diff failures return unknown instead of docs only (c513924bdc); callers status_board.py:186-189 and handover_check.py:218-221 catch exceptions safely. Non-blocking notes: TRIGGERS cache uses write_text (falls back cleanly on corrupt JSON) and KNOWN cache keys on (tip, base).
