@@ -117,6 +117,9 @@ var bonds_known: bool = false
 var followed: String = ""
 ## Who leads: {} while nobody is known to, {"you": true} for the player, {"name": X, "you": false}.
 var leader: Dictionary = {}
+## Who leads the player's group by MUME's group sentences (MMapper's `groupLeader`, FEAT.681): {} until one was read,
+## {"grouped": false} for no group, {"grouped": true, "you": true}, {"grouped": true, "name": X, "you": false}.
+var group_leader: Dictionary = {}
 ## The players following the player, in the order they began.
 var players: PackedStringArray = []
 ## Whom the player said it will try to protect; and whether a package said so at all (MMapper leaves `protect` out
@@ -428,6 +431,7 @@ func clear() -> void:
 	bonds_known = false
 	followed = ""
 	leader = {}
+	group_leader = {}
 	players = PackedStringArray()
 	protecting = PackedStringArray()
 	protect_known = false
@@ -453,7 +457,7 @@ static func _names(given: Variant) -> PackedStringArray:
 func take_bonds(payload: Dictionary) -> bool:
 	if not (payload.has("players") or payload.has("following") or payload.has("leader") or payload.has("protect")):
 		return false
-	var was: Array = [bonds_known, followed, leader, players, protecting, protect_known]
+	var was: Array = [bonds_known, followed, leader, group_leader, players, protecting, protect_known]
 	bonds_known = true
 	followed = str(payload["following"]).strip_edges() if payload.get("following") is String else ""
 	leader = {}
@@ -464,11 +468,21 @@ func take_bonds(payload: Dictionary) -> bool:
 			leader = {"you": true}
 		elif not name.is_empty():
 			leader = {"name": name, "you": false}
+	group_leader = {}
+	if payload.get("groupLeader") is Dictionary:
+		var group: Dictionary = payload["groupLeader"]
+		var head: String = str(group["name"]).strip_edges() if group.get("name") is String else ""
+		if not (group.get("grouped") is bool and bool(group["grouped"])):
+			group_leader = {"grouped": false}
+		elif group.get("you") is bool and bool(group["you"]):
+			group_leader = {"grouped": true, "you": true}
+		elif not head.is_empty():
+			group_leader = {"grouped": true, "name": head, "you": false}
 	players = _names(payload.get("players"))
 	if payload.get("protect") is Dictionary:
 		protect_known = true
 		protecting = _names((payload["protect"] as Dictionary).get("protecting"))
-	var differ: bool = was != [bonds_known, followed, leader, players, protecting, protect_known]
+	var differ: bool = was != [bonds_known, followed, leader, group_leader, players, protecting, protect_known]
 	for key: String in _asked.keys():
 		if _asked[key]["was"] != _stands(key):
 			_asked.erase(key)
