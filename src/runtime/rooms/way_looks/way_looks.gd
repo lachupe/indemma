@@ -68,7 +68,8 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			else:
 				hang_furniture_leaf(view, holder, turn, side, family, size, leaf.get("furniture", {}) as Dictionary if leaf.get("furniture") is Dictionary else {})
 		"cloth":
-			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")), carved)
+			var opening_depth: float = float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0
+			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")), carved, opening_depth, catalogue)
 		"thicket":
 			if not NatureKit.available():
 				return false
@@ -464,12 +465,29 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
 	return result
 
+static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> Vector2:
+	if catalogue != null and side >= 0 and side < view.normals.size():
+		var ways: BakedEdges = BakedEdges.of(catalogue)
+		var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+		if pieces != null:
+			var baked: Vector2 = pieces.wall_face_depths(ways, view.id, side, view.normals[side])
+			if baked.x >= 0.0:
+				return baked
+	if not kit_family.is_empty():
+		var wall_kit: String = view.side_kits[side] if side >= 0 and side < view.side_kits.size() else ""
+		var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, wall_kit)
+		if kit_wall != null:
+			var face: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH
+			return Vector2(face, face)
+	if opening_depth > 0.0:
+		return Vector2(opening_depth * 0.5, opening_depth * 0.5)
+	return Vector2(0.1, 0.1)
+
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
-		make: String = "folded", carved: Dictionary = {}) -> void:
-	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family) if not kit_family.is_empty() else null
-	var width: float = size.x + (0.1 if kit_wall != null else 0.2)
+		make: String = "folded", carved: Dictionary = {}, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> void:
+	var near_faces: Vector2 = cloth_wall_faces(view, side, kit_family, opening_depth, catalogue)
+	var width: float = size.x + (0.1 if not kit_family.is_empty() else 0.2)
 	var top: float = size.y + 0.1
-	var near: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH if kit_wall != null else 0.2 * 0.5
 	var height: float = top - 0.05
 	var named: String = str(carved.get("named", "")).to_lower()
 	var file: String = str(carved.get("file", ""))
@@ -497,6 +515,7 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 		var depth: float = leaf.mesh.get_aabb().size.z
 		leaf.set_meta("made", "cloth")
 		leaf.set_meta("face", face)
+		var near: float = near_faces.x if face == 1 else near_faces.y
 		var out: float = -1.0 if face == 1 else 1.0
 		var hinge := Vector3(0.0, top, out * (near + 0.03))
 		var rest := Transform3D(Basis(), Vector3(0.0, top - height * 0.5, out * (near + 0.03 + depth * 0.5))) * fit
