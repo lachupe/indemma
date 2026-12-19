@@ -131,6 +131,17 @@ func round_stairwell_checks() -> void:
 		for p: Vector3 in points_of(m.dark_mesh()):
 			var d: float = Vector2(p.x, p.z).distance_to(centre)
 			check(d <= radius + 0.02, "winding dark bottom vertex in %s room stays inside circle r=%.2f (got %.3f)" % [finish, radius, d])
+	var col_anchor: Dictionary = anchor_of("winding", 0, WayMouth.FINISHED)
+	col_anchor["facing_way"] = "arrow"
+	col_anchor["column"] = "below"
+	var cm := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	cm.height = WayShape.reach("down")
+	WayMouth.opening(cm, "winding", "stone", "stone", col_anchor, true)
+	check(cm.shaft_mesh() != null and cm.dark_mesh() == null, "open_through winding opening omits dark bottom cap")
+	if cm.shaft_mesh() != null:
+		var col_aabb: AABB = cm.shaft_mesh().get_aabb()
+		check(absf(col_aabb.position.y + WayMouth.COLUMN_COLLAR) < 0.01,
+			"open_through winding shaft stops at -COLUMN_COLLAR %.2f (got %.3f)" % [WayMouth.COLUMN_COLLAR, col_aabb.position.y])
 	var stairs_anchor: Dictionary = anchor_of("stairs", 0, WayMouth.FINISHED)
 	var stairs_cut: Rect2 = WayShape.hole(stairs_anchor)
 	var sm := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)

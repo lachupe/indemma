@@ -731,13 +731,14 @@ class Mesher:
 				box((edge[0] as Vector3) + Vector3.UP * 0.13, size, stuff)
 
 	func round_lining(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array(),
-			floored: bool = true, skirt: PackedVector2Array = PackedVector2Array(), skirt_tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+			floored: bool = true, skirt: PackedVector2Array = PackedVector2Array(), skirt_tops: PackedFloat32Array = PackedFloat32Array(),
+			open_through: bool = false) -> void:
 		var n: int = outline.size()
 		if n < 3:
 			return
 		var c: Vector2 = cut.get_center()
 		var well: float = SurfaceRank.offset(SurfaceRank.Layer.WELL)
-		var bottom: float = -height if floored else -height - well
+		var bottom: float = -WayMouth.COLUMN_COLLAR if open_through else (-height if floored else -height - well)
 		shaft_stuff = stuff
 		var has_tops: bool = tops.size() == n
 		var has_skirt: bool = has_tops and skirt.size() == n and skirt_tops.size() == n
@@ -756,7 +757,8 @@ class Mesher:
 				var sa := Vector3(skirt[k].x, skirt_tops[k] - WayMouth.SKIRT_DROP, skirt[k].y)
 				var sb := Vector3(skirt[j].x, skirt_tops[j] - WayMouth.SKIRT_DROP, skirt[j].y)
 				shaft_quad(sa, sb, b, a, Vector3.UP, 0.0, 0.0)
-			dark_tri(mid_dark, Vector3(outline[k].x, dark_y, outline[k].y), Vector3(outline[j].x, dark_y, outline[j].y))
+			if not open_through:
+				dark_tri(mid_dark, Vector3(outline[k].x, dark_y, outline[k].y), Vector3(outline[j].x, dark_y, outline[j].y))
 
 	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array()) -> void:
 		var n: int = outline.size()

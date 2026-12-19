@@ -227,7 +227,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 			var circle_tops: PackedFloat32Array = anchor.get(TOPS, PackedFloat32Array())
 			var circle_skirt_tops: PackedFloat32Array = anchor.get(SKIRT_TOPS, PackedFloat32Array())
 			var circle_skirt: PackedVector2Array = skirt_ring(cut, circle) if circle_skirt_tops.size() == circle.size() else PackedVector2Array()
-			m.round_lining(cut, circle, lining_stuff, circle_tops, floored, circle_skirt, circle_skirt_tops)
+			m.round_lining(cut, circle, lining_stuff, circle_tops, floored, circle_skirt, circle_skirt_tops, open_through)
 			m.round_kerb(cut, circle, material, circle_tops)
 			return
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored,
