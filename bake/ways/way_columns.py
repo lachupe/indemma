@@ -39,9 +39,14 @@ def toward_side(laid, rid, far):
 def front_side(laid, rid, far):
     if laid is None or not far or far not in laid.rooms or rid not in laid.rooms or laid.frame_of(far) == laid.frame_of(rid):
         return -1
+    own = {land_layout.WORLD, laid.frame_of(rid)}
+    space = laid.space_of(rid)
+    while space not in own:
+        own.add(space)
+        space = laid.parent_of(space)
     holding = []
     frame = laid.frame_of(far)
-    while frame != land_layout.WORLD and frame != laid.frame_of(rid) and frame not in holding:
+    while frame not in own and frame not in holding:
         holding.append(frame)
         frame = laid.parent_of(frame)
     claims = laid.claimed_cells(laid.frame_of(rid))

@@ -88,7 +88,7 @@ func run() -> void:
 	type_in_prompt("regroup at the east gate")
 	await take("prompt-gtell")
 	leave_prompt()
-	app.commands.run("#tellto Gandalf")
+	app.commands.run("#prompt -pick=tellers -value=Gandalf tell: tell $0")
 	type_in_prompt("where now?")
 	await take("prompt-tell")
 	leave_prompt()

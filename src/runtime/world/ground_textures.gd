@@ -90,9 +90,10 @@ func adopt_chain(chain: PackedByteArray, width: int, height: int) -> void:
 	terrain.count("mask_uploads")
 
 func upload_grounds() -> void:
-	LandBind.rooms_drawn(terrain.materials, terrain.rooms_drawn)
 	var size: int = terrain.surface.width * terrain.surface.height * 4
-	if takeup.base.grounds.size() != size:
+	var ready: bool = takeup.base.grounds.size() == size
+	LandBind.rooms_drawn(terrain.materials, terrain.rooms_drawn and ready)
+	if not ready:
 		return
 	var dirty: Array[Rect2i] = takeup.base.dirty
 	if room_fields != null and (room_fields.get_width() != terrain.surface.width or room_fields.get_height() != terrain.surface.height):
@@ -136,7 +137,8 @@ func hand_over(which: int) -> void:
 
 func update_sight(catalogue: MapCatalogue) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	var key: String = "%d|%s" % [policy.sight_revision, terrain._mask_key]
+	var has_mask: bool = terrain.rooms_drawn and takeup.base.mask.size() == terrain.surface.width * terrain.surface.height * MASK_TEXELS * MASK_TEXELS
+	var key: String = "%d|%s|%s" % [policy.sight_revision, terrain._mask_key, has_mask]
 	if key == _sight_key:
 		return
 	_sight_key = key
@@ -168,7 +170,7 @@ func update_sight(catalogue: MapCatalogue) -> void:
 			var index: int = (texel.y * side + texel.x) * 2
 			var mark: int = sight_marks[at]
 			sight_bytes[index] = mark
-			sight_bytes[index + 1] = mark - (takeup.base.mask[at] if terrain.rooms_drawn else 0)
+			sight_bytes[index + 1] = mark - (takeup.base.mask[at] if has_mask else 0)
 		if _sight_image == null:
 			terrain.count("images_made")
 			_sight_image = Image.new()

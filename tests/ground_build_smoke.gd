@@ -253,6 +253,24 @@ func check_map(map_path: String) -> void:
 	var afresh: Dictionary = main_base(terrain)
 	check(same_parts(deferred, afresh).is_empty(), "the base for the other mode is the one worked out here: %s" % same_parts(deferred, afresh))
 
+	var first_builds: int = int(terrain.stats.get("mask_builds", 0))
+	var first_deferred: int = int(terrain.stats.get("base_deferred", 0))
+	var first_takeups: int = int(terrain.stats.get("base_takeups", 0))
+	terrain.reset_mask()
+	policy.seen[str(app.window.current)] = true
+	policy.sight_revision += 1
+	terrain.defer_base()
+	terrain.update_mask(catalogue, app.window)
+	check(int(terrain.stats.get("base_deferred", 0)) == first_deferred + 1 and int(terrain.stats.get("mask_builds", 0)) == first_builds,
+		"first entry with no mask yet defers to the worker even with seen rooms")
+	var first_wait: int = 0
+	while first_wait < 3000 and (terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) or not terrain.mask_ready()):
+		await process_frame
+		first_wait += 1
+	await settle()
+	check(int(terrain.stats.get("base_takeups", 0)) == first_takeups + 1 and terrain.mask_ready(),
+		"first entry takes up the worker's mask %d frames on" % first_wait)
+
 func compare(what: String, make: Callable) -> void:
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain

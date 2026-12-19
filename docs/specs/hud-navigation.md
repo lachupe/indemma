@@ -9,7 +9,7 @@
 - Component details use a small explicit affordance: room details, character/weapon details, map/time details and alias/action configuration.
 - Developer tools require an explicit Developer switch, off by default. Contextual developer detail actions appear only while enabled; developer shortcuts are gated too.
 
-No hidden hover region may be the sole way to reach a menu or feature. Full reader uses Ctrl+T; large map uses M in play context. Text-entry contexts retain normal typing.
+No hidden hover region may be the sole way to reach a menu or feature. Full reader uses Ctrl+L (FEAT.670); large map uses M in play context. Text-entry contexts retain normal typing.
 
 ## Destination contracts
 

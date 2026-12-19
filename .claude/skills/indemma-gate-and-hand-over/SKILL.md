@@ -22,7 +22,7 @@ Use plain language. State when only the design changed. Include a relevant recor
 with `--picture=ID:INDEX` (zero-based ticket picture, original request first when present). One report per tip
 covers all its tickets. Resubmit on amended commits. See the status manual for corrections.
 
-1. Worktree: `git worktree add ... -b BRANCH origin/main`, `tools/worktree_setup.sh` (`--check`: exit 0 ready, needed before Godot), `tools/store.sh pull` after a merge moved `data/store.json`, `./run.sh --headless --import` after a merge brought assets. Never stash, reset, `git add -A` or touch another session's worktree.
+1. Worktree: `git worktree add ... -b BRANCH origin/main`, `tools/worktree_setup.sh` (`--check`: exit 0 ready, needed before Godot), `tools/store.sh pull` after a merge moved `data/store.json`, `./run.sh --headless --import` after a merge brought assets. At pickup, register the session (`tools/status.py hello`) and move the ticket to `fixing` (`python3 tools/task_index.py stage ID fixing --branch=BRANCH`). Never stash, reset, `git add -A` or touch another session's worktree.
 2. Tests for a file: `tools/pick_tests.py --covers=FILE` (take two or three from the top); `--explain` shows what the gate will choose. The landing picker requires found_fresh_smoke and found_equivalence_smoke for rule code. Use `tools/pick_tests.py --python-modules --explain` for direct worker checks and add `--landing` for broader coverage. A worker pass qualifies for handover only (ADR 0378).
 3. **Tickets you worked on** live on the branch `ledger` (ADR 0400). After every merge of origin/main run
    `python3 tools/records.py ensure` (links `docs/tasks`, `docs/adr`, `docs/plan`, `docs/decisions`, `TODO.md` to `.records`).

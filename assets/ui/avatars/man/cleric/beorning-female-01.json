@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "man--cleric--female--01--beorning",
+  "race": "man",
+  "subrace": "beorning",
+  "sex": "female",
+  "class": "cleric",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/man/cleric/beorning-female-01.png"
+}

@@ -638,6 +638,8 @@ func animated_read_never_waited() -> void:
 
 func models_listed_and_loaded() -> void:
 	var listed: PackedStringArray = ModelPreload.listed(PackedStringArray(), StartupWatch.played_files())
+	var missed_floors: Array = Array(CultureFloors.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(missed_floors.is_empty(), "every culture floor texture is preloaded before play (%d missed)" % missed_floors.size())
 	var placed: PackedStringArray = ModelPreload.listed_placed()
 	check(not listed.is_empty(), "the Loading step has models to load")
 	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")

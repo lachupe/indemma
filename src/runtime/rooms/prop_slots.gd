@@ -236,7 +236,7 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 	var circles: Array[Vector3] = footprints(spec, candidate)
 	if circles.is_empty():
 		return true
-	var lane_ok: bool = bool(candidate.get("lane_ok", false))
+	var lane_ok: bool = bool(candidate.get("lane_ok", false)) or (CaveRoomField.of(room) != null and str(spec.get("place", "edge")) != "wall")
 	var area: ActiveArea = RoomArea.dressing_of(room)
 	for circle: Vector3 in circles:
 		var point := Vector3(circle.x, 0.0, circle.y)

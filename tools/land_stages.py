@@ -427,10 +427,52 @@ def main_records(argv: list[str]) -> int:
     return 0
 
 
+PRE_LAND_STAGES = ("package", "baking")
+
+
+def mark(root: Path, base: str, head: str = "HEAD", stage: str = "baking", note: str = "",
+         dry: bool = False) -> list[dict]:
+    if stage not in PRE_LAND_STAGES:
+        raise ValueError(f"mark stage must be one of {PRE_LAND_STAGES}: {stage}")
+    rows = task_index.load(root)
+    fixed = fixes(root, base, head)
+    targets = [row for row in landed(rows, fixed) if before(row.get("stage", ""), stage)]
+    if dry:
+        return targets
+    for row in targets:
+        task_index.set_stage(root, row, stage, note=note or None)
+    return targets
+
+
+def main_mark(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="land_stages.py mark")
+    parser.add_argument("--base", required=True)
+    parser.add_argument("--head", default="HEAD")
+    parser.add_argument("--stage", default="baking", choices=list(PRE_LAND_STAGES))
+    parser.add_argument("--note", default="")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    root = Path(args.root)
+    if args.dry_run:
+        records.sync(root)
+        for row in mark(root, args.base, args.head, args.stage, args.note, True):
+            print(row["id"], row["path"])
+        return 0
+    head = task_index.git_out(root, "rev-parse", "--short", args.head).stdout.strip()
+    label = args.note or head
+    with records.write(f"Pipeline: stage {args.stage} ({label})", root):
+        for row in mark(root, args.base, args.head, args.stage, args.note, False):
+            print(row["id"], row["path"])
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["feed"]:
         return main_feed(argv[1:])
+    if argv[:1] == ["mark"]:
+        return main_mark(argv[1:])
     if argv[:1] == ["unknown"]:
         return main_unknown(argv[1:])
     if argv[:1] == ["records"]:

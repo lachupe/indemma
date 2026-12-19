@@ -18,7 +18,6 @@ uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // 0 leaves nothing but brightness, 1 keeps the pack's own colour untouched.
 uniform float saturation : hint_range(0.0, 1.0) = 0.45;
 uniform float lift : hint_range(-0.4, 0.4) = 0.0;
-instance uniform float cut_y = 1.0e6;
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
 uniform bool use_normal_map = false;
 uniform float normal_depth = 1.0;
