@@ -60,3 +60,9 @@ Blockers / unverified: <explicit, or none>
 ## Question for the user
 
 - F11 hides the HUD so the request screenshot doesn't show the log window, and a live Godot 4.7.2 audit of ConsolePanel found no spurious white border/scrollbar/separator. Could you share a HUD-visible screenshot or describe where the white line sits (horizontal above the command input, horizontal split-scrollback divider, vertical left scrollbar, or a text line inside the log)?
+
+## The user, 2026-12-20: what the line was
+- "The line in transcript was something line `------------------------------` right between the lines. But I couldn't tell where it comes from."
+  So it is a row of dashes printed between two transcript lines, not a drawn border. First suspects: a separator our client
+  inserts (reconnect/session marker, a reader or pager break, a block divider) or a game line MUME sends that the client shows
+  without its context. Search the client for dash separators before asking for more.
