@@ -92,11 +92,14 @@ func travel_command(args: String) -> String:
 func step_route() -> void:
 	if not route.active():
 		return
+	FrameBudget.begin(&"nav.route")
 	if not free_travel() and not ports.sink().driving():
 		stop_route(OBSERVING)
+		FrameBudget.end(&"nav.route")
 		return
 	if session_controller != null and session_controller.engaged():
 		stop_route(FIGHT)
+		FrameBudget.end(&"nav.route")
 		return
 	var from: String = ports.body_view.body_room
 	route.stepping = true
@@ -104,6 +107,7 @@ func step_route() -> void:
 	route.stepping = false
 	if free_travel() and route.active() and ports.body_view.body_room == from:
 		stop_route(BLOCKED)
+	FrameBudget.end(&"nav.route")
 
 func stop_route(why: String) -> bool:
 	if not route.stop(why):

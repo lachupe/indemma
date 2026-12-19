@@ -46,4 +46,6 @@ func _run() -> void:
 	_queued = false
 	_laps += 1
 	if _work.is_valid():
+		FrameBudget.begin(&"hud.layout", _name)
 		_work.call()
+		FrameBudget.end(&"hud.layout")
