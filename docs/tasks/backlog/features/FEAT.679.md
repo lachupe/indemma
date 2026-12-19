@@ -51,13 +51,17 @@ transcript_filter_smoke, menu_smoke. quick_gate on both branches.
 - Where the cut goes: mumecore/src/frontend/FrontendServer.cpp publishTerminal() already builds a spared copy of a
   chunk for `roomDescriptions`; the stat reply needs the chunk marked in TerminalOutput the same way.
 
+- Split on 2026-12-19 (Laptop stabilization, on the worker's recommendation): part 1, indemma-libs and MMapper (the
+  filter key `stat`, Session.State `hidden` 2), is handed over now; part 2, the client box "Stat in the transcript"
+  (`view.transcript_stat`), follows as a small branch on main right after FEAT.526 lands, so the two do not conflict.
+
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
 Commit: libs 9bb2206; MMapper 873286ac; client none yet
 Implemented: the filter key `stat`; MumeXmlParser (mumecore and MMapper) reads CharLinesTracker before sending a line and marks a stat line on TerminalOutput; publishTerminal spares it per frontend; Session.State hidden 2. Indemma's Session.State fixtures say hidden 2 (on the FEAT.681 branch).
 Validation: TestFrontend key and output tests, TestMumeCore end to end (stat lines out with the key, Char.Stat still sent, prompt kept; whole with the key off).
-Next action: the client box Settings > Log and Transcript > "Stat in the transcript" (view.transcript_stat), after FEAT.526 lands (it adds view.transcript_boards and moves the transcript settings per profile).
+Next action: land part 1; then part 2, the client box Settings > Log and Transcript > "Stat in the transcript" (view.transcript_stat), after FEAT.526 lands (it adds view.transcript_boards and moves the transcript settings per profile).
 Blockers / unverified: FEAT.526 landing; no Terminal.Hidden for a spared stat line (Char.Stat carries it); a blank line after the reply stays.
 indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
 MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac (on mume3d; submodule at 9bb2206; 24/24 ctest)
