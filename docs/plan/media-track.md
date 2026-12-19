@@ -30,7 +30,7 @@ FEAT.633, ADR 0384): a building model here is made for and installed through the
 - Request rows: 693; open 283 (P1 69, P2 88, P3 126): 183 requested (no picture), 94 with a picture and no model, 6 other.
   262 installed (made, not all placed), 131 placed, 4 landed. 105 rows name no ticket.
 - Picture sources: the local Codex image tool is out until 2026-12-22; the OpenAI API credit is used up (2026-12-20). Meshy
-  draws pictures too (nano-banana 3 credits, GPT image 9). Meshy balance 8,665 credits (2026-12-19).
+  draws pictures too, but the user keeps Meshy credits for models, not pictures (2026-12-20). Meshy balance 8,665 credits (2026-12-19).
 - Done 2026-12-19: bridge kinds, the cobweb sheet (landed, pictures pending: MAPEDIT.1168, MAPEDIT.1219); ten procedural
   pieces (FEAT.682, gated, in the landing queue).
 
@@ -48,7 +48,8 @@ FEAT.633, ADR 0384): a building model here is made for and installed through the
 4. **Pictures, once the user's cheaper route is chosen**: the code-built pieces still drawn in code (FEAT.660: pictures of
    every built model, the user keeps the good ones; 2026-12-19 covered ten), then the Kenney/Quaternius replacements that
    need new models (FEAT.676 step C: corn, lilies, bedroll, bucket, horse, backpack/sack/pouch, open chest, hand axe,
-   scimitar, White Ship, waterwheel, mannish tent), then the map edits waiting on a model (B below) by importance.
+   scimitar, White Ship, waterwheel, mannish tent), FEAT.687 (pb07 and pb29 remade from full-resolution pictures, not Tripo's 1024 px views), then the map edits waiting on a
+   model (B below) by importance.
 5. **Bodies first among creatures** (Tripo, 25k credits): FEAT.661 player bodies, then FEAT.662 mobs and smobs; FEAT.675
    animations on the new bodies.
 6. **Kits**: FEAT.671 Moria walkway kit (census of Moria walkway rooms first), FEAT.242 troll kit, FEAT.253 Numenorean kit,
