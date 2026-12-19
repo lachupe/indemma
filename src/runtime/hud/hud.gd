@@ -114,7 +114,7 @@ var top_status := HBoxContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
-var skill_intel: Control = null
+var skill_intel: SkillIntelWindow = null
 var track_pill: Control = null
 var unread_banner: Control = null
 var intel_offset: Vector2 = Vector2.ZERO
@@ -515,8 +515,8 @@ func restore_settings(kept: Dictionary) -> void:
 	else:
 		intel_offset = Vector2.ZERO
 	intel_custom_pos = TypedRead.flag(kept, "intel_custom_pos", false)
-	if skill_intel != null and skill_intel.has_method("apply_saved_offset"):
-		skill_intel.call("apply_saved_offset", intel_offset, intel_custom_pos)
+	if skill_intel != null:
+		skill_intel.apply_saved_offset(intel_offset, intel_custom_pos)
 	var view: String = TypedRead.text(kept, "view", "world")
 	set_view_mode(view if view in VIEWS else "world")
 
@@ -603,6 +603,7 @@ enum Mount {
 	POPUP,
 	MODAL,
 	OVERLAY,
+	BACKGROUND,
 	LEFT,
 	SIDE,
 	SKILL,
@@ -626,6 +627,8 @@ func mount(panel: Node, kind: Mount, dismiss: Callable = Callable()) -> void:
 					add_popup(control, true)
 				Mount.OVERLAY:
 					add_overlay(control)
+				Mount.BACKGROUND:
+					log_layer.add_child(control)
 				Mount.LEFT:
 					add_left_panel(control)
 				Mount.SIDE:
@@ -964,19 +967,12 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		track_pill.position = Vector2(roundf(pill_x), roundf(pill_bottom - pill_h))
 		track_pill.size = Vector2(roundf(pill_w), roundf(pill_h))
 		pill_bottom = track_pill.position.y - MARGIN
-	if is_instance_valid(skill_intel) and skill_intel.visible:
-		var avail_w: float = maxf(corner_left - log_right - MARGIN * 2.0, 360.0)
-		WindowPlace.apply_class(skill_intel, Vector2(minf(avail_w, 580.0), 300.0))
-		WindowPlace.fit_content(skill_intel, 260.0)
-		var wanted: Vector2 = skill_intel.call("preferred_hud_size", avail_w) if skill_intel.has_method("preferred_hud_size") else Vector2(minf(avail_w, 540.0), 250.0)
-		var def_x: float = clampf(screen.x * 0.5 - wanted.x * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - wanted.x))
-		var def_y: float = maxf(top_bar_end, pill_bottom - wanted.y)
-		var def_rect := Rect2(Vector2(roundf(def_x), roundf(def_y)), wanted.round())
-		if skill_intel.has_method("place_at_default"):
-			skill_intel.call("place_at_default", def_rect, screen_rect)
-		else:
-			skill_intel.position = def_rect.position
-			skill_intel.size = def_rect.size
+	if is_instance_valid(skill_intel):
+		skill_intel.set_covered(transcript_mode())
+		if skill_intel.visible and console != null:
+			var log_rect := Rect2(console.position, console.size)
+			skill_intel.place_at_default(SkillIntelWindow.default_rect(log_rect, log_right, corner_left, pill_bottom, MARGIN),
+				screen_rect)
 	if is_instance_valid(unread_banner) and unread_banner.visible:
 		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else screen.x - EDGE_PAD
 		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)

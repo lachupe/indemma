@@ -27,12 +27,15 @@ class Handover(unittest.TestCase):
                     "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t", "MUME_GATE_STORAGE": str(self.tmp / "store")}
         self.repo = self.tmp / "repo"
         (self.repo / "tools").mkdir(parents=True)
-        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "records.py", "status_store.py"):
+        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "records.py", "status_store.py", "landing_kind.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
         copy_status_tools(self.repo / "tools")
         (self.repo / "bake" / "shared").mkdir(parents=True)
         for name in ("__init__.py", "shared/__init__.py", "shared/paths.py", "shared/code_ran.py"):
             shutil.copy2(REAL / "bake" / name, self.repo / "bake" / name)
+        (self.repo / "tools/pick_tests.py").write_text("def rule_code_files(root):\n    return set()\n")
+        (self.repo / "bake/bake_inputs.py").write_text("def trigger_paths():\n    return {'data/world/'}\n\n\ndef godot_reach():\n    return set()\n\n\n"
+                                                      "def kind_of_path(path, triggers, reach):\n    return 'bake' if path.startswith('data/world/') else 'not'\n")
         (self.repo / "tools/store.sh").write_text("#!/bin/sh\nexit ${STORE_CODE:-0}\n")
         (self.repo / "tools/store.sh").chmod(0o755)
         self.git("init", "-q", "-b", "main")
@@ -72,7 +75,16 @@ class Handover(unittest.TestCase):
         self.assertEqual(code, 0, said)
         sha = self.git("rev-parse", "HEAD")
         self.assertIn(f"PLEASE LAND feat/x @ {sha} (fix the thing); gate tests: 4 of 4 passed; PASSED in 20 s; reds shared with main: "
-                      "redhorn_pass_smoke. Left: a look in the editor.", said)
+                      "redhorn_pass_smoke. LANDING: runtime code only. Left: a look in the editor.", said)
+
+    def test_the_done_line_names_a_bake_branch_and_its_window(self):
+        (self.repo / "data/world").mkdir(parents=True)
+        (self.repo / "data/world/rooms.json").write_text("{}\n")
+        self.commit("bake input")
+        self.record()
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+        self.assertRegex(said, r"LANDING: needs bake; bake window (13|22):00 (today|tomorrow)\.")
 
     def test_each_refusal(self):
         code, said = self.check()
