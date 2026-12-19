@@ -364,6 +364,8 @@ def _collect_components(ed: dict, rooms: dict, space_id: str) -> tuple[dict, lis
                     seen.add(t)
                     q_bfs.append(t)
         comp.sort(key=int)
+        if any(frooms[m][2] < 0.99 or frooms[m][3] < 0.99 for m in comp):
+            continue
         components.append(comp)
     return frooms, components
 

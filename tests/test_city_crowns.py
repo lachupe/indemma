@@ -38,10 +38,10 @@ class CityCrownsTest(unittest.TestCase):
         return doc
 
     def test_fornost_crowns_valid(self) -> None:
-        doc = self._check_city(FORNOST_PATH, 20, ("3926", "3916", "3914", "3863", "3888"))
+        doc = self._check_city(FORNOST_PATH, 13, ("3914", "3888", "3858", "3929"))
         crowns = doc["crowns"]
-        self.assertEqual(crowns["3926"]["rooms"], ["3926", "102616"])
-        self.assertEqual(crowns["3916"]["rooms"], ["3916", "3917", "95679"])
+        self.assertNotIn("3926", crowns)
+        self.assertNotIn("3916", crowns)
         has_parapet = any(
             p.get("part") == "roof_parapet"
             for entry in crowns.values()
@@ -56,10 +56,11 @@ class CityCrownsTest(unittest.TestCase):
         self.assertTrue(has_thatch)
 
     def test_tharbad_crowns_valid(self) -> None:
-        doc = self._check_city(THARBAD_PATH, 12, ("11560", "11532", "11537", "11493"))
+        doc = self._check_city(THARBAD_PATH, 9, ("11560", "11493", "11501", "11534"))
         crowns = doc["crowns"]
         self.assertEqual(crowns["11560"]["rooms"], ["11560", "11561"])
-        self.assertEqual(crowns["11532"]["rooms"], ["11532", "11533"])
+        self.assertNotIn("11532", crowns)
+        self.assertNotIn("11537", crowns)
         has_parapet = any(
             p.get("part") == "roof_parapet"
             for entry in crowns.values()

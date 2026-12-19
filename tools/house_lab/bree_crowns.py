@@ -277,7 +277,10 @@ def build_crowns() -> dict:
         rooms = json.load(handle)["rooms"]
 
     bree_rows = ed["frames"]["space:bree"]["rooms"]
-    roofed = {rid: row for rid, row in bree_rows.items() if row[4] == 0 and row[8] == "roofed"}
+    roofed = {
+        rid: row for rid, row in bree_rows.items()
+        if row[4] == 0 and row[8] == "roofed" and row[2] >= 0.99 and row[3] >= 0.99
+    }
 
     seen: set[str] = set()
     components: list[list[str]] = []
