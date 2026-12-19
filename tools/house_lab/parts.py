@@ -104,7 +104,11 @@ ROOF_PARAPET = STOREY / 4
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
 SOFFIT_BOARD = q("0.05")
-FACE_PATTERNS = ("", "plain", "posts", "braces", "cross", "boards", "blocks", "fachwerk")
+FACE_PATTERNS = (
+    "", "plain", "posts", "braces", "cross", "boards", "blocks", "fachwerk",
+    "close_stud", "square_grid", "kopfband", "fussband", "strebe", "wilder_mann",
+    "andreaskreuz_sill", "raute", "k_brace", "baluster_sill", "herringbone", "double_rail",
+)
 INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone")
 INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick")
 WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded", "bay")

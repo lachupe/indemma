@@ -48,9 +48,16 @@ def _prancing_pony() -> plan.Fixture:
         _w("pony-up1-w", "south", 8, source="window:up1-1"),
         _w("pony-up1-w", "south", 24, source="window:up1-2"),
         _w("pony-up1-w", "south", 40, source="window:up1-3"),
+        _w("pony-up1-w", "west", 24, source="window:up1-w"),
+        _w("pony-up1-n", "north", 24, source="window:up1-n1"),
+        _w("pony-up1-n", "north", 40, source="window:up1-n2"),
+        _w("pony-up1-n", "east", 8, source="window:up1-e"),
         _w("pony-up2-w", "south", 8, source="window:up2-1"),
         _w("pony-up2-w", "south", 24, source="window:up2-2"),
         _w("pony-up2-w", "south", 40, source="window:up2-3"),
+        _w("pony-up2-w", "west", 24, source="window:up2-w"),
+        _w("pony-up2-n", "north", 24, source="window:up2-n1"),
+        _w("pony-up2-n", "north", 40, source="window:up2-n2"),
     )
     return _fix(
         "prancing-pony",
@@ -60,7 +67,7 @@ def _prancing_pony() -> plan.Fixture:
         look=Look(pitch=54.0, covering="thatch"),
         ridge="along",
         dormers=2,
-        face=Face(pattern="fachwerk", infill="plank", paint="pale_blue", windows="shuttered"),
+        face=Face(pattern="wilder_mann", infill="plank", paint="pale_blue", windows="shuttered"),
     )
 
 
@@ -411,8 +418,10 @@ def _westhill_house(key: str, about: str, storeys: int, infill: str, paint: str,
     openings = [_w(f"{key}-0", "south", 5, "door", source="way:westhill")]
     for i in range(storeys):
         openings.append(_w(f"{key}-{i}", "south", 11, source=f"window:{key}-{i}e"))
+        openings.append(_w(f"{key}-{i}", "north", 8, source=f"window:{key}-{i}n"))
         if i > 0:
             openings.append(_w(f"{key}-{i}", "south", 5, source=f"window:{key}-{i}m"))
+            openings.append(_w(f"{key}-{i}", "west", 8, source=f"window:{key}-{i}w"))
     return _fix(
         key, about, rooms, (), tuple(openings), (16, 16), roof="x",
         look=Look(covering="thatch"),
@@ -461,14 +470,20 @@ def _narrow_side_house(key: str, width: str, storeys: int, exit_side: str, cover
 
 
 _BREE_ROW_FACES = (
-    Face("fachwerk", "plaster", "warm_cream", windows="bay"),
-    Face("blocks", "plank", "weathered", windows="multipane"),
-    Face("braces", "plaster", "ochre", windows="shuttered"),
-    Face("fachwerk", "plank", "pale_blue", windows="multipane"),
-    Face("blocks", "plaster", "sage", windows="shuttered"),
-    Face("posts", "clay", "terracotta", windows="bay"),
+    Face("wilder_mann", "plaster", "warm_cream", windows="bay"),
+    Face("andreaskreuz_sill", "plank", "weathered", windows="multipane"),
+    Face("kopfband", "plaster", "ochre", windows="shuttered"),
+    Face("raute", "plank", "pale_blue", windows="multipane"),
+    Face("baluster_sill", "plaster", "sage", windows="shuttered"),
+    Face("k_brace", "clay", "terracotta", windows="bay"),
+    Face("close_stud", "plaster", "cream", windows="multipane"),
+    Face("strebe", "plaster", "warm_cream", windows="shuttered"),
+    Face("double_rail", "plank", "yellow", windows="multipane"),
+    Face("fussband", "plaster", "ochre", windows="shuttered"),
+    Face("herringbone", "plaster", "sage", windows="bay"),
+    Face("square_grid", "plank", "pale_blue", windows="shuttered"),
 )
-_BREE_ROW_PITCHES = (46.0, 58.0, 50.0, 60.0, 44.0, 54.0)
+_BREE_ROW_PITCHES = (46.0, 58.0, 50.0, 60.0, 44.0, 54.0, 52.0, 56.0, 48.0, 60.0, 46.0, 54.0)
 
 
 def _dress_bree_row(houses: list[town.House], offset: int) -> list[town.House]:
@@ -531,11 +546,11 @@ def build_bree() -> town.Town:
     trade_west = _lay_z([
         town._house("brightly-lit-bakery", _bakery(), "trade-road", "playable", "plinth", "big", variation=Variation(5, 0.0)),
         town._house("trade-w0", _narrow_side_house("trade-w0", "5.5", 2, "east", "thatch",
-                    Face("fachwerk", "plank", "pale_blue", windows="shuttered"), pitch=50.0), "trade-road", "playable", "third", "small"),
+                    Face("kopfband", "plank", "pale_blue", windows="shuttered"), pitch=50.0), "trade-road", "playable", "third", "small"),
         town._house("trade-w1", _narrow_side_house("trade-w1", "5.0", 3, "east", "shingle",
-                    Face("blocks", "plaster", "warm_cream", windows="bay"), pitch=60.0), "trade-road", "playable", "storey", "small"),
+                    Face("andreaskreuz_sill", "plaster", "warm_cream", windows="bay"), pitch=60.0), "trade-road", "playable", "storey", "small"),
         town._house("trade-w2", _narrow_side_house("trade-w2", "5.5", 2, "east", "thatch",
-                    Face("fachwerk", "clay", "ochre", windows="multipane"), pitch=52.0, roof_ends="half"), "trade-road", "playable", "half", "small"),
+                    Face("wilder_mann", "clay", "ochre", windows="multipane"), pitch=52.0, roof_ends="half"), "trade-road", "playable", "half", "small"),
         town._house("fletcher-workshop", _fletcher(), "trade-road", "playable", "plinth", "big", variation=Variation(6, 0.0)),
         town._house("bree-forge", _forge(), "trade-road", "playable", "none", "big", variation=Variation(7, 0.0)),
     ], q(116), q(16), face="east")
@@ -543,11 +558,11 @@ def build_bree() -> town.Town:
     trade_east = _lay_z([
         town._house("bree-bazaar", _bazaar(), "trade-road", "playable", "third", "small"),
         town._house("trade-e0", _narrow_side_house("trade-e0", "5.0", 2, "west", "thatch",
-                    Face("blocks", "plank", "yellow", windows="shuttered"), pitch=58.0), "trade-road", "playable", "third", "small"),
+                    Face("baluster_sill", "plank", "yellow", windows="shuttered"), pitch=58.0), "trade-road", "playable", "third", "small"),
         town._house("trade-e1", _narrow_side_house("trade-e1", "6.0", 2, "west", "shingle",
-                    Face("fachwerk", "plaster", "sage", windows="bay"), pitch=42.0), "trade-road", "playable", "storey", "small"),
+                    Face("raute", "plaster", "sage", windows="bay"), pitch=42.0), "trade-road", "playable", "storey", "small"),
         town._house("trade-e2", _narrow_side_house("trade-e2", "5.0", 3, "west", "thatch",
-                    Face("blocks", "plank", "green", windows="multipane"), pitch=56.0), "trade-road", "playable", "half", "small"),
+                    Face("k_brace", "plank", "green", windows="multipane"), pitch=56.0), "trade-road", "playable", "half", "small"),
         town._house("rope-carver", _rope_carver(), "trade-road", "playable", "plinth", "small"),
         town._house("armour-shop", _armour_shop(), "trade-road", "playable", "plinth", "big"),
     ], q(122), q(16), face="west")
@@ -576,12 +591,12 @@ def build_bree() -> town.Town:
     hill_west = _lay_z([
         town._house("bree-barracks", _barracks(), "hill-road", "playable", "none", "big", variation=Variation(13, 0.0)),
         town._house("mayors-house", replace(_mayors_house(), look=Look(pitch=56.0, covering="shingle"),
-                    face=Face("blocks", "plaster", "warm_cream", windows="multipane")), "hill-road", "playable", "half", "big", variation=Variation(14, 0.0)),
+                    face=Face("double_rail", "plaster", "warm_cream", windows="multipane")), "hill-road", "playable", "half", "big", variation=Variation(14, 0.0)),
     ], q(64), q(-52), face="east")
 
     westhill_north, wh_front = town._lay("westhill-north", [
         town._house("westhill-rich", replace(_westhill_house("westhill-rich", "Rich Westhill House (117678): tall multi-paned windows",
-                    2, "plaster", "cream", "fachwerk", "bay"), look=Look(pitch=58.0, covering="shingle")), "westhill-way", "playable", "half", "tall"),
+                    2, "plaster", "cream", "andreaskreuz_sill", "bay"), look=Look(pitch=58.0, covering="shingle")), "westhill-way", "playable", "half", "tall"),
         town._house("westhill-red-brick", replace(_westhill_house("westhill-red-brick", "North Ridge Red Brick House (117721)",
                     2, "red_brick", "", "plain", "shuttered"), old=True, look=Look(pitch=50.0, covering="thatch")), "westhill-way", "playable", "third", "small"),
         town._house("westhill-mud-brick", replace(_westhill_house("westhill-mud-brick", "Westhill Tall Mud-Brick House (117726)",

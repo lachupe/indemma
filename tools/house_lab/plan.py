@@ -538,9 +538,16 @@ def _diag_bar(b: Builder, line, key: str, source: dict, storey: int, t0: float, 
           yaw=line.yaw, roll=angle, storey=storey, colour=colour)
 
 
+_FRAMED_PATTERNS = (
+    "posts", "braces", "cross", "blocks", "fachwerk",
+    "close_stud", "square_grid", "kopfband", "fussband", "strebe", "wilder_mann",
+    "andreaskreuz_sill", "raute", "k_brace", "baluster_sill", "herringbone", "double_rail",
+)
+
+
 def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, top: float, storey: int, source: dict) -> None:
     pattern = b.fixture.face.pattern
-    if line.kind != "exterior" or b.m.trim is None or pattern not in ("posts", "braces", "cross", "blocks", "fachwerk"):
+    if line.kind != "exterior" or b.m.trim is None or pattern not in _FRAMED_PATTERNS:
         return
     if _on_touch(b.fixture, line, t0, t1):
         return
@@ -556,9 +563,18 @@ def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, 
                  storey=storey, colour=fcol)
     inner_top = head - beam * 1.15
     span = t1 - t0
-    sub_count = max(1, round(span / 2.1)) if span >= 2.3 else 1
+    h = inner_top - foot
     seed = sum(ord(ch) for ch in f"{b.fixture.key}:{key}:{storey}")
-    if pattern in ("blocks", "fachwerk") and sub_count >= 2:
+    if pattern == "close_stud":
+        sub_count = max(2, round(span / 0.85)) if span >= 1.4 else 1
+        step = span / sub_count
+        for i in range(1, sub_count):
+            s = t0 + i * step
+            b.box_on_run(line, f"{key}/stud-{i}", "stud", "detail", "walls", src, s - beam * 0.55, s + beam * 0.55, 0.0, relief * 0.9,
+                         foot, inner_top, storey=storey, colour=fcol)
+        return
+    sub_count = max(1, round(span / 2.1)) if span >= 2.3 else 1
+    if pattern in ("blocks", "fachwerk", "double_rail") and sub_count >= 2:
         weights = [0.72 + 0.56 * (((seed + i * 7) % 5) / 4.0) for i in range(sub_count)]
         total_w = sum(weights)
         cuts = [t0]
@@ -574,8 +590,32 @@ def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, 
         s = cuts[i]
         b.box_on_run(line, f"{key}/stud-{i}", "stud", "detail", "walls", src, s - beam * 0.55, s + beam * 0.55, 0.0, relief * 0.9,
                      foot, inner_top, storey=storey, colour=fcol)
-    if pattern == "braces":
-        h = inner_top - foot
+    if pattern == "posts":
+        return
+    if pattern == "square_grid":
+        mid_y = foot + h * 0.5
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - beam * 0.65, mid_y + beam * 0.65, storey=storey, colour=fcol)
+        return
+    if pattern == "double_rail":
+        r1 = foot + h * 0.34
+        r2 = foot + h * 0.67
+        rh = beam * 0.55
+        b.box_on_run(line, f"{key}/rail-lo", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief, r1 - rh, r1 + rh, storey=storey, colour=fcol)
+        b.box_on_run(line, f"{key}/rail-hi", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief, r2 - rh, r2 + rh, storey=storey, colour=fcol)
+        for i in range(sub_count):
+            a, c = cuts[i], cuts[i + 1]
+            if c - a < 1.1:
+                continue
+            mid = (a + c) / 2
+            if (i + storey) % 2 == 0:
+                b.box_on_run(line, f"{key}/dr-s-{i}", "stud", "detail", "walls", src, mid - beam * 0.45, mid + beam * 0.45, 0.0, relief * 0.85,
+                             r1 + rh, r2 - rh, storey=storey, colour=fcol)
+            else:
+                b.box_on_run(line, f"{key}/dr-s-{i}", "stud", "detail", "walls", src, mid - beam * 0.45, mid + beam * 0.45, 0.0, relief * 0.85,
+                             r2 + rh, inner_top, storey=storey, colour=fcol)
+        return
+    if pattern in ("braces", "kopfband"):
         mid_y = foot + h * 0.5
         b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
                      mid_y - beam * 0.65, mid_y + beam * 0.65, storey=storey, colour=fcol)
@@ -588,7 +628,124 @@ def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, 
             if c2 - a2 >= 0.9:
                 _diag_bar(b, line, f"{key}/brace-r", src, storey, c2, mid_y + beam * 0.5, max(a2, c2 - 1.0), inner_top - beam * 0.3,
                           0.0, relief * 0.7, beam * 0.75, fcol)
-    elif pattern == "cross":
+        return
+    if pattern == "fussband":
+        mid_y = foot + h * 0.52
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - beam * 0.65, mid_y + beam * 0.65, storey=storey, colour=fcol)
+        if sub_count >= 2:
+            a, c = cuts[0] + beam / 2, cuts[1] - beam / 2
+            if c - a >= 0.9:
+                _diag_bar(b, line, f"{key}/fuss-l", src, storey, a, mid_y - beam * 0.5, min(c, a + 1.0), foot + beam * 0.3,
+                          0.0, relief * 0.7, beam * 0.75, fcol)
+            a2, c2 = cuts[-2] + beam / 2, cuts[-1] - beam / 2
+            if c2 - a2 >= 0.9:
+                _diag_bar(b, line, f"{key}/fuss-r", src, storey, c2, mid_y - beam * 0.5, max(a2, c2 - 1.0), foot + beam * 0.3,
+                          0.0, relief * 0.7, beam * 0.75, fcol)
+        return
+    if pattern == "strebe":
+        mid_y = foot + h * 0.5
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - beam * 0.6, mid_y + beam * 0.6, storey=storey, colour=fcol)
+        if sub_count >= 2:
+            a, c = cuts[0] + beam / 2, cuts[1] - beam / 2
+            if c - a >= 0.9:
+                _diag_bar(b, line, f"{key}/strebe-l", src, storey, a, foot + beam * 0.3, c, inner_top - beam * 0.3,
+                          0.0, relief * 0.7, beam * 0.8, fcol)
+            a2, c2 = cuts[-2] + beam / 2, cuts[-1] - beam / 2
+            if c2 - a2 >= 0.9:
+                _diag_bar(b, line, f"{key}/strebe-r", src, storey, c2, foot + beam * 0.3, a2, inner_top - beam * 0.3,
+                          0.0, relief * 0.7, beam * 0.8, fcol)
+        return
+    if pattern == "k_brace":
+        mid_y = foot + h * 0.5
+        rh = beam * 0.65
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - rh, mid_y + rh, storey=storey, colour=fcol)
+        if sub_count >= 2:
+            a, c = cuts[0] + beam / 2, cuts[1] - beam / 2
+            if c - a >= 0.9:
+                _diag_bar(b, line, f"{key}/kb-lu", src, storey, a, mid_y + rh, min(c, a + 0.95), inner_top - beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+                _diag_bar(b, line, f"{key}/kb-ll", src, storey, a, mid_y - rh, min(c, a + 0.95), foot + beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+            a2, c2 = cuts[-2] + beam / 2, cuts[-1] - beam / 2
+            if c2 - a2 >= 0.9:
+                _diag_bar(b, line, f"{key}/kb-ru", src, storey, c2, mid_y + rh, max(a2, c2 - 0.95), inner_top - beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+                _diag_bar(b, line, f"{key}/kb-rl", src, storey, c2, mid_y - rh, max(a2, c2 - 0.95), foot + beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+        return
+    if pattern == "wilder_mann":
+        mid_y = foot + h * 0.48
+        rh = beam * 0.65
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - rh, mid_y + rh, storey=storey, colour=fcol)
+        ci = sub_count // 2
+        a, c = cuts[ci] + beam / 2, cuts[ci + 1] - beam / 2
+        if c - a >= 1.1:
+            mid = (a + c) / 2
+            b.box_on_run(line, f"{key}/wm-post", "stud", "detail", "walls", src, mid - beam * 0.5, mid + beam * 0.5, 0.0, relief * 0.9,
+                         foot, inner_top, storey=storey, colour=fcol)
+            _diag_bar(b, line, f"{key}/wm-arm-l", src, storey, mid, mid_y + rh, a, inner_top - beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+            _diag_bar(b, line, f"{key}/wm-arm-r", src, storey, mid, mid_y + rh, c, inner_top - beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+            _diag_bar(b, line, f"{key}/wm-leg-l", src, storey, mid, mid_y - rh, a, foot + beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+            _diag_bar(b, line, f"{key}/wm-leg-r", src, storey, mid, mid_y - rh, c, foot + beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+        return
+    if pattern == "andreaskreuz_sill":
+        sill_y = foot + h * 0.42
+        rh = beam * 0.68
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     sill_y - rh, sill_y + rh, storey=storey, colour=fcol)
+        for i in range(sub_count):
+            a, c = cuts[i] + beam / 2, cuts[i + 1] - beam / 2
+            if c - a < 0.75:
+                continue
+            _diag_bar(b, line, f"{key}/ak-{i}-a", src, storey, a, foot + beam * 0.25, c, sill_y - rh - 0.04, 0.0, relief * 0.65, beam * 0.72, fcol)
+            _diag_bar(b, line, f"{key}/ak-{i}-b", src, storey, c, foot + beam * 0.25, a, sill_y - rh - 0.04, 0.0, relief * 0.78, beam * 0.72, fcol)
+        return
+    if pattern == "baluster_sill":
+        sill_y = foot + h * 0.40
+        rh = beam * 0.68
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     sill_y - rh, sill_y + rh, storey=storey, colour=fcol)
+        for i in range(sub_count):
+            a, c = cuts[i], cuts[i + 1]
+            bw = c - a
+            n_bal = max(1, round(bw / 0.65)) - 1
+            for j in range(1, n_bal + 1):
+                bx = a + bw * j / (n_bal + 1)
+                b.box_on_run(line, f"{key}/bal-{i}-{j}", "stud", "detail", "walls", src,
+                             bx - beam * 0.38, bx + beam * 0.38, 0.0, relief * 0.82, foot, sill_y - rh, storey=storey, colour=fcol)
+        return
+    if pattern == "raute":
+        mid_y = foot + h * 0.44
+        rh = beam * 0.65
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - rh, mid_y + rh, storey=storey, colour=fcol)
+        ci = sub_count // 2
+        a, c = cuts[ci] + beam / 2, cuts[ci + 1] - beam / 2
+        if c - a >= 1.0:
+            mx = (a + c) / 2
+            y_lo = mid_y + rh + 0.06
+            y_hi = inner_top - beam * 0.3
+            my = (y_lo + y_hi) / 2
+            _diag_bar(b, line, f"{key}/raute-1", src, storey, a, my, mx, y_hi, 0.0, relief * 0.7, beam * 0.72, fcol)
+            _diag_bar(b, line, f"{key}/raute-2", src, storey, mx, y_hi, c, my, 0.0, relief * 0.7, beam * 0.72, fcol)
+            _diag_bar(b, line, f"{key}/raute-3", src, storey, c, my, mx, y_lo, 0.0, relief * 0.7, beam * 0.72, fcol)
+            _diag_bar(b, line, f"{key}/raute-4", src, storey, mx, y_lo, a, my, 0.0, relief * 0.7, beam * 0.72, fcol)
+        return
+    if pattern == "herringbone":
+        mid_y = foot + h * 0.46
+        rh = beam * 0.65
+        b.box_on_run(line, f"{key}/mid-rail", "mid_rail", "detail", "walls", src, t0, t1, 0.0, relief,
+                     mid_y - rh, mid_y + rh, storey=storey, colour=fcol)
+        for i in range(sub_count):
+            a, c = cuts[i] + beam / 2, cuts[i + 1] - beam / 2
+            if c - a < 0.85:
+                continue
+            if i % 2 == 0:
+                _diag_bar(b, line, f"{key}/hb-{i}", src, storey, a, mid_y + rh + 0.04, c, inner_top - beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+            else:
+                _diag_bar(b, line, f"{key}/hb-{i}", src, storey, c, mid_y + rh + 0.04, a, inner_top - beam * 0.3, 0.0, relief * 0.7, beam * 0.75, fcol)
+        return
+    if pattern == "cross":
         for i in range(sub_count):
             a, c = cuts[i] + beam / 2, cuts[i + 1] - beam / 2
             if c - a < 0.6:
@@ -596,7 +753,6 @@ def _bay_framing(b: Builder, line, key: str, t0: float, t1: float, base: float, 
             _diag_bar(b, line, f"{key}/cross-{i}-a", src, storey, a, foot + 0.1, c, inner_top - 0.1, 0.0, relief * 0.7, beam * 0.85, fcol)
             _diag_bar(b, line, f"{key}/cross-{i}-b", src, storey, c, foot + 0.1, a, inner_top - 0.1, relief * 0.7, relief * 1.4, beam * 0.85, fcol)
     elif pattern in ("blocks", "fachwerk"):
-        h = inner_top - foot
         mid_frac = 0.44 if storey % 2 == 0 else 0.54
         mid_y = foot + h * mid_frac
         rail_half = beam * 0.72
