@@ -5266,7 +5266,7 @@
   },
   {
    "id": "prop.sky",
-   "sees": "automatic trees and floating boats need an open sky, and small crystal clusters a roof or rock over them, by the room's one roof answer (its recorded sky or a hand layer's roof)",
+   "sees": "automatic trees and floating boats need an open sky, and crystal clusters need a covered cave or tunnel (CAVERN or TUNNEL under rock or a roof), by the room's one roof answer (its recorded sky or a hand layer's roof)",
    "stage": "props bake",
    "owner": "bake/props/decide.py:placement_allowed",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
@@ -5289,8 +5289,8 @@
    "guards": [
     "tests/test_props_bake.py"
    ],
-   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no tree or boat afloat under cover, no small crystals under an open sky)",
-   "ticket": "FIX.1118",
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no tree or boat afloat under cover, no crystals outside a covered cave or tunnel)",
+   "ticket": "FIX.1274",
    "state": "settled"
   },
   {
