@@ -176,11 +176,6 @@ func ensure_skill_intel() -> SkillIntelWindow:
 		hud.skill_intel = skill_intel
 		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
 		skill_intel.visibility_changed.connect(hud.queue_layout)
-		skill_intel.apply_saved_offset(hud.intel_offset, hud.intel_custom_pos)
-		skill_intel.window_moved.connect(func(offset: Vector2, custom: bool) -> void:
-			hud.intel_offset = offset
-			hud.intel_custom_pos = custom
-			ctx.ui.remember_settings())
 	return skill_intel
 
 func is_news_open() -> bool:
