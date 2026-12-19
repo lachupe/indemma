@@ -25,6 +25,8 @@ Fact and owner: to look up (`tools/facts.py who way.open_air_face` and the way's
 - No caller of the rim passes a constant material: a check that forbids it.
 - A rule test: a way whose words name stone draws a stone face.
 
+Capture rooms: 2713, 2712
+
 ## Validation
 
 The rule test; picture at 2713 after the bake.
