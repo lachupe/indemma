@@ -10,6 +10,10 @@ landed: "622ea7723c0f 2026-12-12"
 stage: "gate"
 branch: "claude/fix-1087-1092-way-lids-ddc0c6"
 assignment: {"session": "3706bfde-283a-43d5-a3de-d7557a7a3c05", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:30:52Z"}
+verification: {"visual": "Inside 11532 and 114395 (lid taken off) no trapdoor plank stands over the walls at the stair's top"}
+topic_plan: "self"
+fast_check: "tests/lid_seat_smoke.gd"
+deep_check: "town_sides_smoke alone"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)
@@ -80,3 +84,23 @@ Blockers / unverified: no picture of a squeezed house's stair; the up way of 389
 The user's words (tools/accept.py, 2026-12-16-1743.json):
 
 > Well, added a new ticket just now. The lids do not quite float, but the solution seems to be a strange square plank
+
+## Fix 2026-12-19 (Laptop stabilization)
+
+Updated: 2026-12-19 Europe/Riga
+Commit: branch claude/fix-1087-1092-way-lids-ddc0c6 @ 1d204c679d
+The user's new ticket: FIX.1194 (filed 2026-12-16 by the Stabilization session from the user's words, this verdict among them; its
+lid seat landed 2026-12-17), and MAPEDIT.1454 (118157, "This is getting ridiculous"), the user's own ticket that day.
+Cause: on main the five houses are full size (scale 1.0) and their lids sit on their walls (lid 4.15 on walls 4.15, probed with
+FIX.1194's roof.seat). The square plank left is the way up's trapdoor at the stair's top (11532 grate, 114395 trapdoor: leaf at
+4.43-4.53, over walls at 4.15). It lies in the floor of the room above, under the house's lid, but stayed drawn when the lid is taken
+off while the body is inside (MapRoof.take_off()), so it stood over the walls' top (FIX.1194's verifier picture 11532-close).
+Implemented: a way up's lid is shown only with the cover over its room: WindowRoofs.follow_way_lids(), called wherever a lid is taken off
+or put back (WindowRoofs.update_roofs(), LocalSpaceRoot.update_lids()); a lid that keeps while inside keeps its trapdoor. facts.json way.lid.
+Validation: tests/lid_seat_smoke.gd on the test machine: ok (13 checks; the new check that the trapdoor goes and comes with the lid);
+off-screen picture of 11532 from inside: no plank at the stair's top (<storage>/lids1219/shots/11532-close.png).
+Next action: land; then a look inside 11532 and 114395.
+Blockers / unverified: the stair itself still rises 0.45 over the walls' top while the lid is off (the room above's floor is a full
+storey up, the coordinator's 2026-12-11 rule); the lid gone while inside is FEAT.293's choice (FIX.1194).
+
+Capture rooms: 11532, 114395
