@@ -2,15 +2,17 @@
 """FEAT.419 census (a): every effect message the project knows of, joined from its sources, and what is read or not.
 
 Sources, read as text (nothing is run):
-  - MMapper's line table, g_affectLines[] in src/parser/CombatLines.cpp: what MMapper reads (up, down, refresh,
-    condition, wound) and turns into MMapper.Char.Affects;
-  - MMapper's log rules, src/resources/log/rules.json: whether a line reaches the Log, and at which priority;
+  - the line table of indemma-libs, g_affectLines[] in mumetext/src/mumetext/CombatLines.cpp: what MMapper reads (up,
+    down, refresh, condition, wound; an AFTER_LINE ends one effect and starts its after-effect) and turns into
+    MMapper.Char.Affects;
+  - the log rules of indemma-libs, mumeproto/resources/log/rules.json: whether a line reaches the Log, and at which
+    priority;
   - data/ui/affects.json: the effects the client can show;
   - data/ui/effect_timings.json: the community table (lines and timings, ADR 0184);
   - data/combat/combat-powwow-patterns.tsv: the user's powwow patterns (group "spells & affects");
   - data/ui/message_places.json: each effect's class, and where it is shown.
 
-    python3 tools/messages_census.py [--mmapper DIR] [--out FILE]
+    python3 tools/messages_census.py [--libs DIR] [--out FILE]
 
 Writes a Markdown report (stdout by default): a summary per class, then one row per effect: the lines MMapper reads
 per phase, the community lines MMapper lacks, the timing, whether the client shows it and whether its lines reach the
@@ -28,25 +30,26 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 # MMapper's detail words that the affects package publishes under another name (src/parser/CharAffects.cpp, the
 # condition table at its top).
 MMAPPER_NAMES = {"poisoned": "poison", "blind": "blindness"}
-MACRO = re.compile(r'\b(AFFECT_LINE|CONDITION_LINE|WOUND_LINE)\s*\(\s*R"\((.*?)\)"\s*,\s*([^)]*?)\)\s*,', re.S)
+MACRO = re.compile(r'\b(AFFECT_LINE|AFTER_LINE|CONDITION_LINE|WOUND_LINE)\s*\(\s*R"\((.*?)\)"\s*,\s*([^)]*?)\)\s*,', re.S)
 
 
-def default_mmapper():
-    common = subprocess.run(["git", "-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                            capture_output=True, text=True).stdout.strip()
-    main = os.path.dirname(common) if common else ROOT
-    return os.path.join(os.path.dirname(main), "MMapper")
+def default_libs():
+    return subprocess.run([sys.executable, os.path.join(ROOT, "tools/native_libs.py"), "libs-dir"],
+                          capture_output=True, text=True).stdout.strip()
 
 
-def mmapper_lines(mmapper):
+def mmapper_lines(libs):
     """[(regex, phase, effect)] from g_affectLines[]."""
-    text = open(os.path.join(mmapper, "src/parser/CombatLines.cpp"), encoding="utf-8").read()
+    text = open(os.path.join(libs, "mumetext/src/mumetext/CombatLines.cpp"), encoding="utf-8").read()
     table = text.split("const AffectLine g_affectLines[] = {", 1)[1].split("\n};", 1)[0]
     found = []
     for macro, pattern, rest in MACRO.findall(table):
         args = [a.strip().strip('"') for a in rest.split(",")]
         if macro == "AFFECT_LINE":
             phase, detail = args[0].lower(), args[1]
+        elif macro == "AFTER_LINE":
+            found.append((pattern, "down", MMAPPER_NAMES.get(args[0], args[0])))
+            phase, detail = "up", args[1]
         elif macro == "CONDITION_LINE":
             phase, detail = "up", args[0]
         else:
@@ -94,7 +97,7 @@ def matches(pattern, line):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
-    parser.add_argument("--mmapper", default=default_mmapper())
+    parser.add_argument("--libs", default=default_libs())
     parser.add_argument("--out")
     args = parser.parse_args()
 
@@ -106,8 +109,8 @@ def main():
     places = data("data/ui/message_places.json")
     table = places["effects"]
     by_community = {(v.get("community") or k): k for k, v in table.items()}
-    rules = [(r, rule_regex(r)) for r in data_rules(args.mmapper) if rule_regex(r)]
-    read = mmapper_lines(args.mmapper)
+    rules = [(r, rule_regex(r)) for r in data_rules(args.libs) if rule_regex(r)]
+    read = mmapper_lines(args.libs)
     powwow = powwow_rows()
 
     names = set(table) | set(shown) | {by_community.get(n.lower(), n.lower()) for n in community} | {d for _, _, d in read}
@@ -168,8 +171,8 @@ def main():
     return 1 if unclassed else 0
 
 
-def data_rules(mmapper):
-    return json.load(open(os.path.join(mmapper, "src/resources/log/rules.json"), encoding="utf-8"))["rules"]
+def data_rules(libs):
+    return json.load(open(os.path.join(libs, "mumeproto/resources/log/rules.json"), encoding="utf-8"))["rules"]
 
 
 def powwow_rows():

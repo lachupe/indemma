@@ -383,8 +383,8 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   map's neighbour of the member's new `mapid`; a way is never guessed.
 - **Calls** (`GroupCalls`, `data/ui/group_calls.json`): six calls sent through `via` (`emote says : {text}`), no
   default keys. Heard from speech markup and `Comm.Channel.Text`, from members only; the leader's as a banner.
-- **Leader, Follow and Protect**: `GroupState.leader_id()` (the followers package's `leader`, else GMCP's
-  `leader`); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
+- **Leader, Follow and Protect**: `GroupState.leader_id()` (the followers package's `groupLeader`, MUME's group
+  sentences, first: nobody after a leave or disband; else its `leader`, else GMCP's `leader`; FEAT.681); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
   `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
   package's change, MUME's refusal line or five seconds.
 
