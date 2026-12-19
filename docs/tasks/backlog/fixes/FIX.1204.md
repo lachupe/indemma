@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "test_dressing_field_variety"
 deep_check: "capture of 120512 after landing"
 implementers: ["9ede0b25-0325-42b0-b190-0bb62d02a354"]
-stage: "fixing"
-branch: "claude/fix-1204-1205-greenway-e7ae5f"
-assignment: {"session": "9ede0b25-0325-42b0-b190-0bb62d02a354", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:18:43Z"}
+stage: "gate"
+branch: "claude/fix-1204-1205-greenway-e7ae5f@29f0ce902b"
+stage_note: "PLEASE LAND sent; needs the package bake"
+assignment: {"session": "9ede0b25-0325-42b0-b190-0bb62d02a354", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T09:03:10Z"}
 ---
 
 # FIX.1204 — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask
