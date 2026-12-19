@@ -1,14 +1,15 @@
 ---
 id: "FEAT.526"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "feat-526-491 worker (Laptop stabilization)"
-stage: "baking"
+owner: "unassigned"
+landed: "0deee6a01d58 2026-12-19"
+stage: "shots"
 branch: "feat/526-491-info-window-1219@0deee6a01d"
-stage_note: "package nobake1219zk-526"
+stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.526 — The information output window
