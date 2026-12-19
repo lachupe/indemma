@@ -133,3 +133,16 @@ Correction, same day: right after "Yes, Lórien too" the user wrote "or wait, ke
 ## The user's answer 2026-12-19 (scaling)
 
 Asked whether the houses_treehouse stand-in may be scaled so its platform meets each room's deck (one size would leave the platform below a higher deck), the user answered: "ok, do the scaling." The stand-in is scaled per room so its platform meets the deck. This is a stand-in exception to the no-rescaled-fits rule; the requested building:tree-platform-eriador model is made at its own size.
+
+The user, 2026-12-19, on Lorien (via the stabilization session), in order: "Yes, Lórien too", then "or wait, keep the mallorn".
+Lorien keeps today's look: data/props/aloft_tree.json `kept_areas` (Lorien, the Lorien Surroundings); test in tests/test_aloft_tree.py.
+
+ADR 0212 architecture review (fresh reviewer, side-session notes review-fix1120-adr0212.md): blocking items fixed: aloft_tree.json is an
+input of the rooms step and the side rows (bake/folders.json) and bake_inputs; the side keys sign the model and kept areas; "installed" is the
+piece's row in imported_pieces.json (no disk check); the decider and the one found.json bake.aloft reader live in bake/room_rules/aloft_tree.py;
+stacked rooms up one tree are not lone; the platform height is carried in the room facts (`tree_platform`), so the game reads no JSON. The
+coordinator verified and resolved the advisor checkpoint. bake/recipe.py is not touched (not R3).
+
+Hand-over 2026-12-19 (final): claude/fix-1120-tree-platform-fe48e1 @ 7e020ce61d33810ce8e97b25d202571fafb471ec; quick_gate --landing PASSED
+(713 Python modules, 6/6 Godot tests), handover_check ok; user report 41989bc3f219; PLEASE LAND with the Owner block sent. Open with the user:
+whether the model is scaled to meet each deck (the code scales it today).
