@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
-stage: "gate"
+stage: "package"
 branch: "claude/fix-1120-tree-platform-fe48e1"
 stage_note: "Laptop stabilization round 2, 2026-12-19"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:00Z"}
@@ -121,3 +121,5 @@ Next action: the coordinator's package bake, then a look at 1379 from 1158 and f
 then change data/props/aloft_tree.json `model` (and `platform`) to the new piece.
 
 HOLD 2026-12-19: the stabilization session asked to wait for the user's choice between the stand-in houses_treehouse (a) and the new model (b); HOLD sent to the coordinator. Only data/props/aloft_tree.json `model` is left.
+
+The user's choice 2026-12-19 (via the stabilization session, shown the treehouse_quarter still with its hut, door and bright leaves): "Oh, yeah, use that one". houses_treehouse is the stand-in in data/props/aloft_tree.json (already on 1e5063711c); building:tree-platform-eriador stays requested, waiting on the user's yes on the price. Hold lifted; PLEASE LAND sent again for 1e5063711c543fbdf99a98a4147be1b563fea570.
