@@ -287,6 +287,21 @@ func check_comms_feed() -> void:
 		and CommsFeed.group_tell_command_text("tell groupie hi").is_empty()
 		and CommsFeed.group_tell_command_text("tell woden hi").is_empty(),
 		"group_tell_command_text extracts outgoing group tell bodies cleanly")
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell Elrond 'On my way.'"})
+	comms.on_channel_text({"channel": "tells", "talker": "you", "destination": "Beren", "text": "Wait at the gate."})
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell Beren 'Coming.'"})
+	var with_elrond: Array[Dictionary] = comms.messages_for("all", true, "Elrond")
+	var plains: PackedStringArray = []
+	for row: Dictionary in with_elrond:
+		plains.append(str(row["plain"]))
+	check(plains.size() == 2 and plains[0].contains("Meet at the bridge") and plains[1].begins_with("You tell Elrond"),
+		"a speaker filter keeps that speaker's lines and the player's own lines to them: %s" % [plains])
+	check(comms.messages_for("tell", true, "beren").size() == 2,
+		"the player's lines to a speaker are matched by GMCP destination and by the echoed tell")
+	check(CommsFeed.addressee_of("You tell the group 'go'").is_empty() and CommsFeed.addressee_of("You ask Gimli 'why?'") == "Gimli",
+		"addressee_of reads the named player of an own tell or ask, never the group")
+	check(CommsDrawer.SWITCH_ITEMS.map(func(item: Array) -> String: return str(item[1])) == ["listen tales", "listen songs", "ignore"],
+		"the channel switches send MUME's own listen and ignore commands")
 	comms.free()
 
 func check_skill_intel() -> void:

@@ -114,7 +114,8 @@ func on_channel_text(payload: Dictionary) -> void:
 	if _is_recent_duplicate(channel, "you" if self_spoken else talker, dedup_body):
 		return
 	var plain: String = "%s (%s): %s" % [talker if not talker.is_empty() else "Someone", raw_chan, text]
-	_record_entry(channel, raw_chan, "" if channel == "group" and self_spoken else talker, plain, AnsiText.escape(plain), false, false, self_spoken)
+	var destination: String = TypedRead.text(payload, "destination").strip_edges() if self_spoken else ""
+	_record_entry(channel, raw_chan, "" if channel == "group" and self_spoken else talker, plain, AnsiText.escape(plain), false, false, self_spoken, destination)
 
 func on_watch_line(watch: String, entry: Dictionary) -> void:
 	var raw_text: String = str(entry.get("text", entry.get("plain", "")))
@@ -132,13 +133,17 @@ func messages_for(channel: String, include_emotes: bool = true, speaker_filter: 
 			return false
 		if channel != "all" and str(item.get("channel", "")) != channel:
 			return false
-		if not clean_filter.is_empty() and str(item.get("speaker", "")).to_lower() != clean_filter:
+		if not clean_filter.is_empty() and str(item.get("speaker", "")).to_lower() != clean_filter \
+				and not (bool(item.get("self", false)) and str(item.get("to", "")).to_lower() == clean_filter):
 			return false
 		return true)
 
 func _record_entry(channel: String, tag_name: String, speaker: String, plain: String, bbcode: String,
-		enemy: bool, emote: bool, self_spoken: bool) -> void:
+		enemy: bool, emote: bool, self_spoken: bool, destination: String = "") -> void:
 	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
+	var to: String = ""
+	if self_spoken:
+		to = destination if not destination.is_empty() else addressee_of(plain)
 	var count_unread: bool = not drawer_open and not self_spoken
 	if not self_spoken and not speaker.is_empty():
 		if channel == "watched":
@@ -154,6 +159,7 @@ func _record_entry(channel: String, tag_name: String, speaker: String, plain: St
 		"enemy": enemy,
 		"emote": emote,
 		"self": self_spoken,
+		"to": to,
 		"received": stamp,
 		"hhmm": format_hhmm(stamp),
 	}, count_unread)
@@ -232,6 +238,22 @@ static func _first_word_cleaned(raw: String) -> String:
 			break
 	var parts: PackedStringArray = clean.split(" ", false)
 	return parts[0] if not parts.is_empty() else ""
+
+static func addressee_of(plain: String) -> String:
+	var trimmed: String = plain.strip_edges()
+	var lower: String = trimmed.to_lower()
+	for lead: String in ["you tell ", "you ask ", "you reply to "]:
+		if not lower.begins_with(lead):
+			continue
+		var rest: String = trimmed.substr(lead.length())
+		var quote: int = rest.find("'")
+		var name_part: String = rest.left(quote) if quote > 0 else rest
+		var parts: PackedStringArray = name_part.strip_edges().split(" ", false)
+		if parts.is_empty():
+			return ""
+		var named: String = parts[0].trim_suffix(",")
+		return "" if named.to_lower() in ["the", "your", "group"] else named
+	return ""
 
 static func _is_self_spoken(plain: String) -> bool:
 	var lower: String = plain.strip_edges().to_lower()

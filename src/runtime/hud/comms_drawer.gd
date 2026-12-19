@@ -5,8 +5,8 @@ signal closed
 signal opened_changed(open: bool)
 
 const SWITCH_ITEMS: Array = [
-	["Toggle tales (change listen tales)", "change listen tales"],
-	["Toggle songs (change listen songs)", "change listen songs"],
+	["Hear tales (listen tales)", "listen tales"],
+	["Hear songs (listen songs)", "listen songs"],
 	["Show ignored (ignore)", "ignore"],
 ]
 const BODY_HEIGHT: float = 220.0
