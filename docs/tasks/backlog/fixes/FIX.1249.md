@@ -10,6 +10,9 @@ verification: {"visual": "Deathtrap exit west of On the Edge (8548) does not ren
 topic_plan: "self"
 fast_check: "Focused deathtrap exit presentation smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1249 — A deathtrap exit is drawn as a floating dark monolith beside the room (8548 On the Edge, west)
