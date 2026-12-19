@@ -12,36 +12,35 @@ verification: {}
 # FEAT.687 — Remake the player bodies whose Tripo models came out faulty from low-resolution views (pb07 sealed lips and twisting face, pb29 slit eyes)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-20, on the skeleton test renders of batch 12: "Latest screenshot seems like he has no eye, is it so?" (pb29); "the upper mage seems to have his lips tied together. Also his face twists a lot on one of the screenshots" (pb07); then "Probably we need better images, could that be? I guess throw out the most faulty ones. Keep the okayish. Write a ticket to replace them. Add it to the new media track (align with models generator session)".
+Outcome: new Tripo bodies for the player bodies dropped from FEAT.661 batch 12 for a faulty face, made from better pictures, installed and checked like the rest of FEAT.661:
+- pb07 numenorean-mage-scout-male-02: no lips (beard and moustache run into a sealed mouth); on a head turn the cheek and jaw smear sideways (about 250 face vertices weighted to the shoulders).
+- pb29 orc-shaman-female-02: eyes are dark blurred slits under the brow, reading as missing; the tusks of the picture are gone.
+Until then both keep the bodies they had before (Black_Numenorean_Caster_Scout_Male_Tripo, Orc_Caster_Female_Tripo); the faulty models are not installed.
+Depends on: FEAT.661 (the method and checks), a picture source (OpenAI API credit out until the monthly reset; Meshy credits are kept for models, the user 2026-12-20: "No, save meshy for normal models").
+Constraints: skills indemma-body-pictures and indemma-tripo-bodies; Mixamo rig (FEAT.661 decision); a bad model means a fresh model, never a re-rig.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (assets and data/players/body-plan.json through tools/player_bodies.py).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- pb07 and pb29 each have a new body whose face matches its picture: lips that part, both eyes open and readable, pb29's tusks; the head turns without the face smearing (skeleton test head-turn render).
+- Each passes the FEAT.661 checks: facing (tools/blender/facing.py), skeleton test, walk/cast/punch in the animation lab, arm span in its race's band.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Off-screen: the FEAT.661 install checks and lab captures on the test machine; quick_gate and handover_check before hand-over.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause (2026-12-20): both came from Tripo's own front-to-views step (tripo_generate_multiview_images), which returns 1024 px views on white; the models from them lost the face detail. Bodies whose views came from 1536 px OpenAI pictures, or from ChatGPT sheets upscaled before modelling, kept their faces. Enlarging Tripo's 1024 views adds no lost detail, so the fix is better pictures: a front and views at full resolution (OpenAI after the credit reset, or a ChatGPT turnaround sheet with the prompt in <storage>/topics/bodies-1219, cut at the gaps and upscaled before modelling).
+- Kept as okay from the same route (the user: "Keep the okayish"): pb09, pb12, pb30. Recheck them when the pictures are redone if their faces look soft in play.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20 CET
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: when a picture source is there, a full-resolution front and views for pb07 and pb29, then Tripo, install and the FEAT.661 checks
+Blockers / unverified: no picture source until the OpenAI credit resets or the user makes ChatGPT sheets
