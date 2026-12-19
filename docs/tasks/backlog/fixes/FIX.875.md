@@ -35,11 +35,9 @@ Filed from fix/prebake-probes-r4 (ADR 0241), 2026-12-04.
 
 ## Handoff / resume
 
-Updated: 2026-12-04 (CET)
-Commit: none
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet
-Validation: none
-Next action: one tools-only branch
+Updated: 2026-12-19 (CET)
+Commit: 0b0a74f425 (fix/875-input-guards-contract-1217)
+Implemented: `tests/test_input_guards.py` `PlainExits` ratchet + `NOT_INPUT_GUARDS` allowlist; `bake.json heights.readings` guard added to `tools/input_guards.py` `GUARDS` with pass/refuse tests.
+Validation: `tests/test_input_guards.py` (11/11), `quick_gate.sh --landing` PASSED (80 Python modules, 0 failed), `handover_check.sh` ok, independent review Verdict LAND.
+Next action: coordinator landing (`PLEASE LAND` message `18f259f77001`, report `ede7f48a98f3`; no bake needed).
 Blockers / unverified: none

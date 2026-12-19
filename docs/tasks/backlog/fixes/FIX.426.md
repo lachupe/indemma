@@ -67,10 +67,9 @@ heights through each room's drawn frame (ceilings_smoke world_over()); what is l
 
 ## Handoff / resume
 
-Updated: 2026-11-09 (Europe)
-Commit: fix/67-verifier-reds (the survey corrected, the assertion printed with this id)
-Implemented: diagnosis; the survey made to measure the world on the game's layout
-Validation: ceilings_smoke on the store's map: every other check green; the survey lists the seams above
-Next action: make plan_for()'s running-on ask that the rooms are drawn alike (and `lower` read floors), fix the hall's rock band at a seam,
-restore the assertions
-Blockers / unverified: the hall band cause is read from the code and the heights, not stepped through
+Updated: 2026-12-19 (CET)
+Commit: 6edfdafde6 (fix/426-ceiling-seams-1217, slice 1, Refs: FIX.426)
+Implemented: `RoomCeiling.drawn_alike()` + `floor_of()` gating hall/vault/timber `room_through`, world-space `lower` comparison, single hall `axis`, and per-side `top` fix in `add_skirts()`.
+Validation: `ceilings_smoke.gd` on store map PASS (4427/4427; Hall of Lore 37246 and Great Hall 9242 at 0 gaps; 34285 at 10 cell / 42 laid gaps), `quick_gate.sh --landing` PASSED (4/4 Godot + 233 Python modules), `handover_check.sh` ok, independent review Verdict LAND.
+Next action: coordinator landing of slice 1 (`PLEASE LAND` message `107cf3710fde`, report `f3abaf689142`; runtime-only, no bake); slice 2 to decide open sides across a storey step and restore `ceilings_smoke.gd` assertions.
+Blockers / unverified: open sides across a storey step remain a design call for slice 2.
