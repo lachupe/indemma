@@ -10,6 +10,10 @@ verification: {"scenario": "At 1280x800 and 1920x1080 a drag past 0.45 widens Ro
 topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "room_card_smoke, hud_resize_smoke"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+stage: "gate"
+branch: "fix/1187-1219"
+assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T20:03:08Z"}
 ---
 
 # FIX.1187 — Room Info drags as wide as the free space beside it; no fixed screen share
