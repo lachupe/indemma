@@ -2137,7 +2137,7 @@ void fragment() {
 		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
 		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
 		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
-		float rock_weight = terrain_type == 3 && culture_floor == 0 && floor_kind == 7 ? grain_share * 0.92 : 0.0;
+		float rock_weight = terrain_type == 3 && culture_floor == 0 && floor_kind == 7 ? grain_share * (1.0 - road) * 0.92 : 0.0;
 		floor_picture(p, grain_dx, grain_dy, rock_sample, 2.4, rock_weight, albedo, floor_slope);
 	}
 #endif
