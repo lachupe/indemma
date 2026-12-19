@@ -100,6 +100,17 @@ func floor_rect(id: String) -> Rect2:
 	var on_deck: Rect2 = cell.intersection(Rect2(low, high - low))
 	return on_deck if on_deck.has_area() else cell
 
+const ITEMS_IN: float = 0.4
+
+func hold_on_floor(id: String, at: Vector3) -> Vector3:
+	var rect: Rect2 = floor_rect(id)
+	if not rect.has_area():
+		return at
+	var inset: float = ITEMS_IN * PlayScale.figure(ports.map.window(), id)
+	var middle: Vector2 = rect.get_center()
+	var half: Vector2 = (rect.size * 0.5 - Vector2.ONE * inset).max(Vector2.ZERO)
+	return Vector3(clampf(at.x, middle.x - half.x, middle.x + half.x), at.y, clampf(at.z, middle.y - half.y, middle.y + half.y))
+
 func crowd_look() -> Vector3:
 	if ports.body.first_person() and not ports.body_view.peeking:
 		return camera_controller.fps_forward()

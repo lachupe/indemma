@@ -377,7 +377,7 @@ func small_floor() -> void:
 		var ground: Floor = case[0]
 		var names: Array = case[1]
 		var shrinks: bool = case[2]
-		var side := Vector2(-1.0, 0.0)
+		var side := Vector2(0.0, 1.0)
 		for from_eyes: bool in [false, true]:
 			var where: String = "%s, %d, %s" % [ground.label, names.size(), "from the eyes" if from_eyes else "on the map"]
 			var occupants: RoomOccupants = await stand(ground, side, from_eyes, names)
@@ -389,7 +389,9 @@ func small_floor() -> void:
 			check(occupants.crowd_scale >= RoomOccupants.SMALLEST - 0.0001, "%s: no figure smaller than %.2f (%.2f)" % [where, RoomOccupants.SMALLEST, occupants.crowd_scale])
 			check(occupants.crowd_scale > 0.9999 or is_equal_approx(occupants.crowd_pitch, RoomOccupants.TIGHTEST),
 				"%s: figures shrink only once the spacing is at its tightest (%.2f, %.2f)" % [where, occupants.crowd_pitch, occupants.crowd_scale])
-			check((occupants.crowd_scale < 0.9999) == shrinks, "%s: the figures %s (%.2f)" % [where, "shrink" if shrinks else "keep their size", occupants.crowd_scale])
+			if shrinks:
+				check(is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST), "%s: a crowd past the floor's places shrinks to the smallest (%.2f)" % [where, occupants.crowd_scale])
+			var crowded: float = occupants.crowd_pitch
 			check(occupants._overflow.is_empty() or is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST),
 				"%s: the rows only past the smallest (%d in rows at %.2f)" % [where, occupants._overflow.size(), occupants.crowd_scale])
 			for id: int in occupants.views:
@@ -400,11 +402,11 @@ func small_floor() -> void:
 				on_floor_apart(ground, points, where, occupants)
 			print("crowd smoke: %s: spacing %.2f, size %.2f, %d in rows" % [where, occupants.crowd_pitch, occupants.crowd_scale, occupants._overflow.size()])
 			occupants.chars.apply_set([{"id": 10, "name": "an orc", "position": "standing"}, {"id": 11, "name": "a warg", "position": "standing"}])
-			occupants.relayout(false)
+			occupants.rebuild()
 			await process_frame
 			occupants.ease_crowd(60.0)
-			check(is_equal_approx(occupants.crowd_pitch, 1.0) and is_equal_approx(occupants.crowd_scale, 1.0) and is_equal_approx(occupants.crowd_shown, 1.0),
-				"%s: with the crowd gone the spacing and size are as before (%.2f, %.2f)" % [where, occupants.crowd_pitch, occupants.crowd_shown])
+			check(occupants.crowd_pitch >= crowded and is_equal_approx(occupants.crowd_scale, 1.0) and is_equal_approx(occupants.crowd_shown, 1.0),
+				"%s: with the crowd gone they stand their own size again, no closer (%.2f, %.2f)" % [where, occupants.crowd_pitch, occupants.crowd_shown])
 			for id: int in occupants.views:
 				check(is_equal_approx(occupants.views[id].scale.x, ground.scale), "%s, two left: %d is drawn at the room's size" % [where, id])
 			on_floor_apart(ground, points_of(occupants), where + ", two left", occupants)

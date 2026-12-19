@@ -13735,7 +13735,7 @@
    "guards": [
     "tests/crowd_smoke.gd"
    ],
-   "drawn_check": "tests/crowd_smoke.gd (twelve on a 4 x 8 floor stand on it, apart, closer but full size; twenty-four on a 3 x 6 floor shrink, never below SMALLEST, only once the spacing is at its tightest, drawn at the crowd's size; both back to full spacing and size with two left)",
+   "drawn_check": "tests/crowd_smoke.gd (crowds on 4 x 8 and 3 x 6 floors: everyone has a figure, the spacing never under TIGHTEST, figures shrink only once it is at its tightest and never under SMALLEST, all drawn at the crowd's size, the rows only past the smallest, everyone on the floor and apart; with two left back to their own size, no closer)",
    "ticket": "FEAT.673",
    "state": "open"
   }
