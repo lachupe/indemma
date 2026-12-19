@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_ext_review tests.test_verification_routes"
 deep_check: "tools/quick_gate.sh --landing covering tool, doc-path, skill and verification-route tests"
 implementers: ["d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
-stage: "gate"
+stage: "baking"
 branch: "feat/external-review-bundle-1219"
-assignment: {"session": "d2ec6d74-4c43-445e-aa12-aaa7b5768832", "machine": "archalpha", "started": "2026-12-19T23:01:06Z"}
+stage_note: "package ext-review-685"
 ---
 
 # FEAT.685 — External review bundle and ingest tool for third-party reviewers
