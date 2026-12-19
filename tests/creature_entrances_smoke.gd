@@ -109,19 +109,19 @@ func walk_checks() -> void:
 	check(old_man.target_position.distance_to(spot) < 0.05, "and walks to his place")
 	check(old_man.fade > 0.9, "out of sight at the door: %.2f" % old_man.fade)
 	var seconds: float = occupants.entrance_seconds(occupants.doors["north"], spot)
-	check(seconds > 1.0, "at a walk, not in half a second: %.2f s" % seconds)
+	check(seconds >= RoomOccupants.ENTRANCE_LEAST and seconds <= RoomOccupants.ENTRANCE_MOST and seconds < 1.0,
+		"brisk walk under a second, not multi-second stroll: %.2f s" % seconds)
 	await create_timer(RoomOccupants.FADE_SECONDS + 0.1).timeout
 	check(is_zero_approx(old_man.fade) and old_man.motion != null and old_man.motion.is_running(),
 		"in sight once through it, still walking: %.2f" % old_man.fade)
 	await wait_for(old_man)
 	check(old_man.position.distance_to(spot) < 0.05, "and there")
 
-	# 11:09:53: the Remove, then the line.
 	link.receive("Room.Chars.Remove 3")
 	say(link, "An old man leaves north.")
 	check(is_instance_valid(old_man) and old_man.target_position.distance_to(occupants.doors["north"]) < 0.01,
 		"leaving north, he walks to the north door")
-	await create_timer(0.3).timeout
+	await create_timer(0.15).timeout
 	timing_check(is_instance_valid(old_man) and old_man.fade < 0.5, "in sight on the way: %.2f" % old_man.fade)
 	await wait_for(old_man)
 	check(not is_instance_valid(old_man) or old_man.is_queued_for_deletion(), "and gone at it")
@@ -153,6 +153,62 @@ func walk_checks() -> void:
 	await create_timer(RoomOccupants.UNSEEN_FADE_SECONDS).timeout
 	check(not is_instance_valid(dog) or dog.is_queued_for_deletion(), "and is taken away then")
 
+	await rapid_reentry_checks()
+	await free_room(made)
+
+func rapid_reentry_checks() -> void:
+	var made: Array = make_room()
+	var link: MumeLink = made[0]
+	var occupants: RoomOccupants = made[2]
+	link.receive('Room.Chars.Add {"id":10,"name":"Idwar","position":"standing","type":"player"}')
+	say(link, "Idwar has arrived from the south.")
+	var first: EntityView = occupants.views[10]
+	await wait_for(first)
+	link.receive("Room.Chars.Remove 10")
+	say(link, "Idwar leaves south.")
+	check(is_instance_valid(first) and not first.is_queued_for_deletion(), "first copy starts walking out south")
+	link.receive('Room.Chars.Add {"id":11,"name":"Idwar","position":"standing","type":"player"}')
+	say(link, "Idwar has arrived from the south.")
+	var second: EntityView = occupants.views[11]
+	check(not is_instance_valid(first) or first.is_queued_for_deletion(),
+		"rapid re-entry retires the departing copy instead of duplicating the player")
+	check(is_instance_valid(second) and not second.is_queued_for_deletion() and occupants.departing.is_empty(),
+		"only the returning player figure remains active")
+	await wait_for(second)
+	link.receive("Room.Chars.Remove 11")
+	link.receive('Room.Chars.Add {"id":12,"name":"Idwar","position":"standing","type":"player"}')
+	var third: EntityView = occupants.views[12]
+	check(not is_instance_valid(second) or second.is_queued_for_deletion(),
+		"unrouted rapid Remove then Add also retires the departing copy")
+	check(is_instance_valid(third) and not third.is_queued_for_deletion() and occupants.departing.is_empty(),
+		"and leaves only the third copy active")
+	link.receive("Room.Chars.Remove 12")
+	say(link, "Idwar leaves south.")
+	link.receive('Room.Chars.Add {"id":13,"name":"Idwar","position":"standing","type":"player"}')
+	say(link, "Idwar has arrived from the south.")
+	var fourth: EntityView = occupants.views[13]
+	check(not is_instance_valid(third) or third.is_queued_for_deletion(),
+		"second out-then-in cycle also retires the departing copy")
+	await wait_for(fourth)
+	check(is_instance_valid(fourth) and not fourth.is_queued_for_deletion(), "returning player reaches their spot")
+	link.receive('Room.Chars.Set [{"id":20,"name":"Bereg","position":"riding","riding":21,"type":"player"},'
+		+ '{"id":21,"name":"horse","position":"standing","type":"npc"}]')
+	var rider_first: EntityView = occupants.views[20]
+	var mount_first: EntityView = occupants.views[21]
+	link.receive("Room.Chars.Remove 20")
+	link.receive("Room.Chars.Remove 21")
+	say(link, "Bereg leaves south.")
+	check(is_instance_valid(mount_first) and not mount_first.is_queued_for_deletion(),
+		"mounted pair starts walking out south")
+	link.receive('Room.Chars.Add {"id":22,"name":"Bereg","position":"riding","riding":23,"type":"player"}')
+	link.receive('Room.Chars.Add {"id":23,"name":"horse","position":"standing","type":"npc"}')
+	say(link, "Bereg has arrived from the south.")
+	check((not is_instance_valid(mount_first) or mount_first.is_queued_for_deletion())
+		and (not is_instance_valid(rider_first) or rider_first.is_queued_for_deletion()),
+		"rapid mounted re-entry retires both departing rider and mount")
+	check(not occupants.departing.any(func(entry: Dictionary) -> bool: return "bereg" in (entry["names"] as Array))
+		and occupants.views.has(22) and occupants.views.has(23),
+		"and only the returning mounted pair remains")
 	await free_room(made)
 
 ## A figure whose body comes a few frames late walks in once it has it, rather than unseen.
