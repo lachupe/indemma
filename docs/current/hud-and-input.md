@@ -38,7 +38,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/character_sheet*.gd`, `skills_list.gd`, `skills_window.gd`, `trade_windows.gd` and the shop/guild/inn/trophies windows | Character sheet, skills in any room, the keepers' windows |
 | `src/runtime/hud/link_status.gd`, `loading_panel.gd`, `floating_messages.gd`, `highlight_notice.gd`, `crosshair.gd`, `target_marker.gd` | Link mark, start-up progress, floating tells, Highlight notices, crosshair, opponent marker |
 | `src/runtime/features/console_panel.gd`, `src/runtime/hud/gear_button.gd`, `log_settings_dialog.gd`, `log_menu.gd` | The Log, the full reader (Ctrl+L), the command row; Log & Transcript settings |
-| `src/runtime/hud/comms_drawer.gd`, `src/runtime/session/comms_feed.gd` | The Communications window (FEAT.484): one tab per channel (tells, group, room, tales, songs, yells, prayers, watched) and All, `HH:MM` before every line, a click on a name narrows to that conversation with the player's own tells and asks to them, the emote switch for Room, MUME's own `listen tales`, `listen songs` and `ignore` under ⚙, a quick reply per channel |
+| `src/runtime/hud/comms_drawer.gd`, `src/runtime/session/comms_feed.gd` | The Communications window (FEAT.484): on/off chips per channel (tells, group, room, tales, songs, yells, prayers, watched), several at once, and All, which turns every one on; each chip runs `#comms CHANNEL` (bindable; `#comms only CHANNEL`, `#comms all`, bare `#comms` opens or closes the window) and the set is kept per character (`comms_channels`); `HH:MM` before every line, a click on a name narrows to that conversation with the player's own tells and asks to them, the emote switch while Room is on, MUME's own `listen tales`, `listen songs` and `ignore` under ⚙, a quick reply to the one channel shown, else a tell back to a narrowed teller, else a say |
 | `src/runtime/app/input_controller.gd` | Where every key and click goes: the pad ahead of the GUI, contexts, Play escape, help text |
 | `src/runtime/app/command_runner.gd` | The Command language's sinks, the game's Client commands, key layers from the profiles, mouse Bindings |
 | `src/runtime/app/main_menu.gd` | Registers the game's own menu entries; lays the key layers for whoever is played |
@@ -266,7 +266,7 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |

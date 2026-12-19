@@ -35,6 +35,8 @@ func _ready() -> void:
 	room_reader.command_requested.connect(_send)
 	room_reader.prompt_requested.connect(_prompt)
 	comms_drawer.send_command = _send
+	comms_drawer.run_command = ctx.commands.run
+	comms_drawer.channels_changed.connect(ctx.ui.remember_settings)
 	skill_intel.command_requested.connect(_send)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:
@@ -182,6 +184,14 @@ func open_comms() -> void:
 	comms_drawer.open()
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
+
+func comms_command(args: String) -> String:
+	if args.strip_edges().is_empty():
+		toggle_comms()
+		return ""
+	if comms_drawer.feed == null:
+		return "no Communications feed"
+	return comms_drawer.feed.show_command(args)
 
 func toggle_intel() -> void:
 	if is_intel_open():

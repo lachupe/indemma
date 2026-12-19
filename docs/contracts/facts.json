@@ -12689,6 +12689,27 @@
    "state": "settled"
   },
   {
+   "id": "hud.comms_channels_shown",
+   "sees": "which channels the Communications window shows (its on/off chips), kept per character",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/comms_feed.gd:show_command",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/comms_drawer.gd",
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_text_core_smoke.gd",
+    "tests/log_hookup_smoke.gd"
+   ],
+   "drawn_check": "tests/log_hookup_smoke.gd runs #comms and the chip clicks in the game and checks the lines shown and the kept setting",
+   "ticket": "FEAT.484",
+   "state": "settled"
+  },
+  {
    "id": "hud.reply_destination",
    "sees": "the Comms prefix and the command sent for a draft address the same recipient",
    "stage": "game runtime",
