@@ -99,9 +99,9 @@ Use [the ticket procedure](../agents/issue-tracker.md). A fresh session may use 
 ## Worker tests (2026-12-19)
 
 [ADR 0436](../adr/0436-fixed-test-lists-for-quick-land-and-full-map-gates.md) replaces the dynamic Python test picker
-with explicit fixed lists via `tools/gate_lists.py`: `tests/quick_tests.txt` (worker feedback, target <= 60 s),
-`tests/land_tests.txt` (hand-over and landing gate, ~1-3 min), and `tests/tiers.txt` + `python_unittests` (full/map
-verifier, overnight or when requested). Revises in part
+with explicit fixed lists (via a planned gate-list helper and two planned list files, not yet on main): a quick list
+(worker feedback, target <= 60 s), a landing list (hand-over and landing gate, ~1-3 min), and `tests/tiers.txt` +
+`python_unittests` (full/map verifier, overnight or when requested). Revises in part
 [ADR 0378](../adr/0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) and
 [ADR 0409](../adr/0409-before-please-land-a-branch-runs-the-landing-selection-once.md).
 See [tests and gates](../manual/tests-and-gates.md).
