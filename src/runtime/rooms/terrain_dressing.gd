@@ -72,7 +72,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
 	var ways: int = 0
 	for direction: String in Grid.SIDES:
-		if KnownWays.shown(catalogue, room.id, direction, DiscoveryPolicy.of(catalogue)):
+		if BakedRooms.visible(catalogue, room.id, direction):
 			ways += 1
 	var placed: Array[Transform3D] = []
 	if ways < 3:
@@ -145,11 +145,11 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 		var vertical: Array[String] = []
 		job.site.roads = room.ground_facts.road_lines
 		job.site.play_area = DressingSite.play_area_of(catalogue, room.id, PlayZone.of(catalogue, room.id),
-			DressingSite.anchors_of(catalogue, overlay, room.id, vertical), job.site.roads, room.sides_known, job.site.terrain)
+			DressingSite.anchors_of(catalogue, overlay, room.id, vertical), job.site.roads, job.site.terrain)
 		job.site.area = job.site.play_area.laid()
 		RoomArea.keep(room, job.site.play_area)
 	else:
-		job.site = DressingSite.of(catalogue, overlay, room.id, knowledge, room.ground_facts, room.sides_known, kit_light)
+		job.site = DressingSite.of(catalogue, overlay, room.id, room.ground_facts, kit_light)
 		RoomArea.keep(room, job.site.play_area)
 	fill.note_dressing(job.row >= 0)
 	job.catalogue = catalogue

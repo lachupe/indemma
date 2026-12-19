@@ -43,9 +43,9 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	return {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
 
-static func dressing_family(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, ground: RoomFloor,
+static func dressing_family(catalogue: MapCatalogue, overlay: MapOverlay, id: String, _knowledge: RecordingKnowledge, ground: RoomFloor,
 		own: PackedByteArray, stored_stamp: String, kit_light: bool) -> Dictionary:
-	var site: DressingSite = DressingSite.of(catalogue, overlay, id, knowledge, ground.facts, ground.sides_known, kit_light)
+	var site: DressingSite = DressingSite.of(catalogue, overlay, id, ground.facts, kit_light)
 	var site_stamp: String = RoomTileKeys.with_own(site.stamp(), own)
 	var family: Dictionary = {"stamp": site_stamp}
 	if stored_stamp != site_stamp:
@@ -103,13 +103,11 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 				if BakedRooms.visible(catalogue, id, direction):
 					vertical.append(direction)
 			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
-			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, ground.sides_known,
+			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, BakedRooms.all_side_facts(catalogue, id),
 				ground.indoor and ground.terrain == "INDOORS").laid()
 		if sides.is_empty() and place in ["approach", "wall"]:
-			var ways: BakedEdges = BakedEdges.of(catalogue)
 			for side: int in range(4):
-				var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
-				sides.append(BakedEdges.OPEN_SIDE.merged(edge.closure_of(id), true) if edge != null else BakedEdges.OPEN_SIDE)
+				sides.append(BakedEdges.closure_on(catalogue, id, side))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state

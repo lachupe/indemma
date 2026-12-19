@@ -4289,7 +4289,8 @@
    ],
    "guards": [
     "tests/active_area_smoke.gd",
-    "tests/distance_dial_smoke.gd"
+    "tests/distance_dial_smoke.gd",
+    "tests/props_secret_exits_smoke.gd"
    ],
    "drawn_check": "tests/active_area_smoke.gd check_dressing() (no own or extra piece taller than ActiveArea.LOW on a room's walking area, none at all on a way)",
    "ticket": "PERF.36",
@@ -13808,6 +13809,39 @@
    ],
    "drawn_check": "tests/test_landing.py (a branch its record hands over without a Fixes: or Root: trailer naming the ticket is refused before the merge, and lands once the trailer is there with the ticket at stage shots)",
    "ticket": "FIX.1189",
+   "state": "settled"
+  },
+  {
+   "id": "props.side_closures",
+   "sees": "the side closures a room's props and dressing plan against: every exit of the map, secret or not, is kept clear regardless of Discovery knowledge",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/map_props.gd:build",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/prop_slots.gd",
+    "bake/room_tiles/room_emit.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "KnownExits\\.closure_on\\(",
+     "sample": [
+      "KnownExits.closure_on(catalogue, room.id, side)"
+     ],
+     "paths": [
+      "src/runtime/rooms/map_props.gd",
+      "src/runtime/rooms/prop_slots.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1284 (props read Discovery-filtered KnownExits.closure_on and stood in unfound secret doorways)"
+    }
+   ],
+   "guards": [
+    "tests/props_secret_exits_smoke.gd"
+   ],
+   "drawn_check": "tests/props_secret_exits_smoke.gd (props and dressing stand at identical transforms whether a secret door is found or unfound, and none stands in the secret doorway)",
+   "ticket": "FIX.1284",
    "state": "settled"
   }
  ],
