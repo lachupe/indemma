@@ -29,6 +29,25 @@ Fact and owner: the model a mob draws (data/mobs/made_for.json, data/creature_ca
 - The bad ones replaced and the missing ones made, in ranked batches with the credits per batch recorded; each bound to its mobs.
 - The user looks at each batch on one sheet.
 
+## Low-poly kit bodies still in the game (checked 2026-12-19)
+
+The user, 2026-12-19: "For the next batch after all players: ... We got to remove all lowpoly models. Check if this are really wired, and really references." The ten Quaternius files of data/release/creatures.txt, by the asset census (arch, census.json of 2026-12-16, `tools/asset_census.py why`) and the files that name them:
+
+| File | Drawn in game? | By what |
+|---|---|---|
+| animals-vol2/Eagle.fbx | yes | data/mobs/zone_models.json, 5 zones (also the black crow's stand-in) |
+| animals/Horse.gltf | yes | src/shared/rooms/nature_kit.gd `horse_still` (scenery horse) and notables.json (horse mobs) |
+| animals/Horse_White.gltf | yes | notables.json (warhorse, wild horse, pack and trained horses) |
+| animals/Husky.gltf | yes | notables.json (every dog: beagle, shepherd's dogs, stray dog) |
+| enemies/Spider.glb | yes | notables.json (great dark spider, forest, golden, black widow) and data/demo/smob_proposals.json |
+| people/Medieval_Woman.gltf | yes | the catalogue's woman pick (woman, old woman, wife, Rohir girl, ghost of a young woman, ...: data/things/mob/*.json `now`); entity_view.gd hides her sword by name |
+| people/Farmer.glb | no | only data/races.json parked lists ("no fitting mob") and data/players/replace-soon.json (a record) |
+| people/Traveller_Male.glb | no | only data/races.json parked lists and replace-soon.json (Fardur's old body) |
+| people/Traveller_Female.glb | no | listed-only: the catalogue scan offers it in the Mob panel and gallery; no pick reaches it |
+| people/Witch.glb | no | listed-only, as Traveller_Female |
+
+So six need new bodies before they go (Eagle, Horse, Horse_White, Husky, Spider, Medieval_Woman); four can leave the release set and the parked lists without a replacement (Farmer, Traveller_Male, Traveller_Female, Witch). Next batch after the player bodies.
+
 ## Validation
 
 The census before and after; the rig and clip check per body (skill indemma-rig-and-animate); one sheet per batch.
