@@ -977,8 +977,7 @@ var _base_later: Dictionary = {}
 
 func ask_later(catalogue: MapCatalogue, window: MapWindow) -> bool:
 	var record: Dictionary = window.horizon.kept_level(0)
-	if not record.has("kinds") or (record["indices"] as Dictionary).size() <= MapHorizon.SPREAD_ROOMS \
-			or takeup.base.mask.size() != surface.width * surface.height * MASK_TEXELS * MASK_TEXELS or not takeup._mask_ready:
+	if not record.has("kinds") or (record["indices"] as Dictionary).size() <= MapHorizon.SPREAD_ROOMS:
 		return false
 	var table: GroundTable = window.horizon.ground_table(catalogue)
 	if table == null:
