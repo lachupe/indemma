@@ -10,10 +10,11 @@ verification: {"scenario": "in the explorer a door and a Zone at the same point:
 topic_plan: "self"
 fast_check: "tests/door_over_zone_smoke.gd"
 deep_check: "a picture of 891 zoomed in after a click on the door"
-implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
+implementers: ["agy-ca702afd", "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 stage: "gate"
-branch: "fix/1238-door-click-instance-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T21:42:31Z"}
+branch: "fix/1238-door-click-instance-1217@ea5f662b15b6ed8568955f167fab1725599884d0"
+stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T05:07:54Z"}
 ---
 
 # FIX.1238 — In an instance, a click on a door picks the region label (Lhun Valley) behind it; region marks stay drawn while zoomed well in
