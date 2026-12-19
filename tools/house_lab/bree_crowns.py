@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 from collections import deque
 from dataclasses import replace
 from pathlib import Path
@@ -137,6 +138,11 @@ def _compact_placement(p: dict, ox: float, oy: float, oz: float, is_ground: bool
     mat = p.get("material", "")
     if p["part"] == "mid_rail" and mat == "plaster":
         mat = "timber"
+    yaw_deg = round(float(p["yaw"]), 2)
+    if p["part"] == "blind_glass" and not is_ground:
+        rad = math.radians(yaw_deg)
+        gx += math.sin(rad) * 0.28
+        gz += math.cos(rad) * 0.28
     out = {
         "key": p["key"],
         "part": p["part"],
@@ -145,7 +151,7 @@ def _compact_placement(p: dict, ox: float, oy: float, oz: float, is_ground: bool
         "layer": p["layer"],
         "origin": [round(gx - ox, 4), round(o[1] - oy, 4), round(gz - oz, 4)],
         "size": [round(v, 4) for v in p["size"]],
-        "yaw": round(float(p["yaw"]), 2),
+        "yaw": yaw_deg,
         "pitch": round(float(p["pitch"]), 2),
         "material": mat,
     }
@@ -221,6 +227,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
         gh = round(lintel["origin"][1] - sill["origin"][1] - 0.28, 4)
         if gh <= 0.2:
             continue
+        rad = math.radians(float(lintel["yaw"]))
         kept.append({
             "key": prefix + "/glass",
             "part": "blind_glass",
@@ -229,11 +236,11 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
             "layer": "window",
             "ground": True,
             "origin": [
-                round((lintel["origin"][0] + sill["origin"][0]) * 0.5, 4),
+                round((lintel["origin"][0] + sill["origin"][0]) * 0.5 + math.sin(rad) * 0.12, 4),
                 round((lintel["origin"][1] + sill["origin"][1]) * 0.5, 4),
-                round((lintel["origin"][2] + sill["origin"][2]) * 0.5, 4),
+                round((lintel["origin"][2] + sill["origin"][2]) * 0.5 + math.cos(rad) * 0.12, 4),
             ],
-            "size": [round(max(0.4, lintel["size"][0] - 0.08), 4), gh, 0.12],
+            "size": [round(max(0.4, lintel["size"][0] - 0.04), 4), round(gh + 0.04, 4), 0.10],
             "yaw": lintel["yaw"],
             "pitch": 0.0,
             "material": "glass",

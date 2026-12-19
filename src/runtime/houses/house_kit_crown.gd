@@ -202,6 +202,43 @@ static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) ->
 	_emit_quad(tool, c0, c1, c5, c4, -ny)
 
 
+static func _pane_mesh() -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var f0 := Vector3(-0.5, -0.5, 0.5)
+	var f1 := Vector3(0.5, -0.5, 0.5)
+	var f2 := Vector3(0.5, 0.5, 0.5)
+	var f3 := Vector3(-0.5, 0.5, 0.5)
+	var b0 := Vector3(-0.5, -0.5, -0.5)
+	var b1 := Vector3(0.5, -0.5, -0.5)
+	var b2 := Vector3(0.5, 0.5, -0.5)
+	var b3 := Vector3(-0.5, 0.5, -0.5)
+	_emit_uv_quad(tool, f0, f1, f2, f3, Vector3.BACK)
+	_emit_uv_quad(tool, b1, b0, b3, b2, Vector3.FORWARD)
+	return tool.commit()
+
+
+static func _emit_uv_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+	tool.set_normal(n)
+	tool.set_uv(Vector2(0.0, 1.0))
+	tool.add_vertex(a)
+	tool.set_normal(n)
+	tool.set_uv(Vector2(1.0, 0.0))
+	tool.add_vertex(c)
+	tool.set_normal(n)
+	tool.set_uv(Vector2(1.0, 1.0))
+	tool.add_vertex(b)
+	tool.set_normal(n)
+	tool.set_uv(Vector2(0.0, 1.0))
+	tool.add_vertex(a)
+	tool.set_normal(n)
+	tool.set_uv(Vector2(0.0, 0.0))
+	tool.add_vertex(d)
+	tool.set_normal(n)
+	tool.set_uv(Vector2(1.0, 0.0))
+	tool.add_vertex(c)
+
+
 static func _emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
 	tool.set_normal(n)
 	tool.add_vertex(a)
@@ -385,7 +422,7 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
-		batch.mesh = MaterialLibrary.shapes().box(Vector3.ONE)
+		batch.mesh = _pane_mesh()
 		batch.instance_count = pane_xforms.size()
 		for i: int in range(pane_xforms.size()):
 			batch.set_instance_transform(i, pane_xforms[i])
