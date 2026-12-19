@@ -791,8 +791,8 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     the fix (pits verify)."""
     import copy
     from bake.inputs.spaces import land_floors
-    world = load_world(map_path, floors, overlays_dir, None, out_dir)
     table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -872,8 +872,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with open(args.heights, encoding="utf-8") as handle:
         floors = {rid: r["floor"] for rid, r in json.load(handle)["rooms"].items()}
-    world = load_world(args.map, floors, args.overlays, None, os.path.dirname(os.path.abspath(args.edges)))
     table = read_edges(args.edges)
+    world = load_world(args.map, floors, args.overlays, table.get("world"), os.path.dirname(os.path.abspath(args.edges)))
     result = plan(world, table["edges"])
     text = report_text(result, table["edges"])
     print(text)
