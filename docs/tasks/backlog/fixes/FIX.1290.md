@@ -12,36 +12,16 @@ verification: {}
 # FIX.1290 — window_region_smoke red on main: the Global Reader stands over the top bar at 1280x800
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Found 2026-12-19 by the FEAT.684 session: `tests/window_region_smoke.gd` fails on origin/main (63e97d4a48), with
+main's own HUD files: "global_reader_window at (1280, 800) stands inside the free region: [P: (460.0, 24.0),
+S: (808.0, 752.0)] (region [P: (460.0, 31.0), S: (808.0, 624.0)])". The Global Reader (`WindowPlace.set_full_height`,
+`fill_height`) takes the whole screen height and starts above the free region (top bar) and runs below it.
+Outcome: find which landing changed the region or the full-height rule and make them agree.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- window_region_smoke passes at 1280x800 and its other sizes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- tests/window_region_smoke.gd
