@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript context menu smoke test"
 deep_check: "quick_gate.sh"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 2 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "feat/668-group-action-menus-1219@b699fdec848de78b9b089267fcf0fd10cfe90bea"
+stage_note: "quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T00:20:07Z"}
 ---
 
 # FEAT.668 — Add group action to player and mob context menus
