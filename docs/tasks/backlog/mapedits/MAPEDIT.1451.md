@@ -13,6 +13,7 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
+blocked_on: "user"
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
@@ -128,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1451.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Question for the user
+
+- Room 3233 (up from 1940) is in the 312-room Old Forest / Barrow-downs block; shifting even its 21-room sub-component (+23,+27) clashes with 7 world rooms (1944 Old East Road + 6 Old Forest maze rooms), and moving fewer rooms violates hand_exits_meet. Should we re-instance 3233's block or shrink/fold it into a regional re-layout?
