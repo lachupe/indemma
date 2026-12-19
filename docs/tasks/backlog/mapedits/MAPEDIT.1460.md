@@ -13,6 +13,9 @@ verification: {"visual": "Pier at 110713 moved south and room down squeezed nort
 topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Dec-17 Stabilization wave (2026-12-19)"
 ---
 
 # MAPEDIT.1460 — move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it t

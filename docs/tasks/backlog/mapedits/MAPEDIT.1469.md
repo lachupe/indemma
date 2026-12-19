@@ -12,6 +12,9 @@ verification: {"visual": "Rooms north and south of 17787 are not drawn as caves"
 topic_plan: "self"
 fast_check: "Focused cave-classification rule test"
 deep_check: "quick_gate --landing + bake + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Dec-17 Stabilization wave (2026-12-19)"
 ---
 
 # MAPEDIT.1469 — North and south are NOT CAVES

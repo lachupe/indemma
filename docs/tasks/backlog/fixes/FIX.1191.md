@@ -10,6 +10,9 @@ verification: {"visual": "Trees of a platform room do not hang over the room bel
 topic_plan: "self"
 fast_check: "Focused platform-tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Dec-17 Stabilization wave (2026-12-19)"
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
