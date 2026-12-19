@@ -61,7 +61,7 @@
 		"climb": {"cut": "sides", "side": 0.2, "from_back": 1.05, "depth": 1.0},
 		"hole": {"cut": "middle", "most": 1.4},
 		"tree": {"cut": "rect", "rect": [-0.8, -0.8, 1.6, 1.6]},
-		"winding": {"cut": "whole"},
+		"winding": {"cut": "whole", "round": true},
 		"stairs": {"cut": "front", "front": 0.3},
 		"slope": {"cut": "front", "front": 0.3},
 		"water": {"cut": "none"}
