@@ -10,6 +10,10 @@ verification: {"test": "test_status_store.py: concurrent appenders to one day fi
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_store tests.test_status_wake"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
+stage: "gate"
+branch: "fix/1227-1219"
+assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T18:03:22Z"}
 ---
 
 # FIX.1227 — Board store commits git conflict markers into event logs
