@@ -10,6 +10,10 @@ verification: {"test": "tests/test_keyed_table.py passes; part_wakes_proof on th
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_keyed_table"
 deep_check: "python3 -m bake.tools.part_wakes_proof --rev 6cc0c80734 --record data/world/manifest.json after the next bake"
+implementers: ["2f38e15c-1f93-4e48-81cd-b178ea3db05b"]
+stage: "fixing"
+branch: "claude/fix-1287-perf-146-4be020"
+assignment: {"session": "2f38e15c-1f93-4e48-81cd-b178ea3db05b", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T17:36:36Z"}
 ---
 
 # PERF.146 — A model swap re-bakes the world: bake steps key on the whole imported_pieces.json, not on what they read
