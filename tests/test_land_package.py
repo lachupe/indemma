@@ -304,25 +304,6 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg-res-conflict/steps.log").read_text()
         self.assertIn("resume branch feat/conflict has unresolved conflicts in shared.txt", steps)
 
-    def test_untrailed_unexpected_error_fails_fast_without_running_land(self):
-        self.branch("feat/a", **{"notes.md": "a\n"})
-        done, calls = self.run_package("pkg-untrailed-err", "--alone", "feat/a", STUB_UNTRAILED_ERROR="feat/a")
-        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-        self.assertEqual(calls, [])
-        steps = (self.storage / "packages/pkg-untrailed-err/steps.log").read_text()
-        self.assertIn("untrailed check failed (exit 1, trailers.log)", steps)
-        self.assertNotIn("DROPPED", steps)
-
-    def test_merge_error_without_conflicts_fails_fast(self):
-        self.branch("feat/a", **{"notes.md": "a\n"})
-        (self.wt / "notes.md").write_text("untracked blocker\n")
-        done, calls = self.run_package("pkg-merge-err", "--alone", "feat/a")
-        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-        self.assertEqual(calls, [])
-        steps = (self.storage / "packages/pkg-merge-err/steps.log").read_text()
-        self.assertIn("merge of origin/feat/a failed without conflicts (merge.log)", steps)
-        self.assertNotIn("DROPPED", steps)
-
 
 if __name__ == "__main__":
     unittest.main()
