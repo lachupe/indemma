@@ -233,18 +233,29 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		var finish: Dictionary = finishes[room]
 		var kind: String = str(finish["material"])
 		var coat: String = str(finish.get("colour", ""))
+		var reverse_kind: String = kind
 		for other: String in faces:
 			if other != face and finishes.has(other.get_slice(":", 0)):
+				var reverse: Dictionary = finishes[other.get_slice(":", 0)]
+				reverse_kind = str(reverse["material"])
 				coat = ""
-		var key: String = "house|%s|%s|%d" % [kind, coat, side]
+		var key: String = "house|%s|%s|%s|%d" % [kind, reverse_kind, coat, side]
 		if not _materials.has(key):
-			var mat := HouseKitCrown.material_for(kind) as ShaderMaterial
+			var mat := HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
 				return null
+			var step: Vector3i = Grid.OFFSETS[side]
+			mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
+			var reverse_mat: ShaderMaterial = mat
+			if reverse_kind != kind:
+				reverse_mat = HouseKitCrown.material_for(reverse_kind) as ShaderMaterial
+			if reverse_mat == null:
+				return null
+			for field: String in ["layer", "metres", "bump", "rough", "tint"]:
+				mat.set_shader_parameter("outer_" + field, reverse_mat.get_shader_parameter(field))
 			if not coat.is_empty():
-				var step: Vector3i = Grid.OFFSETS[side]
-				mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
-				mat.set_shader_parameter("outer_colour", Color(coat))
+				mat.set_shader_parameter("outer_tint", Color(coat))
+				mat.set_shader_parameter("outer_paint", 0.72)
 			_materials[key] = mat
 		return _materials[key]
 	return null

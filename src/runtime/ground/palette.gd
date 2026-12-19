@@ -17,6 +17,8 @@ extends RefCounted
 # whole neighbourhood of one region still batches.
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/palette.gdshader")
+const HOUSE_WALL: Shader = preload("res://src/runtime/houses/shaders/house_wall.gdshader")
+const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_wall_fade.gdshader")
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
@@ -283,7 +285,7 @@ static func for_room(patch: Dictionary) -> Array:
 ## compiled into the transparent pass whether or not anything is actually transparent, and
 ## every wall and tree in the world is drawn with this.
 static func fades(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, ROCK_SHADER]
+	return material != null and material.shader in [SHADER, ROCK_SHADER, HOUSE_WALL]
 
 static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	var copy := ShaderMaterial.new()
@@ -296,14 +298,23 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	var key: String = "%d|%.3f" % [material.get_instance_id(), opacity]
 	if _faded.has(key):
 		return _faded[key]
-	var copy: ShaderMaterial = twin(material, FADE_SHADER)
+	var copy: ShaderMaterial
+	if material.shader == HOUSE_WALL:
+		copy = MaterialLibrary.shaded(HOUSE_WALL_FADE).duplicate() as ShaderMaterial
+		for property: Dictionary in HOUSE_WALL.get_shader_uniform_list():
+			var parameter: StringName = property["name"]
+			var value: Variant = material.get_shader_parameter(parameter)
+			if parameter != &"cut_y" and value != null:
+				copy.set_shader_parameter(parameter, value)
+	else:
+		copy = twin(material, FADE_SHADER)
 	copy.set_shader_parameter("opacity", opacity)
 	_faded[key] = copy
 	return copy
 
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
-		is_palette(material.shader) or material.shader == ROCK_SHADER
+		is_palette(material.shader) or material.shader in [ROCK_SHADER, HOUSE_WALL]
 		or material.shader.resource_path.ends_with("way_piece.gdshader")
 	)
 
@@ -311,7 +322,7 @@ static func cut(material: ShaderMaterial, cut_y: float) -> ShaderMaterial:
 	var key: String = "cut|%d|%.3f" % [material.get_instance_id(), cut_y]
 	if _faded.has(key):
 		return _faded[key]
-	var copy: ShaderMaterial = twin(material, CUT_SHADER)
+	var copy: ShaderMaterial = (material.duplicate() as ShaderMaterial) if material.shader == HOUSE_WALL else twin(material, CUT_SHADER)
 	if material.shader == SHADER:
 		copy.set_shader_parameter("relief", material.get_shader_parameter("relief"))
 	copy.set_shader_parameter("cut_y", cut_y)

@@ -170,12 +170,20 @@ func house_wall_rule() -> void:
 	var street := draw.wall_finish("street:north|house:south", finishes)
 	check(street != null, "A house finish applies to the actual edge even when the street owns it")
 	if street != null:
+		check(Palette.cuts(street) and Palette.fades(street), "House walls support storey cuts and obstruction fading")
+		var faded := Palette.faded(street)
+		check_eq(faded.shader, Palette.HOUSE_WALL_FADE, "Fading keeps the house material")
+		check_eq(faded.get_shader_parameter("albedo_height"), street.get_shader_parameter("albedo_height"), "Faded timber keeps its texture array")
+		check_eq(Palette.cut(street, 1.5).get_shader_parameter("cut_y"), 1.5, "The cut height applies to the house finish")
 		check_eq(street.get_shader_parameter("outer_normal"), Vector3.BACK, "The paint faces south toward the street")
 		check(draw.wall_finish("house:south|street:north", finishes) == street, "Edge order does not change the finish")
 	check(draw.wall_finish("field:east|street:west", finishes) == null, "A street edge keeps its own material")
-	finishes["neighbour"] = {"material": "plank", "colour": "d0a840"}
+	finishes["neighbour"] = {"material": "stone", "colour": "d0a840"}
 	var shared := draw.wall_finish("house:south|neighbour:north", finishes)
 	check(shared != null and shared != street, "A shared partition does not inherit the street paint")
+	if shared != null:
+		check(shared.get_shader_parameter("outer_layer") != shared.get_shader_parameter("layer"), "Each neighbouring room sees its own material")
+		check_eq(Palette.faded(shared).get_shader_parameter("outer_layer"), shared.get_shader_parameter("outer_layer"), "Faded partitions preserve both materials")
 	var roof := MapRoof.new()
 	roof.fits_wall_top = true
 	var beam := MeshInstance3D.new()

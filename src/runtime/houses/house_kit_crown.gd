@@ -103,7 +103,7 @@ static func _layer_index_of(spec: Dictionary, layer_name: String) -> int:
 	return -1
 
 
-static func material_for(kind: String, painted: String = "") -> Material:
+static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
 	var spec: Dictionary = _spec_doc()
 	var table_v: Variant = spec.get("materials")
 	var entry: Dictionary = {}
@@ -115,7 +115,7 @@ static func material_for(kind: String, painted: String = "") -> Material:
 	var layer_name: String = str(entry.get("layer", ""))
 	var layer_idx: int = _layer_index_of(spec, layer_name)
 	if ALBEDO_ATLAS != null and NORMAL_ATLAS != null and layer_idx >= 0:
-		var mat: ShaderMaterial = MaterialLibrary.shaded(RELIEF_SHADER).duplicate() as ShaderMaterial
+		var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
 		mat.set_shader_parameter("albedo_height", ALBEDO_ATLAS)
 		mat.set_shader_parameter("normal_rough", NORMAL_ATLAS)
 		mat.set_shader_parameter("layer", float(layer_idx))
