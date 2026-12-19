@@ -770,6 +770,8 @@ func check_package_one() -> void:
 				if shape.is_empty() or (shape == "cauldron_fire" and str(appearance) != "fire"):
 					continue
 				var view := RoomObjectView.new()
+				if piece.has("model"):
+					view.model = NatureMeshes.mesh(str(piece["model"]))
 				view.build(shape, str(appearance))
 				check(view.get_child_count() > 0, "%s:%s builds its %s" % [kind, appearance, shape])
 				view.free()

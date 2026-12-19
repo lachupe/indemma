@@ -347,6 +347,14 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		return {"fits": ok, "summary": ("a way over the ground, drawn here" if built else "a way over the ground, drawn here but not built") if drawn
 			else "a way over the ground, drawn by %s" % anchor.get("to", "?"), "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
 	if not WayShape.drawn_room_end(anchor):
+		if direction == "down" and WayShape.has_down_opening(anchor):
+			if str(anchor.get("way", "")) == "water":
+				var bare_water: bool = not RoomExits.stair_hole(view).has_area() and (node == null or boxes_under(view, node).is_empty())
+				return {"fits": bare_water, "summary": "open water arrow, nothing cut" if bare_water else "open water arrow, something cut",
+					"wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
+			var opened: bool = RoomExits.stair_hole(view).has_area() and node != null
+			return {"fits": opened, "summary": "down arrow opening, facing %s" % anchor.get("facing_to", "?") if opened
+				else "down arrow missing its floor opening", "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
 		var bare_arrow: bool = WayShape.arrow_only(anchor) and node == null and not RoomExits.stair_hole(view).has_area()
 		return {"fits": bare_arrow, "summary": "the arrow alone, facing %s" % anchor.get("facing_to", "?") if bare_arrow
 			else "the arrow alone, but something is built or cut", "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
@@ -446,17 +454,18 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	elif direction == "down":
 		var cut: Rect2 = RoomSpots.hole_rect(anchor)
 		var middle: Vector2 = cut.get_center()
-		var open: int = 0
-		for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-			if not hits(faces, Vector3(middle.x, foot - (foot - far_foot) * 0.6, middle.y), dir, 8.0):
-				open += 1
-		for u: float in [0.2, 0.5, 0.8]:
-			for v: float in [0.2, 0.5, 0.8]:
-				var at := Vector2(cut.position.x + cut.size.x * u, cut.position.y + cut.size.y * v)
-				if not hits(faces, Vector3(at.x, foot - 0.05, at.y), Vector3.DOWN, foot - far_foot + 1.0):
+		if not WayShape.shell_cut(anchor):
+			var open: int = 0
+			for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+				if not hits(faces, Vector3(middle.x, foot - (foot - far_foot) * 0.6, middle.y), dir, 8.0):
 					open += 1
-		if open > 0:
-			problems.append("%d looks into the void from the hole" % open)
+			for u: float in [0.2, 0.5, 0.8]:
+				for v: float in [0.2, 0.5, 0.8]:
+					var at := Vector2(cut.position.x + cut.size.x * u, cut.position.y + cut.size.y * v)
+					if not hits(faces, Vector3(at.x, foot - 0.05, at.y), Vector3.DOWN, foot - far_foot + 1.0):
+						open += 1
+			if open > 0:
+				problems.append("%d looks into the void from the hole" % open)
 		for piece: Node in view.find_children("*", "MeshInstance3D", true, false):
 			if not str(piece.name) in ["TerrainSurface", "Terrace", "Deck"] or not (piece as MeshInstance3D).is_visible_in_tree():
 				continue

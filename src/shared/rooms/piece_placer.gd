@@ -271,6 +271,12 @@ static func clear_allows(clear: Array, p: Vector2, height: float) -> bool:
 			return false
 	return true
 
+static func clear_grows(clear: Array, p: Vector2) -> bool:
+	for c: Clear in clear:
+		if not c.area.grows(Vector3(p.x - c.middle.x, 0.0, p.y - c.middle.y)):
+			return false
+	return true
+
 static func _scatter(area: Area, clear: Array, row: Dictionary, near: float, count_far: float, code: int, size_far: float, seed: int,
 		out: Array) -> void:
 	var step: float = float(row.get("step", 1.0)) / sqrt(near * count_far)

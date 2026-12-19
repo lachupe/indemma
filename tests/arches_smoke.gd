@@ -45,11 +45,38 @@ func with_prop(overlay: MapOverlay, id: String, prop: String) -> void:
 func kind(map: MapCatalogue, id: String) -> String:
 	return BakedEdges.of(map).record(id, "east").way_kind
 
-func walled(map: MapCatalogue, ids: Array[String]) -> void:
+func walled(map: MapCatalogue, ids: Array[String], framed: Array[String] = []) -> void:
 	var ways: BakedEdges = BakedEdges.of(map)
-	var pieces := SidePieces.new()
+	var arches_keys: Array[String] = []
+	var edges_keys: Array[String] = []
+	var entrances_map: Dictionary = {}
 	for id: String in ids:
-		pieces.arches[ways.record(id, "east").key] = true
+		var key: String = ways.record(id, "east").key
+		arches_keys.append(key)
+		if id in framed:
+			edges_keys.append(key)
+			entrances_map[key] = [0.0, 4.0, "archway", "", {"frame": "none"}, 0.0]
+	var flags: Array[int] = []
+	var walls: Array[int] = []
+	var tile_edge_ids: Array[int] = []
+	for i: int in range(edges_keys.size()):
+		flags.append(3)
+		walls.append(-1)
+		tile_edge_ids.append(i)
+	var header: Dictionary = {
+		"schema": SidePieces.SCHEMA, "inside_only": {}, "meshes": ["kit:wallkits/mannish/wall"], "roles": ["kit_wall"],
+		"edges": edges_keys, "arches": arches_keys, "entrances": entrances_map,
+		"side_index": {"flags": flags, "role_flags": [1], "tile_edges": [tile_edge_ids], "walls": walls},
+		"count": 0, "tiles": [[0, 0, 0, 0]],
+	}
+	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
+	var raw := PackedByteArray()
+	raw.append_array("SIDP".to_ascii_buffer())
+	raw.resize(8)
+	raw.encode_u32(4, text.size())
+	raw.append_array(text)
+	var pieces := SidePieces.new()
+	check(pieces.from_raw(raw), "synthetic side_pieces reads: " + pieces.reason)
 	ways.bake_pieces = pieces
 
 func run() -> void:
@@ -83,7 +110,7 @@ func run() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
-	walled(map, [plain, ruin, prop_open, prop_wood, prop_bars, bars_across, door, door_words, bars_door, away])
+	walled(map, [plain, ruin, prop_open, prop_wood, prop_bars, bars_across, door, door_words, bars_door, away], [prop_bars, ruin])
 
 	check(kind(map, plain) == "arch", "an open way whose own side words say an archway is an arch, got '%s'" % kind(map, plain))
 	check(kind(map, gateway) == "gateway", "a gateway is a gateway, got '%s'" % kind(map, gateway))

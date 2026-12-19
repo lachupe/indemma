@@ -414,8 +414,9 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
         if ent:
             along = {f.get("room"): f["along"] for f in (ent.get("faces") or {}).values() if "along" in f}
             ka, kb = (half.split(":")[0] for half in (key.split("|") + [""])[:2])
+            mesh = "" if ent.get("frame") == "none" else sk.door_mesh(rec, key)
             row = [round(float(along.get(ka, ent.get("along", 0.0))), 3), round(float(ent["width"]), 3), "model" if model_of(key, models) and key not in courses else ent["type"],
-                   sk.door_mesh(rec, key), fr.header_look(ent)]
+                   mesh, fr.header_look(ent)]
             if kb in along and abs(along[kb] - row[0]) > 1e-3:
                 row.append(round(float(along[kb]), 3))
             out[key] = row

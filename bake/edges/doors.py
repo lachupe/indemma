@@ -580,7 +580,7 @@ class Doors:
         from bake.edges import door_look, kit_face
         step = self.step
         reading = way_reading(step, rid, side)
-        arch = door_look.arch_of(reading, step.people.kit_culture(rid), str(kit_face.of(step, rid, side).get("kit", "")),
+        arch = door_look.arch_of(reading, step.people.kit_culture(rid), str(kit_face.of(step, rid, side, walled_arch=bool(reading)).get("kit", "")),
                                  str(closure.get("accent", "")) in GROWN_ACCENTS)
         if not arch or house_stands(step, [room for room in (edge["a"], edge["b"]) if room]):
             return {}

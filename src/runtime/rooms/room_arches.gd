@@ -35,7 +35,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 	var drawn: String = view.room_build.kit_way(view.id, side) if view.room_build != null else ""
 	if not drawn.is_empty() and drawn != "-":
 		return null
-	if view.room_build == null or not is_nan(view.room_build.entrance_of(view.id, side).x) or not view.room_build.arch_stands(view.id, side):
+	if view.room_build == null or not view.room_build.arch_stands(view.id, side):
 		return null
 	var edge: EdgeWay = view.room_build.edge_at(view.id, side) if view.room_build != null else null
 	var picked: Dictionary = choice(edge.arch if edge != null else {}, opening, door)

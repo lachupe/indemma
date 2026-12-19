@@ -1718,7 +1718,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or, with none, the climbed kind its words name standing free at its spot, branch \"free\", support \"none\": never stairs, a slope, a hole or a trapdoor for want of a support, ADR 0408), a deck's ladder beside it (a bridge's over its side near the bank, a waterfront deck's such as a pier over the end it runs out to, one deck rule deck_ends.deck_of() for both, FIX.1200); a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames); an exit leading to a deathtrap from open land (or off its plate) is arrow-only and draws no solid piece or ground way across open land (ADR 0081, FIX.1249)",
    "stage": "4 bake Godot steps",
    "owner": "bake/ways/placed_ways.py:records",
    "record": "data/world/ways.json.gz",
@@ -1826,7 +1826,7 @@
     "tests/test_way_placement.py"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py); tests/test_way_supports.py (the records: every climbed end leans on a support or stands free as its climbed kind, branch \"free\"; the game draws a record's kind at its spot, src/runtime/rooms/room_ways_builder.gd, with no support read)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\")",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\"); FIX.1249 (ADR 0081: an open-land or off-plate vertical exit into a deathtrap is arrow-only, never a floating solid piece or ground way)",
    "state": "settled"
   },
   {
@@ -1963,12 +1963,14 @@
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; a hidden one shows nothing until found (ADR 0327); over a way model on the land, laid by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it; FIX.1092)",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut; a hidden one shows nothing until found (ADR 0327); over a room's way head model (a hand's ruin) over the model's own mouth, on its rim and turned with it (its piece's `mouth`, WayModel.mouth(); FIX.1092), over a space's stairwell model laid on the land by its whole footprint (Placement.lay_on_land(): leaned to the land, no point of its rim over it); a way up's shown only with the cover over its room, taken off with the house's lid while the body is inside (WindowRoofs.follow_way_lids(); FIX.1087)",
    "stage": "6 game",
    "owner": "src/shared/map/way_shape.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
    "readers": [
-    "src/runtime/rooms/room_exits.gd"
+    "src/runtime/rooms/room_exits.gd",
+    "src/runtime/rooms/way_model.gd",
+    "src/runtime/world/window_roofs.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -2556,13 +2558,14 @@
   },
   {
    "id": "face.cover",
-   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces as tall as the course beside the window (a dry-stone wall's blocks, a hedge's thicket), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
+   "sees": "what closes an unfound secret way's window with Discovery on (ADR 0297): the face's own wall continued across the doorway, as the side stage's stretch owner lays it: a course's own pieces laid across the window by the course's own laying to the height of the course beside it (a dry-stone wall's stones in their courses, each with its tint, a hedge's thicket; carried as the cover's `stones` and drawn by SideDraw's own pose and material, FIX.1199 2026-12-19: the stretched block per column of 2026-12-17 read as \"a row of pale cream upright panels\"), the owner's kit wall cut to the doorway piece's opening (the window: never the whole piece, never widened or heightened, over no jamb or lintel; pressed flatter in depth where the kit is deeper than its space) and laid in the face's own half of the laid doorway piece (fact doorway.reach), front toward its room, stopping before another face's shown leaf; a course's pieces in the face's own half of the course's drawn depth, so two covered faces make the course's whole depth, the cave shell's rock (the shell holds the hidden way closed itself: nothing drawn over it), else the leaf drawn as a secret's; nothing where that look is not there, never a stretched kit piece or a plain block (MAPEDIT.1385, 1391, 1410, 1429: \"wtf is this quare block again?\")",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:cover_of",
    "record": "data/world/ways.json.gz#sides (faces.*.cover, written with faces.*.wall by bake/ways/way_records.py:set_walls, which refuses a cover that is not the face's wall or a covered face without one; the edge step writes only faces.*.covered)",
    "readers": [
     "bake/ways/way_records.py:set_walls",
-    "src/runtime/rooms/way_object.gd"
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/world/side_draw.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -2588,13 +2591,27 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.1199: the edge step's cover from the kit's wear record (way_sides.cover_of(), cover.of \"wall\" stretched to the window) deleted; the side stage's cover_of() reads the face's stretch owner"
+    },
+    {
+     "pattern": "\\bcourse_piece\\b|\\bcourse_top\\(",
+     "sample": [
+      "var laid: Dictionary = view.course_piece.call(mesh_name, wide)",
+      "var top: float = course_top()"
+     ],
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1199: WayObject's own course cover (one piece of the course's mesh per column stretched to the course's height, a flat colour) deleted; the cover draws the bake's laid stones through SideDraw.course_stones()"
     }
    ],
    "guards": [
     "tests/test_face_cover.py",
     "tests/way_object_smoke.gd"
    ],
-   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it, in its own face's half of the doorway piece's depth and in neither room; check_kit_fronts(): the elven, dwarven, mannish, orcish, orcish_hewn and cave kits' covers lie within that half, stop before the other face's curtain and show the wall's front to the face's own room over at least 95 % of the opening, failing where the pack is missing; check_both_secret(): both faces' covers meet back to back on the side line, never overlapping; check_course_halves(): a dry-stone and a hedge cover lie in their own face's half of the course's drawn depth, one face covered and both, the two halves meeting on the side line; found, the leaf)",
+   "drawn_check": "bake/ways/way_records.py set_walls() refuses, at the bake, a cover that is not the face's own wall (a kit cover on a course, a course of another kind) and a covered face with no cover (tests/test_face_cover.py SetWallsWritesTheCover); tests/way_object_smoke.gd check_covers() (a course, kit or shell cover draws that wall's pieces or nothing, never a plain block; a kit cover lies within the doorway's opening and fills it, in its own face's half of the doorway piece's depth and in neither room; check_kit_fronts(): the elven, dwarven, mannish, orcish, orcish_hewn and cave kits' covers lie within that half, stop before the other face's curtain and show the wall's front to the face's own room over at least 95 % of the opening, failing where the pack is missing; check_both_secret(): both faces' covers meet back to back on the side line, never overlapping; check_covers(): a course cover draws its stones as the side tiles do (one instance a stone, its tint), spans the window to the course's height, and a course cover with no stones draws nothing; check_course_halves(): a dry-stone and a hedge cover lie in their own face's half of the course's drawn depth, one face covered and both, the two halves meeting on the side line; found, the leaf)",
    "ticket": "FIX.1199",
    "state": "settled"
   },
@@ -4232,7 +4249,7 @@
   },
   {
    "id": "dressing.player_area",
-   "sees": "where a room's trees, rocks, shrubs and grass may stand: nothing taller than 0.3 on the walking area (the circle round the stand point, or the floor indoors, or the play zone), its ways to the exits and the doors at their ends, at any Graphics preset and any rank; grass, flowers and small stones up to 0.3 a thinned share on the walking area and the ways (ADR 0339), nothing at all at a walled room's door",
+   "sees": "where a room's trees, rocks, shrubs and grass may stand: nothing taller than 0.3 on the walking area (the circle round the stand point, or the floor indoors, or the play zone), its ways to the exits and the doors at their ends, at any Graphics preset and any rank; grass, flowers and small stones up to 0.3 a thinned share on the walking area and the ways (ADR 0339), nothing at all at a walled room's door; the land's grass grows across the walking area and ways as on open land, kept off a walled room's door only (ActiveArea.grows(), ADR 0431)",
    "stage": "game runtime",
    "owner": "src/shared/rooms/active_area.gd:allows",
    "record": "",
@@ -4240,7 +4257,8 @@
     "src/shared/rooms/terrain_placing.gd",
     "src/shared/rooms/dressing_plan.gd",
     "src/shared/rooms/canopy_stand.gd",
-    "src/shared/rooms/piece_placer.gd"
+    "src/shared/rooms/piece_placer.gd",
+    "src/runtime/world/cover_plan.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5266,7 +5284,7 @@
   },
   {
    "id": "prop.sky",
-   "sees": "automatic trees and floating boats need an open sky, and small crystal clusters a roof or rock over them, by the room's one roof answer (its recorded sky or a hand layer's roof)",
+   "sees": "automatic trees and floating boats need an open sky, and crystal clusters need a covered cave or tunnel (CAVERN or TUNNEL under rock or a roof), by the room's one roof answer (its recorded sky or a hand layer's roof)",
    "stage": "props bake",
    "owner": "bake/props/decide.py:placement_allowed",
    "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
@@ -5289,8 +5307,8 @@
    "guards": [
     "tests/test_props_bake.py"
    ],
-   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no tree or boat afloat under cover, no small crystals under an open sky)",
-   "ticket": "FIX.1118",
+   "drawn_check": "tests/test_props_sky_layer.py (the shipped layer MapProps draws item by item: no tree or boat afloat under cover, no crystals outside a covered cave or tunnel)",
+   "ticket": "FIX.1274",
    "state": "settled"
   },
   {
@@ -6372,7 +6390,18 @@
    "guards": [
     "tests/open_air_climb_smoke.gd"
    ],
-   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
+   "forbid": [
+    {
+     "pattern": "\\.rock_face\\([^\\n]*\"[^\"]+\"\\)",
+     "sample": [
+      "face.rock_face(Vector3.ZERO, 1.8, 3.0, \"rock\")"
+     ],
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ]
+    }
+   ],
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; a way whose words or walls name stone or timber draws its face and shaft rim in that material while natural rock keeps rock; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
    "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
    "state": "settled"
   },
@@ -9910,6 +9939,54 @@
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: the held rooms, exactly these on the world's land, leave no point cut with nothing drawn with their floors hidden or drawn)",
    "ticket": "FIX.998",
    "state": "settled"
+  },
+  {
+   "id": "house.model_seat",
+   "sees": "how a house model named by its building's roof stands: on its rooms' drawn box (SmialModel.named_area()), at its own proportions, one uniform scale; the lid's fit to rooms drawn smaller than their cells (the stretch across and the lowered height, MAPEDIT.14) is a kit lid's only and never reaches a named model (FIX.935: Roof_17700 and Roof_14432 stood squashed to (1, 0.71, 0.5) under a stretched lid, the cottage's front 0.2 m past 1880's window)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/lid_placement.gd:lid_transform",
+   "record": "",
+   "readers": [
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/rooms/map_roof.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/named_house_lid_smoke.gd"
+   ],
+   "drawn_check": "tools/model_door_check.gd --seat-only (the passage through each model-drawn way as the game draws it, the named models seated on the laid map)",
+   "ticket": "FIX.935",
+   "state": "open"
+  },
+  {
+   "id": "house.model_fit",
+   "sees": "how large a house model named by its building's roof stands over its rooms' drawn box (the drawn rooms, not grown by Smial.WALL_OUT; the bake's box is building_size.drawn_box()): alike every way, its longer side fitted so the whole model stands inside the box (min of across and deep), no taller than one storey (ADR 0425, the user 2026-12-17; FIX.935: the cottage over 1880, scaled to cover its box, stood 15.7 m deep on an 8 m box, its front past the way's window)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/smial_model.gd:named_fit",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "bake/side_pieces/side_small.py",
+    "bake/planes/house_footprint.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/planes/building_size.py",
+     "of": "src/runtime/rooms/smial_model.gd",
+     "parity": "tests/test_named_fit_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_named_fit_parity.py",
+    "tests/named_house_lid_smoke.gd",
+    "tests/test_house_pads.py"
+   ],
+   "drawn_check": "tools/model_door_check.gd --seat-only (a named model's front at or behind its way's window as the game draws it)",
+   "ticket": "FIX.935",
+   "state": "open"
   },
   {
    "id": "roof.dome",

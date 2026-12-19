@@ -613,6 +613,47 @@ class RuinBody(unittest.TestCase):
         self.assertEqual(self.kinds(["ruined", "overgrown", "overgrown", "kept", "kept", "kept"]), {"ruin"})
 
     def test_otherwise_not(self):
-        self.assertNotIn("ruin", self.kinds(["ruined", "kept", "kept", "kept", "kept", "kept"]))                              # one ruin among kept rooms
-        self.assertNotIn("ruin", self.kinds(["overgrown"] * 6))                                                                # none ruined
-        self.assertNotIn("ruin", self.kinds(["ruined"] * 6, text="A path runs along the north side."))                         # no wall named
+        self.assertNotIn("ruin", self.kinds(["ruined", "kept", "kept", "kept", "kept", "kept"]))
+        self.assertNotIn("ruin", self.kinds(["overgrown"] * 6))
+        self.assertNotIn("ruin", self.kinds(["ruined"] * 6, text="A path runs along the north side."))
+
+
+class DrawnPositions(unittest.TestCase):
+    def test_extras_plans_on_drawn_room_positions(self):
+        import json
+        import os
+        import tempfile
+        from unittest import mock
+        from bake.sockets import gem_fronts
+
+        raw_rooms = row(5, y=0, x0=0, terrain="FOREST")
+        raw_rooms["pen"] = room(3, 3, terrain="INDOORS")
+        edges = closed({k: v for k, v in raw_rooms.items() if k != "pen"}, "north")
+        drawn = {"pen": [2.5, 0.5, 1.0, 0.5, 0, 0.707]}
+        table = {"edges": edges, "world": drawn, "frames": {}}
+
+        seen_drawn = []
+
+        def fake_load(map_path, floors, overlays_dir, drawn_arg, land_dir):
+            seen_drawn.append(drawn_arg)
+            rooms = {rid: dict(r) for rid, r in raw_rooms.items()}
+            for rid, spec in (drawn_arg or {}).items():
+                if rid in rooms:
+                    pw.drawn_at(rooms[rid], spec)
+            return pw.make_world(rooms)
+
+        written = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(cb, "load_world", fake_load), \
+                    mock.patch.object(gem_fronts, "hand_fronts", lambda _p: {}), \
+                    mock.patch.object(cb, "write_marked", lambda tbl, path: written.update(tbl)):
+                cb.extras("map", table, {rid: 10.0 for rid in raw_rooms}, "overlays", tmp)
+            with open(os.path.join(tmp, "masses.json"), encoding="utf-8") as handle:
+                masses = json.load(handle)["cells"]
+
+        self.assertEqual(seen_drawn, [drawn])
+        by_key = {e["key"]: e for e in written["edges"]}
+        self.assertEqual(by_key["r3_0:north|"].get("coarse"), "")
+        self.assertEqual(by_key["r3_0:north|"].get("coarse_why"), "no land behind")
+        self.assertRegex(str(by_key["r0_0:north|"].get("coarse", "")), r"^forest:")
+        self.assertNotIn((3, 1), {(m[0], m[1]) for m in masses})

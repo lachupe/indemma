@@ -316,3 +316,14 @@ class ShellOfAMiniature(unittest.TestCase):
             step = town(3)
             miniature(step, "1", ["2"], model=model, display=display, side=side)
             self.assertEqual(houses.miniature_shell(step, "2"), {}, (model, display, side))
+
+    def test_a_miniature_shell_carries_its_placement_fields(self):
+        step = town(3)
+        miniature(step, "1", ["2", "3"])
+        piece(step, "1")["portals"][0]["into"] = {"at": [10.5, -4.5], "fit": [32.0, 32.0], "facing": 180.0,
+                                                   "model_height": 24.0, "model_shift": [4.0, 0.0]}
+        found = {rid: houses.miniature_shell(step, rid) for rid in ("2", "3")}
+        self.assertEqual(houses.shells(found), {
+            "space:inn": {"model": SHELL, "rooms": ["2", "3"], "at": [10.5, -4.5], "fit": [32.0, 32.0],
+                          "facing": 180.0, "model_height": 24.0, "model_shift": [4.0, 0.0]},
+        })
