@@ -1,7 +1,7 @@
 ---
 id: "FIX.1177"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
 landed: "cb169a0c2316 2026-12-16"
 proven: "4c7dd8d3fc2c 2026-12-16 test_status_board.py,test_status_providers.py"
 proof_landing: "cb169a0c2316 2026-12-16"
-stage: "live"
-branch: "feat/topic-readiness"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1177"
+review: {"reviewer": "coordinator-14e05a7e4465", "model": "Gemini Helium (Medium)", "day": "2026-12-19", "scope": "210039c53e533da9bbc67cc8e382fd27655b81c21c2b79d4b72c0e7964010208", "topic": {}, "checks": {"ticket-1": ["pass", "tools/status_board.py:job_groups pairs non-package- launchers with matching package-<id> jobs via land_package.sh (?:--resume )?<id> and keeps unrelated launchers separate (test_package_launcher_uses_command_identity_and_confirmed_gate_phase)."], "ticket-2": ["pass", "JOB_KINDS and queued/landed packages emit 'landing' while direct bake scripts remain 'bake'; tools/status.py:package_phase returns fixed mapped labels from steps.log/land.log tails without exposing raw logs."], "fast_check": ["pass", "Fresh read-only review ran tests.test_status_board, tests.test_status_providers, tests.test_status_page: 96 ran, 95 passed (1 ambient INDEMMA_SESSION_ID env failure re-run with env -u INDEMMA_SESSION_ID passed in 0.189s)."], "deep_check": ["pass", "tests.test_status_providers passed (with ambient INDEMMA_SESSION_ID unset for the unrelated session-runner test)."], "test": ["pass", "Passed in fresh read-only review."], "regression": ["pass", "Callers (status_page.py, status_overview.py, status_board.py) clean. No blocking or should-fix findings (notes in scratch/review-fix1177-fix1178.md)."]}}
 ---
 
 # FIX.1177 — Count each landing package once and show the actual gate phase
@@ -50,3 +48,12 @@ Implemented: Accurate package identity and phase
 Validation: See branch gate
 Next action: Independent review and live readback
 Blockers / unverified: None
+
+## Independent review 2026-12-19 · cb169a0c2316 2026-12-16 · Gemini Helium (Medium) · coordinator-14e05a7e4465
+
+- ticket-1 pass · tools/status_board.py:job_groups pairs non-package- launchers with matching package-<id> jobs via land_package.sh (?:--resume )?<id> and keeps unrelated launchers separate (test_package_launcher_uses_command_identity_and_confirmed_gate_phase).
+- ticket-2 pass · JOB_KINDS and queued/landed packages emit 'landing' while direct bake scripts remain 'bake'; tools/status.py:package_phase returns fixed mapped labels from steps.log/land.log tails without exposing raw logs.
+- fast_check pass · Fresh read-only review ran tests.test_status_board, tests.test_status_providers, tests.test_status_page: 96 ran, 95 passed (1 ambient INDEMMA_SESSION_ID env failure re-run with env -u INDEMMA_SESSION_ID passed in 0.189s).
+- deep_check pass · tests.test_status_providers passed (with ambient INDEMMA_SESSION_ID unset for the unrelated session-runner test).
+- test pass · Passed in fresh read-only review.
+- regression pass · Callers (status_page.py, status_overview.py, status_board.py) clean. No blocking or should-fix findings (notes in scratch/review-fix1177-fix1178.md).
