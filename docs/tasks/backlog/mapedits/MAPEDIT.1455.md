@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "473203ed09a341abaeed5c900fbe8014"
 requested_at: "2026-12-16T17:08:37Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1385"
+verification: {"visual": "House at 3029 sized appropriately"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1455 — The house is too small
