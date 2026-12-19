@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/launcher_run_smoke.gd, tests/launcher_install_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "fixing"
+stage: "gate"
 branch: "fix/1277-launcher-notes-after-restart"
 assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:02:23Z"}
 ---
