@@ -10,11 +10,12 @@ verification: {"visual": "Floors and land display full-detail textures (5615, 57
 topic_plan: "self"
 fast_check: "Focused floor/land texture material smoke test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
 landed: "bbbd2839a831 2026-12-19"
-stage: "shots"
-branch: "fix/1242-floor-land-textures-1219@b9b1a8075e61af707ead3e5fa3e9e13d5c52e6a8"
-stage_note: "Verifier \u00b7 visual \u00b7 Floors and land display full-detail textures (5615, 5702) without staying washed-out or flat \u00b7 capture --queue"
+implementers: ["agy-ca702afd"]
+stage: "gate"
+branch: "fix/1242-5615-floor-detail-1219@3d2243f89ab0b97f4b9cf7bca2454dbfc3cf1d56"
+stage_note: "follow-up for 5615 terrain_type==2; quick_gate --landing PASS (4/4 Godot, 232 Python), handover_check OK (no bake)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T11:21:55Z"}
 ---
 
 # FIX.1242 — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)
