@@ -127,3 +127,8 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1471.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## The user's answer 2026-12-19 (touching rooms in an instance)
+
+Asked whether roofed rooms that only touch inside an instance should keep joining into one building (MapBuildings.joined(), commit 24d2ebd8d5 for MAPEDIT.1427), which made the Dog Cage 13227 and Dunlending Hut 13229 one round hut, the user answered: "temple is special case - we know it is one building, we added them into one instance ourself."
+Decision: rooms in an instance join into one building only by their ways, as in the world; the touching join goes. The temple of MAPEDIT.1427 (5704 Entrance Hall) stays one building by an explicit hand line, because we placed it in one instance ourselves.
