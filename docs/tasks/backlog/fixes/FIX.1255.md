@@ -25,6 +25,8 @@ Fact and owner: prop.arch (side_frame.arch_stands), the side stage's wall writer
 - A rule test: a reading archway over a way out yields wall course on both sides of the gap and the arch; never a free arch.
 
 
+Capture rooms: 5621
+
 ## Validation
 
 <route with tools/task_index.py route>
