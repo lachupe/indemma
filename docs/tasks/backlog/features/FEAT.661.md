@@ -54,6 +54,8 @@ new body; one picture sheet for the user's look.
   <storage>/topics/bodies-1217/player-bodies-census.md. Multiview research: <storage>/topics/multiview-models-1217/research.md.
 - Pilot pb04 (Man_Caster_Female_Tripo, the human woman mage, arm span 0.748, wanted factor 1.526): the steps for Tripo Studio,
   the master prompt and the reference portrait are in <storage>/topics/bodies-1217/pilot/ (tripo-studio-steps-pb04.md).
+- The user, 2026-12-19: "Lets start with just a few models. Lets to a half elf and lets redo one of the worst models we have right now, with the worst ratio. Lets redo the default man model". So: pb04 (worst span 0.748), pb02 (Man_Caster_Male, the first human man the profile picks), and a new half-elf woman thief (pb36; half-elves had no portrait or body). Pictures: "use the openapi key from arch" (OpenAI image API, gpt-image-2 high), four views per body for Studio's Smart Mesh multi-view slots.
+- Arm span (2026-12-19): prompt words alone gave 0.72 (square) and 0.79-0.84 (wide 1536x1024); a grey mannequin pose guide passed as an extra reference picture fixed it once the guide overshoots (span 1.10, arms 5 degrees below level): all three fronts pass model_frames.py check. Side and back views drawn each from the front alone. Inputs: <storage>/topics/bodies-1219/tripo-input/ (README with the Studio settings), script <storage>/topics/bodies-1219/views.py; selection sheet of all 37 portraits for the user's keep/redo/new/drop: claude.ai artifact "Player bodies: keep, redo or replace".
 
 ## Handoff / resume
 
@@ -61,6 +63,6 @@ Updated: 2026-12-18 CET
 Commit: none
 Implemented: the census and the pilot's steps (no body made yet)
 Validation: none
-Next action: when the user says "pb04 is in", install it with tools/images/tripo_install.py (skill indemma-tripo-bodies: 4K master to
+Next action (2026-12-19): the user makes pb04, pb02, pb36 in Studio from tripo-input/; when the user says "pb04 is in", install it with tools/images/tripo_install.py (skill indemma-tripo-bodies: 4K master to
 keep/, tiers 1K/2K/4K, no arm stretching), check the arm span (at least 0.92) and the finger bones, show one sheet; then the other 11
 Blockers / unverified: the credits per Tripo body (image to model with texture and rig) to measure on the first job
