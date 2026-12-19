@@ -30,7 +30,7 @@ class FlatLand:
         return [0.0 for _ in xs]
 
 
-def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
+def laid_out(rooms, frames=None, held=(), floors=None, fixed=(), realised=None, spaces=None, claimed=None):
     positions, cells, by_frame = {}, {}, {}
     pieces = {}
     for rid, spec in rooms.items():
@@ -41,6 +41,9 @@ def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
         if frame:
             piece["layout/frames/frame_of"] = frame
             piece["layout/places/local"] = [x, y, z]
+        if realised and rid in realised:
+            piece["layout/rects/realised"] = realised[rid]
+            frame = realised[rid]
         if "centre" in spec:
             piece["layout/rects/centres"] = list(spec["centre"])
         if "size" in spec:
@@ -49,7 +52,8 @@ def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
         by_frame.setdefault(frame, {}).setdefault((x, y, z), []).append(rid)
     grounds = {rid: {"h": rid in held, "f": (floors or {}).get(rid, 0.0)} for rid in rooms}
     fields = {"land": {}, "_world_cells": by_frame.get("", {}),
-              "frames": {"cells": {frame: index for frame, index in by_frame.items() if frame}, "spaces": {}}}
+              "frames": {"cells": {frame: index for frame, index in by_frame.items() if frame}, "spaces": spaces or {}},
+              "claimed": {"cells": claimed or {}}}
     land = FlatLand()
     land.fixed = {rid: True for rid in fixed}
     return land_layout.LandLayout(pieces, grounds, fields, land, positions)
@@ -90,6 +94,26 @@ class Columns(unittest.TestCase):
         depths = way_columns.under(laid, "1", "2", [1.0, 2.0, 3.0, 4.0])
         self.assertEqual([round(d, 3) for d in depths], [5.0, 2.0, -1.0, 4.0])
 
+    def test_front_side_ignores_the_rooms_own_realised_space(self):
+        laid = laid_out(
+            {"1": {"cell": (0, 0, 0)}, "north": {"cell": (0, 1, 0)}, "cellar": {"cell": (0, 0, -1)},
+             "shed": {"cell": (1, 0, 0)}},
+            frames={"1": "space:town", "north": "space:town", "cellar": "space:cellar", "shed": "space:shed"},
+            realised={"1": "", "north": ""},
+            spaces={"space:town": {"parent": ""}, "space:cellar": {"parent": "space:town"},
+                    "space:shed": {"parent": "space:town"}},
+            claimed={"": {(0, 0, 0): "space:town", (0, 1, 0): "space:town", (1, 0, 0): "space:shed"}},
+        )
+        self.assertEqual(way_columns.front_side(laid, "1", "cellar"), -1)
+        self.assertEqual(way_columns.front_side(laid, "1", "shed"), 2)
+        nested = laid_out(
+            {"outside": {"cell": (0, 0, 0)}, "inner": {"cell": (0, 1, 0)}},
+            frames={"inner": "space:inner"},
+            spaces={"space:outer": {"parent": ""}, "space:inner": {"parent": "space:outer"}},
+            claimed={"": {(0, 1, 0): "space:outer"}},
+        )
+        self.assertEqual(way_columns.front_side(nested, "outside", "inner"), 1)
+
 
 class Reach(unittest.TestCase):
     def test_a_ground_way_reaches_a_near_room_of_its_frame_and_not_across_a_third(self):
@@ -118,6 +142,21 @@ class Clear(unittest.TestCase):
         room_clear.clear_of_rooms(laid, "1", ways, {"up": OPEN}, SHUT, {})
         self.assertEqual(ways["up"]["clear_of"], ["2"])
         self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), [])
+
+    def test_a_slope_too_long_for_a_half_deep_rooms_slots_stands_inside_its_own_room(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0), "centre": (0.0, -0.25), "size": (1.0, 0.5)},
+                         "2": {"cell": (0, 0, 0), "centre": (0.0, 0.25), "size": (1.0, 0.5)},
+                         "3": {"cell": (0, -1, 0), "centre": (0.0, -0.75), "size": (1.0, 0.5)}},
+                        frames={"1": "space:halves", "2": "space:halves", "3": "space:halves"})
+        self.assertEqual(laid.scale_of("1"), 1.0)
+        for at in ((6.5, 4.2), (-6.5, 4.2)):
+            ways = {"up": dict(spot("slope", "up", at, 180.0), placed_by="default")}
+            self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), ["2"])
+            room_clear.clear_of_rooms(laid, "1", ways, {"up": OPEN}, SHUT, {})
+            self.assertNotIn("into_rooms", ways["up"])
+            self.assertEqual(room_clear.crossed_rooms(laid, "1", "up", ways["up"]), [])
+            piece = room_clear.piece_rect(laid, "1", "up", ways["up"])
+            self.assertTrue(room_clear.encloses(room_clear.grow(laid.rect_of("1"), room_clear.PIECE_CROSS / room_clear.CELL), piece))
 
     def test_a_hand_way_keeps_its_spot_over_a_neighbour(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 0)}})
@@ -308,6 +347,124 @@ class Placed(unittest.TestCase):
         w = type("W", (), {"catalogue": cat})()
         with self.assertRaises(placed_ways.WrongRecords):
             placed_ways.Ways(w, None, None, (), None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
+
+
+class DeathtrapWays(unittest.TestCase):
+    def _ways(self, rooms, exits, deathtraps, indoor_rooms, held=(), plate_result="kept"):
+        class Cat:
+            def __init__(self):
+                self.rooms = {rid: {"exits": exits.get(rid, {})} for rid in rooms}
+
+            def exits_of(self, rid):
+                return exits.get(rid, {})
+
+            def targets(self, rid, direction):
+                return list((exits.get(rid, {}).get(direction) or {}).get("to") or ())
+
+            def deathtrap(self, rid):
+                return rid in deathtraps
+
+            def name(self, rid):
+                return "Room " + rid
+
+        class Sky:
+            def indoor(self, rid):
+                return rid in indoor_rooms
+
+        class World:
+            def __init__(self):
+                self.catalogue = Cat()
+                self.sky = Sky()
+
+            def resolve(self, rid):
+                return {}
+
+        class GroundStub:
+            def __init__(self):
+                self.calls = []
+
+            def placed(self, ways_obj, rid, direction, far, way, laid_model, deck, point, doorways):
+                self.calls.append((rid, direction, far))
+                return {"way": way["kind"], "at": [0.0, 0.0], "facing": 0.0, "size": [1.6, 2.0], "ground_way": {"piece": "ladder"}}
+
+        laid = laid_out(rooms, held=held)
+        ground = GroundStub()
+        ways_obj = placed_ways.Ways(World(), FlatLand(), laid, (), ground)
+        ways_obj.depths = lambda rid: list(OPEN)
+        ways_obj.way_of = lambda rid, direction: {
+            "kind": "slope", "origin": "words", "evidence": "", "material": "stone", "door": False, "said": "slope", "side": "", "side_room": ""
+        }
+        ways_obj.aloft_climb = lambda rid, direction, far, way: way
+        ways_obj.far = lambda rid, direction: (ways_obj.w.catalogue.targets(rid, direction) or [""])[0]
+        ways_obj.plate_fitted = lambda rid, placed: dict(placed, fit_plate=True, plate_fit=plate_result)
+        return ways_obj, ground
+
+    def test_open_land_vertical_exit_to_deathtrap_draws_no_solid_piece_or_ground_way(self):
+        rooms = {
+            "1": {"cell": (0, 0, 0), "size": (1.0, 0.25)},
+            "2": {"cell": (-1, 0, -1)},
+            "3": {"cell": (1, 0, 1)},
+            "4": {"cell": (0, 0, -1)},
+        }
+        exits = {
+            "1": {"down": {"to": ["2"], "flags": ["EXIT"]}, "up": {"to": ["3"], "flags": ["EXIT"]}},
+            "2": {},
+            "3": {},
+            "4": {},
+        }
+        ways_obj, ground = self._ways(rooms, exits, deathtraps={"2", "3"}, indoor_rooms=set(), held=("1",), plate_result="nowhere")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            placed = ways_obj.placed_ways("1")
+        for direction in ("down", "up"):
+            anchor = placed[direction]
+            self.assertTrue(ws.arrow_only(anchor), direction)
+            self.assertFalse(ws.drawn_room_end(anchor), direction)
+            self.assertNotIn("ground_way", anchor, direction)
+            self.assertNotIn("plate_fit", anchor, direction)
+            self.assertNotIn("fit_plate", anchor, direction)
+            row = way_encode.encode(direction, anchor)
+            self.assertTrue(row["arrow"], direction)
+            self.assertFalse(row["ground"], direction)
+            self.assertNotIn("footprint_off", row, direction)
+            self.assertNotIn("opening_off", row, direction)
+            self.assertNotIn("plate_fit", row, direction)
+        self.assertEqual(ground.calls, [])
+
+        exits_safe = {"1": {"down": {"to": ["4"], "flags": ["EXIT"]}}, "4": {}}
+        safe_ways, _ = self._ways(rooms, exits_safe, deathtraps=set(), indoor_rooms=set(), held=("1",), plate_result="kept")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            safe = safe_ways.placed_ways("1")["down"]
+        self.assertTrue(ws.drawn_room_end(safe))
+        self.assertFalse(ws.arrow_only(safe))
+
+    def test_indoor_deathtrap_exit_off_plate_draws_no_solid_piece(self):
+        rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, -1)}}
+        exits = {"1": {"down": {"to": ["2"], "flags": ["EXIT"]}}, "2": {}}
+        off_ways, _ = self._ways(rooms, exits, deathtraps={"2"}, indoor_rooms={"1"}, held=("1",), plate_result="nowhere")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            off = off_ways.placed_ways("1")["down"]
+        self.assertTrue(ws.arrow_only(off))
+        self.assertFalse(ws.drawn_room_end(off))
+        self.assertNotIn("plate_fit", off)
+        self.assertNotIn("fit_plate", off)
+
+        on_ways, _ = self._ways(rooms, exits, deathtraps={"2"}, indoor_rooms={"1"}, held=("1",), plate_result="kept")
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.stand, "inside_stand", side_effect=lambda w, who, d, p, s: p), \
+                mock.patch.object(placed_ways.stand, "feature_way", return_value=False), \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            on = on_ways.placed_ways("1")["down"]
+        self.assertTrue(ws.drawn_room_end(on))
+        self.assertFalse(ws.arrow_only(on))
 
 
 class Numbers(unittest.TestCase):

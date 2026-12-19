@@ -678,9 +678,14 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 static func front_side(layout: MapLayout, id: String, far: String) -> int:
 	if layout == null or far.is_empty() or not layout.rooms.has(far) or not layout.rooms.has(id) or layout.frame_of(far) == layout.frame_of(id):
 		return -1
+	var own: Array[StringName] = [MapLayout.WORLD, layout.frame_of(id)]
+	var space: StringName = layout.space_of(id)
+	while not space in own:
+		own.append(space)
+		space = layout.parent_of(space)
 	var holding: Array[StringName] = []
 	var frame: StringName = layout.frame_of(far)
-	while frame != MapLayout.WORLD and frame != layout.frame_of(id) and not frame in holding:
+	while not frame in own and not frame in holding:
 		holding.append(frame)
 		frame = layout.parent_of(frame)
 	var claims: Dictionary = layout.claimed.cells.get(layout.frame_of(id), {})

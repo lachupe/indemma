@@ -80,16 +80,9 @@ static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 				"planned": str(way.get("look", ""))})
 	return rows
 
-## `stages`: a ladder's stages on the land (GroundWays.land_stages(), in the same frame); where given, the climb is them.
-## `look`: how the piece is drawn (GroundWays.look_of(), FEAT.103): a climb's "holds", "rope" or "iron" and the steps' "boulders" in
-## natural rock (a `rock` given); anything else, and any look in a built place, as before (a timber ladder, plain treads), but a rope
-## or iron rungs `look_by` the words or a hand (drawn_look()).
-## `tint`: the region's wash of the room that draws it (MapRoomView.kit_tint), on its timber as on a room's way (WayBuilder.timber()).
-## Its timber -- a ladder, a rope ladder, a rope -- is the rooms' own (RoomWaysBuilder.Mesher, WayPalette): one look of each
-## whichever planner made the way (ARCH.15).
 static func build(parent: Node3D, points: PackedVector3Array, piece: String, faces: Array, width: float = WayShape.width(),
 		course: PackedVector3Array = PackedVector3Array(), rock: Material = null, stages: Array = [], look: String = "",
-		look_by: String = "", tint: Color = Color.WHITE) -> Node3D:
+		look_by: String = "", tint: Color = Color.WHITE, rope_across: Vector3 = Vector3.RIGHT) -> Node3D:
 	var node := Node3D.new()
 	node.name = "GroundWay"
 	node.set_meta("piece", piece)
@@ -163,7 +156,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		"rope":
 			var high: Vector3 = points[0] if points[0].y >= points[points.size() - 1].y else points[points.size() - 1]
 			var low: Vector3 = points[points.size() - 1] if high == points[0] else points[0]
-			m.rope_ladder(high, Vector3(high.x, low.y, high.z))
+			m.rope_ladder(high, Vector3(high.x, low.y, high.z), rope_across)
 	var stone: ShaderMaterial = WayMaterial.over(rock as ShaderMaterial, WayMaterial.ROCK) if rock is ShaderMaterial \
 		else WayMaterial.plain(Color.WHITE, WayMaterial.STONE)
 	if roughed:
