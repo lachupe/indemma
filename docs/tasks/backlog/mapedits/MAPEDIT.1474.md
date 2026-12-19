@@ -13,8 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 3 map edits batch (2026-12-19)"
+stage: "gate"
+branch: "mapedit/1474-1475-lake-shore-606-1219@01bdd0946b371a427211af753f344a5e1bc643db"
+stage_note: "NEEDS BAKE; quick_gate --landing PASS, handover_check OK"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T02:31:20Z"}
 ---
 
 # MAPEDIT.1474 — exit down is tearing the terrain. For one, this is a bug. For other, room below should likely be an 
