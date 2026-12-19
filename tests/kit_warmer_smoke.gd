@@ -70,8 +70,8 @@ func stops_when_reader_closed(paths: Array[String], reader: OrderReader) -> void
 	warmer.follow(MapCatalogue.new(), MapOverlay.new())
 	var target: String = paths[paths.size() - 1]
 	warmer.files = PackedStringArray([target])
-	warmer.arrive(["1"])
 	KitLoad.close()
+	warmer.arrive(["1"])
 	warmer.poll(-1, KitWarmer.BACKGROUND, ["1"])
 	check(reader.asked.is_empty(), "a closed model reader stops KitWarmer from asking for models")
 	KitLoad.open()
