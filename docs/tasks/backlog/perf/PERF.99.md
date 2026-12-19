@@ -129,3 +129,11 @@ prepare switches off), --start=local:90 (Worn Trail) --route=90>257>1081, main 0
   built after loading in the Blue Mountains, a start cost, not that room's.
 - Spikes: 2,758 ms at room 247 (fill.ladder 1,384, after.other 1,008); after.other 203-528 ms (unnamed, PERF.149);
   land 335 ms (room 296); cover.settle 298 ms (room 247); audio.steps 159 ms (room 114522); body_room 100 ms (248).
+
+2026-12-19, the 2,758 ms frame at room 247 (Worn Trail, the Lhun Valley) is a disk wait, not that room's work: the main
+thread ran 89 ms and was blocked 2,667 ms, "waiting longest on folio_wait_bit_common (the disk), 2670 ms"; the frame
+before (cover.settle 298 ms) the same (ran 39, blocked 294 on the disk). The laptop then held 20 of 29 GB swap with
+memory pressure stalls (/proc/pressure/memory full avg10 0.35): 13 fff-mcp servers 4.0 GB swap, Chrome 2.8 GB swap +
+2.6 GB RAM, 14 Storybook node servers 1.5 GB, warp-svc 1.4 GB, Claude 2.8 GB; the game 4.8 GB RAM + 1.6 GB swap. Under
+that pressure the game's pages and its data files are read back from disk as the window builds. Laptop measurements
+need the swap freed first; the game's own share (rooms cache 4-5.6 GB from free RAM, PERF.2) is the part the game owns.
