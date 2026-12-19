@@ -92,3 +92,13 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-side-west.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.928/6919-close.png
+
+## Checked 2026-12-19 (Laptop stabilization round 2): the rule holds on main; the picture shows the next door
+
+The door in 6919-side-west.png is not on 6919 west. It is the next side, 116313 west / 6921 east, seen through the open 6919 west doorway across 116313 Dreadful Cave. That side is a true door: both faces flag DOOR, 116313 west is named "rock" and HIDDEN, and the ◇ in the label marks a secret.
+- Seed (data/map, main 4171ecc092): 6919 west -> 116313 and 116313 east -> 6919 have no DOOR, door name or door flags (slice 3's correction). 116313 west -> 6921: DOOR, doorname rock, HIDDEN, DELAYED. 6921 east -> 116313: DOOR.
+- Bake on the test machine (data/world/edges.json.gz, 2026-12-18 16:39, the bake the pictures were taken from): `6919:west|116313:east` kind open ("exit with nothing on the line"), closure door false on both faces, no doors row. The way row has leaf none and states ["open"]. `6921:east|116313:west` kind opening, door true on both faces, secret_b, hidden.
+- In 6919-overview.png and 6919-close.png nothing stands in 6919's west opening.
+So FIX.928's acceptance holds on main: 6919 west / 116313 east is no door, and the contract test (tests/test_exit_rule.py) guards the rule. No code change.
+Verification note: stand in 116313 Dreadful Cave facing east (no door: open to 6919) and west (the hidden "rock" door to 6921, which stays). A side-west picture from 6919 sees through to 116313's west door, which is what misled the verifier.
+Capture rooms: 116313
