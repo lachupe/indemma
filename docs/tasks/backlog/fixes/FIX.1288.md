@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "from 1647 looking east the far plane is land save the north-east sea band; frame_land_made_up_smoke check_far_runs passes"}
+topic_plan: "self"
+fast_check: "frame_land_made_up_smoke"
+deep_check: "picture of 1647 looking east after the package bake"
 ---
 
 # FIX.1288 — Instance far plane: a side of a frame's land turns to sea to the horizon when one border point is sea (Grey Havens east, MAPEDIT.1465)
@@ -41,3 +44,5 @@ Implemented: FrameLand.add_far() lays each side as runs of equal border points (
 Validation: pending (test machine)
 Next action: gate, hand over with MAPEDIT.1465
 Blockers / unverified: no picture before the package bake
+
+Capture rooms: 1647
