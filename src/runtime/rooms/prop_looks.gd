@@ -127,6 +127,14 @@ const PLAIN_LOOKS: Array[String] = ["", "stone", "marble", "log", "fallen", "tru
 ## The conditions a plank bridge's words give that draw it rotten (ObjectBridges "plank_ruined").
 const ROTTEN: Array[String] = ["rotten", "makeshift", "ruined"]
 
+static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: String, said: String, slot: Dictionary) -> String:
+	var look: String = said if not said.is_empty() else banks_look(catalogue, id)
+	if kind == "bridge":
+		look = catalogue_look(key, look, slot)
+	if natural_bridge(catalogue, id):
+		look = "natural_turf" if BakedRooms.word(catalogue, id, "text").containsn("grass") else "natural"
+	return look
+
 ## The look of the bridge in the room keyed `key` (OverlayKeys.stable_key()) by the catalogue, where it has a stand-in for
 ## the room's kind, else `said` (what the words, a reading or the banks gave): the Mighty Tree Bridge a trunk, not a
 ## raft of logs; the Great Causeway a viaduct on columns; a rotten plank bridge's planks rotten. A model's fit to its crossing
