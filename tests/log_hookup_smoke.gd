@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # world scene with no map and a link that says it is attached and driving, fed MMapper's packages by hand.
 #   - With no `log` in MMapper.Session.State the compact view keeps the full stream (Main), so nothing is lost;
 #   - with `log: 1` it shows the ranked lines (MMapper.Log.Line through ImportantLog.line_added, ConsolePanel.set_source()
-#     on the "log" tab), in MUME's colours, and the full transcript stays in Main: Ctrl+T's reader shows Main, closing
+#     on the "log" tab), in MUME's colours, and the full transcript stays in Main: Ctrl+L's reader shows Main, closing
 #     it brings the Log back; the command line's history stays Main's;
 #   - a line routed `screen` (a group tell, "That really HURT!") floats over the world as well; a tell does not twice;
 #   - a right click on a Log line opens the Log's menu, whose "Edit Line Fate…" opens the dialog for that line's entry;
@@ -65,7 +65,7 @@ func run() -> void:
 	await settle(1)
 	check(not app.hud.messages.lines().has("Sam tells you 'hi'"), "a tell is not floated by the Log (FloatingMessages.speech() floats tells)")
 
-	# -- Ctrl+T's reader: the full transcript --
+	# -- Ctrl+L's reader: the full transcript --
 	console.set_expanded(true)
 	await settle(1)
 	check(console.channel == "main", "opened up, the reader shows the full transcript")
