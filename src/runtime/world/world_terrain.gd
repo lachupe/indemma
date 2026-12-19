@@ -972,6 +972,13 @@ func hold_base(result: Variant) -> void:
 func defer_base() -> void:
 	_defer = true
 
+func mask_ready() -> bool:
+	return takeup._mask_ready
+
+func reset_mask() -> void:
+	takeup.reset_mask()
+	_mask_key = ""
+
 var _defer: bool = false
 var _base_later: Dictionary = {}
 
