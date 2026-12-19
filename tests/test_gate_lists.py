@@ -1,0 +1,99 @@
+# preflight: change-only
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REAL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REAL / "tools"))
+import gate_lists  # noqa: E402
+
+
+class RealGateLists(unittest.TestCase):
+    def test_real_lists_are_valid_and_bounded(self):
+        self.assertEqual(gate_lists.check(REAL), [])
+        quick = gate_lists.parse_list(REAL / gate_lists.QUICK_LIST)
+        land = gate_lists.parse_list(REAL / gate_lists.LAND_LIST)
+        self.assertLessEqual(sum(1 for name, _ in quick if name.endswith(".py")), 15)
+        self.assertLessEqual(sum(1 for name, _ in quick if name.endswith("_smoke")), 5)
+        self.assertLessEqual(sum(1 for name, _ in land if name.endswith(".py")), 40)
+        self.assertLessEqual(sum(1 for name, _ in land if name.endswith("_smoke")), 10)
+
+    def test_quick_gate_never_calls_pick_tests(self):
+        script = (REAL / "tools/quick_gate.sh").read_text(encoding="utf-8")
+        self.assertNotIn("pick_tests", script)
+        self.assertFalse((REAL / "tools/pick_walks.py").exists())
+        self.assertFalse((REAL / "tests/landing_python.txt").exists())
+
+    def test_scope_selection_for_real_scenarios(self):
+        self.assertEqual(gate_lists.select(["docs/notes.md"], "quick", "python", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/notes.md"], "quick", "godot", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/notes.md"], "land", "python", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/notes.md"], "land", "godot", REAL), ([], []))
+
+        qp, _ = gate_lists.select(["data/overlays/layout_hand.json"], "quick", "python", REAL)
+        qg, _ = gate_lists.select(["data/overlays/layout_hand.json"], "quick", "godot", REAL)
+        lp, _ = gate_lists.select(["data/overlays/layout_hand.json"], "land", "python", REAL)
+        lg, _ = gate_lists.select(["data/overlays/layout_hand.json"], "land", "godot", REAL)
+        self.assertIn("overlay_source_smoke", qg)
+        self.assertLessEqual(len(qp), 10)
+        self.assertTrue({"architecture_smoke", "overlay_source_smoke"} <= set(lg))
+        self.assertLessEqual(len(lp), 25)
+
+        store_py, _ = gate_lists.select(["data/store.json"], "land", "python", REAL)
+        self.assertTrue({"tests.test_store_check", "tests.test_store_reads"} <= set(store_py))
+        self.assertLessEqual(len(store_py), 20)
+
+        status_py, _ = gate_lists.select(["tools/status_workers.py"], "land", "python", REAL)
+        status_gd, _ = gate_lists.select(["tools/status_workers.py"], "land", "godot", REAL)
+        self.assertIn("tests.test_status_store", status_py)
+        self.assertEqual(status_gd, [])
+        self.assertLessEqual(len(status_py), 15)
+
+        wf_py, _ = gate_lists.select([".github/workflows/ci.yml"], "land", "python", REAL)
+        self.assertIn("tests.test_release_sparse_checkouts", wf_py)
+
+        cave_q, cave_qd = gate_lists.select(["bake/cave_shell/field.py", "tests/test_cave_shell.py"], "quick", "python", REAL)
+        cave_l, _ = gate_lists.select(["bake/cave_shell/field.py", "tests/test_cave_shell.py"], "land", "python", REAL)
+        self.assertIn("tests.test_cave_shell", cave_l)
+        self.assertLessEqual(len(cave_q) + len(cave_qd), 10)
+        self.assertLessEqual(len(cave_l), 30)
+
+
+class GateListRules(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp(prefix="gate-lists-"))
+        self.addCleanup(shutil.rmtree, self.root, True)
+        (self.root / "tests").mkdir(parents=True)
+
+    def write(self, rel, text):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def test_deferred_headers_wait_for_landing(self):
+        self.write("tests/quick_tests.txt", "test_fast.py py\n")
+        self.write("tests/land_tests.txt", "test_world.py py\n")
+        self.write("tests/test_fast.py", "")
+        self.write("tests/test_world.py", "# reads: world\n")
+        self.write("tests/test_slot.py", "# runs: godot\n")
+        changed = ["tools/x.py", "tests/test_world.py", "tests/test_slot.py"]
+        qp, qd = gate_lists.select(changed, "quick", "python", self.root)
+        lp, ld = gate_lists.select(changed, "land", "python", self.root)
+        self.assertEqual(qp, ["tests.test_fast"])
+        self.assertEqual(qd, ["test_slot.py", "test_world.py"])
+        self.assertEqual(lp, ["tests.test_fast", "tests.test_slot", "tests.test_world"])
+        self.assertEqual(ld, [])
+
+    def test_malformed_list_raises_list_error(self):
+        self.write("tests/quick_tests.txt", "test_ok.py bogus\n")
+        with self.assertRaises(gate_lists.ListError):
+            gate_lists.parse_list(self.root / "tests/quick_tests.txt")
+        self.write("tests/quick_tests.txt", "not_a_test.py py\n")
+        with self.assertRaises(gate_lists.ListError):
+            gate_lists.parse_list(self.root / "tests/quick_tests.txt")
+
+
+if __name__ == "__main__":
+    unittest.main()

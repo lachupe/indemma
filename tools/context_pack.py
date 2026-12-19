@@ -47,7 +47,7 @@ def named_files(ident: str) -> list[str]:
 def covering(files: list[str]) -> list[str]:
     if not files:
         return []
-    done = subprocess.run([sys.executable, str(ROOT / "tools/pick_tests.py"), "--python-modules", f"--files={','.join(files)}"],
+    done = subprocess.run([sys.executable, str(ROOT / "tools/gate_lists.py"), "--mode=quick", "--kind=python", f"--files={','.join(files)}"],
                           capture_output=True, text=True, cwd=ROOT, timeout=120)
     return [line for line in done.stdout.splitlines() if line.strip()][:12]
 
