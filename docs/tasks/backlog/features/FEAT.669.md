@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "StartupDetails highlights the running step, shows inline short description and hint per step, live counts, and upcoming steps below"}
+topic_plan: "self"
+fast_check: "tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FEAT.669 — Improve startup details: highlight current step, inline short description and hint, live progress and next steps
