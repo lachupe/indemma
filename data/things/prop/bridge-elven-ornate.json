@@ -47,15 +47,31 @@
    "why": "Today: bridge:marble (105228, 105229); bridge:stone. Covers the words: partly. Marble slab and posts: no arch, no carving or inlay, no flowerboxes, no hedge banisters; the Curving Bridge does not curve. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
   }
  ],
- "decision": "placeholder",
+ "decision": null,
  "family": "prop",
  "id": "prop:bridge-elven-ornate",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "by": "the bridge batch session, off-screen Blender stills judged good, 2026-12-19",
+   "bytes": 2231836,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bridges/Elven_Arched_Bridge.glb",
+    "pack": "meshy-bridges-1219"
+   },
+   "job": "bridges-1219-006-elven-ornate",
+   "md5": "5910f51ac996cf49199198ccbdbe30d8",
+   "made_with": "Meshy image-to-3D meshy-t2.5 (3000), meshy-n1 paint, from a gpt-image-2 picture (indemma-knowledge 2026-12-19-bridges.md)",
+   "verdict": "accepted",
+   "when": "2026-12-19",
+   "why": "good in the off-screen stills against the picture and the rooms words; drawn by data/props/bridges.json `model`"
+  }
+ ],
  "pictures": [],
  "placeholder": "ObjectBridges \"elven\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
  "prompts": [],
- "status": "placeholder",
+ "status": "installed",
  "subject": {
   "db": "hand"
  }

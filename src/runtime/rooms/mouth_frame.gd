@@ -105,11 +105,26 @@ static func muted(tone: Color) -> Color:
 			high = middle
 	return grey.lerp(tone, low)
 
-## Draws on `icon` (PortalIcon.build_inset(), its pieces cleared) the frame model the bake picked (`frame`: {"model", "scale"}), scaled as
-## given so its measured opening fills the pocket, turned to face the room (-z), its opening's middle at x = 0, its sill on the door's
-## floor (y = 0), its front FRAME_FRONT before the inset's front so its back reaches into the rock behind; the opening's dark (dark()) a
-## share into its opening (FRAME_DARK_SHARE, FRAME_DARK_MOST at most) (no leaf: the way's leaf is WayObject's, MAPEDIT.1314). Drawn in `tone` (tone_of(): the
-## face's colour, the model's own light and dark over it). False where the model or its row is missing: the caller draws the plain frame.
+static func opening_of(frame: Dictionary) -> Dictionary:
+	if frame.get("bare") is Array:
+		var bare_size: Array = frame["bare"] as Array
+		if bare_size.size() >= 2 and float(bare_size[0]) > 0.0 and float(bare_size[1]) > 0.0:
+			return {"width": float(bare_size[0]), "height": float(bare_size[1]), "depth": 1.0, "sink": float(frame.get("sink", 0.0))}
+		return {}
+	var id: String = str(frame.get("model", ""))
+	var row: Dictionary = row_of(id)
+	var given: Array = frame.get("scale", []) as Array
+	if row.is_empty() or given.size() < 3:
+		return {}
+	var o: Dictionary = row["opening"]
+	var span: Array = o.get("x", [0.0, 0.0]) as Array
+	var width: float = (float(span[1]) - float(span[0])) * float(given[0])
+	var height: float = (float(o.get("top", 0.0)) - float(o.get("sill", 0.0))) * float(given[1])
+	var depth: float = float(o.get("depth", 1.0)) * float(given[2])
+	if width <= 0.0 or height <= 0.0:
+		return {}
+	return {"width": width, "height": height, "depth": depth, "sink": 0.0}
+
 static func build(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 	if frame.get("bare") is Array:
 		return bare(icon, frame, tone)

@@ -521,6 +521,47 @@ class ShellRooms(unittest.TestCase):
             for rec in ({"blocker": "drystone_wall", "by": "words"}, {"blocker": "thicket", "by": "land"}, {"blocker": sk.KIT}):
                 self.assertFalse(sm.under_model(e, rec, over), (e, rec))
 
+    def test_an_exterior_wall_not_covered_by_the_shell_model_stays_visible_outside(self):
+        shell = {"model": "res://tower.glb", "rooms": ["door", "hall", "loft"], "at": [0.5, 0.5], "fit": [32.0, 32.0],
+                 "facing": 180.0, "model_height": 24.0, "model_shift": [4.0, 0.0]}
+        box = sm.shell_footprint(shell, (1.0, 2.0, 1.0))
+        for got, want in zip(box, (6.0, -8.0, 18.0, 4.0)):
+            self.assertAlmostEqual(got, want, places=6)
+        over = sm.model_rooms({"shells": {"space:tower": shell}},
+                              [{"a": "door", "dir_a": "up", "b": "loft", "dir_b": "down"}])
+        self.assertEqual(over, {"door": sm.SHELL, "hall": sm.SHELL, "loft": sm.SHELL_STOREY})
+        inside, unreached = {}, set()
+        rec = {"blocker": sk.KIT}
+        uncovered = {"key": "street:north|hall:south", "a": "street", "dir_a": "north", "b": "hall", "dir_b": "south"}
+        lone_ext = {"key": "hall:south|", "a": "hall", "dir_a": "south", "edge": "street:north|hall:south"}
+        upper = {"key": "loft:north|", "a": "loft", "dir_a": "north"}
+        covered = {"key": "gate:north|door:south", "a": "gate", "dir_a": "north", "b": "door", "dir_b": "south"}
+        portal = {"key": "gate:north|door:south", "a": "gate", "dir_a": "north", "b": "door", "dir_b": "south", "portal": {"by": "front"}}
+        interior = {"key": "door:west|hall:east", "a": "door", "dir_a": "west", "b": "hall", "dir_b": "east"}
+        self.assertFalse(sm.under_model(uncovered, rec, over, inside, uncovered["key"], {("hall", "south"): False}, unreached))
+        self.assertNotIn(uncovered["key"], inside)
+        self.assertFalse(sm.under_model(lone_ext, rec, over, inside, lone_ext["key"], {("hall", "south"): False}, unreached))
+        self.assertNotIn(lone_ext["key"], inside)
+        self.assertIn(lone_ext["key"], unreached)
+        self.assertFalse(sm.under_model(upper, rec, over, inside, upper["key"], {("loft", "north"): False}, unreached))
+        self.assertIn(upper["key"], inside)
+        self.assertFalse(sm.under_model(covered, rec, over, inside, covered["key"], {("door", "south"): True}, unreached))
+        self.assertIn(covered["key"], inside)
+        inside.clear()
+        self.assertFalse(sm.under_model(portal, rec, over, inside, portal["key"], {("door", "south"): False}, unreached))
+        self.assertIn(portal["key"], inside)
+        self.assertFalse(sm.under_model(interior, rec, over, inside, interior["key"], {("door", "west"): False, ("hall", "east"): False}, unreached))
+        self.assertIn(interior["key"], inside)
+
+    def test_open_world_shell_kit_wall_stays_inside_only(self):
+        over, inside = {"door": sm.SHELL, "hall": sm.SHELL}, {}
+        uncovered = {"key": "road:north|hall:south", "a": "road", "dir_a": "north", "b": "hall", "dir_b": "south"}
+        self.assertFalse(sm.under_model(uncovered, {"blocker": sk.KIT}, over, inside, uncovered["key"], {("hall", "south"): False}, open_world=True))
+        self.assertIn(uncovered["key"], inside)
+        inside.clear()
+        self.assertFalse(sm.under_model(uncovered, {"blocker": "drystone_wall", "by": "words"}, over, inside, uncovered["key"], {("hall", "south"): False}, open_world=True))
+        self.assertNotIn(uncovered["key"], inside)
+
 
 class Shipped(unittest.TestCase):
     def test_no_piece_is_laid_for_a_room_a_model_stands_over(self):

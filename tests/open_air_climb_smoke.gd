@@ -8,6 +8,7 @@ const UP_KINDS: Array[String] = ["ladder", "rope", "rope_ladder", "trapdoor", "h
 func run() -> void:
 	way_checks()
 	rim_checks()
+	material_checks()
 	far_checks()
 	end_test(1 if failed else 0)
 
@@ -58,6 +59,72 @@ func rim_checks() -> void:
 			else:
 				check(rails > 0 and face == null, "%s up under %s keeps its landing rails" % [kind, under])
 			icon.queue_free()
+
+func material_checks() -> void:
+	WayRules.use_rules(true)
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
+	for spec: Array in [
+		["100", "101", "FIELD", "FIELD", "The walls of the well are made of white stone.", "A stone well stands here.", 0],
+		["102", "103", "CAVERN", "CAVERN", "A narrow hole in the rock is the only way on.", "A rocky ledge.", 4],
+		["104", "105", "FIELD", "FIELD", "A timber shaft leads up.", "Open grass.", 8],
+	]:
+		map.index_room({"room_id": spec[0], "server_id": "", "name": "", "attributes": {}, "map_position_enu": [spec[6], 0, 0],
+			"fields": {"terrain": [spec[2]], "description": [spec[4]]},
+			"exits": {"up": {"outgoing": [spec[1]], "door_name": "", "flags": ["EXIT"], "door_flags": [], "fields": {}, "attributes": {}}}})
+		map.index_room({"room_id": spec[1], "server_id": "", "name": "", "attributes": {}, "map_position_enu": [spec[6], 0, 1],
+			"fields": {"terrain": [spec[3]], "description": [spec[5]]},
+			"exits": {"down": {"outgoing": [spec[0]], "door_name": "", "flags": ["EXIT"], "door_flags": [], "fields": {}, "attributes": {}}}})
+	var well_way: Dictionary = RoomWays.way_of(map, overlay, "100", "up")
+	check_eq(str(well_way["material"]), "stone", "a way whose words name white stone yields stone material")
+	var cave_way: Dictionary = RoomWays.way_of(map, overlay, "102", "up")
+	check_eq(str(cave_way["material"]), "rock", "a natural cave hole in the rock keeps rock material")
+	var wood_way: Dictionary = RoomWays.way_of(map, overlay, "104", "up")
+	check_eq(str(wood_way["material"]), "wood", "a timber shaft yields wood material")
+
+	var well_anchor: Dictionary = {"way": str(well_way["kind"]), WayMouth.FINISH: WayMouth.FINISHED, WayMouth.SEED: 0,
+		WayShape.REACH: WayShape.reach("up"), WayMouth.OPEN_AIR: true}
+	var well_m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	RoomWaysBuilder.shape(well_m, str(well_way["kind"]), "up", WayShape.size_of(well_anchor), str(well_way["material"]), "stone", false, well_anchor)
+	check(well_m.steps == 0 and well_m.plain_mesh() != null, "a stone hole up under open sky draws a stone climb face, not stairs")
+	check(colour_close(first_colour(well_m.plain_mesh()), WayPalette.STONE), "a way whose words name stone draws a stone face")
+
+	var cave_anchor: Dictionary = {"way": str(cave_way["kind"]), WayMouth.FINISH: WayMouth.NATURAL, WayMouth.SEED: 0,
+		WayShape.REACH: WayShape.reach("up"), WayMouth.OPEN_AIR: true}
+	var cave_m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	RoomWaysBuilder.shape(cave_m, str(cave_way["kind"]), "up", WayShape.size_of(cave_anchor), str(cave_way["material"]), "rock", false, cave_anchor)
+	check(colour_close(first_colour(cave_m.plain_mesh()), RoomWaysBuilder.ROCK), "a natural rock cave keeps a rock face")
+
+	for spec: Array in [
+		["stone", WayPalette.STONE, PortalIcon.KERB_STONE, Palette.DETAIL_ROCK],
+		["rock", RoomWaysBuilder.ROCK, PortalIcon.KERB_ROCK, Palette.DETAIL_ROCK],
+		["wood", WayPalette.WOOD, PortalIcon.LANDING_WOOD, Palette.DETAIL_TIMBER],
+	]:
+		var icon := PortalIcon.new()
+		root.add_child(icon)
+		icon.build_shaft_rim({"way": "up", "kind": "hole", "material": spec[0], WayMouth.OPEN_AIR: true}, {"tint": Color.WHITE}, "")
+		var face: MeshInstance3D = null
+		for piece: MeshInstance3D in icon.pieces:
+			if str(piece.get_meta("label", "")) == "RockFace":
+				face = piece
+		check(face != null, "shaft rim for %s builds a climb face" % spec[0])
+		if face != null:
+			check(colour_close(first_colour(face.mesh), spec[1]), "shaft rim face for %s takes %s vertex colour" % [spec[0], spec[0]])
+			var mat := face.material_override as ShaderMaterial
+			check(mat != null and colour_close(mat.get_shader_parameter("tint") as Color, spec[2]),
+				"shaft rim for %s takes matching rim tint" % spec[0])
+			check(mat != null and int(mat.get_shader_parameter("detail_kind")) == int(spec[3]),
+				"shaft rim for %s takes matching detail grain" % spec[0])
+		icon.queue_free()
+
+func colour_close(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01
+
+func first_colour(mesh: Mesh) -> Color:
+	if mesh == null or mesh.get_surface_count() == 0:
+		return Color.TRANSPARENT
+	var colours: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	return colours[0] if not colours.is_empty() else Color.TRANSPARENT
 
 func far_checks() -> void:
 	var rooms: Dictionary = {}
