@@ -141,13 +141,10 @@ const WALK_MOST: float = 2.0
 ## place.
 const ENTRY_RADIUS: float = 7.4
 const WALK_SECONDS: float = 0.5
-## Coming in and going out are walked at WALK_PACE too, in no more than ENTRANCE_MOST: until 2026-10-03 both took
-## WALK_SECONDS whatever the way, seven units and more in half a second, which the user saw as figures appearing and
-## vanishing "like insta" (TODO FIX.26).
-const ENTRANCE_MOST: float = 3.0
-## How long a figure takes to come into sight as it steps in at the door, and to go out of it at the door on its way
-## out (EntityView.fade_to()); and, where nobody said which way, to come into sight or go out of it where it stands.
-const FADE_SECONDS: float = 0.35
+const ENTRANCE_PACE: float = 12.0
+const ENTRANCE_LEAST: float = 0.45
+const ENTRANCE_MOST: float = 0.85
+const FADE_SECONDS: float = 0.2
 const UNSEEN_FADE_SECONDS: float = 0.6
 const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
 ## How long a word about someone's arrival or departure is kept waiting for the arrival or
@@ -286,6 +283,7 @@ var _dead: Dictionary[int, bool] = {}
 ## (RoomOccupantsDeparture.lie_fallen(), FIX.187). They are no longer anyone in the room, but still nobody is to
 ## stand on them.
 var _fallen: Array[EntityView] = []
+var departing: Array[Dictionary] = []
 ## How near a corpse a place in the rows may come before it is left empty: under half the gap
 ## between neighbours in the back row, where they stand closest, so that a row merely shifting by
 ## half a place is not taken for standing on one.
@@ -1248,6 +1246,7 @@ func rebuild() -> void:
 	_unrouted.clear()
 	_entering.clear()
 	_knocked.clear()
+	RoomOccupantsDeparture.clear_departing(self)
 	for held: Dictionary in _held.values():
 		if is_instance_valid(held["view"]):
 			(held["view"] as EntityView).retire()
@@ -1301,6 +1300,7 @@ func rebuild() -> void:
 func add_occupant(id: int, mob: Dictionary, walk_in: bool = true) -> void:
 	if views.has(id) or is_self(mob) or views.size() >= SLOT_COUNT:
 		return
+	RoomOccupantsDeparture.cancel_departing(self, id, mob)
 	var view: EntityView = RoomOccupantsBodies.build_view(self, mob)
 	view.ground_under = walk_ground.bind(view)
 	views[id] = view
@@ -1606,9 +1606,8 @@ func arrive(id: int, direction: String = "") -> void:
 			if is_instance_valid(view):
 				turn_to_rest(view))
 
-## How long coming in or going out between `from` and `to` takes: at WALK_PACE, in WALK_SECONDS to ENTRANCE_MOST.
 func entrance_seconds(from: Vector3, to: Vector3) -> float:
-	return clampf(flat_distance(from, to) / (WALK_PACE * maxf(room_scale, 0.01)), WALK_SECONDS, ENTRANCE_MOST)
+	return clampf(flat_distance(from, to) / (ENTRANCE_PACE * maxf(room_scale, 0.01)), ENTRANCE_LEAST, ENTRANCE_MOST)
 
 ## The figure `id` came in without a word of where from: a line saying so may still send it the right way.
 func _note_unrouted_arrival(id: int, rider_name: String) -> void:
@@ -1630,6 +1629,13 @@ func body_came(view: EntityView) -> void:
 ## line says is dead: it dies where it stands instead of leaving (RoomOccupantsDeparture.die_leaving()). Null when
 ## there is none.
 func dying_departure(name: String) -> EntityView: return RoomOccupantsDeparture.die_leaving(self, name)
+
+func cancel_unrouted_out(view: EntityView) -> void:
+	for index: int in range(_unrouted.size() - 1, -1, -1):
+		var walker: Dictionary = _unrouted[index]
+		if walker.get("way") == "out" and walker.get("view") == view:
+			walker["routed"] = true
+			_unrouted.remove_at(index)
 
 ## Where the way out in `direction` is, in the world.
 func way_point(direction: String) -> Vector3:
