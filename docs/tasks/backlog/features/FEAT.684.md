@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/window_move_resize_smoke.gd: move, resize, least size, reopen, settings round trip"
 deep_check: "Room Details and Field Intel smokes on the shared frame"
 implementers: ["3998b205-81cc-50a1-b751-3a9f4c397f13"]
-stage: "fixing"
-branch: "feat/hud-movable-windows-1219"
-assignment: {"session": "3998b205-81cc-50a1-b751-3a9f4c397f13", "machine": "archalpha", "started": "2026-12-19T19:19:58Z"}
+stage: "gate"
+branch: "feat/hud-movable-windows-1219@398fc2b7cc"
+stage_note: "gate passed 5/5; PLEASE LAND sent"
+assignment: {"session": "3998b205-81cc-50a1-b751-3a9f4c397f13", "machine": "archalpha", "started": "2026-12-19T21:20:28Z"}
 ---
 
 # FEAT.684 — Game windows move, resize and keep their place between starts
