@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "709df79b7b0dfa261cd81f372aeadfd9"
 requested_at: "2026-12-17T21:23:03Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "All three hobbit house rooms are clean instances"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.
