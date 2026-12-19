@@ -9,6 +9,8 @@ const MAKING: int = 4
 const READY: int = 5
 const MISSING: int = 6
 const LEARN_USEC: int = 6000
+const FIRST_WAVE: int = 16
+const WAVE_MOST: int = 256
 
 var chunks: SideChunks = null
 var pieces: SidePieces = null
@@ -16,8 +18,16 @@ var posed: Dictionary[Vector4i, Dictionary] = {}
 var stage: int = IDLE
 var started_ms: int = -1
 var took_ms: int = -1
+var first_wave_ms: int = -1
+var waves: int = 0
 var _keys: Array[Vector4i] = []
 var _games: Array[Vector4i] = []
+var _left: Array[int] = []
+var _wave: Array[int] = []
+var _wave_size: int = FIRST_WAVE
+var _aim_frame: int = 0
+var _aim_near := Vector2.ZERO
+var _finished: Array[Vector4i] = []
 var _decoded: Array = []
 var _made: Array = []
 var _facts: Dictionary = {}
@@ -33,8 +43,25 @@ func filling() -> bool:
 func ready() -> bool:
 	return stage == READY
 
-func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary) -> void:
-	reset()
+func aim(frame: int, near: Vector2) -> void:
+	_aim_frame = frame
+	_aim_near = near
+
+func take_finished() -> Array[Vector4i]:
+	var out: Array[Vector4i] = _finished
+	_finished = []
+	return out
+
+func waiting_tiles() -> Array[Vector4i]:
+	var out: Array[Vector4i] = []
+	for at: int in _left:
+		out.append(_games[at])
+	for at: int in _wave:
+		out.append(_games[at])
+	return out
+
+func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary, keep_posed: bool = false) -> void:
+	reset(keep_posed)
 	pieces = table
 	chunks = SideChunks.new()
 	if file.is_empty() or not FileAccess.file_exists(file) or not chunks.read(file):
@@ -47,29 +74,46 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dic
 		var game: int = table.frames.find(chunks.frames[key.x]) if key.x < chunks.frames.size() else -1
 		if game < 0:
 			continue
+		_left.append(_keys.size())
 		_keys.append(key)
 		_games.append(Vector4i(game, key.y, key.z, key.w))
-	var order: Array = range(_keys.size())
-	order.sort_custom(func(a: int, b: int) -> bool:
+	aim(frame, near)
+	started_ms = Time.get_ticks_msec()
+	begin_wave()
+
+func begin_wave() -> void:
+	if _left.is_empty():
+		stage = READY
+		took_ms = Time.get_ticks_msec() - started_ms
+		return
+	var frame: int = _aim_frame
+	var near: Vector2 = _aim_near
+	_left.sort_custom(func(a: int, b: int) -> bool:
 		var first: Vector4i = _games[a]
 		var second: Vector4i = _games[b]
 		if (first.x == frame) != (second.x == frame):
 			return first.x == frame
 		return SideDraw.centre_of(first).distance_squared_to(near) < SideDraw.centre_of(second).distance_squared_to(near))
-	_keys.assign(order.map(func(at: int) -> Vector4i: return _keys[at]))
-	_games.assign(order.map(func(at: int) -> Vector4i: return _games[at]))
-	_decoded.resize(_keys.size())
-	_made.resize(_keys.size())
-	started_ms = Time.get_ticks_msec()
+	var size: int = mini(_wave_size, _left.size())
+	_wave = _left.slice(0, size)
+	_left = _left.slice(size)
+	_wave_size = mini(_wave_size * 2, WAVE_MOST)
+	_decoded.clear()
+	_made.clear()
+	_decoded.resize(_wave.size())
+	_made.resize(_wave.size())
 	stage = NAMING
-	_task = FanOut.start(_name_one, _keys.size(), "SideFill.name")
+	_task = FanOut.start(_name_one, _wave.size(), "SideFill.name")
 
 func step(draw: SideDraw, block: bool = false) -> bool:
 	if stage == LEARNING:
 		learn_some(draw, -1 if block else Time.get_ticks_usec() + LEARN_USEC)
 		return false
 	if stage == MAKING:
-		return make_some(-1 if block else Time.get_ticks_usec() + LEARN_USEC)
+		if not make_some(-1 if block else Time.get_ticks_usec() + LEARN_USEC):
+			return false
+		finish_wave()
+		return true
 	if not filling() or not (block or FanOut.finished(_task)):
 		return false
 	FanOut.wait(_task)
@@ -82,22 +126,29 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 		_to_learn = PackedStringArray(wanted.keys())
 		stage = LEARNING
 		return false
-	for at: int in _keys.size():
-		posed[_games[at]] = _made[at]
+	for at: int in _wave.size():
 		_to_make.append_array(draw.makes_of(_made[at]))
 	_to_make.reverse()
-	_decoded.clear()
-	_made.clear()
 	stage = MAKING
 	return false
+
+func finish_wave() -> void:
+	for at: int in _wave.size():
+		posed[_games[_wave[at]]] = _made[at]
+		_finished.append(_games[_wave[at]])
+	_wave.clear()
+	_decoded.clear()
+	_made.clear()
+	waves += 1
+	if first_wave_ms < 0:
+		first_wave_ms = Time.get_ticks_msec() - started_ms
+	begin_wave()
 
 func make_some(until: int) -> bool:
 	while not _to_make.is_empty():
 		_to_make.pop_back().call()
 		if until >= 0 and Time.get_ticks_usec() >= until:
-			return false
-	stage = READY
-	took_ms = Time.get_ticks_msec() - started_ms
+			return _to_make.is_empty()
 	return true
 
 func learn_some(draw: SideDraw, until: int) -> void:
@@ -108,29 +159,36 @@ func learn_some(draw: SideDraw, until: int) -> void:
 			return
 	_facts = draw.shared_facts()
 	stage = POSING
-	_task = FanOut.start(_pose_one, _keys.size(), "SideFill.pose")
+	_task = FanOut.start(_pose_one, _wave.size(), "SideFill.pose")
 
 func fill_now(draw: SideDraw) -> void:
 	while filling():
 		step(draw, true)
 
-func reset() -> void:
+func reset(keep_posed: bool = false) -> void:
 	if _task >= 0:
 		FanOut.wait(_task)
 	_task = -1
 	stage = IDLE
 	_to_learn.clear()
 	_to_make.clear()
-	posed.clear()
+	if not keep_posed:
+		posed.clear()
+		_finished.clear()
 	_keys.clear()
 	_games.clear()
+	_left.clear()
+	_wave.clear()
+	_wave_size = FIRST_WAVE
 	_decoded.clear()
 	_made.clear()
 	chunks = null
 	took_ms = -1
+	first_wave_ms = -1
+	waves = 0
 
 func _name_one(at: int) -> void:
-	var decoded: Dictionary = SideChunks.decode(chunks.blob(_keys[at]))
+	var decoded: Dictionary = SideChunks.decode(chunks.blob(_keys[_wave[at]]))
 	if decoded.is_empty():
 		_decoded[at] = {}
 		return
