@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "kit_folders_allowlist lowered, asset_census 0 problems, and replaced ground dressing/props/weapons confirmed in-game"}
+topic_plan: "self"
+fast_check: "tests/test_kit_folders_forbid.py"
+deep_check: "props_smoke, containers_smoke, weapons_smoke, side_draw_smoke"
 ---
 
 # FEAT.676 — Retire remaining Kenney and Quaternius models: runtime ground dressing, weapons fallbacks, dead NatureKit pruning, and replacement list
