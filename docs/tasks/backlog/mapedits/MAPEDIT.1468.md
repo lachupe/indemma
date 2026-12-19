@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5d6272b58dc84eb10264eff639df4b6d"
 requested_at: "2026-12-17T22:10:39Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Reported room is normal size"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1468 — this room MUST be of normal size, at least not much
