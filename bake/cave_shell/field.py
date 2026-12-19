@@ -460,6 +460,123 @@ def prepared_side(r, side):
     return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
 
 
+LEDGE_EPS = 0.01
+LEDGE_LAP = 1.0
+
+
+def void_seams(rects, lap=LEDGE_LAP):
+    out = []
+    for i, (ax0, ay0, ax1, ay1) in enumerate(rects):
+        for bx0, by0, bx1, by1 in rects[i + 1:]:
+            if abs(ax1 - bx0) < LEDGE_EPS or abs(ax0 - bx1) < LEDGE_EPS:
+                x = ax1 if abs(ax1 - bx0) < LEDGE_EPS else ax0
+                lo, hi = max(ay0, by0), min(ay1, by1)
+                if hi - lo > LEDGE_EPS:
+                    out.append((x - lap, lo, x + lap, hi))
+            if abs(ay1 - by0) < LEDGE_EPS or abs(ay0 - by1) < LEDGE_EPS:
+                y = ay1 if abs(ay1 - by0) < LEDGE_EPS else ay0
+                lo, hi = max(ax0, bx0), min(ax1, bx1)
+                if hi - lo > LEDGE_EPS:
+                    out.append((lo, y - lap, hi, y + lap))
+    return out
+
+
+def void_ledges(field_obj):
+    place, storey = field_obj.place, field_obj.storey
+    rects = list(dict.fromkeys(place.open_over(storey)))
+    if not rects:
+        return []
+    same = {(v.centre[0] - v.half[0], v.centre[1] - v.half[1], v.centre[0] + v.half[0], v.centre[1] + v.half[1])
+            for v in place.voids if v.storey == storey}
+    members = field_obj.members
+    stub_dirs = {(k, (int(d[0]), int(d[1]))) for k, d, _kind, _o in place.stubs}
+    active = []
+    for vr in rects:
+        if vr in same:
+            active.append(vr)
+            continue
+        vx0, vy0, vx1, vy1 = vr
+        for r in members:
+            rx0, ry0 = r.centre[0] - r.half[0], r.centre[1] - r.half[1]
+            rx1, ry1 = r.centre[0] + r.half[0], r.centre[1] + r.half[1]
+            if (abs(rx1 - vx0) < LEDGE_EPS and min(ry1, vy1) - max(ry0, vy0) > LEDGE_EPS and (r.id, (1, 0)) in stub_dirs) \
+                or (abs(rx0 - vx1) < LEDGE_EPS and min(ry1, vy1) - max(ry0, vy0) > LEDGE_EPS and (r.id, (-1, 0)) in stub_dirs) \
+                or (abs(ry1 - vy0) < LEDGE_EPS and min(rx1, vx1) - max(rx0, vx0) > LEDGE_EPS and (r.id, (0, 1)) in stub_dirs) \
+                or (abs(ry0 - vy1) < LEDGE_EPS and min(rx1, vx1) - max(rx0, vx0) > LEDGE_EPS and (r.id, (0, -1)) in stub_dirs):
+                active.append(vr)
+                break
+    linked = {}
+    for a, b, _w, _path in field_obj.links:
+        ra, rb = place.rooms[a], place.rooms[b]
+        dx = rb.centre[0] - ra.centre[0]
+        dy = rb.centre[1] - ra.centre[1]
+        if abs(dx) >= abs(dy):
+            linked.setdefault(a, set()).add("e" if dx > 0 else "w")
+            linked.setdefault(b, set()).add("w" if dx > 0 else "e")
+        else:
+            linked.setdefault(a, set()).add("n" if dy > 0 else "s")
+            linked.setdefault(b, set()).add("s" if dy > 0 else "n")
+    for r, d, _w, _o in field_obj.stubs:
+        dx, dy = int(d[0]), int(d[1])
+        if dx != 0:
+            linked.setdefault(r.id, set()).add("e" if dx > 0 else "w")
+        if dy != 0:
+            linked.setdefault(r.id, set()).add("n" if dy > 0 else "s")
+    by_side = []
+    for r in members:
+        cx, cy = r.centre
+        rx0, ry0, rx1, ry1 = cx - r.half[0], cy - r.half[1], cx + r.half[0], cy + r.half[1]
+        circle, sx, sy, sw, sh, _sc = field_obj.shape(r)
+        hw = sw if circle else sw
+        hh = sw if circle else sh
+        open_dirs = set(linked.get(r.id, ()))
+        for vx0, vy0, vx1, vy1 in active:
+            if abs(rx1 - vx0) < LEDGE_EPS and min(ry1, vy1) - max(ry0, vy0) > LEDGE_EPS:
+                open_dirs.add("e")
+            if abs(rx0 - vx1) < LEDGE_EPS and min(ry1, vy1) - max(ry0, vy0) > LEDGE_EPS:
+                open_dirs.add("w")
+            if abs(ry1 - vy0) < LEDGE_EPS and min(rx1, vx1) - max(rx0, vx0) > LEDGE_EPS:
+                open_dirs.add("n")
+            if abs(ry0 - vy1) < LEDGE_EPS and min(rx1, vx1) - max(rx0, vx0) > LEDGE_EPS:
+                open_dirs.add("s")
+        lo_x = rx0 if "w" in open_dirs else max(rx0, sx - hw)
+        hi_x = rx1 if "e" in open_dirs else min(rx1, sx + hw)
+        lo_y = ry0 if "s" in open_dirs else max(ry0, sy - hh)
+        hi_y = ry1 if "n" in open_dirs else min(ry1, sy + hh)
+        for vx0, vy0, vx1, vy1 in active:
+            if abs(rx1 - vx0) < LEDGE_EPS and min(ry1, vy1) - max(ry0, vy0) > LEDGE_EPS:
+                y0, y1 = max(lo_y, vy0), min(hi_y, vy1)
+                if y1 - y0 > LEDGE_EPS:
+                    by_side.append(("e", cx, rx1 + LEDGE_LAP, y0, y1))
+            if abs(rx0 - vx1) < LEDGE_EPS and min(ry1, vy1) - max(ry0, vy0) > LEDGE_EPS:
+                y0, y1 = max(lo_y, vy0), min(hi_y, vy1)
+                if y1 - y0 > LEDGE_EPS:
+                    by_side.append(("w", rx0 - LEDGE_LAP, cx, y0, y1))
+            if abs(ry1 - vy0) < LEDGE_EPS and min(rx1, vx1) - max(rx0, vx0) > LEDGE_EPS:
+                x0, x1 = max(lo_x, vx0), min(hi_x, vx1)
+                if x1 - x0 > LEDGE_EPS:
+                    by_side.append(("n", x0, x1, cy, ry1 + LEDGE_LAP))
+            if abs(ry0 - vy1) < LEDGE_EPS and min(rx1, vx1) - max(rx0, vx0) > LEDGE_EPS:
+                x0, x1 = max(lo_x, vx0), min(hi_x, vx1)
+                if x1 - x0 > LEDGE_EPS:
+                    by_side.append(("s", x0, x1, ry0 - LEDGE_LAP, cy))
+    merged_ns = []
+    for side in ("n", "s"):
+        for x0, x1, y0, y1 in sorted({(a, b, c, d) for s, a, b, c, d in by_side if s == side}):
+            if merged_ns and abs(merged_ns[-1][2] - y0) < LEDGE_EPS and abs(merged_ns[-1][3] - y1) < LEDGE_EPS and x0 <= merged_ns[-1][1] + LEDGE_EPS:
+                merged_ns[-1] = (merged_ns[-1][0], max(merged_ns[-1][1], x1), y0, y1)
+            else:
+                merged_ns.append((x0, x1, y0, y1))
+    merged_ew = []
+    for side in ("e", "w"):
+        for y0, y1, x0, x1 in sorted({(c, d, a, b) for s, a, b, c, d in by_side if s == side}):
+            if merged_ew and abs(merged_ew[-1][0] - x0) < LEDGE_EPS and abs(merged_ew[-1][2] - x1) < LEDGE_EPS and y0 <= merged_ew[-1][3] + LEDGE_EPS:
+                merged_ew[-1] = (x0, merged_ew[-1][1], x1, max(merged_ew[-1][3], y1))
+            else:
+                merged_ew.append((x0, y0, x1, y1))
+    return [(x0, y0, x1, y1) for x0, x1, y0, y1 in merged_ns] + merged_ew + void_seams(rects)
+
+
 class StoreyField:
     """The field of one storey of a place, ready to be read at plan points."""
 
@@ -501,6 +618,7 @@ class StoreyField:
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
+        self.void_ledges = void_ledges(self)
 
     def end(self, r, other, direction):
         return R.end_of(self.place, r.id, other, direction)
@@ -653,7 +771,9 @@ class StoreyField:
             d = smin(d, rounded_rect(px, py, cx, cy, hx, hy, SEAT_CLEAR), MELT_WIDE)
         for box in self.collars:
             d = smin(d, collar_field(px, py, box), MELT_WIDE)
-        for x0, y0, x1, y1 in self.place.open_over(self.storey):     # a shaft under a void: hollow, its rock only past it (mesh.open_voids())
+        for x0, y0, x1, y1 in self.place.open_over(self.storey):
+            d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
+        for x0, y0, x1, y1 in self.void_ledges:
             d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         far = self.vast(px, py, fade)
         if far is not None:
