@@ -17,10 +17,9 @@ func shape_of(mesh: Mesh) -> String:
 		words.append("%d/%s" % [(arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), said])
 	return " ".join(words)
 
-## How many of the preload's meshes are in their caches: barrier pieces, hedge crowns, masses and stems.
 func cached_count() -> int:
 	var count: int = 0
-	for piece: String in NatureMeshes.barrier_pieces():
+	for piece: String in NatureMeshes.all_pieces():
 		var path: String = NatureKit.path_of(piece)
 		if not path.is_empty() and ResourceLoader.exists(path) and NatureMeshes.cached(piece):
 			count += 1
@@ -31,6 +30,13 @@ func cached_count() -> int:
 	for kind: String in GrowthStems.KINDS:
 		for variant: int in range(GrowthStems.VARIANTS):
 			count += int(MaterialLibrary.shapes().has_built(GrowthStems.key_of(kind, variant)))
+	for piece: String in TownKit.PIECES:
+		var path: String = TownKit.path_of(piece)
+		if not path.is_empty() and ResourceLoader.exists(path) and TownKit.cached(piece):
+			count += 1
+	for entry: Array in CaveKit.preload_entries():
+		if ModelMeshes.has(str(entry[0])):
+			count += 1
 	return count
 
 func run() -> void:
@@ -95,7 +101,17 @@ func run() -> void:
 			var kind: Dictionary = {"m": ShaderWarmup.PALETTE, "f": array.surface_get_format(surface) & ShaderWarmup.FORMAT_BITS,
 				"p": array.surface_get_primitive_type(surface), "i": false}
 			check(shipped.has(ShaderWarmup.kind_id(kind)), "%s surface %d: kind %s shipped for the warm-up" % [mesh.resource_name, surface, kind])
-	# Polled again: nothing more.
+	for piece: String in TownKit.PIECES:
+		var path: String = TownKit.path_of(piece)
+		if not path.is_empty() and ResourceLoader.exists(path):
+			check(TownKit.cached(piece), "town %s: made ahead" % piece)
+	for entry: Array in CaveKit.preload_entries():
+		var key: String = str(entry[0])
+		check(ModelMeshes.has(key), "cave %s: made ahead" % key)
+	var before_claim: int = GpuReadback.count()["meshes"]
+	var wall: Mesh = CaveKit.mesh("wall")
+	check(wall != null, "cave wall mesh returned from preload")
+	check_eq(GpuReadback.count()["meshes"], before_claim, "claiming preloaded cave wall triggers no readback")
 	ahead.poll()
 	check_eq(int(ahead.counters()["made"]), int(counts["made"]), "the preload runs once")
 	if not failed:

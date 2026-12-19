@@ -57,6 +57,8 @@ static func loaded(key: String, path: String) -> Mesh:
 		return null
 	var owner: String = key.get_slice("/", 0)
 	var first: String = owner_of(ModelMeshes.found(FILE_KEY + path)) if ModelMeshes.has(FILE_KEY + path) else owner
+	if first.is_empty():
+		first = owner
 	var open: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
 	var made: String = (OPEN_KEY if open else FILE_KEY) + ("" if first == owner else owner + "|") + path
 	var found: Mesh = ModelMeshes.of(made, _file_mesh.bind(path, open or first != owner))
@@ -71,14 +73,54 @@ static func _file_mesh(path: String, copied: bool) -> Mesh:
 		return null
 	return GpuReadback.copy(found) if copied else found
 
-static func _first_mesh(path: String, named: String) -> Mesh:
-	var node: Node3D = KitLoad.scene(path).instantiate()
+static func from_scene(scene: PackedScene, named: String = "*") -> Mesh:
+	if scene == null:
+		return null
+	var node: Node3D = scene.instantiate()
 	var found: Mesh = null
 	for child: Node in node.find_children(named, "MeshInstance3D", true, false):
 		found = (child as MeshInstance3D).mesh
 		break
 	node.free()
 	return found
+
+static func _first_mesh(path: String, named: String) -> Mesh:
+	return from_scene(KitLoad.scene(path), named)
+
+static func preload_entries() -> Array[Array]:
+	var entries: Array[Array] = []
+	var seen: Dictionary[String, bool] = {}
+	for family: String in WallKits.packs():
+		for piece: String in PIECES:
+			var path: String = path_of(piece, family)
+			var key: String = FILE_KEY + path
+			if not path.is_empty() and not seen.has(key) and ResourceLoader.exists(path):
+				seen[key] = true
+				entries.append([key, path, "*"])
+	for kit: String in WallKits.kits():
+		var files: Dictionary = TypedRead.dict_of(WallKits.row(kit).get("files", {}))
+		for piece: String in files:
+			var path: String = WallKits.path_of(kit, piece)
+			var key: String = FILE_KEY + path
+			if not path.is_empty() and not seen.has(key) and ResourceLoader.exists(path):
+				seen[key] = true
+				entries.append([key, path, "*"])
+	for piece: String in WAY_PIECES:
+		var path: String = WAY_ROOT % str(WAY_PIECES[piece])
+		var key: String = FILE_KEY + path
+		if not seen.has(key) and ResourceLoader.exists(path):
+			seen[key] = true
+			entries.append([key, path, "*"])
+	if ResourceLoader.exists(LEAF_FILE) and not seen.has(LEAF_KEY):
+		seen[LEAF_KEY] = true
+		entries.append([LEAF_KEY, LEAF_FILE, "door"])
+	return entries
+
+static func adopt(meshes: Dictionary) -> int:
+	var taken: int = 0
+	for key: String in meshes:
+		taken += 1 if ModelMeshes.adopt(key, meshes[key]) else 0
+	return taken
 
 static func piece_of(found: Mesh) -> String:
 	if found == null:
