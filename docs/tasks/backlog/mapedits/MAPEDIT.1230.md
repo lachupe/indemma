@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1230"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "846b6a6412a57e477e8cdc15ce8f33d7"
 requested_at: "2026-11-25T23:49:32Z"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1230 — the house here is not proper thing, this are ruins. add some rubble and ruined walls or something li

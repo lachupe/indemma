@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1111"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "98d6e7064f291f0676fbcf1f36325341"
 requested_at: "2026-11-20T00:12:12Z"
 covered_by: "FIX.797"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1111 — i bet all of this is a ruined numenor style. Is it?

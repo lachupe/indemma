@@ -1,11 +1,14 @@
 ---
 id: "MAPEDIT.837"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.837 — 16947 west: the mill, use the mill model on the border of its two entrance rooms

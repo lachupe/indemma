@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1244"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "15615ef2c8f13a56de7bacc267fae317"
 requested_at: "2026-11-26T22:01:38Z"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1244 — the door of the southern model stands like 1m in front of the house

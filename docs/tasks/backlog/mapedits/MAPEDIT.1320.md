@@ -1,12 +1,15 @@
 ---
 id: "MAPEDIT.1320"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1320 — 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not a timbered house

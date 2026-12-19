@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.761"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "bd8138e5a24f282115e1176d2b3201ac"
 requested_at: "2026-11-14T18:20:33Z"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.761 — Where is out L generated model for the causeway???

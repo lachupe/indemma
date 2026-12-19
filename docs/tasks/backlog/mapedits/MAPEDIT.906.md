@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.906"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e55f98bc2dc1fff0c8a8e083e435e488"
 requested_at: "2026-11-17T13:37:52Z"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.906 — a better, much better icon of the city is needed!

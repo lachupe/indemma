@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1012"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a5abb686aa6d65b82df3508a30719424"
 requested_at: "2026-11-18T23:30:14Z"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1012 — east is a FORTRESS, not a village

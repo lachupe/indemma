@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1272"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "fded876464b04eeac4e76b116ac2e35e"
 requested_at: "2026-11-28T00:44:00Z"
 covered_by: "FIX.797"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1272 — now that there is a model to the north, the exit 1n. This room and room E N suggest the the building

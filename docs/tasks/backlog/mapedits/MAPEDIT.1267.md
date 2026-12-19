@@ -1,14 +1,16 @@
 ---
 id: "MAPEDIT.1267"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e03133b3958351c8ec5d4d4d5da15961"
 requested_at: "2026-11-28T00:35:17Z"
-landed: "35eb9591c21d 2026-12-15"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1267 — this is not a chrone, this is a chair!

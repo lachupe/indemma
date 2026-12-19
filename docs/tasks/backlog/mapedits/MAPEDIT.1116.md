@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1116"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "4fdaec51358ddae6fba0a26d9bf13410"
 requested_at: "2026-11-20T00:19:14Z"
 covered_by: "FIX.797"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1116 — its a village not a cottage, replace the icon

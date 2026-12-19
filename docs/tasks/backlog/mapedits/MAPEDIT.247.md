@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.247"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "184e571237f0e9223ef31134765a60e7"
 requested_at: "2026-10-31T22:56:06Z"
+landed: "0b5f16233bb8 2026-12-19"
+stage: "shots"
+stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.247 — this house to the west, i mean the instance entrance, may also take much more space. there is at lea
