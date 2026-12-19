@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "89db950a049a56b627303b2e9e65ea96"
 requested_at: "2026-12-19T23:32:34Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Compare matched indoor and outdoor views at two distances and after re-entry. Verify the whole room separately from motion."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Identify the shown material and compare UV density, filtering and mip levels with an adjacent wall."
+deep_check: "Compare matched indoor and outdoor views at two distances and after re-entry. Verify the whole room separately from motion."
 ---
 
 # MAPEDIT.1479 — Why are the walls so pixelated?
