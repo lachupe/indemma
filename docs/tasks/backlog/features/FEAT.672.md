@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "every figure of a full room stands inside the measured roadway on narrow model decks; walk records match their models"}
+topic_plan: "self"
+fast_check: "tests/test_bridge_walk.py"
+deep_check: "bridge_deck_crowd_smoke"
 ---
 
 # FEAT.672 — Narrow bridge models: the walkable area read from the model's own roadway (width between parapets, arch), people in files on it
