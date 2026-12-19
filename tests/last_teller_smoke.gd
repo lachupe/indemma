@@ -203,7 +203,7 @@ func reaction_checks() -> void:
 	engine.run_typed("#reaction comm.tell sound=off")
 	link.channel_text.emit({"channel": "tell", "talker": "Kili", "text": "quiet"})
 	link.package_received.emit("MMapper.Log.Line", ranked(103, "comm.tell", "Kili tells you 'quiet'"))
-	check(shots.sounding() == 0 and engine.vars.get("tell") == "Kili", "sound off silences both paths and preserves replies")
+	check(shots.sounding() == 0 and engine.value_of("tell", {}) == "Kili", "sound off silences both paths and preserves replies")
 	engine.run_typed("#reaction comm.tell off")
 	link.channel_text.emit({"channel": "tells", "talker": "Kili", "text": "back"})
 	link.channel_text.emit({"channel": "tells", "talker": "Gandalf", "text": "back"})

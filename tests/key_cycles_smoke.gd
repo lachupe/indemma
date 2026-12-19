@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 #     candidate marked; letting the modifier go commits it, and the option left becomes the toggle's partner;
 #   - Escape while the strip shows cancels; a cut-off (the keyboard taken) chooses nothing;
 #   - a choice is applied by the list's owner's command, never by the cycle; a list no setting owns is refused;
-#   - the shipped lists (view, mood, cast, alert) are laid and the HUD's settings own them; Ctrl+L is `#cycle view`;
+#   - the shipped lists (view, mood, cast, alert) are laid and the HUD's settings own them; Ctrl+L is `#cycle view`, Ctrl+M `#cycle mood`;
 #   - the keys window warns on a key a combo turns to on-release, on its row and at the top of the Combos.
 #
 #   ./run.sh --headless --script tests/key_cycles_smoke.gd
@@ -114,7 +114,9 @@ func strip_and_owners() -> void:
 		check(cycles.lists.has(list_name) and cycles.lists[list_name].size() >= 2, "the shipped list %s is laid" % list_name)
 	for list_name: String in ["mood", "cast", "alert"]:
 		check(cycles.owned(list_name), "the HUD's setting owns %s" % list_name)
+	for list_name: String in ["cast", "alert"]:
 		check(hud.bindings.hints("#cycle " + list_name).is_empty(), "%s ships with no key" % list_name)
+	check(hud.bindings.hints("#cycle mood") == PackedStringArray(["Ctrl+M"]), "Ctrl+M is #cycle mood: %s" % [hud.bindings.hints("#cycle mood")])
 	check(hud.bindings.hints("#cycle view") == PackedStringArray(["Ctrl+L"]), "Ctrl+L is #cycle view: %s" % [hud.bindings.hints("#cycle view")])
 	# The mood, unknown yet: steps from the first; the owner applies it through #change (MUME's own command).
 	check(cycles.press("mood", [KEY_CTRL], KEY_M).is_empty(), "the mood cycles")
