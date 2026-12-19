@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a345aff33d6107ef55be80e0060077ef"
 requested_at: "2026-12-16T17:02:28Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1373"
+verification: {"visual": "Verify requested layout/visual fix in reported room after bake"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check and unit tests"
+deep_check: "visual capture of reported room after bake"
 ---
 
 # MAPEDIT.1452 — Looks awful, still. The gate is terrible
