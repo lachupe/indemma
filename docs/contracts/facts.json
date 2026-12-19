@@ -2592,6 +2592,10 @@
     },
     {
      "pattern": "\\bcourse_piece\\b|\\bcourse_top\\(",
+     "sample": [
+      "var laid: Dictionary = view.course_piece.call(mesh_name, wide)",
+      "var top: float = course_top()"
+     ],
      "paths": [
       "src/**/*.gd",
       "tests/*.gd"
