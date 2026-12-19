@@ -46,16 +46,27 @@ Named checks: a new test: instance_walls_on_arrival_smoke.gd (to be written by t
 
 ## Decisions and evidence
 
-None yet.
+- 2026-12-19 cause (probe on the stored bake, room 102596, frame space:utgbald-s-home): the instance's walls are SideDraw tiles
+  from side_chunks.bin, not the room views (their wall shells hold no geometry). SideFill made all 6,477 tiles of the map
+  before SideDraw drew any (follow_ring() waited for READY); the instance's 4 tiles were posed and waited 2 s on the test
+  machine for the rest of the map (the user's 15 s on the laptop). Walls came late, never on a fill restart until it ended.
+- Fix at the owner (src/runtime/world/side_fill.gd, side_draw.gd): the fill runs in waves (16 tiles nearest the body in its
+  frame, then twice as many up to 256, each chosen from where the body is then), each wave drawable when made; a dial
+  change refills over the tiles shown. The tiles under the body's room upload at once, as the body's room is built at once.
+  Probe after the waves: walls 0.6 s after arrival, paced by the stream slice behind the room build; the under-body upload
+  removes that wait.
+- ADR 0234 not touched: who owns a stretch is unchanged; only when the owner's pieces are drawn.
 
 ## Handoff / resume
 
-Updated: 2026-12-16 CET
-Commit: none
-Implemented: nothing; filed at intake.
-Validation: none
-Next action: find the cause (read the code path first, then one headless probe).
-Blockers / unverified: none
+Updated: 2026-12-19 CET
+Commit: fix/1190-instance-walls-1219 @ 1a9b0772fa (split off claude/fix-1190-1097-walls-ways-191e22)
+Implemented: SideFill in waves aimed at the body's frame; SideDraw draws any filled tile and the tiles under the body at once;
+tests/instance_walls_on_arrival_smoke.gd (fast); docs/current/performance.md paragraph.
+Validation: instance_walls_on_arrival_smoke ok (9 checks), side_dial_smoke, side_kinds_smoke, variance_smoke, side_draw_smoke ok
+on the test machine; quick_gate on the final SHA: see PLEASE LAND.
+Next action: land; then look at 102596 from the south on arrival (capture).
+Blockers / unverified: no capture taken; the under-body upload's frame cost on the laptop not measured (one to four tiles).
 
 ## Capture
 
