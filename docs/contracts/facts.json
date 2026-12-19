@@ -7743,6 +7743,22 @@
    "state": "settled"
   },
   {
+   "id": "frame.far_plane",
+   "sees": "what lies past an instance frame's land, out to the horizon: the far plane at the far level, carrying on each stretch of border points what that stretch is: a sea body's sheet and bed where the border points are that sea's, the plain darker ground where they are land; each corner as its corner point; never one answer for a whole side (MAPEDIT.1465: one sea point on the Grey Havens' east border turned the whole east to sea, under Tharbad and Isengard)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/frame_land.gd:add_far",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_land_made_up_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_land_made_up_smoke.gd check_far_runs (a sea band on four rows of the east border goes to the horizon only along them, keeping land stretches and land corners land)",
+   "ticket": "FIX.1288",
+   "state": "settled"
+  },
+  {
    "id": "frame.shell_rock",
    "sees": "which rock round a frame the cave shell draws is the shell's own (its mesh stands there) and which the runtime surround draws: one plane a storey the frame has rooms on, by that storey's rooms alone: a point is the shell's where it is nearer a shell room of the storey than any other room of the storey, less the outside cell of a way out on that storey; a room on another storey never owns nor cuts it, and a storey with no shell room owns none; the same per-storey rock (frame_land.storey_rock()) is the land's SHELL kind where the land comes from a room of that storey (FIX.974: Moria's rock past a cave owned or cut by a room a storey over or under, a hole or a doubled wall)",
    "stage": "3 bake Python",
