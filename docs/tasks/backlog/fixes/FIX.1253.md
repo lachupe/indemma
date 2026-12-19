@@ -10,6 +10,9 @@ verification: {"test": "loading_panel_let_in_hidden_smoke fails with the pre-042
 topic_plan: "self"
 fast_check: "loading_panel_let_in_hidden_smoke"
 deep_check: "none: only the panel's refresh shows the button, and the smoke drives it in every warm-up state"
+stage: "package"
+branch: "claude/fix-1258-1253-tools-d83c68@a29da9856d373d4a3db95d2089ff308e3ae7a00b"
+stage_note: "quick_gate PASS 337 s, handover_check ok, review PASS WITH NITS (nits done); no bake; PLEASE LAND 5bf9f9533a45"
 ---
 
 # FIX.1253 — A test keeps the hidden LET ME IN button hidden (ADR 0429)

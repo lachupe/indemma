@@ -10,6 +10,9 @@ verification: {"test": "tests/test_records.py: a report on a code tip finds its 
 topic_plan: "self"
 fast_check: "tests/test_records.py"
 deep_check: "none: the records tests already run real scratch repositories and the lock"
+stage: "package"
+branch: "claude/fix-1258-1253-tools-d83c68@a29da9856d373d4a3db95d2089ff308e3ae7a00b"
+stage_note: "quick_gate PASS 337 s, handover_check ok, review PASS WITH NITS (nits done); no bake; PLEASE LAND 5bf9f9533a45"
 ---
 
 # FIX.1258 — status.py report and leftover record-sync folders after the records branch cutover (FEAT.648)
