@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "Focused room/prop/shadow geometry rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Wave 3 parallel stabilization batch (2026-12-19)"
+stage: "gate"
+branch: "fix/1275-barazinbar-ground-mesh-1219@0995c4b496f7806aa7b4c3ad749ad43bb42e4c33"
+stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T01:20:20Z"}
 ---
 
 # FIX.1275 — Dark circular translucent mesh artifact on the ground in Barazinbar (72)
