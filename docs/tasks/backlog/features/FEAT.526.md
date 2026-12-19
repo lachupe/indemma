@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "feat-526-491 worker (Laptop stabilization)"
 ---
 
 # FEAT.526 — The information output window
@@ -47,9 +47,14 @@ Dependencies: FEAT.522 for any command output that needs MMapper to mark it; FEA
 
 ## Handoff / resume
 
-Updated: 2026-12-05 CET
-Commit: none yet (record only)
-Implemented: nothing; ticket written from the study.
-Validation: none yet
-Next action: pick up when its dependencies allow.
-Blockers / unverified: none
+Updated: 2026-12-19 CET
+Commit: branch feat/526-491-info-window-1219
+Implemented: the existing track, locate & scout window (Wave 4's Field Intel) is the information window (ADR 0433):
+commands from data/ui/info_commands.json (InfoCommands); the reply's unclaimed Log lines routed `info` and not drawn in
+the Log while the window is shown; a background window in the Log's layer, under every pop-up, outside Escape's stack;
+placed between the Log and the stat corner at 3/4 of the Log's size; hidden while the Transcript covers the screen.
+FEAT.525's panel is not built and not used.
+Validation: info_window_smoke, wave4_dialogs_smoke, wave4_text_core_smoke on the test machine; no live MUME run
+Next action: land; the user's look in play
+Blockers / unverified: watching from a watch tower has no row (no capture); not tried against live MUME; whether
+MMapper tags every reply line `text` alone (track lines are, by the log rules; locate's map and who are not checked)
