@@ -372,6 +372,15 @@ if [[ -n "$branch_base" ]]; then
   elif (( unknown_rc != 0 )); then
     note "RED: the records branch could not be read, the Fixes: trailers are not checked; the code lands, its stages may need the call stage_landed names" >&2
   fi
+  if (( unknown_rc != 2 )); then
+    untrailed="$(python3 tools/land_stages.py untrailed "--base=$branch_base" "--branch=$branch" "--remote=$remote")" && untrailed_rc=0 || untrailed_rc=$?
+    if (( untrailed_rc == 3 )); then
+      note "$untrailed; nothing landed" >&2
+      exit 5
+    elif (( untrailed_rc != 0 )); then
+      note "RED: tools/land_stages.py untrailed failed (exit $untrailed_rc), the branch's records are not checked for a Fixes: or Root: trailer" >&2
+    fi
+  fi
   mm_check_records "$branch_base"
 fi
 release() {

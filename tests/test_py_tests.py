@@ -2,6 +2,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,13 +10,16 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import status_store  # noqa: E402
 
 
 class PythonTestTimeout(unittest.TestCase):
     def setUp(self):
         scratch = self.enterContext(tempfile.TemporaryDirectory())
         self.repo = Path(scratch)
-        for name in ("tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh"):
+        for name in ("tools/py_tests.sh", "tools/python_test_timeout.py", "tools/machine.sh", "tools/lib/machine.sh",
+                     "tools/status_store.py", "tools/status_harnesses.py"):
             path = self.repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, path)
@@ -36,11 +40,7 @@ class PythonTestTimeout(unittest.TestCase):
                               capture_output=True, text=True, timeout=15)
 
     def test_board_and_actor_are_local_to_each_fixture(self):
-        inherited = dict.fromkeys((
-            "INDEMMA_STATUS_REPO", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME", "INDEMMA_COORDINATOR_RUN",
-            "INDEMMA_HARNESS", "INDEMMA_MACHINE", "INDEMMA_SESSIONS_DIR", "CODEX_THREAD_ID", "CODEX_SESSION_ID",
-            "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID",
-        ), "parent")
+        inherited = dict.fromkeys(status_store.BOARD_ENV, "parent")
         with patch.dict(os.environ, inherited):
             done = self.run_module(f"""import os
 import unittest

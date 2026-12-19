@@ -31,7 +31,8 @@ class Scratch(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="prechecks-test-"))
         self.repo = self.tmp / "repo"
-        for name in ("tools/py_tests.sh", "tools/preflight.sh", "tools/machine.sh", "tools/lib/machine.sh"):
+        for name in ("tools/py_tests.sh", "tools/preflight.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/status_store.py",
+                     "tools/status_harnesses.py"):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / name, self.repo / name)
         (self.repo / "tests").mkdir()

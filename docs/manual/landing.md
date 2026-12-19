@@ -212,6 +212,11 @@ python3 tools/task_index.py check                              # "Records checke
 - `new` reserves its number through origin (`refs/tickets/<ID>`, one push, refused if taken). Offline it refuses.
 - A branch for main carries no records (`tools/handover_check.sh` refuses one); its commits name the ticket they close
   with a `Fixes: ID` trailer, and land.sh refuses a trailer naming a ticket no record holds.
+- A branch handed over for a ticket must name it in a `Fixes:` or `Root:` trailer (FIX.1189). A record claims the branch
+  when its stage is gate, package or baking and its `branch:` is the branch, its `@sha` is one of the branch's commits, or
+  origin's copy of that name is merged. `tools/handover_check.sh` fails such a branch without the trailer, land.sh refuses
+  it (exit 5, before the merge; `--sha` and text-only landings too) and land_package.sh drops it before merging it. Fix it
+  with the trailer, or move the record back to `fixing` when the branch does not finish the ticket.
 - A task's remaining scope and status say what is left; set `needs-verification` for done-but-unseen, not `done`.
 
 ## Screenshot check
