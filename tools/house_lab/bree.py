@@ -57,10 +57,10 @@ def _prancing_pony() -> plan.Fixture:
         "The Prancing Pony Inn (117079-117612): 3-storey pale-blue timber inn under golden thatch",
         rooms, shared, openings, (48, 32), roof="x",
         chimney=(q(24), q(8)),
-        look=Look(covering="thatch"),
+        look=Look(pitch=54.0, covering="thatch"),
         ridge="along",
         dormers=2,
-        face=Face(pattern="braces", infill="plank", paint="pale_blue", windows="shuttered"),
+        face=Face(pattern="fachwerk", infill="plank", paint="pale_blue", windows="shuttered"),
     )
 
 
@@ -440,7 +440,8 @@ def _east_gate_tower() -> plan.Fixture:
     )
 
 
-def _narrow_side_house(key: str, width: str, storeys: int, exit_side: str, covering: str, face: Face) -> plan.Fixture:
+def _narrow_side_house(key: str, width: str, storeys: int, exit_side: str, covering: str, face: Face,
+                       pitch: float = 0.0, roof_ends: str = "") -> plan.Fixture:
     w = q(width)
     rooms = tuple(room(f"{key}-{i}", 0, 0, 16, w, i, decorative=i > 0) for i in range(storeys))
     door_w = P.PARTS[P.KITS[P.NARROW_FAMILY].apertures["door"][0]].length
@@ -452,10 +453,35 @@ def _narrow_side_house(key: str, width: str, storeys: int, exit_side: str, cover
     return _fix(
         key, f"narrow Bree trade house ({width} m front) facing {exit_side}",
         rooms, (), tuple(openings), (16, w), roof="x",
-        look=Look(covering=covering),
+        look=Look(pitch=pitch, covering=covering),
+        roof_ends=roof_ends,
         family=P.NARROW_FAMILY,
         face=face,
     )
+
+
+_BREE_ROW_FACES = (
+    Face("fachwerk", "plaster", "warm_cream", windows="bay"),
+    Face("blocks", "plank", "weathered", windows="multipane"),
+    Face("braces", "plaster", "ochre", windows="shuttered"),
+    Face("fachwerk", "plank", "pale_blue", windows="multipane"),
+    Face("blocks", "plaster", "sage", windows="shuttered"),
+    Face("posts", "clay", "terracotta", windows="bay"),
+)
+_BREE_ROW_PITCHES = (46.0, 58.0, 50.0, 60.0, 44.0, 54.0)
+
+
+def _dress_bree_row(houses: list[town.House], offset: int) -> list[town.House]:
+    out = []
+    for idx, h in enumerate(houses):
+        slot = (idx + offset) % len(_BREE_ROW_FACES)
+        pitch = _BREE_ROW_PITCHES[slot]
+        cov = h.fixture.look.covering or "thatch"
+        lo, hi = P.pitch_range(h.fixture.roof_form, cov) or (44.0, 58.0)
+        clamped = max(lo, min(hi, pitch))
+        fix = replace(h.fixture, look=replace(h.fixture.look, pitch=clamped), face=_BREE_ROW_FACES[slot])
+        out.append(replace(h, fixture=fix))
+    return out
 
 
 def _lay_z(houses: list[town.House], x_at: Fraction, z_start: Fraction, face: str) -> list[town.House]:
@@ -484,7 +510,7 @@ def build_bree() -> town.Town:
     west_north, west_front = town._lay("old-east-north", [
         town._house("harrys-manor", _harrys_manor(), "old-east-road", "playable", "plinth", "tall"),
         town._house("small-green-house", _small_green_house(), "old-east-road", "playable", "plinth", "small"),
-    ] + west_plots, old_east, 4)
+    ] + _dress_bree_row(west_plots, 0), old_east, 4)
 
     pony_north, pony_front = town._lay("pony-north", [
         town._house("prancing-pony", _prancing_pony(), "pony-square", "playable", "third", "big",
@@ -505,11 +531,11 @@ def build_bree() -> town.Town:
     trade_west = _lay_z([
         town._house("brightly-lit-bakery", _bakery(), "trade-road", "playable", "plinth", "big", variation=Variation(5, 0.0)),
         town._house("trade-w0", _narrow_side_house("trade-w0", "5.5", 2, "east", "thatch",
-                    Face("braces", "plank", "pale_blue", windows="shuttered")), "trade-road", "playable", "plinth", "small"),
+                    Face("fachwerk", "plank", "pale_blue", windows="shuttered"), pitch=50.0), "trade-road", "playable", "third", "small"),
         town._house("trade-w1", _narrow_side_house("trade-w1", "5.0", 3, "east", "shingle",
-                    Face("posts", "plaster", "warm_cream", windows="multipane")), "trade-road", "playable", "storey", "small"),
+                    Face("blocks", "plaster", "warm_cream", windows="bay"), pitch=60.0), "trade-road", "playable", "storey", "small"),
         town._house("trade-w2", _narrow_side_house("trade-w2", "5.5", 2, "east", "thatch",
-                    Face("braces", "clay", "ochre", windows="shuttered")), "trade-road", "playable", "none", "small"),
+                    Face("fachwerk", "clay", "ochre", windows="multipane"), pitch=52.0, roof_ends="half"), "trade-road", "playable", "half", "small"),
         town._house("fletcher-workshop", _fletcher(), "trade-road", "playable", "plinth", "big", variation=Variation(6, 0.0)),
         town._house("bree-forge", _forge(), "trade-road", "playable", "none", "big", variation=Variation(7, 0.0)),
     ], q(116), q(16), face="east")
@@ -517,25 +543,25 @@ def build_bree() -> town.Town:
     trade_east = _lay_z([
         town._house("bree-bazaar", _bazaar(), "trade-road", "playable", "third", "small"),
         town._house("trade-e0", _narrow_side_house("trade-e0", "5.0", 2, "west", "thatch",
-                    Face("posts", "plank", "yellow", windows="shuttered")), "trade-road", "playable", "plinth", "small"),
+                    Face("blocks", "plank", "yellow", windows="shuttered"), pitch=58.0), "trade-road", "playable", "third", "small"),
         town._house("trade-e1", _narrow_side_house("trade-e1", "6.0", 2, "west", "shingle",
-                    Face("braces", "plaster", "sage", windows="multipane")), "trade-road", "playable", "storey", "small"),
+                    Face("fachwerk", "plaster", "sage", windows="bay"), pitch=42.0), "trade-road", "playable", "storey", "small"),
         town._house("trade-e2", _narrow_side_house("trade-e2", "5.0", 3, "west", "thatch",
-                    Face("posts", "plank", "green", windows="shuttered")), "trade-road", "playable", "none", "small"),
+                    Face("blocks", "plank", "green", windows="multipane"), pitch=56.0), "trade-road", "playable", "half", "small"),
         town._house("rope-carver", _rope_carver(), "trade-road", "playable", "plinth", "small"),
         town._house("armour-shop", _armour_shop(), "trade-road", "playable", "plinth", "big"),
     ], q(122), q(16), face="west")
 
     east_plots_a, east_split_a = town.split_frontage("cramped-a", east_rd, exit="south", seed=2)
     east_plots_b, east_split_b = town.split_frontage("cramped-b", east_rd, exit="south", seed=3)
-    east_north, east_front = town._lay("east-road-north", east_plots_a + east_plots_b, east_rd, 144)
+    east_north, east_front = town._lay("east-road-north", _dress_bree_row(east_plots_a, 2) + _dress_bree_row(east_plots_b, 4), east_rd, 144)
 
     east_south, east_s_front = town._lay("east-road-south", [
         town._house("bill-ferny", _bill_ferny(), "east-road", "playable", "none", "small", variation=Variation(8, 0.0)),
     ], east_rd, 144, face="south")
 
     alley_plots, alley_split = town.split_frontage("alley-row", alley, exit="south", seed=4)
-    alley_north, alley_front = town._lay("alley-north", alley_plots, alley, 66)
+    alley_north, alley_front = town._lay("alley-north", _dress_bree_row(alley_plots, 1), alley, 66)
 
     mason_west = _lay_z([
         town._house("shaded-stone", _shaded_stone(), "mason-road", "playable", "none", "small", variation=Variation(9, 0.0)),
@@ -549,16 +575,17 @@ def build_bree() -> town.Town:
 
     hill_west = _lay_z([
         town._house("bree-barracks", _barracks(), "hill-road", "playable", "none", "big", variation=Variation(13, 0.0)),
-        town._house("mayors-house", _mayors_house(), "hill-road", "playable", "plinth", "big", variation=Variation(14, 0.0)),
+        town._house("mayors-house", replace(_mayors_house(), look=Look(pitch=56.0, covering="shingle"),
+                    face=Face("blocks", "plaster", "warm_cream", windows="multipane")), "hill-road", "playable", "half", "big", variation=Variation(14, 0.0)),
     ], q(64), q(-52), face="east")
 
     westhill_north, wh_front = town._lay("westhill-north", [
-        town._house("westhill-rich", _westhill_house("westhill-rich", "Rich Westhill House (117678): tall multi-paned windows",
-                    2, "plaster", "cream", "braces", "multipane"), "westhill-way", "playable", "third", "tall"),
+        town._house("westhill-rich", replace(_westhill_house("westhill-rich", "Rich Westhill House (117678): tall multi-paned windows",
+                    2, "plaster", "cream", "fachwerk", "bay"), look=Look(pitch=58.0, covering="shingle")), "westhill-way", "playable", "half", "tall"),
         town._house("westhill-red-brick", replace(_westhill_house("westhill-red-brick", "North Ridge Red Brick House (117721)",
-                    2, "red_brick", "", "plain", "shuttered"), old=True), "westhill-way", "playable", "none", "small"),
+                    2, "red_brick", "", "plain", "shuttered"), old=True, look=Look(pitch=50.0, covering="thatch")), "westhill-way", "playable", "third", "small"),
         town._house("westhill-mud-brick", replace(_westhill_house("westhill-mud-brick", "Westhill Tall Mud-Brick House (117726)",
-                    2, "mud_brick", "", "plain", "shuttered"), old=True), "westhill-way", "playable", "none", "tall"),
+                    2, "mud_brick", "", "plain", "shuttered"), old=True, look=Look(pitch=54.0, covering="thatch")), "westhill-way", "playable", "third", "tall"),
     ], westhill, 48)
 
     mill_west = _lay_z([

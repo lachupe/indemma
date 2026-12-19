@@ -97,6 +97,17 @@ class BreeFace(unittest.TestCase):
         self.assertEqual(pdoc["diagnostics"], [])
         self.assertTrue(any(p["part"] == "thatch_eave" for p in pdoc["placements"]))
 
+    def test_fachwerk_blocks_bay_and_stoop(self) -> None:
+        base = bree._westhill_house("fw-test", "test", 2, "plaster", "cream", "fachwerk", "bay")
+        f = replace(base, look=plan.Look(pitch=58.0, covering="shingle"), stone_to=P.LEVEL / 2)
+        doc = plan.build(f, 0)
+        self.assertEqual(doc["diagnostics"], [])
+        keys = [p["key"] for p in doc["placements"]]
+        self.assertTrue(any("/mid-rail" in k for k in keys))
+        self.assertTrue(any("/bay-roof-top" in k for k in keys))
+        self.assertTrue(any("/stoop-curb-l" in k for k in keys))
+        self.assertEqual(checks.run_all(f, headings=(0,)), {})
+
 
 class BreeMockup(unittest.TestCase):
     def test_bree_mockup_passes_town_and_house_checks(self) -> None:

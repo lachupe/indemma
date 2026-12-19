@@ -90,12 +90,12 @@ class Covering:
 
 
 COVERINGS: dict[str, Covering] = {
-    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
-    "shingle": Covering("shingle", (20.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
+    "thatch": Covering("thatch", (50.0, 60.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
+    "shingle": Covering("shingle", (20.0, 62.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
     "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55"), 50.0),
     "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0), 1.5),
 }
-ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (18.0, 45.0),
+ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (38.0, 62.0), "low": (15.0, 25.0), "mono": (18.0, 45.0),
                                               "flat": (0.0, 3.0)}
 FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 22.0, "flat": 1.5}
 DEFAULT_COVERING = "shingle"
@@ -104,10 +104,10 @@ ROOF_PARAPET = STOREY / 4
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
 SOFFIT_BOARD = q("0.05")
-FACE_PATTERNS = ("", "plain", "posts", "braces", "cross", "boards")
+FACE_PATTERNS = ("", "plain", "posts", "braces", "cross", "boards", "blocks", "fachwerk")
 INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone")
 INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick")
-WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded")
+WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded", "bay")
 PAINTS: dict[str, str] = {
     "cream": "e8dfcc", "pale_blue": "9ab4c8", "bright_blue": "4a78a8", "yellow": "d8b84c",
     "ochre": "c6943a", "green": "4e8a4e", "dark_brown": "4a3628", "black": "2b2928",
