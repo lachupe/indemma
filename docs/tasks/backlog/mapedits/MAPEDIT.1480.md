@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a78033f4e899772e05fa44b31dbfb013"
 requested_at: "2026-12-19T23:32:57Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Walk in and out of 117690, orbit, change zoom and return from cache. Compare successive frames."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Log wall, terrain and floor transforms through entry and cutaway, checking coincident surfaces and gaps."
+deep_check: "Walk in and out of 117690, orbit, change zoom and return from cache. Compare successive frames."
 ---
 
 # MAPEDIT.1480 — Why are the walls jumping together with terrain? I guess we shall replace inner stuff with what nbew
