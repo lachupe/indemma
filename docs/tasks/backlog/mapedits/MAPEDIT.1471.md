@@ -8,14 +8,14 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e3226f29ee0ab6f57ba619a2231fa277"
 requested_at: "2026-12-17T21:12:47Z"
-implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd"]
-stage: "baking"
-branch: "claude/mapedit-1471-1470-1465-973457@29638f99f894c0554874b7302d5b747a7b513357"
-stage_note: "package bake1219night"
 verification: {"visual": "Verify requested layout/visual fix in reported room after bake"}
 topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
+implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
+stage: "fixing"
+branch: "claude/mapedit-1471-1470-1465-973457@29638f99f894c0554874b7302d5b747a7b513357"
+stage_note: "agy-ca702afd fixing in Map-Edit Batch B"
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac
