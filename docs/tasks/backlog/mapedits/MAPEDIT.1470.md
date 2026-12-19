@@ -12,6 +12,9 @@ verification: {"visual": "Chasm trail room 60842 keeps an open chasm side along 
 topic_plan: "self"
 fast_check: "unit/smoke tests for chasm trail open-side rule"
 deep_check: "visual capture of room 60842 after bake"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing chasm trail ledge rule for 60842"
 ---
 
 # MAPEDIT.1470 — this is broken now :(( This is a chasm trail, trail going down like on the ledge. Right now it looks
