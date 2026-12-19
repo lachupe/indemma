@@ -359,7 +359,8 @@ class Stamps(Folder):
         """Each bake reader of the found layer, handed a path where there is none, refuses: none reads it as empty."""
         from bake.cave_shell import masonry
         from bake.planes import entrance_fronts
-        from bake.side_pieces import side_bodies, side_canopy, side_miniature
+        from bake.room_rules import aloft_tree
+        from bake.side_pieces import side_bodies, side_miniature
         from bake.surface import road_surfaces
         hand = os.path.join(self.project, "no-hand.json")
         readers = {
@@ -369,7 +370,7 @@ class Stamps(Folder):
             "layout_found.read": lambda: layout_found.read(self.path),
             "ingest._read": lambda: ingest._read(found_layer.REL, self.project),
             "side_miniature.read_found": lambda: side_miniature.read_found(os.path.dirname(self.path)),
-            "side_canopy._aloft_at": lambda: side_canopy._aloft_at(self.path),
+            "aloft_tree._found_at": lambda: aloft_tree._found_at(self.path),
             "side_bodies._model_sides_at": lambda: side_bodies._model_sides_at(self.path),
             "road_surfaces.recorded_streets": lambda: road_surfaces.recorded_streets(self.path),
             "entrance_fronts.outside_none": lambda: entrance_fronts.outside_none(self.path, hand),

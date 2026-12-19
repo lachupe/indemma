@@ -73,13 +73,8 @@ static func mark_tree_steps(steps: Array[Dictionary], catalogue: MapCatalogue, a
 static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(0) + ":tree").hash()
-	var grounds: Array[float] = [NAN, NAN, NAN, NAN]
-	var raised: bool = false
-	for side: int in range(mini(4, view.side_steps.size())):
-		var step: Dictionary = view.side_steps[side]
-		if bool(step.get("aloft", false)) and float(step.get("ground", step.get("rise", 0.0))) < -1.0:
-			grounds[side] = float(step.get("ground", step.get("rise", 0.0)))
-			raised = true
+	var grounds: Array[float] = side_grounds(view)
+	var raised: bool = grounds.any(func(ground: float) -> bool: return not is_nan(ground))
 	var foot: float = 0.0
 	var storeys: int = tree_storeys(view, catalogue)
 	if raised:
@@ -104,7 +99,6 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			TerrainDressing.limb(wood, Vector3(fork.x, foot + 0.9, fork.z) + out * 0.5, Vector3(fork.x, foot + 0.1, fork.z) + out * rng.randf_range(1.8, 2.5), 0.42, 0.1)
 	var corners: Array[Vector3] = [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
 	var tops: Array[Vector3] = []
-	var tips: Array[Vector3] = []
 	var trunk := Vector3(NAN, 0.0, NAN)
 	if not central:
 		for corner: Vector3 in corners:
@@ -151,7 +145,6 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		tops.append(top)
 		if tree_clear(view, [top, twig]):
 			TerrainDressing.limb(wood, top, twig, 0.18, 0.07)
-			tips.append(twig)
 	if central:
 		for side: int in range(4):
 			var mid: Vector3 = view.normals[side] * 7.2 + Vector3.DOWN * 0.35
@@ -166,55 +159,56 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	tree.set_meta("opaque_material", bark)
 	tree.set_meta("decorative", true)
 	view.add_child(tree)
-	build_tree_crown(view, rng, tips)
 
-static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips: Array[Vector3]) -> void:
-	var tip_count: int = 0
-	for tip: Vector3 in tips:
-		tip_count += 1
-		for layer: int in range(2):
-			var crown_mesh: Mesh = TreeLeaves.crown(tip_count * 2 + layer)
-			var size: float = rng.randf_range(1.5, 2.1) * (1.0 if layer == 0 else 0.8)
-			var clump := MeshInstance3D.new()
-			clump.name = "TreeLeaves"
-			clump.mesh = crown_mesh
-			var leaves: ShaderMaterial = Palette.crowned(Palette.foliage(view.shaded_material(crown_mesh, rng.randi() % view.SHADES.size())), crown_mesh, 0)
-			clump.material_override = leaves
-			clump.set_meta("opaque_material", leaves)
-			clump.scale = Vector3(size, size * rng.randf_range(0.6, 0.8), size)
-			clump.rotation.y = rng.randf_range(0.0, TAU)
-			var out := Vector3(tip.x, 0.0, tip.z).normalized()
-			clump.position = tip + out * (layer * 1.2 - 0.3) + Vector3.UP * (layer * -0.9 + rng.randf_range(-0.2, 0.3))
-			DrawReach.none(clump)
-			view.add_child(clump)
-	var placements: Array[Transform3D] = []
-	for i: int in range(10):
-		var turn: float = i * TAU / 10.0 + rng.randf_range(-0.2, 0.2)
-		var reach: float = rng.randf_range(5.4, 7.2)
-		var size: float = rng.randf_range(2.6, 3.4)
-		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, size * rng.randf_range(0.8, 1.0), size))
-		placements.append(Transform3D(basis, Vector3(cos(turn) * reach, 4.4 + 1.3 + rng.randf_range(0.0, 0.7), sin(turn) * reach)))
-	for i: int in range(3):
-		var turn: float = i * TAU / 3.0 + rng.randf_range(0.0, 1.0)
-		var reach: float = rng.randf_range(0.5, 3.2)
-		var size: float = rng.randf_range(2.6, 3.4)
-		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, size * rng.randf_range(0.8, 1.0), size))
-		placements.append(Transform3D(basis, Vector3(cos(turn) * reach, 4.4 + 2.8 + rng.randf_range(0.0, 0.6), sin(turn) * reach)))
-	var instances := MultiMesh.new()
-	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.use_colors = true
-	instances.mesh = TerrainDressing.canopy_mesh(RoomTone.of_view(view), TreeLeaves.crown(view.edge_key(0).hash()))
-	instances.instance_count = placements.size()
-	for i: int in range(placements.size()):
-		instances.set_instance_transform(i, placements[i])
-		instances.set_instance_color(i, TerrainPlacing.weathered(rng))
-	var crown := MultiMeshInstance3D.new()
-	crown.name = "TreeCrown"
-	crown.multimesh = instances
-	DrawReach.none(crown)
-	crown.set_meta("decorative", true)
-	crown.set_meta("overhead", true)
-	view.add_child(crown)
+static func side_grounds(view: MapRoomView) -> Array[float]:
+	var grounds: Array[float] = [NAN, NAN, NAN, NAN]
+	for side: int in range(mini(4, view.side_steps.size())):
+		var step: Dictionary = view.side_steps[side]
+		if bool(step.get("aloft", false)) and float(step.get("ground", step.get("rise", 0.0))) < -1.0:
+			grounds[side] = float(step.get("ground", step.get("rise", 0.0)))
+	return grounds
+
+const MODEL_NODE: String = "TreeModel"
+const DECK_TOP: float = 0.13
+const MODEL_SINK: float = 0.3
+
+static func model_ground(view: MapRoomView, catalogue: MapCatalogue) -> float:
+	var grounds: Array[float] = side_grounds(view)
+	if grounds.any(func(ground: float) -> bool: return not is_nan(ground)):
+		return tree_ground_height(grounds)
+	return -tree_storeys(view, catalogue) * Grid.LEVEL_HEIGHT
+
+static func build_tree_model(view: MapRoomView, catalogue: MapCatalogue, piece: String, platform: float) -> bool:
+	var mesh: Mesh = NatureMeshes.mesh(piece)
+	if mesh == null or platform <= 0.0:
+		push_warning("RoomTrees: the tree model %s of room %s is not loaded; the room keeps its own tree" % [piece, view.id])
+		return false
+	var ground: float = model_ground(view, catalogue)
+	var size: float = (DECK_TOP - ground + MODEL_SINK) / platform
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.edge_key(0) + ":tree_model").hash()
+	var box: AABB = mesh.get_aabb()
+	var base := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	var model := MeshInstance3D.new()
+	model.name = MODEL_NODE
+	model.mesh = mesh
+	model.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * size), Vector3(0.0, ground - MODEL_SINK, 0.0)) \
+		* Transform3D(Basis.IDENTITY, -base)
+	for surface: int in range(mesh.get_surface_count()):
+		model.set_surface_override_material(surface, Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, view.kit_tint, view.kit_saturation))
+	model.set_meta("decorative", true)
+	view.add_child(model)
+	show_up(view, false)
+	return true
+
+static func show_up(view: MapRoomView, inside: bool) -> void:
+	var model := view.get_node_or_null(MODEL_NODE) as Node3D
+	if model == null:
+		return
+	model.visible = not inside
+	var deck := view.get_node_or_null("Deck") as Node3D
+	if deck != null:
+		deck.visible = inside
 
 static func tree_clear(view: MapRoomView, points: Array) -> bool:
 	for i: int in range(points.size()):

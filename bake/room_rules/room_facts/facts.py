@@ -131,6 +131,8 @@ def room_of(w, rid):
         "canopy": p.canopy(w, rid),
         "gnarled": p.gnarled(w, rid),
         "one_tree": p.one_tree(w, rid),
+        "tree_model": p.tree_model(w, rid),
+        "tree_platform": p.tree_platform(w, rid),
         "culture": w.people.kit_culture(rid),
         "read_culture": w.people.read_culture(rid),
         "people": w.people.of(rid),

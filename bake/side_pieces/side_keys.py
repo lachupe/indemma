@@ -318,7 +318,9 @@ class Memo:
             return
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
-        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}
+        from bake.room_rules import aloft_tree
+        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)],
+                 "tree_model": [aloft_tree.model_now(), sorted(aloft_tree.kept_areas())]}
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
                       "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))

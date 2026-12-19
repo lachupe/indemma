@@ -13,7 +13,7 @@ import colorsys
 import json
 import os
 import random
-from bake.shared import code_ran
+from bake.room_rules import aloft_tree
 
 CANOPY = "canopy"
 CLUMP_EVERY = 2.0
@@ -32,16 +32,9 @@ TONE_VAL = (0.27, 0.44)
 LOWER_DARKER = 0.88
 
 def aloft_rooms(path=None):
-    """{room id} of the rooms drawn up a tree: found.json `bake.aloft` (RoomFacts.canopy_of() CANOPY_BAKE, exported by found bake-input).
-    Empty for a found.json written before the export: no side is a canopy then, as before."""
-    from bake.shared import found_layer
-    return _aloft_at(path or found_layer.PATH)
-
-
-@code_ran.memo()
-def _aloft_at(path):
-    from bake.inputs.spaces import found_part
-    return {str(r) for r in found_part(path)["bake"].get("aloft") or ()}
+    """{room id} of the rooms drawn up a tree: found.json `bake.aloft` (RoomFacts.canopy_of() CANOPY_BAKE, exported by found bake-input),
+    read once by bake/room_rules/aloft_tree.py for the side stage and the room facts. Empty for a found.json written before the export."""
+    return aloft_tree.found_aloft(path)
 
 
 def leaf_tone(x, y, layer):
@@ -65,6 +58,17 @@ def platform_of(world, faces):
     return None
 
 
+def tree_of(world, faces, model=None):
+    at = None if world.get("framed") else platform_of(world, faces)
+    if not at:
+        return ""
+    aloft = world.get("aloft")
+    aloft = aloft_rooms() if aloft is None else aloft
+    rooms = world["rooms"]
+    return aloft_tree.tree_model(faces[at[0]][0], aloft, lambda r: (rooms[r]["x"], rooms[r]["y"], rooms[r]["z"]) if r in rooms else None,
+                                 lambda r: (rooms.get(r) or {}).get("area", ""), model)
+
+
 def top_of(ground, x, y, r):
     """The highest ground under a piece of reach `r` at (x, y): a piece lifted to the platform stands that far over it (footing: gmax + lift), so the lift
     is taken from this, and a canopy beside a cliff or a slope still hangs at the platform's height."""
@@ -74,10 +78,8 @@ def top_of(ground, x, y, r):
 
 
 def lay(sp, g, rng, rec, ground):
-    """The canopy pieces of a CANOPY side `rec` (side_compose's record: `platform` the floor, `into` -1 into face a, +1 into face b) on
-    geometry `g` of side_pieces (`sp`): leaf clumps in two layers and a limb, lifted to the platform over the ground under each. A piece's z is
-    its middle. A clump is 2r across and 2r times its squash high (the old leaves scaled a two-high ball so); the limb's file width is its
-    LENGTH (its family is `linear`, data/props/side_families.json), its height its thickness."""
+    if rec.get("tree"):
+        return []
     floor, into = float(rec["platform"]), float(rec.get("into", -1.0))
     opening = "entrance" in rec and not rec.get("secret")
     out = []

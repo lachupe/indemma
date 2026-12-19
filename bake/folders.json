@@ -128,6 +128,7 @@
    "name": "room_rules",
    "modules": [
     "bake.room_rules",
+    "bake.room_rules.aloft_tree",
     "bake.room_rules.model_doors",
     "bake.room_rules.model_pool",
     "bake.room_rules.room_facts",
@@ -418,7 +419,8 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     }
    },
@@ -1235,7 +1237,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_first": {
@@ -1246,7 +1249,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_plan": {
@@ -1257,7 +1261,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_laid": {
@@ -1268,7 +1273,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_models": {
