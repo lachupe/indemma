@@ -45,3 +45,16 @@ Implemented: as in the decisions above; `murals_smoke` runs every room of `data/
 Validation: murals_smoke (2794 checks), props_smoke (69119), house_lab_town_smoke (1069), tests/test_lab_town.py (155); quick_gate on the branch.
 Next action: re-review; push the store pack `murals` before landing (assets/murals is untracked).
 Blockers / unverified: no in-game capture; F5 (small art size) to judge in pictures.
+
+### 2026-12-19 why the murals do not land yet (laptop session)
+
+Branch feat/lab-mural-pictures-1217 @ e0cb2e471f (main and FEAT.664 merged; the lab town's own files back to main's on
+the user's word "Ignore the lab town, just cut it off, and its tests"; murals_smoke no longer calls the removed
+RoomSides.raise_walls). Its gate on the test machine (<storage>/tmp/indemma-gate-2340053) still fails: the house lab
+builds the colonnade hall and stops with "colonnade-hall: the drawn house does not build (art_picture_unread)" in
+test_lab_plots, test_lab_far and test_lab_town_dump (all pass on main 090bf57072). The branch's data
+(data/images/library.json, data/props/murals.json, mural_layout.json, rules.json) names mural pictures that are not
+in the store on the test machine; the branch does not touch data/store.json. Needed: the session that made the
+pictures pushes them to the store (tools/store.sh push, then data/store.json via store.sh record on this branch), or
+the data names only pictures already in the store. Also red there: test_fact_owners (run tools/facts.py table --write)
+and architecture_smoke (not read yet).
