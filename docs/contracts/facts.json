@@ -5743,6 +5743,27 @@
    "state": "settled"
   },
   {
+   "id": "log.info_reply",
+   "sees": "which reply goes to the information window (the Track, locate & scout window, `#window intel`) instead of the Log: the reply to a command of data/ui/info_commands.json, from the command to the next prompt; while the window is shown its Log lines that MMapper claimed for nothing else (tag `text` alone) are routed `info` and not drawn in the Log, a claimed line (a tell, a fight line) still is; with the window closed the reply stays in the Log; the Transcript keeps it all (FEAT.526, ADR 0433)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/skill_intel_state.gd:holds",
+   "record": "data/ui/info_commands.json",
+   "readers": [
+    "src/runtime/session/info_commands.gd",
+    "src/runtime/session/important_log.gd",
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/hud/text_dialogs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/info_window_smoke.gd"
+   ],
+   "drawn_check": "tests/info_window_smoke.gd (the Log's drawn lines after a track command: the reply held, a tell drawn; after the prompt and with the window closed the reply drawn)",
+   "ticket": "FEAT.526",
+   "state": "settled"
+  },
+  {
    "id": "avatar.state",
    "sees": "each avatar's state as the first item of its status row: the player's (leading the effects' row under the bars) and every group member's (after the name): standing, fighting (danger red), riding, resting, sleeping, incap, dead (held 90 s after a death is seen)",
    "stage": "game runtime",

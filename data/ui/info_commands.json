@@ -1,0 +1,22 @@
+{
+	"_about": [
+		"The commands whose reply goes to the information window (FEAT.526) instead of the Log; the Transcript keeps it. Read only by InfoCommands.",
+		"commands: a typed first word matches a row when it is the row's command or a shorter beginning of it no shorter than `shortest`. mode: how SkillIntelState reads the reply. tab: the window's tab it opens on.",
+		"cast: the words that cast a spell; spells: a cast whose words begin with a row's spell (the longest first) is that row's.",
+		"Watching from a watch tower is not here yet: no capture shows its reply."
+	],
+	"schema": 1,
+	"cast": {"command": "cast", "shortest": "c"},
+	"commands": [
+		{"command": "track", "shortest": "tr", "mode": "track", "tab": "track"},
+		{"command": "pursue", "shortest": "pur", "mode": "pursue", "tab": "track"},
+		{"command": "locate", "shortest": "locate", "mode": "locate", "tab": "locate"},
+		{"command": "scout", "shortest": "sc", "mode": "scout", "tab": "scout"},
+		{"command": "where", "shortest": "where", "mode": "where", "tab": "scout"},
+		{"command": "who", "shortest": "who", "mode": "who", "tab": "scout"}
+	],
+	"spells": [
+		{"spell": "locate life", "mode": "locate_life", "tab": "locate"},
+		{"spell": "locate", "mode": "locate_obj", "tab": "locate"}
+	]
+}
