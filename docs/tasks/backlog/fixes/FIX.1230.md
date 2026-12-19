@@ -10,6 +10,11 @@ verification: {"test": "test_asset_list.py and stairs_smoke read one way-picker 
 topic_plan: "self"
 fast_check: "test_asset_list.py"
 deep_check: "stairs_smoke"
+implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
+stage: "gate"
+branch: "claude/fix-1225-1237-1230-models-a21b41@09e3a9bf71"
+stage_note: "handed over 2026-12-19, PLEASE LAND sent"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T17:07:55Z"}
 ---
 
 # FIX.1230 — The asset list's picker rule has no parity test with the game's way and entrance pickers
