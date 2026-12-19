@@ -67,4 +67,5 @@ def main():
                                   "turn_exact": round(turn, 1), "left_on_left": sides_right}))
 
 
-main()
+if __name__ == "__main__":
+    main()
