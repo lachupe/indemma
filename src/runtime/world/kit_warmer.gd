@@ -128,7 +128,7 @@ func _predicted(until: int) -> String:
 	return ""
 
 func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[String] = []) -> void:
-	if not enabled:
+	if not enabled or KitLoad.reader.closed():
 		return
 	var poll_at: int = Time.get_ticks_usec()
 	if _route != route:

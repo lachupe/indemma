@@ -57,9 +57,21 @@ func run() -> void:
 	houses_before_rooms(paths, reader)
 	reader.done = true
 	KitLoad.settle(false)
+	reader.done = false
+	reader.asked.clear()
+	stops_when_reader_closed(paths, reader)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	end_test(0)
+
+func stops_when_reader_closed(paths: Array[String], reader: OrderReader) -> void:
+	var warmer := RoomWarmer.new()
+	warmer.files = PackedStringArray([paths[0]])
+	warmer.arrive(["1"])
+	KitLoad.close()
+	warmer.poll(-1, KitWarmer.BACKGROUND, ["1"])
+	check(reader.asked.is_empty(), "a closed model reader stops KitWarmer from asking for models")
+	KitLoad.open()
 
 func kit_paths() -> Array[String]:
 	var found: Array[String] = []

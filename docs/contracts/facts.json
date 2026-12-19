@@ -6881,7 +6881,7 @@
   },
   {
    "id": "view.arrival_hold",
-   "sees": "when the fill gets the arrival budget: at the start and on a relocation (an arrival other than a step from a neighbouring room) that leaves more than half of the window and at least 30 rooms to build, the fill runs at the arrival allowance (FrameBudget mode hold, up to FILL_MOST_USEC a frame) from the line `Building PLACE` until the window's rooms are built, the view shown all the while and the character free to move (the user, 2026-12-18: no hold of the view). A step never takes it and ends it; so do a fight or an enemy online, 10 s, and the window leaving the tree",
+   "sees": "whether an arrival holds the view or takes FrameBudget Mode.HOLD: never (the user, 2026-12-19: you are instantly in, can see and move, text and commands stay responsive while the rest streams under normal PlayPacing)",
    "stage": "game runtime",
    "owner": "src/runtime/world/map_window.gd:holds_arrival",
    "record": "",
@@ -6894,9 +6894,9 @@
     "tests/arrival_hold_smoke.gd",
     "tests/frame_budget_smoke.gd"
    ],
-   "drawn_check": "tests/arrival_hold_smoke.gd (a made-up map of six fields: the start and each relocation take the arrival budget with the game's camera showing, it ends once the window is built; a step does not take it and ends it; a fight, the time limit and the window leaving the tree end it) and tests/frame_budget_smoke.gd (check_hold: the arrival allowance; other frames keep main's target) and the `Built PLACE ... S of them past the arrival budget` line of a relocation",
-   "ticket": "PERF.148",
-   "state": "open"
+   "drawn_check": "tests/arrival_hold_smoke.gd (the start, steps and relocations keep the view shown and never take FrameBudget.Mode.HOLD)",
+   "ticket": "PERF.154",
+   "state": "settled"
   },
   {
    "id": "player.body",
