@@ -10,6 +10,10 @@ verification: {"scenario": "StartupDetails highlights the running step, shows in
 topic_plan: "self"
 fast_check: "tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["side-tickets-f34ea953"]
+stage: "fixing"
+branch: "feat/669-startup-details"
+assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:42:53Z"}
 ---
 
 # FEAT.669 — Improve startup details: highlight current step, inline short description and hint, live progress and next steps
