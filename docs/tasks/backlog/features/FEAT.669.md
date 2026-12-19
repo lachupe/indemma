@@ -1,7 +1,7 @@
 ---
 id: "FEAT.669"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "gate"
+landed: "4d4a5b467a20 2026-12-19"
+stage: "live"
 branch: "feat/669-startup-details"
-assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T00:42:53Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 StartupDetails highlights the running step, shows inline short description and hint per step, live counts, and upcoming steps below"
 ---
 
 # FEAT.669 — Improve startup details: highlight current step, inline short description and hint, live progress and next steps

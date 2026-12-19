@@ -1,7 +1,7 @@
 ---
 id: "FIX.1275"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused room/prop/shadow geometry rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "0995c4b496f7 2026-12-19"
+stage: "shots"
 branch: "fix/1275-barazinbar-ground-mesh-1219@0995c4b496f7806aa7b4c3ad749ad43bb42e4c33"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T01:20:20Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Floor of Barazinbar (72) renders cleanly without dark circular layered mesh artifact \u00b7 capture --queue"
 ---
 
 # FIX.1275 — Dark circular translucent mesh artifact on the ground in Barazinbar (72)

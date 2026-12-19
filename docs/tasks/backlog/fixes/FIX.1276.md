@@ -1,7 +1,7 @@
 ---
 id: "FIX.1276"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused terrain/down-exit continuity rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "8aef7e3ef02f 2026-12-19"
+stage: "shots"
 branch: "fix/1276-down-exit-terrain-tear-1219@8aef7e3ef02f8b717aa24f6956398f55326f0535"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T01:22:52Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Down exit at On the Shore of a Lake (606) does not tear surrounding terrain \u00b7 capture --queue"
 ---
 
 # FIX.1276 — Down exit tears terrain at On the Shore of a Lake (606)
