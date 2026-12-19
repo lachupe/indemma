@@ -1,9 +1,18 @@
 extends RefCounted
 
 
-const LOOKS: Array[String] = ["debug", "clean", "a", "b", "c"]
-const TEXTURED: Array[String] = ["a", "b", "c"]
-const RELIEF: Array[String] = ["b", "c"]
+const LOOKS: Array[String] = ["debug", "clean", "a", "b", "c", "d"]
+const TEXTURED: Array[String] = ["a", "b", "c", "d"]
+const RELIEF: Array[String] = ["b", "c", "d"]
+const KIT_FILES: Dictionary[String, String] = {
+	"thatch_eave": "res://assets/wallkits/eaves/eaves-thatch.glb",
+	"ashlar": "res://assets/wallkits/numenorean/wall.glb",
+	"ashlar_half": "res://assets/wallkits/numenorean/wall-half.glb",
+	"stone_wall": "res://assets/wallkits/mannish/wall.glb",
+	"stone_wall_half": "res://assets/wallkits/mannish/wall-half.glb",
+	"door_leaf": "res://assets/wallkits/mannish/door-leaf.glb",
+	"iron_gate": "res://assets/wallkits/mannish/gate-leaf-iron.glb",
+}
 const DATA: String = "res://tools/house_lab/materials.json"
 const PLAIN: Shader = preload("res://tools/house_lab/shaders/house_plain.gdshader")
 const RELIEF_SHADER: Shader = preload("res://tools/house_lab/shaders/house_relief.gdshader")
@@ -27,6 +36,51 @@ static var _albedo: TextureLayered = null
 static var _normals: TextureLayered = null
 static var _warned: bool = false
 static var _textures: Dictionary = {}
+static var _kit_cache: Dictionary = {}
+
+
+static func _first_mesh(node: Node) -> Mesh:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		return (node as MeshInstance3D).mesh
+	for child: Node in node.get_children():
+		var found: Mesh = _first_mesh(child)
+		if found != null:
+			return found
+	return null
+
+
+static func kit_mesh(part: String, kind: String, family: String) -> Dictionary:
+	var slot: String = ""
+	if part == "thatch_eave":
+		slot = "thatch_eave"
+	elif part in ["ashlar", "ashlar_half"]:
+		slot = part
+	elif part in ["wall", "wall_half"] and kind == "stone":
+		slot = "stone_" + part
+	elif part == "door_leaf":
+		slot = "iron_gate" if family == "castle" else "door_leaf"
+	if slot.is_empty():
+		return {}
+	if _kit_cache.has(slot):
+		return _kit_cache[slot] as Dictionary
+	var path: String = KIT_FILES.get(slot, "")
+	if path.is_empty() or not ResourceLoader.exists(path):
+		_kit_cache[slot] = {}
+		return {}
+	var packed := load(path) as PackedScene
+	if packed == null:
+		_kit_cache[slot] = {}
+		return {}
+	var inst: Node = packed.instantiate()
+	var mesh: Mesh = _first_mesh(inst)
+	inst.free()
+	if mesh == null:
+		_kit_cache[slot] = {}
+		return {}
+	var box: AABB = mesh.get_aabb()
+	var entry: Dictionary = {"mesh": mesh, "box": box} if box.size.x > 0.01 and box.size.y > 0.01 and box.size.z > 0.01 else {}
+	_kit_cache[slot] = entry
+	return entry
 
 
 static func doc() -> Dictionary:

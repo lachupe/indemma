@@ -138,6 +138,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 	var section: bool = bool(options.get("section", false))
 	var skip: Array = options.get("skip_roles", []) as Array
 	var tint: float = float((doc.get("inputs", {}) as Dictionary).get("tint", 0.0))
+	var family: String = str((doc.get("inputs", {}) as Dictionary).get("family", ""))
 	var bounds := AABB()
 	var first: bool = true
 	for entry: Variant in doc["placements"] as Array:
@@ -150,15 +151,27 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 		if underside and str(p.get("group", "")) != "lid":
 			continue
 		var node := MeshInstance3D.new()
-		node.mesh = hull(p["points"] as Array, p["faces"] as Array) if str(p["shape"]) == "hull" else shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
 		var painted: String = str(p.get("colour", ""))
 		var kind: String = str(p.get("material", ""))
-		var made: Material = Looks.material(kind, look, painted) if textured else null
-		node.material_override = made if made != null else MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, kind, clean, tint)
-		if textured:
-			Looks.dress(node, doc)
+		var part: String = str(p.get("part", ""))
+		var kit: Dictionary = Looks.kit_mesh(part, kind, family) if look == "d" and str(p["shape"]) == "box" and role in ["exterior", "solid", "detail", "leaf"] else {}
+		if not kit.is_empty():
+			var mesh: Mesh = kit["mesh"] as Mesh
+			var src: AABB = kit["box"] as AABB
+			var sz: Vector3 = vec(p["size"])
+			node.mesh = mesh
+			node.scale = Vector3(sz.x / src.size.x, sz.y / src.size.y, sz.z / src.size.z)
+		else:
+			node.mesh = hull(p["points"] as Array, p["faces"] as Array) if str(p["shape"]) == "hull" else shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
+			var made: Material = Looks.material(kind, look, painted) if textured else null
+			node.material_override = made if made != null else MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, kind, clean, tint)
+			if textured:
+				Looks.dress(node, doc)
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
+		if not kit.is_empty():
+			var src_off: Vector3 = (kit["box"] as AABB).get_center() * node.scale
+			node.position -= Basis.from_euler(node.rotation) * src_off
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if role in SEE_THROUGH:
 			node.set_meta(EXTRA, true)
@@ -173,7 +186,7 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 			if mesh != null and mesh.position.z > cut:
 				house.remove_child(mesh)
 				mesh.free()
-	if look == "c" and not bool(options.get("bare", false)) and not roof_off and not underside and not section:
+	if look in ["c", "d"] and not bool(options.get("bare", false)) and not roof_off and not underside and not section:
 		Looks.place(house, doc)
 	if not clean and not bool(options.get("bare", false)):
 		for entry: Variant in doc["markers"] as Array:
