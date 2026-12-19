@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "tests/follow_protect_smoke.gd"
 deep_check: "ctest in indemma-libs"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "gate"
+stage: "baking"
 branch: "feat/681-677-group-leader-after-effects-1219@2dc7fc7720"
-stage_note: "merged origin/main (messages_census conflict resolved), gate passed on the laptop 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:46:29Z"}
+stage_note: "package nobake1219zl"
 ---
 
 # FEAT.681 — Group leader from MUME's group sentences: MMapper reads 'You are now a member of X's group.' and the leadership transfer lines

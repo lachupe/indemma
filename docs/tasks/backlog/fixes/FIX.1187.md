@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "room_card_smoke, hud_resize_smoke"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1187-1219"
-assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T20:03:08Z"}
+stage_note: "package nobake1219zl"
 ---
 
 # FIX.1187 — Room Info drags as wide as the free space beside it; no fixed screen share

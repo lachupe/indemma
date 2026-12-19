@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_workers tests.test_status_reconcile"
 deep_check: "tools-only board change: the landing gate's Python selection is the deeper check"
 implementers: ["59a4b931-998e-4aad-9d0d-2ffae72e1762"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1186-1219"
-assignment: {"session": "59a4b931-998e-4aad-9d0d-2ffae72e1762", "machine": "archalpha", "started": "2026-12-19T18:02:22Z"}
+stage_note: "package nobake1219zl"
 ---
 
 # FIX.1186 — A finished board worker run leaves its ticket assigned, so the ticket cannot be queued again

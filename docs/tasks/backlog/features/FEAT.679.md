@@ -11,9 +11,9 @@ topic_plan: "self"
 fast_check: "tests/transcript_filter_smoke.gd"
 deep_check: "ctest in indemma-libs"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e", "d4d7765a-d1bc-46f5-8b82-d239f08c7618"]
-stage: "gate"
+stage: "baking"
 branch: "feat/679-stat-box-1219@c6c5398dec"
-assignment: {"session": "d4d7765a-d1bc-46f5-8b82-d239f08c7618", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T20:10:29Z"}
+stage_note: "package nobake1219zl"
 ---
 
 # FEAT.679 — MMapper.Terminal.Filter key stat: leave a typed stat reply out of a frontend's terminal (indemma-libs, for FEAT.491's Show stat)
