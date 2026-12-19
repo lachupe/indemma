@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "a shared plan under the linked docs/plan is accepted and a path leaving docs is refused"}
+topic_plan: "self"
+fast_check: "tests.test_verification_routes"
+deep_check: "quick_gate"
 ---
 
 # FIX.1285 — task_index route refuses every shared topic plan since docs/plan links to the records copy
