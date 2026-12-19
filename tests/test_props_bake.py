@@ -1059,3 +1059,57 @@ class SeenBeyond(unittest.TestCase):
         square, beyond, _ = self.baked(kind='fence', square=fence, quotes=('old wooden fence', 'old wooden fence'))
         self.assertIn('fence_run', square)
         self.assertIn('fence_run', beyond)
+
+
+class WagonLook(unittest.TestCase):
+    def test_wrecked_wain_reading_and_contents_become_one_wrecked_cart(self):
+        line = 'A wain lies wrecked and in pieces on the side of the road.'
+        contents = {'lines': {line: ['fixture', 'wain', 'cart']}, 'also_props': {}, 'kinds': {}}
+        entry, _, _ = bake(
+            props=[prop('wagon', 'wain lies wrecked and in pieces', what='wrecked wain in pieces', where='at the side of the road')],
+            desc='Soft green grass covers the ancient road.',
+            terrain='ROAD',
+            room={'contents': line + '\n'},
+            contents=contents,
+        )
+        self.assertEqual(names(entry), ['cart:wrecked'])
+
+    def test_unhitched_wagon_reading_becomes_cart_without_horse(self):
+        desc = 'A hay wagon stands close to the barn.'
+        entry, _, _ = bake(
+            props=[prop('wagon', 'A hay wagon stands close', what='hay wagon', where='close to the barn')],
+            desc=desc,
+            terrain='FIELD',
+        )
+        self.assertEqual(names(entry), ['cart'])
+
+    def test_horse_drawn_wagon_and_coach_keep_wagon_without_duplicate_cart(self):
+        desc = 'Old saddles are here and a horse and cart is standing near the east wall.'
+        entry, _, _ = bake(
+            props=[prop('wagon', 'a horse and cart is standing', what='a horse and cart', where='near the east wall')],
+            desc=desc,
+            terrain='INDOORS',
+        )
+        self.assertEqual(names(entry), ['wagon@east'])
+
+        coach = 'The coach to Bree and Tharbad is here.'
+        contents = {'lines': {coach: ['fixture', 'coach', 'cart']}, 'also_props': {}, 'kinds': {}}
+        entry, _, _ = bake(
+            props=[prop('wagon', 'coach to Bree and Tharbad', what='coach to Bree and Tharbad', where='on the road')],
+            desc='A quiet wood follows the road.',
+            terrain='ROAD',
+            room={'contents': coach + '\n'},
+            contents=contents,
+        )
+        self.assertEqual(names(entry), ['wagon'])
+
+    def test_abandoned_wagon_contents_line_becomes_wrecked_cart(self):
+        line = 'An old wagon, ravaged by time and the elements, lies here abandoned.'
+        contents = {'lines': {line: ['fixture', 'wagon', 'cart']}, 'also_props': {}, 'kinds': {}}
+        entry, _, _ = bake(
+            desc='Scattered rocks freckle the landscape.',
+            terrain='FIELD',
+            room={'contents': line + '\n'},
+            contents=contents,
+        )
+        self.assertEqual(names(entry), ['cart:wrecked'])
