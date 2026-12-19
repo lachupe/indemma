@@ -1,5 +1,6 @@
 ---
 name: indemma-acceptance
+disable-model-invocation: true
 description: >-
   Run the user's acceptance round for Indemma tickets end to end: collect the tickets that are really ready (landed by
   the landing tools and ready at stage `user`), show them on the board Acceptance tab
@@ -43,7 +44,7 @@ on the test machine, or use `--questions` for questions alone. Submit writes a r
    - Skip / unmarked: nothing changes; the ticket stays at `user` for the next round.
    - Case comments go under `## Acceptance DATE: cases`; answers under `## Answer DATE`, the question leaves its section.
    - It refuses the whole file on an unknown id; applying twice changes nothing.
-2. `python3 tools/task_index.py rebuild`, commit `Acceptance YYYY-MM-DD HH:MM: N done, M broken (returned to backlog), K skipped`. Records only: land with `tools/land.sh --no-tests` (docs-only rule); no bake.
+2. Nothing to land: apply wrote the results on the records branch at once (ADR 0400); no branch, no bake.
 3. Keep the raw results file and write `<storage>/acceptance/YYYY-MM-DD-HHMM-broken.md` (id, room, the user's words) when
    anything broke.
 

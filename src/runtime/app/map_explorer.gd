@@ -6,7 +6,6 @@ var layout: MapLayout:
 	get:
 		return catalogue.layout if catalogue != null else null
 var overlay := MapOverlay.new()
-var landmarks: LandmarkRegistry = LandmarkRegistry.new()
 var place_labels := PlaceLabelView.new()
 
 func _init() -> void:
@@ -24,10 +23,8 @@ func place_of(cand: Dictionary) -> Vector3:
 		y = layout.ground.at(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	return Vector3((cell.x - origin.x) * Grid.SIZE, y + PlaceLabelView.LIFT, -(cell.y - origin.y) * Grid.SIZE)
 
-func take_landmarks(registry: LandmarkRegistry) -> LandmarkRegistry:
-	landmarks = registry
-	place_labels.set_places(PlaceLabels.candidates(registry, catalogue) if catalogue != null and catalogue.layout != null else [])
-	return landmarks
+func take_places(candidates: Array[Dictionary]) -> void:
+	place_labels.set_places(candidates)
 
 const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
 var window := MapWindow.new()
@@ -451,8 +448,9 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_request_room = func(id: String, relocate: bool) -> bool: return navigator.request_room(id, relocate)
 	ed.host_focus_room = func() -> void: camera_controller.reset_view()
 	ed.host_show_minimap = func() -> void:
-		hud.minimap.registry = take_landmarks(LandmarkRegistry.read())
-		hud.minimap.show_map(catalogue, overlay)
+		var candidates: Array[Dictionary] = StartupWatch.place_candidates(catalogue, LandmarkRegistry.read())
+		take_places(candidates)
+		hud.minimap.show_map(catalogue, overlay, candidates)
 	ed.host_has_session = func() -> bool: return session_controller != null
 	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)
 
@@ -870,6 +868,7 @@ func process_frame_work(delta: float) -> void:
 			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
 	camera_controller.keep_map_pointer(get_tree())
 	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
+	zones.hover(world_hover.zone, get_viewport().get_mouse_position())
 	FrameBudget.end(&"explorer.pointer")
 	if not body_view.current.is_empty():
 		var camera: Camera3D = fps.camera if first_person else rig.camera
@@ -919,6 +918,8 @@ func _exit_tree() -> void:
 	render_scale.unwatch()
 	LabelKinds.end_frame()
 	if worker != null: worker.wait_to_finish()
+	if not KitLoad.close():
+		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
 	zones.finish()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)
@@ -1035,6 +1036,10 @@ func _notification(what: int) -> void:
 				get_window().mode = Window.MODE_MINIMIZED
 				DisplayServer.force_process_and_drop_events()
 				QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+			KitLoad.close()
+			while KitLoad.reading():
+				await get_tree().process_frame
+			QuitClock.mark("the model reader stopped")
 			get_tree().quit()
 		editor.confirm_discard(leave, "quit")
 	elif what == NOTIFICATION_PREDELETE:

@@ -1,19 +1,11 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Workers (src/shared/core/workers.gd, docs/current/architecture.md, "Core services"), without a map: the first start of a key
-# runs alone (a second start of the same key is held, answers -1, until the first has finished), a start of another key
-# or with no key runs beside it, key_of() names a work by its script and method, and thread() runs and returns a thread.
-#
-#   ./run.sh --headless --script tests/workers_smoke.gd
-
 var failed: bool = false
 
-## Work that waits at a gate the test opens.
 class Held:
 	var semaphore := Semaphore.new()
 	var lock := Mutex.new()
-	## Written by the workers under `lock`.
 	var started: Array[int] = []
 
 	func work(value: int) -> int:
@@ -29,7 +21,6 @@ class Held:
 		lock.unlock()
 		return found
 
-## Waits until the work of `value` has started, up to two seconds.
 func started(held: Held, value: int) -> bool:
 	var until: int = Time.get_ticks_msec() + 2000
 	while not held.has(value) and Time.get_ticks_msec() < until:
@@ -44,6 +35,7 @@ func run() -> void:
 	check_no_key_not_held()
 	check_key_of()
 	check_thread()
+	check_queued_jobs_leave_lanes()
 	print("Workers smoke: %s" % ("FAIL" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -57,7 +49,6 @@ func check_first_run_alone() -> void:
 	OS.delay_msec(50)
 	check(not held.has(2), "and has not run")
 	check(not Workers.is_warm("workers_smoke:alone"), "the key is not warm while its first run goes")
-	# A different key runs beside the first.
 	var other: int = Workers.start(held.work.bind(3), "workers_smoke:beside")
 	check(other >= 0 and started(held, 3), "a start of another key runs beside it")
 	held.semaphore.post(2)
@@ -68,7 +59,6 @@ func check_first_run_alone() -> void:
 	check(later >= 0 and started(held, 4), "and a later start of it runs at once")
 	held.semaphore.post()
 	WorkerThreadPool.wait_for_task_completion(later)
-	# A first run finished but not waited for: settled by the pool's own answer.
 	var done := Held.new()
 	done.semaphore.post()
 	var task: int = Workers.start(done.work.bind(5), "workers_smoke:finished")
@@ -103,7 +93,6 @@ func check_thread() -> void:
 		return 7)
 	check(made.is_started(), "thread() starts a thread")
 	check(made.wait_to_finish() == 7 and holder["thread"] != OS.get_thread_caller_id(), "and it runs off the main thread, returning its value")
-	# Threads (ARCH.27): the one place the thread's id is asked.
 	var seen: Dictionary = {}
 	Workers.thread(func() -> void:
 		seen["main"] = Threads.main()
@@ -111,3 +100,29 @@ func check_thread() -> void:
 	check(Threads.main() and not seen["main"], "Threads.main() is true on the main thread and false on a thread of Workers'")
 	check(Threads.current() == OS.get_thread_caller_id() and seen["id"] != 0 and seen["id"] != Threads.current(),
 		"Threads.current() is the caller's own id")
+
+func check_queued_jobs_leave_lanes() -> void:
+	var held := Held.new()
+	var most: int = Workers.queued_most()
+	check(most >= 1 and most <= maxi(Workers.pool_threads() - Workers.ENGINE_RESERVE, 1),
+		"the queues may hold at most the pool's threads less the engine's reserve: %d of %d" % [most, Workers.pool_threads()])
+	var tasks: Array[int] = []
+	for value: int in range(most):
+		tasks.append(Workers.start(held.work.bind(100 + value), "workers_smoke:queued:%d" % value, true, "workers_smoke queued", true))
+	check(tasks.all(func(task: int) -> bool: return task >= 0), "the queues' jobs start up to their bound")
+	check_eq(Workers.queued_running(), most, "each counts while it runs")
+	check_eq(Workers.start(held.work.bind(200), "workers_smoke:queued:over", true, "workers_smoke queued", true), -1,
+		"one more queued job is held (-1) while the bound is reached")
+	var engine_done := [false]
+	var engine: int = Workers.start(func() -> void: engine_done[0] = true, null, true, "workers_smoke engine-like")
+	var until: int = Time.get_ticks_msec() + 5000
+	while not WorkerThreadPool.is_task_completed(engine) and Time.get_ticks_msec() < until:
+		OS.delay_msec(2)
+	check(WorkerThreadPool.is_task_completed(engine) and engine_done[0], "a high task beside the queues' jobs still runs while they all wait")
+	WorkerThreadPool.wait_for_task_completion(engine)
+	for task: int in tasks:
+		held.semaphore.post()
+	for task: int in tasks:
+		Workers.wait(task, "")
+		Workers.forget(task)
+	check_eq(Workers.queued_running(), 0, "a finished queued job frees its lane")

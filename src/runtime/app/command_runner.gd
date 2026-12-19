@@ -128,10 +128,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
-	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+T=#cycle view): a tap toggles the last two; with the"
+	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
 	add("mode", "#mode world|log|transcript: the view, the world, the opened-up log or Transcript mode, the transcript over"
-		+ " the room view (Ctrl+T steps through them: #cycle view)",
+		+ " the room view (Ctrl+L steps through them: #cycle view)",
 		func(args: String, _c: Dictionary) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
@@ -158,11 +158,9 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
-	add("tellto", "#tellto [NAME]: the tell field, a box for whom (NAME, or a pick of who told you something) and one for the words", func(args: String, _c: Dictionary) -> void:
-		prompt.ask_whom("tell", "tell $0", args.strip_edges(), tellers), "Text", "Tell")
-	add("reply", "#reply: the tell field, with whom told you something last", func(_a: String, _c: Dictionary) -> void:
-		prompt.ask_whom("tell", "tell $0", tellers[0] if not tellers.is_empty() else "", tellers), "Text", "Reply")
-	add("prompt", "#prompt LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was typed as $0, $1 ...", ask, "Text", "Prompt")
+	add("prompt", "#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was"
+		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
+		+ " the variable's list (tellers: who told you something, newest first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
@@ -207,6 +205,7 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+var land_zones: ZoneController
 
 func toggle_calls() -> void:
 	var hud: Hud = ports.ui.hud
@@ -390,6 +389,7 @@ func release() -> void:
 	start_controller = null
 	thing_card = null
 	ground_loot = null
+	land_zones = null
 	examine_popup = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
 	prompt.handler = Callable()
@@ -581,7 +581,8 @@ static func args_of(text: String) -> Dictionary:
 
 ## The game's variables: $follower, whom the order bar addresses ("followers" for all of them); $me, the player's own
 ## name. `$target` and `$door` are the player's own (#target, a click on a door, #var). The read-only data
-## (FEAT.369, CommandEngine.read_only()): `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
+## (FEAT.369, CommandEngine.read_only()): `$tell` and `$tellers`, who told the player something last and all of them,
+## newest first (FEAT.670); `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
 ## of the door of the body's room that way (SessionController.door_word()), null where unknown; bare `$map.door`, the
 ## word alone of the room's first secret door, else `exit` (FEAT.400, SessionController.secret_door_word()).
 func game_var(name: String) -> Variant:
@@ -595,6 +596,10 @@ func game_var(name: String) -> Variant:
 	return null
 
 func read_only_value(name: String) -> Variant:
+	if name == CommandEngine.TELLER:
+		return tellers[0] if not tellers.is_empty() else ""
+	if name == CommandEngine.TELLERS:
+		return ", ".join(tellers)
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -618,15 +623,45 @@ func on_var_set(name: String, _value: String, _context: Dictionary) -> void:
 		_target_pick = current_pick()
 		_target_synced = false
 
-## #prompt LABEL: COMMAND.
 func ask(args: String, context: Dictionary) -> void:
 	var colon: int = args.find(":")
 	if colon <= 0:
-		engine.said.emit("#prompt wants LABEL: COMMAND", true)
+		engine.said.emit("#prompt wants [-value=WORD] [-pick=VAR] LABEL: COMMAND", true)
 		return
-	# The label's variables are filled as it opens ("tell $tell:" reads "tell Kili:"); the Command's when it runs.
-	prompt.ask(engine.substitute(args.substr(0, colon + 1).strip_edges(), context, false),
-		CommandEngine.unbrace(args.substr(colon + 1).strip_edges()))
+	var head: PackedStringArray = args.substr(0, colon + 1).strip_edges().split(" ", false)
+	var initial: String = ""
+	var pick_var: String = ""
+	var picking: bool = false
+	while head.size() > 1 and head[0].begins_with("-"):
+		var option: String = head[0]
+		head.remove_at(0)
+		if option.begins_with("-value="):
+			initial = opened_value(option.trim_prefix("-value="), context)
+		elif option.begins_with("-pick="):
+			pick_var = option.trim_prefix("-pick=").trim_prefix("$").trim_prefix("{").trim_suffix("}")
+			picking = true
+		else:
+			engine.said.emit("#prompt: %s is no option (-value=WORD, -pick=VAR)" % option, true)
+			return
+	var options: PackedStringArray = list_of(engine.value_of(pick_var, context)) if picking else PackedStringArray()
+	prompt.ask(engine.substitute(" ".join(head), context, false), CommandEngine.unbrace(args.substr(colon + 1).strip_edges()),
+		initial, Callable(), options, picking)
+
+func opened_value(written: String, context: Dictionary) -> String:
+	var known: Dictionary = context.duplicate()
+	for name: String in CommandEngine.variables_in(written):
+		if engine.value_of(name, known) == null:
+			known[name] = ""
+	return engine.substitute(written, known, false)
+
+static func list_of(value: Variant) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if value == null:
+		return out
+	for part: String in str(value).split(","):
+		if not part.strip_edges().is_empty():
+			out.append(part.strip_edges())
+	return out
 
 func told_by(named: String) -> void:
 	var index: int = tellers.find(named)
@@ -693,6 +728,9 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
 	var on: String = thing_at(point, looking, context)
+	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
+		land_zones.open_card(TypedRead.text(context, "zone"))
+		return true
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -967,9 +1005,28 @@ func profile_binds(input: String) -> bool:
 func mouse_binding(input: String) -> Array:
 	return bindings().mouse_binding(input)
 
-## What is under a point of the view, as a click's thing: "mob" or "player" (a figure), "door", "item" (a loot picture, the
-## heap or the herb patch, a container or a corpse), "room", or "" for nothing. Fills `context` with its variable and id.
+const OWN_FIGURE: String = "own"
+
 func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
+	var kind: String = object_at(point, looking, context)
+	if kind == OWN_FIGURE:
+		return ""
+	if not kind.is_empty():
+		return kind
+	var zone: String = zone_at(point, looking)
+	if not zone.is_empty():
+		context["zone"] = zone
+		return "zone"
+	var room: String = room_menu.room_at_screen(point) if not looking else ""
+	if not room.is_empty():
+		context["room"] = room
+		return "room"
+	return ""
+
+func zone_at(point: Vector2, looking: bool) -> String:
+	return land_zones.zone_under(point) if not looking and land_zones != null else ""
+
+func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()
 	var figure: int = ports.session.occupants.figure_at(point, camera) if camera != null else -1
 	if figure >= 0:
@@ -978,12 +1035,9 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context[kind] = ports.session.room_chars.exact_for(figure)
 		context["figure"] = figure
 		return kind
-	# FEAT.24: a little picture of the ground's loot, with its row (its word as $item), or the heap or the herb patch.
 	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
-	# The player's own figure, after the pictures and before the heap and the room, picks nothing (FIX.347: at the Crown of
-	# Arnor Inn a click on the player's figure, beside the heap, opened "On the ground").
 	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
-		return ""
+		return OWN_FIGURE
 	if not loot.is_empty():
 		var row: Dictionary = loot.get("row", {})
 		context["item"] = str(row.get("target", ""))
@@ -994,16 +1048,11 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
 		context["thing"] = thing
 		return "item"
-	# FEAT.366: a door of the room, by the leaf or doorway drawn under the pointer: its word is $door.
 	var door: Dictionary = door_at(point, camera) if not looking else {}
 	if not door.is_empty():
 		context["door"] = DoorRow.word_of(door)
 		context["dir"] = str(door["dir"])
 		return "door"
-	var room: String = room_menu.room_at_screen(point) if not looking else ""
-	if not room.is_empty():
-		context["room"] = room
-		return "room"
 	return ""
 
 ## The door of the body's room (the door row's doors: the ones the client may name) drawn under `point`: {dir, name, ...}

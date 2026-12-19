@@ -45,7 +45,7 @@ def crosses_room(laid, rid, far):
     return False
 
 
-def applies(laid, rid, far, laid_model=False):
+def applies(laid, rid, far, laid_model=False, deck=""):
     if laid is None or not far or far == rid or far not in laid.rooms or rid not in laid.rooms:
         return False
     if laid.frame_of(rid) != laid.frame_of(far):
@@ -56,7 +56,7 @@ def applies(laid, rid, far, laid_model=False):
     a, b = laid.rect_of(rid), laid.rect_of(far)
     a_end, b_end = v32.end(a), v32.end(b)
     if v32.intersects(a, b) and not (a_end[0] <= b[0] + TOUCH or b_end[0] <= a[0] + TOUCH or a_end[1] <= b[1] + TOUCH or b_end[1] <= a[1] + TOUCH):
-        return laid.is_fixed(rid) or laid.is_fixed(far)
+        return laid.is_fixed(rid) or laid.is_fixed(far) or deck in (rid, far)
     apart = v32.sub(v32.center(b), v32.center(a))
     return max(abs(apart[0]), abs(apart[1])) <= REACH_CELLS and not crosses_room(laid, rid, far)
 

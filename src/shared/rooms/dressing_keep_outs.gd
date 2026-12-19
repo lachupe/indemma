@@ -15,12 +15,12 @@ static func of(catalogue: MapCatalogue, id: String, kept: Array[Rect2], room_roa
 		out.cut = FootRead.cut_feet_near(catalogue.layout, catalogue.layout.cell_of(id))
 	return out
 
-func apply(groups: Dictionary[String, Array]) -> void:
+func apply(groups: Dictionary[String, Array], light: bool) -> void:
 	if not roads.is_empty():
 		for group: String in groups:
 			if group in TerrainPlacing.GROUND_PIECES:
 				continue
-			var tree: bool = group.begins_with("tree") or NatureKit.is_kit_tree(group)
+			var tree: bool = group.begins_with("tree") or NatureKit.is_kit_tree(group, light)
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
 				return RoadLines.clear_of_roads(roads, (pose as Transform3D).origin, 0.0, tree))
 	if not kept_clear.is_empty():

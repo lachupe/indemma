@@ -90,6 +90,7 @@ var map_catalogue: MapCatalogue
 var map_overlay: MapOverlay
 var measured: Dictionary[String, bool] = {}
 var tops: Dictionary[String, float] = {}
+var lows: Dictionary[String, float] = {}
 static var _eave_height: float = -1.0
 static var _wall_height: float = -1.0
 var fascia: MeshInstance3D
@@ -100,6 +101,8 @@ var extent := AABB()
 var pieces: Array[MeshInstance3D] = []
 var labels: Array[String] = []
 var faded: bool = false
+var taken_inside: bool = false
+var window_panes: MultiMeshInstance3D = null
 var roof_facts: Dictionary = {}
 
 func build(cluster: Dictionary, look: Dictionary) -> void:
@@ -325,8 +328,20 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
+		dress_windows(seat)
 		return true
 	return false
+
+func dress_windows(seat: Transform3D) -> void:
+	var catalogue: MapCatalogue = map_catalogue
+	if named_model.is_empty() or catalogue == null or not rooms.any(func(id: String) -> bool: return RoomWindows.inhabited(catalogue, id)):
+		return
+	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, RoomWindows.room_text(catalogue, anchor_id))
+	show_windows()
+
+func show_windows() -> void:
+	if window_panes != null:
+		window_panes.visible = not taken_inside and not faded
 
 func on_house_floor() -> bool:
 	var catalogue: MapCatalogue = map_catalogue
@@ -335,7 +350,7 @@ func on_house_floor() -> bool:
 	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
 
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
-	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
+	if catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)
@@ -436,24 +451,17 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 		if measured.has(key):
 			continue
 		measured[key] = true
-		var top: float = 0.0
+		var walled: Array[float] = []
 		for side: int in range(view.wall_shells.size()):
-			var built: float = float(view.freed_sides[side]["roof"]) if view.freed_sides.has(side) else tallest_in(view.wall_shells[side], view, true, 0.0)
-			var own: float = minf(built, MAX_BASE - CLEARANCE)
-			top = maxf(top, lid_height(view, maxf(own, float(RoomBuild.side(view, side).get("top", 0.0)))))
-		var ascent: Node3D = view.get_node_or_null("Ground/Ascent") as Node3D
-		if ascent != null and is_inside_tree() and view.is_inside_tree():
-			top = maxf(top, (global_transform.affine_inverse() * view.global_transform * Vector3(0.0, tallest_in(ascent, view) * view.wall_scale, 0.0)).y)
-		tops[room] = top
-	var needed: float = base
-	for top: float in tops.values():
-		needed = maxf(needed, top + CLEARANCE)
-	if tops.size() >= rooms.size() and not tops.is_empty():
-		needed = BASE
-		for top: float in tops.values():
-			needed = maxf(needed, top + CLEARANCE)
-	if absf(needed - base) > 0.01 and (needed > base or tops.size() >= rooms.size()):
-		lift(needed - base)
+			var top: float = wall_top(view, side)
+			if top > 0.0:
+				walled.append(top)
+		if not walled.is_empty():
+			tops[room] = walled.max()
+			lows[room] = walled.min()
+	if tops.is_empty():
+		return
+	seat_on(tops.values().max(), lows.values().min())
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
@@ -463,22 +471,17 @@ func wall_top(view: MapRoomView, side: int) -> float:
 		return maxf(top, 0.0) * in_lid_units(view)
 	return maxf((global_transform.affine_inverse() * view.global_transform * Vector3(0.0, top, 0.0)).y, 0.0)
 
-func lid_height(view: MapRoomView, height: float) -> float:
-	if not is_inside_tree() or not view.is_inside_tree():
-		return maxf(height, 0.0) * in_lid_units(view)
-	return maxf((global_transform.affine_inverse() * view.global_transform * Vector3(0.0, height, 0.0)).y, 0.0)
-
 func in_lid_units(view: Node3D) -> float:
 	if not is_inside_tree() or not view.is_inside_tree():
 		return 1.0
 	return view.global_transform.basis.get_scale().y / maxf(global_transform.basis.get_scale().y, 0.001)
 
-static func tallest_in(node: Node3D, room: Node3D, risen: bool = true, least: float = 0.0) -> float:
+static func tallest_in(node: Node3D, room: Node3D, least: float = 0.0) -> float:
 	var top: float = least
 	var into_room: Transform3D = room.global_transform.affine_inverse()
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_view := child as MeshInstance3D
-		if mesh_view.mesh == null or over_face(mesh_view, node) or (not risen and mesh_view.has_meta(RoomSides.RISEN)):
+		if mesh_view.mesh == null or over_face(mesh_view, node):
 			continue
 		var box: AABB = (into_room * mesh_view.global_transform) * mesh_view.mesh.get_aabb()
 		top = maxf(top, box.end.y)
@@ -492,18 +495,25 @@ static func over_face(piece: Node, node: Node) -> bool:
 		walk = walk.get_parent()
 	return false
 
-func lift(amount: float) -> void:
+func seat_on(height: float, lowest: float) -> void:
 	if covering == "turf":
 		return
-	base += amount
+	var amount: float = height - base
+	base = height
 	for i: int in range(finials.size()):
 		finials[i].y += amount
 	for piece: MeshInstance3D in pieces:
-		if piece == fascia:
-			piece.scale.y = base + fascia_extra - fascia_bottom
-		else:
+		if piece != fascia:
 			piece.position.y += amount
+	if fascia != null:
+		set_fascia(lowest)
 	refresh_extent()
+
+func set_fascia(lowest: float) -> void:
+	fascia_bottom = lowest - FASCIA_MIN
+	fascia.position.y = fascia_bottom
+	fascia.scale.y = base + fascia_extra - fascia_bottom
+	fascia.visible = base + fascia_extra - lowest >= FASCIA_MIN
 
 func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, ridge_x: bool, look: Dictionary, kit_name: String) -> bool:
@@ -754,14 +764,10 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 	if not any:
 		return
 	var board: ArrayMesh = GpuReadback.made(surface)
-	var material: StandardMaterial3D = MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5,
-		0.95, MaterialLibrary.CULL_OFF)
-	add_mesh(board, material, "Fascia")
+	add_mesh(board, fascia_material(look), "Fascia")
 	fascia = pieces.back()
-	fascia_bottom = walls - FASCIA_MIN
-	fascia.position.y = fascia_bottom
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
-	fascia.scale.y = base + fascia_extra - fascia_bottom
+	set_fascia(walls)
 
 static func cell_footprint(reach: Array) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
@@ -1015,6 +1021,23 @@ func add_cell(slopes: SurfaceTool, gables: SurfaceTool, origin: Vector3, cell: V
 			triangle(gables, right, left, peak)
 	return gabled
 
+static func fascia_material(look: Dictionary) -> StandardMaterial3D:
+	return MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5, 0.95, MaterialLibrary.CULL_OFF)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	quad(surface, Vector3.ZERO, Vector3.RIGHT, Vector3(1.0, 1.0, 0.0), Vector3.UP)
+	var board: ArrayMesh = GpuReadback.made(surface)
+	var drawn: Array[Dictionary] = []
+	var solid: Material = fascia_material({})
+	for look: Material in [solid, Chamber.translucent_copy(solid)]:
+		var view := MeshInstance3D.new()
+		view.mesh = board
+		view.material_override = look
+		drawn.append({"piece": view})
+	return drawn
+
 static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	triangle(surface, a, b, c)
 	triangle(surface, a, c, d)
@@ -1049,6 +1072,8 @@ func take_off(inside: bool) -> void:
 		visible = keeps_inside or not inside
 		return
 	visible = true
+	taken_inside = inside
+	show_windows()
 	for piece: MeshInstance3D in pieces:
 		piece.visible = not inside or label_of(piece) in FRONT_PARTS
 
@@ -1063,6 +1088,7 @@ func set_faded(value: bool) -> void:
 	if value == faded:
 		return
 	faded = value
+	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		piece.material_override = Chamber.translucent_copy(material) if value else material

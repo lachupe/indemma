@@ -89,11 +89,6 @@ def room_records(ways, layout, rid, fronts, margin):
     return own
 
 
-def at_a_face(record):
-    support = record.get("support")
-    return isinstance(support, dict) and "at" in support
-
-
 def shift_of(low, high, half):
     if high - low > 2.0 * half:
         return -(low + high) * 0.5
@@ -114,7 +109,7 @@ def inward(value, shift):
 
 def inside_block(record, direction, dims, scale, margin):
     box = way_records.stand_box(record, direction, dims, scale)
-    if box is None or (box[2] == 0.0 and box[3] == 0.0) or bool(record.get("hand", False)) or at_a_face(record):
+    if box is None or (box[2] == 0.0 and box[3] == 0.0) or bool(record.get("hand", False)) or way_records.at_a_face(record):
         return record
     half = v32.mul(v32.mul(dims, grid.CELL_UNITS), 0.5)
     end = v32.add((box[0], box[1]), (box[2], box[3]))

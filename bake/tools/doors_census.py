@@ -91,7 +91,7 @@ STACK_MESHES = {"block", "wall"}
 CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_pieces/gap_rule.py: a closing piece's height, the widest walkable gap
 
 
-KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth"}
+KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", "kit_lining"}
 
 
 def walled_doors(pieces_path: str, table: dict) -> dict:

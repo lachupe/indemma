@@ -1,5 +1,6 @@
 ---
 name: indemma-context-check
+disable-model-invocation: true
 description: >-
   Check how full this session's context is and, past about 35-40 %, write a short state note at a clean point and keep
   working (never wait for a /compact); after any compaction, come back through start-session (rules, settings, skills,

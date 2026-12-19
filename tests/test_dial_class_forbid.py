@@ -34,7 +34,7 @@ FORBIDDEN = {
     "a spacing crowd of its own": re.compile(r"^\s*class\s+Crowd\b"),
     "a kind's class in code, not its data row": re.compile(r'"class"\s*:\s*("cover_|PiecePlacer\.(RANK|FLAT|HEIGHT|SIZE|COUNT|GRASS)\b)'),
 }
-COVER = ("src/runtime/world/cover_plan.gd", "src/runtime/world/cover_clutter.gd")
+COVER = ("src/runtime/world/cover_plan.gd", "src/runtime/world/cover_clutter.gd", "src/runtime/world/cover_settle.gd")
 AMOUNT_TABLE = re.compile(r"^\s*const\s+(AMOUNTS|SCALE_MOST|(MANY|COVERS)_\w+|(FEW|LITTERED)_(LEAST|MOST|TURN|FACTOR))\b|\"amounts\"")
 COVER_NUMBERS = re.compile(r"^\s*const\s+(PIECES|(STALK|STUBBLE|STOOK|HAYCOCK|BED|VINE|VINE_LEAF|ORCHARD|APPLE|CROP|FALLOW)_\w*)\b")
 

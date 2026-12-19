@@ -1,11 +1,12 @@
-"""A way between a deck (a bridge) and the river room under it (RoomWays.deck_mode, LayoutLand.bank_side, WayRules.deck_choice,
-deck_drop, GroundWays.beside_ends, deck_ladder): through a hatch, a flight down beside the deck to a bank, or a ladder over its side
-to the bank or a pier in the water."""
+"""A way between a deck and the room under it (RoomWays.deck_mode, LayoutLand.bank_side, WayRules.deck_choice, deck_drop,
+GroundWays.beside_ends, deck_ladder; ADR 0228): through a hatch, a flight down beside the deck to a bank, or a ladder hung beside
+the deck. A deck is a bridge (the land layout's span over the room under it) or a waterfront's deck over its water (a pier, a dock:
+kinds.deck_over_water); a bridge's ladder hangs over its side near the bank, a waterfront deck's over the end it runs out to."""
 from __future__ import annotations
 
 import math
 
-from bake.room_rules.room_facts import words as room_words
+from bake.room_rules.room_facts import presentation, words as room_words
 from bake.shared import vocab
 from bake.shared import way_shape as ws
 from bake.ways import kinds
@@ -86,10 +87,52 @@ def beside_ends(laid, deck, under, side):
     return [head, v.with_y(foot, _low(laid, under, foot))]
 
 
+def spans(laid, deck, under):
+    return bool(deck) and laid.under_bridge(under) == deck
+
+
+def bridged(laid, rid, far):
+    if laid is None or not far:
+        return ""
+    return rid if spans(laid, rid, far) else far if spans(laid, far, rid) else ""
+
+
+def deck_of(w, laid, rid, far, direction):
+    return bridged(laid, rid, far) or kinds.deck_over_water(w, rid, direction)
+
+
+def run_out(w, deck, point=None):
+    water = [HORIZONTAL.index(side) for side in presentation.waterfront(w, deck).get("water_sides", ()) if side in HORIZONTAL]
+    if not water:
+        return -1
+    if point is not None:
+        return max(water, key=lambda side: point[0] * OFFSETS[side][0] + point[1] * OFFSETS[side][1])
+    for side in range(4):
+        if side not in water and (side + 2) % 4 in water:
+            return (side + 2) % 4
+    return water[0]
+
+
+def _water(laid, w, under):
+    return laid.reach_level(under) if w.catalogue.field(under, "terrain", "FIELD") in vocab.terrain("water") else NAN
+
+
+def _hung(laid, under, water, head, out, across):
+    foot_out = v.add(head, v.mul(out, LADDER_FOOT_OUT))
+    points = (v.add(head, v.mul(across, LADDER_HALF)), v.sub(head, v.mul(across, LADDER_HALF)), foot_out,
+              v.add(foot_out, v.mul(across, LADDER_HALF)), v.sub(foot_out, v.mul(across, LADDER_HALF)))
+    low = max(_low(laid, under, p) for p in points)
+    bank = math.isnan(water) or low >= water - 0.05
+    foot = v.v3(head[0], low if bank else water, head[2])
+    return foot, bank
+
+
 def deck_ladder(laid, w, deck, under, side, aside=0.0):
+    if not spans(laid, deck, under):
+        return end_ladder(laid, w, deck, under, side)
     centre, along = _frame(laid, deck, side)
     top = laid.stand_height(deck)
-    water = laid.reach_level(under) if w.catalogue.field(under, "terrain", "FIELD") in vocab.terrain("water") else NAN
+    water = _water(laid, w, under)
     on_pier = {}
     for sign in ([aside] if aside != 0.0 else [1.0, -1.0]):
         out = v.mul((-along[2], 0.0, along[0]), sign)
@@ -97,12 +140,7 @@ def deck_ladder(laid, w, deck, under, side, aside=0.0):
         while t <= CELL * 0.5 - BESIDE_IN:
             head = v.add(v.add(centre, v.mul(along, CELL * 0.5 - BESIDE_IN - t)), v.mul(out, ws.number("deck_width") * 0.5 + LADDER_OUT))
             head = v.with_y(head, top)
-            foot_out = v.add(head, v.mul(out, LADDER_FOOT_OUT))
-            points = (v.add(head, v.mul(along, LADDER_HALF)), v.sub(head, v.mul(along, LADDER_HALF)), foot_out,
-                      v.add(foot_out, v.mul(along, LADDER_HALF)), v.sub(foot_out, v.mul(along, LADDER_HALF)))
-            low = max(_low(laid, under, p) for p in points)
-            bank = math.isnan(water) or low >= water - 0.05
-            foot = v.v3(head[0], low if bank else water, head[2])
+            foot, bank = _hung(laid, under, water, head, out, along)
             if top - foot[1] >= LADDER_LEAST:
                 found = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
                 if bank:
@@ -112,3 +150,16 @@ def deck_ladder(laid, w, deck, under, side, aside=0.0):
             t += SAMPLE
     return on_pier
 
+
+def end_ladder(laid, w, deck, under, side):
+    if side < 0:
+        return {}
+    centre, out = _frame(laid, deck, side)
+    size = rect(laid, deck)
+    reach = (size[2] if OFFSETS[side][0] else size[3]) * CELL * 0.5
+    top = laid.stand_height(deck)
+    head = v.with_y(v.add(centre, v.mul(out, reach + LADDER_OUT)), top)
+    foot, bank = _hung(laid, under, _water(laid, w, under), head, out, (-out[2], 0.0, out[0]))
+    if top - foot[1] < LADDER_LEAST:
+        return {}
+    return {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}

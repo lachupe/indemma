@@ -1,7 +1,6 @@
 class_name FeatureDressing
 extends RefCounted
 
-const ENV: String = "INDEMMA_FEATURE_DRESSING"
 const BATCH_PREFIX: String = "Feature_"
 const DRAWN: StringName = &"feature_dressing"
 
@@ -150,7 +149,7 @@ static func keep_clear(groups: Dictionary[String, Array], site: DressingSite, be
 	for group: String in groups:
 		var placed: Array = groups[group]
 		var first: int = int(before.get(group, 0))
-		var reach_of: float = NatureKit.radius_of(group) if NatureKit.has(group) else 1.0
+		var reach_of: float = NatureKit.radius_of(group, site.light) if NatureKit.has(group) else 1.0
 		var kept: Array = placed.slice(0, first)
 		for index: int in range(first, placed.size()):
 			var pose: Transform3D = placed[index]
@@ -293,9 +292,9 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 					break
 				if rng.randf() > 0.2:
 					var piece: String = pieces[rng.randi() % pieces.size()]
-					var scale: float = NatureKit.scale_for(piece, height * rng.randf_range(0.55, 1.0))
+					var scale: float = NatureKit.scale_for(piece, height * rng.randf_range(0.55, 1.0), site.light)
 					TerrainPlacing.add(groups, site, piece, at, Vector3.ONE * scale, heading - PI * 0.5 + rng.randf_range(-0.12, 0.12),
-						minf(NatureKit.radius_of(piece) * scale * 0.5, 1.2))
+						minf(NatureKit.radius_of(piece, site.light) * scale * 0.5, 1.2))
 				heading += rng.randf_range(-0.15, 0.15)
 				at += Vector3(sin(heading), 0.0, cos(heading)) * rng.randf_range(1.4, 1.9)
 		"standing_stones":
@@ -322,7 +321,7 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 				trees = ["tree_conifer", "tree_conifer_b"]
 			var height: float = size_of(entry, "h", 6.0, 3.0, TerrainPlacing.MAX_TREE_HEIGHT)
 			var piece: String = NatureKit.trial_swap(NatureKit.trial_looks(), trees[rng.randi() % trees.size()], rng.randi())
-			var at: Vector3 = free_point(site, rng, side, NatureKit.radius_of(piece) * NatureKit.scale_for(piece, height) * TerrainPlacing.TRUNK_SHARE)
+			var at: Vector3 = free_point(site, rng, side, NatureKit.radius_of(piece, site.light) * NatureKit.scale_for(piece, height, site.light) * TerrainPlacing.TRUNK_SHARE)
 			if at != Vector3.INF:
 				TerrainPlacing.plant(groups, site, piece, at, height, rng.randf_range(0.0, TAU))
 		"overhang":
@@ -338,9 +337,9 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 			TerrainPlacing.crag(groups, site, crags[0], at, width, tall, yaw)
 			TerrainPlacing.crag(groups, site, crags[crags.size() - 1], at + inward * width * 0.35, width * 0.8, tall * 0.7, yaw + 1.9)
 			var slab: String = "rock_flat" if NatureKit.has("rock_flat") else crags[0]
-			var across: float = width / maxf(NatureKit.radius_of(slab) * 2.0, 0.01)
+			var across: float = width / maxf(NatureKit.radius_of(slab, site.light) * 2.0, 0.01)
 			TerrainPlacing.add(groups, site, slab, at + inward * width * 0.55 + Vector3.UP * tall * 0.62,
-				Vector3(across, 0.6 / maxf(NatureKit.height_of(slab), 0.01), across), yaw, minf(width * 0.5, TerrainPlacing.MAX_FOOTPRINT))
+				Vector3(across, 0.6 / maxf(NatureKit.height_of(slab, site.light), 0.01), across), yaw, minf(width * 0.5, TerrainPlacing.MAX_FOOTPRINT))
 		"arch":
 			if not NatureKit.has("arch"):
 				return
@@ -349,6 +348,6 @@ static func draw_entry(groups: Dictionary[String, Array], site: DressingSite, rn
 			var along: float = rng.randf_range(ActiveArea.WAY_HALF + width * 0.5, SIDE_BAND.y - width * 0.5) \
 				* (1.0 if rng.randf() < 0.5 else -1.0)
 			var at := Vector3(toward.x * FACE_OUT + toward.y * along, 0.0, toward.y * FACE_OUT + toward.x * along)
-			var scale: float = width / maxf(NatureKit.radius_of("arch") * 2.0, 0.001)
+			var scale: float = width / maxf(NatureKit.radius_of("arch", site.light) * 2.0, 0.001)
 			TerrainPlacing.add(groups, site, "arch", at, Vector3.ONE * scale, atan2(-toward.x, -toward.y),
 				minf(width * 0.25, TerrainPlacing.MAX_FOOTPRINT))

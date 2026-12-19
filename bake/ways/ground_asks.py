@@ -7,7 +7,7 @@ from bake.layout_py import godot_values as gv
 from bake.layout_py import map_layout
 from bake.room_rules.room_facts import presentation, words
 from bake.shared import ground_reach
-from bake.ways import ground_look, ledge_courses
+from bake.ways import deck_ends, ground_look, ledge_courses
 
 
 class GroundAsks:
@@ -18,7 +18,7 @@ class GroundAsks:
         sides = {}
         for direction in map_layout.VERTICAL:
             far = presentation.far_end(w, rid, direction)
-            if ground_reach.applies(self.laid, rid, far):
+            if ground_reach.applies(self.laid, rid, far, False, deck_ends.deck_of(w, self.laid, rid, far, direction)):
                 sides[direction] = ground_reach.side_toward(self.laid, rid, far)
         return sides
 

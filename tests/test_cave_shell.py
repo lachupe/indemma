@@ -247,6 +247,191 @@ class Rules(unittest.TestCase):
         self.assertEqual((tone.surface_of(floor_only), tone.floor_surface_of(floor_only)), ("hewn", "mud"))
         self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", ground=("earth", "earth"))), "ice")
 
+    def test_granite_marble_and_basalt_are_the_rock_the_hollow_is_made_of_never_a_thing_in_it(self):
+        """FEAT.453 step 3, the rooms' own sentences (by id): the rock of the walls, floor or tunnel, or the room's name; never an altar,
+        pillars, rubble or a likeness. Its surface stands under earth and ice and over hewn."""
+        cases = {
+            "34286": ("Granite Hallway", "", "granite"),
+            "60188": ("Corridor", "This simple corridor, some four feet long and eight feet high, is carved out of solid granite.", "granite"),
+            "34296": ("Tunnel", "This is a wide and arched tunnel, constructed of white marble with bands of grey granite.", "marble"),
+            "116208": ("Lair", "This lair has only one way out and that is to the west, where the black basalt walls are covered by webs.", "basalt"),
+            "38206": ("Chamber", "The grey granite blocks of the floor and walls are covered with smudges.", "granite"),
+            "1532": ("Shrine", "In the middle of the room a marble altar with a shrine is placed.", ""),
+            "12086": ("Hall", "Supporting the roof here are some large marble pillars which seem remarkably well-kept.", ""),
+            "9262": ("Burrow", "The smooth marble-like walls of the Burrow roughly end here.", ""),
+            "34270": ("Hall", "The blocks that form the walls and floor are made of a dark basalt-like substance.", ""),
+            "60215": ("Passage", "Falling boulders and crumbling granite now block passage to the north and west.", ""),
+            "21370": ("Cave", "Water once used to flow here, between the granite and limestone layers.", ""),
+            "113372": ("Small Tomb", "The sarcophagi are covered with heavy lids. All of them are made from marble, with nearly illegible runes "
+                       "carved into their surfaces.", ""),
+            "9454": ("Limestone Tunnel", "The rock here is basalt, granite, and veins of limestone.", "limestone"),
+            "118706": ("Low Cavern", "The walls, now the texture of granite, slide into the floor making the available space to stand scarce.", ""),
+            "9417": ("A Cave", "Swirls of sulphur lie in veins along the black skin of these granite rocks.", "granite"),
+            "115807": ("Long, Narrow Tunnel", "The walls are narrow, and formed of a jagged, grey basalt stone.", "basalt"),
+            "109496": ("Hollowed-out Core", "The solid, coarse-grained granite has been excavated to create a sort of crossroads deep underground.",
+                       "granite"),
+            "34297": ("Western Gathering Hall", "This is a huge square chamber with smooth, glimmering walls of diamond- patterned basalt and black "
+                      "obsidian.", "basalt"),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.rock_of_text(name, desc), want, key)
+        self.assertEqual(tone.surface_of(room(1, 0, 0, owner="finished", rock="marble")), "marble")
+        self.assertEqual(tone.surface_of(room(1, 0, 0, rock="granite", ground=("earth", "earth"))), "earth")
+        self.assertEqual(tone.surface_of(room(1, 0, 0, stone="ice", rock="basalt")), "ice")
+        self.assertEqual(tone.floor_surface_of(room(1, 0, 0, rock="basalt")), "basalt")
+        self.assertEqual(len(set(tone.LAYERS)), len(tone.LAYERS))
+
+    def test_basalt_left_natural_stands_in_flat_faced_columns(self):
+        """FEAT.453 step 3 (the proposal: "basalt (dark, columnar)"): basalt dug rough or left natural is columnar, cut clean it stays
+        finished; its wall runs in flat hexagonal faces, plumb where a plain cave's wanders."""
+        self.assertEqual(room(1, 0, 0, rock="basalt").form, "columnar")
+        self.assertEqual(room(1, 0, 0, owner="rough", rock="basalt").form, "columnar")
+        self.assertEqual(room(1, 0, 0, owner="finished", rock="basalt").form, "finished")
+        self.assertEqual(room(1, 0, 0, rock="granite").form, "natural")
+        from bake.cave_shell.field import COLUMN_SIZE, column_ribs
+        t = np.linspace(-0.25, 0.25, 9) * COLUMN_SIZE
+        face = column_ribs(np.full(t.shape, COLUMN_SIZE * 0.5), t)
+        self.assertLess(float(np.ptp(face)), 1e-9, "across one face of a column the rib stands at one height")
+        self.assertAlmostEqual(float(column_ribs(np.array([0.0]), np.array([0.0]))[0]), 0.5)
+        self.assertAlmostEqual(float(column_ribs(np.array([COLUMN_SIZE]), np.array([0.0]))[0]), -0.5)
+        import dataclasses
+        from bake.cave_shell import field as F
+        columnar = F.FINISHES["columnar"]
+
+        def wall(r):
+            f = StoreyField(place([r]), 0)
+            cx, cy = r.centre
+            ys = np.arange(cy - 3.5, cy + 3.5, F.STEP)
+            xs = np.arange(cx, cx + 10.0, F.STEP)
+            X, Y = np.meshgrid(xs, ys)
+            d = f(X, Y)
+            k = np.argmax(d > 0, axis=1)
+            rows = np.arange(len(ys))
+            a, b = d[rows, k - 1], d[rows, k]
+            return xs[k - 1] - F.STEP * a / (b - a)
+
+        for x, y in ((10, 10), (3, 7), (20, 4), (-5, 12)):
+            r = room(1, x, y, rock="basalt")
+            ribbed = wall(r)
+            try:
+                F.FINISHES["columnar"] = dataclasses.replace(columnar, column=0.0)
+                smooth = wall(r)
+            finally:
+                F.FINISHES["columnar"] = columnar
+            self.assertGreater(float(np.std(ribbed - smooth)), 0.1,
+                               "the columns move the wall where the mesh samples it (field.STEP), not under it: %s" % ((x, y),))
+
+    def test_limestone_chalk_sandstone_slate_and_obsidian_are_the_rock_the_hollow_is_made_of(self):
+        """FEAT.453 step 4, the rooms' own sentences (by id): the rock named in what holds the room or in its name gives its surface; shale
+        is drawn as slate; chalk writing, a colour, a likeness or a thing of the rock is none."""
+        cases = {
+            "9271": ("A Cave", "The natural rock of this cave is made of some type of limestone.", "limestone"),
+            "119965": ("Enormous Shale Cavern", "", "shale"),
+            "112080": ("Juncture", "A crude passageway cuts through black shale as it runs east-to-west.", "shale"),
+            "13415": ("Dank Passageway", "The tunnel ends abruptly here, the obsidian walls glistening gently.", "obsidian"),
+            "123012": ("Moist Alcove", "Moisture clings to the sandstone walls, darkening their hue and creating a cool, damp atmosphere.",
+                       "sandstone"),
+            "122946": ("Slate Tunnel", "", "slate"),
+            "96179": ("Cavern", "A strange writing of some kind, done in white chalk, crawls along the northwest wall.", ""),
+            "118958": ("Freezing Torrent", "A swiftly flowing torrent carries through a large, water-worn opening in a slate-grey wall.", ""),
+            "14205": ("Mountain Throne", "Faint light falls upon a splendid throne made out of dark, slate-blue stone.", ""),
+            "34301": ("A Ceremonial Chamber", "Ten rows of obsidian-lined niches ring the walls at even intervals.", ""),
+            "96181": ("Cavern", "Further passage is blocked by heavy boulders and natural limestone formations.", ""),
+            "115688": ("Abandoned Workshop", "Mounds of sharp obsidian scraps are piled around the table.", ""),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.rock_of_text(name, desc), want, key)
+        self.assertEqual(tone.surface_of(room(1, 0, 0, rock="shale")), "slate")
+        self.assertEqual(tone.floor_surface_of(room(1, 0, 0, owner="rough", rock="chalk")), "chalk")
+        self.assertEqual(tone.surface_of(room(1, 0, 0, rock="limestone", ground=("mud", "mud"))), "mud")
+        self.assertTrue(set(tone.ROCKS.values()) <= set(tone.LAYERS))
+        g = StoreyField(place([room(1, 10, 10, rock="obsidian"), room(2, 11, 10, rock="sandstone")]), 0)
+        (ax, ay), (bx, _by) = g.members[0].centre, g.members[1].centre
+        got = tone.layers_at(g, np.array([ax, bx]), np.array([ay, ay]))
+        self.assertEqual([int(got[0, 0]), int(got[1, 0])], [tone.LAYERS.index("obsidian"), tone.LAYERS.index("sandstone")])
+
+    def test_crystal_lies_over_the_rock_where_the_words_set_it_in_the_hollow(self):
+        """FEAT.453 step 4: crystal is an overlay by the words, over any rock: crystal or quartz in what holds the room, or the room's name;
+        never a thing of crystal in it nor a likeness."""
+        self.assertTrue(tone.crystal_of_text("Crystalline Alcove", "This bubble-shaped chamber is completely lined by angular quartz crystals."))
+        self.assertTrue(tone.crystal_of_text("Crystal Cave", ""))
+        self.assertFalse(tone.crystal_of_text("Gathering Hall", "Crystal lamps, now blackened and broken, hang from the high ceiling."))
+        self.assertFalse(tone.crystal_of_text("Eerie Reflections of Light", "The tunnel circles around a large crystal boulder."))
+        self.assertFalse(tone.crystal_of_text("Pool", "The water of the pool is as clear as crystal under the cave's roof."))
+        self.assertEqual(tone.overlays_of_text("The walls of this cave are covered with crystals.").get("crystal"), 1.0)
+        g = StoreyField(place([room(1, 10, 10, overlays={"crystal": 1.0}), room(2, 11, 10)]), 0)
+        (ax, ay), (bx, _by) = g.members[0].centre, g.members[1].centre
+        got = tone.layers_at(g, np.array([ax, bx]), np.array([ay, ay]))[:, 3 + tone.OVERLAYS.index("crystal")]
+        self.assertGreater(int(got[0]), 200)
+        self.assertLess(int(got[1]), 30)
+
+    def test_tunnels_wear_water_worn_or_collapsed_by_their_words(self):
+        """FEAT.453 step 4 (the user: "Make sure to have different forms of the tunnels"), the rooms' own sentences: water wears a hollow its
+        words say water shaped; one whose name or words have it fall in is collapsed; feet, a fall held off, a thing formed by water, or a
+        lava flow are neither. A collapse beats water in the words, the name beats both."""
+        cases = {
+            "18785": ("Waterlogged Cavern", "Rock walls, worn smooth by eons of water erosion, rise into the darkness.", "water-worn"),
+            "60830": ("Rounded Tunnel", "Common sense would indicate that this tunnel was formed by an underground river.", "water-worn"),
+            "97962": ("A Small Underground Stream", "To the east, the tunnel seems to have caved in years ago.", "water-worn"),
+            "112196": ("Dark Tunnel", "Tool marks are visible on the walls, and the ground has been worn smooth by heavy traffic.", ""),
+            "115691": ("Lava River Cave", "A spiralling tunnel of black basalt was formed centuries ago by molten rock flowing from a vent.", ""),
+            "118913": ("Low-roofed Tunnel", "The eastern side of this tunnel is covered in stalactites and stalagmites that were formed by water "
+                       "slowly seeping out of the surrounding rock.", ""),
+            "18558": ("Collapsed Cavern", "", "collapsed"),
+            "115913": ("Ruined Tunnel", "The walls and ceiling of this tunnel are crumbling, littering the floor with rubble.", "collapsed"),
+            "6903": ("A Dark Tunnel", "To the east you see a great pile of rubble where the roof has fallen in.", "collapsed"),
+            "98847": ("Dark Tunnel", "Sturdy supports line the tunnel, holding up the wooden beams and preventing it from collapsing.", ""),
+            "101840": ("A Hole under the Hill", "The roots seem to keep the soil together; a cave-in does not seem likely.", ""),
+            "11696": ("A Dark and Damp Cave", "After that you realise you must have fallen into this cave.", ""),
+        }
+        for key, (name, desc, want) in cases.items():
+            self.assertEqual(tone.wear_of_text(name, desc), want, key)
+        self.assertEqual(room(1, 0, 0, wear="collapsed").form, "collapsed")
+        self.assertEqual(room(1, 0, 0, owner="rough", wear="collapsed").form, "collapsed")
+        self.assertEqual(room(1, 0, 0, owner="finished", wear="collapsed").form, "finished")
+        self.assertEqual(room(1, 0, 0, wear="water-worn").form, "water-worn")
+        self.assertEqual(room(1, 0, 0, owner="rough", wear="water-worn").form, "rough")
+        self.assertEqual(room(1, 0, 0, wear="collapsed", ground=("earth", "earth")).form, "burrow")
+        self.assertEqual(room(1, 0, 0, wear="water-worn", rock="basalt").form, "water-worn")
+
+    def test_a_collapsed_roof_breaks_into_slabs_and_rubble_lies_under_it(self):
+        """FEAT.453 step 4: a collapsed hollow's roof stands in fallen-out blocks, never lower than a plain one's and whole at its walls, and
+        what lies on its floor is what fell (rubble, broken stalagmites, stones), no growing dripstone."""
+        fallen = room(1, 10, 10, wear="collapsed")
+        f = StoreyField(place([fallen]), 0)
+        cx, cy = fallen.centre
+        X, Y = np.meshgrid(np.arange(cx - 6.0, cx + 6.0, 0.25), np.arange(cy - 6.0, cy + 6.0, 0.25))
+        F = f(X, Y)
+        base = mesh.heights(f, X, Y)[1]
+        import dataclasses
+        from bake.cave_shell import field as Fd
+        collapsed = Fd.FINISHES["collapsed"]
+        broken_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
+        try:
+            Fd.FINISHES["collapsed"] = dataclasses.replace(collapsed, slab=0.0)
+            whole_roof = mesh.roof_field(f, X, Y, F, base, mesh.SEED)
+        finally:
+            Fd.FINISHES["collapsed"] = collapsed
+        out = broken_roof - whole_roof
+        self.assertGreaterEqual(float(out.min()), -1e-9)
+        self.assertLess(float(np.abs(out[np.abs(F) < 0.05]).max(initial=0.0)), 0.05, "whole where the walls meet it")
+        self.assertGreater(float(out[F < -3.0].max()), 0.3)
+        steps = np.abs(np.diff(out[F < -3.0].ravel()))
+        self.assertGreater(int((steps > 0.2).sum()), 0, "the slabs meet in edges, not in a smooth swell")
+        kinds = {p["kind"] for p in formations.plan_room(f, fallen)}
+        self.assertIn("rubble", kinds)
+        self.assertLessEqual(kinds, {"rubble", "stalagmite_broken", "stones", "rim_stones"})
+
+    def test_a_water_worn_wall_is_smooth_and_notched_where_the_water_stood(self):
+        """FEAT.453 step 4: a water-worn wall carries little of a plain cave's bump and is cut back in grooves at the water's lines."""
+        from bake.cave_shell import field as Fd
+        self.assertLess(Fd.FINISHES["water-worn"].fine, Fd.FINISHES["natural"].fine / 3)
+        lines = mesh.water_lines(np.array(mesh.WATER_LINES))
+        self.assertTrue((lines > 0.4).all())
+        self.assertLess(float(mesh.water_lines(np.array([0.0]))[0]), 0.05)
+        between = (np.array(mesh.WATER_LINES[:-1]) + np.array(mesh.WATER_LINES[1:])) / 2
+        self.assertTrue((mesh.water_lines(between) < lines[:-1]).all())
+
     def test_a_troll_hold_is_dug_for_trolls_three_metres_tall(self):
         """FEAT.453 B (the user: "warrens has to host huge almost 3m big trolls"): a troll hold by its area's or its own name stands taller and
         wider, its ways broader; a plain cave keeps its size."""
@@ -419,6 +604,7 @@ class Rules(unittest.TestCase):
             out[:, 0] = 2 if floor else 1
             out[:, 2] = np.arange(len(v)) % 256
             out[:, 6] = 77
+            out[:, 8] = 201
             return out
         for batches in tiles.values():
             back = packing.unpack_tile(packing.pack_tile(batches, None, layers), with_layers=True)
@@ -427,6 +613,7 @@ class Rules(unittest.TestCase):
                 self.assertTrue((row[4][:, 0] == (2 if batch in packing.FLOOR_BATCHES else 1)).all())
                 self.assertTrue((row[4][:, 2] == np.arange(len(row[0])) % 256).all())
                 self.assertTrue((row[4][:, 6] == 77).all())
+                self.assertTrue((row[4][:, 8] == 201).all())
         self.assertTrue(any(floors) and not all(floors))
 
     def test_tones_blend_between_rooms_and_stay_white_without_any(self):
@@ -496,6 +683,18 @@ class Rules(unittest.TestCase):
                 # (a wall's foot splays 0.1 into the rock, under the built room's own kit wall)
                 inside = (np.abs(mid[:, 0] - cx) < hx - 0.3) & (np.abs(-mid[:, 2] - cy) < hy - 0.3) & (mid[:, 1] > base - 0.05) & (mid[:, 1] < base + 3.0)
                 self.assertFalse(inside.any(), "storey %d's %s stands in built room %s" % (storey, name, built.id))
+
+    def test_a_broken_roof_stays_under_a_built_room_above(self):
+        for wear in ("collapsed", "water", ""):
+            for x, y in ((10, 10), (23, -7), (41, 18), (5, 33)):
+                caves = [room(1 + i, x + i % 3 - 1, y + i // 3 - 1, wear=wear) for i in range(9)]
+                over = R.Room("20", "Cellar Room", "INDOORS", x - 0.5, y - 0.5, 1.0, 1.0, 1, 0.0, "", "built", False)
+                pairs = [(a.id, b.id) for a in caves for b in caves if a.id < b.id and abs(a.centre[0] - b.centre[0]) + abs(a.centre[1] - b.centre[1]) == 1]
+                parts = mesh.build(StoreyField(place(caves + [over], pairs), 0))
+                (cx, cy), (hx, hy) = over.centre, over.half
+                for name, (v, _n, tri) in parts.items():
+                    inside = (np.abs(v[:, 0] - cx) < hx) & (np.abs(-v[:, 2] - cy) < hy) & (v[:, 1] > mesh.LEVEL - 0.05)
+                    self.assertFalse(inside.any(), "%s cave at %s: its %s rises into the built room above" % (wear or "plain", (x, y), name))
 
     def test_no_wall_stands_across_a_way_leaving_the_shell(self):
         # MAPEDIT.1218 (the Hewn Halls 109770): the shell's wall stood along a built room's side across the way into it, its foot leaning

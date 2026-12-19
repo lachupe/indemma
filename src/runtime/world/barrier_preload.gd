@@ -95,7 +95,7 @@ func read() -> void:
 	for job: Array in _work[0]:
 		job[1] = _read.get(job[1]) as PackedScene
 	main_usec += Time.get_ticks_usec() - at
-	_task = Workers.start(_run.bindv(_work), null, false, "BarrierPreload")
+	_task = Workers.start(_run.bindv(_work), null, true, "BarrierPreload")
 	_work = []
 	_read.clear()
 

@@ -116,10 +116,6 @@
    "bytes": 34463496,
    "captures": "storage/captures/rivendell-icon-2026-10-29/valley-{1,2,3}/",
    "file": "model.glb",
-   "installed": {
-    "asset": "assets/town/hi3d/Rivendell_Valley.glb",
-    "pack": "none yet: trial, only in the arch worktree"
-   },
    "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k",
    "md5": "d68ac949e99a941ce23fee8f15bc1e5e",
    "verdict": "rejected",
@@ -131,15 +127,15 @@
    "bytes": 34478984,
    "captures": "storage/captures/rivendell-icon-2026-10-29/valley-{4,5}/",
    "file": "model.glb",
-   "installed": {
-    "asset": "assets/town/hi3d/Rivendell_Valley.glb",
-    "pack": "none yet: trial, only in the arch worktree"
-   },
    "job": "keep/hi3d/rivendell-valley/v21-views3-remesh40k-squared",
    "md5": "5dc46ae067163dbd54d52eebefcc41e2",
    "verdict": "candidate",
    "when": "2026-10-30",
-   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5)."
+   "why": "The oval remesh left the rectangular hole's corners open; squared, at model_scale 1.1 (a portal's model honours model_scale since 5ef359962) it fills the hole: no open corner, no fringe, no plinth (storage/captures/rivendell-icon-2026-10-29/valley-5).",
+   "retired": {
+    "when": "2026-12-16",
+    "why": "removed from the library pack town/hi3d, the user, 2026-12-16: \"Oh, replace it, asap.\"; \"codex is out, render the image using meshy\"; \"Oh, do we even use the model?? Because we replaced it with something self built\"; \"There is another one, of rivendell, get rid of both of them, if they are even loaded\" (FEAT.651); retired as Rivendell's look on 2026-11-29 (ADR 0171); the installed files are kept in keep/hi3d/rivendell-valley/installed-town-hi3d"
+   }
   }
  ],
  "pictures": [
@@ -213,7 +209,7 @@
    "why": "rivendell-1's west and east views: drawn about 1.5x larger than the south and north views (the piece read nearly round), and the east view lost its waterfall and moved the bridge to the rapids"
   }
  ],
- "status": "modelled",
+ "status": "not-needed",
  "subject": {
   "db": "hand",
   "landmark": "LM.rivendell",

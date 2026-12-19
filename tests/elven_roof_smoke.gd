@@ -138,11 +138,11 @@ func run() -> void:
 		var board: AABB = elven.fascia.transform * elven.fascia.mesh.get_aabb()
 		check(board.end.y > elven.base + 0.2 and board.end.y < elven.base + MapRoof.ELVEN_KICK,
 			"The board under the eaves reaches up under the turned-up edge: %.2f" % board.end.y)
-		elven.lift(0.3)
+		elven.seat_on(elven.base + 0.3, MapRoof.wall_height())
 		board = elven.fascia.transform * elven.fascia.mesh.get_aabb()
 		var lifted: AABB = elven.pieces[0].transform * elven.pieces[0].mesh.get_aabb()
 		check(absf(board.end.y - (elven.base + elven.fascia_extra)) < 0.01 and board.end.y < lifted.position.y
-			and board.position.y < MapRoof.wall_height(), "and still does once the lid is lifted: %s" % board)
+			and board.position.y < MapRoof.wall_height(), "and still does once the lid is seated higher: %s" % board)
 		check(absf(elven.finials[0].y - (elven.base + elven.rise + MapRoof.BARGE_LIFT - 0.1)) < 0.01, "the spires going with it")
 	else:
 		print("  skip: no fascia without the cave kit's wall height")

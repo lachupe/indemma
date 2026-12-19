@@ -94,6 +94,9 @@ static func shapes(kinds: Array) -> Array:
 		out.append(make(str(kind)))
 	return out
 
+static func kept(kind: String) -> bool:
+	return not (MODELS.has(kind) and ModelMeshes.is_stand_in(kit_mesh(kind)))
+
 static func make(kind: String) -> Array:
 	var model: Array = from_model(kind)
 	if not model.is_empty():

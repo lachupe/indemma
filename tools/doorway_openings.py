@@ -11,7 +11,9 @@ the doorway is the open run round the middle in each row from the foot up, for a
 reaches its edge went round the piece, not through it). `width` the narrowest run over the lower half (the jambs a leaf stands between),
 `height` the top of the last such row (the crown, or the lintel's foot), `shape` "arch" where the run near the top has closed in to less
 than ARCH_SHARE of the width (a leaf there must be arched or tucked into the crown), else "square". A piece open to its top (no lintel: a
-ruin's broken gate) is "open", its height the piece's. `depth` the piece's through the wall (a leaf hangs half of it in from a face).
+ruin's broken gate) is "open", its height the piece's. `depth` is the throat's through the wall: the run of depth over which rays cast
+across the opening's lower half find the jambs no wider apart than `width` (THROAT_SLACK), taken both ways from the side line the piece is laid on to the nearer end of it; a leaf
+hangs half of it in from a face, so it stands between its jambs and never in a carved splay or reveal in front of them (FIX.794, Kizdin).
 A piece shut by its own doors (a kit that carries its own, WallKitRule.hangs_leaf() false) is measured on its open twin (gate-open).
 
 The door leaf models are measured here too (FIX.922, the user: "the door form has to pass"), into the table's `leaves`: {width, height,
@@ -37,6 +39,9 @@ OUT = os.path.join("data", "doorway_openings.json")
 STEP = 0.05                      # CaveKit.OPENING_STEP
 ARCH_SHARE = 0.8                 # the run at ARCH_AT of the height narrower than this share of the width: an arch
 ARCH_AT = 0.9
+THROAT_SLACK = 2 * STEP
+THROAT_ROWS = 5
+THROAT_FOOT = 0.3
 # The leaf models (WallKitRule's own_leaf / named_leaves / TIMBER_GATE_LEAF / IRON_GATE_LEAF, and CaveKit.door_leaf(): the "door" node of the
 # worked-stone pack's gate-door): file under assets/ (no extension) -> the node measured ("" the whole model).
 LEAF_PATTERNS = ("wallkits/*/*leaf*.glb",)
@@ -135,7 +140,7 @@ def measure(path):
             right += 1
         if left == 0 or right == len(xs) - 1:
             if runs:
-                break           # the run went round the piece: above the doorway, or no lintel over it
+                break
             row += 1
             continue
         runs.append((float(ys[row]), float(xs[right] - xs[left] + STEP)))
@@ -148,7 +153,39 @@ def measure(path):
     width = float(np.median(low)) if len(low) > 4 else min(low)
     near_top = [w for y, w in runs if y >= runs[0][0] + (top - runs[0][0]) * ARCH_AT]
     shape = "open" if open_top else "arch" if near_top and min(near_top) < ARCH_SHARE * width else "square"
-    return {"width": round(width, 2), "height": round(top if not open_top else float(hi[1]), 2), "shape": shape, "depth": round(float(hi[2] - lo[2]), 2)}
+    height = top if not open_top else float(hi[1])
+    return {"width": round(width, 2), "height": round(height, 2), "shape": shape, "depth": throat(tris, lo, hi, width, height)}
+
+
+def across(tris, x, y, z):
+    """The clear width between the nearest faces hit by a ray along x through (x, y, z) both ways; inf where one way hits nothing."""
+    a = tris[:, 0]
+    e1, e2 = tris[:, 1] - a, tris[:, 2] - a
+    p = np.stack([np.zeros(len(e2)), -e2[:, 2], e2[:, 1]], axis=1)
+    det = (e1 * p).sum(1)
+    hit = np.abs(det) > 1e-12
+    inv = np.where(hit, 1.0 / np.where(hit, det, 1.0), 0.0)
+    s = np.array([x, y, z]) - a
+    u = (s * p).sum(1) * inv
+    q = np.cross(s, e1)
+    v = q[:, 0] * inv
+    t = (e2 * q).sum(1) * inv
+    t = t[hit & (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)]
+    right = t[t > 0].min() if (t > 0).any() else np.inf
+    left = -t[t < 0].max() if (t < 0).any() else np.inf
+    return float(left + right)
+
+
+def throat(tris, lo, hi, width, height):
+    """The depth through the piece, symmetric about the side line it is laid on (z 0), within the slices where the opening is no wider than
+    `width` (THROAT_SLACK) on both faces: a leaf may hang from either. The piece's whole depth where its throat does not cross the side line."""
+    middle_x = (lo[0] + hi[0]) / 2.0
+    ys = np.linspace(lo[1] + THROAT_FOOT, lo[1] + height * 0.5, THROAT_ROWS)
+    zs = np.arange(lo[2] + STEP / 2, hi[2], STEP)
+    narrow = [z for z in zs if np.median([across(tris, middle_x, y, z) for y in ys]) <= width + THROAT_SLACK]
+    if not narrow or not min(narrow) < 0.0 < max(narrow):
+        return round(float(hi[2] - lo[2]), 2)
+    return round(float(2.0 * (min(max(narrow), -min(narrow)) + STEP / 2)), 2)
 
 
 def leaf(path, only=""):
@@ -186,7 +223,7 @@ def table(root=HERE):
             got = measure(path)
             twin = path.replace("/gate.glb", "/gate-open.glb")
             if not got and twin != path and os.path.exists(twin):
-                got = measure(twin)        # shut by its own doors: the open twin's opening
+                got = measure(twin)
             if got:
                 out[name] = got
     return out

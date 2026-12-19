@@ -456,7 +456,7 @@ def census(folder, ways=()):
     return [line + ", cut pieces with no mouth %d; of the laid, raised alone %d, face family unlike the room's others %d, %s %d, "
             "%s: hillside %d, other %d" % (len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LOW_BARE,
                                            len(low_hill), len(low_other))] + sets + [" %s (%d):" % (OPEN_BEHIND, len(behind))] + behind + [
-            " %s, hillside ways: the small closed rock after the next bake (%d):" % (LOW_BARE, len(low_hill))] + low_hill + [
+            " %s, hillside ways: a hill where the cell beyond is free, else the small closed rock (%d):" % (LOW_BARE, len(low_hill))] + low_hill + [
             " %s, other ways: unchanged (%d):" % (LOW_BARE, len(low_other))] + low_other + [
             " stands proud (%d):" % len(proud)] + proud + [" raised alone (%d):" % len(alone)] + alone + [" face family unlike the room's others (%d):" % len(odd)] + odd + \
         [" %s (%d):" % (knob, len(knobs))] + knobs + ([" asked:"] + asked if asked else [])

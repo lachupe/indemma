@@ -1,5 +1,6 @@
 ---
 name: indemma-store-and-machine
+disable-model-invocation: true
 description: >-
   The Indemma shared store (store.sh pull/check/push, data/store.json, packs, the world branch; the library, the release
   set and release or library checkouts), keep/ and storage/,

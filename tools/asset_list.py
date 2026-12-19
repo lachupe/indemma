@@ -7,6 +7,7 @@ edited by hand; it replaces the hand-kept "built, not used" page. Written to <st
     tools/asset_list.py unused [--kit=KIT] [--list=FILE]                             built, not used: the pieces no room draws, by kit
     tools/asset_list.py piece NAME... | room ID... [--list=FILE]                     one piece's rooms and placers; what one room draws
     tools/asset_list.py diff OLD NEW                                                 the change between two lists
+    tools/asset_list.py placed [--list=FILE] [--out=FILE]                            the placed models the game loads at start
 
 Exit 0 whatever the list says (ADR 0152: a report never fails a landing); 2 only when an input is missing.
 
@@ -15,8 +16,8 @@ Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
              `pieces`, their `any` lists and the kind's `appearances`). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
              an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
              slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.
-  sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by
-             SideDraw.MODEL_OF (src/runtime/world/side_draw.gd, read from the source), `may` where it names several models.
+  sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by its
+             record's variant in its mesh's family (data/props/side_families.json, the bake's choice: exact).
   portals    edges.json.gz: each portal's model (the bake decides the entrance's look), counted in the room of its face; `models`, the
              house and room models stood over rooms; `doorway.file`, the kit doorways.
   sockets    surface.json `sockets`: each gem's piece and its parts on its rooms (laid and drawn only).
@@ -24,9 +25,14 @@ Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
 What no output says (so named, never counted): the scenery NatureKit grows from the land (trees, cover plants), stairs (ways.json),
 murals by culture, the town kit and wall kits inside rooms (CaveKit), and every other model a system's code picks at run time. Those
 pieces get the files that name them (tools/model_census.py's scan: code, pick lists, hand lines) and status `named`.
+  pickers    a picker that chooses a piece by its catalogue row, never by its name, so no scan sees it (picked_by(), the one place):
+             `way` rows (NatureKit.way_pieces() and RoomWaysBuilder.pick_model(): kind and material, never a hand_only row, stairs only
+             with a slope) and `entrance.looks` (model_pool.pieces_of(), the bake's and the game's building pool). Such a piece is `named`
+             by "picker way KIND" or "picker entrance LOOK".
 
 Status per piece: drawn (a room draws it for certain) | may (only as one of several) | named (a game or bake file names it, no output
-counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it). Built, not used = rule-only + unused.
+counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it, or only a catalogue listing in
+CATALOGUE_ONLY, which places nothing). Built, not used = rule-only + unused.
 """
 from __future__ import annotations
 
@@ -36,7 +42,6 @@ import datetime
 import gzip
 import json
 import os
-import re
 import shutil
 import sys
 
@@ -49,8 +54,9 @@ from bake.props import released as props_released  # noqa: E402
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
-SIDE_DRAW = "src/runtime/world/side_draw.gd"
+FAMILIES = "data/props/side_families.json"
 UNUSED = ("rule-only", "unused")
+CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment"})
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
 
 
@@ -65,22 +71,12 @@ def read(path, default=None):
         return json.load(handle)
 
 
-def model_of(source):
-    """SideDraw.MODEL_OF from the GDScript source: mesh name -> [piece, ...] (the client's table, read, not copied)."""
-    start = source.find("const MODEL_OF")
-    if start < 0:
-        return {}
-    end = source.find("\n}", start)
-    block = re.sub(r"#[^\n]*", "", source[start:end])
-    return {name: re.findall(r'"([^"]+)"', models) for name, models in re.findall(r'"(\w+)"\s*:\s*\[([^\]]*)\]', block)}
-
-
 def side_records(path):
-    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
+    """(header, [(mesh index, edge index, variant)]) of side_pieces.bin, through its one reader (bake/side_pieces/side_pieces_file.py)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from bake.side_pieces import side_pieces_file  # noqa: PLC0415
     head, rec = side_pieces_file.read(path)
-    return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist()))
+    return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist(), rec["variant"].tolist()))
 
 
 def edge_rooms(key):
@@ -197,17 +193,17 @@ def props_uses(uses, props, rules, key_to_id):
 def side_uses(uses, head, records, models):
     meshes, kits, edges = head.get("meshes", []), (head.get("kits") or {}).get("meshes", {}), head.get("edges", [])
     seen = set()
-    for mesh, edge in records:
-        if (mesh, edge) in seen or mesh >= len(meshes) or edge >= len(edges):
+    for mesh, edge, variant in records:
+        if (mesh, edge, variant) in seen or mesh >= len(meshes) or edge >= len(edges):
             continue
-        seen.add((mesh, edge))
+        seen.add((mesh, edge, variant))
         name = meshes[mesh]
         if name.startswith("kit:"):
             path = str((kits.get(name) or {}).get("path", ""))
             targets, exact, label = [path], True, "sides kit"
         else:
-            targets = list(dict.fromkeys(models.get(name, [])))
-            exact, label = len(targets) == 1, "sides " + name
+            family = (models.get(name) or {}).get("models") or []
+            targets, exact, label = family[variant:variant + 1], True, "sides " + name
         for room in edge_rooms(edges[edge]):
             for target in targets:
                 uses.use(room, target, exact, label)
@@ -245,6 +241,17 @@ def mouth_uses(uses, seats):
             uses.use(room, frame.get(field), True, "cave mouth " + field)
 
 
+def picked_by(row):
+    """{label: {"kind": "picker", "n": 1}} of every attribute picker that may return the piece of catalogue row `row` (see the header)."""
+    labels = {}
+    way = row.get("way") or {}
+    if way.get("kind") and way.get("materials") and not way.get("hand_only") and (way["kind"] != "stairs" or float(way.get("slope") or 0) > 0):
+        labels["picker way " + str(way["kind"])] = {"kind": "picker", "n": 1}
+    for look in (row.get("entrance") or {}).get("looks") or ():
+        labels["picker entrance " + str(look)] = {"kind": "picker", "n": 1}
+    return labels
+
+
 # ----------------------------------------------------------------------------------------------------------------------------------
 # the list
 # ----------------------------------------------------------------------------------------------------------------------------------
@@ -253,7 +260,7 @@ def status_of(exact_rooms, may_rooms, named):
         return "drawn"
     if may_rooms:
         return "may"
-    kinds = {v["kind"] for v in named.values()}
+    kinds = {v["kind"] for label, v in named.items() if label not in CATALOGUE_ONLY}
     if kinds - {"rule"}:
         return "named"
     return "rule-only" if kinds else "unused"
@@ -264,7 +271,7 @@ def assemble(uses, named, release="", made=""):
     for name, row in sorted(uses.pieces.items()):
         rooms = [r for r, got in uses.rooms.items() if name in got]
         exact = [r for r in rooms if uses.rooms[r][name]]
-        mine = named.get(name, {})
+        mine = {**named.get(name, {}), **picked_by(row)}
         pieces_out[name] = {
             "kit": row.get("kit", ""), "what": row.get("what", ""), "path": row.get("path", ""),
             "status": status_of(exact, rooms, mine), "rooms": len(exact), "may_rooms": len(rooms) - len(exact),
@@ -291,9 +298,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     props_uses(uses, {"rooms": props_released.rooms(world)}, read(os.path.join(root, RULES), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):
-        with open(os.path.join(root, SIDE_DRAW), encoding="utf-8") as handle:
-            models = model_of(handle.read())
-        side_uses(uses, *side_records(sides), models)
+        side_uses(uses, *side_records(sides), read(os.path.join(root, FAMILIES))["families"])
     edge_uses(uses, read(os.path.join(world, "edges.json.gz"), {}))
     socket_uses(uses, read(os.path.join(world, "surface.json"), {}))
     mouth_uses(uses, read(os.path.join(world, "mouth_seats.json"), {}))
@@ -394,6 +399,35 @@ def cmd_show(a):
     return 0
 
 
+PLACED = os.path.join("data", "render", "placed_models.json")
+
+
+def placed(data, root=ROOT):
+    kits = sorted(data.get("files", {}).items(), key=lambda kv: (-kv[1], kv[0]))
+    pieces = sorted(((p["path"], p.get("rooms", 0) + p.get("may_rooms", 0)) for p in data.get("pieces", {}).values()
+                     if p.get("status") in ("drawn", "may") and p.get("path")), key=lambda kv: (-kv[1], kv[0]))
+    models = []
+    for path, _ in kits + pieces:
+        if path not in models and os.path.isfile(os.path.join(root, path.removeprefix("res://"))):
+            models.append(path)
+    return models
+
+
+def cmd_placed(a):
+    data = read(a.list or os.path.join(out_dir(), "latest.json.gz"))
+    if data is None:
+        print("asset_list: no list yet (tools/asset_list.py build)", file=sys.stderr)
+        return 2
+    models = placed(data)
+    out = a.out or os.path.join(ROOT, PLACED)
+    with open(out, "w", encoding="utf-8") as handle:
+        json.dump({"what": "Every model a room of the release places, kits first, then by rooms (tools/asset_list.py placed; ADR 0404)",
+                   "release": data.get("release") or "", "made": data.get("made") or "", "models": models}, handle, indent=1)
+        handle.write("\n")
+    print("asset_list: %d placed models of release %s written to %s" % (len(models), data.get("release") or "?", out))
+    return 0
+
+
 def cmd_diff(a):
     print("\n".join(summary(read(a.old), read(a.new))))
     return 0
@@ -418,8 +452,11 @@ def main(argv=None):
     d = sub.add_parser("diff")
     d.add_argument("old")
     d.add_argument("new")
+    pl = sub.add_parser("placed")
+    pl.add_argument("--list", default="")
+    pl.add_argument("--out", default="")
     a = ap.parse_args(argv)
-    return {"build": cmd_build, "unused": cmd_unused, "piece": cmd_show, "room": cmd_show, "diff": cmd_diff}[a.cmd](a)
+    return {"build": cmd_build, "unused": cmd_unused, "piece": cmd_show, "room": cmd_show, "diff": cmd_diff, "placed": cmd_placed}[a.cmd](a)
 
 
 if __name__ == "__main__":

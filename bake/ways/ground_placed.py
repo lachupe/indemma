@@ -88,14 +88,16 @@ class Ground:
         if deck:
             river = far if deck == rid else rid
             how = deck_ends.deck_mode(w, river, deck)
-            if how != "through":
+            if how != "through" and not deck_ends.spans(laid, deck, river):
+                bank = deck_ends.run_out(w, deck, point)
+            elif how != "through":
                 bank = deck_ends.bank_side(w, laid, river)
                 if point is not None:
                     bank, chosen = deck_ends.deck_choice(bank, point)
                     aside = float(chosen)
         text = pair_text(w, rid, far)
         planned = ground_plan.plan(ways, rid, far, kinds.hand_kind(w, rid, direction), laid_model, bank,
-                                   pair_words(w, rid, direction, far), text, fall_aside(w, laid, rid, far), how, aside)
+                                   pair_words(w, rid, direction, far), text, fall_aside(w, laid, rid, far), how, aside, deck)
         passing = bool(planned) and shell_ways.side_passage(ways, rid, far)
         landing = math.nan
         if passing:

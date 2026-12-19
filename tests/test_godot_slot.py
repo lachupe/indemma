@@ -114,6 +114,18 @@ class GodotSlot(unittest.TestCase):
             self.assertLess(time.time(), deadline, "the waiters never queued")
             time.sleep(0.02)
 
+    def until_logged(self, name, what):
+        deadline = time.time() + 10
+        while (name, what) not in (self.events() if self.log.exists() else {}):
+            self.assertLess(time.time(), deadline, f"{name} never logged {what}")
+            time.sleep(0.02)
+
+    def until_queued(self, process):
+        deadline = time.time() + 10
+        while not any(name.endswith(f"{process.pid:08d}") for name in self.waiting()):
+            self.assertLess(time.time(), deadline, "the waiter never queued")
+            time.sleep(0.02)
+
     def test_first_come_first_served(self):
         self.limit(1)
         holder = self.marked("holder", 1.0)
@@ -338,41 +350,47 @@ class GodotSlot(unittest.TestCase):
         events = self.events()
         self.assertLess(events[("waiter", "start")], events[("holder", "end")])
 
+    def granted(self):
+        lines = (self.slots / "runs.log").read_text().splitlines()
+        return sorted(int(re.search(r" granted=(\d+) ", line).group(1)) for line in lines)
+
     def test_stagger(self):
         self.limit(3)
         runs = [self.marked(f"r{i}", 0.1, STAGGER="2") for i in range(3)]
         self.finish(*runs)
-        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
-        self.assertGreaterEqual(starts[1] - starts[0], 1.95)
-        self.assertGreaterEqual(starts[2] - starts[1], 1.95)
+        self.assertEqual([run.returncode for run in runs], [0, 0, 0])
+        granted = self.granted()
+        self.assertEqual(len(granted), 3)
+        self.assertGreaterEqual(granted[1] - granted[0], 2_000_000)
+        self.assertGreaterEqual(granted[2] - granted[1], 2_000_000)
 
     def test_stagger_is_the_machines_setting_and_off_by_default(self):
-        # The user, 2026-10-21: no waiting unless the machine's STAGGER says so (the ThinkPad's heat guard).
+        future = int(time.time() * 1_000_000) + 3_600_000_000
+        (self.slots / "last-start").write_text(f"{future}\n")
         del self.env["STAGGER"]
-        self.limit(3)
-        runs = [self.marked(f"d{i}", 0.1) for i in range(3)]
-        self.finish(*runs)
-        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
-        self.assertLess(starts[2] - starts[0], 1.5)
-        self.log.unlink()
+        off = self.start("true", GODOT_SLOT_WAIT="1")
+        self.finish(off)
+        self.assertEqual(off.returncode, 0)
+        (self.slots / "last-start").write_text(f"{future}\n")
         self.setting("STAGGER", 2)
-        runs = [self.marked(f"f{i}", 0.1) for i in range(2)]
-        self.finish(*runs)
-        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
-        self.assertGreaterEqual(starts[1] - starts[0], 1.5)  # a 2 s stagger measured by two processes' own clocks jitters under load; 1.5 still tells it from none
-        self.log.unlink()
-        runs = [self.marked(f"e{i}", 0.1, STAGGER="0") for i in range(2)]
-        self.finish(*runs)
-        starts = sorted(at for (name, what), at in self.events().items() if what == "start")
-        self.assertLess(starts[1] - starts[0], 1.5)
+        held = self.start("true", GODOT_SLOT_WAIT="1")
+        self.finish(held)
+        self.assertEqual(held.returncode, 75)
+        self.assertIn("stagger", held.stderr.read())
+        lowered = self.start("true", GODOT_SLOT_WAIT="1", STAGGER="0")
+        self.finish(lowered)
+        self.assertEqual(lowered.returncode, 0)
 
     def test_exclusive_waits_for_all_and_keeps_others_out(self):
         self.limit(2)
-        first = self.marked("first", 0.8)
-        time.sleep(0.3)
+        release = self.log.with_name("release")
+        first = self.start("sh", "-c", f'echo "first start $(date +%s.%N)" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done; echo "first end $(date +%s.%N)" >> "{self.log}"')
+        self.until_logged("first", "start")
         whole = self.marked("whole", 0.8, "--exclusive")
-        self.until_waiting(1)
+        self.until_queued(whole)
         later = self.marked("later", 0.1)
+        self.until_queued(later)
+        release.touch()
         self.finish(first, whole, later)
         events = self.events()
         self.assertGreaterEqual(events[("whole", "start")], events[("first", "end")])
@@ -577,9 +595,9 @@ class GodotSlot(unittest.TestCase):
         self.assertEqual(never.returncode, 75)
         lines = (self.slots / "runs.log").read_text().splitlines()
         self.assertEqual(len(lines), 4)
-        self.assertRegex(lines[0], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d waited=[\d.]+ ran=[\d.]+ code=7 peak=\d+ wt=\S+ sha=\S+ cmd=sh -c exit_7$")
+        self.assertRegex(lines[0], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d waited=[\d.]+ ran=[\d.]+ code=7 peak=\d+ granted=\d+ wt=\S+ sha=\S+ cmd=sh -c exit_7$")
         self.assertIn("code=124", lines[1])
-        self.assertRegex(lines[2], r"ran=- code=75 .* cmd=tests/some_smoke.gd$")
+        self.assertRegex(lines[2], r"ran=- code=75 .* granted=- .* cmd=tests/some_smoke.gd$")
 
     @unittest.skipUnless(shutil.which("choom"), "no choom (util-linux) here")
     def test_the_runs_log_holds_the_most_memory_the_command_took(self):

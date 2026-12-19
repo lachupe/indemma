@@ -1,7 +1,8 @@
 """FIX.795 step 4 (ADR 0228): a way that is climbed stands against something. Rules any correct bake satisfies, no map numbers:
 
   - every climbed end the room draws (climb, ladder, rope, rope ladder) names its support (model, face, tree, deck, or a hand's place); an
-    end whose rooms hold nothing to lean on has `branch` "no support" and a kind that stands free;
+    end whose rooms hold nothing to lean on stands free as the climbed kind its words name, `branch` "free" (ADR 0408): no climbed way is
+    drawn as stairs, a slope, a hole or a trapdoor for want of a support;
   - a support with a spot stands within 0.5 behind the way (of its footprint);
   - a bridge's ladder (a support "deck" with its line) hangs beside the deck, and its whole line is clear of the drawn land;
   - a climbed way up in a cave's hollow, seated by the shell (bake/cave_shell/ways.py lean_back()), has the rock within reach behind it and
@@ -27,6 +28,8 @@ from bake.shared import way_shape  # noqa: E402
 WORLD = os.path.join(ROOT, "data", "world")
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 SUPPORTS = ("model", "face", "tree", "deck", "hand", "hang")
+FREE = "free"
+NO_SUPPORT = "none"
 HANGING = ("rope", "rope_ladder")       # WayRules.HANGING: hang from their opening, never stand free
 REACH = 0.5             # WayRules.SUPPORT_REACH
 CELL = way_records.RoomFrame((0.0, 0.0))     # a one-cell room at the plan's origin: plan = its frame
@@ -58,7 +61,7 @@ def drawn_climbs(doc):
     for k, d, end in way_records.ends(doc):
         if end.get("arrow"):
             continue
-        if end.get("way") in CLIMBS or end.get("branch") == "no support":
+        if end.get("way") in CLIMBS or end.get("branch") in ("no support", FREE):
             yield k, d, end
 
 
@@ -105,10 +108,17 @@ class ClimbedWaysLean(unittest.TestCase):
     def test_every_climbed_way_names_its_support_or_stands_free(self):
         bad = []
         for k, d, end in drawn_climbs(self.doc):
-            kind = (end.get("support") or {}).get("kind")
-            if end.get("branch") == "no support":
-                if end.get("way") in CLIMBS:
-                    bad.append("%s %s: no support, yet a climbed %s" % (k, d, end.get("way")))
+            support = end.get("support") or {}
+            kind = support.get("kind")
+            if end.get("branch") == FREE:
+                if end.get("way") not in CLIMBS or kind != NO_SUPPORT:
+                    bad.append("%s %s: stands free as a %s with support %r" % (k, d, end.get("way"), kind))
+            elif end.get("branch") == "no support":
+                if end.get("way") in CLIMBS or not end.get("ground"):
+                    bad.append("%s %s: no support, a %s drawn for a %s" % (k, d, end.get("way"), end.get("climbed") or end.get("way")))
+            elif kind == NO_SUPPORT and support.get("column"):
+                if end.get("way") not in CLIMBS:
+                    bad.append("%s %s: a %s under a free climb" % (k, d, end.get("way")))
             elif kind not in SUPPORTS:
                 bad.append("%s %s: a %s with support %r (branch %s)" % (k, d, end.get("way"), kind, end.get("branch")))
         self.assertEqual(bad, [], "%d climbed ways lean on nothing:\n%s" % (len(bad), "\n".join(bad[:40])))

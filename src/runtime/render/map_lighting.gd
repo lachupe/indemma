@@ -4,6 +4,7 @@ extends Node3D
 signal lightning(strength: float)
 signal bolt_called(point: Vector3, strength: float)
 signal settings_changed
+signal said(text: String)
 
 const SKIES: Dictionary = {
 	BakedRooms.OPEN: {
@@ -75,6 +76,9 @@ const SHADOW_NEAREST: float = 60.0
 const SHADOW_FARTHEST: float = 180.0
 
 var environment := Environment.new()
+var feature_warm := FeatureWarm.new()
+var _shown_words: Dictionary = {}
+var _told_later: Dictionary[String, bool] = {}
 var sun := DirectionalLight3D.new()
 var rock_sun := DirectionalLight3D.new()
 var open_sun_light := DirectionalLight3D.new()
@@ -143,7 +147,10 @@ func _ready() -> void:
 	world.name = "WorldEnvironment"
 	dome.attach(environment)
 	world.environment = environment
-	refresh_lighting()
+	feature_warm.name = "FeatureWarm"
+	feature_warm.through.connect(func(_groups: PackedStringArray) -> void: refresh_lighting())
+	add_child(feature_warm)
+	_apply_lighting(GraphicsSettings.live_lighting())
 	add_child(world)
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-58, -28, 0)
@@ -202,12 +209,70 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 func refresh_lighting() -> void:
+	var waiting: PackedStringArray = hold_choices()
 	var lighting: Dictionary = GraphicsSettings.live_lighting()
+	var missing: PackedStringArray = feature_warm.unseen(FeatureGroups.groups_of(lighting))
+	if (missing.is_empty() and waiting.is_empty()) or not is_inside_tree():
+		_apply_lighting(lighting)
+		return
+	_apply_lighting(FeatureGroups.without(lighting, missing))
+	var later: PackedStringArray = []
+	for group: String in missing:
+		if not group in FeatureGroups.live(missing) and not _told_later.has(group):
+			later.append(group)
+			_told_later[group] = true
+	if not later.is_empty():
+		var named: String = FeatureGroups.words(later)
+		said.emit("%s%s takes effect after a restart: its shaders compile while the game loads." % [named.left(1).to_upper(), named.substr(1)])
+	missing = FeatureGroups.live(missing)
+	missing.append_array(waiting)
+	if missing.is_empty():
+		return
+	if not feature_warm.running():
+		feature_warm.begin(missing, environment)
+		said.emit("Compiling shaders for %s; it switches on when they are ready." % FeatureGroups.words(missing))
+
+func hold_choices() -> PackedStringArray:
+	var wanted: Dictionary = FeatureGroups.live_words(false)
+	var method: String = RenderPath.method()
+	var waiting: PackedStringArray = []
+	for key: String in wanted:
+		var feature: String = FeatureGroups.feature_of(key, str(wanted[key]), method)
+		var shown: String = FeatureGroups.feature_of(key, str(_shown_words.get(key, wanted[key])), method)
+		if feature != shown and is_inside_tree() and not feature_warm.unseen(PackedStringArray([feature])).is_empty():
+			GraphicsSettings.hold(key, str(_shown_words[key]))
+			waiting.append(feature)
+		else:
+			GraphicsSettings.release_hold(key)
+			_shown_words[key] = str(wanted[key])
+	return waiting
+
+func feature_notes() -> Dictionary:
+	var said: Dictionary = {}
+	var compiling: PackedStringArray = []
+	if feature_warm.running():
+		for group: String in feature_warm.groups():
+			compiling.append_array(FeatureGroups.rows_of(group))
+	for key: String in FeatureGroups.CHOICES:
+		if GraphicsSettings.is_held(key):
+			compiling.append(FeatureGroups.CHOICE_ROWS[key])
+	for row: String in compiling:
+		said[row] = "Compiling shaders · %d s; switches on when ready" % (feature_warm.elapsed_ms() / 1000)
+	var lighting: Dictionary = GraphicsSettings.live_lighting()
+	for group: String in feature_warm.unseen(FeatureGroups.groups_of(lighting)):
+		if group in FeatureGroups.AT_START_ONLY:
+			for row: String in FeatureGroups.rows_of(group):
+				said[row] = "Switches on after a restart: its shaders compile while the game loads"
+	return said
+
+func _apply_lighting(lighting: Dictionary) -> void:
+	feature_warm.see(FeatureGroups.groups_of(lighting))
+	feature_warm.see(FeatureGroups.live_chosen())
 	_ambient_scale = GraphicsSettings.apply_lighting(environment, lighting)
 	atmosphere_enhanced = lighting["atmosphere"] == "enhanced"
 	land_natural = lighting["land_light"] == "natural"
-	sun.shadow_blur = ENHANCED_SHADOW_BLUR if atmosphere_enhanced else 1.0
-	sun.light_angular_distance = ENHANCED_SUN_ANGLE if atmosphere_enhanced else 0.0
+	sun.shadow_blur = 1.0
+	sun.light_angular_distance = 0.0
 	lantern.light_color = _effective_lantern_color()
 	_applied_at = -INF
 
@@ -243,8 +308,6 @@ var atmosphere_enhanced: bool = false
 const NATURAL_SKY_SHARE: float = 0.25
 const ENHANCED_SKY_SHARE_DAY: float = 0.45
 const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
-const ENHANCED_SHADOW_BLUR: float = 2.0
-const ENHANCED_SUN_ANGLE: float = 1.2
 const CLASSIC_LANTERN_COLOR := Color(1.0, 0.83, 0.60)
 const ENHANCED_LANTERN_COLOR := Color(1.0, 0.74, 0.42)
 const ENHANCED_SUN_BOOST: float = 1.00

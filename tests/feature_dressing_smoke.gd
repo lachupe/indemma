@@ -44,7 +44,7 @@ func run() -> void:
 	overlay = laid.overlay
 	check_that(catalogue.layout.ground.has_land(), "The land is under the rooms")
 	check_that(FeatureLayer.of(catalogue).loaded, "The feature catalogue loads: " + FeatureLayer.of(catalogue).path)
-	OS.set_environment(FeatureDressing.ENV, "1")
+	OS.set_environment(GraphicsSettings.LAND_FEATURES_ENV, "1")
 	for id: String in PINNED:
 		check_room(id, PINNED[id])
 	for id: String in SKIPPED:
@@ -59,12 +59,12 @@ func run() -> void:
 	check_side()
 	check_stable()
 	check_ways_and_people()
-	OS.set_environment(FeatureDressing.ENV, "0")
+	OS.set_environment(GraphicsSettings.LAND_FEATURES_ENV, "0")
 	var off: MapRoomView = build("112045")
 	check_that(feature_batches(off).is_empty(), "Off, 112045 draws no feature dressing")
 	off.free()
-	OS.unset_environment(FeatureDressing.ENV)
-	check_that(TerrainDressing.features_wanted(), "On as shipped: drawn where nothing was chosen")
+	OS.unset_environment(GraphicsSettings.LAND_FEATURES_ENV)
+	check_that(bool(GraphicsSettings.room_build()["features"]), "On as shipped: drawn where nothing was chosen")
 	for line: String in notes:
 		print(line)
 	print("Feature dressing smoke: " + ("FAILED" if failed else "ok"))

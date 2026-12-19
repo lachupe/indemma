@@ -320,32 +320,54 @@ func refresh_ways(key: String) -> void:
 func is_open(server_id: String, direction: String) -> bool:
 	return not room.is_empty() and server_id == room and bool(open.get(direction, false))
 
-## A Room.Info: the room the body stands in, and every exit of it. Another room than before is an
-## arrival: the room left settles as it is known by default, and the new one's doors are put where
-## MUME says at once, as they stood before the body came. The same room again restates its exits,
-## and those that changed swing; one it no longer lists is shut.
 func read_room_info(payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
 	var raw: Variant = fields.get("id")
 	var said: String = str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
 	var states: Dictionary[String, bool] = exit_states(fields.get("exits"))
-	if said != room or said.is_empty():
+	if said.is_empty():
 		forget()
+		return
+	if said != room:
+		var left: String = room
+		var old_leaves: Array[Array] = []
+		for direction: String in shown:
+			old_leaves.append_array(leaves_of(direction))
+		if not left.is_empty():
+			drop_names(left, "mume")
+			self.said.erase(left)
+			sideless.erase(left)
 		room = said
-		if room.is_empty():
-			return
 		open = states
+		shown.clear()
+		swung_at.clear()
+		waiting.clear()
+		_due.clear()
+		listed.clear()
 		var ahead: Dictionary = self.said.get(room, {})
 		for direction: String in ahead:
 			var printed: Variant = printed_open(str((ahead[direction] as Dictionary).get("state", "")))
 			if printed is bool:
 				open[direction] = printed
+		var keep: Dictionary[String, bool] = {}
 		for direction: String in open:
 			listed[direction] = true
 			shown[direction] = open[direction]
 			if open[direction]:
+				for pair: Array in leaves_of(direction):
+					keep["%d:%s" % [(pair[0] as MapRoomView).get_instance_id(), str(pair[1])]] = true
+		for pair: Array in old_leaves:
+			var tag: String = "%d:%s" % [(pair[0] as MapRoomView).get_instance_id(), str(pair[1])]
+			if not keep.has(tag):
+				WayLid.set_door_open(pair[0] as MapRoomView, str(pair[1]), false, false, bool(pair[2]))
+		for direction: String in open:
+			if open[direction]:
 				draw(direction, true, false)
+		if not left.is_empty():
+			refresh_ways(left)
 		refresh_ways(room)
+		if not left.is_empty():
+			refresh_panel(left)
 		refresh_panel()
 		update_openings()
 		changed.emit()

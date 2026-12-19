@@ -57,6 +57,15 @@
    "step": "multiview3d (the four fornost-2 views, bits 1111)",
    "task": "41093f17a2dc468e8c9517ca022308ea.jjewelry-aigc-merchant-api.OxKEtdQkZg",
    "tool": "hi3d"
+  },
+  {
+   "at": "2026-12-16",
+   "credits": 9,
+   "job": "keep/meshy/fornost-tile-1216{a,b,c}",
+   "model": "nano-banana text-to-image",
+   "status": "SUCCEEDED",
+   "step": "three candidate pictures for a replacement tile (3 credits each), none used: the tile was retired instead (FEAT.651)",
+   "tool": "meshy"
   }
  ],
  "models": [
@@ -81,12 +90,9 @@
    "verdict": "rejected for use",
    "when": "2026-10-30",
    "why": "tried as gem.fornost (landing s1122i, 2026-11-22) and taken out: the user, in the game: \"It looks real crappy\", \"does not look like it has proper size\", \"the road does a strange turn\" (the tile 20.33 x 15 m at scale 1.0 filled 63% of its 32 x 16 bed, 4.86 m tall, a 0.75 m gatehouse 1.44 m off its side's middle); kept installed (icons_fornost_tile); Fornost gets a new model from a place study",
-   "installed": {
-    "piece": "icons_fornost_tile",
-    "path": "assets/props/meshy-icons/Fornost_Tile.glb",
-    "when": "2026-11-22",
-    "how": "tools/blender/meshy_finish.py --smooth --texture 4096 --height 4.86 (uniform scale 20.33: 20.33 x 15.0 x 4.86 m; 298,239 triangles kept, never cut)",
-    "for": "gem.fornost (the user, 2026-11-22: 'As city icon you can try to place existing fornost model')"
+   "retired": {
+    "when": "2026-12-16",
+    "why": "retired, the user, 2026-12-16: \"Oh, replace it, asap.\"; \"codex is out, render the image using meshy\"; \"Oh, do we even use the model?? Because we replaced it with something self built\"; \"There is another one, of rivendell, get rid of both of them, if they are even loaded\" (FEAT.651); Fornost is drawn from fornost_citadel and the other self-built pieces; Fornost_Tile.glb and Fornost_Tile_Image_0.jpg left the release set, the library pack and the catalogue rows (the stand-in, the doors, the piece icons_fornost_tile, the provenance row); the file as installed is kept in keep/meshy/fornost-tile-full"
    }
   }
  ],
@@ -158,7 +164,7 @@
    }
   }
  ],
- "status": "installed",
+ "status": "not-needed",
  "subject": {
   "also": "space:the-old-castle",
   "db": "hand",

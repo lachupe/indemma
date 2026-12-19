@@ -26,14 +26,15 @@
 # no mode picks the tests the changes need (tools/pick_tests.py), `--tests=a,b` adds named tests, `--full`, `--all-fast`.
 #
 # What one call does, in order: waits for `.git/landing-queue.lock` (one landing at a time merges, tests and pushes, since
-# 2026-10-03: five landings tested at once froze the machine); merges origin/main into the branch (conflicts in TODO.md and
-# the old generated task views are dropped and TODO.md rebuilt; tests/architecture_allowlist.json and architecture_smoke.gd
-# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py, docs/contracts/facts.json and its page by tools/facts.py merge; anything else stops with exit 3); brings what the merge changed into this checkout
+# 2026-10-03: five landings tested at once froze the machine); refuses a branch whose `Fixes:` trailer names a ticket no record
+# holds; merges origin/main into the branch (tests/architecture_allowlist.json and architecture_smoke.gd are merged by
+# tools/merge_allowlist.py, docs/contracts/facts.json and its page by tools/facts.py merge; anything else stops with exit 3); brings what the merge changed into this checkout
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
 # files this branch does not touch moved (and then, when not only text, bake/needs.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
-# leaves none; moves the tickets the landed commits' `Fixes:` trailers name to the pipeline stage `shots` with `landed: <sha>
-# <day>` (tools/land_stages.py, one more commit, taken back with the entry; FIX.791: the trailer is the only source of "landed"); pushes fast-forward only; brings the shared checkout's main along with tools/sync_checkout.sh; with
+# leaves none; pushes fast-forward only; then moves the tickets the landed commits' `Fixes:` trailers name to the pipeline stage
+# `shots` with `landed: <sha> <day>` on the records branch (tools/land_stages.py, ADR 0400: the records never ride on main;
+# FIX.791: the trailer is the only source of "landed"); brings the shared checkout's main along with tools/sync_checkout.sh; with
 # `--cleanup` removes this worktree and branch when the branch reached main.
 #
 # CHANGELOG.md is written here, never by the branch (a branch that edits it is refused, exit 5): the entry is the file named
@@ -71,7 +72,7 @@
 # Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
 # failed; 2 lock not taken (or refused beside a live package, R2); 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
 # 5 usage, state, ROLE not integrator (machine.conf), a refused gate record, CHANGELOG.md edited by the branch or a fresh data/world
-# no release verify stamped (store_check.py world-pending 4); 1 also when tools/facts.py check refuses the merge result; 6 under the disk
+# no release verify stamped (store_check.py world-pending 4); 1 also when tools/facts.py check or tools/store_check.py provenance (FIX.605) refuses the merge result; 6 under the disk
 # floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
 # finish; FIX.740). Each landing appends a line to
 # .git/landing.log, which also says how far the verifier is behind main. LAND_REMOTE (default origin) lets the script be
@@ -294,10 +295,10 @@ mm_has_gui() {
 }
 # FIX.722: would $2 drop the GUI that $1 (the target) has? Then it is off the GUI line and never lands on the target.
 mm_drops_gui() { mm_has_gui "$1" && ! mm_has_gui "$2"; }
-# $1 base: the MMapper lines of the task records this branch adds or changes, checked before the queue and any merge.
+# $1 base: the MMapper lines of the task records the branch's `Fixes:` trailers name, checked before the queue and any merge.
 mm_check_records() {
   local file line url br sha remote wanted
-  mapfile -t lines < <(git diff --name-only --diff-filter=AM "$1" HEAD -- 'docs/tasks/backlog/*.md' \
+  mapfile -t lines < <(python3 tools/land_stages.py records "--base=$1" \
     | while IFS= read -r file; do grep -H '^MMapper:' "$file" 2>/dev/null; done)
   [[ ${#lines[@]} -gt 0 || -n "$mmapper_flag" ]] || return 0
   [[ -d "$mm_repo/.git" || -f "$mm_repo/.git" ]] || mm_stop "the checkout $mm_repo is not there (MMAPPER_REPO); ${lines[0]:-$mmapper_flag} needs it"
@@ -357,7 +358,31 @@ mm_after() {
 
 # AGT.12: the records' MMapper lines (and --mmapper) are checked now, before the queue, the merge and the gate.
 [[ -n "$branch_base" || -z "$mmapper_flag" ]] || mm_stop "--mmapper needs origin/main to compare against"
-if [[ -n "$branch_base" ]]; then mm_check_records "$branch_base"; fi
+if [[ -n "$branch_base" ]]; then
+  # FEAT.648: a branch made before the records left main carries its record changes to the records branch, and drops them.
+  if ! carried="$(python3 tools/records.py carry "--onto=$(git rev-parse FETCH_HEAD)")"; then
+    note "the branch's record changes could not be carried to the records branch (tools/records.py carry, above); nothing landed, run land.sh again" >&2
+    exit 4
+  fi
+  case "$carried" in *" 0 record paths"*) ;; *) note "$carried; the branch's records left it in one commit" ;; esac
+  unknown_ids="$(python3 tools/land_stages.py unknown "--base=$branch_base")" && unknown_rc=0 || unknown_rc=$?
+  if (( unknown_rc == 1 )); then
+    note "the branch's Fixes: trailers name tickets no record holds: $(paste -sd' ' <<< "$unknown_ids"); nothing landed" >&2
+    exit 5
+  elif (( unknown_rc != 0 )); then
+    note "RED: the records branch could not be read, the Fixes: trailers are not checked; the code lands, its stages may need the call stage_landed names" >&2
+  fi
+  if (( unknown_rc != 2 )); then
+    untrailed="$(python3 tools/land_stages.py untrailed "--base=$branch_base" "--branch=$branch" "--remote=$remote")" && untrailed_rc=0 || untrailed_rc=$?
+    if (( untrailed_rc == 3 )); then
+      note "$untrailed; nothing landed" >&2
+      exit 5
+    elif (( untrailed_rc != 0 )); then
+      note "RED: tools/land_stages.py untrailed failed (exit $untrailed_rc), the branch's records are not checked for a Fixes: or Root: trailer" >&2
+    fi
+  fi
+  mm_check_records "$branch_base"
+fi
 release() {
   if (( mine )); then rm -rf "$lock"; mine=0; note "lock released"; fi
 }
@@ -375,28 +400,27 @@ add_changelog() {
   git add CHANGELOG.md && git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "CHANGELOG: $(head -1 <<< "$titles")" \
     && note "CHANGELOG entry written: $(head -1 <<< "$titles")"
 }
-# The landed tickets go to the pipeline stage `shots` (tools/land_stages.py: the records a landed commit's `Fixes:` trailer
-# names get `landed: <sha> <day>`; a subject or body naming an id lands nothing, FIX.791), in one commit beside the CHANGELOG entry and taken back with it. Never stops a
-# landing: a failure is noted and the records are left as they were.
+# After the push, the landed tickets go to the pipeline stage `shots` on the records branch (tools/land_stages.py: the records
+# a landed commit's `Fixes:` trailer names get `landed: <sha> <day>`; a subject or body naming an id lands nothing, FIX.791).
+# The landing stands whatever happens here: a failure is noted, and the stage can be written again with the same call.
+stage_pending=""
 stage_landed() {
-  local moved
-  [[ -f tools/land_stages.py ]] || return 0
-  if ! moved="$(python3 tools/land_stages.py --base="$1")"; then
-    git checkout -q -- docs/tasks 2>/dev/null; note "tools/land_stages.py failed; no ticket moved to shots" >&2; return 0
-  fi
-  [[ -n "$moved" ]] || return 0
-  python3 tools/task_index.py rebuild > /dev/null 2>&1
-  git add -- $(cut -d' ' -f2 <<< "$moved") TODO.md docs/tasks/pipeline.md 2>/dev/null
-  local title="Pipeline: landed tickets to shots ($(awk 'NF==2 {print $1}' <<< "$moved" | paste -sd' '))"
-  if grep -q ' released$' <<< "$moved"; then
-    if ! awk 'NF==2 {found=1} END {exit !found}' <<< "$moved"; then title="Pipeline:"; fi
-    title+=" released assignments ($(awk '$3=="released" {print $1}' <<< "$moved" | paste -sd' '))"
-  fi
-  if git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "$title"; then
-    note "ticket stages updated: $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
-  else
-    git reset -q --hard HEAD; note "the shots commit could not be made; no ticket moved" >&2
-  fi
+  local moved head attempt
+  head="$(git rev-parse HEAD)"
+  for attempt in 1 2 3; do
+    if moved="$(python3 tools/land_stages.py --base="$1" --head="$head")"; then
+      [[ -n "$moved" ]] && note "ticket stages written on the records branch: $(cut -d' ' -f1 <<< "$moved" | paste -sd' ')"
+      stage_pending=""
+      return 0
+    fi
+    stage_pending="python3 tools/land_stages.py --base=$1 --head=$head"
+    [[ "${2:-}" == once ]] && return 0
+    (( attempt == 3 )) || sleep $(( attempt * 10 ))
+  done
+  note "RED: tools/land_stages.py failed 3 times; no ticket moved to shots. From any checkout run: $stage_pending" >&2
+  python3 -B tools/status.py say --to=coordinator "Landing $(git rev-parse --short HEAD): its ticket stages were not written on the records branch. Run: $stage_pending" > /dev/null 2>&1 \
+    || note "RED: the status board could not be told either" >&2
+  return 0
 }
 undo_changelog() {
   [[ -n "$pre_changelog" && "$(git rev-parse HEAD 2>/dev/null)" != "$pre_changelog" ]] || return 0
@@ -447,39 +471,23 @@ take_lock() {
   echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$ start $(started_at $$) host $(cat /proc/sys/kernel/hostname))" > "$lock/owner"
 }
 
-# A merge conflicting in generated task views (TODO.md; the old committed index.json and category READMEs, which a branch
-# that touched them meets as modify/delete since AGT.1) is finished by dropping them: TODO.md is rebuilt right after
-# (rebuild_todo), the others are no longer committed. tests/architecture_allowlist.json and architecture_smoke.gd are merged
-# by tools/merge_allowlist.py (counts three-way, the lower of two changes; both blocks of the smoke test kept); ticket records
-# (docs/tasks/**/*.md) by tools/merge_ticket_blocks.py (both sides' blocks, main's front matter). CHANGELOG.md
-# never conflicts (the branch does not edit it). Any other conflict stays for the session.
+# A merge conflicting in tests/architecture_allowlist.json and architecture_smoke.gd is merged by tools/merge_allowlist.py
+# (counts three-way, the lower of two changes; both blocks of the smoke test kept). CHANGELOG.md never conflicts (the branch
+# does not edit it). Any other conflict stays for the session.
+absorb_records() {
+  local first="$1" from="$2"
+  git ls-tree -r --name-only "$first" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . && return 0
+  git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . || return 0
+  python3 tools/records.py absorb "--from=$from" | sed 's/^/land.sh: /' || return 1
+  [[ -e "$(git rev-parse --git-dir)/MERGE_HEAD" ]] || git commit -q --amend --no-edit
+}
 finish_conflicted_merge() {
-  local git_dir path unmerged; git_dir="$(git rev-parse --git-dir)"
+  local git_dir unmerged; git_dir="$(git rev-parse --git-dir)"
   [[ -e "$git_dir/MERGE_HEAD" ]] || return 1
-  while IFS= read -r path; do
-    case "$path" in
-      TODO.md|docs/tasks/pipeline.md|docs/tasks/backlog/index.json|docs/tasks/backlog/*/README.md)
-        if git cat-file -e ":3:$path" 2>/dev/null && [[ "$path" == TODO.md || "$path" == docs/tasks/pipeline.md ]]; then
-          git checkout -q --theirs -- "$path" && git add -- "$path"
-        else
-          git rm -q -f --cached -- "$path"
-        fi ;;
-    esac
-  done < <(git diff --name-only --diff-filter=U)
-  # Ticket records (FIX.789 follow-up): two branches appending their blocks to one Handoff, or both touching a front-matter
-  # field. The body keeps both sides' blocks (the branch's, then main's); the front matter takes main's (tools/merge_ticket_blocks.py).
-  local tickets=()
-  mapfile -t tickets < <(git diff --name-only --diff-filter=U | grep -E '^docs/tasks/.+\.md$' | grep -v -x -E 'docs/tasks/pipeline\.md|docs/tasks/backlog/[^/]+/README\.md')
-  if (( ${#tickets[@]} )); then
-    python3 tools/merge_ticket_blocks.py "${tickets[@]}" && git add -- "${tickets[@]}" \
-      && note "ticket records merged, both sides' blocks kept (tools/merge_ticket_blocks.py): ${tickets[*]}"
-  fi
+  absorb_records HEAD MERGE_HEAD || return 1
   if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
     python3 tools/merge_allowlist.py \
       && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"
-  fi
-  if git diff --name-only --diff-filter=U | grep -q -x 'docs/adr/INDEX.md'; then
-    python3 tools/adr_index.py merge && git add -- docs/adr/INDEX.md && note "ADR index merged by tools/adr_index.py"
   fi
   # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
   # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
@@ -491,24 +499,26 @@ finish_conflicted_merge() {
   fi
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
-  git commit -q --no-edit && note "conflicts in generated task views / the architecture allowlist resolved; TODO.md is rebuilt next"
+  git commit -q --no-edit && note "conflicts in the architecture allowlist or the fact registry resolved by script"
 }
 
-# After a merge: TODO.md is rebuilt from the records (never merged by hand), then the records are checked: a stale
-# view, a provisional ID (task_index.py assign), a former ID that is a live one, a body Status line, an owner on a
-# finished record (the last three only for records this branch changed).
-rebuild_todo() {
-  python3 tools/task_index.py rebuild > /dev/null || { note "task_index.py rebuild failed" >&2; return 1; }
-  if ! git diff --quiet -- TODO.md docs/tasks/pipeline.md; then
-    git add TODO.md docs/tasks/pipeline.md && git commit -q -m "TODO.md rebuilt after the merge" && note "TODO.md rebuilt after the merge"
+# After a merge: the merge result's own checks.
+check_merge() {
+  if git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q . \
+      && ! git ls-tree -r --name-only "${base:-HEAD}" -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | grep -q .; then
+    note "the merge result holds records ($(git ls-files -- docs/tasks docs/adr docs/plan docs/decisions TODO.md | head -3 | paste -sd' ')); they live on the records branch; nothing pushed" >&2
+    return 1
   fi
-  python3 tools/task_index.py check --landing >&2 || { note "task_index.py check refused the records above; nothing pushed" >&2; return 1; }
   # The fact registry on the merge result (FIX.900): two branches can each pass its unchecked-row ceiling and fail it together.
   # Only when the merge result differs from main in a registry file or in code a fact can name (the check costs ~25 s, and a
   # text landing cannot move a row's ceiling): $base is main as fetched this round.
   if [[ -f docs/contracts/facts.json && -f tools/facts.py ]] \
       && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^docs/contracts/facts\.json$|^(bake|tools|src)/.*\.(py|gd)$'; then
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
+  fi
+  if [[ -f data/asset-provenance.json ]] \
+      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^data/(asset-provenance|store)\.json$|^assets/'; then
+    python3 tools/store_check.py provenance >&2 || { note "a recorded provenance hash is not the installed file's (above; FIX.605): push the pack or tools/store.sh provenance --record; nothing pushed" >&2; return 1; }
   fi
 }
 
@@ -570,10 +580,13 @@ for round in 1 2 3; do
     git diff --name-only --diff-filter=U >&2
     exit 3
   fi
+  absorb_records HEAD^1 HEAD^2 || { git reset -q --hard "$before_merge"
+    note "the records $remote/main still holds could not go to the records branch (tools/records.py absorb, above); nothing landed" >&2
+    exit 1; }
   if (( bake )); then
     python3 tools/preflight.py map-lineage 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
-  rebuild_todo || exit 1
+  check_merge || exit 1
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
   # (space_model_smoke on the lighthouse .glb, 2026-10-05; the verifier's store.json-only commits, 2026-10-24): one call
   # pulls, restores and imports what the diff needs (tools/sync_checkout.sh owns the rule).
@@ -665,9 +678,12 @@ for round in 1 2 3; do
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
       if git merge --no-edit -q "$moved" || finish_conflicted_merge; then
+        absorb_records HEAD^1 HEAD^2 || { git reset -q --hard "$pre_moved_merge"
+          note "the records the moved main still held could not go to the records branch (tools/records.py absorb, above); nothing pushed" >&2
+          release; exit 1; }
         # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
         # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
-        rebuild_todo || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
+        check_merge || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \
@@ -694,7 +710,6 @@ for round in 1 2 3; do
   if ! add_changelog "$moved"; then
     note "the CHANGELOG entry could not be written; nothing pushed" >&2; undo_changelog; exit 1
   fi
-  stage_landed "$moved"
 
   # 5. The push (MMapper's half first, AGT.12).
   if ! mm_push; then undo_changelog; exit 4; fi
@@ -704,13 +719,14 @@ for round in 1 2 3; do
   fi
   pushed=1
   landed="$(git rev-parse --short HEAD)"
+  stage_landed "$moved" once
   if [[ "$remote" == origin && "$(git -C "$main_checkout" symbolic-ref --short -q HEAD)" == main && ! -e "$common/MERGE_HEAD" ]]; then
     old_main="$(git -C "$main_checkout" rev-parse HEAD)"
     git -C "$main_checkout" fetch -q origin
     if ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
       # The game in the shared checkout loads only what Godot has imported (a landed Meshy ranger drew as capsules,
       # 2026-10-05): pull, restore and import what the landing changed, the import in the background.
-      ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background ) \
+      ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background --workflow ) \
         || checkout_behind="tools/sync_checkout.sh in the shared checkout did not finish (its NOT FINISHED line above)"
     else
       # FIX.740: git's own words name the files in the way; never a quiet note (the user's checkout sat 10 commits behind).
@@ -735,6 +751,7 @@ for round in 1 2 3; do
     python3 tools/asset_list.py build "--release=$landed" 2>&1 | sed 's/^/land.sh: /' \
       || note "the asset list was not written (above); the landing stands" >&2
   fi
+  if [[ -n "$stage_pending" ]]; then release; stage_landed "$moved"; fi
   if (( cleanup )); then
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then

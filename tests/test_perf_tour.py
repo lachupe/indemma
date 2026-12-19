@@ -4,6 +4,7 @@ agreeing in sign, a rerun between 1x and 2x noise, no matter under 1x.
 
     python3 -m unittest tests.test_perf_tour
 """
+import contextlib
 import io
 import os
 import sys
@@ -52,6 +53,16 @@ class PerfTourTable(unittest.TestCase):
             words = line.split()
             found[words[0]] = words[-1] if words[-1] != "matter" else "no matter"
         return found
+
+    def test_a_tour_that_read_models_after_play_fails(self) -> None:
+        path = os.path.join(self.dir.name, "late.txt")
+        with open(path, "w") as file:
+            file.write(run_text("late", [20.0]) + "MODELS_LATE late read_after_play=2 ready=true\n")
+        args = SimpleNamespace(run=path, commit="c", machine="m", mode="gpu", preset="laptop", caches="warm",
+                               method="forward_plus", display="cage", table=self.table)
+        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(perf_tour.add(args), 1)
+        self.assertFalse(os.path.exists(self.table))
 
     def test_one_row_a_leg_and_the_total(self) -> None:
         self.add("PERF.9-before", [20, 20, 20, 20, 20], "aaa")

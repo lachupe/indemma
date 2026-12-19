@@ -71,7 +71,7 @@ func start_ping() -> void:
 	var probe: Callable = measure
 	var result: Array[float] = [LOST, float(_generation)]
 	_result = result
-	_task = Workers.start(func() -> void: result[0] = probe.call(to_host), null, false, "link quality")
+	_task = Workers.start(func() -> void: result[0] = probe.call(to_host), null, true, "link quality")
 
 static func handshake_ms(to_host: String, port: int = PORT, clock: SessionClock = SessionClock.new()) -> float:
 	var address: String = to_host if to_host.is_valid_ip_address() else IP.resolve_hostname(to_host)

@@ -34,6 +34,7 @@ func run() -> void:
 	check_needs_restart()
 	check_file()
 	check_decide()
+	check_in_force()
 	check_monitor()
 	check_host()
 	check_restart_arguments()
@@ -48,7 +49,6 @@ func run() -> void:
 			check(running == expected and configured == expected, "the override applied: %s wanted, %s runs, %s configured"
 				% [expected, running, configured])
 		elif argument.begins_with("--expect-fps="):
-			# run.sh starts a script with --max-fps 0, which wins over the file: run this one with the engine itself.
 			var fps: int = int(argument.trim_prefix("--expect-fps="))
 			print("  Engine.max_fps %d, renderer.cfg %d" % [Engine.max_fps, RendererChoice.fps_in()])
 			check(Engine.max_fps == fps and int(ProjectSettings.get_setting_with_override("application/run/max_fps")) == fps,
@@ -129,6 +129,18 @@ func check_decide() -> void:
 	check(RendererChoice.decide(other, "/proc/renderer-smoke.cfg") == "", "a file that cannot be written: no restart")
 	RendererChoice.forget(PATH)
 	print("  decide: " + RendererChoice.reason)
+
+func check_in_force() -> void:
+	RendererChoice.forget(PATH)
+	var table: Dictionary = {"renderer": "forward_plus", "preset": "full", "row": "smoke-row", "why": "a made-up row"}
+	check(GraphicsSettings.store_preset("laptop", PATH), "the Laptop preset is stored")
+	var told: String = RendererChoice.in_force_words(table, PATH)
+	check("settings in force: Laptop" in told and "would give Full" in told, "the start note names the Laptop rows in force, not the table's Full: " + told)
+	check(GraphicsSettings.store_preset("full", PATH), "the Full preset is stored")
+	told = RendererChoice.in_force_words(table, PATH)
+	check("settings in force: Full" in told and not "would give" in told, "the table's own preset in force: " + told)
+	RendererChoice.forget(PATH)
+	GraphicsSettings.forget_start_rows(PATH)
 
 ## Stands in for MapExplorer at the start and in the menu.
 class Host extends Node:

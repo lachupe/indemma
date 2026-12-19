@@ -3,6 +3,7 @@ from __future__ import annotations
 import itertools
 
 from bake.shared import piece_runner
+from bake.shared.data_sums import parted
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
@@ -74,6 +75,8 @@ def token_of(step, token):
     keys = step.catalogue.keys
     if token in keys:
         return keys[token]
+    if parted(token):
+        return token
     kind, _, rest = token.partition(":")
     if kind in ROOM_TOKENS:
         return "%s:%s" % (kind, keys.get(rest, UNKNOWN_ROOM + rest))
@@ -197,7 +200,7 @@ def room_unit(held, rid):
         moved = frames.moved(step, rid)
         if moved is not None:
             out[("world_moved", own)] = moved
-        out[(ROOM, own)] = {"unplaced": exits.unplaced_of(step, rid), "house": houses.part(step, rid)}
+        out[(ROOM, own)] = {"unplaced": exits.unplaced_of(step, rid), "house": houses.part(step, rid), "shell": houses.miniature_shell(step, rid)}
     finally:
         found = reads.end()
     out[(READS, own)] = read_of(step, found)
@@ -333,6 +336,7 @@ def sums(step, held, pieces, kit_table):
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
+           (edge_pieces.TABLE, "shells"): houses.shells({rid: found["shell"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
     for room, model in standing.items():
         out[("model", c.keys[room])] = model

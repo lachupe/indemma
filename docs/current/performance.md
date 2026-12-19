@@ -45,6 +45,14 @@ SideDraw checks the baked tile index within reach on the drawn storeys before wa
 unused wall styles. It checks the exact distance to each tile centre inside that square.
 The local query and the worker results use the same reach test.
 
+The side pieces are filled from `side_chunks.bin` in waves (`SideFill`, FIX.1190): the first wave holds the
+`FIRST_WAVE` = 16 tiles nearest the body in the body's frame, each later wave twice as many up to `WAVE_MOST` = 256,
+each chosen afresh from where the body is then. A wave's tiles draw as soon as it is made, so a frame entered while
+the fill runs (an instance) gets its walls after at most the wave under way, never after the whole map. The tiles
+under the body's room are uploaded at once, outside the stream slice, as the body's own room is built at once; the
+rest follow in the slice. A changed distance dial fills again over the tiles shown, each tile replaced when its
+wave is made.
+
 Grass and other ground cover now report demand separately as `grass.settle` and
 `cover.settle`. Their turns include collecting finished work, submitting plans for
 nearby chunks and attaching the results. Hidden layers have no reservation. The

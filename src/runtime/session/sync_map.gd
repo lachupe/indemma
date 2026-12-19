@@ -94,7 +94,7 @@ class Job:
 		_map = map
 		path = SyncMap.path_for(map)
 		_held = self
-		_task = Workers.start(_run, null, false, "sync map")
+		_task = Workers.start(_run, null, true, "sync map")
 
 	func _run() -> void:
 		var map: MapCatalogue = _map

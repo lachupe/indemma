@@ -1,0 +1,554 @@
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from tools.house_lab import hull as H
+from tools.house_lab import parts as P
+from tools.house_lab.footprint import EPS, Room
+from tools.house_lab.wall_fit import Diagnostic
+
+SIDE_NAMES = ("north", "south", "east", "west")
+CHIMNEY_CAP = 1.5
+
+
+@dataclass
+class Range:
+    key: str
+    u0: Fraction
+    u1: Fraction
+    v0: Fraction
+    v1: Fraction
+    height: int
+    kind: str = "gable"
+    high: int = 0
+    free: bool = False
+    ends: list = field(default_factory=lambda: ["free", "free"])
+
+    @property
+    def top(self) -> float:
+        return (self.height - 1) * float(P.LEVEL) + float(P.STOREY)
+
+    def holds(self, u: Fraction, v: Fraction, closed: bool = False) -> bool:
+        if closed:
+            return self.u0 <= u <= self.u1 and self.v0 <= v <= self.v1
+        return self.u0 < u < self.u1 and self.v0 < v < self.v1
+
+
+class Frame:
+    def __init__(self, axis: str):
+        self.axis = axis
+
+    def uv(self, x, z):
+        return (x, z) if self.axis == "x" else (-z, x)
+
+    def xz(self, u, v):
+        return (u, v) if self.axis == "x" else (v, -u)
+
+    def rect(self, r: Room):
+        if self.axis == "x":
+            return r.x0, r.x1, r.z0, r.z1
+        return -r.z1, -r.z0, r.x0, r.x1
+
+    @property
+    def turn(self) -> float:
+        return 0.0 if self.axis == "x" else 90.0
+
+    def side(self, name: str) -> tuple[str, int]:
+        if self.axis == "x":
+            return {"west": ("u", 0), "east": ("u", 1), "north": ("v", -1), "south": ("v", 1)}[name]
+        return {"south": ("u", 0), "north": ("u", 1), "west": ("v", -1), "east": ("v", 1)}[name]
+
+    def name(self, side: tuple[str, int]) -> str:
+        return next(n for n in SIDE_NAMES if self.side(n) == side)
+
+
+def _height_at(rooms: list[Room], frame: Frame, u: Fraction, v: Fraction) -> int:
+    best = 0
+    for r in rooms:
+        u0, u1, v0, v1 = frame.rect(r)
+        if u0 < u < u1 and v0 < v < v1:
+            best = max(best, r.storey + 1)
+    return best
+
+
+def derive_ranges(rooms: list[Room], axis: str, span: Fraction | None, plot: list[Room]) -> tuple[Frame, list[Range]]:
+    frame = Frame(axis)
+    us, vs = set(), set()
+    for r in rooms:
+        u0, u1, v0, v1 = frame.rect(r)
+        us |= {u0, u1}
+        vs |= {v0, v1}
+    lo, hi = min(frame.rect(r)[2] for r in plot), max(frame.rect(r)[3] for r in plot)
+    lines = set()
+    t = lo + span if span else hi
+    while t < hi:
+        lines.add(t)
+        t += span
+    vs |= lines
+    us, vs = sorted(us), sorted(vs)
+    bands: list[list] = []
+    for v0, v1 in zip(vs, vs[1:]):
+        vm = (v0 + v1) / 2
+        profile = tuple(_height_at(rooms, frame, (u0 + u1) / 2, vm) for u0, u1 in zip(us, us[1:]))
+        if bands and bands[-1][2] == profile and v0 not in lines:
+            bands[-1][1] = v1
+        else:
+            bands.append([v0, v1, profile])
+    out: list[Range] = []
+    for v0, v1, profile in bands:
+        cur: Range | None = None
+        for (u0, u1), h in zip(zip(us, us[1:]), profile):
+            if cur is not None and h == cur.height and cur.u1 == u0:
+                cur.u1 = u1
+                continue
+            if h > 0:
+                cur = Range("", u0, u1, v0, v1, h)
+                out.append(cur)
+            else:
+                cur = None
+    out.sort(key=lambda r: (r.v0, r.u0))
+    for i, r in enumerate(out):
+        r.key = f"r{i}"
+    for r in out:
+        vm = (r.v0 + r.v1) / 2
+        for idx, u in ((0, r.u0 - EPS), (1, r.u1 + EPS)):
+            h = _height_at(rooms, frame, u, vm)
+            r.ends[idx] = "free" if h == 0 else ("lower" if h < r.height else ("taller" if h > r.height else "same"))
+        sides = []
+        for v in (r.v0 - EPS, r.v1 + EPS):
+            hs = [_height_at(rooms, frame, (r.u0 + r.u1) / 2 + (r.u1 - r.u0) * k / 8, v) for k in range(-3, 4)]
+            sides.append(min(hs) > r.height)
+        if sides[0] != sides[1]:
+            r.kind = "lean"
+            r.high = -1 if sides[0] else 1
+    return frame, out
+
+
+def high_apex(r: Range) -> float:
+    if r.kind == "gable":
+        return 0.5
+    return 1.0 if r.high < 0 else 0.0
+
+
+class RoofBuilder:
+    def __init__(self, fixture, m: P.Measures, rooms: list[Room], axis: str, span: Fraction, chimney, form: str, high: int,
+                 pitch: float, eave: Fraction, covering: P.Covering):
+        self.b = None
+        self.fixture = fixture
+        self.rooms = rooms
+        self.form = form
+        self.frame, self.ranges = derive_ranges(rooms, axis, span if form in ("gable", "low") else None, list(fixture.rooms))
+        self.chimney = chimney
+        self.fields: list[dict] = []
+        self.valleys: list[dict] = []
+        self.gables: list[dict] = []
+        self.parapets: list[dict] = []
+        self.walls: list[dict] = []
+        self.wrong: list[Diagnostic] = []
+        self.cover = covering
+        self.eave, self.thick = float(eave), float(covering.thick)
+        self.verge = 0.0 if form == "flat" else float(P.ROOF_STAND_IN.verge)
+        boxes = [self.frame.rect(r) for r in rooms]
+        self.plot = {("u", 0): min(b[0] for b in boxes), ("u", 1): max(b[1] for b in boxes),
+                     ("v", -1): min(b[2] for b in boxes), ("v", 1): max(b[3] for b in boxes)}
+        self.abut = {self.frame.side(name) for name in fixture.abut}
+        word = fixture.gable_jetty
+        self.step = float(P.jetty_size(m, word)) if word in P.JETTY_WORDS[1:] and m.jetty is not None else 0.0
+        self.reach = {self.frame.side(name) for name, _ in fixture.reach if name in SIDE_NAMES}
+        self.steps: list[dict] = []
+        self.nominal = math.tan(math.radians(pitch))
+        for r in self.ranges:
+            if form == "flat" or (form == "mono" and r.kind == "gable"):
+                r.kind, r.high, r.free = "lean", r.high if r.kind == "lean" else high, True
+        self.ends: dict[tuple[str, int], str] = {}
+        self.choose_ends(fixture.roof_ends)
+        self.slopes = {r.key: self.slope(r) for r in self.ranges}
+        self.plates: list[tuple] = []
+        for r in self.ranges:
+            self.lay_fields(r)
+        self.find_valleys()
+        if self.step and not any(self.gable_step(r, idx) for r in self.ranges for idx in (0, 1)):
+            self.wrong.append(Diagnostic("gable_jetty_no_end", fixture.key, P.q(0), P.q(0), "jetty",
+                                         "no gable ends on a side the house may step out on"))
+        if chimney is not None and self.covering(*(float(v) for v in chimney)) is None:
+            self.wrong.append(Diagnostic("chimney_off_roof", "chimney", P.q(0), P.q(0), "chimney",
+                                         "the chimney socket lies on no roof field"))
+
+    def place(self, key, part, shape, source, u, y, v, size, yaw=0.0, pitch=0.0, storey=0, parent="", apex=None,
+              material=None):
+        x, z = self.frame.xz(u, v)
+        self.b.add(key, part, shape, "cutaway", "roof", source, (x, y, z), size, yaw + self.frame.turn, pitch,
+                   storey=storey, group="lid", parent=parent, apex=apex,
+                   material=self.cover.material if part == "roof_plane" else material)
+
+    def flush(self, axis: str, end: int, at) -> bool:
+        return (axis, end) in self.abut and at == self.plot[(axis, end)]
+
+    def stepped(self, r: Range, idx: int) -> float:
+        at = r.u0 if idx == 0 else r.u1
+        if r.kind != "gable" or r.ends[idx] != "free" or ("u", idx) not in self.reach or at != self.plot[("u", idx)]:
+            return 0.0
+        return self.step
+
+    def gable_step(self, r: Range, idx: int) -> float:
+        if self.form == "flat" or self.end(r, idx) == "hip" or r.ends[idx] not in ("free", "lower"):
+            return 0.0
+        return self.stepped(r, idx)
+
+    def end(self, r: Range, idx: int) -> str:
+        return self.ends.get((r.key, idx), "gable")
+
+    def outreach(self, r: Range, idx: int) -> float:
+        at = r.u0 if idx == 0 else r.u1
+        if r.ends[idx] not in ("free", "lower") or self.flush("u", idx, at):
+            return 0.0
+        return self.eave if self.end(r, idx) == "hip" else self.verge + self.stepped(r, idx)
+
+    def extent(self, r: Range) -> tuple[float, float]:
+        return float(r.u0) - self.outreach(r, 0), float(r.u1) + self.outreach(r, 1)
+
+    def hip_fits(self, r: Range, idx: int) -> bool:
+        at = r.u0 if idx == 0 else r.u1
+        if (r.kind != "gable" or self.form not in ("gable", "low") or r.ends[idx] != "free" or self.flush("u", idx, at)
+                or self.stepped(r, idx)):
+            return False
+        half, length = float(r.v1 - r.v0) / 2, float(r.u1 - r.u0)
+        if length < half or ((r.key, 1 - idx) in self.ends and length < 2 * half):
+            return False
+        zone = sorted((float(at), float(at) + (1 if idx == 0 else -1) * half))
+        return not any(kind != "eave" and a < zone[1] - 1e-9 and c > zone[0] + 1e-9
+                       for side in (-1, 1) for a, c, kind in self.pieces(r, side))
+
+    def choose_ends(self, word: str) -> None:
+        if word not in P.ROOF_ENDS[1:]:
+            return
+        for r in self.ranges:
+            for idx in (0, 1):
+                if self.hip_fits(r, idx):
+                    self.ends[(r.key, idx)] = word
+        changed = True
+        while changed:
+            changed = False
+            for key in list(self.ends):
+                r = next(x for x in self.ranges if x.key == key[0])
+                del self.ends[key]
+                if self.hip_fits(r, key[1]):
+                    self.ends[key] = word
+                else:
+                    changed = True
+        if not self.ends:
+            self.wrong.append(Diagnostic("roof_ends_no_end", "roof", P.q(0), P.q(0), "roof",
+                                         f"no roof end can be {word}: each end is flush, stepped, joined or too short"))
+
+    def slope(self, r: Range) -> tuple[float, float, float]:
+        span = float(r.v1 - r.v0)
+        if r.kind == "lean" and r.free:
+            edge = float(r.v0) if r.high < 0 else float(r.v1)
+            return edge, r.top + self.nominal * span, self.nominal
+        if r.kind == "lean":
+            taller = r.top + float(P.LEVEL)
+            high = min(r.top + self.nominal * span, taller - self.eave * self.nominal - 2 * self.thick)
+            tan = (high - r.top) / span
+            edge = float(r.v0) if r.high < 0 else float(r.v1)
+            if math.degrees(math.atan(tan)) < P.LEAN_MIN_PITCH:
+                self.wrong.append(Diagnostic("lean_to_too_flat", r.key, r.v0, r.v1, "roof",
+                                             f"the lean-to pitch {math.degrees(math.atan(tan)):.1f} is under "
+                                             f"{P.LEAN_MIN_PITCH:g} degrees below the taller wall"))
+            return edge, high, tan
+        half = span / 2
+        return float(r.v0) + half, r.top + self.nominal * half, self.nominal
+
+    def neighbours(self, r: Range, side: int) -> list[tuple[float, float, str]]:
+        edge = r.v1 if side > 0 else r.v0
+        lo, hi = self.extent(r)
+        out = []
+        for n in self.ranges:
+            if n is r or (side > 0 and n.v0 != edge) or (side < 0 and n.v1 != edge):
+                continue
+            if n.height == r.height:
+                a, c = self.extent(n)
+                kind = "valley"
+            elif n.height > r.height:
+                a, c = float(n.u0), float(n.u1)
+                kind = "wall"
+            else:
+                continue
+            a, c = max(a, lo), min(c, hi)
+            if c - a > 1e-9:
+                out.append((a, c, kind))
+        return sorted(out)
+
+    def pieces(self, r: Range, side: int) -> list[tuple[float, float, str]]:
+        lo, hi = self.extent(r)
+        out, t = [], lo
+        for a, c, kind in self.neighbours(r, side):
+            if a > t + 1e-9:
+                out.append((t, a, "eave"))
+            out.append((a, c, kind))
+            t = c
+        if hi > t + 1e-9:
+            out.append((t, hi, "eave"))
+        return out
+
+    def build(self, b) -> None:
+        self.b = b
+        for key, poly, plane, storey, source in self.plates:
+            self.plate(key, poly, plane, storey, source)
+        for r in self.ranges:
+            self.range_roof(r)
+        if self.chimney is not None:
+            self.place_chimney()
+
+    def plane(self, k: float, gu: float, gv: float) -> tuple[float, float, float]:
+        return (k, gu, gv) if self.frame.axis == "x" else (k, gv, -gu)
+
+    def knee(self, r: Range, idx: int, hr: float) -> float:
+        return P.HALF_HIP_KNEE * (hr - r.top) if self.end(r, idx) == "half" else 0.0
+
+    def planes(self, r: Range, sides: tuple, vr: float, hr: float, tan: float) -> dict:
+        out = {("side", s): self.plane(hr + s * vr * tan, 0.0, -s * tan) for s in sides}
+        for idx in (0, 1):
+            if self.end(r, idx) != "gable":
+                inward, at = (1 if idx == 0 else -1), float(r.u0 if idx == 0 else r.u1)
+                out[("end", idx)] = self.plane(r.top + self.knee(r, idx, hr) - inward * at * tan, inward * tan, 0.0)
+        return out
+
+    def poly(self, u0: float, u1: float, v0: float, v1: float) -> list:
+        return [self.frame.xz(u, v) for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))]
+
+    def plate(self, key: str, poly: list, plane: tuple, storey: int, source: dict) -> None:
+        up = self.thick * math.sqrt(1 + plane[1] ** 2 + plane[2] ** 2)
+        self.b.add_hull(key, "roof_plane", "cutaway", "roof", source,
+                        H.column(poly, plane, [(plane[0] + up, plane[1], plane[2])]), storey=storey, group="lid",
+                        material=self.cover.material)
+
+    def field_row(self, key: str, r: Range, poly: list, frame: Frame, plane: tuple, ridge: float, ridge_y: float,
+                  tan: float, kind: str, edge_at: float, seat: float) -> dict:
+        poly = [(round(x, 6), round(z, 6)) for x, z in poly]
+        us = [frame.uv(x, z)[0] for x, z in poly]
+        return {"key": key, "range": r.key, "height": r.height, "top": r.top, "seat": seat, "axis": frame.axis,
+                "plan": [min(p[0] for p in poly), max(p[0] for p in poly), min(p[1] for p in poly), max(p[1] for p in poly)],
+                "poly": [list(p) for p in poly], "plane": list(plane), "ridge": ridge, "ridge_y": ridge_y, "tan": tan,
+                "side": 1 if edge_at > ridge else -1, "edge": kind, "edge_at": edge_at, "u": [min(us), max(us)],
+                "walkable": math.degrees(math.atan(tan)) <= P.WALK_PITCH + 1e-9}
+
+    def eaves(self, r: Range) -> dict[int, float]:
+        return {s: 0.0 if self.flush("v", s, r.v1 if s > 0 else r.v0) else self.eave for s in (-1, 1)}
+
+    def lay_fields(self, r: Range) -> None:
+        vr, hr, tan = self.slopes[r.key]
+        storey = r.height - 1
+        sides = (-1, 1) if r.kind == "gable" else (r.high * -1,)
+        lo, hi = self.extent(r)
+        planes = self.planes(r, sides, vr, hr, tan)
+        eaves = self.eaves(r)
+        source = {"rule": "roof field over the footprint", "range": r.key, "pitch_deg": round(math.degrees(math.atan(tan)), 4)}
+        for side in sides:
+            edge = float(r.v1 if side > 0 else r.v0)
+            plane = planes[("side", side)]
+            others = [p for k, p in planes.items() if k != ("side", side)]
+            for a, c, kind in ([(lo, hi, "eave")] if self.form == "flat" else self.pieces(r, side)):
+                reach = edge + side * eaves[side] if kind == "eave" else edge
+                poly = H.lowest(self.poly(a, c, min(vr, reach), max(vr, reach)), plane, others)
+                if not poly:
+                    continue
+                key = f"roof/{r.key}/{'s' if side > 0 else 'n'}-{a:g}-{c:g}"
+                self.plates.append((key, poly, plane, storey, dict(source, side=side, edge=kind)))
+                self.fields.append(self.field_row(key, r, poly, self.frame, plane, vr, hr, tan, kind, edge, r.top))
+        cross = Frame("z" if self.frame.axis == "x" else "x")
+        for idx in (0, 1):
+            if ("end", idx) not in planes:
+                continue
+            inward, at = (1 if idx == 0 else -1), float(r.u0 if idx == 0 else r.u1)
+            plane = planes[("end", idx)]
+            knee = self.knee(r, idx, hr)
+            poly = H.lowest(self.poly(lo, hi, float(r.v0) - eaves[-1], float(r.v1) + eaves[1]), plane,
+                            [p for k, p in planes.items() if k != ("end", idx)])
+            if not poly:
+                continue
+            key = f"roof/{r.key}/{self.end(r, idx)}-{'lo' if idx == 0 else 'hi'}"
+            ridge = cross.uv(*self.frame.xz(at + inward * (hr - r.top - knee) / tan, vr))[1]
+            edge_at = cross.uv(*self.frame.xz(at, vr))[1]
+            self.plates.append((key, poly, plane, storey, dict(source, end=self.end(r, idx))))
+            self.fields.append(self.field_row(key, r, poly, cross, plane, ridge, hr, tan, "eave", edge_at, r.top + knee))
+
+    def range_roof(self, r: Range) -> None:
+        vr, hr, tan = self.slopes[r.key]
+        theta = math.atan(tan)
+        storey = r.height - 1
+        sides = (-1, 1) if r.kind == "gable" else (r.high * -1,)
+        lo, hi = self.extent(r)
+        planes = self.planes(r, sides, vr, hr, tan)
+        if r.kind == "gable":
+            ua = float(r.u0) + (hr - r.top - self.knee(r, 0, hr)) / tan if ("end", 0) in planes else lo
+            ub = float(r.u1) - (hr - r.top - self.knee(r, 1, hr)) / tan if ("end", 1) in planes else hi
+            if ub - ua > 1e-6:
+                self.place(f"roof/{r.key}/ridge", "ridge", "box", {"rule": "ridge caps the peak", "range": r.key},
+                           (ua + ub) / 2, hr + float(P.RIDGE_SIZE) / 2, vr,
+                           (ub - ua, float(P.RIDGE_SIZE), float(P.RIDGE_SIZE)), storey=storey)
+        span = float(r.v1 - r.v0)
+        rise = (hr - r.top)
+        for idx, u in ((0, float(r.u0)), (1, float(r.u1))):
+            if r.ends[idx] in ("free", "lower") and self.form != "flat" and self.end(r, idx) != "hip":
+                inward = 1 if idx == 0 else -1
+                key = f"roof/{r.key}/gable-{'lo' if idx == 0 else 'hi'}"
+                step = self.gable_step(r, idx)
+                outer = u - inward * step
+                band = sorted((outer, outer + inward * float(P.WALL_DEPTH)))
+                self.b.add_hull(key, "gable", "cutaway", "roof", {"rule": "gable closes the end", "range": r.key},
+                                H.column(self.poly(band[0], band[1], float(r.v0), float(r.v1)), (r.top, 0.0, 0.0),
+                                         list(planes.values())), storey=storey, group="lid", material=self.wall_material(r))
+                x, z = self.frame.xz(u, float(r.v0) + span / 2)
+                self.gables.append({"key": key, "range": r.key, "line": "u", "at": u, "base": r.top,
+                                    "rise": rise if self.end(r, idx) == "gable" else self.knee(r, idx, hr),
+                                    "span": span, "xz": [x, z], "step": step, "end": self.end(r, idx),
+                                    "outer": [list(self.frame.xz(outer, float(r.v0))), list(self.frame.xz(outer, float(r.v1)))]})
+                if step:
+                    board = float(P.SOFFIT_BOARD)
+                    self.b.add_hull(f"roof/{r.key}/soffit-{'lo' if idx == 0 else 'hi'}", "soffit", "cutaway", "roof",
+                                    {"rule": "a soffit closes the underside of the gable step", "range": r.key},
+                                    H.column(self.poly(*sorted((outer, u)), float(r.v0), float(r.v1)),
+                                             (r.top - board, 0.0, 0.0), [(r.top, 0.0, 0.0)]),
+                                    storey=storey, group="lid")
+                    self.steps.append({"key": key, "range": r.key, "side": self.frame.name(("u", idx)),
+                                       "line": u if self.frame.axis == "x" else -u, "depth": step,
+                                       "span": [float(r.v0), float(r.v1)], "top": r.top, "storey": storey})
+            elif r.ends[idx] == "taller":
+                u_in = u + (0.05 if idx == 0 else -0.05)
+                self.place(f"roof/{r.key}/flashing-{'lo' if idx == 0 else 'hi'}", "flashing", "prism",
+                           {"rule": "flashing against the taller wall", "range": r.key}, u_in, r.top + rise / 2,
+                           float(r.v0) + span / 2, (span, rise + 0.2, 0.1), 90.0, storey=storey,
+                           apex=high_apex(r))
+        if r.free:
+            self.high_wall(r, hr, tan, storey)
+        if self.form == "flat":
+            self.parapet_ring(r, hr, theta, storey)
+        if r.kind == "lean" and not r.free:
+            self.place(f"roof/{r.key}/flashing-high", "flashing", "box", {"rule": "flashing along the taller wall",
+                       "range": r.key}, (lo + hi) / 2, hr + self.thick + 0.1, vr - r.high * 0.1, (hi - lo, 0.2, 0.2),
+                       storey=storey)
+
+    def spans(self, r: Range, side: int, keep) -> list[tuple[Fraction, Fraction]]:
+        v = r.v0 - EPS if side < 0 else r.v1 + EPS
+        cuts = sorted({r.u0, r.u1} | {u for room in self.rooms for u in self.frame.rect(room)[:2] if r.u0 < u < r.u1})
+        out: list[tuple[Fraction, Fraction]] = []
+        for a, c in zip(cuts, cuts[1:]):
+            if keep(_height_at(self.rooms, self.frame, (a + c) / 2, v)):
+                if out and out[-1][1] == a:
+                    out[-1] = (out[-1][0], c)
+                else:
+                    out.append((a, c))
+        return out
+
+    def wall_material(self, r: Range) -> str | None:
+        return "stone" if float(self.fixture.stone_to) >= r.top else None
+
+    def high_wall(self, r: Range, hr: float, tan: float, storey: int) -> None:
+        if self.form == "mono":
+            spans = self.spans(r, r.high, lambda h: h <= r.height)
+        else:
+            spans = self.spans(r, r.high, lambda h: h == r.height)
+        vr = float(r.v0 if r.high < 0 else r.v1)
+        depth = float(P.WALL_DEPTH)
+        inner = hr - depth * tan
+        v = vr - r.high * depth / 2
+        for a, c in spans:
+            key = f"roof/{r.key}/high-wall-{float(a):g}-{float(c):g}"
+            source = {"rule": "the high wall carries the one-sided roof", "range": r.key}
+            self.place(key, "mono_wall", "box", source, float(a + c) / 2, (r.top + inner) / 2, v,
+                       (float(c - a), inner - r.top, depth), storey=storey, material=self.wall_material(r))
+            self.place(f"{key}/wedge", "mono_wall", "prism", source, float(a + c) / 2, (inner + hr) / 2, v,
+                       (depth, hr - inner, float(c - a)), 90.0, storey=storey, parent=key,
+                       apex=high_apex(r), material=self.wall_material(r))
+            self.walls.append({"key": key, "range": r.key, "u": [float(a), float(c)], "at": vr, "base": r.top,
+                               "inner": inner, "top": hr})
+
+    def parapet_ring(self, r: Range, hr: float, theta: float, storey: int) -> None:
+        surface = hr + self.thick / math.cos(theta)
+        top = surface + float(P.ROOF_PARAPET)
+        depth = float(P.WALL_DEPTH)
+        edges = []
+        for side in (-1, 1):
+            for a, c in self.spans(r, side, lambda h: h < r.height):
+                edges.append((f"v{0 if side < 0 else 1}-{float(a):g}", float(a + c) / 2,
+                              float(r.v0 if side < 0 else r.v1) - side * depth / 2, (float(c - a), top - r.top, depth)))
+        for idx in (0, 1):
+            if r.ends[idx] in ("free", "lower"):
+                inward = 1 if idx == 0 else -1
+                edges.append((f"u{idx}", float(r.u0 if idx == 0 else r.u1) + inward * depth / 2, float(r.v0 + r.v1) / 2,
+                              (depth, top - r.top, float(r.v1 - r.v0))))
+        for edge, u, v, size in edges:
+            key = f"roof/{r.key}/parapet-{edge}"
+            self.place(key, "roof_parapet", "box", {"rule": "a parapet stands round the flat roof", "range": r.key,
+                       "edge": edge}, u, (r.top + top) / 2, v, size, storey=storey)
+            self.parapets.append({"key": key, "range": r.key, "edge": edge, "base": r.top, "top": top,
+                                  "surface": surface})
+
+    def find_valleys(self) -> None:
+        seen = set()
+        for f in self.fields:
+            if f["edge"] not in ("valley", "wall"):
+                continue
+            r = next(x for x in self.ranges if x.key == f["range"])
+            line = f["edge_at"]
+            a, c = f["u"]
+            if f["edge"] == "valley":
+                partner = [g for g in self.fields if g["range"] != f["range"] and g["edge"] == "valley"
+                           and g["height"] == f["height"]
+                           and abs(g["edge_at"] - line) < 1e-9 and g["u"][0] < c and a < g["u"][1]]
+                if not partner:
+                    continue
+                g = partner[0]
+                a, c = max(a, g["u"][0]), min(c, g["u"][1])
+                ident = tuple(sorted((f["range"], g["range"]))) + (round(a, 4), round(c, 4))
+                if ident in seen:
+                    continue
+                seen.add(ident)
+            outlets = []
+            for u in (a - float(EPS), c + float(EPS)):
+                blocked = any(n.height > r.height and n.holds(P.q(round(u, 6)), P.q(round(line, 6)), closed=True)
+                              or n.holds(P.q(round(u, 6)), P.q(round(line, 6))) for n in self.ranges)
+                x, z = self.frame.xz(u, line)
+                outlets.append({"at": [x, z], "open": not blocked})
+            key = f"valley/{f['range']}-{a:g}-{c:g}"
+            row = {"key": key, "kind": f["edge"], "height": r.top, "outlets": outlets,
+                   "line": [list(self.frame.xz(a, line)), list(self.frame.xz(c, line))]}
+            self.valleys.append(row)
+            if not any(o["open"] for o in outlets):
+                self.wrong.append(Diagnostic("valley_without_outlet", key, P.q(round(a, 6)), P.q(round(c, 6)), "roof",
+                                             f"the {f['edge']} at {line:g} is closed by a taller wall at both ends"))
+
+    def covering(self, x: float, z: float) -> dict | None:
+        best = None
+        for f in self.fields:
+            if H.contains([tuple(p) for p in f["poly"]], x, z, 1e-9) and (best is None or f["top"] > best["top"]):
+                best = f
+        return best
+
+    def place_chimney(self) -> None:
+        x, z = (float(v) for v in self.chimney)
+        f = self.covering(x, z)
+        if f is None:
+            return
+        v = Frame(f["axis"]).uv(x, z)[1]
+        low, high = f["top"], f["ridge_y"] + 1.2
+        roof_y = f["ridge_y"] - abs(v - f["ridge"]) * f["tan"]
+        storey = f["height"] - 1
+        self.b.sockets.append({"key": "roof/chimney", "purpose": "chimney", "at": self.b.world(x, roof_y, z),
+                               "source": {"rule": "chimney socket on the roof field", "field": f["key"]}})
+        self.b.add("roof/chimney", "chimney", "box", "cutaway", "roof", {"rule": "chimney stands on its socket",
+                   "socket": "roof/chimney"}, (x, (low + high) / 2, z), (1.2, high - low, 1.2), storey=storey,
+                   group="lid", parent=f["key"])
+        self.b.add("roof/chimney/cap", "chimney_cap", "box", "cutaway", "roof", {"rule": "cap on the chimney"},
+                   (x, high + 0.1, z), (CHIMNEY_CAP, 0.2, CHIMNEY_CAP), storey=storey, group="lid", parent="roof/chimney")
+
+    def rows(self) -> dict:
+        return {"axis": self.frame.axis, "form": self.form, "covering": self.cover.key,
+                "ranges": [{"key": r.key, "u": [float(r.u0), float(r.u1)], "v": [float(r.v0), float(r.v1)],
+                            "height": r.height, "top": r.top, "kind": r.kind, "free": r.free, "high": r.high,
+                            "ends": list(r.ends), "cover_ends": [self.end(r, 0), self.end(r, 1)]}
+                           for r in self.ranges],
+                "fields": self.fields, "valleys": self.valleys, "gables": self.gables, "steps": self.steps, "parapets": self.parapets,
+                "walls": self.walls}

@@ -20,10 +20,10 @@ const NOTE_WARM: String = "Fewer stutters the first time a place is seen; applie
 const NOTE_FOR_THIS_RUN: String = "Set for this run"
 const CHANGED: String = "Changed: "
 const NOTE_PROPS: String = "How far off small things are drawn; rooms drawn from now on"
-const NOTE_TREES: String = "The full models of trees, greenery, rocks and fences; drawn from now on"
-const NOTE_TREES_LIGHT: String = "Light low-poly models of trees, greenery, rocks and fences; drawn from now on"
+const NOTE_TREES: String = "The full models of trees, greenery, rocks and fences; applies at once"
+const NOTE_TREES_LIGHT: String = "Light low-poly models of trees, greenery, rocks and fences; applies at once"
 const NOTE_TREE_SHADOWS: String = "Near limits tree shadows to save GPU time in forests"
-const NOTE_FEATURES: String = "Boulders, scree, crags and ruins the room words name; rooms drawn from now on"
+const NOTE_FEATURES: String = "Boulders, scree, crags and ruins the room words name; applies at once"
 const NOTE_BARRIER: String = "Thickets and hedges; Light draws fewer stems and no scrub; rooms drawn from now on"
 const LIGHTING_NAMES: Dictionary[String, String] = {"ssao": "Contact shadows", "ssr": "Surface reflections",
 	"ssil": "Screen bounce", "sdfgi": "World bounce", "sdfgi_occlusion": "Block light leaks",
@@ -68,6 +68,8 @@ var row_box := VBoxContainer.new()
 var close_button := Button.new()
 var pickers: Dictionary[String, OptionButton] = {}
 var notes: Dictionary[String, Label] = {}
+var feature_notes: Callable
+var _feature_timer := Timer.new()
 var setting_rows: Dictionary[String, SettingsWindow.Row] = {}
 const RESTART_ROWS: PackedStringArray = ["renderer", "textures", "characters", "full_textures", "warm"]
 var running: Dictionary[String, Variant] = {}
@@ -79,6 +81,9 @@ var on_close: Callable
 var _head: HBoxContainer
 
 func _init() -> void:
+	_feature_timer.wait_time = 1.0
+	_feature_timer.timeout.connect(show_feature_notes)
+	add_child(_feature_timer)
 	name = "GraphicsDialog"
 	visible = false
 	WindowPlace.fit(self, &"list")
@@ -292,10 +297,7 @@ func refresh() -> void:
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
 	fill("clouds", GraphicsSettings.SKY_CLOUDS_CHOICES, ["Flat", "Volumetric"], GraphicsSettings.sky_clouds_in(path))
-	notes["clouds"].text = NOTE_CLOUDS if RenderingServer.get_current_rendering_method() != "gl_compatibility" \
-		else NOTE_CLOUDS_COMPATIBILITY
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
-	notes["water"].text = NOTE_WATER_COMPATIBILITY if RenderPath.method() == "gl_compatibility" else NOTE_WATER
 	fill_lighting()
 	for key: String in notes:
 		notes[key].visible = not notes[key].text.is_empty()
@@ -310,6 +312,8 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 	fill("land_light", GraphicsSettings.LAND_LIGHT_CHOICES, ["Map", "Natural"], lighting["land_light"])
 	notes["atmosphere"].text = NOTE_ATMOSPHERE_COMPATIBILITY if compatible else NOTE_ATMOSPHERE
 	notes["land_light"].text = NOTE_LAND_LIGHT_COMPATIBILITY if compatible else NOTE_LAND_LIGHT
+	notes["clouds"].text = NOTE_CLOUDS_COMPATIBILITY if compatible else NOTE_CLOUDS
+	notes["water"].text = NOTE_WATER_COMPATIBILITY if compatible else NOTE_WATER
 	for key: String in ["atmosphere", "land_light"]:
 		pickers[key].disabled = compatible
 		setting_rows[key].set_enabled(not compatible)
@@ -329,6 +333,19 @@ func fill_lighting(method: String = RenderPath.method()) -> void:
 		setting_rows[row].set_enabled(active)
 		pickers[row].disabled = not active
 		notes[row].text = noted(LIGHTING_NOTES[row], LIGHTING_TAILS[row]) if forward else NOTE_LIGHTING_OTHER
+	show_feature_notes()
+
+func show_feature_notes() -> void:
+	var said: Dictionary = feature_notes.call() if feature_notes.is_valid() else {}
+	for row: String in said:
+		if notes.has(row):
+			notes[row].text = str(said[row])
+	var compiling: bool = said.values().any(func(each: Variant) -> bool: return str(each).begins_with("Compiling"))
+	if compiling and _feature_timer.is_stopped() and _feature_timer.is_inside_tree():
+		_feature_timer.start()
+	elif not compiling and not _feature_timer.is_stopped():
+		_feature_timer.stop()
+		fill_lighting()
 
 func fill(key: String, items: Array, names: Array, chosen: Variant) -> void:
 	var picker: OptionButton = pickers[key]
@@ -356,6 +373,7 @@ func picked(key: String, index: int) -> void:
 	if key in GraphicsSettings.LIGHTING_ROWS:
 		GraphicsSettings.write_lighting(key, value, path)
 		lighting_chosen.emit()
+		show_feature_notes()
 		said.emit("%s: %s" % [LIGHTING_NAMES[key], pickers[key].get_item_text(index)])
 		refresh()
 		return
@@ -448,16 +466,22 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_atmosphere(str(value), path)
 			said.emit("Atmosphere: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 			lighting_chosen.emit()
+			show_feature_notes()
 		"clouds":
 			GraphicsSettings.write_sky_clouds(str(value), path)
 			said.emit("Sky clouds: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
+			lighting_chosen.emit()
+			show_feature_notes()
 		"land_light":
 			GraphicsSettings.write_land_light(str(value), path)
 			said.emit("Terrain lighting: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
 			lighting_chosen.emit()
+			show_feature_notes()
 		"water":
 			GraphicsSettings.write_water(str(value), path)
 			said.emit("Water: %s" % pickers[key].get_item_text(index))
+			lighting_chosen.emit()
+			show_feature_notes()
 	refresh()
 
 func choose_preset(name: String) -> void:
@@ -465,9 +489,13 @@ func choose_preset(name: String) -> void:
 	GraphicsSettings.store_preset(name, path)
 	Engine.max_fps = int(preset["fps"])
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
+	var owner: RenderScale = RenderScale.owner_of(get_viewport())
+	if owner != null and RenderScale.dynamic_from(OS.get_cmdline_user_args()).is_empty():
+		owner.set_dynamic(bool(preset.get("dynamic_scale", GraphicsSettings.DYNAMIC_SCALE_DEFAULT)))
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
 	lighting_chosen.emit()
+	show_feature_notes()
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 func mark_restart() -> void:

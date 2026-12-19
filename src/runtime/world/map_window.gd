@@ -165,7 +165,6 @@ func _init() -> void:
 	add_child(place_cover); add_child(place_particles)
 	add_child(place_envelope)
 	add_child(map_filler)
-	sides.async = true
 	sides.attach(self)
 	add_child(sides)
 	edges.name = "Edges"; add_child(edges)
@@ -206,6 +205,7 @@ func _notification(what: int) -> void:
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	catalogue = map_data
 	overlay = visual_data
+	exit_lines.use_map(map_data, visual_data)
 	buildings.configure(map_data)
 	origin = catalogue.coordinate(first)
 	cache.drop_all()
@@ -234,6 +234,10 @@ func places(id: String) -> Dictionary:
 
 func view_of(id: String) -> MapRoomView:
 	return views.get(id)
+
+func floor_drawn(id: String) -> bool:
+	var view: MapRoomView = view_of(id)
+	return view != null and view.floor_drawn()
 
 func room_of(node: Node) -> String:
 	var at: Node = node
@@ -450,15 +454,34 @@ var budget := FrameBudget.new()
 var _ceiling_cost: int = 500
 var _lid_cost: int = 500
 var _filling: bool = false
+var starting: bool = false
 var _refreshed_frame: int = -1
 var spread_distant: bool = false
 var layout_pending: bool = false
 
 func _process(delta: float) -> void:
 	budget.open(WINDOW)
+	var began: int = Time.get_ticks_usec()
+	if not starting:
+		follow_fill(began + RoomFill.MAKE_USEC)
 	stream(delta)
 	edges.sync()
+	if starting:
+		follow_fill(maxi(began + RoomFill.START_USEC, Time.get_ticks_usec() + RoomFill.MAKE_USEC))
 	budget.close()
+
+const FILL_ROOMS: StringName = &"fill.room_tiles"
+
+func follow_fill(until: int) -> void:
+	if catalogue == null or layout_pending:
+		return
+	var tiles: RoomFill = RoomFill.of(catalogue)
+	if tiles.ready():
+		return
+	FrameBudget.begin(FILL_ROOMS)
+	tiles.start(catalogue, overlay, current, buildings)
+	tiles.step(until)
+	FrameBudget.end(FILL_ROOMS)
 
 func nearest_first() -> void:
 	var rings: Dictionary[String, float] = rings_of(pending)
@@ -482,6 +505,18 @@ func rings_of(rooms: Array[String]) -> Dictionary[String, float]:
 		var apart: Vector2 = (layout.centre_of(room) - body).abs()
 		rings[room] = 0.0 if room == current else maxf(apart.x, apart.y)
 	return rings
+
+var _build_seen: Dictionary = {}
+
+func follow_build() -> void:
+	var build: Dictionary = GraphicsSettings.room_build()
+	if build == _build_seen:
+		return
+	var first: bool = _build_seen.is_empty()
+	_build_seen = build
+	NatureMeshes.follow_kit(str(build["trees"]))
+	if not first and catalogue != null:
+		reload_visuals(true)
 
 func follow_reach() -> void:
 	if _radius_set > 0 or catalogue == null or current.is_empty() or radius == _radius_seen:
@@ -531,6 +566,7 @@ func stream(delta: float) -> void:
 	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()), nearby_count)
 	if budget.play_turn.is_valid():
 		KitLoad.poll()
+	follow_build()
 	if budget.yield_scenery():
 		if horizon.building:
 			budget.take(DISTANT, PRIORITY_DISTANT)
@@ -750,7 +786,7 @@ func can_predict() -> bool:
 	return not reach_preload.memory_short() and (not budget.pacing.online or budget.pacing.reason == "clear")
 
 func warm_ahead(until: int) -> void:
-	if not warmer.enabled or Time.get_ticks_usec() >= until:
+	if not warmer.enabled or KitLoad.reader.closed() or Time.get_ticks_usec() >= until:
 		return
 	warmer.follow(catalogue, overlay)
 	warmer.scan(local_spaces.spaces_waiting, pending.slice(0, WARM_SCAN_PENDING), until)
@@ -906,7 +942,7 @@ func stamp() -> Dictionary:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	return {"catalogue": catalogue.get_instance_id(), "overlay": overlay.get_instance_id() if overlay != null else 0,
 		"version": catalogue.layout.version, "origin": origin, "revision": policy.map_revision, "enabled": policy.enabled,
-		"grid": grid_mode}
+		"grid": grid_mode, "build": GraphicsSettings.room_build()}
 
 func put_away(same_frame: bool = false) -> void:
 	if views.is_empty() and roofing.roofs.is_empty() and local_spaces.space_roots.is_empty() and masses.is_empty() and resting_pool.resting.is_empty():
@@ -965,7 +1001,6 @@ const FREE_MOST: int = 24
 const FREE_USEC: int = 1500
 const FREE_FAST_USEC: int = 4000
 var _free_owed: float = 0.0
-var rooms_held_most: int = 0
 var freed_most: int = 0
 
 func follow_budget() -> void:
@@ -976,8 +1011,7 @@ func follow_budget() -> void:
 func follow_budget_now() -> void:
 	_budget_wait = MemoryBudget.REFRESH_SECONDS
 	var held_now: int = cache.rooms_held + cache.reserved_rooms
-	rooms_held_most = maxi(rooms_held_most, held_now)
-	var facts: Dictionary = MemoryBudget.read(held_now, {}, rooms_held_most)
+	var facts: Dictionary = MemoryBudget.read(held_now)
 	var done: Dictionary = MemoryBudget.apply(cache, facts)
 	_free_fast = bool(done["low"])
 	reach_preload.note_memory(facts, done)
@@ -1129,7 +1163,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 		cache.drop_all()
 		return false
 	if was.get("overlay") != now["overlay"] or was.get("version") != now["version"] or was.get("enabled") != now["enabled"] \
-			or int(was.get("revision", -1)) < policy.configured_at:
+			or was.get("build") != now["build"] or int(was.get("revision", -1)) < policy.configured_at:
 		cache.discard(entry)
 		return false
 	if not shares_room(entry, wanted):
@@ -1225,22 +1259,24 @@ var _pace_allowed: int = 0
 var _pace_short: int = 0
 var _pace_waiting_most: int = 0
 
+static func holds_arrival(_arrived: bool, _waiting: int, _wanted: int) -> bool:
+	return false
+
 func note_building(fresh: bool) -> void:
-	if not fresh or pending.size() < NOTICE_ROOMS or catalogue == null:
+	if catalogue == null:
 		return
 	var place: String = place_name(active_frame)
-	if place == _building:
-		return
-	_building = place
-	_building_rooms = pending.size()
-	_building_started = Time.get_ticks_msec()
-	_pace_frames = 0
-	_pace_used = 0
-	_pace_allowed = 0
-	_pace_short = 0
-	_pace_waiting_most = 0
-	print("Building %s: %d rooms, over the next frames..." % [place, _building_rooms])
-	building_place.emit(place, _building_rooms)
+	if (fresh or pending.size() * 2 > desired.size()) and pending.size() >= NOTICE_ROOMS and place != _building:
+		_building = place
+		_building_rooms = pending.size()
+		_building_started = Time.get_ticks_msec()
+		_pace_frames = 0
+		_pace_used = 0
+		_pace_allowed = 0
+		_pace_short = 0
+		_pace_waiting_most = 0
+		print("Building %s: %d rooms, over the next frames..." % [_building, _building_rooms])
+		building_place.emit(_building, _building_rooms)
 
 func note_built() -> void:
 	if _building.is_empty():
@@ -1464,7 +1500,7 @@ func make_view(id: String, frame: StringName) -> MapRoomView:
 	view.phases = timer
 	view.plans = plans
 	view.edge_layer = edges; view.ground_facts.shaped = shaped
-	view.drawn_view_of = view_of; view.model_walled = turf_walled
+	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_piece = sides.course_piece
 	add_child(view)
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
 	shaped.shaped_changed()
@@ -1498,7 +1534,6 @@ func rest_made(view: MapRoomView) -> void:
 func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	FrameBudget.begin(&"room.shell", view.id)
 	RoomMaterials.dress(view, catalogue, overlay)
-	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
 	view.overhead = over_head(view.id)
 	view.rung = RoomRung.SHELL

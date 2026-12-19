@@ -32,6 +32,7 @@ var choices: HBoxContainer
 var online_choice := VBoxContainer.new()
 var offline_choice := VBoxContainer.new()
 var mmapper_absent: bool = false
+var loading: bool = false
 
 func _init() -> void:
 	name = "StartScreen"
@@ -161,10 +162,20 @@ func say_notice(text: String) -> void:
 	notice.text = text
 	notice.visible = not text.is_empty()
 
+func set_loading(on: bool) -> void:
+	if loading == on:
+		return
+	loading = on
+	refresh()
+	if not on and visible and is_inside_tree():
+		default_button().grab_focus()
+
 func refresh() -> void:
 	var choosing: bool = phase == "choose"
 	log_in_button.visible = choosing
 	offline_button.visible = choosing
+	log_in_button.disabled = loading
+	offline_button.disabled = loading
 	offline_choice.visible = choosing
 	cancel_button.visible = not choosing
 	exit_button.visible = choosing
@@ -178,6 +189,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.keycode in [KEY_ENTER, KEY_KP_ENTER] and phase == "choose":
+	if key.keycode in [KEY_ENTER, KEY_KP_ENTER] and phase == "choose" and not loading:
 		default_button().pressed.emit()
 		get_viewport().set_input_as_handled()

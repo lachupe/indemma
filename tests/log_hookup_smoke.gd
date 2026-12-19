@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # world scene with no map and a link that says it is attached and driving, fed MMapper's packages by hand.
 #   - With no `log` in MMapper.Session.State the compact view keeps the full stream (Main), so nothing is lost;
 #   - with `log: 1` it shows the ranked lines (MMapper.Log.Line through ImportantLog.line_added, ConsolePanel.set_source()
-#     on the "log" tab), in MUME's colours, and the full transcript stays in Main: Ctrl+T's reader shows Main, closing
+#     on the "log" tab), in MUME's colours, and the full transcript stays in Main: Ctrl+L's reader shows Main, closing
 #     it brings the Log back; the command line's history stays Main's;
 #   - a line routed `screen` (a group tell, "That really HURT!") floats over the world as well; a tell does not twice;
 #   - a right click on a Log line opens the Log's menu, whose "Edit Line Fate…" opens the dialog for that line's entry;
@@ -65,7 +65,7 @@ func run() -> void:
 	await settle(1)
 	check(not app.hud.messages.lines().has("Sam tells you 'hi'"), "a tell is not floated by the Log (FloatingMessages.speech() floats tells)")
 
-	# -- Ctrl+T's reader: the full transcript --
+	# -- Ctrl+L's reader: the full transcript --
 	console.set_expanded(true)
 	await settle(1)
 	check(console.channel == "main", "opened up, the reader shows the full transcript")
@@ -100,7 +100,34 @@ func run() -> void:
 		"and sends MMapper nothing about Log rules")
 	dialog.close()
 
-	# -- The Log gone --
+	app.session_controller.sink.send("tell group on my way")
+	await settle(1)
+	var after_send_log: String = "\n".join(console.lines_of("log"))
+	check(after_send_log.contains("You tell the group 'on my way'"),
+		"own group tell shows up in the Log even when MUME only replies Ok.: %s" % after_send_log)
+	link.feed([["MMapper.Log.Line", line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])]])
+	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
+		"text": "Woden tells the group 'works'", "children": [{"tag": "player", "text": "Woden"}]}]])
+	link.feed([ProtocolFrames.comm_group("Woden", "works")])
+	await settle(1)
+	var log_matches: int = 0
+	for log_line: String in console.lines_of("log"):
+		if log_line.contains("You tell the group 'on my way'"):
+			log_matches += 1
+	check(log_matches == 1, "server echo of own group tell does not duplicate in the Log: %d" % log_matches)
+	var group_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("group")
+	var tell_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("tell")
+	check(group_msgs.size() == 2 and tell_msgs.is_empty(),
+		"both outgoing and incoming group tells land in Communications Group tab, not Tells: group=%d tell=%d" % [group_msgs.size(), tell_msgs.size()])
+	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
+	drawer.open()
+	drawer.select_channel("group")
+	await settle(1)
+	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Woden")
+		and drawer.log_view.text.contains("tells the group 'works'"),
+		"CommsDrawer Group tab renders both own and incoming group tells: %s" % drawer.log_view.text)
+	drawer.close()
+
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
 	await settle(2)
 	check(not console.log_wanted and console.channel == "main", "the Log gone, the full stream is back")

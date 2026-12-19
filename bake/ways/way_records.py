@@ -343,6 +343,7 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
+COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
@@ -360,6 +361,17 @@ def wall_ok(wall):
     """Whether `wall` is one of face.wall's answers: "kit" | "course:<kind>" | "model:<space>" | "land" | "none"."""
     wall = str(wall)
     return wall in WALLS or (wall.startswith(("course:", "model:")) and len(wall.split(":", 1)[1]) > 0)
+
+
+def cover_ok(cover, wall):
+    if cover is None:
+        return True
+    if not (isinstance(cover, dict) and cover.get("of") in COVERS and all(field in cover for field in COVERS[cover["of"]])):
+        return False
+    reach = cover.get("reach", [0.0, 0.0])
+    if not (isinstance(reach, list) and len(reach) == 2 and all(isinstance(x, (int, float)) and x >= 0.0 for x in reach)):
+        return False
+    return {"kit": wall == "kit", "course": wall == "course:%s" % cover.get("kind")}.get(cover["of"], True)
 
 
 def depth_of(wall, family=""):
@@ -416,8 +428,8 @@ def free_frame(row, leaf, own_frame):
 
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
-    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
-    row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
+    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
+    row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover) and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
     a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
@@ -437,7 +449,11 @@ def set_walls(doc, answers):
             wall, depth = str(got["wall"]), float(got["depth"])
             if not wall_ok(wall) or depth < 0.0:
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
+            cover = got.get("cover")
+            if not cover_ok(cover, wall) or bool(cover) != bool(face.get("covered", cover)):
+                raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall
+            face["cover"] = dict(cover) if cover else None
             face.setdefault("window", {})["depth"] = round(depth, 3)
             if got.get("flanks") is not None:
                 face["flanks"] = [round(float(v), 2) for v in got["flanks"]]
@@ -612,11 +628,19 @@ def put_heights(doc, heights):
 FRONT_STAIRS = "front_stairs.json"
 
 
-def front_stair_boxes(world_dir, rooms):
+def at_a_face(record):
+    """Whether a front stair leans on a support with a point of its own (a face, a frame front: `support` `at`): it keeps its spot, its
+    block does not move it (ADR 0287), its room's plate reaches it (planes_region.core_reaching())."""
+    support = record.get("support")
+    return isinstance(support, dict) and "at" in support
+
+
+def front_stair_boxes(world_dir, rooms, at_face=False):
     """{room: [(x0, y0, x1, y1)]}: what each front stair of `rooms` ({MMapper id: ends}, the layout step's FrontStairs: its
     `layout_stair` pieces, bake.layout_rooms.stair_pieces) stands on, in plan units from its room's middle, read in the room's frame
     (RoomFrame, the edge table's world rows of `world_dir`; a room it does not list one cell at scale 1): a way down's opening, a way
-    up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
+    up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs()). `at_face`: only
+    the stairs at a face (at_a_face())."""
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         rows = json.load(handle).get("world") or {}
     out = {}
@@ -624,7 +648,7 @@ def front_stair_boxes(world_dir, rooms):
         row = rows.get(k)
         frame = RoomFrame((0.0, 0.0), (row[2], row[3]) if row else (1.0, 1.0), float(row[5]) if row and len(row) > 5 else 1.0)
         for d, end in sorted(own.items()):
-            if end.get("ground") or end.get("arrow"):
+            if end.get("ground") or end.get("arrow") or (at_face and not at_a_face(end)):
                 continue
             a = anchor_of(end)
             box = hole_box(a, frame) if d == "down" else piece_box(d, a, frame)

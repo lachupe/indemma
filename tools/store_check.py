@@ -30,6 +30,10 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              it records it, 3 when data/world is not one world, 4 when it is one
                                              unpublished world no passed release verify stamped (FIX.686); 3 and 4:
                                              nothing may be published
+    tools/store.sh provenance [--record]     FIX.605: exit 1 when a file data/asset-provenance.json records has another sha256
+                                             than the installed one (a pack's file by its recorded manifest, any other here):
+                                             a reinstall whose pack was never pushed, or a pushed change never recorded;
+                                             --record writes the installed sha256 where the installed file is the right one
     tools/store.sh verified [FOLDER] [--out DIR]  FIX.686 (release step 10 once its checks pass): stamp the folder's
                                              world (default data/world) as verified: verified.json (in DIR, else FOLDER)
                                              names its manifest.json, its world.json and the verifier's code key
@@ -1771,6 +1775,70 @@ def unverified(folder, root=ROOT):
     return ''
 
 
+PROVENANCE = os.path.join('data', 'asset-provenance.json')
+
+
+def provenance_faults(provenance, packed, here):
+    """The files data/asset-provenance.json records whose sha256 is not the installed file's (FIX.605): a file of a pack by the
+    manifest of the pack's recorded version (`packed` {pack: {path in its folder: {sha256, bytes}}}, a pack absent there is
+    not judged), any other by the checkout's file (`here` {path: {sha256, bytes}}, absent: no file).
+    [{pack, path, recorded, installed, bytes}]. Pure."""
+    out = []
+    for pk in provenance.get('packs') or []:
+        for f in pk.get('files') or []:
+            path, want = str(f.get('path') or '').replace('res://', '', 1), f.get('sha256')
+            if not path or not want:
+                continue
+            name = pack_of(path)
+            if name:
+                if name not in packed:
+                    continue
+                got = packed[name].get(path[len(pack_spec(name)[1]) + 1:]) or {}
+            else:
+                got = here.get(path) or {}
+            if got.get('sha256') != want:
+                out.append({'pack': pk.get('id', ''), 'path': path, 'recorded': want, 'installed': got.get('sha256'), 'bytes': got.get('bytes')})
+    return out
+
+
+def provenance_report(root=ROOT, repo=None):
+    """(faults, notes) of provenance_faults() on this checkout: the packs by the manifests data/store.json records (from the
+    store checkout or its history), the other files as they are here."""
+    provenance = store_paths.read_json(os.path.join(root, PROVENANCE), missing_ok=True) or {}
+    record, notes, packed = load_record(root) or {}, [], {}
+    repo = repo or (store_paths.store_repo() if store_paths.has_store_repo() else None)
+    for name, entry in (record.get('packs') or {}).items():
+        files = manifest_of(repo, entry) if repo else None
+        if files is None:
+            notes.append(f'pack {name}: its recorded manifest is not in the store checkout here, not judged')
+        else:
+            packed[name] = files
+    here = {}
+    for pk in provenance.get('packs') or []:
+        for f in pk.get('files') or []:
+            path = str(f.get('path') or '').replace('res://', '', 1)
+            if path and not pack_of(path):
+                file = os.path.join(root, path)
+                if os.path.isfile(file):
+                    here[path] = {'sha256': digest(file), 'bytes': os.path.getsize(file)}
+    return provenance_faults(provenance, packed, here), notes
+
+
+def record_provenance(provenance, faults):
+    """`provenance` with each fault's installed sha256 recorded, and its bytes where the entry records bytes (a fault with no
+    installed file is left as it is). Pure."""
+    fix = {(f['pack'], f['path']): f for f in faults if f['installed']}
+    out = json.loads(json.dumps(provenance))
+    for pk in out.get('packs') or []:
+        for f in pk.get('files') or []:
+            got = fix.get((pk.get('id', ''), str(f.get('path') or '').replace('res://', '', 1)))
+            if got:
+                f['sha256'] = got['installed']
+                if 'bytes' in f and got.get('bytes') is not None:
+                    f['bytes'] = got['bytes']
+    return out
+
+
 def world_pending(root=ROOT):
     """FIX.671, after a release whose store push failed: (code, line). 0: data/world holds one verified world (every world-pack
     output by the sum its manifest.json records, the grid world.json names, and FIX.686: release verify passed on that manifest,
@@ -1865,10 +1933,12 @@ def main(argv=None):
         ap.add_argument('map')
     elif command == 'restore':
         ap.add_argument('name', nargs='?', default='')
+    elif command == 'provenance':
+        ap.add_argument('--record', action='store_true', help='record the installed files\' sha256 over the differing ones')
     elif command == 'verified':
         ap.add_argument('folder', nargs='?', default=os.path.join(ROOT, 'data/world'))
         ap.add_argument('--out', default=None, help='write verified.json into this folder, not FOLDER')
-    elif command not in ('gitignore', 'record', 'world-ready', 'world-pending'):
+    elif command not in ('gitignore', 'record', 'world-ready', 'world-pending', 'provenance'):
         print(__doc__.split('\n\n')[1], file=sys.stderr); return 2
     a = ap.parse_args(argv)
     try:
@@ -1891,6 +1961,19 @@ def main(argv=None):
                 print(line)
                 return code
             if command == 'verified': mark_verified(a.folder, into=a.out); return 0
+            if command == 'provenance':
+                faults, notes = provenance_report()
+                if a.record and faults:
+                    path = os.path.join(ROOT, PROVENANCE)
+                    text = json.dumps(record_provenance(store_paths.read_json(path), faults), indent='\t', ensure_ascii=False) + '\n'
+                    with open(path, 'w', encoding='utf-8') as o:
+                        o.write(text)
+                    faults, notes = provenance_report()
+                for n in notes: print(f'note: {n}')
+                for f in faults:
+                    print(f'{f["path"]} ({f["pack"]}): recorded {f["recorded"][:12]}, installed {(f["installed"] or "missing")[:12]}')
+                print(f'{len(faults)} provenance hashes differ from the installed files' if faults else 'provenance: every recorded hash is the installed file\'s')
+                return 1 if faults else 0
             if command == 'restore':
                 if not a.name:
                     for k in kept_sets(): print(f'{k["name"]}  {len(k["files"])} files  {k.get("made", "")}')

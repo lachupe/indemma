@@ -257,7 +257,7 @@ def river_joins(rooms, edges, flagged, reach, longest):
 
 def channel_flows(rooms, ids, settings):
     """The channel as room_heights() finds it, without the solve: (upstream room, downstream room) for MMapper's
-    FLOW exits between the rooms `ids` and for the unflagged water river_joins() joins to them, sorted. For a tool
+    FLOW exits between the rooms `ids` and for the unflagged water river_joins() joins to them, water to water (river_channel()), sorted. For a tool
     that needs the rivers' way as the bake has it (tools/relief_read.py: one owner of the channel); the bake's own
     check (--check) holds the two to the same list."""
     members = set(ids)
@@ -275,8 +275,26 @@ def channel_flows(rooms, ids, settings):
                     e["flow"] -= 1 if key == (i, j) else -1
     flagged = sorted(((a, b) if e["flow"] < 0 else (b, a) for (a, b), e in edges.items() if e["flow"]), key=lambda f: (int(f[0]), int(f[1])))
     joins, _ = river_joins(rooms, edges, flagged, settings.get("river_join_rooms", 2), settings.get("river_line_rooms", 40))
-    return sorted(set(flagged) | {pair for join in joins for pair in zip(join["rooms"], join["rooms"][1:])},
-                  key=lambda f: (int(f[0]), int(f[1])))
+    return river_channel(rooms, flagged, joins)
+
+
+def river_channel(rooms, flagged, joins):
+    """The river's channel, (upstream room, downstream room) sorted: the FLOW exits `flagged` and the water river_joins() joined
+    to them, kept where both rooms are water (water_rules.channel_pairs()). A FLOW exit onto a dry bank is none of it."""
+    pairs = set(flagged) | {pair for join in joins for pair in zip(join["rooms"], join["rooms"][1:])}
+    return sorted(water_rules.channel_pairs(pairs, rooms), key=lambda f: (int(f[0]), int(f[1])))
+
+
+def rising_flows(flows, rooms, level):
+    """The pairs of the channel `flows` (solve["flows"], river_channel(): never a FLOW exit onto a dry bank) whose lower room stands over
+    its upper room by more than RIVER_TOLERANCE on `level(room)`, the most first: the one walk of every river-rising list."""
+    rows = []
+    for up, down in flows:
+        rise = level(down) - level(up)
+        if rise > RIVER_TOLERANCE:
+            rows.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
+                         "cells": [[rooms[up]["x"], rooms[up]["y"]], [rooms[down]["x"], rooms[down]["y"]]]})
+    return sorted(rows, key=lambda row: -row["by"])
 
 
 def river_spread(ids, rooms, neighbours, moved, leak, silent=frozenset()):
@@ -484,11 +502,9 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         wire_d[(a, b)] = (target, weight)
         neighbours[a].append((b, target, weight))
         neighbours[b].append((a, -target, weight))
-    # The rivers' FLOW exits and the water joined to them (the channel, below), found here for the silent rooms.
     flagged = sorted(((a, b) if e["flow"] < 0 else (b, a) for (a, b), e in edges.items() if e["flow"]), key=lambda f: (int(f[0]), int(f[1])))
     joins, joins_left = river_joins(rooms, edges, flagged, settings.get("river_join_rooms", 2), settings.get("river_line_rooms", 40))
-    flows = sorted(set(flagged) | {pair for join in joins for pair in zip(join["rooms"], join["rooms"][1:])},
-                   key=lambda f: (int(f[0]), int(f[1])))
+    flows = river_channel(rooms, flagged, joins)
     channel = {i for pair in flows for i in pair}
     # The hand's silent rooms (heights.silent, FEAT.122): `heard` is the exits as the solve's rooms hear them, a silent room
     # left out of every other room's; it hears all of its own.
@@ -503,18 +519,15 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         # Water takes none of the hills' and mountains' lift round it: it runs at the bottom.
         if rooms[i]["terrain"] not in WATERY:
             prior[i] += lift[i]
-    named = {}      # lifts added after the solve (which would smooth them away): the hand's (below), the hills' (landform_field)
-    # Hand lifts (heights.lifts; MAPEDIT.23, On a Ridge 5558 over the Old East Road): a listed room of the main body
-    # that no area holds stands `lift` higher than the solve leaves it, added as a name's lift is (after the solve,
-    # in place of its name's), and held in the clamps as a river's room is, so the walked rooms beside it take the
-    # whole of a step's excess and the room keeps its lift. Listed rooms only, never a rule.
+    named = {}
+    hand = {}
     lifted = {}
     member_ids = set(ids)
     for entry in settings.get("lifts", []):
         room_id = str(entry.get("room"))
         if room_id in member_ids:
-            lifted[room_id] = float(entry.get("lift", 0.0))
-            named[room_id] = lifted[room_id]
+            hand[room_id] = float(entry.get("lift", 0.0))
+            named[room_id] = hand[room_id]
     weight_of_prior = settings["prior_weight"]
     height = dict(prior)
     lap("wires")
@@ -576,9 +589,6 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     solved = dict(height) if layer and layer.get("surface") else None
     land = land or landform_field.Land([], {})      # the hills (FEAT.226): a face over different land, smooth inside, held in the clamps
     beyond = landform_field.faces_beyond(height, land, members=ids)    # faces the terrain map puts far over the hill: two storeys, counted
-    for i, amount in named.items():
-        if i not in channel:            # a room of the channel takes no lift from its name: it stands where the river runs
-            height[i] += amount
     hill_lift, clamps = {}, []
     held = lambda a, b: (b in silent, a in silent) if (a in silent) != (b in silent) else (a in channel or a in lifted, b in channel or b in lifted)
     def clamp(more):        # the hills' lifts `more` held with the others, then the clamps (landform_field.stand_faces())
@@ -591,6 +601,12 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     # An exit is walkable before a face stands: a walk still over its limit (13917-13918) lets the hill members go; the face is counted short.
     if hill_lift and any(abs(height[b] - height[a]) > limit + 0.01 for a, b, limit, _ha, _hb in clamps):
         solver.clamp_steps(height, [(a, b, limit, ha and a not in hill_lift, hb and b not in hill_lift) for a, b, limit, ha, hb in clamps], passes=CLAMP_PASSES)
+    raised = {i: amount for i, amount in hand.items() if i not in channel}
+    if raised:
+        for i, amount in raised.items():
+            height[i] += amount
+        lifted.update(raised)
+        solver.clamp_steps(height, [(a, b, limit) + held(a, b) for a, b, limit in limits], passes=CLAMP_PASSES)
     if reading_report is not None:
         reading_report["orders"]["after_the_lifts_and_the_clamps"] = order_states(reading_orders, height, members)
     lap("faces_and_clamps")
@@ -639,7 +655,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     lift_report = None
     if settings.get("lifts"):
         lift_report = [
-            {"room": i, "name": rooms[i]["name"], "lift": lifted[i], "height": round(height[i], 2)} if i in lifted else
+            {"room": i, "name": rooms[i]["name"], "lift": hand[i], "height": round(height[i], 2)} if i in hand else
             {"room": str(entry.get("room")), "skipped": "not a room of the main body on level 0"}
             for entry in settings["lifts"] for i in [str(entry.get("room"))]]
     # The knowledge layer's surface areas, each solved again from its facts with the rooms round it held.

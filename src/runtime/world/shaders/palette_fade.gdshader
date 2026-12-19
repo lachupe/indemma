@@ -9,13 +9,7 @@ render_mode cull_back, diffuse_burley, blend_mix, depth_draw_opaque, depth_prepa
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
-// How much of it shows: a wall's Palette.FADE_OPACITY, or the deck of a bridge over the
-// character's river, MapWindow.DECK_OPACITY; each twin is given its own (Palette.faded()).
 uniform float opacity : hint_range(0.0, 1.0) = 0.24;
-// Over this height (world metres) nothing is drawn: an opened mountain's lid over the character (WindowRoofs.open_shell());
-// far above anything else.
-instance uniform float cut_y = 1.0e6;
-// Under this height nothing is drawn: an opened mountain's base over the hall's floor; far below anything else.
 instance uniform float cut_below = -1.0e6;
 
 void fragment() {

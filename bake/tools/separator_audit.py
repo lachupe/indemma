@@ -3,9 +3,7 @@ mentioned even only in the room names and not being used"): the rooms whose name
 (SEPARATOR), and how their sides are drawn in a baked world's sides.json: land (a cliff, bank, ledge, crevice, gully, slope, ridge or
 escarpment body), boulders, built (walls, fences, a building's back), plants, open or nothing.
 
-    python3 -m bake.tools.separator_audit [--world=data/world] [--map=MAP]
-
-tests/test_separator_audit.py holds the shares to tests/separator_ratchet.json, which may only improve (land up, boulders and built down)."""
+    python3 -m bake.tools.separator_audit [--world=data/world] [--map=MAP]"""
 import argparse
 import collections
 import json
@@ -23,7 +21,7 @@ LAND = {"cliff_face", "earth_bank", "bank", "ledge", "crevice", "gully", "ditch"
 BOULDERS = {"boulder_field"}
 BUILT = {"drystone_wall", "ruined_wall", "field_fence", "fence", "building_back"}
 PLANTS = {"bramble", "forest_edge", "deadfall", "reed_bed", "hedgerow", "marsh_pool"}
-ROUGH = {"boulder_field", "bramble", "deadfall", "hedgerow", "field_fence", "fence"}   # the labyrinth of bushes, rocks and fences in hill country
+ROUGH = {"boulder_field", "bramble", "deadfall", "hedgerow", "field_fence", "fence"}
 LAND_BODIES = ("ridge", "escarpment")
 BUILT_BODIES = ("town_wall", "ruin")
 

@@ -152,15 +152,15 @@ func run() -> void:
 	for i: int in range(48):
 		paint.set_pixel(i, 12, Color(0, 0.05, 0.6, 0))
 	var water_p := Vector2(-4.0, -NORTH * 16.0 - 4.0)
-	check(CoverClutterScript.maps_refuse(water_p, WEST, NORTH, 6, classes, null, Vector2i.ZERO), "nothing stands on the classes' water")
+	check(CoverSettle.maps_refuse(water_p, WEST, NORTH, 6, classes, null, Vector2i.ZERO), "nothing stands on the classes' water")
 	var road_p := Vector2(20.0, (12.5 / 8.0 - NORTH - 0.5) * 16.0)
-	check(CoverClutterScript.maps_refuse(road_p, WEST, NORTH, 6, null, paint, Vector2i.ZERO), "nothing stands on a walked path")
-	check(not CoverClutterScript.maps_refuse(Vector2(20.0, -NORTH * 16.0 + 6.0), WEST, NORTH, 6, classes, paint, Vector2i.ZERO),
+	check(CoverSettle.maps_refuse(road_p, WEST, NORTH, 6, null, paint, Vector2i.ZERO), "nothing stands on a walked path")
+	check(not CoverSettle.maps_refuse(Vector2(20.0, -NORTH * 16.0 + 6.0), WEST, NORTH, 6, classes, paint, Vector2i.ZERO),
 		"open ground takes pieces")
 
 	for clump: String in ["stalks", "stubble", "blades"]:
 		var spec: Dictionary = CoverPlan.CLUMPS[clump]
-		var mesh: ArrayMesh = CoverClutterScript.clump_mesh(spec, Color(1, 1, 1), null)
+		var mesh: ArrayMesh = CoverSettle.clump_mesh(spec, Color(1, 1, 1), null)
 		check_eq(mesh.surface_get_array_index_len(0), int(spec["blades"]) * (12 if spec.has("ear") else 6), "%s: two triangles a blade, two an ear" % clump)
 		check(mesh.get_aabb().end.y <= 1.001, "%s is one unit tall at most" % clump)
 	var clutter: Node = CoverClutterScript.new()
@@ -168,7 +168,7 @@ func run() -> void:
 		var look: Array = clutter.look_of(piece, Color(1, 1, 1))
 		check(not look.is_empty(), "%s draws (its model or its stand-in)" % piece)
 		for name: String in PiecePlacer.kind_row(piece).get("models", []):
-			if CoverClutterScript.drawable(name) and not look.is_empty():
+			if CoverSettle.drawable(name) and not look.is_empty():
 				check_eq(look[1], "model", "%s draws its loadable model, not the stand-in" % piece)
 	clutter.free()
 	for piece: String in PiecePlacer.kinds():
@@ -336,7 +336,7 @@ func check_grass(noise: Image) -> void:
 		check(got > 5, "%s on cell %s (%d)" % [pair[1], pair[0], got])
 	for clump: String in ["fine_grass", "fine_dry", "fine_flowers", "fine_clover", "fine_worn", "fine_tall"]:
 		for v: int in range(CoverPlan.VARIANTS.size()):
-			var mesh: ArrayMesh = CoverClutterScript.clump_mesh(CoverPlan.CLUMPS[clump], Color(1, 1, 1), null, v)
+			var mesh: ArrayMesh = CoverSettle.clump_mesh(CoverPlan.CLUMPS[clump], Color(1, 1, 1), null, v)
 			check(mesh.get_aabb().end.y <= 1.06 and mesh.surface_get_array_index_len(0) >= 6, "%s variant %d: a small clump" % [clump, v])
 
 func check_budget() -> void:

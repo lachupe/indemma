@@ -56,7 +56,7 @@ BLOCKS_THE_WAY = re.compile(r"\bblock(?:s|ed|ing)? (?:your|the|all|any) (?:way|p
 
 def sides_of(mask, mm, keys, readings, area_name, least='order', hand_pairs=frozenset()):
     """(sides, counts) for the rooms of `mask` (overlay keys)."""
-    facts, info = tf.reading_facts(mask, mm, keys, readings, 'readings', area_name)
+    facts, info = tf.reading_facts(mask, mm, keys, readings, area_name)
     mask = set(mask)
     by_key = {keys[i]: i for i in mm}
     counts = collections.Counter()

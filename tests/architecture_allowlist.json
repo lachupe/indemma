@@ -136,7 +136,7 @@
 			"res://src/runtime/rooms/terrain_dressing.gd": 5,
 			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/runtime/world/maze_mist.gd": 1,
-			"res://src/runtime/ground/palette.gd": 4,
+			"res://src/runtime/ground/palette.gd": 5,
 			"res://src/runtime/rooms/portal_icon.gd": 1,
 			"res://src/runtime/rooms/room_ceiling.gd": 2,
 			"res://src/runtime/render/sky_dome.gd": 1,
@@ -203,12 +203,8 @@
 			"res://src/runtime/world/world_terrain.gd": 1
 		},
 		"gpu_readback": {},
-		"kit_read": {
-			"res://src/runtime/bodies/rig_pool.gd": 3
-		},
 		"model_read": {
-			"res://src/runtime/bodies/retargeted_body.gd": 3,
-			"res://src/runtime/bodies/rig_pool.gd": 1
+			"res://src/runtime/bodies/retargeted_body.gd": 3
 		},
 		"session_parse": {},
 		"package_gate": {},
@@ -541,7 +537,6 @@
 		"blocking_load": {
 			"res://src/runtime/bodies/body_model.gd": 1,
 			"res://src/runtime/bodies/retargeted_body.gd": 4,
-			"res://src/runtime/bodies/rig_pool.gd": 3,
 			"res://src/runtime/bodies/social_billboard.gd": 1,
 			"res://src/runtime/data/item_classifier.gd": 2,
 			"res://src/runtime/hud/alias_buttons.gd": 1,
@@ -554,6 +549,7 @@
 			"res://src/runtime/hud/system_buttons.gd": 1,
 			"res://src/runtime/map/zone_book.gd": 1,
 			"res://src/runtime/profile/avatar_catalogue.gd": 1,
+			"res://src/runtime/render/feature_warm.gd": 1,
 			"res://src/runtime/render/full_textures.gd": 1,
 			"res://src/runtime/render/material_library.gd": 2,
 			"res://src/runtime/render/shader_warmup.gd": 2,
@@ -580,7 +576,6 @@
 		"thread_pause": {
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/launcher/launcher_source.gd": 1,
-			"res://src/runtime/render/kit_load.gd": 1,
 			"res://src/runtime/world/barrier_preload.gd": 1,
 			"res://src/runtime/core/io_job.gd": 1,
 			"res://src/runtime/core/io_queue.gd": 2
@@ -630,6 +625,7 @@
 			"res://src/shared/map/prop_names.gd": "Not a space: a prop's record and the `side` of the room it stands by."
 		},
 		"material_new": {
+			"res://src/runtime/ground/palette.gd": "warm_drawn() (PERF.133): the one made-up cut-out source, a throwaway StandardMaterial3D that shade() reads to give the census the cut-out kind of the palette; the ground layer cannot ask MaterialLibrary (render) for it.",
 			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
 			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials for their hidden pieces while they compile (warm_step()), which LandBake alone owns (FIX.996 S10).",
 			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
@@ -679,7 +675,7 @@
 			"res://src/runtime/rooms/prop_looks.gd": "accent_look, the look --accent-look=NAME gives every accent so each can be pictured; a tool's switch set at start, read afterwards.",
 			"res://src/runtime/rooms/map_roof.gd": "The eave and wall heights of the roof kit read from its model once (-1 until read): scene-resource facts, main thread.",
 			"res://src/runtime/rooms/way_looks/way_looks.gd": "Shared scene resources are the main thread's (architecture rule 6): the slab meshes by family and width, made when a room hangs its ways (the old door slabs' cache, moved here with the looks); kept for the process.",
-			"res://src/runtime/rooms/way_object.gd": "Shared scene resources are the main thread's (architecture rule 6): the cloths by size and the woven and web materials, made when a room hangs its ways; kept for the process.",
+			"res://src/runtime/rooms/way_object.gd": "Shared scene resources are the main thread's (architecture rule 6): the cloths by size and a secret's kit cover cut to its window by wall and window size (_made), and the woven and web materials, made when a room hangs its ways; kept for the process.",
 			"res://src/runtime/rooms/map_room_view.gd": "listed_openings (the doorways built open, with no leaf: the walls and the room across, filled by build_map_room() on the main thread) and the shaded meshes by palette; kept for the process.",
 			"res://src/runtime/rooms/terrain_dressing.gd": "Shared scene resources are the main thread's (architecture rule 6): the shared meshes, webs, canopies, toned copies and the eye's mesh and material, made when a room is dressed; _dressing_roads is the roads of the room being dressed, written and read inside build_details() on the main thread alone (fits() never reads it, so another thread may ask fits()).",
 			"res://src/runtime/rooms/map_terrain.gd": "The north-south and east-west word RegExes (made on first use).",
@@ -706,7 +702,7 @@
 			"res://tools/found_gd/rooms/place_floor.gd": "LAND_NAMES' words compiled once at class load, as the RegEx list build() reads for each catalogue (ARCH.25): a table made from a const dictionary, not a word list of its own.",
 			"res://src/runtime/rooms/prop_arrangement.gd": "The number words' patterns, compiled once at class load (ARCH.25): one `\\\\b<number word>\\\\b ... $` pattern for each key of NUMBERS, which is data of this file, not a word list.",
 			"res://src/runtime/hud/ui_theme.gd": "The theme files as read (FEAT.493: tokens.json, metrics.json, the palettes of data/ui/themes and user://themes): read once a process on the first ask, from the main thread, then only read; reload() reads them again. HudPalette, HudStyle's static builders, the minimap and the menu ask for palettes with no context to carry them.",
-			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap."
+			"res://src/runtime/render/model_meshes.gd": "PERF.3 S1: the one memo of meshes made of model files, main thread only: a mesh made of a stand-in kept until its file comes, the pairs old to new for the rooms' swap, and the tree kit each made prefix was made under (follow())."
 		},
 		"app_untyped": {
 			"res://tools/frame_cost_probe.gd": "Its app is a Node, as perf_probe.gd's (the probe loads the scene itself). "
@@ -797,12 +793,8 @@
 			"res://tools/blender/capture_clips.gd": "A capture tool's camera; ships nothing."
 		},
 		"forwarder": {},
-		"kit_read": {
-			"res://src/runtime/bodies/rig_pool.gd": "The bodies' rig scenes made ahead (RigPool): a body's file, no kit's; its own pacing beside the pose's making."
-		},
 		"model_read": {
-			"res://src/runtime/bodies/retargeted_body.gd": "PERF.12 (figures): a body's model and its animation libraries, read as the body is made; they move to KitLoad (or RigPool's threaded read) with the figures' stand-ins.",
-			"res://src/runtime/bodies/rig_pool.gd": "A rig's file already in the resource cache taken at once (has_cached), else read on the loader's threads: no main-thread read of a file."
+			"res://src/runtime/bodies/retargeted_body.gd": "PERF.12 (figures): a body's model and its animation libraries, read as the body is made; they move to KitLoad (or RigPool's threaded read) with the figures' stand-ins."
 		},
 		"terrain_literal": {},
 		"word_const": {
@@ -879,7 +871,6 @@
 		"blocking_load": {
 			"res://src/runtime/bodies/body_model.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/bodies/retargeted_body.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
-			"res://src/runtime/bodies/rig_pool.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/bodies/social_billboard.gd": "PERF.3 S3 (figures): a body's model, rig or animation library read as the body is made; moves to KitLoad.late() with the silhouette at once and the libraries on the loading screen.",
 			"res://src/runtime/data/item_classifier.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/hud/alias_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
@@ -892,6 +883,7 @@
 			"res://src/runtime/hud/system_buttons.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/map/zone_book.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/profile/avatar_catalogue.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
+			"res://src/runtime/render/feature_warm.gd": "PERF.133: piece_of() reads the shader a chosen Graphics feature's kind names, on the player's change of a row, to compile it before the row shows it; the shaders are already in memory by their owners' preloads, so the read is a cache hit.",
 			"res://src/runtime/render/full_textures.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/render/material_library.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/render/shader_warmup.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
@@ -910,7 +902,7 @@
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
 			"res://src/runtime/world/cave_shell_draw.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/land_bake.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path, the reads under way finished and dropped.",
+			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path: the reads under way are dropped, never waited for (FIX.1196 review).",
 			"res://src/runtime/world/side_dial.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/world_terrain.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://tools/found_gd/layout/layout_pipeline.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload."
@@ -918,7 +910,6 @@
 		"thread_pause": {
 			"res://src/runtime/core/quit_exit.gd": "The exit path: the process is ending.",
 			"res://src/runtime/launcher/launcher_source.gd": "The launcher, before any world is drawn.",
-			"res://src/runtime/render/kit_load.gd": "KitLoad.settle(): the main thread waits for the reads under way (the loading screen and the exit path); counted here since the pause got its own kind, it was the blocking_load owner's before. To go with the audit of main-thread pauses (2026-12-09).",
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
 			"res://src/runtime/core/io_job.gd": "IoQueue's own writer thread.",
 			"res://src/runtime/core/io_queue.gd": "IoQueue's own writer thread and its flush at exit."

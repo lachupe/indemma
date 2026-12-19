@@ -1070,8 +1070,6 @@ meshy-icons/Fornost_Citadel.glb
 meshy-icons/Fornost_Citadel_Image_0.jpg
 meshy-icons/Fornost_Square_Well.glb
 meshy-icons/Fornost_Square_Well_Image_0.jpg
-meshy-icons/Fornost_Tile.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-meshy-icons/Fornost_Tile_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Goblin_Town_Wolfs_Gate.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Goblin_Town_Wolfs_Gate_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves.glb

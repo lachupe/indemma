@@ -55,9 +55,9 @@ def _decked(laid, lo, hi):
     return not math.isnan(deck_ends.deck_drop(laid, lo, hi, "up")) or not math.isnan(deck_ends.deck_drop(laid, lo, hi, "down"))
 
 
-def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_aside=0.0, deck="", deck_edge=0.0):
+def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_aside=0.0, deck="", deck_edge=0.0, deck_room=""):
     w, laid = ways.w, ways.laid
-    if not applies(laid, rid, far, bool(model)):
+    if not applies(laid, rid, far, bool(model), deck_room):
         return {}
     lo, hi = (rid, far) if rid < far else (far, rid)
     a = ground_ends.end_of(laid, lo, hi)
@@ -65,8 +65,8 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     if model:
         return _model_way(w, laid, lo, hi, a, b, hand, model)
     ladder = {}
-    if v.intersects(ground_ends.rect(laid, lo), ground_ends.rect(laid, hi)) and (laid.is_fixed(lo) or laid.is_fixed(hi)):
-        deck_id = lo if laid.is_fixed(lo) else hi
+    deck_id = deck_room or (lo if laid.is_fixed(lo) else hi if laid.is_fixed(hi) else "")
+    if deck_id and v.intersects(ground_ends.rect(laid, lo), ground_ends.rect(laid, hi)):
         under = hi if deck_id == lo else lo
         edge = ground_ends.way_end(laid, deck_id, under)
         foot = v.with_y(edge, laid.at(edge[0], edge[2]) if laid.land_holds(under) else laid.stand_height(under))

@@ -285,7 +285,7 @@ static func decide(choice: String, path: String = CFG, origin: String = "") -> S
 			else "restarted once already" if restarted() else "the OpenGL fallback decided" if running != configured
 			else "restarting"]
 	elif not choice in METHODS:
-		reason += " (%s)" % StartPick.words(StartPick.automatic(seen))
+		reason += " (%s)" % in_force_words(StartPick.automatic(seen), path)
 	if not needs_restart(want, running, configured, restarted(), is_pinned):
 		return ""
 	if not write(want, path):
@@ -366,6 +366,14 @@ static func adapter_line(choice: String) -> String:
 		graphics.get("video_mem_used_mb", SystemReport.UNKNOWN), ", ".join(limits), adapter_words(), int(seen["ram_mb"]),
 		str(seen["os"]), row if not row.is_empty() else "nothing", choice,
 		wanted_method if not wanted_method.is_empty() else "nothing"]
+
+static func in_force_words(table: Dictionary, path: String = CFG) -> String:
+	var in_force: String = GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path))
+	var words: String = "settings in force: %s" % GraphicsSettings.PRESET_NAMES.get(in_force, in_force)
+	var table_words: String = StartPick.words(table)
+	if table_words.is_empty() or str(table.get("preset", "")) == in_force:
+		return words + ("" if table_words.is_empty() else "; " + table_words)
+	return words + "; the launcher table would give " + table_words
 
 ## The StartupMonitor's renderer row: {label, note}.
 static func summary() -> Dictionary:

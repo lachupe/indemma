@@ -6,6 +6,7 @@ way_lean.py, shell_ways.py, spiral_ways.py, placed_ways.py) on made-up rooms lai
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -167,6 +168,93 @@ class Lean(unittest.TestCase):
         self.assertNotIn("well", moved)
         other = dict(spot("ladder", "down", moved["at"], 0.0))
         self.assertEqual(way_lean.moved_against(way, "up", 1, SHUT, OPEN, other), {})
+
+
+class LeanCtx:
+    def __init__(self, modelled=False, column=None):
+        self.laid = None
+        self.w = type("W", (), {"catalogue": type("C", (), {"rooms": {"1": {}, "2": {}}})()})()
+        self._modelled = modelled
+        self._column = column or {}
+
+    def far(self, rid, direction):
+        return "2"
+
+    def way_up_of(self, rid, far):
+        return self._column
+
+    def depths(self, rid):
+        return list(OPEN)
+
+    def modelled(self, rid, direction):
+        return self._modelled
+
+    def hand_stairwell(self, rid, direction):
+        return False
+
+    def plate_fitted(self, rid, placed):
+        return placed
+
+
+def leaned(way, direction="up", faces=(False, False, False, False), front=-1, aloft=False, ctx=None):
+    result = {direction: dict(way)}
+    with mock.patch.object(way_lean, "face_sides", return_value=list(faces)), \
+            mock.patch.object(way_lean.columns, "front_side", return_value=front), \
+            mock.patch.object(way_lean.presentation, "stands_aloft", return_value=aloft):
+        way_lean.lean(ctx or LeanCtx(), "1", result, {}, SHUT)
+    return result[direction]
+
+
+class StandFree(unittest.TestCase):
+    def test_a_climbed_way_with_nothing_to_lean_on_keeps_its_kind_and_spot(self):
+        for kind in ("ladder", "climb"):
+            for direction in ("up", "down"):
+                way = dict(spot(kind, direction, (1.0, -2.0), 90.0), placed_by="default", fit_plate=direction == "down")
+                free = leaned(way, direction)
+                self.assertEqual((free["way"], free["branch"], free["support"]["kind"]), (kind, "free", "none"), (kind, direction))
+                self.assertEqual((free["at"], free["facing"], free["size"]), (way["at"], way["facing"], way["size"]))
+                self.assertNotIn("climbed", free)
+
+    def test_a_face_behind_the_way_holds_it(self):
+        depths = [0.3, 2.9, 0.3, 0.3]
+        placed = rs.place_against("ladder", "up", 1, rs.corner_of("up", 1), False, depths)
+        way = dict(placed, way="ladder", placed_by="described")
+        ctx = LeanCtx()
+        ctx.depths = lambda rid: list(depths)
+        held = leaned(way, faces=(False, True, False, False), ctx=ctx)
+        self.assertEqual((held["way"], held["support"]["kind"], held["support"]["side"]), ("ladder", "face", "north"))
+
+    def test_a_face_beside_the_way_draws_it_against_the_face(self):
+        held = leaned(dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="default"), faces=(False, True, False, False))
+        self.assertEqual((held["way"], held["support"]["kind"]), ("ladder", "face"))
+        self.assertTrue(held["leaned"])
+
+    def test_the_ways_model_holds_it(self):
+        held = leaned(dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="default"), ctx=LeanCtx(modelled=True))
+        self.assertEqual((held["way"], held["support"]["kind"]), ("ladder", "model"))
+
+    def test_the_far_rooms_frame_front_holds_it(self):
+        held = leaned(dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="default"), front=1)
+        self.assertEqual((held["way"], held["support"]["kind"], held["support"]["of"]), ("ladder", "model", "the far room's frame front"))
+
+    def test_the_tree_holds_a_climb_up_into_it(self):
+        held = leaned(dict(spot("climb", "up", (0.0, 0.0), 0.0), placed_by="default"), aloft=True)
+        self.assertEqual((held["way"], held["support"]["kind"]), ("climb", "tree"))
+
+    def test_a_rope_hangs_from_its_opening(self):
+        held = leaned(dict(spot("rope_ladder", "down", (0.0, 0.0), 0.0), placed_by="default"), "down")
+        self.assertEqual((held["way"], held["support"]["kind"]), ("rope_ladder", "hang"))
+
+    def test_a_hands_place_holds_it(self):
+        held = leaned(dict(spot("ladder", "up", (0.0, 0.0), 0.0), placed_by="hand"))
+        self.assertEqual((held["way"], held["support"]["kind"]), ("ladder", "hand"))
+
+    def test_a_way_down_onto_a_free_ladder_below_stays_a_ladder(self):
+        below = dict(spot("ladder", "up", (0.0, 0.0), 0.0), branch="free", support={"kind": "none"})
+        held = leaned(dict(spot("ladder", "down", (0.0, 0.0), 0.0), placed_by="linked"), "down", ctx=LeanCtx(column=below))
+        self.assertEqual((held["way"], held["support"]["kind"]), ("ladder", "none"))
+        self.assertTrue(held["support"]["column"])
+        self.assertNotIn("climbed", held)
 
 
 class Shell(unittest.TestCase):

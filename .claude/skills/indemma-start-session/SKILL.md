@@ -1,5 +1,6 @@
 ---
 name: indemma-start-session
+disable-model-invocation: true
 description: >-
   Start or reset a Indemma session: learn the current goals, the roadmap, this session's role and where the state lives,
   before any work. Use at the start of every session, after a context compaction or restart, when a session is unsure what

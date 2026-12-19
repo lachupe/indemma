@@ -1076,3 +1076,55 @@ class Pools(unittest.TestCase):
                             if called in ("Pool", "ProcessPoolExecutor", "Thread", "ThreadPoolExecutor", "ThreadPool"):
                                 found.append("%s:%d" % (rel, node.lineno))
         self.assertEqual(found, [], "run the pieces through bake/shared/piece_runner.py imap()")
+
+
+class Spool(Fixture):
+    def append(self, run, data):
+        with open(run.spool, "ab") as handle:
+            handle.write(data)
+
+    def test_hand_up_joins_whole_lines_and_leaves_a_half_written_line(self):
+        first = ("data\t" + json.dumps({self.path("tables"): "a" * 40}) + "\n").encode()
+        second = ("data\t" + json.dumps({self.path("deep"): "b" * 40}) + "\n").encode()
+        with code_ran.Run("spool", self.root, callers=False) as run:
+            self.append(run, first + second[:56])
+            run.hand_up()
+            self.assertEqual(run.data, {self.path("tables"): "a" * 40})
+            self.append(run, second[56:])
+            with unittest.mock.patch.object(code_ran, "_merge_data", wraps=code_ran._merge_data) as merged:
+                run.hand_up()
+            self.assertEqual([call.args[1] for call in merged.call_args_list], [{self.path("deep"): "b" * 40}])
+            self.assertEqual(run.data, {self.path("tables"): "a" * 40, self.path("deep"): "b" * 40})
+
+    def test_a_partial_line_left_at_exit_raises(self):
+        run = code_ran.Run("spool", self.root, callers=False)
+        with self.assertRaisesRegex(ValueError, "partial line"):
+            with run:
+                self.append(run, (self.path("deep") + "\n").encode() + self.path("steps")[:12].encode())
+
+    def test_a_short_write_raises(self):
+        with code_ran.Run("spool", self.root, callers=False) as run:
+            with unittest.mock.patch.object(code_ran.os, "write", return_value=3):
+                with self.assertRaisesRegex(OSError, "short write"):
+                    code_ran._spool(run.spool, self.path("deep"))
+
+    def test_forked_writers_under_a_looping_hand_up_join_each_line_once(self):
+        writers, lines = 4, 300
+        with code_ran.Run("spool", self.root, callers=False) as run:
+            pids = []
+            for writer in range(writers):
+                pid = os.fork()
+                if pid == 0:
+                    for n in range(lines):
+                        code_ran._spool(run.spool, "data\t" + json.dumps({"w%d/%d" % (writer, n): "%040d" % n + "x" * 3000}))
+                    os._exit(0)
+                pids.append(pid)
+            with unittest.mock.patch.object(code_ran, "_merge_data", wraps=code_ran._merge_data) as merged:
+                live = set(pids)
+                while live:
+                    run.hand_up()
+                    live = {pid for pid in live if os.waitpid(pid, os.WNOHANG)[0] == 0}
+                run.hand_up()
+            joined = [key for call in merged.call_args_list for key in call.args[1] if key.startswith("w")]
+        self.assertEqual(len(joined), writers * lines)
+        self.assertEqual(len(set(joined)), writers * lines)

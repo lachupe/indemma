@@ -68,7 +68,13 @@ func run() -> void:
 	for index: int in range(legs.size()):
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
+	var late: int = int(KitLoad.counts()["after_ready"])
+	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, KitLoad.is_ready()])
 	stamp("end")
+	if late > 0:
+		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
+		quit(1)
+		return
 	quit(0)
 
 ## Writes the preset into the tour's own user:// (never the user's) and sets what the start already read (the scale).
@@ -89,7 +95,7 @@ func apply_preset(name: String) -> bool:
 	if not GraphicsSettings.write_cascades(TOUR_CASCADES):
 		push_error("perf_tour: shadow cascades not written")
 		return false
-	RenderScale.choose(get_root(), float(GraphicsSettings.PRESETS[name]["scale"]))
+	RenderScale.choose(get_root(), float(HeadlessWorld.argument("scale", str(GraphicsSettings.PRESETS[name]["scale"]))))
 	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
 	return true
 

@@ -456,42 +456,23 @@ func check_budget_by_machine() -> void:
 	var marked: Dictionary = MemoryBudget.plan(8 * gb, int(2.5 * gb_f))
 	check(int(marked["bytes"]) == gb and marked["limit"] == MemoryBudget.BY_LOW_WATER and "low water" in MemoryBudget.words(marked.merged({"physical": 8 * gb})),
 		"8 GB with 2.5 available: 1 GB (the bound), not half of it, 1.25 GB; the line names it")
-	# ADR 0244 (PERF.2): the share covers the whole game. 30.5 GB with the game at 11 GB and no rooms kept: the rooms may
-	# take 15.25 - 11 GB; never under the floor; a share in megabytes stays the cache's own; the game's swap is low water.
-	var whole: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", -1, 0, 11 * gb)
-	check(whole["limit"] == MemoryBudget.BY_GAME and int(whole["bytes"]) == int(30.5 * gb_f * 0.5) - 11 * gb,
-		"the game's share: half the RAM less what the game holds: %s" % [whole])
-	var kept: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", -1, 2 * gb, 13 * gb)
-	check(int(kept["bytes"]) == int(30.5 * gb_f * 0.5) - 11 * gb, "the kept rooms are not counted against themselves")
-	var floor_plan: Dictionary = MemoryBudget.plan(16 * gb, 10 * gb, "", -1, 0, 12 * gb)
-	check(int(floor_plan["rooms"]) == MemoryBudget.FLOOR_ROOMS, "a game over its share alone keeps the floor of rooms: %d" % int(floor_plan["rooms"]))
-	check(MemoryBudget.plan(32 * gb, 28 * gb, "4096", -1, 0, 20 * gb)["limit"] != MemoryBudget.BY_GAME,
-		"a share in megabytes is the cache's own")
-	var swept_game: PackedStringArray = []
-	for own_gb: int in [0, 4, 8, 12, 16, 24]:
-		for held_gb: int in [0, 1, 4]:
-			var phys_g: int = 30 * gb
-			var plan_g: Dictionary = MemoryBudget.plan(phys_g, 25 * gb, "", no_ceiling, held_gb * gb, own_gb * gb + held_gb * gb)
-			var over: bool = own_gb * gb + int(plan_g["bytes"]) > phys_g / 2
-			if over and int(plan_g["rooms"]) > MemoryBudget.FLOOR_ROOMS:
-				swept_game.append("own %d held %d: %d" % [own_gb, held_gb, int(plan_g["bytes"])])
-	check(swept_game.is_empty(), "the game and its rooms never plan past the share except at the floor: %s" % [swept_game])
-	# The game's own swap counts only while the RAM available is short too: swap is not given back when RAM comes
-	# free, so alone it would drop every room every reading for the rest of the session (FIX.821 review A).
 	var mark_30: int = MemoryBudget.low_water(30 * gb)
-	check(bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 8 * gb, 6 * gb)["low"])
-		and not bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 8 * gb, gb)["low"]),
+	check(bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 6 * gb)["low"])
+		and not bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, gb)["low"]),
 		"the game's own swap over the mark is low water while the RAM available is near the mark")
-	check(not bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 8 * gb, 6 * gb)["low"]),
+	check(not bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 6 * gb)["low"]),
 		"the swap left over after a squeeze does not hold the plan low once the RAM is free again")
-	# The rest of the game is the game less the most its rooms held: evicting rooms does not lower the resident size,
-	# and the budget grows back to where it was, not down to what is held now (FIX.821 review B).
-	var before_shrink: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", no_ceiling, 4 * gb, 13 * gb, -1, 4 * gb)
-	var after_shrink: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", no_ceiling, 0, 13 * gb, -1, 4 * gb)
-	check(int(after_shrink["bytes"]) == int(before_shrink["bytes"]) and int(after_shrink["bytes"]) == int(30.5 * gb_f * 0.5) - 9 * gb,
-		"rooms evicted, the game's size unchanged: the budget stays %d, not the floor (%d)" % [int(before_shrink["bytes"]), int(after_shrink["bytes"])])
-	var game_line: String = MemoryBudget.words(whole.merged({"physical": int(30.5 * gb_f)}))
-	check(game_line.contains("the game's share") and game_line.contains("the game holds 11.0 GB"), "the line says what the game holds: " + game_line)
+	for free_gb: int in [0, 4, 12, 16, 20, 24, 32, 40, 64, 128]:
+		var sized: Dictionary = MemoryBudget.caches(32 * gb, free_gb * gb)
+		check(int(sized["rooms"]) >= MemoryBudget.CACHE_LEAST_BYTES and int(sized["rooms"]) <= MemoryBudget.CACHE_MOST_BYTES,
+			"ADR 0404: the rooms cache between 4 and 8 GB with %d GB free: %s" % [free_gb, sized])
+		check(free_gb < 16 or int(sized["rooms"]) <= free_gb * gb / 4,
+			"ADR 0404: the rooms cache at most a quarter of what is free (%d GB): %s" % [free_gb, sized])
+		check(not sized.has("models"), "ADR 0404 as amended: the models cache has no size")
+	check(bool(MemoryBudget.caches(8 * gb, 6 * gb)["under"]) and not bool(MemoryBudget.caches(16 * gb, 12 * gb)["under"]),
+		"ADR 0404: a machine under 14 GB of RAM is under the requirement")
+	var said: String = MemoryBudget.words(MemoryBudget.read())
+	check(said.contains("rooms cache") and said.contains("every model kept"), "the start line names the rooms cache and that every model is kept: " + said)
 	check(MemoryBudget.entries_for(0) == 12 and MemoryBudget.entries_for(700) == 12 and MemoryBudget.entries_for(2048) == 35
 		and MemoryBudget.entries_for(16384) == 48, "the entries follow the rooms: 12, 12, 35, 48")
 	check(MemoryBudget.meminfo_available("MemTotal:       31977132 kB\nMemFree:         7757524 kB\nMemAvailable:   15189840 kB\n")

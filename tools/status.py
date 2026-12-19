@@ -20,8 +20,8 @@
     tools/status.py lost [--no-fetch] the lost items alone
     tools/status.py priorities [--apply]
                                       the priorities the user set on the page that the records here do not carry yet;
-                                      --apply writes them with `tools/task_index.py set ID --priority=PN` (then commit
-                                      the records and hand them over as records only)
+                                      --apply writes them with `tools/task_index.py set ID --priority=PN`, published on
+                                      the records branch at once
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
                                       it runs in are added)
@@ -40,7 +40,8 @@
                                       explicitly assign or pause bounded coordinator dispatch
     tools/status.py serve [--port=N]
                                       serve the board and refresh shared state continuously
-    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] [--request] TEXT
+    tools/status.py say --to=WHO [--topic=TOPIC] [--about=ID] [--request] TEXT   (WHO: one session, a role or a machine;
+                                      --to=all only with --alert, for main red or a gate freeze)
                                       a message to a session (its name), a role, a machine or `all`
     tools/status.py ask --to=WHO [--options='A|B|C'] [--topic=TOPIC] [--about=ID] TEXT
                                       ask a question; the first option is recommended
@@ -221,9 +222,77 @@ def package_phase(folder):
     log = tail("land.log")
     phase = next((label for line in reversed(log) for marker, label in labels.items()
                   if line.startswith(marker)), "Landing checks")
+    if phase == "World bake requested":
+        step = next((match for line in reversed(log) if (match := BAKE_STEP.match(line))), None)
+        if step:
+            phase = f"Baking · step {step[1]} {step[2]}"
     if phase.startswith(("Godot", "Landing", "Python")) and any(line.startswith("land.sh: no bake needed") for line in log):
         phase += " · no world bake needed"
     return phase
+
+
+BAKE_STEP = re.compile(r"^\[(\w+)\] ([^(]+?)\s*(?:\(|$)")
+JOB_SHA = re.compile(r"--sha=([0-9a-f]{7,40})")
+USUAL = {"package-": "package", "land-": "landing"}
+
+
+def last_said(path: Path) -> str:
+    try:
+        with path.open("rb") as source:
+            source.seek(max(0, os.fstat(source.fileno()).st_size - 4096))
+            lines = source.read().decode(errors="replace").splitlines()
+    except OSError:
+        return ""
+    return next((line.strip()[:200] for line in reversed(lines) if line.strip()), "")
+
+
+def package_kind(home: Path) -> str:
+    try:
+        baked = "land.sh: a bake is needed" in (home / "land.log").read_text(errors="replace")
+    except OSError:
+        return "package without a bake"
+    return "package with a bake" if baked else "package without a bake"
+
+
+def package_began(home: Path) -> float:
+    return min((one.stat().st_mtime for one in home.iterdir()), default=home.stat().st_mtime)
+
+
+def usual_minutes(folder: Path) -> dict[str, int]:
+    found: dict[str, list[float]] = {}
+    for done in sorted(folder.glob("land-*.status"), key=lambda f: f.stat().st_mtime)[-50:]:
+        try:
+            said = done.read_text().split()
+            start = int(done.with_suffix(".job").read_text().split()[2])
+        except (OSError, ValueError, IndexError):
+            continue
+        if len(said) >= 3 and said[0] == "DONE" and said[1] == "0":
+            found.setdefault("landing", []).append((int(said[2]) - start) / 60)
+    packages = folder.parent / "packages"
+    landed = [home for home in packages.glob("*/land.log") if "land.sh: landed" in home.read_text(errors="replace")[-20000:]]
+    for log in sorted(landed, key=lambda f: f.stat().st_mtime)[-30:]:
+        found.setdefault(package_kind(log.parent), []).append((log.stat().st_mtime - package_began(log.parent)) / 60)
+    return {kind: int(sorted(values[-10:])[len(values[-10:]) // 2]) for kind, values in found.items() if values}
+
+
+FIXES_SEEN: dict[tuple[str, str], list[str]] = {}
+
+
+def fixes_of(revisions: list[str]) -> list[str]:
+    def sha(revision: str) -> str:
+        said = store.git(ROOT, "rev-parse", "--verify", "-q", f"{revision}^{{commit}}", timeout=5)
+        return said.stdout.strip() if said.returncode == 0 else ""
+    main = sha("origin/main") if revisions else ""
+    ids: list[str] = []
+    for tip in filter(None, map(sha, revisions if main else [])):
+        if (main, tip) not in FIXES_SEEN:
+            said = store.git(ROOT, "log", "--format=%(trailers:key=Fixes,valueonly,separator=%x20)", f"{main}..{tip}",
+                             timeout=5)
+            if said.returncode != 0:
+                continue
+            FIXES_SEEN[(main, tip)] = re.findall(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b", said.stdout)
+        ids += FIXES_SEEN[(main, tip)]
+    return list(dict.fromkeys(ids))
 
 
 def jobs_here() -> list[dict]:
@@ -274,7 +343,29 @@ def jobs_here() -> list[dict]:
                 pass
         if re.fullmatch(r"package-[A-Za-z0-9][A-Za-z0-9_.-]*", record.stem) and "land_package" in job["what"]:
             job["phase"] = package_phase(folder.parent / "packages" / record.stem[8:])
+            try:
+                job["branches"] = (folder.parent / "packages" / record.stem[8:] / "merged").read_text().split()
+            except OSError:
+                pass
+            job["fixes"] = fixes_of([f"origin/{branch}" for branch in job.get("branches", [])])
+        if len(words) > 3 and (said := last_said(Path(words[3]))):
+            job["said"] = said.replace(str(Path.home()), "~")
+        if sha := JOB_SHA.search(job["what"]):
+            job["sha"] = sha[1]
+            job["fixes"] = fixes_of([sha[1]])
         running.append(job)
+    usual = usual_minutes(folder)
+    for job in running:
+        if job.get("phase"):
+            home = folder.parent / "packages" / job["name"][8:]
+            if home.is_dir():
+                job["minutes"] = int((store.now().timestamp() - package_began(home)) // 60)
+            kind = package_kind(home)
+        else:
+            kind = "landing" if job["name"].startswith("land-") else ""
+        if kind in usual:
+            job["usual_minutes"] = usual[kind]
+            job["usual_kind"] = kind
     return sorted(running, key=lambda j: j["minutes"])
 
 
@@ -480,20 +571,27 @@ def say(named: dict, rest: list[str], question: bool = False) -> int:
         if any(not choice for choice in choices):
             print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
             return 2
-    target = store.store_root()
-    if store.ready(target):
-        now = store.now()
-        held = status_messages.held_names(store.read_events(target, since=now - datetime.timedelta(days=2)), store.read_machines(target), now)
-        if to.casefold() not in held:
-            shown = sorted(name for name in held if not re.fullmatch(r"[0-9a-f-]{8,36}", name))
-            print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(shown)}, "
-                  "or a session id (8 characters or whole)", file=sys.stderr)
-            return 2
-    written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT,
-                                   request=bool(named.get("request")))
+    if named.get("alert") and to.casefold() != status_messages.EVERYONE:
+        print("status: --alert goes with --to=all only", file=sys.stderr)
+        return 2
+    if to.casefold() == status_messages.EVERYONE and not named.get("alert") and store.session()["session"]:
+        print("status: no broadcasts (ADR 0411). Status and landing news: `tools/status.py note --topic=TOPIC TEXT`; "
+              "news for a ticket or branch: --to its owner session; main red or a gate freeze only: --to=all --alert", file=sys.stderr)
+        return 2
+    try:
+        send_to, label = status_messages.route(to)
+    except LookupError:
+        print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(status_messages.receivers())}, "
+              "or a session id (8 characters or whole)", file=sys.stderr)
+        return 2
+    except ValueError as error:
+        print(f"status: {error}", file=sys.stderr)
+        return 2
+    written = status_messages.post(send_to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT,
+                                   request=bool(named.get("request")), named=label, alert=bool(named.get("alert")))
     if not written:
         return 1
-    print(f"status: {'question' if question else 'message'} {written['id']} to {to}")
+    print(f"status: {'question' if question else 'message'} {written['id']} to {to}{f' ({send_to})' if label else ''}")
     return 0
 
 
@@ -546,7 +644,7 @@ def priorities(named: dict) -> int:
         if done.returncode:
             return done.returncode
     status_messages.ack([one["id"] for one in found if one["id"]], root=ROOT)
-    print("status: written; commit the records and hand the branch over as records only (land.sh --no-tests)")
+    print("status: written on the records branch")
     return 0
 
 
@@ -698,8 +796,12 @@ def beat(named: dict) -> int:
         if reason:
             print(json.dumps({"decision": "block", "reason": reason}))
     else:
-        for text in status_wake.turn_lines(found, store.now(), waiting):
+        now = store.now()
+        for text in status_wake.turn_lines(found, now, waiting):
             print(text)
+        shown = [one["id"] for one in status_wake.recent_broadcasts(found, now) if one.get("type") != "question"]
+        if session and shown:
+            status_messages.ack(shown, root=ROOT)
     mine = target / "machines" / f"{store.machine()}.json"
     last = json.loads(mine.read_text()) if mine.is_file() else {}
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
@@ -811,6 +913,9 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command not in ("event", "beat"):
+        import records
+        records.fresh(ROOT)
     if command == "report":
         import status_reports
         try:

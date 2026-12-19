@@ -142,8 +142,10 @@ def stands_in_world(layout, record, holder):
     return not cave(record)
 
 LEGEND_HOUSE = 1.0
+FULL_FIT = 1.0 - 0.0001
 FOREST_GROUND = ("FOREST", "BRUSH")
 STACKED = "stacked storeys"
+OVER_STOREYS = "over storeys"
 
 
 def _find(values, value):
@@ -759,6 +761,37 @@ def stored_fit(layout, record, across, widest, deepest):
     return [left, right, deep, free]
 
 
+def auto_display(scale, floor, vertical, storeys, inside_instance, hand_size):
+    if scale >= FULL_FIT:
+        return "miniature"
+    if scale < floor:
+        return "portal"
+    if (vertical or storeys > 1) and not inside_instance and not hand_size:
+        return OVER_STOREYS
+    return "miniature"
+
+
+def under_instance(ancestor_displays):
+    return any(space_schema.DISPLAYS.get(display, display) == "instance" for display in ancestor_displays)
+
+
+def in_instance(layout, record):
+    spaces = layout.frames.spaces
+    displays = []
+    seen = set()
+    parent = record["parent"]
+    while parent != ml.WORLD and parent in spaces and parent not in seen:
+        seen.add(parent)
+        displays.append(str(spaces[parent].get("display", "")))
+        parent = spaces[parent].get("parent", ml.WORLD)
+    return under_instance(displays)
+
+
+def laid_storeys(record):
+    box = record["box"]
+    return int(box["high"][2]) - int(box["low"][2]) + 1
+
+
 def stacked(layout, record):
     box = record["box"]
     span = gm.add3i(gm.sub3i(box["high"], box["low"]), gm.ONE3I)
@@ -982,10 +1015,11 @@ def place(layout, record):
         record["display"] = space_schema.said_display(entry)
         record["display_by"] = "hand"
     else:
-        record["display"] = "miniature" if scale >= settings.miniature_floor and by in ("fit", "hand") else "portal"
+        floor = settings.inside_floor if by == "inside" else settings.miniature_floor
+        shown = auto_display(scale, floor, False, laid_storeys(record), in_instance(layout, record), by == "hand" or "scale" in entry)
+        record["display"] = "portal" if shown == "portal" or by not in ("fit", "hand") else "miniature"
         record["display_by"] = "fit"
-        if by == "inside" and scale >= settings.inside_floor and len(record["members"]) <= settings.inside_rooms \
-                and not rect_index.delving(record):
+        if by == "inside" and shown != "portal" and len(record["members"]) <= settings.inside_rooms and not rect_index.delving(record):
             record["display"] = "miniature"
             record["display_by"] = "a small building"
         if record["display"] == "miniature" and stacked(layout, record):
@@ -1015,6 +1049,9 @@ def place(layout, record):
             deep_units = deep_cells * grid.CELL_UNITS
             size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
             record["footprint_by"] = "fit, cut to a model's"
+        if shown == OVER_STOREYS and record["display"] == "miniature" and str(record["display_by"]) in ("fit", "a small building"):
+            record["display"] = "portal"
+            record["display_by"] = OVER_STOREYS
     stated_turn = "facing" in fit
     if record["display"] == "miniature" and gm.posmod(gm.roundi(rotation / 90.0), 4) != 0 and not stated_turn and "scale" not in entry:
         flat = min(min(size[0] / grid.CELL_UNITS / span[0], size[1] / grid.CELL_UNITS / span[1]), 1.0)

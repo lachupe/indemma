@@ -67,8 +67,7 @@ func run() -> void:
 	minimap = Minimap.new()
 	root.add_child(minimap)
 	minimap.show_all = true
-	minimap.registry = LandmarkRegistry.read()
-	minimap.show_map(catalogue, loaded["overlay"])
+	minimap.show_map(catalogue, loaded["overlay"], StartupWatch.place_candidates(catalogue, LandmarkRegistry.read()))
 	backdrop.color = minimap.ink(&"map_ground")
 	font = minimap.get_theme_default_font()
 	# The legend's grounds: a field's, a forest's and a town street's squares as the minimap colours them.

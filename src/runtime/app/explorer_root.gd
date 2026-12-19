@@ -133,6 +133,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.loading_panel = explorer.loading_panel
 	explorer.start_controller.guide = explorer.guide
 	explorer.loading_panel.above_of = explorer.hud.fight_row
+	explorer.loading_panel.let_in_offered = explorer.startup_watch.warmup.offers_let_in
+	explorer.loading_panel.let_in = explorer.startup_watch.warmup.let_in
 	explorer.hud.info.place_art.loader = KitLoad.late
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
@@ -218,7 +220,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	map.host_set_catalogue = func(catalogue: MapCatalogue) -> void: explorer.catalogue = catalogue
 	map.host_world_surface = func() -> Variant: return explorer.world_surface
 	map.host_set_world_surface = func(surface: Variant) -> void: explorer.world_surface = surface
-	map.host_take_landmarks = explorer.take_landmarks
+	map.host_take_places = explorer.take_places
 	map.host_replace_window = func(fresh: MapWindow) -> void:
 		fresh.take_budget(explorer.window.budget)
 		explorer.remove_child(explorer.window)
@@ -279,6 +281,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	runner.start_controller = explorer.start_controller
 	runner.thing_card = explorer.thing_card
 	runner.ground_loot = explorer.ground_loot
+	runner.land_zones = explorer.zones
 	runner.examine_popup = explorer.examine_popup
 	explorer.walker.camera_controller = explorer.camera_controller
 	var input: InputController = explorer.input_controller
@@ -288,7 +291,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	input.navigator = explorer.navigator
 	input.room_menu = explorer.room_menu
 	input.thing_card = explorer.thing_card
-	input.zones = explorer.zones
 	input.profiles_controller = explorer.profiles_controller
 	input.document = explorer.document
 	input.editor = explorer.editor

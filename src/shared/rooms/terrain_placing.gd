@@ -30,7 +30,7 @@ static func variant_of(catalogue: MapCatalogue, id: String, terrain: String, pat
 		return int(patch["variant"]) % count
 	return absi((OverlayKeys.stable_key(catalogue, id) + ":variant").hash()) % count
 
-static func accent_draws(patch: Dictionary, rng: RandomNumberGenerator, area: ActiveArea, roads: Dictionary = NO_ROADS) -> Array[Dictionary]:
+static func accent_draws(patch: Dictionary, rng: RandomNumberGenerator, area: ActiveArea, roads: Dictionary = NO_ROADS, light: bool = GraphicsWords.light()) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var accents: Array = patch.get("accents", [])
 	if accents.is_empty():
@@ -45,7 +45,7 @@ static func accent_draws(patch: Dictionary, rng: RandomNumberGenerator, area: Ac
 		var point := Vector3(rng.randf_range(-6.4, 6.4), 0.0, rng.randf_range(-6.4, 6.4))
 		var height: float = rng.randf_range(0.7, 1.2)
 		var yaw: float = rng.randf_range(0.0, TAU)
-		var radius: float = NatureKit.radius_of(piece) * NatureKit.scale_for(piece, height)
+		var radius: float = NatureKit.radius_of(piece, light) * NatureKit.scale_for(piece, height, light)
 		if radius > MAX_FOOTPRINT or not fits(area, point, radius, -1.0, roads):
 			continue
 		result.append({"piece": piece, "point": point, "height": height, "yaw": yaw})
@@ -116,8 +116,8 @@ static func dress_forest(groups: Dictionary[String, Array], site: DressingSite, 
 		return draws.randf_range(3.0, 4.6) * tree_scale * (1.0 + site.biome_density * 0.35) * (1.25 if variant == 3 else 1.0)
 	var reach_of: Callable = func(tree: String, height: float) -> Array:
 		var tall: float = minf(height, MAX_TREE_HEIGHT) * rng.randf_range(0.85, 1.1) * NatureKit.trial_height(tree)
-		var scale: float = NatureKit.scale_for(tree, tall * (taller if NatureKit.is_kit_tree(tree) else 1.0))
-		return [scale, NatureKit.radius_of(tree) * scale * (crown if NatureKit.is_kit_tree(tree) else 1.0)]
+		var scale: float = NatureKit.scale_for(tree, tall * (taller if NatureKit.is_kit_tree(tree) else 1.0), site.light)
+		return [scale, NatureKit.radius_of(tree, site.light) * scale * (crown if NatureKit.is_kit_tree(tree, site.light) else 1.0)]
 	var stood: Array[Vector3] = ForestStand.plant(groups, site, rng, 0 if site.tree_raised else ForestStand.asked(data, kind, rng),
 		ForestStand.spacing(data, kind), species, high, reach_of)
 	for foot: Vector3 in stood:
@@ -194,9 +194,9 @@ static func dress_deep_forest(groups: Dictionary[String, Array], site: DressingS
 			strew(groups, site, "log" if rng.randf() < 0.6 else "log_small", point, rng.randf_range(2.0, 3.2), rng.randf_range(0, TAU))
 
 static func stand_tall(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3, height: float, yaw: float) -> bool:
-	var rise: float = height / maxf(NatureKit.height_of(piece), 0.001)
+	var rise: float = height / maxf(NatureKit.height_of(piece, site.light), 0.001)
 	var spread: float = rise / DEEP_STRETCH
-	var trunk: float = NatureKit.radius_of(piece) * spread * TRUNK_SHARE
+	var trunk: float = NatureKit.radius_of(piece, site.light) * spread * TRUNK_SHARE
 	if not fits(site.area, point, trunk, -1.0, site.roads):
 		return false
 	if not groups.has(piece):
@@ -320,9 +320,9 @@ static func words_rock_is_a_top(catalogue: MapCatalogue, id: String) -> bool:
 				return true
 	return false
 
-static func drop_rocks(groups: Dictionary[String, Array]) -> int:
+static func drop_rocks(groups: Dictionary[String, Array], light: bool) -> int:
 	for kind: String in groups.keys():
-		if NatureKit.is_rock(kind):
+		if NatureKit.is_rock(kind, light):
 			groups.erase(kind)
 	return count_pieces(groups)
 
@@ -376,17 +376,17 @@ static func fits(area: ActiveArea, point: Vector3, radius: float, trunk: float =
 
 static func add(groups: Dictionary[String, Array], site: DressingSite, kind: String, point: Vector3, size: Vector3,
 		yaw: float, footprint: float = -1.0) -> bool:
-	if not stands(site.area, site.roads, site.side, kind, point, size, footprint):
+	if not stands(site.area, site.roads, site.side, kind, point, size, footprint, site.light):
 		return false
 	if not groups.has(kind): groups[kind] = []
 	groups[kind].append(Transform3D(Basis(Vector3.UP, yaw).scaled(size), point))
 	return true
 
 static func stands(area: ActiveArea, roads: Dictionary, side: SideDressing.Wood, kind: String, point: Vector3, size: Vector3,
-		footprint: float = -1.0) -> bool:
+		footprint: float = -1.0, light: bool = GraphicsWords.light()) -> bool:
 	var radius: float = footprint if footprint >= 0.0 else minf(maxf(size.x, size.z), MAX_FOOTPRINT)
-	var tree: bool = kind.begins_with("tree") or NatureKit.is_kit_tree(kind)
-	var tall: float = NatureKit.height_of(kind) * size.y if NatureKit.has(kind) else INF
+	var tree: bool = kind.begins_with("tree") or NatureKit.is_kit_tree(kind, light)
+	var tall: float = NatureKit.height_of(kind, light) * size.y if NatureKit.has(kind) else INF
 	return radius <= MAX_FOOTPRINT and fits(area, point, radius, radius * TRUNK_SHARE if tree else -1.0, roads, tall) and side.keeps(kind, point)
 
 static func reed_beds(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator, marsh: float) -> void:
@@ -408,25 +408,25 @@ static func reed_beds(groups: Dictionary[String, Array], site: DressingSite, rng
 			if absf(point.x) > Grid.SIZE * 0.47 or absf(point.z) > Grid.SIZE * 0.47 or KeptClear.in_wells(site.wells, point, 0.2):
 				continue
 			var before: int = (groups.get("reed", []) as Array).size()
-			add(groups, site, "reed", point, Vector3.ONE * NatureKit.scale_for("reed", REED_BED_TALL * rng.randf_range(0.7, 1.3)),
+			add(groups, site, "reed", point, Vector3.ONE * NatureKit.scale_for("reed", REED_BED_TALL * rng.randf_range(0.7, 1.3), site.light),
 				rng.randf_range(0, TAU), REED_STALK)
 			if (groups.get("reed", []) as Array).size() > before:
 				laid += 1
 
 static func plant(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
 		height: float, yaw: float) -> void:
-	var scale: float = NatureKit.scale_for(piece, height)
-	add(groups, site, piece, point, Vector3.ONE * scale, yaw, NatureKit.radius_of(piece) * scale)
+	var scale: float = NatureKit.scale_for(piece, height, site.light)
+	add(groups, site, piece, point, Vector3.ONE * scale, yaw, NatureKit.radius_of(piece, site.light) * scale)
 
 static func crag(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
 		width: float, height: float, yaw: float) -> void:
-	var radius: float = NatureKit.radius_of(piece)
+	var radius: float = NatureKit.radius_of(piece, site.light)
 	var spread: float = (width * 0.5) / radius if radius > 0.0 else 1.0
-	var rise: float = height / maxf(NatureKit.height_of(piece), 0.001)
+	var rise: float = height / maxf(NatureKit.height_of(piece, site.light), 0.001)
 	add(groups, site, piece, point, Vector3(spread, rise, spread), yaw, width * 0.5)
 
 static func strew(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,
 		width: float, yaw: float) -> void:
-	var radius: float = NatureKit.radius_of(piece)
+	var radius: float = NatureKit.radius_of(piece, site.light)
 	var scale: float = (width * 0.5) / radius if radius > 0.0 else 1.0
 	add(groups, site, piece, point, Vector3.ONE * scale, yaw, width * 0.5)

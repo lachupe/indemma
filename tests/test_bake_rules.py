@@ -30,7 +30,7 @@ from bake.land.knowledge import LAYER_DEFAULTS, SOURCE_RANK
 from bake.land.readings import readings_settings
 from bake.land.relief_land import exit_verdict
 from bake.land.room_heights import COMPASS_STEP, room_heights
-from bake.land.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
+from bake.land.settle import AFLOAT_DECK, RIVER_DIP, Settling, settle_surface
 from bake.inputs.rect_points import rect_of
 from bake.inputs.spaces import placed_cell
 from bake.land.story import STORY_CAP, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles, story_links, story_reaches, story_solve, story_step, unstacked_pairs
@@ -607,9 +607,9 @@ def check_surface(expect):
 
 def check_settle(expect):
     """The port of settle_surface() on made-up rooms (--check): a built group stands flat at the land of its way in from the
-    open; a river under a bridge lies RIVER_DIP under the water either side, the bridge BRIDGE_CLEARANCE over it, the banks
-    rise by BANK_SHARE of the lift; a vessel lies AFLOAT_DECK over its river; a bridge over a gorge stands between its
-    banks; a bridge in its river's own cell stands over the water at its banks."""
+    open; a river under a bridge lies RIVER_DIP under the water either side, the bridge at its banks' level (its passage over the
+    water is the floor stage's, deck_floor.deck_floor() on the reach's level); a vessel lies AFLOAT_DECK over its river; a bridge
+    over a gorge stands between its banks; a bridge in its river's own cell stands at its higher bank."""
     def room(x, y, terrain, exits=()):
         return {"name": "r", "terrain": terrain, "x": x, "y": y, "z": 0, "exits": [(d, [t], []) for d, t in exits], "desc": ""}
 
@@ -635,12 +635,12 @@ def check_settle(expect):
     expect(abs(surface["r2"] - (2.0 - RIVER_DIP)) < 1e-9, "a river under a bridge lies RIVER_DIP under the water either side: %s" % surface["r2"])
     expect(abs(surface["r1"] - (2.0 - RIVER_DIP * 0.75)) < 1e-9 and abs(surface["r3"] - (2.0 - RIVER_DIP * 0.75)) < 1e-9,
            "and the water on its course is let down less: %s %s" % (surface["r1"], surface["r3"]))
-    expect(abs(surface["b"] - max(4.0, 2.0 + BRIDGE_CLEARANCE_MIN)) < 1e-9, "the bridge stands at its banks' level, over the water by BRIDGE_CLEARANCE_MIN at least: %s" % surface["b"])
+    expect(abs(surface["b"] - 4.0) < 1e-9, "the bridge stands at its banks' level: %s" % surface["b"])
     expect(abs(surface["u"] - 4.0) < 1e-9 and abs(surface["v"] - 4.0) < 1e-9, "and the banks of the road stay (the ramp of their bands rises): %s %s" % (surface["u"], surface["v"]))
-    land = {(0, 0): 1.0, (2, 0): 1.5, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
+    land = {(0, 0): -2.0, (2, 0): 1.5, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
     low = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]
-    expect(abs(low["b"] - (2.0 + BRIDGE_CLEARANCE_MIN)) < 1e-9, "over low banks the deck keeps its minimum clearance over the water: %s" % low["b"])
-    expect(low["v"] == 1.5 and abs(low["u"] - max(1.0, low["b"] - STEP_MAX)) < 1e-9,
+    expect(abs(low["b"] - 1.5) < 1e-9, "over low banks the deck stands at the higher bank's level, no guess of the water lifts it: %s" % low["b"])
+    expect(low["v"] == 1.5 and abs(low["u"] - max(-2.0, low["b"] - STEP_MAX)) < 1e-9,
            "and a bank further than a step under the deck rises to the step (FIX.798 step 5, settle.deck_ends()): %s %s" % (low["u"], low["v"]))
     # A vessel afloat on the river, and a bridge over a gorge (a stream beside it, no river under it).
     facts = {"surface_ids": list(rooms), "under": [["r2", "b", "r1", "r3"]], "bridges": ["b"], "afloat": ["b"]}
@@ -651,7 +651,6 @@ def check_settle(expect):
     cell = {k: (v["x"], v["y"], 0) for k, v in gorge.items()}
     surface = settle_surface(Settling(gorge, cell, {"surface_ids": list(gorge), "bridges": ["g"]}, lambda x, y: land.get((x, y), 0.0)))["surface"]
     expect(surface["g"] == 10.0, "a bridge over a gorge stands at the nearer bank's land, never under both: %s" % surface["g"])
-    # A bridge in its river's own cell: at the higher bank's floor, over the water by BRIDGE_CLEARANCE_MIN at least.
     deck = {"u": room(0, 0, "FIELD", [("east", "g")]), "g": room(1, 0, "WATER", [("west", "u"), ("east", "v")]), "v": room(2, 0, "FIELD", [("west", "g")])}
     land = {(0, 0): 12.0, (1, 0): 2.0, (2, 0): 14.0}
     surface = settle_surface(Settling(deck, cell, {"surface_ids": list(deck), "decks": {"g": [["u", "v", 1]]}, "bridges": ["g"]},

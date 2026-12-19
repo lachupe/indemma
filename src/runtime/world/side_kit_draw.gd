@@ -3,6 +3,8 @@ extends RefCounted
 
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
+const EDGE_META: StringName = &"side_kit_edge"
+const MASKED_META: StringName = &"side_kit_masked"
 
 const BUILT_META: StringName = &"side_kit_built_meshes"
 var _built: Dictionary = {}
@@ -54,7 +56,41 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
+	if base != null and facts.has("flat"):
+		base = flattened(base, float(facts["flat"]))
 	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
+
+static func flattened(source: Mesh, share: float) -> Mesh:
+	var made := ArrayMesh.new()
+	var across: float = maxf(share, 0.001)
+	for surface: int in range(source.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(source, surface)
+		if arrays.is_empty():
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in range(vertices.size()):
+			vertices[i].z *= across
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			for i: int in range(normals.size()):
+				normals[i] = Vector3(normals[i].x, normals[i].y, normals[i].z / across).normalized()
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			for i: int in range(0, tangents.size(), 4):
+				var turned := Vector3(tangents[i], tangents[i + 1], tangents[i + 2] * across).normalized()
+				tangents[i] = turned.x
+				tangents[i + 1] = turned.y
+				tangents[i + 2] = turned.z
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
+	made.resource_name = source.resource_name
+	for key: StringName in source.get_meta_list():
+		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
+			made.set_meta(key, source.get_meta(key))
+	return made
 
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:
@@ -185,97 +221,16 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
-static func prepare(pieces: SidePieces, records: PackedInt32Array, span: Vector2i) -> Dictionary:
-	var empty: Dictionary = {"groups": {}, "lines": {}, "models": []}
-	if records.is_empty():
-		return empty
-	if not pieces.kit_ranges.has(span.x):
-		push_error("SideKitDraw: tile at record %d has kit pieces but no baked batch: rebake side pieces" % span.x)
-		return empty
-	return unpack(pieces, records, span, pieces.kit_ranges[span.x])
-
-static func add_line(lines: Dictionary, edge: String, role: String, pose: Transform3D, width: float) -> void:
-	if role not in ["kit_wall", "kit_plain"]:
-		return
-	var line: Array = lines.get(edge, [Vector3.ZERO, 0, pose.basis.z.normalized(), pose.basis.x.normalized(), INF, -INF])
-	var run: float = pose.origin.dot(line[3] as Vector3)
-	lines[edge] = [(line[0] as Vector3) + pose.origin, int(line[1]) + 1, line[2], line[3], minf(float(line[4]), run - width * 0.5), maxf(float(line[5]), run + width * 0.5)]
-
-static func unpack(pieces: SidePieces, records: PackedInt32Array, span: Vector2i, bounds: Vector2i) -> Dictionary:
-	var empty: Dictionary = {"groups": {}, "lines": {}, "models": []}
-	var selected := PackedByteArray()
-	selected.resize(span.y)
-	for at: int in records:
-		selected[at - span.x] = 1
-	var by_edge: Dictionary = {}
-	var lines: Dictionary = {}
-	var models: Dictionary[String, bool] = {}
-	var data: PackedByteArray = pieces.kit_data
-	var cursor: int = bounds.x
-	var used: int = 0
-	while cursor < bounds.y:
-		var count: int = data.decode_u32(cursor)
-		var indices: int = cursor + 4
-		var start: int = indices + count * 4
-		cursor = start + count * 48
-		if count < 1 or cursor > bounds.y:
-			push_error("SideKitDraw: baked batch at record %d is truncated: rebake side pieces" % span.x)
-			return empty
-		var rows: PackedFloat32Array = data.slice(start, cursor).to_float32_array()
-		var buffer := PackedFloat32Array()
-		var poses: Array = []
-		var first: int = -1
-		for i: int in count:
-			var local: int = data.decode_u32(indices + 4 * i)
-			if local >= span.y:
-				push_error("SideKitDraw: baked batch at record %d names a piece outside its tile: rebake side pieces" % span.x)
-				return empty
-			if selected[local] == 0:
-				continue
-			selected[local] = 0
-			if first < 0:
-				first = local
-			var at: int = (span.x + local) * SidePieces.RECORD
-			var pose: Transform3D = BatchPoses.from_rows(rows, i * 12)
-			buffer.append_array(rows.slice(i * 12, i * 12 + 12))
-			poses.append(pose)
-			add_line(lines, pieces.edges[pieces.data.decode_u32(at + 17)], pieces.roles[pieces.data[at + 1] & SidePieces.ROLE_MASK], pose,
-				pieces.data.decode_u16(at + 10) / 100.0)
-		if first < 0:
-			continue
-		used += poses.size()
-		var offset: int = (span.x + first) * SidePieces.RECORD
-		var name: String = pieces.meshes[pieces.data[offset]]
-		var edge: String = pieces.edges[pieces.data.decode_u32(offset + 17)]
-		var look_index: int = (pieces.data[offset + 14] << 8) | pieces.data[offset + 15]
-		var tone: int = pieces.data[offset + 16]
-		var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
-		models[name] = true
-		if not by_edge.has(edge):
-			by_edge[edge] = {}
-		by_edge[edge]["%s|%d|%d" % [name, look_index, tone]] = [name, look, tone, poses, buffer]
-	if used != records.size():
-		push_error("SideKitDraw: %d of %d kit pieces at record %d have no baked pose: rebake side pieces" % [records.size() - used, records.size(), span.x])
-		return empty
-	return {"groups": by_edge, "lines": lines, "models": models.keys()}
-
-func prime(pieces: SidePieces, prepared: Dictionary, until: int) -> bool:
-	for mesh_name: String in prepared["models"]:
-		var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
-		if (_built if facts.has("look") else _meshes).has(mesh_name):
-			continue
-		if Time.get_ticks_usec() >= until:
-			return false
-		mesh_of(mesh_name, facts)
-	return Time.get_ticks_usec() < until
-
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
+	var locals: Dictionary = prepared["locals"]
 	var made := Vector2i.ZERO
 	for edge: String in by_edge:
 		var holder := Node3D.new()
 		holder.name = EDGE_PREFIX + edge.replace(":", "_").replace("|", "__")
+		if locals.has(edge):
+			holder.set_meta(EDGE_META, int(locals[edge]))
 		holder.set_meta("rooms", PackedStringArray(Array(edge.split("|", false)).map(func(face: String) -> String: return face.get_slice(":", 0))))
 		if pieces.inside_only.has(edge):
 			holder.set_meta(InsideOnly.META, PackedStringArray(pieces.inside_only[edge] as Array))
@@ -294,16 +249,16 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			var shape: Mesh = mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
-			var list: Array = row[3]
+			var count: int = row[3]
 			var multi := MultiMesh.new()
 			multi.transform_format = MultiMesh.TRANSFORM_3D
 			multi.mesh = shape
-			multi.instance_count = list.size()
+			multi.instance_count = count
 			multi.buffer = row[4]
 			var layer := MultiMeshInstance3D.new()
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
-			DrawReach.far(layer, FarLevels.bias_of(list), FarLevels.plan_of(list))
+			DrawReach.far(layer, float(row[5]), row[6])
 			var material: ShaderMaterial = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
@@ -312,11 +267,17 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):
 					layer.set_meta("fades_over", true)
-					BatchPoses.keep(layer, list)
+					BatchPoses.keep(layer, poses_of(row[4]))
 			holder.add_child(layer)
-			made += Vector2i(list.size(), 1)
+			made += Vector2i(count, 1)
 		node.add_child(holder)
 	return made
+
+static func poses_of(rows: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for at: int in range(0, rows.size(), 12):
+		out.append(BatchPoses.from_rows(rows, at))
+	return out
 
 static func inside_shows(holder: Node, room: String) -> bool:
 	return InsideOnly.shows(holder, room)
@@ -365,7 +326,8 @@ static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 		changed = changed or (n == 1 and faded) or (n <= 0 and not faded)
 	return changed
 
-static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null) -> bool:
+static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null,
+		over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}) -> bool:
 	var changed: bool = false
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
@@ -373,25 +335,59 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			continue
 		for child: Node in node.get_children():
 			var holder := child as Node3D
-			if holder == null or not holder.has_meta("plane_span"):
+			if holder == null:
 				continue
-			var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
+			var holder_rooms: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
+			var over: bool = false
+			if not over_rooms.is_empty():
+				for id: String in holder_rooms:
+					if over_rooms.has(id):
+						over = true
+						break
+			var cut_y: float = WallFade.STOREY_UNCUT
+			if not cut_rooms.is_empty():
+				for id: String in holder_rooms:
+					if cut_rooms.has(id):
+						cut_y = minf(cut_y, float(cut_rooms[id]))
+			var was_cut: float = float(holder.get_meta("storey_cut_y", WallFade.STOREY_UNCUT))
+			if not is_equal_approx(cut_y, was_cut):
+				holder.set_meta("storey_cut_y", cut_y)
+				for layer: Node in holder.get_children():
+					var mesh := layer as GeometryInstance3D
+					if mesh != null:
+						mesh.set_instance_shader_parameter(&"cut_y", cut_y)
 			var was: bool = bool(holder.get_meta("faded", false))
+			var was_over: bool = bool(holder.get_meta("over_deck", false))
 			var faded: bool = false
-			if holder.visible and Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
-				var span: Array = holder.get_meta("plane_span")
-				faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
-					transparent, drawn_scale(holder, layout))
-			if faded == was:
+			if camera != null and holder.has_meta("plane_span") and holder.visible and not bool(holder.get_meta(MASKED_META, false)):
+				var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
+				if Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
+					var span: Array = holder.get_meta("plane_span")
+					faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+						transparent, drawn_scale(holder, layout))
+			if faded == was and over == was_over:
 				continue
-			holder.set_meta("faded", faded)
-			changed = count_faded(holder, faded, rooms) or changed
+			if faded != was:
+				holder.set_meta("faded", faded)
+				changed = count_faded(holder, faded, rooms) or changed
+			if over != was_over:
+				holder.set_meta("over_deck", over)
 			for layer: Node in holder.get_children():
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and mesh.has_meta("fades_over"):
 					continue
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
-				if opaque != null:
+				if opaque == null:
+					continue
+				if over:
+					if not mesh.has_meta("over_shadow"):
+						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
+						DrawReach.none(mesh)
+					mesh.material_override = WallFade.see_through(opaque, WallFade.DECK_OPACITY)
+				else:
+					if mesh.has_meta("over_shadow"):
+						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
+						mesh.remove_meta("over_shadow")
 					mesh.material_override = Chamber.translucent_copy(opaque) if faded else opaque
 	return changed
 

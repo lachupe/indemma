@@ -96,18 +96,11 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 	site.edge = facts.land_edge
 	site.relief_scale = facts.relief_scale
 	var vertical: Array[String] = []
-	for direction: String in ["up", "down"]:
-		if BakedRooms.visible(catalogue, room, direction):
-			vertical.append(direction)
-	var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, room, vertical)
-	for direction: String in vertical.duplicate():
-		if not anchors.has("exit:" + direction):
-			vertical.erase(direction)
+	var anchors: Dictionary = anchors_of(catalogue, overlay, room, vertical)
 	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors)
 	site.wells = KeptClear.wells(vertical, anchors, site.kept_clear)
 	var zone: Dictionary = PlayZone.of(catalogue, room)
-	site.play_area = ActiveArea.of_room(zone, anchors, site.roads, known_sides,
-		BakedRooms.indoor(catalogue, room) and site.terrain == "INDOORS")
+	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, known_sides, site.terrain)
 	site.area = site.play_area.laid()
 	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads)
 	if site.terrain == "HILLS" or site.terrain == "MOUNTAINS":
@@ -158,6 +151,34 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 		site.input["placed"] = placed
 	return site
 
+static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, vertical: Array[String]) -> Dictionary:
+	for direction: String in ["up", "down"]:
+		if BakedRooms.visible(catalogue, room, direction):
+			vertical.append(direction)
+	var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, room, vertical)
+	for direction: String in vertical.duplicate():
+		if not anchors.has("exit:" + direction):
+			vertical.erase(direction)
+	return anchors
+
+static func play_area_of(catalogue: MapCatalogue, room: String, zone: Dictionary, anchors: Dictionary, roads: Dictionary,
+		known_sides: Array[Dictionary], floor_terrain: String) -> ActiveArea:
+	return ActiveArea.of_room(zone, anchors, roads, known_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS")
+
+static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit_light: bool) -> DressingSite:
+	var site := DressingSite.new()
+	var layout: MapLayout = catalogue.layout
+	site.id = room
+	site.key = OverlayKeys.stable_key(catalogue, room)
+	site.terrain = BakedRooms.word(catalogue, room, "floor_terrain")
+	site.patch = look
+	site.light = kit_light
+	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
+	site.deep = float(look.get("canopy", 0.0)) > 0.0 and site.terrain in TerrainPlacing.DEEP_TERRAINS and not site.tree_raised
+	site.canopy_tier = Canopy.NONE if site.deep or site.tree_raised else BakedRooms.canopy(catalogue, room)
+	site.dial = DistanceDial.numbers(catalogue)
+	return site
+
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
 		and floor_terrain != "INDOORS"
@@ -187,6 +208,7 @@ func kit_word() -> String:
 func place() -> Dictionary:
 	side = SideDressing.Wood.new()
 	side.edge = side_edge
+	side.light = light
 	counted = []
 	fixed = []
 	drawn = []
@@ -195,7 +217,7 @@ func place() -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (key + ":terrain-v1").hash()
 	var groups: Dictionary[String, Array] = {}
-	TerrainPlacing.accent_draws(patch, rng, area, roads)
+	TerrainPlacing.accent_draws(patch, rng, area, roads, light)
 	var positions: Array[Vector3] = []
 	for i: int in range(64):
 		var point: Vector3 = TerrainPlacing.lean_point(border_open, rng, 6.7)
@@ -233,9 +255,9 @@ func place() -> Dictionary:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	SideDressing.dress(groups, self)
 	if bare_rock:
-		TerrainPlacing.drop_rocks(groups)
+		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}
-	if FeatureDressing.dress(feature_groups, self) <= 0 or rock_top and TerrainPlacing.drop_rocks(feature_groups) <= 0:
+	if FeatureDressing.dress(feature_groups, self) <= 0 or rock_top and TerrainPlacing.drop_rocks(feature_groups, light) <= 0:
 		feature_groups = {}
 	var own: DressingPlan = DressingPlan.of(self, groups, OWN_COLOURS, false)
 	var feature_plan: DressingPlan = DressingPlan.of(self, feature_groups, FEATURE_COLOURS, true) if not feature_groups.is_empty() else null

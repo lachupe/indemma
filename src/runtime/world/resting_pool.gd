@@ -48,6 +48,9 @@ func put_to_rest(view: MapRoomView) -> void:
 	if bool(view.get_meta("deck_faded", false)):
 		WallFade.fade_all(view, false)
 		view.set_meta("deck_faded", false)
+	if bool(view.get_meta("storey_cut", false)):
+		WallFade.apply_storey_cut(view, WallFade.STOREY_UNCUT)
+		view.set_meta("storey_cut", false)
 	wall_fade.release(view)
 	view.fade_pass = -1
 
@@ -142,7 +145,7 @@ func stamp(revision: int) -> void:
 
 func resting_stamp() -> Array:
 	return [window.catalogue.get_instance_id(), window.overlay.get_instance_id() if window.overlay != null else 0, window.catalogue.layout.version, window.origin,
-		DiscoveryPolicy.of(window.catalogue).enabled]
+		DiscoveryPolicy.of(window.catalogue).enabled, GraphicsSettings.room_build()]
 
 func retire_resting(ids: Array[String]) -> void:
 	for id: String in ids:

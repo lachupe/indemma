@@ -11,8 +11,7 @@ extends RefCounted
 ## How far inside its rooms' edge a lid may end, and how far past an eave it may reach.
 const SHORT: float = 0.3
 const OVER: float = 0.6
-## How far over the tallest wall the eaves may stand (MapRoof.CLEARANCE and the arch over a doorway), and under it.
-const FLOAT: float = 0.8
+const FLOAT: float = 0.1
 const SUNK: float = 0.05
 
 ## One record per lid with any covered room built: {"key", "space", "anchor", "name", "scale", "rooms", "sides"
@@ -51,7 +50,6 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 	var walls_top: float = -INF
 	var built: Array[String] = []
 	var half: float = Grid.SIZE * 0.5
-	var bake := RoomBuild.new(catalogue, window.overlay)     # the views drop theirs once built
 	for i: int in range(mini(roof.rooms.size(), roof.cells.size())):
 		if not roof.cells[i] in roof.covered_cells:
 			continue
@@ -68,9 +66,8 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 				# MapRoof.over_face()), which the lid does not go by.
 				if mesh_view.mesh != null and not MapRoof.over_face(mesh_view, shell):
 					walls_top = maxf(walls_top, (mesh_view.global_transform * mesh_view.mesh.get_aabb()).end.y)
-		# A wall the bake draws (SideDraw) is the side's height too, as the roof takes it (RoomSides.side_top(); FEAT.67 S4b B6: a city's rooms).
 		for side: int in range(Grid.SIDES.size()):
-			var baked: float = bake.wall_top_by_bake(view.id, side)
+			var baked: float = RoomBuild.wall_top(view, side)
 			if baked > 0.0:
 				walls_top = maxf(walls_top, (view.global_transform * Vector3(0.0, baked, 0.0)).y)
 	# Only a lid with every room it covers built: a building reaching past the window's edge is not measured.

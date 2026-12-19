@@ -172,17 +172,18 @@ static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	return across != null and str(layout.space(StringName(str(across))).get("icon", "")) in SETTLEMENTS
 
 ## How wide and tall the rock behind a knob's opening stands, and how far behind the opening its middle lies.
-const KNOB_ROCK := Vector2(3.8, 3.0)
-const KNOB_BACK: float = 0.45
+const KNOB_ROCK := Vector2(6.65, 5.25)
+const KNOB_BACK: float = 0.8
 ## The meta a knob's icon carries (ModelFooting.knob_on_land()).
 const KNOB: StringName = &"knob"
 
 ## The frame models that are a whole rock with a hole through it, which may stand free as a knob (data/props/mouth_frames.json ids).
 const KNOB_FRAMES: Array[String] = ["urgent_cave_mouth_overhang_rock", "opening_rockface_cleft_mouth", "p1_natural_rock_arch", "next_cave_mouth_rock_shoulder"]
 ## The most a knob's model stands wide, tall and deep (units).
-## Small (the user, 2026-11-15: "a sort of small boulder/rock like thing with very little black entrance would work. Just a bit tinier
-## one. Better looking one"): a boulder a man's height and a half, its hole about a stride wide.
-const KNOB_MOST := Vector3(3.0, 2.4, 2.0)
+## A rock with a little black entrance (the user, 2026-11-15: "a sort of small boulder/rock like thing with very little black entrance"),
+## 1.75 times the first small one (ADR 0401, the user 2026-12-16: "place the known icon. But possibly make it bigger, like 1.5-2 times
+## bigger, so that it is obvious, this is the cave, this is the entrance").
+const KNOB_MOST := Vector3(5.25, 4.2, 3.5)
 ## The knob's rock against the country's tint: the grey of the boulders along the rooms' sides (PortalIcon.build_cave_mouth()).
 const KNOB_TONE := Color(0.86, 0.85, 0.84)
 ## The most a knob stands in a room of a drawn place (an instance's ledge, a town's quay: no land of the world round it to tear, and

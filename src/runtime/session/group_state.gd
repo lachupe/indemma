@@ -247,8 +247,10 @@ static func describe_change(before: Dictionary, after: Dictionary, changed: Pack
 	for affect: String in AFFECTS:
 		if affect in changed:
 			parts.append(("now " if bool(after.get(affect, false)) else "no longer ") + AFFECTS[affect])
-	if "label" in changed and not str(after.get("label", "")).is_empty():
-		parts.append("labelled %s" % str(after["label"]))
+	if "label" in changed:
+		var text: String = label_word(after)
+		if not text.is_empty():
+			parts.append("labelled %s" % text)
 	if parts.is_empty():
 		return ""
 	return "%s: %s" % [label_of(after), ", ".join(parts)]
@@ -405,17 +407,8 @@ func in_room(member: Dictionary) -> bool:
 	var there: int = int(CharVitals.number(member.get("mapid"), 0.0))
 	return here <= 0 or there <= 0 or here == there
 
-## A figure's labels as Room.Chars gives them, lowercased.
 static func room_labels(mob: Dictionary) -> PackedStringArray:
-	var words: PackedStringArray = []
-	var given: Variant = mob.get("labels")
-	if given is String:
-		given = PackedStringArray([given])
-	if given is PackedStringArray or given is Array:
-		for word: Variant in given:
-			if not str(word).strip_edges().is_empty():
-				words.append(str(word).strip_edges().to_lower())
-	return words
+	return RoomChars.labels_of(mob)
 
 ## Which of the room's figures (`chars`, Room.Chars) each member of the group and each follower is: the one place
 ## that says so, for the frames' pick, the orders and where the figures stand. By id -- a member's, or a follower's
@@ -542,10 +535,8 @@ func whose_figure(chars: RoomChars, occupant: int) -> int:
 			return id
 	return 0
 
-## The word the player gave a member with MUME's `label` ("one", "pet"), lowercased, or "".
 static func label_word(member: Dictionary) -> String:
-	var given: Variant = member.get("label")
-	return (given as String).strip_edges().to_lower() if given is String else ""
+	return RoomChars.label_text(member.get("label"))
 
 static func label_of(member: Dictionary) -> String:
 	var given: String = RoomChars.bare_name(member)

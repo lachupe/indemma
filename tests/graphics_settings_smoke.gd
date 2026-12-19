@@ -22,6 +22,7 @@ func run() -> void:
 	check_dim()
 	check_follow()
 	check_sizes()
+	check_warm_scope()
 	await check_menu()
 	Engine.max_fps = fps_own
 	root.scaling_3d_scale = scale_own
@@ -134,8 +135,12 @@ func check_presets() -> void:
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
 		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
-		"cascades": 2, "cache_max": 3072},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, a 3 GB room cache")
+		"cascades": 2, "dynamic_scale": true, "cache_max": 4096},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
+	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
+	check(GraphicsSettings.dynamic_scale_in(PATH), "Laptop preset enables dynamic_scale")
+	check(GraphicsSettings.store_preset("balanced", PATH), "balanced preset stored after laptop")
+	check(not GraphicsSettings.dynamic_scale_in(PATH), "switching from Laptop to Balanced resets dynamic_scale to false")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
 		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
 		"cascades": 2, "cache_max": 0},
@@ -199,9 +204,9 @@ func check_minimum_is_lowest() -> void:
 		check(GraphicsSettings.SKY_CLOUDS_CHOICES.find(minimum["clouds"]) <= GraphicsSettings.SKY_CLOUDS_CHOICES.find(other["clouds"]),
 			"Minimum's clouds are not above %s's" % name)
 		check(int(minimum["cascades"]) <= int(other["cascades"]), "Minimum's cascades are not above %s's" % name)
-	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and minimum["warm_up"] == "off"
+	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and not minimum.has("warm_up")
 		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
-		and minimum["full_textures"] == false, "Minimum has land detail and the warm-up off and the lowest texture rows")
+		and minimum["full_textures"] == false, "Minimum has land detail off, the lowest texture rows, and leaves the warm-up to the machine (PERF.132)")
 	check(GraphicsSettings.PRESET_NAMES.has("minimum") and GraphicsSettings.PRESETS.keys().all(func(each: String) -> bool: return GraphicsSettings.PRESET_NAMES.has(each)),
 		"every preset has its name for the dialog")
 	GraphicsSettings.store_preset("minimum", PATH)
@@ -284,6 +289,29 @@ func check_readers() -> void:
 	ProjectSettings.set_setting(trees, null)
 	check(NatureKit.trial_wood_names().size() >= 3 and "Mirkwood" in NatureKit.trial_wood_names() and "Fangorn" in NatureKit.trial_wood_names(),
 		"the note's woods: %s" % str(NatureKit.trial_wood_names()))
+
+func check_warm_scope() -> void:
+	for preset: String in GraphicsSettings.PRESETS:
+		var scope: String = GraphicsSettings.warm_scope_of(preset, {})
+		check(scope in FeatureGroups.SCOPES and (scope == preset or (scope == "full" and preset in ["balanced", "full"])),
+			"PERF.132: the %s preset warms the %s scope" % [preset, scope])
+	check(GraphicsSettings.warm_scope_of("custom", {"ssao": true}) == "laptop"
+		and GraphicsSettings.warm_scope_of("custom", {"sdfgi": true}) == "full"
+		and GraphicsSettings.warm_scope_of("custom", {}) == "minimum", "a custom start's scope follows its lighting rows")
+	for row: String in ["ssao", "ssr", "ssil"]:
+		check(FeatureGroups.groups_of({row: true}) == PackedStringArray([FeatureGroups.NORMAL_ROUGHNESS]),
+			"%s is the normal-roughness group" % row)
+	var laptop: PackedStringArray = FeatureGroups.scope_groups("laptop")
+	var full: PackedStringArray = FeatureGroups.scope_groups("full")
+	var minimum: PackedStringArray = FeatureGroups.scope_groups("minimum")
+	check(not FeatureGroups.SDFGI in laptop and FeatureGroups.SDFGI in full and minimum.is_empty(), "the laptop scope has no SDFGI, the minimum none of the features")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	GraphicsSettings.store_preset("minimum", PATH)
+	var first: String = GraphicsSettings.warm_scope(PATH)
+	GraphicsSettings.store_preset("full", PATH)
+	check(first == "minimum" and GraphicsSettings.warm_scope(PATH) == "minimum",
+		"the scope is decided once, at the first start, and kept after the preset changes")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
 func check_cascades() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.CASCADES_KEY]
@@ -658,6 +686,21 @@ func check_menu() -> void:
 	check(GraphicsSettings.land_features_in(PATH), "land features On is stored")
 	dialog.picked("features", (dialog.values["features"] as Array).find(false))
 	check(not GraphicsSettings.land_features_in(PATH), "land features Off is stored")
+	for row: Dictionary in PerformanceSwitches.SWITCHES:
+		var key: String = row["key"]
+		check(not str(row["name"]).is_empty() and not str(row["words"]).is_empty() and row["default"] is bool,
+			"performance switch %s carries its name, words and default" % key)
+		check(PerformanceSwitches.stored(key, PATH + ".none") == row["default"], "performance switch %s is its default where nothing was chosen" % key)
+		check(PerformanceSwitches.write(key, true, PATH) and PerformanceSwitches.stored(key, PATH), "performance switch %s On is stored" % key)
+		check(PerformanceSwitches.write(key, false, PATH) and not PerformanceSwitches.stored(key, PATH), "performance switch %s Off is stored" % key)
+		check(RendererChoice._open(PATH).has_section_key(PerformanceSwitches.SECTION, key), "performance switch %s lives in the performance section" % key)
+		OS.set_environment(str(row["env"]), "1")
+		check(PerformanceSwitches.live(key), "performance switch %s is turned on by its environment word" % key)
+		OS.set_environment(str(row["env"]), "0")
+		check(not PerformanceSwitches.live(key), "performance switch %s is turned off by its environment word" % key)
+		OS.set_environment(str(row["env"]), "")
+	check(not PerformanceSwitches.write("no_such_switch", true, PATH), "only listed performance switches are written")
+	check(PerformanceSwitches.default_of(PerformanceSwitches.PREPARE_WALL_FACTS) == false, "the walls' facts are made when a room is built unless chosen")
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
 		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")

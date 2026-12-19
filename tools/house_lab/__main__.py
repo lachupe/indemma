@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from tools.house_lab import checks, plan
+from tools.house_lab import checks, plan, scale, town, town_dump
 
 
 def _variants(items: list[str]) -> dict[str, str]:
@@ -24,17 +24,30 @@ def main(argv: list[str] | None = None) -> int:
     dump.add_argument("--heading", type=int, default=0)
     dump.add_argument("--variant", action="append", default=[])
     dump.add_argument("--no-detail", action="store_true")
+    dump.add_argument("--door-state", default="closed", choices=sorted(plan.DOOR_STATES))
     dump.add_argument("--out", default="")
+    dump.add_argument("--town", action="store_true")
     check = sub.add_parser("check")
     check.add_argument("--fixture", default="all")
     args = parser.parse_args(argv)
-    table = plan.fixtures()
+    table = {**plan.fixtures(), **town.fixtures()}
     if args.cmd == "list":
         for key, f in table.items():
             print(f"{key:18} {','.join(f.tags):7} {f.about}")
         return 0
+    if args.cmd == "dump" and args.town:
+        doc = town_dump.build_dump()
+        text = json.dumps(doc, indent=None, sort_keys=True, separators=(",", ":")) + "\n"
+        if args.out:
+            with open(args.out, "w", encoding="utf-8") as handle:
+                handle.write(text)
+            print(f"wrote {args.out}: {len(doc['houses'])} houses, {len(doc['streets'])} streets, {len(doc['rings'])} rings")
+        else:
+            sys.stdout.write(text)
+        return 0
     if args.cmd == "dump":
-        doc = plan.build(table[args.fixture], args.heading, _variants(args.variant), not args.no_detail)
+        doc = plan.build(table[args.fixture], args.heading, _variants(args.variant), not args.no_detail, args.door_state)
+        doc["door_foot"] = list(scale.door_foot(doc))
         text = json.dumps(doc, indent=1, sort_keys=True) + "\n"
         if args.out:
             with open(args.out, "w", encoding="utf-8") as handle:

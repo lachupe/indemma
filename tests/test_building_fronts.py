@@ -828,7 +828,7 @@ class Outside(unittest.TestCase):
         portal = {"space": "s:h", "piece": "house", "model": "res://m.glb"}
         self.assertEqual(bf.hand_model_of(portal), "res://m.glb")
         self.assertEqual(bf.hand_model_of(dict(portal, piece=bf.CITY)), "", "a city's gate pick is no way's own model")
-        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.building_size.MODEL_BUILT)), "")
+        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.overlay_check.MODEL_BUILT)), "")
         edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, face="a")},
                  {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": {"space": "s:h", "piece": "house", "model": "", "face": "a"}}]
         houses = house_faults.front_spaces(edges)

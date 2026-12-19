@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from bake.inputs import folk
@@ -15,15 +15,125 @@ CELL = q(CELL_UNITS)
 LEVEL = q(LEVEL_HEIGHT)
 FOLK = folk.size_of("mannish")
 STOREY = q(FOLK["storey"])
-RISE = q(FOLK["rise"])
-WALL_DEPTH = q(1)
-SKIN = q("0.3")
-CORNER = q("1.3")
-FLOOR_DEPTH = q("0.3")
-ROOF_THICK = q("0.3")
-EAVE = q("0.8")
-VERGE = q("0.5")
-RIDGE_SIZE = q("0.5")
+JOIST_ZONE = LEVEL - STOREY
+
+
+@dataclass(frozen=True)
+class RoofStandIn:
+    verge: Fraction
+    owner: str
+
+    def row(self) -> dict:
+        return {"owner": self.owner, "verge": float(self.verge)}
+
+
+@dataclass(frozen=True)
+class Measures:
+    wall_depth: Fraction
+    skin: Fraction
+    corner: Fraction
+    proud: Fraction
+    column: Fraction
+    floor_depth: Fraction
+    ridge: Fraction
+    leaf: Fraction
+    course: Fraction
+    riser: Fraction
+    tread: Fraction
+    plinth: Fraction
+    header: Fraction
+    lean_min_pitch: float
+    roof: RoofStandIn
+    plot: tuple[Fraction, Fraction] | None = None
+    trim: Fraction | None = None
+    face: Fraction | None = None
+    frame_share: Fraction = q("0.5")
+    jetty: tuple[Fraction, Fraction] | None = None
+    joist: tuple[Fraction, Fraction, Fraction] = (q(1), q("0.25"), q("0.2"))
+    bracket: tuple[Fraction, Fraction] = (q(4), q("0.2"))
+
+    @property
+    def surround_gap(self) -> Fraction:
+        return self.corner
+
+
+TIMBER_HOUSE = Measures(wall_depth=q(1), skin=q("0.3"), corner=q("1.3"), proud=q("0.3"), column=q("1.3"),
+                        floor_depth=q("0.3"), ridge=q("0.5"), leaf=q("0.1"),
+                        course=q("0.5"), riser=q("0.25"), tread=q("0.35"), plinth=q("0.3"), header=q("0.4"),
+                        lean_min_pitch=10.0, roof=RoofStandIn(verge=q("0.5"),
+                                                              owner="roof.numbers"), trim=q("0.3"), face=q("0.4"),
+                        jetty=(q("0.3"), q("0.6")))
+DWARVEN_HALL = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), trim=None, face=None, jetty=None)
+CASTLE_WALL = replace(DWARVEN_HALL)
+NARROW_HOUSE = replace(TIMBER_HOUSE, corner=TIMBER_HOUSE.wall_depth, proud=q(0), column=TIMBER_HOUSE.wall_depth,
+                       plot=(q(5), q(8)), trim=q("0.3"), face=q("0.3"))
+DEFAULT_FAMILY = "timber_house"
+NARROW_FAMILY = "narrow_house"
+JETTY_WORDS = ("none", "small", "large")
+
+
+def jetty_size(m: Measures, word: str) -> Fraction:
+    if word == "none":
+        return q(0)
+    return m.jetty[JETTY_WORDS.index(word) - 1]
+
+
+@dataclass(frozen=True)
+class Covering:
+    key: str
+    pitch: tuple[float, float]
+    thick: Fraction
+    eave: tuple[Fraction, Fraction]
+    material: str
+    eave_default: Fraction
+    pitch_default: float
+
+
+COVERINGS: dict[str, Covering] = {
+    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
+    "shingle": Covering("shingle", (45.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
+    "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55"), 50.0),
+    "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0), 1.5),
+}
+ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (35.0, 45.0),
+                                              "flat": (0.0, 3.0)}
+FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat": 1.5}
+DEFAULT_COVERING = "shingle"
+WALK_PITCH = 25.0
+ROOF_PARAPET = STOREY / 4
+ROOF_ENDS = ("gable", "half", "hip")
+HALF_HIP_KNEE = 0.6
+SOFFIT_BOARD = q("0.05")
+
+
+def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
+    a, c = ROOF_FORMS[form]
+    lo, hi = max(a, COVERINGS[covering].pitch[0]), min(c, COVERINGS[covering].pitch[1])
+    return (lo, hi) if lo <= hi else None
+
+
+ROOF_LOOKS: dict[str, tuple[tuple[str, str, str], ...]] = {
+    NARROW_FAMILY: (("gable", "thatch", "gable"), ("gable", "thatch", "half"), ("gable", "thatch", "hip"),
+                    ("gable", "shingle", "gable")),
+}
+
+
+def roof_covers(family: str) -> tuple[tuple[str, str], ...]:
+    return tuple(dict.fromkeys((form, covering) for form, covering, _ in ROOF_LOOKS[family]))
+
+
+def wears(family: str, form: str, covering: str, ends: str) -> bool:
+    return family not in ROOF_LOOKS or (form, covering, ends or ROOF_ENDS[0]) in ROOF_LOOKS[family]
+
+
+MEASURES: dict[str, Measures] = {DEFAULT_FAMILY: TIMBER_HOUSE, "dwarven": DWARVEN_HALL, "castle": CASTLE_WALL,
+                                  NARROW_FAMILY: NARROW_HOUSE}
+SHARED = TIMBER_HOUSE
+WALL_DEPTH, SKIN, FLOOR_DEPTH = SHARED.wall_depth, SHARED.skin, SHARED.floor_depth
+RIDGE_SIZE, LEAF, COURSE, RISER, TREAD, PLINTH, HEADER = (SHARED.ridge, SHARED.leaf, SHARED.course, SHARED.riser, SHARED.tread,
+                                                         SHARED.plinth, SHARED.header)
+LEAN_MIN_PITCH = SHARED.lean_min_pitch
+ROOF_STAND_IN = SHARED.roof
 
 
 @dataclass(frozen=True)
@@ -43,6 +153,7 @@ class Part:
     opening: Opening | None = None
     projection: tuple[Fraction, Fraction] = (q(0), q(0))
     variants: tuple[str, ...] = field(default=("block",))
+    lintel: str = ""
 
     def adjustable(self) -> bool:
         return self.length is None
@@ -53,7 +164,7 @@ class Part:
         return self.least < width <= self.most
 
 
-PARTS: dict[str, Part] = {p.key: p for p in (
+TIMBER_PARTS = (
     Part("wall", "bay", q(4), variants=("block", "beam")),
     Part("wall_half", "bay", q(2), variants=("block", "beam")),
     Part("plain_end", "infill", None, least=q(0), most=q(2)),
@@ -61,18 +172,155 @@ PARTS: dict[str, Part] = {p.key: p for p in (
          variants=("block", "deep")),
     Part("door", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0")), projection=(q("0.2"), q(0))),
     Part("gate", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.2"), q(0))),
-    Part("corner_post", "frame", CORNER),
-)}
+    Part("secret_panel", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("3.0"))),
+    Part("open_passage", "passage", None, least=q(0), most=q(10000)),
+    Part("post_outside", "frame", TIMBER_HOUSE.corner),
+    Part("post_inside", "frame", TIMBER_HOUSE.corner),
+    Part("post_tee", "frame", TIMBER_HOUSE.corner),
+    Part("post_cross", "frame", TIMBER_HOUSE.column),
+)
+NARROW_PARTS = tuple(p for p in TIMBER_PARTS if p.family in ("bay", "infill", "passage")) + (
+    Part("window_narrow", "aperture", q("1.2"), opening=Opening(q("0.8"), q("1.2"), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("window_narrow_wide", "aperture", q("1.8"), opening=Opening(q("1.4"), q("1.2"), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("window_narrow_slit", "aperture", q("0.6"), opening=Opening(q("0.4"), q("1.6"), q("2.8")), projection=(q("0.1"), q(0))),
+    Part("door_narrow", "aperture", q("1.4"), opening=Opening(q("1.2"), q(0), q("3.0")), projection=(q("0.1"), q(0))),
+    Part("post_slim_outside", "frame", NARROW_HOUSE.corner),
+    Part("post_slim_inside", "frame", NARROW_HOUSE.corner),
+    Part("post_slim_tee", "frame", NARROW_HOUSE.corner),
+    Part("post_slim_cross", "frame", NARROW_HOUSE.column),
+)
+DWARVEN_PARTS = (
+    Part("ashlar", "bay", q(4)),
+    Part("ashlar_half", "bay", q(2)),
+    Part("ashlar_end", "infill", None, least=q(0), most=q(2)),
+    Part("portal", "aperture", q(4), opening=Opening(q("2.0"), q(0), q("2.8")), projection=(q("0.5"), q(0)),
+         lintel="lintel_heavy"),
+    Part("lintel_heavy", "frame", q(4)),
+    Part("open_passage", "passage", None, least=q(0), most=q(10000)),
+    Part("pier_corner", "frame", DWARVEN_HALL.corner),
+    Part("pier_inner", "frame", DWARVEN_HALL.corner),
+    Part("pier_wall", "frame", DWARVEN_HALL.corner),
+    Part("column", "frame", DWARVEN_HALL.column),
+    Part("column_round", "frame", DWARVEN_HALL.column),
+    Part("column_fluted", "frame", DWARVEN_HALL.column),
+    Part("column_tree", "frame", DWARVEN_HALL.column),
+    Part("column_ringed", "frame", DWARVEN_HALL.column),
+    Part("rock_backing", "infill", None, least=q(0), most=q(10000)),
+    Part("vault_rib", "frame", None, least=q(0), most=q(10000)),
+    Part("vault_block", "frame", None, least=q(0), most=q(10000)),
+    Part("slab_ceiling", "frame", None, least=q(0), most=q(10000)),
+    Part("corbel_course", "frame", None, least=q(0), most=q(10000)),
+    Part("vault_web", "frame", None, least=q(0), most=q(10000)),
+    Part("stone_step", "frame", None, least=q(0), most=q(10000)),
+    Part("stair_landing", "frame", None, least=q(0), most=q(10000)),
+    Part("stair_arch", "frame", None, least=q(0), most=q(10000)),
+    Part("balustrade", "frame", None, least=q(0), most=q(10000)),
+)
+CASTLE_PARTS = tuple(p for p in DWARVEN_PARTS if p.key not in ("rock_backing",)) + (
+    Part("arrow_slit", "aperture", q(4), opening=Opening(q("0.4"), q("1.0"), q("2.8")), projection=(q("0.2"), q(0))),
+    Part("gate_arch", "aperture", q("4.4"), opening=Opening(q("2.75"), q(0), q("3.4")), projection=(q("0.5"), q(0)),
+         lintel="lintel_heavy"),
+    Part("parapet", "frame", None, least=q(0), most=q(10000)),
+    Part("merlon", "frame", None, least=q(0), most=q(10000)),
+    Part("roof_walk", "frame", None, least=q(0), most=q(10000)),
+)
+FAMILY_PARTS: dict[str, dict[str, Part]] = {
+    DEFAULT_FAMILY: {p.key: p for p in TIMBER_PARTS},
+    "dwarven": {p.key: p for p in DWARVEN_PARTS},
+    "castle": {p.key: p for p in CASTLE_PARTS},
+    NARROW_FAMILY: {p.key: p for p in NARROW_PARTS},
+}
+BREAST, MERLON, CRENEL, MERLON_HIGH = q(1), q("1.2"), q("0.8"), q("0.9")
+THRESHOLD_DROP = q(0)
+STEPS_DROP = STOREY / 2 // RISER * RISER
+FLIGHT = int(STEPS_DROP / RISER)
+LANDING = 4 * TREAD
+STAIR_FOOT = q(2)
+CHEEK = q("0.5")
+PARTS: dict[str, Part] = {key: part for family in FAMILY_PARTS.values() for key, part in family.items()}
 
-FILL_BAYS = ("wall", "wall_half")
-APERTURE_PARTS = {"window": ("window",), "door": ("door", "gate")}
+
+@dataclass(frozen=True)
+class Kit:
+    fill: tuple[str, ...]
+    apertures: dict[str, tuple[str, ...]]
+    hidden: tuple[str, ...]
+    posts: dict[str, str | None]
+    backing: str
+    end: str
+    floor: str
+    tread: str
+    extras: tuple[str, ...] = ()
 
 
-def surround_for(kind: str, span: Fraction) -> Part | None:
-    for key in APERTURE_PARTS.get(kind, ()):
+KITS: dict[str, Kit] = {
+    DEFAULT_FAMILY: Kit(("wall", "wall_half"), {"window": ("window",), "door": ("door", "gate"), "secret": ("secret_panel",)},
+                        ("secret_panel",), {"outside": "post_outside", "inside": "post_inside", "tee": "post_tee",
+                                            "cross": "post_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread"),
+    "dwarven": Kit(("ashlar", "ashlar_half"), {"door": ("portal",)}, (),
+                   {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
+                    "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
+    "castle": Kit(("ashlar", "ashlar_half"), {"window": ("arrow_slit",), "door": ("portal", "gate_arch")}, (),
+                  {"outside": "pier_corner", "inside": "pier_inner", "tee": "pier_wall", "cross": "column", "along": None,
+                   "free": None}, "rock_backing", "ashlar_end", "flagstones", "stone_step"),
+    NARROW_FAMILY: Kit(("wall", "wall_half"), {"window": ("window_narrow", "window_narrow_wide", "window_narrow_slit"),
+                                                          "door": ("door_narrow",)}, (),
+                       {"outside": "post_slim_outside", "inside": "post_slim_inside", "tee": "post_slim_tee",
+                        "cross": "post_slim_cross", "along": None, "free": None}, "backing", "plain_end", "floor", "stair_tread",
+                       ("window_narrow_slit",)),
+}
+COLUMNS: dict[str, str] = {"square": "column", "round": "column_round", "fluted": "column_fluted", "tree": "column_tree",
+                            "ringed": "column_ringed"}
+POST_PARTS = tuple(sorted({name for kit in KITS.values() for name in kit.posts.values() if name is not None}
+                          | set(COLUMNS.values())))
+CEILING_PARTS = ("vault_rib", "vault_block", "corbel_course", "vault_web", "slab_ceiling", "roof_walk")
+VAULTS = ("barrel", "corbel", "cross")
+FLOOR_PARTS = tuple(sorted({kit.floor for kit in KITS.values()}))
+
+MATERIALS: dict[str, str] = {
+    "ashlar": "stone", "ashlar_half": "stone", "ashlar_end": "stone", "portal": "stone", "lintel_heavy": "stone",
+    "pier_corner": "stone", "pier_inner": "stone", "pier_wall": "stone", "column": "stone", "column_round": "stone",
+    "column_fluted": "stone", "column_tree": "stone", "column_ringed": "stone", "column_band": "stone",
+    "column_ring": "stone", "column_base": "stone", "column_capital": "stone", "flute": "stone",
+    "root": "stone", "branch": "stone", "rock_backing": "rock", "arrow_slit": "stone", "gate_arch": "stone",
+    "parapet": "stone", "merlon": "stone", "roof_walk": "lead",
+    "vault_rib": "stone", "vault_block": "stone", "slab_ceiling": "stone", "corbel_course": "stone",
+    "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
+    "stair_landing": "stone", "stair_arch": "stone",
+    "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
+    "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
+    "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
+    "post_tee": "timber", "post_cross": "timber",
+    "window_narrow": "timber", "window_narrow_wide": "timber", "window_narrow_slit": "timber", "door_narrow": "timber", "post_slim_outside": "timber", "post_slim_inside": "timber",
+    "post_slim_tee": "timber", "post_slim_cross": "timber",
+    "open_passage": "timber", "door_leaf": "plank", "blind_glass": "glass", "floor": "boards", "ceiling": "boards",
+    "footing": "stone", "step": "stone", "threshold": "stone", "roof_plane": "shingle", "gable": "plaster",
+    "ridge": "ridge", "flashing": "lead", "chimney": "stone", "chimney_cap": "stone", "porch": "boards", "post": "timber",
+    "pilaster": "stone", "terrace_edge": "stone", "balustrade": "stone", "baluster": "stone", "mural_panel": "paint", "mural_frame": "stone",
+    "lean_to": "shingle", "roof_parapet": "stone", "mono_wall": "plaster", "sign_board": "paint", "lamp": "iron", "furnishing": "oak", "ground": "earth",
+}
+
+
+def material(part: str) -> str:
+    return MATERIALS.get(part, "plaster")
+
+
+def surround_for(kind: str, span: Fraction, family: str = DEFAULT_FAMILY) -> Part | None:
+    for key in KITS[family].apertures.get(kind, ()):
         if PARTS[key].fits(span):
             return PARTS[key]
     return None
+
+
+def proud_of(family: str) -> Fraction:
+    kit = KITS[family]
+    names = [n for parts in kit.apertures.values() for n in parts] + list(kit.extras)
+    return max([PARTS[n].projection[0] for n in names if n in PARTS], default=q(0))
+
+
+def least_plot(family: str) -> Fraction:
+    door = PARTS[KITS[family].apertures["door"][0]]
+    return 2 * MEASURES[family].corner + door.length
 
 
 def folk_door_fits(opening: Opening) -> bool:

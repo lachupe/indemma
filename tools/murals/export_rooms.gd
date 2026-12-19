@@ -45,7 +45,6 @@ func run() -> void:
 		root.add_child(view)
 		view.build_map_room(catalogue, overlay, id)
 		RoomMaterials.dress(view, catalogue, overlay)
-		RoomSides.raise_walls(view, catalogue, overlay, null)
 		MapProps.build(view, catalogue, overlay)
 		file.store_line(JSON.stringify(describe(view, catalogue, overlay, id, key, items)))
 		count += 1

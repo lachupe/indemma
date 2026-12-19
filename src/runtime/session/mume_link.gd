@@ -88,8 +88,8 @@ const MODULES: PackedStringArray = [
 	Protocol.SUBSCRIBE_MMAPPER_ACCOUNT,
 	# The answer to a quiet command, MMapper.Input.Reply (the spec's section 36); src/runtime/session/quiet_read.gd reads it.
 	Protocol.SUBSCRIBE_MMAPPER_INPUT,
-	# The prioritised Log (the spec's section 37): the ranked lines and the rules; src/runtime/session/important_log.gd reads them.
 	Protocol.SUBSCRIBE_MMAPPER_LOG,
+	Protocol.SUBSCRIBE_MMAPPER_COMM,
 ]
 
 var url: String = DEFAULT_URL

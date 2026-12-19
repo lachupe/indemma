@@ -28,6 +28,9 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 static func forget_made() -> void:
 	ModelMeshes.forget(MADE_KEY)
 
+static func follow_kit(kit: String) -> void:
+	ModelMeshes.follow(MADE_KEY, kit)
+
 static func from_scene(scene: PackedScene, entry: Dictionary) -> Mesh:
 	if scene == null:
 		return null

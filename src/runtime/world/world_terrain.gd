@@ -93,6 +93,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_cuts_pushed = []
 	_holes_key = []
 	window.surround.terrain = self
+	window.surround.land_inputs = null
 	_near_bound = -1
 	_horizon = window.horizon
 	_mask_key = ""
@@ -144,6 +145,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	var made: Dictionary = _pictures if not _pictures.is_empty() and _pictures["surface"] == surface else {}
 	_pictures = {}
 	land_inputs = made["inputs"] if made.has("inputs") else LandInputsFile.open(surface.bake_dir)
+	window.surround.land_inputs = land_inputs
 	var made_noise: Variant = made.get("noise")
 	var made_paint: Variant = made.get("paint")
 	FrameBudget.begin(&"terrain.settled")
@@ -192,6 +194,26 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	FrameBudget.end(&"terrain.push")
 
 const RING0_SUB: int = 4
+
+static func ring_mesh(index: int, sub: int) -> ArrayMesh:
+	var spacing: float = LandRingsScript.spacing(index)
+	var grid: int = LandRingsScript.grid(index)
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
+	var extent: float = spacing * grid
+	mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
+	return mesh
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	var looks: Array[ShaderMaterial] = [MaterialLibrary.shaded(SHADER), LandBakeScript.VARIANT_MATERIALS["LAND_SAMPLED LAND_LIT"]]
+	for material: ShaderMaterial in looks:
+		for index: int in [0, LandRingsScript.LEVELS - 1]:
+			var ring := MeshInstance3D.new()
+			ring.mesh = ring_mesh(index, RING0_SUB)
+			ring.material_override = material
+			drawn.append({"piece": ring, "needs": {"heavy": true}})
+	return drawn
 
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:
 	var half: float = spacing * grid * 0.5
@@ -262,11 +284,8 @@ func build_rings() -> void:
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LandRingsScript.LEVELS):
 		var spacing: float = LandRingsScript.spacing(index)
-		var grid: int = LandRingsScript.grid(index)
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
-		var extent: float = spacing * grid
-		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
+		var mesh: ArrayMesh = ring_mesh(index, _ring0_sub)
+		var extent: float = spacing * LandRingsScript.grid(index)
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter("atlas_amount", atlas_amount)
@@ -565,12 +584,11 @@ func follow_way_holes() -> void:
 func held_rooms() -> Dictionary[String, bool]:
 	if land_inputs == null:
 		return {}
-	return land_inputs.held_rooms
+	return land_inputs.held_in(MapLayout.WORLD)
 
 func floor_drawn(id: String) -> bool:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
-	var view: MapRoomView = window.view_of(id) if window != null else null
-	return view != null and view.floor_drawn()
+	return window != null and window.floor_drawn(id)
 
 func held_floors_drawn() -> String:
 	var drawn := PackedStringArray()

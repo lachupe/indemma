@@ -141,7 +141,7 @@ def same_summary(step, previous, made, rooms):
         old, new = previous.get(piece), made[piece]
         if units.same_value(new, old):
             continue
-        if not old or not units.same_value(old["unplaced"], new["unplaced"]):
+        if not old or not units.same_value(old["unplaced"], new["unplaced"]) or not units.same_value(old.get("shell"), new["shell"]):
             return False
         frame = step.layout.frame_of(rid)
         if frame in checked:

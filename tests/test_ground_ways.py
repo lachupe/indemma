@@ -12,7 +12,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
-from bake.shared import plate_rim  # noqa: E402
+from bake.shared import ground_reach, plate_rim  # noqa: E402
 from bake.ways import (deck_ends, ground_anchor, ground_between, ground_ends, ground_faces, ground_look, ground_passage,  # noqa: E402
                        ground_piece, ground_placed, ground_plan, ledge_course)
 
@@ -259,6 +259,53 @@ class Decks(unittest.TestCase):
         laid.grounds["1"]["bf"], laid.grounds["2"]["bf"] = 4.0, 1.0
         self.assertEqual(deck_ends.deck_drop(laid, "1", "2", "down"), 3.0)
         self.assertTrue(math.isnan(deck_ends.deck_drop(laid, "1", "2", "up")))
+
+
+class Pier:
+    def __init__(self, water_sides=("north", "south", "west")):
+        self.laid = laid_out({"pier": {"cell": (0, 0, 1)}, "sea": {"cell": (0, 0, 0)}}, held=("sea",), floors={"pier": 4.6},
+                             water={"sea": 1}, levels=[float("nan"), 0.5], height=lambda x, z: -3.0)
+        self.w = type("W", (), {})()
+        self.w.catalogue = Catalogue({"pier": {"down": ["sea"]}, "sea": {}}, {"pier": "Narrow Pier", "sea": "Shallow Shoreline"})
+        self.w.catalogue.rooms["pier"]["fields"]["terrain"] = ["CITY"]
+        self.w.catalogue.rooms["sea"]["fields"]["terrain"] = ["WATER"]
+        self.w.catalogue.exits_of = lambda rid: self.w.catalogue.rooms[rid]["exits"]
+        self.w.catalogue.entry_targets = lambda entry: list(entry.get("outgoing", ()))
+        self.w.overlay = Overlay({"pier": {"waterfront": {"kind": "pier", "deck": "planks", "water_sides": list(water_sides)}}})
+        self.w.resolve = lambda rid: self.w.overlay.rooms().get(rid, {})
+        self.w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: False)})()
+        self.w.layout = None
+        self.ways = type("Ways", (), {})()
+        self.ways.w, self.ways.laid, self.ways.shell = self.w, self.laid, set()
+
+
+class PierWays(unittest.TestCase):
+    def test_a_decks_way_down_to_its_water_is_a_ground_way_not_a_column(self):
+        pier = Pier()
+        self.assertEqual(deck_ends.deck_of(pier.w, pier.laid, "pier", "sea", "down"), "pier")
+        self.assertTrue(ground_reach.applies(pier.laid, "pier", "sea", False, "pier"))
+
+    def test_the_ladder_hangs_past_the_end_the_pier_runs_out_to_with_its_foot_on_the_water(self):
+        pier = Pier()
+        self.assertEqual(deck_ends.run_out(pier.w, "pier"), 0)
+        ladder = deck_ends.deck_ladder(pier.laid, pier.w, "pier", "sea", 0)
+        half = ground_ends.CELL * 0.5
+        self.assertLess(ladder["head"][0], -half)
+        self.assertAlmostEqual(ladder["head"][1], pier.laid.stand_height("pier"), places=4)
+        self.assertEqual(ladder["foot"][1], 0.5)
+        self.assertTrue(ladder["pier"])
+
+    def test_a_named_or_defaulted_ladder_from_a_deck_is_the_decks_ladder_never_stairs_or_a_well(self):
+        pier = Pier()
+        way = {"kind": "ladder", "origin": "deck", "evidence": "a way between a deck and the water under it", "material": "wood",
+               "door": False, "said": "ladder"}
+        anchor = ground_placed.Ground().placed(pier.ways, "pier", "down", "sea", way, "", "pier", None, [False] * 4)
+        self.assertIn("ground_way", anchor)
+        self.assertNotIn(anchor["way"], ("stairs", "slope", "hole", "trapdoor"))
+        self.assertEqual(anchor["branch"], "deck ladder")
+        self.assertEqual(anchor["support"]["kind"], "deck")
+        self.assertTrue(anchor["beside_deck"])
+        self.assertIn("deck_ladder", anchor["ground_way"])
 
 
 class Plan(unittest.TestCase):

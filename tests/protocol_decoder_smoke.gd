@@ -91,6 +91,7 @@ func decoder_checks() -> void:
 		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "name": "%s"}]' % "n".repeat(LinkLimits.SHORT_TEXT + 1),
 		Protocol.ROOM_CHARS_SET + " " + JSON.stringify(range(LinkLimits.PEOPLE_MOST + 1).map(func(i: int) -> Dictionary: return {"id": i + 1})),
 		Protocol.GROUP_UPDATE + ' {"id": 3, "sanctuary": "yes"}',
+		Protocol.GROUP_ADD + ' {"id": 3, "label": {}}',
 		Protocol.MMAPPER_CHAR_INVENTORY + ' {"items": [{"count": {}}]}',
 		Protocol.MMAPPER_TIME_STATE + ' {"moon": {"waxing": "yes"}}',
 	]
@@ -124,11 +125,15 @@ func decoder_checks() -> void:
 	link.receive(Protocol.MMAPPER_CHAR_CONTAINER + ' {"closed": null, "items": [{"count": null, "name": "a key"}]}')
 	check(heard.back() == Protocol.MMAPPER_CHAR_CONTAINER and link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == bad.size(),
 		"a null is taken out at any depth, the package goes through: %s" % str(heard))
-	# A field MUME clears with null (CLEARED) keeps its null for the reader's merge: a fight's end is "fighting": null.
 	link.receive(Protocol.ROOM_CHARS_UPDATE + ' {"id": 51, "fighting": null, "position": null}')
 	check(updates.size() == 1 and (updates[0] as Dictionary).has("fighting") and (updates[0] as Dictionary)["fighting"] == null
 		and not (updates[0] as Dictionary).has("position"),
 		"a null MUME clears with reaches the reader; a null elsewhere is taken out: %s" % str(updates))
+	link.receive(Protocol.GROUP_ADD + ' {"id": 42, "name": "Gandalf", "label": 1, "type": "ally", "hp": 80, "maxhp": 100}')
+	link.receive(Protocol.ROOM_CHARS_SET + ' [{"id": 52, "name": "a black wolf", "labels": [1, "pet"]}]')
+	check(heard.slice(-2) == [Protocol.GROUP_ADD, Protocol.ROOM_CHARS_SET]
+		and link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == bad.size(),
+		"numeric labels in Group.Add and Room.Chars.Set go through: %s" % str(heard.slice(-2)))
 	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
 	utf8_checks(link.decoder)

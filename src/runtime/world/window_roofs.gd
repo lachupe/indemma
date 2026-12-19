@@ -320,6 +320,11 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
+		if over_body(roof):
+			roof.take_off(true)
+			follow_turf_walls(window, roof, true)
+			roof.set_faded(false)
+			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
 			roof.set_faded(window.transparent_walls and walls_faded(roof))
@@ -384,12 +389,7 @@ func update_shells(eye: Vector3) -> void:
 const LID_OVER: float = 3.4
 ## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.6
-## How far over the character's floor an opened shell's base is cut away (the user, 2026-12-02: "yes, 60% and drop the base"):
-## its ground plate lay over the hall's floor as a faint film.
-const BASE_UNDER: float = 0.05
-## Opens a shell (open: each mesh drawn in its own material's see-through twin, Chamber.translucent_copy() as a faded
-## wall's, cut above `cut_y` by palette_fade's instance uniform) or closes it again (its own materials back, kept as meta
-## "shell_own").
+const BASE_UNDER: float = 0.25
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
@@ -397,6 +397,8 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 			if mesh.has_meta("shell_open"):
 				mesh.material_override = mesh.get_meta("shell_own") as Material
 				mesh.remove_meta("shell_open")
+				mesh.set_instance_shader_parameter(&"cut_y", float(mesh.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)))
+				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 			continue
 		if not mesh.has_meta("shell_open"):
 			var own: Material = mesh.get_active_material(0)
@@ -435,13 +437,18 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	view.set_meta("shells_of", props.get_instance_id() if props != null else 0)
 	return found
 
-## The rooms with a wall faded, their own (WallFade.faded_rooms) and the bake's kit walls (WallFade.kit_faded_rooms): WallFade hands them over
-## before it looks at the lids (update_roofs()).
 var faded_rooms: Dictionary = {}
 var kit_faded_rooms: Dictionary = {}
+var over_rooms: Dictionary[String, bool] = {}
 
-## Whether a wall of a room `roof` covers is faded (a room's own, WallFade, or the bake's kit wall, SideKitDraw): its lid fades with it, never
-## a solid roof over see-through walls (MAPEDIT.789: "this houses roof is flying in the air").
+func over_body(roof: MapRoof) -> bool:
+	if over_rooms.is_empty():
+		return false
+	for id: String in roof.rooms:
+		if over_rooms.has(id):
+			return true
+	return false
+
 func walls_faded(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
 		if faded_rooms.has(id) or kit_faded_rooms.has(id):

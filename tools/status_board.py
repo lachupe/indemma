@@ -1,4 +1,4 @@
-"""The board (FEAT.583): what the state store, origin's branches and the task records on origin/main say together.
+"""The board (FEAT.583): what the state store, origin's branches and the task records on the records branch say together.
 
 `collect` reads; everything else is a function of what it read, so each rule of the lost-items report is tested alone.
 """
@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 import finds  # noqa: E402
+import records  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_reconcile
@@ -100,7 +101,7 @@ def record_row(text: str, names: dict[str, str]) -> dict | None:
     return row
 
 
-def records_at(root, ref: str = "origin/main") -> list[dict]:
+def records_at(root, ref: str = records.REF) -> list[dict]:
     global _PARSED
     listed = []
     for line in status_store.git(root, "ls-tree", "-r", ref, RECORDS).stdout.splitlines():
@@ -142,7 +143,7 @@ def goal_of(text: str, ident: str) -> tuple[str, list[str]]:
     return (first if len(first) <= GOAL_CHARS else first[: GOAL_CHARS - 1] + "…"), mentions
 
 
-def created_at(root, ref: str = "origin/main") -> dict[str, int]:
+def created_at(root, ref: str = records.REF) -> dict[str, int]:
     log = status_store.git(root, "log", ref, "--diff-filter=A", "--format=@%ct", "--name-only", "--", RECORDS, timeout=120).stdout
     found: dict[str, int] = {}
     unix = 0
@@ -177,8 +178,8 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
             notes.append(f"the state store is not in step with origin: {said}")
     return status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
             "records": records_at(root), "branches": branches_at(root), "local_branches": branches_at(root, local=True),
-            "goals": status_store.git(root, "show", f"origin/main:{GOALS}").stdout, "landings": landings_at(root),
-            "bake_track": status_store.git(root, "show", f"origin/main:{BAKE_TRACK}").stdout,
+            "goals": status_store.git(root, "show", f"{records.REF}:{GOALS}").stdout, "landings": landings_at(root),
+            "bake_track": status_store.git(root, "show", f"{records.REF}:{BAKE_TRACK}").stdout,
             "created": created_at(root),
             "events": status_store.read_events(store) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})
@@ -792,6 +793,48 @@ def job_groups(jobs):
     return active, background
 
 
+ACTIVITIES = (("Baking", ("Baking", "World bake requested", "bake")),
+              ("Taking screenshots", ("capture", "screenshot", "shots", "verify_tickets")),
+              ("Building", ("import", "store.sh pull", "build")),
+              ("Testing", ("quick_gate", "Godot checks", "Python checks", "Landing checks", "Gate ", "tests", "run_all")),
+              ("Preparing", ("Preflight", "preflight", "Package preparation", "merging", "merge")),
+              ("Landing", ("Landed", "landed", "push")))
+OUTSIDE = re.compile(r"package (\S+) runs .*waiting OUTSIDE the landing queue")
+INSIDE = re.compile(r"waiting in the landing queue .*behind: .*? (land/\S+)")
+TITLE_SHOWN = 45
+
+
+def activity(job: dict) -> tuple[str, str]:
+    said, phase = job.get("said", ""), job.get("phase", "")
+    if job.get("waiting"):
+        return "Waiting for a slot", ""
+    if match := OUTSIDE.search(said):
+        return "Waiting", f"for package {match[1]} to finish"
+    if match := INSIDE.search(said):
+        return "Waiting", f"in the landing queue behind {match[1]}"
+    text = phase or said or job.get("what", "")
+    verb = next((verb for verb, words in ACTIVITIES if any(word in text for word in words)), "Running")
+    detail = phase.removeprefix("Baking · ") if phase else ""
+    return verb, detail
+
+
+def ticket_facts(ids: list[str], records: dict[str, dict], tracked: dict[str, str]) -> list[dict]:
+    found = []
+    for ident in ids:
+        row = records.get(ident, {})
+        title = ticket_title(row) if row else ""
+        found.append({"id": ident, "priority": row.get("priority", ""), "track": tracked.get(ident, ""),
+                      "title": brief(title, TITLE_SHOWN) if title else "", "status": row.get("status", ""),
+                      "stage": row.get("stage", "")})
+    return found
+
+
+def branch_tickets(board: dict, found: dict, branches: list[str]) -> list[str]:
+    ids = tickets_of(found, branches)
+    ids += [row["id"] for row in board["records"] if row.get("branch") and str(row["branch"]).split("@")[0] in branches]
+    return list(dict.fromkeys(ids))
+
+
 def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dict[str, list[dict]]:
     found, tracked = slices(board["events"]), track_of(board)
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
@@ -799,11 +842,14 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
     names.update({one["id"]: one["name"] for machine in board["machines"] for one in machine.get("sessions", [])
                   if one.get("id") and one.get("name")})
     queued = {e["package"]: e for e in board["events"] if e["kind"] == "queue" and e.get("package")}
+    records = {row["id"]: row for row in board["records"]}
+    tips = {branch["sha"]: branch["name"] for branch in board.get("branches", []) if branch.get("sha")}
 
     def item(kind: str, session: str, tickets: list[str], hours: float, what: str, machine: str) -> dict:
         return {"kind": kind, "session": session, "tickets": tickets, "hours": max(hours, 0.0), "what": what, "machine": machine,
                 "track": next((tracked[t] for t in tickets if t in tracked), "unknown" if not tickets else "none"),
-                "about": next((titles[t] for t in tickets if titles.get(t)), "")}
+                "about": next((titles[t] for t in tickets if titles.get(t)), ""),
+                "ticket_facts": ticket_facts(tickets, records, tracked)}
 
     running, waiting, jobs = [], [], []
     for machine in board["machines"]:
@@ -816,10 +862,19 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
         unique = {name: next(iter(values)) for name, values in by_folder.items() if len(values) == 1}
         for job in job_groups(machine.get("jobs", []))[0]:
             session = who({"session": job.get("session", "")}, names)
-            branch = job.get("branch") or unique.get(job.get("folder"), "")
-            one = item(kind_of(job.get("what", "") + " " + job["name"]), session, tickets_of(found, [branch], job.get("what", "")),
+            sha = job.get("sha", "")
+            landed_branch = next((name for tip, name in tips.items() if sha and tip.startswith(sha)), "")
+            branches = list(dict.fromkeys(filter(None, [landed_branch, job.get("branch") or unique.get(job.get("folder"), ""),
+                                                        *job.get("branches", [])])))
+            ids = list(dict.fromkeys([*job.get("fixes", []), *branch_tickets(board, found, branches),
+                                      *tickets_of(found, [], job.get("what", ""))]))
+            one = item(kind_of(job.get("what", "") + " " + job["name"]), session, ids,
                        job["minutes"] / 60 + late, f"{job['name']}: {job.get('what', '')}", machine["machine"])
             one["session_id"] = job.get("session", "")
+            one["activity"], one["detail"] = activity(job)
+            one.update(job=job["name"], command=job.get("what", ""), branches=branches, sha=sha, said=job.get("said", ""))
+            if job.get("usual_minutes"):
+                one["usual_minutes"], one["usual_kind"] = job["usual_minutes"], job.get("usual_kind", "")
             if "wait_seconds" in job:
                 one["wait_seconds"] = job["wait_seconds"]
                 if not job.get("waiting"):
@@ -834,17 +889,26 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
                                 age_hours(now, status_store.moment(said["at"]).timestamp()) if said else late, f"queued package {line}",
                                 machine["machine"]))
     for branch, ready in landing_requests(board, found):
-        waiting.append(item("landing", who(ready, names).splitlines()[0], tickets_of(found, [branch["name"]], ready.get("about", "")),
+        waiting.append(item("landing", who(ready, names).splitlines()[0],
+                            list(dict.fromkeys([*branch_tickets(board, found, [branch["name"]]), *tickets_of(found, [], ready.get("about", ""))])),
                             age_hours(now, status_store.moment(ready["at"]).timestamp()),
                             f"handed over {branch['name']} @ {branch['sha'][:10]}", ready.get("machine", "")))
+        waiting[-1].update(session_id=ready.get("session", ""), activity="Waiting", detail="for the coordinator to take it",
+                           branches=[branch["name"]], sha=branch["sha"])
     landed = []
     for event in recent_landings(board["events"], shown):
-        branches = [*(event.get("branches") or []), *([event["branch"]] if event.get("branch") else [])]
-        landed.append(item("landing", who(event, names), tickets_of(found, branches),
+        full = str(event.get("sha", "") or event.get("landed", ""))
+        known = next((one for one in board.get("landings", []) if full and one.get("sha", "").startswith(full[:10])), {})
+        branches = list(dict.fromkeys([*known.get("branches", []), *(event.get("branches") or []),
+                                       *([event["branch"]] if event.get("branch") else [])]))
+        ids = list(dict.fromkeys([*known.get("tickets", []), *branch_tickets(board, found, branches)]))
+        landed.append(item("landing", who(event, names), ids,
                            age_hours(now, status_store.moment(event["at"]).timestamp()),
                            f"package {event['package']}" if event.get("package") else f"{event.get('branch', '')} {str(event.get('landed', ''))[:10]}",
                            event.get("machine", "")))
-        landed[-1]["session_id"] = event.get("session", "")
+        landed[-1].update(session_id=event.get("session", ""), activity="Landed", branches=branches, sha=full,
+                          detail=f"package {event['package']}" if event.get("package") else "",
+                          changes=known.get("changes", []))
     return {"waiting": sorted(waiting, key=lambda i: -i["hours"]), "in progress": sorted(running, key=lambda i: -i["hours"]),
             "landed": landed, "job queue": sorted(jobs, key=lambda i: -i["hours"])}
 

@@ -10,55 +10,7 @@ extends RefCounted
 ## constants and helpers that only they use. Each function takes the room it builds in as `view` and reads what
 ## MapRoomView holds while its sides are built; MapRoomView keeps the state (`doors`, `door_entries`, `doors_away`).
 
-## A building's room of a miniature (MapLayout.realise()) whose way out on a side leads, with no door, into rooms
-## of the frame round the miniature -- the farmhouse's hall (929) into the fields at its north and west -- is closed
-## on that stretch as a side with no way out, the way through it an opening in the wall (`boundary` is changed in
-## place: its kind becomes MapPresentation.closed_kind()). By the map alone such a side is open floor, as between
-## two rooms of one place; before R3 the room across was of another frame and the side was the miniature's edge
-## (MapPresentation.edge_of_space()), a clean wall with the way in its middle, and that is what it is again.
-## "Every side of a building's room that has no way out is closed" (docs/current/testing-and-tools.md, "Visual checks", I1). A side a hand set
-## keeps what it was given; a room under the sky (a village's street into the fields) stays open.
-static func close_to_frame(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, side: int, neighbours: Array, boundary: Dictionary) -> void:
-	var layout: MapLayout = catalogue.layout
-	if str(boundary["kind"]) != "none" or neighbours.is_empty() or not layout.realised(view.id) or not view.indoor:
-		return
-	var own: StringName = layout.space_of(view.id)
-	for other: Variant in neighbours:
-		if layout.space_of(str(other)) == own:
-			return
-	if BakedRooms.on_side(catalogue, view.id, "stated", side):
-		return
-	boundary["kind"] = BakedRooms.word(catalogue, view.id, "closed")
 
-## A stretch of a side with nobody across it that faces the part of a miniature's footprint no room of it covers
-## (`cell`, the cell across, is one a miniature's footprint takes: SpaceRead.footprints()) is open: the land runs on
-## over that part (WorldTerrain) and a hedge or a bank stood along nothing there, the edge of a map that goes on
-## ("the anchor's side facing it is open, not a hedge along nothing", docs/current/testing-and-tools.md, "Visual checks", I1). A side with a way
-## out or a door keeps it, and so does a building's room; a side a hand set keeps what it was given (`boundary` is
-## changed in place).
-##
-## So does a town's room (MapPresentation.built_room(): a CITY street under the sky too): a side of a town with no way
-## out is never open, and opening it here left the street standing open onto bare paving or land wherever a house's
-## miniature stood beside it with no room of it across (TODO FIX.57: 25 such sides in 11 towns on adra.xml, every
-## open no-exit side of a town that the built window left).
-static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, side: int, cell: Vector3i, boundary: Dictionary) -> void:
-	if view.indoor or str(boundary["kind"]) == "none" or bool(boundary["opening"]) or bool(boundary["door"]):
-		return
-	if BakedRooms.built(catalogue, view.id):
-		return
-	var layout: MapLayout = catalogue.layout
-	var claim: Variant = SpaceRead.footprints(layout, layout.frame_of(view.id)).get(cell)
-	# Not a room of the miniature itself, whose own sides close it (close_to_frame()).
-	if claim == null or not layout.miniature_space(StringName(str(claim))) or layout.space_of(view.id) == StringName(str(claim)):
-		return
-	if BakedRooms.on_side(catalogue, view.id, "stated", side):
-		return
-	# With Discovery mode on, a miniature not drawn yet has no walls of its own there to close the side: it keeps its
-	# own closed side, a city street's wall, not a gap onto the land past the rooms (FIX.38, Guild Street in Fornost
-	# against the footprint of a house not found yet).
-	if not DiscoveryPolicy.of(catalogue).building_drawn(catalogue, layout.frame_of(view.id), cell):
-		return
-	boundary["kind"] = "none"
 
 ## The edge's door on a side of the room being built (BakedEdges.door_on(), through the build's RoomBuild): what the room's own build
 ## (RoomSides) decides by, a side's family and whether its leaf is a piece of the wall. {} where the view has no build. Not a drawer's

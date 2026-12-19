@@ -25,7 +25,9 @@ const LINGER: float = 4.0
 const LINGER_FAILED: float = 10.0
 ## The space between the line and the screen's edges, and between it and the action block in play.
 const MARGIN: float = 12.0
-const DETAILS_Z: int = 2
+const DETAILS_WIDTH: float = 520.0
+var _active_row_box: StyleBoxFlat
+var _idle_row_box: StyleBoxEmpty
 ## The line's height (guide 8.7).
 const LINE: float = 28.0
 ## The most the line is wide in play, over the action block (Q6).
@@ -60,6 +62,9 @@ var line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## The seconds since the start.
 var clock := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var details_button := Button.new()
+var let_in_button := Button.new()
+var let_in_offered: Callable
+var let_in: Callable
 ## The Details window (L3): the steps, and why the running one takes a while.
 var details := PanelContainer.new()
 ## The Details window's size while open: the largest its contents have asked for since it opened (place()).
@@ -107,27 +112,40 @@ func _init() -> void:
 	HudStyle.bare_button(details_button, "Details", HudStyle.SMALL_SIZE)
 	details_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	details_button.pressed.connect(toggle_details)
+	HudStyle.bare_button(let_in_button, "Let me in", HudStyle.SMALL_SIZE)
+	let_in_button.name = "LetMeIn"
+	let_in_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	let_in_button.tooltip_text = "Play now. Shaders keep compiling in the background, so the first sights may stutter."
+	let_in_button.visible = false
+	let_in_button.pressed.connect(press_let_in)
 	for part: Control in [title, line, clock]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(part as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	for part: Control in [title, bar, line, clock, details_button]:
+	for part: Control in [title, bar, line, clock, let_in_button, details_button]:
 		row.add_child(part)
 	build_details()
 
-## The Details window (L3): a Compact window of its own, head "Start-up" with its ×, the reason the running step takes a
-## while, then the steps under their two headings, each with its state.
 func build_details() -> void:
 	details.name = "StartupDetails"
 	details.visible = false
 	details.top_level = true
-	details.z_index = DETAILS_Z
+	details.z_index = 2
 	HudStyle.window_ground(details, HudStyle.WINDOW_MARGIN)
 	WindowPlace.fit(details, &"compact")
+	details.custom_minimum_size.x = DETAILS_WIDTH
+	_active_row_box = HudStyle.soft_panel(&"surface_soft", HudStyle.ROUND, 6.0, 2.0)
+	_active_row_box.border_width_left = 2
+	_active_row_box.border_color = HudStyle.ink(null, &"accent")
+	_idle_row_box = StyleBoxEmpty.new()
+	_idle_row_box.content_margin_left = 8.0
+	_idle_row_box.content_margin_right = 6.0
+	_idle_row_box.content_margin_top = 2.0
+	_idle_row_box.content_margin_bottom = 2.0
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	details.add_child(column)
 	column.add_child(HudStyle.window_head(HudStyle.text("Start-up"), toggle_details))
-	var wrap: float = WindowPlace.class_width(&"compact", Vector2.ZERO) - 2.0 * HudStyle.WINDOW_MARGIN
+	var wrap: float = DETAILS_WIDTH - 2.0 * HudStyle.WINDOW_MARGIN - 14.0
 	why.name = "Why"
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.custom_minimum_size.x = wrap
@@ -135,7 +153,7 @@ func build_details() -> void:
 	column.add_child(why)
 	var steps := VBoxContainer.new()
 	steps.name = "Steps"
-	steps.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
+	steps.add_theme_constant_override("separation", 2)
 	column.add_child(steps)
 	for part: String in [StartupMonitor.LOADING, StartupMonitor.SETTLING]:
 		var heading := HudStyle.text(StartupMonitor.HEADINGS[part].to_upper(), HudStyle.TINY_SIZE, &"text_dim")
@@ -148,27 +166,36 @@ func build_details() -> void:
 	add_child(details)
 	HudStyle.window_type(details)
 
-## One step's row in the details: its name, and its state on the right; under them, dim, what it is and why it can be
-## slow, shown while it runs and where it was skipped or failed.
 func add_row(steps: VBoxContainer, stage: Dictionary, wrap: float) -> void:
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", _idle_row_box)
 	var step_row := VBoxContainer.new()
 	step_row.add_theme_constant_override("separation", 0)
 	var name_line := HBoxContainer.new()
 	name_line.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 	var step := HudStyle.text(str(stage["name"]), HudStyle.SMALL_SIZE, &"text")
-	step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var state := HudStyle.text("waiting", HudStyle.SMALL_SIZE, &"text_dim")
+	step.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var short := HudStyle.text(str(stage.get("short", "")), HudStyle.TINY_SIZE, &"text_dim")
+	short.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	short.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	short.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	short.clip_text = true
+	short.tooltip_text = str(stage.get("short", ""))
+	var state := HudStyle.text("...", HudStyle.SMALL_SIZE, &"text_dim")
 	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	state.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var explain := HudStyle.text(str(stage["explain"]), HudStyle.TINY_SIZE, &"text_dim")
 	explain.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	explain.custom_minimum_size.x = wrap
 	explain.visible = false
 	name_line.add_child(step)
+	name_line.add_child(short)
 	name_line.add_child(state)
 	step_row.add_child(name_line)
 	step_row.add_child(explain)
-	steps.add_child(step_row)
-	rows[str(stage["id"])] = {"row": step_row, "name": step, "state": state, "explain": explain}
+	frame.add_child(step_row)
+	steps.add_child(frame)
+	rows[str(stage["id"])] = {"frame": frame, "row": step_row, "name": step, "short": short, "state": state, "explain": explain}
 
 ## Reads its steps from `source`, from now on.
 func bind(source: StartupMonitor) -> void:
@@ -217,6 +244,11 @@ func process_frame_work(delta: float) -> void:
 		return
 	if visible and ticked:
 		refresh()
+
+func press_let_in() -> void:
+	if let_in.is_valid():
+		let_in.call()
+	refresh()
 
 ## Opens or closes the Details window.
 func toggle_details() -> void:
@@ -280,10 +312,14 @@ func refresh() -> void:
 		if parts.is_empty():
 			continue
 		var state: String = str(step["state"])
+		var running: bool = state == "running"
+		var frame: PanelContainer = parts["frame"]
+		frame.add_theme_stylebox_override("panel", _active_row_box if running else _idle_row_box)
 		var status: Label = parts["state"]
-		status.text = StartupMonitor.describe(step)
-		HudStyle.tint(status, &"title" if state == "running" else &"danger" if state == "failed" else &"text_dim")
-		HudStyle.tint(parts["name"] as Label, &"text_dim" if state in ["done", "skipped"] else &"text")
+		status.text = "..." if state == "waiting" else StartupMonitor.describe(step)
+		HudStyle.tint(status, &"title" if running else &"danger" if state == "failed" else &"text_dim")
+		HudStyle.tint(parts["name"] as Label, &"title" if running else &"text_dim" if state in ["done", "skipped"] else &"text")
+		HudStyle.tint(parts["short"] as Label, &"text" if running else &"text_dim")
 		var explain: Label = parts["explain"]
 		explain.text = StartupMonitor.explanation(step)
 		explain.visible = state in ["running", "skipped", "failed"]

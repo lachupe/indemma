@@ -14,7 +14,7 @@ import math
 from bake.room_rules.room_facts import presentation, reads
 from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
-from bake.ways import (inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
+from bake.ways import (deck_ends, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
                        spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, way_records, well_ways)
 
 SIDES = presentation.SIDES
@@ -179,14 +179,14 @@ class Ways:
             way = self.aloft_climb(rid, direction, far, self.way_of(rid, direction))
             kind = str(way["kind"])
             anchor = dict(ws.exit_place(direction))
-            over = columns.stacked(laid, rid, far, direction)
+            deck = deck_ends.deck_of(w, laid, rid, far, direction)
+            over = not deck and columns.stacked(laid, rid, far, direction)
             modelled = self.modelled(rid, direction)
             laid_model = self.laid_model(rid, far, direction)
-            deck = columns.deck_pair(laid, rid, far)
             point = bare_point(hand, direction)
             handed = "exit:" + direction in hand
             if (not handed or self.hand_toward(hand, direction, rid, far) or (deck and point is not None)) \
-                    and (not modelled or laid_model) and not over and ground_reach.applies(laid, rid, far, bool(laid_model)):
+                    and (not modelled or laid_model) and not over and ground_reach.applies(laid, rid, far, bool(laid_model), deck):
                 placed = self.ground.placed(self, rid, direction, far, way, laid_model, deck, point, doorways)
                 if placed:
                     result[direction] = placed

@@ -77,6 +77,7 @@ func setup() -> void:
 	screen.visibility_changed.connect(session_controller.update_account_hold)
 	# One statement of the link on the screen (FIX.471): the top line is hidden while a start window stands.
 	screen.visibility_changed.connect(hide_link_line)
+	screen.visibility_changed.connect(uncover)
 	# Play offline's list of the stored profiles (step 4).
 	offline_screen = OfflineScreen.new()
 	ports.ui.hud.add_popup(offline_screen)
@@ -86,6 +87,7 @@ func setup() -> void:
 	offline_screen.back_pressed.connect(back_from_offline)
 	offline_screen.visibility_changed.connect(session_controller.update_account_hold)
 	offline_screen.visibility_changed.connect(hide_link_line)
+	offline_screen.visibility_changed.connect(uncover)
 	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
 	if account != null:
 		account.offline_requested.connect(offline_from_account)
@@ -100,6 +102,20 @@ func setup() -> void:
 	log_off = LogOffController.new(ports)
 	log_off.setup()
 	register_proxy(ports.ui.hud.menu.registry)
+
+func follow_loading() -> void:
+	var monitor: StartupMonitor = loading_panel.monitor if loading_panel != null else null
+	if monitor != null and not monitor.changed.is_connected(follow_loading):
+		monitor.changed.connect(follow_loading)
+	var was: bool = screen.loading
+	screen.set_loading(monitor != null and monitor.is_active())
+	if was and not screen.loading:
+		uncover()
+
+func uncover() -> void:
+	var shown: bool = screen.visible or (offline_screen != null and offline_screen.visible)
+	if shown and loading_panel != null and loading_panel.details.visible:
+		loading_panel.toggle_details()
 
 
 func register_proxy(registry: MenuRegistry) -> void:
@@ -132,6 +148,7 @@ func blocking() -> bool:
 
 func open_start(why: String = "") -> void:
 	setup()
+	follow_loading()
 	set_in_game(false)
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)

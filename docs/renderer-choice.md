@@ -198,7 +198,9 @@ the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neithe
 - **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
   of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
   `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
-  adapter names: a few per vendor, plain text, no patterns.
+  adapter names: a few per vendor, plain text, no patterns. A row may also name `warm_up` (`auto`, `on` or `off`),
+  written after the preset: the Minimum preset leaves the warm-up to the machine (PERF.132), so the rows for a card
+  that fails in the warm-up and for drawing by the processor say `"warm_up": "off"` themselves.
 - **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
   Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
   card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
@@ -233,7 +235,7 @@ to one record before it runs and taken out when it is through: `user://start_rec
 | --- | --- | --- |
 | `renderer` (the renderer coming up) | the process before: the launcher at Play (`launch()`), or the game before it restarts for its renderer | the game's start reads it as its own (the restart's mark, or the launcher's id in `INDEMMA_START_ID`) |
 | `world_frame` (the load up to the first world frame) | the first map load's beginning (`check_at_start()` only marks the record as this start's, `watch()`: a game left before it loads a map is no death) | the start-up monitor finished loading |
-| `warm_pass` (the shader warm-up's pass) | `ShaderWarmup.begin()`, with whether the heavy kinds are in the hold and the device | 120 frames after its view is shown (`warm_through()`, which also proves the device for the heavy kinds) |
+| `warm_pass` (the shader warm-up's pass) | `ShaderWarmup.begin()`, with the device | 120 frames after its view is shown (`leave(WARM_PASS)`) |
 | `land_variants` (the land's shader variants compiling) | `LandBake.setup()` | the variants compiled |
 | `land_draw` (the land bake's first fill) | the first tile's first pass | the first fill is all baked, or the bake stopped at its ceiling |
 | `first_minute` | loading finished | the start is stable: 30 s on with the land bake idle, at the latest 180 s on (`stable()`); then the start is clean and its adapter goes on the record's clean list |
@@ -249,9 +251,9 @@ starts never die in the same stage on the same settings:
 | Stage that stopped | Rungs, in order |
 | --- | --- |
 | `renderer` | back to the renderer a restart came from; else Mobile (from Forward+); Compatibility |
-| `warm_pass` | the warm-up without its heavy kinds in the hold (the device is no longer proven); the warm-up off; Minimum; Mobile; Compatibility |
+| `warm_pass` | the warm-up off; Minimum; Mobile; Compatibility (ADR 0419: no rung without the heavy kinds) |
 | `land_variants`, `land_draw` | Land detail off; Minimum; Mobile; Compatibility |
-| `world_frame`, `first_minute` | Minimum on the same renderer; Mobile (from Forward+); Compatibility (FEAT.556's order) |
+| `world_frame`, `first_minute` | Minimum on the same renderer, with the warm-up off unless a flag forced it; Mobile (from Forward+); Compatibility (FEAT.556's order) |
 
 - One rung per death, never back up by itself. A start on Compatibility with nothing left says so and changes nothing.
 - Rows are written only after a death, and only the rung's own (the warm-up row, Land detail, the Minimum preset, the

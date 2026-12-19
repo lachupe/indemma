@@ -90,7 +90,11 @@ func want_piece(piece: String) -> void:
 	want(NatureKit.path_of(piece))
 
 func want(path: String, of_room: bool = false) -> void:
-	if path.is_empty() or KitLoad.requested(path):
+	if path.is_empty():
+		return
+	if KitLoad.requested(path):
+		if of_room:
+			KitLoad.hurry(path)
 		return
 	if _queued.has(path):
 		if of_room and not _queued[path]:
@@ -124,7 +128,7 @@ func _predicted(until: int) -> String:
 	return ""
 
 func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[String] = []) -> void:
-	if not enabled:
+	if not enabled or KitLoad.reader.closed():
 		return
 	var poll_at: int = Time.get_ticks_usec()
 	if _route != route:

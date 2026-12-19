@@ -1,20 +1,27 @@
+import argparse
 import concurrent.futures
 import contextlib
 import datetime
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import agent_types
 import status_capacity
+from status_service import IDENTITY_KEYS
 
 LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
 MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-4-neon-medium"}
+TIERS = {"standard": MODELS}
 ROLES = ("workers", "coordinator")
 INTERVAL = 600
 
@@ -225,20 +232,85 @@ def choose(data, role, capacity, now, active=(), topic=None):
     return max(options)[2] if options else None
 
 
-def model(name, provider):
+def model(name, provider, tier="standard"):
     if name == "antigravity" and provider.get("group") == "3p":
         return "claude-sonnet-5-5-medium"
-    return MODELS[name]
+    return TIERS[tier][name]
 
 
-def alternate_command(provider, selected_model, coordinator=False):
+def worker_environment(provider, session, name, env):
+    env = {key: value for key, value in env.items() if key not in IDENTITY_KEYS and key != "INDEMMA_COORDINATOR_RUN"}
+    env = environment(provider, env)
+    env.update(INDEMMA_SESSION_ID=session, INDEMMA_SESSION_NAME=name, INDEMMA_HARNESS=provider, INDEMMA_WAKE="adapter")
+    return env
+
+
+def prompted(provider, argv, prompt):
     if provider == "antigravity":
-        return ["agy", "--print", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
-                "--output-format", "text" if coordinator else "stream-json", "--print-timeout", "18m" if coordinator else "29m"]
+        return [*argv, f"--print={prompt}"], None
+    return argv, prompt
+
+
+def alternate_command(provider, selected_model, prompt, coordinator=False):
+    if provider == "antigravity":
+        return prompted(provider, ["agy", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
+                                   "--output-format", "text" if coordinator else "stream-json",
+                                   "--print-timeout", "18m" if coordinator else "29m"], prompt)
     if provider not in ("claude", "prclaude"):
         raise ValueError("Unsupported profile")
     base = ["claude", "-p", "--model", selected_model]
     if coordinator:
-        return base + ["--permission-mode", "auto", "--output-format", "text"]
+        return base + ["--permission-mode", "auto", "--output-format", "text"], prompt
     return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
-                   "--tools", "Bash,Read,Glob,Grep,Edit,Write"]
+                   "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
+
+
+def typed_command(provider, kind, selected_model, prompt):
+    agent = agent_types.named(kind)
+    if provider == "codex":
+        return ["codex", "exec", "--sandbox", agent_types.sandbox(agent), "-c", 'approval_policy="never"',
+                "-c", f"developer_instructions={agent_types.quoted(agent.card)}",
+                "-c", f"model_auto_compact_token_limit={agent.compact}",
+                "-c", f"web_search={agent_types.quoted('live' if 'web' in agent.tools else 'disabled')}",
+                "--model", selected_model, "--json", "-"], prompt
+    if provider == "antigravity":
+        return prompted(provider, ["agy", "--agent", agent.name, "--model", selected_model, "--mode", agent_types.agy_mode(agent),
+                                   "--output-format", "stream-json", "--print-timeout", "29m"], prompt)
+    if provider not in ("claude", "prclaude"):
+        raise ValueError("Unsupported profile")
+    return ["claude", "-p", "--agent", agent.name, "--model", selected_model, "--permission-mode", "auto",
+            "--output-format", "stream-json", "--verbose", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
+
+
+def start(provider, kind, ident, files=(), task="", dry_run=False):
+    import context_pack
+    if kind not in context_pack.types():
+        print(f"status_providers: unknown type {kind!r}; types: {', '.join(context_pack.types())}", file=sys.stderr)
+        return 2
+    prompt = context_pack.pack(kind, ident, list(files) or context_pack.named_files(ident), task)
+    argv, stdin = typed_command(provider, kind, model(provider, {}, agent_types.named(kind).tier), prompt)
+    if dry_run:
+        print(shlex.join(argv))
+        sys.stdout.write(stdin or "")
+        return 0
+    env = worker_environment(provider, f"worker-{kind}-{ident}-{uuid.uuid4().hex[:8]}", f"{LABELS[provider]} {kind} {ident}", os.environ)
+    return subprocess.run(argv, input=stdin, text=True, env=env).returncode
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Start a typed worker (ADR 0412, FEAT.656) on any provider: "
+                                                 "the context pack as its prompt, the type's limits in that provider's form.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    begin = sub.add_parser("start")
+    begin.add_argument("provider", choices=list(LABELS))
+    begin.add_argument("kind")
+    begin.add_argument("ident")
+    begin.add_argument("--files", default="")
+    begin.add_argument("--task", default="")
+    begin.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    return start(args.provider, args.kind, args.ident, [f for f in args.files.split(",") if f], args.task, args.dry_run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

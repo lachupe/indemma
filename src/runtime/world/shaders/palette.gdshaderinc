@@ -17,12 +17,8 @@ uniform bool use_texture = true;
 uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 // 0 leaves nothing but brightness, 1 keeps the pack's own colour untouched.
 uniform float saturation : hint_range(0.0, 1.0) = 0.45;
-// Shifts the whole thing lighter or darker after tinting.
 uniform float lift : hint_range(-0.4, 0.4) = 0.0;
-// The piece's own normal map, where its model brings one (most finished Meshy models do): the relief of its stone,
-// timber and carving, which a shape cut down to a few thousand triangles cannot carry. Without it a sculpted wall
-// is drawn as smooth lumps (the user, 2026-10-23, of the Dwarven Guard Tower). Palette.shade passes the source
-// material's map and strength; a piece without one keeps its surface's own normals.
+instance uniform float cut_y = 1.0e6;
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
 uniform bool use_normal_map = false;
 uniform float normal_depth = 1.0;
@@ -101,15 +97,12 @@ void crown_vertex(vec3 at, inout vec3 normal) {
 #endif
 
 #ifdef PALETTE_SURFACES
-// The cave shell's surfaces (FEAT.453): each point's weight of every layer of the shader's texture arrays (CUSTOM0: the layer that weighs
-// most, the next, how much of the first shows; CaveShellFile.layer_bytes()), as twelve weights that blend smoothly across a triangle whose
-// points name different layers; and its overlays (CUSTOM0.a wet, CUSTOM1 moss, organic, mineral, dirt).
 varying vec4 surface_weights_0;
 varying vec4 surface_weights_1;
 varying vec4 surface_weights_2;
+varying vec4 surface_weights_3;
 varying vec4 surface_overlays;
-varying float surface_dirt;
-// One of the three weight vectors: layer `a` weighs `share`, layer `b` the rest.
+varying vec2 surface_dirt_crystal;
 vec4 surface_weight(int part, int a, int b, float share) {
 	vec4 w = vec4(0.0);
 	if (a / 4 == part) {
@@ -131,13 +124,14 @@ void vertex() {
 #endif
 	instance_tint = COLOR;
 #ifdef PALETTE_SURFACES
-	int surface_a = clamp(int(round(CUSTOM0.r * 255.0)), 0, 11);
-	int surface_b = clamp(int(round(CUSTOM0.g * 255.0)), 0, 11);
+	int surface_a = clamp(int(round(CUSTOM0.r * 255.0)), 0, 15);
+	int surface_b = clamp(int(round(CUSTOM0.g * 255.0)), 0, 15);
 	surface_weights_0 = surface_weight(0, surface_a, surface_b, CUSTOM0.b);
 	surface_weights_1 = surface_weight(1, surface_a, surface_b, CUSTOM0.b);
 	surface_weights_2 = surface_weight(2, surface_a, surface_b, CUSTOM0.b);
+	surface_weights_3 = surface_weight(3, surface_a, surface_b, CUSTOM0.b);
 	surface_overlays = vec4(CUSTOM0.a, CUSTOM1.rgb);
-	surface_dirt = CUSTOM1.a;
+	surface_dirt_crystal = vec2(CUSTOM1.a, CUSTOM2.r);
 #endif
 	dial_class = INSTANCE_CUSTOM.g;
 	vec3 anchor = MODEL_MATRIX[3].xyz;

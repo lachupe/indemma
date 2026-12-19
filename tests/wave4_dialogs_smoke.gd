@@ -89,9 +89,36 @@ func check_dialogs_and_layouts() -> void:
 		check(not unread_banner.visible and global_reader.visible and global_reader.active_section == "news"
 			and global_reader.pane.doc_title.size.y >= 14.0,
 			"clicking Open button on unread banner opens GlobalReader on News with visible article title")
-		check(not global_reader.get_global_rect().intersects(hud.frame.get_global_rect())
-			and not global_reader.get_global_rect().intersects(hud.console.get_global_rect()),
+		check(not sent.is_empty() and sent[-1] == "news",
+			"opening GlobalReader on News with unread posts automatically requests unread news: %s" % [sent])
+		var reader_rect: Rect2 = global_reader.get_global_rect()
+		var expected_margin: float = GlobalReaderWindow.VERTICAL_MARGIN
+		check(absf(reader_rect.position.y - expected_margin) <= 1.0
+			and absf(reader_rect.end.y - (hud.screen.y - expected_margin)) <= 1.0,
+			"GlobalReader spans full vertical height minus margins at %s (hud %s): %s" % [screen, hud.screen, reader_rect])
+		check(not reader_rect.intersects(hud.frame.get_global_rect())
+			and not reader_rect.intersects(hud.console.get_global_rect()),
 			"GlobalReader avoids avatar and console at %s" % screen)
+		root.size = Vector2i(1280, 960)
+		await settle(2)
+		var resized_rect: Rect2 = global_reader.get_global_rect()
+		check(absf(hud.screen.y - 960.0) <= 1.0
+			and absf(resized_rect.position.y - expected_margin) <= 1.0
+			and absf(resized_rect.end.y - (hud.screen.y - expected_margin)) <= 1.0,
+			"GlobalReader tracks viewport resize with top/bottom margins (hud %s): %s" % [hud.screen, resized_rect])
+		root.size = screen
+		await settle(2)
+		text_reader.feed_terminal("News of Arda\n21002* : Unread post (Estel)\no HP:Fine>", true)
+		await settle(1)
+		global_reader.select_section("faq")
+		check(sent[-1] == "faq tail 20",
+			"switching to empty board with 0 unread automatically requests recent posts: %s" % sent[-1])
+		text_reader.feed_terminal("FAQ\n10+ : How to play (Varda)\no HP:Fine>", true)
+		await settle(1)
+		var count_before_return: int = sent.size()
+		global_reader.select_section("news")
+		check(sent.size() == count_before_return,
+			"returning to a board that already has posts does not send a duplicate request")
 
 		global_reader.mode_recent_button.pressed.emit()
 		check(sent[-1] == "news tail 20", "Recent button requests news tail 20: %s" % sent[-1])
@@ -165,9 +192,15 @@ func check_dialogs_and_layouts() -> void:
 			"Find scrolls to the last wrapped line even when both hits share a paragraph")
 		global_reader.pane.step_find_match(-1)
 		check(bar.value == 0, "Previous match returns to the start of the paragraph")
+		text_reader.feed_terminal("Post 21002 body.\no HP:Fine>", true)
+		await settle(1)
 		global_reader.open_section("help")
 		check(global_reader.pane.current_doc.is_empty() and global_reader.selected_post == -1,
 			"opening Help through a shortcut drops the News post and navigation")
+		check(sent[-1] == "help",
+			"switching to empty Help automatically loads default help entry: %s" % sent[-1])
+		text_reader.feed_terminal("Welcome to MUME Help.\no HP:Fine>", true)
+		await settle(1)
 		global_reader.select_section("help")
 		await settle(1)
 		global_reader.help_subjects_button.pressed.emit()
@@ -423,6 +456,9 @@ func check_window_link() -> void:
 	var state := app.readers.text_reader
 	link.sent.clear()
 	dialogs.open_news_section("help")
+	check(link.sent == ["help"] and state.awaiting_reply(), "opening empty Help automatically requests default help entry")
+	link.terminal_output.emit("Default help.\no HP:Fine>", "mud", true)
+	link.sent.clear()
 	reader.help_input.text = "light"
 	reader.help_go.pressed.emit()
 	check(link.sent == ["help light"] and state.awaiting_reply(), "Help reaches the link and arms capture")
@@ -431,7 +467,7 @@ func check_window_link() -> void:
 	reader.close()
 	link.terminal_output.emit("rd\nSecond line\no HP:Fine>", "mud", true)
 	var docs := state.docs_for("global", "help")
-	check(not reader.visible and docs.size() == 1 and docs[0]["body"] == "First word\nSecond line",
+	check(not reader.visible and docs.size() == 2 and docs[0]["body"] == "First word\nSecond line",
 		"split lines survive local notices and a late answer is saved without reopening Help")
 
 	dialogs.open_news_section("help")
@@ -520,11 +556,12 @@ func check_window_link() -> void:
 	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
 	app.remote_echo = true
 	dialogs.open_news_section("help")
+	link.terminal_output.emit("Default help.\no HP:Fine>", "mud", true)
 	reader.help_input.text = "sun"
 	reader.help_go.pressed.emit()
 	link.terminal_output.emit("New session.\no HP:Fine>", "mud", true)
 	docs = state.docs_for("global", "help")
-	check(link.sent.count("help sun") == 1 and docs.size() == 1 and docs[0]["body"] == "New session.",
+	check(link.sent.count("help sun") == 1 and docs.size() == 2 and docs[0]["body"] == "New session.",
 		"reconnect sends once, with no text carried over")
 	app.queue_free()
 	await settle(3)
