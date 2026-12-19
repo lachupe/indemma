@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Floors and land display full-detail textures (5615, 5702) without staying washed-out or flat"}
+topic_plan: "self"
+fast_check: "Focused floor/land texture material smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1242 — Floor and land textures never show: a room's floor stays a washed-out blur as if loading and the land is flat colour (5615 On a Landing, 5702 Forested Slope)
