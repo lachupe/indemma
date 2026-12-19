@@ -24,6 +24,8 @@ Fact and owner: to look up (`tools/facts.py who way.leaf`) when work starts.
 - 103155: its door stands in the doorway.
 - A census over the release world: every way with a door draws a leaf (count 0 without).
 
+Capture rooms: 103155
+
 ## Validation
 
 The census; picture of 103155 after the bake.
