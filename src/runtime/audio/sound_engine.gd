@@ -88,6 +88,8 @@ func settled(key: StringName) -> void:
 		music.track.fade.want(music.wanted(music.room))
 	elif key == SoundSettings.OWN_BUS and sounds != null:
 		sounds.take_own(sounds.own, own_bus())
+		if commands != null:
+			commands.rebus()
 	apply()
 
 static func quiet_asked() -> bool:
@@ -393,6 +395,22 @@ static func ear(body: Contexts.BodyContext, peeking: bool = false) -> Transform3
 		at = figure.global_position + Vector3.UP * HEAD
 	var yaw: float = body.rig.yaw if body.rig != null else 0.0
 	return Transform3D(Basis(Vector3.UP, yaw), at)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		drain_reads()
+
+func drain_reads() -> void:
+	if reads.is_empty():
+		return
+	var pending: Array[FileRead] = reads
+	reads = []
+	for read: FileRead in pending:
+		read.ticket.cancel()
+		if read.task >= 0:
+			Workers.wait(read.task)
+			Workers.forget(read.task)
+			read.task = -1
 
 func forget() -> void:
 	touches.forget()

@@ -31,7 +31,18 @@ func path_of(key: String) -> String:
 func wanted(here: String) -> String:
 	if engine.settings.choice(SoundSettings.MUSIC_SOURCE) == SoundSettings.MUSIC_NONE:
 		return ""
-	return track_of(map, here)
+	var key: String = track_of(map, here)
+	if key.is_empty():
+		return ""
+	var path: String = path_of(key)
+	var held: String = track.holding_path(path)
+	if not held.is_empty():
+		return held
+	if engine.settings.choice(SoundSettings.MUSIC_SOURCE) == SoundSettings.MUSIC_MINE:
+		var fallback: String = engine.catalogue().own.default_path()
+		if not fallback.is_empty() and path == fallback:
+			return PlayerSounds.DEFAULT
+	return key
 
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"audio.music")
