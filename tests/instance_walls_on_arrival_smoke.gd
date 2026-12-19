@@ -23,7 +23,7 @@ func run() -> void:
 	draw.follow_fill(Vector2.ZERO, 0)
 	var by_frame: Dictionary[int, Array] = {}
 	for tile: Vector4i in draw.fill().waiting_tiles():
-		if str(pieces.frames[tile.x]).begins_with("space:"):
+		if tile.x != 0:
 			if not by_frame.has(tile.x):
 				by_frame[tile.x] = []
 			by_frame[tile.x].append(tile)
