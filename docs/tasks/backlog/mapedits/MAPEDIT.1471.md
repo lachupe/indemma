@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e3226f29ee0ab6f57ba619a2231fa277"
 requested_at: "2026-12-17T21:12:47Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "from 13228 looking south two huts stand west of the entrance; the temple keeps one roof; one_building_smoke passes"}
+topic_plan: "self"
+fast_check: "one_building_smoke"
+deep_check: "one_building_map_smoke at landing; pictures after the package bake"
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac
@@ -114,7 +117,9 @@ _Read at intake on 2026-12-17 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 13228 looking south, the Dog Cage 13227 and the Dunlending Hut 13229 west of the entrance stand as two huts, not one large one; every hut room of the village is its own building.
+- The east priest's temple (Last Bridge Fortress, 5704 with Dark Hallway) still stands under one roof (its hand one_roof line).
+- The ground under the huts is FIX.1289's acceptance, not this ticket's.
 
 ## Processing and acceptance
 
