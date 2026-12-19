@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "de023230bdde834165d6e9763aeff632"
 requested_at: "2026-12-16T22:13:44Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Room 120512 has no unwanted horse prop and no repeated identical cone clutter"}
+topic_plan: "self"
+fast_check: "unit/smoke tests for prop/clutter selection rule"
+deep_check: "visual capture of room 120512 after bake"
 ---
 
 # MAPEDIT.1458 — Please, get rid of this horse. And check where the cones come from. Why so many, why exactly the sam
