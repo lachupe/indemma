@@ -13,8 +13,6 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Dec-17 Stabilization wave (2026-12-19)"
 ---
 
 # MAPEDIT.1472 — Cant see myself below the house above. 1 its a bug with the disappearing storeys. 2 actually make th

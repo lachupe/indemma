@@ -14,8 +14,6 @@ topic_plan: "self"
 fast_check: "Focused round-stairwell down-opening smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Dec-17 Stabilization wave (2026-12-19)"
 ---
 
 # MAPEDIT.1464 — Can we make this exit down round, if it leads into the round stairwell?

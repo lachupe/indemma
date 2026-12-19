@@ -14,8 +14,6 @@ topic_plan: "self"
 fast_check: "Focused roof-style rule smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Dec-17 Stabilization wave (2026-12-19)"
 ---
 
 # MAPEDIT.1462 — Roofs are still the same as normal houses use

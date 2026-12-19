@@ -11,9 +11,6 @@ topic_plan: "docs/plan/loading-track.md"
 fast_check: "Smokes on KitLoad's pin (never released) and MemoryBudget's two cache sizes (4-8 GB, under-requirement case)"
 deep_check: "The walls probe cold and warm, stand-in counts after the start and after a relocation"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
-stage: "gate"
-branch: "fix/loading-next-1217"
-assignment: {"session": "f0ffa217-da62-406a-9669-09db27bf1a09", "machine": "archalpha", "started": "2026-12-16T19:32:05Z"}
 ---
 
 # PERF.127 — A Loading models step at start fills a never-released models cache with every placed model

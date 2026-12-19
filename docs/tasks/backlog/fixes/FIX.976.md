@@ -1,15 +1,12 @@
 ---
 id: "FIX.976"
 kind: "fix"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
 branch: "fix/976-level-once-1217"
-stage_note: "parked: left off measure must change; keep out of packages"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T19:31:47Z"}
 ---
 
 # FIX.976 — Lay a world footprint's level into the land so the side measure sees it
