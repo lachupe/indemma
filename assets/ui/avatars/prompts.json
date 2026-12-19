@@ -868,7 +868,7 @@
       "prompt": "Use case: stylized-concept. One original adult male Sindarin elf cleric portrait for a fantasy game HUD. Realistic finely sculpted 3D bust on charcoal-grey background. Beautiful perfectly refined unscarred face, smooth fair ageless skin, elegant high cheekbones, slender jaw, almond-shaped calm grey eyes, graceful subtly pointed ears, clean-shaven face. Long flowing white hair swept behind both ears. Noble composed expression, delicate graceful layered woodland robes with delicate silver leaf clasp. Cool silver-blue accents and quiet woodland dignity. Detailed natural hair strands and realistic subtle skin texture. Soft cinematic studio lighting. Square composition, entire head and all hair visible, 14 percent empty background above highest hair, generous side margins. Face, crown and ears comfortably inside central 70 percent for circular avatar masking. Upper shoulders visible. No text or border. Ivory ceremonial robes, pale silver leaf pendant, quiet healer dignity. Long narrow face, straight centre-parted hair, slim nose and dark silver eyes.",
       "style": "sindarin",
       "generated_source": "/home/db/.codex/generated_images/01a12531-dc94-7483-ac63-6ef7f23246ed/exec-953c6c93-0b28-470d-94a7-29f3359a4bc2.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb"
     },
     {
       "id": "elf--cleric--male--02",
@@ -1164,7 +1164,7 @@
       "generated_source": "/home/db/.codex/generated_images/01a12531-dc94-7483-ac63-6ef7f23246ed/exec-f1ec8589-f0a8-46ea-94a6-46341f66ee66.png",
       "mode": "built-in image_gen",
       "style": "gentle",
-      "body": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb"
     },
     {
       "id": "hobbit--warrior--female--01",
@@ -1254,7 +1254,7 @@
       "generated_source": "/home/db/.codex/generated_images/01a12531-dc94-7483-ac63-6ef7f23246ed/exec-a66f2a8d-7d6d-418e-9b86-8812e0210987.png",
       "mode": "built-in image_gen",
       "style": "gentle",
-      "body": "res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Hobbit_Thief_Female_Tripo.glb"
     },
     {
       "id": "hobbit--warrior-thief--male--01",
@@ -1921,7 +1921,7 @@
       "status": "generated",
       "prompt": "Use case: stylized-concept. Asset type: ONE individual square HUD avatar portrait for a Tolkien Middle-earth game. Grim realistic highly detailed sculpted 3D character bust matching the seven user references: believable pores, creases, scars, individual hair strands, desaturated earthy palette, stern expression, soft directional studio lighting. Front-facing centered face, the COMPLETE head including every hair tip, crown, topknot, ears and beard fits comfortably inside the square with at least 12 percent empty background ABOVE the highest hair tip and 8 percent margin on either side; head occupies about 65 percent of image height, upper shoulders visible, eye line at 40 percent from top, plain charcoal grey background. Grounded Middle-earth medieval clothing. No text, frame, watermark, modern symbols, giant armour, cartoon styling, glowing eyes or flashy spell effects.\nSubject: adult male zaugurz, warrior. Zaugurz northern orc: harsh weather-worn orc face, pale ash grey skin, coarse hair, rough hide and iron details; clearly distinct from olive-grey common orcs.\nClass cues: Worn mail or iron collar and leather shoulder edges.\nVariation 2: older adult, different facial bone structure, grizzled or lighter hair or fur, loose hair or braids, a healed cheek scar, different restrained clothing details. Must be a clearly different individual. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.\nCritical framing: DO NOT CROP THE TOP OF THE HEAD OR HAIR. Pull the camera back enough to show the full head silhouette with clear empty backdrop above. No strand or topknot may touch the upper image boundary.\nCircular HUD mask safety: final square image will be clipped to an inscribed circle. Keep the entire head, crown, ears and beard inside the central 70 percent width and central 74 percent height. Face centered at x=50 percent, eyes around y=42 percent. Put critical head details well inside the circle boundary; only the outer shoulders may disappear in the circular mask. Do not draw a circle, border or frame into the PNG.",
       "generated_source": "/home/db/.codex/generated_images/01a12531-dc94-7483-ac63-6ef7f23246ed/exec-1a34b6a1-0387-4bf4-87c6-563c7fcd08fe.png",
-      "body": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb"
     },
     {
       "id": "zaugurz--warrior--female--01",
@@ -2171,7 +2171,7 @@
       "generated_source": "/home/db/.codex/generated_images/01a12531-dc94-7483-ac63-6ef7f23246ed/exec-e29c8de2-42fd-45cb-b2e1-6615c1fb62f7.png",
       "style": "hardened",
       "preserved": true,
-      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb"
     },
     {
       "id": "elf--mage--male--01--hardened",
@@ -2361,7 +2361,8 @@
       "path": "assets/ui/avatars/man/warrior/beorning-male-01.png",
       "status": "generated",
       "prompt": "Use case: stylized-concept. Asset type: ONE individual square HUD avatar portrait for a Tolkien Middle-earth game. Grim realistic highly detailed sculpted 3D character bust in exactly the style of the three reference portraits (images 1 to 3 show OTHER characters: copy only their rendering, lighting, background and framing, never their faces, hair or clothes): believable pores, creases, scars, individual hair strands, desaturated earthy palette, stern expression, soft directional studio lighting. Front-facing centered face, the COMPLETE head including every hair tip, crown, topknot, ears and beard fits comfortably inside the square with at least 12 percent empty background ABOVE the highest hair tip and 8 percent margin on either side; head occupies about 65 percent of image height, upper shoulders visible, eye line at 40 percent from top, plain charcoal grey background. Grounded Middle-earth medieval clothing. No text, frame, watermark, modern symbols, giant armour, cartoon styling, glowing eyes or flashy spell effects.\nSubject: adult male man of the Beornings, warrior. A huge broad woodsman of the Vales of Anduin, heavy-boned, thick-necked, weathered, natural proportions.\nClass cues: Sheepskin over a coarse wool tunic, a calm heavy watchful look, the stillness of a big man.\nMemorable traits: a great black beard and mane shot with grey, untrimmed and thick as a bear's ruff; a single old bear claw on a leather cord at the throat; three parallel pale scars across the right forearm and the back of the hand, raking toward the wrist. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.\nCritical framing: DO NOT CROP THE TOP OF THE HEAD OR HAIR. Pull the camera back enough to show the full head silhouette with clear empty backdrop above. No strand or topknot may touch the upper image boundary.\nCircular HUD mask safety: final square image will be clipped to an inscribed circle. Keep the entire head, crown, ears and beard inside the central 70 percent width and central 74 percent height. Face centered at x=50 percent, eyes around y=42 percent. Put critical head details well inside the circle boundary; only the outer shoulders may disappear in the circular mask. Do not draw a circle, border or frame into the PNG.",
-      "generated_source": "openai gpt-image-2 (edit, three house portraits as style references), FEAT.661 pb38"
+      "generated_source": "openai gpt-image-2 (edit, three house portraits as style references), FEAT.661 pb38",
+      "body": "res://assets/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb"
     },
     {
       "id": "man--cleric--female--01--beorning",
@@ -2386,7 +2387,8 @@
       "path": "assets/ui/avatars/man/warrior/rohir-male-01.png",
       "status": "generated",
       "prompt": "Use case: stylized-concept. Asset type: ONE individual square HUD avatar portrait for a Tolkien Middle-earth game. Grim realistic highly detailed sculpted 3D character bust in exactly the style of the three reference portraits (images 1 to 3 show OTHER characters: copy only their rendering, lighting, background and framing, never their faces, hair or clothes): believable pores, creases, scars, individual hair strands, desaturated earthy palette, stern expression, soft directional studio lighting. Front-facing centered face, the COMPLETE head including every hair tip, crown, topknot, ears and beard fits comfortably inside the square with at least 12 percent empty background ABOVE the highest hair tip and 8 percent margin on either side; head occupies about 65 percent of image height, upper shoulders visible, eye line at 40 percent from top, plain charcoal grey background. Grounded Middle-earth medieval clothing. No text, frame, watermark, modern symbols, giant armour, cartoon styling, glowing eyes or flashy spell effects.\nSubject: adult male man of Rohan (the Éothéod's horse-folk), warrior. Tall fair Northman, weathered by wind and sun, natural proportions.\nClass cues: Green and brown wool and worn riding leather, a proud open direct gaze.\nMemorable traits: long straw-fair hair in a single thick braid down the back with two thin braids at the temples; a long drooping moustache and short beard; a thin old scar splitting the left eyebrow; a plain bronze clasp shaped as a running horse at the collar. Sex should read in facial anatomy while preserving racial traits; no glamour treatment.\nCritical framing: DO NOT CROP THE TOP OF THE HEAD OR HAIR. Pull the camera back enough to show the full head silhouette with clear empty backdrop above. No strand or topknot may touch the upper image boundary.\nCircular HUD mask safety: final square image will be clipped to an inscribed circle. Keep the entire head, crown, ears and beard inside the central 70 percent width and central 74 percent height. Face centered at x=50 percent, eyes around y=42 percent. Put critical head details well inside the circle boundary; only the outer shoulders may disappear in the circular mask. Do not draw a circle, border or frame into the PNG.",
-      "generated_source": "openai gpt-image-2 (edit, three house portraits as style references), FEAT.661 pb40"
+      "generated_source": "openai gpt-image-2 (edit, three house portraits as style references), FEAT.661 pb40",
+      "body": "res://assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb"
     }
   ],
   "framing": "Complete head and hair, 12% top clearance, 8% side clearance; user correction.",

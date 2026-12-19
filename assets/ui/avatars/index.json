@@ -167,7 +167,7 @@
       "variation": 1,
       "style": "sindarin",
       "image": "assets/ui/avatars/elf/cleric/elvish-male-01.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -203,7 +203,7 @@
       "variation": 2,
       "style": "gentle",
       "image": "assets/ui/avatars/hobbit/warrior/gentle-male-02.png",
-      "body": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -215,7 +215,7 @@
       "variation": 2,
       "style": "gentle",
       "image": "assets/ui/avatars/hobbit/thief/gentle-female-02.png",
-      "body": "res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Hobbit_Thief_Female_Tripo.glb"
     },
     {
       "schema": 1,
@@ -299,7 +299,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/zaugurz/warrior/male-02.png",
-      "body": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -359,7 +359,7 @@
       "variation": 2,
       "style": "hardened",
       "image": "assets/ui/avatars/elf/defensive-warrior/hardened-female-02.png",
-      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -463,7 +463,8 @@
       "class": "warrior",
       "variation": 1,
       "style": "",
-      "image": "assets/ui/avatars/man/warrior/beorning-male-01.png"
+      "image": "assets/ui/avatars/man/warrior/beorning-male-01.png",
+      "body": "res://assets/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb"
     },
     {
       "id": "man--cleric--female--01--beorning",
@@ -484,7 +485,8 @@
       "class": "warrior",
       "variation": 1,
       "style": "",
-      "image": "assets/ui/avatars/man/warrior/rohir-male-01.png"
+      "image": "assets/ui/avatars/man/warrior/rohir-male-01.png",
+      "body": "res://assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb"
     }
   ]
 }

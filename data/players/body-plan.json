@@ -476,6 +476,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb11/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb11/pb11-elf-defensive-warrior-female-02-hardened-mcp.zip",
+     "at": "2026-12-19 16:36",
+     "size": 2378075,
+     "installed": "res://assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 24291,
+     "turn": -90.0
     }
    ]
   },
@@ -653,6 +662,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb15/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb15/pb15-elf-cleric-male-01-mcp.zip",
+     "at": "2026-12-19 16:36",
+     "size": 2283995,
+     "installed": "res://assets/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 25122,
+     "turn": -90.0
     }
    ]
   },
@@ -832,6 +850,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb19/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb19/pb19-hobbit-thief-female-02-mcp.zip",
+     "at": "2026-12-19 16:46",
+     "size": 2259232,
+     "installed": "res://assets/creatures/tripo/players/Hobbit_Thief_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 23957,
+     "turn": -90.0
     }
    ]
   },
@@ -873,6 +900,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb20/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb20/pb20-hobbit-warrior-male-02-mcp.zip",
+     "at": "2026-12-19 17:07",
+     "size": 2433028,
+     "installed": "res://assets/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 29424,
+     "turn": -90.0
     }
    ]
   },
@@ -1343,6 +1379,15 @@
      "at": "2026-10-24 17:32",
      "size": 6658456,
      "note": "the same model as Tripo Studio GLB: the same mesh, rig and 4K texture, but after meshy_finish the mesh sits 0.5 m forward and the bones are oriented differently from the FBX route; the FBX was installed"
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb31/pb31-zaugurz-warrior-male-02-mcp.zip",
+     "at": "2026-12-19 16:28",
+     "size": 2572539,
+     "installed": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 26829,
+     "turn": -90.0
     }
    ]
   },
@@ -1625,7 +1670,17 @@
     "rig": "biped (rig v3, finger bones)",
     "texture": "4K"
    },
-   "models": []
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb38/pb38-beorning-warrior-male-mcp.zip",
+     "at": "2026-12-19 16:46",
+     "size": 2168548,
+     "installed": "res://assets/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 23441,
+     "turn": -90.0
+    }
+   ]
   },
   {
    "code": "pb39",
@@ -1683,7 +1738,17 @@
     "rig": "biped (rig v3, finger bones)",
     "texture": "4K"
    },
-   "models": []
+   "models": [
+    {
+     "zip": "tripo-studio/player-bodies/pb40/pb40-rohir-warrior-male-mcp.zip",
+     "at": "2026-12-19 16:28",
+     "size": 2111134,
+     "installed": "res://assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 25603,
+     "turn": -90.0
+    }
+   ]
   }
  ],
  "others": [
