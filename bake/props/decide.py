@@ -150,7 +150,7 @@ NAMES = {
              r'fennel|tarragon|lovage|aromatic|fragran',
     'hedge': r'hedge',
     'palisade': r'palisade|stockade|stakes?\b|fenc|wooden wall|barricade',
-    'wagon': r'wagon|waggon|carts?\b|carriage|wain',
+    'wagon': r'wagon|waggon|carts?\b|carriage|wain|coach',
     'bracken': r'bracken|ferns?\b',
     'stall': r'stalls?\b|booths?\b|stands?\b|market|counter|wares',
     'crystals': r'crystal|gems?\b|gemstone|quartz|mineral|glitter|sparkl|glint',

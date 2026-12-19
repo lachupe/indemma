@@ -1102,6 +1102,7 @@ class WagonLook(unittest.TestCase):
             contents=contents,
         )
         self.assertEqual(names(entry), ['wagon'])
+        self.assertEqual(entry['baked_props'][0]['origin'], 'reading')
 
     def test_abandoned_wagon_contents_line_becomes_wrecked_cart(self):
         line = 'An old wagon, ravaged by time and the elements, lies here abandoned.'
