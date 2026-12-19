@@ -1071,6 +1071,8 @@ def candidates(c, key, given=()):
             laid = off_given(laid, yielded, sk.tiled_roles(rec) if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
+            if small[1] == sk.KIT and (rec.get("entrance") or {}).get("frame") == "kit_doorway" and not any(p.role in ("kit_door", "kit_mouth") for p in laid):
+                counts["frames_unstood"] += 1
             out["unframed"] = bool(counts["frames_unstood"])
             break
         if rec.get("blocker") == sk.KIT:
@@ -1084,6 +1086,8 @@ def candidates(c, key, given=()):
             if not stood and "entrance" in rec and key in by_key and not retried and leaf_way(world, by_key[key]):
                 retried = True; out["rec"] = kit_way_course(rec, by_key[key].get("door")); counts["kit_leaf_ways_coursed"] += 1
                 continue
+            if (rec.get("entrance") or {}).get("frame") == "kit_doorway" and not any(p.role in ("kit_door", "kit_mouth") for p in out["stones"]):
+                out["unframed"] = True; counts["frames_unstood"] += 1
             break
         rng = random.Random(seed_of(key, "pieces"))
         land_closed = fine_land = land_part = False
