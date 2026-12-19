@@ -1,12 +1,15 @@
 ---
 id: "PERF.154"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "1ee489c18f28 2026-12-19"
+stage: "live"
+stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.154 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
 ---
 
 # PERF.154 — Blank-screen stalls at login and when leaving the Blue Mountains instance for the real world
