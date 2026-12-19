@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Added tests covering untrailed errors, non-conflict merge failures, and full remote ref normalization in tools/land_package.sh.
+
+## 2026-12-20 — tools/land_package.sh now strips leading origin/ prefixes from branch names and fails fast before baking if a requested branch does not exist, errors during merge/trailer checks, or conflicts on --resume.
+
 ## 2026-12-20 — Distant ground past a harbour or coastal instance now keeps land where the border is land instead of turning the whole side into open sea.
 
 ## 2026-12-20 — Model far levels and nature, town, and cave kit meshes now build on a worker during Loading instead of on the main thread during play.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — The fact registry refuses a forbidden-copy pattern that can never match anything
 
 ## 2026-12-18 — The shader warm-up now compiles every shader file the game draws before the world is shown, including lava, mist, ice, exit lines and terrain rings.
-
-## 2026-12-18 — Rooms drawn a storey above or below the land (cellars, tower floors) get their walls on their own floor instead of on the ground
-
-## 2026-12-18 — The shader warm-up no longer keeps a per-machine list; the shipped list drops walk kinds unseen in three walks.
