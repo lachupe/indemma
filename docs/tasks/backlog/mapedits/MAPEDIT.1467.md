@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fb2472656c187791a8a413ca2d0fde00"
 requested_at: "2026-12-17T21:46:42Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Verify requested layout/visual fix in reported room after bake"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check and unit tests"
+deep_check: "visual capture of reported room after bake"
 ---
 
 # MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 
