@@ -250,10 +250,18 @@ const TREES: Dictionary = {
 const UNDERGROWTH: Dictionary = {
 	"shrubs": ["plant", "bush", "bush_large", "bush_small", "bush_c", "bush_f"],
 	"flowering": ["bush_flowering", "plant", "bush_flowering", "bush"],
-	"brush": ["bush_dry", "bush_thorn", "plant", "bush_dry_b", "bush_small"],
+	"brush": ["bush_dry", "bush_thorn", "plant", "bush_dry_b", "bush_small", "bush", "bush_large", "bush_c", "bush_f",
+		"bush_double"],
 	"ferns": ["fern", "reed"],
 	"tufts": ["grass", "grass_large", "grass_leafs"],
 	"stones": ["rock_small", "rock", "rock_flat", "grey_stone", "cobble_a", "rock_small_a", "pebble_f", "stones"],
+}
+
+const BRUSH_LOOKS: Dictionary = {
+	"thorny": ["bush_thorn", "bush_dry", "bush_small", "bush_dry_b", "plant", "bush_f"],
+	"dry": ["bush_dry", "bush_dry_b", "bush_thorn", "bush_small", "plant"],
+	"green": ["bush", "bush_large", "bush_c", "bush_f", "bush_double", "plant", "bush_small"],
+	"mixed": ["bush", "bush_small", "bush_dry", "bush_c", "bush_large", "bush_thorn", "plant"],
 }
 
 const BANK_ROCKS: Array[String] = [
