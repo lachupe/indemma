@@ -6,10 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
-stage: "gate"
+stage: "baking"
 branch: "claude/feat-464-send-log-035e06@37ab77cb9e"
-stage_note: "handed over 2026-12-19, PLEASE LAND sent"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T16:33:32Z"}
+stage_note: "package nobake1219zf"
 ---
 
 # FEAT.464 — #createticket and finds: say in the log why sending failed and what waits in the outbox
