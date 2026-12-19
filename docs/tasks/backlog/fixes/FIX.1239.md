@@ -40,6 +40,8 @@ The rule test as a smoke over the release map; pictures of 8567, 116313, 117114 
 
 ## Decisions and evidence
 
+- 2026-12-19: Fresh independent review PASS (r2) on `fix/1239-door-leaf-fit-opening-1219 @ 2b6254aee6` (all 3 root causes + `yard_face_gates` `per_face` fix; `quick_gate --landing` PASS 5/5 Godot, 410 Python; NEEDS BAKE + visual check of 8567/116313/117114/11995).
+
 - Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
 
 ## Covers
