@@ -31,7 +31,7 @@ import sys
 import urllib.parse
 
 from bake.shared import code_ran
-from bake.shared.data_sums import PART, file_sha, parted
+from bake.shared.data_sums import PART, parted
 
 PIECES = "data/props/imported_pieces.json"
 TABLES = {PIECES: "pieces"}
@@ -244,12 +244,6 @@ class Row(collections.abc.Mapping):
     def __len__(self):
         self._table.read(escape(self._key))
         return len(self._row)
-
-
-def bytes_sum(path):
-    """The sha256 of the table's bytes ("missing" where there is no file) for the bake's record of its inputs (bake/bake_inputs.py
-    input_sums()), read as the machinery reads: a step that writes that record is keyed by the parts it read, never by the whole file."""
-    return file_sha(path)
 
 
 def load(path):
