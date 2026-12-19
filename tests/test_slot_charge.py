@@ -1,11 +1,11 @@
-"""tools/lib/slot_charge.py: a command's slot charge is its own measured peak."""
+"""bake/shared/slot_charge.py: a command's slot charge is its own measured peak."""
 import json
 import os
 import tempfile
 import unittest
 from pathlib import Path
 
-from tools.lib import slot_charge
+from bake.shared import slot_charge
 
 
 class SlotCharge(unittest.TestCase):
