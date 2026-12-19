@@ -39,6 +39,8 @@ The check; pictures of 5615 and 5702 on the user's renderer after the fix (note 
 
 ## Decisions and evidence
 
+- 2026-12-19: Fresh independent review PASS (r2) on `fix/1242-floor-land-textures-1219 @ 856af92419` (5615 rock floor + 5702 `!has_near` fallback; waiting on `room_materials_smoke` main-red fix for clean `handover_check` before PLEASE LAND).
+
 - Filed 2026-12-17 by the intake of the user's evening requests (<storage>/ticket-analysis-1216/intake-1217b.md). Duplicate check: task_index titles of the 247 open fixes and a body search of the rooms; the related tickets are under Depends on.
 
 ## Covers
