@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/creature_entrances_smoke.gd, tests/room_chars_smoke.gd, tests/riding_smoke.gd, tests/spammed_moves_gait_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "fixing"
+stage: "gate"
 branch: "fix/1280-brisk-departure-reentry"
 assignment: {"session": "side-tickets-f34ea953", "machine": "archalpha", "started": "2026-12-19T09:50:52Z"}
 ---
