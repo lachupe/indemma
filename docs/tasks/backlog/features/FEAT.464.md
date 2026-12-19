@@ -1,14 +1,15 @@
 ---
 id: "FEAT.464"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "baking"
+owner: "unassigned"
+landed: "46c7bd4fef83 2026-12-19"
+stage: "shots"
 branch: "claude/feat-464-send-log-035e06@37ab77cb9e"
-stage_note: "package nobake1219zf"
+stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.464 — #createticket and finds: say in the log why sending failed and what waits in the outbox

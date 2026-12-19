@@ -1,7 +1,7 @@
 ---
 id: "FIX.1258"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,9 +10,12 @@ verification: {"test": "tests/test_records.py: a report on a code tip finds its 
 topic_plan: "self"
 fast_check: "tests/test_records.py"
 deep_check: "none: the records tests already run real scratch repositories and the lock"
-stage: "baking"
+landed: "53df4db8efe3 2026-12-19"
+proven: "082ce14ec161 2026-12-19 test_records.py"
+proof_landing: "53df4db8efe3 2026-12-19"
+stage: "live"
 branch: "claude/fix-1258-1253-tools-d83c68@a29da9856d373d4a3db95d2089ff308e3ae7a00b"
-stage_note: "package nobake1219zf"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1258"
 ---
 
 # FIX.1258 — status.py report and leftover record-sync folders after the records branch cutover (FEAT.648)

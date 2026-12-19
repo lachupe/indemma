@@ -6,9 +6,6 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/399-wire-own-props-1219"
-assignment: {"session": "agy-ea3b", "machine": "archalpha", "started": "2026-12-19T11:19:18Z"}
 ---
 
 # FEAT.399 — Retire the Kenney and Quaternius kits: replace what the game still draws, delete the dead files

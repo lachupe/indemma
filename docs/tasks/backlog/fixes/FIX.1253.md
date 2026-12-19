@@ -1,7 +1,7 @@
 ---
 id: "FIX.1253"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,9 +10,12 @@ verification: {"test": "loading_panel_let_in_hidden_smoke fails with the pre-042
 topic_plan: "self"
 fast_check: "loading_panel_let_in_hidden_smoke"
 deep_check: "none: only the panel's refresh shows the button, and the smoke drives it in every warm-up state"
-stage: "baking"
+landed: "53df4db8efe3 2026-12-19"
+proven: "082ce14ec161 2026-12-19 loading_panel_let_in_hidden_smoke"
+proof_landing: "53df4db8efe3 2026-12-19"
+stage: "live"
 branch: "claude/fix-1258-1253-tools-d83c68@a29da9856d373d4a3db95d2089ff308e3ae7a00b"
-stage_note: "package nobake1219zf"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1253"
 ---
 
 # FIX.1253 — A test keeps the hidden LET ME IN button hidden (ADR 0429)
