@@ -154,6 +154,16 @@ class Records(unittest.TestCase):
         self.assertIsNone(way_records.hole_box(a, way_records.RoomFrame((0.0, 0.0))))
         self.assertIsNone(way_records.piece_box("down", a, way_records.RoomFrame((0.0, 0.0))))
 
+    def test_shell_spots_includes_arrow_down_with_opening(self):
+        doc = {"ends": {"1": {
+            "down": {"at": [0.0, 0.0], "facing": 180.0, "size": [1.8, 3.4], "way": "stairs", "arrow": True, "ground": False,
+                     "opening_off": [-1.2, -1.7, 1.2, 2.0], "arrow_off": [0.0, -1.95]},
+            "up": {"at": [0.0, 0.0], "facing": 0.0, "size": [1.4, 1.3], "way": "ladder", "arrow": True, "ground": False},
+        }}}
+        spots = way_records.shell_spots(doc, ["1"], set())
+        self.assertIn(("1", "down"), spots)
+        self.assertNotIn(("1", "up"), spots)
+
     def test_a_way_shape_is_laid_in_plan_only_through_the_room_frame(self):
         """FIX.905: a record's spot is in its room's own frame, stretched over the room's rectangle, its shape at the room's scale; the
         Python readers lay a shape in plan only through bake/ways/way_records.py (RoomFrame, placed()). No other module reads the shape's

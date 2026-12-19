@@ -120,7 +120,8 @@ def heights():
 def make_plan(picks):
     index = {a["id"]: a for a in read(os.path.join(AVATARS, "index.json"))["avatars"]}
     prompts = {a["id"]: a for a in read(os.path.join(AVATARS, "prompts.json"))["assets"]}
-    old = {b["avatar"]: b for b in read(PLAN, {"bodies": []})["bodies"]}
+    before = read(PLAN, {"bodies": []})
+    old = {b["avatar"]: b for b in before["bodies"]}
     tall = heights()
     used = {int(b["code"][2:]) for b in old.values()}
     bodies = []
@@ -163,6 +164,7 @@ def make_plan(picks):
                          "a repository path) and 'tpose.prompt', and files its picture with tools/images/img.py import "
                          "as 'tpose.picture'. The user names the Tripo zip with the body's code, as 'tripo.zip_name'."],
             "bodies": sorted(bodies, key=lambda b: b["code"])}
+    data.update({key: value for key, value in before.items() if key not in data})
     write(PLAN, data)
     print("wrote %s: %d bodies" % (os.path.relpath(PLAN, ROOT), len(bodies)))
 
@@ -325,15 +327,19 @@ def install(code, name, park, chosen):
         write(PLAN, plan)
         sys.exit("player_bodies.py: %s has no rig (0 bones): download it again from Tripo Studio with the rig" %
                  os.path.basename(archive))
+    facing = run_blender(("facing.py", "FACING"), "--input", converted)
+    if "error" in facing or facing.get("left_on_left") is False:
+        sys.exit("player_bodies.py: %s: cannot tell which way it faces (%s)" % (os.path.basename(archive), facing))
     full = os.path.join(store_paths.scratch(), "%s_full.glb" % name)
     finished = run_blender(("meshy_finish.py", "MESHY"), "--input", converted, "--output", full, "--smooth",
-                           "--texture", "4096")
+                           "--texture", "4096", "--turn", str(facing["turn"]))
     path = PLAYERS + name + ".glb"
     subprocess.run([sys.executable, os.path.join(HERE, "meshy", "character_tiers.py"), "install", "--master", full,
                     "--model", path, "--class", "player", "--canonical", "--source",
                     os.path.relpath(converted, store_paths.keep()), "--finish=--smooth"], check=True)
     os.remove(full)
-    model.update({"installed": path, "rig": "%d bones" % found["bones"], "triangles": finished.get("tris")})
+    model.update({"installed": path, "rig": "%d bones" % found["bones"], "triangles": finished.get("tris"),
+                  "turn": facing["turn"]})
     write(PLAN, plan)
     earlier = []
     for where, key in (("index.json", "avatars"), ("prompts.json", "assets")):

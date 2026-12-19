@@ -779,3 +779,7 @@ curtain_wall_seat_smoke fast
 foot_ground_owned_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture
+info_window_smoke fast
+door_leaf_fit_smoke fast
+named_house_lid_smoke fast
+loading_panel_let_in_hidden_smoke fast

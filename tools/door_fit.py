@@ -209,7 +209,9 @@ def leaf_in_opening(row, edge):
             offsets["depth"] = round(max(0.0, (win_depth - throat) * 0.5), 4)
     if win.get("width") and win.get("height"):
         offsets["window_width"] = round(abs(float(win["width"]) - float(opening["width"])), 4)
-        offsets["window_height"] = round(abs(float(win["height"]) - float(opening["height"])), 4)
+        own = ((leaf.get("per_face") or {}).get(hinge) or {}).get("size") or []
+        want = float(own[1]) if len(own) == 2 else float(opening["height"])
+        offsets["window_height"] = round(abs(float(win["height"]) - want), 4)
     return offsets
 
 

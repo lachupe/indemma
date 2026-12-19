@@ -430,6 +430,7 @@
 		},
 		"mume_text": {
 			"res://src/runtime/hud/group_calls.gd": 2,
+			"res://src/runtime/session/info_commands.gd": 2,
 			"res://src/runtime/hud/live_capture.gd": 1,
 			"res://src/runtime/session/action_model.gd": 1,
 			"res://src/runtime/session/examine_capture.gd": 4
@@ -607,6 +608,7 @@
 			"res://src/runtime/hud/account_screen.gd": "the account menu's prompt is cut from the `info` reply's text; read only for an MMapper that does not list Account.Reply.prompt in Session.State packages (ARCH.8 slice 7); retires with the minimum MMapper",
 			"res://src/runtime/hud/group_calls.gd": "a speech line's `group:` and `?` read from the terminal; group tells are read from MMapper.Comm.Group when Session.State lists it (ARCH.8 slice 6), other channels stay text until Comm.Channel.Text carries the channel for every group call (FEAT.34 follow-up)",
 			"res://src/runtime/hud/live_capture.gd": "not MUME text: compares a package name in a capture tool's filter; stays (a false positive of the rule, kept visible)",
+			"res://src/runtime/session/info_commands.gd": "not MUME text: matches the player's own typed command word and spell name against data/ui/info_commands.json (FEAT.526); stays (a false positive of the rule, kept visible)",
 			"res://src/runtime/session/action_model.gd": "the glob match of the timed states' begin/end lines (`heard()`); retires with a state package (no ticket: MMapper sends none)",
 			"res://src/runtime/session/examine_capture.gd": "the examine reply's end and a figure's leaving read from text (ticket 6.4): retires with MMapper.Char.Consider / an examine package (FEAT.58)"
 		},

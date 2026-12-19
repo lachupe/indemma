@@ -14,6 +14,7 @@ const TAB_LABELS: Dictionary = {
 	"custom": "Custom",
 }
 const BODY_HEIGHT: float = 170.0
+const LOG_SHARE: float = 0.75
 
 var title := HudStyle.label("Field Intel", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -52,6 +53,8 @@ var state: SkillIntelState = null
 var active_tab: String = "track"
 var drag_offset: Vector2 = Vector2.ZERO
 var has_custom_position: bool = false
+var wanted: bool = false
+var covered: bool = false
 var _default_origin: Vector2 = Vector2.ZERO
 var _last_bounds: Rect2 = Rect2()
 var _dragging: bool = false
@@ -304,12 +307,14 @@ func bind(source: SkillIntelState) -> void:
 
 func open(tab: String = "") -> void:
 	if not tab.is_empty() and tab in TABS:
-		select_tab(tab)
-	DialogStack.present(self)
+		show_tab(tab)
+	wanted = true
+	visible = not covered
 	refresh_all()
 
 func close() -> void:
 	_dragging = false
+	wanted = false
 	visible = false
 	closed.emit()
 
@@ -318,6 +323,11 @@ func select_tab(tab: String) -> void:
 		return
 	if tab != active_tab and state != null and state.awaiting_reply():
 		state.dismissed = true
+	show_tab(tab)
+
+func show_tab(tab: String) -> void:
+	if not tab in TABS:
+		return
 	active_tab = tab
 	for key: String in TABS:
 		var btn: Button = tab_buttons.get(key)
@@ -335,10 +345,21 @@ func refresh_all() -> void:
 	_rebuild_scout()
 	_rebuild_custom()
 
-func preferred_hud_size(max_width: float) -> Vector2:
-	var width: float = clampf(max_width, 360.0, 580.0)
-	var height: float = clampf(get_combined_minimum_size().y + 36.0, 220.0, 300.0)
-	return Vector2(width, height)
+static func default_rect(log_rect: Rect2, log_right: float, right_limit: float, floor_y: float, margin: float) -> Rect2:
+	var left: float = log_right + margin
+	var width: float = clampf(log_rect.size.x * LOG_SHARE, 0.0, maxf(right_limit - margin - left, 0.0))
+	var bottom: float = minf(log_rect.end.y, floor_y)
+	var height: float = minf(log_rect.size.y * LOG_SHARE, maxf(bottom - margin, 0.0))
+	return Rect2(Vector2(left, bottom - height).round(), Vector2(width, height).round())
+
+func set_covered(on: bool) -> void:
+	if covered == on:
+		return
+	covered = on
+	visible = wanted and not covered
+
+func is_open() -> bool:
+	return wanted
 
 func apply_saved_offset(offset: Vector2, custom: bool) -> void:
 	drag_offset = offset
@@ -348,6 +369,8 @@ func apply_saved_offset(offset: Vector2, custom: bool) -> void:
 func place_at_default(default_rect: Rect2, bounds: Rect2) -> void:
 	_default_origin = default_rect.position
 	_last_bounds = bounds
+	WindowPlace.apply_class(self, default_rect.size)
+	WindowPlace.fit_content(self, default_rect.size.y)
 	size = default_rect.size
 	if _dragging:
 		return

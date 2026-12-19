@@ -458,9 +458,6 @@ func skies() -> Dictionary:
 			result[key(id)] = said
 	return result
 
-## Step 2 (FIX.816): who draws each room the cave shell draws, and in what form, by room key: MasonryRule's answer (of(), as the room
-## resolves) with its drawer (MasonryRule.drawer(): the room's terrain, words, sky and wall kit), {"drawer": "shell", "masonry", "hewn",
-## "cut_kit", "finish"}. A room it does not list is drawn by its builder. The shell and the frame's land read it (bake/cave_shell/masonry.py).
 var debug_ids: Array = []
 func masonries() -> Dictionary:
 	var reader := SpaceRules.new(catalogue, overlay)
@@ -469,11 +466,7 @@ func masonries() -> Dictionary:
 	var result: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var resolved: Dictionary = overlay.resolve(catalogue, id)
-		# The kit as its walls wear it (KitFace.room_kit(): under a roof, a built room with no kit of its own in its people's indoor kit), the
-		# kit the side bake lays and the shell read before FIX.816.
 		var terrain: String = catalogue.field(id, "terrain", "")
-		# Its family as most of its sides take it (KitFace.of(): the rock's where the room or a room across lies in the rock,
-		# MapPresentation.cave_masonry()); "" where most sides have none.
 		var votes: Dictionary = {}
 		for side: int in Grid.SIDES.size():
 			var said: String = MapPresentation.cave_masonry(catalogue, overlay, id, side)
@@ -484,19 +477,19 @@ func masonries() -> Dictionary:
 				family = said
 		if family.is_empty():
 			family = str(resolved.get("masonry", CaveRule.default_family(terrain)))
-		# A kit from its sides only for a room with materials or built terrain of its own (decided by Fable, 2026-12-03, call B 3): a room of
-		# water or rock with no materials (11799 A Dark Underwater Cave) takes no people's indoor kit from the rooms beside it.
 		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.applies_to(terrain)):
 			family = "natural" if family == "worked" else family
-		var kit: String = str(KitFace.room_kit(catalogue, overlay, id, resolved, family)["kit"])
+		var room_walls: Dictionary = KitFace.room_kit(catalogue, overlay, id, resolved, family)
+		var kit: String = str(room_walls["kit"])
+		var look: String = str(room_walls["look"])
 		var answer: Dictionary = {"masonry": str(resolved.get("masonry", "")), "hewn": bool(resolved.get("hewn", false))}
 		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, str(catalogue.rooms[id].get("name", "")),
-			catalogue.field(id, "description", ""), reader.sky_name(id) == SkyRule.UNDERGROUND, kit, family)
+			catalogue.field(id, "description", ""), reader.sky_name(id) == SkyRule.UNDERGROUND, kit, family, look)
 		if debug_ids.has(id):
-			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s sky=%s -> %s" % [id, catalogue.rooms[id].get("name", ""),
-				terrain, resolved.get("masonry", "-"), resolved.get("hewn", false), resolved.get("wall_kit", "-"), family, kit, reader.sky_name(id), drawn])
+			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s look=%s sky=%s -> %s" % [id, catalogue.rooms[id].get("name", ""),
+				terrain, resolved.get("masonry", "-"), resolved.get("hewn", false), resolved.get("wall_kit", "-"), family, kit, look, reader.sky_name(id), drawn])
 		if str(drawn["drawer"]) == MasonryRule.SHELL:
-			answer.merge(drawn, true)	# the owner's answer as it gives it: who draws the room and its finish (MasonryRule.drawer())
+			answer.merge(drawn, true)
 			answer["cut_kit"] = kit if bool(answer["hewn"]) else ""
 			result[key(id)] = answer
 	return result
