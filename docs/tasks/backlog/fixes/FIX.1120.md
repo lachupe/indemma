@@ -123,3 +123,7 @@ then change data/props/aloft_tree.json `model` (and `platform`) to the new piece
 HOLD 2026-12-19: the stabilization session asked to wait for the user's choice between the stand-in houses_treehouse (a) and the new model (b); HOLD sent to the coordinator. Only data/props/aloft_tree.json `model` is left.
 
 The user's choice 2026-12-19 (via the stabilization session, shown the treehouse_quarter still with its hut, door and bright leaves): "Oh, yeah, use that one". houses_treehouse is the stand-in in data/props/aloft_tree.json (already on 1e5063711c); building:tree-platform-eriador stays requested, waiting on the user's yes on the price. Hold lifted; PLEASE LAND sent again for 1e5063711c543fbdf99a98a4147be1b563fea570.
+
+## The user's answer 2026-12-19 (stand-in reach)
+
+Asked whether Lórien's lone flets should also get the houses_treehouse stand-in (branch claude/fix-1120-tree-platform-fe48e1 @1e5063711c applies it to every lone room up a tree), the user answered: "Yes, Lórien too". The stand-in covers every lone aloft room, Lórien included, until the requested model(s) exist.
