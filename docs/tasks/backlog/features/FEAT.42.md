@@ -84,6 +84,20 @@ Groups, 12.x group frames and sync.
 - Unverified: the look and placement in the running game (headless only; no picture taken), and the button on a
   figure whose Room.Chars name differs from the line's first word.
 
+## Checked 2026-12-19 (FEAT.482 worker, laptop)
+
+Everything FEAT.42 asks for is on both mains; nothing is missing to build:
+- Indemma origin/main: src/runtime/hud/group_asks.gd (gtell button `#prompt gtell: tell group $0`, the raised-hand
+  "group" button), mounted by `explorer.add_feature(GroupAsks.new())` in src/runtime/app/explorer_root.gd:63, the
+  package constant `Protocol.MMAPPER_ROOM_HAND_RAISED` (protocol.gd:133), G bound in data/config/system/keys.txt:196
+  (`#bind G=#prompt gtell: tell group $0`), tests/group_asks_smoke.gd. That smoke passed in today's gates (test machine
+  and laptop) on claude/feat-482-42-group-59cef5 (FEAT.482, which reuses the same button for a new follower).
+- MMapper origin/mume3d: 9416e02b "MMapper.Room.HandRaised: a player raising a hand to be grouped", `parseHandRaised`
+  called in src/parser/mumexmlparser.cpp:474, TestFrontend cases (tests/TestFrontend.cpp). The golden frame named
+  in the 11-12 triage is no longer a file: ARCH.4 (203d1137) made golden frames one per builder.
+Next: the live look (the user's character, told first): `raise` by another player puts "group" beside the right
+figure; G and the gtell button open the group tell field. Or a picture of both, then the record is done.
+
 ## Handoff / resume
 
 Updated: 2026-11-12. MMapper feat/hand-raised (on `mume3d`), Indemma feat/ui-package-7 (ticket, spec). Next action: the
