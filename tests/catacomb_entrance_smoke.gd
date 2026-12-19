@@ -213,8 +213,36 @@ func way_marks(view: MapRoomView, label: String) -> void:
 			at = box.get_center()
 	if low == INF:
 		return
+	var head: MeshInstance3D = WayModel.head_of(view, "down")
+	if head != null:
+		lid_on_mouth(view, hatch, head, label)
+		return
 	var ground: float = DrawnGround.in_room(view, at * Vector3(1, 0, 1))
 	print("The lid of the way down at %s: its foot %.2f, the land %.2f" % [label, low, ground])
 	check(low <= ground + LANDED_TOLERANCE, "%s: the lid of the way down on the land (%.2f over it)" % [label, low - ground])
+
+func lid_on_mouth(view: MapRoomView, hatch: Node3D, head: MeshInstance3D, label: String) -> void:
+	var mouth: Dictionary = WayModel.mouth(view, head)
+	check(not mouth.is_empty(), "%s: the catacomb says where its way opens" % label)
+	if mouth.is_empty():
+		return
+	var into: Transform3D = (mouth["frame"] as Transform3D).affine_inverse()
+	var to_view: Transform3D = view.global_transform.affine_inverse()
+	var lid := AABB()
+	var first: bool = true
+	for piece: Node in hatch.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = piece as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		var box: AABB = into * to_view * mesh.global_transform * mesh.mesh.get_aabb()
+		lid = box if first else lid.merge(box)
+		first = false
+	var half: Vector2 = (mouth["size"] as Vector2) * 0.5
+	var middle: Vector3 = lid.get_center()
+	print("The lid of the way down at %s: %s in the catacomb's mouth (half %s)" % [label, lid, half])
+	check(absf(middle.x) <= half.x and absf(middle.z) <= half.y and lid.size.x >= half.x * 2.0 and lid.size.z >= half.y * 2.0,
+		"%s: the lid of the way down covers the catacomb's mouth, not the ground beside it: %s" % [label, lid])
+	check(lid.position.y >= -LANDED_TOLERANCE and lid.position.y <= LANDED_TOLERANCE,
+		"%s: the lid lies on the catacomb's rim (%.2f off it)" % [label, lid.position.y])
 
 func _initialize() -> void: call_deferred("run")

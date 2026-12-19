@@ -29,7 +29,24 @@ func run() -> void:
 	var unwalled: MapRoof = bare[0]
 	check(absf(unwalled.base - MapRoof.eave_height()) < TOLERANCE,
 		"A lid over rooms with no wall measured keeps its height: %.2f" % unwalled.base)
+	way_lid_follows(full)
 	end_test(0)
+
+func way_lid_follows(made: Array) -> void:
+	var roof: MapRoof = made[0]
+	var view: MapRoomView = made[1]
+	var way_lid := Node3D.new()
+	way_lid.name = RoomExits.HATCH + "up"
+	view.add_child(way_lid)
+	var views: Dictionary = {"a": view}
+	WindowRoofs.follow_way_lids(views, roof, true)
+	check(not way_lid.visible, "A way up's lid is taken off with the house's lid while the body is inside, never left over the walls' top")
+	WindowRoofs.follow_way_lids(views, roof, false)
+	check(way_lid.visible, "and is back with it when the body is out")
+	roof.keeps_inside = true
+	WindowRoofs.follow_way_lids(views, roof, true)
+	check(way_lid.visible, "and stays with a lid that stays while the body is inside")
+	roof.keeps_inside = false
 
 func house(scale: float, walls: Array, ascent: float) -> Array:
 	var holder := Node3D.new()

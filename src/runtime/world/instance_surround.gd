@@ -707,10 +707,7 @@ func add_views(wanted: Array) -> void:
 		land.name = "Land"
 		var plane := ShapeLibrary.make_plane(Vector2(SKIRT * 2.0, SKIRT * 2.0))
 		land.mesh = plane
-		var earth := StandardMaterial3D.new()
-		earth.albedo_color = ground_color
-		earth.roughness = 1.0
-		land.material_override = earth
+		land.material_override = MaterialLibrary.standard(ground_color, 1.0)
 		land.layers = RenderLayers.OUTSIDE_LAYER
 		DrawReach.none(land)
 		node.add_child(land)

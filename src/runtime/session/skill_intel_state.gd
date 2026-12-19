@@ -7,8 +7,10 @@ signal locate_updated(rows: Array[Dictionary], disc_text: String)
 signal scout_updated(direction: String, lines: PackedStringArray, source: String)
 signal custom_line_added(entry: Dictionary)
 signal cleared
+signal reply_started(tab: String)
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
+const UNCLAIMED_TAG: String = "text"
 const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 
 var default_clock := SessionClock.new()
@@ -29,6 +31,8 @@ var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
 var dismissed: bool = false
+var commands: InfoCommands = InfoCommands.shipped()
+var shown: Callable = Callable()
 var _mode: String = ""
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
@@ -69,65 +73,54 @@ func awaiting_reply() -> bool:
 	return not _mode.is_empty()
 
 func note_command(raw_command: String) -> void:
+	var hit: InfoCommands.Hit = commands.match_line(raw_command)
+	if hit == null:
+		return
 	var trimmed: String = raw_command.strip_edges()
-	var lower: String = trimmed.to_lower()
-	var words: PackedStringArray = lower.split(" ", false)
-	if words.is_empty():
-		return
-	var head: String = words[0]
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
-	if head == "track" or head == "tr":
-		dismissed = false
-		_buf.clear()
-		if words.size() == 1:
-			_mode = "track_room"
-			_mode_arg = ""
-		else:
+	dismissed = false
+	_buf.clear()
+	match hit.mode:
+		"track":
+			if hit.words.size() == 1:
+				_mode = "track_room"
+				_mode_arg = ""
+			else:
+				_mode = "track_hunt"
+				_mode_arg = rest
+				hunting["active"] = true
+				hunting["target"] = rest
+				hunting["lost"] = false
+				hunting["arrived"] = false
+		"pursue":
 			_mode = "track_hunt"
-			_mode_arg = rest
+			if hit.words.size() > 1:
+				_mode_arg = rest
+				hunting["target"] = rest
+			elif str(hunting.get("target", "")).is_empty():
+				hunting["target"] = _mode_arg
 			hunting["active"] = true
-			hunting["target"] = rest
-			hunting["lost"] = false
-			hunting["arrived"] = false
-		return
-	if head == "pursue" or head == "pur":
-		_buf.clear()
-		_mode = "track_hunt"
-		if words.size() > 1:
+		"locate":
+			_mode = "locate_life" if trimmed.to_lower().begins_with("locate life") else "locate_obj"
 			_mode_arg = rest
-			hunting["target"] = rest
-		elif str(hunting.get("target", "")).is_empty():
-			hunting["target"] = _mode_arg
-		hunting["active"] = true
-		return
-	if (head == "cast" or head == "c") and lower.contains("locate"):
-		_buf.clear()
-		if lower.contains("locate life"):
-			_mode = "locate_life"
-		else:
-			_mode = "locate_obj"
-		_mode_arg = rest
-		return
-	if head == "locate":
-		_buf.clear()
-		_mode = "locate_life" if lower.begins_with("locate life") else "locate_obj"
-		_mode_arg = rest
-		return
-	if head == "scout" or head == "sc":
-		_buf.clear()
-		_mode = "scout"
-		var dir: String = words[1] if words.size() > 1 else ""
-		_mode_arg = str(SHORT_DIRS.get(dir, dir))
-		return
-	if head == "where":
-		_buf.clear()
-		_mode = "where"
-		_mode_arg = ""
-		return
-	if head == "who":
-		_buf.clear()
-		_mode = "who"
-		_mode_arg = ""
+		"scout":
+			var dir: String = hit.words[1] if hit.words.size() > 1 else ""
+			_mode = "scout"
+			_mode_arg = str(SHORT_DIRS.get(dir, dir))
+		"locate_life", "locate_obj":
+			_mode = hit.mode
+			_mode_arg = hit.rest
+		_:
+			_mode = hit.mode
+			_mode_arg = ""
+	if _mode != "track_hunt":
+		reply_started.emit(hit.tab)
+
+func holds(entry: Dictionary) -> bool:
+	if _mode.is_empty() or dismissed or not (shown.is_valid() and bool(shown.call())):
+		return false
+	var tags: Array = TypedRead.arr_of(entry.get("tags", []))
+	return tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG)
 
 func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	var clean: String = AnsiText.strip(text).replace("\r", "")

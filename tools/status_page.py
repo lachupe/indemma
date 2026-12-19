@@ -256,6 +256,8 @@ summary { overflow-wrap: anywhere; }
 .queue-table tr { border-left: 3px solid var(--idle); }
 .queue-table .bake { border-color: var(--s0); }
 .queue-table .landing { border-color: var(--s1); }
+.landing-kind { font-size: .85em; padding: 0 .35rem; border-radius: 4px; background: var(--idle); }
+.landing-kind.needs-bake, .landing-kind.full-bake { background: var(--s0); color: #fff; }
 .queue-table .screenshots { border-color: var(--s2); }
 .queue-table .tests { border-color: var(--s3); }
 .machines, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; align-items: start; }
@@ -938,8 +940,8 @@ def timing(one: dict, part: str) -> str:
     took = duration(one["hours"] * 3600)
     if part == "landed":
         return f"{status_board.span(one['hours'])} ago"
-    if part in ("waiting", "job queue"):
-        return ("Waiting " if part == "waiting" else "Queued ") + took
+    if part in (*status_board.WAITING_PARTS, "job queue"):
+        return ("Queued " if part == "job queue" else "Waiting ") + took
     waiting = one.get("activity") == "Waiting"
     said = ("Waiting " if waiting else "Running ") + took
     usual = one.get("usual_minutes")
@@ -955,6 +957,9 @@ def timing(one: dict, part: str) -> str:
 def work_row(board: dict, one: dict, part: str) -> str:
     verb = one.get("activity") or one["kind"].capitalize()
     head = f'<b>{e(verb)}</b>' + (f' {e(one["detail"])}' if one.get("detail") else "")
+    if one.get("landing"):
+        head += (f' <span class="landing-kind {e(one["landing"]["kind"].replace(" ", "-"))}" title="{e(one["landing"].get("why", ""))}">'
+                 f'{e(status_board.landing_mark(one["landing"]))}</span>')
     facts = one.get("ticket_facts", [])
     if facts:
         tickets = '<ul class="tickets">' + "".join(ticket_line(t) for t in facts) + '</ul>'
@@ -996,12 +1001,13 @@ def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
-    out.append('<p class="dim">Waiting lists finished handovers for testing and landing. Once a package starts, '
-               'follow it in progress. Compute waits appear in the job queue.</p>')
+    out.append('<p class="dim">Waiting lists finished handovers that need no bake; waiting for a bake lists those the next bake '
+               'window takes (ADR 0421). Once a package starts, follow it in progress. Compute waits appear in the job queue.</p>')
     for part, entries in found.items():
         if part == "job queue" and not entries:
             continue
-        out.append(f'<div class="queue-group"><h3>{e(part)} <span class="dim">· {len(entries)}</span></h3>')
+        window = f' · next bake window {e(status_board.landing_kind.window(now)["label"])}' if part == status_board.BAKE_PART else ""
+        out.append(f'<div class="queue-group"><h3>{e(part)} <span class="dim">· {len(entries)}{window}</span></h3>')
         if entries:
             out.append(f'<div class="table-wrap"><table class="queue-table" aria-label="{e(part)}"><tbody>')
         for one in entries:

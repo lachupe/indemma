@@ -44,7 +44,7 @@ class MadeUpKits(unittest.TestCase):
 
     def worn(self, record, faces, step=None):
         step = step or world(OPEN_PAIR, PAIR)
-        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False, walled_arch=False: dict(faces.get(rid, {}))):
             kit_face.annotate(step, record)
         return record
 
@@ -248,7 +248,7 @@ class AWayThatNarrows(MadeUpKits):
     def test_a_narrowing_way_asks_each_face_for_its_wall_even_where_the_side_is_open(self):
         asked = []
         step = world(OPEN_PAIR, PAIR, terrain={"1": "TUNNEL", "2": "CAVERN"})
-        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: asked.append((rid, narrowed)) or {}):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False, walled_arch=False: asked.append((rid, narrowed)) or {}):
             kit_face.annotate(step, side(kind="open"))
         self.assertEqual(asked, [("1", True), ("2", True)])
 

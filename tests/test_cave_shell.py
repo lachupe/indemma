@@ -281,6 +281,60 @@ class Rules(unittest.TestCase):
         self.assertEqual(tone.floor_surface_of(room(1, 0, 0, rock="basalt")), "basalt")
         self.assertEqual(len(set(tone.LAYERS)), len(tone.LAYERS))
 
+    def test_neighbouring_shell_rooms_keep_one_rock_until_words_change_it(self):
+        for text in (
+            "The floor of the tunnel is made slippery by a thin pellicle of ice.",
+            "The floor, covered by ice which was left when the subterranean river vanished, is very slick along this tunnel.",
+            "At the base of the wall, a small crack lined with cracked mud and ice is all that remains of an ancient spring.",
+            "You are taken aback by the biting cold that fills this cavern, almost expecting to see ice covering the walls and floor.",
+            "The western wall seems to have many crevices in it, the strong stone shattered by ice and wind.",
+            "In the shadow to the north lies a glacier.",
+        ):
+            self.assertEqual(tone.stone_of_text(text), "", text)
+        self.assertEqual(tone.stone_of_text("You find yourself at the bottom of a crack in the glacier."), "ice")
+        self.assertEqual(
+            tone.ground_of_text("Circular Tunnel", "In this section of the tunnel, a slow mass of stinking earth flows westwards."),
+            ("", ""),
+        )
+        self.assertEqual(tone.of_text("A faint rustling sound can be heard below the granite floor."), "")
+
+        cluster = {
+            "1": room(1, 0, 0, owner="finished"),
+            "2": room(2, 1, 0, owner="natural", rock="granite"),
+            "3": room(3, 2, 0, owner="finished"),
+            "4": room(4, 1, -1, owner="natural"),
+            "5": room(5, 0, -1, owner="natural", rock="basalt"),
+            "6": room(6, 2, 1, owner="finished", rock="granite"),
+            "7": room(7, 5, 0, owner="natural"),
+            "8": room(8, 3, 0, owner="natural", stone="ice"),
+            "9": room(9, 4, 0, owner="natural"),
+        }
+        edges = [
+            {"a": "1", "b": "2", "exit_a": True, "exit_b": True, "kind": "open"},
+            {"a": "2", "b": "3", "exit_a": True, "exit_b": True, "kind": "open"},
+            {"a": "2", "b": "4", "exit_a": True, "exit_b": True, "kind": "open"},
+            {"a": "4", "b": "5", "exit_a": True, "exit_b": True, "kind": "open"},
+            {"a": "3", "b": "6", "exit_a": True, "exit_b": True, "kind": "open"},
+            {"a": "3", "b": "8", "exit_a": True, "exit_b": True, "kind": "open"},
+            {"a": "8", "b": "9", "exit_a": True, "exit_b": True, "kind": "open"},
+        ]
+        resolved = tone.rocks_of_frame(cluster, edges)
+        for k, rk in resolved.items():
+            cluster[k].rock = rk
+        for k in ("1", "2", "3", "4", "6"):
+            self.assertEqual(tone.surface_of(cluster[k]), "granite", k)
+        self.assertEqual(tone.surface_of(cluster["5"]), "basalt")
+        self.assertEqual(tone.surface_of(cluster["8"]), "ice")
+        self.assertEqual(tone.surface_of(cluster["7"]), "")
+        self.assertEqual(tone.surface_of(cluster["9"]), "")
+
+        g = StoreyField(place([cluster["4"], cluster["5"]]), 0)
+        (ax, ay), (bx, _) = cluster["4"].centre, cluster["5"].centre
+        got = tone.layers_at(g, np.array([ax, (ax + bx) / 2, bx]), np.array([ay, ay, ay]))
+        granite, basalt = tone.LAYERS.index("granite"), tone.LAYERS.index("basalt")
+        self.assertEqual((got[0, 0], got[2, 0]), (granite, basalt))
+        self.assertEqual(sorted(got[1, :2]), sorted([granite, basalt]))
+
     def test_basalt_left_natural_stands_in_flat_faced_columns(self):
         """FEAT.453 step 3 (the proposal: "basalt (dark, columnar)"): basalt dug rough or left natural is columnar, cut clean it stays
         finished; its wall runs in flat hexagonal faces, plumb where a plain cave's wanders."""

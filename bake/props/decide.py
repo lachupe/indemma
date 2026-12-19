@@ -447,6 +447,8 @@ def kind_of(name):
 
 
 UNDER_A_ROOF_NOT = {'tree', 'boat_afloat'}
+CAVE_TERRAIN = {'CAVERN', 'TUNNEL'}
+CAVE_ONLY = {'crystals'}
 SKY_REFUSED = 'placement', 'not under its sky'
 SKY_REPORT = 'left out under a sky they do not stand under, by kind'
 
@@ -735,7 +737,7 @@ class Baker:
             decide('hand')
             return
         fields = item_fields(p)
-        if not self.placement_allowed(ctx, kind, fields.get('size'), record=at):
+        if not self.placement_allowed(ctx, kind, record=at):
             return
         doorway = builder == 'opening'
         if doorway:
@@ -929,12 +931,13 @@ class Baker:
         for it in away + counted_items[self.max_props:]:
             self.drop(r, it, ('placement', 'not in its regions') if it in away else ('over_limit', 'over max_props'))
 
-    def placement_allowed(self, ctx, kind, size=None, record=None):
+    def placement_allowed(self, ctx, kind, record=None):
         roofed = ctx['roofed']
-        if (roofed and kind in UNDER_A_ROOF_NOT) or (not roofed and kind == 'crystals' and size == 'small'):
+        terrain = ctx['room'].get('terrain')
+        if (roofed and kind in UNDER_A_ROOF_NOT) or (kind in CAVE_ONLY and (not roofed or terrain not in CAVE_TERRAIN)):
             self.sky_dropped[kind] += 1
             why = SKY_REFUSED
-        elif ctx['room'].get('terrain') in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):
+        elif terrain in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):
             self.water_guard[WATER_GUARD[0]][kind] += 1
             why = 'placement', WATER_GUARD[0]
         else:

@@ -112,7 +112,8 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			room * WayShape.point(place)) if not place.is_empty() else to_parent * RectIndex.footprint_transform(map.layout, id)
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
-			"kind": str(place.get("way", "")), WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way)}
+			"kind": str(place.get("way", "")), "material": str(place.get("way_material", "")),
+			WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way)}
 		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")
 		var head: String = "" if SpaceSchema.door_only(record) else str(record.get("stairwell_model", ""))
@@ -1197,6 +1198,8 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 		var inside: bool = roof.holds(current) or over
 		roof.take_off(inside)
 		WindowRoofs.follow_turf_walls(window, roof, inside)
+		if window != null:
+			WindowRoofs.follow_way_lids(window.views, roof, inside)
 		if over:
 			roof.set_faded(false)
 		elif inside:

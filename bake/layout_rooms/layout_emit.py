@@ -147,6 +147,14 @@ def entered_space(layout, space):
     if isinstance(fit, dict) and "size" in fit:
         size = space_schema.fit_units(record, gm.ZERO2)
         entered["fit"] = [size[0], size[1]]
+        if "at" in fit:
+            entered["at"] = [float(fit["at"][0]), float(fit["at"][1])]
+        entered["facing"] = float(fit.get("facing", 0.0))
+    for field in ("model_height", "model_scale"):
+        if field in record:
+            entered[field] = float(record[field])
+    if "model_shift" in record:
+        entered["model_shift"] = [float(record["model_shift"][0]), float(record["model_shift"][1])]
     return entered
 
 
