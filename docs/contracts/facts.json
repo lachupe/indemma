@@ -5308,7 +5308,10 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(?:drawn_by_bake|boundary_styles)\\b", "sample": ["boundary_styles"],
+     "pattern": "\\b(?:drawn_by_bake|boundary_styles)\\b",
+     "sample": [
+      "boundary_styles"
+     ],
      "paths": [
       "src/runtime/rooms/room_arches.gd"
      ],
@@ -5317,7 +5320,10 @@
      "removed_by": "FIX.1241"
     },
     {
-     "pattern": "\\b(?:ArchBearing|face_loose|find_said|doorway_tally)\\b", "sample": ["ArchBearing"],
+     "pattern": "\\b(?:ArchBearing|face_loose|find_said|doorway_tally)\\b",
+     "sample": [
+      "ArchBearing"
+     ],
      "paths": [
       "bake/props/*.py",
       "src/runtime/rooms/*.gd",
@@ -12987,7 +12993,10 @@
      "pattern": "solve\\[\"flagged\"\\]",
      "allow": [],
      "known": [],
-     "removed_by": "FIX.943 (a river-rising list walked every FLOW exit, banks included)", "sample": ["    for up, down in solve[\"flagged\"]:"]
+     "removed_by": "FIX.943 (a river-rising list walked every FLOW exit, banks included)",
+     "sample": [
+      "    for up, down in solve[\"flagged\"]:"
+     ]
     }
    ],
    "guards": [
@@ -13461,6 +13470,29 @@
    ],
    "drawn_check": "tests/plans_late_smoke.gd starved_pool(): the queues' share held busy, the rooms round the grove stand drawn, finished on the main thread (late_count), and the enclave over it is built ahead",
    "ticket": "FIX.1025",
+   "state": "settled"
+  },
+  {
+   "id": "window.storey_rendering",
+   "sees": "how drawn storeys of a multi-storey place render together: a lower-storey room under a drawn upper-storey room is clipped just below the upper room floor via cut_y (and non-palette meshes protruding above are hidden), and any room on a storey above the figure has its view faded, its kit walls faded without shadow, and its roof taken off so the figure is never hidden",
+   "stage": "runtime",
+   "owner": "src/runtime/world/wall_fade.gd:storey_cuts",
+   "record": "",
+   "readers": [
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/resting_pool.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/storey_rendering_smoke.gd",
+    "tests/bank_storey_smoke.gd"
+   ],
+   "drawn_check": "tests/storey_rendering_smoke.gd: lower-storey tall models and kit walls receive cut_y below the upper floor and clear on descent; upper-storey views, roofs, and kit walls over the figure are cut away or faded and restore when moving aside",
+   "ticket": "FIX.1247",
    "state": "settled"
   },
   {

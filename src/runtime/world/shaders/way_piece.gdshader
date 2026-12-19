@@ -38,6 +38,9 @@ vec3 triplanar_weights(vec3 n) {
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
+	if (world.y > cut_y) {
+		discard;
+	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	vec3 albedo = palette_albedo(UV).rgb;
 	vec3 normal_world = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);

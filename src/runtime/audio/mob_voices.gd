@@ -33,6 +33,24 @@ func said(moment: String, mob: String, now: float, heavy: bool = false) -> Strin
 		return ""
 	return moment + SoundCatalogue.PART + voice + (SoundCatalogue.PART + HEAVY if heavy else "")
 
+static func resolve_event(sounds: SoundCatalogue, event: String) -> String:
+	if event.is_empty():
+		return ""
+	var suffix: String = SoundCatalogue.PART + HEAVY
+	if not event.ends_with(suffix):
+		return event
+	var base: String = event.left(event.length() - suffix.length())
+	var at: String = base
+	while at.count(SoundCatalogue.PART) >= 2:
+		var heavy_key: String = at + suffix
+		if sounds.heard.has(heavy_key):
+			return heavy_key
+		var cut: int = at.rfind(SoundCatalogue.PART)
+		if cut < 0:
+			break
+		at = at.left(cut)
+	return base
+
 func spoken(mob: String, now: float) -> void:
 	spoke[mob] = now
 

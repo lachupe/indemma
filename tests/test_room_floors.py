@@ -57,6 +57,15 @@ class Decide(unittest.TestCase):
         missing = [f for f in rm.FLOORS if f != "carpet" and not RF.has_texture(f, {"FLOOR_KINDS": kinds})]
         self.assertEqual(missing, [])
 
+    def test_readings_and_bake_share_one_water_bed_set(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import readings_materials as rm
+        self.assertEqual(rm.BED_GROUND, set(RF.BEDS))
+        self.assertIs(rm.room_floors.BEDS, RF.BEDS)
+        with open(os.path.join(ROOT, "tools", "readings_materials.py"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertIn("BED_GROUND = set(room_floors.BEDS)", text)
+
     def test_the_shell_water_and_the_hand_are_left_alone(self):
         self.assertEqual(laid("planks", "CAVERN", "natural"), ("", "shell"))
         self.assertEqual(laid("planks", "TUNNEL", "finished"), ("", "shell"))

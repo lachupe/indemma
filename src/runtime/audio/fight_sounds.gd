@@ -153,12 +153,12 @@ func on_slain(event: Dictionary, fallen: EntityView) -> void:
 func voice_shot(moment: String, mob: String, figure: EntityView, involved: int, sounding: int, heavy: bool = false) -> ShotVoices.Shot:
 	if mobs == null or (involved == OTHERS and sounding > BUSY):
 		return null
-	var event: String = mobs.said(moment, mob, now(), heavy)
+	var event: String = MobVoices.resolve_event(sounds, mobs.said(moment, mob, now(), heavy))
 	var shot: ShotVoices.Shot = shot_on(event, involved)
 	if shot == null:
 		return null
 	shot.place = SoundPlace.figure(figure)
-	if heavy and sounds.heard.get(event, "") != shot.id:
+	if heavy and not event.ends_with(SoundCatalogue.PART + MobVoices.HEAVY):
 		shot.gain_db += HEAVY_CRY_DB
 		shot.pitch = HEAVY_CRY_PITCH
 		shot.rank += 1
