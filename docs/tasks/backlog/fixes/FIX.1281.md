@@ -12,36 +12,20 @@ verification: {}
 # FIX.1281 — hud_smoke flakes: ExitLines.jumps_of reads a null catalogue when room_id_checks opens the details window
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by FEAT.670's gate, 2026-12-19 (not the user's report).
+Outcome: hud_smoke passes every run. On the test machine, at main 12b86993ed, hud_smoke failed 1 run in 3, and 2 in 4 on
+FEAT.670's branch. Each failure was `Invalid access to property or key 'layout' on a base object of type 'Nil'` at
+`src/runtime/world/exit_lines.gd:439` (jumps_of: `_catalogue` is null). The call came from `room_dossier.gd:689` ways() <-
+`map_explorer.gd:990` <- `info_bar.gd:588` write_details <- open_details <- `tests/hud_smoke.gd` room_id_checks (line ~366).
+The failing runs stopped after 60 to 63 checks and took under 30 s; the passing runs took longer, so the cause is likely timing: details
+open before ExitLines gets its catalogue.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Find which owner leaves ExitLines without a catalogue while the details window can be opened; fix it there, not with a null guard.
+- hud_smoke passes ten runs in a row on the test machine.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19
+Next action: reproduce with repeated `tests/run_all.sh --no-cache hud_smoke` on the test machine.
