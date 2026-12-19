@@ -23,30 +23,32 @@ q = P.q
 
 def _khuzur_fixture() -> plan.Fixture:
     rooms = (
-        room("k-west", 0, 0, 8, 10, decorative=True),
-        room("k-east", 8, 0, 16, 10, decorative=True),
+        room("k-west", 0, 0, 16, 16, decorative=True),
+        room("k-east", 16, 0, 32, 16, decorative=True),
     )
     shared = (Shared("k-west", "k-east", "open", source="the walls torn down: one hall"),)
     openings = (
-        Opening("k-west", "north", q(4), "door", q(4), "way:camp"),
-        Opening("k-east", "north", q(12), "window", q(4), "win:north-e"),
-        Opening("k-west", "south", q(4), "window", q(4), "win:south-w"),
-        Opening("k-east", "south", q(12), "window", q(4), "win:south-e"),
-        Opening("k-east", "east", q(5), "window", q(4), "win:east"),
+        Opening("k-west", "north", q(8), "door", q(4), "way:camp"),
+        Opening("k-east", "north", q(21), "window", q(4), "win:north-e1"),
+        Opening("k-east", "north", q(27), "window", q(4), "win:north-e2"),
+        Opening("k-west", "south", q(8), "window", q(4), "win:south-w"),
+        Opening("k-east", "south", q(21), "window", q(4), "win:south-e1"),
+        Opening("k-east", "south", q(27), "window", q(4), "win:south-e2"),
+        Opening("k-east", "east", q(8), "window", q(4), "win:east"),
     )
     return plan.Fixture(
         "khuzur",
-        "Khuzur Huge Wooden Building (15120+15121): rough dark-timber 2-room hall",
+        "Khuzur Huge Wooden Building (15120+15121): rough weathered-timber 2-room hall",
         (),
         rooms,
         shared,
         openings,
-        (q(16), q(10)),
+        (q(32), q(16)),
         "x",
         roof_ends="gable",
-        chimney=(q(12), q(5)),
-        look=Look(pitch=46.0, covering="shingle"),
-        face=Face(pattern="posts", infill="plank", paint="dark_brown", windows="plain"),
+        chimney=(q(24), q(8)),
+        look=Look(pitch=42.0, covering="shingle"),
+        face=Face(pattern="posts", infill="plank", paint="weathered", windows="plain"),
         old=True,
     )
 
@@ -160,7 +162,7 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str], door_xz: tupl
 
 def build_outer_crowns() -> dict:
     spaces = {
-        "space:house-15120": _extract_outer(_khuzur_fixture(), ["15120", "15121"], (4.0, 0.0)),
+        "space:house-15120": _extract_outer(_khuzur_fixture(), ["15120", "15121"], (8.0, 0.0)),
     }
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 

@@ -99,9 +99,17 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 	var room: String = root.outside_room()
 	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return false
-	var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
-	var normal: Vector3 = line[1]
-	var placed: Transform3D = placed_of(ModelFooting.bounds(root.icon), line[0] as Vector3, normal, front)
+	var placed: Transform3D
+	if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+		var door_line: Array = side_line(layout, room, str(root.entry.get("dir", "")), 0.0, origin)
+		var door_normal: Vector3 = door_line[1]
+		var turn := Basis(Vector3.UP, atan2(door_normal.x, door_normal.z))
+		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META) as Vector3
+		placed = Transform3D(turn, (door_line[0] as Vector3) - turn * foot)
+	else:
+		var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
+		var normal: Vector3 = line[1]
+		placed = placed_of(ModelFooting.bounds(root.icon), line[0] as Vector3, normal, front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
 	if bool(front.get("on_water", false)):
