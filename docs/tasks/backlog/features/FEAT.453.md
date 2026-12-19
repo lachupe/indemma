@@ -6,6 +6,9 @@ priority: "P0"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/453-step5-followups-1219"
+assignment: {"session": "agy-ea3b", "machine": "archalpha", "started": "2026-12-19T00:25:21Z"}
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
