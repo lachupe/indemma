@@ -71,6 +71,7 @@ It uses the width remaining between the protected left column and the right inse
 | bottom right | `StatusCorner` stacks effects and notices over the Stats header (`Tgt:` and `Door:`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
+| windows | every game window (the popups `WindowPlace` places, the group window, Settings, the log's settings, loot, Room Details) moves by its title or free background and resizes from its right, bottom and corner grips, never under 240 x 140 or its content's least; the place is kept per window in the HUD settings (`hud.windows`) for the next start, and a double-click puts it back (`WindowFrame`, ADR 0435) |
 
 The band over the cells (`Hud.selected_row`) holds the fight line and the session buttons (`QuickButtons`, `quick_buttons.gd`; FEAT.370 slice 1). `#quick [-for SECONDS] [-pri N] LABEL=COMMAND` puts
 one, typed or from an action (`#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`); a click runs COMMAND as a

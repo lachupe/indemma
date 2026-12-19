@@ -73,12 +73,6 @@ func _ready() -> void:
 	for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
 		overlay.visibility_changed.connect(hud.queue_layout)
 
-	skill_intel.apply_saved_offset(hud.intel_offset, hud.intel_custom_pos)
-	skill_intel.window_moved.connect(func(offset: Vector2, custom: bool) -> void:
-		hud.intel_offset = offset
-		hud.intel_custom_pos = custom
-		ctx.ui.remember_settings())
-
 	if text_reader != null:
 		text_reader.login_unread_noticed.connect(func(summary: String, _counts: Dictionary, primary_board: String) -> void:
 			unread_banner.show_unread(summary, primary_board)

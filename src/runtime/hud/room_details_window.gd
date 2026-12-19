@@ -162,8 +162,6 @@ var scroll := ScrollContainer.new()
 var groups := VBoxContainer.new()
 ## Under the sections: whatever the card puts there (its switches).
 var footer := VBoxContainer.new()
-## The right edge, the bottom edge and the corner.
-var grips: Array[DockGrip] = []
 ## Whether the developer sections are shown.
 var developer: bool = false
 ## Whether the window keeps its room while the card moves on.
@@ -171,9 +169,7 @@ var pinned: bool = false
 ## Which folded parts are open, by their title ("Drawn here", and DEVELOPER_FOLD, open to begin with), kept while the
 ## window lives.
 var open_folds: Dictionary[String, bool] = {DEVELOPER_FOLD: true}
-## The dossier shown (RoomDossier's shape), and the size the user dragged it to (zero for none yet).
 var dossier: Dictionary = {}
-var chosen_size := Vector2.ZERO
 var art_lightbox: PanelContainer = null
 var _lightbox_host: Control = null
 var _lightbox_title: Label = null
@@ -243,16 +239,6 @@ func _init() -> void:
 	scroll.add_child(groups)
 	footer.add_theme_constant_override("separation", 0)
 	column.add_child(footer)
-	for direction: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
-		var grip := DockGrip.new()
-		grip.configure(direction)
-		grip.top_level = true
-		grip.resized_to.connect(func(point: Vector2) -> void: drag_to(point, direction))
-		add_child(grip)
-		grips.append(grip)
-	resized.connect(place_grips)
-	item_rect_changed.connect(place_grips)
-	visibility_changed.connect(place_grips)
 
 ## The shared dismissal path. True means this window took the action; callers consume Escape only then.
 func dismiss() -> bool:
@@ -867,42 +853,14 @@ func copy(as_json: bool) -> String:
 		DisplayServer.clipboard_set(words)
 	return words
 
-## Opens beside `card` (its global rectangle): at its right, as tall as it at first, or at the size it was dragged to;
-## kept on the screen and never over the card (WindowPlace.beside_rect(), FIX.467).
 func open_beside(card: Rect2) -> void:
 	visible = true
 	place_beside(card)
 
 func place_beside(card: Rect2) -> void:
 	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
-	var wanted: Vector2 = chosen_size if chosen_size != Vector2.ZERO else Vector2(DEFAULT_WIDTH, maxf(card.size.y, screen.y * 0.6))
+	var wanted := Vector2(DEFAULT_WIDTH, maxf(card.size.y, screen.y * 0.6))
 	var placed: Rect2 = WindowPlace.beside_rect(card, screen, wanted.min(screen - Vector2(GAP * 2.0, GAP * 2.0)), GAP, LEAST)
 	global_position = placed.position
 	size = placed.size
-	place_grips()
-
-## A grip dragged to `point` (on the canvas): the window's right and/or bottom edge follows it.
-func drag_to(point: Vector2, axes: Vector2) -> void:
-	var wanted: Vector2 = size
-	if axes.x != 0:
-		wanted.x = point.x - global_position.x
-	if axes.y != 0:
-		wanted.y = point.y - global_position.y
-	var screen: Vector2 = get_viewport_rect().size
-	wanted = wanted.max(LEAST).min(screen - global_position)
-	chosen_size = wanted
-	size = wanted
-	place_grips()
-
-func place_grips() -> void:
-	var rect := Rect2(global_position, size)
-	for grip: DockGrip in grips:
-		grip.visible = visible
-		if grip.axes.y == 0:
-			grip.position = Vector2(rect.end.x - DockGrip.REACH, rect.position.y + DockGrip.REACH)
-			grip.size = Vector2(DockGrip.REACH * 2.0, maxf(rect.size.y - DockGrip.REACH * 2.0, 0.0))
-		elif grip.axes.x == 0:
-			grip.cover(rect.position.x, rect.end.y, rect.size.x)
-		else:
-			grip.position = rect.end - Vector2(8.0, 8.0)
-			grip.size = Vector2(16.0, 16.0)
+	WindowFrame.settle(self, place_beside.bind(card))

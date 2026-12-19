@@ -116,9 +116,8 @@ var mode_row: ModeBadges
 var comms_drawer: Control = null
 var skill_intel: SkillIntelWindow = null
 var track_pill: Control = null
+var window_rects: Dictionary = {}
 var unread_banner: Control = null
-var intel_offset: Vector2 = Vector2.ZERO
-var intel_custom_pos: bool = false
 
 func line_sent(text: String) -> void:
 	var change: Array[String] = CharModes.change_of(text)
@@ -494,7 +493,8 @@ func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
-		"view": kept_view, "intel_offset": [intel_offset.x, intel_offset.y], "intel_custom_pos": intel_custom_pos}
+		"view": kept_view,
+		"windows": WindowFrame.to_settings(window_rects)}
 
 func restore_settings(kept: Dictionary) -> void:
 	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
@@ -509,14 +509,8 @@ func restore_settings(kept: Dictionary) -> void:
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	set_quick_actions_shown(TypedRead.flag(kept, "quick_strip", false))
 	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
-	var raw_offset: Variant = kept.get("intel_offset", [0.0, 0.0])
-	if raw_offset is Array and (raw_offset as Array).size() >= 2:
-		intel_offset = Vector2(float((raw_offset as Array)[0]), float((raw_offset as Array)[1]))
-	else:
-		intel_offset = Vector2.ZERO
-	intel_custom_pos = TypedRead.flag(kept, "intel_custom_pos", false)
-	if skill_intel != null:
-		skill_intel.apply_saved_offset(intel_offset, intel_custom_pos)
+	window_rects = WindowFrame.from_settings(kept.get("windows", {}))
+	windows.place_all()
 	var view: String = TypedRead.text(kept, "view", "world")
 	set_view_mode(view if view in VIEWS else "world")
 
@@ -944,7 +938,6 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	laid_out.emit()
 
 func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
-	var screen_rect := Rect2(Vector2.ZERO, screen)
 	var top_bar_end: float = top_status.get_rect().end.y + EDGE_PAD
 	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
 	if is_instance_valid(comms_drawer) and comms_drawer.visible:
@@ -971,8 +964,7 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		skill_intel.set_covered(transcript_mode())
 		if skill_intel.visible and console != null:
 			var log_rect := Rect2(console.position, console.size)
-			skill_intel.place_at_default(SkillIntelWindow.default_rect(log_rect, log_right, corner_left, pill_bottom, MARGIN),
-				screen_rect)
+			skill_intel.place_at_default(SkillIntelWindow.default_rect(log_rect, log_right, corner_left, pill_bottom, MARGIN))
 	if is_instance_valid(unread_banner) and unread_banner.visible:
 		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else screen.x - EDGE_PAD
 		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)

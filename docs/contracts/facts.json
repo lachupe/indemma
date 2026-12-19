@@ -11740,6 +11740,46 @@
    "state": "settled"
   },
   {
+   "id": "ui.window_rect",
+   "sees": "where a game window stands and how big it is: its placer's own place, or the place and size the user dragged it to (title or free background to move; right, bottom and corner grips to resize; never under 240 x 140 or its content's least), kept per window in the HUD settings for the next start and brought inside a smaller screen; a double-click puts it back",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/window_frame.gd:settle",
+   "record": "the Hud's window_rects, saved as hud.windows in the user settings",
+   "readers": [
+    "src/runtime/hud/window_place.gd",
+    "src/runtime/hud/group_window.gd",
+    "src/runtime/hud/settings_window.gd",
+    "src/runtime/hud/log_settings_dialog.gd",
+    "src/runtime/hud/loot_dialog.gd",
+    "src/runtime/hud/room_details_window.gd",
+    "src/runtime/hud/skill_intel_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bchosen_size\\b|\\bapply_saved_offset\\b|\\bintel_custom_pos\\b",
+     "paths": [
+      "src/runtime/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.684 (Room Details' own dragged size and Field Intel's own saved offset)",
+     "sample": [
+      "skill_intel.apply_saved_offset(intel_offset, intel_custom_pos)",
+      "var chosen_size := Vector2.ZERO"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/window_move_resize_smoke.gd",
+    "tests/room_window_interaction_smoke.gd",
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/window_move_resize_smoke.gd (in the game: a window dragged by its title, resized by its corner grip, closed and reopened, read back from the saved settings, put on a smaller screen and double-clicked back, through real pointer events)",
+   "ticket": "FEAT.684",
+   "state": "settled"
+  },
+  {
    "id": "inventory.shown_items",
    "sees": "what the inventory window and its doll show worn, carried and in each container between MMapper's listings: a dragged move shown at once as pending, kept on MUME's reply, put back on a refusal or an unknown outcome; MUME's replies to typed commands applied at once",
    "stage": "game runtime",

@@ -157,12 +157,29 @@ static func hud_of(node: Node) -> Hud:
 func place(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
-	if panel.has_meta(FILL):
+	if WindowFrame.kept(panel):
+		place_kept(panel)
+	elif panel.has_meta(FILL):
 		fill(panel)
-		return
-	if panel.has_meta(FULL_HEIGHT):
+	elif panel.has_meta(FULL_HEIGHT):
 		fill_height(panel)
-		return
+	else:
+		place_default(panel)
+	WindowFrame.adopt(panel, place.bind(panel))
+
+func place_kept(panel: Control) -> void:
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
+	HudStyle.window_type(panel)
+	var rect: Rect2 = WindowFrame.rect_of(panel)
+	if panel.has_method(&"fit_room"):
+		panel.call(&"fit_room", rect.size)
+	if panel.has_meta(SIZE_CLASS):
+		apply_class(panel, Vector2(1.0, rect.size.y))
+	fit_content(panel, rect.size.y)
+	WindowFrame.settle(panel, place.bind(panel))
+
+func place_default(panel: Control) -> void:
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
