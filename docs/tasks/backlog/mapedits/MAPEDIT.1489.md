@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "1daba17f30c11e96717af5787df9428f"
 requested_at: "2026-12-19T23:37:50Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Verify both openings against their baked arch spans and check from inside."
+deep_check: "Revisit 117081 at the reported camera and from adjacent rooms after exit and return. The stable entrance north is visible from the street, with a clear way through 117613 to 117614. No phantom leaf in either arch."
 ---
 
 # MAPEDIT.1489 — also no entrance N
@@ -112,15 +115,17 @@ The camera stands high and well back, looking north-northwest (heading 347.8°) 
 - Cobble Street (117081) is the room most likely meant, with high confidence since it is the current and viewed room.
 - The north exit or the translucent pyramid is the likely piece in question. Confidence is low, because the picture alone does not show whether a north entrance exists.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The stable entrance north is visible from the street, with a clear way through 117613 to 117614. No phantom leaf in either arch.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

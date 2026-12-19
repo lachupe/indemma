@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "4b9b433189eef13b67e7be5e54884d52"
 requested_at: "2026-12-19T23:36:28Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check current frame membership, the north exit and reciprocal route before changing layout."
+deep_check: "Revisit 117712 at the reported camera and from adjacent rooms after exit and return. The north way reaches an adjacent house entrance without a remote arrow. Preserve the route to 117717 through the requested instance."
 ---
 
 # MAPEDIT.1486 — Why is exit north jumping somewhere with an arrow connection? This should about never be the case. I
@@ -114,15 +117,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Cobblestone Avenue (117712), with high confidence. The north exit's arrow connection to the east is the piece the request points at, with moderate confidence. No other captured rooms appear in the context.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The north way reaches an adjacent house entrance without a remote arrow. Preserve the route to 117717 through the requested instance.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

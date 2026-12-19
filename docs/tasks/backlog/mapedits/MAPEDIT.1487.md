@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "e4d52aafc393c3822916af66e1cc7653"
 requested_at: "2026-12-19T23:36:46Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare the home record and the selected renderer with the other legend homes."
+deep_check: "Revisit 119462 at the reported camera and from adjacent rooms after exit and return. Sapo’s Smial is treated as a legend home and keeps a reachable west entrance from Hummock Lane."
 ---
 
 # MAPEDIT.1487 — this is a legendhome
@@ -111,15 +114,17 @@ Also seen:
 
 **4. Likely target:** Sapo's Smial (119462), since it is both the current and viewed room. I'm fairly confident about the room, but not about what "legendhome" means.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Sapo’s Smial is treated as a legend home and keeps a reachable west entrance from Hummock Lane.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "599f0b7dfe395d856116a15bb560dcb6"
 requested_at: "2026-12-19T23:42:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare bridge deck and ditch elevations with the approach profile and room text."
+deep_check: "Revisit 117068 at the reported camera and from adjacent rooms after exit and return. The bridge spans a visible dike connected to the surrounding defensive line. Both approaches remain passable."
 ---
 
 # MAPEDIT.1493 — Where is the dike, though?
@@ -109,15 +112,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **4. Likely target:** Room 117068 ("Small Bridge over a Dike"), the viewed room. I am fairly confident (about 80%) because it is the only captured room and the bridge is the central object. The water area to the west is the most likely candidate for the dike, though I am unsure of this (about 50%).
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The bridge spans a visible dike connected to the surrounding defensive line. Both approaches remain passable.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

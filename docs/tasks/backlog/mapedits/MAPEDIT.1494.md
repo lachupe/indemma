@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "b86884611a9deb4bdfe8083baf815185"
 requested_at: "2026-12-19T23:43:12Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Trace the visible model to its owner independently of the town socket and verify both directions."
+deep_check: "Revisit 117063 at the reported camera and from adjacent rooms after exit and return. The road east of Bree has no unexplained hut obstructing it. Identify its source first and retain any real entrance at the correct location."
 ---
 
 # MAPEDIT.1494 — Where the hell this hut to the east comes from??
@@ -110,15 +113,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** The only captured room is Old East Road (117063). The hut most likely belongs to a neighbouring area outside this room, not to 117063 itself. I am moderately confident about this, since only one room was captured and the hut lies outside the road's footprint. I cannot identify the source room from the data given.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The road east of Bree has no unexplained hut obstructing it. Identify its source first and retain any real entrance at the correct location.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

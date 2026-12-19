@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "f15e3bb3569f0b41f10dcb88c8b19f56"
 requested_at: "2026-12-19T23:41:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Identify which surface owns the distant ground and compare near and far material selection."
+deep_check: "Revisit 117075 at the reported camera and from adjacent rooms after exit and return. Terrain keeps visible material variation at the reported distance and to the south-east. Preserve paths and gate clearance."
 ---
 
 # MAPEDIT.1491 — This terrain looks very plain from far away. As well as the on S E
@@ -109,15 +112,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Old East Road (117075), since it is the only captured room. I am moderately sure, but the request is too garbled to be certain. The far green terrain and the southeast corner are the most likely pieces it points at.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Terrain keeps visible material variation at the reported distance and to the south-east. Preserve paths and gate clearance.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

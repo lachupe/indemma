@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "b31c0dc6dab079d7c4c8c7941c2d27a4"
 requested_at: "2026-12-19T23:34:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check the ground source, room text and material at the reported camera."
+deep_check: "Revisit 117661 at the reported camera and from adjacent rooms after exit and return. The yard has locally supported soil detail and a visible transition to the street, without obscuring exits or adding invented buildings."
 ---
 
 # MAPEDIT.1483 — Why is this terrain so plain?
@@ -114,15 +117,17 @@ Also seen:
 
 **4. Likely target:** Room 117661 (Open Yard, map id 117661), the only captured room. I am highly confident, since it is the viewed and current room. The most likely subject is its ground surface.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The yard has locally supported soil detail and a visible transition to the street, without obscuring exits or adding invented buildings.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

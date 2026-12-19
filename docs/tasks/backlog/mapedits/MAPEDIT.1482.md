@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "eb9fc9e63eb9e349e263b36605eb92c2"
 requested_at: "2026-12-19T23:33:55Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare the bed footprint and wall planes before and after restoring the ground floor."
+deep_check: "Revisit 117661 at the reported camera and from adjacent rooms after exit and return. The entire bed stays inside the correct house with clearance from its wall. Check through the cutaway and from the yard."
 ---
 
 # MAPEDIT.1482 — Bed is looking out of the house wall. Props placement issue?
@@ -114,15 +117,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Open Yard, map id 117661. I am fairly confident about the room, since it is the only captured room and the viewed room. I am unsure which prop is the bed, since the bed is not clearly visible.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The entire bed stays inside the correct house with clearance from its wall. Check through the cutaway and from the yard.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

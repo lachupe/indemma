@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "62c89e0d504f8cc6511328eefa012671"
 requested_at: "2026-12-19T23:41:54Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check the gate mesh, visible thickness and distance transitions in both states."
+deep_check: "Revisit 120219 at the reported camera and from adjacent rooms after exit and return. East Gate bars read clearly at the reported angle and distance, with an unobstructed opening when open."
 ---
 
 # MAPEDIT.1492 — Seriously? This is the east gate? The gate itself has so thin bars, that they disappear
@@ -108,15 +111,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 120219, East Gate of Bree (high confidence). The request concerns the gate piece in the centre of the view, not any other room, since this is the only captured room.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- East Gate bars read clearly at the reported angle and distance, with an unobstructed opening when open.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

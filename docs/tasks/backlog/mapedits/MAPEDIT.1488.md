@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "dfea72d37e9340b872c05cb92c18e3bd"
 requested_at: "2026-12-19T23:37:13Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare 119367 east and 119462 west with actual baked wall holders and the roof selection."
+deep_check: "Revisit 117710 at the reported camera and from adjacent rooms after exit and return. Both sides of the lane show the appropriate houses enclosing their doors. No isolated leaf or uncovered interior remains when seen from the road."
 ---
 
 # MAPEDIT.1488 — Just a door, no house - something is still very wrong with the house handling
@@ -116,15 +119,17 @@ Also seen: the brown slabs at top centre appear to float above the green ground.
 
 Hummock Lane (117710) is the only captured room, so the request almost certainly points at it. I am fairly sure of that (about 80%). Which door is meant is a guess: the arched door at the base of the grey courtyard wall (about 40%) is the most likely candidate.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Both sides of the lane show the appropriate houses enclosing their doors. No isolated leaf or uncovered interior remains when seen from the road.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

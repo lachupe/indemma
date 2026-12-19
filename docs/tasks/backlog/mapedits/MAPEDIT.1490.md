@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "3a679c047ed6a23bdc6e6405307d6832"
 requested_at: "2026-12-19T23:38:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Measure the current front-to-front width and compare with the lab street before moving walls."
+deep_check: "Revisit 117075 at the reported camera and from adjacent rooms after exit and return. The street reads as a narrow Bree frontage consistent with the accepted lab reference while every real way and the usable carriageway remain clear."
 ---
 
 # MAPEDIT.1490 — I was promised narrow street, like in the POC
@@ -110,15 +113,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Old East Road (117075, mume:10599315), the viewed and current room. I am fairly confident (around 70%) because the picture centres on it and the road is what the request concerns. Adjacent rooms may also be involved, which I cannot confirm from the picture.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The street reads as a narrow Bree frontage consistent with the accepted lab reference while every real way and the usable carriageway remain clear.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for the Bree prototype check. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
