@@ -33,12 +33,12 @@ camera_keep_out at 8223 (Mountain Peak): 2 of 144 poses with the line 0.03 insid
 
 ## Handoff / resume
 
-Updated: 2026-12-12 Europe
-Commit: branch fix/pkg29-map-reds
-Implemented: nothing.
-Validation: quick_gate plain on the branch (see PLEASE LAND)
-Next action: run camera_keep_out on pre-pkg29 data to see if it predates pkg29, then fix OrbitRig.kept at the root.
-Blockers / unverified: open
+Updated: 2026-12-19 Europe/Berlin
+Commit: none (records only)
+Implemented: nothing; green on current main.
+Validation: camera_keep_out_smoke green on main 4171ecc092 (test machine, current store): 8223 Mountain Peak 0 of 144 poses with the line through the land; ok, 147 checks ran.
+Next action: none. Closed. File a fresh recurrence if it returns.
+Blockers / unverified: why it went green: OrbitRig.kept() and its readers are unchanged since 028fef2d33 (v0.2.1, still red); only input and zoom code changed in camera_rig.gd. So the bakes since moved the land at 8223. The sampling holes kept() documents (a blade narrower than KEEP_COARSE steps) remain by design.
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 
@@ -51,3 +51,13 @@ Log: <storage>/tmp/indemma-gate-2266057/main-map/camera_keep_out_smoke.log. pkg2
 Capture rooms: 8223
 Capture views: far
 Look from the south at the Mountain Peak.
+
+## Closed 2026-12-19 (Laptop stabilization round 2)
+
+Release map tier test on the test machine, main 4171ecc092, current store:
+
+    8223 Mountain Peak: 144 poses, the camera in the land in 0 (worst 0.00), the line to the body through the land in 0 (worst 0.00), through rock in 0, through a mesh of no known kind in 0
+    At 8223 0 of 144 third-person poses leave the land in the line to its cut
+    test_support: ok, 147 checks ran (0 FAIL; the reading-cost check SKIPPED as the machine was busy)
+
+Red on ca67ec5aba (v0.2.0) and 028fef2d33 (v0.2.1). `git diff 028fef2d33 4171ecc092 -- src/runtime/world/camera_rig.gd` touches only input, wheel zoom and align_yaw, not kept(), read_line(), widen() or line_asks(); third_person_camera.gd and sight_land.gd are unchanged. The change is in the baked land at 8223. FIX.1125 (the same red, P2) is closed as its duplicate.

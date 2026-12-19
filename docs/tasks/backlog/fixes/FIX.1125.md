@@ -30,11 +30,13 @@ Map-tier record of 028fef2d33: logs the scratch folder indemma-gate-3546350/main
 
 ## Handoff / resume
 
-Updated: 2026-12-12 Europe/Berlin
+Updated: 2026-12-19 Europe/Berlin
 Commit: none
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet
-Validation: none
-Next action: find the root cause
+Implemented: nothing
+Validation: see FIX.1103: camera_keep_out_smoke green at 8223 on main 4171ecc092.
+Next action: none. Superseded by FIX.1103.
 Blockers / unverified: none
+
+## Superseded 2026-12-19
+
+Duplicate of [FIX.1103](FIX.1103.md) (the same red at 8223, 2 of 144 poses, worst -0.03). Closed there: green on main 4171ecc092 with the current store.
