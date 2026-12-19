@@ -602,15 +602,12 @@ var affects: Dictionary[String, float] = {}
 ## each a kind or a Dictionary with a "kind" and its params (attach_accessory()).
 func configure_creature(appearance: Dictionary, title: String) -> void:
 	var tint: Color = appearance.get("tint", Color(0.55, 0.53, 0.48))
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
-	material.roughness = 0.65
 	var height: float = TypedRead.num(appearance, "height", HEIGHT)
 	_height = height
 	weapons.side = str(appearance.get("side", ""))
 	var path: String = str(appearance.get("model", ""))
 	if not BodyModel.build_model(self, path, height):
-		BodyModel.build_capsule(self, material)
+		BodyModel.build_capsule(self, MaterialLibrary.standard(tint, 0.65))
 	elif Silhouettes.is_path(path):
 		Silhouettes.paint(model, tint)
 	var own: Variant = appearance.get("clips", {})
@@ -634,12 +631,9 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
 
 ## `identity` picks which body this is: the same identity always the same one, so a character keeps its looks with its name.
 func configure(tint: Color, title: String, identity: String = "") -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
-	material.roughness = 0.65
 	_height = HEIGHT
 	if not BodyModel.build_character(self, identity):
-		BodyModel.build_capsule(self, material)
+		BodyModel.build_capsule(self, MaterialLibrary.standard(tint, 0.65))
 	marks.mark(tint)
 	plate.position.y = HEIGHT + 0.32
 	if plate.get_parent() == null:

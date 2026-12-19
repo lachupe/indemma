@@ -810,7 +810,36 @@ class FieldRules(unittest.TestCase):
             self.assertEqual(set(table) & set(sc.MOUND_KINDS), set())
         rooms, edges = field_with_border("FIELD", "A muddy ditch runs along the north side.", 4)
         world, _ = run(rooms, edges)
-        self.assertIn("ditch", sc.candidates(world, edges[0], drop=0.0)[0])       # the words name it: it may stand
+        self.assertIn("ditch", sc.candidates(world, edges[0], drop=0.0)[0])
+
+    def test_opening_never_inherits_mound_from_neighbours_or_non_mound_words(self):
+        for terrain in ("HILLS", "FOREST", "FIELD", "ROAD"):
+            rooms = {
+                "a": room(0, 0, terrain, floor=60.0),
+                "b": room(1, 0, terrain, floor=60.0),
+                "n": room(0, 1, terrain, floor=68.0),
+                "s": room(0, -1, terrain, floor=68.0),
+            }
+            way = dict(opening("a", "east", "b", "west", way="portal"), kind="drawn", passage="into-space")
+            edges = [way, closed("a", "north", "n", "south"), closed("a", "south", "s", "north")]
+            world = pw.make_world(rooms)
+            world["plates"], world["hill"] = {}, set(rooms)
+            sides = sc.compose(world, edges)["sides"]
+            rec = sides[way["key"]]
+            self.assertNotIn(rec["enclosure"]["kind"], sc.MOUND_KINDS, (terrain, rec))
+            for join in rec["enclosure"].get("joins", ()):
+                self.assertNotIn(join["kind"], sc.MOUND_KINDS, (terrain, join))
+        rooms = {"a": room(0, 0, "HILLS", text="Deep snow drifts to the east."), "b": room(1, 0, "HILLS", text="Deep snow drifts to the west.")}
+        way = opening("a", "east", "b", "west", way="gap")
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        fam, _ = sc.enclosure_family(world, way, [{"blocker": "earth_bank"}, {"blocker": "ridge"}])
+        self.assertNotEqual(fam, "bank")
+        ditch_rooms = {"a": room(0, 0, "FIELD", text="A muddy ditch runs along the east side."), "b": room(1, 0, "FIELD")}
+        ditch_world = pw.make_world(ditch_rooms)
+        ditch_world["plates"] = {}
+        self.assertEqual(sc.enclosure_family(ditch_world, way, []), ("bank", "words"))
+        self.assertEqual(set(sc.FLAT_OF.values()) & set(sc.MOUND_KINDS), set())
 
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that

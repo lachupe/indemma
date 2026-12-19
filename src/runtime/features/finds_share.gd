@@ -84,7 +84,6 @@ var _failures: int = 0
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
 var _leaving: Dictionary[String, bool] = {}
-## Whether the console already said that requests could not be sent; said again only after a send succeeds.
 ## What this told the log, oldest first (its smoke reads it).
 var said: PackedStringArray = []
 ## The reason the log last heard for a failed send; empty once sending works (FEAT.464).
@@ -669,7 +668,7 @@ func took_records(code: int, answer: Dictionary) -> void:
 	if settled == 0:
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
-	sending_works()
+	sending_works(waiting_words(Vector2i(requests.size(), updates.size())))
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
@@ -679,9 +678,11 @@ func took_picture(code: int) -> void:
 	if path.is_empty():
 		return
 	var id: String = path.get_file().get_basename()
+	var went: String = ""
 	match code:
 		200:
 			leave(PackedStringArray([path]), {})
+			went = "1 picture"
 			tell("picture of mapedit request %s sent to the Indemma project." % id)
 		401:
 			install_id = ""
@@ -698,7 +699,7 @@ func took_picture(code: int) -> void:
 		_:
 			back_off(server_problem(code))
 			return
-	sending_works()
+	sending_works(went)
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
@@ -718,12 +719,12 @@ func back_off(reason: String) -> void:
 		% [reason, waiting_words(counts), maxi(1, roundi(wait / 60.0))])
 
 
-## A send went through: after failures the log says so, with what still waits.
-func sending_works() -> void:
+func sending_works(went: String) -> void:
 	if not _told_reason.is_empty():
 		var counts: Vector2i = waiting_counts()
+		var sent: String = "" if went.is_empty() else ": %s sent" % went
 		var left: String = "" if counts == Vector2i.ZERO else "; still to send: " + waiting_words(counts)
-		tell("the Indemma project answers again%s." % left)
+		tell("the Indemma project answers again%s%s." % [sent, left])
 	_told_reason = ""
 	_failures = 0
 

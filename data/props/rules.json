@@ -813,8 +813,9 @@
 			"footprint": 2.3,
 			"pieces": [
 				{
-					"piece": "tent",
+					"piece": "instance_dunland_hide_tent",
 					"height": 2.3,
+					"widest": 3.0,
 					"dx": -1.3,
 					"dz": -0.3
 				},
@@ -826,8 +827,15 @@
 					"yaw": 0.5
 				},
 				{
-					"piece": "crate",
+					"piece": "rustic_crate",
+					"any": [
+						"rustic_crate",
+						"rustic_crate_small",
+						"arcane_crate_small",
+						"decor_crate_iron_bound"
+					],
 					"height": 0.6,
+					"widest": 0.8,
 					"dx": 1.3,
 					"dz": -1.2
 				}
@@ -840,10 +848,18 @@
 			"footprint": 1.6,
 			"pieces": [
 				{
-					"piece": "tent",
-					"height": 2.3
+					"piece": "instance_dunland_hide_tent",
+					"height": 2.3,
+					"widest": 3.0
 				}
 			],
+			"appearances": {
+				"orcish": {
+					"piece": "ks2_orc_tent_black",
+					"height": 2.3,
+					"widest": 3.0
+				}
+			},
 			"max": 1
 		},
 		"ruins": {
@@ -853,12 +869,11 @@
 			"footprint": 2.0,
 			"pieces": [
 				{
-					"piece": "broken_column",
+					"piece": "single_pillar_pale_broken",
 					"height": 1.6,
 					"dx": -0.9,
 					"dz": 0.4,
 					"any": [
-						"broken_column",
 						"single_pillar_pale_broken",
 						"arcane_ruin_stack_corner",
 						"arcane_ruin_stack_low",
@@ -867,13 +882,12 @@
 					"widest": 1.2
 				},
 				{
-					"piece": "broken_column",
+					"piece": "arcane_ruin_stack_tall_narrow",
 					"height": 2.4,
 					"dx": 1.1,
 					"dz": -0.6,
 					"yaw": 1.1,
 					"any": [
-						"broken_column",
 						"arcane_ruin_stack_tall_narrow",
 						"arcane_ruin_stack_tall_stepped",
 						"mossy_wall_fragment_stepped",
@@ -885,27 +899,26 @@
 					"widest": 1.4
 				},
 				{
-					"piece": "plinth",
+					"piece": "decor_pedestal_mossy",
 					"height": 0.55,
 					"dx": -0.2,
 					"dz": -1.0,
 					"any": [
-						"plinth",
+						"decor_pedestal_mossy",
 						"arcane_column_drum_a",
 						"arcane_column_drum_b",
-						"temple_column_stump_short",
-						"decor_pedestal_mossy"
+						"temple_column_stump_short"
 					],
 					"widest": 1.0
 				},
 				{
-					"piece": "stones",
+					"piece": "rustic_stones_heap_wide",
 					"width": 1.3,
 					"dx": 0.2,
 					"dz": 1.1,
 					"any": [
-						"stones",
-						"rustic_stones_heap_wide"
+						"rustic_stones_heap_wide",
+						"m1121_stones"
 					]
 				}
 			],
@@ -919,11 +932,10 @@
 			"max": 4,
 			"pieces": [
 				{
-					"piece": "column",
+					"piece": "arcane_column_carved_a",
 					"height": 3.6,
 					"of_walls": true,
 					"any": [
-						"column",
 						"arcane_column_carved_a",
 						"arcane_column_carved_b",
 						"arcane_column_carved_c",
@@ -1763,7 +1775,7 @@
 			"max": 2,
 			"pieces": [
 				{
-					"piece": "shield_round",
+					"piece": "single_shield_gilded_kite",
 					"height": 0.8,
 					"dy": 0.4
 				}
@@ -1783,7 +1795,7 @@
 			"max": 2,
 			"pieces": [
 				{
-					"piece": "banner_long",
+					"piece": "night_banner_pole",
 					"height": 2.6
 				}
 			],
@@ -1820,25 +1832,22 @@
 			"footprint": 0.35,
 			"pieces": [
 				{
-					"piece": "banner",
-					"height": 1.5,
-					"dy": 0.6
+					"piece": "night_banner_pole",
+					"height": 1.8
 				}
 			],
 			"max": 1
 		},
 		"guild_banner": {
 			"standing": {"_comment": "Where the room has no wall to carry it (MapProps.standing(), TODO MAPEDIT.18, 2026-10-08): the banner on a post", "place": "approach", "footprint": 0.4, "pieces": [{"piece": "rustic_banner_post", "height": 2.6}]},
-			"_comment": "A guild's banner, hung flat on a wall in the guild's colours: the castle kit's long banner is white cloth, and the appearance dyes it.",
+			"_comment": "A guild's banner, hung flat on a wall in the guild's colours: night_banner_pole is pale cloth with no device, and the appearance dyes it.",
 			"place": "wall",
 			"footprint": 0.4,
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "banner_long",
-					"height": 2.4,
-					"dy": 0.3,
-					"yaw": -1.5708
+					"piece": "night_banner_pole",
+					"height": 2.6
 				}
 			],
 			"appearances": {
@@ -2199,13 +2208,8 @@
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "anvil",
-					"height": 0.8
-				},
-				{
-					"piece": "hammer",
-					"height": 0.3,
-					"dx": 0.55
+					"piece": "bmh_anvil_on_block",
+					"height": 1.0
 				}
 			],
 			"appearances": {
@@ -2225,7 +2229,11 @@
 			"footprint": 0.3,
 			"pieces": [
 				{
-					"piece": "flag",
+					"piece": "rustic_banner_post",
+					"any": [
+						"rustic_banner_post",
+						"night_banner_pole"
+					],
 					"height": 2.4
 				}
 			],
@@ -2236,7 +2244,11 @@
 			"footprint": 0.3,
 			"pieces": [
 				{
-					"piece": "pennant",
+					"piece": "rustic_banner_post",
+					"any": [
+						"rustic_banner_post",
+						"night_banner_pole"
+					],
 					"height": 2.6
 				}
 			],
@@ -2254,11 +2266,15 @@
 			"footprint": 0.9,
 			"pieces": [
 				{
-					"piece": "chair",
+					"piece": "temple_wooden_chair",
+					"any": [
+						"temple_wooden_chair",
+						"img_chair_plain_oak"
+					],
 					"height": 1.35
 				},
 				{
-					"piece": "banner_long",
+					"piece": "night_banner_pole",
 					"height": 2.6,
 					"dz": -0.55
 				}
@@ -2309,18 +2325,17 @@
 			"footprint": 1.2,
 			"pieces": [
 				{
-					"piece": "altar_stone",
+					"piece": "temple_stone_altar",
 					"height": 0.95,
 					"any": [
-						"altar_stone",
 						"temple_stone_altar",
 						"temple_wall_niche_shrine",
 						"decor_shrine_mossy"
 					]
 				},
 				{
-					"piece": "candles",
-					"height": 0.3,
+					"piece": "decor_candlestick_brass_tall",
+					"height": 0.45,
 					"dx": 0.55,
 					"dy": 0.95
 				}
@@ -2744,12 +2759,11 @@
 			"max": 2,
 			"pieces": [
 				{
-					"piece": "workbench",
+					"piece": "single_workbench_rustic",
 					"height": 1.0,
 					"any": [
-						"workbench",
-						"alchemy_workbench_long",
-						"single_workbench_rustic"
+						"single_workbench_rustic",
+						"alchemy_workbench_long"
 					],
 					"widest": 1.6
 				}
@@ -2783,7 +2797,7 @@
 			},
 			"pieces": [
 				{
-					"piece": "anvil",
+					"piece": "bmh_anvil_on_block",
 					"height": 1.0,
 					"dx": -0.4
 				},
@@ -2801,12 +2815,6 @@
 					"height": 0.96,
 					"built": "barrel",
 					"dx": 0.9
-				},
-				{
-					"piece": "hammer",
-					"height": 0.35,
-					"dx": 0.4,
-					"dz": 0.5
 				}
 			],
 			"max": 1
@@ -2821,12 +2829,11 @@
 					"height": 2.8
 				},
 				{
-					"piece": "stone_pile",
+					"piece": "decor_ore_lumps_a",
 					"width": 1.1,
 					"dx": 1.0,
 					"dz": 0.6,
 					"any": [
-						"stone_pile",
 						"decor_ore_lumps_a",
 						"decor_ore_lumps_b"
 					]
@@ -2948,11 +2955,7 @@
 			"footprint": 1.5,
 			"pieces": [
 				{
-					"piece": "planks",
-					"any": [
-						"planks",
-						"singles_c_wooden_pier"
-					],
+					"piece": "singles_c_wooden_pier",
 					"width": 2.2
 				},
 				{
@@ -2985,11 +2988,7 @@
 			"footprint": 1.3,
 			"pieces": [
 				{
-					"piece": "canoe",
-					"any": [
-						"canoe",
-						"singles_c_sailboat"
-					],
+					"piece": "singles_c_sailboat",
 					"width": 2.6
 				}
 			],
@@ -3001,13 +3000,10 @@
 			"length": 3.0,
 			"pieces": [
 				{
-					"piece": "canoe",
-					"any": [
-						"canoe",
-						"singles_c_sailboat"
-					],
+					"piece": "singles_c_sailboat",
 					"width": 3.0,
-					"dy": -0.12
+					"dy": -0.12,
+					"yaw": 1.5708
 				}
 			],
 			"max": 1
@@ -3059,9 +3055,9 @@
 			"length": 4.3,
 			"pieces": [
 				{
-					"piece": "cart_kit",
+					"piece": "single_cart_weathered",
 					"width": 2.6,
-					"yaw": 3.14159,
+					"yaw": 1.5708,
 					"dz": -0.76
 				},
 				{
@@ -3144,7 +3140,7 @@
 			"footprint": 0.5,
 			"pieces": [
 				{
-					"piece": "target",
+					"piece": "outpost_training_dummy",
 					"height": 1.5
 				}
 			],
@@ -3450,7 +3446,7 @@
 					"dy": -0.12
 				},
 				{
-					"piece": "stones",
+					"piece": "m1121_stones",
 					"width": 0.7,
 					"dx": -0.75,
 					"dz": -0.35
@@ -3505,10 +3501,9 @@
 			"footprint": 1.5,
 			"pieces": [
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_needle",
 					"height": 3.0,
 					"any": [
-						"menhir",
 						"towers_rock_spire_needle",
 						"towers_rock_spire_narrow"
 					],
@@ -3526,7 +3521,8 @@
 			},
 			"pieces": [
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_needle",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 1.9,
 					"dx": 3.0,
 					"dz": 0.0,
@@ -3534,7 +3530,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_narrow",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 2.4,
 					"dx": 2.3,
 					"dz": 1.93,
@@ -3542,7 +3539,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_needle",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 1.6,
 					"dx": 0.52,
 					"dz": 2.95,
@@ -3550,7 +3548,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_narrow",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 2.1,
 					"dx": -1.5,
 					"dz": 2.6,
@@ -3558,7 +3557,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_needle",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 2.6,
 					"dx": -2.82,
 					"dz": 1.03,
@@ -3566,7 +3566,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_narrow",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 1.7,
 					"dx": -2.82,
 					"dz": -1.03,
@@ -3574,7 +3575,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_needle",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 2.2,
 					"dx": -1.5,
 					"dz": -2.6,
@@ -3582,7 +3584,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_narrow",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 1.5,
 					"dx": 0.52,
 					"dz": -2.95,
@@ -3590,7 +3593,8 @@
 					"widest": 1.1
 				},
 				{
-					"piece": "menhir",
+					"piece": "towers_rock_spire_needle",
+					"any": ["towers_rock_spire_needle", "towers_rock_spire_narrow"],
 					"height": 2.3,
 					"dx": 2.3,
 					"dz": -1.93,
@@ -3605,18 +3609,18 @@
 			"footprint": 1.3,
 			"pieces": [
 				{
-					"piece": "stepping_stone",
+					"piece": "m1121_rock_slab",
 					"width": 1.4,
 					"dx": -1.0
 				},
 				{
-					"piece": "stepping_stone_round",
+					"piece": "m1121_rock_slab",
 					"width": 1.3,
 					"dx": 0.1,
 					"dz": 0.35
 				},
 				{
-					"piece": "stepping_stone",
+					"piece": "m1121_rock_slab",
 					"width": 1.4,
 					"dx": 1.15,
 					"dz": -0.25,
@@ -3631,10 +3635,9 @@
 			"footprint": 0.3,
 			"pieces": [
 				{
-					"piece": "ladder",
+					"piece": "single_ladder_leaning",
 					"height": 2.2,
 					"any": [
-						"ladder",
 						"single_ladder_leaning"
 					]
 				}
@@ -3644,11 +3647,12 @@
 		"cobweb": {
 			"scatter_max": 8,
 			"place": "corner",
-			"footprint": 0.2,
+			"footprint": 1.0,
 			"max": 2,
 			"pieces": [
 				{
-					"procedural": "cobweb"
+					"procedural": "cobweb",
+					"model": "br1219_cobweb_sheet_thick"
 				}
 			]
 		},
@@ -3701,10 +3705,10 @@
 			},
 			"pieces": [
 				{
-					"piece": "coffin",
+					"piece": "temple_coffin_and_lid",
 					"height": 0.75,
 					"any": [
-						"coffin",
+						"temple_coffin_and_lid",
 						"temple_tomb_slab_dwarf_relief_a",
 						"temple_tomb_slab_sword_a",
 						"temple_tomb_slab_sword_b",
@@ -3819,7 +3823,7 @@
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "grindstone",
+					"piece": "bmh_grinding_wheel",
 					"height": 0.9
 				}
 			]
@@ -3958,11 +3962,10 @@
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "portcullis",
+					"piece": "arcane_gate_arch_barred_1",
 					"height": 2.2,
 					"yaw": 1.5708,
 					"any": [
-						"portcullis",
 						"arcane_gate_arch_barred_1",
 						"arcane_gate_arch_barred_3",
 						"arcane_gate_arch_barred_5",
@@ -4016,12 +4019,8 @@
 			"sided": true,
 			"pieces": [
 				{
-					"piece": "arch",
-					"height": 3.4,
-					"any": [
-						"arch",
-						"mossy_arch_frame_c"
-					]
+					"piece": "mossy_arch_frame_c",
+					"height": 3.4
 				}
 			],
 			"appearances": {
@@ -4752,12 +4751,11 @@
 					"procedural": "rubble"
 				},
 				{
-					"piece": "stone_pile",
+					"piece": "rustic_stones_heap_dark",
 					"width": 0.9,
 					"dx": 0.55,
 					"dz": 0.4,
 					"any": [
-						"stone_pile",
 						"rustic_stones_heap_dark",
 						"rustic_stones_heap_mossy",
 						"rustic_stones_heap_pale",
@@ -4767,12 +4765,11 @@
 					"tallest": 0.7
 				},
 				{
-					"piece": "boulder",
+					"piece": "single_boulder_granite_cracked",
 					"height": 0.5,
 					"dx": -0.6,
 					"dz": -0.35,
 					"any": [
-						"boulder",
 						"single_boulder_granite_cracked",
 						"single_rock_stack_cracked",
 						"single_rock_formation"
@@ -5005,7 +5002,7 @@
 			"max": 1,
 			"pieces": [
 				{"piece": "vis612_produce_crates_baskets", "width": 1.35, "dx": -0.3},
-				{"town": "town_sack", "height": 0.7, "piece": "crate", "dx": 1.05, "dz": 0.05, "yaw": 0.4}
+				{"town": "town_sack", "height": 0.7, "widest": 0.9, "piece": "rustic_crate", "any": ["rustic_crate", "rustic_crate_small", "decor_crate_iron_bound"], "dx": 1.05, "dz": 0.05, "yaw": 0.4}
 			]
 		},
 		"fish_rack": {
@@ -5143,16 +5140,19 @@
 			]
 		},
 		"pottery": {
-			"on_top": {"_comment": "FIX.786: on another thing's top: a jar and a pot side by side.", "footprint": 0.35, "pieces": [{"piece": "urn", "height": 0.4, "dx": -0.15}, {"piece": "pot", "height": 0.3, "dx": 0.2}]},
+			"on_top": {"_comment": "FIX.786: on another thing's top: a jar and a pot side by side.", "footprint": 0.35, "pieces": [
+				{"piece": "rustic_urn", "any": ["rustic_urn", "temple_stone_urn", "temple_clay_vase", "decor_jar_speckled_grey", "decor_jar_speckled_cream"], "height": 0.4, "dx": -0.15},
+				{"piece": "temple_clay_pot_a", "any": ["temple_clay_pot_a", "temple_clay_pot_b", "temple_clay_pot_c", "decor_pot_dark_round_a", "decor_pot_dark_round_b", "temple_clay_vase"], "height": 0.3, "dx": 0.2}
+			]},
 			"scatter_max": 8,
 			"_comment": "A potter's wares: urns and a pot along a wall.",
 			"place": "wall",
 			"footprint": 0.9,
 			"max": 1,
 			"pieces": [
-				{"piece": "urn", "height": 0.8, "dx": -0.45},
-				{"piece": "urn", "height": 0.55, "dx": 0.1, "dz": 0.1},
-				{"piece": "pot", "height": 0.5, "dx": 0.62}
+				{"piece": "rustic_urn", "any": ["rustic_urn", "temple_stone_urn", "temple_clay_vase", "decor_jar_speckled_grey", "decor_jar_speckled_cream"], "height": 0.8, "dx": -0.45},
+				{"piece": "temple_stone_urn", "any": ["temple_stone_urn", "rustic_urn", "decor_jar_speckled_cream", "decor_jar_speckled_grey"], "height": 0.55, "dx": 0.1, "dz": 0.1},
+				{"piece": "temple_clay_pot_a", "any": ["temple_clay_pot_a", "temple_clay_pot_b", "temple_clay_pot_c", "decor_pot_dark_round_a", "decor_pot_dark_round_b", "temple_clay_vase"], "height": 0.5, "dx": 0.62}
 			]
 		},
 		"vat": {
@@ -5185,14 +5185,10 @@
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "planks",
+					"piece": "decor_planks_pile",
 					"width": 1.4,
 					"dx": -0.35,
-					"dz": 0.1,
-					"any": [
-						"planks",
-						"decor_planks_pile"
-					]
+					"dz": 0.1
 				},
 				{
 					"town": "firewood",
@@ -5213,19 +5209,18 @@
 			"scatter_max": 8,
 			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot.",
 			"place": "edge",
-			"footprint": 1.1,
+			"footprint": 3.0,
 			"max": 1,
 			"pieces": [
 				{
 					"procedural": "stone_blocks"
 				},
 				{
-					"piece": "stone_pile",
+					"piece": "arcane_block_pile_38",
 					"width": 0.9,
 					"dx": -0.8,
 					"dz": 0.55,
 					"any": [
-						"stone_pile",
 						"arcane_block_pile_38",
 						"arcane_block_pile_40",
 						"arcane_block_pile_45",
@@ -8187,14 +8182,13 @@
 		},
 		{
 			"id": "crystals-desc",
-			"_comment": "Crystals, quartz and veins of ore in a cave or under a roof; not crystal-clear water, ice crystals, crystal lamps or glassware.",
+			"_comment": "Crystals, quartz and veins of ore in a cave or tunnel; not crystal-clear water, ice crystals, crystal lamps or glassware.",
 			"props": [
 				"crystals"
 			],
 			"terrain": [
 				"TUNNEL",
-				"CAVERN",
-				"INDOORS"
+				"CAVERN"
 			],
 			"appearance": "\\b(glowing|black|smoky|blue|azure|indigo|white|purple|amethyst|violet|green|red|rose|ore|copper|gold|golden|silver|iron|mithril)\\b",
 			"name": "\\bcrystal(?:s|line)?\\b|\\bglittering caves?\\b",

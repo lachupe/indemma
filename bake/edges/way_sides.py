@@ -219,12 +219,9 @@ def drawer_of(step, e, portal):
     if model:
         return "model:" + str(portal.get("space", "")), "the portal's entrance model draws leaf, cover and frame"
     layout = step.layout
-    for f in FACES:
-        rid = str(e.get(f, ""))
-        if not rid or not layout.of(rid):
-            continue
-        space = layout.space_of(rid)
-        if space != WORLD and layout.house_model(rid):
+    spaces = {f: layout.space_of(str(e.get(f, ""))) for f in FACES if e.get(f) and layout.of(str(e.get(f, "")))}
+    for f, space in spaces.items():
+        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space:
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
     doorway = part(e, "doorway")
     kit = str(doorway.get("kit", ""))

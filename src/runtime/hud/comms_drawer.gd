@@ -3,15 +3,17 @@ extends PanelContainer
 
 signal closed
 signal opened_changed(open: bool)
+signal channels_changed
 
 const SWITCH_ITEMS: Array = [
-	["Toggle tales (change listen tales)", "change listen tales"],
-	["Toggle songs (change listen songs)", "change listen songs"],
+	["Hear tales (listen tales)", "listen tales"],
+	["Hear songs (listen songs)", "listen songs"],
 	["Show ignored (ignore)", "ignore"],
 ]
 const BODY_HEIGHT: float = 220.0
 
 var send_command: Callable
+var run_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var server_button := Button.new()
@@ -31,13 +33,13 @@ var send_button := Button.new()
 
 var chip_buttons: Dictionary = {}
 var feed: CommsFeed = null
-var active_channel: String = "all"
 var include_emotes: bool = true
 var speaker_filter: String = ""
 var scroll_locked: bool = false
 var _new_below: int = 0
 var _recipient: String = ""
 var _drafts: Dictionary[String, Dictionary] = {}
+var _draft_at: String = "all:"
 
 func _init() -> void:
 	name = "CommsDrawer"
@@ -72,19 +74,18 @@ func _init() -> void:
 	chips_flow.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
 	chips_flow.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	frame.add_child(chips_flow)
-	for ch: String in CommsFeed.CHANNELS:
+	for ch: String in ["all"] + Array(CommsFeed.SHOWN_CHANNELS):
 		var btn := Button.new()
 		HudStyle.window_button(btn, str(CommsFeed.CHANNEL_LABELS[ch]))
 		btn.name = "Chan_" + ch.capitalize()
 		btn.toggle_mode = true
-		btn.pressed.connect(select_channel.bind(ch))
+		btn.pressed.connect(press_chip.bind(ch))
 		chips_flow.add_child(btn)
 		chip_buttons[ch] = btn
 
 	HudStyle.window_button(emotes_toggle, "Emotes")
 	emotes_toggle.toggle_mode = true
 	emotes_toggle.button_pressed = true
-	emotes_toggle.tooltip_text = "Show or hide emotes and socials in Room chat"
 	emotes_toggle.toggled.connect(func(on: bool) -> void:
 		include_emotes = on
 		rebuild())
@@ -93,7 +94,6 @@ func _init() -> void:
 	HudStyle.window_button(speaker_chip, "From: — ×", &"")
 	HudStyle.tint(speaker_chip, &"warning")
 	speaker_chip.visible = false
-	speaker_chip.tooltip_text = "Clear speaker filter"
 	speaker_chip.pressed.connect(func() -> void: set_speaker_filter(""))
 	chips_flow.add_child(speaker_chip)
 
@@ -176,15 +176,22 @@ func bind(source: CommsFeed) -> void:
 			rebuild())
 	feed.unread_changed.connect(func(_total: int, _by_channel: Dictionary) -> void:
 		_sync_controls())
+	feed.shown_changed.connect(func(_channels: PackedStringArray) -> void:
+		_save_draft()
+		_restore_draft()
+		scroll_locked = false
+		_new_below = 0
+		rebuild()
+		channels_changed.emit())
 	feed.cleared.connect(func() -> void:
 		speaker_filter = ""
-		active_channel = "all"
 		_drafts.clear()
 		_recipient = ""
 		reply_input.clear()
 		scroll_locked = false
 		_new_below = 0
 		rebuild())
+	_draft_at = _draft_key()
 	rebuild()
 
 func open() -> void:
@@ -211,16 +218,16 @@ func toggle() -> void:
 	else:
 		open()
 
-func select_channel(channel: String) -> void:
-	if not channel in CommsFeed.CHANNELS:
-		return
-	if channel != active_channel:
-		_save_draft()
-		active_channel = channel
-		_restore_draft()
-	scroll_locked = false
-	_new_below = 0
-	rebuild()
+func press_chip(channel: String) -> void:
+	var args: String = channel
+	if run_command.is_valid():
+		run_command.call("#comms " + args)
+	elif feed != null:
+		feed.show_command(args)
+	_sync_controls()
+
+func reply_channel() -> String:
+	return feed.reply_channel(speaker_filter) if feed != null else "all"
 
 func set_speaker_filter(speaker: String) -> void:
 	_save_draft()
@@ -229,14 +236,15 @@ func set_speaker_filter(speaker: String) -> void:
 	jump_to_latest()
 
 func _draft_key() -> String:
-	return active_channel + ":" + speaker_filter
+	return reply_channel() + ":" + speaker_filter
 
 func _save_draft() -> void:
 	if not reply_input.text.is_empty():
-		_drafts[_draft_key()] = {"text": reply_input.text, "recipient": _recipient}
+		_drafts[_draft_at] = {"text": reply_input.text, "recipient": _recipient}
 
 func _restore_draft() -> void:
 	var key: String = _draft_key()
+	_draft_at = key
 	var draft: Dictionary = _drafts.get(key, {})
 	_recipient = draft.get("recipient", "")
 	reply_input.text = draft.get("text", "")
@@ -271,7 +279,7 @@ func send_reply() -> void:
 	var text: String = reply_input.text.strip_edges()
 	if text.is_empty():
 		return
-	var cmd: String = CommsFeed.reply_command(active_channel, _recipient, text)
+	var cmd: String = CommsFeed.reply_command(reply_channel(), _recipient, text)
 	if cmd.is_empty() or not _send(cmd):
 		return
 	reply_input.clear()
@@ -279,7 +287,8 @@ func send_reply() -> void:
 
 func rebuild() -> void:
 	_sync_controls()
-	var rows: Array[Dictionary] = feed.messages_for(active_channel, include_emotes, speaker_filter) if feed != null else []
+	var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter) if feed != null else []
+	var labelled: bool = feed == null or feed.shown.size() != 1
 	var formatted := PackedStringArray()
 	var dim_hex: String = HudStyle.markup_colour(&"text_dim")
 	var enemy_hex: String = HudStyle.markup_colour(&"danger")
@@ -290,7 +299,7 @@ func rebuild() -> void:
 		var spk: String = str(entry.get("speaker", ""))
 		var body_bb: String = str(entry.get("bbcode", AnsiText.escape(str(entry.get("plain", "")))))
 		var prefix: String = "[color=%s][code]%s[/code][/color]" % [dim_hex, stamp]
-		if active_channel == "all":
+		if labelled:
 			prefix += " [color=%s][%s][/color]" % [tell_hex if ch == "tell" else dim_hex, str(CommsFeed.CHANNEL_LABELS.get(ch, ch))]
 		if not spk.is_empty():
 			var name_text: String = AnsiText.escape(spk)
@@ -310,15 +319,14 @@ func rebuild() -> void:
 
 func _sync_controls() -> void:
 	var by_ch: Dictionary = feed.unread_by_channel if feed != null else {}
-	for ch: String in CommsFeed.CHANNELS:
-		var btn: Button = chip_buttons.get(ch)
-		if btn == null:
-			continue
+	for ch: String in chip_buttons:
+		var btn: Button = chip_buttons[ch]
 		var label_word: String = str(CommsFeed.CHANNEL_LABELS[ch])
 		var count: int = int(feed.total_unread()) if (ch == "all" and feed != null) else int(by_ch.get(ch, 0))
 		btn.text = "%s (%d)" % [label_word, count] if count > 0 else label_word
-		btn.set_pressed_no_signal(ch == active_channel)
-	emotes_toggle.visible = active_channel == "all" or active_channel == "room"
+		var on: bool = feed == null or (feed.all_shown() if ch == "all" else feed.is_shown(ch))
+		btn.set_pressed_no_signal(on)
+	emotes_toggle.visible = feed == null or feed.is_shown("room")
 	speaker_chip.visible = not speaker_filter.is_empty()
 	if speaker_chip.visible:
 		speaker_chip.text = "From: %s ×" % speaker_filter
@@ -327,8 +335,8 @@ func _sync_controls() -> void:
 
 func _sync_reply() -> void:
 	if reply_input.text.is_empty():
-		_recipient = feed.reply_speaker(active_channel, speaker_filter) if feed != null else ""
-	var prefix: String = CommsFeed.reply_prefix(active_channel, _recipient)
+		_recipient = feed.reply_speaker(reply_channel(), speaker_filter) if feed != null else ""
+	var prefix: String = CommsFeed.reply_prefix(reply_channel(), _recipient)
 	reply_prefix.text = prefix if not prefix.is_empty() else "tell (no target)"
 	send_button.disabled = prefix.is_empty()
 	reply_input.editable = not send_button.disabled

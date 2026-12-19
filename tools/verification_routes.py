@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-import re
 import hashlib
 import json
+import os
+import re
+from pathlib import Path
 
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
 OBSERVED = ("scenario", "measurement", "live")
@@ -96,8 +98,8 @@ def requirements(root, row: dict, text: str) -> dict[str, str]:
         if row.get("status") == "done" and row.get("review"):
             result.update(row["review"]["topic"])
         else:
-            file = (root / plan).resolve()
-            if not file.is_relative_to((root / "docs").resolve()) or file.suffix != ".md" or not file.is_file():
+            file = Path(os.path.normpath(Path(root).absolute() / plan))
+            if not file.is_relative_to(Path(root).absolute() / "docs") or file.suffix != ".md" or not file.is_file():
                 raise ValueError("name the shared docs plan with --topic-plan or use self for standalone work")
             topic = criteria(file.read_text(), "Topic acceptance")
             if not topic or any(s.startswith("<") for s in topic):

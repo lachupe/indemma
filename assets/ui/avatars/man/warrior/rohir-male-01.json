@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "man--warrior--male--01--rohir",
+  "race": "man",
+  "subrace": "rohir",
+  "sex": "male",
+  "class": "warrior",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/man/warrior/rohir-male-01.png"
+}

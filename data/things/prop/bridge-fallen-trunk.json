@@ -48,15 +48,31 @@
    "why": "Today: bridge:log/fallen/trunk: the same sixteen-log raft as a log bridge. Covers the words: no. Drawn as a raft of sixteen logs as wide as the deck: the words say one great trunk, bark and rot, roots at one end, a broken crown at the other. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
   }
  ],
- "decision": "placeholder",
+ "decision": null,
  "family": "prop",
  "id": "prop:bridge-fallen-trunk",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "by": "the bridge batch session, off-screen Blender stills judged good, 2026-12-19",
+   "bytes": 3325148,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge.glb",
+    "pack": "meshy-bridges-1219"
+   },
+   "job": "bridges-1219-005-fallen-trunk",
+   "md5": "1d8ddc2ad361a9283a41dfcc77f17e5b",
+   "made_with": "Meshy image-to-3D meshy-t2.5 (3000), meshy-n1 paint, from a gpt-image-2 picture (indemma-knowledge 2026-12-19-bridges.md)",
+   "verdict": "accepted",
+   "when": "2026-12-19",
+   "why": "good in the off-screen stills against the picture and the rooms words; drawn by data/props/bridges.json `model`"
+  }
+ ],
  "pictures": [],
  "placeholder": "ObjectBridges \"trunk\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
  "prompts": [],
- "status": "placeholder",
+ "status": "installed",
  "subject": {
   "db": "hand"
  }

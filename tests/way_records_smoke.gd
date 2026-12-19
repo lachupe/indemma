@@ -34,6 +34,7 @@ func run() -> void:
 	made_up.set_meta(WayRecords.LAID_MAP, true)
 	check(not WayRules.records_apply(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
 	front_stairs_read_checks()
+	deck_ladder_checks()
 	end_test(1 if failed else 0)
 
 
@@ -80,3 +81,24 @@ func mouth_checks(anchor: Dictionary) -> void:
 		var was: Vector3 = WayShape.in_room(direction, back, WayShape.mouth(back))
 		check(is_equal_approx(moved.x - was.x, 1.0) and absf(moved.z - was.z) < 0.02,
 			"%s: an arrow the bake moved one unit east stands one unit east of where it was: %s" % [direction, moved - was])
+
+
+func deck_ladder_checks() -> void:
+	var deck_anchor: Dictionary = {"at": [3.8, -3.5, 0.0], "facing": 270.0, "size": [1.6, 2.0], "way": "rope_ladder",
+		"placed_by": "ground", "beside_deck": true, "facing_way": "arrow", "drawn_here": false,
+		"ground_way": {"piece": "rope"}, "support": {"kind": "deck", "normal": [1.0, 0.0]}}
+	var record: Dictionary = WayRecords.encode("down", deck_anchor)
+	check(record.has(WayRecords.ARRIVE_OFF) and record.has("arrow_off"), "A deck ladder down end records its arrival and arrow on the deck")
+	var back: Dictionary = WayRecords.decode(JSON.parse_string(JSON.stringify(record)), "down")
+	var arrived: Vector3 = WayShape.in_room("down", back, WayShape.arrive(back))
+	check(absf(arrived.x) < WayShape.deck_width() * 0.5 and is_equal_approx(arrived.z, 3.5),
+		"Arriving up a deck ladder lands inside the bridge deck: %s" % [arrived])
+	var holder := Node3D.new()
+	var built: Node3D = GroundWayBuilder.build(holder, PackedVector3Array([Vector3(3.8, 4.0, 0.0), Vector3(3.8, 0.0, 0.0)]),
+		"rope", [], WayShape.width(), PackedVector3Array(), null, [], "", "", Color.WHITE, Vector3(0.0, 0.0, 1.0))
+	var timber: MeshInstance3D = built.get_node_or_null("Timber") as MeshInstance3D
+	check(timber != null and timber.mesh != null, "A ground rope ladder builds its timber mesh")
+	if timber != null and timber.mesh != null:
+		var bounds: AABB = timber.mesh.get_aabb()
+		check(bounds.size.z > bounds.size.x * 2.0, "A rope ladder beside a north-south deck aligns its rungs along the deck edge: %s" % [bounds.size])
+	holder.free()
