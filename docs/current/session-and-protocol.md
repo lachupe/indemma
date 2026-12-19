@@ -143,10 +143,14 @@ speech, blows and achievements copied to the transcript's tabs; `object` fills t
 Transcript › "Room descriptions in the transcript" is ticked (`TranscriptFilter.shown`, off as shipped, saved as
 `transcript_descriptions`; missing means left out). Boards and viewed texts are left out the same way unless "Boards and
 viewed texts in the transcript" is ticked (`show_boards`, off as shipped, `transcript_boards`; the reader has them, FEAT.491).
-Both are kept with the played profile (Settings scope `character`) and are menu entries (`view.transcript_descriptions`,
-`view.transcript_boards`). The room card keeps the text; nothing is said about the cut.
+A typed `stat` reply stays unless "Stat in the transcript" is unticked (`show_stat`, on as shipped, `transcript_stat`;
+the character sheet and the stat peek have it, FEAT.679).
+All three are kept with the played profile (Settings scope `character`) and are menu entries (`view.transcript_descriptions`,
+`view.transcript_boards`, `view.transcript_stat`). The room card keeps the text; nothing is said about the cut.
 With `hidden` >= 1 in `MMapper.Session.State` the client sends `MMapper.Terminal.Filter {"roomDescriptions": true}`
-once per connection and on a change, and MMapper cuts
+once per connection and on a change, and MMapper cuts; with `hidden` >= 2 the same filter carries `"stat"` (true when
+the box is unticked). An MMapper with `hidden` 1 ignores the key, so there the client does not send it and, with the box
+unticked, writes one line in Info a connection (`stat: stays in the transcript (this MMapper cannot leave it out)`)
 ([spec §9.3](../specs/mmapper_frontend_protocol_spec.md#93-sparing-a-frontend-parts-of-the-stream-and-saying-what-was-hidden));
 `MMapper.Terminal.Hidden` is read by nobody. The client keeps no cut of its own (ARCH.8: `TranscriptFilter.cut()` is gone);
 an MMapper without `hidden` is below the minimum (see "The minimum MMapper").
