@@ -63,3 +63,6 @@ Count: the tree holds one source with a space in its name (this one). `EAN_Town_
 Validation: tests/test_import_cache.py SpacesInNames (incl. every spaced .import of the tree), tests/test_stale_imports.py;
 quick_gate plain PASSED on arch.
 Unverified: no cold start with the study probe nor a town hall picture (deep check) was run; the game's KitLoad path is unchanged.
+Hand-over 2026-12-19: PLEASE LAND claude/fix-1225-1237-1230-models-a21b41 @ 09e3a9bf71 (board fa5bd7d08cf8), plain quick_gate PASSED
+on arch after merging origin/main, handover_check ok. Stage not set: `task_index.py stage FIX.1225 package` is refused because
+tools/verification_routes.py resolves docs/plan (a link into .records) and then finds it outside docs/.
