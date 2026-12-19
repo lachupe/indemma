@@ -127,3 +127,5 @@ The user's choice 2026-12-19 (via the stabilization session, shown the treehouse
 ## The user's answer 2026-12-19 (stand-in reach)
 
 Asked whether Lórien's lone flets should also get the houses_treehouse stand-in (branch claude/fix-1120-tree-platform-fe48e1 @1e5063711c applies it to every lone room up a tree), the user answered: "Yes, Lórien too". The stand-in covers every lone aloft room, Lórien included, until the requested model(s) exist.
+
+Correction, same day: right after "Yes, Lórien too" the user wrote "or wait, keep the mallorn". Lórien's lone flets keep their mallorn (today's look); the houses_treehouse stand-in is for lone aloft rooms outside Lórien only. This supersedes "Lórien too" above.
