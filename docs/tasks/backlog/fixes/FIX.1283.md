@@ -10,6 +10,10 @@ verification: {"test": "land_stages mark advances package tickets to baking with
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_records tests.test_land_package tests.test_agent_types tests.test_agent_skills"
 deep_check: "tools/quick_gate.sh --landing (tools/docs only, no bake)"
+implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1"]
+stage: "fixing"
+branch: "fix/1283-ticket-stage-workflow-1219"
+assignment: {"session": "463dedd3-6e37-4dea-8700-09130f7a0ea1", "machine": "archalpha", "started": "2026-12-19T09:51:00Z"}
 ---
 
 # FIX.1283 — Ticket pipeline stages: move package tickets to baking in land_package.sh, update indemma-run-batch for ledger, and add fixing stage at pickup to fixer card and gate skill
