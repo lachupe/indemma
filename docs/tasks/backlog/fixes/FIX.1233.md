@@ -10,6 +10,9 @@ verification: {"visual": "Top of an Enormous Yew (118101) and similar rooms show
 topic_plan: "self"
 fast_check: "Focused down-way floor opening rule test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
