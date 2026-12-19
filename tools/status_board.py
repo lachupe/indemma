@@ -398,8 +398,8 @@ def recent_landings(events: list[dict], shown: int) -> list[dict]:
     found = {}
     for event in events:
         if event["kind"] == "landed":
-            commit = event["landed"]
-            if commit not in found:
+            commit = event.get("landed") or event.get("sha")
+            if commit and commit not in found:
                 found[commit] = event
         elif event["kind"] == "package" and event.get("step", "").startswith("LANDED "):
             step, _, dropped = event["step"].partition("; dropped: ")

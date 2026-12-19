@@ -367,6 +367,12 @@ class Queue(unittest.TestCase):
         found = status_board.queue(self.board(events, []), NOW)["landed"]
         self.assertEqual([(entry["what"], entry["tickets"]) for entry in found], [("package p", ["FIX.1"])])
 
+    def test_landed_event_accepts_sha_fallback_and_skips_missing_commit(self):
+        events = [event("landed", 1, branch="HEAD", package="p1", sha="4e798780dc", tickets="FEAT.685"),
+                  event("landed", 2, branch="HEAD", package="p2")]
+        found = status_board.recent_landings(events, 5)
+        self.assertEqual([entry["sha"] for entry in found], ["4e798780dc"])
+
     def test_silent_machines_do_not_supply_live_jobs_or_sessions(self):
         board = self.board([], [{"name": "stopped", "minutes": 2}])
         board["machines"][0]["at"] = ago(3)
