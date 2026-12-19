@@ -83,3 +83,10 @@ The user's words, 2026-12-19, to the Laptop stabilization session:
 
 Decision: from outside (and from the room below), an aloft tree room over open land draws as one tree model, sized for the place, with a platform in its branches; neither the square deck nor the bake's side-canopy hedges are visible. When the figure goes up into the aloft room, the tree model is hidden and the platform (the room's deck) is shown in its place. One writer for the crown: the side canopy (`bake/side_pieces/side_canopy.py`) and the runtime crown (`RoomTrees`) do not both draw it.
 Next: check the made models first (houses_treehouse, single_tree_hollow_old, mapedits_b_tree_trunk_giant_chamber, instance_bee_hollow_trunk; keep/meshy); mark ready / fit / new. If none fits, add a row to the model request file (purpose, place 1379 Up in a Tree over 1378/1158, size, tone, culture) and ask the user before any paid generation. Then one worker: swap rule (outside: model; inside: deck), drop the second crown writer, and a coordinator bake.
+
+Reuse check (2026-12-19, Laptop stabilization, by file and words only, no render yet):
+- The place: 1379 Up in a Tree, area the Road to Grey Havens (Eriador, not Lorien), terrain FOREST, over 1378 Among Long Grass (FIELD); a CLIMB way down, and a HIDDEN door "hole" to 110034 (Smugglers Burrow), which the model must not give away.
+- `houses_treehouse` (assets/props/meshy-houses/Treehouse.glb): a tree with a house in it; candidate, needs a render to judge size and whether it reads as a platform in branches rather than a cabin.
+- `Talan_Mallorn` (assets/props/meshy-instances/Talan_Mallorn.glb): elven talan of Lorien; wrong culture for the Road to Grey Havens.
+- `building:tree-trunk-giant-chamber`: a giant trunk with a chamber, no platform; does not fit.
+Next: an off-screen render of houses_treehouse on the test machine; ready / fit / new. If new: a request row (an old broad Eriador oak or ash, a plain plank platform in the lower crown, no house, muted, sized to stand over one room cell) and the user's yes on the price.
