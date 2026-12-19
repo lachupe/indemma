@@ -59,6 +59,12 @@ static func make(fire_kind: String, width: float, height: float) -> FireView:
 	fire.build(fire_kind, width, height)
 	return fire
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for fire_kind: String in KINDS:
+		drawn.append({"piece": make(fire_kind, 1.0, 1.0)})
+	return drawn
+
 func build(fire_kind: String, width: float, height: float) -> void:
 	kind = fire_kind if KINDS.has(fire_kind) else "torch"
 	flame_size = Vector2(width, height)
@@ -86,8 +92,7 @@ func build(fire_kind: String, width: float, height: float) -> void:
 func add_glow(across: float, at: float, strength: float) -> void:
 	var glow := MeshInstance3D.new()
 	glow.name = "Glow"
-	var shape := ShapeLibrary.make_quad(Vector2(across, across))
-	glow.mesh = shape
+	glow.mesh = MaterialLibrary.shapes().quad(Vector2(across, across))
 	glow.material_override = glow_material(strength)
 	glow.position = Vector3(0.0, at, 0.0)
 	DrawReach.none(glow)

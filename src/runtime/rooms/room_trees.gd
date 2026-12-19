@@ -62,13 +62,13 @@ static func planks_source() -> StandardMaterial3D:
 
 const TREE_BARK := Color(0.42, 0.33, 0.24)
 
-static func mark_tree_steps(view: MapRoomView, catalogue: MapCatalogue) -> void:
-	for step: Dictionary in view.side_steps:
+static func mark_tree_steps(steps: Array[Dictionary], catalogue: MapCatalogue, aloft: bool) -> void:
+	for step: Dictionary in steps:
 		if step.is_empty() or not bool(step.get("face", false)):
 			continue
 		var other: String = str(step.get("room", ""))
 		var ours: bool = other.is_empty() or float(step.get("ground", step.get("rise", 0.0))) < 0.0
-		step["aloft"] = view.aloft if ours else BakedRooms.flag(catalogue, other, "aloft")
+		step["aloft"] = aloft if ours else BakedRooms.flag(catalogue, other, "aloft")
 
 static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -203,7 +203,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.use_colors = true
-	instances.mesh = TerrainDressing.canopy_mesh(view, TreeLeaves.crown(view.edge_key(0).hash()))
+	instances.mesh = TerrainDressing.canopy_mesh(RoomTone.of_view(view), TreeLeaves.crown(view.edge_key(0).hash()))
 	instances.instance_count = placements.size()
 	for i: int in range(placements.size()):
 		instances.set_instance_transform(i, placements[i])

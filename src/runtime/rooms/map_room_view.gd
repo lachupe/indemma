@@ -61,6 +61,7 @@ var side_steps: Array[Dictionary] = []
 var ground_across := PackedColorArray()
 var long_sides: Array = [[], [], [], []]
 var sides_known: Array[Dictionary] = []
+var shell_facts: ShellFacts = null
 var segment := Transform3D.IDENTITY
 var land_segment := Transform3D.IDENTITY
 var ground: Node3D
@@ -77,8 +78,6 @@ var bake_sides: Array[Dictionary] = []
 var _piece: Dictionary = {}
 var ground_facts := RoomGroundFacts.new()
 var side_facts := SideFacts.new()
-var tree_mood: String = ""
-var tree_species: String = ""
 var band_depths: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var band_ends: Array[Vector2] = [Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF)]
 var phases: RoomPhases
@@ -88,9 +87,6 @@ var plan_pending: bool = false
 var rung: int = RoomRung.NONE
 var _patch: Dictionary = {}
 var _tint: Color = Color.WHITE
-var _exits: Dictionary = {}
-var _index: BuildingIndex = null
-var _whole: bool = false
 var _build_step: int = 0
 
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
@@ -118,7 +114,6 @@ const PIECE_WAYS: int = 6
 
 func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex = null) -> void:
 	id = room_id
-	_index = index
 	_build_step = PIECE_GROUND
 	name = "MapRoom_" + id
 	_catalogue = catalogue
@@ -163,7 +158,6 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	trim = make_material(Color(0.52, 0.51, 0.46))
 	road_data = KnownWays.roads(catalogue, id, DiscoveryPolicy.of(catalogue))
 	paths.assign(road_data.keys())
-	_exits = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
 		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
@@ -182,7 +176,8 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
-	sides_known = KnownWays.side_facts(catalogue, id, DiscoveryPolicy.of(catalogue))
+	shell_facts = RoomFill.of(catalogue).shell_facts(catalogue, overlay, id, index)
+	sides_known = shell_facts.known
 	if phases != null: phases.lap(RoomPhases.FACTS)
 
 func build_next_piece() -> bool:
@@ -193,7 +188,7 @@ func build_next_piece() -> bool:
 	if piece == PIECE_GROUND:
 		build_ground_piece(catalogue, overlay)
 	elif piece < PIECE_TAIL:
-		build_side_piece(catalogue, overlay, piece - PIECE_SIDES)
+		build_side_piece(catalogue, piece - PIECE_SIDES)
 	elif piece == PIECE_TAIL:
 		build_tail_piece(catalogue, overlay)
 	else:
@@ -216,62 +211,43 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if phases != null: phases.lap(RoomPhases.GROUND)
 	if aloft:
 		RoomTrees.build_deck(self)
-	side_steps.assign(steps_across(catalogue, overlay))
-	RoomTrees.mark_tree_steps(self, catalogue)
+	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
+	side_steps.assign(across[0])
+	side_facts.face_spans = across[1]
 	if aloft:
 		RoomTrees.build_tree(self, catalogue)
-	_whole = MapLayout.unit_room(catalogue.layout, id)
 	for side: int in range(4):
 		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))
 	if phases != null: phases.lap(RoomPhases.STEPS)
 
-func build_side_piece(catalogue: MapCatalogue, overlay: MapOverlay, side: int) -> void:
-	var index: BuildingIndex = _index
-	var exits: Dictionary = _exits
-	var whole: bool = _whole
+func build_side_piece(catalogue: MapCatalogue, side: int) -> void:
 	var facts: Dictionary = sides_known[side]
-	var targets: Array = facts["targets"]
-	var pieces: Array[Dictionary] = side_pieces(catalogue, id, side, targets, exits.has(Grid.SIDES[side]), facts)
-	if not whole or pieces.size() != 1:
+	var closed: Dictionary = shell_facts.sides[side]
+	if bool(closed[ShellFacts.SEGMENTED]):
 		if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 		FrameBudget.begin(&"room.sides", id)
-		RoomSides.build_segments(self, catalogue, overlay, index, side, pieces)
+		RoomSides.build_segments(self, catalogue, side, closed)
 		FrameBudget.end(&"room.sides")
 		if phases != null: phases.lap(RoomPhases.SIDES)
 		var along_marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
 		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 		return
-	var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
-	if listed_openings.has(id + ":" + str(side)):
-		boundary["opening"] = true
-	for other: String in facts["beside"]:
-		if ElevationRead.eased_between(catalogue.layout, id, other):
-			boundary["opening"] = true
-	RoomDoors.close_to_frame(self, catalogue, overlay, side, facts["beside"], boundary)
-	RoomSides.open_to_unclaimed(self, catalogue, overlay, side, pieces[0], boundary)
-	if (facts["beside"] as Array).is_empty():
-		RoomDoors.open_to_footprint(self, catalogue, overlay, side, catalogue.layout.cell_of(id) + Grid.OFFSETS[side], boundary)
-	open_to_envelope(catalogue, overlay, facts["beside"], boundary)
-	boundary_styles.append(boundary["kind"])
-	cave_sides.append(BakedRooms.cave_masonry(catalogue, id, side))
-	side_kits.append(RoomMaterials.side_kit(self, catalogue, overlay, facts["beside"]))
-	open_sides.append(bool(boundary["opening"]))
-	mouth_sides.append(bool(boundary.get("mouth", false)))
-	building_sides.append(neighbouring_building(catalogue, index, side))
-	wide_sides.append(open_wide(catalogue, overlay, boundary, facts["beside"]))
-	if boundary["door"]: doors.append(Grid.SIDES[side])
-	door_entries.append(KnownExits.entry_on(catalogue, id, side))
-	door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
-	var across: bool = false
-	for other: String in facts["beside"]:
-		across = across or ElevationRead.joined_across(catalogue, id, side, other)
-	doors_away.append(bool(boundary["door"]) and not across)
-	if (bridge or not spiral_share.is_empty()) and not boundary["door"]:
-		boundary_styles[side] = "none"
+	boundary_styles.append(str(closed[ShellFacts.KIND]))
+	cave_sides.append(str(closed[ShellFacts.CAVE]))
+	side_kits.append(str(closed[ShellFacts.KIT]))
+	open_sides.append(bool(closed[ShellFacts.OPENING]))
+	mouth_sides.append(bool(closed[ShellFacts.MOUTH]))
+	building_sides.append(bool(closed[ShellFacts.BUILDING]))
+	wide_sides.append(bool(closed[ShellFacts.WIDE]))
+	if bool(closed[ShellFacts.DOOR]): doors.append(Grid.SIDES[side])
+	door_entries.append(closed[ShellFacts.ENTRY] as Dictionary)
+	door_faces.append(int(closed[ShellFacts.FACES]))
+	doors_away.append(bool(closed[ShellFacts.AWAY]))
 	if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 	FrameBudget.begin(&"room.sides", id)
-	build_boundary(side, boundary["opening"], boundary["door"])
+	build_boundary(side, bool(closed[ShellFacts.OPENING]), bool(closed[ShellFacts.DOOR]), closed[ShellFacts.ACROSS] as Dictionary,
+		bool(closed[ShellFacts.NOBODY]))
 	FrameBudget.end(&"room.sides")
 	if phases != null: phases.lap(RoomPhases.SIDES)
 	var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
@@ -320,8 +296,6 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_side_records.clear()
 	room_build = null
 	_patch = {}
-	_exits = {}
-	_index = null
 
 const LAMP_HEIGHT: float = 2.9
 const LAMP_RANGE: float = 11.0
@@ -538,81 +512,21 @@ func mark_rock() -> void:
 	if sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(self, true)
 
-func neighbouring_building(catalogue: MapCatalogue, index: BuildingIndex, side: int, across: Variant = null) -> bool:
-	if index == null:
-		return false
-	for neighbor: String in (across if across is Array else catalogue.layout.beside(id, side)):
-		if not index.key_of(neighbor).is_empty():
-			return true
-	if not SpaceRead.building_beside(catalogue.layout, id, side):
-		return false
-	return DiscoveryPolicy.of(catalogue).building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
-
-func open_wide(catalogue: MapCatalogue, overlay: MapOverlay, boundary: Dictionary, across: Array) -> bool:
-	if not bool(boundary.get("opening", false)) or bool(boundary.get("door", false)) or bool(boundary.get("mouth", false)) \
-			or bool(boundary.get("named", false)):
-		return false
-	if envelope_joined(catalogue, overlay, across):
-		return true
-	if indoor or sky != BakedRooms.OPEN:
-		return false
-	for other: Variant in across:
-		if str(other) == id or not catalogue.drawn(str(other)):
-			continue
-		if BakedRooms.indoor(catalogue, str(other)) or BakedRooms.look_sky(catalogue, str(other)) != BakedRooms.OPEN:
-			return false
-	return true
-
-func envelope_joined(catalogue: MapCatalogue, overlay: MapOverlay, across: Array) -> bool:
-	if overlay == null:
-		return false
-	var place: String = envelope_place(catalogue, overlay, id)
-	if place.is_empty():
-		return false
-	for other: Variant in across:
-		if str(other) != id and catalogue.drawn(str(other)) and envelope_place(catalogue, overlay, str(other)) == place:
-			return true
-	return false
-
-func open_to_envelope(catalogue: MapCatalogue, overlay: MapOverlay, across: Array, boundary: Dictionary) -> void:
-	if overlay == null or bool(boundary.get("door", false)):
-		return
-	var place: String = envelope_place(catalogue, overlay, id)
-	if place.is_empty():
-		return
-	var others: Array[String] = []
-	for other: Variant in across:
-		if str(other) != id:
-			others.append(str(other))
-	if others.is_empty():
-		if bool(boundary.get("opening", false)):
-			return
-		boundary["envelope"] = "outer"
-	else:
-		for other: String in others:
-			if not catalogue.drawn(other) or envelope_place(catalogue, overlay, other) != place:
-				return
-		boundary["envelope"] = "joined"
-		boundary["opening"] = true
-	boundary["kind"] = "none"
-	boundary["mouth"] = false
-	boundary["named"] = false
-
 static func envelope_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
 	var envelope: Variant = overlay.resolve(catalogue, room).get("envelope")
 	return str((envelope as Dictionary).get("place", "")) if envelope is Dictionary else ""
 
-func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
+static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, miniature: bool, aloft: bool) -> Array:
 	var result: Array[Dictionary] = []
 	for side: int in range(4):
 		result.append({})
 	var layout: MapLayout = catalogue.layout
 	var open: bool = layout.in_open_space(id)
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
-		return result
+		return [result, []]
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
 	if ElevationRead.on_grid(layout, id) and not open:
-		return result
+		return [result, []]
 	for side: int in range(4):
 		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
 		if step.is_empty():
@@ -630,13 +544,14 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 		result[side] = step
 	for side: int in range(4):
 		if not result[side].is_empty():
-			var gate: Dictionary = gate_against(layout, side)
+			var gate: Dictionary = gate_against(layout, id, side)
 			if not gate.is_empty():
-				result[side]["gate_hold"] = gate_hold(layout, side, gate)
-	RoomFaces.face_facts(self, catalogue, overlay, result, open)
-	return result
+				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
+	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, open)
+	RoomTrees.mark_tree_steps(result, catalogue, aloft)
+	return [result, spans]
 
-func gate_against(layout: MapLayout, side: int) -> Dictionary:
+static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	var mine: Rect2 = layout.rect_of(id)
 	for gate: Dictionary in layout.sized_portals():
 		if MapLayout.HORIZONTAL.find(str(gate["dir"])) != (side + 2) % 4 or str(gate["room"]) == id:
@@ -654,7 +569,7 @@ func gate_against(layout: MapLayout, side: int) -> Dictionary:
 			return gate
 	return {}
 
-func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
+static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]
 	var mine: Vector2 = layout.rect_of(id).get_center()
 	var theirs: Vector2 = layout.rect_of(across).get_center()
@@ -742,6 +657,19 @@ func cell() -> Vector3i:
 		return _catalogue.layout.cell_of(id)
 	return Vector3i.ZERO
 
+func face_input(frame: Transform3D) -> FaceInput:
+	var made := FaceInput.new()
+	made.id = id
+	made.catalogue = _catalogue
+	made.normals = normals
+	made.side_steps = side_steps
+	made.ground_facts = ground_facts
+	made.field = CaveRoomField.of(self)
+	made.floor_mesh = DrawnGround.floor_mesh_of(self)
+	made.segment = frame
+	made.piece = _piece
+	return made
+
 func piece_cell() -> Vector3i:
 	return _piece.get("cell", cell())
 
@@ -775,6 +703,9 @@ func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country:
 	var room_saturation: float = 1.0 if own else (Palette.SATURATION if country else kit_saturation)
 	var key := Vector4i(room_tint.to_rgba32(), roundi(room_saturation * 1000.0), step, hash(tone) & 0x7fffffff)
 	if not known.has(key):
+		if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
+			known[key] = in_stone(mesh, 0, room_tint * SHADES[step] * tone, room_saturation)
+			return known[key]
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -792,9 +723,7 @@ func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
 func kit_surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	if WallKits.own_colour(CaveKit.kit_of(mesh)):
-		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
-	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, kit_tint, kit_saturation)
+	return RoomTone.kit_surface(mesh, surface, kit_tint, kit_saturation)
 
 func wall_rock(family: String) -> Color:
 	var wall: Mesh = CaveKit.mesh("wall", family, wall_kit)
@@ -804,12 +733,18 @@ func wall_rock(family: String) -> Color:
 	return Palette.drawn(Palette.mean_colour(wall), WallKits.tint_of(CaveKit.kit_of(wall)) if own else kit_tint, 1.0 if own else kit_saturation)
 
 func wall_rock_material(mesh: Mesh, surface: int, family: String) -> ShaderMaterial:
+	var stone: String = WallKits.stone_of(CaveKit.kit_of(CaveKit.mesh("wall", family, wall_kit)))
+	if not stone.is_empty():
+		return RockMass.shared_material(wall_rock(family), stone)
 	return Palette.as_colour(mesh, surface, wall_rock(family))
+
+static func in_stone(mesh: Mesh, surface: int, tint: Color, saturation: float) -> ShaderMaterial:
+	return RockMass.shared_material(Palette.drawn(Palette.mean_colour(mesh, surface), tint, saturation), WallKits.stone_of(CaveKit.kit_of(mesh)))
 
 func in_rock() -> bool:
 	return terrain in ["TUNNEL", "CAVERN"] or sky == BakedRooms.UNDERGROUND
 
-func build_boundary(side: int, opening: bool, door: bool) -> void:
+func build_boundary(side: int, opening: bool, door: bool, across: Dictionary, nobody: bool) -> void:
 	var shell := Node3D.new()
 	add_child(shell)
 	wall_shells.append(shell)
@@ -817,7 +752,7 @@ func build_boundary(side: int, opening: bool, door: bool) -> void:
 	shell.add_child(surface)
 	wall_groups.append(surface)
 	surface.set_meta("plane_center", normals[side] * Grid.SIZE / 2)
-	RoomSides.build_side(self, side, opening, door, shell, surface)
+	RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
 
 var soil: Dictionary = {}
 

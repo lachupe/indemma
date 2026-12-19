@@ -30,6 +30,7 @@ var since: float = 0.0
 var room: String = ""
 var map: MapCatalogue = null
 var chosen: String = ""
+var stinger_bed: String = ""
 var now: Mix = Mix.new()
 
 func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: BedChoice = null,
@@ -37,10 +38,12 @@ func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalo
 	name = "Beds"
 	engine = owner_engine
 	ports = contexts
-	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
+	sounds = catalogue if catalogue != null else owner_engine.catalogue()
 	choice = table if table != null else BedChoice.shipped(sounds)
 	places = place_table if place_table != null else PlaceBed.shipped(sounds)
 	stinging = BedStingers.new(sounds)
+	stinging.read_settings(engine.settings)
+	engine.settings.changed.connect(on_setting)
 	bed = layer(SoundMix.AMBIENCE, "Bed", day_part)
 	night = layer(SoundMix.AMBIENCE, "Night")
 	weather = layer(SoundMix.AMBIENCE, "Weather")
@@ -51,6 +54,14 @@ func layer(bus: StringName, label: String, gains: Callable = Callable()) -> Loop
 	var voices := LoopVoices.new(engine, bus, label, recording_path, gains if gains.is_valid() else sounds.gain_of)
 	add_child(voices)
 	return voices
+
+func on_setting(key: StringName) -> void:
+	if key == SoundSettings.STINGERS_ON or key == SoundSettings.STINGERS_OFF:
+		stinging.read_settings(engine.settings)
+
+func renew() -> void:
+	for layer_voices: LoopVoices in [bed, night, weather, muffled, place]:
+		layer_voices.renew()
 
 func recording_path(id: String) -> String:
 	return sounds.resolve(id, engine.available).path
@@ -84,6 +95,7 @@ func tick(delta: float) -> void:
 		room = here
 		map = catalogue
 		chosen = choice.bed_of(catalogue, here)
+		stinger_bed = BedStingers.owner(sounds, chosen)
 	if moved or since >= RoomHearing.PICK_EVERY:
 		since = 0.0
 		var before: String = heard.sound
@@ -96,7 +108,7 @@ func tick(delta: float) -> void:
 	var sky: WeatherState = readers.weather
 	var daylight: float = clock.daylight() if clock != null else 1.0
 	now = mix(sounds, chosen, daylight, sky.sky if sky != null else "", sky.exposed if sky != null else true)
-	now.stingers = stinging.at(BedStingers.owner(sounds, chosen), daylight)
+	now.stingers = stinging.for_sky(stinger_bed, daylight, sky.sky if sky != null else "", clock.season if clock != null else "")
 	bed.fade.want(now.bed)
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)

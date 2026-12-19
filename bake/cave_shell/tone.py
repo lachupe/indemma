@@ -5,6 +5,7 @@ a wall. The pilot's hand list (`tone`) wins. Tones are multiplied over the place
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -80,23 +81,21 @@ def at(f, px, py):
     return out / total[..., None]
 
 
-# FEAT.453 (the user, 2026-12-01: "Can we extend rock relief to support other types or kinds of surface material?" ... "This brings the
-# biggest visual improvement right now"): each room's walls and floor take their own surface, point by point, so one hollow shows two
-# or more. LAYERS is the order of the game's texture array (the file's header names it; the game reads the pictures by name,
-# RockMass.STONE_MAPS); "" is the land's own rock. Each point carries the two surfaces that weigh most round it and how much of the
-# first shows (layers_at()).
-LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt")
-# Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109);
-# step 6 (the user, 2026-12-01: "Do you plan to add moss, fungus etc, may be some stain and dirt on the floors?"): organic (fungus,
-# mould, slime, filth) and mineral (crystal, salt, ore, flowstone) by the words, and dirt on every floor (dirt_of(), layers_at()).
-OVERLAYS = ("wet", "moss", "organic", "mineral", "dirt")
+LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt", "limestone", "chalk", "sandstone", "slate",
+          "obsidian")
+OVERLAYS = ("wet", "moss", "organic", "mineral", "dirt", "crystal")
 OVERLAY_WORDS = {"wet": r"\b(wet|damp\w*|dripping|drips?|slick|glisten\w*|trickl\w+|water-worn|moist)\b",
                  "moss": r"\b(moss\w*|lichen\w*)\b"}
-# organic and mineral count in any sentence of the room's words, not only one that names its rock: "the stench of rotting refuse".
 STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim(?:e|y)|ooz\w*|guano|droppings|dung|excrement|filth\w*|"
                           r"refuse|offal|rott(?:ing|en)|decay\w*|putrid|fetid|foul|stench|reek\w*|mushrooms?|toadstools?)\b",
-               "mineral": r"\b(crystal\w*|quartz|salt(?:s|y|petre)?|nitre|ores?|veins?|calcite|flowstone|mineral\w*|glitter\w*|"
+               "mineral": r"\b(salt(?:s|y|petre)?|nitre|ores?|veins?|calcite|flowstone|mineral\w*|glitter\w*|"
                           r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
+CRYSTAL = re.compile(r"\b(?:crystal(?:s|line)?|quartz\w*|amethysts?|geodes?)\b")
+CRYSTAL_NOT = re.compile(r"\b(?:crystal|quartz)\w*[ -](?:lamps?|chandeliers?|balls?|orbs?|globes?|spheres?|goblets?|glass\w*|vases?|bottles?|"
+                         r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?)\b"
+                         r"|\b(?:crystal|quartz)\w*[ -](?:shards?|boulders?|fountains?|stones?)\b|\bcrystals? of (?:ice|frost|frozen)\b"
+                         r"|\b(?:piles?|heaps?|fountains?|statues?|altars?|boulders?)\b[^.;,]{0,25}?\b(?:crystal|quartz)\w*"
+                         r"|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
 # Dirt on a floor (dirt_of()): the plain cave's, more in a lair or a hold of big folk, less in a hall cut and kept, none on ice.
 DIRT = 0.35
 DIRT_LAIR = 0.3
@@ -109,8 +108,8 @@ STAIN_PATCH = 2.3
 
 def surface_of(room):
     """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
-    they make it ice, earth or mud where they dig it through earth (ground_of_text()), granite, marble or basalt where they name the
-    hollow's rock (rock_of_text()), hewn where hands cut it, else the land's rock."""
+    they make it ice, earth or mud where they dig it through earth (ground_of_text()), the surface of the hollow's rock where they name one
+    (rock_of_text(), ROCKS), hewn where hands cut it, else the land's rock."""
     if getattr(room, "tree", ("", ""))[0]:
         return room.tree[0]
     if room.stone == "ice":
@@ -118,7 +117,7 @@ def surface_of(room):
     if getattr(room, "ground", ("", ""))[0]:
         return room.ground[0]
     if getattr(room, "rock", ""):
-        return room.rock
+        return ROCKS[room.rock]
     return "hewn" if room.owner in HEWN_FINISHES else ""
 
 
@@ -164,15 +163,23 @@ def ground_of_text(name, desc):
     return walls, floor or walls
 
 
+ROCKS = {"granite": "granite", "marble": "marble", "basalt": "basalt", "limestone": "limestone", "chalk": "chalk", "sandstone": "sandstone",
+         "slate": "slate", "shale": "slate", "obsidian": "obsidian"}
+ROCK_NAMES = "(?:" + "|".join(ROCKS) + ")"
 ROCK_THINGS = (r"(?:altars?|tables?|thrones?|dais|pillars?|columns?|coffins?|sarcophag\w*|slabs?|blocks?|rubble|boulders?|chunks?|piles?|"
                r"heaps?|statues?|sculptures?|doors?|curbs?|stairs?|steps?|tiles?|panels?|overhangs?|bluffs?|exterior|formations?|"
-               r"intrusions?|dust|bridges?|benches?|basins?|fountains?|veins?|flecks?|streaks?|bands?|patches|tablets?|layers?)")
-ROCK_NOT = re.compile(rf"\b{ROCK_THINGS}\b(?: of| from)?[^.;,]{{0,25}}?\b(?:granite|marble|basalt)\w*"
-                      rf"|\b(?:granite|marble|basalt)\w*(?:[ ,-]+(?!(?:with|and|or|of|in)\b)\w+){{0,1}}[ ,-]+{ROCK_THINGS}\b(?! (?:making up|that form|which form|form|of the) )"
-                      r"|\b(?:granite|marble|basalt)-(?:like|smooth|white|hard)\b|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
-ROCK_OTHER = r"(?:limestone|sandstone|slate|shale|chalk|flint|obsidian|quartz\w*|gneiss|schist|dolomite|porphyry)"
-ROCK_ANY = re.compile(rf"\b(?:(granite|marble|basalt)(?:ic)?|{ROCK_OTHER})\b")
-ROCK_WORD = r"(?:granite|marble|basalt)(?:ic)?"
+               r"intrusions?|dust|bridges?|benches?|basins?|fountains?|veins?|flecks?|streaks?|bands?|patches|tablets?|layers?|shards?|"
+               r"slivers?|scraps?|fragments?|pieces?|spears?|marks?|drawings?|writings?|script|glyphs?|scrawl\w*|arrowheads?|mirrors?|"
+               r"scaffolding|bubbles?|rivers?|wedges?|flagstones?)")
+ROCK_NOT = re.compile(rf"\b{ROCK_THINGS}\b(?: of| from)?[^.;,]{{0,25}}?\b{ROCK_NAMES}\w*"
+                      rf"|\b{ROCK_NAMES}\w*(?:[ ,-]+(?!(?:with|and|or|of|in)\b)\w+){{0,1}}[ ,-]+{ROCK_THINGS}\b(?! (?:making up|that form|which form|form|of the) )"
+                      rf"|\b{ROCK_NAMES}-(?:like|smooth|white|hard|grey|gray|blue|black|coloured|colored|lined|veined|streaked|inlaid|tipped)\b"
+                      rf"|\b{ROCK_NAMES} (?:grey|gray|blue|coloured|colored)\b"
+                      r"|\b(?:writ\w*|drawn|scrawl\w*|marked|chalked)\b[^.;,]{0,30}?\bchalk\w*"
+                      r"|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
+ROCK_OTHER = r"(?:flint|quartz\w*|gneiss|schist|dolomite|porphyry|mica)"
+ROCK_ANY = re.compile(r"\b(?:(" + "|".join(ROCKS) + rf")(?:ic|y)?|{ROCK_OTHER})\b")
+ROCK_WORD = rf"{ROCK_NAMES}(?:ic|y)?"
 ROCK_HOLLOW = (r"(?:walls?|ceilings?|roofs?|floors?|sides|tunnels?|passage\w*|halls?|hallways?|corridors?|caverns?|caves?|chambers?|alley|"
                r"bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|"
                r"shafts?|galler(?:y|ies)|workshops?|holes?|hollows?)")
@@ -191,12 +198,13 @@ ROCK_HOLLOW_ANY = re.compile(rf"\b{ROCK_HOLLOW}\b")
 
 
 def rock_of_text(name, desc):
-    """The rock a room's words make its hollow of: "granite", "marble", "basalt" or "". Its name ("Granite Hallway"; a name of another
-    rock, "Limestone Tunnel", is none of these), else the first rock named where a rock word is joined to what holds the room (ROCK_NEAR:
+    """The rock a room's words make its hollow of: a word of ROCKS or "". Its name ("Granite Hallway", "Hidden Shale Cavern"; a name of a
+    rock not drawn, "Flint Tunnel", gives none), else the first rock named where a rock word is joined to what holds the room (ROCK_NEAR:
     "the walls are of marble", "black basalt walls", "the granite of the northern wall", "the grey granite is"), or to a making word in
     a sentence that names the hollow (ROCK_MADE: "this passage is carved out of solid granite"; "all of them are made from marble" is a
-    thing); another rock named first there ("walls of limestone and granite") is none of these. A thing in the room of it (an altar,
-    pillars, rubble: ROCK_NOT) or a likeness ("marble-like walls", "the texture of granite") is no rock of the hollow."""
+    thing); a rock not drawn named first there ("walls of quartz and granite") gives none. A thing in the room of it (an altar, pillars,
+    rubble, chalk writing: ROCK_NOT), a colour ("slate-grey") or a likeness ("marble-like walls", "the texture of granite") is no rock of
+    the hollow."""
     low = (name or "").lower()
     first = ROCK_ANY.search(low)
     if first:
@@ -211,13 +219,54 @@ def rock_of_text(name, desc):
     return ""
 
 
-# FEAT.453 step 7 (the user, 2026-12-01, on 107037: "They claim to be tunnels, but the point is - they are WOOD TRUNK tunnels."): a hollow
-# whose words make it of a tree is no rock. Inside a trunk (Mirkwood's "Inside a Dark Trunk": "The interior of this tree is partly hollow
-# and partly solid black wood") its walls and floor are bare wood; a tunnel woven of web among boughs and trunks (the webbed ways of the
-# canopy round it: "Massive, silken cobwebs intertwined with the skeletal canopies of several trees form this platform") has walls of web
-# and a floor of boughs (bark). A cave of rock with webs in it stays rock (its words name the rock): the webs are its dressing (B2).
-TREE_INSIDE = re.compile(r"\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?\b(?:trunk|tree|oak|bole|stump)\b"
-                         r"|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
+WEARS = ("collapsed", "water-worn")
+WEAR_HOLLOW = (r"(?:walls?|ceilings?|roofs?|sides|tunnels?|passage\w*|halls?|corridors?|caverns?|caves?|chambers?|grottos?|rocks?|stone|"
+               r"bedrock|shafts?|crevices?|fissures?|hollows?|domes?|tubes?|channels?|earth)")
+COLLAPSE = r"(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|fallen (?:in|down|away)\b)"
+WATER = r"(?:water|streams?|rivers?|currents?|torrents?|floods?|rain\w*|dripping|erosion)"
+WEAR_NOT = re.compile(r"\b(?:no|nor|not|never|without|little|from|against|prevent\w*|keep\w*|protect\w*|support\w*|ready to|about to|"
+                      r"threaten\w*|set to|danger of|risk of|might|may|could|would|should|fear\w*)\b[^.;,]{0,40}?"
+                      r"\b(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|eroded|erosion)\b"
+                      r"|\b(?:collaps\w*|cave-ins?)\b[^.;,]{0,20}?\b(?:does not|do not|is not|unlikely|can ?not)\b"
+                      r"|\b(?:stalact\w*|stalagm\w*|formations?|patterns?|basins?|fragments?|grooves?)\b[^.;,]{0,40}?"
+                      r"\b(?:formed|eroded|brought|carved|worn)\b[^.;]{0,40}")
+WEAR_NAMES = (("collapsed", re.compile(r"\b(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|rubble\w*|rock-?falls?)")),
+              ("water-worn", re.compile(r"\b(?:water-?worn|eroded|(?:underground|subterranean) (?:streams?|rivers?|torrents?)|waterway)\b")))
+WEAR_WORDS = (("collapsed", (re.compile(rf"\b{WEAR_HOLLOW}\b[^.;,]{{0,40}}?\b{COLLAPSE}"),
+                             re.compile(rf"\b{COLLAPSE}[^.;,]{{0,20}}?\b{WEAR_HOLLOW}\b"),
+                             re.compile(r"\b(?:cave-ins?|caved[ -]in|rock-?falls?)\b"))),
+              ("water-worn", (re.compile(r"\bwater-?worn\b"),
+                              re.compile(rf"\b(?:worn|smoothed|polished|carved|cut|formed|shaped|hollowed|etched|washed|scoured|eroded|enlarged|"
+                                         rf"rounded|sculpted)\b[^.;]{{0,40}}?\bby\b[^.;]{{0,30}}?\b{WATER}\b"),
+                              re.compile(rf"\b{WEAR_HOLLOW}\b[^.;,]{{0,40}}?\b(?:eroded|erosion)\b"),
+                              re.compile(rf"\b(?:eroded|erosion)\b[^.;,]{{0,40}}?\b{WEAR_HOLLOW}\b"))))
+
+
+def wear_of_text(name, desc):
+    """What has worn a room's hollow since it was made (WEARS): "collapsed" where its name says so ("Collapsed Tunnel", "Cave-in",
+    "Rubble-filled Tunnel") or its words have what holds it fall in ("the rocky ceiling of the cavern has collapsed", "the walls and ceiling
+    of this tunnel are crumbling", a cave-in, a rockfall), "water-worn" where its name ("Eroded Cavern", "Underground Stream") or its words
+    have water wear it ("walls worn smooth by eons of water erosion", "formed by an underground river"), else "". The name wins, then a
+    collapse over water; worn by feet, a fall held off ("beams ... preventing it from collapsing") or said of a thing (boulders eroded) is
+    none (WEAR_NOT)."""
+    low = (name or "").lower()
+    for wear, words in WEAR_NAMES:
+        if words.search(low):
+            return wear
+    sentences = [WEAR_NOT.sub(" ", s) for s in re.split(r"[.!?]+", " ".join((desc or "").lower().split()))]
+    for wear, patterns in WEAR_WORDS:
+        if any(p.search(s) for p in patterns for s in sentences):
+            return wear
+    return ""
+
+
+TRUNK = r"\b(?:tree|treetrunk|tree-trunk|trunk|oak|willow|bole|stump)\b(?![-\s](?:trunks|cluster|harp|door))"
+TRUNK_GAP = r"(?:[\s,]+(?!(?:with|made|and|which|at|from|among|to|on|by|near|under|mass|of|forest|woods|is|are)\b)[\w'-]+){0,5}?[\s,]+"
+TRUNK_INSIDE = re.compile(r"(?<!from )\b(?:inside(?: of)?|interior of|within|hollow(?:ed)?(?: out)? of|belly of|(?:room|space|chamber) of (?:a|an|the|this) hollowed(?: out)?)" + TRUNK_GAP + TRUNK +
+                          r"|" + TRUNK + r"[^.;]{0,20}?\b(?:is|was) (?:\w+ )?hollow (?:from )?(?:the )?(?:inside|within)\b"
+                          r"|\bhollow (?:\w+ )?" + TRUNK + r" (?:is|was) [^.;]{0,30}\bhere\b")
+TREE_INSIDE = re.compile(TRUNK_INSIDE.pattern + r"|\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?"
+                         r"\b(?:trunk|tree|oak|bole|stump)\b|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
 WEB = re.compile(r"\b(?:web\w*|cobweb\w*|silk\w*|spider-silk|strands?|filaments?|cocoons?)\b")
 BOUGH = re.compile(r"\b(?:trunks?|trees?|tree-?tops?|boughs?|branch\w*|twigs?|canopy|canopies|limbs?|oaks?|vines?|leaves|leafy)\b")
 STONE_WORDS = re.compile(r"\b(?:rocks?|rocky|stones?|stony|granite|boulders?|caverns?|caves?(?!-like)|grottos?|bedrock|crag\w*|cliffs?|earth\w*|soil|underground|"
@@ -261,13 +310,130 @@ def trees_of_frame(words):
     return out
 
 
-def overlays_of_text(text):
-    """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones."""
+TRUNK_BUILT = re.compile(r"\b(?:planks?|erected|built|cabin|house|treehouse|home|dwelling|windows?)\b")
+TRUNK_AWAY = re.compile(r"\b(?:opens? up|leads?|seems to lead|glimpses|beside|around|outside (?:of|the)|in front of)\b")
+TRUNK_ON = re.compile(r"\b(?:flets?|talans?|platforms?|perched|tree-?tops?|(?:up|high(?: up)?) in(?: the| a)? (?:\w+ )?(?:tree|oak))\b")
+TRUNK_LYING = re.compile(r"\b(?:fallen|fell|horizontal|toppled|uprooted|felled|(?:lying|lies) (?:on its side|on the ground))\b")
+FALL = re.compile(r"\b(?:fallen|fell|toppled)\b(?: \w+){0,2}? (?:to(?:wards?)? (?:the )?)?(north|south|east|west)(?:wards?)?\b")
+PLAN = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
+VERTICAL = ("up", "down")
+
+
+def trunk_of_text(name, desc):
+    """What a room's words say of a tree trunk round it: (hollow, lying, root) where hollow is whether it is inside a trunk (TRUNK_INSIDE)
+    and nothing is built in it (TRUNK_BUILT) nor is it on or up in a tree (TRUNK_ON), lying whether a sentence naming the trunk says it
+    fell or lies (TRUNK_LYING), root the plan direction (PLAN) of its root end from the words "fallen westwards", else None."""
+    text = tree_words(name, desc)
+    sentences = [s for s in re.split(r"[.!?]+", text) if s.strip()]
+    inside = [s for s in sentences if TRUNK_INSIDE.search(s) and not TRUNK_AWAY.search(s)]
+    if not inside or any(TRUNK_BUILT.search(s) for s in inside) or TRUNK_ON.search(text):
+        return False, False, None
+    named = [s for s in sentences if re.search(TRUNK, s)]
+    return True, any(TRUNK_LYING.search(s) for s in named), _fall(name, desc)
+
+
+def _fall(name, desc):
+    named = [s for s in re.split(r"[.!?]+", tree_words(name, desc)) if re.search(TRUNK, s)]
+    fall = next((f.group(1) for s in named for f in [FALL.search(s)] if f), None)
+    return tuple(-v for v in PLAN[fall]) if fall else None
+
+
+@dataclass(frozen=True)
+class Trunk:
+    lying: bool
+    axis: tuple | None
+    root: tuple | None
+    members: tuple
+
+
+def _line(v):
+    n = float(np.hypot(*v))
+    if n < 1e-9:
+        return None
+    x, y = float(v[0]) / n, float(v[1]) / n
+    return (x, y) if x > 1e-9 or abs(x) <= 1e-9 and y > 0 else (-x, -y)
+
+
+def _axis(members, exits, places):
+    pts = np.array([places[k] for k in members], float)
+    if len(members) > 1 and np.ptp(pts, axis=0).max() > 1e-9:
+        _, _, vt = np.linalg.svd(pts - pts.mean(axis=0))
+        return _line(vt[0])
+    dirs = {d for k in members for d, tos in exits[k].items() if d in PLAN and tos}
+    for a, b in (("north", "south"), ("east", "west")):
+        if a in dirs and b in dirs:
+            return _line(PLAN[a])
+    return _line(PLAN[sorted(dirs)[0]]) if len(dirs) == 1 else None
+
+
+def trunks_of(rooms):
+    """{room: Trunk} of the rooms inside a tree trunk, from {room: (name, desc, {exit direction: [rooms]}, plan place (x, y north))}: the
+    one reading of a trunk hollow (fact room.trunk). Hollows joined by exits are one trunk. It lies where a member's words say it fell
+    (trunk_of_text()) or where two or more are joined by level exits only, and then runs along its axis (a unit plan line): through the
+    places of a chain, else the line of a lone room's level exits, else its fall's; its root is the end its own words or a room beside it
+    name ("A huge oak has fallen westwards": the root to the east). A standing trunk's
+    members joined up and down are one shaft (axis None); a lying trunk whose exits, places and words name no line has none either."""
+    read = {k: trunk_of_text(name, desc) for k, (name, desc, _, _) in rooms.items()}
+    hollow = {k for k, (h, _, _) in read.items() if h}
+    exits = {k: rooms[k][2] for k in hollow}
+    places = {k: rooms[k][3] for k in hollow}
+    links = {k: {} for k in hollow}
+    for k in hollow:
+        for d, tos in exits[k].items():
+            for t in tos:
+                if t in hollow and t != k:
+                    links[k][t] = links[k].get(t, set()) | {d}
+                    links[t][k] = links[t].get(k, set()) | {d}
+    out, seen = {}, set()
+    for start in sorted(hollow):
+        if start in seen:
+            continue
+        group, todo = [], [start]
+        seen.add(start)
+        while todo:
+            k = todo.pop()
+            group.append(k)
+            for t in links[k]:
+                if t not in seen:
+                    seen.add(t)
+                    todo.append(t)
+        members = tuple(sorted(group))
+        upright = any(d in VERTICAL for k in members for ds in links[k].values() for d in ds)
+        lying = any(read[k][1] for k in members) or len(members) > 1 and not upright
+        beside = {t for k in members for tos in exits[k].values() for t in tos if t not in hollow and t in rooms}
+        root = next((read[k][2] for k in members if read[k][2]), None) or next((r for t in sorted(beside) for r in [_fall(*rooms[t][:2])] if r), None)
+        axis = None
+        if lying:
+            axis = _axis(members, exits, places) or (_line(root) if root else None)
+            if root and axis:
+                side = 1.0 if root[0] * axis[0] + root[1] * axis[1] >= 0 else -1.0
+                root = (side * axis[0], side * axis[1])
+        trunk = Trunk(lying, axis, root if lying else None, members)
+        out.update({k: trunk for k in members})
+    return out
+
+
+def overlays_of_text(text, name=""):
+    """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones; organic
+    and mineral in any sentence; crystal where its name or a sentence joins crystal to the hollow (crystal_of_text())."""
     every = re.split(r"[.!?]+", " ".join((text or "").lower().split()))
     sentences = [s for s in every if ROCK.search(s)]
     out = {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
     out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, s) for s in every)})
+    if crystal_of_text(name, text):
+        out["crystal"] = 1.0
     return out
+
+
+def crystal_of_text(name, desc):
+    """Whether a room's name or a sentence of its words names crystal in what holds the room (CRYSTAL beside ROCK_HOLLOW: "a mighty vein of
+    quartz intrudes into the native limestone ... the cavern", "Crystalline Cavern"), never crystal as a thing in it or a likeness
+    (CRYSTAL_NOT: "crystal lamps hang from the high ceiling", "clear as crystal")."""
+    for s in [(name or "").lower()] + re.split(r"[.!?]+", " ".join((desc or "").lower().split())):
+        s = CRYSTAL_NOT.sub(" ", s)
+        if CRYSTAL.search(s) and ROCK_HOLLOW_ANY.search(s):
+            return True
+    return False
 
 
 def dirt_of(room):

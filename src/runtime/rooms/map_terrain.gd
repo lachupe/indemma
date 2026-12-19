@@ -82,6 +82,12 @@ static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> voi
 			material.set_shader_parameter("open_sea", 1.0)
 			material.set_shader_parameter("sea_color", RoomFloor.SEA_COLOUR)
 
+static func warm_drawn() -> Array[Dictionary]:
+	var sheet := MeshInstance3D.new()
+	sheet.mesh = ShapeLibrary.make_plane(Vector2(Grid.SIZE, Grid.SIZE))
+	sheet.material_override = MaterialLibrary.shaded(WaterShaders.SURFACE_PLAIN)
+	return [{"piece": sheet, "needs": {"feature": FeatureGroups.WATER_PLAIN}}]
+
 static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height: float, sheet_name: String) -> MeshInstance3D:
 	var plane := ShapeLibrary.make_plane(Vector2(Grid.SIZE, Grid.SIZE))
 	var view := MeshInstance3D.new()

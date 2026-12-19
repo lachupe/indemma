@@ -4,7 +4,7 @@ extends RefCounted
 
 const KNEE: float = 0.5
 const SMALL_ACROSS: float = 1.0
-const PIECE: float = 0.4
+const PIECE: float = RoomObjectView.DETAIL_PIECE
 const ENV: String = "INDEMMA_PROP_DETAIL"
 
 static func apply(holder: Node3D, extent: AABB) -> int:

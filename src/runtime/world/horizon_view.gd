@@ -210,6 +210,14 @@ func apply(result: Dictionary) -> void:
 	built = true
 	show_chosen()
 
+static func warm_drawn() -> Array[Dictionary]:
+	var shape := MeshArrays.new()
+	add_box(shape, Vector3.ZERO, Vector3.ONE, 0.0, Color.WHITE, Vector2.ZERO, 1.0)
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh_of(shape.arrays())
+	piece.material_override = MaterialLibrary.shaded(SHADER)
+	return [{"piece": piece}]
+
 static func mesh_of(arrays: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)

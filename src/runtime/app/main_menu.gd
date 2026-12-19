@@ -428,7 +428,7 @@ func build_places(menu: EdgeMenu) -> void:
 	settings.add_page(SettingsWindow.INPUT, input_page)
 	if ports.ui.sound != null:
 		var sound_page := SoundPage.new()
-		sound_page.bind(ports.ui.sound.settings)
+		sound_page.bind(ports.ui.sound.settings, ports.ui.sound.catalogue())
 		settings.add_page(SettingsWindow.SOUND, sound_page)
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)

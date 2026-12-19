@@ -17,16 +17,38 @@
 # which of them are red on main too. Exit: as quick_gate (0 passed, 1 failed, 5 refused/usage, 75 no slot), 1 for a
 # refusal of the checkout or a failed pull/import.
 #
+# Where the test checkout is missing (a fresh test machine), it is made first: a detached worktree of the test machine's
+# main checkout at origin/main, readied by tools/worktree_setup.sh, so it shares that checkout's machine.conf, store and
+# import cache (FIX.891).
+#
 # Settings: REMOTE_GATE_SSH (default "ssh TEST_HOST": test_host in tools/lib/machine.sh), REMOTE_GATE_DIR (default ~/mume/indemma-tests, on the desktop),
-# REMOTE_GATE_WAIT (seconds a gate waits for another one in the checkout, default 7200: one gate at a time, by flock).
+# REMOTE_GATE_MAIN (the test machine's main checkout the test checkout is made from, default ~/mume/ and this checkout's
+# main folder name), REMOTE_GATE_WAIT (seconds a gate waits for another one in the checkout, default 7200: one gate at a
+# time, by flock).
 set -uo pipefail
 
 remote_main() {
-  local mode="$1" branch="$2" dir="$3"; shift 3
+  local mode="$1" branch="$2" dir="$3" main="$4"; shift 4
   local log="${TMPDIR:-/tmp}/remote-gate-$$"
   mkdir -p "$log"
   fail() { echo "remote_gate: REFUSED: $*" >&2; exit 1; }
   dir="${dir/#\~/$HOME}"
+  main="${main/#\~/$HOME}"
+  if [[ ! -e "$dir" ]]; then
+    git -C "$main" rev-parse --git-dir > /dev/null 2>&1 || fail "no test checkout at $dir and no main checkout at $main to make it from"
+    exec 8> "$(git -C "$main" rev-parse --path-format=absolute --git-common-dir)/remote-gate-make.lock"
+    flock -w "${REMOTE_GATE_WAIT:-7200}" 8 || fail "another gate is making the test checkout"
+    if [[ ! -e "$dir" ]]; then
+      git -C "$main" fetch -q origin || fail "git fetch origin failed in $main"
+      git -C "$main" worktree add -q --detach "$dir" origin/main > "$log/make.log" 2>&1 ||
+        { tail -n 15 "$log/make.log" >&2; fail "could not make the test checkout $dir from $main"; }
+      echo "remote_gate: made the test checkout $dir (a detached worktree of $main)"
+      (cd "$dir" && tools/worktree_setup.sh) > "$log/setup.log" 2>&1 ||
+        { tail -n 15 "$log/setup.log" >&2; python3 -B "$main/tools/worktree_remove.py" --force "$dir" > /dev/null 2>&1
+          fail "tools/worktree_setup.sh failed in the new test checkout ($log/setup.log); it was removed, the next gate makes it again"; }
+    fi
+    exec 8>&-
+  fi
   cd "$dir" 2>/dev/null || fail "no test checkout at $dir"
   gitdir="$(git rev-parse --absolute-git-dir)"
   # One gate at a time in the test checkout: a second one would check another branch out under the first (2026-10-23,
@@ -81,7 +103,7 @@ remote_main() {
   exit "$gate"
 }
 
-if [[ "${1:-}" == --help || "${1:-}" == -h || $# -eq 0 ]]; then sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 5; fi
+if [[ "${1:-}" == --help || "${1:-}" == -h || $# -eq 0 ]]; then awk 'NR > 1 && !/^#/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; exit 5; fi
 mode=gate
 if [[ "$1" == --record-main ]]; then mode=main; branch=main; shift
 else
@@ -94,5 +116,6 @@ done
 source "$(dirname "$0")/lib/machine.sh"
 read -ra ssh_command <<< "${REMOTE_GATE_SSH:-ssh $(test_host)}"
 dir="${REMOTE_GATE_DIR:-~/mume/indemma-tests}"
-printf -v quoted ' %q' "$mode" "$branch" "$dir" "$@"
+main="${REMOTE_GATE_MAIN:-~/mume/$(basename "$(cd "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd)")}"
+printf -v quoted ' %q' "$mode" "$branch" "$dir" "$main" "$@"
 { [[ -z "${REMOTE_GATE_WAIT:-}" ]] || printf 'REMOTE_GATE_WAIT=%q\n' "$REMOTE_GATE_WAIT"; declare -f remote_main; echo 'remote_main "$@"'; } | "${ssh_command[@]}" "bash -s --$quoted"

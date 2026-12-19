@@ -29,6 +29,7 @@ var portal_signs: bool = false
 var changes: Array[Array] = []
 var configured_at: int = 0
 var _exits: Dictionary = {}
+var _exits_lock := Mutex.new()
 var _map: WeakRef = null
 
 func _init(catalogue: MapCatalogue = null) -> void:
@@ -209,13 +210,18 @@ func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -
 func exits(map: MapCatalogue, id: String) -> Dictionary:
 	if not enabled:
 		return map.rooms[id]["exits"]
-	if _exits.has(id):
-		return _exits[id]
+	_exits_lock.lock()
+	var kept: Variant = _exits.get(id)
+	_exits_lock.unlock()
+	if kept != null:
+		return kept
 	var filtered: Dictionary = {}
 	for direction: String in map.rooms[id]["exits"]:
 		if not way_unknown(map, id, direction):
 			filtered[direction] = map.rooms[id]["exits"][direction]
+	_exits_lock.lock()
 	_exits[id] = filtered
+	_exits_lock.unlock()
 	return filtered
 
 func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:

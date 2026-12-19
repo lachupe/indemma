@@ -16,8 +16,8 @@
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
 #      tools/worktree_setup.sh, then reused, so that data/world's outputs stay and the bake's stage 2 starts where it can)
 #      goes to a fresh branch land/NAME on origin/main;
-#   2. each origin/BRANCH is merged. Conflicts in the hand layers (tools/hand_merge.py), ticket
-#      records and task views (tools/merge_task_views.py) and those git rerere replays are resolved by script; any other
+#   2. each origin/BRANCH is merged. Conflicts in the hand layers (tools/hand_merge.py), the fact registry
+#      (tools/facts.py merge) and those git rerere replays are resolved by script; any other
 #      conflict DROPS that branch (named in the log);
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
 #   4. the hand specs whose content the package changed (tools/place_by_hand/*.json) are applied with --force (which takes
@@ -227,26 +227,27 @@ if (( ! continuing )); then
   premerge="$(git rev-parse HEAD)"
   phase=merge
   for b in "${branches[@]}"; do
+    untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=origin/$b" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
+    if (( untrailed_rc == 3 )); then
+      step "DROPPED $b: $untrailed"
+      echo "$b" >> "$log_dir/dropped"; continue
+    elif (( untrailed_rc != 0 )); then
+      step "$b: its records were not checked for a Fixes: or Root: trailer (untrailed exit $untrailed_rc, trailers.log)"
+    fi
     if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
     mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
-    resolved=1 views=0 facts=0
+    resolved=1 facts=0
     for f in "${conflicted[@]}"; do
       case "$f" in
         docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
-        docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
         data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
-        *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
-           elif python3 tools/merge_task_views.py record "$f" >> "$log_dir/merge.log" 2>&1; then git add "$f" && views=1
-           elif [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
+        *) if [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
            else resolved=0; fi ;;
       esac
     done
     if (( resolved && facts )); then
       python3 tools/facts.py merge >> "$log_dir/merge.log" 2>&1 \
         && git add docs/contracts/facts.json docs/architecture/where-things-are-decided.md || resolved=0
-    fi
-    if (( resolved && views )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
-      python3 tools/task_index.py rebuild >> "$log_dir/merge.log" 2>&1 && git add TODO.md docs/tasks/pipeline.md || resolved=0
     fi
     if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
       echo "$b" >> "$log_dir/merged"; step "merged $b (resolved by script: ${conflicted[*]})"; continue
@@ -295,6 +296,7 @@ run_phase() {
   "phase_$1"
   echo "$1" >> "$phases_file"
 }
+python3 tools/land_stages.py mark "--base=$base" --head=HEAD --stage=baking "--note=package $name" > "$log_dir/mark-baking.log" 2>&1 || step "mark baking: deferred (mark-baking.log)"
 
 phase_facts() {
   [[ -f docs/contracts/facts.json && -f tools/facts.py ]] || return 0
@@ -397,22 +399,10 @@ room_prints_after() {
 }
 feed_tied() {
   [[ -f "$log_dir/feed.json" ]] || return 0
-  python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; git checkout -q -- docs/tasks 2>/dev/null; return 0; }
+  python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; return 0; }
   while IFS= read -r line; do step "feed: $line"; done < <(grep -E '^(staged|unchanged|already|trial)' "$log_dir/feed.log")
   python3 tools/room_changes.py report "--package=$name" > "$log_dir/feed-report.txt" 2>&1
   while IFS= read -r line; do step "report: $line"; done < "$log_dir/feed-report.txt"
-  git diff --quiet -- docs/tasks && return 0
-  python3 tools/task_index.py rebuild > /dev/null 2>&1
-  git add docs/tasks TODO.md && git -c user.email=lachupe@gmail.com commit -q -m "Pipeline: tied tickets whose rooms changed in package $name to shots (tools/land_stages.py feed)" \
-    || { step "feed: the records commit could not be made (feed.log)"; return 0; }
-  tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1
-  local code=$?
-  if (( code == 0 || code == 7 )); then
-    step "feed: records landed $(git rev-parse --short HEAD) (feed-land.log)"
-    (( code == 0 )) || step "feed: $(grep -F 'land.sh: RED: ' "$log_dir/feed-land.log" | tail -n 2 | paste -sd' ')"
-  else
-    step "feed: the records commit did not land (feed-land.log); land it from $wt: tools/land.sh --session=Coordinator --no-tests"
-  fi
 }
 drop_red_branches() {
   local record reds rest=() drop=() b orig
@@ -448,9 +438,9 @@ phase_land() {
   elif (( ${#changelogs[@]} )); then step "CHANGELOG: ${#changelogs[@]} file(s) NOT used (${dropped:+dropped: ${dropped[*]}; }only the merged branches' Changelog: trailers land); check the entry after the landing"; fi
   bake=(--bake "--bake-record=$log_dir/bake-kept")
   kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
-  if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
+  if (( resume )) && [[ -n "$kept_bake" && -d "$kept_bake" ]] && [[ -f "$kept_bake/failed.json" || -n "$bake_from" ]]; then
     bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"} ${bake_manual:+"$bake_manual"})
-    step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
+    step "bake: a bake continues the kept run $kept_bake${bake_from:+ from step $bake_from}"
   elif [[ -n "$bake_from" ]]; then
     fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
   fi

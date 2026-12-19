@@ -13,6 +13,7 @@ extends CanvasLayer
 const OFFSET := Vector2(14.0, 18.0)
 const SLACK: float = 6.0
 const WIDTH: float = 280.0
+const ENGINE_POINTER_DEVICE: int = -2
 
 var panel: PanelContainer
 var label: Label
@@ -31,6 +32,7 @@ var wait_seconds: float = WAIT_SECONDS
 ## both to rest for wait_seconds rather than running on every frame of a mouse's way, a walk, a fight's camera or a pan.
 var stale: bool = false
 var rested_from: int = 0
+var pointer_moved: bool = false
 
 func _init() -> void:
 	layer = 20
@@ -49,21 +51,22 @@ func _init() -> void:
 	panel.add_child(label)
 	add_child(panel)
 
-## Called every frame with the camera the rooms are seen through. The pick projects every prop
-## in every built room, 0.5 to 2.7 ms, so it runs once, when the mouse and the camera have both
-## rested for wait_seconds: while either moves the label is put away, since what is under the mouse
-## keeps changing and a label at every pass of the mouse is in the way. While mouselook holds the pointer
-## there is no mouse to name anything under, and nothing is picked at all.
-## `extras` are nodes outside the room views that also want a tooltip -- the pile of things
-## lying on the floor, for one. They carry their own text in a "tooltip" meta rather than
-## being described from the map, because they are observed state and the map knows nothing
-## about them.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.device != ENGINE_POINTER_DEVICE:
+		pointer_moved = true
+
+func pointer_on_world(viewport: Viewport) -> bool:
+	if not pointer_moved:
+		return false
+	var hovered: Control = viewport.gui_get_hovered_control()
+	return hovered == null or hovered == panel or hovered == label
+
 func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay,
 		extras: Array[Node3D] = []) -> void:
 	var viewport: Viewport = get_viewport()
 	if viewport == null or camera == null or catalogue == null:
 		return
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not pointer_on_world(viewport):
 		panel.visible = false
 		last_mouse = Vector2(-1.0, -1.0)
 		return
@@ -80,12 +83,6 @@ func update(camera: Camera3D, views: Dictionary, catalogue: MapCatalogue, overla
 	if not stale or float(now - rested_from) < wait_seconds * 1000.0:
 		return
 	stale = false
-	var hovered: Control = viewport.gui_get_hovered_control()
-	if hovered != null and hovered != panel and hovered != label:
-		panel.visible = false
-		return
-	# With Discovery mode on, a room seen from the character's eyes but not entered keeps its words to
-	# itself: its props are drawn, and not named from what the map says of it.
 	var named: Dictionary = views
 	if DiscoveryPolicy.of(catalogue).enabled:
 		named = {}

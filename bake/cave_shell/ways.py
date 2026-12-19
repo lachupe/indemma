@@ -118,7 +118,8 @@ def seat(fields, place):
     """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden too, seated
     once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
     (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
-    point where it is (nearest_clear()), then leant back to its support (lean_back()). A way whose anchor `stays` (way_records.shell_spots()) never moves:
+    point where it is (nearest_clear()), then leant back to its support (lean_back()) only as far as every end's mouth stays as clear and
+    off the necks as where it was seated, so a column never leans its way down into a framed side's rock. A way whose anchor `stays` (way_records.shell_spots()) never moves:
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same in both
     rooms' frames: the down end's mouth is read in its own room's frame and storey's field, and the down end follows. Nothing is carved
     for a way: one with no clear seat stays where it came closest."""
@@ -145,16 +146,20 @@ def seat(fields, place):
         def depth(x, y, field=f):
             return float(-field(np.array([x]), np.array([y]))[0])
 
-        def clearance(x, y):
+        def ends_clear(x, y):
             local = frame.from_plan((x, y))
-            out = depth(x, y) - SEAT_CLEAR
+            out = float("inf")
             for field, r, end in ends:
                 mx, my = way_records.arrow_spot(dict(end, at=local), r.way_frame)
                 out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my), off_necks(field, r, dict(end, at=local)))
             return out
+
+        def clearance(x, y):
+            return min(depth(x, y) - SEAT_CLEAR, ends_clear(x, y))
         inside = in_room(anchor, frame)
         at = nearest_clear(spot, clearance, inside)
-        lean_back(depth, anchor, at, frame, inside)
+        least = min(0.0, ends_clear(*at))
+        lean_back(depth, anchor, at, frame, lambda x, y: inside(x, y) and ends_clear(x, y) >= least)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _upper, under in linked:

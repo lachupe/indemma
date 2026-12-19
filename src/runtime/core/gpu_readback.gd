@@ -417,6 +417,10 @@ static func count() -> Dictionary:
 	_lock.unlock()
 	return result
 
+static func append_arrays(tool: SurfaceTool, arrays: Array, place: Transform3D) -> void:
+	var held: Array[Array] = [arrays]
+	tool.append_from(CpuMesh.new(held, PackedInt32Array([Mesh.PRIMITIVE_TRIANGLES])), 0, place)
+
 static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
 	var at: int = Time.get_ticks_usec()
 	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
@@ -454,6 +458,9 @@ static func _reshaped(id: int) -> void:
 	var mesh: Mesh = instance_from_id(id) as Mesh
 	if mesh != null and mesh.has_meta(TRIANGLES):
 		mesh.remove_meta(TRIANGLES)
+
+static func drawn_surface(mesh: Mesh, surface: int) -> Dictionary:
+	return RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
 
 static func _primitive(mesh: Mesh, surface: int) -> int:
 	if mesh is ArrayMesh:

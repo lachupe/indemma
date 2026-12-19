@@ -31,6 +31,7 @@ func rest_checks() -> void:
 	check(voices.said(MobVoices.HURT, "a grey wolf", 10.5).is_empty(), "a mob that just cried rests before it is hurt aloud again")
 	check(not voices.said(MobVoices.HURT, "a grey wolf", 12.0).is_empty(), "after the rest it cries again")
 	check(voices.said(MobVoices.ATTACK, "a grey wolf", 12.0).is_empty(), "its attack cry rests longer")
+	check(voices.said(MobVoices.HURT, "a grey wolf", 10.5, true) == "mob.hurt.beast.wolf.heavy", "a heavy blow cries out even while it rests")
 	check(not voices.said(MobVoices.DEATH, "a grey wolf", 10.1).is_empty(), "a death cry never waits")
 	check(not voices.said(MobVoices.HURT, "a brown bear", 10.5).is_empty(), "each mob rests on its own")
 	voices.forget()
@@ -47,6 +48,23 @@ func fallback_checks() -> void:
 	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a brown bear", 0.0)) == "beast.attack", "a voice without one takes its kind's")
 	check(sounds.heard_on(voices.said(MobVoices.DEATH, "a grey wolf", 0.0)) == "beast.death", "moment by moment")
 	check(sounds.heard_on(voices.said(MobVoices.HURT, "a wight", 0.0)).is_empty(), "a kind with no cry for the moment is silent")
+	sounds = SoundCatalogue.new({
+		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
+		"bear.hurt.heavy": {"on": ["mob.hurt.beast.bear.heavy"], "files": ["b.ogg"]},
+	})
+	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a grey wolf", 0.0, true))) == "wolf.hurt",
+		"a voice with no heavy cry gives its hurt cry")
+	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
+		"one with a heavy cry gives that")
+	sounds = SoundCatalogue.new({
+		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
+		"beast.hurt.heavy": {"on": ["mob.hurt.beast.heavy"], "files": ["b.ogg"]},
+		"bear.hurt.heavy": {"on": ["mob.hurt.beast.bear.heavy"], "files": ["c.ogg"]},
+	})
+	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a grey wolf", 0.0, true))) == "beast.hurt.heavy",
+		"a voiced mob reaches its kind's heavy cry before its own non-heavy cry")
+	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
+		"a voice's own heavy cry still wins over its kind's heavy cry")
 
 func shipped_checks() -> void:
 	var sounds: SoundCatalogue = SoundCatalogue.shipped()
@@ -73,5 +91,37 @@ func shot_checks() -> void:
 		"in a busy fight the cries of others are dropped")
 	check(fights.voice_shot(MobVoices.HURT, "a wight", null, FightSounds.OTHERS, 0) != null, "in a quiet one they are heard")
 	check(fights.voice_shot(MobVoices.HURT, "a willow", null, FightSounds.YOURS, 0) == null, "a silent race makes no shot")
+	var heavy: ShotVoices.Shot = fights.voice_shot(MobVoices.HURT, "a wight", null, FightSounds.YOURS, 0, true)
+	check(heavy != null and heavy.id == "mob.undead.hurt" and heavy.gain_db > shot.gain_db and heavy.pitch < 1.0 and heavy.rank > shot.rank,
+		"a heavy blow makes the hurt cry louder, lower and more important while no heavy take exists")
+	var kind_shots := ShotVoices.new(engine, SoundCatalogue.new({
+		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
+		"beast.hurt.heavy": {"on": ["mob.hurt.beast.heavy"], "files": ["b.ogg"]},
+	}))
+	engine.add_child(kind_shots)
+	kind_shots.set_process(false)
+	var kind_fights := FightSounds.new(kind_shots)
+	kind_fights.clock = func() -> float: return 50.0
+	kind_fights.mobs = made()
+	var wolf_plain: ShotVoices.Shot = kind_fights.voice_shot(MobVoices.HURT, "a grey wolf", null, FightSounds.YOURS, 0, false)
+	var wolf_kind_heavy: ShotVoices.Shot = kind_fights.voice_shot(MobVoices.HURT, "a grey wolf", null, FightSounds.YOURS, 0, true)
+	check(wolf_plain != null and wolf_plain.id == "wolf.hurt" and wolf_kind_heavy != null and wolf_kind_heavy.id == "beast.hurt.heavy"
+		and is_equal_approx(wolf_kind_heavy.gain_db, wolf_plain.gain_db) and is_equal_approx(wolf_kind_heavy.pitch, 1.0)
+		and wolf_kind_heavy.rank == wolf_plain.rank,
+		"a voiced mob hits a kind-level heavy row without adding the fallback heavy boost")
+	var no_heavy_shots := ShotVoices.new(engine, SoundCatalogue.new({
+		"wolf.hurt": {"on": ["mob.hurt.beast.wolf"], "files": ["a.ogg"]},
+	}))
+	engine.add_child(no_heavy_shots)
+	no_heavy_shots.set_process(false)
+	var no_heavy_fights := FightSounds.new(no_heavy_shots)
+	no_heavy_fights.clock = func() -> float: return 50.0
+	no_heavy_fights.mobs = made()
+	var wolf_boosted: ShotVoices.Shot = no_heavy_fights.voice_shot(MobVoices.HURT, "a grey wolf", null, FightSounds.YOURS, 0, true)
+	check(wolf_boosted != null and wolf_boosted.id == "wolf.hurt" and wolf_boosted.gain_db > wolf_plain.gain_db
+		and wolf_boosted.pitch < 1.0 and wolf_boosted.rank > wolf_plain.rank,
+		"without any heavy row, a voiced mob falls back to its hurt cry with the heavy boost")
+	kind_fights.free()
+	no_heavy_fights.free()
 	fights.free()
 	engine.queue_free()

@@ -37,8 +37,8 @@ func run() -> void:
 	var install: String = test_path("launcher-run-install")
 	var base: String = releases.path_join("r1")
 	write_release(base, "r1", "", {"engine": "engine one", "launcher": "launcher one", "code": "code one",
-		"props": "props one"})
-	write_config(install, base, releases.path_join("no-delta"))
+		"props": "props one"}, "", "", "# Release r1")
+	write_config(install, base, "")
 	check_eq(LauncherRun.runner_of("indemma.exe", "launcher.pck"), "launcher.exe",
 		"a pack's runner is the engine's executable named as the pack")
 	check_eq(LauncherRun.runner_of("", "launcher.pck"), "", "none without an engine")
@@ -107,6 +107,9 @@ func fresh_install(install: String) -> void:
 	check(again.play_button.visible and not again.retry_button.visible and not again.offline_button.visible,
 		"and offers Play alone")
 	check_eq(again.run.release, "r1", "naming the release")
+	check(not again.run.offline, "restarted launcher checks online, not offline")
+	check_eq(again.run.notes, "# Release r1", "restarted launcher keeps the release notes")
+	check(again.notes_view.visible and not again.notes_empty.visible, "and shows them in the panel")
 	again.play_button.pressed.emit()
 	check_eq(again.run.step, LauncherRun.Step.STARTING, "Play starts the game")
 	check_eq(starts.back(), PackedStringArray([install.path_join("indemma.x86_64")]),
@@ -134,6 +137,8 @@ func offline(install: String, releases: String) -> void:
 	check_eq(steps.count(LauncherRun.Step.RETRYING), 0, "no automatic retry")
 	check_eq(steps.count(LauncherRun.Step.FAILED), 0, "no failure screen")
 	check_eq(shown.step_text(), "Update server not reachable - playing r1", "a quiet line naming the installed release")
+	check_eq(shown.run.notes, "# Release r1", "offline start keeps the installed release notes")
+	check(shown.notes_view.visible and not shown.notes_empty.visible, "and shows them offline")
 	check(shown.play_button.visible and shown.check_again_button.visible and not shown.retry_button.visible
 		and not shown.offline_button.visible, "Play and Check again, no Retry or Offline start")
 	var checks_before: int = steps.count(LauncherRun.Step.CHECKING)
@@ -301,12 +306,8 @@ func write_config(install: String, base: String, delta: String) -> void:
 	config.save(install.path_join(LauncherConfig.FILE))
 
 
-## A release folder: the files flat and the manifest; "engine" is this platform's executable and the launcher's copy
-## of it, "launcher" the launcher's pack, "code" the code pack. `lie_about` names a pack whose file does not match its
-## sha256.
-## `short_of` names a pack whose file is shorter than its manifest says (a download that breaks mid-way).
 func write_release(folder: String, release: String, base: String, files: Dictionary, lie_about: String = "",
-		short_of: String = "") -> void:
+		short_of: String = "", release_notes: String = "") -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var packs: Array[Dictionary] = []
 	for name: String in files:
@@ -323,6 +324,8 @@ func write_release(folder: String, release: String, base: String, files: Diction
 	var data: Dictionary = {"schema": 1, "release": release, "platform": PLATFORM, "packs": packs}
 	if not base.is_empty():
 		data["base"] = base
+	if not release_notes.is_empty():
+		data["notes"] = release_notes
 	var body: String = JSON.stringify(data)
 	var text: FileAccess = FileAccess.open(folder.path_join(LauncherPlan.MANIFEST), FileAccess.WRITE)
 	text.store_string(body)

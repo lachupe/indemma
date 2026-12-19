@@ -111,7 +111,8 @@ const PRESETS: Dictionary[String, Dictionary] = {
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2, "cache_max": 4096},
+		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2,
+		"dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
 		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
@@ -150,6 +151,30 @@ static func forget_start_rows(path: String = CFG) -> void:
 		forget("light_" + row, path)
 
 static func live(key: String, otherwise: Variant) -> Variant:
+	return held_word(key) if is_held(key) else chosen(key, otherwise)
+
+
+static func hold(key: String, word: String) -> void:
+	ProjectSettings.set_setting(_held_setting(key), word)
+
+
+static func release_hold(key: String) -> void:
+	ProjectSettings.set_setting(_held_setting(key), null)
+
+
+static func is_held(key: String) -> bool:
+	return ProjectSettings.has_setting(_held_setting(key))
+
+
+static func held_word(key: String) -> String:
+	return str(ProjectSettings.get_setting(_held_setting(key), ""))
+
+
+static func _held_setting(key: String) -> String:
+	return "%s/held_%s" % [SECTION, key]
+
+
+static func chosen(key: String, otherwise: Variant) -> Variant:
 	return ProjectSettings.get_setting("%s/%s" % [SECTION, key], otherwise)
 
 static func warm_up_in(path: String = CFG) -> String:
@@ -445,7 +470,7 @@ static func set_live_tree_kit(word: String) -> bool:
 static func effective_land_light() -> String:
 	return live_land_light()
 
-static func _apply_atmosphere(environment: Environment, enhanced: bool) -> void:
+static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.glow_enabled = enhanced
 	environment.adjustment_enabled = enhanced
 	if not enhanced:
@@ -544,7 +569,7 @@ static func set_live_lighting(row: String, value: Variant) -> bool:
 
 static func apply_lighting(environment: Environment, values: Dictionary) -> float:
 	var enhanced: bool = values[ATMOSPHERE_KEY] == "enhanced"
-	_apply_atmosphere(environment, enhanced)
+	apply_atmosphere(environment, enhanced)
 	environment.ssr_enabled = values["ssr"]
 	environment.ssr_max_steps = ENHANCED_SSR_STEPS
 	environment.ssr_fade_in = ENHANCED_SSR_FADE_IN
@@ -733,4 +758,5 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 		held = write_land_light(str(preset["land_light"]), path) and held
 	if preset.has("barrier"):
 		held = write_barrier_detail(str(preset["barrier"]), path) and held
+	held = write_dynamic_scale(bool(preset.get("dynamic_scale", DYNAMIC_SCALE_DEFAULT)), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held

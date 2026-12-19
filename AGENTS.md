@@ -11,7 +11,8 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    Use the [status board](docs/manual/status-board.md#topic-handover) for all project messages and topic handovers.
    Check `tools/status.py service status` and `tools/status.py coordinator status`; enabled dispatch owns the coordinator assignment.
    Read the request, latest answers, acceptance and applicable [project index](docs/project-index.md) row.
-2. Before proposing or editing, search `rg -i WORD docs/adr/INDEX.md` and read the matching decisions and
+2. Before proposing or editing, search `rg -i WORD docs/adr/INDEX.md` (a record on `ledger`, linked by step 1's brief or
+   `python3 tools/records.py ensure`) and read the matching decisions and
    accepted design. Follow supersession links, including partial reversals. The latest explicit user decision
    governs intent. Code and [contracts](docs/contracts/README.md) show current behavior. If they differ, name
    the gap and check it against the request. A summary, handover, proposal or old owner cannot change a decision.
@@ -58,8 +59,9 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    at once only what breaks main. Reason: every task exploded in tokens, time and workers.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh
    one continues. Reason: each step re-reads the whole context, so cost grows with the square of the job.
-   Start a worker as one of the agent types in `.claude/agents/` (fixer, reviewer, reader, map-editor) with
-   `tools/context_pack.py TYPE ID` as its prompt: it starts without this file and holds the worker card (ADR 0412).
+   Start a worker as one of the agent types in `docs/agents/types/` (fixer, reviewer, reader, map-editor) with
+   `tools/status_providers.py start PROVIDER TYPE ID` (the context pack as its prompt): it starts without this file and
+   holds the worker card (ADR 0412). `tools/agent_types.py` writes each harness's form; never edit those by hand.
 5. **Stop on any conflict a script did not resolve.** After a merge, if any path other than generated task views conflicts,
    stop and resolve by hand before adding anything; never chain `git add` or `git commit -a` after a merge, and check
    `git diff --name-only --diff-filter=U` is empty first. Reason: conflict markers were committed three times.
@@ -123,6 +125,11 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   [the checklist](docs/COORDINATOR.md) after every compaction).
 - No ticket reaches the user unchecked. Judge room changes on the WHOLE room. New tools-only changes need proof and independent review under ADRs 0222 and 0371 (skill
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
+- Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
+  from main ([ADR 0400](docs/adr/0400-ticket-records-live-on-their-own-branch-apart-from-main.md)); the checkout's paths
+  link to its copy in `.records`. Tools publish a record change at once; publish a hand edit with
+  `python3 tools/records.py commit -m MSG PATH...`. Never put a record on a branch for main: a commit names the ticket it
+  closes with a `Fixes: ID` trailer, and the landing writes that ticket's stage on the records branch.
 - Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
   `CHANGELOG.md` on a branch.
 - `data/overlays/found.json` has one designated writer; never write `data/world_overlay.json` from a worktree.

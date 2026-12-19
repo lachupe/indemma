@@ -31,7 +31,9 @@ func run() -> void:
 	out = HeadlessWorld.argument("out", out)
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1920, 1080)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "guide_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	link = OfflineLink.new()
@@ -86,7 +88,7 @@ func run() -> void:
 	type_in_prompt("regroup at the east gate")
 	await take("prompt-gtell")
 	leave_prompt()
-	app.commands.run("#tellto Gandalf")
+	app.commands.run("#prompt -pick=tellers -value=Gandalf tell: tell $0")
 	type_in_prompt("where now?")
 	await take("prompt-tell")
 	leave_prompt()

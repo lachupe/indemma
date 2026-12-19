@@ -101,6 +101,7 @@ func with_core() -> void:
 	check(not position.is_empty() and MumeLink.server_id(position[1] as Dictionary) == 12345,
 		"Map.Position carries MUME's server id 12345: %s" % [position])
 	check(has(Protocol.MMAPPER_LOG_LINE, "Gandalf tells the group"), "Log.Line ranks the group tell")
+	check(has(Protocol.MMAPPER_COMM_GROUP, "Gandalf"), "Comm.Group carries the group tell")
 	check(has(Protocol.CHAR_VITALS), "MUME's Char.Vitals is relayed")
 	seen.clear()
 

@@ -353,7 +353,7 @@ func on_house_floor() -> bool:
 	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
 
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
-	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
+	if catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)
@@ -484,12 +484,12 @@ func in_lid_units(view: Node3D) -> float:
 		return 1.0
 	return view.global_transform.basis.get_scale().y / maxf(global_transform.basis.get_scale().y, 0.001)
 
-static func tallest_in(node: Node3D, room: Node3D, risen: bool = true, least: float = 0.0) -> float:
+static func tallest_in(node: Node3D, room: Node3D, least: float = 0.0) -> float:
 	var top: float = least
 	var into_room: Transform3D = room.global_transform.affine_inverse()
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_view := child as MeshInstance3D
-		if mesh_view.mesh == null or over_face(mesh_view, node) or (not risen and mesh_view.has_meta(RoomSides.RISEN)):
+		if mesh_view.mesh == null or over_face(mesh_view, node):
 			continue
 		var box: AABB = (into_room * mesh_view.global_transform) * mesh_view.mesh.get_aabb()
 		top = maxf(top, box.end.y)
@@ -772,9 +772,7 @@ func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 	if not any:
 		return
 	var board: ArrayMesh = GpuReadback.made(surface)
-	var material: StandardMaterial3D = MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5,
-		0.95, MaterialLibrary.CULL_OFF)
-	add_mesh(board, material, "Fascia")
+	add_mesh(board, fascia_material(look), "Fascia")
 	fascia = pieces.back()
 	fascia_extra = ELVEN_KICK * 0.9 if covering == "elven" and kit.is_empty() else 0.0
 	set_fascia(walls)
@@ -1030,6 +1028,23 @@ func add_cell(slopes: SurfaceTool, gables: SurfaceTool, origin: Vector3, cell: V
 		else:
 			triangle(gables, right, left, peak)
 	return gabled
+
+static func fascia_material(look: Dictionary) -> StandardMaterial3D:
+	return MaterialLibrary.standard((look.get("gable", Color(0.5, 0.45, 0.38)) as Color) * 0.5, 0.95, MaterialLibrary.CULL_OFF)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	quad(surface, Vector3.ZERO, Vector3.RIGHT, Vector3(1.0, 1.0, 0.0), Vector3.UP)
+	var board: ArrayMesh = GpuReadback.made(surface)
+	var drawn: Array[Dictionary] = []
+	var solid: Material = fascia_material({})
+	for look: Material in [solid, Chamber.translucent_copy(solid)]:
+		var view := MeshInstance3D.new()
+		view.mesh = board
+		view.material_override = look
+		drawn.append({"piece": view})
+	return drawn
 
 static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	triangle(surface, a, b, c)

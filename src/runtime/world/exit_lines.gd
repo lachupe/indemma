@@ -56,6 +56,13 @@ var _waiting: bool = false
 
 const SHADER: Shader = preload("res://src/runtime/world/shaders/exit_line.gdshader")
 const THROUGH_SHADER: Shader = preload("res://src/runtime/world/shaders/exit_line_through.gdshader")
+const Drawn = preload("res://src/runtime/world/exit_lines.gd")
+
+static func warm_drawn() -> Array[Dictionary]:
+	var piece: Drawn = Drawn.new()
+	piece.lines = [{"points": PackedVector3Array([Vector3.ZERO, Vector3.RIGHT]), "alphas": PackedFloat32Array([1.0, 1.0]), "arrow": true}]
+	piece.draw()
+	return [{"piece": piece}]
 
 func _init() -> void:
 	name = "ExitLines"
@@ -83,6 +90,10 @@ func toggle() -> void:
 	set_shown(not shown)
 
 func use_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	if not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay):
+		_jumps.clear()
+		_wells.clear()
+		_version = -1
 	_catalogue = catalogue
 	_overlay = overlay
 

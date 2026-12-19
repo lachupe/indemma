@@ -84,9 +84,10 @@ const POSE_CLIPS: Array[Array] = [
 	["kneel", "pose_kneel"],
 	# Astride a mount: see set_mounted().
 	["ride", "pose_ride"],
-	# In water too deep to stand in (set_water()): treading water, and swimming along.
 	["swim_idle", "swim_idle"],
 	["swim", "swim_fwd"],
+	["climb", "climb_up", "climbup_1m"],
+	["climb_down", "climb_down"],
 ]
 
 ## What a pose falls back on where the body has no clip for it, tried in turn. An animal has no
@@ -1144,12 +1145,6 @@ func set_carried_light(look: Dictionary) -> void:
 	_worn.assign(_worn.filter(func(on: Dictionary) -> bool: return not TypedRead.flag(TypedRead.dict(on, "params"), "carried")))
 	var old: Node = skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT) if skeleton != null else null
 	if old != null:
-		for prop: Node in old.get_children():
-			var held: Variant = TypedRead.meta(prop, &"settle")
-			if held is Callable:
-				var settle: Callable = held
-				if skeleton.skeleton_updated.is_connected(settle):
-					skeleton.skeleton_updated.disconnect(settle)
 		skeleton.remove_child(old)
 		old.queue_free()
 	if not look.is_empty():

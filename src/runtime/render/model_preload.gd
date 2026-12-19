@@ -3,6 +3,7 @@ extends RefCounted
 
 const LIST: String = "res://data/render/placed_models.json"
 const ROOM_ART: String = "res://data/places/room_art.json"
+const GUIDE: String = "res://data/guide/pages.json"
 const STEP: String = "models"
 const ASSETS: String = "res://assets/"
 const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
@@ -16,7 +17,7 @@ var _video_before: int = 0
 static func listed_placed() -> PackedStringArray:
 	return TypedRead.strings(TypedRead.dict_of(JsonFile.read(LIST)), "models")
 
-static func listed(shipped_files: PackedStringArray = PackedStringArray()) -> PackedStringArray:
+static func listed(shipped_files: PackedStringArray = PackedStringArray(), played: PackedStringArray = PackedStringArray()) -> PackedStringArray:
 	if shipped_files.is_empty():
 		shipped_files = model_files()
 	var order: Array[String] = []
@@ -30,8 +31,11 @@ static func listed(shipped_files: PackedStringArray = PackedStringArray()) -> Pa
 		_add(str(path), order, seen)
 	var pictures: Array[String] = []
 	gather(JsonFile.read(ROOM_ART), pictures, PICTURES)
+	gather(JsonFile.read(GUIDE), pictures, PICTURES)
 	pictures.sort()
 	for path: String in pictures:
+		_add(path, order, seen)
+	for path: String in played:
 		_add(path, order, seen)
 	var variants: Dictionary[String, bool] = variant_files()
 	for path: String in shipped_files:
@@ -89,10 +93,10 @@ static func gather(value: Variant, into: Array[String], extensions: PackedString
 		if text.begins_with(ASSETS) and text.get_extension().to_lower() in extensions and not text in into:
 			into.append(text)
 
-func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray()) -> void:
+func begin(monitor: StartupMonitor, given: PackedStringArray = PackedStringArray(), played: PackedStringArray = PackedStringArray()) -> void:
 	KitLoad.open()
 	files = model_files()
-	models = given if not given.is_empty() else listed(files)
+	models = given if not given.is_empty() else listed(files, played)
 	if models.is_empty():
 		monitor.skip(STEP, "no models listed")
 		return

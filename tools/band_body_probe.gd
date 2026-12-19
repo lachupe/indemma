@@ -46,7 +46,9 @@ func run() -> void:
 		out("OUT OF TIME")
 		quit(2))
 	var mode: String = HeadlessWorld.argument("mode", "compare")
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "band_body_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

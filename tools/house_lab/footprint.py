@@ -24,6 +24,8 @@ class Room:
     hall: str = ""
     levels: int = 1
     columns: str = ""
+    drop: Fraction = Fraction(0)
+    vault: str = ""
 
     def contains(self, x: Fraction, z: Fraction) -> bool:
         return self.x0 < x < self.x1 and self.z0 < z < self.z1
@@ -123,8 +125,8 @@ def _q(v) -> Fraction:
 
 
 def room(key: str, x0, z0, x1, z1, storey: int = 0, decorative: bool = False, hall: str = "", levels: int = 1,
-         columns: str = "") -> Room:
-    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns)
+         columns: str = "", drop=0, vault: str = "") -> Room:
+    return Room(key, _q(x0), _q(z0), _q(x1), _q(z1), storey, decorative, hall, levels, columns, _q(drop), vault)
 
 
 def _edges(r: Room) -> list[tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction], str]]:
@@ -306,9 +308,10 @@ def kind_of(quads: tuple, walls: dict[str, bool]) -> str | None:
     return {2: "along", 3: "tee"}.get(count, "cross")
 
 
-def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool]):
+def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool], family: str):
     x, z = at
-    c = P.CORNER
+    m = P.MEASURES[family]
+    c = m.column if kind == "cross" else m.corner
     if kind in ("outside", "inside"):
         want = kind == "outside"
         index = next(i for i, k in enumerate(quads) if (k != "") == want)
@@ -347,10 +350,24 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
             through = kind in ("cross", "tee") and all(r is None or r.hall in colonnaded for r in found)
             if through:
                 part = None
-            box = _post_box(kind, at, quads, walls) if part is not None else None
-            legs = _legs(at, quads) if kind == "inside" else _face(at, walls) if through and kind == "tee" else ()
+            box = _post_box(kind, at, quads, walls, family) if part is not None else None
+            legs = _legs(at, quads) if kind == "inside" else _through_legs(at, walls, found) if through else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out
+
+
+HALF_EDGE_QUADS = {"n": (0, 1), "e": (1, 3), "s": (2, 3), "w": (0, 2)}
+
+
+def _through_legs(at, walls: dict[str, bool], found: list) -> tuple:
+    x, z = at
+    w = P.WALL_DEPTH
+    face = _face(at, walls) if not all(walls.values()) else ()
+    split = {name for name, (i, j) in HALF_EDGE_QUADS.items()
+             if walls[name] and found[i] is not None and found[j] is not None and found[i].drop != found[j].drop}
+    edges = tuple((axis, (x - w, z - w, x + w, z + w)) for axis, names in (("z", "ns"), ("x", "ew"))
+                  if split & set(names))
+    return face + edges
 
 
 def _face(at, walls: dict[str, bool]) -> tuple:
@@ -391,7 +408,7 @@ def run_vertices(lines: list[Line], family: str = P.DEFAULT_FAMILY) -> dict[tupl
         for at_end, node, end in ((False, line.start, line.ends[0]), (True, line.end, line.ends[1])):
             quads = _end_quads(line, at_end, end.kind)
             part = P.KITS[family].posts.get(end.kind)
-            box = _post_box(end.kind, node, quads, {}) if part is not None else None
+            box = _post_box(end.kind, node, quads, {}, family) if part is not None else None
             out[(line.storey, node)] = Vertex(node, line.storey, end.kind, quads, box, (), part if box is not None else None)
     return out
 
@@ -436,6 +453,8 @@ def _owner(pair, a, b, vertical: bool, by_key: dict, above: list[Room]) -> str:
     tall_one, tall_two = tall(one), tall(two)
     if tall_one != tall_two:
         return one.key if tall_one else two.key
+    if one.drop != two.drop:
+        return one.key if one.drop > two.drop else two.key
     if vertical:
         return one.key if one.x0 >= two.x1 - EPS else two.key
     return one.key if one.z1 <= two.z0 + EPS else two.key

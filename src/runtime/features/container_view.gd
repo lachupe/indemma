@@ -32,6 +32,12 @@ const STAND_INS: Dictionary = {
 	"bag": {"model": "Bag", "height": 0.4}, "pouch": {"model": "Bag", "height": 0.3},
 	"basket": {"model": "Bag", "height": 0.4}, "quiver": {"model": "Bag", "height": 0.4},
 }
+
+static func warm_drawn() -> Array[Dictionary]:
+	var kinds: Dictionary[String, bool] = {}
+	RoomObjectView.named_in(STAND_INS, kinds)
+	return RoomObjectView.built(kinds)
+
 const CHEST_HEIGHT: float = 0.75
 const PADLOCK_HEIGHT: float = 0.2
 const PADLOCK_AT: float = 0.5

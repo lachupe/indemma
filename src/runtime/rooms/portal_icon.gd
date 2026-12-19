@@ -284,6 +284,24 @@ func way_in() -> Dictionary:
 func outside_room() -> String:
 	return str(way_in().get("room", ""))
 
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for piece: String in NatureKit.PIECES.keys() + ImportedPieces.rows().keys():
+		var path: String = NatureKit.path_of(str(piece))
+		if not NatureKit.entry_of(str(piece)).has("entrance") or path.is_empty() or not ResourceLoader.exists(path):
+			continue
+		var root: Node = KitLoad.scene(path).instantiate()
+		var found: Array[Array] = []
+		model_meshes(root, Transform3D.IDENTITY, found)
+		root.free()
+		for each: Array in found:
+			for nearest: bool in [false, true]:
+				var view := MeshInstance3D.new()
+				view.mesh = each[0]
+				view.material_override = MaterialLibrary.see_through(each[2], FADE_OPACITY, true, nearest)
+				drawn.append({"piece": view})
+	return drawn
+
 static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) -> void:
 	var here: Transform3D = frame * (node as Node3D).transform if node is Node3D else frame
 	var view := node as MeshInstance3D
@@ -362,6 +380,8 @@ func add_smial_parts(placed: Dictionary) -> bool:
 	for each: Array in parts:
 		var piece: MeshInstance3D = add_piece(each[0], (placed["transform"] as Transform3D) * (each[1] as Transform3D), each[2], "Model")
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true))
+		if each.size() > 3 and not str(each[3]).is_empty():
+			piece.set_meta(HouseDoor.LEAF, str(each[3]))
 	set_meta("smial_model", str(placed["name"]))
 	set_meta("smial_door", placed["door"])
 	set_meta("smial_size", placed["size"])
@@ -1140,11 +1160,14 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		else:
 			StoneRing.border(self, hole, Palette.shade(null, tint * KERB_STONE, 1.0, 0.0, Palette.DETAIL_ROCK))
 		return
-	var rock: bool = way_kind == "climb"
+	var rock: bool = way_kind == "climb" or WayMouth.rock_faced(way_kind, "up", stairwell)
 	var material: ShaderMaterial = Palette.shade(null, tint * (KERB_ROCK if rock else LANDING_WOOD), 1.0, 0.0, Palette.DETAIL_ROCK)
 	var landing := ShapeLibrary.make_box(Vector3(size.x + 1.4, 0.35, size.y + 1.4))
 	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.2, 0.0)), material, "Landing")
 	if rock:
+		var face := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		face.rock_face(Vector3(0.0, 0.0, size.y / 2.0), size.x - 0.2, WAY_UP - 0.2, "rock")
+		add_piece(face.plain_mesh(), Transform3D(), material, "RockFace")
 		return
 	for rail: Array in [[Vector3(size.x + 1.4, 0.12, 0.12), Vector3(0.0, WAY_UP + 0.75, (size.y + 1.4) * 0.5)],
 			[Vector3(0.12, 0.12, size.y + 1.4), Vector3(-(size.x + 1.4) * 0.5, WAY_UP + 0.75, 0.0)],
