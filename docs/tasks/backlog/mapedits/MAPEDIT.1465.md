@@ -14,9 +14,9 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for coast/sea classification or displaced patch sea mask"
 deep_check: "visual capture of room 1647 looking east after bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "claude/mapedit-1471-1470-1465-973457@29638f99f894c0554874b7302d5b747a7b513357"
-assignment: {"session": "873b9f1d-310f-45ef-867d-815f00dfdacd", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:18:09Z"}
+stage_note: "package bake1219night"
 ---
 
 # MAPEDIT.1465 — Why the hell east is a sea? There is land! see the writings - thats cities!

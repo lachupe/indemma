@@ -7,10 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c834b757cf84 2026-12-13"
-stage: "package"
+stage: "baking"
 branch: "claude/fix-1120-tree-platform-fe48e1"
-stage_note: "Laptop stabilization round 2, 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:00Z"}
+stage_note: "package bake1219night"
 ---
 
 # FIX.1120 — A tree's canopy stretched flat and floating over Sandy Ground (1158): the flying platform

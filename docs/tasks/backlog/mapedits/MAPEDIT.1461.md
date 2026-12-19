@@ -13,10 +13,9 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "mapedit/1461-1468-pre13h-batch-1219@4d0c9836cb13407e6759ab47e01b1af603ccc2ed"
-stage_note: "NEEDS BAKE; quick_gate --landing PASS (2/2 Godot, 673 Python), handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T12:34:59Z"}
+stage_note: "package bake1219night"
 ---
 
 # MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.

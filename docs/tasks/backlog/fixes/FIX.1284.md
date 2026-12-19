@@ -11,8 +11,9 @@ topic_plan: "self"
 fast_check: "Focused MapProps/Discovery clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "package"
+stage: "baking"
 branch: "fix/1284-props-clear-secret-exits-1219@ee0039e6177a4fa4b6e210154e7e6b4db5408a6c"
+stage_note: "package bake1219night"
 ---
 
 # FIX.1284 — A room's props stand where an unfound secret door's way runs, and move away once it is found (3029 north / 1930 south: a barn in the doorway)

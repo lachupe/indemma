@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke"
 implementers: ["49575fe3-9902-4571-8172-26105700b251"]
-stage: "gate"
+stage: "baking"
 branch: "claude/feat-673-672-walkable-2c0312@df3fdc3b63"
-stage_note: "PLEASE LAND sent; MAPEDIT.1476 follows"
-assignment: {"session": "49575fe3-9902-4571-8172-26105700b251", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:56:46Z"}
+stage_note: "package bake1219night"
 ---
 
 # FEAT.673 — Crowds on a small playable area: scale or tighten the figures instead of overflow rows off the floor (narrow bridges first)

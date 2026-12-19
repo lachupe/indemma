@@ -13,9 +13,9 @@ topic_plan: "self"
 fast_check: "one_building_smoke"
 deep_check: "one_building_map_smoke at landing; pictures after the package bake"
 implementers: ["873b9f1d-310f-45ef-867d-815f00dfdacd"]
-stage: "gate"
+stage: "baking"
 branch: "claude/mapedit-1471-1470-1465-973457@29638f99f894c0554874b7302d5b747a7b513357"
-assignment: {"session": "873b9f1d-310f-45ef-867d-815f00dfdacd", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:19:07Z"}
+stage_note: "package bake1219night"
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac

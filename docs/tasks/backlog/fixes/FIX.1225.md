@@ -11,10 +11,9 @@ fast_check: "Test that every release-set model path resolves to a readable file 
 deep_check: "A start with the study probe and a picture of a town hall room"
 topic_plan: "docs/plan/loading-track.md"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "gate"
+stage: "baking"
 branch: "claude/fix-1225-1237-1230-models-a21b41@09e3a9bf71"
-stage_note: "handed over 2026-12-19, PLEASE LAND sent"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T17:52:37Z"}
+stage_note: "package bake1219night"
 ---
 
 # FIX.1225 — Two model files with a space in the name never load; their stand-in stays

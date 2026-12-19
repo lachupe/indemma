@@ -13,7 +13,9 @@ topic_plan: "self"
 fast_check: "Focused cave-classification rule test"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
+stage: "baking"
 branch: "fix/1469-not-caves-17787-1219"
+stage_note: "package bake1219night"
 ---
 
 # MAPEDIT.1469 — North and south are NOT CAVES
