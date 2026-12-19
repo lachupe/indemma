@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "West side of End of the Path (8344) renders stably without z-fighting or flickering"}
+topic_plan: "self"
+fast_check: "Focused coplanar/z-fight side-piece rule test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
