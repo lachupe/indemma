@@ -10,6 +10,8 @@ verification: {"judgement": "inventory and contact sheets of each animation slot
 topic_plan: "self"
 fast_check: "head_ties_smoke, cast_stance_smoke"
 deep_check: "off-screen capture sheets of each animation slot on three new Tripo bodies"
+implementers: ["agy-ea3b"]
+stage: "fixing"
 ---
 
 # FEAT.675 — Review the animations: clip sources, how they look on the new Tripo bodies, what to replace
