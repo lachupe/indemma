@@ -63,4 +63,5 @@ Validation: TestCombatLines afterEffectTest, TestMumeCore (Combat.Event and Char
 Next action: coordinator lands libs, MMapper and Indemma together.
 Blockers / unverified: the after-effects' names are MMapper's, not seen in a live `stat` (a stat listing another word drops them); no live capture of the eight lines.
 indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
-MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac (on mume3d; submodule at 9bb2206; 24/24 ctest)
+MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac
+MMapper notes: submodule at 9bb2206; 24/24 ctest

@@ -60,4 +60,5 @@ Validation: TestFollowers groupLeaderTest and line table, TestFrontend Char.Foll
 Next action: coordinator lands libs, MMapper and Indemma together (the client tolerates a package without groupLeader).
 Blockers / unverified: no live capture; MUME's answer to `group X remove` still unknown (not read). The group.leader facts row is on FEAT.482's branch; its `sees` should name groupLeader first.
 indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
-MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac (on mume3d; submodule at 9bb2206; 24/24 ctest)
+MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac
+MMapper notes: submodule at 9bb2206; 24/24 ctest

@@ -63,4 +63,5 @@ Validation: TestFrontend key and output tests, TestMumeCore end to end (stat lin
 Next action: land part 1; then part 2, the client box Settings > Log and Transcript > "Stat in the transcript" (view.transcript_stat), after FEAT.526 lands (it adds view.transcript_boards and moves the transcript settings per profile).
 Blockers / unverified: FEAT.526 landing; no Terminal.Hidden for a spared stat line (Char.Stat carries it); a blank line after the reply stays.
 indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
-MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac (on mume3d; submodule at 9bb2206; 24/24 ctest)
+MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac
+MMapper notes: submodule at 9bb2206; 24/24 ctest
