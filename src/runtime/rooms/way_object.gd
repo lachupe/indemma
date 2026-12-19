@@ -188,7 +188,8 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 			holder.name = HOLDER
 			view.add_child(holder)
 		holder.add_child(way)
-		way.stand_on(Placement.view_ground(view))
+		if not way.seat_mouth(catalogue, room_id):
+			way.stand_on(Placement.view_ground(view))
 		way.frame_node(Placement.view_ground(view))
 		if view is MapRoomView:
 			way.labelled(view as MapRoomView)
@@ -245,14 +246,83 @@ static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transfo
 	var across: Vector3 = Vector3.UP.cross(out)
 	return Transform3D(Basis(across, Vector3.UP * tall, out), Vector3(float(at[0]), 0.0, -float(at[1])))
 
-## Stands the window on its room's floor at window.at, read from the game's one ground (`ground`: Placement.view_ground() of the face's
-## room view, a Callable of a point in the view's frame; in a shell room the field's height, CaveRoomField). The row carries no floor. As
-## the bake stands the opening (bake/side_pieces/side_kits.py way_piece()): a door's leaf on the hinge face's room floor (only the hinge face draws it),
-## each face's cover on its own room's floor; so each face reads its own room. Where the reader has no height (NAN), the view's floor, 0.
-## (A frame WayObject draws, a palisade gate's towers, stands each tower on the hinge face's room ground: frame_node().)
 func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN
 	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
+
+func seat_mouth(catalogue: MapCatalogue, room_id: String) -> bool:
+	_catalogue = catalogue
+	var face_row: Dictionary = row["faces"][face]
+	var mouth: Dictionary = mouth_of(catalogue, face_row)
+	var dims: Vector2 = catalogue.layout.dims_of(room_id) if catalogue != null and catalogue.layout != null and catalogue.rooms.has(room_id) else Vector2.ONE
+	return seat_mouth_of(mouth, dims)
+
+func seat_mouth_of(mouth: Dictionary, dims: Vector2 = Vector2.ONE) -> bool:
+	if mouth.is_empty():
+		return false
+	var face_row: Dictionary = row["faces"][face]
+	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
+	if side < 0:
+		return false
+	var seat: Vector2 = mouth["seat"] as Vector2
+	var out: Vector3 = RectIndex.side_normal(side) * (seat.x + CaveMouth.SEAT_FRONT)
+	var along: Vector3 = Vector3(seat.y, 0.0, 0.0) if side == 1 or side == 3 else Vector3(0.0, 0.0, -seat.y)
+	var shift: Vector3 = out + along
+	position = Vector3(position.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), position.z + shift.z / maxf(dims.y, 0.01))
+	return true
+
+static func mouth_of_seats(seats: Variant, face_row: Dictionary) -> Dictionary:
+	if not seats is Dictionary:
+		return {}
+	var key: String = "%s:%s" % [str(face_row.get("room", "")), str(face_row.get("dir", ""))]
+	var drawn_row: Variant = ((seats as Dictionary).get(CaveMouth.DRAWN, {}) as Dictionary).get(key)
+	if not drawn_row is Dictionary or str((drawn_row as Dictionary).get("drawn", "")) != "pocket":
+		return {}
+	var frame_row: Variant = ((seats as Dictionary).get("frames", {}) as Dictionary).get(key)
+	if not frame_row is Dictionary:
+		return {}
+	var opening: Dictionary = MouthFrame.opening_of(frame_row as Dictionary)
+	if opening.is_empty():
+		return {}
+	var seat_row: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get(key)
+	opening["seat"] = Vector2(float((seat_row as Array)[0]), float((seat_row as Array)[1])) if seat_row is Array and (seat_row as Array).size() >= 2 else Vector2.ZERO
+	return opening
+
+static func mouth_of(catalogue: MapCatalogue, face_row: Dictionary) -> Dictionary:
+	if catalogue == null:
+		return {}
+	return mouth_of_seats(KeptClear.mouth_seats(catalogue), face_row)
+
+static func course_height(face_row: Dictionary) -> float:
+	if not str(face_row.get("wall", "")).begins_with("course:"):
+		return NAN
+	var flanks: Variant = face_row.get("flanks")
+	if not flanks is Array:
+		return NAN
+	var low: float = INF
+	for value: Variant in flanks as Array:
+		var h: float = float(value)
+		if h > 0.0:
+			low = minf(low, h)
+	return low if low < INF else NAN
+
+static func opening_of_seats(row_in: Dictionary, f: String, seats: Variant) -> Dictionary:
+	var face_row: Dictionary = (row_in.get("faces", {}) as Dictionary).get(f, {})
+	var mouth: Dictionary = mouth_of_seats(seats, face_row)
+	if not mouth.is_empty():
+		return mouth
+	var window: Dictionary = face_row.get("window", {}) if face_row.get("window") is Dictionary else {}
+	var leaf: Dictionary = seated_leaf(row_in, f)
+	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
+	var width: float = float(said[0]) if said.size() == 2 else float(window.get("width", 1.4))
+	var height: float = float(said[1]) if said.size() == 2 else float(window.get("height", 2.4))
+	var course_h: float = course_height(face_row)
+	if not is_nan(course_h):
+		height = minf(height, course_h)
+	return {"width": width, "height": height, "depth": float(window.get("depth", 0.0)), "sink": 0.0}
+
+static func opening_of(row_in: Dictionary, f: String, catalogue: MapCatalogue = null) -> Dictionary:
+	return opening_of_seats(row_in, f, KeptClear.mouth_seats(catalogue) if catalogue != null else null)
 
 static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> String:
 	if not open and not found and covered(row_in, f):
@@ -508,35 +578,28 @@ func room_view() -> MapRoomView:
 	var holder: Node = get_parent()
 	return holder.get_parent() as MapRoomView if holder != null else null
 
-## The leaf's look word now: the row's leaf.kind, or for a secret found its found leaf (WayLid.FOUND_AS of leaf.found_leaf: cut
-## branches, a boulder, the rock's own face, a slab), as the old drawers showed a found secret (DoorLeafDispatch.state_look()).
 func leaf_kind() -> String:
-	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var leaf: Dictionary = seated_leaf(row, face)
 	var found_as: String = str(WayLid.FOUND_AS.get(str(leaf.get("found_leaf", "")), ""))
 	if not found_as.is_empty() and secret_way() and is_found():
 		return found_as
 	return str(leaf.get("kind", ""))
 
-## The leaf's material now: the found leaf's (leaf.found_material) where leaf_kind() is a found secret's, else the row's.
 func leaf_material() -> String:
-	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var leaf: Dictionary = seated_leaf(row, face)
 	if leaf_kind() != str(leaf.get("kind", "")) and not str(leaf.get("found_material", "")).is_empty():
 		return str(leaf["found_material"])
 	return str(leaf.get("material", ""))
 
-## Whether either face of the way is a secret.
 func secret_way() -> bool:
 	for f: String in faces():
 		if bool((row["faces"][f] as Dictionary).get("secret", false)):
 			return true
 	return false
 
-## The leaf's size: the row's leaf.size [width, height], the window's where the row has none.
 func leaf_size() -> Vector2:
-	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
-	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
-	var size: Vector3 = window_size()
-	return Vector2(float(said[0]), float(said[1])) if said.size() == 2 else Vector2(size.x, size.y)
+	var open: Dictionary = opening_of(row, face, _catalogue)
+	return Vector2(float(open["width"]), float(open["height"]))
 
 ## The kit family the side's wall is built of where this face stands in a wall (the row's face `wall`, the side stage's: anything but
 ## "none"): the room's cave family on that side, else its masonry; "" for none or no kit family: what a slab, a bookcase or a hanging is cut
@@ -569,9 +632,12 @@ func labelled(view: MapRoomView) -> void:
 func faces() -> Array:
 	return (row.get("faces", {}) as Dictionary).keys()
 
-## The window's size on this face: [width, height, depth], its depth the side stage's (0 where nothing stands on the face).
 func window_size() -> Vector3:
-	var window: Dictionary = (row["faces"][face] as Dictionary).get("window", {})
+	var face_row: Dictionary = row["faces"][face]
+	var mouth: Dictionary = mouth_of(_catalogue, face_row)
+	if not mouth.is_empty():
+		return Vector3(float(mouth["width"]), float(mouth["height"]), float(mouth["depth"]))
+	var window: Dictionary = face_row.get("window", {})
 	return Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), float(window["depth"]))
 
 func cover_node() -> Node3D:
@@ -637,11 +703,9 @@ static func cover_cut(row_in: Dictionary, f: String, cover: Dictionary, size: Ve
 	var cut: Mesh = ModelMeshes.keep(_made, key, cut_to_window.bind(mesh, Vector2(size.x, size.y), span))
 	return [] if cut == null else [mesh, cut, span]
 
-static func board_of(row_in: Dictionary, f: String) -> Vector3:
-	var window: Dictionary = (row_in["faces"][f] as Dictionary).get("window", {})
-	var said: Array = seated_leaf(row_in, f).get("size", []) if seated_leaf(row_in, f).get("size") is Array else []
-	return Vector3(float(said[0]), float(said[1]), thickness_of(row_in, f)) if said.size() == 2 \
-		else Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), thickness_of(row_in, f))
+static func board_of(row_in: Dictionary, f: String, catalogue: MapCatalogue = null) -> Vector3:
+	var open: Dictionary = opening_of(row_in, f, catalogue)
+	return Vector3(float(open["width"]), float(open["height"]), thickness_of(row_in, f))
 
 static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
 	var gate: Mesh = leaf_model(leaf_piece(kind == "palisade_gate", str(leaf.get("named", ""))), board.x, board.y)
@@ -792,7 +856,7 @@ func leaf_node() -> Node3D:
 	var side_pivot: String = pivot if face == "a" else ("right" if pivot == "left" else "left")
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row) if not hinge_of(row).is_empty() else face)
-	var board: Vector3 = board_of(row, face)
+	var board: Vector3 = board_of(row, face, _catalogue)
 	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
