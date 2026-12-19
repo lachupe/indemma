@@ -19,6 +19,9 @@ const CHANNEL_LABELS: Dictionary = {
 }
 const TAG_TO_CHANNEL: Dictionary = {
 	"tell": "tell",
+	"tells": "tell",
+	"gtell": "group",
+	"group": "group",
 	"say": "room",
 	"emote": "room",
 	"social": "room",
@@ -65,16 +68,20 @@ func forget() -> void:
 
 func on_speech(element: Dictionary) -> void:
 	var tag_name: String = XmlStream.tag(element).to_lower()
-	var channel: String = str(TAG_TO_CHANNEL.get(tag_name, "room"))
 	var raw_text: String = XmlStream.text(element)
 	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
 	if plain.is_empty():
 		return
-	var speaker: String = _speaker_from_element(element, plain)
+	var channel: String = str(TAG_TO_CHANNEL.get(tag_name, "room"))
+	var self_spoken: bool = _is_self_spoken(plain)
+	if tag_name == "tell" and is_group_tell_line(plain):
+		channel = "group"
+	var speaker: String = "" if channel == "group" and self_spoken else _speaker_from_element(element, plain)
+	if channel == "group" and _is_recent_duplicate("group", "you" if self_spoken else speaker, group_tell_body(plain)):
+		return
 	var enemy: bool = not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty() \
 		or tag_name == Protocol.XML_TAG_ENEMY
 	var emote: bool = tag_name in ["emote", "social"]
-	var self_spoken: bool = _is_self_spoken(plain)
 	var bbcode: String = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
 	_record_entry(channel, tag_name, speaker, plain, bbcode, enemy, emote, self_spoken)
 
@@ -100,10 +107,14 @@ func on_channel_text(payload: Dictionary) -> void:
 	var text: String = TypedRead.text(payload, "text").replace("\r", "").strip_edges()
 	if text.is_empty():
 		return
-	if _is_recent_duplicate(channel, talker, text):
+	if channel == "tell" and is_group_tell_line(text):
+		channel = "group"
+	var self_spoken: bool = talker.to_lower() == "you" or _is_self_spoken(text)
+	var dedup_body: String = group_tell_body(text) if channel == "group" else text
+	if _is_recent_duplicate(channel, "you" if self_spoken else talker, dedup_body):
 		return
 	var plain: String = "%s (%s): %s" % [talker if not talker.is_empty() else "Someone", raw_chan, text]
-	_record_entry(channel, raw_chan, talker, plain, AnsiText.escape(plain), false, false, talker.to_lower() == "you")
+	_record_entry(channel, raw_chan, "" if channel == "group" and self_spoken else talker, plain, AnsiText.escape(plain), false, false, self_spoken)
 
 func on_watch_line(watch: String, entry: Dictionary) -> void:
 	var raw_text: String = str(entry.get("text", entry.get("plain", "")))
@@ -170,10 +181,46 @@ static func _speaker_from_element(element: Dictionary, plain: String) -> String:
 		if not named.is_empty():
 			return _first_word_cleaned(named)
 	var trimmed: String = plain.strip_edges()
-	for verb: String in [" tells you", " says", " narrates", " sings", " yells", " shouts", " prays", " asks you"]:
+	for verb: String in [" tells the group", " tells your group", " tells you", " says", " narrates", " sings", " yells", " shouts", " prays", " asks you"]:
 		var at: int = trimmed.to_lower().find(verb)
 		if at > 0:
 			return _first_word_cleaned(trimmed.left(at))
+	return ""
+
+static func is_group_tell_line(plain: String) -> bool:
+	var lower: String = plain.strip_edges().to_lower()
+	return lower.contains(" tells the group '") \
+		or lower.contains(" tells your group '") \
+		or lower.begins_with("you tell the group '") \
+		or lower.begins_with("you tell your group '")
+
+static func group_tell_body(plain: String) -> String:
+	var trimmed: String = plain.strip_edges()
+	var open_at: int = trimmed.find("'")
+	var close_at: int = trimmed.rfind("'")
+	if open_at >= 0 and close_at > open_at:
+		return trimmed.substr(open_at + 1, close_at - open_at - 1)
+	return trimmed
+
+static func group_tell_command_text(command: String) -> String:
+	var trimmed: String = command.strip_edges()
+	if trimmed.is_empty():
+		return ""
+	var space: int = trimmed.find(" ")
+	if space < 0:
+		space = trimmed.find("\t")
+	if space < 0:
+		return ""
+	var verb: String = trimmed.left(space).to_lower()
+	var rest: String = trimmed.substr(space + 1).strip_edges()
+	if rest.is_empty():
+		return ""
+	if verb == "gtell" or verb == "tg":
+		return rest
+	if verb == "tell":
+		var rest_lower: String = rest.to_lower()
+		if rest_lower.begins_with("group ") or rest_lower.begins_with("group\t"):
+			return rest.substr(5).strip_edges()
 	return ""
 
 static func _first_word_cleaned(raw: String) -> String:

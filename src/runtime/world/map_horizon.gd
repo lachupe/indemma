@@ -336,6 +336,12 @@ func start_rooms(job: Dictionary) -> void:
 	job["minimum"] = Vector3.INF
 	job["maximum"] = -Vector3.INF
 
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MultiMeshInstance3D.new()
+	piece.multimesh = new_batch(1)
+	piece.material_override = MaterialLibrary.shaded(SHADER)
+	return [{"piece": piece}]
+
 static func new_batch(count: int) -> MultiMesh:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -668,6 +674,13 @@ func apply_land_over() -> void:
 
 func kept_level(z: int) -> Dictionary:
 	return _kept.get(z, {})
+
+func ground_span() -> float:
+	var kept: Dictionary = _kept.get(0, {})
+	if kept.is_empty():
+		return -1.0
+	var span: Vector3 = (kept["maximum"] as Vector3) - (kept["minimum"] as Vector3)
+	return maxf(span.x, span.z)
 
 func world_ground(catalogue: MapCatalogue) -> Dictionary:
 	var kept: Dictionary = _kept.get(0, {})

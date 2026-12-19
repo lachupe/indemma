@@ -83,6 +83,14 @@ func looping(id: String) -> bool:
 func sounding(id: String) -> bool:
 	return loops.has(id) or once.any(func(voice: AudioStreamPlayer) -> bool: return voice.get_meta(&"id", "") == id)
 
+func rebus() -> void:
+	var all: Array[AudioStreamPlayer] = once.duplicate()
+	all.append_array(loops.values())
+	for voice: AudioStreamPlayer in all:
+		var id: String = str(voice.get_meta(&"id", ""))
+		if sounds.yours(id):
+			voice.bus = sounds.bus_of(id)
+
 func drop(voice: AudioStreamPlayer) -> void:
 	for id: String in loops.keys():
 		if loops[id] == voice:

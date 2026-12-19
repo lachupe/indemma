@@ -3,8 +3,9 @@ set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 5
 source tools/machine.sh
-unset INDEMMA_STATUS_REPO INDEMMA_SESSION_ID INDEMMA_SESSION_NAME INDEMMA_COORDINATOR_RUN INDEMMA_HARNESS INDEMMA_WAKE
-unset INDEMMA_MACHINE INDEMMA_SESSIONS_DIR CODEX_THREAD_ID CODEX_SESSION_ID CLAUDE_CODE_SESSION_ID CLAUDE_PID
+board_env="$(python3 -B tools/status_store.py board-env)" && [[ -n "$board_env" ]] || { echo "py_tests.sh: tools/status_store.py board-env failed" >&2; exit 5; }
+# shellcheck disable=SC2086
+unset $board_env
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5

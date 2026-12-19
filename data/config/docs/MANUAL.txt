@@ -176,7 +176,8 @@ look in backpack
 `#var -core NAME=VALUE` and `#var -char NAME=VALUE` also write the starting value into core.txt or the character's
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
 a click on a figure and `#target`. The game's own values are read-only names read as `$gmcp.<Package>.<field>` and
-`$map.*`; a read-only value never takes a name of your own.
+`$map.*`; a read-only value never takes a name of your own. `$tell` is who told you something last and `$tellers`
+all of them, newest first (`Ellara, Kili`): `#alias te=tell $tell $0`.
 
 An unknown variable in a command you run stops that command with a notice (`$name is not set.`); in a file it stays
 as written until it is run.
@@ -235,7 +236,15 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
 
 - `#button LABEL=COMMAND` puts a button on the action bar's free cells (a label of at most 16 letters); `#button
   -icon NAME LABEL=COMMAND` names its icon; `#button |NAME` is a section heading.
-- `#list NAME=option, option, ...` gives a key a list to step through: `#bind Ctrl+T=#cycle NAME`.
+- `#list NAME=option, option, ...` gives a key a list to step through: `#bind Ctrl+L=#cycle NAME`.
+- `#prompt LABEL: COMMAND` opens a small field labelled LABEL; Enter runs COMMAND with what you typed as `$0`, `$1` ...
+  `-value=WORD` fills the field as it opens (`-value=$target`; a variable not set reads empty). `-pick=VAR` puts a box
+  first whose options are the variable's list, separated by commas (`tellers`, or your own `#var friends=Kili, Fili`):
+  Up and Down step through them, and its word leads `$0`. The shipped tell keys: `T=#prompt -pick=tellers tell: tell $0`
+  and `R=#prompt -pick=tellers -value=$tell tell: tell $0`.
+- The shipped keys follow one rule: a plain letter acts (tell, reply, group tell), Alt with a letter is its alternative,
+  Ctrl with a letter sets a variable or a mode (Ctrl+T the target, Ctrl+D the door, Ctrl+W the wimpy, Ctrl+M the mood,
+  Ctrl+L the view).
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
   command line there; `#unslot N` empties it. The system binds `F1` to `#slot 1`, and your keys follow a cell's content.
 
@@ -243,7 +252,7 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
 #button Flee=flee
 #button -icon none Look=look
 #list view=world, log, transcript
-#bind Ctrl+T=#cycle view
+#bind Ctrl+L=#cycle view
 #bind F6=#slot 6
 ```
 

@@ -70,6 +70,15 @@ func capsule(radius: float, height: float) -> CapsuleMesh:
 	_meshes[key] = made
 	return made
 
+func quad(size: Vector2, centre: Vector3 = Vector3.ZERO) -> QuadMesh:
+	var key: String = "quad|%s|%s|%s" % [STEP % size.x, STEP % size.y, _v(centre)]
+	var found := _found(key) as QuadMesh
+	if found != null:
+		return found
+	var made: QuadMesh = make_quad(size, centre)
+	_meshes[key] = made
+	return made
+
 ## A ring, as TorusMesh.new() with these.
 func torus(inner: float, outer: float, rings: int = -1, ring_segments: int = -1) -> TorusMesh:
 	var key: String = "tor|%s|%s|%d|%d" % [STEP % inner, STEP % outer, rings, ring_segments]

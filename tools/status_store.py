@@ -28,6 +28,9 @@ STORE = "status"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SESSION_FOLDERS = re.compile(r"^(?:mume|mume3d.*|indemma.*)$", re.I)
 UNION = "events/**/*.jsonl merge=union"
+BOARD_ENV = ("INDEMMA_STATUS_REPO", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME", "INDEMMA_COORDINATOR_RUN", "INDEMMA_HARNESS",
+             "INDEMMA_WAKE", "INDEMMA_MACHINE", "INDEMMA_SESSIONS_DIR", "CODEX_THREAD_ID", "CODEX_SESSION_ID",
+             "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID")
 IN_PROGRESS = {"rebase-merge": "rebase", "rebase-apply": "rebase", "MERGE_HEAD": "merge", "CHERRY_PICK_HEAD": "cherry-pick"}
 
 
@@ -48,6 +51,15 @@ def beside() -> Path:
 def storage() -> Path:
     done = subprocess.run([sys.executable, str(ROOT / "tools/store_paths.py"), "storage"], capture_output=True, text=True)
     return Path(done.stdout.strip().splitlines()[0])
+
+
+def scratch_env(env, folder=None) -> dict:
+    """A scratch run's environment without the caller's board and session (FIX.1170): `env` less BOARD_ENV, so a scratch
+    repository is not live and writes to no board; with `folder`, its own empty sessions folder."""
+    clean = {key: value for key, value in env.items() if key not in BOARD_ENV}
+    if folder is not None:
+        clean["INDEMMA_SESSIONS_DIR"] = str(Path(folder) / "sessions")
+    return clean
 
 
 def store_root() -> Path:
@@ -273,3 +285,7 @@ def read_events(store: Path | None = None, since: datetime.datetime | None = Non
 def read_machines(store: Path | None = None) -> list[dict]:
     store = store or store_root()
     return [json.loads(file.read_text()) for file in sorted((store / "machines").glob("*.json"))]
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["board-env"]:
+    print(" ".join(BOARD_ENV))

@@ -26,6 +26,15 @@ STUBS = {
     "tools/land.sh": STEP.format(name="land", body='[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
+    "tools/land_stages.py": (
+        'import os, sys\n'
+        'if sys.argv[1:2] == ["mark"]:\n'
+        '    sys.exit(0)\n'
+        'branch = next(a.split("=", 1)[1] for a in sys.argv if a.startswith("--branch="))\n'
+        'if branch in os.environ.get("STUB_UNTRAILED", "").split():\n'
+        '    print(f"the branch is handed over for FIX.5 (stub: {branch})")\n'
+        '    sys.exit(3)\n'
+    ),
     "bake/layout_py/__init__.py": "",
     "bake/layout_py/found_fresh.py": (
         'import os, sys\n'
@@ -171,6 +180,25 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(calls, ["publish", "land"])
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
+
+    def test_a_branch_handed_over_without_its_trailer_is_dropped_before_its_merge_and_on_a_resume(self):
+        """FIX.1189: tools/land_stages.py untrailed (its rule: tests/test_landing.py) refuses the branch; the package goes on."""
+        self.branch("feat/bare", **{"data/overlays/bare.json": "{}\n"})
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        self.env["STUB_UNTRAILED"] = "feat/bare"
+        (self.tmp / "land-red").touch()
+        done, calls = self.run_package("pkg", "--alone", "feat/bare", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        steps = (self.storage / "packages/pkg/steps.log").read_text()
+        self.assertIn("DROPPED feat/bare: the branch is handed over for FIX.5 (stub: feat/bare)", steps)
+        merged = git(self.wt, "log", "--format=%s", "land/pkg")
+        self.assertIn("change on feat/a", merged)
+        self.assertNotIn("change on feat/bare", merged)
+        (self.tmp / "land-red").unlink()
+        self.branch("feat/bare", **{"data/overlays/bare.json": '{"more": 1}\n'})
+        done, calls = self.run_package("--resume", "pkg", "feat/bare")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("change on feat/bare", git(self.wt, "log", "--format=%s", "land/pkg"))
 
     def test_moved_found_rule_or_rule_settings_triggers_phase_found(self):
         for rel in ("tools/found_gd/layout/example.gd", "data/world/rule_settings.json"):

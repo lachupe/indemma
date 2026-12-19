@@ -501,7 +501,6 @@ land_hang_measure_smoke fast
 edge_kinds_smoke fast
 side_draw_smoke map
 water_shore_smoke fast
-arch_bearing_smoke fast
 finds_share_smoke fast
 tree_leaves_smoke fast
 door_words_smoke fast
@@ -554,7 +553,9 @@ mouse_look_smoke fast
 label_kinds_smoke fast
 readable_size_smoke fast
 side_dial_smoke fast
+instance_walls_on_arrival_smoke fast
 probe_empty_view_smoke fast
+prop_tooltip_pointer_smoke fast
 far_levels_smoke fast
 prop_variants_smoke fast
 kit_darken_smoke fast
@@ -612,6 +613,7 @@ course_heights_smoke fast
 link_quality_smoke fast
 core_guard_smoke fast own
 way_mouth_smoke fast
+open_air_climb_smoke fast
 plants_bed_smoke fast
 list_row_smoke fast
 tooltips_smoke fast
@@ -676,6 +678,7 @@ baked_fixture_smoke fast
 system_report_smoke fast
 start_ladder_smoke fast
 land_bake_plan_smoke fast
+land_bake_held_smoke fast
 detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
@@ -761,6 +764,17 @@ side_kit_lining_smoke fast
 auto_display_smoke fast
 side_door_frame_smoke fast
 found_run_apart_smoke fast
+side_chunks_read_smoke map
+side_fill_smoke map
+arrival_hold_smoke fast
 player_sounds_smoke fast
 model_door_passage_smoke fast
 core_meter_smoke fast
+climb_way_animation_smoke fast
+prop_prefabs_smoke fast
+door_over_zone_smoke fast
+dome_ceiling_smoke fast
+curtain_wall_seat_smoke fast
+foot_ground_owned_smoke fast
+storey_rendering_smoke fast
+rock_floor_detail_smoke capture

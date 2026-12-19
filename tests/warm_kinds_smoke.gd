@@ -20,6 +20,8 @@ func run() -> void:
 	check(census.needs_dropped.is_empty(), "every need names a shader: %s" % ", ".join(census.needs_dropped))
 	check(not census.owners.is_empty(), "the owners that draw outside the figures and catalogues are asked (%s)" % Census.ASK)
 	check(census.unread.is_empty(), "every owner's %s entry is a piece, or a material on what was found: %s" % [Census.ASK, ", ".join(census.unread)])
+	var alone: PackedStringArray = census.walk_only()
+	check(alone.is_empty(), "every material held has an owner or a catalogue that draws it, none the walk alone (%s, ShaderWarmup.%s): %s" % [Census.ASK, "ON_WALKED", ", ".join(alone)])
 	var table: Dictionary = ShaderWarmup.read_needs(ShaderWarmup.SHIPPED)
 	var stale: PackedStringArray = []
 	var owned: Dictionary = census.owned_needs()
@@ -33,6 +35,7 @@ func run() -> void:
 		print("warm_kinds_smoke: WARNING: %d spatial shader files held on no format, more than %d (%s): %s" % [unheld.size(), most, RATCHET,
 			", ".join(unheld)])
 	walks_expire()
+	walk_alone_named()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
 
@@ -55,3 +58,10 @@ func walks_expire() -> void:
 	var text: String = census.held_set(root, held, 1 + Census.UNSEEN_MOST)
 	check(census.expired.has(ShaderWarmup.kind_id(leaves)) and not census.found.has(ShaderWarmup.kind_id(leaves))
 		and text.contains("\"walks\": %d," % (1 + Census.UNSEEN_MOST)), "the held set leaves it out and counts the walks")
+
+
+func walk_alone_named() -> void:
+	var census := Census.new()
+	census.found.assign({"a": {"m": "walked", "s": Census.WALK}, "b": {"m": "owned", "s": Census.CATALOGUE},
+		"c": {"m": "owned", "s": Census.WALK}, "d": {"m": "worn", "s": Census.FIGURE}})
+	check(census.walk_only() == PackedStringArray(["walked"]), "a material only the walk holds is named, one an owner also draws is not")

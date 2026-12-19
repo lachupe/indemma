@@ -12,19 +12,22 @@ import unittest
 from pathlib import Path
 
 from tests.status_support import copy_status_tools
+from tests.test_task_index import write_record
 
 REAL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REAL / "tools"))
+import status_store  # noqa: E402
 
 
 class Handover(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="handover-test-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-                    "GIT_COMMITTER_EMAIL": "t@t", "MUME_GATE_STORAGE": str(self.tmp / "store")}
+        self.env = {**status_store.scratch_env(os.environ, self.tmp), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                    "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t", "MUME_GATE_STORAGE": str(self.tmp / "store")}
         self.repo = self.tmp / "repo"
         (self.repo / "tools").mkdir(parents=True)
-        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py", "status_store.py", "landing_kind.py"):
+        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "records.py", "status_store.py", "landing_kind.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
         copy_status_tools(self.repo / "tools")
         (self.repo / "bake" / "shared").mkdir(parents=True)
@@ -179,7 +182,6 @@ class Handover(unittest.TestCase):
         self.record()
         self.git("checkout", "-q", "main")
         (self.repo / "work.txt").write_text("main's own\n")
-        (self.repo / "TODO.md").write_text("main's view\n")
         self.commit("main touches the same file")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feat/x")
@@ -187,47 +189,39 @@ class Handover(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("conflicts with origin/main in work.txt", said)
 
-    def test_a_conflict_the_landing_resolves_by_script_is_no_refusal(self):
-        (self.repo / "TODO.md").write_text("the branch's view\n")
-        self.commit("the generated view")
-        self.record()
+    def test_a_record_main_changed_and_the_branch_removed_is_no_refusal(self):
+        record = self.repo / "docs/plan/goals.md"
         self.git("checkout", "-q", "main")
-        (self.repo / "TODO.md").write_text("main's view\n")
-        self.commit("main's view")
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("goals\n")
+        self.git("add", "-f", str(record))
+        self.commit("main holds a record")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feat/x")
+        self.git("merge", "-q", "--no-edit", "origin/main")
+        self.git("rm", "-q", str(record))
+        self.git("commit", "-q", "-m", "the records leave the branch")
+        self.git("checkout", "-q", "main")
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("goals changed on main\n")
+        self.git("add", "-f", str(record))
+        self.commit("main changes the record")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        self.record()
         code, said = self.check()
         self.assertEqual(code, 0, said)
 
-    def test_an_adr_index_conflict_is_no_refusal(self):
-        index = self.repo / "docs" / "adr" / "INDEX.md"
-        index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_text("- the branch's ADR\n")
-        self.commit("the branch's ADR row")
-        self.record()
-        self.git("checkout", "-q", "main")
-        index.parent.mkdir(parents=True, exist_ok=True)
-        index.write_text("- main's ADR\n")
-        self.commit("main's ADR row")
-        self.git("push", "-q", "origin", "main")
-        self.git("checkout", "-q", "feat/x")
-        code, said = self.check()
-        self.assertEqual(code, 0, said)
-
-    def test_a_ticket_record_conflict_is_no_refusal(self):
+    def test_a_branch_carrying_records_is_refused(self):
         record = self.repo / "docs" / "tasks" / "backlog" / "fixes" / "FIX.1.md"
         record.parent.mkdir(parents=True, exist_ok=True)
         record.write_text("---\nid: FIX.1\n---\nthe branch's note\n")
-        self.commit("the branch's ticket block")
+        self.git("add", "-f", str(record))
+        self.git("commit", "-q", "-m", "a record on the branch")
         self.record()
-        self.git("checkout", "-q", "main")
-        record.parent.mkdir(parents=True, exist_ok=True)
-        record.write_text("---\nid: FIX.1\n---\nmain's note\n")
-        self.commit("main's ticket block")
-        self.git("push", "-q", "origin", "main")
-        self.git("checkout", "-q", "feat/x")
         code, said = self.check()
-        self.assertEqual(code, 0, said)
+        self.assertEqual(code, 1, said)
+        self.assertIn("the branch carries records (docs/tasks/backlog/fixes/FIX.1.md)", said)
 
     def test_a_branch_inside_this_one_and_a_pending_bake_are_said(self):
         self.git("checkout", "-q", "-b", "fix/doors", "main")
@@ -259,6 +253,22 @@ class Handover(unittest.TestCase):
         self.record(needs_bake="stale", bake_reds=["other_smoke"], reds=["other_smoke"], main_known=False)
         self.assertIn("no stored result of main at the branch base for: other_smoke", self.check("--no-fetch")[1])
 
+
+    def test_a_branch_its_record_hands_over_needs_a_fixes_or_root_trailer_naming_the_ticket(self):
+        """FIX.1189: a ticket at stage gate whose branch carried its id in the subject only landed and stayed at gate."""
+        for name in ("land_stages.py", "task_index.py", "verification_routes.py", "trailers.py"):
+            shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
+        record = write_record(self.repo, "FIX.5", "Handed over on feat/x")
+        record.write_text(record.read_text().replace('area: "fix"', 'area: "fix"\nstage: "gate"\nbranch: "feat/x"', 1))
+        self.record()
+        code, said = self.check()
+        self.assertEqual(code, 1, said)
+        self.assertIn("handed over for FIX.5", said)
+        for trailer in ("Fixes: FIX.5", "Root: FIX.5"):
+            self.git("commit", "-q", "--amend", "-m", f"FIX.5 work\n\nChangelog: Work (FIX.5)\n{trailer}")
+            self.record()
+            code, said = self.check()
+            self.assertEqual(code, 0, said)
 
 if __name__ == "__main__":
     unittest.main()

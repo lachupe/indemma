@@ -365,13 +365,26 @@ def piece_in(record, family, door, mouth, arch, open_arch):
     return ""
 
 
-def doorway(record):
+def family_of(record):
     faces = owner_first(record)
     family = str(faces[0].get("family", "")) if record.get("owned_by") and faces[0] else ""
     for cause in FAMILY_CAUSES:
         for face in faces:
             if not family and face and str(face.get("cause", "")) == cause:
                 family = str(face["family"])
+    return family
+
+
+def worn_file(record, stands):
+    if stands["own"]:
+        varied = wall_kits.variant(stands["kit"], stands["piece"], str(record.get("key", "")))
+        if varied and varied != wall_kits.PLAIN:
+            return model_file(wall_kits.kit_path(varied))
+    return stands["file"]
+
+
+def doorway(record):
+    family = family_of(record)
     door = record.get("door", {}) if isinstance(record.get("door", {}), dict) else {}
     mouth = bool(record.get("narrows", False)) or any(bool(record.get(closure, {}).get("mouth", False)) for closure in CLOSURES)
     arch = way_piece(record, family, "gate")
@@ -383,12 +396,20 @@ def doorway(record):
     if not stands["file"]:
         return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}
     named = "client" if piece == "gate" and not mouth and open_arch["own"] and not wall_kits.hangs_leaf(open_arch["kit"]) else piece
-    file = stands["file"]
-    if stands["own"]:
-        varied = wall_kits.variant(stands["kit"], stands["piece"], str(record.get("key", "")))
-        if varied and varied != wall_kits.PLAIN:
-            file = model_file(wall_kits.kit_path(varied))
+    file = worn_file(record, stands)
     return {"piece": named, "file": file, "family": family, "kit": stands["kit"], "arch": arch["file"], "of": stands["piece"],
+            "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
+
+
+def blind(record):
+    if record["kind"] != "closed" or not prop_stands(record):
+        return {}
+    family = family_of(record)
+    stands = way_piece(record, family, "gate")
+    if not stands["file"]:
+        return {}
+    file = worn_file(record, stands)
+    return {"piece": "gate", "file": file, "family": family, "kit": stands["kit"], "of": stands["piece"],
             "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
 
 
@@ -435,6 +456,9 @@ def stand(record, narrowing):
         record["doorway"] = doorway({**record, "narrows": narrowing})
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
+    blind_arch = blind(record)
+    if blind_arch:
+        record["blind"] = blind_arch
     record["climb_doorway"] = climb_doorway(record)
 
 

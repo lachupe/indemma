@@ -11,6 +11,7 @@ var _hud: Hud
 var _frames: Array[Vector2] = []
 var _last_usec: int = 0
 var _written_ms: int = 0
+var _widest: float = 0.0
 
 static func attach(hud: Hud) -> FrameStats:
 	var made := FrameStats.new(hud)
@@ -75,6 +76,12 @@ func process_frame_work(_delta: float) -> void:
 			if TypedRead.int_of(sample, path) > DelayMeter.LIMIT_USEC:
 				warning = true
 	text = caption
+	var font: Font = get_theme_font("font")
+	if font != null:
+		var need: float = ceilf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size")).x / 16.0) * 16.0
+		if need > _widest:
+			_widest = need
+			custom_minimum_size.x = _widest
 	tooltip_text = tip
 	HudStyle.tint(self, &"warning" if warning else &"text")
 

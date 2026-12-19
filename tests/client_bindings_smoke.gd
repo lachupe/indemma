@@ -152,7 +152,7 @@ func language() -> void:
 	engine.run_typed("#bind F6=#window map")
 	check(engine.core.bindings.get("play|F6") == "#window map", "a player can use F6 for a window")
 	engine.run_typed("#bind F5=kill $target")
-	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("#slot 5"), "#bind says what it took: %s" % [said.back()])
+	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("open $door"), "#bind says what it took: %s" % [said.back()])
 	engine.run_typed("#help slots")
 	check(said.back().contains("#slot N") and not said.back().contains("#window WHICH"), "#help GROUP is one page: %s" % [said.back()])
 	check(engine.group_of("#window map") == "Windows" and engine.group_of("look") == "" and engine.group_of("#alias x=y") == "Rules",
@@ -182,6 +182,27 @@ func migration() -> void:
 		and RulesMigration.stat_line_of("#bind F2=#status") == "#bind F2=#status", "a key's #stat becomes #peek stat, nothing else")
 	AtomicFile.write_text(folder.path_join("bindings.txt"), "#bind F5=#do large_map\n")
 	check(RulesMigration.run(folder).is_empty() and FileAccess.get_file_as_string(folder.path_join("bindings.txt")).contains("#do"), "it runs once")
+	prompt_migration()
+
+func prompt_migration() -> void:
+	var folder: String = ROOT.path_join("migrate-prompt")
+	var config: String = ConfigTree.folder(folder)
+	DirAccess.make_dir_recursive_absolute(config.path_join("characters"))
+	DirAccess.make_dir_recursive_absolute(config.path_join("system"))
+	AtomicFile.write_text(folder.path_join(ConfigMove.MARK), "moved\n")
+	AtomicFile.write_text(ConfigTree.core_path(folder), "#bind Alt+T=#tellto\n#bind R=#reply\n#alias tg=#tellto Gandalf;say hi\n#alias replyall=say #replying\n")
+	AtomicFile.write_text(ConfigTree.character_path(folder, "bob"), "#bind F9=#reply\n")
+	AtomicFile.write_text(config.path_join("system/keys.txt"), "#bind R=#reply\n")
+	var said: PackedStringArray = RulesMigration.run(folder)
+	var core: String = FileAccess.get_file_as_string(ConfigTree.core_path(folder))
+	check(core.contains("#bind Alt+T=#prompt -pick=tellers tell: tell $0\n") and core.contains("#bind R=#prompt -pick=tellers -value=$tell tell: tell $0\n")
+		and core.contains("#alias tg=#prompt -pick=tellers -value=Gandalf tell: tell $0;say hi") and core.contains("say #replying"),
+		"#tellto [NAME] and #reply become #prompt -pick=tellers, a word that only begins so stays: %s" % core)
+	check(FileAccess.get_file_as_string(ConfigTree.character_path(folder, "bob")).contains("#bind F9=#prompt -pick=tellers -value=$tell tell: tell $0"),
+		"a character's file too")
+	check(FileAccess.get_file_as_string(config.path_join("system/keys.txt")) == "#bind R=#reply\n", "the shipped copies are left to the release")
+	check(FileAccess.file_exists(ConfigTree.core_path(folder) + ".bak") and said.size() == 2, "the files before are kept, each said: %s" % [said])
+	check(RulesMigration.run(folder).is_empty(), "the prompt pass runs once")
 
 func run() -> void:
 	pure()

@@ -48,7 +48,7 @@ func run() -> void:
 	check(not hud.marker.step(), "no fight popup over the transcript")
 	hud.ensure_popup_layer()
 	check(hud.popup_layer.layer > hud.top.layer, "Settings and the dialogs open over everything")
-	check(hud.transcript_chip.visible and hud.transcript_chip.text.contains("Ctrl+T"), "the chip shows the way back: %s" % hud.transcript_chip.text)
+	check(hud.transcript_chip.visible and hud.transcript_chip.text.contains("Ctrl+L"), "the chip shows the way back: %s" % hud.transcript_chip.text)
 	check(hud.settings()["view"] == "transcript", "the chosen view is kept")
 
 	hud.set_view_mode("world", false)

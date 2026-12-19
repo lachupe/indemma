@@ -212,8 +212,8 @@ def board_at(root):
     ref = status_store.git(root, "rev-parse", "--verify", "origin/main").stdout.strip()
     if not ref:
         raise ValueError("No main revision available")
-    board = dict(main=ref, goals=status_store.git(root, "show", f"{ref}:{status_board.GOALS}").stdout,
-                 records=status_board.records_at(root, ref), events=status_store.read_events())
+    board = dict(main=ref, goals=status_store.git(root, "show", f"{status_board.records.REF}:{status_board.GOALS}").stdout,
+                 records=status_board.records_at(root), events=status_store.read_events())
     return status_reconcile.project(board)
 
 

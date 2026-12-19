@@ -60,7 +60,7 @@ it. The profile's body is the player's figure, at its race's height.
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
 no key labels and play has no tooltips except the creature and item cards.
 
-The **Log** shows recent lines flowing up over the command line; **Ctrl+T** opens the full transcript as a large
+The **Log** shows recent lines flowing up over the command line; **Ctrl+L** opens the full transcript as a large
 reader and closes it again. Scrolling back splits the view: history above, live lines below; Escape joins them.
 The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
@@ -168,8 +168,10 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   to edit in place, put it in `include/` and use `#include NAME` without the extension.
   Lines after an include take precedence. Type `#include` alone to list active files from lowest to highest priority.
   When the game updates a line, it keeps your comments and file order.
-- Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **R** reply,
-  **Alt+N** narrate, **Alt+G** set the target, **Alt+O** set the door, **Alt+P** wimpy.
+- Prompted bindings open a small field over the command line. A plain letter acts: **T** tell, **R** reply,
+  **G** group tell, **N** narrate. Ctrl with a letter sets: **Ctrl+T** the target, **Ctrl+D** the door,
+  **Ctrl+W** wimpy, **Ctrl+M** steps the mood, **Ctrl+L** the view. Alt with a letter is the alternative:
+  Alt with W A S D Q E sends the ghost, **Alt+P** shows stat beside P's sheet.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
 Open **Keys and aliases** from Settings or press **Ctrl+Shift+Esc**. Select a binding and choose **Press…**

@@ -41,7 +41,7 @@ func run() -> void:
 	get_root().add_child(holder)
 	stand_shells(catalogue, world["overlay"], holder)
 	print("drawn_ground_smoke: %d rooms the land holds until their floor draws (a house model may stand over them)"
-		% (inputs.held_rooms.size() if inputs != null else 0))
+		% (held_in(MapLayout.WORLD).size()))
 	for state: String in ["shells standing", "body under every shell"]:
 		var standing: bool = state == "shells standing"
 		for root: LocalSpaceRoot in roots.values():
@@ -51,8 +51,8 @@ func run() -> void:
 			var told: String = "%s, %s" % [state, "every held floor drawn" if floors else "house models standing over the body outside"]
 			var world_points: int = world_holes(standing, floors, told)
 			check(world_points == 0, "World, %s: no point of the land is cut with nothing drawn in it: %d points" % [told, world_points])
-		var frame_points: int = frame_holes(standing, state)
-		check(frame_points == 0, "Frames, %s: no point of a footprint the surround gives way to is left with nothing drawn: %d points" % [state, frame_points])
+			var frame_points: int = frame_holes(standing, floors, told)
+			check(frame_points == 0, "Frames, %s: no point of a footprint the surround gives way to is left with nothing drawn: %d points" % [told, frame_points])
 	holder.free()
 	print("drawn_ground_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -97,14 +97,33 @@ static func plan_rect(mesh: MeshInstance3D) -> Rect2:
 func plate_drawn(id: String, standing: bool) -> bool:
 	return not (standing and hidden.has(id))
 
+func held_in(frame: StringName) -> Dictionary[String, bool]:
+	if inputs == null:
+		var none: Dictionary[String, bool] = {}
+		return none
+	return inputs.held_in(frame)
+
+func held_plate_drawn(id: String, held: Dictionary[String, bool], standing: bool, floors: bool) -> bool:
+	return plate_drawn(id, standing) and (floors or not held.has(id))
+
 func world_plate_drawn(id: String, standing: bool, floors: bool) -> bool:
-	return plate_drawn(id, standing) and (floors or not inputs.held_rooms.has(id))
+	return held_plate_drawn(id, held_in(MapLayout.WORLD), standing, floors)
+
+func left_in(frame: StringName, standing: bool, floors: bool) -> Dictionary[String, bool]:
+	var held: Dictionary[String, bool] = held_in(frame)
+	var floor_drawn: Callable = func(id: String) -> bool: return held_plate_drawn(id, held, standing, floors)
+	var left: Dictionary[String, bool] = {}
+	for id: String in held:
+		if GroundTextures.left_to_land(false, held, id, floor_drawn):
+			left[id] = true
+	return left
 
 func detail_cuts(plates: Dictionary[String, Rect2], standing: bool, floors: bool) -> Array[Rect2]:
 	var cuts: Array[Rect2] = []
+	var held: Dictionary[String, bool] = held_in(MapLayout.WORLD)
 	var floor_drawn: Callable = func(id: String) -> bool: return world_plate_drawn(id, standing, floors)
-	for id: String in inputs.held_rooms:
-		if plates.has(id) and not GroundTextures.left_to_land(layout.ground.land_draws(id), inputs.held_rooms, id, floor_drawn):
+	for id: String in held:
+		if plates.has(id) and not GroundTextures.left_to_land(layout.ground.land_draws(id), held, id, floor_drawn):
 			cuts.append(plates[id])
 	return cuts
 
@@ -161,12 +180,12 @@ func world_holes(standing: bool, floors: bool, state: String) -> int:
 				if shown < SHOWN_MOST:
 					shown += 1
 					print("drawn_ground_smoke: HOLE world (%s) room %s cell %d,%d: %d of %d points (under %s)" % [state, id, cell.x, cell.y,
-						holes, SAMPLES * SAMPLES, hidden.get(id, "held until its floor draws" if inputs.held_rooms.has(id) else "no shell")])
+						holes, SAMPLES * SAMPLES, hidden.get(id, "held until its floor draws" if held_in(MapLayout.WORLD).has(id) else "no shell")])
 	print("drawn_ground_smoke: world (%s): %d cells of the land under plates, %d points cut with nothing drawn, %d of them only under a shell's flat plate"
 		% [state, seen.size(), points, shell_only])
 	return points
 
-func frame_holes(standing: bool, state: String) -> int:
+func frame_holes(standing: bool, floors: bool, state: String) -> int:
 	var points: int = 0
 	var shell_only: int = 0
 	var cells: int = 0
@@ -175,10 +194,12 @@ func frame_holes(standing: bool, state: String) -> int:
 		if not FrameLandFile.has(layout.catalogue(), frame):
 			continue
 		var claims: Dictionary = SpaceRead.footprints(layout, frame)
+		var held: Dictionary[String, bool] = held_in(frame)
+		var left: Dictionary[String, bool] = left_in(frame, standing, floors)
 		for cell: Vector3i in claims:
 			var claimed := StringName(str(claims[cell]))
 			var inside: StringName = &"" if standing else claimed
-			var cuts: Array[Rect2] = InstanceSurround.claimed_cut(layout, frame, cell, claimed, inside)
+			var cuts: Array[Rect2] = InstanceSurround.claimed_cut(layout, frame, cell, claimed, inside, left)
 			if cuts.is_empty():
 				continue
 			var drawn: Array[Rect2] = []
@@ -188,7 +209,7 @@ func frame_holes(standing: bool, state: String) -> int:
 				if not plate.has_area():
 					continue
 				standing_here = standing_here or layout.space_of(id) == claimed
-				if plate_drawn(id, standing):
+				if held_plate_drawn(id, held, standing, floors):
 					drawn.append(plate)
 			if not standing_here:
 				continue

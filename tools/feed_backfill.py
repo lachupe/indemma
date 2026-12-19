@@ -21,8 +21,7 @@ The default is a DRY RUN: it prints all of that and whether each world is here, 
 --fetch   (with --print) a world not in the store checkout is fetched from GitHub by its store commit first (the world
           branch is force-pushed by each release; only world and world-prev are kept, so w3b's worlds need this).
 --apply   (implies --print) stages them on this checkout's records (tools/land_stages.py feed: landed: <LANDED> and
-          stage shots for a changed print; never backwards): run it on a branch, commit the records and land them
-          text-only (tools/land.sh --no-tests). A world that is not here: that package is skipped, said so.
+          stage shots for a changed print; never backwards), published on the records branch at once. A world that is not here: that package is skipped, said so.
 """
 from __future__ import annotations
 
@@ -37,6 +36,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT))
 import land_stages  # noqa: E402
 import room_changes  # noqa: E402
+import records  # noqa: E402
 import task_index  # noqa: E402
 
 
@@ -173,14 +173,16 @@ def run(packages: list[str], extra: list[str], do_print: bool, apply: bool, fetc
         (folder / "feed.json").write_text(json.dumps(doc, indent=1) + "\n")
         for line in room_changes.report(doc, folder / "judged"):
             print(f"   report: {line}")
-        result = land_stages.feed(ROOT, judged, facts["landed"], dry=not apply)
+        if apply:
+            with records.write(f"feed backfill of package {name}: tied tickets whose rooms changed", ROOT):
+                result = land_stages.feed(ROOT, judged, facts["landed"], dry=False)
+        else:
+            result = land_stages.feed(ROOT, judged, facts["landed"], dry=True)
         for key in ("staged", "already", "unchanged", "gone"):
             word = key if apply or key != "staged" else "would stage"
             print(f"   {word}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         if apply:
             rows = task_index.load(ROOT)
-    if apply:
-        print("next: python3 tools/task_index.py rebuild; commit the records on this branch; tools/land.sh --no-tests")
     return code
 
 

@@ -47,7 +47,8 @@ only for the specific local evidence needed.
   continues from that step; nothing is thrown away or baked again from the start (the user, 2026-12-17).
 - **Landing kind** of a handed-over branch: `tools/landing_kind.py BRANCH...` (needs bake, full bake (maybe), docs
   only, runtime code only; FEAT.666). The board shows bake branches apart, under *waiting for a bake*, with their window.
-- Text only (docs, ticket records; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
+- Records (tickets, ADRs, plans, decisions) never land: they are written on the records branch at once (ADR 0400).
+  Text only (other docs; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Client-only and other
   tool branches ride with the batch. While a package is live nothing else takes the landing queue except text: never
   queue a gated single landing then (the 12-04 starvation; Fable review exits3 R2). land.sh refuses any other landing
   with tests while a package is live (exit 2; `--after-package=MIN` waits outside the queue, through packages that follow each other, for its own MIN).

@@ -105,17 +105,15 @@ func run() -> void:
 		print("PASS: every window fits the window area, clear of the player's frame")
 	end_test(1 if failed else 0)
 
-## Shows `window`, checks it whole on the screen, inside the window area (Hud.window_area()'s bounds: right of the
-## player's frame, under the menu's row, above Hud.window_floor()) and clear of the player's frame, and hides it.
 func measure(hud: Hud, window: Control, label: String) -> void:
 	window.show()
 	await settle(2)
 	var rect: Rect2 = window.get_global_rect()
 	var on_screen := Rect2(Vector2.ZERO, hud.screen)
 	var left: float = hud.window_left()
-	var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
+	var tall: float = hud.screen.y if window.has_meta(WindowPlace.FULL_HEIGHT) else hud.window_floor()
+	var area := Rect2(left, 0.0, hud.screen.x - left, tall)
 	var hp: Rect2 = hud.frame.get_global_rect() if hud.frame.is_visible_in_tree() else Rect2()
-	# One primary action at a time (FEAT.431, the dialogs review page 2).
 	var primaries: Array[String] = []
 	for found: Node in window.find_children("*", "Button", true, false):
 		var button := found as Button
