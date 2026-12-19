@@ -1294,6 +1294,24 @@ class Rules(unittest.TestCase):
         f_stub = StoreyField(p, -2)
         self.assertLess(float(f_stub(np.array(low.centre[0]), np.array(low.centre[1] + low.half[1] - 1.0))), 0.0)
 
+    def test_parallel_ledges_at_different_rows_still_merge(self):
+        a1 = room(1, 10, 10, owner="finished", chamber=False)
+        a2 = room(2, 11, 10, owner="finished", chamber=False)
+        v1 = R.Room("3", "Falling", "INDOORS", 9.5, 8.5, 2.0, 1.0, 0, 0.0, "", "built", False)
+        b1 = room(4, 10, 13, owner="finished", chamber=False)
+        b2 = room(5, 11, 13, owner="finished", chamber=False)
+        v2 = R.Room("6", "Falling", "INDOORS", 9.5, 11.5, 2.0, 1.0, 0, 0.0, "", "built", False)
+        p = place([a1, a2, b1, b2], [("1", "2"), ("4", "5")])
+        p.rooms[v1.id] = v1
+        p.rooms[v2.id] = v2
+        p.voids = [v1, v2]
+        f = StoreyField(p, 0)
+        self.assertEqual(len(f.void_ledges), 2)
+        for r1, r2, v in ((a1, a2, v1), (b1, b2, v2)):
+            mid_x = (r1.centre[0] + r2.centre[0]) * 0.5
+            ys = np.linspace(v.centre[1] + v.half[1], r1.centre[1], 9)
+            self.assertLess(float(f(np.full_like(ys, mid_x), ys).max()), 0.0)
+
 
 class ShellFile(unittest.TestCase):
     """FIX.657: the shell file reads whole as the game reads it."""

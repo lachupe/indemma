@@ -527,7 +527,7 @@ def void_ledges(field_obj):
         cx, cy = r.centre
         rx0, ry0, rx1, ry1 = cx - r.half[0], cy - r.half[1], cx + r.half[0], cy + r.half[1]
         circle, sx, sy, sw, sh, _sc = field_obj.shape(r)
-        hw = sw if circle else sw
+        hw = sw
         hh = sw if circle else sh
         open_dirs = set(linked.get(r.id, ()))
         for vx0, vy0, vx1, vy1 in active:
@@ -562,14 +562,16 @@ def void_ledges(field_obj):
                     by_side.append(("s", x0, x1, ry0 - LEDGE_LAP, cy))
     merged_ns = []
     for side in ("n", "s"):
-        for x0, x1, y0, y1 in sorted({(a, b, c, d) for s, a, b, c, d in by_side if s == side}):
+        items = sorted({(a, b, c, d) for s, a, b, c, d in by_side if s == side}, key=lambda t: (round(t[2], 2), round(t[3], 2), t[0], t[1]))
+        for x0, x1, y0, y1 in items:
             if merged_ns and abs(merged_ns[-1][2] - y0) < LEDGE_EPS and abs(merged_ns[-1][3] - y1) < LEDGE_EPS and x0 <= merged_ns[-1][1] + LEDGE_EPS:
                 merged_ns[-1] = (merged_ns[-1][0], max(merged_ns[-1][1], x1), y0, y1)
             else:
                 merged_ns.append((x0, x1, y0, y1))
     merged_ew = []
     for side in ("e", "w"):
-        for y0, y1, x0, x1 in sorted({(c, d, a, b) for s, a, b, c, d in by_side if s == side}):
+        items = sorted({(c, d, a, b) for s, a, b, c, d in by_side if s == side}, key=lambda t: (round(t[2], 2), round(t[3], 2), t[0], t[1]))
+        for y0, y1, x0, x1 in items:
             if merged_ew and abs(merged_ew[-1][0] - x0) < LEDGE_EPS and abs(merged_ew[-1][2] - x1) < LEDGE_EPS and y0 <= merged_ew[-1][3] + LEDGE_EPS:
                 merged_ew[-1] = (x0, merged_ew[-1][1], x1, max(merged_ew[-1][3], y1))
             else:
