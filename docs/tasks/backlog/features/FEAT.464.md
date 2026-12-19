@@ -36,9 +36,11 @@ Client smokes for the changed HUD/menu parts in quick_gate; the user's look on a
 
 ## Handoff / resume
 
-Updated: 2026-12-02 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: a small client slice (finds_share.gd and its smoke)
-Blockers / unverified: none
+Updated: 2026-12-19 CET
+Commit: 25682013ed, a231f9fed0 (reasons and outbox counts, landed 2026-12-02); 46c7bd4fef on claude/feat-464-send-log-035e06 (how many went)
+Implemented: each failure kind (address not found, no connection, timeout, TLS, busy 429, server error, unreadable
+answer) says its reason once per run with the map requests and finds waiting; the first send that works after failures
+says "the Indemma project answers again: N map request(s) / N find(s) / 1 picture sent; still to send: ...".
+Validation: finds_share_smoke covers each line (test machine); quick_gate plain on the test machine.
+Next action: land the branch; the user's look on a live session.
+Blockers / unverified: not seen in a live online session.
