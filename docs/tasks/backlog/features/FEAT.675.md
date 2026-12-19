@@ -37,13 +37,21 @@ The sheets; head_ties_smoke and cast_stance_smoke still green on the new bodies;
 
 ## Decisions and evidence
 
-None yet.
+- Full clip inventory (1,701 indexed clips across release and lab packs, licences, slot mappings): `<storage>/topics/feat-675/inventory.md`.
+- 11 off-screen contact sheets on 3 newly landed FEAT.661 Tripo bodies (`Man_Cleric_Male_Tripo`, `Dwarf_Warrior_Male_2_Tripo`, `Orc_Thief_Male_Tripo`): `<storage>/topics/feat-675/sheets/sheet_{idle,walk,run,attack_sword,attack_unarmed,cast,hurt,death,sit,emotes,grip}.jpg`.
+- Smokes green (`head_ties_smoke` 305 bodies / 631 checks, `cast_stance_smoke` 310 bodies / 1257 checks, `animation_people_smoke` 150 checks).
+- Findings & recommendation (2026-12-19, agy-ea3b):
+  - **Zero face twists** and **zero inverted limbs/wrists** on all 3 new Tripo bodies.
+  - **KEEP**: `attack_sword`, `grip` (2H hilt clean on all 3 builds), `cast`, `hurt` hit-react, `death`, `emotes`/`fidget`.
+  - **FIX (code, $0)**: `idle`, `walk`, `run`, `sit` have splayed open "jazz-hands" fingers because the new Tripo bodies rest in an open-hand A-pose and those clips have `fingers: false`. One default relaxed finger curl in `RetargetedBody`/`HandSettle` (and `PoseLibrary.sit_cross_legged()`) fixes all four at once.
+  - **REPLACE / ADD ($0, already baked CC0 Mesh2Motion)**: `attack_unarmed` (`Punch_Cross` open-finger punch -> `m2m_human_addon` jab or closed-fist overlay); wire `Idle Hurt`, `Death_A/B/C`, and social emotes in FEAT.99.
+  - **UAL1/UAL2 recommendation**: **KEEP** both for now (CC0-1.0, master target skeleton, drives ~80% of live humanoid slots cleanly once default finger curl is added; no Tripo motion credits needed).
 
 ## Handoff / resume
 
-Updated: 2026-12-19 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: after the first FEAT.661 batch installs, inventory the clips and capture each slot on the new bodies
-Blockers / unverified: none
+Updated: 2026-12-19 CET (agy-ea3b)
+Commit: read-only review (no code changed; findings in `<storage>/topics/feat-675/`)
+Implemented: complete clip inventory (`inventory.md`), smoke verification (`head_ties_smoke`, `cast_stance_smoke`, `animation_people_smoke` 3/3 pass), and 11 off-screen contact sheets across 3 new Tripo bodies with per-slot keep/fix/replace verdicts.
+Validation: 3/3 animation smokes green; 11 contact sheets visually inspected.
+Next action: user decision on UAL1/UAL2 (recommended: KEEP) and go-ahead to implement the $0 default relaxed finger curl in `RetargetedBody`/`HandSettle` + closed-fist unarmed punch.
+Blockers / unverified: awaits user look at `<storage>/topics/feat-675/sheets/` and decision on UAL1/UAL2.
