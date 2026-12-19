@@ -118,10 +118,15 @@ def setup(named: dict) -> int:
         done = subprocess.run(["git", "clone", "-q", store.store_url(), str(target)])
         if done.returncode != 0:
             return 1
-    if not store.git(target, "rev-parse", "--verify", "-q", "HEAD").stdout.strip():
+    empty = not store.git(target, "rev-parse", "--verify", "-q", "HEAD").stdout.strip()
+    if empty:
         (target / "README.md").write_text(README)
         store.git(target, "checkout", "-q", "-B", "main")
         store.commit(target, "README.md", "the state store")
+    with store.locked(target):
+        store.union_merge(target)
+        store.union_tracked(target)
+    if empty:
         pushed = store.git(target, "push", "-q", "-u", "origin", "main", timeout=90)
         if pushed.returncode != 0:
             print(f"status: the first push failed: {pushed.stderr.strip()}", file=sys.stderr)

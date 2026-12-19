@@ -169,6 +169,21 @@ class Waiter(unittest.TestCase):
             self.assertIn("text new", out.getvalue())
             self.assertNotIn("text seen", out.getvalue())
 
+    def test_an_unreadable_event_line_does_not_stop_the_waiter(self):
+        bad = status_store.BadEvent("events/arch/2026-12-17.jsonl:2: not an event line")
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder)
+            (store / ".git").mkdir()
+            with mock.patch.object(status_store, "session", return_value={"session": "s-tools", "name": "Tools"}), \
+                    mock.patch.object(status_store, "store_root", return_value=store), \
+                    mock.patch.object(status_wake, "pull_if_stale"), \
+                    mock.patch.object(status_wake, "unread_now", side_effect=[bad, bad, [entry("new", "tools", 0)]]), \
+                    mock.patch.object(status_wake.time, "sleep"), \
+                    mock.patch("sys.stderr", io.StringIO()) as err, mock.patch("sys.stdout", io.StringIO()) as out:
+                self.assertEqual(status_wake.wait(minutes=60), 0)
+            self.assertIn("text new", out.getvalue())
+            self.assertEqual(err.getvalue().count("not an event line"), 1)
+
     def test_refuses_outside_a_session(self):
         with mock.patch.object(status_store, "session", return_value={"session": "", "name": ""}), \
                 mock.patch("sys.stderr", io.StringIO()):
