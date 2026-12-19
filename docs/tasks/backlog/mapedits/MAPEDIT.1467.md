@@ -13,8 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing in Map-Edit Batch B"
+stage: "gate"
+branch: "mapedit/dec17-batch-b-1219"
+stage_note: "quick_gate --landing PASS, fresh review PASS; queued for next bake"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T23:04:53Z"}
 ---
 
 # MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 
