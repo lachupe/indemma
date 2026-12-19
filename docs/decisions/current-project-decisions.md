@@ -299,6 +299,10 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   wrapping at 80 monospace characters (the user, 2026-12-16, [ADR 0394](../adr/0394-room-info-s-default-width-is-the-log-column-the-user-drags-it-freely.md)).
 - HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Only these shipped keys exist: no other
   key layout is shipped or offered (the user, 2026-12-12, ADR 0338).
+- The shipped letters: a plain letter acts (tell T, reply R, group tell G), Alt with a letter is its alternative, Ctrl
+  with a letter sets a variable or a mode (Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+L the view). Tells are plain
+  `#prompt` bindings over the read-only `$tell` and `$tellers` (the user, 2026-12-19,
+  [ADR 0430](../adr/0430-ctrl-sets-a-letter-acts-alt-is-the-alternative-tells-are-prompt-bindin.md)).
 - One Group window sets who of the group is shown and how: core cards (shipped 4), small three-line bars up to most
   shown (shipped 11), hidden, or waiting until enabled; hidden means hidden on the minimap and in the world too. Kept per
   profile ([ADR 0393](../adr/0393-the-group-view-one-owner-of-how-each-group-member-is-shown.md)).

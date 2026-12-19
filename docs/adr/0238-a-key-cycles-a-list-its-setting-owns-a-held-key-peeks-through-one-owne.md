@@ -1,5 +1,5 @@
 # 0238 — A key cycles a list its setting owns; a held key peeks through one owner
-Status: accepted
+Status: accepted, revised in part by 0430 (the view cycle moved from Ctrl+T to Ctrl+L; mood on Ctrl+M)
 Date: 2026-12-03   Decided by: the user (FEAT.478's answers; the language as proposed in the session)
 Tags: ui, input   Tickets: FEAT.478
 
