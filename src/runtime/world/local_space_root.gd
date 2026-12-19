@@ -921,8 +921,9 @@ func build_ground() -> void:
 	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
+	var land_owned: bool = parent == MapLayout.WORLD and FootRead.land_owns_foot(layout, space, cells)
 	for cell: Vector3i in cells:
-		if parent == MapLayout.WORLD and display != "miniature" and layout.ground.owns(Vector2i(cell.x, cell.y)):
+		if parent == MapLayout.WORLD and display != "miniature" and (land_owned or layout.ground.owns(Vector2i(cell.x, cell.y))):
 			continue
 		var widths := Vector4.ZERO
 		var styles := Vector4.ZERO
