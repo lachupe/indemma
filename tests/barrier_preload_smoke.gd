@@ -108,10 +108,16 @@ func run() -> void:
 	for entry: Array in CaveKit.preload_entries():
 		var key: String = str(entry[0])
 		check(ModelMeshes.has(key), "cave %s: made ahead" % key)
-	var before_claim: int = GpuReadback.count()["meshes"]
+	var copies_before: int = GpuReadback.count()["copies"]
+	var wall_path: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
 	var wall: Mesh = CaveKit.mesh("wall")
 	check(wall != null, "cave wall mesh returned from preload")
-	check_eq(GpuReadback.count()["meshes"], before_claim, "claiming preloaded cave wall triggers no readback")
+	check(is_same(wall, ModelMeshes.found(CaveKit.FILE_KEY + wall_path)), "claiming preloaded cave wall reuses preloaded mesh")
+	var open_path: String = WallKits.path_of("elven", "gate_open")
+	var open_gate: Mesh = CaveKit.mesh("gate_open", WallKits.base("elven"), "elven")
+	check(open_gate != null, "cave gate_open mesh returned from preload")
+	check(is_same(open_gate, ModelMeshes.found(CaveKit.FILE_KEY + open_path)), "claiming preloaded cave gate_open reuses preloaded mesh")
+	check_eq(GpuReadback.count()["copies"], copies_before, "claiming preloaded cave wall and gate_open triggers no copies")
 	ahead.poll()
 	check_eq(int(ahead.counters()["made"]), int(counts["made"]), "the preload runs once")
 	if not failed:

@@ -56,10 +56,9 @@ static func loaded(key: String, path: String) -> Mesh:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	var owner: String = key.get_slice("/", 0)
-	var first: String = owner_of(ModelMeshes.found(FILE_KEY + path)) if ModelMeshes.has(FILE_KEY + path) else owner
-	if first.is_empty():
-		first = owner
-	var open: bool = key.ends_with("/gate_open") and ModelMeshes.has(FILE_KEY + path)
+	var claimed: String = owner_of(ModelMeshes.found(FILE_KEY + path)) if ModelMeshes.has(FILE_KEY + path) else ""
+	var first: String = owner if claimed.is_empty() else claimed
+	var open: bool = key.ends_with("/gate_open") and not claimed.is_empty()
 	var made: String = (OPEN_KEY if open else FILE_KEY) + ("" if first == owner else owner + "|") + path
 	var found: Mesh = ModelMeshes.of(made, _file_mesh.bind(path, open or first != owner))
 	if found == null or ModelMeshes.is_stand_in(found):
@@ -87,33 +86,54 @@ static func from_scene(scene: PackedScene, named: String = "*") -> Mesh:
 static func _first_mesh(path: String, named: String) -> Mesh:
 	return from_scene(KitLoad.scene(path), named)
 
+static func _add_preload(entries: Array[Array], seen: Dictionary[String, bool], key: String, path: String, named: String = "*") -> void:
+	if not path.is_empty() and not seen.has(key) and ResourceLoader.exists(path):
+		seen[key] = true
+		entries.append([key, path, named])
+
 static func preload_entries() -> Array[Array]:
 	var entries: Array[Array] = []
 	var seen: Dictionary[String, bool] = {}
 	for family: String in WallKits.packs():
 		for piece: String in PIECES:
 			var path: String = path_of(piece, family)
-			var key: String = FILE_KEY + path
-			if not path.is_empty() and not seen.has(key) and ResourceLoader.exists(path):
-				seen[key] = true
-				entries.append([key, path, "*"])
+			_add_preload(entries, seen, FILE_KEY + path, path)
 	for kit: String in WallKits.kits():
-		var files: Dictionary = TypedRead.dict_of(WallKits.row(kit).get("files", {}))
-		for piece: String in files:
+		var held: Dictionary = WallKits.row(kit)
+		for piece: String in TypedRead.dict_of(held.get("files", {})):
 			var path: String = WallKits.path_of(kit, piece)
-			var key: String = FILE_KEY + path
-			if not path.is_empty() and not seen.has(key) and ResourceLoader.exists(path):
-				seen[key] = true
-				entries.append([key, path, "*"])
+			_add_preload(entries, seen, FILE_KEY + path, path)
+		for list: Variant in TypedRead.dict_of(held.get("variants", {})).values():
+			if list is Array:
+				for file: Variant in list as Array:
+					var path: String = WallKits.kit_path(str(file))
+					_add_preload(entries, seen, FILE_KEY + path, path)
+		for path: String in WallKits.parts_from(held.get("pillar_parts")):
+			_add_preload(entries, seen, FILE_KEY + path, path)
+		for parts: Variant in TypedRead.dict_of(held.get("pillar_parts_of", {})).values():
+			for path: String in WallKits.parts_from(parts):
+				_add_preload(entries, seen, FILE_KEY + path, path)
+		for piece: String in TypedRead.dict_of(held.get("course", {})):
+			var path: String = WallKits.course_of(kit, piece)
+			_add_preload(entries, seen, FILE_KEY + path, path)
+		var own_leaf: WallKits.Leaf = WallKits.leaf_from(held.get("own_leaf"))
+		if own_leaf != null:
+			_add_preload(entries, seen, FILE_KEY + own_leaf.path, own_leaf.path)
+		for leaf_row: Variant in held.get("named_leaves", []):
+			var named_leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
+			if named_leaf != null:
+				_add_preload(entries, seen, FILE_KEY + named_leaf.path, named_leaf.path)
+	for parts: Variant in WallKits.LOOK_PILLARS.values():
+		for path: String in WallKits.parts_from(parts):
+			_add_preload(entries, seen, FILE_KEY + path, path)
+	for leaf_row: Variant in TypedRead.dict_of(WallKits.table().get("leaves", {})).values():
+		var leaf: WallKits.Leaf = WallKits.leaf_from(leaf_row)
+		if leaf != null:
+			_add_preload(entries, seen, FILE_KEY + leaf.path, leaf.path)
 	for piece: String in WAY_PIECES:
 		var path: String = WAY_ROOT % str(WAY_PIECES[piece])
-		var key: String = FILE_KEY + path
-		if not seen.has(key) and ResourceLoader.exists(path):
-			seen[key] = true
-			entries.append([key, path, "*"])
-	if ResourceLoader.exists(LEAF_FILE) and not seen.has(LEAF_KEY):
-		seen[LEAF_KEY] = true
-		entries.append([LEAF_KEY, LEAF_FILE, "door"])
+		_add_preload(entries, seen, FILE_KEY + path, path)
+	_add_preload(entries, seen, LEAF_KEY, LEAF_FILE, "door")
 	return entries
 
 static func adopt(meshes: Dictionary) -> int:
