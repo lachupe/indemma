@@ -901,12 +901,9 @@ def unproven_holds(result, framed, edges):
     stated = {k for r in rs for k in (r.get("open_by") or {})}
     stated |= {k for r in rs for recs in (r.get("sides") or {}, r.get("composed") or {}) for k, rec in recs.items() if rec.get("open_by")}
     out = {k: v for r in rs for k, v in (r.get("unproven") or {}).items()}
-    book = result.get("receipts") or {}
     for r in rs:
         for k, why in (r.get("held") or {}).items():
             proof = hold_proofs.header_proof(why, by.get(k))
-            if hold_proofs.HOLD_PROOFS.get(why) == hold_proofs.HAND:
-                proof = side_hand.refused(book, k)
             if proof is False and not (hold_proofs.HOLD_PROOFS.get(why) == hold_proofs.OPEN_BY and k in stated):
                 out.setdefault(k, why)
     return out
