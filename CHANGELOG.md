@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Entering an instance now draws its walls with its floor, instead of a bare floor for many seconds after starting the game.
+
+## 2026-12-19 — Entering an instance now draws its walls with its floor, instead of a bare floor for many seconds after starting the game.
+
 ## 2026-12-19 — Landings refuse a ticket branch that does not name its ticket in a Fixes: or Root: trailer, and scratch test runs no longer post to the live status board.
 
 ## 2026-12-19 — Ceilings across open indoor doorways now match scale, size, alignment, and floor height before running on as one, closing seams in halls like the Hall of Lore.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — Rock flecks on open hills no longer stand as a cave crystal cluster (Rocky Hills, Rocky Plains).
 
 ## 2026-12-16 — Questions the user already decided elsewhere can be closed on the board, by the user ("Already decided") or by the session that heard the answer.
-
-## 2026-12-16 — The status board's parallel worker limit can be set up to 10.
-
-## 2026-12-16 — Packages with a map edit no longer stop in their sync step before their bake.
