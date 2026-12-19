@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "a crowd on a small floor stands closer, then shrinks to no less than 0.75, back to full size when it leaves"}
+topic_plan: "self"
+fast_check: "crowd_smoke"
+deep_check: "bridge_deck_crowd_smoke"
 ---
 
 # FEAT.673 — Crowds on a small playable area: scale or tighten the figures instead of overflow rows off the floor (narrow bridges first)
