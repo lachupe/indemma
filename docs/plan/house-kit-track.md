@@ -112,3 +112,10 @@ The December 18 sequence above resumes only after the bugs and release of the ho
 The automatic single-house fixture also needs an opening audit before release. At 5e6605efd0 the Bree export includes
 28 automatic singles. Of these, 16 have their only cardinal exit to an open room on a different side from the fixed
 south door, six have a south exit and six need separate investigation. Check offsets even when the direction matches.
+
+### Prototype boundary, 2026-12-20
+
+The user in the House Kit chat asked to fix Bree in this order, “First the sinking houses, then the walls and doors.
+Keep it all on the prototype branch until I have checked it again.” The user also said “I am actually almost happy
+with how fornost looks from the outside, i.e with the entrance. May be do not change that”. Preserve the current
+Fornost outside view and entrance. Check that shared code leaves that path unchanged. No city rollout or landing.
