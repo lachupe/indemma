@@ -11,10 +11,8 @@ topic_plan: "self"
 fast_check: "Focused side_pieces hand-line rock fit test"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "gate"
-branch: "fix/1228-havens-rocky-crag-hand-line-1219@884d48dfef157a0c4fda1d7503194e63cc1c9deb"
-stage_note: "NEEDS BAKE (5, 7, 7c, 7s); quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T11:56:02Z"}
+stage: "package"
+branch: "fix/1228-havens-rocky-crag-hand-line-1219@884d48dfef"
 ---
 
 # FIX.1228 — Hand side line 1619 E (mapedit1119-havens-rocky-crag): no rock kind of its family fits its band, held hand_unlaid
