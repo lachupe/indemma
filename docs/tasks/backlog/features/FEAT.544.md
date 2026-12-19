@@ -54,22 +54,21 @@ answer to the user; Fable may review before the build.
 
 ## Handoff / resume
 
-Updated: 2026-12-17 CET
-Commit: branch feat/player-sounds-1217
-Implemented: all five parts. Override by name in `SoundCatalogue.resolve` (fact `sound.file`), `PlayerSounds` reads
+Updated: 2026-12-19 CET (agy-ea3b)
+Commit: 96a79da5df (feat/544-player-sounds-followups-1219 landed in nobake1219f; initial branch feat/player-sounds-1217)
+Implemented: all five parts plus runtime follow-ups. Override by name in `SoundCatalogue.resolve` (fact `sound.file`), `PlayerSounds` reads
 `user://sounds`; one shared catalogue on `SoundEngine.catalogue()`; ogg/mp3/wav read off the main thread in
 `SoundEngine.read_audio` (the MP3-only read in `LoopVoices` removed), an unreadable file warned once and the game's
 plays; `#audio {reload}`, `#audio {list}` marks "your file"; Settings › Sound & Alerts: "Music played" (the game's,
 mine first, none), "New sounds" bus (effects, notify) and "Open my sounds folder". The bus is a Settings row only, no
-sidecar file.
-Validation: tests/player_sounds_smoke.gd on a made folder; audio, music, point, bed, settings and mix smokes pass.
+sidecar file. Follow-up `96a79da5df` fixed `ShotVoices` first-read async arrival (with fallback and reload cancel), kept
+shared `music.default` continuous across zone changes, added `SoundEngine.drain_reads()` on `NOTIFICATION_PREDELETE`,
+and re-routed already-playing `CommandVoices`/`ShotVoices` voices on `OWN_BUS` change.
+Validation: tests/player_sounds_smoke.gd (including first-read shots, shared default music, live OWN_BUS rebus, synthetic MP3 decode, pending-read shutdown); audio, music, point, bed, settings and mix smokes pass.
 Next action: the user's try with a file of their own (pt.forge.ogg at the forge).
 Review fixes: a player file that fails to read is marked in `PlayerSounds.broken` and no lookup offers it again
 until `#audio {reload}` (resolve, path_of, paths_of and the music's zone and default tracks alike); a failed read
 re-picks at once (`SoundEngine.fell_back`), so the game's sound or track plays on the first try for commands, beds,
 points and music; a read begun before a reload marks only the folder it was asked from; a looped player WAV gets its
 loop end.
-Blockers / unverified: a one-shot fired through `ShotVoices` is still silent the first time any file is read, the
-game's too (it plays from the cache, not on arrival); two zones that both fall to music.default restart it at the
-zone change; mp3 player files are untested (no mp3 in the checkout); no test that an OWN_BUS change moves an
-already playing new id; pending worker reads are not waited for when the engine is freed.
+Blockers / unverified: awaits the user's live try with a custom sound file.
