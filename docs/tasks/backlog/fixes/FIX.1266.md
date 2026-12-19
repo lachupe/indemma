@@ -1,7 +1,7 @@
 ---
 id: "FIX.1266"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Focused GDScript/C++ group manager smoke test"
 deep_check: "quick_gate.sh"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "a2bdca40794a 2026-12-19"
+stage: "live"
 branch: "fix/1266-group-someone-stats-1219@a2bdca40794ad348579be06b050dc4aac71731ab"
-stage_note: "quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:41:35Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1266 — Group menu shows only 'someone' and no stats
