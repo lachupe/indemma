@@ -490,8 +490,8 @@ func choose_preset(name: String) -> void:
 	Engine.max_fps = int(preset["fps"])
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	var owner: RenderScale = RenderScale.owner_of(get_viewport())
-	if owner != null and preset.has("dynamic_scale") and RenderScale.dynamic_from(OS.get_cmdline_user_args()).is_empty():
-		owner.set_dynamic(bool(preset["dynamic_scale"]))
+	if owner != null and RenderScale.dynamic_from(OS.get_cmdline_user_args()).is_empty():
+		owner.set_dynamic(bool(preset.get("dynamic_scale", GraphicsSettings.DYNAMIC_SCALE_DEFAULT)))
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
 	lighting_chosen.emit()

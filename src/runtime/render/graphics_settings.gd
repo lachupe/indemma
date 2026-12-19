@@ -758,6 +758,5 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 		held = write_land_light(str(preset["land_light"]), path) and held
 	if preset.has("barrier"):
 		held = write_barrier_detail(str(preset["barrier"]), path) and held
-	if preset.has("dynamic_scale"):
-		held = write_dynamic_scale(bool(preset["dynamic_scale"]), path) and held
+	held = write_dynamic_scale(bool(preset.get("dynamic_scale", DYNAMIC_SCALE_DEFAULT)), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held
