@@ -8,6 +8,10 @@ const MARK_STAT: String = "rules-migrated-feat479"
 const MARK_GAGS: String = "rules-migrated-feat368"
 const OLD_GAGS: String = "gags.txt"
 const MARK_TELL_NOTICE: String = "rules-migrated-fix698"
+const MARK_PROMPT: String = "rules-migrated-feat670"
+const TELL_PROMPT: String = "#prompt -pick=tellers tell: tell $0"
+const REPLY_PROMPT: String = "#prompt -pick=tellers -value=$tell tell: tell $0"
+const SHIPPED_COPIES: PackedStringArray = ["system", "templates"]
 const HIGHLIGHTS: String = "highlights.txt"
 const HIGHLIGHTS_STATE: String = "highlights-state.json"
 const MARK_MARKS: String = "rules-migrated-feat456-marks"
@@ -18,6 +22,7 @@ const MARK_LEVELS: String = "rules-migrated-feat456-levels"
 const LEVELS_REPORT: String = "log-rules-migration-report.txt"
 const LEVELS_HEADING: String = "# Log levels, from log-rules.json (FEAT.456): the last matching rule wins"
 const MOST_CHOICES: int = 16
+const BACKUP: String = ".bak"
 const HIGHLIGHT_SEPARATOR: String = " => "
 const CONDITION_SEPARATOR: String = " @ "
 const TELL_NOTICE: String = "* tells you * => green bold notice"
@@ -101,6 +106,29 @@ static func stat_line_of(line: String) -> String:
 		return line
 	return replace_word(line, "#stat", "#peek stat")
 
+static func prompt_line_of(line: String) -> String:
+	var out: String = replace_word(line, "#reply", REPLY_PROMPT)
+	var at: int = word_at(out, "#tellto", 0)
+	while at >= 0:
+		var end: int = at + "#tellto".length()
+		var stop: int = end
+		while stop < out.length() and out[stop] not in [";", "}", "\n"]:
+			stop += 1
+		var named: String = out.substr(end, stop - end).strip_edges().get_slice(" ", 0)
+		var made: String = TELL_PROMPT if named.is_empty() else TELL_PROMPT.replace("-pick=tellers", "-pick=tellers -value=" + named)
+		out = out.substr(0, at) + made + out.substr(stop)
+		at = word_at(out, "#tellto", at + made.length())
+	return out
+
+static func word_at(text: String, word: String, from: int) -> int:
+	var at: int = text.find(word, from)
+	while at >= 0:
+		var end: int = at + word.length()
+		if (end >= text.length() or text[end] in [" ", ";", "}", "\t", "\n"]) and (at == 0 or text[at - 1] in [" ", ";", "{", "=", "\t"]):
+			return at
+		at = text.find(word, end)
+	return -1
+
 static func replace_word(text: String, word: String, by: String) -> String:
 	var out: String = text
 	var at: int = out.find(word)
@@ -123,6 +151,7 @@ static func run(root: String) -> PackedStringArray:
 		said.append_array(migrate_gags(root))
 		said.append_array(ConfigMove.run(root))
 	said.append_array(migrate_tell_notice(root))
+	said.append_array(migrate_prompt_keys(root))
 	said.append_array(migrate_highlights(root))
 	said.append_array(migrate_log_rules(root))
 	return said
@@ -153,6 +182,30 @@ static func flat_passes(root: String) -> PackedStringArray:
 			put(path, made)
 			said.append("%s: %s (the file before: %s.bak)" % [name, pass_info[2], name])
 		put(mark, "Rules rewritten once: %s.\n" % pass_info[2])
+	return said
+
+static func migrate_prompt_keys(root: String) -> PackedStringArray:
+	var said: PackedStringArray = []
+	var mark: String = root.path_join(MARK_PROMPT)
+	var config: String = ConfigTree.folder(root)
+	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root):
+		return said
+	for name: String in ConfigTree.files_under(config):
+		if name.get_slice("/", 0) in SHIPPED_COPIES or name in ClientDocs.NAMES:
+			continue
+		var path: String = config.path_join(name)
+		var text: String = FileAccess.get_file_as_string(path)
+		var lines: PackedStringArray = text.split("\n")
+		for n: int in range(lines.size()):
+			lines[n] = prompt_line_of(lines[n])
+		var made: String = "\n".join(lines)
+		if made == text:
+			continue
+		if not FileAccess.file_exists(path + BACKUP):
+			put(path + BACKUP, text)
+		put(path, made)
+		said.append("%s: #tellto and #reply rewritten to #prompt -pick=tellers (the file before: %s%s)" % [name, name.get_file(), BACKUP])
+	put(mark, "Rules rewritten once: #tellto and #reply became #prompt -pick=tellers.\n")
 	return said
 
 static func migrate_tell_notice(root: String) -> PackedStringArray:

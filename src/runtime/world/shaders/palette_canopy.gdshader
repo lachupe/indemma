@@ -80,7 +80,7 @@ void fragment() {
 			discard;
 		}
 	}
-	if (world.y > cut_y || sight_cleared(world, FRAGCOORD.xy) || foliage_amount(world) * (1.0 - in_the_way) > bayer4(FRAGCOORD.xy)) {
+	if (sight_cleared(world, FRAGCOORD.xy) || foliage_amount(world) * (1.0 - in_the_way) > bayer4(FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;

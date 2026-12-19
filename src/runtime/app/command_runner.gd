@@ -128,10 +128,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
-	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+T=#cycle view): a tap toggles the last two; with the"
+	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
 	add("mode", "#mode world|log|transcript: the view, the world, the opened-up log or Transcript mode, the transcript over"
-		+ " the room view (Ctrl+T steps through them: #cycle view)",
+		+ " the room view (Ctrl+L steps through them: #cycle view)",
 		func(args: String, _c: Dictionary) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
@@ -158,11 +158,9 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
-	add("tellto", "#tellto [NAME]: the tell field, a box for whom (NAME, or a pick of who told you something) and one for the words", func(args: String, _c: Dictionary) -> void:
-		prompt.ask_whom("tell", "tell $0", args.strip_edges(), tellers), "Text", "Tell")
-	add("reply", "#reply: the tell field, with whom told you something last", func(_a: String, _c: Dictionary) -> void:
-		prompt.ask_whom("tell", "tell $0", tellers[0] if not tellers.is_empty() else "", tellers), "Text", "Reply")
-	add("prompt", "#prompt LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was typed as $0, $1 ...", ask, "Text", "Prompt")
+	add("prompt", "#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND: a field labelled LABEL; Enter runs COMMAND with what was"
+		+ " typed as $0, $1 ... -value: what the field holds as it opens ($target, $tell); -pick: a box first, its options"
+		+ " the variable's list (tellers: who told you something, newest first), its word leading $0", ask, "Text", "Prompt")
 	add("send", "#send TEXT: to MUME as it is, no alias or variable", func(args: String, _c: Dictionary) -> void: session_controller.sink.send(args), "Text", "Send")
 	add("card", "#card [WORD]: the card of the clicked thing, or of the figure WORD names", card, "Things", "Card")
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
@@ -583,7 +581,8 @@ static func args_of(text: String) -> Dictionary:
 
 ## The game's variables: $follower, whom the order bar addresses ("followers" for all of them); $me, the player's own
 ## name. `$target` and `$door` are the player's own (#target, a click on a door, #var). The read-only data
-## (FEAT.369, CommandEngine.read_only()): `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
+## (FEAT.369, CommandEngine.read_only()): `$tell` and `$tellers`, who told the player something last and all of them,
+## newest first (FEAT.670); `$gmcp.<Package>.<field>` (GmcpValues) and `$map.door.<dir>`, the word
 ## of the door of the body's room that way (SessionController.door_word()), null where unknown; bare `$map.door`, the
 ## word alone of the room's first secret door, else `exit` (FEAT.400, SessionController.secret_door_word()).
 func game_var(name: String) -> Variant:
@@ -597,6 +596,10 @@ func game_var(name: String) -> Variant:
 	return null
 
 func read_only_value(name: String) -> Variant:
+	if name == CommandEngine.TELLER:
+		return tellers[0] if not tellers.is_empty() else ""
+	if name == CommandEngine.TELLERS:
+		return ", ".join(tellers)
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -620,15 +623,45 @@ func on_var_set(name: String, _value: String, _context: Dictionary) -> void:
 		_target_pick = current_pick()
 		_target_synced = false
 
-## #prompt LABEL: COMMAND.
 func ask(args: String, context: Dictionary) -> void:
 	var colon: int = args.find(":")
 	if colon <= 0:
-		engine.said.emit("#prompt wants LABEL: COMMAND", true)
+		engine.said.emit("#prompt wants [-value=WORD] [-pick=VAR] LABEL: COMMAND", true)
 		return
-	# The label's variables are filled as it opens ("tell $tell:" reads "tell Kili:"); the Command's when it runs.
-	prompt.ask(engine.substitute(args.substr(0, colon + 1).strip_edges(), context, false),
-		CommandEngine.unbrace(args.substr(colon + 1).strip_edges()))
+	var head: PackedStringArray = args.substr(0, colon + 1).strip_edges().split(" ", false)
+	var initial: String = ""
+	var pick_var: String = ""
+	var picking: bool = false
+	while head.size() > 1 and head[0].begins_with("-"):
+		var option: String = head[0]
+		head.remove_at(0)
+		if option.begins_with("-value="):
+			initial = opened_value(option.trim_prefix("-value="), context)
+		elif option.begins_with("-pick="):
+			pick_var = option.trim_prefix("-pick=").trim_prefix("$").trim_prefix("{").trim_suffix("}")
+			picking = true
+		else:
+			engine.said.emit("#prompt: %s is no option (-value=WORD, -pick=VAR)" % option, true)
+			return
+	var options: PackedStringArray = list_of(engine.value_of(pick_var, context)) if picking else PackedStringArray()
+	prompt.ask(engine.substitute(" ".join(head), context, false), CommandEngine.unbrace(args.substr(colon + 1).strip_edges()),
+		initial, Callable(), options, picking)
+
+func opened_value(written: String, context: Dictionary) -> String:
+	var known: Dictionary = context.duplicate()
+	for name: String in CommandEngine.variables_in(written):
+		if engine.value_of(name, known) == null:
+			known[name] = ""
+	return engine.substitute(written, known, false)
+
+static func list_of(value: Variant) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if value == null:
+		return out
+	for part: String in str(value).split(","):
+		if not part.strip_edges().is_empty():
+			out.append(part.strip_edges())
+	return out
 
 func told_by(named: String) -> void:
 	var index: int = tellers.find(named)

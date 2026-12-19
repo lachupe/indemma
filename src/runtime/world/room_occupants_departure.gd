@@ -18,14 +18,12 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 		occ.seat_player(null)
 	var partner: int = occ.partner_of(id)
 	if occ._held.has(id):
-		# The second of a rider-and-mount pair to go: the mount walks out with its rider on it.
-		leave_together(occ, id, view, direction, occ._held[id])
+		leave_together(occ, id, view, direction, occ._held[id], mob)
 		return
 	if partner >= 0 and not occ._dead.has(id) and not occ._dead.has(partner):
-		# The first of the pair to go waits a moment for the other, and they leave as one.
 		occ.views.erase(id)
 		occ.forget(id)
-		occ._held[partner] = {"view": view, "mob": mob, "direction": direction, "at": Time.get_ticks_msec()}
+		occ._held[partner] = {"id": id, "view": view, "mob": mob, "direction": direction, "at": Time.get_ticks_msec()}
 		if occ.is_inside_tree():
 			occ.get_tree().create_timer(RoomOccupants.PAIR_WAIT_SECONDS).timeout.connect(leave_alone.bind(occ, partner))
 		return
@@ -39,10 +37,9 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 		lie_fallen(occ, view)
 		occ.relayout(true)
 		return
-	# Nobody else moves: those staying keep their places, which still run in MUME's new order. Whoever fought
-	# the one leaving goes back to its own place.
 	occ.relayout(true)
-	go_out(occ, view, direction, exit_point, [RoomOccupants.who(mob)])
+	var player_leaving: bool = str(mob.get("type", "")) == "player"
+	go_out(occ, view, direction, exit_point, [RoomOccupants.who(mob)], null, [id], player_leaving)
 
 ## A corpse out of Room.Chars lies where it fell (FIX.187) until MUME lists the room's objects again
 ## (RoomOccupants.contents_listed()): the corpse drawn for that listing takes its place where it lay, and one the
@@ -90,23 +87,94 @@ static func corpse_gone(room: Variant, view: Variant) -> void:
 		fade_away(view as EntityView, RoomOccupants.UNSEEN_FADE_SECONDS)
 	occ.relayout(true)
 
-## Takes a figure away by fading it out where it is, over `seconds`, and retiring it then -- unless `walker` (its
-## entry in _unrouted) has been sent somewhere meanwhile, which takes it from here (walk_off()).
-static func fade_away(view: EntityView, seconds: float, rider: EntityView = null, walker: Dictionary = {}) -> void:
+static func track_departing(occ: RoomOccupants, ids: Array[int], view: EntityView, names: Array[String], player: bool,
+		rider: EntityView = null) -> Dictionary:
+	var clean_ids: Array[int] = []
+	for item_id: int in ids:
+		if item_id >= 0 and item_id not in clean_ids:
+			clean_ids.append(item_id)
+	var matched: Array[String] = []
+	for named: String in names:
+		var clean: String = RoomOccupants.match_name(named)
+		if not clean.is_empty() and clean not in matched:
+			matched.append(clean)
+	for entry: Dictionary in occ.departing:
+		if entry.get("view") == view:
+			var merged: Array[int] = entry.get("ids", []) as Array[int]
+			for item_id: int in clean_ids:
+				if item_id not in merged:
+					merged.append(item_id)
+			entry["ids"] = merged
+			if not matched.is_empty():
+				entry["names"] = matched
+			entry["player"] = bool(entry.get("player", false)) or player
+			if rider != null:
+				entry["rider"] = rider
+			return entry
+	var entry: Dictionary = {"ids": clean_ids, "names": matched, "player": player, "view": view, "rider": rider, "cancelled": false}
+	occ.departing.append(entry)
+	return entry
+
+static func find_departing(occ: RoomOccupants, view: EntityView) -> Dictionary:
+	for entry: Dictionary in occ.departing:
+		if entry.get("view") == view:
+			return entry
+	return {}
+
+static func drop_departing(occ: RoomOccupants, view: EntityView) -> void:
+	for index: int in range(occ.departing.size() - 1, -1, -1):
+		if occ.departing[index].get("view") == view:
+			occ.departing[index]["cancelled"] = true
+			occ.departing.remove_at(index)
+
+static func clear_departing(occ: RoomOccupants) -> void:
+	for entry: Dictionary in occ.departing:
+		entry["cancelled"] = true
+		for raw: Variant in [entry.get("view"), entry.get("rider")]:
+			if is_instance_valid(raw) and raw is EntityView and not (raw as EntityView).is_queued_for_deletion():
+				var figure: EntityView = raw
+				figure.stop_moving(false)
+				figure.retire()
+	occ.departing.clear()
+
+static func cancel_departing(occ: RoomOccupants, id: int, mob: Dictionary) -> void:
+	var incoming: String = RoomOccupants.match_name(RoomOccupants.who(mob))
+	var is_player: bool = str(mob.get("type", "")) == "player"
+	for index: int in range(occ.departing.size() - 1, -1, -1):
+		var entry: Dictionary = occ.departing[index]
+		var same_id: bool = id >= 0 and id in (entry.get("ids", []) as Array)
+		var same_player: bool = is_player and bool(entry.get("player", false)) and not incoming.is_empty() \
+			and incoming in (entry.get("names", []) as Array)
+		if not same_id and not same_player:
+			continue
+		entry["cancelled"] = true
+		occ.departing.remove_at(index)
+		var view: Variant = entry.get("view")
+		if is_instance_valid(view) and view is EntityView:
+			occ.cancel_unrouted_out(view as EntityView)
+		for raw: Variant in [view, entry.get("rider")]:
+			if is_instance_valid(raw) and raw is EntityView and not (raw as EntityView).is_queued_for_deletion():
+				var figure: EntityView = raw
+				figure.stop_moving(false)
+				figure.retire()
+
+static func fade_away(view: EntityView, seconds: float, rider: EntityView = null, walker: Dictionary = {},
+		departing: Dictionary = {}, occ: RoomOccupants = null) -> void:
 	if view.moving():
 		view.stop_moving()
 	for figure: EntityView in [view, rider]:
 		if figure != null and is_instance_valid(figure):
 			figure.fader.fade_to(1.0, seconds)
-	# Weak references, as for the late hint below: the timer is the tree's and outlives the figures (the explorer taken
-	# down, a room's people freed meanwhile), and a lambda's captured object that is freed is itself logged as an error
-	# when it is called ("Lambda capture at index 1 was freed", once a figure, in the tests that free their explorer).
 	var held: Array[WeakRef] = [weakref(view)]
 	if rider != null and is_instance_valid(rider):
 		held.append(weakref(rider))
+	var occ_ref: WeakRef = weakref(occ) if occ != null else null
 	var gone: Callable = func() -> void:
-		if bool(walker.get("routed", false)):
+		if bool(walker.get("routed", false)) or bool(departing.get("cancelled", false)):
 			return
+		var still_occ: RoomOccupants = occ_ref.get_ref() as RoomOccupants if occ_ref != null else null
+		if still_occ != null and not departing.is_empty():
+			still_occ.departing.erase(departing)
 		for kept: WeakRef in held:
 			var figure: EntityView = kept.get_ref() as EntityView
 			if figure != null:
@@ -135,7 +203,7 @@ static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
 		var figure: EntityView = view
 		occ._unrouted.remove_at(index)
 		walker["routed"] = true
-		# It lies down below (lie_fallen()), which shows its pose.
+		drop_departing(occ, figure)
 		figure.stop_moving(false)
 		figure.fader.fade_to(0.0, 0.0)
 		# The words that had it leaving name it as match_name() has it, which is the name MUME's
@@ -147,9 +215,8 @@ static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
 		return figure
 	return null
 
-## The rest of a rider-and-mount pair has gone after `id`, the second of the two: the mount walks out
-## with its rider still on it, by the side either of them was said to leave by.
-static func leave_together(occ: RoomOccupants, id: int, view: EntityView, direction: String, held: Dictionary) -> void:
+static func leave_together(occ: RoomOccupants, id: int, view: EntityView, direction: String, held: Dictionary,
+		mob: Dictionary = {}) -> void:
 	occ._held.erase(id)
 	occ.views.erase(id)
 	occ.forget(id)
@@ -157,23 +224,22 @@ static func leave_together(occ: RoomOccupants, id: int, view: EntityView, direct
 	if direction.is_empty():
 		direction = str(held["direction"])
 	if direction.is_empty():
-		# The line may have named the first of the two, and come while it waited.
 		direction = RoomOccupantsHints.take_hint(occ, "out", held["mob"])
-	var names: Array[String] = [RoomOccupants.who(held["mob"]), RoomOccupants.who(occ.mob_of(id))]
+	var second_mob: Dictionary = mob if not mob.is_empty() else occ.mob_of(id)
+	var names: Array[String] = [RoomOccupants.who(held["mob"]), RoomOccupants.who(second_mob)]
+	var ids: Array[int] = [int(held.get("id", -1)), id]
+	var player: bool = str(held["mob"].get("type", "")) == "player" or str(second_mob.get("type", "")) == "player"
 	var mount: EntityView = view if view.saddle.mount == null else view.saddle.mount
 	var rider: EntityView = other if mount == view else view
 	if not is_instance_valid(mount) or not is_instance_valid(rider):
 		occ.relayout(true)
 		if is_instance_valid(view):
-			go_out(occ, view, direction, bearing_exit(occ, view), names)
+			go_out(occ, view, direction, bearing_exit(occ, view), names, null, ids, player)
 		return
 	occ.relayout(true)
-	go_out(occ, mount, direction, bearing_exit(occ, mount), names, rider)
+	go_out(occ, mount, direction, bearing_exit(occ, mount), names, rider, ids, player)
 
-## Half of a pair went and the other half stayed (PAIR_WAIT_SECONDS): the one that went leaves by
-## itself after all, off the mount or leaving its rider standing, and the one staying takes a place.
 static func leave_alone(room: Variant, staying: int) -> void:
-	# As corpse_gone(): the timer may outlive the room's figures.
 	if not is_instance_valid(room):
 		return
 	var occ: RoomOccupants = room
@@ -192,7 +258,9 @@ static func leave_alone(room: Variant, staying: int) -> void:
 	var direction: String = str(held["direction"])
 	if direction.is_empty():
 		direction = RoomOccupantsHints.take_hint(occ, "out", held["mob"])
-	go_out(occ, view, direction, bearing_exit(occ, view), [RoomOccupants.who(held["mob"])])
+	var ids: Array[int] = [int(held.get("id", -1))]
+	var player: bool = str(held["mob"].get("type", "")) == "player"
+	go_out(occ, view, direction, bearing_exit(occ, view), [RoomOccupants.who(held["mob"])], null, ids, player)
 
 ## Where a figure no longer in the rows walks out when nobody said which way: just inside the wall
 ## on the bearing it stands on from the anchor.
@@ -207,7 +275,10 @@ static func bearing_exit(occ: RoomOccupants, view: EntityView) -> Vector3:
 ## figure, and for a mount carrying `rider` out, the rider too. Someone who has just tried to flee
 ## runs (FLEE_SECONDS).
 static func go_out(occ: RoomOccupants, view: EntityView, direction: String, fallback: Vector3, names: Array[String],
-		rider: EntityView = null) -> void:
+		rider: EntityView = null, ids: Array[int] = [], player: bool = false) -> void:
+	if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
+		rider = view
+		view = view.saddle.mount
 	var fled: bool = false
 	for named: String in names:
 		fled = fled or RoomOccupantsHints.fleeing(occ, named)
@@ -215,6 +286,7 @@ static func go_out(occ: RoomOccupants, view: EntityView, direction: String, fall
 		for runner: EntityView in [view, RoomOccupants.mover(view), rider]:
 			if runner != null and is_instance_valid(runner):
 				runner.set_hurry(true)
+	track_departing(occ, ids, view, names, player, rider)
 	if occ.doors.has(direction):
 		walk_off(occ, view, occ.way_point(direction), rider)
 		return
@@ -224,20 +296,12 @@ static func go_out(occ: RoomOccupants, view: EntityView, direction: String, fall
 	if not occ.is_inside_tree():
 		set_off(occ, walker)
 		return
-	# Through a lambda that checks the occupants still stand: a bound static callable outlives them, and a timer
-	# firing after the room was left called set_off() on a freed RoomOccupants (riding_smoke's "Error calling from
-	# signal"); before the split it was a method of theirs and went with them.
-	# A weak reference, since a lambda's captured object that is freed is itself logged as an error.
 	var held: WeakRef = weakref(occ)
 	occ.get_tree().create_timer(RoomOccupants.LATE_HINT_SECONDS).timeout.connect(func() -> void:
 		var still: RoomOccupants = held.get_ref() as RoomOccupants
 		if still != null:
 			set_off(still, walker))
 
-## A departure's wait for the line is over (go_out()) and nothing has sent it yet: nobody knows which way it went,
-## so it fades out where it stands (UNSEEN_FADE_SECONDS) rather than walking to a side made up for it (the user,
-## 2026-10-03: "no direction known: a short fade"), and a line coming while it fades still sends it out by its door
-## (reroute()). `fallback` is no longer walked to.
 static func set_off(occ: RoomOccupants, walker: Dictionary) -> void:
 	if bool(walker["routed"]) or not is_instance_valid(walker["view"]):
 		return
@@ -247,32 +311,39 @@ static func set_off(occ: RoomOccupants, walker: Dictionary) -> void:
 	if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
 		carried = view
 		view = view.saddle.mount
-	fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS, carried, walker)
+	var departing: Dictionary = find_departing(occ, view)
+	fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS, carried, walker, departing, occ)
 
-## Walks a figure out through `exit_point` and takes it away once through, fading out over the last
-## FADE_SECONDS of the way. A rider is carried out by its mount; `rider` is one that is leaving on `view`
-## and goes with it. A figure on the sprint (fleeing, go_out()) runs it in less time. One lying on the
-## floor does not get up to walk out: it fades where it lies.
 static func walk_off(occ: RoomOccupants, view: EntityView, exit_point: Vector3, rider: EntityView = null) -> void:
 	if view.saddle.mount != null and is_instance_valid(view.saddle.mount):
 		rider = view
 		view = view.saddle.mount
+	var departing: Dictionary = find_departing(occ, view)
 	if view.is_down():
-		fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS, rider)
+		fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS, rider, {}, departing, occ)
 		return
 	RoomOccupants.face(view, exit_point - view.position)
 	var seconds: float = occ.entrance_seconds(view.position, exit_point) * (RoomOccupants.RUN_SHARE if view.hurry else 1.0)
 	view.move_to(exit_point, seconds)
-	# Out of sight at the door: from whatever it was at (a fade already begun where no word came, set_off()).
 	for figure: EntityView in [view, rider]:
 		if figure != null and is_instance_valid(figure):
 			figure.fader.fade_to(0.0, 0.0)
 			figure.fader.fade_to(1.0, minf(RoomOccupants.FADE_SECONDS, seconds), maxf(seconds - RoomOccupants.FADE_SECONDS, 0.0))
+	var occ_ref: WeakRef = weakref(occ)
+	var view_ref: WeakRef = weakref(view)
+	var rider_ref: WeakRef = weakref(rider) if rider != null else null
 	var gone: Callable = func() -> void:
-		if is_instance_valid(view):
-			view.retire()
-		if rider != null and is_instance_valid(rider):
-			rider.retire()
+		if bool(departing.get("cancelled", false)):
+			return
+		var still_occ: RoomOccupants = occ_ref.get_ref() as RoomOccupants
+		if still_occ != null and not departing.is_empty():
+			still_occ.departing.erase(departing)
+		var v: EntityView = view_ref.get_ref() as EntityView
+		if v != null:
+			v.retire()
+		var r: EntityView = rider_ref.get_ref() as EntityView if rider_ref != null else null
+		if r != null:
+			r.retire()
 	if view.motion != null and view.motion.is_running():
 		view.motion.finished.connect(gone)
 	else:

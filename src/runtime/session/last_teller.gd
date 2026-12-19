@@ -7,7 +7,6 @@ const DIRECT: String = "comm.tell"
 const GROUP: String = "comm.gtell"
 const COPY_WINDOW: float = 2.0
 const MAX_RECENT: int = 64
-const VAR_NAME: String = "tell"
 const CHANNELS: PackedStringArray = ["tells", "tell"]
 const ARTICLES: PackedStringArray = ["a", "an", "the", "some"]
 

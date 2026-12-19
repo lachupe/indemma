@@ -7,4 +7,4 @@
 
 # --- Your shortcuts
 # To add a key, copy the example below and remove the leading "# " before #bind.
-# #bind Ctrl+L=look
+# #bind L=look

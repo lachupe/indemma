@@ -56,10 +56,24 @@ func go(id: String) -> void:
 	await settle_scene()
 
 func read_cut_y(mesh: GeometryInstance3D) -> float:
-	var value: Variant = mesh.get_instance_shader_parameter(&"cut_y")
-	if value is float or value is int:
-		var out: float = value
-		return out
+	var override_mat := mesh.material_override as ShaderMaterial
+	if override_mat != null:
+		if override_mat.shader == Palette.CUT_SHADER:
+			var cut_val: Variant = override_mat.get_shader_parameter(&"cut_y")
+			if cut_val is float or cut_val is int:
+				return float(cut_val)
+		elif override_mat.shader == Palette.FADE_SHADER:
+			var inst_val: Variant = mesh.get_instance_shader_parameter(&"cut_y")
+			if inst_val is float or inst_val is int:
+				return float(inst_val)
+	var mesh_inst := mesh as MeshInstance3D
+	if mesh_inst != null and mesh_inst.mesh != null:
+		for i: int in range(mesh_inst.get_surface_override_material_count()):
+			var surf := mesh_inst.get_surface_override_material(i) as ShaderMaterial
+			if surf != null and surf.shader == Palette.CUT_SHADER:
+				var surf_val: Variant = surf.get_shader_parameter(&"cut_y")
+				if surf_val is float or surf_val is int:
+					return float(surf_val)
 	return WallFade.STOREY_UNCUT
 
 func meta_bool(node: Node, key: StringName) -> bool:
@@ -92,8 +106,18 @@ func run() -> void:
 	box_mesh.size = Vector3(4.0, 9.0, 4.0)
 	tall_palette.mesh = box_mesh
 	tall_palette.position = Vector3(0.0, 4.5, 0.0)
-	tall_palette.material_override = Palette.shade(null, Color.WHITE, 1.0)
+	var tall_palette_mat: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0)
+	tall_palette.material_override = tall_palette_mat
 	lower.add_child(tall_palette)
+
+	var short_palette := MeshInstance3D.new()
+	var short_box := BoxMesh.new()
+	short_box.size = Vector3(1.0, 1.0, 1.0)
+	short_palette.mesh = short_box
+	short_palette.position = Vector3(-2.0, 0.5, 0.0)
+	var short_palette_mat: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0)
+	short_palette.material_override = short_palette_mat
+	lower.add_child(short_palette)
 
 	var tall_plain := MeshInstance3D.new()
 	tall_plain.mesh = box_mesh
@@ -109,14 +133,19 @@ func run() -> void:
 		"lower room t-T0 receives storey cut %.2f below upper floor" % expected_cut)
 	check(is_equal_approx(read_cut_y(tall_palette), expected_cut),
 		"lower storey palette model is clipped at upper floor %.2f (got %.2f)" % [expected_cut, read_cut_y(tall_palette)])
+	check(tall_palette.material_override != tall_palette_mat and (tall_palette.material_override as ShaderMaterial).shader == Palette.CUT_SHADER,
+		"lower storey tall palette model uses dedicated opaque Palette.CUT_SHADER")
+	check(short_palette.material_override == short_palette_mat,
+		"lower storey short palette model below cut_y keeps its original material")
 	check(not tall_plain.visible, "lower storey non-palette mesh protruding into upper room is hidden")
 
 	var lower_kit_tile := Node3D.new()
 	var lower_kit_holder := Node3D.new()
 	lower_kit_holder.set_meta("rooms", PackedStringArray(["t-T0"]))
 	var lower_kit_mesh := MultiMeshInstance3D.new()
-	lower_kit_mesh.material_override = Palette.shade(null, Color.WHITE, 1.0)
-	lower_kit_mesh.set_meta("opaque_material", lower_kit_mesh.material_override)
+	var lower_kit_mat: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0)
+	lower_kit_mesh.material_override = lower_kit_mat
+	lower_kit_mesh.set_meta("opaque_material", lower_kit_mat)
 	lower_kit_holder.add_child(lower_kit_mesh)
 	lower_kit_tile.add_child(lower_kit_holder)
 	root.add_child(lower_kit_tile)
@@ -124,14 +153,16 @@ func run() -> void:
 	check(is_equal_approx(read_cut_y(lower_kit_mesh), expected_cut),
 		"lower storey kit wall receives cut_y %.2f" % expected_cut)
 	SideKitDraw.fade({0: lower_kit_tile}, null, Vector3.ZERO, true, {}, map.layout, {}, {})
-	check(read_cut_y(lower_kit_mesh) > 1.0e5, "lower storey kit wall cut_y clears when upper storey is gone")
+	check(read_cut_y(lower_kit_mesh) > 1.0e5 and lower_kit_mesh.material_override == lower_kit_mat,
+		"lower storey kit wall cut_y clears and restores opaque material when upper storey is gone")
 	lower_kit_tile.queue_free()
 
 	await go("t-T0")
 	var lower_back: MapRoomView = window.views.get("t-T0")
 	check(not window.wall_fade.cut_rooms.has("t-T0"), "going down to t-T0 clears its storey cut")
 	if lower_back != null and is_instance_valid(tall_palette) and lower_back.is_ancestor_of(tall_palette):
-		check(read_cut_y(tall_palette) > 1.0e5, "going down restores lower storey palette model cut_y")
+		check(read_cut_y(tall_palette) > 1.0e5 and tall_palette.material_override == tall_palette_mat,
+			"going down restores lower storey palette model material and clears cut_y")
 		check(tall_plain.visible, "going down restores lower storey non-palette mesh visibility")
 
 	await go("t-R2")

@@ -205,6 +205,7 @@ func _notification(what: int) -> void:
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	catalogue = map_data
 	overlay = visual_data
+	exit_lines.use_map(map_data, visual_data)
 	buildings.configure(map_data)
 	origin = catalogue.coordinate(first)
 	cache.drop_all()

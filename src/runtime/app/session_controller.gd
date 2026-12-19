@@ -724,7 +724,6 @@ func on_group_tell(_package: String, payload: Variant) -> void:
 func remember_teller(named: String, text: String, source: LastTeller.Source) -> void:
 	if named.is_empty():
 		return
-	commands.engine.set_var(LastTeller.VAR_NAME, named)
 	commands.told_by(named)
 	var plain: String = AnsiText.plain(text)
 	var parts: Dictionary = GroupCalls.split_line(plain)
