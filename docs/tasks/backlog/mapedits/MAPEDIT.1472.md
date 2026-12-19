@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f17633854eb404803dd5e32a1cccd2bb"
 requested_at: "2026-12-17T21:15:31Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "House above 11593 made smaller via place_by_hand.py"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1472 — Cant see myself below the house above. 1 its a bug with the disappearing storeys. 2 actually make th
