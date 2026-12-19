@@ -13,8 +13,10 @@ topic_plan: "self"
 fast_check: "Focused cave-classification rule test"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "Dec-17 Stabilization wave (2026-12-19)"
+stage: "gate"
+branch: "fix/1469-not-caves-17787-1219"
+stage_note: "quick_gate --landing PASS, fresh review PASS; queued for 22:00 bake"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T18:24:11Z"}
 ---
 
 # MAPEDIT.1469 — North and south are NOT CAVES
