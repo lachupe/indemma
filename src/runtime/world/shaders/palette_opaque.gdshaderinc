@@ -8,7 +8,7 @@ global uniform bool ground_fine;
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
-	if (sight_cleared(world, FRAGCOORD.xy)) {
+	if (world.y > cut_y || sight_cleared(world, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;

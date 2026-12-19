@@ -145,11 +145,13 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
-			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current)
+			var over_rooms: Dictionary = fade.over_rooms if fade != null else {}
+			var cut_rooms: Dictionary = fade.cut_rooms if fade != null else {}
+			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
 			if key != _fade_key:
 				_fade_key = key
-				if camera != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout):
+				if fade != null:
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
 						fade.kit_walls_changed()
 				if window.catalogue.rooms.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here))
@@ -159,9 +161,9 @@ func _process(_delta: float) -> void:
 var _fade_key: Array = []
 var tiles_version: int = 0
 
-func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String) -> Array:
+func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String, over_rooms: Dictionary = {}, cut_rooms: Dictionary = {}) -> Array:
 	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
-	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version]
+	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, tiles_version, over_rooms.hash(), cut_rooms.hash()]
 
 func follow_frame(frame: int, storeys: Array[int]) -> void:
 	if frame == _frame and storeys == _storeys:
