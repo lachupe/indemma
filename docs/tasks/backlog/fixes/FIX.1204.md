@@ -10,6 +10,10 @@ verification: {"visual": "120512 shows no field of identical grey cones", "scena
 topic_plan: "self"
 fast_check: "test_dressing_field_variety"
 deep_check: "capture of 120512 after landing"
+implementers: ["9ede0b25-0325-42b0-b190-0bb62d02a354"]
+stage: "fixing"
+branch: "claude/fix-1204-1205-greenway-e7ae5f"
+assignment: {"session": "9ede0b25-0325-42b0-b190-0bb62d02a354", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:18:43Z"}
 ---
 
 # FIX.1204 — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask
