@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Fix room_materials_smoke test setup so floor records are seeded before room views build their shell facts.
+
 ## 2026-12-19 — Curtains now hang flush against their wall instead of floating out in the room.
 
 ## 2026-12-19 — Domed and vaulted ceilings no longer have a splitting bar down their middle, and dome murals follow the dome's curve without stretching.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — Prepare wall instances in the bake and reuse repeated pieces of shelves, benches and chessboards.
 
 ## 2026-12-16 — Speed up preparing nearby walls and props and spread cold wall model loading over multiple frames.
-
-## 2026-12-16 — Give nearby walls, grass and ground cover a fair turn while loading scenery.
