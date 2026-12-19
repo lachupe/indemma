@@ -45,8 +45,8 @@ func run() -> void:
 		var row: Dictionary = rows[key]
 		for f: String in ["a", "b"]:
 			var way: WayObject = WayObject.make(row, f)
-			if str(row["drawer"]) != WayObject.DRAWER or not (row["faces"] as Dictionary).has(f):
-				check(way == null, "%s %s: a model's row or a missing face gets no WayObject" % [key, f])
+			if not WayObject.draws_face(row, f):
+				check(way == null, "%s %s: a model's outside face or a missing face gets no WayObject" % [key, f])
 				continue
 			holder.add_child(way)
 			var face: Dictionary = row["faces"][f]
@@ -146,6 +146,7 @@ func run() -> void:
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
+	check_portal_model_inside()
 	check_looks()
 	check_creation_orders(rows["3:north|4:south"])
 	sides.free()
@@ -491,12 +492,54 @@ func check_no_board(rows: Dictionary) -> void:
 	root.add_child(holder)
 	for key: String in rows:
 		var row: Dictionary = rows[key]
-		if str(row["drawer"]) != WayObject.DRAWER:
-			continue
 		for f: String in (row["faces"] as Dictionary):
+			if not WayObject.draws_face(row, f):
+				continue
 			var way: WayObject = WayObject.make(row, f)
 			holder.add_child(way)
 			for found: bool in [false, true]:
 				way.draw_state(false, found)
 				check(plain_boxes(way).is_empty(), "%s %s found=%s: no plain block in the window (%s)" % [key, f, found, plain_boxes(way)])
+	holder.free()
+
+func check_portal_model_inside() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for drawer: String in ["model:space:fortress", "model:gem:space:fortress"]:
+		var row: Dictionary = {
+			"key": "10:east|11:west",
+			"drawer": drawer,
+			"kind": "portal",
+			"states": ["open", "closed"],
+			"leaf": {"kind": "kit", "material": "timber", "size": [2.75, 3.4], "pivot": "left"},
+			"faces": {
+				"a": {"room": "10", "dir": "east", "frame": "world", "wall": "land", "secret": false, "cover": null,
+					"window": {"at": [8.0, 0.0], "width": 2.75, "height": 3.4, "depth": 1.2}},
+				"b": {"room": "11", "dir": "west", "frame": "space:fortress", "wall": "kit", "secret": false, "cover": null,
+					"window": {"at": [-8.0, 0.0], "width": 2.75, "height": 3.4, "depth": 0.6}},
+			},
+		}
+		check(WayObject.make(row, "a") == null, "%s outside face gets no WayObject" % drawer)
+		var inside: WayObject = WayObject.make(row, "b")
+		check(inside != null, "%s inside face in separate portal frame gets a WayObject" % drawer)
+		if inside != null:
+			holder.add_child(inside)
+			inside.draw_state(false, true)
+			check(inside.shown == WayObject.LEAF, "%s inside face draws its door leaf (%s)" % [drawer, inside.shown])
+			check(WayObject.seats(row) == ["b"], "%s only the inside face is seated (%s)" % [drawer, WayObject.seats(row)])
+	var same_frame: Dictionary = {
+		"key": "20:east|21:west",
+		"drawer": "model:space:hut",
+		"kind": "door",
+		"states": ["open", "closed"],
+		"leaf": {"kind": "plank", "material": "timber", "size": [1.4, 2.4], "pivot": "left"},
+		"faces": {
+			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "model:world", "secret": false, "cover": null,
+				"window": {"at": [8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+			"b": {"room": "21", "dir": "west", "frame": "world", "wall": "kit", "secret": false, "cover": null,
+				"window": {"at": [-8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+		},
+	}
+	check(WayObject.make(same_frame, "a") == null and WayObject.make(same_frame, "b") == null,
+		"same-frame model door gets no WayObject on either face")
 	holder.free()
