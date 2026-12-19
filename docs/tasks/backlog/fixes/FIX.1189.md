@@ -52,11 +52,11 @@ branch, so a partial landing of a ticket's branch stays possible by leaving the 
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: claude/fix-1189-1170-landing-tools-edd37c @ 784cb45bd66d2c23031a4d429d47e5db92cdde29
+Commit: claude/fix-1189-1170-landing-tools-edd37c @ f9ad1e03142c97518568815b7ff0c292be77f986
 Implemented: handover_check.py check 10, land.sh refusal (exit 5, before the merge), land_package.sh drop before each
 merge (plain and --resume), docs/manual/landing.md rule.
 Validation: on the test machine tools/py_tests.sh over test_landing, test_handover_check, test_land_package and 7 more
 modules passed (new: three land.sh cases incl. --sha text-only, a hand-over case for Fixes and Root, a package drop with
 the rule stubbed).
-Next action: land.
+Next action: land (gate PASSED in 992 s on the test machine; handover_check ok; fresh review PASS WITH NITS, no blocker).
 Blockers / unverified: a real package run with an untrailed branch (package wiring tested with the rule stubbed).

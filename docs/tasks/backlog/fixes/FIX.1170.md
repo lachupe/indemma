@@ -56,13 +56,13 @@ After: both direct runs leave the parent board with 0 commits.
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: claude/fix-1189-1170-landing-tools-edd37c @ 784cb45bd66d2c23031a4d429d47e5db92cdde29
+Commit: claude/fix-1189-1170-landing-tools-edd37c @ f9ad1e03142c97518568815b7ff0c292be77f986
 Implemented: one board/identity list and scratch_env in tools/status_store.py; quick_gate_support, test_landing and
 test_handover_check use it; py_tests.sh reads it. A test in test_quick_gate_gate and in test_landing runs the scratch case
 directly with a configured parent board and checks it stays untouched.
 Validation: direct runs before/after above; tools/py_tests.sh over test_quick_gate_gate, test_landing, test_py_tests,
 test_gate_results (the real alarm path, unchanged) and 6 more modules passed.
-Next action: land.
+Next action: land (gate PASSED in 992 s on the test machine; handover_check ok; fresh review PASS WITH NITS, no blocker).
 Blockers / unverified: other test modules that copy os.environ and run board-writing tools were not audited (only the
 named fixtures and test_handover_check); `task_index.py route/stage FIX.1170` refuses its topic_plan because
 verification_routes.requirements resolves docs/plan through the records link (outside docs/), so the stage is still fixing.
