@@ -86,7 +86,7 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 			ROCK:
 				height = rock_height(plan, own.x, own.z)
 			HEWN, VAULT:
-				height = course_height(plan, own.z)
+				height = dome_height(plan, own.x, own.z) if bool(plan.get("domed", false)) else course_height(plan, own.z)
 	return height * float(plan["scale"])
 
 static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
@@ -128,7 +128,8 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond,
 				built.boundary_styles if built != null else [])
 			if vaulted:
-				room_through[side] = str(theirs["kind"]) in [HEWN, VAULT] and int(theirs["axis"]) == int(outline["axis"]) \
+				room_through[side] = not bool(outline.get("domed", false)) and not bool(theirs.get("domed", false)) \
+					and str(theirs["kind"]) in [HEWN, VAULT] and int(theirs["axis"]) == int(outline["axis"]) \
 					and is_equal_approx(float(theirs["rise"]), rise) and is_equal_approx(float(theirs["edge"]), edge) \
 					and str(theirs.get("hall_id", "")) == hall_id
 			else:
@@ -192,6 +193,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"unseen": outline.get("unseen", false),
 		"dark_aprons": dark_aprons,
 		"hall": turn_rect(outline["hall"], -turn), "hall_id": hall_id,
+		"domed": bool(outline.get("domed", false)),
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
 
@@ -371,6 +373,7 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if (along_z if mine == 0 else along_x) > (along_x if mine == 0 else along_z):
 			mine = 1 - mine
 		outline["axis"] = mine
+	outline["domed"] = not unseen and not (outline["hall"] as Rect2).has_area() and kind in [HEWN, VAULT] and is_domed(catalogue, overlay, id)
 	var tops: Array[float] = []
 	for side: int in range(4):
 		var top: float = float(outline["edge"])
@@ -602,8 +605,18 @@ static func outline_of_view(view: MapRoomView) -> Dictionary:
 	outline["unseen"] = false
 	outline["hall"] = Rect2()
 	outline["hall_id"] = ""
+	outline["domed"] = false
 	outline["tops"] = [outline["edge"], outline["edge"], outline["edge"], outline["edge"]]
 	return outline
+
+static func is_domed(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	if catalogue == null or not catalogue.rooms.has(id):
+		return false
+	if overlay != null:
+		var said: Variant = overlay.resolve(catalogue, id).get("dome")
+		if said is bool:
+			return said
+	return matches(WordLists.rx("dome_rule.DOME_WORDS"), RoomWords.normalize(RoomWords.joined(catalogue, id)))
 
 static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String:
 	var beyond: Array = catalogue.layout.beside(id, side)
@@ -761,6 +774,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		plan["family"], plan["large"], minf(float(plan.get("cap", INF)), 99.0), str(plan["turn"]) if skirted else "-",
 		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
+		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
@@ -808,7 +822,19 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		ROCK, CUT:
 			build_rock(surface, plan, uv)
 		HEWN, VAULT:
-			if bool(plan.get("painted", false)):
+			if bool(plan.get("domed", false)):
+				if bool(plan.get("painted", false)):
+					var stone := SurfaceTool.new()
+					stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+					build_dome(surface, plan, uv, stone)
+					add_skirts(stone, plan, uv)
+					var painted: ArrayMesh = GpuReadback.made(surface)
+					GpuReadback.made(stone, painted)
+					if not hole.has_area():
+						_meshes[key] = painted
+					return painted
+				build_dome(surface, plan, uv)
+			elif bool(plan.get("painted", false)):
 				var stone := SurfaceTool.new()
 				stone.begin(Mesh.PRIMITIVE_TRIANGLES)
 				build_vault(surface, plan, uv, stone)
@@ -818,7 +844,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 				if not hole.has_area():
 					_meshes[key] = painted
 				return painted
-			build_vault(surface, plan, uv)
+			else:
+				build_vault(surface, plan, uv)
 		_:
 			build_timber(surface, plan)
 	add_skirts(surface, plan, uv)
@@ -835,14 +862,15 @@ static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictio
 	var picture: String = ceiling_picture(view, catalogue, bool(plan.get("unseen", false)))
 	if picture.is_empty():
 		return null
-	return art_material(load(picture), not repeats(catalogue, view.id))
+	return art_material(load(picture), not repeats(catalogue, view.id), bool(plan.get("domed", false)))
 
-static func art_material(art: Texture2D, once: bool) -> ShaderMaterial:
+static func art_material(art: Texture2D, once: bool, domed: bool = false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = ART_SHADER
 	material.set_shader_parameter("art", art)
 	material.set_shader_parameter("tile", Grid.SIZE)
 	material.set_shader_parameter("once", once)
+	material.set_shader_parameter("domed", domed)
 	return material
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -1271,6 +1299,120 @@ static func hanging_rock(surface: SurfaceTool, root: Vector3, radius: float, rea
 		var out_lower: Vector3 = ((waist[k] + waist[n]) / 2.0 - root) * Vector3(1, 0, 1) + Vector3.DOWN * 0.3
 		triangle(surface, waist[k], waist[n], tip, out_lower, colour * 0.95, uv)
 
+const DOME_STEPS: int = 16
+const DOME_ARC_STEPS: int = 16
+
+static func dome_height(plan: Dictionary, x: float, z: float) -> float:
+	var half: float = Grid.SIZE / 2.0
+	var u: float = clampf(x / half, -1.0, 1.0)
+	var v: float = clampf(z / half, -1.0, 1.0)
+	var arch: float = cos(u * PI / 2.0) * cos(v * PI / 2.0)
+	return float(plan["edge"]) + float(plan["rise"]) * pow(maxf(arch, 0.0), 0.55)
+
+static func dome_uv(plan: Dictionary, x: float, z: float) -> Vector2:
+	var half: float = Grid.SIZE / 2.0
+	var p := Vector2(clampf(x / half, -1.0, 1.0), clampf(z / half, -1.0, 1.0))
+	var t: float = maxf(absf(p.x), absf(p.y))
+	if t < 0.0001:
+		return Vector2(0.5, 0.5)
+	if float(plan["rise"]) <= 0.0001:
+		return Vector2(0.5, 0.5) + p * 0.5
+	var q: Vector2 = p / t
+	var total: float = 0.0
+	var reached: float = 0.0
+	var prev := Vector3(0.0, dome_height(plan, 0.0, 0.0), 0.0)
+	for k: int in range(1, DOME_ARC_STEPS + 1):
+		var s0: float = float(k - 1) / DOME_ARC_STEPS
+		var s1: float = float(k) / DOME_ARC_STEPS
+		var at := Vector3(q.x * half * s1, dome_height(plan, q.x * half * s1, q.y * half * s1), q.y * half * s1)
+		var seg: float = prev.distance_to(at)
+		if t >= s1:
+			reached += seg
+		elif t > s0:
+			reached += seg * ((t - s0) / (s1 - s0))
+		total += seg
+		prev = at
+	var w: float = reached / total if total > 0.0001 else t
+	return Vector2(0.5, 0.5) + q * (0.5 * w)
+
+static func dome_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
+		ua: Vector2, ub: Vector2, uc: Vector2, colour: Color) -> void:
+	var normal: Vector3 = (b - a).cross(c - a)
+	if normal.dot(Vector3.DOWN) > 0.0:
+		var swap_p: Vector3 = b
+		b = c
+		c = swap_p
+		var swap_u: Vector2 = ub
+		ub = uc
+		uc = swap_u
+		normal = -normal
+	surface.set_normal(-normal.normalized())
+	surface.set_color(colour)
+	surface.set_uv(ua)
+	surface.add_vertex(a)
+	surface.set_uv(ub)
+	surface.add_vertex(b)
+	surface.set_uv(uc)
+	surface.add_vertex(c)
+
+static func dome_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
+		ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, colour: Color) -> void:
+	dome_triangle(surface, a, b, c, ua, ub, uc, colour)
+	dome_triangle(surface, a, c, d, ua, uc, ud, colour)
+
+static func build_dome(surface: SurfaceTool, plan: Dictionary, uv: Vector2, stone: SurfaceTool = null) -> void:
+	var hole: Rect2 = plan["hole"]
+	var cut: bool = hole.has_area()
+	var xs: PackedFloat32Array = grid_lines(DOME_STEPS, hole.position.x, hole.end.x, cut)
+	var zs: PackedFloat32Array = grid_lines(DOME_STEPS, hole.position.y, hole.end.y, cut)
+	var painted: bool = stone != null
+	var seed: int = int(plan["variant"]) * 104729 + 7
+	var points: Array[Array] = []
+	var uvs: Array[Array] = []
+	var crown: float = float(plan["edge"]) + float(plan["rise"])
+	for i: int in range(xs.size()):
+		var row_p: Array[Vector3] = []
+		var row_u: Array[Vector2] = []
+		for j: int in range(zs.size()):
+			row_p.append(Vector3(xs[i], dome_height(plan, xs[i], zs[j]), zs[j]))
+			row_u.append(dome_uv(plan, xs[i], zs[j]) if painted else uv)
+		points.append(row_p)
+		uvs.append(row_u)
+	for i: int in range(xs.size() - 1):
+		for j: int in range(zs.size() - 1):
+			if cut and hole.has_point(Vector2((xs[i] + xs[i + 1]) / 2.0, (zs[j] + zs[j + 1]) / 2.0)):
+				continue
+			var shade: float = 1.0 if painted else 0.88 + 0.10 * (lattice(seed, i, j) * 0.5 + 0.5)
+			dome_quad(surface, points[i][j], points[i + 1][j], points[i + 1][j + 1], points[i][j + 1],
+				uvs[i][j], uvs[i + 1][j], uvs[i + 1][j + 1], uvs[i][j + 1], Color(shade, shade, shade))
+	var target: SurfaceTool = stone if painted else surface
+	var end_colour := Color(0.78, 0.78, 0.78)
+	var half: float = Grid.SIZE / 2.0
+	var edge: float = float(plan["edge"])
+	for side: int in range(4):
+		if side_of(plan, side) != MOUTH:
+			continue
+		var line: Array[Vector3] = []
+		for k: int in range(DOME_STEPS + 1):
+			line.append(on_side(side, -half + Grid.SIZE * k / DOME_STEPS, edge))
+		face_side(target, plan, side, line, crown + FACE_OVER, end_colour, uv)
+	if cut:
+		var walls: Array[Array] = []
+		for side: int in range(4):
+			var foot: Array[Vector3] = []
+			var fixed: float = [hole.position.x, hole.position.y, hole.end.x, hole.end.y][side]
+			var lines: PackedFloat32Array = zs if side % 2 == 0 else xs
+			var lo: float = hole.position.y if side % 2 == 0 else hole.position.x
+			var hi: float = hole.end.y if side % 2 == 0 else hole.end.x
+			for at: float in lines:
+				if at < lo - 0.001 or at > hi + 0.001:
+					continue
+				var pt: Vector3 = Vector3(fixed, 0.0, at) if side % 2 == 0 else Vector3(at, 0.0, fixed)
+				pt.y = dome_height(plan, pt.x, pt.z)
+				foot.append(pt)
+			walls.append(foot)
+		add_shaft(target, plan, walls, end_colour, uv)
+
 static func vault_height(plan: Dictionary, across: float) -> float:
 	return profile(float(plan["edge"]), float(plan["rise"]), plan.get("hall", Rect2()), 0, 0.0, across)
 
@@ -1351,11 +1493,11 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	var width: float = 0.8 if large else 0.55
 	var depth: float = 0.4 if large else 0.26
 	var rib_colour := Color(0.97, 0.97, 0.97)
-	var ribs: Array[float] = [-half + width / 2.0, -4.0, 0.0, 4.0, half - width / 2.0]
+	var ribs: Array[float] = [-half + width / 2.0, -4.0, 4.0, half - width / 2.0]
 	if stone != null:
 		width = 0.9
 		depth = 0.35
-		ribs = [-half + width / 2.0, 0.0, half - width / 2.0]
+		ribs = [-half + width / 2.0, half - width / 2.0]
 	for rib_x: float in ribs:
 		var l: float = rib_x - width / 2.0
 		var r: float = rib_x + width / 2.0

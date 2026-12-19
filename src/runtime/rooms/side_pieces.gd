@@ -454,14 +454,14 @@ func _read_tiles(rows: Array, tile_edges: Array) -> bool:
 			if edge < 0 or edge >= edges.size():
 				reason = "invalid tile edge"
 				return false
-			_add_room_tile(room_a[edge], key)
-			_add_room_tile(room_b[edge], key)
+			add_room_tile(room_a[edge], key)
+			add_room_tile(room_b[edge], key)
 	return true
 
 func tiles_of_room(room: String) -> Dictionary:
 	return _room_tiles.get(room, {})
 
-func _add_room_tile(room: String, key: Vector4i) -> void:
+func add_room_tile(room: String, key: Vector4i) -> void:
 	if room.is_empty():
 		return
 	if not _room_tiles.has(room):
@@ -523,3 +523,66 @@ func under_tower(ways: BakedEdges, id: String, side: int) -> bool:
 func arch_stands(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and arches.has(key)
+
+func wall_face_depths(ways: BakedEdges, id: String, side: int, normal: Vector3) -> Vector2:
+	var key: String = key_of(ways, id, side)
+	if key.is_empty() or not draws(key):
+		return Vector2(-1.0, -1.0)
+	var at: int = edge_index[key]
+	var doorway := Vector2(-1.0, -1.0)
+	var jamb := Vector2(-1.0, -1.0)
+	var wall := Vector2(-1.0, -1.0)
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span: Vector2i = frame_tiles.get(tile_key, Vector2i.ZERO) if tile_key.x != 0 or tile_key.y != 0 else tiles.get(Vector2i(tile_key.z, tile_key.w), Vector2i.ZERO)
+		for row: int in range(span.x, span.x + span.y):
+			var offset: int = row * RECORD
+			if data.decode_u32(offset + 17) != at:
+				continue
+			var role: String = roles[data[offset + 1] & ROLE_MASK]
+			if not role in ["kit_wall", "kit_lining", "kit_plain", "kit_door", "kit_mouth"]:
+				continue
+			var mesh_name: String = meshes[data[offset]]
+			var facts: Variant = kit_meshes.get(mesh_name)
+			if not facts is Dictionary:
+				continue
+			var base: Mesh = _kit_base_mesh(mesh_name, facts as Dictionary)
+			if base == null:
+				continue
+			var box: AABB = base.get_aabb()
+			var scale_z: float = float((facts as Dictionary)["flat"]) if (facts as Dictionary).has("flat") else float((facts as Dictionary).get("depth", 1.0))
+			if scale_z <= 0.0:
+				scale_z = 1.0
+			var front: float
+			var back: float
+			if role in ["kit_door", "kit_mouth"]:
+				front = box.size.z * 0.5 * scale_z
+				back = front
+			else:
+				front = maxf(0.0, -box.position.z * scale_z)
+				back = maxf(0.0, box.end.z * scale_z)
+			var yaw: float = data.decode_u16(offset + 8) / 65535.0 * TAU
+			var align: float = Vector3(sin(yaw), 0.0, cos(yaw)).dot(normal)
+			var pair := Vector2(front, back) if align >= 0.0 else Vector2(back, front)
+			if role in ["kit_door", "kit_mouth"]:
+				doorway.x = maxf(doorway.x, pair.x)
+				doorway.y = maxf(doorway.y, pair.y)
+			elif "wall-half" in mesh_name or "wall_half" in mesh_name:
+				if align >= 0.0 or pair.x > 0.0:
+					jamb.x = maxf(jamb.x, pair.x)
+				if align < 0.0 or pair.y > 0.0:
+					jamb.y = maxf(jamb.y, pair.y)
+			else:
+				if align >= 0.0 or pair.x > 0.0:
+					wall.x = maxf(wall.x, pair.x)
+				if align < 0.0 or pair.y > 0.0:
+					wall.y = maxf(wall.y, pair.y)
+	if doorway.x >= 0.0 or doorway.y >= 0.0:
+		return Vector2(maxf(doorway.x, 0.0), maxf(doorway.y, 0.0))
+	if jamb.x >= 0.0 or jamb.y >= 0.0 or wall.x >= 0.0 or wall.y >= 0.0:
+		return Vector2(jamb.x if jamb.x >= 0.0 else maxf(wall.x, 0.0), jamb.y if jamb.y >= 0.0 else maxf(wall.y, 0.0))
+	return Vector2(-1.0, -1.0)
+
+static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
+	if facts.has("look"):
+		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
+	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").substr(4), str(facts.get("path", "")))

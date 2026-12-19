@@ -207,6 +207,7 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+var land_zones: ZoneController
 
 func toggle_calls() -> void:
 	var hud: Hud = ports.ui.hud
@@ -390,6 +391,7 @@ func release() -> void:
 	start_controller = null
 	thing_card = null
 	ground_loot = null
+	land_zones = null
 	examine_popup = null
 	# A cell's question still open holds a lambda of this runner (run_cell()).
 	prompt.handler = Callable()
@@ -693,6 +695,9 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
 	var on: String = thing_at(point, looking, context)
+	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
+		land_zones.open_card(TypedRead.text(context, "zone"))
+		return true
 	var command: String = ""
 	var found: bool = false
 	for input: String in [InputBindings.of_mouse(button, on), InputBindings.of_mouse(button)] if not on.is_empty() else [InputBindings.of_mouse(button)]:
@@ -975,11 +980,18 @@ func thing_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		return ""
 	if not kind.is_empty():
 		return kind
+	var zone: String = zone_at(point, looking)
+	if not zone.is_empty():
+		context["zone"] = zone
+		return "zone"
 	var room: String = room_menu.room_at_screen(point) if not looking else ""
 	if not room.is_empty():
 		context["room"] = room
 		return "room"
 	return ""
+
+func zone_at(point: Vector2, looking: bool) -> String:
+	return land_zones.zone_under(point) if not looking and land_zones != null else ""
 
 func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	var camera: Camera3D = ports.ui.viewport().get_camera_3d()

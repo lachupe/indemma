@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Fix room_materials_smoke test setup so floor records are seeded before room views build their shell facts.
+
+## 2026-12-19 — Curtains now hang flush against their wall instead of floating out in the room.
+
+## 2026-12-19 — Domed and vaulted ceilings no longer have a splitting bar down their middle, and dome murals follow the dome's curve without stretching.
+
+## 2026-12-19 — In an instance, clicking a door opens the door instead of the outside map's region, and outside region marks stay hidden there.
+
+## 2026-12-19 — Fixed: in an instance, the door is clicked instead of the outside map's region, whose marks are hidden there.
+
+## 2026-12-19 — Fixed: in an instance a click on a door no longer picks the outside region behind it, and region names and tint are no longer shown there.
+
 ## 2026-12-19 — Entering a new zone no longer freezes for the ground mask or a 50 ms arrival budget: you can see, move, read text and run commands at once while the surrounding rooms stream in
 
 ## 2026-12-19 — Eliminates periodic minimap re-renders caused by the FPS counter and turns on dynamic resolution scaling for the Laptop preset
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — Prepare wall instances in the bake and reuse repeated pieces of shelves, benches and chessboards.
 
 ## 2026-12-16 — Speed up preparing nearby walls and props and spread cold wall model loading over multiple frames.
-
-## 2026-12-16 — Give nearby walls, grass and ground cover a fair turn while loading scenery.
-
-## 2026-12-16 — Waiting shows finished handovers until testing starts. Machine jobs have their own queue.
-
-## 2026-12-16 — See limits and quota together on Workers. Edit shared settings and per-account exceptions in one save.
-
-## 2026-12-16 — See eligible work alongside ticket holds, identify running workers and follow one progress row per landing package.
-
-## 2026-12-16 — See current work, queued tickets, priorities and decisions on Topics. Keep prior blockers inside report history.
-
-## 2026-12-16 — Default to no local token cap for workers and keep finite budgets available.

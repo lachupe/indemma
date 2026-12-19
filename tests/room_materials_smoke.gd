@@ -332,21 +332,9 @@ func check_rooms() -> void:
 
 	check(BakedFixture.baking(overlay).room_items(map, "9", false).is_empty(), "An unlisted room has no rug")
 
-	var views: Dictionary = {}
-	for id: String in ["1", "2", "3", "4", "5", "6", "9", "40", "41"]:
-		var view := MapRoomView.new()
-		root.add_child(view)
-		view.build_map_room(map, overlay, id)
-		views[id] = view
-	var before: Array = wall_state(views["9"])
 	var floors: String = seed_floors("rooms", {"1": "rushes", "3": "planks", "4": "earth", "41": "planks"})
 	map.bake_folder = floors
-	await BakedFixture.within(floors, rooms_dressed.bind(map, overlay, views))
-	check(wall_state(views["9"]) == before, "The unlisted room stands exactly as built")
-	check(culture_floor(views["40"]) and not culture_floor(views["41"]) and not culture_floor(views["9"]) and not culture_floor(views["1"]),
-		"An elven room's flags are the elven paving; its planks, and every room not the Elves', keep their floor")
-	for view: MapRoomView in views.values():
-		view.queue_free()
+	await BakedFixture.within(floors, rooms_dressed.bind(map, overlay))
 
 func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wanted: Dictionary, blends: Dictionary) -> void:
 	for id: String in wanted:
@@ -383,7 +371,14 @@ func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> voi
 			"The %s room %s keeps its water over a bed drawn as kind %d: terrain %d, kind %d" % [beds[id][0], id, int(beds[id][1]), terrain, floor_kind(view)])
 		view.free()
 
-func rooms_dressed(map: MapCatalogue, overlay: MapOverlay, views: Dictionary) -> void:
+func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var views: Dictionary = {}
+	for id: String in ["1", "2", "3", "4", "5", "6", "9", "40", "41"]:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		views[id] = view
+	var before: Array = wall_state(views["9"])
 	for id: String in views:
 		RoomMaterials.dress(views[id], map, overlay)
 	check(floor_kind(views["1"]) == 3, "Rushes tint the timber room's floor: floor_kind %d" % floor_kind(views["1"]))
@@ -391,6 +386,11 @@ func rooms_dressed(map: MapCatalogue, overlay: MapOverlay, views: Dictionary) ->
 	check(floor_kind(views["4"]) == 2, "Earth is the earth room's floor: floor_kind %d" % floor_kind(views["4"]))
 	check(floor_kind(views["6"]) == 0, "A room the bake recorded no floor for keeps its terrain's: floor_kind %d" % floor_kind(views["6"]))
 	check(floor_kind(views["9"]) == 0 and floor_kind(views["2"]) == 0, "An unlisted room's floor is today's")
+	check(wall_state(views["9"]) == before, "The unlisted room stands exactly as built")
+	check(culture_floor(views["40"]) and not culture_floor(views["41"]) and not culture_floor(views["9"]) and not culture_floor(views["1"]),
+		"An elven room's flags are the elven paving; its planks, and every room not the Elves', keep their floor")
+	for view: MapRoomView in views.values():
+		view.queue_free()
 
 func culture_floor(view: MapRoomView) -> bool:
 	var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
