@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Hand side line mapedit1119-havens-rocky-crag (1619 E) lays cleanly instead of hand_unlaid"}
+topic_plan: "self"
+fast_check: "Focused side_pieces hand-line rock fit test"
+deep_check: "quick_gate --landing + bake"
 ---
 
 # FIX.1228 — Hand side line 1619 E (mapedit1119-havens-rocky-crag): no rock kind of its family fits its band, held hand_unlaid
