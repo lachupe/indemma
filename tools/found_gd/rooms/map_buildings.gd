@@ -232,7 +232,7 @@ func joined(room: String) -> Array[String]:
 		for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 			if not target in found and (not inside or stacked(room, target)):
 				found.append(target)
-	if not inside:
+	if not inside or not SpaceNesting.one_roof(catalogue.layout, catalogue.layout.space_of(room)):
 		return found
 	for side: int in range(4):
 		for other: Variant in catalogue.layout.beside(room, side):

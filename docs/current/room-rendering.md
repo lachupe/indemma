@@ -219,8 +219,11 @@ leaf and "◇ name". With Discovery mode off every door is drawn as found. The l
 
 **Grouping.** `MapBuildings.key_of(id)` groups roofed rooms (`encloses()`: the roofed sky, `MapLighting`) by their
 exits within one frame; in the world never by touching: two interiors side by side with no way between them are two
-buildings with a party wall. Inside an instance the roofed rooms standing beside each other are one building too, one roof
-over them (`joined()`; MAPEDIT.1427: The Entrance Hall of the Temple under Dark Hallway's choked end), and its indoor rooms
+buildings with a party wall. Inside an instance only a way between rooms standing over each other joins them; huts beside each
+other, with or without a door between them, are separate buildings (the user, 2026-12-19, MAPEDIT.1471: two separate huts or
+buildings are joined only where a hand states it). A hand's `one_roof` on an instance's space line makes its roofed rooms standing
+beside each other one building, one roof over them (`joined()`, `SpaceNesting.one_roof()`; the Last Bridge Fortress, MAPEDIT.1427:
+The Entrance Hall of the Temple under Dark Hallway's choked end). An instance's indoor rooms
 on neighbouring cells meet, a room a hand drew narrower keeping its size while its neighbour comes to it
 (`RoomPositions.meet_neighbours()`, MAPEDIT.1437); a room inside an instance is drawn at full height whatever its
 rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in

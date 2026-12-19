@@ -28,6 +28,10 @@ static func house_apart(layout: MapLayout, space: StringName) -> bool:
 	var record: Variant = layout.frames.spaces.get(space)
 	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("house_apart", false))
 
+static func one_roof(layout: MapLayout, space: StringName) -> bool:
+	var record: Variant = layout.frames.spaces.get(space)
+	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("one_roof", false))
+
 static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	if layout.claimed.holes.has(frame):
 		var kept: Array[Vector3i] = []
