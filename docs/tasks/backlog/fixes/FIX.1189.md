@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/test_handover_check.py and tests/test_landing.py untrailed cases"
 deep_check: "land.sh --sha, a package merge of origin/BRANCH and a text-only landing on scratch repositories"
 implementers: ["c75224d1-dc25-47c7-b0c4-9944f29bac88"]
-stage: "fixing"
+stage: "gate"
 branch: "claude/fix-1189-1170-landing-tools-edd37c"
 assignment: {"session": "c75224d1-dc25-47c7-b0c4-9944f29bac88", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T07:48:57Z"}
 ---
