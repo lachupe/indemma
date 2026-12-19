@@ -8,6 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "879878b0dd139307f79a8d40b8f7d935"
 requested_at: "2026-11-25T22:07:57Z"
+stage: "gate"
+branch: "models/bridges-1219"
+assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T11:38:52Z"}
 ---
 
 # MAPEDIT.1168 — this bridge needs a better model
