@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "the capture rooms show the models, no boxes, cones or capsules"}
+topic_plan: "self"
+fast_check: "props_smoke"
+deep_check: "spider_comfort_smoke"
 ---
 
 # FEAT.682 — Procedural pieces replaced by models: stone blocks, crystals, beehives, nests, cocoons, rubble, corpses, ruined walls, burned farmhouse ruin
