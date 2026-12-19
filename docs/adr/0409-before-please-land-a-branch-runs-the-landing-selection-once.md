@@ -1,5 +1,5 @@
 # 0409 — Before PLEASE LAND a branch runs the landing selection once
-Status: accepted
+Status: accepted, revised in part by 0436
 Date: 2026-12-17   Decided by: the user   Revises in part: 0378
 Tags: process, tests, landing   Tickets: FIX.1210
 
