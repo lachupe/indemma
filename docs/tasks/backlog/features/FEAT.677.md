@@ -56,8 +56,10 @@ indemma-libs TestCombatLines with the four lines; `tests/test_message_places.py`
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: build in indemma-libs, then the client's place rows
-Blockers / unverified: whether MUME's live wording matches the community table (a capture would confirm)
+Commit: Indemma feat/681-677-group-leader-after-effects-1219 4019771903; libs 9bb2206; MMapper 873286ac
+Implemented: AFTER_LINE in g_affectLines and afterEffectOf(); GameObserver publishes the after-effect's up after the end; names haste recovery, winded, faded senses, faded dark aura and their four end lines; place rows keyed by those names with `community` beside; census reads indemma-libs and AFTER_LINE (18 unread to 10).
+Validation: TestCombatLines afterEffectTest, TestMumeCore (Combat.Event and Char.Affects for haste recovery); test_message_places in the gate; quick_gate --landing passed.
+Next action: coordinator lands libs, MMapper and Indemma together.
+Blockers / unverified: the after-effects' names are MMapper's, not seen in a live `stat` (a stat listing another word drops them); no live capture of the eight lines.
+indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
+MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac (on mume3d; submodule at 9bb2206; 24/24 ctest)

@@ -53,8 +53,10 @@ MMapper TestFrontend; tests/group_manage_smoke.gd extended with the new field; q
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: MMapper CharFollowers.cpp: read the group sentences into a `group_leader` field
-Blockers / unverified: the wording of MUME's answer to `group X remove` (none in the logs)
+Commit: Indemma feat/681-677-group-leader-after-effects-1219 4019771903; libs 9bb2206; MMapper 873286ac
+Implemented: CharFollowersTracker reads the group sentences into MMapper.Char.Followers `groupLeader` {grouped, name, you}; FollowersState decodes it; GroupState.leader_id() takes it first (nobody after leave/disband).
+Validation: TestFollowers groupLeaderTest and line table, TestFrontend Char.Followers frames, TestMumeCore end to end; follow_protect_smoke; quick_gate --landing passed (4 of 4, 131 python modules).
+Next action: coordinator lands libs, MMapper and Indemma together (the client tolerates a package without groupLeader).
+Blockers / unverified: no live capture; MUME's answer to `group X remove` still unknown (not read). The group.leader facts row is on FEAT.482's branch; its `sees` should name groupLeader first.
+indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
+MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac (on mume3d; submodule at 9bb2206; 24/24 ctest)
