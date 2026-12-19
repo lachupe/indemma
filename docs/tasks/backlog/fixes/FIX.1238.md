@@ -1,7 +1,7 @@
 ---
 id: "FIX.1238"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/door_over_zone_smoke.gd"
 deep_check: "a picture of 891 zoomed in after a click on the door"
 implementers: ["agy-ca702afd", "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
-stage: "gate"
+landed: "ea5f662b15b6 2026-12-19"
+stage: "live"
 branch: "fix/1238-door-click-instance-1217@ea5f662b15b6ed8568955f167fab1725599884d0"
-stage_note: "quick_gate --landing PASS, handover_check OK (no bake needed)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T05:07:54Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 in the explorer a door and a Zone at the same point: thing_at picks the door; in an instance no Zone tint, pick or far region name (tests/door_over_zone_smoke.gd)"
 ---
 
 # FIX.1238 — In an instance, a click on a door picks the region label (Lhun Valley) behind it; region marks stay drawn while zoomed well in
