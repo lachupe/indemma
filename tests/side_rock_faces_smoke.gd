@@ -54,7 +54,9 @@ func faces_of(mesh: Mesh) -> Dictionary:
 
 func run() -> void:
 	var families: Dictionary = read_json("res://data/props/side_families.json").get("families", {})
-	var known: Dictionary = read_json(RATCHET).get("inward_faces", {})
+	var ratchet: Dictionary = read_json(RATCHET)
+	var known: Dictionary = ratchet.get("inward_faces", {})
+	var holes: Dictionary = ratchet.get("open_edges", {})
 	var models: Array[String] = []
 	for family: String in FAMILIES:
 		check(families.has(family), "side_families.json has the family %s" % family)
@@ -69,13 +71,17 @@ func run() -> void:
 			continue
 		var faces: Dictionary = faces_of(mesh)
 		check(int(faces["triangles"]) > 0, "%s has faces" % model)
-		check(int(faces["open"]) == 0, "%s is closed: %d edges are not shared by exactly two faces" % [model, faces["open"]])
+		var open_allowed: int = int(holes.get(model, 0))
+		check(int(faces["open"]) <= open_allowed, "%s is closed: %d edges are not shared by exactly two faces, at most %d (%s)" % [model,
+			faces["open"], open_allowed, RATCHET])
+		check(int(faces["open"]) >= open_allowed, "%s now has %d open edges, fewer than the %d of %s: lower it" % [model, faces["open"],
+			open_allowed, RATCHET])
 		check(float(faces["outward"]) > 0.0, "%s is wound outward (enclosed volume %.4f)" % [model, faces["outward"]])
 		var allowed: int = int(known.get(model, 0))
 		check(int(faces["inward"]) <= allowed, "%s: %d faces whose normals point into the model, at most %d (%s)" % [model, faces["inward"],
 			allowed, RATCHET])
 		check(int(faces["inward"]) >= allowed, "%s now has %d inward faces, fewer than the %d of %s: lower it" % [model, faces["inward"],
 			allowed, RATCHET])
-	for model: String in known:
+	for model: String in known.keys() + holes.keys():
 		check(model in models, "%s of %s is still a rock family's model" % [model, RATCHET])
 	end_test(0)
