@@ -6,10 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "From the room below, no tree or branch of the platform above blocks the view"}
+verification: {"visual": "Trees of a platform room do not hang over the room below (1378)"}
 topic_plan: "self"
-fast_check: "Read which tree crowns of 1379's platform stand over 1378's view from 1378"
-deep_check: "Check another aloft room's ground neighbours from below"
+fast_check: "Focused platform-tree clearance smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)
