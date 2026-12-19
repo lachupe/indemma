@@ -424,7 +424,8 @@ func join_known() -> void:
 	if examine_popup != null:
 		DialogStack.join(examine_popup, examine_popup.close, examine_popup.up)
 	DialogStack.join(session_controller.fate_dialog, session_controller.fate_dialog.close)
-	DialogStack.join(main_menu.settings, main_menu.settings.close)
+	if main_menu.settings != null:
+		DialogStack.join(main_menu.settings, main_menu.settings.close)
 	var login: LoginDialog = ports.ui.login_dialog()
 	if login != null:
 		DialogStack.join(login, login.dismiss)

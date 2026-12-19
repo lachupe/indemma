@@ -428,7 +428,7 @@ func ask_price(id: int, shown: bool = false, arming: bool = false, auto_source: 
 	_note = ""
 	var sent: String = ""
 	if state.refusal().is_empty() and ctx.commands.press(&"offer", about(id)):
-		sent = trade.inn.ask("inn.offer", {}, auto_source, "offer")
+		sent = trade.ensure_inn().ask("inn.offer", {}, auto_source, "offer")
 		if sent.is_empty():
 			_note = state.last_refusal
 		else:
@@ -468,7 +468,7 @@ func rent_now(id: int) -> bool:
 		return false
 	_armed = false
 	_note = ""
-	var sent: String = trade.inn.ask("inn.rent")
+	var sent: String = trade.ensure_inn().ask("inn.rent")
 	if sent.is_empty():
 		_note = state.last_refusal
 	else:

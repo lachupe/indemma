@@ -311,8 +311,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	found.camera_controller = explorer.camera_controller
 	var main: MainMenu = explorer.main_menu
 	var loading: LoadingPanel = explorer.loading_panel
-	main.settings.visibility_changed.connect(func() -> void:
-		if main.settings.is_visible_in_tree() and loading.details.visible:
+	main.settings_visibility_changed.connect(func(shown: bool) -> void:
+		if shown and loading.details.visible:
 			loading.toggle_details())
 	main.session_controller = explorer.session_controller
 	main.profiles_controller = explorer.profiles_controller
