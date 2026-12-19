@@ -6,6 +6,10 @@ priority: "P1"
 area: "rooms/exits"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "main"
+stage_note: "Laptop stabilization round 2, 2026-12-19"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T10:03:22Z"}
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
