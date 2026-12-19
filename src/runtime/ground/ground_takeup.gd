@@ -50,6 +50,13 @@ var _frame_work_us: int = 0
 func whole_pending() -> bool:
 	return _whole.has(true)
 
+func reset_mask() -> void:
+	_mask_ready = false
+	_mask_base_key = ""
+	_built = {}
+	base.mask = PackedByteArray()
+	base.grounds = PackedByteArray()
+
 func request_mipmaps() -> void:
 	var width: int = surface.width * MASK_TEXELS
 	var height: int = surface.height * MASK_TEXELS
