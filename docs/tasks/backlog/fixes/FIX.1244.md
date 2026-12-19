@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Curtains hang flush on their wall/doorway face in 5616 instead of floating in room air"}
+topic_plan: "self"
+fast_check: "Focused curtain/wall-face seating smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1244 — Curtains hang in thin air inside the room, not on its wall (5616 The Hidden Passage)
