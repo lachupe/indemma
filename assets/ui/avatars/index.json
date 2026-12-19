@@ -35,7 +35,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/man/thief/male-02.png",
-      "body": "res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Man_Thief_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -47,7 +47,7 @@
       "variation": 1,
       "style": "",
       "image": "assets/ui/avatars/man/warrior-mage/male-01.png",
-      "body": "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -59,7 +59,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/man/warrior-mage/female-02.png",
-      "body": "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb"
     },
     {
       "schema": 1,
@@ -71,7 +71,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/numenorean/mage/male-02.png",
-      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb"
     },
     {
       "schema": 1,
@@ -83,7 +83,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/numenorean/mage/female-02.png",
-      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb"
     },
     {
       "schema": 1,
@@ -143,7 +143,7 @@
       "variation": 1,
       "style": "",
       "image": "assets/ui/avatars/dwarf/warrior-mage/female-01.png",
-      "body": "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb"
     },
     {
       "schema": 1,
@@ -155,7 +155,7 @@
       "variation": 1,
       "style": "",
       "image": "assets/ui/avatars/dwarf/scout/female-01.png",
-      "body": "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -311,7 +311,7 @@
       "variation": 1,
       "style": "",
       "image": "assets/ui/avatars/zaugurz/warrior/female-01-circle-safe.png",
-      "body": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb"
     },
     {
       "schema": 1,

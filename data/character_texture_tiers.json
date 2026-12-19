@@ -867,12 +867,33 @@
 			"source": "tripo-studio/player-bodies/pb07/pb07.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.800 --arms 1.290 first"
 		},
+		"res://assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb08/pb08-numenorean-mage-female-02-mcp.glb",
+			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb06/pb06-numenorean-mage-male-02-mcp-v2.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb09/pb09.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.800 --arms 1.253 first"
+		},
+		"res://assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb18/pb18-dwarf-scout-female-01-mcp.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb": {
 			"class": "player",
@@ -887,6 +908,13 @@
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb17/pb17.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.893 --arms 1.400 first"
+		},
+		"res://assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb17/pb17-dwarf-warrior-mage-female-01-mcp.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb": {
 			"class": "player",
@@ -1049,6 +1077,13 @@
 			"source": "tripo-studio/player-bodies/pb01/pb01.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.800 --arms 1.133 first"
 		},
+		"res://assets/creatures/tripo/players/Man_Thief_Male_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb01/pb01-man-thief-male-02-mcp.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb",
@@ -1062,6 +1097,20 @@
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb03/pb03.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.842 --arms 1.224 first"
+		},
+		"res://assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb05/pb05-man-warrior-mage-female-02-mcp.glb",
+			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb03/pb03-man-warrior-mage-male-01-mcp.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb": {
 			"class": "player",
@@ -1153,6 +1202,13 @@
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb24/pb24.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.839 --arms 1.046 first"
+		},
+		"res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb32/pb32-zaugurz-warrior-female-01-mcp.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb": {
 			"class": "player",

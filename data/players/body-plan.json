@@ -42,6 +42,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb01/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb01/pb01-man-thief-male-02-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2073888,
+     "installed": "res://assets/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 25607,
+     "turn": 90.0
     }
    ]
   },
@@ -139,6 +148,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb03/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb03/pb03-man-warrior-mage-male-01-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2193850,
+     "installed": "res://assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 23320,
+     "turn": -90.0
     }
    ]
   },
@@ -230,6 +248,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb05/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb05/pb05-man-warrior-mage-female-02-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2343471,
+     "installed": "res://assets/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 24238,
+     "turn": -90.0
     }
    ]
   },
@@ -271,6 +298,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb06/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb06/pb06-numenorean-mage-male-02-mcp-v2.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2214215,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 22607,
+     "turn": -90.0
     }
    ]
   },
@@ -353,6 +389,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb08/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb08/pb08-numenorean-mage-female-02-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2178908,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 24123,
+     "turn": -90.0
     }
    ]
   },
@@ -771,6 +816,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb17/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb17/pb17-dwarf-warrior-mage-female-01-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2469426,
+     "installed": "res://assets/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 25875,
+     "turn": -90.0
     }
    ]
   },
@@ -812,6 +866,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb18/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb18/pb18-dwarf-scout-female-01-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2396840,
+     "installed": "res://assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 27026,
+     "turn": 90.0
     }
    ]
   },
@@ -1437,6 +1500,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb32/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb32/pb32-zaugurz-warrior-female-01-mcp.zip",
+     "at": "2026-12-19 20:38",
+     "size": 2528732,
+     "installed": "res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 27389,
+     "turn": -90.0
     }
    ]
   },
