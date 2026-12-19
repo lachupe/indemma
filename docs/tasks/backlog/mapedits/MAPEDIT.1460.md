@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4d6ce1f63087d4016c50ae310e469c54"
 requested_at: "2026-12-17T21:21:21Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1409"
+verification: {"visual": "Pier at 110713 moved south and room down squeezed north"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1460 — move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it t
