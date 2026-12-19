@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Mountain, cavern, and carved-rock room floors now render with crisp fractured rock plates, grain, and surface relief instead of a washed-out blur, including on the Laptop preset.
+
+## 2026-12-19 — Entering the world for the first time no longer freezes while building the ground mask or loading culture floor textures
+
 ## 2026-12-19 — Floor props and littered clutter in cave rooms now place across the real cave floor instead of being blocked by the cave play zone, and every asked prop reports an explicit drawn, partial, or dropped fate via tools/props_drawn.py.
 
 ## 2026-12-19 — Travelling across multiple areas no longer stalls or logs shader instance buffer errors.
@@ -291,9 +295,5 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — The bake no longer fails when it moves portals or builds the room-facts fixture; both read the doors of the whole map.
 
 ## 2026-12-16 — The Ruined Bridge on the Great Causeway is drawn by the same dwarven span model as the rest of the causeway again.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
 
 ## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.
