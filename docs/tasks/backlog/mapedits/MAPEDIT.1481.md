@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c501bae4c3adc49a30ce51d1f9f36b17"
 requested_at: "2026-12-19T23:33:24Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Repeat the reported view at 117092 with a slow pan and zoom in both directions, then walk toward the West Gate and back."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check exposed wall and land intersections at the road edge and neighbouring elevation changes."
+deep_check: "Repeat the reported view at 117092 with a slow pan and zoom in both directions, then walk toward the West Gate and back."
 ---
 
 # MAPEDIT.1481 — There the house is flickering due to terrain conflicting with the house wall
