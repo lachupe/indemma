@@ -30,6 +30,8 @@ Fact and owner: none; board tooling (tools/status_store.py sync).
 ## Validation
 
 A Python test that runs two appenders and a sync on a temporary store and finds every line once and no marker.
+Checks: tests/test_status_store.py (two appenders to one new day file plus sync: every line once, no marker; a
+hand-run pull merges as a union; a partial line is not read) and tests/test_status_wake.py (a bad line does not stop wait).
 
 ## Decisions and evidence
 
