@@ -48,3 +48,7 @@ Implemented: ticket only.
 Validation: none.
 Next action: the user's call on spacing versus scaling when the ticket is refined.
 Blockers / unverified: none
+
+## The user's answer 2026-12-19 (shrinking a crowd)
+
+Asked whether, once a small floor cannot hold the crowd even shoulder to shoulder, everyone in the room (the player too) should shrink together, gradually, to a lower limit of about 0.75 of their size and grow back as the crowd leaves (the other option: keep sizes and let the last few stand off camera), the user answered: "Yes, shrink to 0.75". Shrinking starts only after tight spacing has run out.
