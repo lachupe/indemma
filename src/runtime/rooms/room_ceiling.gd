@@ -975,14 +975,13 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 	var half: float = Grid.SIZE / 2.0
 	var back := Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0)
 	var kind: String = str(plan["kind"])
-	var top: float = float(plan["edge"]) - (DROOP if kind == ROCK else 0.0) + 0.05
+	var base_top: float = float(plan["edge"]) - (DROOP if kind == ROCK else 0.0) + 0.05
 	var colour: Color = BEAM if kind == TIMBER else Color(0.8, 0.8, 0.8)
 	var tex: Vector2 = Vector2.ZERO if kind == TIMBER else uv
+	var tops: Array = plan.get("tops", [])
 	for side: int in range(mini(4, skirts.size())):
 		var bottom: float = float(skirts[side])
-		var tops: Array = plan.get("tops", [])
-		if side < tops.size():
-			top = maxf(top, float(tops[side]) + 0.05)
+		var top: float = maxf(base_top, float(tops[side]) + 0.05) if side < tops.size() else base_top
 		if bottom < 0.0 or bottom >= top:
 			continue
 		var normal: Vector3 = (back * NORMALS[side]).round()
