@@ -296,6 +296,7 @@ run_phase() {
   "phase_$1"
   echo "$1" >> "$phases_file"
 }
+python3 tools/land_stages.py mark "--base=$base" --head=HEAD --stage=baking "--note=package $name" > "$log_dir/mark-baking.log" 2>&1 || step "mark baking: deferred (mark-baking.log)"
 
 phase_facts() {
   [[ -f docs/contracts/facts.json && -f tools/facts.py ]] || return 0
