@@ -6,10 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "feat-526-491 worker (Laptop stabilization)"
-stage: "gate"
+stage: "baking"
 branch: "feat/526-491-info-window-1219@0deee6a01d"
-stage_note: "handed over 2026-12-19, PLEASE LAND sent; gate passed on the laptop"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T19:01:40Z"}
+stage_note: "package nobake1219zk-526"
 ---
 
 # FEAT.526 — The information output window
