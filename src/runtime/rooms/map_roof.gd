@@ -971,8 +971,10 @@ func build_stone_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var x1: float = origin.x + (half + out_reach[2])
 		var z0: float = origin.z - (half + out_reach[1])
 		var z1: float = origin.z + (half + out_reach[3])
-		facing_quad(deck, Vector3(x0, y_deck, z0), Vector3(x1, y_deck, z0), Vector3(x1, y_deck, z1), Vector3(x0, y_deck, z1), Vector3.UP)
-		facing_quad(deck, Vector3(x0, base, z0), Vector3(x1, base, z0), Vector3(x1, base, z1), Vector3(x0, base, z1), Vector3.DOWN)
+		facing_quad(deck, Vector3(x0, origin.y + y_deck, z0), Vector3(x1, origin.y + y_deck, z0),
+			Vector3(x1, origin.y + y_deck, z1), Vector3(x0, origin.y + y_deck, z1), Vector3.UP)
+		facing_quad(deck, Vector3(x0, origin.y + base, z0), Vector3(x1, origin.y + base, z0),
+			Vector3(x1, origin.y + base, z1), Vector3(x0, origin.y + base, z1), Vector3.DOWN)
 		for side: int in range(4):
 			if not exposed[side]:
 				continue

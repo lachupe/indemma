@@ -118,5 +118,18 @@ func run() -> void:
 	check(smial.covering == "turf", "smial keeps turf roof even with stone roof material: %s" % smial.covering)
 	smial.free()
 
+	var stepped: MapRoof = build_cluster(catalogue, overlay, ["10", "11"], [Vector3i(0, 0, 0), Vector3i(1, 0, 1)])
+	var stepped_deck: MeshInstance3D = piece(stepped, "StoneDeck")
+	var stepped_parapet: MeshInstance3D = piece(stepped, "StoneRoof")
+	check(stepped_deck != null and stepped_parapet != null, "stepped multi-storey stone roof builds deck and parapet")
+	if stepped_deck != null and stepped_parapet != null:
+		var deck_box: AABB = stepped_deck.mesh.get_aabb()
+		var expected_top: float = stepped.base + Grid.LEVEL_HEIGHT + MapRoof.STONE_DECK_HEIGHT
+		check(is_equal_approx(deck_box.end.y, expected_top),
+			"stepped stone deck follows upper cell's storey height (expected %.2f, got %.2f)" % [expected_top, deck_box.end.y])
+		check(is_equal_approx(stepped_parapet.mesh.get_aabb().end.y, stepped.base + Grid.LEVEL_HEIGHT + stepped.rise),
+			"stepped stone parapet follows upper cell's storey height: %s" % stepped_parapet.mesh.get_aabb())
+	stepped.free()
+
 	print("Roof dome smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
