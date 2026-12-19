@@ -24,6 +24,7 @@ from bake.props import registry as pr  # noqa: E402
 from bake.side_pieces import side_frame as fr  # noqa: E402
 from bake.side_pieces import side_pieces_file as spf  # noqa: E402
 from bake.side_pieces import side_kits as sk  # noqa: E402
+import test_edges_doors as td  # noqa: E402
 import test_props_bake as tb  # noqa: E402
 import test_side_kits as tk  # noqa: E402
 
@@ -144,6 +145,41 @@ class NeverALoneArch(unittest.TestCase):
         self.assertTrue(fr.walled_both_sides(course, doors[0].u))
         self.assertTrue([q for q in course if abs(q.u - g.L / 2.0) < 1e-6])
         self.assertNotIn(key, result['entrances'])
+
+    def test_a_reading_archway_over_an_open_indoor_way_gets_wall_and_arch(self):
+        step = td.world({'1': {'south': td.way(['2'])}, '2': {'north': td.way(['1'])}},
+                        beside=[('1', 'south', '2')], terrain='INDOORS',
+                        hand={'mm:1': {'wall_kit': 'mannish', 'add': [{'prop': 'archway@south', 'origin': 'hand'}]},
+                              'mm:2': {'wall_kit': 'mannish'}})
+        bare = {'key': '1:south|2:north', 'a': '1', 'b': '2', 'dir_a': 'south', 'dir_b': 'north',
+                'kind': 'open', 'passage': 'level', 'exit_a': True, 'exit_b': True,
+                'closure_a': {'kind': 'none', 'opening': True}, 'closure_b': {'kind': 'none', 'opening': True}}
+        kf.annotate(step, bare)
+        self.assertNotIn('kit_a', bare)
+        self.assertNotIn('doorway', bare)
+        arched = {'key': '1:south|2:north', 'a': '1', 'b': '2', 'dir_a': 'south', 'dir_b': 'north',
+                  'kind': 'opening', 'passage': 'level', 'way_kind': 'arch', 'exit_a': True, 'exit_b': True,
+                  'closure_a': {'kind': 'none', 'opening': True}, 'closure_b': {'kind': 'none', 'opening': True},
+                  'doorway_prop': {'kind': 'archway', 'dropped': False, 'loose_arch': True, 'room': '1', 'with_door': False},
+                  'arch': {'kind': 'kit', 'kit': 'mannish', 'bars': False}}
+        kf.annotate(step, arched)
+        self.assertEqual(arched['kit_a']['kit'], 'mannish')
+        self.assertEqual(arched['kit_b']['kit'], 'mannish')
+        self.assertEqual(arched['doorway']['piece'], 'gate')
+        self.assertTrue(arched['doorway']['file'])
+        sk.use({'edges': [], 'kit_table': tk.KIT_TABLE})
+        self.addCleanup(sk.use, {'edges': []})
+        hall_rooms = {'1': tk.room(0, 1), '2': tk.room(0, 0)}
+        way_edge = dict(arched, doorway={'piece': 'gate', 'file': 'dungeonkit/gate', 'family': 'worked', 'opening': dict(tk.OPENING)})
+        edges = [way_edge] + [tk.closed('1', s) for s in ('north', 'east', 'west')] + [tk.closed('2', s) for s in ('south', 'east', 'west')]
+        _, result = tk.laid(hall_rooms, edges, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        ps, g = result['pieces'][arched['key']], result['geos'][arched['key']]
+        doors = [q for q in ps if q.role == 'kit_door']
+        self.assertEqual(len(doors), 1)
+        self.assertAlmostEqual(doors[0].u, g.L / 2.0)
+        course = [q for q in ps if q.role not in fr.OPENING_ROLES]
+        self.assertTrue(fr.walled_both_sides(course, doors[0].u))
+        self.assertFalse([q for q in course if abs(q.u - g.L / 2.0) < 1e-6])
 
     def test_no_hand_layer_stands_an_arch_loose(self):
         arches = set(arch_kinds())
