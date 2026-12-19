@@ -111,7 +111,9 @@ _Read at intake on 2026-12-19 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room 97310 (Dum Khazdul) is lowered to match the ground elevation of the lower section (S, W, W, W) so they form one continuous section.
+
+Capture rooms: 97310
 
 ## Processing and acceptance
 

@@ -119,7 +119,9 @@ _Read at intake on 2026-12-19 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Room below On the Shore of a Lake (606) is placed as an instance (hand spec via place_by_hand.py); terrain tearing bug tracked in FIX.1276.
+
+Capture rooms: 606
 
 ## Processing and acceptance
 

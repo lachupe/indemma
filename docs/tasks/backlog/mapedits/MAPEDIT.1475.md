@@ -114,7 +114,9 @@ _Read at intake on 2026-12-19 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Lake water is visible at On the Shore of a Lake (606) matching the room's name and surroundings.
+
+Capture rooms: 606
 
 ## Processing and acceptance
 
