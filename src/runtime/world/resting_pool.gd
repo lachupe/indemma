@@ -48,6 +48,9 @@ func put_to_rest(view: MapRoomView) -> void:
 	if bool(view.get_meta("deck_faded", false)):
 		WallFade.fade_all(view, false)
 		view.set_meta("deck_faded", false)
+	if bool(view.get_meta("storey_cut", false)):
+		WallFade.apply_storey_cut(view, WallFade.STOREY_UNCUT)
+		view.set_meta("storey_cut", false)
 	wall_fade.release(view)
 	view.fade_pass = -1
 

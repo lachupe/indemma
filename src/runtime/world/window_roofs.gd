@@ -320,6 +320,11 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
+		if over_body(roof):
+			roof.take_off(true)
+			follow_turf_walls(window, roof, true)
+			roof.set_faded(false)
+			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
 			roof.set_faded(window.transparent_walls and walls_faded(roof))
@@ -433,13 +438,18 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	view.set_meta("shells_of", props.get_instance_id() if props != null else 0)
 	return found
 
-## The rooms with a wall faded, their own (WallFade.faded_rooms) and the bake's kit walls (WallFade.kit_faded_rooms): WallFade hands them over
-## before it looks at the lids (update_roofs()).
 var faded_rooms: Dictionary = {}
 var kit_faded_rooms: Dictionary = {}
+var over_rooms: Dictionary[String, bool] = {}
 
-## Whether a wall of a room `roof` covers is faded (a room's own, WallFade, or the bake's kit wall, SideKitDraw): its lid fades with it, never
-## a solid roof over see-through walls (MAPEDIT.789: "this houses roof is flying in the air").
+func over_body(roof: MapRoof) -> bool:
+	if over_rooms.is_empty():
+		return false
+	for id: String in roof.rooms:
+		if over_rooms.has(id):
+			return true
+	return false
+
 func walls_faded(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
 		if faded_rooms.has(id) or kit_faded_rooms.has(id):
