@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "last_teller_smoke, client_bindings_smoke, key_cycles_smoke and fight_keys_smoke pass on the test machine"}
+topic_plan: "self"
+fast_check: "last_teller_smoke"
+deep_check: "client_bindings_smoke (migration); quick_gate --landing"
 ---
 
 # FEAT.670 — Default keys by modifier (Ctrl sets, letters act, Alt alternates); tells as #prompt with $tell/$tellers
