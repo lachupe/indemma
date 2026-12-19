@@ -158,3 +158,15 @@ frame takes like 5 seconds" is a different thing: frames 3463-3467 (about 4 s) a
 a frame) plus work (side_draw.near 825 ms, fill.retire 406 ms, body_room 404 ms), no compile.
 Next: make both owners declare these kinds (and a census that fails on any unheld kind in the walk), then the laptop
 walk again. Evidence: <storage>/perf/pcores-1218/run6-stdout.log, frames.jsonl of the user's log folder.
+
+### 2026-12-19 the room.attach freezes (833-923 ms, rooms 1 and 284): a data-shaped floor format the owner misses
+
+From arch's overnight trace (<storage>/perf/laptop-trace-1219, gpu-wall-analysis.md): single rooms compiled unheld
+surface pipelines in room.attach. warm_kinds.json on main 090bf57072 holds terrain_land.gdshader on formats 7 and 39
+only, terrain.gdshader on 7, 23 and 39. RoomAttach.warm_drawn (src/runtime/rooms/room_attach.gd) declares both ground
+shaders on two made shapes: GroundProducer.flat_arrays (format 7) and relief_arrays with shades (39). Rooms also take
+whole floor batches decoded from the shipped room_tiles.bin (RoomFill.ground_sink -> _waiting_sink -> make_floor;
+TileStore.batch_arrays adds TEX_UV with HAS_UV, TEX_UV2 with HAS_UV2), so a floor with UVs (23) is drawn but never
+declared for the land shader. Fix (as CaveShellDraw.warm_drawn, PERF.18 2026-12-18): RoomAttach.warm_drawn reads the
+shipped room_tiles.bin and declares both KEYED_SHADERS on every distinct ground-batch shape through the same decoder
+and GpuReadback.add_shown; then tools/warm_kinds.sh. Not done yet (laptop session, measurement night).
