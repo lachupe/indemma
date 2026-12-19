@@ -115,13 +115,20 @@ static func fit_pitch(occ: RoomOccupants, count: int) -> void:
 		return
 	occ._pitch_for = count
 	var pitch: float = 1.0
+	var size: float = 1.0
 	while true:
-		if not is_equal_approx(pitch, occ.crowd_pitch) or occ._spots.is_empty():
+		if not is_equal_approx(pitch, occ.crowd_pitch) or not is_equal_approx(size, occ.crowd_scale) or occ._spots.is_empty():
 			occ.crowd_pitch = pitch
+			occ.crowd_scale = size
 			take_spots(occ)
-		if occ._spots.size() + occ._spare.size() >= count or pitch <= RoomOccupants.TIGHTEST + 0.0001:
+		if occ._spots.size() + occ._spare.size() >= count:
 			return
-		pitch = maxf(RoomOccupants.TIGHTEST, pitch - RoomOccupants.TIGHTEN_STEP)
+		if pitch > RoomOccupants.TIGHTEST + 0.0001:
+			pitch = maxf(RoomOccupants.TIGHTEST, pitch - RoomOccupants.TIGHTEN_STEP)
+		elif size > RoomOccupants.SMALLEST + 0.0001:
+			size = maxf(RoomOccupants.SMALLEST, size - RoomOccupants.SHRINK_STEP)
+		else:
+			return
 
 ## Works the floor's places out (floor_spots()) for the room and the view as they are now.
 static func take_spots(occ: RoomOccupants) -> void:

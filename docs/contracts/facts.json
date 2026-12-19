@@ -13719,7 +13719,7 @@
   },
   {
    "id": "crowd.spacing",
-   "sees": "how close the room's crowd stands: a lattice and a person's room 1.25 and 1.0 apart, tightened together step by step down to TIGHTEST when the floor's seen and spare places cannot hold everyone (a narrow deck, a ledge), back to full spacing as the crowd leaves; the rows ahead only past the tightest",
+   "sees": "how close and how large the room's crowd stands: a lattice and a person's room 1.25 and 1.0 apart, tightened together step by step down to TIGHTEST when the floor's seen and spare places cannot hold everyone (a narrow deck, a ledge); past that every figure of the room, the player too, shrinks together and gradually (SHRINK_SECONDS) down to SMALLEST (0.75, the user, 2026-12-19: \"Yes, shrink to 0.75\"), the spacing with it; back to full size and spacing as the crowd leaves; the rows ahead only past the smallest",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_occupants_crowd.gd:fit_pitch",
    "record": "",
@@ -13727,13 +13727,15 @@
     "src/runtime/world/room_occupants.gd",
     "src/runtime/world/room_occupants_floor.gd",
     "src/runtime/world/room_occupants_fight.gd",
-    "src/runtime/world/room_occupants_party.gd"
+    "src/runtime/world/room_occupants_party.gd",
+    "src/runtime/world/room_occupants_bodies.gd",
+    "src/runtime/app/walker.gd"
    ],
    "mirrors": [],
    "guards": [
     "tests/crowd_smoke.gd"
    ],
-   "drawn_check": "tests/crowd_smoke.gd (twelve on a 4 x 8 floor stand on it, apart, without the rows, the spacing tightened no further than TIGHTEST and back to full with two left)",
+   "drawn_check": "tests/crowd_smoke.gd (twelve on a 4 x 8 floor stand on it, apart, closer but full size; twenty-four on a 3 x 6 floor shrink, never below SMALLEST, only once the spacing is at its tightest, drawn at the crowd's size; both back to full spacing and size with two left)",
    "ticket": "FEAT.673",
    "state": "open"
   }

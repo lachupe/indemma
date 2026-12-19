@@ -77,6 +77,9 @@ const MOUNT_ROOM: float = 1.6
 const CORPSE_ROOM: float = 0.9
 const TIGHTEST: float = 0.6
 const TIGHTEN_STEP: float = 0.1
+const SMALLEST: float = 0.75
+const SHRINK_STEP: float = 0.05
+const SHRINK_SECONDS: float = 0.6
 ## Where the first group stands: the free place nearest this far straight ahead. Every later group
 ## takes the free place farthest from the others, counted up to GROUP_SEPARATION, a little farther
 ## in rather than out (group_centre()).
@@ -458,27 +461,46 @@ func water_here(spot: Vector3) -> String:
 ## (MapExplorer.fit_to_room()). A figure left at another size -- a mount the player got off before the door --
 ## takes the room's at the next call.
 var crowd_pitch: float = 1.0
+var crowd_scale: float = 1.0
+var crowd_shown: float = 1.0
 var _pitch_for: int = -1
 
 func person_room() -> float:
-	return PERSON_ROOM * room_scale * crowd_pitch
+	return PERSON_ROOM * room_scale * crowd_pitch * crowd_scale
 
 func mount_room() -> float:
-	return MOUNT_ROOM * room_scale * crowd_pitch
+	return MOUNT_ROOM * room_scale * crowd_pitch * crowd_scale
+
+func spacing() -> float:
+	return room_scale * crowd_pitch * crowd_scale
+
+func figure_scale() -> float:
+	return room_scale * crowd_shown
+
+func ease_crowd(delta: float) -> void:
+	if is_equal_approx(crowd_shown, crowd_scale):
+		return
+	var next: float = lerpf(crowd_shown, crowd_scale, 1.0 - exp(-delta * 3.0 / SHRINK_SECONDS))
+	crowd_shown = crowd_scale if absf(next - crowd_scale) < 0.004 else next
+	size_views()
+
+func size_views() -> void:
+	var own: EntityView = own_mount_view()
+	for id: int in views:
+		var view: EntityView = views[id]
+		if view != own and not is_equal_approx(view.scale.x, figure_scale()):
+			view.scale = Vector3.ONE * figure_scale()
 
 var room_scale: float = 1.0
 func set_room_scale(value: float) -> void:
 	var changed: bool = not is_equal_approx(value, room_scale)
 	room_scale = value
-	var own: EntityView = own_mount_view()
-	for id: int in views:
-		var view: EntityView = views[id]
-		if view == own:
-			continue
-		if changed or not is_equal_approx(view.scale.x, room_scale):
-			view.scale = Vector3.ONE * room_scale
-		if changed:
-			place(id)
+	size_views()
+	if changed:
+		var own: EntityView = own_mount_view()
+		for id: int in views:
+			if views[id] != own:
+				place(id)
 
 ## The room's spots for roles, and for the group, in world space. Who keeps to a role's spot and
 ## who stands on the floor can change with them, so the room is laid out again first, and everyone

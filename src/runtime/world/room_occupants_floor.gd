@@ -29,7 +29,7 @@ static func nearest_free(occ: RoomOccupants, target: Vector3, taken: Array[Vecto
 		var spot: Vector3 = occ._spots[at]
 		var score: float = RoomOccupants.flat_distance(spot, target)
 		if prefer != 0 and (bearing_of(occ, spot) - bearing) * float(prefer) <= 0.0:
-			score += 3.0 * RoomOccupants.SPOT_PITCH * occ.room_scale * occ.crowd_pitch
+			score += 3.0 * RoomOccupants.SPOT_PITCH * occ.spacing()
 		if score < best_score - 0.0001:
 			best_score = score
 			best = spot
@@ -46,7 +46,7 @@ static func group_centre(occ: RoomOccupants, count: int, taken: Array[Vector3]) 
 		var first: Vector3 = occ.viewer + (occ.look if occ.eyes else occ.viewer_facing) * RoomOccupants.FIRST_DEPTH * s
 		var near: Vector3 = nearest_free(occ, first, taken, room)
 		return near if not is_nan(near.x) else occ.inside(first)
-	var reach: float = RoomOccupants.SPOT_PITCH * s * occ.crowd_pitch * sqrt(float(count)) + 0.6 * s
+	var reach: float = RoomOccupants.SPOT_PITCH * occ.spacing() * sqrt(float(count)) + 0.6 * s
 	var best := Vector3(NAN, NAN, NAN)
 	var best_score: float = -INF
 	# In a room larger than a cell the groups stand farther apart, by its long side, and farther in, by how far the
@@ -138,10 +138,9 @@ static func turned_about_middle(occ: RoomOccupants, point: Vector3, angle: float
 ## Every place of the floor's lattice, in the world: SPOT_PITCH apart along the floor's own x, its rows staggered,
 ## over floor_inner(). On a floor that is a line the long way (narrower than half a pitch), one place a pitch.
 static func floor_lattice(occ: RoomOccupants) -> Array[Vector3]:
-	var s: float = occ.room_scale
 	var inner: Rect2 = floor_inner(occ)
 	var found: Array[Vector3] = []
-	var pitch: float = RoomOccupants.SPOT_PITCH * s * occ.crowd_pitch
+	var pitch: float = RoomOccupants.SPOT_PITCH * occ.spacing()
 	var line: bool = inner.size.x < pitch * 0.5
 	var row_step: float = pitch if line else pitch * sqrt(3.0) * 0.5
 	var rows: int = int(floor(inner.size.y / row_step)) + 1
