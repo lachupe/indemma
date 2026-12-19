@@ -10368,6 +10368,15 @@
 			"portals": {"mume:13924857 north": {"own": true}},
 			"rooms": ["mume:16417322", "mume:8322764"]
 		},
+		"space:at-the-bottom-of-a-lake": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1474 (the user, 2026-12-18, at On the Shore of a Lake 606: \"exit down is tearing the terrain. For one, this is a bug. For other, room below should likely be an instance\"): At the Bottom of a Lake 17679 (UNDERWATER, Lhun Valley; entered down from 606, with a one-way out north from An Earth Tunnel 797 in space:end-of-a-corridor-halls) was placed by rule L-4 at (36,-58,-1) directly under 606 on the world grid; it is its own underwater instance entered via 606 down. Undo: drop this line (the user, 2026-12-18) (tools/place_by_hand.py, hand-20261219-lake-bottom-606)",
+			"front": "mume:11862807 down",
+			"name": "At the Bottom of a Lake",
+			"number": 1834,
+			"origin": "hand",
+			"rooms": ["mume:16724132"]
+		},
 		"space:avenue-of-black-wild-willows": {
 			"display": "instance",
 			"evidence": "MAPEDIT.63 item 3 (the user, 2026-10-18: \"110086 and 110087 should be an instance, though if possible turned a bit to the west, while the exit leads to 107960, as oneway\"): the Avenue of Black, Wild Willows (110086, 110087) one instance entered from Old Forest Road 105962 by its south [door] (an opening in the black willows); 110087's south leaves it one-way into 107960; their cells (539,-87..-88) freed (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)",
