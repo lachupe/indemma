@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Shaft rim at dressed stone well (2713/2712) uses dressed stone matching the room instead of rough rock"}
+topic_plan: "self"
+fast_check: "Focused climb shaft rim material smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1252 — A climb's shaft rim is always drawn as rough rock: the dressed white stone well at 2713 (up to 2712 A Water Well) shows a rock face
