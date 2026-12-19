@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Props and dressing keep secret doorway ways clear regardless of Discovery (3029/1930)"}
+topic_plan: "self"
+fast_check: "Focused MapProps/Discovery clearance smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1284 — A room's props stand where an unfound secret door's way runs, and move away once it is found (3029 north / 1930 south: a barn in the doorway)
