@@ -1,7 +1,7 @@
 ---
 id: "FEAT.685"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,11 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_ext_review tests.test_verification_routes"
 deep_check: "tools/quick_gate.sh --landing covering tool, doc-path, skill and verification-route tests"
 implementers: ["d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
-stage: "baking"
+landed: "b2ce540b92cd 2026-12-20"
+stage: "shots"
 branch: "feat/external-review-bundle-1219"
-stage_note: "package ext-review-685"
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.685 (no pictures)"
+prove_by: "test_adr_index.py,test_agent_skills.py,test_doc_tool_paths.py,test_ext_review.py,test_tools_outputs_not_in_docs.py,test_verification_routes.py"
 ---
 
 # FEAT.685 — External review bundle and ingest tool for third-party reviewers
