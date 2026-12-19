@@ -59,3 +59,18 @@ Arrived 2026-12-12T10:30:35Z, install 10947ad3, client 0.2.0. Picture: a tree wh
 The user's words (tools/accept.py, 2026-12-17-2210.json):
 
 > The canopy is still where it was
+
+## Round 2 state note (2026-12-19, handed back unfixed)
+
+Why the first fix missed: c834b757cf reshaped RoomTrees.build_tree_crown (the runtime crown). The picture is not that crown.
+The room is 1379 Up in a Tree (aloft, above 1378 Among Long Grass at cell 67,-76,1, over open field). room_nodes_probe
+(--map=data/map --room=1379) shows a Deck (RoomTrees.build_deck) 15.9 x 15.9 m of planks at the storey's floor, a Tree mesh
+19.3 m wide, a single TreeLeaves clump and no TreeCrown. The baked side canopy (bake/side_pieces/side_canopy.py lay(): every
+aloft side gets a straight 16 m hedge of leaf clumps in two layers at floor+0.8 and floor+2.7, plus a horizontal limb along the
+side, lifted to the platform) surrounds the deck. Seen from 1158 that box of deck and leaf hedges is the flat slab with a branch through it,
+floating beside the runtime trunk, which stands at a corner (5.7, 5.7) when the room is not raised over aloft neighbours.
+Two crown writers exist side by side (the bake's side canopy and RoomTrees' runtime crown). Over open land the square deck
+plus straight hedges can only read as a platform.
+Needs: a design call (what an aloft room over open land looks like: one crown writer, centred on the trunk, rounded, the
+deck hidden in it or smaller), a bake change in side_canopy.py and RoomTrees, and a package bake to judge it. Workers do not
+bake, and both earlier fixes were never seen in a picture. Next: refine (Fable ruling), then one worker plus a coordinator bake.

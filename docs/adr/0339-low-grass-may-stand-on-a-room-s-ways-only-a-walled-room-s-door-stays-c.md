@@ -1,5 +1,5 @@
 # 0339 — Low grass may stand on a room's ways; only a walled room's door stays clear
-Status: accepted
+Status: accepted, revised in part by 0431
 Date: 2026-12-12   Decided by: the user
 Tags: dial, land-cover, perf   Tickets: FIX.1119
 

@@ -65,3 +65,16 @@ RoomArea.dressing_of, the player-area rule 7ec46680da, PERF.36 dressing rows 95f
 The user's words (tools/accept.py, 2026-12-16-1754-2.json):
 
 > obviously still in blocks
+
+## Round 2 (2026-12-19, Laptop stabilization)
+
+Why the first fix missed: ADR 0339 only let grass up to 0.3 stand thinned on the ways. The land's tall grass (fine_tall 0.5-0.9)
+and fine grass above 0.3 still kept off every open room's walking area and ways. Neighbouring rooms' ways join into straight
+lanes along every row and column of cells, so the tall grass still stood in squares between them (the request picture shows
+fine_tall blocks over thin short grass).
+Fix: the land's grass is ground, not a piece. CoverPlan.plan_grass_cell asks ActiveArea.grows() (kept off a walled room's door
+only) instead of allows(); every other piece keeps the 0.3 rule. ADR 0431 (refines 0339), facts row dressing.player_area.
+Commit: 4d87fb8e9e on claude/fix-1119-1120-growth-df1d6c.
+Validation: cover_plan_smoke (check_clear: an open room's area and ways leave the land's grass exactly as it grows; none at a
+walled door), active_area_smoke, distance_dial_smoke, play_zone_smoke pass on the test machine; quick_gate see hand-over.
+Unverified: no capture of Far Downs (2043). Heath tufts, marsh blades, weeds and crops still take allows(), so a wide heath may show lanes.
