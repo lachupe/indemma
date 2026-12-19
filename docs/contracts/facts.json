@@ -13494,6 +13494,29 @@
    "drawn_check": "tests/storey_rendering_smoke.gd: lower-storey tall models and kit walls receive cut_y below the upper floor and clear on descent; upper-storey views, roofs, and kit walls over the figure are cut away or faded and restore when moving aside",
    "ticket": "FIX.1247",
    "state": "settled"
+  },
+  {
+   "id": "landing.ticket_landed",
+   "sees": "which tickets a landing lands (a `Fixes:` trailer of its commits) and which it is handed over for (a record at stage gate, package or baking whose `branch:` names it), and so which tickets reach the user's page as landed",
+   "stage": "landing",
+   "owner": "tools/land_stages.py:fixes",
+   "record": "the records branch: a record's stage, branch and landed fields",
+   "readers": [
+    "tools/land_stages.py:untrailed",
+    "tools/handover_check.py:check_trailers",
+    "tools/land.sh",
+    "tools/land_package.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landing.py",
+    "tests/test_handover_check.py",
+    "tests/test_land_package.py"
+   ],
+   "drawn_check": "tests/test_landing.py (a branch its record hands over without a Fixes: or Root: trailer naming the ticket is refused before the merge, and lands once the trailer is there with the ticket at stage shots)",
+   "ticket": "FIX.1189",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

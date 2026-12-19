@@ -23,7 +23,9 @@ Fails (exit 1, every failed check named) unless:
      branch (tools/records.py, ADR 0400);
   8. one fact, one writer (FIX.800, ADR 0212, tools/facts.py refusals()): the branch changes no side of a registered
      mirror alone (else a commit line `Mirror-checked: <fact id>: <why>`), and patches no `known` copy of an owned fact
-     instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner.
+     instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner;
+ 10. every ticket whose record names this branch (stage gate, package or baking) is named by a `Fixes:` or `Root:` trailer of
+     one of its commits (FIX.1189, tools/land_stages.py untrailed): else the landing would leave it at its stage.
 Says, without failing: the other unlanded branches this one contains (they land together or not at all), and the checks
 that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh).
 On success prints the coordinator handover: branch, SHA, gate line, reds
@@ -183,6 +185,19 @@ def check_facts(root: Path) -> str | None:
     return "; ".join(found) if found else None
 
 
+def check_trailers(root: Path) -> str | None:
+    if not (root / "tools" / "land_stages.py").is_file():
+        return None
+    import land_stages  # noqa: PLC0415
+    import records  # noqa: PLC0415
+    records.fresh(root)
+    base = git("merge-base", "origin/main", "HEAD", root=root)
+    if not base:
+        return None
+    missing = land_stages.untrailed(root, base, "HEAD", git("rev-parse", "--abbrev-ref", "HEAD", root=root))
+    return land_stages.untrailed_line(missing) if missing else None
+
+
 def done_line(root: Path, record: dict, what: str, left: str, notes: list[str] | None = None) -> str:
     branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
     sha = git("rev-parse", "HEAD", root=root)
@@ -203,7 +218,7 @@ def main() -> int:
     root = Path(args.root)
     gate_fault, record = check_gate(root)
     main_fault, main_note = check_main_merged(root, args.max_behind, not args.no_fetch, args.max_behind_clean)
-    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root), check_facts(root), check_records(root)) if f]
+    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root), check_facts(root), check_records(root), check_trailers(root)) if f]
     if status_store.live(root) and status_store.ready(status_store.store_root()):
         import status_followup
         faults.extend(status_followup.review_holds(status_store.read_events(), status_store.place(root).get("branch")))
