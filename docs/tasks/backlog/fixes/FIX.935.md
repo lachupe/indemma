@@ -7,8 +7,7 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 stage: "package"
-branch: "fix/935-squashed-house-1217@41cb230cd36ed66bf96ae335745c1ae0908bacbc"
-stage_note: "NEEDS BAKE (5, 7, 7p, 7s); quick_gate --landing PASS, ADR 0425 on ledger"
+branch: "fix/935-squashed-house-1217@41cb230cd3"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
