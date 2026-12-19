@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "54f013c30dfa8bec2a092652e8618d4b"
 requested_at: "2026-12-16T17:09:59Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1388"
+verification: {"visual": "Entrance north from room 6559 renders as a proper fortress/tower entrance instead of a mismatched gate"}
+topic_plan: "self"
+fast_check: "unit/smoke tests for portal/entrance icon selection"
+deep_check: "visual capture of room 6559 looking north after bake"
 ---
 
 # MAPEDIT.1457 — WTF is this gate as an entrance??
