@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Troll doorway model is ~1.4m deep with centred origin so door leaf seats in its throat"}
+topic_plan: "self"
+fast_check: "Focused troll doorway depth/seat test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1218 — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)
