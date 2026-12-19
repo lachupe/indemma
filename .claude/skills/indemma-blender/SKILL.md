@@ -1,5 +1,6 @@
 ---
 name: indemma-blender
+disable-model-invocation: true
 description: >-
   Run Blender headless for Indemma: the path from machine.conf (BLENDER_BIN), how to call the tools/blender scripts and
   what Blender is for here (the few allowed edits on generated models, rigging and clips). Use for "run Blender",

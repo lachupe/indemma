@@ -1,5 +1,6 @@
 ---
 name: indemma-map-edits
+disable-model-invocation: true
 description: >-
   Move, size or house rooms by hand in Indemma (MAPEDIT tickets, hand specs, place_by_hand, mapedit batches, lines of
   closed sides, a player's #createticket, undo of a map edit, a before/after look). Use for any MAPEDIT ticket, "move

@@ -153,7 +153,7 @@ class ReleaseDryRun(unittest.TestCase):
 STUB_TAGS = tuple(recipe.RELEASE_STEPS)
 STUB_MODULES = {"6e": "bake.edge_land.transform_edge_land", "6w": "bake.ways.land_ways", "6c": "bake.cave_shell.shell_members", "7p": "bake.paint.paint_stage",
                 "7v": "bake.ways.gate_pieces", "7c": "bake.surface.cover_stage", "7s": "bake.side_pieces.side_pieces", "7k": "bake.cave_shell.step", "8s": "bake.ways.seat_pieces", "8w": "bake.ways.way_export", "8": "bake.layout.transform_layout",
-                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "9": "bake.bake_inputs", "10": "bake.tools.verify", "11": "bake.place"}
+                "8x": "bake.layout.transform_layout", "8o": "bake.ground_owners.ground_owners", "8i": "bake.land_inputs.land_inputs", "8g": "bake.far.far_rasters", "8f": "bake.far.far_levels", "8t": "bake.room_tiles.produce", "8tp": "bake.room_tiles.packed", "8te": "bake.room_tiles.export", "8c": "bake.side_chunks.produce", "8ce": "bake.side_chunks.export", "9": "bake.bake_inputs", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
     if "--machine" in sys.argv or "commits" in sys.argv:
@@ -195,7 +195,7 @@ class StubRelease(unittest.TestCase):
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
         real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
-                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
+                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest
@@ -348,7 +348,7 @@ class ReleaseResume(StubRelease):
         folder, record = self.fail_at_8o()
         done = self.release("--resume=" + folder)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8g", "8f", "8t", "8tp", "8te", "9", "10", "11", "12"])
+        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8g", "8f", "8t", "8tp", "8te", "8c", "8ce", "9", "10", "11", "12"])
         self.assertFalse(os.path.exists(folder))
 
     def test_resume_from_an_earlier_step(self):
@@ -388,7 +388,7 @@ class ReleaseResume(StubRelease):
         done = self.release("--resume=" + folder, "--manual")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
 
-    def test_success_keeps_the_folder_in_bake_kept(self):
+    def test_success_keeps_the_folder_in_bake_kept_and_names_it_in_the_record(self):
         record = os.path.join(self.tmp, "bake-kept")
         with open(record, "w") as handle:
             handle.write("an old run\n")
@@ -397,8 +397,10 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.traced()[-2:], ["11", "12"])
         self.assertEqual(self.scratch_left(), [])
         self.assertEqual(self.kept(), [])
-        self.assertEqual(len(os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))), 1)
-        self.assertFalse(os.path.exists(record))
+        kept = os.listdir(os.path.join(self.tmp, "scratch", "bake-kept"))
+        self.assertEqual(len(kept), 1)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), os.path.join(self.tmp, "scratch", "bake-kept", kept[0]))
 
 
 class Tiers(unittest.TestCase):

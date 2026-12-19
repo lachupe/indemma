@@ -299,6 +299,17 @@ func draw(by_family: Dictionary[String, Array]) -> void:
 		layer.visible = true
 
 func make_layer(family: String) -> MultiMeshInstance3D:
+	var layer: MultiMeshInstance3D = layer_of(family)
+	add_child(layer)
+	return layer
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for family: String in FAMILIES:
+		drawn.append({"piece": layer_of(family)})
+	return drawn
+
+static func layer_of(family: String) -> MultiMeshInstance3D:
 	var spec: Dictionary = FAMILIES[family]
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
@@ -316,7 +327,6 @@ func make_layer(family: String) -> MultiMeshInstance3D:
 		layer.material_override = MaterialLibrary.standard(Color.WHITE, 0.95,
 			MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
 	layer.multimesh = multi
-	add_child(layer)
 	return layer
 
 ## A unit blob (about 1 across) whose rim wanders and fades to nothing: a whole middle, a ring at 0.8, the rim at 0.

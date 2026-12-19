@@ -66,7 +66,9 @@ func run() -> void:
 	vp = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	root.size = Vector2i(1280, 800)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "batch_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

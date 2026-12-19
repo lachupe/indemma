@@ -141,8 +141,8 @@ class Owner(unittest.TestCase):
         res = passes(pieces={"b:west|": ["kit_wall", "kit_wall", "kit_door"]}, sides={"b:west|": {"blocker": "kit_wall", "family": "natural"}})
         answers, unseated, _ = walls(res, edges={KEY: door_way(face=None)})
         self.assertEqual(answers[KEY]["hinge"], "b")
-        self.assertEqual(answers[KEY]["faces"]["b"], {"wall": "kit", "depth": way_records.DEPTHS["natural"]})
-        self.assertEqual(answers[KEY]["faces"]["a"], {"wall": "none", "depth": 0.0})
+        self.assertEqual(answers[KEY]["faces"]["b"], {"wall": "kit", "depth": way_records.DEPTHS["natural"], "cover": None})
+        self.assertEqual(answers[KEY]["faces"]["a"], {"wall": "none", "depth": 0.0, "cover": None})
         self.assertEqual(unseated, [])
 
     def test_two_frames_each_face_laid_in_its_own(self):
@@ -172,7 +172,7 @@ class Owner(unittest.TestCase):
         self.assertIsNone(answers[KEY]["hinge"])
         self.assertEqual((unseated, unlaid), ([], []))
         rec = {"entrance": {"type": "gap"}, "enclosure": {"kind": "fence", "run": {"to_corner": True}}}
-        self.assertFalse(fr.frame_stands(rec, []))
+        self.assertFalse(fr.frame_stands(rec, [], 0.0))
 
     def test_the_answers_fit_the_row_shape(self):
         res = passes(pieces={KEY: ["core"]}, sides={KEY: {"enclosure": {"kind": "fence"}}})

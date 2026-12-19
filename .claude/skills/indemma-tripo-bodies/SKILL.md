@@ -1,5 +1,6 @@
 ---
 name: indemma-tripo-bodies
+disable-model-invocation: true
 description: >-
   Take a batch of Tripo Studio downloads (rigged FBX zips under whatever names Tripo gives) into Indemma as creature
   bodies and pin them on mobs; also Tripo API jobs (tripo.py). Use for "import the Tripo batch", "sort the Tripo

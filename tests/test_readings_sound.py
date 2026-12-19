@@ -117,6 +117,77 @@ class ReadingsSound(unittest.TestCase):
         self.assertEqual(rs.place_of(reading('m', features=kind('street'))), 'place.street')
         self.assertEqual(rs.place_of(reading('n', name='A Quiet Meadow', features=kind('wilderness'))), '')
 
+    def test_more_places_by_their_words(self):
+        kind = lambda k: [('place', 'kind', k, 'stated')]  # noqa: E731
+        self.assertEqual(rs.place_of(reading('a', name='The Stables')), 'place.stable')
+        self.assertEqual(rs.place_of(reading('b', features=kind('guardroom'))), 'place.barracks')
+        self.assertEqual(rs.place_of(reading('c', name='The Guild of Mystics')), 'place.guild')
+        self.assertEqual(rs.place_of(reading('d', name='Fish Quay')), 'place.docks')
+        self.assertEqual(rs.place_of(reading('e', name='The Cemetery')), 'place.graveyard')
+        self.assertEqual(rs.place_of(reading('f', name='Guild Street', features=kind('street'))), 'place.street')
+        self.assertEqual(rs.place_of(reading('g', name='Warg Kennels', features=kind('stable'))), 'place.den')
+        self.assertEqual(rs.place_of(reading('h', name='Inn Stables')), 'place.inn')
+
+    def test_flags_are_the_second_source(self):
+        inside = lambda key, name='A Room': reading(key, name=name, indoors=True)  # noqa: E731
+        self.assertEqual(rs.place_of(inside('a'), frozenset({'RENT'})), 'place.inn')
+        self.assertEqual(rs.place_of(inside('b'), frozenset({'FOOD_SHOP', 'AGGRESSIVE_MOB'})), 'place.shop')
+        self.assertEqual(rs.place_of(inside('c'), frozenset({'PET_SHOP'})), 'place.stable')
+        self.assertEqual(rs.place_of(inside('d', 'Hall of the Arcane'), frozenset({'MAGE_GUILD'})), 'place.guild')
+        self.assertEqual(rs.place_of(inside('d2', 'Battle Training Cave'), frozenset({'WARRIOR_GUILD'})), 'place.guild')
+        self.assertEqual(rs.place_of(inside('d3', 'Master Bedroom'), frozenset({'MAGE_GUILD'})), '')
+        self.assertEqual(rs.place_of(inside('d4', 'Zirakzigil'), frozenset({'SCOUT_GUILD'})), '')
+        self.assertEqual(rs.place_of(reading('e', 'A Landing'), frozenset({'FERRY'})), 'place.docks')
+        self.assertEqual(rs.place_of(reading('e2', 'Landing in the Forest'), frozenset({'FERRY'})), 'place.docks')
+        self.assertEqual(rs.place_of(reading('e3', 'Forest of Oaks'), frozenset({'FERRY'})), '')
+        self.assertEqual(rs.place_of(reading('e4', 'Road to Standelf'), frozenset({'FERRY'})), '')
+        self.assertEqual(rs.place_of(reading('e5', 'Road to the Landing'), frozenset({'FERRY'})), '')
+        self.assertEqual(rs.place_of(reading('f', 'Hall of the Arcane'), frozenset({'RANGER_GUILD'})), '')
+        self.assertEqual(rs.place_of(reading('g'), frozenset({'SHOP'})), '')
+        self.assertEqual(rs.place_of(inside('h', "Burk's Forge"), frozenset({'WEAPON_SHOP'})), 'place.smithy')
+        self.assertEqual(rs.place_of(inside('i', 'Ruined Hall'), frozenset({'RENT'})), '')
+        self.assertEqual(rs.place_of(inside('j'), frozenset({'AGGRESSIVE_MOB', 'HERB'})), '')
+
+    def test_neighbour_prepositions_do_not_name_this_room(self):
+        self.assertEqual(rs.place_of(reading('a', name='Trail by the Barracks')), '')
+        self.assertEqual(rs.place_of(reading('b', name='Trail by the Stables')), '')
+        self.assertEqual(rs.place_of(reading('c', name='East of a Cemetery')), '')
+        self.assertEqual(rs.place_of(reading('d', name='Near a Dock')), '')
+        self.assertEqual(rs.place_of(reading('e', name='Tunnel under the Cemetery')), '')
+        self.assertEqual(rs.place_of(reading('f', name='Viewing Platform over the Quay')), '')
+        self.assertEqual(rs.place_of(reading('g', name='Fields near a Tavern')), '')
+        self.assertEqual(rs.place_of(reading('h', name='Outside the Lair')), '')
+        self.assertEqual(rs.place_of(reading('i', name='The Barracks')), 'place.barracks')
+        self.assertEqual(rs.place_of(reading('j', name='The Cemetery')), 'place.graveyard')
+        self.assertEqual(rs.place_of(reading('k', name='Inn of the Prancing Pony')), 'place.inn')
+        self.assertEqual(rs.place_of(reading('l', name='The Guild of Mystics')), 'place.guild')
+        self.assertEqual(rs.place_of(reading('m', name='Stables of the River Inn')), 'place.stable')
+
+    def test_shipped_place_flags_match_map(self):
+        with gzip.open(os.path.join(ROOT, rs.OUT), 'rt', encoding='utf-8') as fh:
+            shipped = json.load(fh)
+        flags = rs.room_flags(os.path.join(ROOT, rs.SEED))
+        self.assertEqual(shipped['inputs'].get('place_flags_sha256'), rs.place_flags_sha256(flags))
+
+    def test_flags_reach_the_table(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, rs.READINGS)
+            os.makedirs(folder)
+            with gzip.open(os.path.join(folder, 'a.jsonl.gz'), 'wt') as fh:
+                for made in (reading('mume:1', indoors=True), reading('mume:2', indoors=True)):
+                    fh.write(json.dumps(made) + '\n')
+            seed = os.path.join(root, 'seed')
+            os.makedirs(os.path.join(seed, 'rooms'))
+            with open(os.path.join(seed, 'map.txt'), 'w') as fh:
+                fh.write('')
+            with open(os.path.join(seed, 'rooms', '000.txt'), 'w') as fh:
+                fh.write('room mume:1\nid 1\nname A Room\ncoord 0 0 0\nmobflag RENT\n\nroom mume:2\nid 2\nname A Room\ncoord 1 0 0\n')
+            made = rs.table(rs.reading_files(root), seed=seed)
+            plain = rs.table(rs.reading_files(root))
+        self.assertEqual(made['places'], {'mume:1': 'place.inn'})
+        self.assertIn('place_flags_sha256', made['inputs'])
+        self.assertEqual(plain['places'], {})
+
     def test_a_place_left_behind_is_silent(self):
         self.assertEqual(rs.place_of(reading('a', name='Ruined Smithy')), '')
         self.assertEqual(rs.place_of(reading('b', name='The Forsaken Inn')), '')

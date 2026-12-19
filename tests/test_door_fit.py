@@ -406,6 +406,33 @@ class Table(unittest.TestCase):
         wrong = {k: (kept.get(k), made.get(k)) for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)}
         self.assertEqual(wrong, {}, "the leaf models differ from the table's leaves (table, model): run tools/doorway_openings.py")
 
+    UNSEATED = {"wallkits/troll/gate": "FIX.1218"}
+
+    def test_a_leaf_at_the_opening_face_stands_between_its_jambs(self):
+        if not glob.glob(os.path.join(ROOT, "assets", "wallkits", "*", "gate*.glb")):
+            self.skipTest("no assets/ here (the store's models are not installed): the table cannot be measured")
+        step = doorway_openings.STEP
+        outside = []
+        for pattern in doorway_openings.patterns():
+            for path in sorted(glob.glob(os.path.join(ROOT, "assets", pattern))):
+                got = doorway_openings.measure(path)
+                name = os.path.relpath(path, os.path.join(ROOT, "assets"))[:-4]
+                if not got or got["shape"] == "open" or name in self.UNSEATED:
+                    continue
+                tris = doorway_openings.triangles(path)
+                lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
+                middle_x = (lo[0] + hi[0]) / 2.0
+                ys = [lo[1] + got["height"] * share for share in (0.15, 0.25, 0.35, 0.45)]
+                for face in (-1.0, 1.0):
+                    z = face * (got["depth"] / 2.0 - step)
+                    clear = sorted(doorway_openings.across(tris, middle_x, y, z) for y in ys)[1]
+                    if clear > got["width"] + doorway_openings.THROAT_SLACK + step:
+                        outside.append((name, face, round(clear, 2), got["width"]))
+        self.assertEqual(outside, [], "a leaf hung at the opening's face stands in a splay wider than its jambs (model, face, clear, width)")
+
+    def test_unseated_only_shrinks(self):
+        self.assertEqual(self.UNSEATED, {"wallkits/troll/gate": "FIX.1218"}, "UNSEATED may only shrink: refit the model instead")
+
 
 class WaitsOnlyShrink(unittest.TestCase):
     """FIX.922 (the Coordinator, 2026-12-05): tools/door_fit.py WAITS_MODEL, the leaves left out of the misfit count while their model request
@@ -440,6 +467,50 @@ class WalledOnlyShrink(unittest.TestCase):
             self.assertIn(key, self.ALLOWED, "the list may only shrink (%s is new)" % key)
             self.assertIn("FIX.935", why, key)
             self.assertTrue(why.startswith("walled"), key)
+
+
+class LeafInOpening(unittest.TestCase):
+    def sample(self, leaf_size=(1.5, 2.7), op_size=(1.5, 2.7), op_depth=0.9, leaf_depth=0.9, win_size=(1.5, 2.7), win_depth=0.6, drawn=""):
+        row = {
+            "drawer": "way_object",
+            "leaf": {"kind": "kit", "size": list(leaf_size), "hinge": "a", "opening": {"width": op_size[0], "height": op_size[1], "depth": leaf_depth}},
+            "opening": {"width": op_size[0], "height": op_size[1], "depth": op_depth, "shape": "square"},
+            "faces": {"a": {"window": {"width": win_size[0], "height": win_size[1], "depth": win_depth}}},
+        }
+        edge = {"doorway": {"drawn": drawn, "opening": {"width": op_size[0], "height": op_size[1], "depth": op_depth, "shape": "square"}}}
+        return row, edge
+
+    def test_centered_leaf_in_throat_reports_no_offset(self):
+        row, edge = self.sample()
+        self.assertEqual(door_fit.leaf_offsets({"k": row}, {"k": edge}), {})
+
+    def test_leaf_past_throat_over_limit_is_reported(self):
+        row, edge = self.sample(op_depth=0.9, leaf_depth=1.4)
+        got = door_fit.leaf_offsets({"k": row}, {"k": edge})
+        self.assertIn("k", got)
+        self.assertAlmostEqual(got["k"]["depth"], 0.25)
+
+    def test_leaf_size_and_window_offsets_over_limit_are_reported(self):
+        row, edge = self.sample(leaf_size=(1.3, 2.5), win_size=(1.8, 2.7))
+        got = door_fit.leaf_offsets({"k": row}, {"k": edge})
+        self.assertIn("width", got["k"])
+        self.assertIn("height", got["k"])
+        self.assertIn("window_width", got["k"])
+
+    def test_offset_within_limit_is_not_reported(self):
+        row, edge = self.sample(leaf_size=(1.58, 2.7), op_depth=0.9, leaf_depth=1.08)
+        self.assertEqual(door_fit.leaf_offsets({"k": row}, {"k": edge}), {})
+
+    def test_every_shipped_leaf_way_is_in_its_opening(self):
+        ways, edges = (os.path.join(ROOT, "data", "world", name) for name in ("ways.json.gz", "edges.json.gz"))
+        if not (os.path.exists(ways) and os.path.exists(edges)):
+            self.skipTest("no world")
+        with gzip.open(ways, "rt", encoding="utf-8") as handle:
+            rows = (json.load(handle).get("sides") or {}).get("rows") or {}
+        with gzip.open(edges, "rt", encoding="utf-8") as handle:
+            by_key = {e["key"]: e for e in json.load(handle).get("edges", [])}
+        found = door_fit.leaf_offsets(rows, by_key)
+        self.assertEqual(found, {}, sorted(found.items())[:10])
 
 
 if __name__ == "__main__":

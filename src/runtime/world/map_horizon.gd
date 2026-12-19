@@ -336,6 +336,12 @@ func start_rooms(job: Dictionary) -> void:
 	job["minimum"] = Vector3.INF
 	job["maximum"] = -Vector3.INF
 
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MultiMeshInstance3D.new()
+	piece.multimesh = new_batch(1)
+	piece.material_override = MaterialLibrary.shaded(SHADER)
+	return [{"piece": piece}]
+
 static func new_batch(count: int) -> MultiMesh:
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -669,6 +675,13 @@ func apply_land_over() -> void:
 func kept_level(z: int) -> Dictionary:
 	return _kept.get(z, {})
 
+func ground_span() -> float:
+	var kept: Dictionary = _kept.get(0, {})
+	if kept.is_empty():
+		return -1.0
+	var span: Vector3 = (kept["maximum"] as Vector3) - (kept["minimum"] as Vector3)
+	return maxf(span.x, span.z)
+
 func world_ground(catalogue: MapCatalogue) -> Dictionary:
 	var kept: Dictionary = _kept.get(0, {})
 	if kept.is_empty():
@@ -750,23 +763,27 @@ func rooms_on(catalogue: MapCatalogue, z: int) -> PackedStringArray:
 	if not is_same(catalogue, _level_rooms_of) or catalogue.layout.version != _level_rooms_version \
 			or (_level_rooms_partial and z != 0):
 		_level_rooms_partial = false
-		_level_rooms.clear()
 		_level_rooms_of = catalogue
 		_level_rooms_version = catalogue.layout.version
-		var layout: MapLayout = catalogue.layout
-		var sorted: Dictionary[int, Array] = {}
-		for candidate: String in catalogue.rooms:
-			if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
-				continue
-			if layout.storey_in_space(candidate) != 0:
-				continue
-			var storey: int = layout.storey_of(candidate)
-			if not sorted.has(storey):
-				sorted[storey] = []
-			sorted[storey].append(candidate)
-		for z_level: int in sorted:
-			_level_rooms[z_level] = PackedStringArray(sorted[z_level])
+		_level_rooms = level_rooms_of(catalogue)
 	return _level_rooms.get(z, PackedStringArray())
+
+static func level_rooms_of(catalogue: MapCatalogue) -> Dictionary[int, PackedStringArray]:
+	var layout: MapLayout = catalogue.layout
+	var sorted: Dictionary[int, Array] = {}
+	for candidate: String in catalogue.rooms:
+		if layout.frame_of(candidate) != MapLayout.WORLD or layout.deathtrap(candidate):
+			continue
+		if layout.storey_in_space(candidate) != 0:
+			continue
+		var storey: int = layout.storey_of(candidate)
+		if not sorted.has(storey):
+			sorted[storey] = []
+		sorted[storey].append(candidate)
+	var levels: Dictionary[int, PackedStringArray] = {}
+	for z_level: int in sorted:
+		levels[z_level] = PackedStringArray(sorted[z_level])
+	return levels
 
 var _level_rooms_partial: bool = false
 

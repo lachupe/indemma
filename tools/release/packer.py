@@ -56,6 +56,7 @@ ENGINE = "engine"
 LAUNCHER = "launcher"
 GODOT_DIR = ".godot/"
 BAKED_SHADERS = ".godot/shader_cache/SceneForwardClusteredShaderRD/"
+BAKED_MOBILE = ".godot/shader_cache/SceneForwardMobileShaderRD/"
 SHADER_CACHE = ".godot/shader_cache/"
 SHADER_CACHE_HEADER = (b"GDSC", 4)
 SHADER_CONTAINER = (b"GRSC", 2)
@@ -338,6 +339,25 @@ def baked_shader_bytes(path, data):
     return bytes(out)
 
 
+def with_baked(files, other):
+    """The export's files plus the shader caches another renderer's export baked; one path baked by both must hold the
+    same bytes."""
+    have = {entry.path: entry for entry in files}
+    out = list(files)
+    for entry in other:
+        if not entry.path.startswith(SHADER_CACHE):
+            continue
+        data = baked_shader_bytes(entry.path, entry.data)
+        kept = have.get(entry.path)
+        if kept is None:
+            added = Entry(entry.path, data)
+            have[entry.path] = added
+            out.append(added)
+        elif bytes(kept.data) != data:
+            raise SystemExit(f"packer: {entry.path} was baked by two exports with other bytes")
+    return out
+
+
 def content_sum(files):
     """A pack's identity apart from its version stamp and Godot's random node ids (canonical): its paths and bytes,
     order kept."""
@@ -452,6 +472,8 @@ def main(argv):
     parser.add_argument("--notes", help="the release's baked notes (tools/release/notes.py bake): kept in the manifest")
     parser.add_argument("--serial", type=int, default=None,
                         help="the release's serial (a whole number that only grows; default: now, in UTC seconds)")
+    parser.add_argument("--baked", action="append", default=[],
+                        help="another export of the same project under another renderer: its baked shaders join code")
     parser.add_argument("--whole", action="store_true",
                         help="ship every exported store file, not only the release set (a test build)")
     args = parser.parse_args(argv)
@@ -463,6 +485,8 @@ def main(argv):
     for entry in files:
         if entry.path.startswith(SHADER_CACHE):
             entry.data = baked_shader_bytes(entry.path, entry.data)
+    for other in args.baked:
+        files = with_baked(files, read_pck(other)[1])
     grouped, left_out, outside = assign(files, rules, extras, release_set)
     made_from = sources(files)
     if release_set is not None:

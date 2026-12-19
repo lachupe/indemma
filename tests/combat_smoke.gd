@@ -1124,8 +1124,8 @@ func ring_view_checks() -> void:
 	var plate: Vector2 = camera.unproject_position(orc.plate.global_position)
 	var screen: Rect2 = camera.get_viewport().get_visible_rect()
 	check(screen.has_point(at) and not camera.is_position_behind(ring.global_position), "the ring is on screen: %s" % str(at))
-	var name_pixels: float = CastRing.name_width(orc.plate) / CastRing.pixel_size(camera,
-		camera.global_position.distance_to(orc.plate.global_position))
+	var name_pixels: float = CastRing.name_width(orc.plate) / LabelKinds.world_per_pixel(camera,
+		orc.plate.global_position)
 	check(name_pixels > 20.0 and absf(at.y - plate.y) < 2.0 and at.x < plate.x - name_pixels * 0.5,
 		"level with the name and left of it: ring %s, name %s, %.0f px wide" % [str(at), str(plate), name_pixels])
 	var edge: Vector2 = camera.unproject_position(ring.global_position + camera.global_transform.basis.x

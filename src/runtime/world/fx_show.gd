@@ -94,6 +94,9 @@ func _init() -> void:
 	_particles(grit, FireView.smoke_material())
 	visible = false
 
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"piece": FxShow.new()}]
+
 func pieces() -> Array[MeshInstance3D]:
 	var all: Array[MeshInstance3D] = [glow, ring, beam_a, beam_b, beam_c]
 	all.append_array(flames)

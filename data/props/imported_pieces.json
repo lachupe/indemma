@@ -1514,8 +1514,7 @@
 			"what": "grey stone watchtower, round with battlements, an outside stair to its door (+Z)",
 			"entrance": {
 				"looks": [
-					"tower",
-					"white_tower"
+					"tower"
 				]
 			}
 		},
@@ -6849,7 +6848,8 @@
 			"what": "a whole small round elven tower (Entrances session, TW6): pale stone, lancet arch door on the front (+Z), conical silver-grey roof with a finial; origin at the centre of the footprint on the ground; 7.9 m wide, 10.0 m tall",
 			"entrance": {
 				"looks": [
-					"tower_elven"
+					"tower_elven",
+					"white_tower"
 				]
 			}
 		},

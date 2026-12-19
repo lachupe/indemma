@@ -13,6 +13,7 @@ import subprocess
 from pathlib import Path
 
 import agent_cost
+import records as ledger
 import status_store as store
 import task_index
 
@@ -149,7 +150,7 @@ def history(root, start, end):
         return subprocess.run(["git", "-C", str(root), *args], input=data, capture_output=True,
                               check=True, timeout=30).stdout
 
-    main = git("rev-parse", "--verify", "origin/main").decode().strip()
+    main = git("rev-parse", "--verify", ledger.REF).decode().strip()
     log = git("log", "--first-parent", "--no-renames", "--raw", "--no-abbrev", "--format=%ct",
               f"--since=@{int(start)}", f"--until=@{int(end)}", "--diff-filter=AMD", main, "--", "docs/tasks/backlog")
     commits = []

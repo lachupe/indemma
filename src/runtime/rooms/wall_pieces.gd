@@ -77,6 +77,15 @@ static func course(piece: String, look: String) -> Mesh:
 		found.set_meta(MODEL_META, true)
 		return found)
 
+static func prepare() -> Array[Callable]:
+	var out: Array[Callable] = []
+	for look: String in BakedRooms.PIECE_LOOKS:
+		for piece: String in PIECES:
+			out.append(func() -> void: mesh(piece, look))
+		for piece: String in (COURSES.get(look, {}) as Dictionary):
+			out.append(func() -> void: course(piece, look))
+	return out
+
 ## The meta a model's mesh carries (is_model()).
 const MODEL_META: StringName = &"wall_piece_model"
 

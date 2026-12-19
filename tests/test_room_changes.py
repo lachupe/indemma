@@ -75,13 +75,12 @@ class BakedSides(unittest.TestCase):
     """FIX.791 step 5b: a fix that changes only a room's baked sides (side_pieces.bin, a world layer the room print builds
     without) is a change: MAPEDIT.1322 on recs2 went from a side held for a gem with no piece to 9 pieces of hillside."""
 
-    DTYPE = [("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
-             ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4")]
-
     def bin_of(self, pieces, held):
         import numpy as np
-        head = {"edges": ["116659:north|", "200:south|201:north"], "meshes": ["rock", "steep_hillside"], "held": held}
-        rec = np.array([(m, 0x80, x, 10, 0, 0, 100, 100, (0, 0, 0), e) for m, x, e in pieces], dtype=self.DTYPE)
+        from bake.side_pieces import side_pieces_file
+        head = {"schema": side_pieces_file.SCHEMA, "edges": ["116659:north|", "200:south|201:north"], "meshes": ["rock", "steep_hillside"],
+                "held": held}
+        rec = np.array([(m, 0x80, x, 10, 0, 0, 100, 100, (0, 0, 0), e, 0) for m, x, e in pieces], dtype=side_pieces_file.RECORD)
         return head, rec
 
     def test_sides_command_reads_the_baked_pieces_without_a_python_path(self):

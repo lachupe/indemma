@@ -1,5 +1,6 @@
 ---
 name: indemma-intake-requests
+disable-model-invocation: true
 description: >-
   Pull new players' requests (map edits and finds) from the Cloudflare requests Worker, assess and categorize them, file
   them as tickets, and for requests not from the user prepare a review page with their screenshots for the user to decide.

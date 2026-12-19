@@ -75,15 +75,34 @@ def free_arch(rec):
 FRAME_ROLES = ("frame", "lintel", "mouth")
 
 
-def frame_stands(rec, ps, land_closed=False):
-    """Whether way record `rec`'s frame stands (FIX.833, Cities 2026-12-04: a way's frame stands only where its side closes): a piece of the
-    side's own course stands (`ps`, the side's pieces laid so far, none of FRAME_ROLES), the land itself closes the side (`land_closed`: a
-    cliff's mouth), the arch stands free by the words (free_arch(), MAPEDIT.807), or the way is a ford (its stones are the way's floor, no
-    frame). A side with no course of its own beside the way (given up to the facing room's way, or every piece fallen) lays no frame and its
-    entrance row names none (unframed()): the way is open, never a lone arch or post pair in the open street. The one rule both frame_pieces()
-    callers ask (side_pieces.candidates(), side_small.lay()); a kit wall's doorway stands with its modules or not at all (side_kits.layout())."""
+WALLED_FRAMES = ("arch", "arch_open", "posts_lintel")
+
+
+OPENING_ROLES = FRAME_ROLES + ("ford", "kit_door", "kit_mouth")
+
+
+def walled_both_sides(ps, uc):
+    """Whether pieces `ps` of a side hold wall course on both sides of `uc` along it (ADR 0427): the one test an arch's wall passes."""
+    course = [p.u for p in ps if p.role not in OPENING_ROLES]
+    return any(u < uc for u in course) and any(u > uc for u in course)
+
+
+def frame_stands(rec, ps, uc, land_closed=False):
+    """Whether way record `rec`'s frame stands (FIX.833): a piece of the side's own course stands (`ps`, none of FRAME_ROLES), the land closes
+    the side (`land_closed`), or the way is a ford. An arch or a doorway frame (WALLED_FRAMES, an archway or gateway) stands only with course on
+    both sides of its gap's middle `uc` (walled_both_sides(), ADR 0427). The one rule both frame_pieces() callers ask."""
     ent = rec.get("entrance") or {}
-    return bool(land_closed) or free_arch(rec) or ent.get("type") == "ford" or any(p.role not in FRAME_ROLES for p in ps)
+    if land_closed or ent.get("type") == "ford":
+        return True
+    if ent.get("frame") in WALLED_FRAMES or ent.get("type") in ARCH_TYPES:
+        return walled_both_sides(ps, uc)
+    return any(p.role not in FRAME_ROLES for p in ps)
+
+
+def arch_stands(edge, ps, uc):
+    """Whether the edge's arch (`edge["arch"]`, bake/edges/doors.py) stands on its side: the side's pieces `ps` hold wall course on both sides of
+    `uc`, the gap's middle (ADR 0427). The one decider of the client's edge arch (side_pieces.run()'s `arches`, RoomArches reads it)."""
+    return bool(edge.get("arch")) and walled_both_sides(ps, uc)
 
 
 def unframed(rec):
@@ -146,7 +165,8 @@ def frame_of(etype, family, state, flank=None, kind="", leaf=""):
       none          a secret (D4), a portal (D5 answer 6: the place's front), a ford's stones, a cleft's rocks, a plain break in the course
       posts         field-gate posts (R1, C3), a wall gap's low posts, a stile's
       posts_lintel  a door frame, only in a built wall (BUILT_WALLS)
-      arch          the client's arch standing in its course or with R2's flank; arch_open an archway standing free in a hedge, fence or wood
+      arch          the client's arch in its course or with R2's flank; arch_open an archway in a hedge, fence or wood course (both only with
+                    course on both sides of the gap: frame_stands())
       recess        a doorway in a rock face's course (D5 answer 5): the gap topped at a mouth's height (MOUTH_H) with the leaf in it; no
                     piece is laid, since a course of rocks has no face a dark recess could be cut into (MAPEDIT.1346: "a flying black square")
     `flush` (a plank door set in a plain wall, side_frames) and `kit_doorway` (a kit's doorway piece, side_kits) are the kit passes'."""

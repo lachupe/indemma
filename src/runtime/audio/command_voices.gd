@@ -15,7 +15,7 @@ var pending: Dictionary[AudioStreamPlayer, SoundEngine.Request] = {}
 func _init(owner_engine: SoundEngine, catalogue: SoundCatalogue = null) -> void:
 	name = "Commands"
 	engine = owner_engine
-	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
+	sounds = catalogue if catalogue != null else owner_engine.catalogue()
 
 func start(id: String, looped: bool) -> Start:
 	if not sounds.has(id):
@@ -83,6 +83,14 @@ func looping(id: String) -> bool:
 func sounding(id: String) -> bool:
 	return loops.has(id) or once.any(func(voice: AudioStreamPlayer) -> bool: return voice.get_meta(&"id", "") == id)
 
+func rebus() -> void:
+	var all: Array[AudioStreamPlayer] = once.duplicate()
+	all.append_array(loops.values())
+	for voice: AudioStreamPlayer in all:
+		var id: String = str(voice.get_meta(&"id", ""))
+		if sounds.yours(id):
+			voice.bus = sounds.bus_of(id)
+
 func drop(voice: AudioStreamPlayer) -> void:
 	for id: String in loops.keys():
 		if loops[id] == voice:
@@ -106,11 +114,6 @@ func begin(voice: AudioStreamPlayer, stream: AudioStream) -> void:
 		return
 	var own: AudioStream = stream.duplicate() as AudioStream
 	var looped: bool = voice.get_meta(&"loop", false)
-	if own is AudioStreamOggVorbis:
-		(own as AudioStreamOggVorbis).loop = looped
-	elif own is AudioStreamMP3:
-		(own as AudioStreamMP3).loop = looped
-	elif own is AudioStreamWAV:
-		(own as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD if looped else AudioStreamWAV.LOOP_DISABLED
+	SoundEngine.looping(own, looped)
 	voice.stream = own
 	voice.play()

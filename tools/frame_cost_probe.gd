@@ -63,7 +63,9 @@ func run() -> void:
 	Engine.max_fps = 0
 	vp = root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "frame_cost_probe")
+	if app == null:
+		return
 	app.set("auto_load", false)
 	app.set("persist_settings", false)
 	root.add_child(app)
@@ -339,8 +341,6 @@ func find_alt() -> void:
 	if not paths.is_empty():
 		alts["res://src/runtime/world/shaders/terrain.gdshader"] = load(paths[0])
 		alts["res://src/runtime/world/shaders/terrain_land.gdshader"] = load(paths[0])
-	if paths.size() > 1:
-		alts["res://src/runtime/world/shaders/terrain_cliff.gdshader"] = load(paths[1])
 	if not HeadlessWorld.argument("alt-land", "").is_empty():
 		alts["res://src/runtime/world/shaders/world_terrain_sampled.gdshader"] = load(HeadlessWorld.argument("alt-land"))
 	var stack: Array[Node] = [root]

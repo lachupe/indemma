@@ -15,6 +15,7 @@ extends RefCounted
 # node, so that it cannot darken or wash out the map around it.
 
 const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
+const HandSettle = preload("res://src/runtime/bodies/hand_settle.gd")
 const KINDS: PackedStringArray = ["staff", "hat", "light", "crown", "circlet", "cloak"]
 ## How many times a body is drawn before a prop in its hand is placed.
 const SETTLE_UPDATES: int = 4
@@ -96,34 +97,17 @@ static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dic
 		"cloak":
 			build_cloak(prop, unit, params, back_of(skeleton, bone, place, height))
 	if kind == "staff" or kind == "light" and str(params.get("at", "hand")) != "belt":
-		# Placed once the body is first seen standing: see the note at the top. The handler is kept
-		# on the prop, which it finds itself on to disconnect: a lambda captures a copy of a local, not
-		# the local itself. Kept in an array the lambda captured, as it was, the two held each other
-		# for good once the figure went before it was ever seen standing, and with them the script
-		# (animation_smoke's "ObjectDB instances were leaked at exit"); the prop is freed with the body.
 		prop.visible = false
-		# The first few updates may still show the rest pose, before the clip or the retarget has
-		# posed the body; they are let pass.
-		var updates: Array[int] = [0]
-		var handler: Callable = func() -> void:
-			if not is_instance_valid(prop) or not is_instance_valid(skeleton):
-				return
-			updates[0] += 1
-			if updates[0] < SETTLE_UPDATES or (upright.is_valid() and not TypedRead.flag_of(upright.call())):
-				return
-			var bone_view: Transform3D = view_transform(skeleton, view) * skeleton.get_bone_global_pose(bone)
-			prop.transform = bone_view.affine_inverse() * hand_goal(skeleton, bone, bone_view, view, unit, kind)
-			prop.visible = true
-			var settle: Callable = prop.get_meta(&"settle")
-			prop.remove_meta(&"settle")
-			# The engine's own drop of a BoneAttachment3D's connection does not find it in a release build's
-			# export (the same defect the focus_entered/tree_exited and Skeleton3D ones come from): ask the
-			# signal for the connections it has, and drop the one that is there.
-			for connection: Dictionary in skeleton.get_signal_connection_list(&"skeleton_updated"):
-				if connection["callable"] == settle:
-					skeleton.disconnect(&"skeleton_updated", settle)
-		prop.set_meta(&"settle", handler)
-		skeleton.skeleton_updated.connect(handler)
+		var settle := HandSettle.new()
+		settle.name = "Settle"
+		settle.view = view
+		settle.skeleton = skeleton
+		settle.prop = prop
+		settle.bone = bone
+		settle.unit = unit
+		settle.kind = kind
+		settle.upright = upright
+		prop.add_child(settle)
 	else:
 		# The builder placed it in the figure's space; the rest pose stands upright, and a head or a
 		# back barely turns from it standing.

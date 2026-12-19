@@ -1,5 +1,6 @@
 ---
 name: indemma-create-models
+disable-model-invocation: true
 description: >-
   Make a new 3D model for Indemma from the wish to a kept, reviewed file (request row, reuse check, picture batch,
   Meshy image-to-3D, base-plate and leftover fixes, off-screen review, keep). Use after skill indemma-request-model found no

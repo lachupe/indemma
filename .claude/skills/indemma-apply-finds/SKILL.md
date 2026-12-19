@@ -1,5 +1,6 @@
 ---
 name: indemma-apply-finds
+disable-model-invocation: true
 description: >-
   Fetch, review and apply what players' clients learned while playing (play updates of items, exits and mobs) into the
   data the game reads, as reviewed updates on a branch off latest main. Use for "apply the finds", "play updates",

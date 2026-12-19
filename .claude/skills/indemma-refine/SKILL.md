@@ -1,5 +1,6 @@
 ---
 name: indemma-refine
+disable-model-invocation: true
 description: >-
   Clarify an Indemma topic or ticket before implementation, especially vague requests, a scope change,
   conflicting decisions or a bug with several plausible causes. Define observable acceptance and regression checks.

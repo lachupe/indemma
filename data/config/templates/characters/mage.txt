@@ -1,5 +1,10 @@
 # Mage starter. This file belongs to this character.
 
+# --- Combat keys
+#bind F2=cast 'burning hands' $target
+#bind F3=cast 'lightning bolt' $target
+#bind F4=cast 'fireball' $target
+
 # --- Action bar
 # Select a target with Tab, then use the spell button. Drag it to choose its slot.
 #button Magic missile=cast 'magic missile' $target

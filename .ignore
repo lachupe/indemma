@@ -3,8 +3,6 @@
 docs/history/
 docs/tasks/*
 !docs/tasks/backlog/
-!docs/tasks/TEMPLATE.md
-!docs/tasks/MAPEDIT-TEMPLATE.md
 # Active workspaces: one line each; remove the line when its task is done and archived.
 !docs/tasks/optimize/
 !docs/tasks/play-readiness/

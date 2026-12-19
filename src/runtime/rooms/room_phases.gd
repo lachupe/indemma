@@ -11,7 +11,7 @@ extends RefCounted
 ##   plan      the room's facts read from its plan, or worked out where it has none (RoomPlan)
 ##   facts     what build_map_room() still reads itself before the ground: the palette, the roads, the layout
 ##   ground    MapTerrain.build(): the floor's facts, its mesh and material, and what grows or lies on it
-##   steps     the floors across the sides (steps_across()), a tree's deck and trunk
+##   steps     the floors across the sides (steps_of()), a tree's deck and trunk
 ##   side_facts  per side: its pieces, what bounds it, its door
 ##   sides     per side: the wall, hedge, rock or band, its face, its doorway (RoomSides)
 ##   markers   per side: the exit's marker and the grid's guide

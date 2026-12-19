@@ -38,7 +38,9 @@ func run() -> void:
 		push_error("room_nodes_probe: --map= and --room= are needed")
 		quit(2)
 		return
-	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app = HeadlessWorld.open_world(self, "room_nodes_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)

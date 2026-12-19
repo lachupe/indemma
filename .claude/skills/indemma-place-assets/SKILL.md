@@ -1,5 +1,6 @@
 ---
 name: indemma-place-assets
+disable-model-invocation: true
 description: >-
   Install an existing or new model and make a room, place or entrance draw it (catalogue install, wall kit, gem or
   part, hand spec, entrance model) and get it landed. Use for "place this model", "why is the hand model not drawn", a

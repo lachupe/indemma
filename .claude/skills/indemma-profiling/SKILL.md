@@ -1,5 +1,6 @@
 ---
 name: indemma-profiling
+disable-model-invocation: true
 description: >-
   Measure Indemma performance (fps, frame time, GPU passes, stutters): perf_quick.sh before and after a change, Tracy
   captures, perf tours, gdlint. Use for PERF tickets, "is it faster", "why does it stutter", a frame-time or GPU

@@ -49,15 +49,11 @@ const FLAG: int = BOOL | NUMBER
 ## A name, a label, a keyword.
 const NAME: int = SHORT
 
-# Rows the table shares (see SHAPES for the form).
-## A label MUME gives a character: a word, or a list of words.
-const LABELS: Array = [SHORT | LIST, {}, SHORT, 32]
-## A character of Room.Chars.
+const LABELS: Array = [SHORT | NUMBER | LIST, {}, SHORT | NUMBER, 32]
 const ROOM_CHAR: Dictionary = {"id": WHOLE, "name": NAME, "labels": LABELS, "type": SHORT, "position": SHORT,
 	"fighting": SHORT | NUMBER | CLEARED, "riding": SHORT | NUMBER | CLEARED, "driving": SHORT | NUMBER | CLEARED,
 	"weapon": SHORT | BOOL | CLEARED}
-## A member of Group.* (MUME's GMCP group): the affects GroupState.AFFECTS reads are flags.
-const GROUP_MEMBER: Dictionary = {"id": WHOLE, "name": NAME, "label": SHORT, "labels": LABELS, "type": SHORT,
+const GROUP_MEMBER: Dictionary = {"id": WHOLE, "name": NAME, "label": SHORT | NUMBER, "labels": LABELS, "type": SHORT,
 	"position": SHORT, "room": TEXT, "mapid": WHOLE, "hp": WHOLE, "maxhp": WHOLE, "mana": WHOLE, "maxmana": WHOLE,
 	"mp": WHOLE, "maxmp": WHOLE, "ride": FLAG, "sanctuary": FLAG, "blind": FLAG, "bashed": FLAG, "slept": FLAG,
 	"poison": FLAG, "wound": FLAG, "hungry": FLAG, "thirsty": FLAG, "snared": FLAG, "waiting": FLAG}
