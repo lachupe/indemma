@@ -1123,8 +1123,9 @@ def candidates(c, key, given=()):
                 rec = out["rec"] = st.yard(rec)
                 counts["plot_yards"] += 1 if rec.get("yard") else 0
             if rec["blocker"] == cn.CANOPY:
-                at = cn.platform_of(world, sc.faces_of(world, by_key[key]))
-                rec = dict(rec, platform=round(at[1], 3)) if at else rec
+                faces = sc.faces_of(world, by_key[key])
+                at = cn.platform_of(world, faces)
+                rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces)) if at else rec
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
                 (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key]), land_closed) if rec.get("by") == "town_edge" and rec["blocker"] == "hedgerow" else \
                 (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)

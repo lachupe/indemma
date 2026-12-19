@@ -13812,6 +13812,49 @@
    "state": "settled"
   },
   {
+   "id": "tree.aloft_model",
+   "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. Every room up a tree has one crown writer: its tree model, or else the bake's side canopy (the game draws no crown of its own)",
+   "stage": "room facts",
+   "owner": "bake/room_rules/aloft_tree.py:tree_model",
+   "record": "the room facts' `tree_model` and `tree_platform` (rooms.json.gz): the piece data/props/aloft_tree.json `model` names while it has a row in data/props/imported_pieces.json, and its `platform` height from the same file",
+   "readers": [
+    "bake/side_pieces/side_canopy.py",
+    "bake/side_pieces/side_pieces.py",
+    "bake/room_rules/room_facts/presentation.py",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_trees.gd",
+    "src/runtime/world/wall_fade.gd",
+    "bake/coarse_plan/plan_world.py",
+    "bake/room_rules/room_facts/facts.py",
+    "bake/shared/game_defaults.py",
+    "bake/side_pieces/side_keys.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bbuild_tree_crown\\b|\"TreeCrown\"|\"TreeLeaves\"",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1120",
+     "sample": [
+      "\tbuild_tree_crown(view, rng, tips)",
+      "\tcrown.name = \"TreeCrown\"",
+      "\t\t\tclump.name = \"TreeLeaves\""
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_aloft_tree.py",
+    "tests/aloft_tree_swap_smoke.gd"
+   ],
+   "drawn_check": "tests/terrain_smoke.gd (check_tree_drawn: a built room up a tree drawn as its tree model has no wood of its own, one with its own wood has no crown of the game's)",
+   "ticket": "FIX.1120 (the user, 2026-12-19: \"When you go up, the model is hidden and the platform shown instead.\")",
+   "state": "settled"
+  },
+  {
    "id": "props.side_closures",
    "sees": "the side closures a room's props and dressing plan against: every exit of the map, secret or not, is kept clear regardless of Discovery knowledge",
    "stage": "game runtime",

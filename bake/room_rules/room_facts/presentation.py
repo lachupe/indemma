@@ -650,6 +650,20 @@ def one_tree(w, rid):
     return words.rx("ground_canopy.ONE_TREE_NAME").search(words.room_words(w.catalogue, rid)["name"]) is not None
 
 
+def tree_model(w, rid):
+    from bake.room_rules import aloft_tree
+    aloft = aloft_tree.found_aloft()
+    if rid not in aloft:
+        return ""
+    return aloft_tree.tree_model(rid, aloft, lambda r: w.layout.cell_of(r) if w.layout.frame_of(r) == w.layout.WORLD else None,
+                                 lambda r: w.catalogue.field(r, "area"))
+
+
+def tree_platform(w, rid):
+    from bake.room_rules import aloft_tree
+    return aloft_tree.platform_of(tree_model(w, rid))
+
+
 def is_bridge(w, rid):
     return any(is_span(kind_of(p)) for p in w.room_props(rid)) or bool(waterfront_deck(w, rid))
 

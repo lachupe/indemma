@@ -259,7 +259,7 @@ def load_world(map_path, floors, overlays_dir, drawn, land_dir):
     rooms = {}
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:
-            rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "region": area_region.get(m.area, ""),
+            rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "area": m.area, "region": area_region.get(m.area, ""),
                            "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
                            "deathtrap": "DEATHTRAP" in m.loadflags}
     for rid, row in (drawn or {}).items():
