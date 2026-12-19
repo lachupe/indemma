@@ -1,7 +1,7 @@
 ---
 id: "FIX.1190"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Enter 102596 headless and read the wall views drawn on the first settled frame"
 deep_check: "Enter two other instances cold and warm and check the walls are drawn on arrival"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "fixing"
+landed: "f3768fcbd35d 2026-12-19"
+stage: "shots"
 branch: "main"
-stage_note: "Laptop stabilization session, 2026-12-19"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T07:40:20Z"}
+stage_note: "Verifier \u00b7 visual \u00b7 Entering an instance draws its walls with its floor, never a bare floor \u00b7 capture --queue"
 ---
 
 # FIX.1190 — An instance's walls are not drawn for 15 seconds or more after entering (A Nice Garden 102596)
