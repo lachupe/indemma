@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b66b029084a0cc7f24f531c344bd2b4a"
 requested_at: "2026-12-17T22:00:37Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Rooms north and south of 17787 are not drawn as caves"}
+topic_plan: "self"
+fast_check: "Focused cave-classification rule test"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1469 — North and south are NOT CAVES
