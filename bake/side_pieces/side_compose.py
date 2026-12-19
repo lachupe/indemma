@@ -110,7 +110,7 @@ HAND_BY, HAND_MOVED = "hand", "hand_moved"
 HAND_UNLAID = "hand_unlaid"
 NO_STEP = "no step yet"
 UNFIT = "unfit"
-FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}
+FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bramble", "ledge": "boulder_field"}
 SECONDARY_ONLY = ("lone_tree",)
 FAMILY_KIND = {"fence": "fence", "hedge": "hedgerow", "wall": "drystone_wall", "ruin": "ruined_wall", "rock": "cliff_face", "wood": "forest_edge",
                "front": "building_back", "water": "shore", "bank": "bank"}
@@ -1022,7 +1022,7 @@ def enclosure_family(world, e, neighbours):
     if hand and hand[0] in CATALOGUE:
         return CATALOGUE[hand[0]][0], HAND_BY
     words, _ = words_of(world, e)
-    named = {k: v for k, v in words.items() if v >= 5 and k in CATALOGUE}
+    named = {k: v for k, v in words.items() if v >= 5 and k in CATALOGUE and (CATALOGUE[k][0] != "bank" or k in MOUND_KINDS)}
     if named:
         top = max(sorted(named), key=lambda k: named[k])
         return CATALOGUE[top][0], "words"
@@ -1035,7 +1035,7 @@ def enclosure_family(world, e, neighbours):
             if kind == "stone" and terr and all(t in ("CITY", "BUILDING") for t in terr):
                 return "front", "closure"
             return CLOSURE_FAMILY[kind], "closure"
-    fams = Counter(CATALOGUE[r["blocker"]][0] for r in neighbours)
+    fams = Counter(CATALOGUE[r["blocker"]][0] for r in neighbours if CATALOGUE[r["blocker"]][0] != "bank")
     if fams:
         return sorted(fams.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "neighbours"
     for t in terrain_pair(world, e):
