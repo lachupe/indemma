@@ -1271,11 +1271,8 @@ def load_plates(map_path, world):
 
 
 def land_world(map_path, floors, overlays_dir, table, off, land_dir):
-    """The world the land's side passes compose on: the rooms on the world's land (bake/inputs/spaces.py land_floors(): no local frame of the edge
-    table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
-    `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.inputs.spaces import land_floors
-    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
+    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off), overlays_dir, table.get("world"), land_dir)
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)
@@ -1298,7 +1295,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
     sk.use(table)
     world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
     world["landforms"] = landforms or {}
-    split_off = set(off) - cn.aloft_rooms()
+    split_off = set(off)
     result = compose(world, portals.split(world, table, off=split_off))
     write_sides(result, os.path.join(out_dir, "sides.json"), split_off)
     return report_text(result, table["edges"])
@@ -1323,7 +1320,7 @@ def main(argv=None):
     sk.use(table)
     world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms), os.path.dirname(os.path.abspath(args.edges)))
     world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
-    split_off = off_land(rooms) - cn.aloft_rooms()
+    split_off = off_land(rooms)
     result = compose(world, portals.split(world, table, off=split_off))
     print(report_text(result, table["edges"]))
     if args.out:
