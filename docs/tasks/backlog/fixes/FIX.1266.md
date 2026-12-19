@@ -33,6 +33,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
+- `tests/group_window_smoke.gd`
+- `tests/protocol_decoder_smoke.gd`
 - `tests/group_manager_smoke.gd` (or focused group state/window smoke test)
 - `tools/quick_gate.sh --landing`
 

@@ -34,6 +34,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
+- `tests/thing_card_smoke.gd`
+- `tests/keeper_card_smoke.gd`
 - `tests/menu_registry_smoke.gd` (or focused context menu smoke test)
 - `tools/quick_gate.sh --landing`
 
