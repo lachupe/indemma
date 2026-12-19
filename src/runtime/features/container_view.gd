@@ -21,10 +21,10 @@ const ACTION: String = "interact"
 const CHEST_WORDS: Array[String] = ["chest", "coffer", "casket", "strongbox", "trunk", "box", "cabinet",
 	"cupboard", "wardrobe", "cage"]
 const STAND_INS: Dictionary = {
-	"barrel": {"piece": "barrel_wood", "height": 0.9}, "cask": {"piece": "barrel_wood", "height": 0.7},
-	"keg": {"piece": "barrel_wood", "height": 0.55}, "crate": {"piece": "crate", "height": 0.7},
-	"urn": {"piece": "urn", "height": 0.7}, "coffin": {"piece": "coffin", "height": 0.5},
-	"cart": {"piece": "cart_kit", "height": 1.2}, "table": {"piece": "made_table_trestle", "height": 0.85}, "desk": {"piece": "made_table_trestle", "height": 0.8},
+	"barrel": {"piece": "rustic_barrel", "height": 0.9}, "cask": {"piece": "rustic_barrel", "height": 0.7},
+	"keg": {"piece": "rustic_barrel", "height": 0.55}, "crate": {"piece": "rustic_crate", "height": 0.7},
+	"urn": {"piece": "rustic_urn", "height": 0.7}, "coffin": {"piece": "temple_coffin_and_lid", "height": 0.5},
+	"cart": {"piece": "rustic_cart", "height": 1.2}, "table": {"piece": "made_table_trestle", "height": 0.85}, "desk": {"piece": "made_table_trestle", "height": 0.8},
 	"sarcophagus": {"procedural": "sarcophagus"}, "corpse": {"procedural": "corpse"},
 	"remains": {"procedural": "corpse"}, "skeleton": {"procedural": "bones"},
 	"rack": {"procedural": "shelf"}, "peg": {"procedural": "shelf"}, "bookshelf": {"procedural": "shelf"},
