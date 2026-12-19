@@ -10,6 +10,8 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/material_library_smoke.gd
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -256,3 +258,12 @@ func check_palette_pbr() -> void:
 	check(is_equal_approx(float(faded_iron.get_shader_parameter("base_roughness")), 0.42)
 		and is_equal_approx(float(faded_iron.get_shader_parameter("base_metallic")), 0.65),
 		"Palette.faded preserves PBR parameters on see-through twins")
+	var art_a: ShaderMaterial = RoomCeiling.art_material(null, true, false)
+	var art_b: ShaderMaterial = RoomCeiling.art_material(null, true, false)
+	check(is_same(art_a, art_b), "RoomCeiling.art_material shares the same ShaderMaterial")
+	var pile_a: StandardMaterial3D = GroundItemsView.tinted(Color(0.36, 0.43, 0.28))
+	var pile_b: StandardMaterial3D = GroundItemsView.tinted(Color(0.36, 0.43, 0.28))
+	check(is_same(pile_a, pile_b), "GroundItemsView.tinted shares the same StandardMaterial3D")
+	var dark_a: StandardMaterial3D = MaterialLibrary.darkened(iron, Color(0.5, 0.5, 0.5))
+	var dark_b: StandardMaterial3D = MaterialLibrary.darkened(iron, Color(0.5, 0.5, 0.5))
+	check(is_same(dark_a, dark_b) and not is_same(dark_a, iron), "MaterialLibrary.darkened shares the same copy")
