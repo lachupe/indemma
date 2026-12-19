@@ -498,7 +498,7 @@ func settings() -> Dictionary:
 
 func restore_settings(kept: Dictionary) -> void:
 	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
-	room_width_share = clampf(TypedRead.num(kept, "room_width", 0.0), 0.0, 0.45)
+	room_width_share = clampf(TypedRead.num(kept, "room_width", 0.0), 0.0, 1.0)
 	log_width_share = clampf(TypedRead.num(kept, "log_width", 0.0), 0.0, 0.45)
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
@@ -845,7 +845,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	frame.visible = free_left
 	var over: Rect2 = frame.get_rect().intersection(info.get_rect())
 	info.set_cover(Rect2(over.position - info.position, over.size) if free_left and over.has_area() else Rect2())
-	var log_width: float = window_width(log_width_share, LOG_SHARE)
+	var log_width: float = window_width(log_width_share, LOG_SHARE, screen.x * 0.45)
 	if console != null and console.expanded:
 		log_width = reader_width(size, log_width)
 	if console != null:
@@ -1205,14 +1205,25 @@ func reader_width(size: Vector2, resting: float) -> float:
 func frame_left() -> float:
 	return EDGE_PAD
 
-func window_width(share: float, default_share: float) -> float:
+func window_width(share: float, default_share: float, widest: float) -> float:
 	var wanted: float = clampf(screen.x * default_share, LOG_MIN, LOG_MAX) if share <= 0.0 else screen.x * share
-	return clampf(wanted, minf(LOG_MIN, screen.x * 0.4), screen.x * 0.45)
+	var least: float = minf(LOG_MIN, screen.x * 0.4)
+	return clampf(wanted, least, maxf(least, widest))
 
 func room_card_width() -> float:
 	if room_width_share > 0.0:
-		return window_width(room_width_share, ROOM_SHARE)
-	return clampf(info.prose_card_width(), minf(ROOM_MIN, screen.x * 0.45), window_width(0.0, LOG_SHARE))
+		return window_width(room_width_share, ROOM_SHARE, room_widest())
+	return clampf(info.prose_card_width(), minf(ROOM_MIN, screen.x * 0.45), window_width(0.0, LOG_SHARE, screen.x * 0.45))
+
+func room_widest() -> float:
+	var right: float = screen.x - EDGE_PAD
+	if minimap.visible and not map_large:
+		right = minf(right, screen.x - minimap.wanted_width(screen.y))
+	var edge: float = screen.x - EDGE_PAD
+	for panel: Control in side:
+		if panel.visible:
+			edge -= panel.get_combined_minimum_size().x + MARGIN
+	return minf(right, edge) - REGION_GAP - info.position.x
 
 func place_resize_grips(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, shown: bool) -> void:
 	for handle: DockGrip in handles:
@@ -1229,7 +1240,7 @@ func place_resize_grips(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, 
 
 func resize_room(point: Vector2, axes: Vector2) -> void:
 	if axes.x != 0:
-		room_width_share = window_width(maxf(point.x, 1.0) / screen.x, ROOM_SHARE) / screen.x
+		room_width_share = window_width(maxf(point.x, 1.0) / screen.x, ROOM_SHARE, room_widest()) / screen.x
 	if axes.y != 0:
 		if info.autoresize:
 			info.set_autoresize(false)
@@ -1239,7 +1250,7 @@ func resize_room(point: Vector2, axes: Vector2) -> void:
 
 func resize_log(point: Vector2, axes: Vector2) -> void:
 	if axes.x != 0:
-		log_width_share = window_width(maxf(point.x, 1.0) / screen.x, LOG_SHARE) / screen.x
+		log_width_share = window_width(maxf(point.x, 1.0) / screen.x, LOG_SHARE, screen.x * 0.45) / screen.x
 	if console != null and console.expanded:
 		console.set_expanded(false)
 	if axes.y != 0:
