@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Ceilings across open indoor doorways now match scale, size, alignment, and floor height before running on as one, closing seams in halls like the Hall of Lore.
+
 ## 2026-12-19 — Deduplicate the water-bed floor set across Python tools and bake rules.
 
 ## 2026-12-19 — Sound settings page now shares the engine's sound catalogue, bed stingers cache settings across frames, and voiced mobs reach kind-level heavy hurt cries before falling back to boosted cries.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — Packages with a map edit no longer stop in their sync step before their bake.
 
 ## 2026-12-16 — A frozen game now ends itself after 30 s, saying in its log what was running; the game's log lines carry times, and the launcher's next start offers the log of a run that froze, crashed or was killed.
-
-## 2026-12-16 — Claude workers started by the status board can run commands and are no longer stopped by the waiter reminder.
