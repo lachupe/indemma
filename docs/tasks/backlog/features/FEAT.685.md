@@ -23,6 +23,7 @@ Request: The user, 2026-12-19: "Ok, build it and propose and third party reviewe
 Outcome: Add `tools/ext_review.py` supporting both advisory review bundles (`diff`, `logs`, `adr-audit`, and `--advisory` ticket bundles) and formal `ticket_review.py` ticket bundles (validated against `prepare` fingerprints and only written to ticket records when the user confirms with `--apply`), add explicit `external:<name>` reviewer support to `tools/ticket_review.py`, record ADR 0437, and document the ask-first, never-blocking `propose` workflow. Excludes automated browser/API scraping, private-channel messaging, and blocking queues when the user is away.
 Depends on: none
 Constraints: ADR 0371 (independent review per new ticket, exact criteria and scope fingerprints, no implementer self-review), ADR 0160 (reviewer selection), ADR 0400 (records live on `ledger`, never on a code branch), Principle 0 (no comments in code), Principle 7 (no literal absolute home or temp paths in committed files).
+Constraints: ADR 0371 (independent review per new ticket, exact criteria and scope fingerprints, no implementer self-review), ADR 0160 (reviewer selection), ADR 0400 (records live on `ledger`, never on a code branch), Principle 0 (no comments in code), Principle 7 (no absolute home or temp paths in committed files).
 
 Fact and owner: none (tooling and process only; touches no `docs/contracts/facts.json` fact).
 
