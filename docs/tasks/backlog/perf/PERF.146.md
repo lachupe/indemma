@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_keyed_table.py passes; part_wakes_proof on the next release record wakes no whole step for FIX.562"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_keyed_table"
+deep_check: "python3 -m bake.tools.part_wakes_proof --rev 6cc0c80734 --record data/world/manifest.json after the next bake"
 ---
 
 # PERF.146 — A model swap re-bakes the world: bake steps key on the whole imported_pieces.json, not on what they read
@@ -39,6 +42,8 @@ Fact and owner: the piece catalogue data/props/imported_pieces.json (`tools/fact
 
 Fast: a Python test that records a step reading one piece's one field through the catalogue loader, changes another piece or
 another field, and shows the step's record still holds; changing the read field moves it.
+tests/test_keyed_table.py holds it, and that a step writing the bake's record of its inputs (bake_inputs.input_sums()) is keyed
+by no whole table.
 Deep: bake/needs.py on a tree with the FIX.562 change against the world before it lists only the readers of entrance looks;
 one timed release replay at the end.
 
