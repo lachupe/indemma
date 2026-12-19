@@ -2,6 +2,7 @@ class_name RoomExits
 extends RefCounted
 
 const WAY_ARROW: String = "WayArrow_"
+const HATCH: String = "Hatch_"
 const HATCH_SWING: float = PI / 2.0 + 0.18
 
 static func build_scramble(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, lift: float) -> void:
@@ -335,7 +336,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	var place: Dictionary = {} if border else WayMouth.cover(WayMouth.stamped(view, direction, anchor), direction)
 	if not border and place.is_empty(): return
 	var hatch := Node3D.new()
-	hatch.name = "Hatch_" + direction
+	hatch.name = HATCH + direction
 	view.add_child(hatch)
 	if border:
 		var text: String = KnownExits.label(catalogue, view.id, direction) if direction == "up" else ""
@@ -349,6 +350,11 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	else:
 		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * well.transform
+	var head: MeshInstance3D = null if anchor.has("ground_way") else WayModel.head_of(view, direction)
+	if head != null:
+		var mouth: Dictionary = WayModel.mouth(view, head)
+		hatch.transform = mouth["frame"]
+		place = {"center": Vector3.ZERO, "size": mouth["size"]}
 	if hidden:
 		hang_when_found(view, catalogue, hatch, entry, direction)
 		return
@@ -368,7 +374,7 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 		leaf.name = "DoorLeaf"
 		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
-	if on_land:
+	if on_land and head == null:
 		lay_lid(view, hatch)
 	if BakedEdges.delayed(catalogue, view.id, direction):
 		WayLid.slow_leaves([hatch])
