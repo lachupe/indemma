@@ -13,6 +13,7 @@ deep_check: "Walk both directions and check adjacent road clearance"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "8cfaff737d44 2026-12-17"
 visual_proof: {"landed": "8cfaff737d44 2026-12-17", "pictures": ["<keep>/finds/after-pictures/FIX.1173/e9813d687da2393ad8e06301ac2ac6a583e2adebdd2a8ce3cb817193d3749539-2026-12-19-2972-play-north.png", "<keep>/finds/after-pictures/FIX.1173/1117c71cd73f1a0a3316b9ba5186533c670351749c2abc0d5fea872fd7f5e7b8-2026-12-19-2972-play-south.png", "<keep>/finds/after-pictures/FIX.1173/c7d7a705a8cca08f362afe5b04c5f193364c9003b9b36d3ca8a5363f463dab77-2026-12-19-2972-overview.png", "<keep>/finds/after-pictures/FIX.1173/e97e46b6be4b58e29eb7330b66f9337584fb73c3a252038a4a6ed628ca5b26a8-2026-12-19-2972-close.png"], "scope": "bcacaea1c785ef6013e060306533f128f384868dc5b52eea144d04700dcd095b", "condition": "Full entrance where space allows and compact fallback where constrained", "head": "4f5aab19aeafeeb2743d05c18a6aaffc008c9e26", "reason": "yes: 2972-play-north and 2972-close show, north of the Stock Road, a full earth mound with a large arched dark cave mouth and a short apron down to the grass, no longer a small opening squeezed into the room's border; 2972-overview shows it standing clear of the road (the request picture itself was not readable here)."}
+stage: "live"
 ---
 
 # FIX.1173 — Give single-room, single-entry caves a full entrance when space permits
