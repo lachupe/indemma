@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Landings refuse a ticket branch that does not name its ticket in a Fixes: or Root: trailer, and scratch test runs no longer post to the live status board.
+
 ## 2026-12-19 — Ceilings across open indoor doorways now match scale, size, alignment, and floor height before running on as one, closing seams in halls like the Hall of Lore.
 
 ## 2026-12-19 — Deduplicate the water-bed floor set across Python tools and bake rules.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — The status board's parallel worker limit can be set up to 10.
 
 ## 2026-12-16 — Packages with a map edit no longer stop in their sync step before their bake.
-
-## 2026-12-16 — A frozen game now ends itself after 30 s, saying in its log what was running; the game's log lines carry times, and the launcher's next start offers the log of a run that froze, crashed or was killed.
