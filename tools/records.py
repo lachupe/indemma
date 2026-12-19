@@ -680,7 +680,7 @@ def main(argv: list[str] | None = None) -> int:
             for path, digest in sorted(dirty(sync(root)).items()):
                 print(("deleted " if digest is None else "changed ") + path)
             for folder in leftovers(root):
-                print(f"left {folder}: {leftover_words(folder)}")
+                print(leftover_words(folder))
         elif args.command == "commit":
             pushed = commit(root, args.paths, args.message)
             print(f"records: {pushed[:12]} pushed" if pushed else "records: nothing to publish")

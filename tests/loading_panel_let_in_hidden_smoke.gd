@@ -68,4 +68,4 @@ func never_shown(panel: LoadingPanel, state: String) -> void:
 			continue
 		found += 1
 		check(not button.is_visible_in_tree(), "%s: the LET ME IN button is hidden (ADR 0429)" % state)
-	check(found <= 1, "%s: at most one LET ME IN button: %d" % [state, found])
+	check(found == 1, "%s: the panel holds its one LET ME IN button, hidden (ADR 0429 keeps it): %d" % [state, found])

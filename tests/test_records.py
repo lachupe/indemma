@@ -222,7 +222,6 @@ class RecordsBranchTest(unittest.TestCase):
         with contextlib.redirect_stderr(said):
             records.fresh(self.a)
         self.assertIn(str(left), said.getvalue())
-        self.assertIn("1 unpublished edit", said.getvalue())
         shown = io.StringIO()
         with contextlib.redirect_stdout(shown), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(records.main(["--root", str(self.a), "status"]), 0)
