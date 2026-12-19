@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2aab8d50322e1ec922c4f2756149cfeb"
 requested_at: "2026-12-17T21:30:51Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1435"
+verification: {"visual": "Down exit at 5625 into round stairwell is round"}
+topic_plan: "self"
+fast_check: "Focused round-stairwell down-opening smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # MAPEDIT.1464 — Can we make this exit down round, if it leads into the round stairwell?
