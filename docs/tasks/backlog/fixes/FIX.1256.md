@@ -11,8 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_never_a_lone_arch.py"
 deep_check: "quick_gate --landing + bake"
 implementers: ["agy-ca702afd"]
-stage: "package"
+stage: "baking"
 branch: "fix/1256-one-sided-kit-gate-1219@4ea140c6c8"
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1256 — A kit gate on a way out with wall on one side only stands as a lone arch (96683 north / 96979 south)

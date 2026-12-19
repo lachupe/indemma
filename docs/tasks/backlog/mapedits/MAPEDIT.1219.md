@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a6c63c7fbbae1af8ff2b9dd97cbe1f4"
 requested_at: "2026-11-25T23:30:55Z"
-stage: "package"
+stage: "baking"
 branch: "models/bridges-1219@83f9b6ab6d"
+stage_note: "package bake1219-1300"
 ---
 
 # MAPEDIT.1219 — we need better, much better models of the cobwebs

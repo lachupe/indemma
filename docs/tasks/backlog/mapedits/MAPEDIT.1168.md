@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "879878b0dd139307f79a8d40b8f7d935"
 requested_at: "2026-11-25T22:07:57Z"
-stage: "package"
+stage: "baking"
 branch: "models/bridges-1219@83f9b6ab6d"
+stage_note: "package bake1219-1300"
 ---
 
 # MAPEDIT.1168 — this bridge needs a better model

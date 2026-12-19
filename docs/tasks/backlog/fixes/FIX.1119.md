@@ -7,8 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0164239f6cfa 2026-12-12"
-stage: "package"
+stage: "baking"
 branch: "claude/fix-1119-1120-growth-df1d6c@4249cb7e784540160c8a2603bf3c46199d1f5a34"
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new

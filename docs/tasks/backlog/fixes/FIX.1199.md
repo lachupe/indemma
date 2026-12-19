@@ -12,9 +12,9 @@ topic_plan: "self"
 fast_check: "tests/test_face_cover.py"
 deep_check: "tests/way_object_smoke.gd check_covers and check_kit_fronts"
 implementers: ["36f60157-aa50-45f7-9bd0-54ab25b2770b", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "gate"
+stage: "baking"
 branch: "claude/fix-928-1199-doors-2ba7d1"
-assignment: {"session": "36f60157-aa50-45f7-9bd0-54ab25b2770b", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T11:01:25Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1199 — A hidden door's cover is cut from its own face's wall (course, hedge, cave rock), never a stretched kit piece or a plain block

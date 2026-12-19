@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused deathtrap exit presentation smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1249-deathtrap-monolith-1219@2ba25bb87eb4a31d34f796234b3fc7a0db9bb05a"
-stage_note: "NEEDS BAKE (3l, 6e, 6w, 8, 8s); quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T06:41:10Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1249 — A deathtrap exit is drawn as a floating dark monolith beside the room (8548 On the Edge, west)

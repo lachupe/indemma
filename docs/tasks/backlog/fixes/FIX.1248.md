@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused ladder/arrival-spot footing smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1248-creaking-bridge-ladder-1219@555788ae0b0f6166914346b45574a994f0bcbe40"
-stage_note: "NEEDS BAKE (3l, 6e, 6w, 8, 8s, 8t); quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T06:57:41Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up

@@ -7,13 +7,13 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "622ea7723c0f 2026-12-12"
-stage: "gate"
-branch: "claude/fix-1087-1092-way-lids-ddc0c6"
-assignment: {"session": "3706bfde-283a-43d5-a3de-d7557a7a3c05", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:30:52Z"}
 verification: {"visual": "Inside 11532 and 114395 (lid taken off) no trapdoor plank stands over the walls at the stair's top"}
 topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone"
+stage: "baking"
+branch: "claude/fix-1087-1092-way-lids-ddc0c6"
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1087 — A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which climbs a full storey (3917, 11532, 114395, 3898, 113256)

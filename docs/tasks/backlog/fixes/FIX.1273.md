@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused bake instance-wall rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1273-instance-missing-walls-1219@4433d3a87fb92f143eb6e6d56157d2ca95f19bf1"
-stage_note: "NEEDS BAKE; review r2 PASS, quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T02:15:03Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1273 — Open empty space and missing walls for instance between 117072 and 117086

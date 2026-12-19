@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1251-cave-junction-materials-1219@30d5847bcc40b18792d0ec754e560a34418e7b0e"
-stage_note: "NEEDS BAKE (5, 6c, 7, 7k); quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:14:42Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)

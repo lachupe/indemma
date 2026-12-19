@@ -13,10 +13,9 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "mapedit/1474-1475-lake-shore-606-1219@01bdd0946b371a427211af753f344a5e1bc643db"
-stage_note: "NEEDS BAKE; quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T02:31:20Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # MAPEDIT.1475 — and where it the lace, btw?

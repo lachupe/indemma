@@ -7,13 +7,13 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8b82c1d93467 2026-12-12"
-stage: "gate"
-branch: "claude/fix-1087-1092-way-lids-ddc0c6"
-assignment: {"session": "3706bfde-283a-43d5-a3de-d7557a7a3c05", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T08:31:00Z"}
 verification: {"visual": "At 10972 and 3965 the lid lies over the ruin's pit, on its paving, not at its edge"}
 topic_plan: "self"
 fast_check: "tests/test_way_head_mouths.py"
 deep_check: "catacomb_entrance_smoke alone"
+stage: "baking"
+branch: "claude/fix-1087-1092-way-lids-ddc0c6"
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1092 — The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the land downhill (10972)

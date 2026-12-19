@@ -13,10 +13,9 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "mapedit/1473-dum-khazdul-lower-1219@53467f21163a139b71460311eb4ebcda5992c78b"
-stage_note: "NEEDS BAKE; quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T02:39:55Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # MAPEDIT.1473 — this room shall go LOWER to the ground of the lower section S W W W should be all one continuous sec

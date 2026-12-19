@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "Focused archway-wall continuity rule test"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "baking"
 branch: "fix/1255-archway-without-wall-1219@4d292b79b130432c665afb5743760830a4daaa8b"
-stage_note: "NEEDS BAKE (3, 3l, 6e, 6w, 8s); quick_gate --landing PASS, handover_check OK"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-19T07:29:24Z"}
+stage_note: "package bake1219-1300"
 ---
 
 # FIX.1255 — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)
