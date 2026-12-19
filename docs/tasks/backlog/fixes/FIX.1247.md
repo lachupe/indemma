@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Upper rooms in stacked towers (115506, 11593) do not have the lower room's model tearing through or storeys disappearing"}
+topic_plan: "self"
+fast_check: "Focused multi-storey shell/roof visibility smoke test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1247 — Going up, the model of the room below tears through the upper room, and storeys disappear (115506 Guard Tower; 11593, MAPEDIT.1472)
