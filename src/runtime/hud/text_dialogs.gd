@@ -63,11 +63,10 @@ func _ready() -> void:
 	hud.track_pill = track_pill
 	hud.unread_banner = unread_banner
 	hud.mount(comms_drawer, Hud.Mount.OVERLAY, comms_drawer.close)
-	hud.mount(skill_intel, Hud.Mount.OVERLAY, skill_intel.close)
+	hud.mount(skill_intel, Hud.Mount.BACKGROUND)
 	hud.mount(track_pill, Hud.Mount.OVERLAY)
 	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
 	comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
-	skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
 
 	for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
 		overlay.visibility_changed.connect(hud.queue_layout)
@@ -117,9 +116,10 @@ func _ready() -> void:
 		skill_intel.closed.connect(func() -> void:
 			if intel_state.awaiting_reply():
 				intel_state.dismissed = true)
-		intel_state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
-			if not intel_state.dismissed and _can_auto_open(skill_intel):
-				open_intel("track"))
+		intel_state.shown = func() -> bool: return skill_intel.visible
+		intel_state.reply_started.connect(func(tab: String) -> void:
+			if skill_intel.wanted or not _in_fight():
+				open_intel(tab))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			track_pill.show_hunting(active, info)
 			hud.queue_layout())
@@ -149,7 +149,7 @@ func is_comms_open() -> bool:
 	return comms_drawer.visible
 
 func is_intel_open() -> bool:
-	return skill_intel.visible
+	return skill_intel.wanted
 
 func toggle_news() -> void:
 	if is_news_open():
@@ -209,6 +209,9 @@ func _can_auto_open(window: Control) -> bool:
 		return false
 	var top: Control = DialogStack.top(get_tree())
 	return top == null or top == window
+
+func _in_fight() -> bool:
+	return ctx != null and ctx.session.gate != null and ctx.session.gate.in_fight_self()
 
 func _boards_hidden_in_transcript() -> bool:
 	if ctx == null or ctx.session.readers == null or ctx.session.readers.transcript == null:

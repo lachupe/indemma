@@ -43,8 +43,10 @@ func check_dialogs_and_layouts() -> void:
 		hud.skill_intel = skill_intel
 		hud.track_pill = track_pill
 		hud.unread_banner = unread_banner
-		for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
+		for overlay: Control in [comms_drawer, track_pill, unread_banner]:
 			hud.mount(overlay, Hud.Mount.OVERLAY)
+		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
+		intel_state.shown = func() -> bool: return skill_intel.visible
 
 		global_reader.command_requested.connect(func(cmd: String) -> void:
 			sent.append(cmd)
@@ -68,8 +70,8 @@ func check_dialogs_and_layouts() -> void:
 			hud.system.set_badge("News", text_reader.total_global_unread()))
 		comms_feed.unread_changed.connect(func(total: int, _by: Dictionary) -> void:
 			hud.system.set_badge("Comms", total))
-		intel_state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
-			skill_intel.open("track")
+		intel_state.reply_started.connect(func(tab: String) -> void:
+			skill_intel.open(tab)
 			hud.queue_layout())
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			track_pill.show_hunting(active, info)
@@ -337,6 +339,15 @@ func check_dialogs_and_layouts() -> void:
 		await settle(1)
 		check(skill_intel.visible and skill_intel.active_tab == "track",
 			"bare track opens SkillIntelWindow on Track tab")
+		var log_rect: Rect2 = console.get_global_rect()
+		var intel_rect: Rect2 = skill_intel.get_global_rect()
+		check(not intel_rect.intersects(log_rect) and intel_rect.position.x >= log_rect.end.x
+			and intel_rect.end.x <= hud.status_corner.left() and intel_rect.size.y <= log_rect.size.y * SkillIntelWindow.LOG_SHARE + 1.0,
+			"the information window stands between the Log and the stat corner, at most 3/4 of the Log's height at %s: %s beside %s"
+			% [screen, intel_rect, log_rect])
+		check(skill_intel.get_parent() == hud.log_layer and hud.log_layer.layer < hud.popup_layer.layer
+			and not skill_intel.is_in_group(DialogStack.GROUP),
+			"the information window is a background window under every pop-up and no dialog of Escape's")
 		var before_drag: Vector2 = skill_intel.position
 		var press_ev := InputEventMouseButton.new()
 		press_ev.button_index = MOUSE_BUTTON_LEFT
