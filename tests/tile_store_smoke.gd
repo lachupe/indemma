@@ -254,10 +254,18 @@ func run() -> void:
 		"each point's surfaces are four bytes in CUSTOM0: its layer, the next, its share")
 	check_eq((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray).size(), 12, "and four in CUSTOM1: the overlays")
 	check((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[3] == 90 and (arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[11] == 90, "the dirt is CUSTOM1's fourth")
-	var meshes: Array = CaveShellDraw.meshes_of(CaveShellDraw.batches_of(file, row))
-	check((meshes[0][0] as ArrayMesh).get_surface_count() == 1 and (meshes[0][1] as PackedInt32Array) == PackedInt32Array([CaveShellDraw.WALLS]),
+	var meshes: Array = CaveShellMeshes.meshes_of(CaveShellMeshes.batches_of(file, row))
+	check((meshes[0][0] as ArrayMesh).get_surface_count() == 1 and (meshes[0][1] as PackedInt32Array) == PackedInt32Array([CaveShellMeshes.WALLS]),
 		"the shell's walls go to the map camera's mesh by their material key")
 	check((meshes[0][0] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")
+	var fill := RoomFill.new()
+	fill.start_shells(file)
+	fill.fill_now()
+	var ready: Array = fill.shell_meshes("space:a|0|0,0")
+	check(fill.ready() and fill.shells_made == 1 and ready.size() == 2, "the fill makes every shell tile's meshes ahead")
+	if ready.size() == 2:
+		check((ready[0][0] as ArrayMesh).get_surface_count() == (meshes[0][0] as ArrayMesh).get_surface_count() and ready[0][1] == meshes[0][1],
+			"a shell made ahead is the one made when asked")
 	var old_path: String = path.get_basename() + "_old.bin"
 	write(old_path, shell_file(batch(3, [0, 1, 2]), fields_of(7, 3, 3), "CSH7"))
 	var said_old: int = errors.reasons.size()

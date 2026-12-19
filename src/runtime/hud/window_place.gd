@@ -15,6 +15,7 @@ const LEAST_ROWS: int = 6
 
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
 const FILL: StringName = &"hud_window_fill"
+const FULL_HEIGHT: StringName = &"hud_window_full_height"
 
 var hud: Hud
 var taken: Array[Control] = []
@@ -159,6 +160,9 @@ func place(panel: Control) -> void:
 	if panel.has_meta(FILL):
 		fill(panel)
 		return
+	if panel.has_meta(FULL_HEIGHT):
+		fill_height(panel)
+		return
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
@@ -185,6 +189,29 @@ func place(panel: Control) -> void:
 
 static func set_fill(panel: Control) -> void:
 	panel.set_meta(FILL, true)
+
+static func set_full_height(panel: Control, margin: float = Hud.MARGIN) -> void:
+	panel.set_meta(FULL_HEIGHT, maxf(margin, 0.0))
+
+func fill_height(panel: Control) -> void:
+	if not is_instance_valid(panel):
+		return
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
+	HudStyle.window_type(panel)
+	var margin: float = float(panel.get_meta(FULL_HEIGHT, Hud.MARGIN))
+	var left: float = hud.window_left() + Hud.MARGIN
+	var width: float = maxf(hud.screen.x - Hud.MARGIN - left, 0.0)
+	var top: float = minf(margin, hud.screen.y * 0.25)
+	var height: float = maxf(hud.screen.y - top * 2.0, 0.0)
+	var area := Rect2(left, top, width, height)
+	if panel.has_method(&"fit_room"):
+		panel.call(&"fit_room", area.size)
+	apply_class(panel, area.size)
+	var wanted: Vector2 = fit_content(panel, area.size.y)
+	var placed: Rect2 = window_rect(area, Vector2(wanted.x, maxf(wanted.y, area.size.y)))
+	panel.position = placed.position
+	panel.size = placed.size
 
 static func place_in(region: Rect2, wanted: Vector2) -> Rect2:
 	var extent := Vector2(maxf(wanted.x, region.size.x), maxf(wanted.y, region.size.y))

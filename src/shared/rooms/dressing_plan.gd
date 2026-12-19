@@ -73,6 +73,10 @@ func lay_out(dial: Dictionary, dialled: bool) -> void:
 	for out: DressingRows in rows:
 		out.lay_out(dial, shown, dialled)
 
+func keep_laid() -> void:
+	for out: DressingRows in rows:
+		out.keep_laid()
+
 func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked: Dictionary) -> Dictionary[String, Array]:
 	var dial: Dictionary = facts.dial
 	var placed: Dictionary[String, Array] = {}

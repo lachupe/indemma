@@ -122,13 +122,6 @@ static func mount(target: String, driving: bool = true) -> Array[Dictionary]:
 	return [verb(&"lead", "Lead", SEND, "lead " + target, named, hint, &"lead"),
 		verb(&"ride", "Ride", SEND, "ride " + target, named, hint, &"ride")]
 
-## A figure's verbs, in their order: for a keeper his role's (`first`, keeper()); Examine; Ask for a creature (a
-## keeper is one), Tell for a player; Say; what
-## can be asked of following and protecting (`offers`, FollowersState.bond_offers(): none for a creature or one the
-## player fights); then the hand list's three marks. `mob` is its Room.Chars record, `target` the word that
-## addresses exactly it (RoomChars.exact_for(): "2.orc", a label, a player's name), `marked` its mark on the hand
-## list and `ruled` the rules' verdict without it (FriendRules.mark_of(), unmarked_verdict()). While this client
-## only observes (`driving` false) nothing can be sent or typed: only the marks stay.
 static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], marked: String, ruled: String,
 		driving: bool = true, first: Array[Dictionary] = []) -> Array[Dictionary]:
 	var verbs: Array[Dictionary] = first.duplicate()
@@ -147,12 +140,12 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 			&"follow" if kind in [FollowersState.FOLLOW, FollowersState.UNFOLLOW] else &"protect")
 		bond["offer"] = offer
 		verbs.append(bond)
+	verbs.append(verb(&"group", "Group", SEND, "group " + target, named, "" if not target.is_empty() else NO_WORD, &"group"))
 	var marks: Array = [[&"mark.friend", "Mark as friend", FriendRules.FRIEND, marked != FriendRules.FRIEND],
 		[&"mark.anger", "Do not anger", FriendRules.ANGER, marked != FriendRules.ANGER],
 		[&"mark.clear", "Clear mark" if not marked.is_empty() or ruled.is_empty() else "Not a friend", CLEAR,
 			not marked.is_empty() or not ruled.is_empty()]]
 	for mark: Array in marks:
-		# One hint for the three, on the first: they stand side by side.
 		var entry := verb(mark[0], mark[1], MARK, "", mark[3], MARK_HINT)
 		if mark[0] != &"mark.friend":
 			entry["hint"] = ""

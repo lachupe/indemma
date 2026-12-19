@@ -118,7 +118,9 @@ func boot_app(map_path: String, room: String) -> void:
 	HeadlessWorld.guard_errors(self)
 	if DisplayServer.get_name() == "headless":
 		root.size = Vector2i(1600, 900)
-	var app: MapExplorer = (ResourceLoader.load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	var app: MapExplorer = HeadlessWorld.open_world(self, "minimap_probe")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	app.link.free()

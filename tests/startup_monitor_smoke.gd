@@ -97,7 +97,7 @@ func check_synthetic() -> void:
 	check(monitor.settling(), "settling once the view is open and drawn")
 	monitor.note_frame(250.0)
 	monitor.note_frame(120.0)
-	for id: String in ["rooms", "models", "distant", "mask", "graphics"]:
+	for id: String in ["rooms", "tiles", "models", "distant", "mask", "graphics"]:
 		monitor.begin(id)
 		monitor.end(id)
 	check(not monitor.settle_if_done(), "not settled while a step is waiting")
@@ -456,6 +456,17 @@ func check_panel() -> void:
 	check(panel.details.visible and (panel.rows["map"]["row"] as Control).is_visible_in_tree()
 		and (panel.rows["map"]["explain"] as Label).visible and not (panel.rows["rooms"]["explain"] as Label).visible,
 		"the details list every step, the running one explained")
+	var map_frame: PanelContainer = panel.rows["map"]["frame"]
+	var rooms_frame: PanelContainer = panel.rows["rooms"]["frame"]
+	check(map_frame.get_theme_stylebox("panel") is StyleBoxFlat and rooms_frame.get_theme_stylebox("panel") is StyleBoxEmpty,
+		"the running step is highlighted while upcoming steps are not")
+	var map_short: Label = panel.rows["map"]["short"]
+	var rooms_short: Label = panel.rows["rooms"]["short"]
+	check(map_short.visible and not map_short.text.is_empty() and rooms_short.visible and not rooms_short.text.is_empty(),
+		"each step shows its short description and hint inline")
+	check(map_short.get_theme_font_size("font_size") < (panel.rows["map"]["name"] as Label).get_theme_font_size("font_size"),
+		"the inline description uses a smaller font than the step name")
+	check((panel.rows["rooms"]["state"] as Label).text == "...", "upcoming steps below show ellipsis")
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))

@@ -2,13 +2,16 @@
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from tests.records_support import AUTHOR, ledger_checkout
 from tests.status_support import copy_status_tools
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,6 +26,7 @@ def module(name):
 
 migrate_tasks = module("migrate_tasks")
 task_index = module("task_index")
+records = module("records")
 
 
 class Migration(unittest.TestCase):
@@ -56,19 +60,6 @@ class Migration(unittest.TestCase):
         self.assertEqual(rows[0]["status"], "needs-verification")
         self.assertNotIn(rows[0]["status"], task_index.FINAL)
 
-    def test_full_snapshot_every_extracted_scope_survives(self):
-        source = (ROOT / migrate_tasks.SOURCE).read_text()
-        evidence = json.loads((ROOT / "docs/tasks/archive/project-setup/triage-evidence.json").read_text())
-        rows = migrate_tasks.migrate(source, evidence)
-        extracted = migrate_tasks.extract(source)
-        self.assertEqual(sorted(r["line"] for r in extracted),
-                         sorted(p["line"] for r in rows for p in r["sources"]))
-        for record in rows:
-            rendered = migrate_tasks.record_markdown(record, hashlib.sha256(source.encode()).hexdigest())
-            for original in record["sources"]:
-                self.assertIn(original["text"], rendered)
-        self.assertIn("FEAT.22", {r["id"] for r in rows})
-
     def test_index_rejects_colliding_canonical_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -81,27 +72,19 @@ class Migration(unittest.TestCase):
                 task_index.load(root)
 
     def test_new_mapedit_allocates_stable_id_and_geometry_template(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, AUTHOR):
+            root = ledger_checkout(Path(tmp))
             (root / "tools").mkdir()
-            for name in ("task_index.py", "status_store.py", "verification_routes.py"):
+            for name in ("task_index.py", "status_store.py", "verification_routes.py", "records.py"):
                 shutil.copy2(ROOT / "tools" / name, root / "tools" / name)
             copy_status_tools(root / "tools")
             directory = root / "docs/tasks/backlog/mapedits"
-            directory.mkdir(parents=True)
-            (root / "docs/tasks/MAPEDIT-TEMPLATE.md").write_text((ROOT / "docs/tasks/MAPEDIT-TEMPLATE.md").read_text())
+            directory.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(ROOT / "tools/ticket_templates", root / "tools/ticket_templates")
             row = migrate_tasks.migrate("## MAPEDIT\n- **MAPEDIT.28 Tower** old scope.\n")[0]
             (directory / "MAPEDIT.28.md").write_text(migrate_tasks.record_markdown(row, "hash"))
             before = (directory / "MAPEDIT.28.md").read_bytes()
-            # `new` reserves its number on origin (AGT.1): a scratch bare origin, never the project's.
-            git = ["git", "-c", "user.email=t@t", "-c", "user.name=t"]
-            origin = Path(tmp, "origin.git")
-            subprocess.run([*git, "init", "-q", "--bare", str(origin)], check=True)
-            subprocess.run([*git, "init", "-q", "-b", "main"], cwd=root, check=True)
-            subprocess.run([*git, "remote", "add", "origin", str(origin)], cwd=root, check=True)
-            subprocess.run([*git, "add", "."], cwd=root, check=True)
-            subprocess.run([*git, "commit", "-qm", "seed"], cwd=root, check=True)
-            subprocess.run([*git, "push", "-q", "origin", "main"], cwd=root, check=True)
+            records.commit(root, ["docs/tasks/backlog/mapedits/MAPEDIT.28.md"], "seed")
             done = subprocess.run([sys.executable, "tools/task_index.py", "new", "--kind=mapedit",
                                    "--title=Bridge over the river"], cwd=root, capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)

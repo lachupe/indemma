@@ -123,7 +123,9 @@ func play(map_path: String, overlay_path: String) -> bool:
 	perf("vsync_mode", DisplayServer.window_get_vsync_mode())
 	var started: int = Time.get_ticks_usec()
 	_probe_started = started
-	app = load("res://scenes/world.tscn").instantiate()
+	app = HeadlessWorld.open_world(self, "perf_probe")
+	if app == null:
+		return false
 	app.set("auto_load", false)
 	app.set("persist_settings", false)
 	root.add_child(app)

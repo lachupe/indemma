@@ -1,0 +1,10 @@
+# Healer starter. This file belongs to this character.
+
+# --- Combat keys
+#bind F2=cast 'burning hands' $target
+#bind F3=cast 'lightning bolt' $target
+#bind F4=cast 'harm' $target
+
+# --- Action bar
+#button Heal=cast 'cure light'
+#button Flee=flee

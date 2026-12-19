@@ -46,6 +46,9 @@ static func over(base: ShaderMaterial, stuff: String) -> ShaderMaterial:
 	return MaterialLibrary.shaded_with(SHADER, values)
 
 ## What a material made here draws its piece as (TIMBER, GRAVEL, or ROCK for rock and stone alike), "" for any other.
+static func warm_drawn() -> Array[Dictionary]:
+	return [{"material": plain(Color.WHITE, ROCK), "on": [Palette.SHADER.resource_path]}]
+
 static func stuff_of(material: Material) -> String:
 	var shader_material := material as ShaderMaterial
 	if shader_material == null or shader_material.shader != SHADER:

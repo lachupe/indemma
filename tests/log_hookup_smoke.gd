@@ -100,7 +100,34 @@ func run() -> void:
 		"and sends MMapper nothing about Log rules")
 	dialog.close()
 
-	# -- The Log gone --
+	app.session_controller.sink.send("tell group on my way")
+	await settle(1)
+	var after_send_log: String = "\n".join(console.lines_of("log"))
+	check(after_send_log.contains("You tell the group 'on my way'"),
+		"own group tell shows up in the Log even when MUME only replies Ok.: %s" % after_send_log)
+	link.feed([["MMapper.Log.Line", line(4, "You tell the group 'on my way'", 10, "screen", ["comm", "comm.gtell"])]])
+	link.feed([[Protocol.MMAPPER_XML_ELEMENT, {"tag": "tell", "category": "communication",
+		"text": "Woden tells the group 'works'", "children": [{"tag": "player", "text": "Woden"}]}]])
+	link.feed([ProtocolFrames.comm_group("Woden", "works")])
+	await settle(1)
+	var log_matches: int = 0
+	for log_line: String in console.lines_of("log"):
+		if log_line.contains("You tell the group 'on my way'"):
+			log_matches += 1
+	check(log_matches == 1, "server echo of own group tell does not duplicate in the Log: %d" % log_matches)
+	var group_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("group")
+	var tell_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("tell")
+	check(group_msgs.size() == 2 and tell_msgs.is_empty(),
+		"both outgoing and incoming group tells land in Communications Group tab, not Tells: group=%d tell=%d" % [group_msgs.size(), tell_msgs.size()])
+	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
+	drawer.open()
+	drawer.select_channel("group")
+	await settle(1)
+	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Woden")
+		and drawer.log_view.text.contains("tells the group 'works'"),
+		"CommsDrawer Group tab renders both own and incoming group tells: %s" % drawer.log_view.text)
+	drawer.close()
+
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
 	await settle(2)
 	check(not console.log_wanted and console.channel == "main", "the Log gone, the full stream is back")

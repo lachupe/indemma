@@ -50,7 +50,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
-	models_ahead.begin(monitor)
+	models_ahead.begin(monitor, PackedStringArray(), played_files())
 	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
 	_load_held = true
 	var opts := BakedMapLoad.Options.new()
@@ -87,6 +87,13 @@ static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: 
 		surface: WorldSurfaceScript = null, ground: RefCounted = null, land_pictures: Dictionary = {}) -> Dictionary:
 	return {"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": overlay_path,
 		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
+
+static func played_files() -> PackedStringArray:
+	var out := PackedStringArray()
+	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
+		if path.begins_with("res://"):
+			out.append(path)
+	return out
 
 static func prepared(result: Dictionary, book: ZoneBook) -> Dictionary:
 	var catalogue: MapCatalogue = result["catalogue"]
@@ -259,6 +266,7 @@ func finish_load(result: Dictionary) -> void:
 
 func begin_settling() -> void:
 	startup.begin("rooms")
+	startup.begin("tiles")
 	startup.begin("distant")
 	_distant_note = "" if ports.map.window().horizon.building else "the level drawn made at once with the view"
 	if ports.map.horizon_view.building:
@@ -290,6 +298,7 @@ func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()
 	if ports.map.window() != null:
 		ports.map.window().hold_reach(warmup.holding_view())
+		ports.map.window().starting = startup.is_active()
 	if warmup.holding_view():
 		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
 	if startup.is_active():
@@ -302,6 +311,13 @@ func watch_startup() -> void:
 					startup.end("rooms", {"done": made, "total": made})
 				else:
 					startup.count("rooms", made - ports.map.window().waking_count(), made + ports.map.window().pending.size())
+			if startup.state_of("tiles") == "running":
+				var tiles: RoomFill = RoomFill.of(ports.map.catalogue())
+				if tiles.ready():
+					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})
+				else:
+					var made: Vector2i = tiles.progress()
+					startup.count("tiles", made.x, made.y)
 			if startup.state_of("distant") == "running":
 				var distant: Vector2i = ports.map.window().horizon.progress()
 				if ports.map.window().horizon.making_any():

@@ -3,7 +3,7 @@ extends RefCounted
 
 const FILE: String = "land_inputs.bin"
 const FORMAT: String = "land_inputs"
-const VERSION: int = 2
+const VERSION: int = 3
 
 var west: int = 0
 var north: int = 0
@@ -11,7 +11,7 @@ var width: int = 0
 var height: int = 0
 var palette: Dictionary = {}
 var plate_cuts: Array[Rect2] = []
-var held_rooms: Dictionary[String, bool] = {}
+var held_rooms: Dictionary[String, Dictionary] = {}
 var _country := PackedByteArray()
 var _rock := PackedByteArray()
 var _owned := PackedByteArray()
@@ -46,14 +46,24 @@ func read(path: String) -> String:
 	palette = made["palette"]
 	plate_cuts.assign(made["plate_cuts"])
 	held_rooms.clear()
-	for id: Variant in made["held_rooms"] as Array:
-		held_rooms[str(id)] = true
+	var held: Dictionary = made["held_rooms"]
+	for frame: Variant in held:
+		var rooms: Dictionary[String, bool] = {}
+		for id: Variant in held[frame] as Array:
+			rooms[str(id)] = true
+		held_rooms[str(frame)] = rooms
 	_country = made["country"]
 	_rock = made["rock"]
 	_owned = made["owned"]
 	if _country.size() != width * height or _owned.size() != width * height or not (_rock.is_empty() or _rock.size() == width * height * 4):
 		return "its images are not %d x %d cells" % [width, height]
 	return ""
+
+func held_in(frame: StringName) -> Dictionary[String, bool]:
+	if held_rooms.has(str(frame)):
+		return held_rooms[str(frame)]
+	var none: Dictionary[String, bool] = {}
+	return none
 
 func country() -> Image:
 	return Image.create_from_data(width, height, false, Image.FORMAT_L8, _country)

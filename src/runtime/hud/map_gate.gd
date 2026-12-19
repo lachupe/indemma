@@ -64,7 +64,10 @@ func set_terminal_login(on: bool) -> void:
 func refresh() -> void:
 	if hud == null:
 		return
-	veil.visible = not in_game
+	if veil.visible != not in_game:
+		veil.visible = not in_game
+		if veil.is_inside_tree():
+			veil.get_viewport().update_mouse_cursor_state()
 	hud.base.visible = in_game
 	hud.log_layer.visible = in_game or terminal_login
 	hud.game_clock.visible = in_game

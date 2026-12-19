@@ -6,6 +6,80 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-19 — Entering a new zone no longer freezes for the ground mask or a 50 ms arrival budget: you can see, move, read text and run commands at once while the surrounding rooms stream in
+
+## 2026-12-19 — Eliminates periodic minimap re-renders caused by the FPS counter and turns on dynamic resolution scaling for the Laptop preset
+
+## 2026-12-19 — Default keybindings now put doors on F5-F8 and Ctrl/Alt/Shift+Numpad, hit target on F1, and class combat bindings on F2-F4
+
+## 2026-12-19 — Doors on house and smial models and shared two-room doors now keep one consistent open/shut state across room transitions and late model builds instead of appearing or vanishing with the viewer's room.
+
+## 2026-12-19 — Procedural props and bridges can now be prepared ahead of time as shared prefabs, and fire glows, lamp glows, and room windows share their meshes.
+
+## 2026-12-19 — Highlight the current step and show inline short descriptions and hints in the startup details window
+
+## 2026-12-19 — Fixed down exits in outdoor terrain tearing a gap into the ground around the opening
+
+## 2026-12-19 — Fixed the dark translucent polygon sheet covering the ground inside Barazinbar (and Zirakzigil) when entering the carved mountains.
+
+## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
+
+## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
+
+## 2026-12-19 — Added a Group action to player and mob menus.
+
+## 2026-12-19 — Going down ladders and cliff steps now walks smoothly across flat ground and plays a smooth looping climb-down animation on the steep face instead of a reversed ledge-vault loop.
+
+## 2026-12-19 — Sun shadows under Enhanced atmosphere are now smooth and solid on mobs, characters, and street props instead of stippled with dots.
+
+## 2026-12-19 — Your own group tells now appear in the Log, and both incoming and outgoing group tells land in the Communications Group tab.
+
+## 2026-12-19 — Clicking a mob now opens only one window instead of both the small card and the large examine dialog, and the examine dialog's right-side stats table no longer wraps labels vertically.
+
+## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
+
+## 2026-12-19 — Lower-right effect notifications now recognize effects and heals cast on you, including the first spell before running stat, refreshes of previously unseen effects, and re-applied spells.
+
+## 2026-12-19 — Group members with numeric labels now show their real name and stats instead of appearing as 'someone' with empty stats.
+
+## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
+
+## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
+
+## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads (the forest's cover took a third of its former main-thread time).
+
+## 2026-12-18 — Arriving at a new place no longer darkens the screen: you see the place being built and can move at once
+
+## 2026-12-18 — The shader warm-up holds every kind the drawers declare, so a changed mesh format can no longer cause a compile freeze
+
+## 2026-12-18 — A land tile beside the player no longer shows as a black square with colour noise when the game window is in the background while the land bakes.
+
+## 2026-12-18 — Entering a cave no longer freezes for seconds while a missing shader compiles
+
+## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
+
+## 2026-12-18 — In a town drawn on its own land, the ground no longer opens under a house whose floor is hidden by its model.
+
+## 2026-12-18 — Archways drawn by the client now stand only where the bake finds wall on both sides of them.
+
+## 2026-12-18 — Archways no longer stand on their own: a way's arch needs wall on both sides, and the free-standing arches in the Mystical Ring, the temple hallway and the Rivendell vale are gone.
+
+## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
+
+## 2026-12-18 — A climb up under open sky is drawn as a rock face, never a rope or frame floating in the air; holes "in the ground" no longer make a hole up.
+
+## 2026-12-18 — The start window's Play online and Play offline wait until the world has finished loading
+
+## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
+
+## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
+
+## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
+
+## 2026-12-18 — The exclusive slot test no longer fails under load.
+
+## 2026-12-18 — The hand-over skill says how to publish the tickets a branch worked on now they live on the ledger branch.
+
 ## 2026-12-18 — Your own sounds and music: put files named after a sound id in your sounds folder (Settings > Sound > Open my sounds folder); #audio {reload} reads it again.
 
 ## 2026-12-18 — The roof size test checks that each roof sits on its walls, as the game now builds it.
@@ -223,77 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-16 — See current work, queued tickets, priorities and decisions on Topics. Keep prior blockers inside report history.
 
 ## 2026-12-16 — Default to no local token cap for workers and keep finite budgets available.
-
-## 2026-12-16 — Rename Arch account profiles on Workers and preserve assignment names at launch.
-
-## 2026-12-16 — Configure parallel workers, session starts, distinct topics and reserve by account on Workers.
-
-## 2026-12-16 — Landings groups unmerged local and remote tips by activity and lists worktrees with tracked edits.
-
-## 2026-12-16 — Quiet play loads nearby scenery faster when frame time is available and yields between more room-building steps.
-
-## 2026-12-16 — The board shows requested landings, live Godot slot use and recent slot runs.
-
-## 2026-12-16 — Nearby walls need fewer loading passes, and the play trace records how long the side queue takes to finish.
-
-## 2026-12-16 — Street flagstones are smaller relative to people and buildings, with proportionate joints, chips and depth.
-
-## 2026-12-16 — Missing paving stones leave shallow pockets of grit and broken stone. Enhanced contact shadows give gates and scenery more depth in daylight.
-
-## 2026-12-16 — The world bake now chooses positions for common props, including lamps, and keeps live edits responsive to changes in the room.
-
-## 2026-12-16 — Town paving has straighter, uneven courses, worn joints and softer transitions into tracks. Wet stone and contact shading respond to the surface.
-
-## 2026-12-15 — A wall or model refresh no longer throws away work on other nearby walls.
-
-## 2026-12-15 — Miniature buildings now preload their exterior model before the queue places them.
-
-## 2026-12-15 — The coordinator reports free space and expired graphics cache cleanup on the status board.
-
-## 2026-12-15 — Check installed sounds, fallbacks and zone music and record the offline listening route with per-channel loudness.
-
-## 2026-12-15 — Fine ground adds scanned soil, gravel and stone grain to nearby streets.
-
-## 2026-12-15 — Drag the main view with the left mouse button and use Reset view to return. Find room artwork under the minimap and room mode in the gear.
-
-## 2026-12-15 — Cache cleanup defers while a bake or landing package holds the bake lock, including during Python steps.
-
-## 2026-12-15 — The Journal names acceptance decisions, team waits stay out of Issues and resumed sessions clear old blockers.
-
-## 2026-12-15 — The board shows running and waiting jobs, slot availability and usage for four CLI profiles with separate worker and coordinator priorities.
-
-## 2026-12-15 — A stale board tab can submit a decision after a restart without losing the note.
-
-## 2026-12-15 — Bells keep their direction, closed doors quiet nearby rooms, and distance and echo follow the listener as you move or peek.
-
-## 2026-12-15 — The Messages request checkbox sits beside its label, including on narrow phones.
-
-## 2026-12-15 — Worker gates check direct dependencies and prop fit, leaving broader suites to landing and verification.
-
-## 2026-12-15 — The bake plan lists five follow-ups for incremental calculation and export, with test cases and measurements.
-
-## 2026-12-15 — The fast-loop test plan links the four follow-ups and the evidence each needs.
-
-## 2026-12-15 — Sound tests now clean up listeners before their map windows and exercise mute with initialized audio buses.
-
-## 2026-12-15 — Weather can use the installed fallback recording outdoors and through a roof.
-
-## 2026-12-15 — Missing sounds free their slots. Audio commands explain unavailable tracks and allow four one-shots and four loops at once.
-
-## 2026-12-15 — The Journal shows what landed, its effect, remaining work and a session-selected ticket picture.
-
-## 2026-12-15 — Graphics offers an optional Atlas treatment for distant open-world terrain while keeping the landscape in 3D.
-
-## 2026-12-15 — Graphics groups lighting and shadows, explains their costs and lets you switch contact shadows and surface reflections independently.
-
-## 2026-12-15 — Ticket review rejects stale captures and changed requirements, tracks rework authors and respects wide retake requests.
-
-## 2026-12-15 — Spell effects leave notifications clear and the normal mix returns immediately on disconnect.
-
-## 2026-12-15 — Queue workers from Topics, manage parallelism and usage in Workers, and read progress in Journal.
-
-## 2026-12-15 — A disposable agent trial tests 16 decisions about bake requirements, ownership, verification and recovery.
-
-## 2026-12-15 — The status board and CLI show local Codex usage, coverage, ticket completions and rework.
-
-## 2026-12-15 — The board follows up missed decisions and unfinished work, gathers paired worker and advisor reports, and holds disputed branches at handover.

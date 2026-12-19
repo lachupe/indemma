@@ -384,9 +384,7 @@ func update_shells(eye: Vector3) -> void:
 const LID_OVER: float = 3.4
 ## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.6
-## How far over the character's floor an opened shell's base is cut away (the user, 2026-12-02: "yes, 60% and drop the base"):
-## its ground plate lay over the hall's floor as a faint film.
-const BASE_UNDER: float = 0.05
+const BASE_UNDER: float = 0.25
 ## Opens a shell (open: each mesh drawn in its own material's see-through twin, Chamber.translucent_copy() as a faded
 ## wall's, cut above `cut_y` by palette_fade's instance uniform) or closes it again (its own materials back, kept as meta
 ## "shell_own").

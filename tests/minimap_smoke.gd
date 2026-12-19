@@ -212,6 +212,19 @@ func water_checks() -> void:
 		and deep.get_luminance() < HudStyle.ink(null, &"map_shallow").get_luminance()
 		and deep.get_luminance() < HudStyle.ink(null, &"map_rapids").get_luminance(),
 		"deep water is darker than the land, the shallows and rapids, and the way under it darker still")
+	minimap.place(Rect2(Vector2(10.0, 20.0), Vector2(170.0, 170.0)), false)
+	var cache: SubViewport = minimap.get_node("Cache") as SubViewport
+	check(cache != null, "minimap exposes its Cache SubViewport child")
+	cache.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	minimap.place(Rect2(Vector2(10.0, 20.0), Vector2(170.0, 170.0)), false)
+	check(cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"placing the minimap at the same rect does not re-render its cache viewport")
+	minimap.place(Rect2(Vector2(14.0, 20.0), Vector2(170.0, 170.0)), false)
+	check(cache.render_target_update_mode == SubViewport.UPDATE_DISABLED,
+		"moving the minimap without resizing does not re-render its cache viewport")
+	minimap.place(Rect2(Vector2(14.0, 20.0), Vector2(190.0, 190.0)), false)
+	check(cache.render_target_update_mode == SubViewport.UPDATE_ONCE,
+		"resizing the minimap marks its cache viewport stale")
 	minimap.queue_free()
 
 ## The arrow: nothing until a heading is given, north up and east to the right, on the room the eyes

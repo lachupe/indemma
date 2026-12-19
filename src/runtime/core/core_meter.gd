@@ -114,7 +114,4 @@ static func kinds_of(p_text: String, e_text: String) -> Dictionary[int, String]:
 	return found
 
 static func read_text(path: String) -> String:
-	if path.is_empty() or not FileAccess.file_exists(path):
-		return ""
-	var file := FileAccess.open(path, FileAccess.READ)
-	return file.get_as_text() if file != null else ""
+	return KernelText.read(path)

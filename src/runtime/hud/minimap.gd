@@ -458,13 +458,18 @@ func centre_on(view_id: String, body_id: String) -> void:
 	place_tiles()
 
 func place(rect: Rect2, open_large: bool, cell: float = 0.0) -> void:
+	var mode_changed: bool = open_large != large or not is_equal_approx(cell, large_cell)
+	var resized: bool = not size.is_equal_approx(rect.size)
+	var moved: bool = not position.is_equal_approx(rect.position)
+	if not mode_changed and not resized and not moved:
+		return
 	_placing = true
 	position = rect.position
 	size = rect.size
 	_placing = false
-	if open_large != large or not is_equal_approx(cell, large_cell):
+	if mode_changed:
 		set_large(open_large, cell)
-	else:
+	elif resized:
 		place_tiles()
 	place_resize_grip()
 

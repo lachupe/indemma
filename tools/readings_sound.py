@@ -92,14 +92,23 @@ PLACE_KINDS = (
      ('quay', 'pier', 'dock', 'docks', 'wharf', 'harbour', 'harbor', 'jetty')),
     ('place.graveyard', {'graveyard', 'cemetery', 'burial_ground'}, ('graveyard', 'cemetery', 'churchyard')),
 )
+GUILD_WORDS = frozenset({'hall', 'guild', 'guildhall', 'training', 'academy', 'school', 'barracks', 'lodge'})
+FERRY_WORDS = frozenset({'water', 'landing', 'quay', 'dock', 'docks', 'pier', 'wharf', 'ferry',
+                         'harbour', 'harbor', 'port', 'jetty', 'boathouse', 'slipway'})
+NEIGHBOUR_PREPS = frozenset({
+    'by', 'near', 'of', 'under', 'over', 'beside', 'outside', 'before', 'behind',
+    'above', 'below', 'beyond', 'toward', 'towards', 'facing', 'opposite', 'around',
+    'past', 'to', 'from', 'across', 'along', 'beneath',
+})
 FLAG_PLACES = (
-    ('place.inn', {'RENT'}, True),
-    ('place.shop', {'SHOP', 'FOOD_SHOP', 'WEAPON_SHOP', 'ARMOUR_SHOP'}, True),
-    ('place.stable', {'STABLE', 'PET_SHOP'}, True),
-    ('place.guild', {'GUILD', 'SCOUT_GUILD', 'MAGE_GUILD', 'CLERIC_GUILD', 'WARRIOR_GUILD', 'RANGER_GUILD'}, True),
-    ('place.docks', {'FERRY'}, False),
+    ('place.inn', {'RENT'}, True, frozenset()),
+    ('place.shop', {'SHOP', 'FOOD_SHOP', 'WEAPON_SHOP', 'ARMOUR_SHOP'}, True, frozenset()),
+    ('place.stable', {'STABLE', 'PET_SHOP'}, True, frozenset()),
+    ('place.guild', {'GUILD', 'SCOUT_GUILD', 'MAGE_GUILD', 'CLERIC_GUILD', 'WARRIOR_GUILD', 'RANGER_GUILD'}, True,
+     GUILD_WORDS),
+    ('place.docks', {'FERRY'}, False, FERRY_WORDS),
 )
-PLACE_FLAGS = frozenset().union(*(by_flag for _, by_flag, _ in FLAG_PLACES))
+PLACE_FLAGS = frozenset().union(*(by_flag for _, by_flag, _, _ in FLAG_PLACES))
 DRAWN = {'pt.waterfall', 'pt.drips', 'pt.spray', 'pt.fire', 'pt.torch', 'pt.lava', 'pt.leaves'}
 COMPASS = ('north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest')
 ABOVE = ('above', 'up', 'overhead')
@@ -185,20 +194,31 @@ def bed_of(reading):
     return 'bed.field'
 
 
+def own_words(name):
+    words = []
+    for word_of in re.findall(r"[a-z]+", name.lower()):
+        if word_of in NEIGHBOUR_PREPS:
+            break
+        words.append(word_of)
+    return set(words)
+
+
 def place_of(reading, flags=frozenset()):
     kinds = {word(v) for k, v in rows(reading) if k == 'place.kind'}
-    named = set(re.findall(r"[a-z]+", reading.get('name', '').lower()))
+    name = reading.get('name', '')
+    all_named = set(re.findall(r"[a-z]+", name.lower()))
+    named = own_words(name)
     state = {word(v) for k, v in rows(reading) if k == 'provenance.state'}
-    if named & LEFT or state & LEFT_STATES:
+    if all_named & LEFT or state & LEFT_STATES:
         return ''
     for sound, by_kind, by_name in PLACE_KINDS:
-        if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and named & WEBBED):
+        if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and all_named & WEBBED):
             return sound
     if 'camp' in kinds and any(burning(prop) for prop in reading.get('props') or []):
         return 'place.camp'
     inside = verdict(reading, 'indoors') is True
-    for sound, by_flag, roofed in FLAG_PLACES:
-        if flags & by_flag and (inside or not roofed):
+    for sound, by_flag, roofed, need in FLAG_PLACES:
+        if flags & by_flag and (inside or not roofed) and (not need or named & need):
             return sound
     return ''
 
@@ -207,6 +227,11 @@ def room_flags(folder):
     if not folder or not map_seed.is_seed(folder):
         return {}
     return {room.key: frozenset(room.all('loadflag') + room.all('mobflag')) for room in map_seed.read_cached(folder).rooms}
+
+
+def place_flags_sha256(flags):
+    placed = sorted((key, sorted(held & PLACE_FLAGS)) for key, held in flags.items() if held & PLACE_FLAGS)
+    return hashlib.sha256(json.dumps(placed).encode()).hexdigest()
 
 
 def burning(prop):
@@ -353,8 +378,7 @@ def table(paths, groups=None, seed=None):
     inputs = {'readings': READINGS, 'files': len(paths), 'sha256': digest.hexdigest(), 'rooms': len(rooms),
               'read_twice': len(twice)}
     if flags:
-        placed = sorted((key, sorted(held & PLACE_FLAGS)) for key, held in flags.items() if held & PLACE_FLAGS)
-        inputs['place_flags_sha256'] = hashlib.sha256(json.dumps(placed).encode()).hexdigest()
+        inputs['place_flags_sha256'] = place_flags_sha256(flags)
     if groups and os.path.exists(groups):
         with open(groups, 'rb') as raw:
             inputs['groups_sha256'] = hashlib.sha256(raw.read()).hexdigest()

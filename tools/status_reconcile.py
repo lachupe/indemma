@@ -1,4 +1,4 @@
-"""Reconcile live ticket assignments against main without granting landing or worker authority."""
+"""Reconcile live ticket assignments (the records branch) against main without granting landing or worker authority."""
 import hashlib
 import json
 import re
@@ -268,7 +268,8 @@ class Changed(Exception):
 def run(root, main, events, jobs, now):
     import status_board
     import status_workers
-    rows = list(assignments(status_board.records_at(root, main), events))
+    ledger = store.git(root, "rev-parse", status_board.records.REF).stdout.strip()
+    rows = list(assignments(status_board.records_at(root, ledger), events))
     branches = branch_state(root, main, rows)
     machines = store.read_machines()
     count = 0
@@ -277,7 +278,7 @@ def run(root, main, events, jobs, now):
         if not result:
             continue
         def confirm(current):
-            if current != events or store.git(root, "rev-parse", "origin/main").stdout.strip() != main:
+            if current != events or store.git(root, "rev-parse", "origin/main", status_board.records.REF).stdout.split() != [main, ledger]:
                 raise Changed
             if result["action"] == "released":
                 branch = row["branch"].split("@")[0]
@@ -309,7 +310,8 @@ def tick(root, previous, now):
     changes = [(e["at"], e.get("session"), e.get("ticket"), e.get("state"), e.get("stage"))
                for e in events if e["kind"] in ("stage", "status", "message_state", "handover")
                or (e["kind"] == "session" and e.get("state") == "closed") or e.get("pickup") or e.get("handoff")]
-    fingerprint = key(main, changes, [(j["id"], j["state"]) for j in jobs])
+    import records
+    fingerprint = key(main, store.git(root, "rev-parse", records.REF).stdout.strip(), changes, [(j["id"], j["state"]) for j in jobs])
     if previous.get("key") == fingerprint and 0 <= now.timestamp() - previous.get("checked", 0) < 900:
         return previous
     try:

@@ -493,7 +493,7 @@ class Doors:
                 continue
             name = opening["prop"]
             return {"kind": kind_of(name), "look": appearance_of(name), "room": rid, "dropped": opening["dropped"],
-                    "loose_arch": not closed(edge["closure_a"]) and not closed(edge["closure_b"]) and edge["passage"] != "into-space",
+                    "loose_arch": not closed(edge["closure_a"]) and not closed(edge["closure_b"]) and edge["passage"] not in ("into-space", "none"),
                     "with_door": bool(edge["door"])}
         return {}
 

@@ -194,16 +194,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			continue
 		if item.has("facing") and place_kind != "span":
 			slot["yaw"] = Compass.yaw_of(float(item["facing"]))
-		ArchBearing.face_loose(slot, spec, item, place_kind, catalogue, room.id)
 		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
-		if appearance.is_empty() and not seeded and kind in PropLooks.BRIDGE_KINDS:
-			appearance = PropLooks.banks_look(catalogue, room.id)
-		if not seeded and kind == "bridge":
-			appearance = PropLooks.catalogue_look(key, appearance, slot)
-		if not seeded and kind in PropLooks.BRIDGE_KINDS and PropLooks.natural_bridge(catalogue, room.id):
-			appearance = "natural_turf" if BakedRooms.word(catalogue, room.id, "text").containsn("grass") else "natural"
+		if not seeded and kind in PropLooks.BRIDGE_KINDS:
+			appearance = PropLooks.bridge_look(catalogue, room.id, key, kind, appearance, slot)
 		if bool(spec.get("square", false)) and not item.has("facing") and not fixed:
 			slot["yaw"] = snappedf(float(slot["yaw"]), PI / 2.0)
 		if place_kind == "span" and not room.deck_front.is_empty():
@@ -829,15 +824,15 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
-			view.variety = ("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash()
-			view.build(str(piece["procedural"]), appearance)
+			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
+			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
 			node = kit_piece(piece, room, item_state)
 			if node == null and piece.has("built"):
 				var stand_in := RoomObjectView.new()
-				stand_in.build(str(piece["built"]), appearance)
+				PropPrefabs.build(stand_in, str(piece["built"]), appearance)
 				node = stand_in
 			if node == null:
 				continue
