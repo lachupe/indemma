@@ -1,7 +1,7 @@
 ---
 id: "FIX.1280"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "tests/creature_entrances_smoke.gd, tests/room_chars_smoke.gd, tests/riding_smoke.gd, tests/spammed_moves_gait_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
-stage: "baking"
+landed: "369aa81e0348 2026-12-19"
+stage: "live"
 branch: "fix/1280-brisk-departure-reentry"
-stage_note: "package nobake1219zb-1280"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Occupant walk-out completes briskly under 1 s and rapid in/out spam never duplicates the figure"
 ---
 
 # FIX.1280 — Occupant walk-out/walk-in is too slow and duplicates figure on rapid in/out
