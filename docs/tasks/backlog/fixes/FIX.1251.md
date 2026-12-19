@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Cave junction shell at 60833 renders in one consistent rock material instead of five patched materials"}
+topic_plan: "self"
+fast_check: "Focused cave shell material consistency rule test"
+deep_check: "quick_gate --landing + visual check"
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
