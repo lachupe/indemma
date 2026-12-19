@@ -74,3 +74,12 @@ plus straight hedges can only read as a platform.
 Needs: a design call (what an aloft room over open land looks like: one crown writer, centred on the trunk, rounded, the
 deck hidden in it or smaller), a bake change in side_canopy.py and RoomTrees, and a package bake to judge it. Workers do not
 bake, and both earlier fixes were never seen in a picture. Next: refine (Fable ruling), then one worker plus a coordinator bake.
+
+## The user's answer 2026-12-19 (design call)
+
+The user's words, 2026-12-19, to the Laptop stabilization session:
+
+> The upper platform should not be visible at all, i guess. We probably need some special tree model, well sized one, with a platform in its branches. When you go up, the model is hidden and the platform shown instead.
+
+Decision: from outside (and from the room below), an aloft tree room over open land draws as one tree model, sized for the place, with a platform in its branches; neither the square deck nor the bake's side-canopy hedges are visible. When the figure goes up into the aloft room, the tree model is hidden and the platform (the room's deck) is shown in its place. One writer for the crown: the side canopy (`bake/side_pieces/side_canopy.py`) and the runtime crown (`RoomTrees`) do not both draw it.
+Next: check the made models first (houses_treehouse, single_tree_hollow_old, mapedits_b_tree_trunk_giant_chamber, instance_bee_hollow_trunk; keep/meshy); mark ready / fit / new. If none fits, add a row to the model request file (purpose, place 1379 Up in a Tree over 1378/1158, size, tone, culture) and ask the user before any paid generation. Then one worker: swap rule (outside: model; inside: deck), drop the second crown writer, and a coordinator bake.
