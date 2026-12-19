@@ -10,6 +10,9 @@ verification: {"visual": "The Guardroom (103155) arched doorway shows its door i
 topic_plan: "self"
 fast_check: "Focused door-presence smoke test"
 deep_check: "quick_gate --landing + visual check"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "Wave 5 parallel Stabilize batch (2026-12-19)"
 ---
 
 # FIX.1243 — The Guardroom (103155): its door is missing, the arched doorway stands empty
