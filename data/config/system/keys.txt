@@ -28,41 +28,32 @@
 # A ghost looks ahead while Alt is held; letting go of Alt brings it home (and any key held is let go when the window
 # loses the keyboard, so a ghost is never left out).
 #bind release:Alt=#ghost home
-#bind Alt+Keypad 8=#ghost north
-#bind Alt+Keypad 4=#ghost west
-#bind Alt+Keypad 2=#ghost south
-#bind Alt+Keypad 6=#ghost east
-#bind Alt+Keypad 7=#ghost up
-#bind Alt+Keypad 1=#ghost down
 #bind Alt+W=#ghost forward
 #bind Alt+A=#ghost left
 #bind Alt+S=#ghost back
 #bind Alt+D=#ghost right
 #bind Alt+E=#ghost up
 #bind Alt+Q=#ghost down
-# Out of a fight: escape one way with Shift, peek at exits on keypad 5, escape with Shift+keypad 5, flee on keypad 0.
-#bind Shift+Keypad 8=escape north
-#bind Shift+Keypad 4=escape west
-#bind Shift+Keypad 2=escape south
-#bind Shift+Keypad 6=escape east
-#bind Shift+Keypad 7=escape up
-#bind Shift+Keypad 1=escape down
+# Out of a fight: escape one way with Ctrl+Shift+keypad, peek at exits on keypad 5, escape with Ctrl+Shift+keypad 5, flee on keypad 0.
+#bind Ctrl+Shift+Keypad 8=escape north
+#bind Ctrl+Shift+Keypad 4=escape west
+#bind Ctrl+Shift+Keypad 2=escape south
+#bind Ctrl+Shift+Keypad 6=escape east
+#bind Ctrl+Shift+Keypad 7=escape up
+#bind Ctrl+Shift+Keypad 1=escape down
 #bind F=flee
 #bind Keypad 0=flee
 #bind Shift+Keypad 0=flee
 #bind Alt+Keypad 0=flee
 #bind Keypad 5=#peek exits
-#bind Shift+Keypad 5=escape
-#bind Alt+Keypad 5=escape
+#bind Ctrl+Shift+Keypad 5=escape
 # Space flees when let go; held, a left click escapes towards the room clicked instead (and then it does not flee).
 #bind hold:Space=#aim flee
 #bind Keypad 9=look
 #bind Keypad Period=score
-# Doors: Ctrl with a keypad direction opens, with Shift as well closes, by the door's word ($map.door.DIR: the map's
-# name by the Discovery setting, else `exit`; `open $map.door.north north` sends `open gate north`). Keypad 5: the
-# current door, $door (before one is picked, $map.door: the room's secret door, else `exit`). Ctrl+Alt with a keypad
-# direction makes that door the current one (`#var door=$map.door.west west`: `thornyshrubs west`), as powwow's
-# Shift+keypad did; Shift+keypad is escape here (FEAT.400).
+# Doors: Ctrl with a keypad direction opens, Alt closes, Shift sets $door, by the door's word ($map.door.DIR: the
+# map's name by the Discovery setting, else `exit`; `open $map.door.north north` sends `open gate north`). Keypad 5:
+# Ctrl opens $door, Alt closes $door, Shift resets $door to exit. F5-F8 open, close, unlock and lock $door.
 #bind Ctrl+Keypad 8=open $map.door.north north
 #bind Ctrl+Keypad 4=open $map.door.west west
 #bind Ctrl+Keypad 2=open $map.door.south south
@@ -70,20 +61,21 @@
 #bind Ctrl+Keypad 7=open $map.door.up up
 #bind Ctrl+Keypad 1=open $map.door.down down
 #bind Ctrl+Keypad 5=open $door
-#bind Ctrl+Shift+Keypad 8=close $map.door.north north
-#bind Ctrl+Shift+Keypad 4=close $map.door.west west
-#bind Ctrl+Shift+Keypad 2=close $map.door.south south
-#bind Ctrl+Shift+Keypad 6=close $map.door.east east
-#bind Ctrl+Shift+Keypad 7=close $map.door.up up
-#bind Ctrl+Shift+Keypad 1=close $map.door.down down
-#bind Ctrl+Shift+Keypad 5=close $door
-#bind Ctrl+Alt+Keypad 8=#var door=$map.door.north north
-#bind Ctrl+Alt+Keypad 4=#var door=$map.door.west west
-#bind Ctrl+Alt+Keypad 2=#var door=$map.door.south south
-#bind Ctrl+Alt+Keypad 6=#var door=$map.door.east east
-#bind Ctrl+Alt+Keypad 7=#var door=$map.door.up up
-#bind Ctrl+Alt+Keypad 1=#var door=$map.door.down down
-# The fight: Tab the next target (in the command line it completes the word), F1-F10, F12 and 1-4 the action bar's cells; F11 reports a bug.
+#bind Alt+Keypad 8=close $map.door.north north
+#bind Alt+Keypad 4=close $map.door.west west
+#bind Alt+Keypad 2=close $map.door.south south
+#bind Alt+Keypad 6=close $map.door.east east
+#bind Alt+Keypad 7=close $map.door.up up
+#bind Alt+Keypad 1=close $map.door.down down
+#bind Alt+Keypad 5=close $door
+#bind Shift+Keypad 8=#var door=$map.door.north north
+#bind Shift+Keypad 4=#var door=$map.door.west west
+#bind Shift+Keypad 2=#var door=$map.door.south south
+#bind Shift+Keypad 6=#var door=$map.door.east east
+#bind Shift+Keypad 7=#var door=$map.door.up up
+#bind Shift+Keypad 1=#var door=$map.door.down down
+#bind Shift+Keypad 5=#var door=exit
+# The fight: Tab the next target (in the command line it completes the word), F1 hits target, F5-F8 doors, 1-8 and F2-F4/F9/F10/F12 action bar cells; F11 reports a bug.
 # Tab is read ahead of the windows (global), or it would move the focus from control to control.
 #bind global:Tab=#target next
 #bind global:Shift+Tab=#target prev
@@ -104,14 +96,18 @@
 #bind 2=#slot 2
 #bind 3=#slot 3
 #bind 4=#slot 4
-#bind F1=#slot 1
+#bind 5=#slot 5
+#bind 6=#slot 6
+#bind 7=#slot 7
+#bind 8=#slot 8
+#bind F1=hit $target
 #bind F2=#slot 2
 #bind F3=#slot 3
 #bind F4=#slot 4
-#bind F5=#slot 5
-#bind F6=#slot 6
-#bind F7=#slot 7
-#bind F8=#slot 8
+#bind F5=open $door
+#bind F6=close $door
+#bind F7=unlock $door
+#bind F8=lock $door
 #bind F9=#slot 9
 #bind F10=#slot 10
 #bind F12=#slot 12
@@ -180,7 +176,7 @@
 #bind Left on item=#select $item
 #bind Right on item=#examine $item
 #bind Double Left on item=#take $item
-# A click on a door's leaf or doorway makes it the current door, as Ctrl+Alt with its keypad direction does (FIX.695).
+# A click on a door's leaf or doorway makes it the current door, as Shift with its keypad direction does (FIX.695).
 #bind Left on door=#var door=$door $dir
 #bind Double Left on door=#way toggle $dir
 #bind Right on door=#way menu $dir
