@@ -1,0 +1,64 @@
+{
+	"name": "hand-20261219-farm-and-tharbad-stable",
+	"who": "the user, 2026-12-16..17 (MAPEDIT.1455, MAPEDIT.1472)",
+	"rooms": [
+		{
+			"room": "map:11534",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-192.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1472 (the user, 2026-12-17, at The Greyflood 11593: \"2 actually make this house above smaller? It cannot just fly above the river, so it has to be squeezed into the southern room, i guess\"): The Stable (11534) stood at (215,-192,0) directly over The Greyflood (11593, 215,-192,-1); squeezed into the north half of the southern room The Black Moon Street (11525, 215,-193,0), leaving the river open to the sky while its only exit south still meets 11525 across y=-193.0. Undo: drop this line"
+		},
+		{
+			"room": "map:11525",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-193.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1472 (the user, 2026-12-17, at The Greyflood 11593: \"2 actually make this house above smaller? It cannot just fly above the river, so it has to be squeezed into the southern room, i guess\"): The Black Moon Street (11525) squeezed into the south half of its cell (215,-193,0) so The Stable (11534) fits in the north half off the river; its exits north (11534), west (11524) and east (11498) all still meet. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:an-elegant-kitchen": {
+			"display": "instance",
+			"front": "mume:517309 south",
+			"portals": {
+				"mume:517309 south": {
+					"at": [
+						185.0,
+						-79.25
+					],
+					"size": [
+						0.8,
+						0.45
+					]
+				}
+			},
+			"evidence": "MAPEDIT.1455 (the user, 2026-12-16, at In a Farm 3029: \"The house is too small\"): space:an-elegant-kitchen's front portal on In a Farm (3029, south) had no free cell south (3032 Path to Stock stands at 185,-80), so it drew Farmhouse.glb (11.2 x 5.73 x 5.67) at the 5.5-unit spot scale (~2.8 tall); footprint [0.8, 0.45] cells (11.2 x 6.3 units) at [185.0, -79.25] restores its full natural scale inside 3029's south half without spilling into Path to Stock and leaves the north yard open. Undo: drop this line"
+		}
+	},
+	"watch": [
+		1930,
+		3028,
+		3030,
+		3032,
+		11593,
+		11534,
+		11525,
+		11524,
+		11498
+	]
+}
