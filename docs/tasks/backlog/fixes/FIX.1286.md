@@ -12,36 +12,33 @@ verification: {}
 # FIX.1286 — land_package.sh: normalize origin/ prefix and refuse to continue when a requested resume branch or nonexistent branch fails to merge
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-19, after `bake1219-1300-r5` resumed with `origin/fix/post-bake-1219`, silently dropped it, and wasted a re-run: "Resumed with origin/fix/post-bake-1219 (which land_package.sh dropped), so it was killed (exit 143) and restarted cleanly as r6. Fix that script. No bake drippoing on errors!"
+Outcome: `tools/land_package.sh` strips a leading `origin/` or `refs/remotes/origin/` prefix from branch arguments, fails fast before merging or baking when any named branch does not exist on `origin`, when `land_stages.py untrailed` errors unexpectedly (exit != 0, 3), when `git merge` fails without unmerged conflict paths, or when an explicit `--resume` branch conflicts instead of silently dropping it and re-running the bake unchanged.
+Constraints: preserve FIX.1189's `untrailed` exit 3 drop behavior (`tests/test_land_package.py`).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `tools/land_package.sh`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Passing `origin/BRANCH` or `refs/remotes/origin/BRANCH` to `tools/land_package.sh` merges `origin/BRANCH` cleanly instead of looking up `origin/origin/BRANCH`.
+- Passing a nonexistent branch fails immediately (non-zero, no `land.sh` / bake run) instead of logging `DROPPED ...: conflicts in ` and continuing.
+- A `git merge` failure with no unmerged paths or an unexpected `land_stages.py untrailed` error (exit != 0, 3) fails immediately instead of dropping the branch and baking.
+- On `--resume NAME BRANCH...`, if an explicit resume branch fails to merge due to conflicts, `land_package.sh` fails immediately instead of re-running the failed bake without the fix.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `python3 -m unittest tests.test_land_package`
+- `tools/quick_gate.sh --landing` (tools-only / Python proof, no bake).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Evidence: `<storage>/jobs/bake1219-1300-r5.log` (2026-12-19 15:34): `origin/fix/post-bake-1219` failed `untrailed` (exit 1) and `git merge origin/origin/fix/post-bake-1219`, printed `DROPPED origin/fix/post-bake-1219: conflicts in `, and proceeded into `land.sh --gate --bake` unchanged.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-19 CET (agy-ea3b)
+Commit: branch `fix/1286-land-package-no-silent-drop-1219`
+Implemented: in progress
+Validation: pending
+Next action: gate, handover_check, push, and hand over to coordinator
+Blockers / unverified: none
