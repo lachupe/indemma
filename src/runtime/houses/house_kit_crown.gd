@@ -3,7 +3,6 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
-const THARBAD_PATH: String = "res://data/house_kit/tharbad_crowns.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -43,7 +42,7 @@ static func _as_vec3(v: Variant) -> Vector3:
 
 static func _merged_section(section: String) -> Dictionary:
 	var merged: Dictionary = {}
-	for path: String in [PATH, FORNOST_PATH, THARBAD_PATH]:
+	for path: String in [PATH, FORNOST_PATH]:
 		var raw: Variant = JsonFile.fixed(path)
 		if raw is Dictionary:
 			var doc: Dictionary = raw

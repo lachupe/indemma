@@ -6,7 +6,6 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORNOST_PATH = os.path.join(ROOT, "data", "house_kit", "fornost_crowns.json")
-THARBAD_PATH = os.path.join(ROOT, "data", "house_kit", "tharbad_crowns.json")
 
 
 class CityCrownsTest(unittest.TestCase):
@@ -54,25 +53,6 @@ class CityCrownsTest(unittest.TestCase):
         )
         self.assertTrue(has_parapet)
         self.assertTrue(has_thatch)
-
-    def test_tharbad_crowns_valid(self) -> None:
-        doc = self._check_city(THARBAD_PATH, 9, ("11560", "11493", "11501", "11534"))
-        crowns = doc["crowns"]
-        self.assertEqual(crowns["11560"]["rooms"], ["11560", "11561"])
-        self.assertNotIn("11532", crowns)
-        self.assertNotIn("11537", crowns)
-        has_parapet = any(
-            p.get("part") == "roof_parapet"
-            for entry in crowns.values()
-            for p in entry["placements"]
-        )
-        has_shingle = any(
-            p.get("material") == "shingle"
-            for entry in crowns.values()
-            for p in entry["placements"]
-        )
-        self.assertFalse(has_parapet)
-        self.assertTrue(has_shingle)
 
 
 if __name__ == "__main__":
