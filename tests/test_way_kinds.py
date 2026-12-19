@@ -153,6 +153,18 @@ class WayMaterials(unittest.TestCase):
         rooms = pair("A Street", "A Gallery", "CITY", "CITY", "Wooden stairs lead up.")
         self.assertEqual(self.material(rooms, {"rooms": {"1": {"materials": {"walls": "dressed_stone"}}}}), "wood")
 
+    def test_stone_well_and_dressed_walls_yield_stone_while_natural_rock_keeps_rock(self):
+        well = pair("Down in the Well", "A Water Well", "FIELD", "FIELD", "The walls of the well are made of white stone.")
+        self.assertEqual(self.material(well), "stone")
+        dressed = pair("A Pit", "A Yard", "FIELD", "FIELD", "A shaft opens above.")
+        self.assertEqual(self.material(dressed, {"rooms": {"1": {"materials": {"walls": "dressed_stone"}}}}), "stone")
+        cave = pair("A Cave", "A Ledge", "CAVERN", "CAVERN", "A narrow hole in the rock is the only way on.")
+        self.assertEqual(self.material(cave, {"rooms": {"1": {"materials": {"walls": "living_rock"}, "masonry": "natural"}}}), "rock")
+        cliff = pair("A Ledge", "A Peak", "HILLS", "HILLS", "A steep rock face rises above.")
+        self.assertEqual(self.material(cliff), "rock")
+        timber = pair("A Shaft", "A Clearing", "FIELD", "FIELD", "A timber shaft leads up.")
+        self.assertEqual(self.material(timber), "wood")
+
 
 if __name__ == "__main__":
     unittest.main()

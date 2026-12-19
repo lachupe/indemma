@@ -6274,7 +6274,18 @@
    "guards": [
     "tests/open_air_climb_smoke.gd"
    ],
-   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
+   "forbid": [
+    {
+     "pattern": "\\.rock_face\\([^\\n]*\"[^\"]+\"\\)",
+     "sample": [
+      "face.rock_face(Vector3.ZERO, 1.8, 3.0, \"rock\")"
+     ],
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ]
+    }
+   ],
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; a way whose words or walls name stone or timber draws its face and shaft rim in that material while natural rock keeps rock; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
    "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
    "state": "settled"
   },

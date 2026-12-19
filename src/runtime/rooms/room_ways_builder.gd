@@ -349,8 +349,8 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 		return
 	if not up:
 		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
-	if WayMouth.rock_faced(kind, direction, anchor) and not hewn(kind, material, lining):
-		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, "stone" if material == "stone" else "rock")
+	if WayMouth.rock_faced(kind, direction, anchor):
+		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, WayMouth.face_material(material))
 		return
 	match kind:
 		"ladder":
@@ -397,7 +397,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 			elif not up and kind == "hole" and hewn(kind, material, lining):
 				m.winding(false, material, 0.64, 0.1, false)
 			elif WayMouth.finish_of(anchor) == WayMouth.FINISHED and kind == "climb" and up:
-				m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, material)
+				m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, WayMouth.face_material(material))
 			else:
 				WayMouth.climbing_rope(m, anchor, up, h)
 		"tree":

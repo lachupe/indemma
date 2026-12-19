@@ -263,9 +263,11 @@ static func terrains_of(catalogue: MapCatalogue, id: String, direction: String) 
 			result.append(theirs)
 	return result
 
-const SAID_MATERIALS: Array[String] = ["wood", "stone", "iron"]
-const STONE_WALLS: Array[String] = ["dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick"]
+const SAID_MATERIALS: Array[String] = ["wood", "stone", "rock", "iron"]
+const STONE_WALLS: Array[String] = ["dressed_stone", "rough_stone", "hewn_rock", "marble", "brick"]
+const ROCK_WALLS: Array[String] = ["living_rock"]
 const WOOD_WALLS: Array[String] = ["timber", "living_wood"]
+const WORKED_MASONRY: Array[String] = ["worked", "hewn"]
 
 static func said_of_kind(candidates: Array[Dictionary], best: Dictionary) -> String:
 	var same: Array[Dictionary] = candidates.filter(func(candidate: Dictionary) -> bool: return candidate["kind"] == best["kind"])
@@ -302,9 +304,13 @@ static func built_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 		var resolved: Dictionary = overlay.resolve(catalogue, room)
 		var materials: Variant = resolved.get("materials")
 		var walls: String = str((materials as Dictionary).get("walls", "")) if materials is Dictionary else ""
-		if walls in STONE_WALLS or (walls.is_empty() and str(resolved.get("masonry", "")) in OverlaySchema.MASONRY):
+		var masonry: String = str(resolved.get("masonry", ""))
+		if walls in STONE_WALLS or (walls.is_empty() and masonry in WORKED_MASONRY):
 			return "stone"
-		if walls in WOOD_WALLS:
+		if walls in ROCK_WALLS or (walls.is_empty() and masonry == "natural"):
+			if found.is_empty():
+				found = "rock"
+		elif walls in WOOD_WALLS:
 			found = "wood"
 	return found
 
@@ -319,11 +325,17 @@ static func material_for(kind: String, said: String, terrains: Array[String]) ->
 		"tree":
 			return "bark"
 		"stairs", "winding":
-			if said in SAID_MATERIALS:
+			if said in ["wood", "stone", "iron"]:
 				return said
+			if said == "rock":
+				return "stone"
 			return "wood" if terrains.has("INDOORS") and not underground and not terrains.has("CITY") else "stone"
-	if kind in ["climb", "hole"] and not built:
-		return "rock"
+	if kind in ["climb", "hole"]:
+		if said in ["stone", "wood", "iron"]:
+			return said
+		if said == "rock":
+			return "rock"
+		return "stone" if built and not underground else "rock"
 	if kind == "slope" and underground and built:
 		return "stone"
 	if said == "stone" or underground or terrains.has("MOUNTAINS") or terrains.has("HILLS"):

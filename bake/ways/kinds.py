@@ -21,9 +21,11 @@ NATURAL_LAND = ("FOREST", "HILLS", "MOUNTAINS", "FIELD", "BRUSH", "SHALLOW")
 BUILT_TERRAINS = ("CITY", "INDOORS", "ROAD")
 OPPOSITE = {"up": "down", "down": "up"}
 LONGEST_SENTENCE = 160
-SAID_MATERIALS = ("wood", "stone", "iron")
-STONE_WALLS = ("dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick")
+SAID_MATERIALS = ("wood", "stone", "rock", "iron")
+STONE_WALLS = ("dressed_stone", "rough_stone", "hewn_rock", "marble", "brick")
+ROCK_WALLS = ("living_rock",)
 WOOD_WALLS = ("timber", "living_wood")
+WORKED_MASONRY = ("worked", "hewn")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
@@ -277,9 +279,13 @@ def built_of(w, rid, direction):
         resolved = w.resolve(room)
         materials = resolved.get("materials")
         walls = str(materials.get("walls", "")) if isinstance(materials, dict) else ""
-        if walls in STONE_WALLS or (not walls and str(resolved.get("masonry", "")) in look.MASONRY):
+        masonry = str(resolved.get("masonry", ""))
+        if walls in STONE_WALLS or (not walls and masonry in WORKED_MASONRY):
             return "stone"
-        if walls in WOOD_WALLS:
+        if walls in ROCK_WALLS or (not walls and masonry == "natural"):
+            if not found:
+                found = "rock"
+        elif walls in WOOD_WALLS:
             found = "wood"
     return found
 
@@ -294,11 +300,17 @@ def material_for(kind, said, terrains):
     if kind == "tree":
         return "bark"
     if kind in ("stairs", "winding"):
-        if said in SAID_MATERIALS:
+        if said in ("wood", "stone", "iron"):
             return said
+        if said == "rock":
+            return "stone"
         return "wood" if "INDOORS" in terrains and not underground and "CITY" not in terrains else "stone"
-    if kind in ("climb", "hole") and not built:
-        return "rock"
+    if kind in ("climb", "hole"):
+        if said in ("stone", "wood", "iron"):
+            return said
+        if said == "rock":
+            return "rock"
+        return "stone" if built and not underground else "rock"
     if kind == "slope" and underground and built:
         return "stone"
     if said == "stone" or underground or "MOUNTAINS" in terrains or "HILLS" in terrains:

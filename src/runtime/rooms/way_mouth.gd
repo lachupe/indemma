@@ -108,6 +108,9 @@ static func rock_faced(kind: String, direction: String, anchor: Dictionary) -> b
 	return direction == "up" and bool(anchor.get(OPEN_AIR, false)) and kind in WayShape.open_air_faced() \
 		and str(anchor.get("way_model", "")).is_empty()
 
+static func face_material(material: String) -> String:
+	return material if material in ["stone", "rock", "wood", "iron"] else "rock"
+
 static func cover(anchor: Dictionary, direction: String) -> Dictionary:
 	var place: Dictionary = WayShape.hatch(anchor, direction)
 	if place.is_empty() or direction != "down" or anchor.has("ground_way") or WayShape.shell_cut(anchor) or not round_opening(anchor):
