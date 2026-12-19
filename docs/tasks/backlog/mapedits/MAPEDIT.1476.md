@@ -13,22 +13,36 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: follow-up of FEAT.672 (branch claude/feat-673-672-walkable-2c0312). A bridge model's walk height was the highest
+vertex near its middle, about 0.3 m under the real roadway on the stone arch and the Last Bridge (people's feet sank into
+the road). Now the roadway is measured (data/props/imported_pieces.json `walk`, tools/meshy_kit/bridge_walk.py) and those
+models stand lower, nearer the room drawn below. The Laptop stabilization session, 2026-12-19: "The measured roadway is
+the truth"; land FEAT.672 as is and fit these here.
+Rooms / stable keys: 5549 The Last Bridge (opening_last_bridge) over 5774; 12156 Bridge over a Small Stream
+(br1219_stone_arch, mume:5651772) over 12533; 12637 The Crumbled Bridge (br1219_ruined_stone, mume:6180989) over 12826.
+Expected result: over each room below, nothing of the model within FIGURE_HALF of its middle comes lower than CLEARANCE
+(2.5 m) over its floor (tests/bridge_deck_crowd_smoke.gd check_under, decided by Fable 2026-11-22).
 
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Measured 2026-12-19 on the laptop (bridge_deck_crowd_smoke, check_under only):
+
+| room | room below | main | FEAT.672 branch | rule |
+|---|---|---|---|---|
+| 5549 The Last Bridge | 5774 | clear | 2.46 m (0.94/0.55 from its middle) | 2.5 m |
+| 12156 Bridge over a Small Stream | 12533 | 2.34 m | 2.05 m | 2.5 m |
+| 12637 The Crumbled Bridge | 12826 | 1.66 m | 2.37 m | 2.5 m |
+
+5549: its model_scale is the user's own fit (2026-11-22, "shorter and a little askew over the Mitheithel"); do not change it.
+Prefer setting 5774 down by a hand statement (as MAPEDIT.1147 / HS.697 did); if that cannot be done, ask the user.
+12156 and 12637: a refit in data/props/bridges.json (model_scale, model_yaw) or the room below set down; never a swap
+(ADR 0332).
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- bridge_deck_crowd_smoke's check_under is clear for 5549, 12156 and 12637; the decks' ends still meet their banks.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 5549, 5774, 12156, 12533, 12637, 12826
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
