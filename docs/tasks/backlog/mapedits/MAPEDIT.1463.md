@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4e809dcd696de2668e9852f63ef67522"
 requested_at: "2026-12-17T21:27:22Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Second hill layer removed at 5705 and north icon/room aligned"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check + test_specs_apply"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # MAPEDIT.1463 — This whole second layer of the hill is NOT needed. THe icon to the north and room to the north shoul
