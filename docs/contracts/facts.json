@@ -6001,6 +6001,75 @@
    "state": "open"
   },
   {
+   "id": "input.prompt",
+   "sees": "the field of a Prompted binding (#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND): its label, what it holds as it opens, the pick box of a variable's list stepped by Up and Down, and the command its Enter runs; the tell, reply, group tell and the target, door and wimpy setters are its bindings",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/prompt_field.gd",
+   "record": "data/config/system/keys.txt",
+   "readers": [
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ask_whom",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.670: #tellto and #reply deleted; the tell keys are #prompt -pick=tellers bindings",
+     "sample": [
+      "prompt.ask_whom(\"tell\", \"tell $0\", named, tellers)"
+     ]
+    },
+    {
+     "pattern": "add\\(\"(tellto|reply)\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.670: no tell-only client commands; $tell and $tellers with #prompt",
+     "sample": [
+      "add(\"tellto\", \"#tellto [NAME]: the tell field\", tell_to, \"Text\", \"Tell\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd",
+    "tests/client_bindings_smoke.gd",
+    "tests/test_default_bindings.py"
+   ],
+   "drawn_check": "tests/last_teller_smoke.gd (the pick box shown with its list, the field filled as it opens)",
+   "ticket": "FEAT.670",
+   "state": "open"
+  },
+  {
+   "id": "comm.tellers",
+   "sees": "who told the player something, newest first, read as the read-only $tell (the last) and $tellers (all of them, comma separated); a keeper's quote and the player's own tell name nobody",
+   "stage": "6 game",
+   "owner": "src/runtime/app/command_runner.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/session/last_teller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "set_var\\(LastTeller",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.670: $tell is read-only, read from the tellers",
+     "sample": [
+      "commands.engine.set_var(LastTeller.VAR_NAME, named)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/last_teller_smoke.gd"
+   ],
+   "drawn_check": "tests/last_teller_smoke.gd (the reply field's pick box lists $tellers, newest first, and holds $tell)",
+   "ticket": "FEAT.670",
+   "state": "open"
+  },
+  {
    "id": "hud.peek",
    "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
