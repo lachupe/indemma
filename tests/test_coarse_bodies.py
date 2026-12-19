@@ -655,5 +655,5 @@ class DrawnPositions(unittest.TestCase):
         by_key = {e["key"]: e for e in written["edges"]}
         self.assertEqual(by_key["r3_0:north|"].get("coarse"), "")
         self.assertEqual(by_key["r3_0:north|"].get("coarse_why"), "no land behind")
-        self.assertTrue(str(by_key["r0_0:north|"].get("coarse", "")).startswith("forest:"))
+        self.assertRegex(str(by_key["r0_0:north|"].get("coarse", "")), r"^forest:")
         self.assertNotIn((3, 1), {(m[0], m[1]) for m in masses})
