@@ -31,7 +31,7 @@ Fact and owner: ticket record location; owner from `tools/facts.py who status.py
 
 ## Validation
 
-Python tests for the report lookup and the leftover-folder check; named at pickup.
+Python test: tests/test_records.py (test_a_report_on_a_code_tip_finds_its_ticket_on_the_records_branch, test_a_folder_left_by_a_killed_sync_is_said_to_every_reader).
 
 ## Decisions and evidence
 
@@ -39,11 +39,13 @@ The FEAT.648 author report could not be stored for this reason and was relayed b
 "moves ticket records, ADRs and docs to their own branch; ticket and doc pushes no longer wait behind gates or bakes;
 land.sh carries old branches' record edits."
 
+2026-12-19 (worker of the Laptop stabilization session): the report half was already done by FEAT.648 itself (9f7a06748a: status_reports.publish reads status_board.records_at on the records branch); the branch adds the proof in a scratch checkout. The leftover half: records.leftovers() names .records.kept/in-sync-* folders while the records lock is free; records.fresh() says each on stderr (every status.py command, context_pack, handover_check); records.py status lists them. Review: PASS WITH NITS (side-session notes, review-fix1258-1253.md), nits done.
+
 ## Handoff / resume
 
-Updated: 2026-12-18 UTC
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: pick up after FEAT.648 lands
-Blockers / unverified: FEAT.648 must land first
+Updated: 2026-12-19 UTC
+Commit: claude/fix-1258-1253-tools-d83c68 @ a29da9856d373d4a3db95d2089ff308e3ae7a00b
+Implemented: leftover in-sync folders reported by every records reader and by records.py status; report lookup proven by a test
+Validation: quick_gate PASSED in 337 s on the test machine at a29da9856d (3/3 Godot, 9 Python modules); handover_check ok
+Next action: the coordinator lands it (PLEASE LAND, board message 5bf9f9533a45); no bake.
+Blockers / unverified: none

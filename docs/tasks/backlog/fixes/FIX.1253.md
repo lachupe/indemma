@@ -25,17 +25,19 @@ Fact and owner: none.
 
 ## Validation
 
-The new smoke in the gate; quick gate.
+Smoke: loading_panel_let_in_hidden_smoke (fast tier).
 
 ## Decisions and evidence
 
 Filed 2026-12-18 by mume-59 from the review note.
 
+2026-12-19 (worker of the Laptop stabilization session): tests/loading_panel_let_in_hidden_smoke.gd drives the panel while warming, offered, in play, with Details open and settled, with a warm-up offering LET ME IN, and checks the panel holds its one LET ME IN button and never shows it. With the pre-0429 line put back it failed in the three offered states. Review: PASS WITH NITS, nits done.
+
 ## Handoff / resume
 
-Updated: 2026-12-18
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: add the smoke; ADR 0429's hidden button is on main (0d0c5365d3).
-Blockers / unverified: the hiding branch landed first.
+Updated: 2026-12-19 UTC
+Commit: claude/fix-1258-1253-tools-d83c68 @ a29da9856d373d4a3db95d2089ff308e3ae7a00b
+Implemented: loading_panel_let_in_hidden_smoke
+Validation: quick_gate PASSED in 337 s on the test machine at a29da9856d; handover_check ok
+Next action: the coordinator lands it (PLEASE LAND, board message 5bf9f9533a45); no bake.
+Blockers / unverified: none
