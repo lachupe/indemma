@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -11,6 +12,8 @@ import records
 import status_store
 import task_index
 import verification_routes as routes
+
+EXTERNAL_REVIEWER = re.compile(r"^external:[A-Za-z0-9._-]{2,40}$")
 
 
 def current(root: Path, row: dict) -> None:
@@ -57,9 +60,15 @@ def prepare(root: Path, row: dict) -> dict:
                                                   for k, v in checks.items()}}
 
 
-def apply(root: Path, rows: dict, batch: dict, model: str) -> list[str]:
-    identity = status_store.session()
-    reviewer = identity["session"]
+def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None = None) -> list[str]:
+    if reviewer is None:
+        identity = status_store.session()
+        reviewer = identity["session"]
+        identities = (reviewer, identity.get("harness_session"))
+    else:
+        if not isinstance(reviewer, str) or not EXTERNAL_REVIEWER.fullmatch(reviewer):
+            raise ValueError("external reviewer must match external:<name>")
+        identities = (reviewer,)
     if not reviewer or not model.strip() or not isinstance(batch, dict) or not batch:
         raise ValueError("a fresh registered session, model and per-ticket review results are required")
     planned = []
@@ -68,7 +77,7 @@ def apply(root: Path, rows: dict, batch: dict, model: str) -> list[str]:
         if not row or not isinstance(result, dict):
             raise ValueError(f"{ident}: invalid ticket or review")
         expected = prepare(root, row)
-        if set(row["implementers"]).intersection((reviewer, identity.get("harness_session"))):
+        if set(row["implementers"]).intersection(identities):
             raise ValueError(f"{ident}: the implementer may not review their own work")
         if any(result.get(k) != expected[k] for k in ("scope", "landed", "topic", "ticket")):
             raise ValueError(f"{ident}: stale review, prepare again")
@@ -132,6 +141,7 @@ def main():
     review = commands.add_parser("apply")
     review.add_argument("file", type=Path)
     review.add_argument("--model", required=True)
+    review.add_argument("--reviewer", default=None)
     args = parser.parse_args()
     root = task_index.ROOT
     if args.action in ("list", "prepare"):
@@ -161,7 +171,7 @@ def act(args, root: Path, parser: argparse.ArgumentParser | None = None) -> None
         elif args.action == "observe":
             print(observe(root, rows[args.id], args.method, args.landed, args.evidence, args.failed))
         else:
-            print("\n".join(apply(root, rows, json.loads(args.file.read_text()), args.model)))
+            print("\n".join(apply(root, rows, json.loads(args.file.read_text()), args.model, reviewer=args.reviewer)))
     except (ValueError, KeyError, OSError) as error:
         if parser is None:
             raise
