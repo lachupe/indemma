@@ -6,8 +6,8 @@ refuse() { echo "knowledge_push: $*" >&2; cleanup; exit 1; }
 tmp=""
 cleanup() {
   if [[ -n "$tmp" ]]; then
-    git -C "$repo" worktree remove --force "$tmp" > /dev/null 2>&1
     rm -rf "$tmp"
+    git -C "$repo" worktree prune > /dev/null 2>&1
     tmp=""
   fi
 }
@@ -40,8 +40,7 @@ if [[ -n "$holder" ]]; then
 else
   tmp="$(mktemp -d)"
   git -C "$repo" worktree add -q "$tmp/main" main || refuse "could not open main in a temporary worktree"
-  tmp="$tmp/main"
-  work="$tmp"
+  work="$tmp/main"
 fi
 
 before="$(git -C "$work" rev-parse --short HEAD)"
