@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Archway at 5621 south stands in a proper side wall rather than floating alone"}
+topic_plan: "self"
+fast_check: "Focused archway-wall continuity rule test"
+deep_check: "quick_gate --landing + bake + visual check"
 ---
 
 # FIX.1255 — An archway over a way out whose side has no wall pieces stands nowhere: lay the side's wall with the arch in it (5621 south)
