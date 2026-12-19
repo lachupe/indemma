@@ -116,7 +116,8 @@ _Read at intake on 2026-12-16 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The entrance north from room 6559 into space:fortress renders with an appropriate fortress/tower entrance model rather than a mismatched gate.
+- Capture rooms: 6559
 
 ## Processing and acceptance
 
