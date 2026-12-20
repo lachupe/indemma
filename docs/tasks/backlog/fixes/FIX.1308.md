@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "Generated worker definitions checked against source can receive named test proof, unrelated configuration cannot"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_tied_feed tests.test_agent_types"
 deep_check: "Verify FEAT.663 range and landing gate, no map change"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
+stage: "in-progress"
+branch: "fix/generated-worker-proof-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/generated-worker-proof-1220", "started": "2026-12-20T10:46:35Z"}
 ---
 
 # FIX.1308 — Recognize verified generated Codex worker forms in tool-only landings
