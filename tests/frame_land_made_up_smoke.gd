@@ -133,7 +133,36 @@ func check_plot_datum() -> void:
 	check(dry and wet, "Only the dry surface takes the soil texture")
 	check(joined, "A centimetre step meets the actual drawn floor")
 
+func check_open_corners() -> void:
+	var corners := PackedFloat32Array()
+	corners.resize(9)
+	var heights := PackedFloat32Array([0.0, 0.4, 0.6, 1.0])
+	var kinds := PackedByteArray([0, 0, 0, 0])
+	var water := PackedByteArray([0, 0, 0, 0])
+	for kind: int in [FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROCK, FrameLand.WATER]:
+		kinds[1] = kind
+		corners.fill(NAN)
+		FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+		if kind == FrameLand.OPEN:
+			check(is_equal_approx(corners[4], 0.5), "Dry slopes share the corner of all four samples")
+		else:
+			check(is_nan(corners[4]), "Keep occupied ground intact")
+	kinds[1] = FrameLand.OPEN
+	water[3] = 1
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(is_nan(corners[4]), "Water beds never slope onto dry ground")
+	water[3] = 0
+	heights[3] = 4.6
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(is_nan(corners[4]), "A storey drop retains its vertical face")
+	heights[3] = 1.0
+	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
+		[{"rect": Rect2(0, 0, 8, 8), "floor": 1.0}], kinds)
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
+
 func run() -> void:
+	check_open_corners()
 	check_plot_datum()
 	check_step_seam()
 	check_dry_dike()

@@ -932,11 +932,8 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	var maps := TypedRead.dict_of(_catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND))
 	if not maps.has("gs_albedo_map"):
 		return fallback
-	var owners := BuildingIndex.resolved(_catalogue, "owners")
-	if not owners.keys().any(func(id: String) -> bool: return _catalogue.layout.frame_of(id) == frame):
-		return fallback
 	var active := current_land()
-	if active.is_empty():
+	if not bool(active.get("planned", false)):
 		return fallback
 	var origin: Vector3i = active["origin"]
 	return MaterialLibrary.of_shader(FRAME_SOIL, {

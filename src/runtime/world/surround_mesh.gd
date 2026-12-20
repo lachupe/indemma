@@ -7,8 +7,10 @@ static func work_of(known: Dictionary) -> Callable:
 	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
 
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = []) -> Dictionary:
-	return {"file": FrameLandFile.of(catalogue), "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
-		"floors": floors, "key": "%s %s %d %d" % [space, origin, storey, floors.hash()]}
+	var owners := BuildingIndex.resolved(catalogue, "owners")
+	var planned := owners.keys().any(func(id: String) -> bool: return catalogue.layout.frame_of(id) == space)
+	return {"planned": planned, "file": FrameLandFile.of(catalogue), "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
+		"floors": floors, "key": "%s %s %d %d %s" % [space, origin, storey, floors.hash(), planned]}
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
 	var made: Dictionary = make(holes, look, seed)
@@ -16,7 +18,7 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		return made
 	var land_arrays: Dictionary = {}
 	if not land.is_empty():
-		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]), land.get("floors", []))
+		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]), land.get("floors", []), bool(land.get("planned", false)))
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays)}
 	return made

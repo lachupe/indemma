@@ -67,7 +67,7 @@ static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> fl
 ## in patches of them and of dry earth, as the surround's ground was (SurroundField). Static of the scene: heights, colours and positions only.
 ## `floors` are the rooms the window draws with storey `shown` ({"rect": the room's window rectangle, "floor": its floor in the window's
 ## units}, floors_of() InstanceSurround's holes): the land never stands over a drawn room's floor (under_floors()).
-static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = []) -> Dictionary:
+static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = [], planned: bool = false) -> Dictionary:
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
 	var body: PackedByteArray = land.body
@@ -80,10 +80,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var families: Array = header.get("families", [])
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
-	var heights: PackedFloat32Array = drawn_heights(land, frame, origin, shown, floors)
 	var cut: float = cut_level(header, shown) - lift
 	var kinds: PackedByteArray = body.slice(at + 2 * count, at + 3 * count)
 	FrameLandFile.as_rock(kinds)
+	var heights := drawn_heights(land, frame, origin, shown, floors, kinds if planned else PackedByteArray())
 	var faces: PackedByteArray = body.slice(at + 3 * count, at + 4 * count)
 	var waters: PackedByteArray = body.slice(at + 4 * count, at + 5 * count)
 	var verts := PackedVector3Array()
@@ -99,6 +99,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var band: int = edge_band(per, wide, deep)
 	var far: float = far_level(heights, kinds, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
+	if planned:
+		join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
 	for cut_floor: Dictionary in floors:
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
@@ -184,6 +186,25 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	return {"ground": [verts, norms, cols], "water": water}
 
+static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
+		wide: int, deep: int, spacing: float) -> void:
+	for j: int in range(1, deep):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			if not is_nan(corners[k + j]):
+				continue
+			var a := k - wide - 1
+			var b := k - wide
+			var c := k - 1
+			if kinds[a] != OPEN or kinds[b] != OPEN or kinds[c] != OPEN or kinds[k] != OPEN:
+				continue
+			if waters[a] or waters[b] or waters[c] or waters[k]:
+				continue
+			var high := maxf(maxf(heights[a], heights[b]), maxf(heights[c], heights[k]))
+			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
+			if high > low and high - low <= spacing * 0.5:
+				corners[k + j] = (heights[a] + heights[b] + heights[c] + heights[k]) * 0.25
+
 static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
 		rect: Rect2, e: Dictionary, per: int, origin: Vector3i) -> void:
 	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
@@ -237,7 +258,7 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 
 ## The heights of `frame`'s points as make() draws them, in the window's units: cut at storey `shown` and kept under the drawn rooms'
 ## `floors` (under_floors()). Empty where the frame has no land.
-static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = []) -> PackedFloat32Array:
+static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = [], plots := PackedByteArray()) -> PackedFloat32Array:
 	var e: Dictionary = land.entry(frame)
 	var heights := PackedFloat32Array()
 	if e.is_empty():
@@ -259,10 +280,10 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 			heights[k] = minf(heights[k], cut)
 		if body[kinds + k] == ROOM:
 			heights[k] += room_offset
-	under_floors(heights, e, per, origin, floors)
+	under_floors(heights, e, per, origin, floors, plots)
 	return heights
 
-static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array) -> void:
+static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray()) -> void:
 	if floors.is_empty():
 		return
 	var wide: int = int(e["wide"]) * per
@@ -281,6 +302,8 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 			for i: int in range(i0, i1 + 1):
 				var k: int = j * wide + i
 				heights[k] = minf(heights[k], top)
+				if not plots.is_empty() and plots[k] == OPEN:
+					plots[k] = ROOM
 
 ## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`
 ## points), so that a small land keeps its middle; 0 for a land too small to taper (it keeps its edge, the far plane under it).
