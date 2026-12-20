@@ -8,15 +8,15 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f17633854eb404803dd5e32a1cccd2bb"
 requested_at: "2026-12-17T21:15:31Z"
-verification: {"visual": "House above 11593 made smaller via place_by_hand.py"}
-topic_plan: "self"
+verification: {"visual": "Full-size stable 11534 on piers above 11593, street 11525 intact and swimmer visible"}
+topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "0a09419d7406 2026-12-20"
 stage: "shots"
 branch: "mapedit/dec17-batch-a-1219"
-stage_note: "Verifier \u00b7 visual \u00b7 House above 11593 made smaller via place_by_hand.py \u00b7 capture --queue"
+stage_note: "Verifier \u00b7 visual \u00b7 Full-size stable 11534 on piers above 11593, street 11525 intact and swimmer visible \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1472 — Cant see myself below the house above. 1 its a bug with the disappearing storeys. 2 actually make th
@@ -129,7 +129,14 @@ the one above hides the figure); this ticket keeps the squeeze of the house abov
 
 ## Acceptance
 
-- House above 11593 is made smaller via place_by_hand.py (disappearing storeys already fixed by FIX.1247).
+User, 2026-12-20, after viewing the House Kit prototype, superseding the move south in 0a09419d7406
+
+> The way you placed stable is ok, btw. There was a ticket to pull it in into the southern room - keep it as you did it
+
+- Keep the full-size stable 11534 on its piers above 11593. Leave Black Moon Street 11525 full size. Do not squeeze either room south.
+- Verify the figure remains visible from the river and after returning from the stable (FIX.1247). Preserve the unrelated farmhouse in MAPEDIT.1455.
+
+The House Kit preview already has this footprint. Integrate the placement correction e535aad8a0 together with its supports. The earlier landed layout alone still has the superseded move. The combined hand spec has zero drift and tests.test_specs_apply passes. Verify the integrated view before closure.
 
 ## Processing and acceptance
 
