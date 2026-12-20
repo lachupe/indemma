@@ -51,13 +51,13 @@ class Followup(unittest.TestCase):
         self.event("ack", 5, session="worker", of=["a"])
         self.assertEqual(self.due()[0]["followup_of"], "a")
         saved = self.enqueue()
-        self.assertEqual(status_dispatch.signals(saved, []), [saved[-1]["id"]])
+        self.assertFalse(status_dispatch.signals(saved, []))
         self.assertFalse(self.due())
         self.event("message_state", 0, of=saved[-1]["id"], state="blocked")
         self.assertFalse(status_dispatch.signals(self.events, []))
         self.assertFalse(self.due())
 
-    def test_dispatch_wakes_for_followup_once_and_does_not_backfill(self):
+    def test_dispatch_defers_followup_and_does_not_backfill(self):
         self.event("message", 60, type="question", session="worker", id="q", to="user", topic="Doors")
         self.event("message", 12, type="answer", parent="q", id="a", to="worker", actor="user")
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(status_dispatch, "folder", return_value=Path(tmp)), \
@@ -70,8 +70,8 @@ class Followup(unittest.TestCase):
             status_dispatch.save(home / "state.json", {"followup_since": self.since})
             write.side_effect = lambda kind, fields, **options: self.save(kind, fields) if callable(fields) else None
             result = status_dispatch.tick(home, list(self.events), [], now=101)
-            self.assertFalse(result["failed"])
-            self.assertEqual(result["signals"], [self.events[-1]["id"]])
+            self.assertNotIn("run", result)
+            self.assertEqual(self.events[-1]["followup_of"], "a")
             with mock.patch.object(status_dispatch.subprocess, "Popen") as run:
                 status_dispatch.tick(home, list(self.events), [], now=102)
                 run.assert_not_called()

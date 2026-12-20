@@ -107,7 +107,7 @@ class Dispatch(unittest.TestCase):
         self.assertNotIn("request", status_dispatch.signals([event, ack, resolved], []))
         self.assertNotIn("request", status_dispatch.signals([event, resolved], []))
 
-    def test_idle_four_hours_check_hourly_then_wake_for_incoming_work(self):
+    def test_idle_four_hours_stay_quiet_then_wake_for_incoming_work(self):
         self.enable(["adapter"])
         start = datetime.datetime(2026, 12, 20, 5).timestamp()
         events = [dict(self.event, id=str(n), request=True) for n in range(42)]
@@ -115,9 +115,9 @@ class Dispatch(unittest.TestCase):
             run.return_value.returncode = 0
             for second in range(0, 4 * 3600, 30):
                 status_dispatch.tick(self.root, events, [], now=start + second)
-            self.assertEqual(run.call_count, 4)
+            self.assertEqual(run.call_count, 1)
             status_dispatch.tick(self.root, events + [self.event], [], now=start + second + 1)
-            self.assertEqual(run.call_count, 5)
+            self.assertEqual(run.call_count, 2)
             prompt = run.return_value.communicate.call_args.args[0]
             self.assertIn("request", prompt)
 
@@ -132,10 +132,28 @@ class Dispatch(unittest.TestCase):
             status_dispatch.tick(self.root, [], [machine], now=460)
             self.assertEqual(run.call_count, 1)
             status_dispatch.tick(self.root, [], [], now=490)
+            status_dispatch.tick(self.root, [], [dict(machine, at="2020-01-01T00:00:00Z")], now=495)
+            self.assertEqual(run.call_count, 1)
+            status_dispatch.tick(self.root, [], [dict(machine, jobs=[])], now=500)
             self.assertEqual(run.call_count, 2)
             self.assertIn("land-branch", run.return_value.communicate.call_args.args[0])
             status_dispatch.tick(self.root, [], [], now=520)
             self.assertEqual(run.call_count, 2)
+
+    def test_old_timer_unrelated_jobs_queues_and_reminders_stay_quiet(self):
+        self.enable(["adapter"])
+        status_dispatch.save(self.folder / "state.json", dict(next_check=100, signals=["job:a:bake", "package:a:p"]))
+        machine = dict(machine="a", jobs=[dict(session="other", name="bake")], queue=["q"], package="p",
+                       at=status_store.stamp())
+        reminder = dict(self.event, actor="tool", id="reminder", request=True)
+        with mock.patch.object(subprocess, "Popen") as run, mock.patch.object(status_store, "append"):
+            run.return_value.returncode = 0
+            status_dispatch.tick(self.root, [reminder], [machine], now=100)
+            status_dispatch.tick(self.root, [reminder], [], now=4000)
+            run.assert_not_called()
+            status_dispatch.tick(self.root, [reminder, dict(self.event, actor="user")], [], now=4001)
+            run.assert_called_once()
+            self.assertEqual(status_dispatch.status_messages.Messages([reminder]).pending_requests()[0]["id"], "reminder")
 
     def test_cutoffs_wake_on_time_even_when_no_new_message(self):
         for hour in (13, 22):
