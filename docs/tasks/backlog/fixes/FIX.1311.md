@@ -1,20 +1,19 @@
 ---
 id: "FIX.1311"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tripo player model regeneration"
+owner: "unassigned"
 verification: {"judgement": "every body seen from behind shows hair or the back of the head; walk, cast and punch lab captures play facing forward"}
 topic_plan: "self"
 fast_check: "back-of-head render in the body check"
 deep_check: "animation lab captures on the test machine"
 implementers: ["Tripo player model regeneration", "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35"]
-stage: "handed-over"
-branch: "feat/player-bodies-fix-1220"
-worktree: "mume3d"
-assignment: {"session": "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35", "name": "Tripo player model regeneration", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/player-bodies-fix-1220", "started": "2026-12-20T14:52:54Z"}
+landed: "d6219748430c 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1311"
 ---
 
 # FIX.1311 — Player bodies show a second face on the back of the head: side views went into Tripo's left and right slots swapped
