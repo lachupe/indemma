@@ -51,3 +51,7 @@ Local trial only, no landing before user inspection.
 ## Prototype views
 
 Capture rooms: 117078 117091 117093 117079
+
+## Local prototype 2026-12-20
+
+House Kit agreed base 8ca39e838a. Local feat/visual-contact-703 @ 3ad32b5dc5. DeepSeek Flash investigated and implemented the shader pass. Codex shared frontage_wear across the raised sidewalk and land and checked split spans, public opening and material isolation. Headless checks in <storage>/visuals-poc/dec20/ passed (shader_compile_smoke 61 shaders parsed, 129 checks, room_materials_smoke 405). The queued checks finished before the freeze notice was seen. No pictures yet. Hold under board alert 7c6cc152a5c0. After clearance use views in that directory with the House Kit preview preview-mume3d-fornost-tharbad-barracks-cities-walls-east-all-ground, baseline then trial, one capture at a time. Compare wet and clear, gaps, unraised street, actual visible curb and cutaway. No landing under ADR 0439. FrameLand tops beyond local room floors remain separate from this pass.
