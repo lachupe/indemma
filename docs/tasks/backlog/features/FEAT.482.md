@@ -8,8 +8,9 @@ renamed_from: []
 owner: "Laptop stabilization"
 stage: "handed-over"
 branch: "claude/feat-482-42-group-59cef5@938e2f150e"
-stage_note: "unmerged; waiting in board queue (cleared stale package nobake1219zi)"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "branch": "claude/feat-482-42-group-59cef5@938e2f150e", "started": "2026-12-19T22:00:00Z"}
+worktree: "feat-482-42-group-59cef5"
+stage_note: "re-sent 12-20; in package win1300-1220"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-482-42-group-59cef5", "branch": "claude/feat-482-42-group-59cef5@938e2f150e", "started": "2026-12-20T09:47:39Z"}
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
