@@ -119,6 +119,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the screen",
 	"Settings › Profiles & Data › Picture with map requests › Never add a picture",
 	"Settings › Profiles & Data › Data collection program…",
+	"Settings › Profiles & Data › Send report about this run…",
 	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Developer menu",
 	"Settings › Log & Transcript › Room descriptions in the transcript",

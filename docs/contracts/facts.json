@@ -14083,6 +14083,27 @@
    "drawn_check": "tests/props_secret_exits_smoke.gd (props and dressing stand at identical transforms whether a secret door is found or unfound, and none stands in the secret doorway)",
    "ticket": "FIX.1284",
    "state": "settled"
+  },
+  {
+   "id": "performance.run_report",
+   "sees": "the summary and slowest frames offered for this run",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/run_report.gd:observe",
+   "record": "",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "src/runtime/features/finds_share.gd",
+    "tools/finds.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/run_report_smoke.gd",
+    "tests/test_finds_pull.py"
+   ],
+   "drawn_check": "tests/menu_smoke.gd (the report action is visible under Profiles & Data), tests/run_report_smoke.gd (confirming queues only the current run)",
+   "ticket": "FEAT.695",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

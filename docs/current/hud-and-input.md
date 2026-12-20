@@ -123,7 +123,8 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 
 | Path | Shown by |
 |---|---|
-| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off…, Exit client; `Developer` as a submenu while the developer switch is on |
+| `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Keys and mouse…, Log off…, Exit client; `Developer` as a submenu while the developer switch is on |
+| `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves program membership unchanged. |
 | `Settings/<tab>` | `SettingsWindow` categories, in three rail groups: Look & Play (Interface & HUD, Graphics & Camera, Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Built-in client (Client Settings), Account (Profiles & Data) |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
