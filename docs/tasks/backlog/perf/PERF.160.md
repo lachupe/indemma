@@ -12,36 +12,18 @@ verification: {}
 # PERF.160 — Reduce coordinator tokens spent on unchanged requests and running jobs
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User on 2026-12-20 asked “Try to o[timize tokens usage by coordinator in general. Low models, less runs, less read and write tokens”. Retain Small Arch preference and existing coordinator safety constraints in ADR 0368.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Suppress five-minute repeats on unchanged requests and running jobs without losing new work, completion, retry or bake window wakes.
+- Limit repeated input and reporting. Preserve complete status for operators, action ownership, explicit requests and the dispatch lock.
+- Use cheaper routine checks and lower coordinator reasoning effort where supported without changing worker models or the selected provider order.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_status_dispatch.py and tests/test_status_providers.py cover dispatch, quiet clocks, changes, bounded input and provider choices. Compare the CLI output sizes and replay a quiet four hours.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The 05:00–09:00 CET sample had 45 runs and 1,262,622 tokens excluding cache reads. status.coordinator_run stays owned by tools/status_dispatch.py:tick.
