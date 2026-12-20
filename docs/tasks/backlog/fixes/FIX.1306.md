@@ -12,9 +12,10 @@ fast_check: "python3 -m unittest tests.test_status_board tests.test_mapedit_inbo
 deep_check: "Status page and landing gate, no map bake"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "c91fc899aeb0 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1306 (no pictures)"
-prove_by: "test_mapedit_inbox.py,test_status_board.py,test_status_page.py"
+proven: "c91fc899aeb0 2026-12-20 test_mapedit_inbox.py,test_status_board.py,test_status_page.py"
+proof_landing: "c91fc899aeb0 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1306"
 ---
 
 # FIX.1306 — Show a bake once with its actual phase and keep map intake compatible with ticket stages
