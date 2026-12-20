@@ -60,6 +60,7 @@ from typing import Iterable
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared.paths import ROOT  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 WORLD = ""
 OFF = {"north": (0, 1, 0), "south": (0, -1, 0), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 0, 1), "down": (0, 0, -1)}
 SIDES = ("north", "east", "south", "west")
@@ -72,6 +73,7 @@ CLASS_ORDER = {"d": 0, "c": 1, "a": 2, "s": 3, "b": 4, "e": 5}
 CLASS_NAME = {"d": "move", "c": "squash", "a": "slot miniature", "s": "stack", "b": "instance", "e": "left"}
 GROUP_MOST = 60         # the most rooms of a storey's group the stack finder walks (past it: "large", review)
 VERTICAL = ("up", "down")
+STRETCHED_TERRAIN = vocab.terrain("open_water") + ("ROAD",)
 LAYERS = {
     "layout_hand.json (hand)": "data/overlays/layout_hand.json",
     os.path.basename(found_layer.REL): found_layer.REL,
@@ -204,8 +206,8 @@ class Census:
         if body_a != body_b and min(len(self.bodies[body_a]), len(self.bodies[body_b])) <= SMALL_PART:
             return "displaced part"
         if body_a == body_b:
-            if "ROAD" in flags or self.rooms[a].get("terrain") in ("WATER", "RAPIDS", "ROAD") \
-                    or self.rooms[b].get("terrain") in ("WATER", "RAPIDS", "ROAD"):
+            if "ROAD" in flags or self.rooms[a].get("terrain") in STRETCHED_TERRAIN \
+                    or self.rooms[b].get("terrain") in STRETCHED_TERRAIN:
                 return "stretched"
         return "unknown"
 
