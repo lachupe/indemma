@@ -35,11 +35,9 @@ Parent: FIX.832. Split 2026-12-20 by the FIX.832 session.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20 (Europe)
+Commit: claude/fix-832-hand-receipts-6ebbb9 @ 95364cdfc9d7fea00f3c2b838b4e4ea8bda502bc
+Implemented: bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS (77 room fields: 1 receipt, 7 held by tests/hand_edits_hold_smoke.gd, 3 words, 66 open naming FIX.1295-1300), room_layers(), room_field_rows(), receipt_fields(); tests/test_hand_field_answers.py; tests/hand_field_answers_ratchet.json (open_fields_max 66); tests/test_hand_receipts_baked.py reads the table (replaces the elevation-only test; same 601 lines on today's layers, checked against story.read_elevation_entries()); facts.json hand.receipt guards.
+Validation: quick_gate PASSED (1896 s, mostly waiting for a token); handover_check ok; test_hand_field_answers and test_hand_receipts pass. test_hand_receipts_baked runs at landing (no baked receipts on the laptop).
+Next action: the coordinator lands it with the package bake.
+Blockers / unverified: the after-bake test on the package's output (runs at landing).
