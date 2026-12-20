@@ -21,6 +21,11 @@ uniform float outer_metres = 1.0;
 uniform float outer_rough = 0.9;
 uniform float outer_bump = 1.0;
 uniform float outer_paint = 0.0;
+uniform float frame_layer = -1.0;
+uniform float frame_metres = 1.0;
+uniform float frame_bump = 1.0;
+uniform float frame_rough = 0.9;
+uniform vec3 frame_tint : source_color = vec3(1.0);
 #endif
 
 varying vec3 world_position;
@@ -71,7 +76,14 @@ void fragment() {
 	vec3 pigment = tint;
 	float paint = painted_coat;
 #ifdef HOUSE_WALL
-	if (dot(n, outer_normal) > 0.0) {
+	if (frame_layer >= 0.0 && UV2.x < -0.5) {
+		slice_index = frame_layer;
+		scale_m = frame_metres;
+		strength = frame_bump;
+		roughness = frame_rough;
+		pigment = frame_tint;
+		paint = 0.0;
+	} else if (dot(n, outer_normal) > 0.0) {
 		slice_index = outer_layer;
 		scale_m = outer_metres;
 		strength = outer_bump;

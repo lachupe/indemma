@@ -244,6 +244,10 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 			var mat := HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
 				return null
+			var frame := frame_material()
+			if frame != null:
+				for field: String in ["layer", "metres", "bump", "rough", "tint"]:
+					mat.set_shader_parameter("frame_" + field, frame.get_shader_parameter(field))
 			var step: Vector3i = Grid.OFFSETS[side]
 			mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
 			var reverse_mat: ShaderMaterial = mat
@@ -277,17 +281,33 @@ static func paired_panels(groups: Dictionary, meshes: Dictionary) -> bool:
 
 func wall_panel(facts: Dictionary) -> Mesh:
 	var size := Vector3(float(facts["width"]), float(facts["height"]), 1.0 / float(facts["depth"]))
-	var key := "house|panel|" + str(size)
+	var braced := str(facts["piece"]) == "wall_detail"
+	var key := "house|panel|%s|%s" % [size, braced]
 	if not _meshes.has(key):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		HouseKitCrown._append_box(tool, size, Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+		var beam := 0.16
+		var field := Vector3(size.x, size.y - 2.0 * beam, size.z * 0.92)
+		tool.set_uv2(Vector2.ZERO)
+		HouseKitCrown._append_box(tool, field, Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+		tool.set_uv2(Vector2(-1, 0))
+		for y: float in [beam * 0.5, size.y - beam * 0.5]:
+			HouseKitCrown._append_box(tool, Vector3(size.x, beam, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * y))
+		if braced:
+			HouseKitCrown._append_box(tool, Vector3(beam, field.y, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+			for hand: float in [-1.0, 1.0]:
+				var centre := Vector3(hand * 0.48, size.y - beam - 0.48, 0.0)
+				var brace := Transform3D(Basis(Vector3.BACK, -hand * PI / 4.0), centre)
+				HouseKitCrown._append_box(tool, Vector3(beam * 0.75, 1.29, size.z * 0.98), brace)
 		_meshes[key] = GpuReadback.made(tool)
 	return _meshes[key]
 
 func piece_finish(finish: ShaderMaterial, mesh_name: String) -> ShaderMaterial:
 	if finish == null or mesh_name.trim_suffix(":m").get_file() != "gate":
 		return finish
+	return frame_material()
+
+func frame_material() -> ShaderMaterial:
 	if not _materials.has("house|gate"):
 		_materials["house|gate"] = HouseKitCrown.material_for("timber", "", Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials["house|gate"]

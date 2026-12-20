@@ -181,6 +181,8 @@ func house_wall_rule() -> void:
 	check(SideKitDraw.paired_panels(groups, meshes), "Two finishes at one support share a panel")
 	check(not SideKitDraw.panel_facts(meshes["gate"]), "A doorway must retain its opening")
 	var panel := draw.wall_panel(wall)
+	var braced := draw.wall_panel(wall.merged({"piece":"wall_detail"}, true))
+	check(braced != panel and braced.get_aabb().is_equal_approx(panel.get_aabb()), "A braced bay uses the same measured wall envelope")
 	var box_pose := BatchPoses.from_rows(pose, 0)
 	var panel_box := box_pose * panel.get_aabb()
 	check(panel_box.position.is_equal_approx(Vector3(-2, 0, -0.5)) and panel_box.end.is_equal_approx(Vector3(2, 4.15, 0.5)), "One panel spans both half walls at their original bearing")
@@ -195,6 +197,7 @@ func house_wall_rule() -> void:
 		var plaster := HouseKitCrown.material_for("plaster") as ShaderMaterial
 		var frame := draw.piece_finish(street, "kit:wallkits/timber/gate")
 		check(frame != null and frame != street and Palette.cuts(frame) and Palette.fades(frame), "Timber frames follow the wall cut and fade")
+		check_eq(Palette.faded(street).get_shader_parameter("frame_layer"), frame.get_shader_parameter("layer"), "The timber survives wall fading")
 		check_eq(draw.piece_finish(street, "kit:look/earth/gate:m"), frame, "Mirrored gate keeps the same reveal")
 		check_eq(draw.piece_finish(street, "kit:look/earth/wall"), street, "Gate material leaves the actual lining intact")
 		check(draw.piece_finish(null, "kit:wallkits/timber/gate") == null, "Unplanned gates keep their own materials")
