@@ -11,7 +11,8 @@ static func build(deck: Node3D, drop: float) -> void:
 	var road := SurfaceTool.new()
 	var stone := SurfaceTool.new()
 	var trim := SurfaceTool.new()
-	for tool: SurfaceTool in [road, stone, trim]:
+	var feet := SurfaceTool.new()
+	for tool: SurfaceTool in [road, stone, trim, feet]:
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var profile := PackedFloat32Array()
 	for i: int in INTERVALS + 1:
@@ -21,25 +22,29 @@ static func build(deck: Node3D, drop: float) -> void:
 		var a := -HALF - APRON if i < 0 else HALF * (2.0 * i / INTERVALS - 1.0)
 		var b := HALF + APRON if i == INTERVALS else HALF * (2.0 * (i + 1) / INTERVALS - 1.0)
 		var y := Vector2(profile[maxi(i, 0)], profile[mini(i + 1, INTERVALS)]) - Vector2.ONE * 0.012
+		var over_water := a >= -SPRING and b <= SPRING
 		var deep := Vector2.ONE * -drop
-		if a >= -SPRING and b <= SPRING:
+		if over_water:
 			deep = Vector2(soffit(a), soffit(b))
 			for sign_z: float in [-1.0, 1.0]:
 				var depth := 0.61 if absf(a+b) < 0.6 else 0.44
 				block(trim, a+0.009, b-0.009, deep-Vector2.ONE*0.04, deep+Vector2.ONE*depth, sign_z*WIDTH, 0.14)
-		block(stone, a, b, deep, y-Vector2.ONE*0.2, 0.0, WIDTH)
-		block(road, a, b, y-Vector2.ONE*0.22, y, 0.0, WIDTH+0.06)
+			block(stone, a, b, deep, y - Vector2.ONE * 0.2, 0.0, WIDTH)
+			block(road, a, b, y - Vector2.ONE * 0.22, y, 0.0, WIDTH + 0.06)
+		else:
+			block(feet, a, b, deep, y, 0.0, WIDTH + 0.06)
 		for side: float in [-1.0, 1.0]:
 			var z := side * (WIDTH - 0.2)
-			block(stone, a, b, y-Vector2.ONE*0.04, y+Vector2.ONE*0.82, z, 0.21)
+			block(stone if over_water else feet, a, b, y-Vector2.ONE*0.04, y+Vector2.ONE*0.82, z, 0.21)
 			block(trim, a+0.005, b-0.005, y+Vector2.ONE*0.81, y+Vector2.ONE*0.96, z, 0.28)
 			if absf(a) == SPRING or absf(a) == HALF:
 				var top := Vector2.ONE * (y.x+1.18)
-				block(stone, a-0.37, a+0.37, Vector2.ONE * -drop, top, side*3.04, 0.45)
+				block(feet, a-0.37, a+0.37, Vector2.ONE * -drop, top, side*3.04, 0.45)
 				block(trim, a-0.44, a+0.44, top, top+Vector2.ONE*0.16, side*3.04, 0.52)
 	deck.set_meta(BridgeModel.PROFILE, profile)
 	deck.set_meta(ObjectBridges.WIDTH_META, 2.0 * (WIDTH-0.45))
 	add(deck, "BridgeModel", road, Color("968976"), Palette.DETAIL_PAVING)
+	add(deck, BridgeAbutment.NODE_NAME, feet, Color("958b78"), Palette.DETAIL_MASONRY)
 	add(deck, "Vault", stone, Color("867e6c"), Palette.DETAIL_MASONRY)
 	add(deck, "Coping", trim, Color("b8ad96"), Palette.DETAIL_ROCK)
 

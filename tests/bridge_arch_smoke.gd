@@ -259,15 +259,19 @@ func high_span() -> void:
 	check(look == BridgeModel.LOOK + BridgeModel.HIGH and BridgeModel.stands(look, slot), "Tharbad selects the built high span")
 	var span := BridgeModel.make(BridgeModel.HIGH, 1.0, 0.0, true, 6.1)
 	var road := span.get_node("BridgeModel") as MeshInstance3D
-	var vault := span.get_node("Vault") as MeshInstance3D
+	var feet := span.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D
 	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
-	check(vault.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
+	check(feet.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
 	check(profile[16] > 2.8 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "High crown with street-level ends")
+	WallFade.fade_all(span, true)
+	check(not feet.has_meta("solid_materials") and road.has_meta("solid_materials"), "Only the span over the swimmer fades")
+	WallFade.fade_all(span, false)
 	var surface := GpuReadback.triangles(road.mesh)
+	var landing := GpuReadback.triangles(feet.mesh)
 	for i: int in range(-18, 19):
 		for z: float in [-2.4, 0.0, 2.4]:
 			var point := Vector3(i * 0.5, 0, z)
-			var hit := surface.intersect_segment(point + Vector3.UP*4, point + Vector3.DOWN)
+			var hit := (landing if absi(i) > 12 else surface).intersect_segment(point + Vector3.UP*4, point + Vector3.DOWN)
 			check(not hit.is_empty(), "Road reaches into both streets at %s" % point)
 			if not hit.is_empty():
 				var at: Vector3 = hit["position"]
