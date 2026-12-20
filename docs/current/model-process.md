@@ -29,7 +29,7 @@ No second list: a model wish anywhere else (a ticket, a handover, a chat) become
 the other place links to the row.
 Every other catalogue (room kinds, pieces, hand model rows, rules, pictures, creatures, the store, raw jobs) is listed in
 [assets and models, Catalogues](assets-and-models.md#catalogues). Check `keep/meshy` for a ready model before a new request.
-Project skills for these jobs (`.claude/skills/`): `picture-batches` (Codex picture batches, picture checks), `create-models` (request to kept model), `fix-models` (the only allowed edits), `tripo-bodies` (Tripo Studio intake, pins), `rig-and-animate` (rigs, skeletons, clips, animlab), `manage-assets` (keep the catalogues true), `place-assets` (install, place, land); `import-meshy-kit` for kits.
+Project skills for these jobs (`skills/models/`): `picture-batches` (Codex picture batches, picture checks), `create-models` (request to kept model), `fix-models` (the only allowed edits), `tripo-bodies` (Tripo Studio intake, pins), `rig-and-animate` (rigs, skeletons, clips, animlab), `manage-assets` (keep the catalogues true), `place-assets` (install, place, land); `import-meshy-kit` for kits.
 
 ## Who does what
 
