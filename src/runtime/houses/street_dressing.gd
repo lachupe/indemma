@@ -236,6 +236,22 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 					nearest = distance
 	return result
 
+static func plot_uniform(plot: Rect2) -> Vector4:
+	var centre := plot.get_center()
+	return Vector4(centre.x, centre.y, plot.size.x * 0.5, plot.size.y * 0.5)
+
+static func bind_alley(view: MapRoomView, plots: Array[Rect2]) -> void:
+	if plots.is_empty():
+		return
+	var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+	if surface == null or not surface.material_override is ShaderMaterial:
+		return
+	var material := surface.material_override.duplicate() as ShaderMaterial
+	material.set_shader_parameter("has_frontage", true)
+	material.set_shader_parameter("alley_plot_a", plot_uniform(plots[0]))
+	material.set_shader_parameter("alley_plot_b", plot_uniform(plots[1]) if plots.size() > 1 else Vector4.ZERO)
+	surface.material_override = material
+
 static func sidewalk_material(surface: String, view: MapRoomView) -> Material:
 	var material := edge_material(surface, false)
 	var floor_node := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
@@ -245,7 +261,7 @@ static func sidewalk_material(surface: String, view: MapRoomView) -> Material:
 	if floor_material == null or floor_material.get_shader_parameter("has_frontage") != true:
 		return material
 	var walk := material as ShaderMaterial
-	for key: String in ["house_fronts", "entry_centres", "entry_half_widths", "room_scale", "has_frontage"]:
+	for key: String in ["house_fronts", "entry_centres", "entry_half_widths", "room_scale", "has_frontage", "alley_plot_a", "alley_plot_b"]:
 		walk.set_shader_parameter(key, floor_material.get_shader_parameter(key))
 	return walk
 

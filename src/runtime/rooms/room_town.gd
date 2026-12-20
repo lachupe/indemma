@@ -17,10 +17,10 @@ static func build_town(view: MapRoomView) -> void:
 	var catalogue: MapCatalogue = view._catalogue
 	if catalogue != null and BakedRooms.flag(catalogue, view.id, "natural_city"):
 		return
-	StreetDressing.build(view, catalogue)
 	if catalogue != null and view.terrain == "CITY":
 		street_plot(view, catalogue)
 		alley_houses(view, catalogue)
+	StreetDressing.build(view, catalogue)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()
 	# A city room under a roof -- a dwarves' delving, a shop -- is furnished, not a street.
@@ -152,6 +152,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		group.free()
 	else:
 		group.plots = plots
+		StreetDressing.bind_alley(view, plots)
 
 ## The town pack in this room's colours.
 ##

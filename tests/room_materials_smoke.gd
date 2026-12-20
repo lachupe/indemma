@@ -55,6 +55,13 @@ func check_frontage() -> void:
 		surface.material_override = RoomAttach.ground_material(null, GroundProducer.LAND, {})
 		var open := StreetDressing.sidewalk_material("stone", view) as ShaderMaterial
 		check(open.get_shader_parameter("has_frontage") != true, "An open edge inherits no dirt from another walk")
+		var original := surface.material_override
+		var plots: Array[Rect2] = [Rect2(-8, -4, 6, 8), Rect2(2, -4, 6, 8)]
+		StreetDressing.bind_alley(view, plots)
+		var alley := StreetDressing.sidewalk_material("stone", view) as ShaderMaterial
+		check(surface.material_override != original, "Alley wear leaves shared ground alone")
+		check_eq(alley.get_shader_parameter("alley_plot_a"), Vector4(-5, 0, 3, 4), "Western wall at its actual position")
+		check_eq(alley.get_shader_parameter("alley_plot_b"), Vector4(5, 0, 3, 4), "Eastern wall at its actual position")
 	view.free()
 
 

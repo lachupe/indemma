@@ -3,10 +3,22 @@ uniform vec4 house_fronts[4];
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 
+uniform vec4 alley_plot_a = vec4(0.0);
+uniform vec4 alley_plot_b = vec4(0.0);
+
+float plot_contact(vec2 point, vec4 plot, float variation) {
+	if (plot.z <= 0.0) {
+		return 0.0;
+	}
+	vec2 gap = abs(point - plot.xy) - plot.zw;
+	float distance_to_wall = length(max(gap, vec2(0.0)));
+	return 1.0 - smoothstep(0.04, 0.68, distance_to_wall + variation * 0.6);
+}
+
 vec2 frontage_wear(vec2 point, vec2 scale, float variation, float pixel) {
 	vec2 extent = 8.0 * scale;
 	vec4 depths = vec4(extent + point, extent - point);
-	float margin = 0.0;
+	float margin = max(plot_contact(point, alley_plot_a, variation), plot_contact(point, alley_plot_b, variation));
 	float steps = 0.0;
 	for (int side = 0; side < 4; side++) {
 		vec4 runs = house_fronts[side];
