@@ -6,10 +6,10 @@ priority: "P2"
 area: "gameplay/group"
 renamed_from: []
 owner: "Laptop stabilization"
-stage: "handed-over"
+stage: "baking"
 branch: "claude/feat-482-42-group-59cef5@938e2f150e"
 worktree: "feat-482-42-group-59cef5"
-stage_note: "re-sent 12-20; in package win1300-1220"
+stage_note: "package win1300-1220"
 assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-482-42-group-59cef5", "branch": "claude/feat-482-42-group-59cef5@938e2f150e", "started": "2026-12-20T09:47:39Z"}
 ---
 
