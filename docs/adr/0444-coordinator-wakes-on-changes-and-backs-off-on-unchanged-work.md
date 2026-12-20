@@ -1,5 +1,5 @@
 # 0444 — Coordinator wakes on changes and backs off on unchanged work
-Status: accepted
+Status: accepted, revised in part by 0446
 Date: 2026-12-20   Decided by: the user (goal), Codex (implementation)
 Tags: process, sessions, tooling   Tickets: PERF.160
 
