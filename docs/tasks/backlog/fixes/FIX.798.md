@@ -120,6 +120,13 @@ Order and size: 4 (S) and 5 (M) first, they fix today's three height tickets; th
 to move, so compare.py before/after and a look at ten of the user's rooms); then 6+7 (L, runtime plus bake, no height change).
 Three packages, one ticket. About 3-4 worker days.
 
+## Acceptance
+
+- Meet the land height, cliff, deck and placement requirements in the contract tests below or report the specific unmet request.
+- In step 6, explicit tree density in the room description takes precedence over a name or regional default. A scattered stand stays sparse, including inside a dark forest. Tree-free ground stays free of automatic stands.
+- A mountain that describes trees keeps its rock dressing and gains trees. Preserve the walking area, paths and hand placements. Rooms without growth evidence retain their default behaviour.
+- The remaining growth, undergrowth and hand controls follow steps 6 and 7 above.
+
 ## Contract tests
 
 All on rules any map satisfies; each is a count with a ratchet to 0 and a reasoned exceptions list written by the bake.
@@ -425,5 +432,5 @@ Named checks: a new test: test_land_words_met.py (to be written by the fix: a su
 
 ## Capture
 
-Capture rooms: 116754, 112047, 14630
+Capture rooms: 116754, 112047, 14630, 115499
 Look from the south at the summit and its neighbours.
