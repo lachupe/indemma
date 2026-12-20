@@ -357,7 +357,11 @@ def build_crowns() -> dict:
             round(p["origin"][1] + p["size"][1] / 2, 4)
             for p in ground if p["part"] in ("wall", "wall_half")
         )
-    return {"schema": "house-kit-crowns-1", "crowns": crowns, "wall_finishes": wall_finishes}
+    east_gate = "120214:west|120219:east"
+    if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
+        raise ValueError(f"{east_gate}: expected the paired iron gate")
+    return {"schema": "house-kit-crowns-1", "crowns": crowns, "wall_finishes": wall_finishes,
+            "gate_models": {east_gate: {"bars": 5}}}
 
 
 def main() -> None:

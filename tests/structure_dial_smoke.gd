@@ -166,6 +166,13 @@ func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 	return made
 
 func house_wall_rule() -> void:
+	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
+	var bars := int(gate_model.get("bars", 0))
+	check(bars >= 2 and HouseKitCrown.gate_model("117700:west|123191:east").is_empty(), "Only the planned city gate gets reinforced bars")
+	if bars >= 2:
+		var iron := WallKits.iron_gate_leaf()
+		var grille := HouseKitCrown.ironwork(iron.size, bars)
+		check(grille.get_aabb().size.is_equal_approx(iron.size), "The ironwork retains the paired leaf size and pivot reach")
 	var draw := SideKitDraw.new()
 	var pose := PackedFloat32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.5, 0])
 	var wall := {"width":4.0, "height":4.15, "depth":0.5, "piece":"wall"}

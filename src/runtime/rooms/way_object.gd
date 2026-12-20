@@ -829,6 +829,10 @@ func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
+	if kind == "iron_gate" and not secret_way():
+		var model := HouseKitCrown.gate_model(str(row.get("key", "")))
+		if not model.is_empty():
+			leaf["model"] = model
 	var node := Node3D.new()
 	node.name = LEAF_NODE
 	node.set_meta("leaf", kind)

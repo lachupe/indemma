@@ -125,7 +125,10 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 	match leaf:
 		"iron_gate", "portcullis":
 			own = WayLid.bars_leaf()
-			if own != null:
+			var bars := int(model.get("bars", 0))
+			if own != null and bars >= 2:
+				mesh = HouseKitCrown.ironwork(own.size, bars)
+			elif own != null:
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		"timber_gate":
 			own = WallKits.timber_gate_leaf()

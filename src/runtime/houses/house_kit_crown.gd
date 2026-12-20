@@ -72,6 +72,29 @@ static func wall_finishes() -> Dictionary:
 	return doc.get("wall_finishes", {})
 
 
+static func gate_model(edge: String) -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	return TypedRead.dict(TypedRead.dict(doc, "gate_models"), edge)
+
+
+static func ironwork(size: Vector3, bars: int) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rail := size.z
+	var pitch := (size.x - rail) / (bars - 1)
+	for i: int in bars:
+		var x := pitch * (i - (bars - 1) * 0.5)
+		var width := rail if i == 0 or i == bars - 1 else rail * 0.72
+		_append_box(tool, Vector3(width, size.y, rail * 0.62), Transform3D(Basis.IDENTITY, Vector3(x, size.y * 0.5, 0)))
+		for y: float in [0.19, 0.76]:
+			_append_box(tool, Vector3(rail, rail * 1.38, rail), Transform3D(Basis.IDENTITY, Vector3(x, size.y * y, 0)))
+	for y: float in [0.07, 0.19, 0.76, 0.95]:
+		_append_box(tool, Vector3(size.x, rail, rail * 0.8), Transform3D(Basis.IDENTITY, Vector3(0, size.y * y, 0)))
+	var mesh := GpuReadback.made(tool)
+	mesh.surface_set_material(0, MaterialLibrary.standard(Color("484448"), 0.64, 0, 0.55))
+	return mesh
+
+
 static func _outer_spaces() -> Dictionary:
 	var raw: Variant = JsonFile.fixed(OUTER_PATH)
 	if raw is Dictionary:
