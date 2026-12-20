@@ -12,9 +12,10 @@ fast_check: "tests/test_status_usage.py checks deduplication, totals and missing
 deep_check: "Serve the page locally and compare with CLI footer counts and board landing events"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "9ab220e3656a 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.697 (no pictures)"
-prove_by: "test_status_page.py,test_status_usage.py"
+proven: "e65df207aef2 2026-12-20 test_status_page.py,test_status_usage.py"
+proof_landing: "9ab220e3656a 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.697"
 ---
 
 # FEAT.697 — Status board shows token usage for coordinator runs and reviews
