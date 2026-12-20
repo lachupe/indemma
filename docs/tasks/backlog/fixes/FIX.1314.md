@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "open_air_climb rule test: a way up into a tree space never builds the rock-mass rim"
 deep_check: "captures of the three tree spaces from below on arch"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "Laptop stabilization"]
-stage: "in-progress"
-branch: "fix/1000-1314-rim-look-1220"
+stage: "handed-over"
+branch: "fix/1000-1314-rim-look-1220@8e5511ecf1"
 worktree: "mume3d-rimlook"
-stage_note: "worker agent of Laptop stabilization, with FIX.1000's rim look"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-rimlook", "branch": "fix/1000-1314-rim-look-1220", "started": "2026-12-20T15:37:37Z"}
+stage_note: "rim reads as natural rock (double-darkening removed, uneven mass, 0.8 m ledges); tree climbs draw a trunk; arch gate PASS; shots rimlook-8e5511ecf1"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-rimlook", "branch": "fix/1000-1314-rim-look-1220@8e5511ecf1", "started": "2026-12-20T16:54:41Z"}
 ---
 
 # FIX.1314 — A climb up into tree branches draws FIX.1000's rock-mass rim: tree spaces 21382, 6109, 110881
