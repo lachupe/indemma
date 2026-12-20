@@ -544,7 +544,7 @@ static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
 	var axis := normal.abs().max_axis_index()
 	var along := Vector3.UP.cross(normal).abs().max_axis_index()
 	var beyond := (run.get_center() - edge).dot(normal)
-	if beyond <= 0.0 or beyond > Grid.SIZE * 0.25 or run.position.y > edge.y or run.end.y < edge.y:
+	if beyond <= run.size[axis] * 0.5 or beyond > Grid.SIZE * 0.25 or run.position.y > edge.y or run.end.y < edge.y:
 		return AABB()
 	var low := maxf(run.position[along], edge[along] - Grid.SIZE * 0.5)
 	var high := minf(run.end[along], edge[along] + Grid.SIZE * 0.5)
@@ -561,7 +561,7 @@ static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
 
 static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array) -> AABB:
 	var layout := catalogue.layout
-	if tile.x == 0 or layout == null or edge.begins_with("ring:") or rows.is_empty():
+	if tile.x == 0 or layout == null or SidePieces.is_ring(edge) or rows.is_empty():
 		return AABB()
 	var run := BatchPoses.from_rows(rows, 0) * mesh.get_aabb()
 	for at: int in range(12, rows.size(), 12):
@@ -664,7 +664,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if shape == null:
 				continue
 			var rows: PackedFloat32Array = row[4]
-			if str(row[0]).ends_with("/Town_Wall_Stone_Module"):
+			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
 				var apron := pave_wall(catalogue, edge, tile, shape, rows)
 				if apron.has_volume():
 					bases.append(apron)

@@ -399,8 +399,10 @@ func kit_prepared(posed: Dictionary) -> Dictionary:
 		var rows: PackedFloat32Array = kit[6]
 		var roles: PackedInt32Array = kit[7]
 		var kept := PackedFloat32Array()
+		var wall_run := true
 		for i: int in roles.size():
 			if not pieces.shell_wall_of(game, roles[i]):
+				wall_run = wall_run and pieces.roles[roles[i]] == "kit_wall"
 				kept.append_array(rows.slice(i * 12, i * 12 + 12))
 		if kept.is_empty():
 			continue
@@ -416,7 +418,7 @@ func kit_prepared(posed: Dictionary) -> Dictionary:
 			locals[edge] = int(kit[1])
 		var look_index: int = kit[4]
 		var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
-		groups[edge]["%s|%d|%d" % [kit[3], look_index, int(kit[5])]] = [kit[3], look, int(kit[5]), kept.size() / 12, kept, bias, plan]
+		groups[edge]["%s|%d|%d" % [kit[3], look_index, int(kit[5])]] = [kit[3], look, int(kit[5]), kept.size() / 12, kept, bias, plan, wall_run]
 	return {"groups": groups, "locals": locals, "lines": posed["lines"]}
 
 func makes_of(posed: Dictionary) -> Array[Callable]:
