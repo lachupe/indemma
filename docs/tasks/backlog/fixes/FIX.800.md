@@ -264,3 +264,7 @@ Copies left (`tools/facts.py left`, 2026-12-20), next slices, each one branch:
 - 6, 10: not started (parity fixtures for gems and envelopes; census readers by ceiling).
 The rest of `left` belongs to other tickets (FIX.793-797, 810, 872, 914, 934, 947, 1001, 1200, 1207, FEAT.478, FEAT.599, O1).
 No building or wall-kit copy in this slice.
+
+## Landed water authority slice
+
+Water tuple slice 95bfb054ec landed in f2aef37242. Umbrella stays open.
