@@ -10,6 +10,10 @@ verification: {"measurement": "Fewer triangles and lower GPU frame time on the m
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "graphics_settings_smoke checks Laptop and switching back to Balanced"
 deep_check: "Matched Mobile East of Bree tour and manual near scenery check"
+implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71"]
+stage: "fixing"
+branch: "perf/laptop-budget-1220"
+assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "machine": "archalpha", "started": "2026-12-20T00:06:33Z"}
 ---
 
 # PERF.156 — Laptop polygon and overdraw budget: coarser land mesh, low model textures, tighter near cover/grass caps and LOD reach
