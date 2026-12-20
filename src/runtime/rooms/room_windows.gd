@@ -81,7 +81,9 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 	var found: Array[Dictionary] = []
 	if room == null or room.miniature or catalogue == null or catalogue.layout == null:
 		return found
-	if HouseKitCrown.owns_room(room.id):
+	# The accepted building plan already cuts and frames its own glazing.
+	# Its blank bays are deliberate too. Rejected plans keep the fallback.
+	if BuildingIndex.resolved(catalogue, "owners").has(room.id) or HouseKitCrown.owns_room(room.id):
 		return found
 	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
 		return found
