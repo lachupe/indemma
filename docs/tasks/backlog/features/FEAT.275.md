@@ -40,3 +40,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: define fallback piece kinds and the word-source match; write the census
 Blockers / unverified: none; evidence is from the user's walk and not yet re-checked on main
+
+## 2026-12-20 Model substitutions
+
+Pushed feat/fallback-275 @ 1498b83189. Standalone room_record.py fallbacks and Drawn share placements. Read-only census at 37d342196a in storage/fallback-275-20261220/report.md. Twelve one-storey inn substitutions (only two-storey stock), two house conflicts, one natural cave conflict. Sent inn gap to House Kit in aad5f1d202e9. Coverage limited to baked selections and supported evidence, not runtime failures. No new tests, gates, bakes or captures during freeze. After clearance run focused tests, review, regenerate full records and notes with store available, verify card and gate.
