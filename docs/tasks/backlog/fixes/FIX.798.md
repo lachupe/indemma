@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/terrain-keep-relief-1220"
 worktree: "mume3d"
-stage_note: "Engine rule for loss of already solved relief in the subsequent height solve. c450dbf57a separately queued."
+stage_note: "8cf0431125 engine preservation of solved terrain includes c450dbf57a and earlier summit branches. Gate and ADR 0212 LAND. Verify final ground against the prior 159 short after solve and check HS.993\u20131015 and western steps in package. Growth separate."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/terrain-keep-relief-1220", "started": "2026-12-20T19:53:17Z"}
 ---
 
