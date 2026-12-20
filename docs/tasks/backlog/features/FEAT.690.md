@@ -29,6 +29,8 @@ Fact and owner: Read side.stretch_owner and building.one_house from their curren
 
 ## Validation
 
+Run tests/test_bree_crowns.py and tests/test_house_plan_audit.py against the current export.
+
 Fast check — Inject one broken sample per rule plus valid split, open and elevated controls.
 
 Deep check — Run against the existing Bree export and compare findings with whole-room captures at the same camera. Flag unmeasured geometry separately.
