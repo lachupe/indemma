@@ -139,6 +139,8 @@ func build(kind: String, variant: String = "") -> void:
 				for z: float in [-0.32, 0.32]:
 					legs.append(Vector3(x, 0.4, z))
 			box_batch("bench_legs", Vector3(0.13, 0.8, 0.13), legs, wood)
+		"water_mosaic":
+			build_water_mosaic()
 		"rug":
 			box(Vector3(0, 0.025, 0), Vector3(3.3, 0.025, 2.0), material(Color(0.3, 0.23, 0.21)))
 			box(Vector3(0, 0.0375 + (ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN) * 0.5, 0), Vector3(3.05, ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN, 1.75),
@@ -798,3 +800,35 @@ func apply_spider_comfort() -> void:
 		child.queue_free()
 	build(shape_kind, appearance)
 
+
+# A band of surf crosses a blue field inside a cream and ochre double border.
+# Only upward faces, in one batch per stone. Gaps expose the existing tile floor.
+func build_water_mosaic() -> void:
+	var colours: Array[Color] = [Color("274855"), Color("488585"), Color("e1d6b3"), Color("b18c4f")]
+	var layers: Array[SurfaceTool] = []
+	for colour: Color in colours:
+		var layer := SurfaceTool.new()
+		layer.begin(Mesh.PRIMITIVE_TRIANGLES)
+		layer.set_normal(Vector3.UP)
+		layers.append(layer)
+	var x_step := Vector3.RIGHT * 0.045
+	var z_step := Vector3.BACK * 0.045
+	for row: int in range(-15, 16):
+		for col: int in range(-15, 16):
+			var radius := Vector2(col, row).length()
+			if radius > 15.5:
+				continue
+			var wave := roundi(1.7 * sin(col * 0.57))
+			var stripe := posmod(row - wave, 6)
+			var index := 0 if stripe < 3 else 1
+			if radius >= 12.5:
+				index = 3 if radius >= 13.5 and radius < 14.5 else 2
+			elif stripe == 0:
+				index = 2
+			var centre := Vector3(col * 0.096, FloorClear.CLEAR + FloorClear.MARGIN, row * 0.096)
+			var layer := layers[index]
+			for point: Vector3 in [centre - x_step - z_step, centre + x_step - z_step, centre + x_step + z_step,
+					centre - x_step - z_step, centre + x_step + z_step, centre - x_step + z_step]:
+				layer.add_vertex(point)
+	for index: int in layers.size():
+		mesh(GpuReadback.made(layers[index]), Vector3.ZERO, material(colours[index], 0.56))

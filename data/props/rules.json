@@ -2568,7 +2568,15 @@
 				}
 			],
 			"max": 1,
+			"facets": {
+				"_comment": "Thermal Baths 3914. Only a floor mosaic with water imagery replaces the cloth prop. Wall mosaics are independent.",
+				"near": "\\bmosaic\\b(?:(?!\\bwalls?\\b)[^.]){0,100}\\b(?:covers?|on|in|across) (?:the )?floor\\b|\\bfloor (?:is (?:a )?)?mosaic\\b",
+				"who": [["water_mosaic", "\\b(?:waters?|waves?|sea|ocean)\\b"]]
+			},
 			"appearances": {
+				"water_mosaic": {
+					"pieces": [{"procedural": "water_mosaic"}]
+				},
 				"ornate": {
 					"pieces": [
 						{

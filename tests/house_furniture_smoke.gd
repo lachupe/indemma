@@ -5,6 +5,7 @@ const Furniture = preload("res://src/runtime/houses/house_furniture.gd")
 
 func run() -> void:
 	writing_tables()
+	bath_floor()
 	check(not Furniture.excess_hay({"amount_copy": 2}, 2), "A third loose pile fits")
 	check(Furniture.excess_hay({"amount_copy": 3}, 3), "Limit extra strewn hay")
 	check(not Furniture.excess_hay({"amount_copy": 3, "counted": true}, 3), "Respect an explicit count")
@@ -74,3 +75,20 @@ func writing_tables() -> void:
 	check(PropLooks.faceted(facets, looks, "", "A stone workbench.", "dwarven", "") == "dwarven", "Keep culture-specific benches")
 	var pieces: Array = TypedRead.arr(TypedRead.dict(looks, look), "pieces")
 	check(pieces.size() == 1 and pieces[0]["piece"] == "bmh_drafting_desk", "Replace the bench without adding another prop")
+
+func bath_floor() -> void:
+	var rug: Dictionary = PropNames.kinds()["rug"]
+	var looks: Dictionary = rug["appearances"]
+	var facets: Dictionary = rug["facets"]
+	var reading := "A mosaic picture of Ulmo, lord of the waters, covers the floor."
+	var look := PropLooks.faceted(facets, looks, "", reading, "", "")
+	check(look == "water_mosaic", "The bath entrance has a stone inlay")
+	check(PropLooks.faceted(facets, looks, "", "A sea mosaic adorns the wall. A rug covers the floor.", "", "") == "", "Keep floor cloths below wall art")
+	check(PropLooks.faceted(facets, looks, "", "A sea mosaic adorns the wall above a rug on the floor.", "", "") == "", "Wall mosaics do not replace rugs")
+	check(PropLooks.faceted(facets, looks, "", "A broad rug covers the floor near the water.", "", "") == "", "Keep ordinary rugs")
+	var holder := Node3D.new()
+	MapProps.dress(holder, rug, look, {"position": Vector3.ZERO}, null, false)
+	var box := MapProps.extent_of(holder)
+	check(box.size.x > 2.9 and box.size.x <= 3.0 and is_equal_approx(box.size.x, box.size.z), "Round motif fits the reserved diameter")
+	check(box.position.y >= FloorClear.CLEAR and box.end.y < 0.03, "Medallion clears tiles without raising the walked floor")
+	holder.free()
