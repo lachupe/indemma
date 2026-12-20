@@ -451,3 +451,7 @@ fix/land-under-1220 46b83fc783 includes caa516ae6f. Pushed, coordinator 723db8ca
 ## 2026-12-20 Summit follow-up
 
 fix/land-summit-audit-1220 543885b76a includes c8961bc759, pushed, landing request af96596bafd9. Study docs/architecture/summit-lifts/README.md lists all 46. Restoring vertical exit and canyon holds in the isolated trial leaves 31 capped, 12 held and three with only down exits in that set, with 81 more unmet outside it. The nearby-only alternative loses 87 previous passes, so the existing rule remains. Step 10 summit_floors measures the actual bake with reasons. Check that report before deciding terrain changes. 43 focused checks and 30 landing modules passed.
+
+## 2026-12-20 Local summit classification
+
+ADR 0443 implemented at 18b16b4c2e including 543885b76a and c8961bc759. Independent ADR 0212 reviewer LAND after the one-way walk correction. Landing gate passed 32 modules and the targeted run passed 88 tests. Reading the original 46 retains 26 including the frozen summit basin 118735 and the higher peak 118734 east of it. See docs/architecture/summit-lifts/README.md. Recheck step 10 final floors and pictures after package bake.
