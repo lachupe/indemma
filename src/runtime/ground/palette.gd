@@ -300,7 +300,8 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 		return _faded[key]
 	var copy: ShaderMaterial
 	if material.shader == HOUSE_WALL:
-		copy = MaterialLibrary.shaded(HOUSE_WALL_FADE).duplicate() as ShaderMaterial
+		copy = ShaderMaterial.new()
+		copy.shader = HOUSE_WALL_FADE
 		for property: Dictionary in HOUSE_WALL.get_shader_uniform_list():
 			var parameter: StringName = property["name"]
 			var value: Variant = material.get_shader_parameter(parameter)

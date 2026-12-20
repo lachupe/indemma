@@ -210,33 +210,27 @@ func check_gate() -> void:
 	check(count == 2, "120219 east gate expected one pair, found %d leaves" % count)
 
 func check_bridge() -> void:
-	var surround := app.window.surround
-	var known: Dictionary = surround._gathered.get(surround.key, {})
-	var land := FrameLandFile.of(app.window.catalogue)
-	var frame := StringName("space:bree")
-	var origin := app.window.origin
-	var found := 0
-	for hole: Dictionary in known.get("holes", []):
-		if not hole.has("dry_dike"):
-			continue
-		var rect: Rect2 = hole["rect"]
-		var bridge := app.window.view_of("117068")
-		if bridge == null or not rect.has_point(Vector2(bridge.position.x, bridge.position.z)):
-			continue
-		found += 1
-		var heights := FrameLand.drawn_heights(land, frame, origin, 0, known["job"]["floors"])
-		var e := land.entry(frame)
-		var per := int(land.header["per"])
-		var step := Grid.SIZE / per
-		var x := floori((rect.get_center().x - FrameLand.window_x(e, per, origin, 0)) / step)
-		var z := floori((rect.get_center().y - FrameLand.window_z(e, per, origin, 0)) / step)
-		var wide := int(e["wide"]) * per
-		var deck := float(hole["floor"])
-		var bed := heights[z * wide + x]
-		check(absf(deck - bed - RoomFloor.DRY_BRIDGE_DROP) < 0.05, "117068 frame covers the dry bed at %.2f" % bed)
-		for end: float in [-1.0, 1.0]:
-			var iz := floori((rect.get_center().y + (rect.size.y - step) * 0.5 * end - FrameLand.window_z(e, per, origin, 0)) / step)
-			var bank := heights[iz * wide + x]
-			check(absf(deck - bank) < 0.05, "117068 landing %.2f misses deck %.2f" % [bank, deck])
-		print("117068 deck ", deck, " bed ", bed)
-	check(found == 1, "117068 missing crossing from current terrain")
+	var active := app.window.surround.current_land()
+	var bridge := app.window.view_of("117068")
+	check(bridge != null and not active.is_empty(), "117068 missing crossing from current terrain")
+	if bridge == null or active.is_empty():
+		return
+	var land: FrameLandFile = active["file"]
+	var frame := StringName(str(active["frame"]))
+	var origin: Vector3i = active["origin"]
+	var rect := SurroundMesh.window_rect(app.window.catalogue.layout.rect_of(bridge.id), origin)
+	var heights := FrameLand.drawn_heights(land, frame, origin, int(active["storey"]), active["floors"])
+	var e := land.entry(frame)
+	var per := int(land.header["per"])
+	var step := Grid.SIZE / per
+	var x := floori((rect.get_center().x - FrameLand.window_x(e, per, origin, 0)) / step)
+	var z := floori((rect.get_center().y - FrameLand.window_z(e, per, origin, 0)) / step)
+	var wide := int(e["wide"]) * per
+	var deck := bridge.position.y
+	var bed := heights[z * wide + x]
+	check(absf(deck - bed - RoomFloor.DRY_BRIDGE_DROP) < 0.05, "117068 frame covers the dry bed at %.2f" % bed)
+	for end: float in [-1.0, 1.0]:
+		var iz := floori((rect.get_center().y + (rect.size.y - step) * 0.5 * end - FrameLand.window_z(e, per, origin, 0)) / step)
+		var bank := heights[iz * wide + x]
+		check(absf(deck - bank) < 0.05, "117068 landing %.2f misses deck %.2f" % [bank, deck])
+	print("117068 deck ", deck, " bed ", bed)

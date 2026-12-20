@@ -51,7 +51,7 @@ func exercise(room: String, direction: String) -> void:
 		check(false, label + " needs a reciprocal door")
 		return
 	var space := WayObject.model_space(row)
-	var plan := TypedRead.dict(HouseKitCrown._outer_spaces(), space)
+	var plan := HouseKitCrown.portal_plan(space)
 	if plan.has("way"):
 		check(HouseKitCrown.portal_fits(plan, row, space, app.catalogue), label + " model cannot adopt the live way")
 		var changed := row.duplicate(true)

@@ -554,11 +554,14 @@ func seat_on(height: float, lowest: float) -> void:
 	base = height
 	for i: int in range(finials.size()):
 		finials[i].y += amount
+	var moving: Array[Node3D] = []
 	for piece: MeshInstance3D in pieces:
 		if piece != fascia and piece != bearing:
-			piece.position.y += amount
+			moving.append(piece)
 	if fits_wall_top and window_panes != null:
-		window_panes.position.y += amount
+		moving.append(window_panes)
+	for part: Node3D in moving:
+		part.position.y += amount
 	if not bearings.is_empty():
 		fit_bearings()
 	if fascia != null:

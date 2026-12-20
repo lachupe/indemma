@@ -85,6 +85,10 @@ static func _outer_spaces() -> Dictionary:
 	return {}
 
 
+static func portal_plan(space_id: String) -> Dictionary:
+	return TypedRead.dict(_outer_spaces(), space_id)
+
+
 static func has_space(space_id: String) -> bool:
 	return _outer_spaces().has(space_id)
 
@@ -580,13 +584,9 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
-	var spaces: Dictionary = _outer_spaces()
-	if not spaces.has(space_id):
+	var src := portal_plan(space_id)
+	if src.is_empty():
 		return false
-	var src_v: Variant = spaces.get(space_id)
-	if not src_v is Dictionary:
-		return false
-	var src: Dictionary = src_v
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
