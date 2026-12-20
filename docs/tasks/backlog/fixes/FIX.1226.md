@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Packages yield to gate landings queued before them"}
+topic_plan: "self"
+fast_check: "tests/test_land_queue.py"
+deep_check: "none: landing scheduler rule"
 ---
 
 # FIX.1226 — Gate landings starve behind back-to-back packages
