@@ -45,3 +45,7 @@ The seed explicitly continues wheat east and west at 2234. The recently worked f
 ## Wheat prototype scope
 
 The user asked “Then go on with another type - crops, bushes etc.” after the third meadow pass. Prototype standing wheat now using current relief and roads. Compare 2230, 2234 and 2239 against the plough, orchard and sparse land. Full grouping and terrain integration still depend on FEAT.699 relief and roads.
+
+## Wheat clearance decision
+
+The user answered “Up to the knee is ok.” on 2026-12-20 when asked about wheat on open walking areas and exits. In the prototype use knee-high wheat there and full growth elsewhere. Keep real marked roads, walled doors and strict margins clear. Other vegetation keeps ADR 0431.
