@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Token counts, coverage and landing links are accurate for synthetic usage records and real board events"}
+topic_plan: "self"
+fast_check: "tests/test_status_usage.py checks deduplication, totals and missing usage"
+deep_check: "Serve the page locally and compare with CLI footer counts and board landing events"
 ---
 
 # FEAT.697 — Status board shows token usage for coordinator runs and reviews
