@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_sync_checkout.py"
 deep_check: "none: CLI error reporting"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing sync_checkout failed store pull output"
+stage: "gate"
+branch: "fix/1185-sync-checkout-error-tail-1220"
+stage_note: "quick_gate --landing PASS, fresh review R2 PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:15:04Z"}
 ---
 
 # FIX.1185 — sync_checkout shows only the last 8 lines of a failed store pull
