@@ -9,6 +9,17 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
 messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
+## Token usage
+
+Open **Token usage** on the live board (`/usage`) and select a local calendar day. The page reads local counters
+on demand. A run belongs to its start day. The coordinator totals cover Claude and Codex sessions matched by
+board session ID. Dedicated Codex reviewers are counted separately. Reviews inside another session stay there.
+New input includes cache writes. The total adds output once and shows cache reads separately.
+Missing counters are excluded. The rate per landing divides measured coordinator tokens by distinct landed
+commits attributed to those runs, including packages that finished later. A run without a landing can still
+resolve issues. The external section estimates prepared prompts and imported replies from character counts.
+The page never publishes transcript text or changes provider settings.
+
 ## Reviewer capacity
 
 `tools/status.py capacity` shows local provider readings. Machines show reported five-hour and weekly utilization,
