@@ -35,3 +35,7 @@ tests/test_status_dispatch.py and tests/test_status_providers.py cover dispatch,
 ## Decisions and evidence
 
 The 05:00–09:00 CET sample had 45 runs and 1,262,622 tokens excluding cache reads. status.coordinator_run stays owned by tools/status_dispatch.py:tick.
+
+## Note 2026-12-20
+
+Independent prelanding review LAND at 745793f27a. All 27 dispatch and provider tests passed. Landed and FAILED outcomes now wake once during unrelated work. Both Berlin clock changes retain 13:00 local. Four quiet hours trigger four checks, with immediate new work. Brief worker status measured 2250 bytes versus 39518 full. Provider order, worker models, permissions and run lock preserved. Formal review follows landing.
