@@ -439,3 +439,26 @@ func front_walks() -> void:
 	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
 	face["window"] = {"at": [-8, 6], "width": 2.0}
 	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")
+	check(StreetDressing.reaches(runs, 1) and StreetDressing.reaches(runs, 3), "The two approach walks span both corners")
+	var street := MapRoomView.new()
+	for side: int in range(4):
+		var n := FaceInput.NORMALS[side]
+		var other := FaceInput.NORMALS[(side + 1) % 4]
+		var corner := (n + other) * Grid.SIZE * 0.5
+		var first := StreetDressing.section(street, corner, -n, true)
+		var second := StreetDressing.section(street, corner, -other, true)
+		var walk := SurfaceTool.new()
+		var curb := SurfaceTool.new()
+		walk.begin(Mesh.PRIMITIVE_TRIANGLES)
+		curb.begin(Mesh.PRIMITIVE_TRIANGLES)
+		StreetDressing.strip(walk, curb, first, second)
+		var surface := GpuReadback.triangles(GpuReadback.made(walk))
+		var lip := GpuReadback.triangles(GpuReadback.made(curb))
+		var middle := corner - (n + other) * StreetDressing.SIDEWALK_WIDTH * 0.25
+		var rim := corner - (n + other) * StreetDressing.SIDEWALK_WIDTH * 0.5
+		check(not surface.intersect_segment(middle + Vector3.UP, middle).is_empty(), "A solid walking surface joins the two streets")
+		check(not lip.intersect_segment(rim + Vector3.UP, rim).is_empty(), "The curb follows the turn")
+		check(surface.intersect_segment(rim + Vector3.UP, rim).is_empty(), "The curb has no second slab beneath it")
+		var lowered := StreetDressing.section(street, corner, -n, false)
+		check(lowered[0] == lowered[1] and lowered[4] == lowered[5], "Both surfaces meet the street at a door")
+	street.free()
