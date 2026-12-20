@@ -92,11 +92,14 @@ func travel_command(args: String) -> String:
 func step_route() -> void:
 	if not route.active():
 		return
+	FrameBudget.begin(&"nav.route")
 	if not free_travel() and not ports.sink().driving():
 		stop_route(OBSERVING)
+		FrameBudget.end(&"nav.route")
 		return
 	if session_controller != null and session_controller.engaged():
 		stop_route(FIGHT)
+		FrameBudget.end(&"nav.route")
 		return
 	var from: String = ports.body_view.body_room
 	route.stepping = true
@@ -104,6 +107,7 @@ func step_route() -> void:
 	route.stepping = false
 	if free_travel() and route.active() and ports.body_view.body_room == from:
 		stop_route(BLOCKED)
+	FrameBudget.end(&"nav.route")
 
 func stop_route(why: String) -> bool:
 	if not route.stop(why):
@@ -232,7 +236,7 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.body.actor.visible = true
 	show_observed()
 	var view: MapRoomView = ports.map.window().view_of(id)
-	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return RoomArea.hold_in(ports.map.window().view_of(id), at)
+	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return walker.hold_on_floor(id, RoomArea.hold_in(ports.map.window().view_of(id), at))
 	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())

@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.shared import piece_runner, store as store_mod  # noqa: E402
+from bake.shared import piece_runner, pool_size, store as store_mod  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -175,13 +175,135 @@ class Runner(unittest.TestCase):
         self.assertEqual(took, [])
 
     def test_workers_for_budget(self):
-        with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \
-                mock.patch.object(piece_runner, "_mem_available_mb", return_value=piece_runner.RESERVE_MB + 2000):
-            self.assertEqual(piece_runner.workers_for("x"), 2)
-            self.assertEqual(piece_runner.workers_for("people"), 10)
-            self.assertEqual(piece_runner.workers_for("people", 3), 3)
-        with mock.patch.dict(os.environ, {piece_runner.ENV: "12"}):
-            self.assertEqual(piece_runner.workers_for("x"), 12)
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
+                                                                             "GODOT_SLOT_DIR": folder}), \
+                mock.patch.object(pool_size, "jobs", return_value=12), \
+                mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 2 * pool_size.DEFAULT_MB):
+            self.assertEqual(pool_size.workers_for("x"), 2)
+            pool_size.note_peak("people", 200)
+            self.assertEqual(pool_size.workers_for("people"), 2 * pool_size.DEFAULT_MB // 230)
+            self.assertEqual(pool_size.workers_for("people", 3), 3)
+            self.assertEqual(pool_size.workers_for("people", want=4), 4)
+            pool_size.note_peak("people", pool_size.DEFAULT_MB * 2)
+            self.assertEqual(pool_size.workers_for("people"), 1)
+            pool_size.note_peak("people", 100)
+            self.assertEqual(pool_size.workers_for("people"), 1, "a smaller run never lowers the charge")
+            pool_size.note_peak("pmap", 10)
+            self.assertEqual(pool_size.worker_mb("pmap"), pool_size.FLOOR_MB["pmap"], "a measurement never charges less than the floor")
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: ""}):
+            pool_size.note_peak("unnamed_record_case", 5000)
+            self.assertEqual(pool_size.worker_mb("unnamed_record_case"), pool_size.DEFAULT_MB, "no record named: floors alone, nothing kept")
+        with mock.patch.dict(os.environ, {pool_size.ENV: "12"}):
+            self.assertEqual(pool_size.workers_for("x"), 12)
+
+    def test_a_running_godot_s_promised_growth_is_left_free(self):
+        sys.path.insert(0, ROOT)
+        from bake.shared import slot_charge
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.dict(os.environ, {pool_size.ENV: "", pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"),
+                                             "GODOT_SLOT_DIR": os.path.join(folder, "slots")}), \
+                mock.patch.object(pool_size, "jobs", return_value=12), \
+                mock.patch.object(pool_size, "mem_available_mb", return_value=3000 + 8 * pool_size.DEFAULT_MB):
+            os.makedirs(os.path.join(folder, "slots"))
+            alone = pool_size.workers_for("x")
+            pid = os.getpid()
+            with open(os.path.join(folder, "slots", "charge.0"), "w", encoding="ascii") as handle:
+                handle.write("%d %s %.3f" % (pid, slot_charge.start_time(pid), slot_charge.largest_rss_gb(pid) + 6))
+            beside = pool_size.workers_for("x")
+        self.assertEqual(alone, 8)
+        self.assertLess(beside, alone)
+        self.assertEqual(beside, 1)
+
+    def test_a_live_pool_s_promise_keeps_a_godot_out(self):
+        sys.path.insert(0, ROOT)
+        from bake.shared import slot_charge
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder, pool_size.RECORD_ENV: ""}):
+            meminfo = os.path.join(folder, "meminfo")
+            with open(meminfo, "w", encoding="ascii") as handle:
+                handle.write("MemTotal: 33554432 kB\nMemAvailable: %d kB\n" % (8 * 1024 * 1024))
+            ask = ["slot_charge.py", "admit", folder, "4", "100", "0", "8", meminfo]
+            self.assertEqual(slot_charge.main(ask), 0, "4 GB fit in 8 GB free with no promise")
+            with pool_size.promised("pmap", 6):
+                self.assertEqual(len(slot_charge.pools(folder)), 1)
+                self.assertEqual(slot_charge.main(ask), 1, "the pool's 6 x 1000 MB promise leaves no room for 4 GB")
+                with mock.patch.object(pool_size, "jobs", return_value=12), \
+                        mock.patch.object(pool_size, "mem_available_mb", return_value=pool_size.RESERVE_MB + 12 * pool_size.DEFAULT_MB):
+                    self.assertLess(pool_size.workers_for("pmap"), 12, "a pool sized beside another counts its promise")
+            self.assertEqual(slot_charge.pools(folder), [])
+            self.assertEqual(slot_charge.main(ask), 0)
+
+    def test_a_pool_in_the_test_suite_leaves_the_real_ledger_untouched(self):
+        import glob
+        import subprocess
+        env = {k: v for k, v in os.environ.items() if k != "GODOT_SLOT_DIR"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            ledger = pool_size.slot_dir()
+            self.assertTrue(pool_size.in_test_run())
+            mine = lambda pid: glob.glob(os.path.join(ledger, "pool.%d.*" % pid))
+            seen = piece_runner.map_ordered(lambda k: mine(os.getppid()), list(range(20)), 4, "ledger_case")
+            self.assertEqual([found for found in seen if found], [])
+            later = piece_runner.start("ledger_case", range(20), lambda k: mine(os.getppid()), workers=4)
+            self.assertEqual(mine(os.getpid()), [])
+            self.assertEqual([found for found in later.take().values() if found], [])
+            child = subprocess.run([sys.executable, "-c", "import glob, os, sys\nsys.path.insert(0, %r)\n"
+                                    "from bake.shared import pool_size\nwith pool_size.promised('ledger_case', 4):\n"
+                                    "    print(len(glob.glob(os.path.join(pool_size.slot_dir(), 'pool.%%d.*' %% os.getpid()))))\n" % ROOT],
+                                   capture_output=True, text=True, check=True, env=env)
+            self.assertEqual(child.stdout.strip(), "0", "a process a test starts writes no promise either")
+
+    def test_a_pool_under_python_test_timeout_leaves_the_real_ledger_untouched(self):
+        import subprocess
+        import time
+        env = {k: v for k, v in os.environ.items() if k != "GODOT_SLOT_DIR"}
+        env["PYTHONPATH"] = ROOT
+        with tempfile.TemporaryDirectory() as folder:
+            out = os.path.join(folder, "seen")
+            os.makedirs(os.path.join(folder, "tests"))
+            with open(os.path.join(folder, "tests", "test_ledger_probe.py"), "w", encoding="utf-8") as handle:
+                handle.write("import glob, os, unittest\nfrom bake.shared import pool_size\n"
+                             "class Probe(unittest.TestCase):\n    def test(self):\n"
+                             "        with pool_size.promised('ledger_case', 4):\n"
+                             "            seen = glob.glob(os.path.join(pool_size.slot_dir(), 'pool.%%d.*' %% os.getpid()))\n"
+                             "        with open(%r, 'w') as f:\n            f.write('%%s %%d' %% (pool_size.in_test_run(), len(seen)))\n" % out)
+            subprocess.run(["setsid", "-f", sys.executable, "-m", "tools.python_test_timeout", "test_ledger_probe.py", "60"],
+                           cwd=folder, env=env, check=True)
+            deadline = time.time() + 60
+            while not os.path.exists(out) and time.time() < deadline:
+                time.sleep(0.2)
+            with open(out, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "True 0", "a module run by tools/python_test_timeout.py, detached from this run, promises nothing")
+
+    def test_a_worker_s_peak_counts_what_it_freed(self):
+        before = pool_size.worker_peak_mb()
+        block = bytearray(256 * 1024 * 1024)
+        block[::4096] = b"x" * len(block[::4096])
+        del block
+        self.assertGreaterEqual(pool_size.worker_peak_mb(), before + 200)
+
+    def test_a_charge_being_written_is_not_swept(self):
+        sys.path.insert(0, ROOT)
+        from pathlib import Path
+        from bake.shared import slot_charge
+        with tempfile.TemporaryDirectory() as folder:
+            half = Path(folder, "charge.0")
+            half.write_text("123", encoding="ascii")
+            self.assertEqual(slot_charge.live(folder), [(0.0, 0.0)])
+            self.assertTrue(half.exists())
+            os.utime(half, (0, 0))
+            slot_charge.live(folder)
+            self.assertFalse(half.exists())
+
+    def test_every_pool_is_held_to_the_memory_rule(self):
+        with mock.patch.object(piece_runner, "workers_for", return_value=1) as rule:
+            self.assertEqual(piece_runner.map_ordered(lambda k: k * 2, list(range(20)), 8, "memory_rule_case"), [k * 2 for k in range(20)])
+            self.assertEqual(piece_runner.compute("memory_rule_case", range(20), lambda k: -k, workers=8), {k: -k for k in range(20)})
+        self.assertGreaterEqual(rule.call_count, 2)
+
+    def test_a_pool_notes_its_workers_peak(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}):
+            piece_runner.map_ordered(lambda k: k, list(range(20)), 2, "peak_case")
+            self.assertGreater(pool_size.worker_mb("peak_case"), 0)
+            self.assertIn("peak_case", pool_size._peaks(os.path.join(folder, "peaks.json")))
 
     def test_parts_cover_the_calls(self):
         got = piece_runner.parts("people", set(range(50)), lambda part: {k: -k for k in part})

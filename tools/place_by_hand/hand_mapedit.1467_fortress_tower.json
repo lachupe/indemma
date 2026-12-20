@@ -1,0 +1,35 @@
+{
+	"name": "hand-mapedit.1467-fortress-tower",
+	"who": "the user, 2026-12-17 (MAPEDIT.1467)",
+	"rooms": [],
+	"spaces": {
+		"space:a-flooded-escape-tunnel": {
+			"model": "res://assets/town/meshy-mannish/Stone_Watchtower.glb",
+			"portals": {
+				"map:9096 east": {
+					"at": [
+						480.0,
+						-58.0
+					],
+					"size": [
+						1.0,
+						1.0
+					],
+					"facing": 270.0,
+					"icon": "tower",
+					"evidence": "MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"): stand the outpost's tower portal in the empty full cell (480,-58) east of Smelly Plains 9096 at 1x1 size instead of 0.375x0.5 inside 9096, using Stone_Watchtower.glb so the tower model draws a normal entrance rather than falling back to a procedural hut with WayObject's wallkits/rough/gate slab (which happened because 9180 is DARK so entrance_model() returned empty). Undo: drop this line"
+				},
+				"map:9188 down": {
+					"look": "none",
+					"evidence": "MAPEDIT.1013 (the user, 2026-11-19 list, at Ruined Cottage 9188): kept from hand-20261119-anduin-vales so the cottage's way down into 9187 stays a plain side way with no model of its own. Undo: drop this line"
+				}
+			},
+			"evidence": "MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096): full 1x1 tower model Stone_Watchtower.glb at (480,-58) east of 9096 with normal entrance instead of 0.375x0.5 procedural hut with rough gate slab. Undo: drop this line"
+		}
+	},
+	"watch": [
+		9096,
+		9180,
+		9188
+	]
+}

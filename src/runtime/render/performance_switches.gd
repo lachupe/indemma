@@ -10,22 +10,22 @@ const PREPARE_COVER: String = "prepare_cover"
 const PREPARE_FACES: String = "prepare_faces"
 const PREPARE_PROPS: String = "prepare_props"
 const SWITCHES: Array[Dictionary] = [
-	{"key": PREPARE_WORLD, "name": "Prepare the whole world at start", "default": false, "env": "INDEMMA_PREPARE_WORLD",
+	{"key": PREPARE_WORLD, "name": "Prepare the whole world at start", "default": true, "env": "INDEMMA_PREPARE_WORLD",
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
 			+ " in memory (about 1.1 GB); the loading screen waits for it. Takes effect at the next start."},
-	{"key": PREPARE_WALL_FACTS, "name": "Prepare the walls' facts at start", "default": false, "env": "INDEMMA_PREPARE_WALL_FACTS",
+	{"key": PREPARE_WALL_FACTS, "name": "Prepare the walls' facts at start", "default": true, "env": "INDEMMA_PREPARE_WALL_FACTS",
 		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (about 485 MB,"
 			+ " 13-22 s more loading); saves about 0.4 ms a room when it is built. Takes effect at the next start."},
-	{"key": PREPARE_PIECES, "name": "Make the side pieces at start", "default": false, "env": "INDEMMA_PREPARE_PIECES",
+	{"key": PREPARE_PIECES, "name": "Make the side pieces at start", "default": true, "env": "INDEMMA_PREPARE_PIECES",
 		"words": "Makes every wall piece, cave formation, door leaf, door cover and cloth once while the loading screen stands,"
 			+ " instead of when a room first shows one. Takes effect at the next start."},
-	{"key": PREPARE_COVER, "name": "Lay the ground cover on worker threads", "default": false, "env": "INDEMMA_PREPARE_COVER",
+	{"key": PREPARE_COVER, "name": "Lay the ground cover on worker threads", "default": true, "env": "INDEMMA_PREPARE_COVER",
 		"words": "Works out where every tuft, stone and plant of the ground cover stands, and its shape, on worker threads"
 			+ " ahead of the player; the main thread only hands the finished batches to the renderer. Takes effect at the next start."},
-	{"key": PREPARE_FACES, "name": "Make the rock faces at start", "default": false, "env": "INDEMMA_PREPARE_FACES",
+	{"key": PREPARE_FACES, "name": "Make the rock faces at start", "default": true, "env": "INDEMMA_PREPARE_FACES",
 		"words": "Works out every rock face and cliff between rooms on worker threads while the loading screen stands, with"
 			+ " the whole world prepared; a room then only hands its faces to the renderer. Takes effect at the next start."},
-	{"key": PREPARE_PROPS, "name": "Prepare the props at start", "default": false, "env": "INDEMMA_PREPARE_PROPS",
+	{"key": PREPARE_PROPS, "name": "Prepare the props at start", "default": true, "env": "INDEMMA_PREPARE_PROPS",
 		"words": "Makes every prop the world names once while the loading screen stands: each made-in-code prop (signs,"
 			+ " fingerposts, racks, bridges) as a few merged meshes, and each prop model's mesh (about 30 MB and 5 s more"
 			+ " loading); rooms then place copies. Takes effect at the next start."},
@@ -70,3 +70,18 @@ static func write(key: String, on: bool, path: String = CFG) -> bool:
 	if path == CFG:
 		ProjectSettings.set_setting("%s/%s" % [SECTION, key], on)
 	return stored(key, path) == on
+
+static func forget(key: String, path: String = CFG) -> void:
+	if path == CFG:
+		ProjectSettings.set_setting("%s/%s" % [SECTION, key], null)
+	if not FileAccess.file_exists(path):
+		return
+	var file := ConfigFile.new()
+	if file.load(path) != OK:
+		return
+	if file.has_section_key(SECTION, key):
+		file.erase_section_key(SECTION, key)
+		if file.get_sections().is_empty():
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		else:
+			file.save(path)

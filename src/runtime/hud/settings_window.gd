@@ -335,6 +335,7 @@ func place() -> void:
 	position = area.position.ceil()
 	var was: Vector2 = size
 	size = Vector2(minf(width, area.end.x - position.x), minf(wanted_height(), most - (position.y - area.position.y))).max(Vector2.ZERO).floor()
+	WindowFrame.settle(self, place)
 	if not size.is_equal_approx(was) and _settling < 3:
 		_settling += 1
 		place.call_deferred()

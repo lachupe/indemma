@@ -23,5 +23,9 @@ model. A fresh Codex reviewer is valid when Codex is the only option. If none ca
    using [visual verification](../indemma-verify-tickets/SKILL.md) when applicable.
 4. Run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your own session. The tool records the session,
    model and per-ticket findings. Do not impersonate a reviewer. The findings are published on the records branch at once.
-   Record failures in the open backlog. The next worker claims the ticket at pickup. Test-only proof can close after this review. A visual pass goes to the user.
+   Record failures in the open backlog. The next worker claims the ticket via `tools/task_index.py pickup ID`. Test-only proof can close after this review. A visual pass goes to the user.
    Other player-visible results still need the dated no-picture decision under ADR 0294.
+5. Optional third-party reviews via `tools/ext_review.py` ([external-review.md](../../../docs/manual/external-review.md),
+   ADR 0437): agents and the coordinator may propose a third-party reviewer for suitable non-visual or quota-constrained
+   changes (`tools/ext_review.py propose`), must ask the user first, must never block waiting on the user if they are
+   away, and formal ticket closure requires the user's `--apply` confirmation.

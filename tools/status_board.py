@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 import finds  # noqa: E402
+import landing_kind  # noqa: E402
 import records  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
@@ -25,7 +26,7 @@ from bake.shared import code_ran  # noqa: E402
 
 KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
-IN_WORK = ("fixing", "gate")
+IN_WORK = task_index.WORK_STAGES
 SILENT_HOURS = 24
 READY_HOURS = 2
 ADRIFT_DAYS = 3
@@ -176,13 +177,34 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
         ok, said = status_store.sync(store)
         if not ok:
             notes.append(f"the state store is not in step with origin: {said}")
-    return status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
+    board = status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
             "records": records_at(root), "branches": branches_at(root), "local_branches": branches_at(root, local=True),
             "goals": status_store.git(root, "show", f"{records.REF}:{GOALS}").stdout, "landings": landings_at(root),
             "bake_track": status_store.git(root, "show", f"{records.REF}:{BAKE_TRACK}").stdout,
             "created": created_at(root),
             "events": status_store.read_events(store) if ready else [],
             "machines": status_store.read_machines(store) if ready else []})
+    try:
+        board["landing_kinds"] = landing_kinds(root, board)
+    except Exception:
+        board["landing_kinds"] = {}
+    return board
+
+
+def handed_over(board: dict) -> set[str]:
+    found = slices(board["events"])
+    names = {branch["name"] for branch, _ in landing_requests(board, found)}
+    queued = {e["package"]: e for e in board["events"] if e["kind"] == "queue" and e.get("package")}
+    for machine in board["machines"]:
+        for line in machine.get("queue", []):
+            said = queued.get(line.split()[0])
+            names.update((said.get("branches") or []) if said else line.split()[1:])
+    return names
+
+
+def landing_kinds(root, board: dict) -> dict[str, dict]:
+    tips = {branch["name"]: branch["sha"] for branch in board["branches"]}
+    return {name: landing_kind.of_branch(Path(root), tips[name], name) for name in sorted(handed_over(board)) if name in tips}
 
 
 def named_merge(subject: str) -> tuple[str, str] | None:
@@ -291,7 +313,14 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
 def column(row: dict) -> str:
     if row["status"] in task_index.FINAL:
         return "closed"
-    return row.get("stage") if row.get("stage") in task_index.STAGES else "open"
+    stage = task_index.canonical_stage(row.get("stage"))
+    return stage if stage in task_index.STAGES else "open"
+
+
+def in_stage(records: list[dict], stages: tuple[str, ...]) -> list[dict]:
+    found = [{**row, "column": column(row)} for row in records
+             if row["status"] not in task_index.FINAL and column(row) in stages]
+    return sorted(found, key=ranked)
 
 
 def in_flight(row: dict) -> bool:
@@ -376,8 +405,8 @@ def recent_landings(events: list[dict], shown: int) -> list[dict]:
     found = {}
     for event in events:
         if event["kind"] == "landed":
-            commit = event["landed"]
-            if commit not in found:
+            commit = event.get("landed") or event.get("sha")
+            if commit and commit not in found:
                 found[commit] = event
         elif event["kind"] == "package" and event.get("step", "").startswith("LANDED "):
             step, _, dropped = event["step"].partition("; dropped: ")
@@ -835,6 +864,34 @@ def branch_tickets(board: dict, found: dict, branches: list[str]) -> list[str]:
     return list(dict.fromkeys(ids))
 
 
+BAKE_PART = "waiting for a bake"
+WAITING_PARTS = ("waiting", BAKE_PART)
+
+
+def landing_of(board: dict, branches: list[str], now: datetime.datetime) -> dict:
+    known = [board.get("landing_kinds", {}).get(name) for name in branches]
+    known = [one for one in known if one and one.get("kind")]
+    if not known:
+        return {}
+    kind = landing_kind.worst([one["kind"] for one in known])
+    one = dict(next(one for one in known if one["kind"] == kind))
+    one["alone"] = any(other.get("alone") for other in known)
+    if one.get("bake"):
+        one["window"] = landing_kind.window(now)["label"]
+    return one
+
+
+def landing_mark(landing: dict) -> str:
+    if not landing:
+        return ""
+    bits = [landing["label"]]
+    if landing.get("alone"):
+        bits.append("lands alone (R3)")
+    if landing.get("window"):
+        bits.append(f"bake window {landing['window']}")
+    return " · ".join(bits)
+
+
 def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dict[str, list[dict]]:
     found, tracked = slices(board["events"]), track_of(board)
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
@@ -888,13 +945,16 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
             jobs.append(item("landing", who(said, names), tickets_of(found, branches),
                                 age_hours(now, status_store.moment(said["at"]).timestamp()) if said else late, f"queued package {line}",
                                 machine["machine"]))
+            jobs[-1]["landing"] = landing_of(board, branches, now)
     for branch, ready in landing_requests(board, found):
         waiting.append(item("landing", who(ready, names).splitlines()[0],
                             list(dict.fromkeys([*branch_tickets(board, found, [branch["name"]]), *tickets_of(found, [], ready.get("about", ""))])),
                             age_hours(now, status_store.moment(ready["at"]).timestamp()),
                             f"handed over {branch['name']} @ {branch['sha'][:10]}", ready.get("machine", "")))
         waiting[-1].update(session_id=ready.get("session", ""), activity="Waiting", detail="for the coordinator to take it",
-                           branches=[branch["name"]], sha=branch["sha"])
+                           branches=[branch["name"]], sha=branch["sha"], landing=landing_of(board, [branch["name"]], now))
+    baking = [one for one in waiting if one["landing"].get("bake")]
+    waiting = [one for one in waiting if not one["landing"].get("bake")]
     landed = []
     for event in recent_landings(board["events"], shown):
         full = str(event.get("sha", "") or event.get("landed", ""))
@@ -909,7 +969,8 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
         landed[-1].update(session_id=event.get("session", ""), activity="Landed", branches=branches, sha=full,
                           detail=f"package {event['package']}" if event.get("package") else "",
                           changes=known.get("changes", []))
-    return {"waiting": sorted(waiting, key=lambda i: -i["hours"]), "in progress": sorted(running, key=lambda i: -i["hours"]),
+    return {"waiting": sorted(waiting, key=lambda i: -i["hours"]), BAKE_PART: sorted(baking, key=lambda i: -i["hours"]),
+            "in progress": sorted(running, key=lambda i: -i["hours"]),
             "landed": landed, "job queue": sorted(jobs, key=lambda i: -i["hours"])}
 
 
@@ -922,7 +983,8 @@ def queue_line(one: dict) -> str:
     if one["track"] not in ("unknown", "none"):
         context.append(one["track"])
     about = f" — {one['about']}" if one["about"] else ""
-    return f"{span(one['hours'])} · {one['what']} ({' · '.join(context)}){about}"
+    mark = f" [{landing_mark(one['landing'])}]" if one.get("landing") else ""
+    return f"{span(one['hours'])} · {one['what']}{mark} ({' · '.join(context)}){about}"
 
 
 def tickets_adrift(records: list[dict], branches: list[dict], found: dict[str, dict], now: datetime.datetime,
@@ -930,7 +992,7 @@ def tickets_adrift(records: list[dict], branches: list[dict], found: dict[str, d
     by_name = {b["name"]: b for b in branches}
     adrift = []
     for row in records:
-        if row["status"] in task_index.FINAL or row.get("stage") not in IN_WORK:
+        if row["status"] in task_index.FINAL or task_index.canonical_stage(row.get("stage")) not in IN_WORK:
             continue
         name = (row.get("branch") or "").split("@")[0]
         if not name:
@@ -1045,14 +1107,27 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
             out.extend(f"      {question}" for question in row.get("asked", []))
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
-    out.append("\n== tickets (package = gated, user = awaiting acceptance, closed = done or superseded)")
+    out.append("\n== tickets (in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
     columns = ["open", "aside", *COLUMNS[1:]]
-    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in columns))
+    widths = [max(8, len(c) + 1) for c in columns]
+    out.append(f"  {'':10}" + "".join(f"{c:>{w}}" for c, w in zip(columns, widths)))
     aside = set_aside(board["records"])
     for kind, row in counts(board["records"]).items():
         row["aside"] = aside[kind]
         row["open"] -= row["aside"]
-        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in columns))
+        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>{w}}" for c, w in zip(columns, widths)))
+    for label, stages in (("in progress", ("in-progress",)), ("handed over", ("handed-over",))):
+        members = in_stage(board["records"], stages)
+        if members:
+            out.append(f"  {label}: {len(members)}")
+            for row in members[:rows]:
+                assign = row.get("assignment") or {}
+                who = status_store.clean_name(row.get("owner") or assign.get("name") or assign.get("session") or "unassigned")
+                wt = row.get("worktree") or assign.get("worktree") or "-"
+                br = row.get("branch") or "-"
+                out.append(f"    {row['id']} {row.get('priority', '')} · {who} · {wt} · {br} · {brief(ticket_title(row), 50)}")
+            if len(members) > rows:
+                out.append(f"    and {len(members) - rows} more")
     out.append("\n== machines")
     for snapshot in board["machines"]:
         seen = relative(status_store.moment(snapshot["at"]), now)
@@ -1072,7 +1147,8 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         out.append("  no machine has written a snapshot yet (tools/status.py beat)")
     out.append("\n== landings and queue")
     for part, found in queue(board, now).items():
-        out.append(f"  {part}{f' (the last {LANDED_SHOWN})' if part == 'landed' else ''}: {len(found)}")
+        window = f" (the next bake window: {landing_kind.window(now)['label']})" if part == BAKE_PART else ""
+        out.append(f"  {part}{f' (the last {LANDED_SHOWN})' if part == 'landed' else ''}{window}: {len(found)}")
         out += [f"    {queue_line(one)}" for one in found]
     out.append("\n== sessions")
     sessions = current_sessions(sessions_of(board, now))

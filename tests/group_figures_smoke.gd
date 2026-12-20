@@ -239,7 +239,7 @@ func apart(where: String) -> void:
 		check(point.distance_to(VIEWER) >= RoomOccupants.PARTY_NEAREST - EPSILON, "%s: %d is not on the player (%.2f)" % [where, ids[a], point.distance_to(VIEWER)])
 		for b: int in range(a + 1, ids.size()):
 			nearest = minf(nearest, point.distance_to(all[ids[b]]))
-	check(nearest >= RoomOccupants.PERSON_ROOM - 0.01, "%s: nobody stands on anybody: %.2f apart at the nearest, of %d" % [where, nearest, ids.size()])
+	check(nearest >= occupants.person_room() - 0.01, "%s: nobody stands on anybody: %.2f apart at the nearest, of %d" % [where, nearest, ids.size()])
 
 ## The party on its sides, in view, facing the way the player does; the crowd where the crowd is seen.
 func formation(where: String, from_eyes: bool, look: Vector3, followers_side: float) -> void:
@@ -261,7 +261,7 @@ func formation(where: String, from_eyes: bool, look: Vector3, followers_side: fl
 			var behind: Vector3 = at(id) + towards.normalized() * RoomOccupants.PARTY_PITCH
 			for other: int in occupants.views:
 				if not other in PARTY:
-					check(at(other).distance_to(behind) >= RoomOccupants.PERSON_ROOM - 0.01, "%s: %d of the crowd does not stand hidden behind %d" % [where, other, id])
+					check(at(other).distance_to(behind) >= occupants.person_room() - 0.01, "%s: %d of the crowd does not stand hidden behind %d" % [where, other, id])
 		else:
 			check(place.y >= -0.001, "%s: %d is not behind the player (%.2f ahead)" % [where, id, place.y])
 			check(not (towards.length() < RoomOccupants.CAMERA_SHADOW_REACH and towards.angle_to(-look) < RoomOccupants.CAMERA_SHADOW),

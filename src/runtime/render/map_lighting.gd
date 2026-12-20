@@ -644,6 +644,7 @@ var warm_materials: Callable = Callable()
 func warm_up() -> void:
 	if _warmed or DisplayServer.get_name() == "headless" or not is_inside_tree() or not warm_wanted():
 		return
+	FrameBudget.begin(&"world.lighting_warm")
 	_warmed = true
 	var view := SubViewport.new()
 	view.name = "WarmUp"
@@ -678,6 +679,7 @@ func warm_up() -> void:
 					_warm_queue.append([material, row])
 	_warm_view = view
 	_warm_started_ms = Time.get_ticks_msec()
+	FrameBudget.end(&"world.lighting_warm")
 
 func warm_progress() -> Dictionary:
 	var wanted: bool = warm_wanted()

@@ -233,6 +233,7 @@ func place(region: Rect2) -> void:
 	var wanted: Vector2 = get_combined_minimum_size()
 	size = Vector2(minf(wanted.x, region.size.x), minf(wanted.y, region.size.y))
 	position = region.position
+	WindowFrame.settle(self, place.bind(region))
 
 func close() -> void:
 	if not visible:

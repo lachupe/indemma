@@ -5,13 +5,15 @@ const LAND: String = "ground|land"
 const WATER: String = "ground|water"
 const KEYS: PackedStringArray = [LAND, WATER]
 const LIFT_SHADE: float = 0.35
+const ROUND_SIDES: int = 32
 const INPUTS: StringName = &"inputs"
 
 static func produce(sink: RoomSink, key: String, input: Dictionary) -> Dictionary:
 	var record: Dictionary = {"params": input.get("params", {}), "hidden": bool(input.get("hidden", false)),
 		"transform": Transform3D(Basis.from_scale(input.get("scale", Vector3.ONE)), Vector3(0.0, float(input.get("lift", 0.0)), 0.0)),
 		"relief": input.has("relief")}
-	var arrays: Array = [] if input.has("relief") else flat_arrays(input.get("rectangles", []), float(input.get("height", 0.0)))
+	var arrays: Array = [] if input.has("relief") else flat_arrays(input.get("rectangles", []), float(input.get("height", 0.0)),
+		input.get("round_holes", []))
 	var batch: Dictionary = sink.add(RoomSink.GROUND, key, arrays, record)
 	if input.has("relief"):
 		var holes: Array[Rect2] = []
@@ -25,7 +27,7 @@ static func complete(batch: Dictionary) -> void:
 	var inputs: Array = batch[INPUTS]
 	batch["arrays"] = relief_arrays(inputs[0], inputs[1], inputs[2], inputs[3], inputs[4])
 
-static func flat_arrays(rectangles: Array, height: float) -> Array:
+static func flat_arrays(rectangles: Array, height: float, round_holes: Array = []) -> Array:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
@@ -37,6 +39,30 @@ static func flat_arrays(rectangles: Array, height: float) -> Array:
 		for k: int in range(4):
 			normals.append(Vector3.UP)
 		indices.append_array(PackedInt32Array([at, at + 1, at + 2, at, at + 2, at + 3]))
+	var quarter: int = ROUND_SIDES / 4
+	var floor_bounds := Rect2(-8.0, -8.0, 16.0, 16.0)
+	for hole: Rect2 in round_holes:
+		if not hole.has_area() or not floor_bounds.encloses(hole):
+			continue
+		var centre: Vector2 = hole.get_center()
+		var rx: float = hole.size.x * 0.5
+		var rz: float = hole.size.y * 0.5
+		var corners: Array[Vector2] = [
+			Vector2(hole.end.x, hole.end.y),
+			Vector2(hole.position.x, hole.end.y),
+			Vector2(hole.position.x, hole.position.y),
+			Vector2(hole.end.x, hole.position.y),
+		]
+		for q: int in range(4):
+			var at: int = vertices.size()
+			vertices.append(Vector3(corners[q].x, height, corners[q].y))
+			normals.append(Vector3.UP)
+			for k: int in range(quarter + 1):
+				var angle: float = TAU * float(q * quarter + k) / float(ROUND_SIDES)
+				vertices.append(Vector3(centre.x + cos(angle) * rx, height, centre.y + sin(angle) * rz))
+				normals.append(Vector3.UP)
+			for k: int in range(quarter):
+				indices.append_array(PackedInt32Array([at, at + 2 + k, at + 1 + k]))
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices

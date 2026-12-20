@@ -65,6 +65,7 @@ var graphics_button: Button = null
 var graphics_dialog: AcceptDialog = null
 var graphics_why: Label = null
 var graphics_pickers: Dictionary[String, OptionButton] = {}
+var performance_boxes: Dictionary[String, CheckBox] = {}
 var graphics_shown: bool = false
 var notice: VBoxContainer = null
 var notice_text: Label = null
@@ -710,6 +711,21 @@ func _build_graphics_dialog() -> void:
 		grid.add_child(picker)
 		graphics_pickers[key] = picker
 	graphics_pickers["preset"].set_item_disabled(LauncherGraphics.PRESET_CHOICES.find("custom"), true)
+	box.add_child(HSeparator.new())
+	var perf_title := Label.new()
+	perf_title.text = "Performance options"
+	box.add_child(perf_title)
+	var perf_box := VBoxContainer.new()
+	perf_box.add_theme_constant_override("separation", 4)
+	box.add_child(perf_box)
+	for entry: Dictionary in LauncherGraphics.performance_rows():
+		var key: String = str(entry["key"])
+		var toggle := CheckBox.new()
+		toggle.text = str(entry["name"])
+		toggle.tooltip_text = str(entry["words"])
+		toggle.toggled.connect(_on_performance_toggled.bind(key))
+		perf_box.add_child(toggle)
+		performance_boxes[key] = toggle
 	add_child(graphics_dialog)
 
 
@@ -729,6 +745,14 @@ func fill_graphics() -> void:
 			if typeof(choices[at]) == typeof(value) and (choices[at] == value or (value is float and is_equal_approx(TypedRead.num_of(value), TypedRead.num_of(choices[at])))):
 				index = at
 		graphics_pickers[key].select(index)
+	for entry: Dictionary in LauncherGraphics.performance_rows():
+		var key: String = str(entry["key"])
+		if performance_boxes.has(key):
+			performance_boxes[key].set_pressed_no_signal(TypedRead.flag_of(run.graphics.performance.get(key, entry["default"])))
+
+
+func _on_performance_toggled(on: bool, key: String) -> void:
+	run.graphics.choose_performance(key, on)
 
 
 func _on_graphics_row(index: int, key: String) -> void:

@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status
 import status_board
 import status_dispatch
@@ -15,6 +16,7 @@ import status_providers as providers
 import status_store
 import status_worker_run
 import status_workers
+from tests.status_support import patch_status_env
 
 
 class Providers(unittest.TestCase):
@@ -22,7 +24,7 @@ class Providers(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        env = patch.dict(os.environ, HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
+        env = patch_status_env(HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
         env.start()
         self.addCleanup(env.stop)
         self.now = datetime.datetime.fromisoformat("2026-12-15T17:00:00+00:00").timestamp()
@@ -113,6 +115,25 @@ class Providers(unittest.TestCase):
         self.assertEqual(base["CLAUDE_CONFIG_DIR"], "other")
         argv, stdin = status_dispatch.command(dict(adapter="antigravity", model="model"), self.root, self.root, "P")
         self.assertEqual((argv[0], argv[-1], stdin), ("agy", "--print=P", None))
+        self.assertEqual(argv[argv.index("--effort") + 1], "medium")
+
+    def test_coordinator_uses_cheaper_models_on_medium_effort(self):
+        self.assertEqual(providers.model("codex", {}, "coordinator"), "gpt-6.2-sol")
+        self.assertEqual(providers.model("claude", {}, "coordinator"), "sonnet")
+        self.assertEqual(providers.model("prclaude", {}, "coordinator"), "sonnet")
+        self.assertEqual(providers.model("antigravity", {}, "coordinator"), "gemini-helium-medium")
+        self.assertEqual(providers.model("antigravity", {"group": "3p"}, "coordinator"), "claude-sonnet-5-5-medium")
+        self.assertEqual(providers.model("codex", {}), "gpt-6.3-astra")
+        self.assertEqual(providers.model("antigravity", {}), "gemini-4-neon-medium")
+        codex_argv, _ = status_dispatch.command(dict(adapter="codex", executable="codex"), self.root, self.root, "P")
+        self.assertEqual(codex_argv[codex_argv.index("--model") + 1], "gpt-6.2-sol")
+        self.assertIn('model_reasoning_effort="medium"', codex_argv)
+        claude_argv, _ = status_dispatch.command(dict(adapter="claude", model="sonnet"), self.root, self.root, "P")
+        self.assertEqual(claude_argv[claude_argv.index("--model") + 1], "sonnet")
+        self.assertEqual(claude_argv[claude_argv.index("--effort") + 1], "medium")
+        agy_argv, _ = status_dispatch.command(dict(adapter="antigravity", model="gemini-helium-medium"), self.root, self.root, "P")
+        self.assertEqual(agy_argv[agy_argv.index("--model") + 1], "gemini-helium-medium")
+        self.assertEqual(agy_argv[agy_argv.index("--effort") + 1], "medium")
 
     def test_coordinator_holds_and_continues_under_same_assignment(self):
         home = status_dispatch.folder()

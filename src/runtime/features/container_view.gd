@@ -423,7 +423,7 @@ func stand_in(keyword: String, state: Dictionary, view: Node3D) -> Node3D:
 			node.add_child(model)
 			return node
 	var chest: MeshInstance3D = model_instance("Chest_Open" if state.get("open") == true else "Chest_Closed",
-		CHEST_HEIGHT, view, "Chest_Closed")
+		CHEST_HEIGHT, view)
 	if chest != null:
 		chest.name = "Chest"
 		node.add_child(chest)
@@ -445,6 +445,8 @@ func model_instance(model: String, height: float, view: Node3D, sized_by: String
 	return instance
 
 static func model_mesh(model: String) -> Mesh:
+	if model == "Chest_Closed":
+		return NatureMeshes.mesh("chest_wooden")
 	var path: String = MODELS % model
 	if not ResourceLoader.exists(path):
 		return null
@@ -460,7 +462,7 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 	var open: bool = state.get("open") == true
 	if bool(record["matched"]) and open and _is_chest(record):
 		var extent: AABB = node.get_meta("extent", AABB())
-		var lid: MeshInstance3D = model_instance("Chest_Open", maxf(extent.size.y, 0.1), view, "Chest_Closed")
+		var lid: MeshInstance3D = model_instance("Chest_Open", maxf(extent.size.y, 0.1), view)
 		if lid != null:
 			for child: Node in node.get_children():
 				if child is Node3D and (child as Node3D).visible:
@@ -528,11 +530,7 @@ func padlock_for(node: Node3D, pickproof: bool) -> MeshInstance3D:
 	var middle: Vector3 = box.get_center() * scale
 	padlock.position = Vector3(extent.get_center().x - middle.x, extent.position.y + tall * PADLOCK_AT - middle.y,
 		extent.end.z + box.size.z * 0.5 * scale - middle.z)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = DARK_IRON if pickproof else LOCK_COLOUR
-	material.metallic = 0.6
-	material.roughness = 0.45
-	padlock.material_override = material
+	padlock.material_override = MaterialLibrary.standard(DARK_IRON if pickproof else LOCK_COLOUR, 0.45, 0, 0.6)
 	DrawReach.none(padlock)
 	padlock.set_meta("pickproof", pickproof)
 	return padlock

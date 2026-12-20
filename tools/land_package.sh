@@ -70,7 +70,11 @@ for argument in "$@"; do
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
-    *) branches+=("$argument") ;;
+    *)
+      branch_name="${argument#refs/remotes/origin/}"
+      branch_name="${branch_name#origin/}"
+      branches+=("$branch_name")
+      ;;
   esac
 done
 (( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
@@ -97,7 +101,7 @@ if (( dry )); then
   [[ -d "$wt" ]] || echo "  (the worktree $wt is missing: a real run stops there)"
   echo "  1. keep land/$name; abort a half merge; commit tracked leftovers as WIP; remove untracked leftovers except data/world/"
   for b in "${branches[@]}"; do
-    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (it would be dropped)"; continue; }
+    git -C "$here" rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null || { echo "  2. origin/$b: NOT FOUND (a real run refuses)"; continue; }
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
@@ -120,6 +124,12 @@ fi
 source "$here/tools/lib/machine.sh"
 require_integrator land_package.sh
 say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
+source "$here/tools/lib/land_turns.sh"
+if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
+  land_turn_take pkg "$here" "${LAND_PACKAGE_QUEUED_AT:-}" || exit 5
+  trap land_turn_release EXIT
+  trap 'land_turn_release; exit 130' INT TERM
+fi
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
   source "$here/tools/lib/stale_tools.sh"
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
@@ -138,8 +148,21 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
   fi
 fi
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
+  said_wait=""
+  while true; do
+    if busy="$(cd "$here" && tools/godot_slot.sh --package-status 2>/dev/null)"; then
+      [[ "$said_wait" == "$busy" ]] || { echo "land_package.sh: $name waiting: $busy" >&2; said_wait="$busy"; }
+    elif blocker="$(land_turn_older land "$LAND_TURN_TICKET")"; then
+      [[ "$said_wait" == "land" ]] || { echo "land_package.sh: $name waiting for gate landing(s) queued before it ($blocker)" >&2; said_wait="land"; }
+    else
+      break
+    fi
+    sleep "${LAND_TURN_POLL:-2}"
+  done
+  trap - EXIT INT TERM
   cd "$here" && exec tools/package_locks.sh tools/godot_slot.sh "--package=$name" "$here/tools/land_package.sh" "${orig[@]}"
 fi
+land_turn_release
 
 mkdir -p "$log_dir"
 step() {
@@ -153,12 +176,26 @@ attempt() { sed -n "s/^$1 //p" "$attempt_file" 2>/dev/null | head -n 1; }
 home="$here"
 (( ! continuing )) || home="$(attempt home)"
 next_package() {
-  local queue="$storage/landing-queue.txt" line
+  local queue="$storage/landing-queue.txt" popped queued_at line stamp turn_dir i
   [[ -s "$queue" ]] || return 0
-  line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
+  if [[ -f "$home/tools/landing_queue.py" ]]; then
+    popped="$(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop 2>/dev/null)" || return 0
+    [[ -n "$popped" ]] || return 0
+    queued_at="${popped%% *}"
+    line="${popped#* }"
+  else
+    queued_at="$(date +%s%N)"
+    line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
+  fi
   step "next package: $line"
+  stamp="$(land_turn_stamp "$queued_at")"
+  turn_dir="$(land_turns_dir "$home")"
   # shellcheck disable=SC2086
-  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD -u LAND_TURN_TICKET LAND_PACKAGE_QUEUED_AT="$queued_at" tools/land_package.sh $line 7>&- 8>&- > /dev/null 2>&1)
+  for (( i = 0; i < 40; i++ )); do
+    compgen -G "$turn_dir/${stamp}-pkg-*" > /dev/null && break
+    sleep 0.05
+  done
 }
 phase=start
 fail() {
@@ -227,15 +264,23 @@ if (( ! continuing )); then
   premerge="$(git rev-parse HEAD)"
   phase=merge
   for b in "${branches[@]}"; do
+    git rev-parse --verify -q "refs/remotes/origin/$b" > /dev/null \
+      || fail "branch origin/$b does not exist (check the branch name or push it first)"
+  done
+  for b in "${branches[@]}"; do
     untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=origin/$b" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
     if (( untrailed_rc == 3 )); then
       step "DROPPED $b: $untrailed"
       echo "$b" >> "$log_dir/dropped"; continue
     elif (( untrailed_rc != 0 )); then
-      step "$b: its records were not checked for a Fixes: or Root: trailer (untrailed exit $untrailed_rc, trailers.log)"
+      fail "$b: untrailed check failed (exit $untrailed_rc, trailers.log)"
     fi
-    if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
+    if git -c rerere.enabled=false -c rerere.autoupdate=false merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then echo "$b" >> "$log_dir/merged"; step "merged $b"; continue; fi
     mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
+    if (( ${#conflicted[@]} == 0 )); then
+      git merge --abort 2>/dev/null || true
+      fail "merge of origin/$b failed without conflicts (merge.log)"
+    fi
     resolved=1 facts=0
     for f in "${conflicted[@]}"; do
       case "$f" in
@@ -252,8 +297,13 @@ if (( ! continuing )); then
     if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
       echo "$b" >> "$log_dir/merged"; step "merged $b (resolved by script: ${conflicted[*]})"; continue
     fi
-    step "DROPPED $b: conflicts in $(git diff --name-only --diff-filter=U | paste -sd' ')"
-    git merge --abort; echo "$b" >> "$log_dir/dropped"
+    conflict_list="$(git diff --name-only --diff-filter=U | paste -sd' ')"
+    git merge --abort 2>/dev/null || true
+    if (( resume )); then
+      fail "resume branch $b has unresolved conflicts in $conflict_list"
+    fi
+    step "DROPPED $b: conflicts in $conflict_list"
+    echo "$b" >> "$log_dir/dropped"
   done
   [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
   [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"

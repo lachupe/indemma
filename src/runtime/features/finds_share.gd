@@ -13,8 +13,8 @@ extends Node
 # network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
 # A record carries the request as saved, the character's name, the client version and the map's hash
 # (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
-# FEAT.363: a request may carry a picture of the 3D view at the moment #createticket was typed (RequestPicture: no HUD, chat or
-# log text). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
+# FEAT.363, FEAT.686: a request may carry a picture of the whole screen at the moment #createticket was typed
+# (RequestPicture: HUD windows, chat and log text included). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
 # never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
 # <root>/outbox/<id>.webp64 (base64); once the record is taken it is uploaded on its own (PUT /v1/pictures/<id>) and leaves the
 # outbox only when that succeeds (or the Worker no longer has the request). A request held for the program takes the view when typed and asks on joining, as any other (FIX.919).
@@ -41,7 +41,7 @@ const PICTURE_NEVER: String = "never"
 ## A picture in the outbox: its WebP bytes as base64 text, <id>.webp64 beside <id>.json.
 const PICTURE_SUFFIX: String = ".webp64"
 const PICTURE_MENU: String = "Picture with map requests"
-const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the view", PICTURE_ALWAYS],
+const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
 
 var ctx: Contexts
@@ -63,9 +63,9 @@ var offer_waiting: bool = false
 ## #createticket requests filed while out of the program, waiting for the player's answer to the offer.
 var held: Array[Dictionary] = []
 var dialog := DataProgramDialog.new()
-## Whether a request carries a picture of the view: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
+## Whether a request carries a picture of the screen: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
 var picture_mode: String = PICTURE_ASK
-## () -> Image (or a coroutine giving one; null when none can be taken): the view at this moment. Unset, RequestPicture.grab().
+## () -> Image (or a coroutine giving one; null when none can be taken): the screen at this moment. Unset, RequestPicture.grab().
 var grab: Callable = Callable()
 var picture_dialog := RequestPictureDialog.new()
 ## Requests waiting for the picture question, oldest first: {request, image, grabbed, choice, done}.
@@ -84,7 +84,6 @@ var _failures: int = 0
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
 var _leaving: Dictionary[String, bool] = {}
-## Whether the console already said that requests could not be sent; said again only after a send succeeds.
 ## What this told the log, oldest first (its smoke reads it).
 var said: PackedStringArray = []
 ## The reason the log last heard for a failed send; empty once sending works (FEAT.464).
@@ -251,8 +250,8 @@ func route(entry: Dictionary, sync: bool) -> Dictionary:
 	if entry["done"]:
 		return {"ok": true, "message": str(entry.get("message", ""))}
 	if picture_mode == PICTURE_ALWAYS:
-		return {"ok": true, "message": "mapedit request %s: taking a picture of the view; it is queued in a moment." % id}
-	return {"ok": true, "message": "mapedit request %s: add a picture of this view? It is queued once you answer." % id}
+		return {"ok": true, "message": "mapedit request %s: taking a picture of the screen; it is queued in a moment." % id}
+	return {"ok": true, "message": "mapedit request %s: add a picture of your screen? It is queued once you answer." % id}
 
 ## Takes the view for one waiting request (a coroutine: the frame that draws it), then files it if it was answered.
 func take_picture(entry: Dictionary) -> void:
@@ -260,7 +259,7 @@ func take_picture(entry: Dictionary) -> void:
 	if grab.is_valid():
 		image = await grab.call()
 	elif is_inside_tree():
-		image = await RequestPicture.grab(get_viewport(), self)
+		image = RequestPicture.grab(get_tree().root)
 	entry["image"] = image if image is Image else null
 	entry["grabbed"] = true
 	finish_entry(entry)
@@ -301,7 +300,7 @@ func finish_entry(entry: Dictionary) -> void:
 	var answer: Dictionary = file_request(entry["request"], picture)
 	var message: String = str(answer["message"])
 	if entry["choice"] == RequestPictureDialog.YES and picture.is_empty():
-		message += " (no picture of the view could be taken)"
+		message += " (no picture of the screen could be taken)"
 	entry["message"] = message
 	if not entry.get("sync", false):
 		tell(message)
@@ -414,7 +413,7 @@ func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
 	put(folder.path_join(id + ".json"), JsonFile.text(record))
 	send_soon()
 	return {"ok": true, "message": "mapedit request %s queued%s; it goes to the Indemma project in a few seconds." % [
-		id, " with a picture of the view" if not picture.is_empty() else ""]}
+		id, " with a picture of the screen" if not picture.is_empty() else ""]}
 
 ## Letters only, as the Worker takes it: the character MUME named, else the name in its status, else (playing offline)
 ## the character the active profile plays; "" when none is known.
@@ -669,7 +668,7 @@ func took_records(code: int, answer: Dictionary) -> void:
 	if settled == 0:
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
-	sending_works()
+	sending_works(waiting_words(Vector2i(requests.size(), updates.size())))
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
@@ -679,9 +678,11 @@ func took_picture(code: int) -> void:
 	if path.is_empty():
 		return
 	var id: String = path.get_file().get_basename()
+	var went: String = ""
 	match code:
 		200:
 			leave(PackedStringArray([path]), {})
+			went = "1 picture"
 			tell("picture of mapedit request %s sent to the Indemma project." % id)
 		401:
 			install_id = ""
@@ -698,7 +699,7 @@ func took_picture(code: int) -> void:
 		_:
 			back_off(server_problem(code))
 			return
-	sending_works()
+	sending_works(went)
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
@@ -718,12 +719,12 @@ func back_off(reason: String) -> void:
 		% [reason, waiting_words(counts), maxi(1, roundi(wait / 60.0))])
 
 
-## A send went through: after failures the log says so, with what still waits.
-func sending_works() -> void:
+func sending_works(went: String) -> void:
 	if not _told_reason.is_empty():
 		var counts: Vector2i = waiting_counts()
+		var sent: String = "" if went.is_empty() else ": %s sent" % went
 		var left: String = "" if counts == Vector2i.ZERO else "; still to send: " + waiting_words(counts)
-		tell("the Indemma project answers again%s." % left)
+		tell("the Indemma project answers again%s%s." % [sent, left])
 	_told_reason = ""
 	_failures = 0
 

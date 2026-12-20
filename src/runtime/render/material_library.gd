@@ -70,6 +70,8 @@ const STANDARD: String = "std|"
 const SHADED: String = "shaded|"
 const TWIN: String = "twin|"
 const TWIN_OF: String = "of|"
+const DARKENED: String = "dark|"
+const DARKENED_OF: String = "dark_of|"
 const KEPT: String = "keep|"
 ## A `nearest` model's depth pass, by cull mode (front_depth()).
 const FRONT_DEPTH: String = "front_depth|"
@@ -260,6 +262,18 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	for name: Variant in values:
 		made.set_shader_parameter(StringName(str(name)), values[name])
 	_cache[key] = made
+	return made
+
+static func darkened(plain: StandardMaterial3D, by: Color) -> StandardMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var id: String = "%d|%.3f|%.3f|%.3f" % [plain.get_instance_id(), by.r, by.g, by.b]
+	if _cache.get(DARKENED_OF + id) == plain:
+		return _cache[DARKENED + id] as StandardMaterial3D
+	var made := plain.duplicate() as StandardMaterial3D
+	made.albedo_color = Color(made.albedo_color.r * by.r, made.albedo_color.g * by.g, made.albedo_color.b * by.b, made.albedo_color.a)
+	_cache[DARKENED + id] = made
+	_cache[DARKENED_OF + id] = plain
+	keep(made)
 	return made
 
 static func of_shader(shader: Shader, params: Dictionary) -> Material:

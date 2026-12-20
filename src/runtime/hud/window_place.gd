@@ -157,12 +157,29 @@ static func hud_of(node: Node) -> Hud:
 func place(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
-	if panel.has_meta(FILL):
+	if WindowFrame.kept(panel):
+		place_kept(panel)
+	elif panel.has_meta(FILL):
 		fill(panel)
-		return
-	if panel.has_meta(FULL_HEIGHT):
+	elif panel.has_meta(FULL_HEIGHT):
 		fill_height(panel)
-		return
+	else:
+		place_default(panel)
+	WindowFrame.adopt(panel, place.bind(panel))
+
+func place_kept(panel: Control) -> void:
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
+	HudStyle.window_type(panel)
+	var rect: Rect2 = WindowFrame.rect_of(panel)
+	if panel.has_method(&"fit_room"):
+		panel.call(&"fit_room", rect.size)
+	if panel.has_meta(SIZE_CLASS):
+		apply_class(panel, Vector2(1.0, rect.size.y))
+	fit_content(panel, rect.size.y)
+	WindowFrame.settle(panel, place.bind(panel))
+
+func place_default(panel: Control) -> void:
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
@@ -199,19 +216,29 @@ func fill_height(panel: Control) -> void:
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
-	var margin: float = float(panel.get_meta(FULL_HEIGHT, Hud.MARGIN))
-	var left: float = hud.window_left() + Hud.MARGIN
-	var width: float = maxf(hud.screen.x - Hud.MARGIN - left, 0.0)
-	var top: float = minf(margin, hud.screen.y * 0.25)
-	var height: float = maxf(hud.screen.y - top * 2.0, 0.0)
-	var area := Rect2(left, top, width, height)
+	var margin: float = minf(float(panel.get_meta(FULL_HEIGHT, Hud.MARGIN)), hud.screen.y * 0.25)
+	var area: Rect2 = full_height_area(hud.window_area(), margin)
 	if panel.has_method(&"fit_room"):
 		panel.call(&"fit_room", area.size)
 	apply_class(panel, area.size)
 	var wanted: Vector2 = fit_content(panel, area.size.y)
-	var placed: Rect2 = window_rect(area, Vector2(wanted.x, maxf(wanted.y, area.size.y)))
+	if not fits(wanted, area) and hud.roster_across():
+		var over_area: Rect2 = full_height_area(hud.window_area(Vector2.ZERO, true), margin)
+		if panel.has_method(&"fit_room"):
+			panel.call(&"fit_room", over_area.size)
+		apply_class(panel, over_area.size)
+		wanted = fit_content(panel, over_area.size.y)
+		area = low_in(over_area, wanted)
+	var placed: Rect2 = hud.above_floor(window_rect(area, Vector2(wanted.x, maxf(wanted.y, area.size.y))))
 	panel.position = placed.position
 	panel.size = placed.size
+
+func full_height_area(base: Rect2, margin: float) -> Rect2:
+	var top: float = maxf(base.position.y, margin)
+	var bottom: float = minf(base.end.y, hud.screen.y - margin)
+	if bottom <= top:
+		return base
+	return Rect2(base.position.x, top, base.size.x, bottom - top)
 
 static func place_in(region: Rect2, wanted: Vector2) -> Rect2:
 	var extent := Vector2(maxf(wanted.x, region.size.x), maxf(wanted.y, region.size.y))

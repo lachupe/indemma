@@ -133,6 +133,9 @@ static func facing(piece: String) -> float:
 		return deg_to_rad(float(entry["face"]))
 	return PI / 2.0 if bool(entry.get("turned", false)) else 0.0
 
+static func cached(piece: String) -> bool:
+	return ModelMeshes.has(MESH_KEY + piece)
+
 static func mesh(piece: String) -> Mesh:
 	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
 	if found != null:
@@ -142,8 +145,10 @@ static func mesh(piece: String) -> Mesh:
 		return null
 	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
 
-static func _make_mesh(piece: String, path: String) -> Mesh:
-	var node: Node3D = KitLoad.scene(path).instantiate()
+static func from_scene(scene: PackedScene, piece: String) -> Mesh:
+	if scene == null:
+		return null
+	var node: Node3D = scene.instantiate()
 	var found: Mesh = null
 	var wanted: String = "*" if PIECES[piece].has("path") else "*_" + DETAIL
 	for child: Node in node.find_children(wanted, "MeshInstance3D", true, false):
@@ -151,6 +156,15 @@ static func _make_mesh(piece: String, path: String) -> Mesh:
 		break
 	node.free()
 	return found
+
+static func _make_mesh(piece: String, path: String) -> Mesh:
+	return from_scene(KitLoad.scene(path), piece)
+
+static func adopt(meshes: Dictionary) -> int:
+	var taken: int = 0
+	for piece: String in meshes:
+		taken += 1 if ModelMeshes.adopt(MESH_KEY + piece, meshes[piece]) else 0
+	return taken
 
 ## The material every piece is drawn from, before the room's palette is applied to it.
 ##

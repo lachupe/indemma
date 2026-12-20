@@ -725,13 +725,13 @@ class LandOrFrame(unittest.TestCase):
         self.assertIn("land", floors)
         self.assertFalse({rid for rid in floors if rid.startswith("s0r")})
 
-    def test_a_room_a_storey_over_or_under_the_land_is_not_on_it_but_a_tree_rooms_canopy_is(self):
+    def test_a_room_a_storey_over_or_under_the_land_is_not_on_it(self):
         table, facts = self.table()
         rows = {"land": {"floor": 10.0, "core": [0, 1, 0, 1]}, "cave": {"floor": 5.4, "storey": -1}, "flet": {"floor": 14.6, "storey": 1}}
         off = spaces.off_land(rows)
         self.assertEqual(off, {"cave", "flet"})
-        floors = spaces.land_floors(spaces.drawn_floors(rows), table["frames"], off, keep={"flet"})
-        self.assertEqual(set(floors), {"land", "flet"})
+        floors = spaces.land_floors(spaces.drawn_floors(rows), table["frames"], off)
+        self.assertEqual(set(floors), {"land"})
 
     def test_a_storey_0_room_drawn_a_storey_off_its_floor_is_not_on_the_land_but_a_land_room_or_a_small_lift_is(self):
         table, facts = self.table()
@@ -894,13 +894,18 @@ class WorldStoreys(unittest.TestCase):
             self.assertEqual(standing <= set(rows[0][-1]), held, (standing, rows))
             self.assertTrue(standing or held)
 
-    def test_a_tree_room_and_a_side_taken_lay_no_storey_wall_a_small_room_its_own_at_its_scale(self):
+    def test_a_tree_room_lays_its_canopy_at_its_storey_and_a_side_taken_lays_none_a_small_room_at_its_scale(self):
         world, edges, storeys = self.world()
+        world["rooms"]["att"] = dict(fact("FOREST"), x=20, y=5, z=1, floor=14.0)
         world.update(aloft={"att"})
-        pw.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, -1, 0.5])     # FEAT.210 step 2: cel2 drawn in half its cell
+        edges = [e for e in edges if e["a"] != "att"] + [closed("att", s) for s in ("north", "south")]
+        pw.drawn_at(world["rooms"]["cel2"], [10.75, 4.75, 0.5, 0.5, -1, 0.5])
         framed = sf.world_storeys(world, storeys, edges, level_support(10.0), taken={"cel:north|"})
         laid = {k: ps for f in framed for k, ps in f["result"]["pieces"].items() if ps}
-        self.assertEqual(set(laid), {"cel:south|", "cel:east|cel2:west", "cel2:north|", "cel2:south|"})
+        self.assertEqual(set(laid), {"cel:south|", "cel:east|cel2:west", "cel2:north|", "cel2:south|", "att:north|", "att:south|"})
+        st1 = next(f["result"] for f in framed if f["storey"] == 1)
+        self.assertEqual(sorted(st1["course"]), ["att:north|", "att:south|"])
+        self.assertTrue(all(p.mesh in ("crown", "limb") for k in ("att:north|", "att:south|") for p in st1["pieces"][k]))
         full = max(p.h for p in laid["cel:south|"])
         self.assertTrue(all(p.h <= 0.5 * full + 0.2 for k in ("cel2:north|", "cel2:south|") for p in laid[k]))
         self.assertEqual(sf.failures(framed), [])

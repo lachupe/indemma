@@ -165,7 +165,7 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     cause = "cave"
     family = p.cave_masonry(step, rid, side, beside)
     if not family or not available(family):
-        family = str(patch.get("masonry", look.default_family(terrain)))
+        family = str(patch.get("masonry", look.default_family(terrain, step.sky.look_sky(rid))))
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"

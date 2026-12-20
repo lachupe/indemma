@@ -307,7 +307,13 @@ func watch_startup() -> void:
 		warmup.view_built(ports.map.window() != null and ports.map.window().drawn_whole())
 	if startup.is_active():
 		watch_graphics(startup.note_frame())
-		models_ahead.follow(startup, startup.state_of("rooms") in ["done", "skipped"])
+		var meshes_ready: bool = true
+		if ports.map.window() != null and startup.state_of(ModelPreload.STEP) == "running":
+			var kept: Vector2i = KitLoad.kept_in()
+			if kept.x >= kept.y:
+				ports.map.window().barrier_preload.poll()
+				meshes_ready = not ports.map.window().barrier_preload.enabled or ports.map.window().barrier_preload.done
+		models_ahead.follow(startup, startup.state_of("rooms") in ["done", "skipped"] and meshes_ready)
 		if startup.settling():
 			if startup.state_of("rooms") == "running":
 				var made: int = ports.map.window().created_count

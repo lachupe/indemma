@@ -209,6 +209,11 @@ static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictiona
 	var ways: BakedEdges = of(catalogue)
 	return TypedRead.dict(ways.door_at(id, side), "entry") if ways != null else {}
 
+static func closure_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
+	var ways: BakedEdges = of(catalogue)
+	var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
+	return OPEN_SIDE.merged(edge.closure_of(id), true) if edge != null else OPEN_SIDE.duplicate()
+
 static func model_on(catalogue: MapCatalogue, room: String) -> String:
 	var ways: BakedEdges = of(catalogue)
 	return str(TypedRead.dict_of(ways.rows.head("models")).get(room, "")) if ways != null and ways.rows != null else ""

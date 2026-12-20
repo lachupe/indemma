@@ -538,7 +538,7 @@ func bare_explorer() -> void:
 	# -- The trophies --
 	# The rule (the 2026-12-03 picture verdict): a list window shown by any path, with nothing listed, has its Refresh in
 	# the head and one empty-state line in the list's place, never a zero-row strip.
-	feature.trophies.show()
+	feature.ensure_trophies().show()
 	check(feature.trophies.empty_line.is_visible_in_tree() and not feature.trophies.empty_line.text.is_empty()
 		and not feature.trophies.list.visible and feature.trophies.refresh_button.get_parent() == feature.trophies.head_row
 		and feature.trophies.refresh_button.is_visible_in_tree(), "an empty list window: Refresh in its head, a line in its list's place")

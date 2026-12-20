@@ -1,7 +1,6 @@
 """The state store (tools/status_store.py, FEAT.583): events per machine and day, written only for the project's own
 repository, and two machines that push without a conflict."""
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_store  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
+from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 
 def git(folder, *args):
@@ -44,9 +44,8 @@ class Store(unittest.TestCase):
         return self.base / name
 
     def env(self, store, machine, **more):
-        return mock.patch.dict(os.environ, {"INDEMMA_STATUS_REPO": str(store), "INDEMMA_MACHINE": machine,
-                                            "INDEMMA_SESSIONS_DIR": str(self.sessions), "CODEX_THREAD_ID": "",
-                                            "CODEX_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "", "CLAUDE_PID": "", **more})
+        return patch_status_env(INDEMMA_STATUS_REPO=str(store), INDEMMA_MACHINE=machine,
+                                INDEMMA_SESSIONS_DIR=str(self.sessions), **more)
 
     def test_an_event_goes_to_its_machines_file_of_the_day_and_is_committed(self):
         with self.env(self.one, "one"):
@@ -71,8 +70,7 @@ class Store(unittest.TestCase):
     def test_a_repository_that_is_not_the_projects_writes_nothing(self):
         scratch = self.clone("scratch")
         before = git(self.one, "rev-parse", "HEAD")
-        environment = {k: v for k, v in os.environ.items() if k != "INDEMMA_STATUS_REPO"}
-        with mock.patch.dict(os.environ, environment, clear=True):
+        with patch_status_env():
             self.assertFalse(status_store.live(scratch))
             self.assertIsNone(status_store.append("gate", {"result": "passed"}, root=scratch, store=self.one, push=False))
         self.assertEqual(git(self.one, "rev-parse", "HEAD"), before)
@@ -172,6 +170,53 @@ class Store(unittest.TestCase):
         with self.env(two, "arch"):
             self.assertFalse(status_store.sync(two)[0])
         self.assertEqual(status_store.unsettled(two), "")
+
+    def appenders(self, stores, count):
+        code = ("import sys; sys.path[:0] = [sys.argv[1]]; import status_store\n"
+                "at = status_store.moment('2026-12-17T10:00:00Z')\n"
+                "for i in range(int(sys.argv[3])):\n"
+                "    status_store.append('note', {'text': f'{sys.argv[2]} {i}'}, push=False, at=at)\n")
+        running = []
+        for number, store in enumerate(stores):
+            environment = status_env(INDEMMA_STATUS_REPO=str(store), INDEMMA_MACHINE="arch",
+                                     INDEMMA_SESSIONS_DIR=str(self.sessions))
+            running.append(subprocess.Popen([sys.executable, "-c", code, str(ROOT / "tools"), f"writer{number}", str(count)],
+                                            env=environment))
+        self.assertEqual([one.wait(timeout=120) for one in running], [0] * len(stores))
+        return {f"writer{number} {i}" for number in range(len(stores)) for i in range(count)}
+
+    def test_two_appenders_to_one_new_day_file_then_sync_keep_every_line_once(self):
+        two = self.clone("two")
+        texts = self.appenders((self.one, self.one, two), 5)
+        for store in (self.one, two, self.one):
+            with self.env(store, "arch"):
+                self.assertEqual(status_store.sync(store), (True, "in step with origin"))
+        for store in (self.one, two):
+            lines = self.day_lines(store)
+            self.assertFalse([line for line in lines if line.startswith(("<<<<<<<", "=======", ">>>>>>>"))])
+            self.assertEqual(sorted(json.loads(line)["text"] for line in lines), sorted(texts))
+            self.assertEqual(status_store.unsettled(store), "")
+
+    def test_the_store_carries_the_union_so_a_hand_run_pull_merges_event_logs(self):
+        with self.env(self.one, "arch"):
+            self.assertTrue(status_store.sync(self.one)[0])
+        self.assertIn(status_store.UNION, (self.one / ".gitattributes").read_text().splitlines())
+        hand, other = self.clone("hand"), self.clone("other")
+        for store in (hand, other):
+            day = store / "events/arch/2026-12-17.jsonl"
+            day.parent.mkdir(parents=True, exist_ok=True)
+            day.write_text(json.dumps({"at": "2026-12-17T10:00:00Z", "kind": "note", "text": store.name}) + "\n")
+            git(store, "add", "events")
+            git(store, "commit", "-qm", store.name)
+        git(other, "push", "-q", "origin", "HEAD:main")
+        git(hand, "pull", "-q", "--rebase", "origin", "main")
+        self.assertEqual(sorted(json.loads(line)["text"] for line in self.day_lines(hand)), ["hand", "other"])
+
+    def test_a_line_still_being_written_is_not_read(self):
+        day = self.one / "events/arch/2026-12-17.jsonl"
+        day.parent.mkdir(parents=True)
+        day.write_text('{"at": "2026-12-17T10:00:00Z", "kind": "note"}\n{"at": "2026-12-17T10:00:01Z", "ki')
+        self.assertEqual([e["kind"] for e in status_store.read_events(self.one)], ["note"])
 
     def test_a_bad_event_line_is_named_by_file_and_line(self):
         day = self.one / "events/arch/2026-12-17.jsonl"

@@ -137,7 +137,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 
 const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
 	WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY,
-	FULL_TEXTURES_KEY, CACHE_MAX_KEY]
+	FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
 	RendererChoice._forget_keys(path, [[SECTION, key]])
@@ -149,6 +149,21 @@ static func forget_start_rows(path: String = CFG) -> void:
 		forget(key, path)
 	for row: String in LIGHTING_ROWS:
 		forget("light_" + row, path)
+
+static func performance_switches() -> Array[Dictionary]:
+	return PerformanceSwitches.SWITCHES
+
+static func performance_default(key: String) -> bool:
+	return PerformanceSwitches.default_of(key)
+
+static func performance_stored(key: String, path: String = CFG) -> bool:
+	return PerformanceSwitches.stored(key, path)
+
+static func performance_write(key: String, on: bool, path: String = CFG) -> bool:
+	return PerformanceSwitches.write(key, on, path)
+
+static func performance_forget(key: String, path: String = CFG) -> void:
+	PerformanceSwitches.forget(key, path)
 
 static func live(key: String, otherwise: Variant) -> Variant:
 	return held_word(key) if is_held(key) else chosen(key, otherwise)

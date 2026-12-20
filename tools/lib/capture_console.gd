@@ -583,7 +583,7 @@ func _open(args: PackedStringArray) -> String:
 					break
 			if not rest.is_empty() and tab.is_empty():
 				return "no settings tab %s (%s)" % [rest, ", ".join(SettingsWindow.TABS)]
-			app.main_menu.settings.open(tab)
+			app.main_menu.open_settings(tab)
 		"room":
 			app.hud.info.open_details()
 		"keys":

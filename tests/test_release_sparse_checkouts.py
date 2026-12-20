@@ -13,7 +13,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from pick_tests import PythonGraph, python_import_closure, python_modules  # noqa: E402
+from pick_tests import python_import_closure  # noqa: E402
+import gate_lists  # noqa: E402
 
 
 WORKFLOWS = ROOT / ".github/workflows"
@@ -223,11 +224,11 @@ class ReleaseSparseCheckouts(unittest.TestCase):
         self.assertEqual(missing, [], "\n".join(missing))
 
     def test_python_and_workflow_changes_pick_the_guard(self):
-        graph = PythonGraph(ROOT)
         for path in (".github/workflows/future.yml", ".github/workflows/future.yaml",
                      "tools/release/future/tool.py", "bake/shared/future/step.py"):
             with self.subTest(path=path):
-                self.assertIn("tests.test_release_sparse_checkouts", python_modules([path], ROOT, graph))
+                picked, _ = gate_lists.select([path], "land", "python", ROOT)
+                self.assertIn("tests.test_release_sparse_checkouts", picked)
 
 
 class SparseCheckoutHelpers(unittest.TestCase):

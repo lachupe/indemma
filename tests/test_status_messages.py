@@ -2,7 +2,6 @@
 and when the board calls it unanswered."""
 import datetime
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -17,6 +16,7 @@ import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_wake  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
+from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
 
@@ -170,13 +170,14 @@ class Commands(unittest.TestCase):
         (self.store / "machines" / "one.json").write_text(json.dumps({"machine": "one", "sessions": [
             {"id": "s-tools", "name": "Tools"}, {"id": "s-other", "name": "Sounds"}]}))
 
-    def env(self, ident: str) -> dict:
-        return {"INDEMMA_STATUS_REPO": str(self.store), "INDEMMA_MACHINE": "one", "INDEMMA_SESSIONS_DIR": str(self.sessions),
-                "CLAUDE_CODE_SESSION_ID": ident, "CLAUDE_PID": "", "CODEX_THREAD_ID": "", "CODEX_SESSION_ID": "", "LOGNAME": "operator"}
+    def env(self, ident: str, **more) -> dict:
+        return status_env({"INDEMMA_STATUS_REPO": str(self.store), "INDEMMA_MACHINE": "one",
+                           "INDEMMA_SESSIONS_DIR": str(self.sessions), "CLAUDE_CODE_SESSION_ID": ident,
+                           "LOGNAME": "operator"}, **more)
 
     def run_as(self, ident: str, *words: str) -> subprocess.CompletedProcess:
         return subprocess.run([sys.executable, "-B", str(ROOT / "tools/status.py"), *words], capture_output=True,
-                              text=True, env={**os.environ, **self.env(ident)})
+                              text=True, env=self.env(ident))
 
     def test_a_message_said_to_a_session_is_in_its_inbox_until_it_acknowledges(self):
         said = self.run_as("s-tools", "say", "--to=Sounds", "--about=FEAT.1", "the", "branch", "is", "ready")
@@ -344,12 +345,12 @@ class Commands(unittest.TestCase):
                 with self.subTest(kind=kind):
                     parent = f"remote-{kind}"
                     git(peer, "pull", "-q", "--rebase", "origin", "main")
-                    with mock.patch.dict(os.environ, {**self.env("s-other"), "INDEMMA_MACHINE": "two"}):
+                    with patch_status_env(self.env("s-other", INDEMMA_MACHINE="two")):
                         status_store.append("message", {"id": parent, "type": "question", "to": "s-tools", "text": "Ready?"},
                                             store=peer, push=False)
                     git(peer, "push", "-q", "origin", "main")
                     self.assertNotIn(parent, status_messages.Messages(status_store.read_events(self.store)).by_id)
-                    with mock.patch.dict(os.environ, self.env("s-tools")):
+                    with patch_status_env(self.env("s-tools")):
                         self.assertEqual(status.main([kind, parent, "Ready"]), 0)
                     messages = status_messages.Messages(status_store.read_events(self.store))
                     response, = messages.by_id[parent]["responses"]

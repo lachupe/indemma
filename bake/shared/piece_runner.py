@@ -2,8 +2,8 @@
 
 Workers inherit the step's state by the fork (nothing pickled in); only fn's values come back and the parent alone writes the store. fn is
 a pure function of its key and the state at the fork. A worker that dies (killed for memory) fails the run with BrokenProcessPool.
-N: BAKE_PIECE_WORKERS, else machine.conf's BAKE_JOBS, capped by memory (STEP_MB a worker) and the keys; one worker, fewer than MIN_KEYS
-keys or a call inside a worker run in this process.
+N: the bake's one memory rule (bake/shared/pool_size.py workers_for()), for a count the caller asks too; one worker, fewer than MIN_KEYS
+keys or a call inside a worker run in this process. Each pool notes its workers' peak for the rule (pool_size.note_peak()).
 
 in_order() is the same pool for a pass whose objects change a shared grid one after another (the planes join's mouths, ways, decks): each
 object names the box of every grid it reads and writes, and starts once each earlier object whose box meets its own is committed.
@@ -15,68 +15,17 @@ import multiprocessing as mp
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, as_completed, wait
 import os
 import time
+import weakref
 
 import numpy as np
 
-from bake.shared import code_ran, paths
+from bake.shared import code_ran
+from bake.shared.pool_size import note_peak, promised, worker_peak_mb, workers_for
 from bake.shared.dirty import as_worker
 
-STEP_MB = {
-    "side_first": 400,
-    "side_laid": 400,
-    "frame_land": 300,
-    "frame_storeys": 600,
-    "people": 200,
-    "pmap": 1000,
-    "rooms": 200,
-    "edges": 1700,
-}
-DEFAULT_MB = 1000
-RESERVE_MB = 3000
 MIN_KEYS = 8
-ENV = "BAKE_PIECE_WORKERS"
 
 RUNS = []
-
-
-def _mem_available_mb():
-    try:
-        with open("/proc/meminfo") as f:
-            for line in f:
-                if line.startswith("MemAvailable:"):
-                    return int(line.split()[1]) // 1024
-    except OSError:
-        pass
-    return None
-
-
-def jobs():
-    value = os.environ.get(ENV, "")
-    if not value.isdigit():
-        value = paths.machine("BAKE_JOBS", "")
-    return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
-
-
-def workers_for(step, count=None):
-    """N for `step` with `count` keys: jobs(), capped by the memory budget and by the keys (at least 1)."""
-    n = jobs()
-    if os.environ.get(ENV, "").isdigit():
-        return max(1, min(n, count if count is not None else n))
-    free = _mem_available_mb()
-    if free is not None:
-        n = min(n, max(1, (free - RESERVE_MB) // STEP_MB.get(step, DEFAULT_MB)))
-    if count is not None:
-        n = min(n, count)
-    return max(1, n)
-
-
-def _private_mb():
-    try:
-        with open("/proc/self/smaps_rollup") as f:
-            kb = sum(int(line.split()[1]) for line in f if line.startswith(("Private_Clean:", "Private_Dirty:")))
-        return kb // 1024
-    except OSError:
-        return 0
 
 
 _JOB = None
@@ -93,7 +42,7 @@ def _run_chunk(index):
     fn, chunks = _JOB
     out = [fn(k) for k in chunks[index]]
     code_ran.settle()
-    return out, _private_mb()
+    return out, worker_peak_mb()
 
 
 def _executor(workers, job):
@@ -131,9 +80,12 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
             yield fn(item)
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
+    workers = min(workers, workers_for(step, len(items), want=workers))
     chunks = [items[k:k + chunk] for k in range(0, len(items), chunk)] if chunk else chunks_of(items, workers)
     peak = 0
-    pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
+    size = max(1, min(workers, len(chunks)))
+    promise = promised(step, size)
+    pool = _executor(size, (fn, chunks))
     try:
         futures = [pool.submit(_run_chunk, index) for index in range(len(chunks))]
         for future in futures:
@@ -142,6 +94,8 @@ def imap(fn, items, workers, step="pmap", chunk=None, isolate=False, min_items=M
             yield from part
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
+        promise.end()
+    note_peak(step, peak)
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
@@ -175,8 +129,11 @@ def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_
             take(item, fn(item))
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
+    workers = min(workers, workers_for(step, len(items), want=workers))
     peak = 0
-    pool = _executor(max(1, min(workers, len(items))), (fn, [[item] for item in items]))
+    size = max(1, min(workers, len(items)))
+    promise = promised(step, size)
+    pool = _executor(size, (fn, [[item] for item in items]))
     futures, taken, current = {}, set(), None
     try:
         futures = {pool.submit(_run_chunk, index): index for index in range(len(items))}
@@ -201,6 +158,8 @@ def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_
         raise
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
+        promise.end()
+    note_peak(step, peak)
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
@@ -219,6 +178,13 @@ def parts(step, calls, fn):
     return list(zip(split, map_ordered(fn, split, n, step, min_items=2)))
 
 
+def _closed(pool, promise):
+    try:
+        pool.shutdown(wait=True, cancel_futures=True)
+    finally:
+        promise.end()
+
+
 class Pending:
     """start()'s run: the values of fn over the keys as of the moment start() was called, taken with take()."""
 
@@ -229,9 +195,19 @@ class Pending:
             self.values = [fn(k) for k in self.keys]
             self.workers = 1
             return
+        self.workers = workers = min(workers, workers_for(step, len(self.keys), want=workers))
         chunks = chunks_of(self.keys, workers)
-        self.pool = _executor(max(1, min(workers, len(chunks))), (fn, chunks))
-        self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        size = max(1, min(workers, len(chunks)))
+        promise = promised(step, size)
+        try:
+            self.pool = _executor(size, (fn, chunks))
+            self.futures = [self.pool.submit(_run_chunk, index) for index in range(len(chunks))]
+        except BaseException:
+            if self.pool is not None:
+                self.pool.shutdown(wait=True, cancel_futures=True)
+            promise.end()
+            raise
+        self.closed = weakref.finalize(self, _closed, self.pool, promise)
 
     def take(self):
         """{key: fn(key)} in the keys' order."""
@@ -240,9 +216,10 @@ class Pending:
             try:
                 parts = [future.result() for future in self.futures]
             finally:
-                self.pool.shutdown(wait=True, cancel_futures=True)
+                self.closed()
             self.values = [v for part, _ in parts for v in part]
             peak = max((mb for _, mb in parts), default=0)
+            note_peak(self.step, peak)
         RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
         return dict(zip(self.keys, self.values))
 
@@ -329,7 +306,7 @@ def _in_order_task(batch):
                 for name, ((j0, j1, i0, i1), _data) in patch.items():
                     grids[name][j0:j1, i0:i1] = _poison(grids[name])
     code_ran.settle()
-    return values
+    return values, worker_peak_mb()
 
 
 CHECK_ENV = "BAKE_PIECE_CHECK"
@@ -352,13 +329,15 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
             commit(item, compute(item))
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
+    n = min(n, workers_for(step, len(items), want=n))
     boxes = [clipped(region(item), grids) for item in items]
     ready = {}
     for k, j in enumerate(waits_for(boxes)):
         ready.setdefault(j + 1, []).append(k)
     queue = list(ready.get(0, ()))
     heapq.heapify(queue)
-    running, done, committed = {}, {}, 0
+    running, done, committed, peak = {}, {}, 0, 0
+    promise = promised(step, n)
     pool = ProcessPoolExecutor(max_workers=n, mp_context=mp.get_context("fork"), initializer=_enter_in_order,
                                initargs=((items, compute, grids, check), os.getpid()))
     try:
@@ -376,10 +355,14 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
                 continue
             finished, _ = wait(running, return_when=FIRST_COMPLETED)
             for future in finished:
-                done.update(zip(running.pop(future), future.result()))
+                values, mb = future.result()
+                peak = max(peak, mb)
+                done.update(zip(running.pop(future), values))
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
-    RUNS.append((step, len(items), n, time.time() - t0, 0))
+        promise.end()
+    note_peak(step, peak)
+    RUNS.append((step, len(items), n, time.time() - t0, peak))
 
 
 def report(step=None, since=0):

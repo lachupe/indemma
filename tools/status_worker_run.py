@@ -132,6 +132,13 @@ def execute(cmd, root, stdin, env, job, report, timeout=1800):
     return data
 
 
+def changed(root, main):
+    def git(*args):
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=120)
+    head, status = git("rev-parse", "HEAD"), git("status", "--porcelain", "--untracked-files=all")
+    return head.returncode != 0 or status.returncode != 0 or head.stdout.strip() != main or bool(status.stdout.strip())
+
+
 def run(ident):
     job = update(ident, state="running")
     root = Path.home() / ".codex/worktrees" / ("worker-" + ident) / "mume3d"
@@ -157,8 +164,11 @@ def run(ident):
         update(ident, path=str(root))
         (root / ".godot").mkdir(exist_ok=True)
         prompt = brief(job, root, status_store.read_events())
-        pickup = dict(session=author["session"], machine=status_store.machine(), started=status_store.stamp())
-        status_store.append("hello", {**author, "stage": "fixing", "basis": job.get("basis"), "pickup": pickup})
+        worktree = "worker-" + ident
+        pickup = dict(session=author["session"], name=name, machine=status_store.machine(),
+                      worktree=worktree, branch=job["branch"], started=status_store.stamp())
+        job = update(ident, pickup=pickup)
+        status_store.append("hello", {**author, "stage": "in-progress", "worktree": worktree, "basis": job.get("basis"), "pickup": pickup})
         status_store.append("session", {**author, "state": "working", "doing": f'{name} · reading handover'})
         argv, stdin = arguments(job, prompt)
         result = execute(argv, root, stdin, env, job, progress)
@@ -166,8 +176,7 @@ def run(ident):
     except Exception as error:
         result = {"failed": True, "report": f"Worker stopped ({type(error).__name__}). Check the private log and workspace."}
     finally:
-        ended = time.time()
-        update(ident, state="review", finished=ended, **result)
+        job = update(ident, state="review", finished=time.time(), released=False, **result)
         status_store.append("session", {**author, "state": "closed", "doing": "Awaiting review"})
         summary = result.get("stop") or result["report"] or "No final report. Inspect worker output."
         status_store.append("note", {**author, "worker_run": ident, "topic": job["topic"], "about": job["ticket"],
@@ -175,6 +184,8 @@ def run(ident):
         status_store.append("message", {**author, "to": "coordinator", "request": True, "worker_run": ident,
                                         "topic": job["topic"], "about": job["ticket"], "id": status_messages.ident(),
                                         "text": f"Review worker {ident} on {job['branch']} in {root}. Verify actual changes, arrange checks and handover or report blocked. No automatic landing. " + summary[:360]})
+        if job.get("pickup") and not changed(root, job["main"]) and status_workers.release(job):
+            status_workers.mark_released(ident)
 
 
 if __name__ == "__main__":

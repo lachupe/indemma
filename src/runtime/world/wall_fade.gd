@@ -28,6 +28,7 @@ func unlink() -> void:
 
 var _faded_decks: Dictionary[int, int] = {}
 var _uncovered: int = 0
+var _tree_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var _cut_views: Dictionary[int, Vector2] = {}
@@ -85,6 +86,7 @@ func fade_again() -> void:
 func forget_covers() -> void:
 	_faded_decks = {}
 	_uncovered = 0
+	_tree_inside = 0
 	over_rooms = {}
 	cut_rooms = {}
 	_cut_views = {}
@@ -100,6 +102,8 @@ func covers() -> Array[int]:
 func release(view: MapRoomView) -> void:
 	_faded_decks.erase(view.get_instance_id())
 	_cut_views.erase(view.get_instance_id())
+	if _tree_inside == view.get_instance_id():
+		_tree_inside = 0
 	var cover: Node3D = instance_from_id(_uncovered) as Node3D if _uncovered != 0 else null
 	if cover != null and is_instance_valid(cover) and view.is_ancestor_of(cover):
 		cover.visible = true
@@ -187,6 +191,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		roofing.over_rooms = over_rooms
 		roofing.update_roofs(camera, focus)
 	update_cover()
+	update_tree()
 	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_rooms.hash()]
 	var holding: bool = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -529,6 +534,18 @@ func update_cover() -> void:
 	_uncovered = roof.get_instance_id() if roof != null else 0
 	if roof != null:
 		roof.visible = false
+
+func update_tree() -> void:
+	var view: MapRoomView = window.views.get(window.current) as MapRoomView
+	var now: int = view.get_instance_id() if view != null and view.has_node(RoomTrees.MODEL_NODE) else 0
+	if now == _tree_inside:
+		return
+	var before: MapRoomView = instance_from_id(_tree_inside) as MapRoomView if _tree_inside != 0 else null
+	if before != null and is_instance_valid(before):
+		RoomTrees.show_up(before, false)
+	_tree_inside = now
+	if now != 0:
+		RoomTrees.show_up(view, true)
 
 ## How much of a bridge's deck shows while the character is in the river under it (update_bridge()): enough
 ## to tell there is a bridge overhead, and little enough that whoever is under it reads through it from

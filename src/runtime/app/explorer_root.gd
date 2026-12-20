@@ -82,12 +82,6 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
 		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
-	store.section(&"transcript", Settings.USER,
-		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown,
-			"transcript_boards": explorer.session_controller.transcript.show_boards},
-		func(kept: Dictionary) -> void:
-			explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false))
-			explorer.session_controller.transcript.set_boards_shown(TypedRead.flag(kept, "transcript_boards", true)))
 	store.section(&"log", Settings.USER, func() -> Dictionary: return explorer.console.settings(),
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
@@ -123,6 +117,22 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)
 	store.section(&"spiders", Settings.CHARACTER, func() -> Dictionary: return {SpiderComfort.PREF: SpiderComfort.ladybirds},
 		func(kept: Dictionary) -> void: explorer.profiles_controller.set_spiders_as_ladybirds(TypedRead.flag(kept, SpiderComfort.PREF, false)))
+	store.section(&"transcript", Settings.CHARACTER,
+		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown,
+			"transcript_boards": explorer.session_controller.transcript.show_boards,
+			"transcript_stat": explorer.session_controller.transcript.show_stat},
+		func(kept: Dictionary) -> void:
+			explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false))
+			explorer.session_controller.transcript.set_boards_shown(TypedRead.flag(kept, "transcript_boards", false))
+			explorer.session_controller.transcript.set_stat_shown(TypedRead.flag(kept, "transcript_stat", true)))
+	store.section(&"comms_channels", Settings.CHARACTER,
+		func() -> Dictionary:
+			var feed: CommsFeed = explorer.readers.comms_feed
+			return feed.shown_settings() if feed != null else {},
+		func(kept: Dictionary) -> void:
+			var feed: CommsFeed = explorer.readers.comms_feed
+			if feed != null:
+				feed.restore_shown(kept))
 	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,
 		explorer.profiles_controller.restore_view_prefs, PackedStringArray(["first_person"]))
 
@@ -311,8 +321,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	found.camera_controller = explorer.camera_controller
 	var main: MainMenu = explorer.main_menu
 	var loading: LoadingPanel = explorer.loading_panel
-	main.settings.visibility_changed.connect(func() -> void:
-		if main.settings.is_visible_in_tree() and loading.details.visible:
+	main.settings_visibility_changed.connect(func(shown: bool) -> void:
+		if shown and loading.details.visible:
 			loading.toggle_details())
 	main.session_controller = explorer.session_controller
 	main.profiles_controller = explorer.profiles_controller

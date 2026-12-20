@@ -39,7 +39,7 @@ static func build_view(occ: RoomOccupants, mob: Dictionary) -> EntityView:
 		view.set_pose(str(mob.get("position", "standing")))
 		view.set_engaged(RoomChars.in_combat(mob))
 		view.set_water(occ.water)
-		view.scale = Vector3.ONE * occ.room_scale
+		view.scale = Vector3.ONE * occ.figure_scale()
 		# Kept until the body comes, and hung on it then (EntityView.rebody()).
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
 		var waiting: Dictionary = {"view": view, "mob": mob, "since": Time.get_ticks_msec()}
@@ -55,7 +55,7 @@ static func build_view(occ: RoomOccupants, mob: Dictionary) -> EntityView:
 	view.set_pose(str(mob.get("position", "standing")))
 	view.set_engaged(RoomChars.in_combat(mob))
 	view.set_water(occ.water)
-	view.scale = Vector3.ONE * occ.room_scale
+	view.scale = Vector3.ONE * occ.figure_scale()
 	RoomOccupants.arm(view, mob, usual_gear(occ, mob))
 	return view
 
