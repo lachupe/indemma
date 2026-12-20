@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — External reviews reject self-review, mismatched run IDs and output inside project documentation.
+
+## 2026-12-20 — Added tools/chatgpt_review.py for one-command copy-paste external reviews with working wl-copy/OSC 52 clipboard copy, merge-base diffs, and automatic Downloads/paste ingestion.
+
 ## 2026-12-20 — Ticket estimates select small, medium or large worker context windows.
 
 ## 2026-12-20 — Codex lists only indemma-index and loads the requested procedure from the skill catalogue.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
 
 ## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
-
-## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads (the forest's cover took a third of its former main-thread time).
-
-## 2026-12-18 — Arriving at a new place no longer darkens the screen: you see the place being built and can move at once
