@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "One Codex index, all Claude links and no stale paths"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_agent_skills tests.test_workspace_links"
+deep_check: "tools/agent_types.py --check and landing gate, no runtime changes"
 ---
 
 # FEAT.694 — Keep one Codex skill index and load individual skills on demand
