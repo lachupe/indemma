@@ -24,7 +24,7 @@ Fails (exit 1, every failed check named) unless:
   8. one fact, one writer (FIX.800, ADR 0212, tools/facts.py refusals()): the branch changes no side of a registered
      mirror alone (else a commit line `Mirror-checked: <fact id>: <why>`), and patches no `known` copy of an owned fact
      instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner;
- 10. every ticket whose record names this branch (stage gate, package or baking) is named by a `Fixes:` or `Root:` trailer of
+ 10. every ticket whose record names this branch (stage handed-over, package or baking) is named by a `Fixes:` or `Root:` trailer of
      one of its commits (FIX.1189, tools/land_stages.py untrailed): else the landing would leave it at its stage.
 Says, without failing: the other unlanded branches this one contains (they land together or not at all), the checks
 that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh), and the landing kind with its bake window

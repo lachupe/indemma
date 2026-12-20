@@ -8,11 +8,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_page
 import status_store
 import status_worker_run as runner
 import status_workers as workers
+from tests.status_support import patch_status_env
 
 
 class Workers(unittest.TestCase):
@@ -20,7 +22,7 @@ class Workers(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        env = patch.dict(os.environ, HOME=temp.name, INDEMMA_STATUS_REPO=str(self.root / "store"))
+        env = patch_status_env(HOME=temp.name, INDEMMA_STATUS_REPO=str(self.root / "store"))
         env.start()
         self.addCleanup(env.stop)
         self.now = time.time()

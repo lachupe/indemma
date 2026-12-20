@@ -16,6 +16,7 @@ import status  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import status_wake  # noqa: E402
+from tests.status_support import patch_status_env  # noqa: E402
 
 NOW = status_store.moment("2026-12-13T12:00:00Z")
 
@@ -59,9 +60,9 @@ class StopReason(unittest.TestCase):
 
 
 class Beat(unittest.TestCase):
-    def run_beat(self, said: dict, found: list[dict], waiting: bool) -> str:
+    def run_beat(self, said: dict, found: list[dict], waiting: bool, **env) -> str:
         out = io.StringIO()
-        with tempfile.TemporaryDirectory() as folder, \
+        with patch_status_env(**env), tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(status, "hook_input", return_value=said), \
                 mock.patch.object(status.store, "live", return_value=True), \
                 mock.patch.object(status.store, "store_root", return_value=Path(folder)), \
@@ -92,9 +93,9 @@ class Beat(unittest.TestCase):
         self.assertEqual(self.run_beat({"hook_event_name": "Stop"}, [entry("b", "all", 1)], True), "")
 
     def test_a_run_the_controller_wakes_is_never_asked_for_a_waiter(self):
-        with mock.patch.dict(os.environ, INDEMMA_WAKE="adapter"):
-            self.assertEqual(self.run_beat({"hook_event_name": "Stop"}, [], False), "")
-            self.assertNotIn(status_wake.WAITER_LINE, self.run_beat({"hook_event_name": "UserPromptSubmit"}, [], False))
+        self.assertEqual(self.run_beat({"hook_event_name": "Stop"}, [], False, INDEMMA_WAKE="adapter"), "")
+        self.assertNotIn(status_wake.WAITER_LINE,
+                         self.run_beat({"hook_event_name": "UserPromptSubmit"}, [], False, INDEMMA_WAKE="adapter"))
 
     def test_the_prompt_acks_only_the_broadcasts_it_printed(self):
         with mock.patch.object(status_messages, "ack") as acked:
@@ -143,6 +144,11 @@ class Say(unittest.TestCase):
 
 
 class Waiter(unittest.TestCase):
+    def setUp(self):
+        env = patch_status_env()
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_the_record_names_a_live_process_only(self):
         with tempfile.TemporaryDirectory() as folder:
             store = Path(folder)

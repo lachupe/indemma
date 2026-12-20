@@ -5,8 +5,9 @@ import re
 
 import status_messages
 import status_store as store
+import task_index
 
-WORK = ("fixing", "gate")
+WORK = task_index.WORK_STAGES
 HOUR = 3600
 
 
@@ -79,17 +80,29 @@ def assignments(records, events):
         if event.get("ticket") and (event["kind"] == "stage" or event.get("pickup")):
             changes.setdefault(event["ticket"], []).append(event)
     for row in records:
-        if row.get("status") != "open" or row.get("stage") not in (*WORK, None):
+        stage = task_index.canonical_stage(row.get("stage"))
+        if row.get("status") != "open" or stage not in (*WORK, None):
             continue
         event = activity(row, changes.get(row["id"], []))
-        if event.get("stage") == "none" and event.get("basis") and event.get("relinquish"):
-            for field in ("stage", "stage_note", "assignment"):
+        ev_stage = task_index.canonical_stage(event.get("stage"))
+        if ev_stage == "none" and event.get("basis") and event.get("relinquish"):
+            prior = event.get("relinquish") or row.get("assignment") or {}
+            for field in ("stage", "branch", "worktree", "stage_note", "assignment"):
                 row.pop(field, None)
+            if prior and row.get("owner") in {prior.get("name"), prior.get("session")}:
+                row["owner"] = "unassigned"
             continue
-        if event.get("pickup") and event.get("stage") in WORK:
-            row["_projected"] = row.get("assignment") != event["pickup"] or row.get("stage") != event["stage"]
-            row.update(assignment=event["pickup"], branch=event["branch"], stage=event["stage"])
-        if row.get("stage") in WORK:
+        if event.get("pickup") and ev_stage in WORK:
+            pickup = event["pickup"]
+            row["_projected"] = row.get("assignment") != pickup or stage != ev_stage
+            row.update(assignment=pickup, branch=event["branch"], stage=ev_stage)
+            if wt := pickup.get("worktree") or event.get("worktree"):
+                row["worktree"] = wt
+            if pickup.get("name"):
+                row["owner"] = pickup["name"]
+            elif row.get("owner") in (None, "", "unassigned") and pickup.get("session"):
+                row["owner"] = pickup["session"]
+        if task_index.canonical_stage(row.get("stage")) in WORK:
             yield row
 
 
@@ -104,8 +117,11 @@ def project(board, now=None):
         current.update((ident, scope(row)))
         event = latest.get(ident) or latest.get(scope(row))
         if event and event["action"] == "released" and event["scope"] == scope(row):
-            for field in ("stage", "branch", "stage_note", "assignment"):
+            prior = row.get("assignment") or {}
+            for field in ("stage", "branch", "worktree", "stage_note", "assignment"):
                 row.pop(field, None)
+            if prior and row.get("owner") in {prior.get("name"), prior.get("session")}:
+                row["owner"] = "unassigned"
             row["released"] = event["scope"]
     messages = status_messages.Messages(events)
     for request in messages.pending_requests():
@@ -200,7 +216,7 @@ def decide(row, events, machines, jobs, branches, now):
         reason = tip["unsafe"]
     if reason in ("live session", "active job", "queued for landing", "worker or pending review", "pending request or handover"):
         action = "resumed"
-    elif merged and not reason and row.get("stage") == "gate":
+    elif merged and not reason and task_index.canonical_stage(row.get("stage")) == "handed-over":
         action = "released"
         reason = "Branch merged without a completion marker. Remaining work stays open."
     elif closed or age >= 72 or merged:
@@ -322,7 +338,7 @@ def tick(root, previous, now):
 
 
 def clear_released(root, rows):
-    if not any(row.get("stage") in WORK and row.get("assignment") for row in rows):
+    if not any(task_index.canonical_stage(row.get("stage")) in WORK and row.get("assignment") for row in rows):
         return []
     if not store.live(root) or not store.ready(store.store_root()):
         return []
@@ -332,13 +348,12 @@ def clear_released(root, rows):
     changed = []
     for row in rows:
         prior = latest.get(row["id"], {})
-        if row.get("stage") not in WORK or row.get("status") != "open" or prior.get("action") != "released":
+        if task_index.canonical_stage(row.get("stage")) not in WORK or row.get("status") != "open" or prior.get("action") != "released":
             continue
         blob = store.git(root, "hash-object", "--", row["path"]).stdout.strip()
         if not blob or prior.get("scope") != scope({**row, "record_blob": blob}):
             continue
         import status_workers
-        import task_index
         tip = branch_state(root, "HEAD", [row]).get(row["branch"].split("@")[0], {})
         if tip.get("unsafe") or tip.get("committed", 0) > store.moment(prior["at"]).timestamp():
             continue

@@ -12,6 +12,7 @@ import contextlib
 import datetime
 import fcntl
 import functools
+import html
 import json
 import os
 import re
@@ -126,11 +127,25 @@ def session() -> dict:
     return status_harnesses.identity(sessions_dir())
 
 
+def clean_name(raw: object, fallback: str = "") -> str:
+    for source in (raw, fallback):
+        for line in html.unescape(str(source or "")).splitlines():
+            cleaned = " ".join(line.split())
+            if cleaned:
+                return cleaned[:80]
+    return ""
+
+
 def place(cwd=None) -> dict:
     cwd = cwd or os.getcwd()
     branch = git(cwd, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     sha = git(cwd, "rev-parse", "HEAD").stdout.strip()
-    return {"branch": branch, "sha": sha} if branch and sha else {}
+    top = git(cwd, "rev-parse", "--show-toplevel").stdout.strip()
+    worktree = Path(top).name if top else Path(cwd).resolve().name
+    result = {"worktree": worktree} if worktree else {}
+    if branch and sha:
+        result.update(branch=branch, sha=sha)
+    return result
 
 
 @contextlib.contextmanager

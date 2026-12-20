@@ -127,7 +127,11 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
 - Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
   from main ([ADR 0400](docs/adr/0400-ticket-records-live-on-their-own-branch-apart-from-main.md)); the checkout's paths
-  link to its copy in `.records`. Tools publish a record change at once; publish a hand edit with
+  link to its copy in `.records`. All ticket work goes through the ticket skills (`indemma-task-records`,
+  `indemma-refine`, `indemma-prioritize`, `indemma-review`, `indemma-verify-tickets`, `indemma-acceptance`,
+  `indemma-intake-requests`) and underneath them through scripts (`tools/task_index.py pickup|handover|release|new|route|set|block|unblock|supersede|note`,
+  `tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`, `tools/status.py`); never
+  hand-edit ticket frontmatter or stage fields. Publish any remaining prose record edit with
   `python3 tools/records.py commit -m MSG PATH...`. Never put a record on a branch for main: a commit names the ticket it
   closes with a `Fixes: ID` trailer, and the landing writes that ticket's stage on the records branch.
 - Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
