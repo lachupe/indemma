@@ -3,7 +3,6 @@ from __future__ import annotations
 import gzip
 import json
 import math
-from collections import deque
 from dataclasses import replace
 from pathlib import Path
 
@@ -14,7 +13,6 @@ from tools.house_lab import plan
 ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
-ROOMS_PATH = ROOT / "data" / "world" / "rooms.json.gz"
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_pot", "gable_beam", "gable_post", "bargeboard",
@@ -98,10 +96,16 @@ NAMED_ANCHORS = {
 }
 
 MULTI_ANCHORS = {
-    "117699": ([(240, -107), (240, -106), (239, -106)], 2, "z", "shingle", 52.0, plan.Face("strebe", "plaster", "warm_grey", windows="multipane")),
-    "119463": ([(241, -104), (241, -103)], 2, "z", "shingle", 58.0, plan.Face("wilder_mann", "plaster", "cream", windows="bay")),
-    "117652": ([(243, -115), (242, -115)], 2, "x", "shingle", 50.0, plan.Face("double_rail", "plank", "weathered", windows="shuttered")),
-    "117641": ([(247, -113), (246, -113), (246, -112), (247, -112)], 2, "x", "shingle", 48.0, plan.Face("kopfband", "plaster", "warm_cream", windows="multipane")),
+    "117699": (("117699", "117700", "123191"), 2, "z", "shingle", 52.0, plan.Face("strebe", "plaster", "warm_grey", windows="multipane")),
+    "119463": (("119463", "119464"), 2, "z", "shingle", 58.0, plan.Face("wilder_mann", "plaster", "cream", windows="bay")),
+    "117652": (("117652", "117653"), 2, "x", "shingle", 50.0, plan.Face("double_rail", "plank", "weathered", windows="shuttered")),
+    "117641": (("117641", "117642", "117643", "117644"), 2, "x", "shingle", 48.0, plan.Face("kopfband", "plaster", "warm_cream", windows="multipane")),
+}
+
+SHARED_PLANS = {
+    "117079": ("117079", "117080", "117610", "117611", "117612"),
+    **{anchor: spec[0] for anchor, spec in MULTI_ANCHORS.items()},
+    "119725": ("119725", "119726"),
 }
 
 SKIP_ANCHORS = frozenset((
@@ -278,38 +282,39 @@ def _auto_single_fixture(rid: str, idx: int) -> plan.Fixture:
     )
 
 
+def building_plots(rows: dict, groups: dict) -> list[list[str]]:
+    eligible = {rid for rid, row in rows.items()
+                if row[4] == 0 and row[8] == "roofed" and row[2:4] == [1, 1]}
+    owners = {}
+    for anchor, members in groups.items():
+        if not members or members[0] != anchor:
+            raise ValueError(f"{anchor}: missing plan anchor")
+        for rid in members:
+            if rid not in eligible or rid in owners:
+                raise ValueError(f"{anchor}: missing, partial or duplicate plot {rid}")
+            owners[rid] = anchor
+    return [list(groups.get(rid, (rid,))) for rid in sorted(eligible, key=int)
+            if owners.get(rid, rid) == rid]
+
+
+def plot_cells(rows: dict, members: list[str]) -> list[tuple[int, int]]:
+    first = rows[members[0]]
+    cells = []
+    for rid in members:
+        x, y = rows[rid][:2]
+        dx, dy = x - first[0], y - first[1]
+        cell = (int(dx), int(dy))
+        if cell != (dx, dy) or cell in cells or rows[rid][5] != first[5]:
+            raise ValueError(f"{members[0]}: incompatible floor or plot at {rid}")
+        cells.append(cell)
+    return cells
+
+
 def build_crowns() -> dict:
     with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
         ed = json.load(handle)
-    with gzip.open(ROOMS_PATH, "rt", encoding="utf-8") as handle:
-        rooms = json.load(handle)["rooms"]
-
     bree_rows = ed["frames"]["space:bree"]["rooms"]
-    roofed = {
-        rid: row for rid, row in bree_rows.items()
-        if row[4] == 0 and row[8] == "roofed" and row[2] >= 0.99 and row[3] >= 0.99
-    }
-
-    seen: set[str] = set()
-    components: list[list[str]] = []
-    for rid in sorted(roofed, key=int):
-        if rid in seen:
-            continue
-        comp = []
-        q_bfs = deque([rid])
-        seen.add(rid)
-        while q_bfs:
-            cur = q_bfs.popleft()
-            comp.append(cur)
-            exs = (rooms.get(cur) or {}).get("exits") or {}
-            for d in ("north", "south", "east", "west"):
-                t = str((exs.get(d) or {}).get("target", ""))
-                if t in roofed and t not in seen:
-                    seen.add(t)
-                    q_bfs.append(t)
-        comp.sort(key=int)
-        components.append(comp)
-
+    components = building_plots(bree_rows, SHARED_PLANS)
     crowns = {}
     for idx, comp in enumerate(components):
         anchor = comp[0]
@@ -317,9 +322,18 @@ def build_crowns() -> dict:
             continue
         if anchor in NAMED_ANCHORS:
             fn, axz = NAMED_ANCHORS[anchor]
-            crowns[anchor] = _extract_crown(fn(), axz, comp)
+            fixture = fn()
+            if len(comp) > 1:
+                actual = set(plot_cells(bree_rows, comp))
+                planned = {((room.x0 + room.x1 - 2 * axz[0]) / (2 * P.CELL),
+                            (2 * axz[1] - room.z0 - room.z1) / (2 * P.CELL))
+                           for room in fixture.rooms if room.storey == 0}
+                if planned != actual:
+                    raise ValueError(f"{anchor}: ground rooms do not match the authored plan")
+            crowns[anchor] = _extract_crown(fixture, axz, comp)
         elif anchor in MULTI_ANCHORS:
-            cells, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
+            _, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
+            cells = plot_cells(bree_rows, comp)
             fix, axz = _multi_room_fixture(f"bree-multi-{anchor}", cells, st, roof, cov, pitch, face)
             crowns[anchor] = _extract_crown(fix, axz, comp)
         elif len(comp) == 1:

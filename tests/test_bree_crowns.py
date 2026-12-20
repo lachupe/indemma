@@ -11,6 +11,24 @@ CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
 
 
 class BreeCrownsTest(unittest.TestCase):
+    def test_a_way_does_not_merge_neighbouring_houses(self) -> None:
+        plots = {str(i): [i, 0, 1, 1, 0, 0.3, 1, "", "roofed"] for i in range(1, 5)}
+        plots["3"][8] = "open"
+        plots["4"][2] = 0.5
+        self.assertEqual(bree_crowns.building_plots(plots, {}), [["1"], ["2"]])
+        self.assertEqual(bree_crowns.building_plots(plots, {"1": ["1", "2"]}), [["1", "2"]])
+        for bad in ({"1": ["1", "3"]}, {"1": ["1", "4"]}, {"1": ["1", "2"], "2": ["2"]}):
+            with self.assertRaises(ValueError):
+                bree_crowns.building_plots(plots, bad)
+
+    def test_shared_roof_uses_the_measured_rooms(self) -> None:
+        plots = {"a": [2, 4, 1, 1, 0, 0.6], "b": [1, 4, 1, 1, 0, 0.6]}
+        self.assertEqual(bree_crowns.plot_cells(plots, ["a", "b"]), [(0, 0), (-1, 0)])
+        for x, height in ((2, 0.6), (0.5, 0.6), (1, 5.2)):
+            plots["b"][0], plots["b"][5] = x, height
+            with self.assertRaises(ValueError):
+                bree_crowns.plot_cells(plots, ["a", "b"])
+
     def test_exterior_boards_do_not_replace_the_indoor_finish(self) -> None:
         fixture = bree._westhill_house("sample", "Sample", 1, "plank", "warm_cream", "kopfband", "shuttered")
         design = plan.build(fixture, 0)
