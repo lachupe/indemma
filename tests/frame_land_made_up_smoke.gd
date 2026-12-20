@@ -42,6 +42,11 @@ func made_up(kind: String = "sea") -> PackedByteArray:
 	return raw
 
 func check_dry_dike() -> void:
+	check_eq(RoomFloor.straight_span([0, 2]), Vector2.RIGHT, "An east-west crossing uses both approaches")
+	check_eq(RoomFloor.straight_span([3, 1]), Vector2.DOWN, "A north-south crossing works in either order")
+	check_eq(RoomFloor.straight_span([1, 2]), Vector2.ZERO, "A bend cannot cut a straight channel")
+	check_eq(RoomFloor.straight_span([0, 1, 2]), Vector2.ZERO, "A branch preserves its third approach")
+	check_eq(RoomFloor.straight_span([3]), Vector2.ZERO, "A pier has no far landing")
 	var rect := Rect2(-8, -8, 16, 16)
 	for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
 		var holes: Array[Dictionary] = [{"rect":rect, "floor":0.6, "dry_dike":axis}]

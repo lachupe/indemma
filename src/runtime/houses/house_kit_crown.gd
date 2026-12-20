@@ -73,16 +73,6 @@ static func wall_finishes() -> Dictionary:
 	return doc.get("wall_finishes", {})
 
 
-static func dry_dike_axis(room: String) -> Vector2:
-	var doc: Dictionary = JsonFile.fixed(PATH)
-	var direction := TypedRead.text(TypedRead.dict(doc, "dry_dikes"), room)
-	var side := Grid.SIDES.find(direction)
-	if side < 0:
-		return Vector2.ZERO
-	var step := Grid.OFFSETS[side]
-	return Vector2(absi(step.x), absi(step.y))
-
-
 static func gate_model(edge: String) -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	return TypedRead.dict(TypedRead.dict(doc, "gate_models"), edge)

@@ -357,17 +357,11 @@ def build_crowns() -> dict:
             round(p["origin"][1] + p["size"][1] / 2, 4)
             for p in ground if p["part"] in ("wall", "wall_half")
         )
-    dikes = {"117068": "north"}
-    for room, heading in dikes.items():
-        ways = {face["dir"] for row in ed["sides"]["rows"].values() for face in row["faces"].values()
-                if face["room"] == room}
-        if ways != {heading, "south"}:
-            raise ValueError(f"{room}: check both approaches before fitting the dike")
     east_gate = "120214:west|120219:east"
     if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
     return {"schema": "house-kit-crowns-1", "crowns": crowns, "wall_finishes": wall_finishes,
-            "gate_models": {east_gate: {"bars": 5}}, "dry_dikes": dikes}
+            "gate_models": {east_gate: {"bars": 5}}}
 
 
 def main() -> None:
