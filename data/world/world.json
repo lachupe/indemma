@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.672,
 		"max": 314.5,
-		"sha256": "8b5983b9231cdd1a351572e1d81755dc8f4beecdaf67856f6addad463efc7b17",
-		"bytes": 52352327
+		"sha256": "7a4c3299936b8dfa9b88fbbd24c2de58c33e4b2ae3ef46e6b688b39d9539b201",
+		"bytes": 52352061
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7853,8 +7853,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "3c7becc2b9383f15bef39f57dde0a6f6c9f5465eac1e6d9090c50b0a8dc1ee5e",
-				"bytes": 2737477
+				"sha256": "34fbc97fe831c1a80490994f362aadd88283be29075ad56ce55b8f8aa0141ab3",
+				"bytes": 2737499
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7862,12 +7862,12 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "0af67ea357241af46bac3c1e0ae33e78ab5b31e32420b93f2bf42903554c9122",
-				"bytes": 4269692
+				"sha256": "67601236197d6c45d00e71afd5053732538da7c50a27f5f6ff60dbd1c19523f5",
+				"bytes": 4269693
 			},
 			"stats": {
 				"plate_affinity": 0.221,
-				"plate_edges": 356379,
+				"plate_edges": 356383,
 				"path_affinity": 0.679,
 				"path_edges": 420375
 			}
@@ -7876,9 +7876,9 @@
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3788,
+			"reaches": 3796,
 			"runs_count": 14025,
-			"steps": 1220
+			"steps": 1222
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
@@ -7894,8 +7894,8 @@
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35606,
-			"points": 145350,
+			"runs_count": 35609,
+			"points": 145357,
 			"falls": 131,
 			"codec": "deflate",
 			"readers": [
@@ -37223,8 +37223,8 @@
 				},
 				"storeys": 91,
 				"storeys_dropped": 11,
-				"statements": 192,
-				"statements_held": 191,
+				"statements": 194,
+				"statements_held": 193,
 				"clues": 4,
 				"elevation_unpaired": 2,
 				"elevation_zero": 1,
@@ -238485,7 +238485,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "83493bb0f87b476ba467d4158093db7a09cf93724dab75485d8e1d9715f22039",
-		"bytes": 10440
+		"sha256": "e06edb8122b69c92adba9011b855e53edffaea8daad87de12a5481c0d19fa08d",
+		"bytes": 10442
 	}
 }
