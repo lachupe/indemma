@@ -5,12 +5,12 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "FIX.791: only landed, pictured tickets reach the user"
+owner: "fix-791-pipeline"
 stage: "handed-over"
 branch: "claude/fix-791-pipeline-90489c@f24657a3eb"
 worktree: "fix-791-pipeline-90489c"
 stage_note: "slice: unchanged Fixes: tickets held at the feed; ticket stays open, next slices in record"
-assignment: {"session": "d088f42e-c785-410b-b3c2-8a33835d9510", "name": "FIX.791: only landed, pictured tickets reach the user", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-791-pipeline-90489c", "branch": "claude/fix-791-pipeline-90489c@f24657a3eb", "started": "2026-12-20T09:55:15Z"}
+assignment: {"session": "d088f42e-c785-410b-b3c2-8a33835d9510", "name": "fix-791-pipeline", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-791-pipeline-90489c", "branch": "claude/fix-791-pipeline-90489c@f24657a3eb", "started": "2026-12-20T09:55:15Z"}
 ---
 
 # FIX.791 — Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it (root cause, 2026-12-02)
