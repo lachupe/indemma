@@ -61,6 +61,7 @@ func _init() -> void:
 	name = "EdgeMenu"
 	registry.changed.connect(mark_dirty)
 	registry.developer_changed.connect(func(_on: bool) -> void: mark_dirty())
+	registry.offline_changed.connect(func(_on: bool) -> void: mark_dirty())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 2)
 	alignment = BoxContainer.ALIGNMENT_END
@@ -109,12 +110,14 @@ func rebuild() -> void:
 	_items.clear()
 	_providers.clear()
 	var titles: Array[String] = registry.menus()
-	var developer: bool = registry.developer and MenuRegistry.DEVELOPER in titles
-	# The Developer submenu hangs from the Game menu, which is there for it even with no entry of its own.
-	if developer and not GAME in titles:
+	var hung: Array[String] = []
+	for gate: String in [MenuRegistry.WORLD, MenuRegistry.DEVELOPER]:
+		if gate in titles and registry.gate_open(gate):
+			hung.append(gate)
+	if not hung.is_empty() and not GAME in titles:
 		titles.push_front(GAME)
 	for title: String in titles:
-		if MenuRegistry.is_developer_path(title):
+		if registry.gated(title):
 			continue
 		if not _menus.has(title):
 			var popup := PopupMenu.new()
@@ -124,13 +127,15 @@ func rebuild() -> void:
 			_menus[title] = popup
 		fill(_menus[title], title)
 	var game: PopupMenu = _menus.get(GAME)
-	if game != null and developer:
+	if game == null:
+		return
+	for gate: String in hung:
 		var sub := PopupMenu.new()
-		sub.name = "DeveloperMenu"
-		wire(sub, MenuRegistry.DEVELOPER)
+		sub.name = gate + "Menu"
+		wire(sub, gate)
 		game.add_separator()
-		game.add_submenu_node_item(MenuRegistry.DEVELOPER, sub, -1)
-		fill(sub, MenuRegistry.DEVELOPER)
+		game.add_submenu_node_item(gate, sub, -1)
+		fill(sub, gate)
 
 ## A drop-down's signals, connected once for as long as it lives: none of them reaches a parent menu.
 func wire(popup: PopupMenu, path: String) -> void:
