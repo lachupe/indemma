@@ -121,11 +121,19 @@ func run() -> void:
 		"both outgoing and incoming group tells land in Communications Group tab, not Tells: group=%d tell=%d" % [group_msgs.size(), tell_msgs.size()])
 	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
 	drawer.open()
-	drawer.select_channel("group")
+	app.commands.run("#comms only group")
 	await settle(1)
+	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},
+		"#comms only group, run as a binding runs it, leaves the Group chip alone on and is what the profile keeps")
 	check(drawer.log_view.text.contains("You tell the group 'on my way'") and drawer.log_view.text.contains("Woden")
 		and drawer.log_view.text.contains("tells the group 'works'"),
 		"CommsDrawer Group tab renders both own and incoming group tells: %s" % drawer.log_view.text)
+	(drawer.chip_buttons["tell"] as Button).pressed.emit()
+	await settle(1)
+	check(app.readers.comms_feed.shown == PackedStringArray(["tell", "group"]) and drawer.log_view.text.contains("tells the group 'works'"),
+		"a chip click runs #comms tell: Tells joins Group and the group lines stay")
+	(drawer.chip_buttons["all"] as Button).pressed.emit()
+	check(app.readers.comms_feed.all_shown(), "the All chip shows every channel again")
 	drawer.close()
 
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])

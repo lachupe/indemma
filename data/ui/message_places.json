@@ -461,17 +461,20 @@
 		"heavy burden": {
 			"class": "trouble"
 		},
-		"heightened senses (faded)": {
+		"faded senses": {
 			"class": "trouble",
-			"contested": true
+			"contested": true,
+			"community": "heightened senses (faded)"
 		},
-		"dark aura (faded)": {
+		"faded dark aura": {
 			"class": "trouble",
-			"contested": true
+			"contested": true,
+			"community": "dark aura (faded)"
 		},
-		"haste (recovery)": {
+		"haste recovery": {
 			"class": "trouble",
-			"contested": true
+			"contested": true,
+			"community": "haste (recovery)"
 		},
 		"poison": {
 			"class": "condition",

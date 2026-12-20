@@ -3,9 +3,10 @@
 events/<machine>/<day>.jsonl   one line per event, appended by the tools on that machine only
 machines/<machine>.json        that machine's last snapshot, rewritten by `tools/status.py beat`
 
-Several checkouts may write one machine's files. An event file only grows, so its lines merge as a union
-(UNION, set in each checkout's .git/info/attributes); a pull that still conflicts is aborted and reported, and nothing
-is committed while a rebase or merge is in progress.
+Several checkouts may write one machine's files. An event file only grows, so its lines merge as a union (UNION, in
+each checkout's .git/info/attributes and in the store's committed .gitattributes, so every clone and every hand-run git
+merges it so); a pull that still conflicts is aborted and reported, and nothing is committed while a rebase or merge is
+in progress. An event line is written with one append and read only once its newline is there.
 """
 import contextlib
 import datetime
@@ -164,12 +165,22 @@ def require_settled(store: Path) -> None:
         raise Unsettled(f"status: the state store {store} is not settled ({said}); tools/status.py sync settles it")
 
 
-def union_merge(store: Path) -> None:
-    attributes = Path(git(store, "rev-parse", "--path-format=absolute", "--git-path", "info/attributes").stdout.strip())
+def with_union(attributes: Path) -> bool:
     lines = attributes.read_text().splitlines() if attributes.exists() else []
-    if UNION not in lines:
-        attributes.parent.mkdir(parents=True, exist_ok=True)
-        attributes.write_text("".join(line + "\n" for line in [*lines, UNION]))
+    if UNION in lines:
+        return False
+    attributes.parent.mkdir(parents=True, exist_ok=True)
+    attributes.write_text("".join(line + "\n" for line in [*lines, UNION]))
+    return True
+
+
+def union_merge(store: Path) -> None:
+    with_union(Path(git(store, "rev-parse", "--path-format=absolute", "--git-path", "info/attributes").stdout.strip()))
+
+
+def union_tracked(store: Path) -> None:
+    if with_union(store / ".gitattributes"):
+        commit(store, ".gitattributes", f"{machine()}: event logs merge as a union")
 
 
 def pull(store: Path) -> tuple[subprocess.CompletedProcess, str]:
@@ -182,6 +193,7 @@ def pull(store: Path) -> tuple[subprocess.CompletedProcess, str]:
     if said:
         git(store, in_progress(store) or "rebase", "--abort")
         return pulled, f"the pull from origin was undone ({said}): {pulled.stderr.strip()[-200:]}"
+    union_tracked(store)
     return pulled, ""
 
 
@@ -217,8 +229,13 @@ def append(kind: str, fields: dict | Callable[[list[dict]], dict] | None = None,
         relative = f"events/{event['machine']}/{at.strftime('%Y-%m-%d')}.jsonl"
         target = store / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        with open(target, "a") as handle:
-            handle.write(json.dumps(event, sort_keys=True, ensure_ascii=False) + "\n")
+        line = (json.dumps(event, sort_keys=True, ensure_ascii=False) + "\n").encode()
+        handle = os.open(target, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            if os.write(handle, line) != len(line):
+                raise OSError(f"status: the event line to {target} was written short")
+        finally:
+            os.close(handle)
         commit(store, relative, f"{machine()}: {kind}")
     if push:
         push_later(store)
@@ -270,7 +287,8 @@ def read_events(store: Path | None = None, since: datetime.datetime | None = Non
     for file in sorted((store / "events").glob("*/*.jsonl")):
         if file.stem < first:
             continue
-        for number, line in enumerate(file.read_text().splitlines(), 1):
+        text = file.read_text()
+        for number, line in enumerate(text[: text.rfind("\n") + 1].splitlines(), 1):
             if not line.strip():
                 continue
             try:

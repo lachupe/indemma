@@ -870,13 +870,7 @@ static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictio
 	return art_material(load(picture), not repeats(catalogue, view.id), bool(plan.get("domed", false)))
 
 static func art_material(art: Texture2D, once: bool, domed: bool = false) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = ART_SHADER
-	material.set_shader_parameter("art", art)
-	material.set_shader_parameter("tile", Grid.SIZE)
-	material.set_shader_parameter("once", once)
-	material.set_shader_parameter("domed", domed)
-	return material
+	return MaterialLibrary.shaded_with(ART_SHADER, {"art": art, "tile": Grid.SIZE, "once": once, "domed": domed})
 
 static func warm_drawn() -> Array[Dictionary]:
 	var surface := SurfaceTool.new()
@@ -911,17 +905,12 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 		var wall: Mesh = CaveKit.mesh("wall", str(plan["family"]))
 		if wall != null:
 			return view.kit_material(wall)
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
 	var base: Color = Color.WHITE
 	if kind == ROCK or kind == CUT:
 		base = PLAIN_ROCK
 	elif kind != TIMBER:
 		base = PLAIN_STONE
-	material.albedo_color = base * view.kit_tint.lerp(Color.WHITE, 0.6)
-	material.roughness = 1.0
-	return material
+	return MaterialLibrary.standard(base * view.kit_tint.lerp(Color.WHITE, 0.6), 1.0, MaterialLibrary.VERTEX_COLOURS)
 
 static func swatch(family: String) -> Vector2:
 	if _swatches.has(family):

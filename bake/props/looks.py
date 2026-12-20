@@ -3,6 +3,8 @@ corpses (skeleton, body, carcass), hanged corpses, hanging ropes, frozen or murk
 import hashlib
 import re
 
+from bake.props.fields import item_fields
+
 HANGING = re.compile(r'\b(?:hang\w*|hung|dangl\w*|swing\w*|suspended|noose|tied|descend\w*|from (?:the |a |an )?'
                      r'(?:ceiling|roof|beam|rafters?|branch\w*|bough\w*|hooks?|pegs?|bars?))\b')
 ALOFT = re.compile(r'\b(?:cliff ?face|face of the cliff|trees?|treetops?|branch\w*|boughs?|canopy|rafters|ceiling|eaves|overhead|above|aloft|high up|'
@@ -24,6 +26,30 @@ CORPSE_ANIMAL = re.compile(r'\b(?:animals?|beasts?|deer|stags?|elks?|horses?|pon
                            r'cows?|bears?|rats?|bats?|rodents?|squirrels?|hares?|rabbits?|foxes|fox|dogs?|birds?|livestock)\b')
 CORPSE_PERSON = re.compile(r'\b(?:men|man|humans?|dwarf|dwarves|dwarven|elf|elves|elven|orcs?|orkish|goblins?|hobbits?|travell?ers?|'
                            r'soldiers?|warriors?|people|persons?|folk|adventurers?|victims?|prisoners?)\b')
+WAGON_DRAWN = re.compile(
+    r'\b(?:horses?|pony|ponies|mules?|donkeys?|oxen|ox) and (?:a |an )?(?:[a-z]+ )?'
+    r'(?:carts?|wagons?|waggons?|wains?|carriages?|coach(?:es)?)\b'
+    r'|\b(?:hitched|harnessed|yoked|tethered) to (?:a|an|the)\b[^.;]{0,20}?'
+    r'\b(?:carts?|wagons?|waggons?|wains?|carriages?|coach(?:es)?)\b'
+    r'|\b(?:carts?|wagons?|waggons?|wains?|carriages?|coach(?:es)?)\b[^.;]{0,30}?'
+    r'\b(?:drawn|pulled|hauled) by (?:a|an|two|four|six|the)\b[^.;]{0,20}?'
+    r'\b(?:horses?|pony|ponies|mules?|donkeys?|oxen|ox)\b'
+    r'|\bcoach to\b')
+CART_WRECKED = re.compile(
+    r'\b(?:wreck\w*|broken|ruin\w*|burn(?:ed|t)|rotting|rotten|decay\w*|destroyed|crashed|'
+    r'abandoned|overturned|dilapidated|battered|tilted|on its side|in pieces|in shambles|'
+    r'missing (?:its |the )?(?:rear |front )?wheels?|without wheels|remains of|remnants of|'
+    r'parts of|vestiges of|ravaged)\b')
+
+
+def wagon_look(kind, p):
+    text = ' '.join(str(p.get(f, '')) for f in ('what', 'where', 'e')).lower()
+    state = item_fields(p).get('state', '')
+    if state in ('ruined', 'broken') or CART_WRECKED.search(text):
+        return 'cart', 'wrecked'
+    if WAGON_DRAWN.search(text):
+        return 'wagon', ''
+    return 'cart', ''
 
 
 def corpse_fits(text, kind, context):
@@ -70,6 +96,9 @@ def y13_look(kind, p, terrain, key=''):
         return 'hanged', '', ''
     if kind in ('corpse', 'bones'):
         kind, look = corpse_look(kind, p, key)
+        return kind, look, ''
+    if kind in ('wagon', 'cart'):
+        kind, look = wagon_look(kind, p)
         return kind, look, ''
     if kind == 'rope':
         return kind, 'hanging' if HANGING.search(text) else '', ''

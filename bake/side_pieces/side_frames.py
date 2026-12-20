@@ -624,10 +624,11 @@ def world_storeys(world, storeys, edges, support, taken=frozenset(), beside=()):
     rooms = {}
     for rid, storey in storeys.items():
         room = world["rooms"].get(rid)
-        if room is None or rid in aloft:
+        if room is None:
             continue
         x0, y0, x1, y1 = room.get("rect") or (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
-        rooms[rid] = [x0 - 0.5, y0 - 0.5, x1 - x0, y1 - y0, storey, float(room["floor"]) - storey * LEVEL_HEIGHT, float(room.get("scale", 1.0)), STOREY_SIDES]
+        sides = ALOFT * 4 if rid in aloft else STOREY_SIDES
+        rooms[rid] = [x0 - 0.5, y0 - 0.5, x1 - x0, y1 - y0, storey, float(room["floor"]) - storey * LEVEL_HEIGHT, float(room.get("scale", 1.0)), sides]
     edges_of = defaultdict(list)
     for e in edges:
         for face in (e.get("a"), e.get("b")):
@@ -654,8 +655,8 @@ def lay_storeys(base, common, jobs, memo=None):
     shared = dict(common, base=base)
 
     def compute(js):
-        from bake.shared import piece_runner
-        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, piece_runner.workers_for("frame_storeys", len(js)), "frame_storeys")
+        from bake.shared import piece_runner, pool_size
+        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, pool_size.workers_for("frame_storeys", len(js)), "frame_storeys")
     if memo is None:
         packed = compute(jobs)
     else:

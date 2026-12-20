@@ -186,6 +186,7 @@ func setup_link() -> void:
 		ports.ui.add_node(readers.comms_feed)
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
+		important_log.held_for_info = readers.skill_intel.holds
 	ports.ui.add_node(transcript)
 	transcript.send_package = sink.send_package
 	transcript.write = func(text: String, color: String) -> void: console.write_to("info", text, color)
@@ -531,7 +532,9 @@ func queue_facts() -> void:
 
 func flush_facts() -> void:
 	if _facts_due:
+		FrameBudget.begin(&"session.facts")
 		update_facts()
+		FrameBudget.end(&"session.facts")
 
 func engaged() -> bool:
 	flush_facts()

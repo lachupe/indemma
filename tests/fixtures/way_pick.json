@@ -1,0 +1,26 @@
+{
+ "_comment": [
+  "FIX.1230: which way kinds the game's way pickers may ever return a catalogue row's piece for, a declared mirror (facts.json way.pick). The game decides by NatureKit.way_serves(), RoomWaysBuilder.way_allowed() (no hand pick) and RoomWaysBuilder.climb_fits(), tried over every kind, material, terrain and climb of `probe` (tests/stairs_smoke.gd way_pick_parity()); tools/asset_list.py picked_by() must give the same kinds (tests/test_asset_list.py). The rows are made up: a looser game picker turns a row's `picked` wider and the Python side must follow, or drawable pieces show as unused."
+ ],
+ "probe": {
+  "kinds": ["stairs", "slope", "winding", "ladder"],
+  "materials": ["stone", "wood", "rock"],
+  "terrains": ["CAVERN", "FOREST", "INDOORS"],
+  "climbs": [0.125, 0.25, 0.5, 1.0, 2.0, 4.0]
+ },
+ "rows": [
+  {"name": "a stone flight", "way": {"kind": "stairs", "materials": ["stone"], "slope": 0.6}, "picked": ["stairs"]},
+  {"name": "a mossy flight", "way": {"kind": "stairs", "materials": ["stone", "wood"], "slope": 1.0, "tags": ["moss"]}, "picked": ["stairs"]},
+  {"name": "a gentle flight", "way": {"kind": "stairs", "materials": ["wood"], "slope": 0.2, "anywhere": true}, "picked": ["stairs"]},
+  {"name": "a flight with no slope", "way": {"kind": "stairs", "materials": ["stone"], "slope": 0}, "picked": []},
+  {"name": "a flight with the slope unsaid", "way": {"kind": "stairs", "materials": ["stone"]}, "picked": []},
+  {"name": "a flight only a hand places", "way": {"kind": "stairs", "materials": ["stone"], "slope": 0.6, "hand_only": true}, "picked": []},
+  {"name": "a flight of no material", "way": {"kind": "stairs", "materials": [], "slope": 0.6}, "picked": []},
+  {"name": "a rock ramp", "way": {"kind": "slope", "materials": ["rock"]}, "picked": ["slope"]},
+  {"name": "a ramp only a hand places", "way": {"kind": "slope", "materials": ["rock"], "hand_only": true}, "picked": []},
+  {"name": "a cave's winding stair", "way": {"kind": "winding", "materials": ["stone"], "terrains": ["CAVERN"]}, "picked": ["winding"]},
+  {"name": "a forest ladder", "way": {"kind": "ladder", "materials": ["wood"], "terrains": ["FOREST"], "tags": ["rope"]}, "picked": ["ladder"]},
+  {"name": "a way of no kind", "way": {"materials": ["stone"], "slope": 0.6}, "picked": []},
+  {"name": "no way at all", "way": {}, "picked": []}
+ ]
+}

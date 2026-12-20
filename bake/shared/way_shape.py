@@ -95,6 +95,10 @@ def hole_row(kind, project=PROJECT):
     return copy.deepcopy(rows("holes", project).get(kind, {}))
 
 
+def round_hole(anchor, project=PROJECT):
+    return bool(hole_row(str(anchor.get("way", "")), project).get("round", False))
+
+
 def opening_margin(project=PROJECT):
     return number("opening_margin", project)
 

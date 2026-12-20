@@ -777,11 +777,10 @@ func kind_of(record: Dictionary) -> void:
 		icon = "stair" if kind == "stair" or scores.get("stair", 0.0) >= scores.get("shaft", 0.0) else "shaft"
 		if way == "up" and (kind == "cave" or under) and record.has("front_room") and _terrain[int(record["front_room"])] in Vocab.terrain("water") and scores.get("stair", 0.0) <= 2.0:
 			icon = "cave"   # FIX.636 (ADR 0043, as FIX.635): a cave up out of a river is a mouth in the bank's rock; a stair or shaft head stood in the water (12721). Words naming a stair (score over the way's own 2) keep it
-	# A town or a village is drawn as one (TownModel), not as its gate: a large open place of streets and
-	# houses (`open_place` and `town` above), or one whose name says village or town, unless its name
-	# makes it a camp, a fort or a hold. The gate stays for gates, keeps and the small places behind them.
 	if kind == "gate" and not vertical:
 		icon = SpaceKind.settlement_icon(str(record["name"]), rooms.size(), open_place and town, settings)
+	elif kind == "keep" and not vertical:
+		icon = keep_icon(rules, levels.size(), widest, evil * 3 >= rooms.size() or scores.get("dark tower", 0.0) > 0.0)
 	# FIX.64b: a space drawn as its door (a temple's, a barrow's, the door its rooms are entered by) whose rooms are a
 	# building is drawn as one: most of its rooms roofed, and a temple by its words or a name (the space's, its
 	# entrance's, a room's) saying a house, a hall, a temple, a condo (RuleSettings.building_look_names).
@@ -802,13 +801,15 @@ func kind_of(record: Dictionary) -> void:
 	record["dark"] = evil * 3 >= rooms.size() or "dark" in str(record["name"]).to_lower() or "black" in str(record["name"]).to_lower()
 	record["skies"] = {"open": skies[SKY_OPEN], "roofed": skies[SKY_ROOFED], "underground": skies[SKY_ROCK]}
 
-## FIX.64b: what a space the kinds draw as its door is drawn as: a building's look where its rooms are one (more than
-## half of its `rooms` roofed and `named` a building), a tower with three `storeys` or more and a house below that; the
-## door where they are not, and always for a barrow (a crypt, a tomb, a burial mound): a doorway into the ground.
 static func building_icon(kind: String, roofed: int, rooms: int, storeys: int, named: bool) -> String:
 	if kind == "barrow" or not named or roofed * 2 <= rooms:
 		return "door"
 	return "tower" if storeys >= 3 else "house"
+
+static func keep_icon(rules: Array, storeys: int, widest: int, dark: bool) -> String:
+	if "tower" in rules or (storeys >= 3 and widest <= 2):
+		return "dark_tower" if dark else "tower"
+	return "gate"
 
 ## How many rooms stand on each level of a space once its storeys are stacked, worked out from its
 ## entrance along its ways, as MapLayout.lay_out stacks them (without its fallbacks).

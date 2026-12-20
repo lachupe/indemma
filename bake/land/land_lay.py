@@ -92,9 +92,11 @@ def laid(inputs, height, height_report):
         around = [value for (x, y) in cells for dx in (-1, 0, 1) for dy in (-1, 0, 1)
                   if (x + dx, y + dy) not in cells for value in room_cells.get((x + dx, y + dy), [])]
         front = space["front"]
-        stands = space["stands_front"] and front in height
+        ground_room = space.get("ground_room") or ""
+        stand_room = ground_room if ground_room in height else (front if space["stands_front"] and front in height else "")
+        stands = bool(stand_room)
         if stands:
-            level = flat.get(front, height[front])
+            level = flat.get(stand_room, height[stand_room])
         elif around:
             level = sum(around) / len(around)
         elif front in height:

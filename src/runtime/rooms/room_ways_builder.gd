@@ -143,12 +143,22 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 static func model_pieces(view: MapRoomView, kind: String, material: String, said: String) -> Array[String]:
 	var pieces: Array[String] = []
 	for piece: String in NatureKit.way_pieces(kind, material):
-		if bool((NatureKit.entry_of(piece).get("way", {}) as Dictionary).get("hand_only", false)) and piece != said:
-			continue
-		var terrains: Array = (NatureKit.entry_of(piece).get("way", {}) as Dictionary).get("terrains", [])
-		if terrains.is_empty() or view.terrain in terrains:
+		if way_allowed(NatureKit.entry_of(piece).get("way", {}) as Dictionary, view.terrain, piece == said):
 			pieces.append(piece)
 	return pieces
+
+static func way_allowed(way: Dictionary, terrain: String, by_hand: bool) -> bool:
+	if bool(way.get("hand_only", false)) and not by_hand:
+		return false
+	var terrains: Array = way.get("terrains", [])
+	return terrains.is_empty() or terrain in terrains
+
+static func climb_fits(way: Dictionary, kind: String, h: float, size: Vector2) -> bool:
+	if kind != "stairs":
+		return true
+	var steep: float = float(way.get("slope", 0.0))
+	var wanted: float = h / maxf(size.y, 0.1)
+	return steep > 0.0 and steep <= wanted * 2.0 and wanted <= steep * 2.0
 
 static func hand_model(view: MapRoomView, direction: String) -> String:
 	if view._overlay == null or view._catalogue == null or not view._catalogue.rooms.has(view.id):
@@ -259,11 +269,8 @@ static func pick_model(pieces: Array[String], kind: String, h: float, size: Vect
 	var plain: Array[String] = []
 	for piece: String in pieces:
 		var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
-		if kind == "stairs":
-			var steep: float = float(way.get("slope", 0.0))
-			var wanted: float = h / maxf(size.y, 0.1)
-			if steep <= 0.0 or steep > wanted * 2.0 or wanted > steep * 2.0:
-				continue
+		if not climb_fits(way, kind, h, size):
+			continue
 		var tags: Array = way.get("tags", [])
 		var named: bool = false
 		for tag: Variant in tags:
@@ -563,6 +570,16 @@ class Mesher:
 			dark.set_uv(uvs[i])
 			dark.add_vertex(corners[i])
 
+	func dark_tri(a: Vector3, b: Vector3, c: Vector3) -> void:
+		dark_used = true
+		var corners: Array[Vector3] = [a, b, c]
+		var uvs: Array[Vector2] = [Vector2(0.5, 0.5), Vector2(1.0, 0.5), Vector2(0.5, 1.0)]
+		var turn: bool = (b - a).cross(c - a).dot(Vector3.UP) > 0.0
+		for i: int in ([0, 2, 1] if turn else [0, 1, 2]):
+			dark.set_normal(Vector3.UP)
+			dark.set_uv(uvs[i])
+			dark.add_vertex(corners[i])
+
 	func timber_stuff(stuff: String) -> bool:
 		return stuff in ["wood", "wood_dark", "rope", "bark", "leaf"]
 
@@ -719,6 +736,71 @@ class Mesher:
 				var size: Vector3 = edge[1]
 				size.y = 0.26
 				box((edge[0] as Vector3) + Vector3.UP * 0.13, size, stuff)
+
+	func round_lining(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array(),
+			floored: bool = true, skirt: PackedVector2Array = PackedVector2Array(), skirt_tops: PackedFloat32Array = PackedFloat32Array(),
+			open_through: bool = false) -> void:
+		var n: int = outline.size()
+		if n < 3:
+			return
+		var c: Vector2 = cut.get_center()
+		var well: float = SurfaceRank.offset(SurfaceRank.Layer.WELL)
+		var bottom: float = -WayMouth.COLUMN_COLLAR if open_through else (-height if floored else -height - well)
+		shaft_stuff = stuff
+		var has_tops: bool = tops.size() == n
+		var has_skirt: bool = has_tops and skirt.size() == n and skirt_tops.size() == n
+		var dark_y: float = bottom + well * float(floored)
+		var mid_dark := Vector3(c.x, dark_y, c.y)
+		for k: int in range(n):
+			var j: int = (k + 1) % n
+			var tk: float = maxf(tops[k], well) if has_tops else well
+			var tj: float = maxf(tops[j], well) if has_tops else well
+			var a := Vector3(outline[k].x, tk, outline[k].y)
+			var b := Vector3(outline[j].x, tj, outline[j].y)
+			var toward := Vector3(c.x, 0.0, c.y) - (a + b) * 0.5
+			toward.y = 0.0
+			shaft_quad(a, b, Vector3(b.x, bottom, b.z), Vector3(a.x, bottom, a.z), toward)
+			if has_skirt:
+				var sa := Vector3(skirt[k].x, skirt_tops[k] - WayMouth.SKIRT_DROP, skirt[k].y)
+				var sb := Vector3(skirt[j].x, skirt_tops[j] - WayMouth.SKIRT_DROP, skirt[j].y)
+				shaft_quad(sa, sb, b, a, Vector3.UP, 0.0, 0.0)
+			if not open_through:
+				dark_tri(mid_dark, Vector3(outline[k].x, dark_y, outline[k].y), Vector3(outline[j].x, dark_y, outline[j].y))
+
+	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+		var n: int = outline.size()
+		if n < 3:
+			return
+		var c: Vector2 = cut.get_center()
+		var width: float = minf(0.14, minf(cut.size.x, cut.size.y) * 0.125)
+		var tall: float = 0.16
+		var kerb_stuff: String = "wood_dark" if stuff == "wood" else stuff
+		var gap: float = -PI * 0.5
+		var gap_half: float = 0.45
+		var has_tops: bool = tops.size() == n
+		for k: int in range(n):
+			var j: int = (k + 1) % n
+			var mid_p: Vector2 = (outline[k] + outline[j]) * 0.5 - c
+			if absf(angle_difference(mid_p.angle(), gap)) < gap_half:
+				continue
+			var dir_k: Vector2 = (outline[k] - c).normalized()
+			var dir_j: Vector2 = (outline[j] - c).normalized()
+			var out_k: Vector2 = outline[k] + dir_k * width
+			var out_j: Vector2 = outline[j] + dir_j * width
+			var y_k: float = tops[k] if has_tops else 0.0
+			var y_j: float = tops[j] if has_tops else 0.0
+			var p: Array[Vector3] = [
+				Vector3(outline[k].x, y_k, outline[k].y),
+				Vector3(out_k.x, y_k, out_k.y),
+				Vector3(out_j.x, y_j, out_j.y),
+				Vector3(outline[j].x, y_j, outline[j].y),
+				Vector3(outline[k].x, y_k + tall, outline[k].y),
+				Vector3(out_k.x, y_k + tall, out_k.y),
+				Vector3(out_j.x, y_j + tall, out_j.y),
+				Vector3(outline[j].x, y_j + tall, outline[j].y),
+			]
+			hexa(p, kerb_stuff)
+		edges += 1
 
 	func rim(kind: String, back: float, stuff: String, width: float = 1.8, mode: String = "") -> void:
 		match kind:

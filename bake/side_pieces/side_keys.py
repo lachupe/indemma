@@ -39,7 +39,7 @@ import time
 
 import numpy as np
 
-from bake.shared import common, piece_runner
+from bake.shared import common, piece_runner, pool_size
 from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -318,7 +318,9 @@ class Memo:
             return
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
-        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}
+        from bake.room_rules import aloft_tree
+        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)],
+                 "tree_model": [aloft_tree.model_now(), sorted(aloft_tree.kept_areas())]}
         wtiles, glob, names = world_pieces(world, extra)
         glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
                       "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
@@ -403,7 +405,7 @@ class Memo:
             fresh[k] = data
             d.put(kind, k, data)
             d.checkpoint()
-        piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), take, step)
+        piece_runner.as_done(fn, todo, pool_size.workers_for(step, len(todo)), take, step)
         self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
         return fresh
 
@@ -509,7 +511,7 @@ class Memo:
                     fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
                     d.put(okind, k, fresh[k])
                 d.checkpoint()
-            piece_runner.as_done(compute, parts, piece_runner.workers_for(step, len(parts)), take, step)
+            piece_runner.as_done(compute, parts, pool_size.workers_for(step, len(parts)), take, step)
             out = {}
             for k in sorted(views):
                 out[k] = pickle.loads(unpack(fresh[k] if k in fresh else kept[k]))

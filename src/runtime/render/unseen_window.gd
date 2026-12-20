@@ -132,10 +132,12 @@ func _on_post_draw() -> void:
 ## Each frame's start: a stopped window's probe when due (also on a frame the engine drew anyway); a dimmed window's
 ## frame drawn or not.
 func _on_frame() -> void:
+	FrameBudget.begin(&"hud.unseen")
 	var now: int = Time.get_ticks_usec()
 	if state == State.STOPPED and now - _stopped_at >= probe_wait_usec:
 		_probe()
 	pace(now)
+	FrameBudget.end(&"hud.unseen")
 
 
 ## Whether the drawing is on (a probe's frames and a dimmed window's included).

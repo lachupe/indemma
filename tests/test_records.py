@@ -13,6 +13,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -211,6 +212,37 @@ class RecordsBranchTest(unittest.TestCase):
         saved = list((self.a / records.KEPT).glob(f"in-sync-*/{path}.*"))
         self.assertEqual(len(saved), 1)
         self.assertIn('area: "y"', saved[0].read_text())
+
+    def test_a_folder_left_by_a_killed_sync_is_said_to_every_reader(self):
+        self.assertEqual(records.leftovers(self.a), [])
+        left = self.a / records.KEPT / "in-sync-1-2"
+        records.keep_aside(self.a, "docs/tasks/backlog/fixes/FIX.1.md", b"mine", left)
+        self.assertEqual(records.leftovers(self.a), [left])
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            records.fresh(self.a)
+        self.assertIn(str(left), said.getvalue())
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(records.main(["--root", str(self.a), "status"]), 0)
+        self.assertIn(str(left), shown.getvalue())
+        with records.locked(self.a):
+            self.assertEqual(records.leftovers(self.a), [], "a sync holding the lock may be using its folder")
+        shutil.rmtree(left)
+        self.assertEqual(records.leftovers(self.a), [])
+
+    def test_a_report_on_a_code_tip_finds_its_ticket_on_the_records_branch(self):
+        import status_reports
+        tip = git(self.a, "rev-parse", "HEAD")
+        self.assertEqual(git(self.a, "ls-tree", "-r", "--name-only", tip, "docs"), "", "the code tip carries no record")
+        fields = dict(topic="t", tickets="FIX.1", change="c", effect="e", remaining="r", sha=tip)
+        with patch.object(status_reports.status_store, "append", return_value={"id": "x"}) as append, \
+                patch.object(status_reports.status_store, "place", return_value={}), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(status_reports.publish(self.a, fields, []), 0)
+            self.assertEqual(append.call_args.args[1]["tickets"], ["FIX.1"])
+            with self.assertRaisesRegex(ValueError, "FIX.9"):
+                status_reports.publish(self.a, dict(fields, tickets="FIX.1,FIX.9"), [])
+        self.assertEqual(append.call_count, 1)
 
     def test_a_merge_of_a_main_that_still_holds_records_moves_them_to_the_branch(self):
         git(self.a, "checkout", "-q", "-b", "old", self.main_sha)

@@ -1,0 +1,36 @@
+# Fixed landing gate test list (tools/quick_gate.sh --landing, tools/land.sh --gate; target ~1-3 min).
+# Includes tests/quick_tests.txt, edited fast/map smokes and edited tests/test_*.py, plus --add-test.
+# Entries marked `# reads: world` or in tier `map` wait for GATE_PHASE=after in land_package.
+
+architecture_smoke        gd,data
+overlay_source_smoke      gd,data
+warm_kinds_smoke          assets
+props_smoke               props
+found_fresh_smoke         rules
+overlay_compiled_smoke    overlay_merge
+
+test_agent_skills.py            any
+test_hud_style_contract.py      gd
+test_found_gd_outside_bake.py   gd,bake
+test_code_map.py                py
+test_no_shadowed_imports.py     py
+test_undefined_names.py         py
+test_records.py                 py
+test_status_store.py            py
+test_release_sparse_checkouts.py py,workflows
+test_store_check.py             data,py
+test_store_reads.py             data,bake
+test_barrier_words.py           data,bake
+test_readings_places.py         data,bake
+test_vocab_parity.py            data,bake
+test_hand_layers.py             overlay,bake
+test_overlay_check.py           overlay,bake
+test_overlay_layer.py           overlay,bake
+test_bake_layering.py           bake
+test_bake_needs.py              bake
+test_input_guards.py            bake
+test_step_record_contract.py    bake
+test_way_records_contract.py    bake
+test_bake_inputs_contract.py    bake
+test_bake_manifest.py           bake
+test_fact_owners.py             gd,data,bake,py

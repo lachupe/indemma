@@ -31,7 +31,7 @@ static func forget_made() -> void:
 static func follow_kit(kit: String) -> void:
 	ModelMeshes.follow(MADE_KEY, kit)
 
-static func from_scene(scene: PackedScene, entry: Dictionary) -> Mesh:
+static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
 	if scene == null:
 		return null
 	var node: Node3D = scene.instantiate()
@@ -48,7 +48,7 @@ static func from_scene(scene: PackedScene, entry: Dictionary) -> Mesh:
 	if found != null and KitLoad.is_stand_in(scene):
 		return found
 	if found != null and entry.has("lod"):
-		found = bush_mesh(found, entry)
+		found = bush_mesh(found, entry, lod_scenes)
 	elif found != null:
 		found = KitDarken.of(found, entry)
 	return FarTree.with_far(found) if found != null and FarTree.wanted(entry) else found
@@ -64,15 +64,17 @@ static func making_entry(piece: String) -> Dictionary:
 	return entry
 
 const FAR: StringName = &"far_copy"
-static func bush_mesh(full: Mesh, entry: Dictionary) -> Mesh:
+static func bush_mesh(full: Mesh, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
 	var material := full.surface_get_material(0) as StandardMaterial3D
 	if material != null and (entry.has("albedo") or entry.has("saturation") or entry.has("gain")):
 		material = material.duplicate() as StandardMaterial3D
 		material.albedo_color *= Color(str(entry.get("albedo", "ffffff"))) * float(entry.get("gain", 1.0))
 		if entry.has("saturation"):
 			material.set_meta(Palette.SATURATION_META, float(entry["saturation"]))
-	var reduced: Mesh = geometry_of(str(entry["lod"]))
-	var far: Mesh = geometry_of(str(entry["lod"]).replace("_Lod.", "_Far."))
+	var lod_path: String = str(entry["lod"])
+	var far_path: String = lod_path.replace("_Lod.", "_Far.")
+	var reduced: Mesh = geometry_of_scene(lod_scenes.get(lod_path) as PackedScene) if lod_scenes.has(lod_path) else geometry_of(lod_path)
+	var far: Mesh = geometry_of_scene(lod_scenes.get(far_path) as PackedScene) if lod_scenes.has(far_path) else geometry_of(far_path)
 	var levels: Array[Mesh] = []
 	var base: Mesh = full
 	if reduced != null and (bool(entry.get("reduced", false)) or bool(entry.get("light", false))):
@@ -89,16 +91,18 @@ static func bush_mesh(full: Mesh, entry: Dictionary) -> Mesh:
 		result.set_meta(FAR, alone)
 	return result
 
-static func geometry_of(path: String) -> Mesh:
-	if not ResourceLoader.exists(path):
-		return null
-	var scene: PackedScene = KitLoad.scene(path, &"kit.load")
+static func geometry_of_scene(scene: PackedScene) -> Mesh:
 	if scene == null or KitLoad.is_stand_in(scene):
 		return null
 	var node: Node3D = scene.instantiate()
 	var found: Mesh = merged_mesh(node)
 	node.free()
 	return found
+
+static func geometry_of(path: String) -> Mesh:
+	if not ResourceLoader.exists(path):
+		return null
+	return geometry_of_scene(KitLoad.scene(path, &"kit.load"))
 
 const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2,
 	Mesh.ARRAY_COLOR]
@@ -183,6 +187,25 @@ static func barrier_pieces() -> Array[String]:
 		for piece: Variant in pool:
 			if not str(piece) in found:
 				found.append(str(piece))
+	return found
+
+static func all_pieces() -> Array[String]:
+	var found: Array[String] = []
+	var seen: Dictionary[String, bool] = {}
+	for piece: String in barrier_pieces():
+		if not seen.has(piece):
+			seen[piece] = true
+			found.append(piece)
+	for piece: Variant in PIECES.keys():
+		var name: String = str(piece)
+		if not seen.has(name):
+			seen[name] = true
+			found.append(name)
+	for piece: Variant in ImportedPieces.names():
+		var name: String = str(piece)
+		if not seen.has(name):
+			seen[name] = true
+			found.append(name)
 	return found
 
 static func centred(whole: Mesh) -> Mesh:

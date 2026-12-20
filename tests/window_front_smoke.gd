@@ -66,7 +66,7 @@ func run() -> void:
 		check(DialogStack.top(root.get_tree()) == oldest, "and it is the one Escape closes")
 	for window: Control in windows:
 		window.hide()
-	var settings: SettingsWindow = app.main_menu.settings
+	var settings: SettingsWindow = app.main_menu.ensure_settings()
 	var log_window: LogSettingsDialog = app.session_controller.log_settings
 	settings.open()
 	log_window.open()

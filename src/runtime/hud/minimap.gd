@@ -236,12 +236,13 @@ func _init() -> void:
 
 func corner_rect(screen: Vector2, menu_bottom: float, stats_top: float, left: float) -> Rect2:
 	_corner_limit = Vector2(maxf(screen.x - left, 0.0), maxf(stats_top - menu_bottom, 0.0))
-	var base: float = default_side(screen.y)
-	var wanted_x: float = _preferred_size.x if _preferred_size.x > 0.0 else base
-	var wanted_y: float = _preferred_size.y if _preferred_size.y > 0.0 else base
-	var width: float = clampf(wanted_x, minf(CORNER_MIN, _corner_limit.x), _corner_limit.x)
+	var wanted_y: float = _preferred_size.y if _preferred_size.y > 0.0 else default_side(screen.y)
+	var width: float = clampf(wanted_width(screen.y), minf(CORNER_MIN, _corner_limit.x), _corner_limit.x)
 	var height: float = clampf(wanted_y, minf(CORNER_MIN, _corner_limit.y), _corner_limit.y)
 	return Rect2(screen.x - width, menu_bottom, width, height)
+
+func wanted_width(screen_height: float) -> float:
+	return _preferred_size.x if _preferred_size.x > 0.0 else default_side(screen_height)
 
 static func default_side(height: float) -> float:
 	return maxf(CORNER_MIN, height * CORNER_SHARE)

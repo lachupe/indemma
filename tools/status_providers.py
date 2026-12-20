@@ -21,7 +21,8 @@ from status_service import IDENTITY_KEYS
 
 LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
 MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-4-neon-medium"}
-TIERS = {"standard": MODELS}
+COORDINATOR_MODELS = {"codex": "gpt-6.2-sol", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-helium-medium"}
+TIERS = {"standard": MODELS, "coordinator": COORDINATOR_MODELS}
 ROLES = ("workers", "coordinator")
 INTERVAL = 600
 
@@ -253,14 +254,17 @@ def prompted(provider, argv, prompt):
 
 def alternate_command(provider, selected_model, prompt, coordinator=False):
     if provider == "antigravity":
-        return prompted(provider, ["agy", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
-                                   "--output-format", "text" if coordinator else "stream-json",
-                                   "--print-timeout", "18m" if coordinator else "29m"], prompt)
+        argv = ["agy", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
+                "--output-format", "text" if coordinator else "stream-json",
+                "--print-timeout", "18m" if coordinator else "29m"]
+        if coordinator:
+            argv += ["--effort", "medium"]
+        return prompted(provider, argv, prompt)
     if provider not in ("claude", "prclaude"):
         raise ValueError("Unsupported profile")
     base = ["claude", "-p", "--model", selected_model]
     if coordinator:
-        return base + ["--permission-mode", "auto", "--output-format", "text"], prompt
+        return base + ["--effort", "medium", "--permission-mode", "auto", "--output-format", "text"], prompt
     return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
                    "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
 

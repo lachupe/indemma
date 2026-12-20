@@ -7,7 +7,7 @@ const TOP: int = 2
 const HIGH: int = 3
 const DARK: int = 4
 const BED: int = 5
-const CUSTOM_PARTS: int = 3
+const CUSTOM_PARTS: int = TileStore.MOST_LAYERS >> 2
 const BATCH_OF: Dictionary[String, int] = {"cave|floor": FLOOR, "cave|walls": WALLS, "cave|top": TOP, "cave|high": HIGH, "cave|dark": DARK, "cave|bed": BED}
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:

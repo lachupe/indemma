@@ -700,7 +700,8 @@ func check_menu() -> void:
 		check(not PerformanceSwitches.live(key), "performance switch %s is turned off by its environment word" % key)
 		OS.set_environment(str(row["env"]), "")
 	check(not PerformanceSwitches.write("no_such_switch", true, PATH), "only listed performance switches are written")
-	check(PerformanceSwitches.default_of(PerformanceSwitches.PREPARE_WALL_FACTS) == false, "the walls' facts are made when a room is built unless chosen")
+	for row: Dictionary in PerformanceSwitches.SWITCHES:
+		check(PerformanceSwitches.default_of(str(row["key"])), "performance switch %s is enabled by default" % row["key"])
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
 		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")

@@ -23,7 +23,7 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import code_ran, found_layer, hand_layer_files, keyed_table
+from bake.shared import code_ran, data_sums, found_layer, hand_layer_files, keyed_table
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
 VIEWED = tuple(keyed_table.TABLES)
@@ -64,6 +64,7 @@ INPUTS = {
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     keyed_table.PIECES: "solve",
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
+    "data/props/aloft_tree.json": "read",
     "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",
@@ -168,13 +169,16 @@ def _hand_sides_sum(project):
 
 @code_ran.for_caller
 def input_sums(arguments=None, project=PROJECT, *, names=None):
-    """{input name: sha256} of INPUTS (a folder by its files' sums; a file PART_SUMS names by the part the bake reads) and of
+    """{input name: sha256} of INPUTS (a folder by its files' sums; a file PART_SUMS names by the part the bake reads; a keyed table, VIEWED,
+    by its bytes read as the machinery reads, data_sums.file_sha(), so no step that writes this record is keyed by the whole table) and of
     ARGUMENT_INPUTS named in `arguments` ({name: path or None}; "arg:<name>" in the result). A missing file is "missing"."""
     sums = {}
     for rel in INPUTS if names is None else names:
         path = os.path.join(project, rel)
         if rel in PATTERN_SUMS:
             sums[rel] = PATTERN_SUMS[rel](project)
+        elif rel in VIEWED:
+            sums[rel] = data_sums.file_sha(path)
         elif not os.path.exists(path):
             sums[rel] = "missing"
         elif rel.endswith("/"):

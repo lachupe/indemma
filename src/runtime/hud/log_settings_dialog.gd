@@ -62,6 +62,7 @@ func place() -> void:
 	var area: Rect2 = region.call() if region.is_valid() else get_viewport_rect()
 	position = area.position
 	size = area.size
+	WindowFrame.settle(self, place)
 
 func refresh() -> void:
 	_filling = true

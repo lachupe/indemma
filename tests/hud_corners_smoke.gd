@@ -64,6 +64,50 @@ func word_width(hud: Hud) -> void:
 	check(hud.info.get_global_rect().size.x == room.size.x and wide.end.x > short.end.x,
 		"longer rendered text widens the fade without changing the Room Info column")
 
+func room_drag(hud: Hud) -> void:
+	hud.minimap.visible = true
+	hud.map_large = false
+	for size: Vector2 in SIZES:
+		root.size = Vector2i(size)
+		await settle(3)
+		var screen: Vector2 = hud.screen
+		var said: String = "%dx%d" % [int(size.x), int(size.y)]
+		check(screen == size, "%s: the HUD lays out at the window's size: %s" % [said, screen])
+		var y: float = hud.info.get_rect().get_center().y
+		var free: float = hud.map_corner.position.x - Hud.REGION_GAP - hud.info.position.x
+		check(is_equal_approx(hud.map_corner.size.x, Minimap.default_side(screen.y)) and free > screen.x * 0.6,
+			"%s: the free space beside the minimap is wider than 0.6 of the screen: %.1f" % [said, free])
+		hud.resize_room(Vector2(screen.x * 0.6, y), Vector2(1, 0))
+		await settle(2)
+		check(is_equal_approx(hud.info.size.x, screen.x * 0.6), "%s: a drag past 0.45 of the screen widens Room Info to 0.6: %.1f" % [said, hud.info.size.x])
+		hud.resize_room(Vector2(screen.x, y), Vector2(1, 0))
+		await settle(2)
+		check(absf(hud.info.size.x - free) < 0.5 and absf(hud.map_corner.position.x - Hud.REGION_GAP - hud.info.get_rect().end.x) < 0.5
+			and is_equal_approx(hud.map_corner.size.x, Minimap.default_side(screen.y)),
+			"%s: a drag to the screen's edge stops at the free space beside the minimap: %.1f of %.1f" % [said, hud.info.size.x, free])
+		hud.room_width_share = 0.0
+	for size: Vector2 in SIZES:
+		root.size = Vector2i(size)
+		await settle(3)
+		var said: String = "%dx%d" % [int(size.x), int(size.y)]
+		var kept: Dictionary = hud.settings()
+		kept["room_width"] = 0.97
+		hud.restore_settings(kept)
+		await settle(3)
+		hud.layout()
+		var free: float = hud.map_corner.position.x - Hud.REGION_GAP - hud.info.position.x
+		check(absf(hud.info.size.x - free) < 0.5 and is_equal_approx(hud.settings()["room_width"], 0.97),
+			"%s: a saved width wider than the free space shows at the free space and reads back: %.1f of %.1f" % [said, hud.info.size.x, free])
+		kept["room_width"] = 0.6
+		hud.restore_settings(kept)
+		await settle(3)
+		hud.layout()
+		check(is_equal_approx(hud.info.size.x, hud.screen.x * 0.6) and is_equal_approx(hud.settings()["room_width"], 0.6),
+			"%s: a saved width of 0.6 of the screen shows and reads back: %.1f" % [said, hud.info.size.x])
+		hud.room_width_share = 0.0
+	root.size = Vector2i(SIZES[0])
+	await settle(3)
+
 func run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.content_scale_factor = 1.0
@@ -204,6 +248,7 @@ func run() -> void:
 					var reads: float = contrast(dim, over_sand(UiTheme.colour(which, &"surface_corner"), alpha))
 					check(reads >= 4.5, "%s %s: the dim words \"%s\" reach 4.5:1 on their ground: %.2f" % [said, which, label.text, reads])
 	await word_width(hud)
+	await room_drag(hud)
 	var group := GroupState.new()
 	hud.add_child(group)
 	var play_gate := SessionGate.playing_when(func() -> bool: return true)
