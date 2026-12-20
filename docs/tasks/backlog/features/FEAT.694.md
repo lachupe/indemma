@@ -12,9 +12,10 @@ fast_check: "python3 -m unittest tests.test_agent_skills tests.test_workspace_li
 deep_check: "tools/agent_types.py --check and landing gate, no runtime changes"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "8e384e1dd880 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.694 (no pictures)"
-prove_by: "test_agent_skills.py,test_agent_types.py,test_workspace_links.py"
+proven: "8e384e1dd880 2026-12-20 test_agent_skills.py,test_agent_types.py,test_workspace_links.py"
+proof_landing: "8e384e1dd880 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.694"
 ---
 
 # FEAT.694 — Keep one Codex skill index and load individual skills on demand
