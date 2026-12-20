@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "Focused troll doorway depth/seat test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+stage: "handed-over"
 branch: "fix/1218-troll-doorway-depth-1219"
 stage_note: "rebased onto origin/main d00fcdb9de, data/store.json resolved, quick_gate --landing PASS"
 assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T08:36:08Z", "name": "agy-ca70", "worktree": "mume3d-fix1218", "branch": "fix/1218-troll-doorway-depth-1219"}

@@ -13,7 +13,7 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
-stage: "gate"
+stage: "handed-over"
 branch: "claude/mapedit-1471-1470-1465-973457@659ce5503f"
 stage_note: "re-merged with main 12-20; quick_gate PASS, needs bake"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:17Z", "name": "Laptop stabilization", "branch": "claude/mapedit-1471-1470-1465-973457@659ce5503f"}

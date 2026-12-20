@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "test_dressing_field_variety"
 deep_check: "capture of 120512 after landing"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-0bb62d02a354"]
-stage: "gate"
+stage: "handed-over"
 branch: "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"
 stage_note: "re-merged with main 12-20; quick_gate PASS, needs bake"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:00Z", "name": "Laptop stabilization", "branch": "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"}

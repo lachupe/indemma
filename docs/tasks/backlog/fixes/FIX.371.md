@@ -6,7 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "handed-over"
 branch: "claude/fix-371-long-climb-9b8e18@624ae509c1"
 stage_note: "PLEASE LAND sent; needs a bake; draws a ledge only once FIX.1305 holds"
 assignment: {"session": "8dad342c-9429-4ff3-b6ac-ac02ee7cf010", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:43:32Z"}

@@ -11,7 +11,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare plan membership and way spans on a half plot, shared row, independent neighbours and an explicit one_roof."
 deep_check: "Walk Hummock Lane and the Pony block through reload and compare visible walls and cutaways to the exported plan."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
-stage: "fixing"
+stage: "in-progress"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Local Bree prototype. Validate room membership and real ways first."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:27:35Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}

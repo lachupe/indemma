@@ -6,7 +6,7 @@ priority: "P2"
 area: "gameplay/group"
 renamed_from: []
 owner: "Laptop stabilization"
-stage: "gate"
+stage: "handed-over"
 branch: "claude/feat-482-42-group-59cef5@938e2f150e"
 stage_note: "unmerged; waiting in board queue (cleared stale package nobake1219zi)"
 assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "branch": "claude/feat-482-42-group-59cef5@938e2f150e", "started": "2026-12-19T22:00:00Z"}

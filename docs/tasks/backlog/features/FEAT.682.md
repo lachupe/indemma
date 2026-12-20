@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "spider_comfort_smoke"
 implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7"]
-stage: "gate"
+stage: "handed-over"
 branch: "models/ruins-props-1219"
 assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T22:09:22Z", "name": "Models generator procedural model replacement", "worktree": "wt-ruins-1219", "branch": "models/ruins-props-1219"}
 worktree: "wt-ruins-1219"

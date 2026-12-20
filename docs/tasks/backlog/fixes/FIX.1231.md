@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/murals_smoke.gd tests/test_lab_town.py"
 deep_check: "tools/quick_gate.sh --landing + post-bake visual check of mural rooms"
 implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1"]
-stage: "fixing"
+stage: "in-progress"
 branch: "feat/lab-mural-pictures-1217"
 assignment: {"session": "463dedd3-6e37-4dea-8700-09130f7a0ea1", "machine": "archalpha", "started": "2026-12-19T12:34:36Z", "name": "agy-463d", "worktree": "mume3d-murals", "branch": "feat/lab-mural-pictures-1217"}
 stage_note: "needs store push (art_picture_unread) and Fixes: FIX.1231 trailer before handover"

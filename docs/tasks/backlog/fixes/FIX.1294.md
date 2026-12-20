@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 implementers: ["271a8595-c646-4a59-a1d8-00c451cfea9f"]
-stage: "gate"
+stage: "handed-over"
 branch: "claude/fix-832-hand-receipts-6ebbb9@95364cdfc9"
 stage_note: "gate passed, handover ok, needs the package bake"
 assignment: {"session": "271a8595-c646-4a59-a1d8-00c451cfea9f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:32:23Z", "name": "FIX.832: every hand row gets a receipt", "worktree": "fix-832-hand-receipts-6ebbb9", "branch": "claude/fix-832-hand-receipts-6ebbb9@95364cdfc9"}

@@ -6,7 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "FIX.791: only landed, pictured tickets reach the user"
-stage: "gate"
+stage: "handed-over"
 branch: "claude/fix-791-pipeline-90489c@4c0b06f6e3"
 stage_note: "slice: unchanged Fixes: tickets held at the feed; ticket stays open (next slices in record)"
 assignment: {"session": "d088f42e-c785-410b-b3c2-8a33835d9510", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T08:56:10Z", "name": "FIX.791: only landed, pictured tickets reach the user", "worktree": "fix-791-pipeline-90489c", "branch": "claude/fix-791-pipeline-90489c@4c0b06f6e3"}

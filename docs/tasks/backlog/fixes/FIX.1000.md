@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "FIX.1000 + FIX.432: 10037 way up, 5532 exit look"
 landed: "286a948e8225 2026-12-18"
-stage: "gate"
+stage: "handed-over"
 branch: "fix/1000-432-way-looks-1219"
 stage_note: "Laptop stabilization round 2: rock-mass rim, gate running"
 assignment: {"session": "143d387f-a227-48df-868d-a866dbc015e9", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T11:14:57Z", "name": "FIX.1000 + FIX.432: 10037 way up, 5532 exit look", "branch": "fix/1000-432-way-looks-1219"}
