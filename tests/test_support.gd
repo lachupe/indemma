@@ -43,11 +43,14 @@ static func _world_call(method: StringName) -> Variant:
 class ScriptErrors extends Logger:
 	var count: int = 0
 	var signal_errors: int = 0
+	var unbaked_reads: int = 0
 
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
 			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
 		if error_type == ERROR_TYPE_SCRIPT:
 			count += 1
+		elif rationale.begins_with(BakeFolder.UNBAKED_READ) or code.begins_with(BakeFolder.UNBAKED_READ):
+			unbaked_reads += 1
 		elif code.begins_with("Error calling from signal") or rationale.begins_with("Error calling from signal"):
 			signal_errors += 1
 		for text: String in [rationale, code]:
@@ -55,11 +58,33 @@ class ScriptErrors extends Logger:
 				print("FAILED CHECK: " + text.substr(6))
 				break
 
-var _unbaked_folder: bool = _name_unbaked_folder()
+var _unbaked_refused: bool = _refuse_unbaked_reads()
+var _unbaked_forgiven: int = 0
 
-func _name_unbaked_folder() -> bool:
+func _refuse_unbaked_reads() -> bool:
 	OS.set_environment(BakeFolder.UNBAKED_ENV, BakedFixture.unbaked_folder())
 	return true
+
+const UNBAKED_RATCHET: String = "res://tests/unbaked_reads_ratchet.json"
+
+func _unbaked_reasons() -> PackedStringArray:
+	var own: Script = get_script()
+	var name: String = own.resource_path.get_file().get_basename() if own != null else ""
+	var ratchet: Variant = JSON.parse_string(FileAccess.get_file_as_string(UNBAKED_RATCHET))
+	var listed: bool = ratchet is Dictionary and name in ((ratchet as Dictionary).get("tests", []) as Array)
+	var unread: int = _script_errors.unbaked_reads - _unbaked_forgiven
+	if unread > 0 and not listed:
+		return PackedStringArray(["%d map(s) read that never went through the bake (%s)" % [unread, BakeFolder.UNBAKED_READ]])
+	if unread == 0 and listed and not _skipped and checks_run > 0:
+		return PackedStringArray(["%s reads no map without its bake now: take it off %s" % [name, UNBAKED_RATCHET]])
+	return PackedStringArray()
+
+func unbaked_reads_of(body: Callable) -> int:
+	var before: int = _script_errors.unbaked_reads
+	body.call()
+	var read: int = _script_errors.unbaked_reads - before
+	_unbaked_forgiven += read
+	return read
 
 func _watch_script_errors() -> ScriptErrors:
 	var errors := ScriptErrors.new()
@@ -384,6 +409,7 @@ func _finalize() -> void:
 		reasons.append("%d SCRIPT ERROR(s)" % _script_errors.count)
 	if fail_on_signal_errors and _script_errors.signal_errors > 0:
 		reasons.append("%d error(s) calling from a signal" % _script_errors.signal_errors)
+	reasons.append_array(_unbaked_reasons())
 	reasons.append_array(_support_failures)
 	if world_readonly:
 		var answer: Variant = _world_call(&"held_change")
