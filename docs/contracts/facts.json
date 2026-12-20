@@ -10419,7 +10419,7 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them). VSync stays independent of presets and the frame cap. The launcher and the game use RendererChoice.write_vsync to save it and the game applies it live",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
    "record": "",
@@ -10428,12 +10428,13 @@
     "src/runtime/render/start_pick.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/launcher/launcher_graphics.gd",
+    "src/runtime/render/render_snapshot.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "renderer/rendering_method",
+     "pattern": "renderer/rendering_method|window/vsync/vsync_mode",
      "paths": [
       "src/runtime/launcher/*",
       "src/runtime/hud/*"
