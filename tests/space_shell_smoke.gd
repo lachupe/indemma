@@ -36,6 +36,7 @@ func run() -> void:
 	await walls_follow(tower_id, GATE, TOWER_ROOM)
 	await decaying_tower_checks(layout)
 	await walls_follow(space_holding(layout, "mume:1064925"), "117943", "117950")
+	await trunk_checks(layout)
 	if not failed:
 		print("PASS: a space's model stands over its rooms and comes off while the body is inside")
 	end_test(1 if failed else 0)
@@ -151,3 +152,47 @@ func decaying_tower_checks(layout: MapLayout) -> void:
 			if (node as Node3D).is_visible_in_tree() and piece.size.y > 1.0 and flat.intersects(Rect2(piece.position.x, piece.position.z, piece.size.x, piece.size.z)):
 				spires.append(str(creek.get_path_to(node)))
 	check(creek != null and spires.is_empty(), "No rock of Brushy Creekbed (117816) stands against the tower: %s" % [spires.slice(0, 4)])
+
+const TRUNK_BY: String = "tree trunk"
+
+func trunk_spaces(layout: MapLayout) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in layout.frames.spaces:
+		var record: Dictionary = layout.frames.spaces[id]
+		if str(record.get("model_by", "")) == TRUNK_BY and str(record.get("display", "")) == "miniature":
+			out.append(id)
+	out.sort()
+	return out
+
+func trunk_checks(layout: MapLayout) -> void:
+	var trunks: Array[StringName] = trunk_spaces(layout)
+	if trunks.is_empty():
+		print("No miniature of this bake stands in a tree trunk: nothing to look at")
+		return
+	var space: StringName = trunks[0]
+	var record: Dictionary = layout.space(space)
+	var way: Dictionary = layout.front_way(space)
+	var outside: String = str(way.get("room", ""))
+	check(str(record.get("model", "")).begins_with("res://") and ResourceLoader.exists(str(record["model"])), "%s's trunk is a model the project has: %s" % [space, record.get("model")])
+	app.navigator.request_room(outside, true)
+	await settle_scene()
+	var tree: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
+	check(tree != null and tree.shell != null, "From %s the tree %s stands as its trunk" % [outside, space])
+	if tree == null or tree.shell == null:
+		return
+	var camera: Camera3D = root.get_camera_3d()
+	var front: MapRoomView = app.window.view_of(outside)
+	tree.update_lids(camera, front.global_position, true, outside)
+	var box: AABB = tree.shell.global_transform * tree.shell.extent
+	var toward: Vector3 = tree.shell.global_transform.affine_inverse() * front.global_position
+	print("The trunk of %s: %s, %s seen from its own frame at %s" % [space, box, outside, toward])
+	check(tree.shell.visible and box.size.y > 1.0, "The trunk stands from the street: %s" % box)
+	check(toward.z < 0.0, "Its door faces the way from %s: the room is on the trunk's front, %s" % [outside, toward])
+	var inside: String = str(way.get("to", ""))
+	if inside.is_empty() or not inside in tree.wanted:
+		inside = tree.wanted[0] if not tree.wanted.is_empty() else ""
+	app.navigator.request_room(inside, true)
+	await settle_scene()
+	if app.window.view_of(inside) != null:
+		tree.update_lids(camera, app.window.view_of(inside).global_position, true, inside)
+		check(not tree.shell.visible, "With the body in the tree (%s) the trunk is off and its rooms show" % inside)

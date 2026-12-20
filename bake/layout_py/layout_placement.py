@@ -7,6 +7,7 @@ from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
 from bake.layout_py import found_match, layout_found
 from bake.layout_py import rect_index, room_positions, rule_settings, space_ids, space_kind, space_nesting, space_schema, storeys
+from bake.layout_py import tree_trunk
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
@@ -165,6 +166,7 @@ def place_spaces(layout):
         record = frames.spaces[id]
         describe(layout, record)
         place(layout, record)
+        tree_trunk.stand(layout, record)
         legend_placed(record)
         take_kind(record, str(record.get("display", "")))
         start = str(ml.front_way(layout, id).get("room", ""))

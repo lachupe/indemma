@@ -38,6 +38,7 @@
 		"width": 1.6,
 		"model_widest": 9.0,
 		"stair_most_storeys": 1.5,
+		"ladder_most_storeys": 1.75,
 		"path_grade": 0.45,
 		"ledge_into": 1.2,
 		"flat_climb": 0.01

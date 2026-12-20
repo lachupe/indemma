@@ -8,7 +8,8 @@ const MATERIALS: Array[String] = ["timber", "iron", "stone", "marble", "granite"
 const FOUND_LEAVES: Array[String] = ["branches", "boulder", "rock", "stonedoor"]
 const MADE_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "log", "cloth", "barred", OverlaySchema.DOOR_LOOK_INLAY,
 	OverlaySchema.DOOR_LOOK_ROCKDOOR]
-const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|garbage|garbagepile|bones|corpsepile|detritus|collapse)$|^(rubble|rockslide|rockfall)"
+const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
+const BANK_LEAVES: Array[String] = ["heap", "boulder"]
 const LOG_LENGTH := Vector2(9.0, 11.5)
 const LOG_THICK := Vector2(1.0, 1.35)
 const IRON_KEY: String = "cave_mouth.IRON_WORDS"
@@ -64,7 +65,7 @@ static func of(facts: Dictionary) -> Dictionary:
 	look["secret"] = secret_of(facts, by)
 	look["hidden"] = hidden_of(facts, by)
 	look["described"] = described_openly(facts, by)
-	var found: Dictionary = found_of(facts, by)
+	var found: Dictionary = found_of(facts, by, str(look["leaf"]))
 	look["found_leaf"] = str(found.get("leaf", ""))
 	look["found_material"] = str(found.get("material", ""))
 	look["palisade"] = int(facts.get("palisade", 0))
@@ -444,9 +445,12 @@ static func described_openly(facts: Dictionary, by: Dictionary = {}) -> bool:
 		return true
 	return false
 
-static func found_of(facts: Dictionary, by: Dictionary) -> Dictionary:
+static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Dictionary:
 	var door: Dictionary = facts.get("door", {})
 	if not bool(door.get("secret", false)) or bool(facts.get("city_gate", false)):
+		return {}
+	if leaf in BANK_LEAVES:
+		by["found_leaf"] = "D4: a %s leaf is of the bank's own rock: found, it stays itself (BANK_LEAVES)" % leaf
 		return {}
 	if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
 		by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"

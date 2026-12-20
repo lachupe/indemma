@@ -18,7 +18,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | file a player's `#createticket` as a MAPEDIT ticket | [map-edits.md](map-edits.md#findspy) |
 | see where everything stands, what waits on the user and what got lost | [status-board.md](status-board.md) |
 | test agent decisions against disposable scenarios | [agent-evals.md](agent-evals.md) |
-| pack a review bundle for a third-party reviewer (e.g. ChatGPT Instant) and ingest the download | [external-review.md](external-review.md) |
+| run a turnkey ChatGPT Instant review (`tools/chatgpt_review.py`) with `--prompt-only` for the prompt, `--no-wait` for run details and the prompt, or `--resume=<run_id>` to continue. Use `tools/ext_review.py` for manual packing and ingestion | [external-review.md](external-review.md) |
 | gate my branch before handing over; know what exit 75 means | [tests-and-gates.md](tests-and-gates.md) |
 | pick the tests for a file; run a tier; gate on the test machine from the edit machine (remote gate) | [tests-and-gates.md](tests-and-gates.md) |
 | prove a change moved nothing (space dump, room fingerprint) | [tests-and-gates.md](tests-and-gates.md#the-proofs) |

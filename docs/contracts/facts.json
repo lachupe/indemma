@@ -1863,6 +1863,41 @@
    "state": "settled"
   },
   {
+   "id": "way.ground_piece",
+   "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
+   "stage": "6w ways on the land",
+   "owner": "bake/ways/ground_piece.py:choose",
+   "record": "data/world/ways.json.gz (each ground way's piece and chosen_by, exported by bake/ways/way_export.py)",
+   "readers": [
+    "bake/ways/ground_between.py:between"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ladder_most_storeys",
+     "paths": [
+      "bake/**/*.py",
+      "src/**/*.gd",
+      "tools/**/*.py",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "bake/ways/ground_piece.py",
+      "src/shared/map/way_shape.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.371 (a ladder's tallest face is read through ground_piece.ladder_most() or WayShape.ladder_most(), never again by the number's name)"
+    }
+   ],
+   "guards": [
+    "tests/test_long_climb_ramp.py",
+    "tests/test_ground_ways.py"
+   ],
+   "drawn_check": "tests/zigzag_ledge_smoke.gd",
+   "ticket": "FIX.371, FEAT.186",
+   "state": "settled"
+  },
+  {
    "id": "way.pieces_export",
    "sees": "the way records the game reads: one file, the way bake's records with every later stage's pieces laid over them in one order (gates, walls, shell, seat)",
    "stage": "3 bake Python",
@@ -2617,7 +2652,7 @@
   },
   {
    "id": "door.found_leaf",
-   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
+   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
    "stage": "edges",
    "owner": "bake/edges/door_look.py:found_of",
    "record": "data/world/edges.json.gz doors.<room:dir>.found_leaf",
@@ -8113,6 +8148,28 @@
    ],
    "drawn_check": "tests/space_shell_smoke.gd walls_follow(): the kit walls of each shelled miniature's rooms the SideDraw tiles draw, from the street (none), inside, in another of its rooms and back on the street (none)",
    "ticket": "FIX.1174",
+   "state": "settled"
+  },
+  {
+   "id": "miniature.trunk",
+   "sees": "a space shown as a miniature whose own name names one tree (a tree, trunk, stump, oak, pine, mallorn, an ent-home; not trees, a forest, a path, a garden, a place up in the branches), entered on a side, with no hand's model or icon, seen from outside as a tree trunk with its opening at the way; with the figure in one of its rooms the trunk is off and the rooms show (FIX.903, the user 2026-12-04: \"Trunk with its door\", \"Trunk fades when inside\"). A hand's model always wins",
+   "stage": "2 layout (the space's placement)",
+   "owner": "bake/layout_py/tree_trunk.py:stand",
+   "record": "the layout's space record `model` (the piece's res:// path), `model_height` (its entrance.tallest) and `model_by` \"tree trunk\": an installed piece of data/props/imported_pieces.json whose entrance.looks holds `trunk`, picked by the space's stored seed (model_pool.pool_pick()); the edge bake's front portal carries the same `model`",
+   "readers": [
+    "bake/layout_py/layout_placement.py",
+    "bake/layout_py/layout_land.py",
+    "bake/layout_py/space_doors.py",
+    "bake/edges/houses.py",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_tree_way_trunk_door.py"
+   ],
+   "drawn_check": "tests/space_shell_smoke.gd trunk_checks(): the first miniature standing in a trunk has its shell from the way's room, its front toward that room, and the shell off with the body inside",
+   "ticket": "FIX.903",
    "state": "settled"
   },
   {
