@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "minimap_smoke, minimap_lines_smoke"
 deep_check: "storage probe loading-1216/minimap/mm.gd via mm_run.sh (relocations 117089 and 6321, cold and warm, look parts); tools/minimap_probe.gd --registry --burst=4 pan and zoom"
 implementers: ["01a293a6-f58b-7121-8b24-d4e9263c7633", "Minimap"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/mmload1220"
 worktree: "mmload1220"
-stage_note: "User 2026-12-20: \u201cDo it. Preload the minimap and its data before we let the player in.\u201d"
+stage_note: "Minimap preload during startup before login. Worker prepares all visible levels. Offline login and discovery switches tested. Gate pending."
 assignment: {"session": "01a293a6-f58b-7121-8b24-d4e9263c7633", "name": "Minimap", "machine": "archalpha", "worktree": "mmload1220", "branch": "perf/mmload1220", "started": "2026-12-20T17:21:14Z"}
 ---
 
