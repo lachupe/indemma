@@ -66,6 +66,8 @@ Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and
 
 ## Acceptance
 
+- In a natural cave with space, named stalactites hang, stalagmites rise and flowstone grows on the wall or floor. Keep the walking line and floor models clear. A likeness alone asks for no formation.
+
 - One hollow draws two or more surfaces, each with its own grain, colour and relief, blended where the words change between rooms.
 - Tunnels take different forms by their words (burrow, water-worn, collapsed, columnar, hewn), and carry plenty of dressing
   from their words (roots, webs, fungus, moss, ore, slime, formations, rubble).
@@ -73,6 +75,8 @@ Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and
 - Every surface comes from a room's words (a rule over the reading, no hand list), and a room with no material words keeps today's rock.
 
 ## Validation
+
+Capture rooms: 552 1522 3311 6858 6860
 
 Bake tests for the surface weights (tests of bake/cave_shell); a rock shader smoke; tools/quick_gate.sh; off-screen pictures of a
 mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn hall) after the package's bake.
