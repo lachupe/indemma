@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6b40d931a12a8b86394aed375a6fa8f3"
 requested_at: "2026-12-20T18:23:13Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "**Ground:** grey-beige cobblestone in the foreground, with a raised dark paving edge along the house base. Sand-coloured ground lies to the right and far left."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check room_windows_smoke and compare legacy slots with planned windows"
+deep_check: "Return from the reverse approach and compare with the supplied camera"
 ---
 
 # MAPEDIT.1518 — double window, lower right window on the frontal side
