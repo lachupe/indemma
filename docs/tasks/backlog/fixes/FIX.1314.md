@@ -56,3 +56,5 @@ Blockers / unverified: <explicit, or none>
   whether the far space is a tree; the tree reading (TreeSpecies, the tree-platform model) is not consulted.
 - Acceptance: a way up into a tree space never draws the rock-mass rim; rule test over the tree spaces' kinds, pictures of
   the three spaces from below.
+
+Capture rooms: 21382, 6109, 110881
