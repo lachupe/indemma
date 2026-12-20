@@ -29,6 +29,11 @@ func run() -> void:
 	var area := ActiveArea.inside(Rect2(-8, -8, 16, 16), [])
 	var way := {"states": ["open", "closed"], "leaf": {"kind":"plank", "size":[3.0, 3.5]},
 			"faces": {"b":{"room":"house", "dir":"north", "window":{"at":[3.5, 8.0]}}}}
+	var outside := ActiveArea.outdoor(Vector3.ZERO, [])
+	outside.reserve_swing(way, "house", Grid.SIDES.find("north"))
+	check(not PropSlots.clear_lane(outside, Vector3(3.5, 0, -6.8), 0.25, true), "Preferred street props must leave doors free")
+	check(not outside.grows(Vector3(3.5, 0, -6.8)), "No planting in the door sweep")
+	check(outside.grows(Vector3(0, 0, -6.8)), "Planting beside the displaced opening remains possible")
 	area.reserve_swing(way, "house", Grid.SIDES.find("north"))
 	check(not PropSlots.clear_lane(area, Vector3(3.5, 0, -6.8), 0.25, true), "Even a preferred slot must clear the moving leaf")
 	check(PropSlots.clear_lane(area, Vector3(3.5, 0, -6.0), 0.25, false), "Paired leaves only need half the entrance depth")

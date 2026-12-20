@@ -302,4 +302,4 @@ static func fits_floor(point: Vector3, radius: float) -> bool:
 	return absf(point.x) + radius <= half and absf(point.z) + radius <= half
 
 static func clear_lane(area: ActiveArea, point: Vector3, radius: float, lane_ok: bool) -> bool:
-	return area.clears_swing(point, radius) if area.indoor else lane_ok or area.keeps_clear(point, radius)
+	return area.clears_swing(point, radius) and (area.indoor or lane_ok or area.keeps_clear(point, radius))
