@@ -1,58 +1,42 @@
 #!/usr/bin/env bash
-# Runs a Godot probe of Indemma on a chosen GPU inside a headless Wayland compositor: it draws into memory on that
-# GPU and shows nothing on the user's screen (TODO P.10, archive: perf/igpu-2026-09-30.md (git tag docs-archive-2026-10-21)). WAYLAND_DISPLAY and DISPLAY
-# are unset for the compositor and everything in it, so nothing can reach the user's display.
-#
-#   tools/headless_gpu_run.sh --out=DIR --method=forward_plus|mobile|gl_compatibility \
-#       [--render-node=/dev/dri/renderD128] [--vk-icd=/usr/share/vulkan/icd.d/intel_icd.json] \
-#       [--egl-vendor=/usr/share/glvnd/egl_vendor.d/50_mesa.json] [--dri-prime=pci-0000_0c_00_0] \
-#       [--size=1920x1080] [--deco=37] [--data=DIR] [--cache=DIR] [--project=PATH] [--godot=BIN] \
-#       [--timeout=900] [--expect=Intel] [--done=REGEX] [--display=cage|xvfb|window] [--xvfb-number=N] [--gpu=auto] -- --script res://tools/render_probe.gd -- --map=... --mode=igpu ...
-#
-# --gpu=auto (every off-screen run: pictures, perf_tour.sh, perf_quick.sh): this machine's GPU and display, chosen here
-# and nowhere else (FIX.958). The display: cage wherever cage and wlr-randr are installed, else Xvfb; meta.txt's
-# "display" line says which ran. With the NVIDIA driver (nvidia_icd.json): the NVIDIA ICD and EGL vendor,
-# --expect=NVIDIA. Without it (an Intel iGPU on Mesa): the Intel defaults, --expect=Intel, Mesa's shader cache kept between
-# runs in SCRATCH/capture-mesa-cache unless --cache names one, and --timeout raised by CAPTURE_IGPU_BOOT_S (default 660):
-# the iGPU's boot took about 200 s with that cache warm and 600 s cold (2026-11-28). Options after --gpu=auto win.
-#
-# What it does (--display=xvfb instead: Xvfb and Godot's x11 driver at --resolution --size, no compositor; for a
-# machine without cage, e.g. the NVIDIA desktop, where the GL/Vulkan driver renders off screen into Xvfb's window):
-# --display=window (the user's yes per run: it SHOWS on the user's screen): a full-screen window on the desktop the caller's
-# DISPLAY / WAYLAND_DISPLAY name, the way the game is played (no --display-driver, as run.sh). For a machine whose
-# off-screen path costs time of its own: on arch Xvfb makes the NVIDIA driver copy every frame back to memory, a ceiling
-# near 50 fps with the GPU at 5 ms a frame (PERF.1, 2026-11-21). Nothing may cover the window while it runs.
-# - cage (a one-window wlroots compositor) on the headless backend, its renderer on --render-node; wlr-randr gives
-#   the headless output --size plus --deco rows, because Godot's own title bar (drawn where the compositor draws no
-#   decorations) takes 37 rows of the window, so the 3D viewport comes out exactly --size (the probe logs the real
-#   window and viewport size; check it);
-# - Vulkan sees only --vk-icd (VK_DRIVER_FILES), EGL only --egl-vendor (__EGL_VENDOR_LIBRARY_FILENAMES), and
-#   DRI_PRIME is set when --dri-prime is given (a machine with two GPUs, e.g. the Radeon next to an NVIDIA card:
-#   radeon_icd.x86_64.json, 50_mesa.json, renderD129; NVIDIA: nvidia_icd.json, 10_nvidia.json, renderD128 --
-#   untested here);
-# - V-Sync off: Godot's --disable-vsync (OpenGL: swap interval 0), and MESA_VK_WSI_PRESENT_MODE=mailbox for Mesa's
-#   Vulkan, whose Wayland swapchain in this compositor offers no IMMEDIATE mode (Godot then logs "Falling back to
-#   V-Sync mode Enabled" and Mesa presents MAILBOX all the same: frames are not paced by the compositor);
-# - the caches in --data (XDG_DATA_HOME: Godot's user://, its shader_cache and vulkan/pipelines.*) and --cache
-#   (XDG_CACHE_HOME, MESA_SHADER_CACHE_DIR, __GL_SHADER_DISK_CACHE_PATH): an empty folder is a cold start, the same
-#   folder again a warm one. The user's own ~/.cache and ~/.local/share are never touched. For a cold start copy
-#   user://cache/spaces into --data/godot/app_userdata/<project>/cache/ first, or the space rules run again (4-5 s);
-# - beside the run, DIR/gpu.csv every 500 ms: load average, the GPU's busy share (amdgpu gpu_busy_percent, or on
-#   i915 the share of the interval out of RC6), its clock, its throttle reasons, and the render-engine share of every
-#   other DRM client this user can read (/proc/*/fdinfo), which names the other GPU users (the game, a browser);
-# - Godot at NICE under `timeout`; its log in DIR/godot.log, the adapter and renderer lines echoed. A run whose
-#   adapter is llvmpipe, lavapipe or SwiftShader, or not --expect, exits 3: throw it away. Godot 4.7.2 may hang in
-#   quit() here; when the log matches --done (by default the last line of render_probe.gd and perf_probe.gd) the run
-#   gets 20 s to exit and is then killed, and meta.txt says so.
-# - FIX.556: --data gets the user's cache/spaces copied in when it has none; the speed probes wait for the shader warm-up to end
-#   and for visible draws (HeadlessWorld.await_drawn_view) or exit 3 with the reason.
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/tools/machine.sh"
-# No Godot without a slot (AGT.7): tools/godot_slot.sh sets GODOT_SLOT_HELD for its command, so that every session's
-# Godots together stay within the machine's limit. Run: tools/godot_slot.sh tools/headless_gpu_run.sh --out=...
 [[ -n "${GODOT_SLOT_HELD:-}" ]] || { echo "headless_gpu_run: no slot held: run through tools/godot_slot.sh" >&2; exit 75; }
+
+x11_dir="${HEADLESS_GPU_X11_DIR:-/tmp}"
+proc_unix="${HEADLESS_GPU_PROC_UNIX:-/proc/net/unix}"
+caller_x_display=""
+if [[ "${DISPLAY:-}" =~ :([0-9]+) ]]; then
+  caller_x_display="${BASH_REMATCH[1]}"
+fi
+
+x11_display_busy() {
+  local n="$1"
+  [[ -n "$caller_x_display" && "$n" == "$caller_x_display" ]] && return 0
+  [[ -e "$x11_dir/.X${n}-lock" || -e "$x11_dir/.X11-unix/X${n}" ]] && return 0
+  if [[ -r "$proc_unix" ]] && grep -qE "(^|[[:space:]])@?${x11_dir}/\.X11-unix/X${n}$" "$proc_unix" 2>/dev/null; then
+    return 0
+  fi
+  return 1
+}
+
+pick_xvfb_display() {
+  local start="${HEADLESS_GPU_XVFB_MIN:-$(machine_conf_get XVFB_DISPLAY_MIN)}"
+  [[ "$start" =~ ^[1-9][0-9]*$ ]] || start=200
+  local n="$start" max=$(( start + 1000 ))
+  while (( n <= max )); do
+    if ! x11_display_busy "$n"; then
+      echo "$n"
+      return 0
+    fi
+    n=$(( n + 1 ))
+  done
+  echo "headless_gpu_run: no free Xvfb display in ${start}..${max}" >&2
+  return 2
+}
+
 out="" method="" node="/dev/dri/renderD128" icd="/usr/share/vulkan/icd.d/intel_icd.json"
 egl="/usr/share/glvnd/egl_vendor.d/50_mesa.json" prime="" size="1920x1080" deco=37 data="" cache=""
 done_re="shader cache writes seen|PERF cache_end_pipeline_kb|^CHECK "
@@ -80,7 +64,7 @@ while [[ $# -gt 0 ]]; do
       if [[ -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
         icd=/usr/share/vulkan/icd.d/nvidia_icd.json egl=/usr/share/glvnd/egl_vendor.d/10_nvidia.json expect=NVIDIA
       else
-        expect=Intel cache="${cache:-${SCRATCH:-${TMPDIR:-/tmp}}/capture-mesa-cache}" igpu_extra="${CAPTURE_IGPU_BOOT_S:-660}"
+        expect=Intel cache="${cache:-$SCRATCH/capture-mesa-cache}" igpu_extra="${CAPTURE_IGPU_BOOT_S:-660}"
       fi
       if command -v cage >/dev/null && command -v wlr-randr >/dev/null; then display=cage; else display=xvfb; fi ;;
     --) shift; break ;;
@@ -95,8 +79,33 @@ case "$method" in
 esac
 [[ -n "$out" ]] || { echo "headless_gpu_run: --out=DIR is needed" >&2; exit 2; }
 limit=$(( limit + igpu_extra ))
+cage_wrap=()
 case "$display" in
-  cage) tools_needed="cage wlr-randr python3" ;;
+  cage)
+    cage_masks=()
+    if [[ -n "${HEADLESS_GPU_XWAYLAND_BIN+x}" ]]; then
+      xwayland_candidates=("$HEADLESS_GPU_XWAYLAND_BIN")
+    else
+      xwayland_candidates=(/usr/bin/Xwayland "$(command -v Xwayland 2>/dev/null || true)")
+    fi
+    for xw in "${xwayland_candidates[@]}"; do
+      [[ -n "$xw" && -x "$xw" ]] || continue
+      seen=0
+      for prev in "${cage_masks[@]}"; do
+        [[ "$prev" == "$xw" ]] && seen=1
+      done
+      (( seen )) || cage_masks+=("$xw")
+    done
+    if [[ ${#cage_masks[@]} -gt 0 ]]; then
+      tools_needed="cage wlr-randr bwrap python3"
+      cage_wrap=(bwrap --dev-bind / /)
+      for xw in "${cage_masks[@]}"; do
+        cage_wrap+=(--ro-bind /dev/null "$xw")
+      done
+      cage_wrap+=(--)
+    else
+      tools_needed="cage wlr-randr python3"
+    fi ;;
   xvfb) tools_needed="xvfb-run python3" ;;
   window) tools_needed="python3"
     [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] || { echo "headless_gpu_run: --display=window needs DISPLAY or WAYLAND_DISPLAY" >&2; exit 2; } ;;
@@ -110,8 +119,6 @@ mkdir -p "$out"
 out="$(cd "$out" && pwd)"
 data="${data:-$out/data}" cache="${cache:-$out/cache}"
 mkdir -p "$data" "$cache/mesa" "$cache/nv"
-# FIX.556: a fresh data folder gets the user's space-rules cache (user://cache/spaces), as the client's normal start has
-# it: without it the load took 305 s instead of 32 s. Only where --data has none yet; the user's folder is only read.
 project_name="$(sed -n 's/^config\/name="\(.*\)"$/\1/p' "$project/project.godot" | head -1)"
 user_spaces="$HOME/.local/share/godot/app_userdata/$project_name/cache/spaces"
 seeded="$data/godot/app_userdata/$project_name/cache"
@@ -121,7 +128,6 @@ fi
 width="${size%x*}" height="${size#*x}"
 mode="${width}x$((height + deco))@1000Hz"
 
-# The output's mode is set from inside the compositor, before Godot starts.
 cat > "$out/inner.sh" <<EOF
 #!/usr/bin/env bash
 wlr-randr --output HEADLESS-1 --custom-mode $mode || exit 4
@@ -129,7 +135,6 @@ exec "\$@"
 EOF
 chmod +x "$out/inner.sh"
 
-# The GPU sampler.
 card=""
 for candidate in /sys/class/drm/card[0-9]*; do
   [[ "$candidate" == *-* ]] && continue
@@ -186,10 +191,15 @@ EOF
 sampler=$!
 trap 'kill $sampler 2>/dev/null' EXIT
 
+if [[ $display == xvfb && -z "$xvfb_number" ]]; then
+  xvfb_number="$(pick_xvfb_display)" || exit 2
+fi
+
 {
   echo "date $(date --iso-8601=seconds)"
   echo "commit $(git -C "$project" rev-parse --short HEAD 2>/dev/null)"
   echo "display $display"
+  [[ $display == xvfb ]] && echo "xvfb_display :$xvfb_number"
   echo "method $method driver $driver node $node icd $icd egl $egl prime ${prime:-none} output $mode size $size"
   echo "data $data cache $cache"
   echo "loadavg $(cat /proc/loadavg)"
@@ -199,19 +209,16 @@ trap 'kill $sampler 2>/dev/null' EXIT
 } > "$out/meta.txt"
 
 if [[ $display == cage ]]; then
-  launch=(cage -- "$out/inner.sh" "$godot" --path "$project" --display-driver wayland)
+  launch=("${cage_wrap[@]}" cage -- "$out/inner.sh" "$godot" --path "$project" --display-driver wayland)
 elif [[ $display == window ]]; then
   launch=("$godot" --path "$project" --fullscreen)
 else
-  # --xvfb-number=N: that X display (:N) rather than the first free one, so parallel sessions keep to their own.
-  launch=(xvfb-run $([[ -n $xvfb_number ]] && echo "-n $xvfb_number" || echo -a) -s "-screen 0 ${width}x${height}x24" "$godot" --path "$project" --display-driver x11 --resolution "$size")
+  launch=(xvfb-run -n "$xvfb_number" -s "-screen 0 ${width}x${height}x24" "$godot" --path "$project" --display-driver x11 --resolution "$size")
 fi
-# Godot starts here directly, not through run.sh: a stale class cache would draw a broken world (no textures, no
-# terrain: 2026-11-21) and still give numbers. Refused: exit 3, throw away; tools/class_cache.sh ensure brings it up.
 "$root/tools/class_cache.sh" check "$project" || { echo "headless_gpu_run: refused: run tools/class_cache.sh ensure $project" >&2; exit 3; }
 started=$(date +%s.%N)
 keep_display=()
-if [[ $display == window ]]; then keep_display=(INDEMMA_TOUR_FULLSCREEN=1); else keep_display=(-u WAYLAND_DISPLAY -u DISPLAY); fi
+if [[ $display == window ]]; then keep_display=(INDEMMA_TOUR_FULLSCREEN=1); else keep_display=(-u WAYLAND_DISPLAY -u DISPLAY -u WLR_XWAYLAND); fi
 setsid env "${keep_display[@]}" \
   WLR_BACKENDS=headless WLR_RENDER_DRM_DEVICE="$node" WLR_HEADLESS_OUTPUTS=1 WLR_LIBINPUT_NO_DEVICES=1 \
   VK_DRIVER_FILES="$icd" VK_ICD_FILENAMES="$icd" __EGL_VENDOR_LIBRARY_FILENAMES="$egl" ${prime:+DRI_PRIME=$prime} \
@@ -226,8 +233,6 @@ stop_runner() {
   pkill -KILL -s $runner 2>/dev/null
 }
 trap 'stop_runner; kill $sampler 2>/dev/null; exit 143' TERM INT HUP
-# Godot 4.7.2 can hang in quit() under this compositor (every thread in a futex wait, seen with Forward+ and with
-# Compatibility): once the log shows the probe's last line (--done), it gets 20 s to exit and is then killed.
 done_at=0 hung=0
 while kill -0 $runner 2>/dev/null; do
   sleep 2

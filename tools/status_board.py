@@ -26,7 +26,7 @@ from bake.shared import code_ran  # noqa: E402
 
 KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
-IN_WORK = ("fixing", "gate")
+IN_WORK = task_index.WORK_STAGES
 SILENT_HOURS = 24
 READY_HOURS = 2
 ADRIFT_DAYS = 3
@@ -313,7 +313,14 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
 def column(row: dict) -> str:
     if row["status"] in task_index.FINAL:
         return "closed"
-    return row.get("stage") if row.get("stage") in task_index.STAGES else "open"
+    stage = task_index.canonical_stage(row.get("stage"))
+    return stage if stage in task_index.STAGES else "open"
+
+
+def in_stage(records: list[dict], stages: tuple[str, ...]) -> list[dict]:
+    found = [{**row, "column": column(row)} for row in records
+             if row["status"] not in task_index.FINAL and column(row) in stages]
+    return sorted(found, key=ranked)
 
 
 def in_flight(row: dict) -> bool:
@@ -752,13 +759,17 @@ def session_agent(one: dict) -> str:
 
 
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
-    items = [f"{t['id']} {t.get('priority', '?')} {t['column']}: {ticket_title(t)}" for t in one["backlog"]]
+    items = [f"{t['id']} {t.get('priority', '?')} {stage_label(t['column'])}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
     label = " · ".join(filter(None, (session_name(one), session_agent(one))))
     return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
              f"  topic: {one['topic']}", f"  now: {one['current']}",
              f"  backlog: {len(items)} (linked by {one['link']})" if one["link"] != "unknown" else "  backlog: unknown"]
             + [f"    {line}" for line in items[:shown]] + ([f"    +{rest} more"] if rest > 0 else []))
+
+
+def stage_label(stage: str) -> str:
+    return "landing" if stage == "baking" else stage
 
 
 def kind_of(command: str) -> str:
@@ -815,12 +826,13 @@ def job_groups(jobs):
     return active, background
 
 
-ACTIVITIES = (("Baking", ("Baking", "World bake requested", "bake")),
+ACTIVITIES = (("Baking", ("Baking · ",)),
               ("Taking screenshots", ("capture", "screenshot", "shots", "verify_tickets")),
               ("Building", ("import", "store.sh pull", "build")),
-              ("Testing", ("quick_gate", "Godot checks", "Python checks", "Landing checks", "Gate ", "tests", "run_all")),
-              ("Preparing", ("Preflight", "preflight", "Package preparation", "merging", "merge")),
-              ("Landing", ("Landed", "landed", "push")))
+              ("Testing", ("Testing preview", "quick_gate", "Godot checks", "Python checks", "Landing checks", "Gate ", "tests", "run_all")),
+              ("Preparing", ("Preparing preview", "World bake requested", "Preflight", "preflight", "Package preparation", "merging", "merge")),
+              ("Finishing", ("Finishing preview",)),
+              ("Landing", ("No world bake needed", "Landed", "landed", "push")))
 OUTSIDE = re.compile(r"package (\S+) runs .*waiting OUTSIDE the landing queue")
 INSIDE = re.compile(r"waiting in the landing queue .*behind: .*? (land/\S+)")
 TITLE_SHOWN = 45
@@ -834,7 +846,12 @@ def activity(job: dict) -> tuple[str, str]:
         return "Waiting", f"for package {match[1]} to finish"
     if match := INSIDE.search(said):
         return "Waiting", f"in the landing queue behind {match[1]}"
-    text = phase or said or job.get("what", "")
+    command = job.get("what", "")
+    if not phase and "preview_bake" in command:
+        return "Running", "Preview"
+    if not phase and kind_of(command) == "bake":
+        return "Baking", ""
+    text = phase or said or command
     verb = next((verb for verb, words in ACTIVITIES if any(word in text for word in words)), "Running")
     detail = phase.removeprefix("Baking · ") if phase else ""
     return verb, detail
@@ -985,7 +1002,7 @@ def tickets_adrift(records: list[dict], branches: list[dict], found: dict[str, d
     by_name = {b["name"]: b for b in branches}
     adrift = []
     for row in records:
-        if row["status"] in task_index.FINAL or row.get("stage") not in IN_WORK:
+        if row["status"] in task_index.FINAL or task_index.canonical_stage(row.get("stage")) not in IN_WORK:
             continue
         name = (row.get("branch") or "").split("@")[0]
         if not name:
@@ -1100,14 +1117,27 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
             out.extend(f"      {question}" for question in row.get("asked", []))
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
-    out.append("\n== tickets (package = gated, user = awaiting acceptance, closed = done or superseded)")
+    out.append("\n== tickets (in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
     columns = ["open", "aside", *COLUMNS[1:]]
-    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in columns))
+    widths = [max(8, len(c) + 1) for c in columns]
+    out.append(f"  {'':10}" + "".join(f"{stage_label(c):>{w}}" for c, w in zip(columns, widths)))
     aside = set_aside(board["records"])
     for kind, row in counts(board["records"]).items():
         row["aside"] = aside[kind]
         row["open"] -= row["aside"]
-        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in columns))
+        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>{w}}" for c, w in zip(columns, widths)))
+    for label, stages in (("in progress", ("in-progress",)), ("handed over", ("handed-over",))):
+        members = in_stage(board["records"], stages)
+        if members:
+            out.append(f"  {label}: {len(members)}")
+            for row in members[:rows]:
+                assign = row.get("assignment") or {}
+                who = status_store.clean_name(row.get("owner") or assign.get("name") or assign.get("session") or "unassigned")
+                wt = row.get("worktree") or assign.get("worktree") or "-"
+                br = row.get("branch") or "-"
+                out.append(f"    {row['id']} {row.get('priority', '')} · {who} · {wt} · {br} · {brief(ticket_title(row), 50)}")
+            if len(members) > rows:
+                out.append(f"    and {len(members) - rows} more")
     out.append("\n== machines")
     for snapshot in board["machines"]:
         seen = relative(status_store.moment(snapshot["at"]), now)
@@ -1120,7 +1150,7 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         if snapshot.get("package"):
             out.append(f"    package: {brief(snapshot['package'], 100)}")
         out += [f"    queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
-        for job in snapshot.get("jobs", [])[:rows]:
+        for job in job_groups(snapshot.get("jobs", []))[0][:rows]:
             state = "waiting" if job.get("waiting") else "job"
             out.append(f"    {state} {job['name']} ({job['minutes']} min): {job.get('what', '')}")
     if not board["machines"]:
@@ -1151,7 +1181,7 @@ def lost_lines(board: dict, now: datetime.datetime, rows: int = 30) -> list[str]
                f"(and {missing['forgotten branches']} older than {FORGOTTEN_DAYS} days)")
     out += [f"    {b['name']}, {span(b['hours'])}" for b in missing["silent branches"][:rows]]
     out.append(f"  tickets in work whose branch is landed, gone or silent for {ADRIFT_DAYS} days: {len(missing['tickets adrift'])}")
-    out += [f"    {r['id']} {r['priority']} {r['stage']}: {r['why']}" for r in missing["tickets adrift"][:rows]]
+    out += [f"    {r['id']} {r['priority']} {stage_label(r['stage'])}: {r['why']}" for r in missing["tickets adrift"][:rows]]
     out.append(f"  worktrees with uncommitted files and no commit for {SILENT_HOURS} h: {len(missing['dirty worktrees'])}")
     out += [f"    {w['machine']}: {w['name']} ({w.get('branch', '?')}), {w['dirty']} file(s)" for w in missing["dirty worktrees"][:rows]]
     out.append(f"  messages awaiting an answer or acknowledgment for {status_messages.UNANSWERED_MINUTES} min: "

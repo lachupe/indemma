@@ -27,10 +27,10 @@ class RealGateLists(unittest.TestCase):
         self.assertFalse((REAL / "tests/landing_python.txt").exists())
 
     def test_scope_selection_for_real_scenarios(self):
-        self.assertEqual(gate_lists.select(["docs/notes.md"], "quick", "python", REAL), ([], []))
-        self.assertEqual(gate_lists.select(["docs/notes.md"], "quick", "godot", REAL), ([], []))
-        self.assertEqual(gate_lists.select(["docs/notes.md"], "land", "python", REAL), ([], []))
-        self.assertEqual(gate_lists.select(["docs/notes.md"], "land", "godot", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/agents/skills.md"], "quick", "python", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/agents/skills.md"], "quick", "godot", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/agents/skills.md"], "land", "python", REAL), ([], []))
+        self.assertEqual(gate_lists.select(["docs/agents/skills.md"], "land", "godot", REAL), ([], []))
 
         qp, _ = gate_lists.select(["data/overlays/layout_hand.json"], "quick", "python", REAL)
         qg, _ = gate_lists.select(["data/overlays/layout_hand.json"], "quick", "godot", REAL)

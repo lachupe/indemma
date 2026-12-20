@@ -1,5 +1,6 @@
 """The board's rules (tools/status_board.py, FEAT.583): where a ticket is counted, how events fold into slices, and
 each rule of the lost-items report."""
+import ast
 import datetime
 import json
 import os
@@ -11,11 +12,13 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_board  # noqa: E402
 import status  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
+import status_wake  # noqa: E402
+from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
 
@@ -40,10 +43,21 @@ def record(ident: str, status: str = "open", **fields) -> dict:
 class Counts(unittest.TestCase):
     def test_a_ticket_is_counted_once_by_its_stage_and_closed_wins(self):
         table = status_board.counts([record("FIX.1"), record("FIX.2", stage="gate"), record("FIX.3", "done", stage="user"),
-                                     record("MAPEDIT.4", "needs-verification", stage="user"), record("FEAT.5", "superseded")])
-        self.assertEqual((table["fix"]["open"], table["fix"]["gate"], table["fix"]["closed"]), (1, 1, 1))
+                                     record("MAPEDIT.4", "needs-verification", stage="user"), record("FEAT.5", "superseded"),
+                                     record("FIX.6", stage="in-progress"), record("FIX.7", stage="handed-over")])
+        self.assertEqual((table["fix"]["open"], table["fix"]["in-progress"], table["fix"]["handed-over"], table["fix"]["closed"]),
+                         (1, 1, 2, 1))
         self.assertEqual((table["mapedit"]["user"], table["feature"]["closed"]), (1, 1))
-        self.assertEqual(sum(sum(row.values()) for row in table.values()), 5)
+        self.assertEqual(sum(sum(row.values()) for row in table.values()), 7)
+
+    def test_render_lists_in_progress_and_handed_over_with_assignment(self):
+        board = {"main": "abc", "notes": [], "branches": [], "events": [], "machines": [],
+                 "records": [record("FIX.1", stage="in-progress", owner="Caves", worktree="wt-caves", branch="fix/1"),
+                             record("FIX.2", stage="handed-over", owner="Doors", worktree="wt-doors", branch="fix/2")]}
+        rendered = status_board.render(board, NOW)
+        for expected in ("in-progress", "handed-over", "in progress: 1", "handed over: 1",
+                         "FIX.1 P2 · Caves · wt-caves · fix/1", "FIX.2 P2 · Doors · wt-doors · fix/2"):
+            self.assertIn(expected, rendered)
 
     def test_what_waits_on_the_user_leaves_closed_tickets_out(self):
         waits = status_board.waits_on_user([record("FIX.1", questions=2), record("FIX.2", "done", questions=1),
@@ -170,6 +184,15 @@ class Sessions(unittest.TestCase):
             self.assertTrue(status_store.ours(folder), folder)
         for folder in ("/srv/x/plat", "/srv/x", "/srv/x/mumble", "/srv/game"):
             self.assertFalse(status_store.ours(folder), folder)
+
+    def test_cli_backlog_separates_landing_stage_from_job_activity(self):
+        records = [record("FIX.5", stage="baking"), record("FIX.6", stage="handed-over")]
+        data = self.board([{"id": "s1", "name": "Caves"}], records)
+        text = "\n".join(status_board.session_lines(status_board.sessions_of(data, NOW)[0]))
+        self.assertIn(" landing: ", text)
+        self.assertNotIn(" baking: ", text)
+        self.assertIn(" handed-over: ", text)
+        self.assertFalse(any(row["id"] == "FIX.5" for row in status_board.lost(data, NOW)["tickets adrift"]))
 
     def test_the_backlog_shows_three_and_counts_the_rest(self):
         one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], self.records(5)), NOW)[0]
@@ -335,6 +358,49 @@ class Queue(unittest.TestCase):
         self.assertEqual(found["waiting"], [])
         self.assertEqual([(i["kind"], i["track"]) for i in found["job queue"]], [("landing", "bake track")])
 
+    def test_one_preview_with_live_step_and_an_unrelated_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "logs").mkdir()
+            (folder / "logs/land.log").write_text("[2p] people (bake/people)\n[8c] side tiles (bake/tiles)\n")
+            log = folder / "launcher.log"
+            log.write_text(f"preview_bake: output {folder} (the client reads it here)\n[land] bake/release.sh --run\n")
+            (folder / "outer.job").write_text(f"42 100 1 {log} tools/preview_bake.sh")
+            (folder / "preview-inner.job").write_text("43 200 1 - preview_bake ")
+            (folder / "preview-other.job").write_text("44 300 1 - preview_bake --stale")
+            with patch_status_env(JOBS_DIR=tmp), mock.patch.object(
+                status, "started", side_effect={"42": "100", "43": "200", "44": "300"}.get
+            ), mock.patch.object(status, "preview_launcher", side_effect=lambda pid, jobs: jobs["42"] if pid == "43" else None):
+                jobs = status.jobs_here()
+            self.assertEqual({j["name"] for j in jobs}, {"outer", "preview-other"})
+            board = self.board([], jobs)
+            running = status_board.queue(board, NOW)["in progress"]
+            row = next(item for item in running if item["job"] == "outer")
+            self.assertEqual((row["activity"], row["detail"]), ("Baking", "step 8c side tiles"))
+            self.assertIn("step 8c side tiles", status_page.work_row(board, row, "in progress"))
+            self.assertIs(status.preview_launcher(str(os.getpid()), {str(os.getppid()): row}), row)
+
+    def test_preview_checks_and_capture_are_not_bakes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "preview.log"
+            for line, verb in (("[capture] room 1 into DIR", "Taking screenshots"),
+                               ("[smoke] run on DIR", "Testing"), ("[world_verify] verify", "Testing"),
+                               ("[verify] on DIR (no new bake)\n    done in 2 s", "Testing")):
+                log.write_text(line)
+                phase = status.preview_phase({"said": status.last_said(log)}, log, 1)
+                self.assertEqual(status_board.activity({"phase": phase})[0], verb)
+        for args in ("", " --no-bake --then=capture:1"):
+            self.assertEqual(status_board.activity({"what": "preview_bake" + args})[0], "Running")
+
+    def test_negative_bake_messages_and_checks_are_not_active_bakes(self):
+        for phase, verb in (("Preflight checks", "Preparing"), ("No world bake needed", "Landing"),
+                            ("Landing checks · no world bake needed", "Testing"), ("World bake requested", "Preparing"),
+                            ("Godot checks finished · gate continues · no world bake needed", "Testing")):
+            self.assertEqual(status_board.activity({"phase": phase})[0], verb)
+        self.assertEqual(status_board.activity({"what": "tools/verify_capture.sh", "said": "capture after bake"})[0],
+                         "Taking screenshots")
+        self.assertEqual(status_board.stage_label("baking"), "landing")
+
     def test_package_launcher_uses_command_identity_and_confirmed_gate_phase(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
@@ -394,7 +460,7 @@ class Queue(unittest.TestCase):
             (jobs / "reused.who").write_text(f"43 199 {began}\nold\nold-worktree\n")
             os.utime(jobs / "reused.who", (began + 1, began + 1))
             (jobs / "queue" / "reused").write_text("1001 43 199 waiting")
-            with mock.patch.dict(os.environ, {"JOBS_DIR": tmp}), mock.patch.object(
+            with patch_status_env(JOBS_DIR=tmp), mock.patch.object(
                 status, "started", side_effect={"42": "100", "43": "200"}.get
             ), mock.patch.object(status_store, "now", return_value=NOW):
                 found = status.jobs_here()
@@ -409,7 +475,7 @@ class Queue(unittest.TestCase):
             queue = jobs / "queue"
             queue.mkdir()
             (jobs / "example.job").write_text(f"42 100 {int(NOW.timestamp())} - probe\n")
-            with mock.patch.dict(os.environ, {"JOBS_DIR": tmp}), mock.patch.object(status, "started", return_value="100"):
+            with patch_status_env(JOBS_DIR=tmp), mock.patch.object(status, "started", return_value="100"):
                 for bad in (b"", b"short", b"bad 42 100 waiting", b"1 42 100 waiting extra", b"\xff"):
                     with self.subTest(record=bad):
                         (queue / "example").write_bytes(bad)
@@ -418,9 +484,9 @@ class Queue(unittest.TestCase):
 
     def test_the_job_runner_records_the_session_and_cleans_the_owner_record(self):
         with tempfile.TemporaryDirectory() as tmp:
-            env = {**os.environ, "JOBS_DIR": tmp, "WORK_SLICE": "0", "NICE": "0", "GODOT_SLOT_PLAYER": "0",
-                   "CODEX_THREAD_ID": "thread", "CODEX_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "outer",
-                   "PYTHONPATH": str(ROOT / "tools")}
+            env = status_env(JOBS_DIR=tmp, WORK_SLICE="0", NICE="0", GODOT_SLOT_PLAYER="0",
+                             CODEX_THREAD_ID="thread", CLAUDE_CODE_SESSION_ID="outer",
+                             PYTHONPATH=str(ROOT / "tools"))
             probe = 'import json, status; print(json.dumps(status.jobs_here()))'
             run = ["bash", "tools/job.sh", "run", "example", "--", sys.executable, "-B", "-c", probe]
             done = subprocess.run(run, env=env, cwd=ROOT, capture_output=True, text=True, timeout=10, check=True)
@@ -463,6 +529,59 @@ class Queue(unittest.TestCase):
                                f"2: POSIX ADVISORY WRITE 43 {device('slot.2')} 0 EOF",
                                f"3: FLOCK ADVISORY WRITE 42 {device('start.lock')} 0 EOF"])
             self.assertEqual(status.slot_occupancy(folder, locks), 1)
+
+
+def unfiltered_env_uses(source: str, name: str) -> list[str]:
+    found = []
+    for node in ast.walk(ast.parse(source, filename=name)):
+        if isinstance(node, ast.Attribute) and node.attr == "environ" and isinstance(node.value, ast.Name) and node.value.id == "os":
+            found.append(f"{name}:{node.lineno}")
+        elif isinstance(node, ast.ImportFrom) and node.module == "os" and any(alias.name == "environ" for alias in node.names):
+            found.append(f"{name}:{node.lineno}")
+    return found
+
+
+class EnvironmentIsolation(unittest.TestCase):
+    def test_status_env_drops_live_session_variables_and_keeps_explicit_overrides(self):
+        base = {
+            "PATH": "/usr/bin",
+            "INDEMMA_SESSION_ID": "live-id",
+            "INDEMMA_SESSION_NAME": "live-name",
+            "INDEMMA_WAKE": "adapter",
+            "INDEMMA_STATUS_REPO": "/live/repo",
+            "INDEMMA_HARNESS": "codex",
+            "INDEMMA_COORDINATOR_RUN": "1",
+            "INDEMMA_EXTRA": "extra",
+            "CLAUDE_CODE_SESSION_ID": "claude-id",
+            "CLAUDE_PID": "999",
+            "CODEX_THREAD_ID": "codex-thread",
+            "CODEX_SESSION_ID": "codex-session",
+        }
+        cleaned = status_env({"INDEMMA_MACHINE": "one"}, base=base, CUSTOM="ok")
+        self.assertEqual(cleaned, {"PATH": "/usr/bin", "INDEMMA_MACHINE": "one", "CUSTOM": "ok"})
+
+    def test_patch_status_env_clears_live_session_identity_and_wake_mode(self):
+        with patch_status_env(INDEMMA_SESSION_ID="live-test", INDEMMA_SESSION_NAME="live-test", INDEMMA_WAKE="adapter"):
+            self.assertEqual(status_store.session(), {"session": "live-test", "name": "live-test"})
+            self.assertTrue(status_wake.controller_wakes())
+            with patch_status_env():
+                self.assertEqual(status_store.session(), {"session": "", "name": ""})
+                self.assertFalse(status_wake.controller_wakes())
+            self.assertEqual(status_store.session(), {"session": "live-test", "name": "live-test"})
+
+    def test_no_status_test_passes_os_environ_unfiltered(self):
+        found = []
+        for path in sorted((ROOT / "tests").glob("test_status_*.py")):
+            found += unfiltered_env_uses(path.read_text(encoding="utf-8"), path.name)
+        self.assertEqual(found, [], "use tests/status_support.py status_env() or patch_status_env() instead of os.environ")
+
+    def test_the_env_rule_sees_the_shapes_it_forbids(self):
+        for line in ('env = {**os.environ, "X": "1"}', 'env = dict(os.environ, X="1")', 'env = os.environ.copy()',
+                     'mock.patch.dict(os.environ, {"X": "1"})', 'subprocess.run(["x"], env=os.environ)',
+                     'from os import environ'):
+            self.assertEqual(len(unfiltered_env_uses(line, "x")), 1, line)
+        for line in ('env = status_env(X="1")', 'patch_status_env(X="1")', 'script = \'os.environ["CAPTURE"]\''):
+            self.assertEqual(unfiltered_env_uses(line, "x"), [], line)
 
 
 if __name__ == "__main__":

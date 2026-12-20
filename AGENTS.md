@@ -5,7 +5,7 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 
 ## Start
 
-1. Start here on entry and after compaction. Follow [indemma-start-session](.claude/skills/indemma-start-session/SKILL.md).
+1. Start here on entry and after compaction. Follow [indemma-start-session](skills/session/indemma-start-session/SKILL.md).
    From the worktree root run **`tools/status.py brief`** for names, **`tools/status.py brief ID`** for a ticket
    or **`tools/status.py brief --topic="NAME"`** for the current handover. Check `tools/status.py inbox --brief`.
    Use the [status board](docs/manual/status-board.md#topic-handover) for all project messages and topic handovers.
@@ -20,17 +20,18 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    Cite the source and preserve exact wording where it determines scope. Keep personal commentary and raw prompts
    out of guides. Link the ticket, update the [standing summary](docs/decisions/current-project-decisions.md)
    and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
-4. For new work use [indemma-refine](.claude/skills/indemma-refine/SKILL.md) before implementation.
-   Every new ticket needs [indemma-review](.claude/skills/indemma-review/SKILL.md) by a fresh agent before completion.
+4. For new work use [indemma-refine](skills/tickets/indemma-refine/SKILL.md) before implementation.
+   Every new ticket needs [indemma-review](skills/tickets/indemma-review/SKILL.md) by a fresh agent before completion.
    Check `tools/status.py capacity` before assigning a reviewer. Related tickets may share one review run.
 5. Skills are procedures loaded only when the job needs one (ADR 0412). Groups: **session and board** (start, context,
    board, reports, goals, cleanup); **tickets and review** (records, refine, review, priorities, intake, verify,
    acceptance); **branches, landing and release** (gate and hand-over, batch and bake, store, profiling, release);
    **map and places** (map edits, map intake, curating, looks, placing models); **models and assets** (requests,
    making, fixing, rigging, catalogues, Blender); **play and pictures** (live play, picture machine, players' finds);
-   **research**. Find the skill in [the skill index](docs/agents/skills.md), then read its `.claude/skills/<name>/SKILL.md`
-   (Codex: `.agents/skills/<name>`). [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and
-   [terms](CONTEXT.md) are on demand.
+   **research**; **knowledge** (the knowledge repo: find, file, publish). Find the skill in
+   [the skill index](docs/agents/skills.md), then read `skills/<group>/<name>/SKILL.md` (linked for Claude Code at
+   `.claude/skills/<name>`, for Codex through `.agents/skills/indemma-index`; `tools/agent_types.py` writes the links).
+   [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
    Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 
 ## Principles
@@ -127,7 +128,11 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
 - Records (tickets in docs/tasks, ADRs in docs/adr, docs/plan, docs/decisions, TODO.md) live on the branch `ledger`, apart
   from main ([ADR 0400](docs/adr/0400-ticket-records-live-on-their-own-branch-apart-from-main.md)); the checkout's paths
-  link to its copy in `.records`. Tools publish a record change at once; publish a hand edit with
+  link to its copy in `.records`. All ticket work goes through the ticket skills (`indemma-task-records`,
+  `indemma-refine`, `indemma-prioritize`, `indemma-review`, `indemma-verify-tickets`, `indemma-acceptance`,
+  `indemma-intake-requests`) and underneath them through scripts (`tools/task_index.py pickup|handover|release|new|route|set|block|unblock|supersede|note`,
+  `tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`, `tools/status.py`); never
+  hand-edit ticket frontmatter or stage fields. Publish any remaining prose record edit with
   `python3 tools/records.py commit -m MSG PATH...`. Never put a record on a branch for main: a commit names the ticket it
   closes with a `Fixes: ID` trailer, and the landing writes that ticket's stage on the records branch.
 - Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit

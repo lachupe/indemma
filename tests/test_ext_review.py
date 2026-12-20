@@ -200,6 +200,43 @@ class ExtReviewTests(unittest.TestCase):
         self.assertNotIn("Water first.", bundle)
         self.assertIn("/blob/led1/docs/adr/0001-review.md", bundle)
 
+    def test_refuse_docs_and_mismatched_review_before_writing(self):
+        source = self.root / "review.md"
+        link = self.root / "linked"
+        link.symlink_to(self.root / "docs", target_is_directory=True)
+        for run in ("wrong", "right"):
+            payload = {"run_id": run, "summary": "ok", "findings": []}
+            source.write_text(f"<!-- INDEMMA-REVIEW-BEGIN:right -->\n{json.dumps(payload)}\n<!-- INDEMMA-REVIEW-END:right -->")
+            commands = [["ingest", str(source)]] if run == "wrong" else [
+                ["pack", "logs", str(source), "--out", str(link)],
+                ["ingest", str(source), "--out", str(self.root / "docs")],
+            ]
+            for args in commands:
+                with self.subTest(args=args), mock.patch("sys.stderr", new_callable=io.StringIO) as errors:
+                    self.assertEqual(ext_review.main(args, root=self.root), 1)
+                    self.assertIn("run_id" if run == "wrong" else "docs", errors.getvalue())
+        self.assertFalse((ext_review.default_out_dir() / "right").exists())
+        self.assertEqual(list(link.iterdir()), [link / "plan"])
+
+    def test_ingest_checks_manifest_and_output_links_before_saving(self):
+        source = self.root / "review.md"
+        source.write_text('<!-- INDEMMA-REVIEW-BEGIN:abc -->\n{"summary":"ok","findings":[]}\n<!-- INDEMMA-REVIEW-END:abc -->')
+        directory = ext_review.default_out_dir() / "abc"
+        directory.mkdir(parents=True)
+        manifest = directory / "manifest.json"
+        manifest.write_text('{"run_id":"different"}')
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as errors:
+            self.assertEqual(ext_review.main(["ingest", str(source)], root=self.root), 1)
+            self.assertIn("manifest run_id", errors.getvalue())
+        self.assertFalse((directory / "ingested.md").exists())
+        manifest.write_text('{"run_id":"abc"}')
+        (directory / "result.json").symlink_to(self.topic)
+        original = self.topic.read_bytes()
+        with mock.patch("sys.stderr", new_callable=io.StringIO):
+            self.assertEqual(ext_review.main(["ingest", str(source)], root=self.root), 1)
+        self.assertEqual(self.topic.read_bytes(), original)
+        self.assertFalse((directory / "ingested.md").exists())
+
     def test_ingest_autodiscovery_formats_and_errors(self):
         downloads = self.root / "dl"
         downloads.mkdir()
@@ -282,6 +319,10 @@ class ExtReviewTests(unittest.TestCase):
         self.assertIn("Not applied yet", preview_out.getvalue())
         self.assertEqual(self.get("FIX.1")["status"], "needs-verification")
 
+        with mock.patch("sys.stdout", new_callable=io.StringIO), mock.patch("sys.stderr", new_callable=io.StringIO):
+            self.assertEqual(ext_review.main(["ingest", str(review_file), "--apply"], root=self.root), 1)
+        self.assertEqual(self.get()["status"], "needs-verification")
+        os.environ["INDEMMA_SESSION_ID"] = "independent"
         apply_out = io.StringIO()
         with mock.patch("sys.stdout", apply_out):
             self.assertEqual(
@@ -292,7 +333,8 @@ class ExtReviewTests(unittest.TestCase):
         self.assertTrue(routes.reviewed(self.root, self.get("FIX.1")))
         self.assertEqual(self.get("FIX.1")["review"]["reviewer"], "external:chatgpt-instant")
 
-        self.make_ticket({"judgement": "feel"}, ident="FIX.2")
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "worker"}):
+            self.make_ticket({"judgement": "feel"}, ident="FIX.2")
         with mock.patch("sys.stdout", new_callable=io.StringIO):
             ext_review.main(["pack", "ticket", "FIX.2"], root=self.root)
         run_dir2 = max((self.root / "reports" / "ext-review").iterdir(), key=lambda p: p.name if p != run_dir else "")
