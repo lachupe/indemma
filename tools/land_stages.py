@@ -187,7 +187,7 @@ def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
     tests = tests_of(text)
     files = branch_files(root, base, sha)
     if "verification" in row:
-        files = {f for f in files if f != ".claude/settings.json" and not f.startswith(".agents/skills/")}
+        files = {f for f in files if f != ".claude/settings.json" and not f.startswith((".agents/skills/", ".claude/skills/"))}
     if not tests or not files or any(not TEXT_OR_TEST.search(f) for f in files):
         return []
     if not any(f.startswith(("tools/", "tests/")) for f in files):
