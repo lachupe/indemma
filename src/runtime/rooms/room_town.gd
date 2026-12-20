@@ -96,7 +96,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var frame := layout.frame_of(view.id)
 	var direction := TypedRead.text(plot, "side")
 	var side := Grid.SIDES.find(direction)
-	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing._street(catalogue, view.id):
+	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
 		return
 	var lot := layout.rect_of(view.id)
 	if lot.size != Vector2.ONE or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():

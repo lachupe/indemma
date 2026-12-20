@@ -99,7 +99,7 @@ static func _runs(catalogue: MapCatalogue, id: String, side: int) -> Array[Vecto
 			return []
 	return front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK)
 
-static func _street(catalogue: MapCatalogue, id: String) -> bool:
+static func is_street(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.layout.terrain_of(id) == "CITY" and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
 		and not catalogue.layout.is_bridge(id) and not BakedRooms.flag(catalogue, id, "natural_city") \
 		and PropLooks.bridge_room(OverlayKeys.stable_key(catalogue, id)).get("kind") != "embankment"
@@ -113,7 +113,7 @@ static func reaches(runs: Array, end: int) -> bool:
 static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: int) -> bool:
 	var targets := ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[across])
 	for other: String in catalogue.layout.beside(id, across):
-		if other in targets and _street(catalogue, other) and reaches(_runs(catalogue, other, along), (across + 2) % 4):
+		if other in targets and is_street(catalogue, other) and reaches(_runs(catalogue, other, along), (across + 2) % 4):
 			return true
 	return false
 
@@ -139,7 +139,7 @@ static func edge_material(surface: String, curb: bool) -> Material:
 	return HouseKitCrown.material_for("stone", "747068") if curb else HouseKitCrown.material_for("rubble", "8a857b")
 
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
-	if view == null or catalogue == null or view.bridge or not _street(catalogue, view.id):
+	if view == null or catalogue == null or view.bridge or not is_street(catalogue, view.id):
 		return
 	var walk_st := SurfaceTool.new()
 	walk_st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -188,6 +188,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		walk.mesh = walk_mesh
 		walk.material_override = edge_material(surface, false)
 		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		walk.set_meta(StandClear.WALKABLE, true)
 		holder.add_child(walk)
 	var curb_mesh: ArrayMesh = GpuReadback.made(curb_st)
 	if curb_mesh.get_surface_count() > 0:
@@ -196,4 +197,5 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		curb.mesh = curb_mesh
 		curb.material_override = edge_material(surface, true)
 		curb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		curb.set_meta(StandClear.WALKABLE, true)
 		holder.add_child(curb)
