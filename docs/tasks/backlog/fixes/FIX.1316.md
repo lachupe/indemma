@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "Run terrain_smoke.check_relief and measure grass against DrawnGround.in_room"
 deep_check: "Compare fresh and cached dressing on the Eregion hill and check neighbouring joins"
 implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Grass footing"]
-stage: "in-progress"
-branch: "fix/1316-packed-footing"
+stage: "handed-over"
+branch: "fix/1316-packed-footing@5073164f7041cec751a4aa7d9b186cbce4e1e550"
 worktree: "mume3d"
-stage_note: "Runtime repair separate from the verified world. Check the packed positions against the same ground used by live dressing."
-assignment: {"session": "01a29441-bbf4-7c72-bbb1-c6cbe8893473", "name": "Grass footing", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1316-packed-footing", "started": "2026-12-20T20:12:03Z"}
+stage_note: "Separate runtime commit on saved win1300. Restore only contacts that encode the same height at decoded XZ in a private visible instance buffer. Eager whole-map sampling discarded due to its cost. Landing proof runs as win1300-final."
+assignment: {"session": "01a29441-bbf4-7c72-bbb1-c6cbe8893473", "name": "Grass footing", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1316-packed-footing@5073164f7041cec751a4aa7d9b186cbce4e1e550", "started": "2026-12-20T20:30:24Z"}
 ---
 
 # FIX.1316 — Hill grass floats above the drawn ground in terrain_smoke after win1300-1220
