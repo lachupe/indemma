@@ -68,3 +68,17 @@ of 8551 looking south shows a path down, not one tall ladder), and is fixed when
 
 Capture rooms: 8551, 8563
 Look from the south at the climb from Below a Ledge up to the Dark Valley.
+
+## Fixed at the source, 2026-12-20 (fix/371 worker)
+
+Commit: 39cc6ab5fc on claude/fix-371-long-climb-9b8e18.
+The rule: bake/ways/ground_piece.py choose(): a ground way's face taller than a ladder climbs (ladder_most(), way_shapes.json
+`ladder_most_storeys` 1.75, about 8 units) is a ledge, the zigzag lanes ledge_course plans up the face (at most LANE_GRADE 0.5 a lane,
+so over 8 units always 3 or more lanes), which the bake notches into the land; the hand's kind and a ladder the words name still win
+(ADR 0408); rooms too narrow for a ledge keep the ladder. On main's shipped world 77 ground ways climbed such a face by a ladder the
+profile chose; 8551-8563 is one (27.5 units, a 19-unit face in one sample). New facts row way.ground_piece; check
+tests/test_long_climb_ramp.py; the found tool's GroundWays.choose mirrors it (tests/zigzag_ledge_smoke.gd).
+Not covered here, filed as FIX.1305: on main 42 of 46 shipped ledges are redrawn as ladders, "notch lost" (the planes stage writes the
+land after the notch). Until that holds, 8551's new ledge may still be drawn as a ladder. The fins: the notch cuts the land under the
+lanes; relief_land's fins are not kept off the cells separately.
+Needs a bake. Capture rooms: 8551, 8563 (look from the south at the face).
