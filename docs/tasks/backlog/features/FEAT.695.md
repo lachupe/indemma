@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Original request
+
+Can we add a button to "send report about this run"? Which then picks frames logs, some information about configuration and the system and sends a report?
