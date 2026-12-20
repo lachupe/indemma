@@ -305,7 +305,8 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
 def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool = False) -> list[str]:
     """The landing's own `Fixes:` tickets whose rooms the package printed unchanged (tools/room_changes.py judge --feed:
     id -> {"changed", "prints"}) go back to the pool with a `## Verification DAY: failed` section, so none waits for
-    pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left."""
+    pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left, and so
+    is one whose `landed:` commit is not in `sha`: a newer landing staged it, and a replayed feed never undoes that."""
     day = day or datetime.date.today().isoformat()
     rows = {r["id"]: r for r in task_index.load(root)}
     held = []
@@ -313,6 +314,10 @@ def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, d
         row = rows.get(ident)
         if (entry.get("changed") is not False or row is None or row["status"] in task_index.FINAL
                 or row.get("stage") == "user" or row.get(PROVE_FIELD) or not row.get("stage")):
+            continue
+        landed_at = task_index.LANDED_FIELD.match(str(row.get("landed", "")))
+        if not landed_at or subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", landed_at[1], sha],
+                                           capture_output=True).returncode != 0:
             continue
         held.append(ident)
         if not dry:

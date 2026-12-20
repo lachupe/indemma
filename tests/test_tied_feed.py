@@ -165,6 +165,20 @@ class UnchangedFixes(Scratch):
         self.assertEqual(land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-03"), [],
                          "a second feed holds nothing again")
 
+    def test_a_replayed_feed_never_reopens_a_ticket_a_newer_landing_staged(self):
+        later_base = self.head
+        self.commit("move again\n\nFixes: MAPEDIT.5", data__layout="rows 2\n")
+        newer = self.commit("CHANGELOG 2")
+        land_stages.move(self.root, later_base, day="2026-12-04")
+        self.assertEqual(self.record("MAPEDIT.5")["landed"].split()[1], "2026-12-04")
+        self.assertEqual(land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-04"), [],
+                         "the old package's feed, replayed, is older than the record's landing")
+        row = self.record("MAPEDIT.5")
+        self.assertEqual((row["stage"], row["status"]), ("shots", "needs-verification"))
+        self.assertEqual(land_stages.hold_unchanged(self.root, {"MAPEDIT.5": self.judged()["MAPEDIT.5"]}, newer,
+                                                    day="2026-12-04"), ["MAPEDIT.5"],
+                         "the newer package's own unchanged print still holds it")
+
     def test_the_feed_command_holds_them(self):
         feed = self.root.parent / "feed.json"
         feed.write_text(json.dumps({"head": self.head, "package": "p1", "fixes": self.judged(), "tied": {}}))
