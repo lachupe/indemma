@@ -5405,6 +5405,106 @@
 			"author": "Codex",
 			"made": "2026-12-20",
 			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1002",
+			"kind": "above",
+			"rooms": ["118541", "118540"],
+			"by_at_least": 2.0,
+			"reason": "FIX.798. Steep Slope climbs through snow and ice toward Craggy Summit to the east. Keep the final approach uphill without making this lower summit dominate the surrounding peaks. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1003",
+			"kind": "above",
+			"rooms": ["118541", "118542"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. Snow-covered Slope gives rocky footholds on the eastern approach to Craggy Summit. Keep the summit above the slope, leaving the other snow caps free to rise higher. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1004",
+			"kind": "above",
+			"rooms": ["118541", "118538"],
+			"by_at_least": 4.6,
+			"reason": "FIX.798. Narrow Pass describes a tall mountain immediately north with an impassable smooth slope. The closed side below Craggy Summit needs a full steep rise. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1005",
+			"kind": "above",
+			"rooms": ["118540", "118537"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. From the western stretch of Narrow Pass the northern route climbs Steep Slope before turning east to the summit. Keep both legs rising. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1006",
+			"kind": "above",
+			"rooms": ["118542", "118547"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Mountains above a Valley describes a narrow pass beneath tall mountains to the north. Keep the rocky Snow-covered Slope above that pass. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1007",
+			"kind": "above",
+			"rooms": ["111890", "111889"],
+			"by_at_least": 1.25,
+			"reason": "FIX.798. Thorny Bluff rises as a wooded knoll among the forest. The western walk comes up from the berry bushes in Dusky Copse. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1008",
+			"kind": "above",
+			"rooms": ["111890", "111899"],
+			"by_at_least": 1.25,
+			"reason": "FIX.798. The knoll of Thorny Bluff rises above the surrounding forest. The northern walk descends to Bent Woods. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1009",
+			"kind": "above",
+			"rooms": ["112135", "111890"],
+			"by_at_least": 4.6,
+			"reason": "FIX.798. The bare apex of Twisted Ridgeline drops north in steep cliffs toward the canopy below. Keep the wooded bluff at the foot of this closed side below the ridge. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1010",
+			"kind": "above",
+			"rooms": ["112100", "111890"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. Rugged cliffs line the ridge immediately east of Thorny Bluff and continue south to the rocky apex. The wooded knoll rises over the forest below this ridge. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1011",
+			"kind": "above",
+			"rooms": ["111901", "111899"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Grassy Knoll rises above Mirkwood. Keep the trees of Bent Woods in the dip between that knoll and Thorny Bluff. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
 		}
 	]
 }

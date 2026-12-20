@@ -114,7 +114,7 @@ def solve_stage(ctx, region=None):
     rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
     if regions is None:
         height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
-                                                                clock=rh_clock)
+                                                                clock=rh_clock, statement_edges=story["statement_edges"] if story else ())
         rh_height = dict(height) if region is not None else None
         hill_lifted = solve.pop("hill_lifted")
         clock.lap("room_heights")

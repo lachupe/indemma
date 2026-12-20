@@ -456,7 +456,7 @@ def exit_edges(rooms, ids, members, stand_in=None, way_in=None):
 
 
 def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, stand_in=None, way_in=None,
-                 clock=None):
+                 clock=None, statement_edges=()):
     """Every room's height on level 0. The main body's: the heightmap's shape, lifted where MUME
     has hills and mountains, stepped where its words and exits say the ground rises, and limited to
     steps a player walks without trouble. A patch drawn away from the body takes the land's height
@@ -599,7 +599,11 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         solver.clamp_steps(height, clamps, passes=CLAMP_PASSES)
     holds = {"channel": channel, "vertical exit": raised_pair, "silent": silent, "canyon": landform_field.canyon_rooms(land)}
     no_lift = set().union(*holds.values())
-    rims = landform_field.summit_rims(land, set(ids) & height.keys())
+    uphill = {}
+    for upper, lower, rise, _ in statement_edges:
+        if rise > 0 and land.rows.get(lower, {}).get("summit_sides", {}).get(upper) == "below":
+            uphill.setdefault(lower, set()).add(upper)
+    rims = landform_field.summit_rims(land, set(ids) & height.keys(), uphill)
     before = {i: height[i] for i in rims}
     landform_field.stand_faces(height, land, ids, no_lift, clamp, rims=rims)
     # An exit is walkable before a face stands: a walk still over its limit (13917-13918) lets the hill members go; the face is counted short.
@@ -747,6 +751,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     for i, row in landform_field.summit_results(height, rims, before, no_lift).items():
         if i in no_lift:
             row["held_by"] = [kind for kind, members_held in holds.items() if i in members_held]
+        if i in uphill:
+            row["uphill"] = sorted(uphill[i])
         forms[i]["summit_solve"] = row
     result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),

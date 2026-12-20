@@ -296,6 +296,28 @@ class ReadingDecides(unittest.TestCase):
 
 
 class WalksFirst(unittest.TestCase):
+    def test_a_wooded_knoll_rises_over_woods_below_a_higher_ridge(self):
+        from bake.land.room_heights import room_heights
+        land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}],
+                       {"1": {"summit_sides": {"2": "below", "3": "below"}}})
+        rooms = {i: {"name": name, "server": "", "terrain": terrain, "x": x, "y": 0, "z": 0,
+                     "area": "", "exits": [], "desc": ""}
+                 for i, name, terrain, x in (("1", "Knoll", "HILLS", 0), ("2", "Wood", "FOREST", -1),
+                                              ("3", "Ridge", "HILLS", 1))}
+        settings = {"prior_weight": 0.12, "step_max": lf.STEP_MAX, "rough_step_max": 4.6, "climb_max": 6.9,
+                    "terrain_lift": {}, "water_below": 0.6, "water_drop": 8.0}
+        edges = [("3", "1", 4.6, "ridge"), ("1", "2", 1.0, "wood")]
+        h, _, _, solve = room_heights(rooms, settings, lambda x, y: 8.0 if x == 1 else 0.0, set(rooms),
+                                      land=land, statement_edges=edges)
+        result = solve["landform"]["1"]["summit_solve"]
+        self.assertEqual((result["uphill"], result["across"]), (["3"], "2"))
+        self.assertLess(h["1"], h["3"])
+        floors = {i: {"core": [1, 2, 1, 2], "floor": v} for i, v in h.items()}
+        floors["1"]["summit_solve"] = result
+        self.assertTrue(lf.summit_floors(land, floors)["1"]["met"])
+        floors["2"]["floor"] = h["1"]
+        self.assertFalse(lf.summit_floors(land, floors)["1"]["met"])
+
     def test_the_room_solve_records_the_vertical_exit_that_holds_a_slope(self):
         from bake.land.room_heights import room_heights
         land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}],
