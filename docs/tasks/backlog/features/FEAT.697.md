@@ -1,20 +1,20 @@
 ---
 id: "FEAT.697"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Board and orga"
+owner: "unassigned"
 verification: {"test": "Token counts, coverage and landing links are accurate for synthetic usage records and real board events"}
 topic_plan: "self"
 fast_check: "tests/test_status_usage.py checks deduplication, totals and missing usage"
 deep_check: "Serve the page locally and compare with CLI footer counts and board landing events"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "handed-over"
-branch: "feat/token-usage-1220"
-worktree: "mume3d"
-assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/token-usage-1220", "started": "2026-12-20T15:55:56Z"}
+landed: "9ab220e3656a 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.697 (no pictures)"
+prove_by: "test_status_page.py,test_status_usage.py"
 ---
 
 # FEAT.697 — Status board shows token usage for coordinator runs and reviews
