@@ -139,7 +139,9 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 	var normal := RectIndex.side_normal(side)
 	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
 	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes arch")
+	opening.origin.y = DrawnGround.in_room(view, opening.origin)
 	var sill := view.global_transform * opening
+	print(label, " arch floor ", sill.origin, " above room datum ", opening.origin.y)
 	var corridor := sill * AABB(Vector3(-0.3, 0.55, -2), Vector3(0.6, 1.1, 4))
 	var space := StringName(WayObject.model_space(row))
 	var building: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
@@ -242,6 +244,12 @@ func check_swing(row: Dictionary, frame: StringName, leaves: Array[MeshInstance3
 		if area.indoor and TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "plank":
 			var centre := WayObject.window_transform(face).origin
 			check(not area.clears_swing(centre, 0.1), label + " indoor furniture ignores the working door in " + id)
+		var furniture := room.get_node_or_null("HouseFurniture")
+		if furniture != null:
+			for mesh: MeshInstance3D in furniture.find_children("*", "MeshInstance3D", true, false):
+				count += 1
+				for leaf: MeshInstance3D in leaves:
+					check(swing_clear(leaf, mesh, mesh.get_aabb()), "%s swept %s in %s" % [label, mesh.get_parent().name, id])
 		var props := room.get_node_or_null("Props")
 		if props == null:
 			continue

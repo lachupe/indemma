@@ -1,6 +1,7 @@
 class_name PropSlots
 extends "res://src/shared/rooms/prop_plan.gd"
 
+const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -183,6 +184,9 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 				continue
 			var box: AABB = standing.transform * standing.mesh.get_aabb()
 			result.append_array(rect_footprints(Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))))
+	var furniture := room.get_node_or_null("HouseFurniture") as HouseFurniture.Layout
+	if furniture != null:
+		result.append_array(furniture.footprints)
 	result.append_array(RoomCliffs.cliff_taken(room))
 	return result
 

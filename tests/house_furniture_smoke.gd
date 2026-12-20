@@ -1,0 +1,36 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const Furniture = preload("res://src/runtime/houses/house_furniture.gd")
+
+func run() -> void:
+	var area := ActiveArea.inside(Rect2(-8, -8, 16, 16), [Vector3.FORWARD * 8, Vector3.BACK * 8])
+	var divider := Rect2(3.5, 3.2, 3.65, 0.22)
+	check(Furniture.free_area(divider, area, []), "The divider fits against an empty wall")
+	check(not Furniture.free_area(Rect2(-1, 3.2, 3.65, 0.22), area, []), "A through aisle stays open")
+	check(not Furniture.free_area(Rect2(-0.5, -0.5, 1, 1), area, []), "The stand stays open")
+	check(not Furniture.free_area(Rect2(4, 3, 3.65, 0.22), area, []), "No projection into a wall")
+	check(not Furniture.free_area(divider, area, [Vector3(7, 3, 0.5)]), "Keep out of occupied end of a proposed divider")
+	area.swings.append(Rect2(3.2, 2.8, 2.4, 2.2))
+	check(not Furniture.free_area(divider, area, []), "The full swing is reserved")
+	var hidden := ActiveArea.new()
+	Furniture.reserve_entry(hidden, {"at": [8, -3.2], "width": 3.8}, 2)
+	check(not Furniture.free_area(divider, hidden, []), "An offset exit reserves its approach even before discovery")
+	check(not Furniture.free_area(Rect2(5.5, 4.1, 0.6, 0.4), hidden, []), "The approach keeps the opening width")
+	var room := MapRoomView.new()
+	room.bake_sides = [{}, {}, {"walled": true, "stretches": [{"kind": "wall", "face": 6.8, "from": -8.0, "to": 8.0}]}, {}]
+	check(not Furniture.within_walls(room, divider), "A thick wall excludes the end of a proposed partition")
+	check(Furniture.within_walls(room, Rect2(3.0, 3.2, 3.65, 0.22)), "The same bay fits further inward")
+	room.free()
+	var holder := Node3D.new()
+	Furniture.divider(holder)
+	var box := MapProps.extent_of(holder)
+	check(is_equal_approx(box.end.y, Furniture.STALL_HEIGHT), "Tall stable posts support the rail")
+	check(box.size.x <= Furniture.STALL_DEPTH + 0.001 and box.size.z <= 0.22, "All boards stay inside reserved floor")
+	holder.free()
+	holder = Node3D.new()
+	Furniture.dining(holder, false)
+	box = MapProps.extent_of(holder)
+	check(box.size.x <= 2.601 and box.size.z <= 2.501 and box.size.y > 0.9, "Tables and benches fit their grouped footprint")
+	holder.free()
+	end_test()
