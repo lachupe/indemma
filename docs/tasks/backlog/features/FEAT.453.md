@@ -5,16 +5,17 @@ status: "open"
 priority: "P0"
 area: "caves"
 renamed_from: []
-owner: "Pick up the unfinished tasks topic."
+owner: "Caves"
 verification: {"visual": "Check rock and earth transitions, named cave dressing, clear paths and preserved hand placements"}
 topic_plan: "self"
 fast_check: "Run tests/test_cave_shell.py for formation choice, clearance and excluded cave forms"
 deep_check: "Check the baked mixed hollow and named ceiling and floor formations from the walking line"
-implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0"]
-stage: "handed-over"
-branch: "feat/cave-dressing-1220"
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "machine": "archalpha", "started": "2026-12-20T09:12:42Z", "name": "Pick up the unfinished tasks topic.", "worktree": "mume3d", "branch": "feat/cave-dressing-1220"}
+implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "Caves"]
+stage: "in-progress"
+branch: "feat/cave-roots-1220"
 worktree: "mume3d"
+stage_note: "Additional root ceiling support on feat/cave-roots-1220 while both FEAT.453 branches await package. Keep bccaead8fe and d6c76301a4 in queue."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/cave-roots-1220", "started": "2026-12-20T12:46:14Z"}
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
