@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_land_queue.py"
 deep_check: "none: landing scheduler rule"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing gate landings starving behind packages"
+stage: "gate"
+branch: "fix/1226-gate-landings-starve-packages-1220"
+stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE (lands alone R3)"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:10:26Z"}
 ---
 
 # FIX.1226 — Gate landings starve behind back-to-back packages
