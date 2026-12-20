@@ -1,7 +1,7 @@
 ---
 id: "FIX.1306"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "python3 -m unittest tests.test_status_board tests.test_mapedit_inbo
 deep_check: "Status page and landing gate, no map bake"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "c91fc899aeb0 2026-12-20"
-proven: "c91fc899aeb0 2026-12-20 test_mapedit_inbox.py,test_status_board.py,test_status_page.py"
-proof_landing: "c91fc899aeb0 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1306"
 ---
 
 # FIX.1306 — Show a bake once with its actual phase and keep map intake compatible with ticket stages
@@ -41,3 +37,13 @@ The Bree preview produced two job records. The package phase classifier matched 
 ## Handoff / resume
 
 Updated 2026-12-20 CET. Tools only.
+
+## Independent review 2026-12-20 · c91fc899aeb0 2026-12-20 · GPT-6 · 01a292eb-c562-76a2-b361-5d0643a296a7
+
+- ticket-1 fail · With real parent and child PIDs and temporary job records for tools/preview_bake.sh and preview_bake followed by a space (tools/preview_bake.sh:238 with default arguments), jobs_here() returned both launcher and preview-test. tools/status.py:357 strips the trailing space required by startswith at line 405. Explicit --stale works and keeps unrelated previews.
+- ticket-2 fail · tools/preview_bake.sh:352 emits [capture] room 1 into DIR. Passing that through tools/status.py:preview_phase and status_board.activity returns Baking · preview capture even with --no-bake. A standalone preview_bake --no-bake --then=capture:1 also returns Baking at tools/status_board.py:850. The package preflight and release cases pass.
+- ticket-3 pass · tools/mapedit_inbox.py:145 canonicalizes the input stage per ADR 0441. In tests/test_mapedit_inbox.py:68-87 pickup via fixing becomes in-progress, 29 follows 28 and supersedes it, while room 9 stays open and in-progress.
+- fast_check pass · Matching c91fc899aeb0 proof in FIX.1306 records successful tests.test_status_board and tests.test_mapedit_inbox.
+- deep_check pass · FIX.1306 proof includes test_status_page.py at c91fc899aeb0, landed on main under 8d00e23a14. No bake or deployment scripts changed.
+- test fail · tests/test_status_board.py:352-381 exercises --stale and the release step 8c, but misses default arguments and real preview capture and verification log markers. Add these cases alongside the passing map intake test.
+- regression fail · The generic bracket match at tools/status.py:326 also reports Baking for [smoke] and [world_verify] emitted at tools/preview_bake.sh:341,373. A done line then reports Finishing throughout the map tests at line 381. Exercise actual preview log sequences in tests/test_status_board.py.
