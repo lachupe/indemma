@@ -7,6 +7,7 @@ func run() -> void:
 		for yaw: float in [0.0, PI * 0.5]:
 			cap(straw, yaw)
 	field()
+	activity()
 	var roof := MapRoof.new()
 	var surface := HouseKitCrown._crown_material("shingle", "")
 	roof.add_mesh(BoxMesh.new(), surface, "HouseKitCrown")
@@ -63,3 +64,29 @@ func field() -> void:
 	for material: String in ["shingle", "thatch", "slate", "ridge", "plaster", "timber"]:
 		var mat := HouseKitCrown._crown_material(material, "") as ShaderMaterial
 		check(mat != null and (mat.get_shader_parameter("roof_courses") == true) == (material not in ["plaster", "timber"]), "Weather follows only roof materials")
+
+		if mat != null and material in ["shingle", "slate", "thatch"]:
+			check(mat.get_shader_parameter("roof_pattern") == ["ridge", "shingle", "slate", "thatch"].find(material), "Roof repair follows " + material)
+	var first := HouseKitCrown._crown_material("thatch", "", "prancing-pony") as ShaderMaterial
+	var second := HouseKitCrown._crown_material("thatch", "", "fornost-smithy") as ShaderMaterial
+	if first != null and second != null:
+		check(first.get_shader_parameter("roof_offset") != second.get_shader_parameter("roof_offset"), "Different roofs have different repairs")
+
+func activity() -> void:
+	var holder := Node3D.new()
+	var offset := Vector3(16, 4.6, -16)
+	var pot := {"part": "chimney_pot", "size": [0.45, 0.64, 0.45], "origin": [1, 7, 3]}
+	HouseKitCrown.chimney_activity(holder, {"key": "unused", "placements": [pot]}, offset)
+	HouseKitCrown.chimney_activity(holder, {"key": "fornost-smithy", "placements": []}, offset)
+	check(holder.get_child_count() == 0, "A cold chimney or a missing pot cannot smoke")
+	var last := 0
+	for key: String in ["prancing-pony", "brightly-lit-bakery", "fornost-smithy"]:
+		HouseKitCrown.chimney_activity(holder, {"key": key, "placements": [pot]}, offset)
+		var smoke := holder.get_node_or_null("ChimneySmoke") as CPUParticles3D
+		check(smoke != null, key + " has an active flue")
+		if smoke != null:
+			check(smoke.position.is_equal_approx(offset + Vector3(1, 7.32, 3)), "Smoke starts at the placed pot rim")
+			check(smoke.amount > last and smoke.local_coords, "Hearth, oven and forge grow progressively stronger")
+			last = smoke.amount
+			smoke.free()
+	holder.free()

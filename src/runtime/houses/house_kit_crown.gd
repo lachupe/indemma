@@ -1,6 +1,13 @@
 class_name HouseKitCrown
 extends RefCounted
 
+const ACTIVITY_PATH := "res://data/house_kit/activity.json"
+const FIRES := {
+	"forge": {"warmth": 0.08, "wisps": 18, "width": 1.65, "rise": 3.8, "colour": Color(0.32, 0.31, 0.30)},
+	"oven": {"warmth": 0.53, "wisps": 12, "width": 1.25, "rise": 2.8, "colour": Color(1.15, 1.10, 1.00)},
+	"hearth": {"warmth": 0.36, "wisps": 8, "width": 1.05, "rise": 2.3, "colour": Color(1.30, 1.26, 1.20)}
+}
+
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
@@ -422,10 +429,14 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 	return out
 
 
-static func _crown_material(kind: String, colour: String) -> Material:
+static func _crown_material(kind: String, colour: String, building: String = "") -> Material:
 	var mat := material_for(kind, colour)
 	if kind in ["shingle", "thatch", "slate", "ridge"] and mat is ShaderMaterial:
-		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+		var shader := mat as ShaderMaterial
+		shader.set_shader_parameter("roof_courses", true)
+		shader.set_shader_parameter("roof_pattern", ["ridge", "shingle", "slate", "thatch"].find(kind))
+		var roof_seed := building.hash()
+		shader.set_shader_parameter("roof_offset", Vector2(roof_seed & 1023, (roof_seed >> 10) & 1023) * 0.125)
 	return mat
 
 
@@ -443,6 +454,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[String, SurfaceTool],
 		key_mats: Dictionary[String, Material], pane_xforms: Array[Transform3D],
 		pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
+	var fire := activity(src)
 	var placements_v: Variant = src.get("placements")
 	if not placements_v is Array:
 		return
@@ -470,7 +482,11 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 			var basis := Basis.from_euler(rot) * Basis.from_scale(scale_v)
 			pane_xforms.append(Transform3D(basis, pos))
 			var lit: float = 1.0 if rng.randf() <= 0.85 else 0.0
-			pane_data.append(Color(lit, rng.randf(), 0.0, 0.0))
+			var warmth := rng.randf()
+			if not fire.is_empty():
+				lit = 1.0
+				warmth = lerpf(TypedRead.num(fire, "warmth"), warmth, 0.25)
+			pane_data.append(Color(lit, warmth, 0.0, 0.0))
 			continue
 		var colour: String = str(p.get("colour", ""))
 		var mkey: String = mat_name + "|" + colour
@@ -482,7 +498,7 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tool.set_uv2(Vector2.ZERO)
 			builders[mkey] = tool
-			key_mats[mkey] = _crown_material(mat_name, colour)
+			key_mats[mkey] = _crown_material(mat_name, colour, TypedRead.text(src, "key"))
 		var xform := Transform3D(Basis.from_euler(rot), pos)
 		_emit_piece(tool, p, part, kind, sz, xform)
 
@@ -564,10 +580,34 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece["material"] = finish
 				piece.erase("colour")
 	holder.add_child(house)
-	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
+	var exterior := plan.duplicate()
+	exterior["key"] = edge
+	draw_plans(house, edge, [{"crown": exterior, "shift": Vector3.ZERO}], true)
 
 
-static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
+static func activity(crown: Dictionary) -> Dictionary:
+	var buildings: Dictionary = JsonFile.fixed(ACTIVITY_PATH)
+	return TypedRead.dict(FIRES, TypedRead.text(buildings, TypedRead.text(crown, "key")))
+
+static func chimney_activity(holder: Node3D, crown: Dictionary, shift: Vector3) -> void:
+	var fire := activity(crown)
+	if fire.is_empty():
+		return
+	for piece: Dictionary in TypedRead.arr(crown, "placements"):
+		if TypedRead.text(piece, "part") != "chimney_pot":
+			continue
+		var size := _as_vec3(piece.get("size"))
+		var smoke := FireView.smoke_emitter(TypedRead.int_of(fire, "wisps"), TypedRead.num(fire, "width"), TypedRead.num(fire, "rise"))
+		smoke.name = "ChimneySmoke"
+		smoke.local_coords = true
+		smoke.position = shift + _as_vec3(piece.get("origin")) + Vector3.UP * size.y * 0.5
+		smoke.emission_sphere_radius = minf(size.x, size.z) * 0.32
+		smoke.direction = Vector3(0.14, 1.0, -0.07).normalized()
+		smoke.gravity = Vector3(0.23, 0.11, -0.12)
+		smoke.color = fire["colour"]
+		holder.add_child(smoke)
+
+static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary], sealed: bool = false) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
@@ -586,6 +626,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		if src.get("old", false) == true:
 			is_old = true
 		_append_crown(src, shift, builders, key_mats, pane_xforms, pane_data, rng)
+		chimney_activity(holder, src, shift)
 	var bounds := AABB()
 	var first: bool = true
 	for mkey: String in builders.keys():
@@ -594,6 +635,11 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		if mesh.get_surface_count() == 0:
 			continue
 		var mat: Material = key_mats[mkey]
+		if sealed and mat is ShaderMaterial:
+			var kind := mkey.get_slice("|", 0)
+			if kind in ["boards", "plank", "stone", "rubble"]:
+				(mat as ShaderMaterial).set_shader_parameter("sealed_wall", true)
+				(mat as ShaderMaterial).set_shader_parameter("plank_siding", kind in ["boards", "plank"])
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
 		node.material_override = mat
@@ -695,7 +741,7 @@ static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builder
 			tool.set_uv2(Vector2.ZERO)
 			bucket[mkey] = tool
 		if not key_mats.has(mkey):
-			key_mats[mkey] = _crown_material(mat_name, colour)
+			key_mats[mkey] = _crown_material(mat_name, colour, TypedRead.text(src, "key"))
 		var xform := Transform3D(Basis.from_euler(rot), pos)
 		_emit_piece(tool, p, part, kind, sz, xform)
 

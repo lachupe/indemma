@@ -131,6 +131,9 @@ func add_sparks(count: int, width: float, height: float) -> void:
 
 ## A thin smoke rising off the top of the flame, spreading and thinning as it goes.
 func add_smoke(count: int, width: float, height: float) -> void:
+	add_child(smoke_emitter(count, width, height))
+
+static func smoke_emitter(count: int, width: float, height: float) -> CPUParticles3D:
 	var smoke := CPUParticles3D.new()
 	smoke.name = "Smoke"
 	smoke.amount = count
@@ -160,7 +163,7 @@ func add_smoke(count: int, width: float, height: float) -> void:
 	smoke.material_override = smoke_material()
 	DrawReach.none(smoke)
 	DrawReach.camera_end(smoke, SMOKE_REACH)
-	add_child(smoke)
+	return smoke
 
 # -- Shared pieces ----------------------------------------------------------------------------------
 
