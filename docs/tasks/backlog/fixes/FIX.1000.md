@@ -163,3 +163,7 @@ Disposition (b): the room print is blind to the change, not the landing. 10037 u
 ## Link 2026-12-20
 
 The print gap is FIX.1313 (also linked from FIX.791). The coordinator is capturing pictures of the way on landed main for the verdict.
+
+## Note 2026-12-20
+
+Tree spaces 21382, 6109, 110881 also take the rock-mass rim since this landing; filed as FIX.1314 (Laptop stabilization, 2026-12-20).
