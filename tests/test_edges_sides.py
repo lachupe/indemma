@@ -65,6 +65,22 @@ class MadeUpSides(unittest.TestCase):
         return way_sides.row(self.step, edge(**more))
 
 
+class FractionalDoors(MadeUpSides):
+    def test_paired_door_on_a_short_frontage(self):
+        for side, back, centre, size, cell, expected in (
+                ("east", "west", [0, 1/3], [1, 1/3], [1, 0, 0], [-8, 5.333]),
+                ("north", "south", [-1/3, 0], [1/3, 1], [0, 1, 0], [-5.333, -8])):
+            self.step = world_of({"1": {"cell": [0, 0, 0], "size": size, "centre": centre, "exits": {side: "2"}},
+                                  "2": {"cell": cell, "exits": {back: "1"}}})
+            self.step.catalogue.exits_of("1")[side]["flags"].append("DOOR")
+            args = dict(door=door(), way_kind="door", dir_a=side, dir_b=back, key=f"1:{side}|2:{back}")
+            faces = self.row(**args)["faces"]
+            self.assertEqual(faces["b"]["window"]["at"], expected)
+            self.assertEqual(sum(abs(v) for v in faces["a"]["window"]["at"]), 8)
+            self.piece("2")["centre"] = [5, 5]
+            self.assertEqual(sum(abs(v) for v in self.row(**args)["faces"]["b"]["window"]["at"]), 8)
+
+
 class WhichRecordsAreWaysThroughASide(MadeUpSides):
     def test_a_side_without_an_exit_has_no_row(self):
         self.assertEqual(self.row(exit_a=False, exit_b=False), {})
@@ -394,6 +410,13 @@ class TheOneDrawer(MadeUpSides):
 
     def test_a_portals_entrance_model_draws_the_way(self):
         self.assertEqual(self.row(portal={"entrance_model": "m.glb", "space": "space:inn"})["drawer"], "model:space:inn")
+
+    def test_window_does_not_assign_a_door_to_an_unused_entrance_suggestion(self):
+        portal = {"piece": "window", "look": "window", "space": "space:inn", "entrance_model": "inn"}
+        self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "way_object")
+        self.assertEqual(self.row(door=door(), portal=dict(portal, model="inn.glb"))["drawer"], "model:space:inn")
+        self.piece("2").update(space="space:home", own_space=self.HOME)
+        self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "model:space:home")
 
     def test_a_portals_model_draws_it_unless_its_piece_is_an_opening_set_into_the_land(self):
         self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")

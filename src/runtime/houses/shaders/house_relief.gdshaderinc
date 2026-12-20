@@ -1,0 +1,239 @@
+#include "res://src/runtime/houses/shaders/house_surface.gdshaderinc"
+#include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+
+#ifdef HOUSE_FADE
+uniform float opacity;
+instance uniform float cut_y = 1.0e6;
+instance uniform float cut_below = -1.0e6;
+#else
+#ifdef HOUSE_WALL
+uniform float cut_y = 1.0e6;
+#endif
+#endif
+
+instance uniform float house_shade = 0.0;
+instance uniform float house_age = 0.0;
+
+#ifdef HOUSE_WALL
+global uniform float night_glow;
+uniform bool exterior = false;
+uniform bool plank_siding = false;
+varying float panel_height;
+uniform vec3 outer_normal = vec3(0.0);
+uniform vec3 outer_tint : source_color = vec3(1.0);
+uniform float outer_layer;
+uniform float outer_metres = 1.0;
+uniform float outer_rough = 0.9;
+uniform float outer_bump = 1.0;
+uniform float outer_paint = 0.0;
+uniform vec2 wainscot = vec2(0.0);
+uniform float frame_layer = -1.0;
+uniform float frame_metres = 1.0;
+uniform float frame_bump = 1.0;
+uniform float frame_rough = 0.9;
+uniform float frame_paint = 0.0;
+uniform vec3 frame_tint : source_color = vec3(1.0);
+#endif
+
+uniform bool roof_courses = false;
+varying vec3 course_position;
+varying vec3 world_position;
+varying vec3 world_normal;
+
+void vertex() {
+	course_position = VERTEX;
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef HOUSE_WALL
+	panel_height = VERTEX.y * length(MODEL_MATRIX[1].xyz);
+#endif
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+vec3 hs_unpack(vec4 s, float strength) {
+	vec2 xy = (s.rg * 2.0 - 1.0) * strength * 1.4;
+	return vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0)));
+}
+
+vec2 hs_pom(vec2 uv, vec2 dir, float depth, float slice_index) {
+	vec2 cur = uv;
+	for (int i = 0; i < 4; i++) {
+		float h = 1.0 - texture(albedo_height, vec3(cur, slice_index)).a;
+		cur -= dir * h * depth * 0.25;
+	}
+	return cur;
+}
+
+float hs_micro(vec3 p) {
+	vec2 q = p.xz * 7.3 + p.y * vec2(5.1, 8.7);
+	return hs_noise(q) * 0.65 + hs_noise(q * 2.3 + 11.0) * 0.35;
+}
+
+void fragment() {
+	if (house_blocking(world_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
+		discard;
+	}
+#ifdef HOUSE_WALL
+	if (world_position.y > cut_y) {
+		discard;
+	}
+#endif
+#ifdef HOUSE_FADE
+	if (world_position.y < cut_below) {
+		discard;
+	}
+	ALPHA = opacity;
+#endif
+	vec3 n = normalize(world_normal);
+	vec3 w = hs_weights(n);
+	float slice_index = layer;
+	float scale_m = metres;
+	float strength = bump;
+	float roughness = rough;
+	vec3 pigment = tint;
+	float paint = painted_coat;
+#ifdef HOUSE_WALL
+	float facing = dot(n, outer_normal);
+	float rail = facing > 0.0 ? wainscot.y : wainscot.x;
+	bool boards = rail > 0.0 && abs(facing) > 0.5 && UV2.x >= -0.5 && panel_height < rail;
+	if (frame_layer >= 0.0 && (UV2.x < -0.5 || boards)) {
+		slice_index = frame_layer;
+		scale_m = frame_metres;
+		strength = frame_bump;
+		roughness = frame_rough;
+		pigment = frame_tint;
+		paint = frame_paint;
+	} else if (facing > 0.0) {
+		slice_index = outer_layer;
+		scale_m = outer_metres;
+		strength = outer_bump;
+		roughness = outer_rough;
+		pigment = outer_tint;
+		paint = outer_paint;
+	}
+#endif
+	vec3 p = world_position / scale_m;
+	vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_position);
+	float ndv = abs(dot(view_w, n));
+	float pdepth = clamp(0.036 * strength, 0.0, 0.055) * smoothstep(0.15, 0.55, ndv) / max(ndv, 0.35);
+	vec4 a;
+	vec4 m;
+	vec3 bent;
+	bool pitch = roof_courses && n.y > 0.05 && n.y < 0.999 && UV2.x >= 0.0 && UV2.x + UV2.y > 0.0;
+	vec2 courses = vec2(0.0);
+	if (pitch) {
+		vec3 eave = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+		vec3 down = cross(eave, n);
+		vec3 along_local = normalize(eave * mat3(MODEL_MATRIX));
+		vec3 down_local = normalize(down * mat3(MODEL_MATRIX));
+		courses = vec2(dot(course_position, along_local), dot(course_position, down_local));
+		vec2 uv = courses / scale_m;
+		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
+		vec2 at = hs_pom(uv, look, pdepth, slice_index);
+		a = texture(albedo_height, vec3(at, slice_index));
+		m = texture(normal_rough, vec3(at, slice_index));
+		vec3 detail = hs_unpack(m, strength);
+		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
+	} else {
+		vec2 ux = hs_pom(vec2(p.z * sign(n.x), -p.y), vec2(view_w.z * sign(n.x), -view_w.y), pdepth, slice_index);
+		vec2 uy = hs_pom(vec2(p.x, -p.z * sign(n.y)), vec2(view_w.x, -view_w.z * sign(n.y)), pdepth, slice_index);
+		vec2 uz = hs_pom(vec2(-p.x * sign(n.z), -p.y), vec2(-view_w.x * sign(n.z), -view_w.y), pdepth, slice_index);
+		vec4 ax = texture(albedo_height, vec3(ux, slice_index));
+		vec4 ay = texture(albedo_height, vec3(uy, slice_index));
+		vec4 az = texture(albedo_height, vec3(uz, slice_index));
+		vec4 nx = texture(normal_rough, vec3(ux, slice_index));
+		vec4 ny = texture(normal_rough, vec3(uy, slice_index));
+		vec4 nz = texture(normal_rough, vec3(uz, slice_index));
+		a = ax * w.x + ay * w.y + az * w.z;
+		m = nx * w.x + ny * w.y + nz * w.z;
+		vec3 tx = hs_unpack(nx, strength);
+		vec3 ty = hs_unpack(ny, strength);
+		vec3 tz = hs_unpack(nz, strength);
+		tx = vec3(tx.x * sign(n.x), tx.y, tx.z);
+		tz = vec3(-tz.x * sign(n.z), tz.y, tz.z);
+		ty = vec3(ty.x, ty.y * sign(n.y), ty.z);
+		vec3 bx = vec3(abs(tx.z) * n.x, tx.y + n.y, tx.x + n.z);
+		vec3 by = vec3(ty.x + n.x, abs(ty.z) * n.y, ty.y + n.z);
+		vec3 bz = vec3(tz.x + n.x, tz.y + n.y, abs(tz.z) * n.z);
+		bent = normalize(bx * w.x + by * w.y + bz * w.z);
+	}
+	vec3 grain_position = roof_courses ? course_position : world_position;
+	float macro = hs_macro(grain_position);
+	float micro = hs_micro(grain_position);
+#ifdef HOUSE_WALL
+	float patch_tone = 0.94 + 0.12 * hs_noise(vec2((world_position.x + world_position.z) / 6.0, world_position.y / 3.0));
+#else
+	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? course_position.xz / 4.5 : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
+#endif
+	float age = clamp(house_age, 0.0, 1.0);
+	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
+	vec3 base = mix(a.rgb, vec3(grain), paint);
+	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+#ifdef HOUSE_WALL
+	float along = world_position.x + world_position.z;
+	float blur = max(fwidth(along), 0.002);
+	if (boards) {
+		float board = along * 4.0;
+		float edge = min(fract(board), 1.0 - fract(board)) * 0.25;
+		float below = rail - panel_height;
+		float gap = 1.0 - smoothstep(0.0, 0.012 + blur, edge);
+		float tone = mix(1.0, mix(0.90, 1.12, hs_hash(vec2(floor(board), 1.0))), 1.0 - smoothstep(0.06, 0.25, blur));
+		float panel = tone * (1.0 - 0.60 * gap * 0.012 / (0.012 + blur));
+		float cap = 1.05 + 0.42 * (1.0 - smoothstep(0.0, 0.035, below));
+		float groove = 1.0 - smoothstep(0.0, 0.028 + blur, abs(below - 0.12));
+		colour *= mix(cap, panel, smoothstep(0.10, 0.13, below)) * (1.0 - 0.65 * groove * 0.028 / (0.028 + blur));
+	}
+	if (exterior && facing > 0.5) {
+		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
+		// Follow the sampled plank relief so worn paint and shadow stay
+		// registered with the timber, including at oblique viewing angles.
+		if (plank_siding && UV2.x >= -0.5 && !boards) {
+			float seam = 1.0 - smoothstep(0.12, 0.54, a.a);
+			float wear = smoothstep(0.53, 0.83, rain * 0.45 + micro * 0.55);
+			colour = mix(colour, a.rgb * vec3(0.68, 0.53, 0.38), wear * paint * 0.45);
+			colour *= (1.0 - seam * 0.56) * (0.78 + 0.44 * rain);
+		}
+		float damp = 1.0 - smoothstep(0.04, 0.34 + 0.46 * rain, panel_height);
+		colour *= mix(vec3(1.0), vec3(0.66, 0.72, 0.58), damp * (0.55 + 0.45 * micro));
+	}
+#endif
+	if (pitch) {
+		float wash = hs_noise(courses * vec2(0.88, 0.19));
+		float runnel = hs_noise(courses * vec2(3.1, 0.26) + wash);
+		float low = 1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x);
+		float crest = 1.0 - smoothstep(0.0, 1.0 + 1.4 * runnel, UV2.y);
+		float runoff = mix(wash, runnel, 0.42);
+		float damp = low * (0.32 + 0.68 * runoff) + age * smoothstep(0.56, 1.0, runoff);
+		colour *= mix(vec3(1.0), vec3(0.53, 0.63, 0.57), damp);
+		colour *= 0.82 + 0.37 * wash + 0.25 * crest;
+		roughness += 0.12 * crest - 0.24 * damp;
+	} else if (roof_courses && UV2.x < -0.5) {
+		float spread = max(fwidth(UV2.y), 0.001);
+		float tie = 1.0 - smoothstep(0.02, 0.055 + spread, abs(fract(UV2.y) - 0.5));
+		colour *= 1.14 - 0.73 * tie * 0.055 / (0.055 + spread);
+	}
+	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
+	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
+	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * strength, 0.0, 1.0));
+	ALBEDO = colour * COLOR.rgb;
+	AO = m.b * cavity;
+	AO_LIGHT_AFFECT = 0.78;
+	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
+	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
+#ifdef HOUSE_WALL
+	if (UV2.x < -1.5) {
+		float outside = step(0.5, dot(n, outer_normal));
+		float reflection = pow(1.0 - ndv, 3.0);
+		// Six panes share the wall material. Their channel stores the row
+		// and column, so the sky brightens higher panes across bay seams.
+		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);
+		float sky = 0.62 + 0.32 * floor(pane * 0.5) + 0.09 * mod(pane, 2.0);
+		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow) * sky;
+		vec3 candle = vec3(1.0, 0.32, 0.065) * night_glow;
+		ALBEDO = vec3(0.055, 0.08, 0.105) * (0.8 + reflection);
+		EMISSION = mix(daylight * 0.6, candle * (0.8 + macro * 0.6), outside);
+		AO = 1.0;
+		ROUGHNESS = 0.26;
+		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	}
+#endif
+}

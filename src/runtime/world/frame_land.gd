@@ -7,12 +7,11 @@ extends RefCounted
 ## heights, kinds, faces and bodies are the file's.
 ## The file's layout: FrameLandFile.
 
+const Shore = preload("res://src/runtime/world/frame_shore.gd")
 const OPEN: int = FrameLandFile.OPEN
 const ROOM: int = FrameLandFile.ROOM
 const ROCK: int = FrameLandFile.ROCK
 const WATER: int = FrameLandFile.WATER
-## A step between neighbouring points smaller than this draws no face.
-const STEP_MIN: float = 0.05
 ## The bed's colour against the land's.
 const BED_SHADE: float = 0.55
 ## The frame's edge (FEAT.261, step 7 of the instance land study): the land no longer goes on past its border as a skirt (each border point
@@ -37,6 +36,7 @@ const FAMILY_COLOURS: Dictionary[String, Color] = {
 	"ice": Color(0.72, 0.80, 0.85), "bank": Color(0.36, 0.30, 0.20), "chalk": Color(0.80, 0.78, 0.72),
 }
 const FAMILY_DEFAULT: String = "clay"
+const DRY_RETAINING: int = -1
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
 const RUN_MOST: int = 4
 ## The open land's dry earth (InstanceSurround.DRY_EARTH) and how much of it shows in patches.
@@ -60,15 +60,6 @@ static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> fl
 static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> float:
 	return (float(j) / per - float(land["north"]) - 0.5 + origin.y) * Grid.SIZE
 
-## The arrays of the frame's land as the window `origin` sees it with storey `shown` shown: {"ground": the tops and faces (vertex colours),
-## "water": {body id: arrays}}. The land is cut at the storey shown, the highest MapWindow draws (MapWindow.shown_storey(): the
-## body's, or its banks' from a room of open water, FIX.908 R6; window_rooms()): a point whose storey (the file's storey plane, the room its height came from) is over `shown` stands no higher than
-## cut_level(), so its faces stop there too, and a body of such a storey whose level is over the cut has no sheet. With the frame's top
-## storey shown the land is whole. FEAT.231: from 13351 in Ost-in-Edhil the storeys over it stood round the body as storey-high earth.
-## `grounds` are the world's grounds round the instance (InstanceSurround.land_grounds(), the first the front room's): the open land is laid
-## in patches of them and of dry earth, as the surround's ground was (SurroundField). Static of the scene: heights, colours and positions only.
-## `floors` are the rooms the window draws with storey `shown` ({"rect": the room's window rectangle, "floor": its floor in the window's
-## units}, floors_of() InstanceSurround's holes): the land never stands over a drawn room's floor (under_floors()).
 static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = []) -> Dictionary:
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
@@ -82,10 +73,12 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var families: Array = header.get("families", [])
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
-	var heights: PackedFloat32Array = drawn_heights(land, frame, origin, shown, floors)
 	var cut: float = cut_level(header, shown) - lift
-	var kinds: PackedByteArray = body.slice(at + 2 * count, at + 3 * count)
+	var kinds := land.kinds_on(frame, shown)
 	FrameLandFile.as_rock(kinds)
+	var sockets := PackedByteArray()
+	sockets.resize(count)
+	var heights := drawn_heights(land, frame, origin, shown, floors, kinds, sockets)
 	var faces: PackedByteArray = body.slice(at + 3 * count, at + 4 * count)
 	var waters: PackedByteArray = body.slice(at + 4 * count, at + 5 * count)
 	var verts := PackedVector3Array()
@@ -96,11 +89,23 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	noise.seed = SOIL_SEED
 	noise.frequency = SOIL_FREQUENCY
 	var bed: Color = ground * BED_SHADE
-	bed.a = 1.0
+	bed.a = 0.5
 	var sheets: Dictionary = {}
 	var band: int = edge_band(per, wide, deep)
 	var far: float = far_level(heights, kinds, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
+	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
+	for cut_floor: Dictionary in floors:
+		if cut_floor.has("banks"):
+			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
+	var levels := {}
+	for body_info: Dictionary in e.get("bodies", []):
+		var id := int(body_info["id"])
+		if water_kind(e, id) == "river" and sheet_shown(e, id, shown, cut + lift):
+			levels[id] = water_level(e, id) - lift
+	var cover := land.cover_plane(frame)
+	var masonry: Dictionary[int, Vector2] = {}
+	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -118,8 +123,29 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var xb: float = window_x(e, per, origin, i + 1)
 				var top: int = j * (wide + 1) + i
 				var low: int = top + wide + 1
+				if shore.has(top) or shore.has(top + 1) or shore.has(low) or shore.has(low + 1):
+					var points: Array[Vector3] = [Vector3(xa, h, z0), Vector3(xb, h, z0), Vector3(xb, h, z1), Vector3(xa, h, z1)]
+					var indices: Array[int] = [top, top + 1, low + 1, low]
+					var shades: Array[Color] = []
+					var center := (points[0] + points[2]) * 0.5
+					for m: int in 4:
+						var idx := indices[m]
+						if not is_nan(corners[idx]):
+							points[m].y = corners[idx]
+						if shore.has(idx):
+							points[m] += shore[idx] as Vector3
+							shades.append(bed)
+						else:
+							shades.append(bed if w != 0 else soil_at(points[m], grounds, origin, noise))
+					Shore.bank(verts, norms, cols, points, shades, center, bed if w != 0 else soil_at(center, grounds, origin, noise))
+					if w != 0:
+						for m: int in 4:
+							points[m].y = levels[w]
+						sheet_patch(sheets, w, points[0], points[1], points[2], points[3])
+					i += 1
+					continue
 				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
-					Vector3(xa, corners[low], z1), h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0), bed if w != 0 else Color(), grounds, origin, noise)
+					Vector3(xa, corners[low], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise, gradients, top, low)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
 					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1
@@ -130,7 +156,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
 			var x1: float = window_x(e, per, origin, run)
-			var y: float = h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0)
+			var y: float = h
 			if w != 0:
 				quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP, bed)
 			else:
@@ -138,50 +164,114 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
-	# Faces: a step to the east or south neighbour, the higher point's family, from the lower point's height up to the higher's.
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
-			if kinds[k] == ROCK or kinds[k + 1] == ROCK or edge_tapered(corners, j * (wide + 1) + i + 1, (j + 1) * (wide + 1) + i + 1):
+			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
 				continue
 			var step: float = heights[k] - heights[k + 1]
-			if absf(step) < STEP_MIN:
+			if is_zero_approx(step):
 				continue
 			var x: float = window_x(e, per, origin, i + 1)
 			var za: float = window_z(e, per, origin, j)
 			var zb: float = window_z(e, per, origin, j + 1)
 			var lo: float = minf(heights[k], heights[k + 1])
 			var hi: float = maxf(heights[k], heights[k + 1])
-			face(verts, norms, cols, Vector3(x, lo, za), Vector3(x, lo, zb), Vector3(x, hi, zb), Vector3(x, hi, za),
+			var first := j * (wide + 1) + i + 1
+			var retaining := retaining_body(k, k + 1, step, kinds, waters, cover, levels, sockets)
+			var start := verts.size()
+			step_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO),
+				Vector3(x, lo, zb) + shore.get(first + wide + 1, Vector3.ZERO), hi, corners[first], corners[first + wide + 1],
 				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k))
+			if retaining != 0:
+				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 	for j: int in range(deep - 1):
 		var i: int = 0
 		while i < wide:
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
-			if kinds[k] == ROCK or kinds[k + wide] == ROCK or absf(step) < STEP_MIN \
-					or edge_tapered(corners, (j + 1) * (wide + 1) + i, (j + 1) * (wide + 1) + i + 1):
+			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step):
 				i += 1
 				continue
 			var run: int = i + 1
-			while run < wide and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
+			var first := (j + 1) * (wide + 1) + i
+			var retaining := retaining_body(k, k + wide, step, kinds, waters, cover, levels, sockets)
+			var start := verts.size()
+			while run < wide and not edge_tapered(corners, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
-					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide]:
+					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide] \
+					and retaining_body(j * wide + run, j * wide + run + wide, step, kinds, waters, cover, levels, sockets) == retaining:
 				run += 1
 			var z: float = window_z(e, per, origin, j + 1)
 			var xa: float = window_x(e, per, origin, i)
 			var xb: float = window_x(e, per, origin, run)
 			var lo: float = minf(heights[k], heights[k + wide])
 			var hi: float = maxf(heights[k], heights[k + wide])
-			face(verts, norms, cols, Vector3(xa, lo, z), Vector3(xb, lo, z), Vector3(xb, hi, z), Vector3(xa, hi, z),
+			step_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO),
+				Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO), hi, corners[first], corners[first + run - i],
 				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k))
+			if retaining != 0:
+				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 			i = run
 	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	return {"ground": [verts, norms, cols], "water": water}
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
+
+static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
+		wide: int, deep: int, spacing: float) -> PackedVector3Array:
+	var gradients := PackedVector3Array()
+	gradients.resize(corners.size())
+	for j: int in range(1, deep):
+		for i: int in range(1, wide):
+			var k := j * wide + i
+			if not is_nan(corners[k + j]):
+				continue
+			var a := k - wide - 1
+			var b := k - wide
+			var c := k - 1
+			if kinds[a] != OPEN or kinds[b] != OPEN or kinds[c] != OPEN or kinds[k] != OPEN:
+				continue
+			if waters[a] or waters[b] or waters[c] or waters[k]:
+				continue
+			var high := maxf(maxf(heights[a], heights[b]), maxf(heights[c], heights[k]))
+			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
+			if high == low:
+				continue
+			var across := maxf(absf(heights[a] - heights[b]), absf(heights[c] - heights[k]))
+			var along := maxf(absf(heights[a] - heights[c]), absf(heights[b] - heights[k]))
+			if maxf(across, along) <= minf(spacing, 2.0):
+				corners[k + j] = (heights[a] + heights[b] + heights[c] + heights[k]) * 0.25
+				gradients[k + j] = Vector3(heights[a] + heights[c] - heights[b] - heights[k], 2.0 * spacing,
+					heights[a] + heights[b] - heights[c] - heights[k]).normalized()
+	return gradients
+
+static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
+		rect: Rect2, e: Dictionary, per: int, origin: Vector3i) -> void:
+	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
+	var first := Vector2i(((rect.position - start) * per / Grid.SIZE).round())
+	var last := Vector2i(((rect.end - start) * per / Grid.SIZE).round())
+	var wide := int(e["wide"]) * per
+	var deep := int(e["deep"]) * per
+	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
+		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
+			var edge := i == first.x or j == first.y or i == last.x or j == last.y
+			var sum := 0.0
+			var count := 0
+			var dry := true
+			for y: int in [j - 1, j]:
+				for x: int in [i - 1, i]:
+					var k := y * wide + x
+					if kinds[k] == ROCK or waters[k] != 0:
+						dry = false
+					if edge and x >= first.x and x < last.x and y >= first.y and y < last.y:
+						continue
+					sum += heights[k]
+					count += 1
+			if dry and count > 0:
+				corners[j * (wide + 1) + i] = sum / count
 
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
@@ -189,6 +279,20 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 		if bool(hole.get("virtual", false)) or bool(hole.get("left_to_land", false)) or not hole.has("floor"):
 			continue
 		var floor: float = float(hole["floor"])
+		if hole.has("socket"):
+			out.push_front({"rect": hole["rect"], "floor": floor, "socket": true, "storey": int(hole.get("storey", 0))})
+			continue
+		if hole.has("dry_dike"):
+			var rect: Rect2 = hole["rect"]
+			var axis: Vector2 = hole["dry_dike"]
+			for band: int in range(1, 4):
+				var inset := axis * rect.size * (float(band) / 8.0)
+				var bed := floor - RoomFloor.DRY_BRIDGE_DROP * float(band) / 3.0
+				var cut := {"rect": Rect2(rect.position + inset, rect.size - inset * 2.0), "floor": bed}
+				if band == 1:
+					cut["banks"] = rect
+				out.append(cut)
+			continue
 		var relief: PackedFloat32Array = hole.get("relief", PackedFloat32Array())
 		if relief.size() >= ReliefMaths.LIFT_AT + 9:
 			var least: float = 0.0
@@ -198,9 +302,8 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 		out.append({"rect": hole["rect"], "floor": floor})
 	return out
 
-## The heights of `frame`'s points as make() draws them, in the window's units: cut at storey `shown` and kept under the drawn rooms'
-## `floors` (under_floors()). Empty where the frame has no land.
-static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = []) -> PackedFloat32Array:
+static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = [], plots := PackedByteArray(),
+		sockets := PackedByteArray()) -> PackedFloat32Array:
 	var e: Dictionary = land.entry(frame)
 	var heights := PackedFloat32Array()
 	if e.is_empty():
@@ -214,14 +317,22 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	heights.resize(count)
 	var cut: float = cut_level(header, shown) - lift
 	var storeys: int = at + 5 * count
+	var kinds := at + 2 * count
+	var room_offset := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 	for k: int in range(count):
 		heights[k] = float(body.decode_s16(at + 2 * k)) / 100.0 - lift
 		if body.decode_s8(storeys + k) > shown:
 			heights[k] = minf(heights[k], cut)
-	under_floors(heights, e, per, origin, floors)
+		if body[kinds + k] == ROOM:
+			heights[k] += room_offset
+	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket")):
+		plots = body.slice(kinds, kinds + count)
+	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
+			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
 	return heights
 
-static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array) -> void:
+static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
+		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:
 	if floors.is_empty():
 		return
 	var wide: int = int(e["wide"]) * per
@@ -229,17 +340,43 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var step: float = Grid.SIZE / float(per)
 	var west: float = window_x(e, per, origin, 0)
 	var north: float = window_z(e, per, origin, 0)
+	var grades: Dictionary[int, Vector2] = {}
 	for found: Variant in floors:
 		var rect: Rect2 = (found as Dictionary)["rect"]
 		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
-		var i0: int = maxi(ceili((rect.position.x - west) / step - 0.5), 0)
-		var i1: int = mini(floori((rect.end.x - west) / step - 0.5), wide - 1)
-		var j0: int = maxi(ceili((rect.position.y - north) / step - 0.5), 0)
-		var j1: int = mini(floori((rect.end.y - north) / step - 0.5), deep - 1)
+		var socket := bool(found.get("socket", false))
+		var storey := int(found.get("storey", 0))
+		var limit := rect.grow(1.5 + minf(step, 2.0)) if socket else rect
+		var i0: int = maxi(ceili((limit.position.x - west) / step - 0.5), 0)
+		var i1: int = mini(floori((limit.end.x - west) / step - 0.5), wide - 1)
+		var j0: int = maxi(ceili((limit.position.y - north) / step - 0.5), 0)
+		var j1: int = mini(floori((limit.end.y - north) / step - 0.5), deep - 1)
 		for j: int in range(j0, j1 + 1):
 			for i: int in range(i0, i1 + 1):
 				var k: int = j * wide + i
-				heights[k] = minf(heights[k], top)
+				if socket:
+					if not levels.is_empty() and levels.decode_s8(k) != storey:
+						continue
+					if plots.is_empty() or plots[k] not in [ROOM, OPEN] or (not water.is_empty() and water[k] != 0):
+						continue
+					var point := Vector2(west + step * (i + 0.5), north + step * (j + 0.5))
+					var distance := point.distance_to(point.clamp(rect.position, rect.end))
+					if distance > 0.0:
+						if plots[k] == OPEN and distance < 1.5 + minf(step, 2.0):
+							var old := grades.get(k, Vector2(INF, INF)) as Vector2
+							if distance < old.x or (distance == old.x and top < old.y):
+								grades[k] = Vector2(distance, top)
+						continue
+					heights[k] = top
+					if not sockets.is_empty():
+						sockets[k] = 1
+				else:
+					heights[k] = minf(heights[k], top)
+				if not plots.is_empty() and plots[k] == OPEN:
+					plots[k] = ROOM
+	for k: int in grades:
+		if plots[k] == OPEN:
+			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 
 ## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`
 ## points), so that a small land keeps its middle; 0 for a land too small to taper (it keeps its edge, the far plane under it).
@@ -311,14 +448,11 @@ static func tapered(corners: PackedFloat32Array, wide: int, j: int, i: int) -> b
 	var low: int = top + wide + 1
 	return not (is_nan(corners[top]) and is_nan(corners[top + 1]) and is_nan(corners[low]) and is_nan(corners[low + 1]))
 
-## Whether the edge between two corners `a` and `b` is the taper's (either corner laid by it): no face stands there, the slopes meet.
 static func edge_tapered(corners: PackedFloat32Array, a: int, b: int) -> bool:
 	return not (is_nan(corners[a]) and is_nan(corners[b]))
 
-## A sloped top of the taper (FEAT.261), each corner at its height, in the soil's colours (soil_at()), or in `colour` (a body's bed) where it
-## has alpha. A corner the taper left (NAN: a room's, or past the band) stands at the point's own height `own`, flush with its neighbour.
 static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		own: float, colour: Color, grounds: Array, origin: Vector3i, noise: FastNoiseLite) -> void:
+		own: float, colour: Color, grounds: Array, origin: Vector3i, noise: FastNoiseLite, gradients: PackedVector3Array, top: int, low: int) -> void:
 	a.y = own if is_nan(a.y) else a.y
 	b.y = own if is_nan(b.y) else b.y
 	c.y = own if is_nan(c.y) else c.y
@@ -331,17 +465,21 @@ static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, col
 		shades = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
 			soil_at(d, grounds, origin, noise)]
 	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
+	var indices: Array[int] = [top, top + 1, low + 1, low]
 	for m: int in [0, 1, 2, 0, 2, 3]:
-		norms.append(normal)
+		var gradient := gradients[indices[m]]
+		norms.append(gradient if gradient != Vector3.ZERO else normal)
 		cols.append(shades[m])
 
 ## One quad of body `w`'s sheet at `level` over window x0..x1, z0..z1.
 static func sheet_quad(sheets: Dictionary, w: int, level: float, x0: float, x1: float, z0: float, z1: float) -> void:
+	sheet_patch(sheets, w, Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1), Vector3(x0, level, z1))
+
+static func sheet_patch(sheets: Dictionary, w: int, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	if not sheets.has(w):
 		sheets[w] = {"verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray()}
 	var sheet: Dictionary = sheets[w]
-	quad(sheet["verts"], sheet["norms"], sheet["cols"], Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1),
-		Vector3(x0, level, z1), Vector3.UP, Color.WHITE)
+	quad(sheet["verts"], sheet["norms"], sheet["cols"], a, b, c, d, Vector3.UP, Color.WHITE)
 
 static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByteArray, waters: PackedByteArray, far: float, ground: Color,
 		bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float, lift: float) -> void:
@@ -409,7 +547,16 @@ static func water_level(e: Dictionary, id: int) -> float:
 			return float((found as Dictionary)["level"])
 	return 0.0
 
-## A body's kind ("river", "lake", "sea").
+static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary:
+	var look := BODY_LOOK.merged({"map_origin": map_origin})
+	for info: Dictionary in e.get("bodies", []):
+		if int(info["id"]) != id or info.get("kind") != "river" or not info.has("current"):
+			continue
+		var flow: Array = info["current"]
+		var corners := Vector4(flow[0], flow[1], flow[0], flow[1])
+		return look.merged({"flow_north": corners, "flow_south": corners})
+	return look
+
 static func water_kind(e: Dictionary, id: int) -> String:
 	for found: Variant in e.get("bodies", []):
 		if int((found as Dictionary).get("id", -1)) == id:
@@ -457,12 +604,47 @@ static func quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: Pac
 		cols.append(colour)
 
 ## A face seen from both sides (a, b, c, d one way round), lit by its outward normal.
-static func face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		normal: Vector3, colour: Color) -> void:
-	quad(verts, norms, cols, a, b, c, d, normal, colour)
-	quad(verts, norms, cols, a, d, c, b, normal, colour)
+static func step_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3,
+		hi: float, left: float, right: float, normal: Vector3, colour: Color) -> void:
+	if not is_nan(left) and not is_nan(right):
+		return
+	if is_nan(left) and is_nan(right):
+		var c := Vector3(b.x, hi, b.z)
+		var d := Vector3(a.x, hi, a.z)
+		quad(verts, norms, cols, a, b, c, d, normal, colour)
+		quad(verts, norms, cols, a, d, c, b, normal, colour)
+		return
+	var foot := a if is_nan(left) else b
+	var head := Vector3(foot.x, hi, foot.z)
+	var tip := Vector3(b.x, right, b.z) if is_nan(left) else Vector3(a.x, left, a.z)
+	verts.append_array(PackedVector3Array([foot, head, tip, foot, tip, head]))
+	for k: int in 6:
+		norms.append(normal)
+		cols.append(colour)
 
-static func mesh_of(arrays: Array) -> ArrayMesh:
+static func retaining_body(a: int, b: int, step: float, kinds: PackedByteArray, waters: PackedByteArray,
+		cover: PackedByteArray, levels: Dictionary, sockets: PackedByteArray) -> int:
+	var high := a if step > 0 else b
+	var low := b if step > 0 else a
+	if waters[high] != 0:
+		return 0
+	if waters[low] == 0 and (sockets[high] or sockets[low]) and absf(step) > 0.6:
+		return DRY_RETAINING
+	if cover.is_empty() or cover[high] != CoverCodecs.LAYER_GRAVEL:
+		return 0
+	if levels.has(waters[low]):
+		return waters[low]
+	if waters[low] == 0 and (kinds[high] == ROOM or kinds[low] == ROOM) and absf(step) > 0.6:
+		return DRY_RETAINING
+	return 0
+
+static func mark_masonry(masonry: Dictionary[int, Vector2], verts: PackedVector3Array, cols: PackedColorArray, start: int,
+		body: int, level: float) -> void:
+	for index: int in range(start, verts.size()):
+		masonry[index] = Vector2(2.0 if body == DRY_RETAINING else 1.0, verts[index].y - level)
+		cols[index] = Color(0.48, 0.47, 0.43)
+
+static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -471,10 +653,10 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	surface[Mesh.ARRAY_VERTEX] = arrays[0]
 	surface[Mesh.ARRAY_NORMAL] = arrays[1]
 	surface[Mesh.ARRAY_COLOR] = arrays[2]
-	# A flat UV, as the surround's meshes (SurroundFaces.arrays()): the palette's shader reads its colour map at it, and the sea's sheet
-	# has the surface format the shipped shader warm-up list knows (data/render/warm_kinds.json).
 	var uvs := PackedVector2Array()
 	uvs.resize((arrays[0] as PackedVector3Array).size())
+	for index: int in masonry:
+		uvs[index] = masonry[index]
 	surface[Mesh.ARRAY_TEX_UV] = uvs
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
@@ -497,7 +679,7 @@ static func meshes_of(made: Dictionary) -> Dictionary:
 	var meshes: Dictionary = {}
 	for id: Variant in made["water"]:
 		meshes[id] = mesh_of(made["water"][id])
-	return {"ground": mesh_of(made["ground"]), "water": meshes}
+	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:
@@ -532,7 +714,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 			water.material_override = SurroundSea.sea_material()
 		else:
 			WaterShaders.bind_surface(water,
-				MaterialLibrary.shaded_with(WaterShaders.surface_shader(), BODY_LOOK))
+				MaterialLibrary.shaded_with(WaterShaders.surface_shader(), body_look(e, int(id), made["map_origin"])))
 		DrawReach.none(water)
 		water.layers = RenderLayers.OUTSIDE_LAYER
 		water.set_meta("decorative", true)

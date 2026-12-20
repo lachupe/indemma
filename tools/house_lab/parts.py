@@ -90,20 +90,36 @@ class Covering:
 
 
 COVERINGS: dict[str, Covering] = {
-    "thatch": Covering("thatch", (50.0, 55.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
-    "shingle": Covering("shingle", (45.0, 50.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
+    "thatch": Covering("thatch", (50.0, 60.0), q("0.45"), (q("0.6"), q("0.9")), "thatch", q("0.75"), 52.0),
+    "shingle": Covering("shingle", (20.0, 62.0), q("0.3"), (q("0.5"), q("0.8")), "shingle", q("0.8"), 50.0),
     "slate": Covering("slate", (15.0, 50.0), q("0.3"), (q("0.3"), q("0.8")), "slate", q("0.55"), 50.0),
     "slab": Covering("slab", (0.0, 3.0), q("0.3"), (q(0), q(0)), "stone", q(0), 1.5),
 }
-ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (45.0, 55.0), "low": (15.0, 25.0), "mono": (35.0, 45.0),
+ROOF_FORMS: dict[str, tuple[float, float]] = {"gable": (38.0, 62.0), "low": (15.0, 25.0), "mono": (18.0, 45.0),
                                               "flat": (0.0, 3.0)}
-FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 40.0, "flat": 1.5}
+FORM_PITCH: dict[str, float] = {"gable": 50.0, "low": 20.0, "mono": 22.0, "flat": 1.5}
 DEFAULT_COVERING = "shingle"
 WALK_PITCH = 25.0
 ROOF_PARAPET = STOREY / 4
 ROOF_ENDS = ("gable", "half", "hip")
 HALF_HIP_KNEE = 0.6
 SOFFIT_BOARD = q("0.05")
+FACE_PATTERNS = (
+    "", "plain", "posts", "braces", "cross", "boards", "blocks", "fachwerk",
+    "close_stud", "square_grid", "kopfband", "fussband", "strebe", "wilder_mann",
+    "andreaskreuz_sill", "raute", "k_brace", "baluster_sill", "herringbone", "double_rail",
+)
+INFILLS = ("", "plaster", "plank", "clay", "mud_brick", "red_brick", "stone")
+INFILL_MATERIALS = ("plaster", "plank", "clay", "mud_brick", "red_brick")
+WINDOW_STYLES = ("", "plain", "shuttered", "multipane", "boarded", "bay")
+PAINTS: dict[str, str] = {
+    "cream": "e8dfcc", "pale_blue": "9ab4c8", "bright_blue": "4a78a8", "yellow": "d8b84c",
+    "ochre": "c6943a", "green": "4e8a4e", "dark_brown": "4a3628", "black": "2b2928",
+    "grime": "4e4842", "weathered": "7c7264", "white": "e8e4da", "dark_timber": "32241a",
+    "terracotta": "a85640", "warm_grey": "8a857c", "sage": "8c9e7e", "warm_cream": "dfd2b8",
+}
+FACE_RELIEF = 0.04
+FACE_BEAM = 0.16
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:
@@ -288,6 +304,9 @@ MATERIALS: dict[str, str] = {
     "vault_web": "stone", "flagstones": "stone", "stone_step": "stone",
     "stair_landing": "stone", "stair_arch": "stone",
     "stair_tread": "oak", "base_course": "stone", "quoin": "stone", "ladder_rung": "timber", "ladder_rail": "timber", "sill_beam": "timber", "joist_end": "timber", "jetty_bracket": "timber", "soffit": "plank", "hatch": "plank",
+    "stud": "timber", "top_rail": "timber", "brace": "timber", "shutter": "shutter", "mullion": "timber", "window_board": "plank", "window_pane": "glass",
+    "dormer_wall": "plaster", "dormer_roof": "shingle", "dormer_window": "glass", "gable_beam": "timber", "gable_post": "timber", "bargeboard": "timber",
+    "window_sill": "stone", "window_hood": "timber", "portcullis": "iron", "chimney_pot": "red_brick", "thatch_eave": "thatch", "thatch_ridge": "thatch",
     "wall": "plaster", "wall_half": "plaster", "plain_end": "plaster", "secret_panel": "plaster", "secret_leaf": "plaster",
     "backing": "rubble", "window": "timber", "door": "timber", "gate": "timber", "post_outside": "timber", "post_inside": "timber",
     "post_tee": "timber", "post_cross": "timber",
