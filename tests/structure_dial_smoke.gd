@@ -29,6 +29,8 @@ func run() -> void:
 	await follow_rule()
 	await khuzur_portal_rule()
 	house_wall_rule()
+	glazed_bays()
+	front_walks()
 	roof_ownership_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -188,6 +190,32 @@ func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 	made.add_child(made.icon)
 	made.icon.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.9), at)
 	return made
+
+func glazed_bays() -> void:
+	var item := {"part":"blind_glass", "origin":[-16.0,2.1,8.13], "yaw":0.0, "size":[1.56,1.86,0.1]}
+	var plan := {"miniature_ground":[item, item.merged({"part":"window_pane"}, true)]}
+	var side := Grid.SIDES.find("south")
+	var windows := TypedRead.arr(BuildingIndex.ground_windows(plan, [-1,0]), side)
+	check_eq(windows.size(), 1, "The design gives one window even when a pane overlays the glass")
+	check(BuildingIndex.ground_windows(plan, [0,0]).is_empty(), "A neighbouring room cannot acquire this window")
+	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
+	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
+	var seats: Array[Vector3] = [Vector3(2.3,4.6,side)]
+	var bases: Array[AABB] = []
+	var draw := SideKitDraw.new()
+	var wall := {"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail"}
+	var count := 0
+	for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, Vector3.ZERO, 2.3, bases, false):
+		var glass := SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, spans)
+		if not glass.has_area():
+			continue
+		count += 1
+		check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, gate).has_area(), "The whole frame must clear a gate")
+		var panel := draw.wall_panel(wall.merged({"glass":glass}))
+		check(panel.get_aabb().is_equal_approx(draw.wall_panel(wall).get_aabb()), "The window retains the wall envelope")
+		var channels: PackedVector2Array = GpuReadback.arrays(panel, 0)[Mesh.ARRAY_TEX_UV2]
+		check(channels.has(Vector2(-2,0)) and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
+	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
 
 func house_wall_rule() -> void:
 	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
@@ -387,3 +415,11 @@ func roof_ownership_rule() -> void:
 	turf.take_off(true)
 	check(not turf.visible, "Entering a hillside home leaves only the structural walls and door")
 	turf.free()
+
+func front_walks() -> void:
+	var face := {"dir": "west", "window": {"at": [-8, 2], "width": 2.0}}
+	var runs := StreetDressing.front_runs(face, Vector3.BACK)
+	check(runs.size() == 2 and runs[0].y < -3 and runs[1].x > -1, "The pavement leaves a clear path at an off-centre door")
+	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
+	face["window"] = {"at": [-8, 6], "width": 2.0}
+	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")

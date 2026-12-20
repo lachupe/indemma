@@ -285,20 +285,53 @@ static func paired_panels(groups: Dictionary, meshes: Dictionary) -> bool:
 			supports[pose.origin] = supports.get(pose.origin, 0) + (-1 if lining else 1)
 	return not supports.is_empty() and supports.values().all(func(balance: int) -> bool: return balance == 0)
 
+static func bay_box(tool: SurfaceTool, clip: Rect2, part: Rect2, depth: float, channel: float) -> void:
+	var area := part.intersection(clip)
+	if not area.has_area():
+		return
+	tool.set_uv2(Vector2(channel, 0))
+	var at := area.get_center()
+	HouseKitCrown._append_box(tool, Vector3(area.size.x, area.size.y, depth), Transform3D(Basis.IDENTITY, Vector3(at.x, at.y, 0)))
+
+static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height: float) -> void:
+	var bay := Rect2(-field.x * 0.5, (height - field.y) * 0.5, field.x, field.y)
+	var rim := glass.grow(0.13)
+	bay_box(tool, bay, Rect2(bay.position.x, bay.position.y, bay.size.x, rim.position.y - bay.position.y), field.z, 0)
+	bay_box(tool, bay, Rect2(bay.position.x, rim.end.y, bay.size.x, bay.end.y - rim.end.y), field.z, 0)
+	if rim.position.x > bay.position.x:
+		bay_box(tool, bay, Rect2(bay.position.x, rim.position.y, rim.position.x - bay.position.x, rim.size.y), field.z, 0)
+	if rim.end.x < bay.end.x:
+		bay_box(tool, bay, Rect2(rim.end.x, rim.position.y, bay.end.x - rim.end.x, rim.size.y), field.z, 0)
+	for x: float in [rim.position.x, glass.end.x]:
+		bay_box(tool, bay, Rect2(x, glass.position.y, 0.13, glass.size.y), 0.96, -1)
+	for y: float in [rim.position.y, glass.end.y]:
+		bay_box(tool, bay, Rect2(rim.position.x, y, rim.size.x, 0.13), 1.0, -1)
+	var mid := glass.get_center()
+	bay_box(tool, bay, glass, 0.58, -2)
+	bay_box(tool, bay, Rect2(mid.x - 0.045, glass.position.y, 0.09, glass.size.y), 0.75, -1)
+	for fraction: float in [0.33, 0.67]:
+		bay_box(tool, bay, Rect2(glass.position.x, glass.position.y + fraction * glass.size.y - 0.035, glass.size.x, 0.07), 0.70, -1)
+
 func wall_panel(facts: Dictionary) -> Mesh:
 	var size := Vector3(float(facts["width"]), float(facts["height"]), 1.0 / float(facts["depth"]))
 	var framing: Array = facts.get("framing", ["stud", "brace"] if str(facts["piece"]) == "wall_detail" else [])
-	var key := "house|panel|%s|%s" % [size, framing]
+	var glass: Rect2 = facts.get("glass", Rect2())
+	var key := "house|panel|%s|%s|%s" % [size, framing, glass]
 	if not _meshes.has(key):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var beam := 0.16
 		var field := Vector3(size.x, size.y - 2.0 * beam, size.z * 0.92)
-		tool.set_uv2(Vector2.ZERO)
-		HouseKitCrown._append_box(tool, field, Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+		if glass.has_area():
+			glazed_field(tool, field, glass, size.y)
+		else:
+			tool.set_uv2(Vector2.ZERO)
+			HouseKitCrown._append_box(tool, field, Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
 		tool.set_uv2(Vector2(-1, 0))
 		for y: float in [beam * 0.5, size.y - beam * 0.5]:
 			HouseKitCrown._append_box(tool, Vector3(size.x, beam, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * y))
+		if glass.has_area():
+			framing = []
 		if "stud" in framing:
 			HouseKitCrown._append_box(tool, Vector3(beam, field.y, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
 		if "mid_rail" in framing:
@@ -421,13 +454,37 @@ static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: 
 					bases.append(AABB(at - Vector3.UP * depth * 0.5 - size * 0.5, size))
 	return poses
 
-func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array) -> Vector2i:
+static func bay_glass(pose: Transform3D, line: Vector3, windows: Array, spans: Array) -> Rect2:
+	var width := pose.basis.x.length()
+	var height := pose.basis.y.length()
+	var x := (pose.origin - line).dot(pose.basis.x.normalized())
+	var bay := Rect2(x - width * 0.5, 0.0, width, height)
+	for glass: Rect2 in windows:
+		var frame := glass.grow(0.13)
+		if not frame.intersects(bay) or frame.position.y < 0.16 or frame.end.y > height - 0.16:
+			continue
+		if not RoomBuild.wall_run({"walled": true, "stretches": spans}, frame.position.x, frame.end.x):
+			continue
+		var scale := Vector2(4.0 / width, 4.0 / height)
+		return Rect2((glass.position - Vector2(x, 0)) * scale, glass.size * scale)
+	return Rect2()
+
+func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array, windows: Array) -> Vector2i:
 	var poses := panel_runs(spans, seats, line, bed, bases)
-	if poses.is_empty():
-		return Vector2i.ZERO
+	var groups := {}
+	for pose: Transform3D in poses:
+		var glass := bay_glass(pose, line, windows, spans)
+		if not groups.has(glass):
+			groups[glass] = [] as Array[Transform3D]
+		(groups[glass] as Array[Transform3D]).append(pose)
+	for glass: Rect2 in groups:
+		panel_batch(holder, groups[glass] as Array[Transform3D], seats.size(), finish, framing, glass)
+	return Vector2i(poses.size(), groups.size())
+
+func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: Material, framing: Array, glass: Rect2) -> void:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail", "framing":framing})
+	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail", "framing":framing, "glass":glass})
 	multi.instance_count = poses.size()
 	for i: int in poses.size():
 		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
@@ -438,13 +495,12 @@ func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: V
 	layer.multimesh = multi
 	layer.material_override = finish
 	layer.set_meta("opaque_material", finish)
-	layer.set_meta("house_panels", seats.size())
+	layer.set_meta("house_panels", seats)
 	BatchPoses.keep(layer, poses)
 	DrawReach.far(layer, FarLevels.bias_of(poses), FarLevels.plan_of(poses))
 	DrawReach.cast(layer)
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	holder.add_child(layer)
-	return Vector2i(poses.size(), 1)
 
 static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictionary, bed: float, bases: Array[AABB], frame: Array[AABB]) -> void:
 	var normal := RectIndex.side_normal(int(seat.z))
@@ -540,11 +596,15 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					doorway(spans, seats[0], boundary, TypedRead.dict(face, "window"), bed, bases, headers)
 					break
 			var framing: Array = []
+			var windows: Array = []
+			var owners := 0
 			for id: String in edge_rooms:
 				if finishes.has(id):
-					framing = TypedRead.arr(finishes[id], "framing")
-					break
-			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing)
+					owners += 1
+					if owners == 1:
+						framing = TypedRead.arr(TypedRead.dict(finishes, id), "framing")
+						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
+			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)

@@ -14,6 +14,7 @@ instance uniform float house_shade = 0.0;
 instance uniform float house_age = 0.0;
 
 #ifdef HOUSE_WALL
+global uniform float night_glow;
 uniform bool exterior = false;
 varying float panel_height;
 uniform vec3 outer_normal = vec3(0.0);
@@ -171,4 +172,17 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.78;
 	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
+#ifdef HOUSE_WALL
+	if (UV2.x < -1.5) {
+		float outside = step(0.5, dot(n, outer_normal));
+		float reflection = pow(1.0 - ndv, 3.0);
+		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow);
+		vec3 candle = vec3(1.0, 0.32, 0.065) * night_glow;
+		ALBEDO = vec3(0.055, 0.08, 0.105) * (0.8 + reflection);
+		EMISSION = mix(daylight * 0.6, candle * (0.8 + macro * 0.6), outside);
+		AO = 1.0;
+		ROUGHNESS = 0.26;
+		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	}
+#endif
 }

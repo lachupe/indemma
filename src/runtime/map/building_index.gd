@@ -118,6 +118,33 @@ func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
 			return false
 	return true
 
+static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
+	var windows: Dictionary[int, Array] = {}
+	if offset.size() != 2:
+		return windows
+	var centre := Vector3(TypedRead.num_of(offset[0]), 0, -TypedRead.num_of(offset[1])) * Grid.SIZE
+	for item: Dictionary in TypedRead.arr(plan, "miniature_ground"):
+		if TypedRead.text(item, "part") != "blind_glass":
+			continue
+		var point := TypedRead.arr(item, "origin")
+		var size := TypedRead.arr(item, "size")
+		if point.size() != 3 or size.size() != 3:
+			continue
+		var local := Vector3(TypedRead.num_of(point[0]), TypedRead.num_of(point[1]), TypedRead.num_of(point[2])) - centre
+		var outward := Vector3.BACK.rotated(Vector3.UP, deg_to_rad(TypedRead.num(item, "yaw"))).round()
+		var along := local.dot(Vector3.UP.cross(outward))
+		var extent := Vector2(TypedRead.num_of(size[0]), TypedRead.num_of(size[1]))
+		if absf(local.dot(outward) - Grid.SIZE * 0.5) > 0.5 or absf(along) + extent.x * 0.5 >= Grid.SIZE * 0.5:
+			continue
+		if extent.x <= 0.0 or extent.y <= 0.0:
+			continue
+		for side: int in Grid.SIDES.size():
+			if RectIndex.side_normal(side) == outward:
+				if not windows.has(side):
+					windows[side] = []
+				windows[side].append(Rect2(Vector2(along, local.y) - extent * 0.5, extent))
+	return windows
+
 func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
 	var owners := {}
@@ -142,7 +169,11 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		for room: String in members:
 			owners[room] = anchor
 			var lining := TypedRead.dict(TypedRead.dict(plan, "linings"), room)
-			finishes[room] = TypedRead.dict(plan, "finish").merged(lining, true)
+			var finish := TypedRead.dict(plan, "finish").merged(lining, true)
+			var offsets := TypedRead.arr(plan, "offsets")
+			if offsets.size() == members.size():
+				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
+			finishes[room] = finish
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)
 	var fronts := {}
