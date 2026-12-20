@@ -127,6 +127,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The Pony has a real opening with no shut state. The entrance and upper wall stay separate. The loaded probe checks contact across the previous 1.65 m head gap.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1484.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

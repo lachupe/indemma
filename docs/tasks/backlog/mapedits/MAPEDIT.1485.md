@@ -130,6 +130,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The loaded Pony visit checks roof visibility, fade and base on return. Compare matched exterior pictures after leaving.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1485.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

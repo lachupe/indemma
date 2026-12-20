@@ -132,6 +132,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. Matched wall and lining surfaces now share one panel. Inspect Small House from both sides with the updated timber frame.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1479.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

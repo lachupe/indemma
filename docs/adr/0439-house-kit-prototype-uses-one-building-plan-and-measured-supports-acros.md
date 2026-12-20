@@ -15,6 +15,12 @@ Bree repeated wall and doorway decisions in the visible house and the playable r
 
 Use the owning side stretches and actual ways to describe one building across exterior, interior and cutaway. Give each wall face its own finish. Respect explicit grouping under ADR 0434 and the one wall rule in ADR 0402. Use measured ground, threshold and endpoint heights in the active space to support buildings and special structures. Judge final transformed geometry and return visits.
 
+## Engine scope clarified on 2026-12-20
+
+The user in the House Kit chat said “This is not about the buildings everywhere, this is about the engine, the mechanics of the game.” They asked for “Terrain in instances, doors and houses working together” and “Different parts make decisions about the same house. This is the root cause.”
+
+Apply this to the shared engine. Treat each test location as evidence. Resolve the real way, its wall and the occupied rectangle before selecting art. Use the same dimensions, floor and owner across terrain, wall, moving leaf, room and exterior. Exercise game commands in both directions. Keep one visible owner per active frame and synchronize cached views through the existing game state.
+
 ## Consequences
 
 Start with Bree in [goal 9](../plan/house-kit-track.md#prototype-roadmap). Preserve the Fornost approach. Keep the old representation on unverified sites, including miniature sockets. Remove legacy house rendering only after coverage is demonstrated. This decision authorizes local prototype work only.

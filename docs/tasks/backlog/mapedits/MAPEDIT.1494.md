@@ -129,6 +129,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The model belongs to the lumberjack’s hut 118007 through 118003 north. a66c64e80e moves its centre from (3024, 688) to the room at (3056, 699.5) and applies uniform scale 0.4375. Verified on the road, at the hut and on return. Visual check pending.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1494.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

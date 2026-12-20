@@ -48,6 +48,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. 4f5f420325 checks 49 plans, 60 members and 69 exit faces over 58 ways. Four model entrances still need scene inspection. 28a7daef3d adds tools/bree_houses_probe.gd. On the local map 13 visits passed 98 checks. These compare paired thresholds, leaf counts, selected header contact and roof return states. They do not prove triangle clearance, all foundations or visual acceptance.
 
+2026-12-20 engine work, local prototype. 808bff2733 extends the scene checks to 18 visits and 231 checks. 55d6480734 adds offline game command checks across active frames. Four round trips passed 225 checks on the prototype. The test checks leaf motion and movement blocking, not every possible obstacle in a swept volume.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

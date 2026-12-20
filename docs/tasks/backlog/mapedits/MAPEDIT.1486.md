@@ -133,6 +133,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The courtyard lies three plots east and two north. The directly adjacent plot already holds Mahadewi’s Garden and the study above. The courtyard and Taphouse connect to each other. Preserve both routes and the garden when resolving the layout. No move applied.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1486.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

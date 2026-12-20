@@ -46,6 +46,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. 73bb3ccbc5 derives footprints from explicit groups and actual plots. f8775742ce separates three open plots and registers three hillside homes from recorded ways. 5ea7644464 seats the upper floor on unequal outer walls. Front gaps measured 1.65 m at the Pony and 1.20 m at the stable. The loaded walkthrough checks contact and return. Partial sides stay clear.
 
+2026-12-20 engine work, local prototype. 39cf02137b excludes four Highbluff rooms under rock. 843232e3a4 and d196dc1f7b replace the painted door with an independently moving leaf assembly on the recorded way. The same aperture drives jambs, hinge and leaf count. A change to a portal way requires regenerating its kit. The offline trip through 15104 south and 15120 north exercised both sides.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

@@ -46,6 +46,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. ce6aed66c0 gives open FIELD plots beside planned homes worn soil from the installed ground pack. The scene probe found the sample on 117661 and 117614 and none on paved 117092. Room material checks passed (394). Ground shape, banks and approaches remain open.
 
+2026-12-20 engine work, local prototype. d7e8fd98aa exposed the dry bed beneath the bridge. The room and active frame now share the bed classification. Test water, lava, existing terrain, bends and broken approaches separately. Review the rendered banks and southeast terrain before acceptance.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

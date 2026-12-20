@@ -128,6 +128,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The room bed lay 4.5 m below the bridge while the active frame covered it at deck height. The frame now cuts the channel and retains the two approaches. Check both ends visually.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1493.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

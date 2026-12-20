@@ -46,6 +46,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. 801140e38c carries the lining onto continuous closed retaining faces. a20ad56494 removes the second model door 2.5 m behind Sapo’s working leaf. 066c4e4c51 distinguishes timber frames from plaster and street paint. 113 structure checks passed. The Pony has an open way, the stable has two arches. Inspect both directions and the rear wall in pictures.
 
+2026-12-20 engine work, local prototype. 51dd0658c8 and 43d4ab2f58 join matching wall and lining panels and restore framing. 88920287b6 returns window entrances that have only an unused model suggestion to the wall stage. 72 way and 216 seat, wall and fit tests passed. Grand Hall 117667 north requires fresh side data before scene acceptance.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

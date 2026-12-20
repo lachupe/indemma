@@ -30,6 +30,18 @@ The older lab sequence below records the design history. This sequence governs t
 | After clearance | Validate bridges, gates and defensive walls in Tharbad. Check half plots and real openings inside Fornost while preserving its exterior. Finish room-specific linings, exterior wear, timber detail and consistent variation with FIX.1231, FIX.1234 and FIX.1235. |
 | Later | [FEAT.691](../tasks/backlog/features/FEAT.691.md) Fit one miniature per existing socket. Rivendell needs separate terrain proof. [FEAT.692](../tasks/backlog/features/FEAT.692.md) Replace whole buildings and retire the old house path only after the coverage audit. Keep FEAT.652 and further cultures paused. |
 
+### Engine work, 2026-12-20
+
+The user clarified that duplicate decisions about a building are the root cause. Work across the following steps for each change. Keep location reports as regression cases on this track.
+
+1. Choose one footprint per storey from the layout. Carry its position and scale to the model. Check the named miniature against its actual room and preserve the original aspect ratio. Keep hands, stacked rooms and open yards distinct.
+2. Resolve a real way from the side record. An entrance model can own a door only when the model actually draws it. The wall stage reserves and seats regular leaves. Pass the same opening to the kit for the jambs, threshold, hinge and moving pieces. A kit entrance must never be merged into static cladding.
+3. Read room ground and active instance terrain together. Share the bridge bed classification. Measure ground at the way and wall contact before accepting finishes or model details.
+4. Use the offline commands to close, attempt passage, open, cross, close from the opposite side, reopen and return. Check state, geometry and blocking. Keep the exterior model and room copy synchronized across frame changes. Use `tools/house_entry_probe.gd` with `--entry=ROOM:DIRECTION` after the map argument for an unlocked reciprocal door. The default sample includes two building types, a gate and a separate interior frame.
+5. Next remove remaining independent inputs to playable supports, room linings and decoration. Verify door swing clearance against actual triangles and furniture. Recheck the Grand Hall after the way and side stages run together. Full integration and player acceptance remain pending.
+
+Current local evidence includes 45 plans covering 56 rooms after excluding four underground Highbluff rooms, 18 scene visits and four offline round trips. The command check caught a static painted door in the Khuzur prototype and a discrepancy between single and paired leaves. The local prototype now reads the same 2.95 by 3.5 m opening and uses two moving leaves on both sides. A cached representation can remain hidden in a different frame.
+
 ### Bree overnight work, 2026-12-20
 
 The user asked to “Check how the interiors actually look now, fix the walls and doors and move on to the unified building plans. Keep it all on the prototype branch.”

@@ -44,6 +44,8 @@ Deep check — Prove Bree first. After approval check Tharbad mansion, both brid
 The prototype at 204b121891 separates roofs and restores ground openings. It still shows coarse rear surfaces and uncovered special plots.
 Each linked player report needs separate evidence. A passing fixture alone leaves visual acceptance pending.
 
+2026-12-20 engine work, local prototype. 7bc9184e3a separates the retaining surface from terrain at the measured inside face. a66c64e80e moves and uniformly scales a named model with the realised room. The lumberjack’s hut previously stood 34 m from its room. The named model fixture went from two failed checks to all 22 passing.
+
 ## Handoff / resume
 
 2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.

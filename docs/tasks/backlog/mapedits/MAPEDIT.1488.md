@@ -135,6 +135,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The hillside home now uses its actual way under one covering. The offline test passed open, cross, close, blocked return, reopen and return through 117710 east.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1488.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

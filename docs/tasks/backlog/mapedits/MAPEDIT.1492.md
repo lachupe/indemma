@@ -127,6 +127,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. 6b5acc258b fits bars to both hinges. Closed and open pictures in <storage>/bree-panels1. Both leaves moved and both directions respected closure in the offline test.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1492.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

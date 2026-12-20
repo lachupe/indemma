@@ -139,6 +139,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype evidence. The room renderer now places the retaining face at the measured lining. Inspect movement and zoom before acceptance.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1480.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
