@@ -214,6 +214,45 @@ class SyncCheckoutStoreFailureTest(unittest.TestCase):
         self.assertTrue(log_path.is_file())
         self.assertIn("detail line 12", log_path.read_text(encoding="utf-8"))
 
+    def test_failed_pull_handles_large_check_json_over_arg_limit(self):
+        missing = [
+            {
+                "where": "placed",
+                "store": "placed",
+                "path": "maps/ (sha256 deadbeef1234)",
+                "file": "adra.xml",
+                "why": "neither data/map nor a map of data/store.json has this sha256",
+            }
+        ]
+        for i in range(2000):
+            missing.append(
+                {
+                    "where": "pack",
+                    "store": "props",
+                    "path": f"nested/folder/prop_{i:04d}_with_long_name.glb",
+                    "file": f"assets/props/nested/folder/prop_{i:04d}_with_long_name.glb",
+                }
+            )
+        payload = json.dumps({"ok": False, "counts": {}, "missing": missing, "differing": [], "dropped": [], "notes": []})
+        self.assertGreater(len(payload.encode("utf-8")), 150 * 1024)
+        report_file = Path(self.tmp.name, "large_report.json")
+        report_file.write_text(payload, encoding="utf-8")
+        self.write_stub_store(
+            f'if [[ "$1" == check && "${{2:-}}" == --json ]]; then cat "{report_file}"; exit 1; fi\n'
+            'if [[ "$1" == check ]]; then exit 1; fi\n'
+            'for i in $(seq 1 15); do echo "pull line $i"; done\n'
+            "exit 1\n"
+        )
+
+        done = self.run_sync("--no-import")
+        self.assertEqual(done.returncode, 1)
+        self.assertNotIn("Argument list too long", done.stderr)
+        self.assertIn("neither data/map nor a map of data/store.json has this sha256", done.stderr)
+        self.assertIn("missing [pack props] (2000):", done.stderr)
+        log_path = extract_full_log_path(done.stderr)
+        self.assertIsNotNone(log_path, done.stderr)
+        self.assertTrue(log_path.is_file())
+
     def test_successful_pull_removes_temp_log(self):
         self.write_stub_store(
             'if [[ "$1" == check ]]; then exit 1; fi\n'

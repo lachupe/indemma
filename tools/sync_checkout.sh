@@ -80,12 +80,10 @@ classes_changed() {
 
 report_store_pull_failure() {
   local pull_log="$1"
-  local check_json
-  check_json="$(tools/store.sh check --json 2>/dev/null || true)"
-  python3 - "$pull_log" "$check_json" <<'PY'
-import collections, json, sys
+  python3 - "$pull_log" <<'PY'
+import collections, json, subprocess, sys
 
-log_path, raw_json = sys.argv[1], sys.argv[2]
+log_path = sys.argv[1]
 try:
     log_lines = open(log_path, encoding="utf-8", errors="replace").read().splitlines()
 except OSError:
@@ -98,6 +96,15 @@ for line in log_lines:
         emitted += 1
 
 rep = None
+try:
+    raw_json = subprocess.run(
+        ["tools/store.sh", "check", "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+except OSError:
+    raw_json = ""
 if raw_json.strip():
     try:
         parsed = json.loads(raw_json)
