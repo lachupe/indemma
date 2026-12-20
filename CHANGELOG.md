@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The board shows one row per preview and distinguishes preparation, baking and tests. New map requests follow in-progress edits again.
+
 ## 2026-12-20 — Separate in-progress and handed-over ticket stages on tickets and the status board, require session name/worktree/branch and owner on pickup, and route all ticket updates through scripts.
 
 ## 2026-12-20 — Free-standing climbs up in outdoor rooms now draw as rock faces instead of ropes hanging from empty air.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
 
 ## 2026-12-18 — In a town drawn on its own land, the ground no longer opens under a house whose floor is hidden by its model.
-
-## 2026-12-18 — Archways drawn by the client now stand only where the bake finds wall on both sides of them.
