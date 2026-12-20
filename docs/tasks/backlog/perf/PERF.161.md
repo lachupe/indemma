@@ -12,36 +12,22 @@ verification: {}
 # PERF.161 — Wake the coordinator only for direct messages and its own calls
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User on 2026-12-20 requested “he should only wake up on his calls or messages towards him” and chose “Wake for user and session messages. Save automated reminders for the next run.”
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- User and session messages addressed to the coordinator wake it. Automated reminders stay available in the inbox without starting a run.
+- Unchanged work, unrelated jobs and queue activity stay quiet, including across upgrade. Retain the coordinator's own job completions, explicit retries and scheduled bake calls.
+- Preserve the dispatch lock, provider order, low effort and existing message resolution rules.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_status_dispatch.py and tests/test_status_providers.py
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0446 revises ADR 0444. Six of seventeen runs from 17:58 through 19:25 CET had only automated reminders.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implement and replay the recorded triggers.
