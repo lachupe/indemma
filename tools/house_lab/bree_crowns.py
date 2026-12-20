@@ -126,7 +126,11 @@ LININGS = {
         "south": {"lining": "plank", "inside_colour": "4e8a4e"},
         "east": {"lining": "stone"},
     }},
+    "117691": {"lining": "plaster", "inside_colour": "f2df9e"},
+    "117697": {"lining": "plaster", "inside_colour": "cc9991", "frame_colour": "4c714e"},
+    "117699": {"lining": "rubble"},
     "117718": {"lining": "plank", "inside_colour": "79543f"},
+    "117720": {"lining": "boards", "inside_colour": "b98a46", "wainscot": 0.88},
     "119385": {"lining": "plank"},
     "119463": {"lining": "plaster", "inside_colour": "843c4c"},
     "119479": {"lining": "plank"},
@@ -391,6 +395,9 @@ def build_crowns() -> dict:
         wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
         finish = {"lining": crown.pop("lining"), "material": wall["material"], "colour": wall.get("colour", "")}
         finish["framing"] = sorted({p["part"] for p in ground} & {"stud", "mid_rail", "brace"})
+        paints = {p["colour"] for p in ground if p["part"] in finish["framing"] and p.get("colour")}
+        if len(paints) == 1:
+            finish["frame_colour"] = paints.pop()
         crown["finish"] = finish
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:

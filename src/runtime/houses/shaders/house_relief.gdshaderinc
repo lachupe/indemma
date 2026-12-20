@@ -30,6 +30,7 @@ uniform float frame_layer = -1.0;
 uniform float frame_metres = 1.0;
 uniform float frame_bump = 1.0;
 uniform float frame_rough = 0.9;
+uniform float frame_paint = 0.0;
 uniform vec3 frame_tint : source_color = vec3(1.0);
 #endif
 
@@ -99,7 +100,7 @@ void fragment() {
 		strength = frame_bump;
 		roughness = frame_rough;
 		pigment = frame_tint;
-		paint = 0.0;
+		paint = frame_paint;
 	} else if (facing > 0.0) {
 		slice_index = outer_layer;
 		scale_m = outer_metres;

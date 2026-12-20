@@ -248,15 +248,19 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 				coat = TypedRead.text(reverse, "inside_colour")
 				boards.y = TypedRead.num(reverse, "wainscot")
 				exterior = false
-		var key := "house|%s|%s|%s|%s|%d|%s|%s" % [kind, paint, reverse_kind, coat, side, exterior, boards]
+		# Framing belongs to a single exterior. A party wall cannot borrow
+		# one neighbour's paint simply because its side was visited first.
+		var timber := TypedRead.text(finish, "frame_colour") if exterior else ""
+		var key := "house|%s|%s|%s|%s|%d|%s|%s|%s" % [kind, paint, reverse_kind, coat, side, exterior, boards, timber]
 		if not _materials.has(key):
 			var mat := HouseKitCrown.material_for(kind, paint, Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
 				return null
-			var frame := frame_material()
+			var frame := frame_material(timber)
 			if frame != null:
 				for field: String in ["layer", "metres", "bump", "rough", "tint"]:
 					mat.set_shader_parameter("frame_" + field, frame.get_shader_parameter(field))
+				mat.set_shader_parameter("frame_paint", frame.get_shader_parameter("painted_coat"))
 			var step: Vector3i = Grid.OFFSETS[side]
 			mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
 			var reverse_mat: ShaderMaterial = mat
@@ -355,10 +359,11 @@ func piece_finish(finish: ShaderMaterial, mesh_name: String) -> ShaderMaterial:
 		return finish
 	return frame_material()
 
-func frame_material() -> ShaderMaterial:
-	if not _materials.has("house|gate"):
-		_materials["house|gate"] = HouseKitCrown.material_for("timber", "", Palette.HOUSE_WALL) as ShaderMaterial
-	return _materials["house|gate"]
+func frame_material(paint: String = "") -> ShaderMaterial:
+	var key := "house|gate|" + paint
+	if not _materials.has(key):
+		_materials[key] = HouseKitCrown.material_for("timber", paint, Palette.HOUSE_WALL) as ShaderMaterial
+	return _materials[key]
 
 static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
 	var beds: Dictionary[String, float] = {}

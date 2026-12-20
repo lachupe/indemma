@@ -340,6 +340,14 @@ func house_wall_rule() -> void:
 		check_eq(Palette.cut(street, 1.5).get_shader_parameter("cut_y"), 1.5, "The cut height applies to the house finish")
 		check_eq(street.get_shader_parameter("outer_normal"), Vector3.BACK, "The paint faces south toward the street")
 		check(draw.wall_finish("house:south|street:north", finishes) == street, "Edge order does not change the finish")
+	var white := finishes.duplicate(true)
+	white["house"]["frame_colour"] = "e8e4da"
+	var beams := draw.wall_finish("street:north|house:south", white)
+	check(beams != street and beams.get_shader_parameter("frame_tint") == Color("e8e4da"), "Painted frames have a separate cached finish")
+	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), 0.72, "Whitewashed beams survive fading")
+	white["neighbour"] = {"lining": "plaster"}
+	var common := draw.wall_finish("house:south|neighbour:north", white)
+	check_eq(common.get_shader_parameter("frame_paint"), 0.0, "A shared partition does not inherit whitewashed exterior beams")
 	check(draw.wall_finish("field:east|street:west", finishes) == null, "A street edge keeps its own material")
 	finishes["neighbour"] = {"material": "plank", "lining": "stone", "colour": "d0a840"}
 	var shared := draw.wall_finish("house:south|neighbour:north", finishes)

@@ -71,6 +71,12 @@ class BreeCrownsTest(unittest.TestCase):
                         self.assertLess(face["wainscot"], plan_row["wall_top"])
                     self.assertRegex(face.get("inside_colour", "ffffff"), "^[0-9a-f]{6}$")
         self.assertEqual(exported, bree_crowns.LININGS)
+        self.assertEqual(crowns["117705"]["finish"]["frame_colour"], "e8e4da")
+        self.assertEqual(crowns["117691"]["finish"]["colour"], "2b2928")
+        self.assertEqual(exported["117691"]["inside_colour"], "f2df9e")
+        self.assertEqual(exported["117697"]["frame_colour"], "4c714e")
+        self.assertEqual(exported["117699"]["lining"], "rubble")
+        self.assertNotIn("117700", exported)
         self.assertEqual(exported["117079"]["lining"], "boards")
         self.assertEqual(exported["117682"]["faces"]["north"], {"lining": "stone"})
 
