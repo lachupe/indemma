@@ -113,9 +113,6 @@ class ClimbedWaysLean(unittest.TestCase):
             if end.get("branch") == FREE:
                 if end.get("way") not in CLIMBS or kind != NO_SUPPORT:
                     bad.append("%s %s: stands free as a %s with support %r" % (k, d, end.get("way"), kind))
-            elif end.get("branch") == "no support":
-                if end.get("way") in CLIMBS or not end.get("ground"):
-                    bad.append("%s %s: no support, a %s drawn for a %s" % (k, d, end.get("way"), end.get("climbed") or end.get("way")))
             elif kind == NO_SUPPORT and support.get("column"):
                 if end.get("way") not in CLIMBS:
                     bad.append("%s %s: a %s under a free climb" % (k, d, end.get("way")))

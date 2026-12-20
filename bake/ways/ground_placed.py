@@ -126,9 +126,6 @@ class Ground:
                     anchor["way"] = "stairs"
             if "deck_ladder" in planned:
                 anchor["branch"] = "deck ladder"
-            elif how == "ladder":
-                anchor["branch"] = "no support"
-                anchor["support"] = {"kind": "none"}
         if "support" not in anchor:
             anchor["support"] = ground_anchor.ground_support(laid, rid, planned)
         _signed(anchor, way)
