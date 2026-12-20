@@ -905,7 +905,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.layers = RenderLayers.ROCK_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
-		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, looks["ground"])
+		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"
@@ -923,6 +923,28 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
 		"kept": made.is_empty(), "vertices": kept["vertices"], "tiles": kept["tiles"], "rooms": kinds.size(), "tufts": tufts.tuft_count,
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
+
+const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
+
+func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
+	if _catalogue == null or RenderPath.method() == "gl_compatibility":
+		return fallback
+	var maps := TypedRead.dict_of(_catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND))
+	if not maps.has("gs_albedo_map"):
+		return fallback
+	var owners := BuildingIndex.resolved(_catalogue, "owners")
+	if not owners.keys().any(func(id: String) -> bool: return _catalogue.layout.frame_of(id) == frame):
+		return fallback
+	var active := current_land()
+	if active.is_empty():
+		return fallback
+	var origin: Vector3i = active["origin"]
+	return MaterialLibrary.of_shader(FRAME_SOIL, {
+		"use_texture": false, "gs_albedo_map": maps["gs_albedo_map"],
+		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
+		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
+		"soil_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
+	})
 
 func materials() -> Dictionary:
 	if _materials.is_empty():

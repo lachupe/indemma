@@ -96,7 +96,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	noise.seed = SOIL_SEED
 	noise.frequency = SOIL_FREQUENCY
 	var bed: Color = ground * BED_SHADE
-	bed.a = 1.0
+	bed.a = 0.5
 	var sheets: Dictionary = {}
 	var band: int = edge_band(per, wide, deep)
 	var far: float = far_level(heights, kinds, wide, deep, band)

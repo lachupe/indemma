@@ -215,6 +215,10 @@ func check_bridge() -> void:
 	check(bridge != null and not active.is_empty(), "117068 missing crossing from current terrain")
 	if bridge == null or active.is_empty():
 		return
+	var surface := app.window.surround.get_node("Body/FrameLand/Land") as MeshInstance3D
+	var material := surface.material_override as ShaderMaterial
+	if RenderPath.method() != "gl_compatibility":
+		check(material.shader == InstanceSurround.FRAME_SOIL and material.get_shader_parameter("gs_albedo_map") != null, "Active land has no ground texture")
 	var land: FrameLandFile = active["file"]
 	var frame := StringName(str(active["frame"]))
 	var origin: Vector3i = active["origin"]
