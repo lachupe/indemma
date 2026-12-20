@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "tests/finger_curl_smoke.gd: every body with finger bones within 12 degrees of the library's finger bends in its hand; animation lab captures show fists in Idle, Walk and Punch_Cross"}
+topic_plan: "self"
+fast_check: "tests/finger_curl_smoke.gd --model=<a Tripo body>"
+deep_check: "tests/finger_curl_smoke.gd over every body; animation lab captures on the test machine"
 ---
 
 # FIX.1317 — Tripo bodies' fingers sweep sideways instead of curling in the library's clips: hand roll not matched at rest
