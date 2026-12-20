@@ -12,36 +12,22 @@ verification: {}
 # PERF.158 — VSync independent of the frame cap and persistent renderer diagnostics across restarts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request from the user on 2026-12-20, Performance track
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Add the VSync option. Also improve the performance logging so we can figure out why FPS deteriorates over time and why restarting fixes it.
+>
+> What is cold start, why is first start different compared to the second start?
+>
+> Search for clues, like: shader cache not being in use on the very first start (compiled only)
+
+The 0.2.3 RTX 4070 archive had a cold launch and two launcher logs. The frame log rotated away most of the session. See docs/perf/restart-diagnostics/README.md. Keep ADRs 0242 and 0429 and the start.warm_verdict decision in ShaderWarmup. RendererChoice owns display preferences, FrameBudget owns the frame counters.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Game and launcher expose VSync separately from the frame cap. Default on, retain a manual choice through presets and restart, apply in game, and distinguish requested from reported mode.
+- Preserve a bounded, low-frequency history across slow-frame log rotation. Associate display, scene workload, memory, drawn frames and pipeline observations with the startup run and distinguish missing measurement from zero.
+- Compare cold and subsequent starts using evidence of cache state without claiming driver cache hits from file presence. Preserve shader readiness and timing rules.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Check the graphics and launcher settings, frame budget and shader warm-up smokes. Compare repeated starts and sustained rendering on a graphical device. The submitted archive alone cannot prove a second-run result.
