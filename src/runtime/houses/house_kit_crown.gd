@@ -3,9 +3,9 @@ extends RefCounted
 
 const ACTIVITY_PATH := "res://data/house_kit/activity.json"
 const FIRES := {
-	"forge": {"warmth": 0.08, "wisps": 18, "width": 1.65, "rise": 3.8, "colour": Color(0.32, 0.31, 0.30)},
-	"oven": {"warmth": 0.53, "wisps": 12, "width": 1.25, "rise": 2.8, "colour": Color(1.15, 1.10, 1.00)},
-	"hearth": {"warmth": 0.36, "wisps": 8, "width": 1.05, "rise": 2.3, "colour": Color(1.30, 1.26, 1.20)}
+	"forge": {"profile": 1, "warmth": 0.08, "wisps": 18, "width": 1.65, "rise": 3.8, "colour": Color(0.32, 0.31, 0.30)},
+	"oven": {"profile": 2, "warmth": 0.53, "wisps": 12, "width": 1.25, "rise": 2.8, "colour": Color(1.15, 1.10, 1.00)},
+	"hearth": {"profile": 3, "warmth": 0.36, "wisps": 8, "width": 1.05, "rise": 2.3, "colour": Color(1.30, 1.26, 1.20)}
 }
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
@@ -455,6 +455,7 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 		key_mats: Dictionary[String, Material], pane_xforms: Array[Transform3D],
 		pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
 	var fire := activity(src)
+	var profile := TypedRead.int_of(fire, "profile")
 	var placements_v: Variant = src.get("placements")
 	if not placements_v is Array:
 		return
@@ -483,10 +484,10 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 			pane_xforms.append(Transform3D(basis, pos))
 			var lit: float = 1.0 if rng.randf() <= 0.85 else 0.0
 			var warmth := rng.randf()
-			if not fire.is_empty():
-				lit = 1.0
+			if profile > 0:
+				lit = rng.randf()
 				warmth = lerpf(TypedRead.num(fire, "warmth"), warmth, 0.25)
-			pane_data.append(Color(lit, warmth, 0.0, 0.0))
+			pane_data.append(Color(lit, warmth, 0.0, profile * 0.25))
 			continue
 		var colour: String = str(p.get("colour", ""))
 		var mkey: String = mat_name + "|" + colour
@@ -602,8 +603,9 @@ static func chimney_activity(holder: Node3D, crown: Dictionary, shift: Vector3) 
 		smoke.local_coords = true
 		smoke.position = shift + _as_vec3(piece.get("origin")) + Vector3.UP * size.y * 0.5
 		smoke.emission_sphere_radius = minf(size.x, size.z) * 0.32
-		smoke.direction = Vector3(0.14, 1.0, -0.07).normalized()
-		smoke.gravity = Vector3(0.23, 0.11, -0.12)
+		smoke.emitting = false
+		smoke.set_meta(&"fire_profile", TypedRead.int_of(fire, "profile"))
+		smoke.add_to_group(&"house_chimneys")
 		smoke.color = fire["colour"]
 		holder.add_child(smoke)
 

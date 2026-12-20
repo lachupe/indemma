@@ -248,14 +248,17 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 				coat = TypedRead.text(reverse, "inside_colour")
 				boards.y = TypedRead.num(reverse, "wainscot")
 				exterior = false
-		# Framing belongs to a single exterior. A party wall cannot borrow
-		# one neighbour's paint simply because its side was visited first.
+		var profile := TypedRead.int_of(finish, "fire_profile") if exterior else 0
 		var timber := TypedRead.text(finish, "frame_colour") if exterior else ""
 		var key := "house|%s|%s|%s|%s|%d|%s|%s|%s" % [kind, paint, reverse_kind, coat, side, exterior, boards, timber]
+		if profile > 0:
+			key += "|fire" + str(profile)
 		if not _materials.has(key):
 			var mat := HouseKitCrown.material_for(kind, paint, Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
 				return null
+			if profile > 0:
+				mat.set_shader_parameter("fire_profile", profile)
 			var frame := frame_material(timber)
 			if frame != null:
 				for field: String in ["layer", "metres", "bump", "rough", "tint"]:
@@ -602,18 +605,25 @@ func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: V
 			groups[glass] = [] as Array[Transform3D]
 		(groups[glass] as Array[Transform3D]).append(pose)
 	for glass: Rect2 in groups:
-		panel_batch(holder, groups[glass] as Array[Transform3D], seats.size(), finish, framing, glass)
+		panel_batch(holder, groups[glass] as Array[Transform3D], seats.size(), finish, framing, glass, line)
 	return Vector2i(poses.size(), groups.size())
 
-func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: Material, framing: Array, glass: Rect2) -> void:
+func panel_batch(holder: Node3D, poses: Array[Transform3D], seats: int, finish: Material, framing: Array, glass: Rect2, line := Vector3.ZERO) -> void:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail", "framing":framing, "glass":glass})
+	var lit := glass.has_area() and finish is ShaderMaterial and (finish as ShaderMaterial).get_shader_parameter("fire_profile") != null
+	multi.use_custom_data = lit
 	multi.instance_count = poses.size()
 	for i: int in poses.size():
 		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
 		poses[i] = pose
 		multi.set_instance_transform(i, pose)
+		if lit:
+			var centre := pose * Vector3(glass.get_center().x, glass.get_center().y, 0)
+			var along := roundi((centre - line).dot(pose.basis.x.normalized()) * 100)
+			var seed := hash([str(holder.name), along]) & 1023
+			multi.set_instance_custom_data(i, Color(seed / 1024.0, 0, 0, 0))
 	var layer := MultiMeshInstance3D.new()
 	layer.name = "HousePanels"
 	layer.multimesh = multi

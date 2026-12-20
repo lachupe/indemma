@@ -173,6 +173,7 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var offsets := TypedRead.arr(plan, "offsets")
 			if offsets.size() == members.size():
 				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
+			finish["fire_profile"] = TypedRead.int_of(HouseKitCrown.activity(plan), "profile")
 			finishes[room] = finish
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)

@@ -5,6 +5,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley;
 
 #include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
 
+#include "res://src/runtime/houses/shaders/house_activity.gdshaderinc"
 global uniform float night_glow;
 varying vec3 pane_position;
 
@@ -45,7 +46,8 @@ void fragment() {
 		float sub_h = step(abs(uv.y - 0.29), 0.012) + step(abs(uv.y - 0.71), 0.012);
 		lead = clamp(sub_v + sub_h, 0.0, 1.0) * (1.0 - wood);
 	}
-	float lit_flag = pane_meta.r;
+	int profile = int(round(pane_meta.a * 4.0));
+	float lit_flag = profile == 0 ? pane_meta.r : fire_light(profile, pane_meta.r);
 	float warmth = pane_meta.g;
 	float active = night_glow * lit_flag;
 	float radial = 1.0 - clamp(length((uv - vec2(0.5, 0.62)) * vec2(1.4, 1.25)), 0.0, 1.0);

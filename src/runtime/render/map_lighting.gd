@@ -119,6 +119,8 @@ var _weather_rate: float = WALKED_RESPONSE
 var _asked_at: float = -1.0
 var _stepped_at: float = -100.0
 var _time: float = 0.0
+var _next_chimneys := 0.0
+var _fire_levels := Vector3.ONE * -1.0
 var _last_delta: float = 0.0
 var dome := SkyDome.new()
 var flash: float = 0.0
@@ -496,6 +498,7 @@ func advance(delta: float) -> void:
 	_last_delta = delta
 	follow_hours(delta)
 	follow_weather(delta)
+	follow_chimneys()
 	follow_flash(delta)
 	var skies: Array = _skies()
 	var open_now: Dictionary = skies[0]
@@ -751,6 +754,37 @@ func warm_piece(next: Array) -> void:
 	if rock:
 		many.layers = RenderLayers.ROCK_LAYER
 	_warm_view.add_child(many)
+
+static func fire_levels(hour: float) -> Vector3:
+	var h := fposmod(hour, 24.0)
+	var forge := smoothstep(5.0, 6.5, h) * (1.0 - smoothstep(17.0, 19.0, h))
+	var oven := smoothstep(2.5, 3.5, h) * (1.0 - smoothstep(13.0, 15.0, h))
+	var hearth := smoothstep(6.0, 8.0, h) + 1.0 - smoothstep(0.5, 2.0, h)
+	return Vector3(forge, oven, hearth)
+
+
+static func smoke_gravity(storm: float, blizzard: float, seconds: float) -> Vector3:
+	var breeze := 0.19 + 0.04 * sin(seconds * 0.83)
+	return Vector3.UP * 0.11 + WeatherView.WIND.normalized() * (breeze + 0.68 * maxf(storm, blizzard))
+
+
+func follow_chimneys() -> void:
+	if not is_inside_tree() or _time < _next_chimneys:
+		return
+	_next_chimneys = _time + 0.35
+	var levels := fire_levels(clock.hour if clock != null and clock.known() else 12.0)
+	if levels != _fire_levels:
+		_fire_levels = levels
+		RenderingServer.global_shader_parameter_set("house_activity", levels)
+	if not get_tree().has_group(&"house_chimneys"):
+		return
+	var drift := smoke_gravity(float(mix["storm"]), float(mix["blizzard"]), _time)
+	for node: Node in get_tree().get_nodes_in_group(&"house_chimneys"):
+		var smoke := node as CPUParticles3D
+		var index := int(smoke.get_meta(&"fire_profile")) - 1
+		smoke.gravity = smoke.global_basis.inverse() * drift
+		smoke.emitting = levels[index] > 0.25
+
 
 func follow_hours(delta: float) -> void:
 	var wanted: Dictionary = {"daylight": 1.0, "warmth": 0.0, "moon": 0.0}

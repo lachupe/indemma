@@ -73,6 +73,13 @@ func field() -> void:
 		check(first.get_shader_parameter("roof_offset") != second.get_shader_parameter("roof_offset"), "Different roofs have different repairs")
 
 func activity() -> void:
+	check(MapLighting.fire_levels(4.0) == Vector3(0, 1, 0), "Only ovens burn before dawn")
+	check(MapLighting.fire_levels(12.0) == Vector3.ONE, "All three trades active at noon")
+	check(MapLighting.fire_levels(21.0) == Vector3(0, 0, 1), "Only hearths burn late")
+	check(MapLighting.fire_levels(24.0) == MapLighting.fire_levels(0.0), "Hearth spans midnight")
+	var breeze := MapLighting.smoke_gravity(0, 0, 1)
+	var gale := MapLighting.smoke_gravity(0, 1, 1)
+	check(gale.length() > breeze.length() and gale.slide(Vector3.UP).normalized().is_equal_approx(WeatherView.WIND.normalized()), "Smoke follows blizzard drift")
 	var holder := Node3D.new()
 	var offset := Vector3(16, 4.6, -16)
 	var pot := {"part": "chimney_pot", "size": [0.45, 0.64, 0.45], "origin": [1, 7, 3]}
@@ -87,6 +94,7 @@ func activity() -> void:
 		if smoke != null:
 			check(smoke.position.is_equal_approx(offset + Vector3(1, 7.32, 3)), "Smoke starts at the placed pot rim")
 			check(smoke.amount > last and smoke.local_coords, "Hearth, oven and forge grow progressively stronger")
+			check(not smoke.emitting and smoke.is_in_group(&"house_chimneys"), "Wait for local conditions")
 			last = smoke.amount
 			smoke.free()
 	holder.free()

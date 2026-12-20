@@ -15,7 +15,10 @@ instance uniform float house_shade = 0.0;
 instance uniform float house_age = 0.0;
 
 #ifdef HOUSE_WALL
+#include "res://src/runtime/houses/shaders/house_activity.gdshaderinc"
 global uniform float night_glow;
+uniform int fire_profile = 0;
+varying float pane_seed;
 uniform bool exterior = false;
 uniform vec3 outer_normal = vec3(0.0);
 uniform vec3 outer_tint : source_color = vec3(1.0);
@@ -49,6 +52,9 @@ varying vec3 world_position;
 varying vec3 world_normal;
 
 void vertex() {
+#ifdef HOUSE_WALL
+	pane_seed = INSTANCE_CUSTOM.r;
+#endif
 	course_position = VERTEX;
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	panel_height = VERTEX.y * length(MODEL_MATRIX[1].xyz);
@@ -305,7 +311,7 @@ void fragment() {
 		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);
 		float sky = 0.62 + 0.32 * floor(pane * 0.5) + 0.09 * mod(pane, 2.0);
 		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow) * sky;
-		vec3 candle = vec3(1.0, 0.32, 0.065) * night_glow;
+		vec3 candle = vec3(1.0, 0.32, 0.065) * night_glow * fire_light(fire_profile, pane_seed);
 		ALBEDO = vec3(0.055, 0.08, 0.105) * (0.8 + reflection);
 		EMISSION = mix(daylight * 0.6, candle * (0.8 + macro * 0.6), outside);
 		AO = 1.0;
