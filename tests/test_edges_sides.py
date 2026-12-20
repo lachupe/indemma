@@ -64,6 +64,22 @@ class MadeUpSides(unittest.TestCase):
         return way_sides.row(self.step, edge(**more))
 
 
+class FractionalDoors(MadeUpSides):
+    def test_paired_door_on_a_short_frontage(self):
+        for side, back, centre, size, cell, expected in (
+                ("east", "west", [0, 1/3], [1, 1/3], [1, 0, 0], [-8, 5.333]),
+                ("north", "south", [-1/3, 0], [1/3, 1], [0, 1, 0], [-5.333, -8])):
+            self.step = world_of({"1": {"cell": [0, 0, 0], "size": size, "centre": centre, "exits": {side: "2"}},
+                                  "2": {"cell": cell, "exits": {back: "1"}}})
+            self.step.catalogue.exits_of("1")[side]["flags"].append("DOOR")
+            args = dict(door=door(), way_kind="door", dir_a=side, dir_b=back, key=f"1:{side}|2:{back}")
+            faces = self.row(**args)["faces"]
+            self.assertEqual(faces["b"]["window"]["at"], expected)
+            self.assertEqual(sum(abs(v) for v in faces["a"]["window"]["at"]), 8)
+            self.piece("2")["centre"] = [5, 5]
+            self.assertEqual(sum(abs(v) for v in self.row(**args)["faces"]["b"]["window"]["at"]), 8)
+
+
 class WhichRecordsAreWaysThroughASide(MadeUpSides):
     def test_a_side_without_an_exit_has_no_row(self):
         self.assertEqual(self.row(exit_a=False, exit_b=False), {})
