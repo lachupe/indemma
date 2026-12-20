@@ -12,36 +12,24 @@ verification: {}
 # FEAT.702 — Linux game display driver choice in the launcher and matched XWayland and Wayland profiles
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User on 2026-12-20 requested “Test actual XWayland vs native Wayland on Arch, same scene, resolution and settings. Also profile the individual room preparation stages so we know where those 58 seconds go. add driver selection”
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Keep ADR 0298 machine detection and start.graphics (GraphicsSettings.store_preset) intact. LauncherGraphics owns a separate launcher preference. LauncherRun passes it to the game on Linux. Preserve the current default. Collect evidence for the reported slow startup without changing preparation order.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Linux Graphics offers Auto, Native Wayland and X11 (XWayland). Play saves the choice across presets and restarts. Auto, invalid preferences and other platforms keep the old command.
+- Compare real XWayland and native Wayland on the same Arch scene and settings. Report actual sizes and frame timings.
+- Record RoomFill stage timings and distinguish elapsed time from measured work.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Run launcher_graphics_smoke and launcher_run_smoke. Check startup logs and matched offscreen game runs.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use an isolated compositor and sandbox profile. Ubuntu remains a separate verification target.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Arch performance track, implementation pending.
