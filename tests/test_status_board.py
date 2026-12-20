@@ -356,8 +356,8 @@ class Queue(unittest.TestCase):
             (folder / "logs/land.log").write_text("[2p] people (bake/people)\n[8c] side tiles (bake/tiles)\n")
             log = folder / "launcher.log"
             log.write_text(f"preview_bake: output {folder} (the client reads it here)\n[land] bake/release.sh --run\n")
-            (folder / "outer.job").write_text(f"42 100 1 {log} tools/preview_bake.sh --stale")
-            (folder / "preview-inner.job").write_text("43 200 1 - preview_bake --stale")
+            (folder / "outer.job").write_text(f"42 100 1 {log} tools/preview_bake.sh")
+            (folder / "preview-inner.job").write_text("43 200 1 - preview_bake ")
             (folder / "preview-other.job").write_text("44 300 1 - preview_bake --stale")
             with patch_status_env(JOBS_DIR=tmp), mock.patch.object(
                 status, "started", side_effect={"42": "100", "43": "200", "44": "300"}.get
@@ -370,6 +370,18 @@ class Queue(unittest.TestCase):
             self.assertEqual((row["activity"], row["detail"]), ("Baking", "step 8c side tiles"))
             self.assertIn("step 8c side tiles", status_page.work_row(board, row, "in progress"))
             self.assertIs(status.preview_launcher(str(os.getpid()), {str(os.getppid()): row}), row)
+
+    def test_preview_checks_and_capture_are_not_bakes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "preview.log"
+            for line, verb in (("[capture] room 1 into DIR", "Taking screenshots"),
+                               ("[smoke] run on DIR", "Testing"), ("[world_verify] verify", "Testing"),
+                               ("[verify] on DIR (no new bake)\n    done in 2 s", "Testing")):
+                log.write_text(line)
+                phase = status.preview_phase({"said": status.last_said(log)}, log, 1)
+                self.assertEqual(status_board.activity({"phase": phase})[0], verb)
+        for args in ("", " --no-bake --then=capture:1"):
+            self.assertEqual(status_board.activity({"what": "preview_bake" + args})[0], "Running")
 
     def test_negative_bake_messages_and_checks_are_not_active_bakes(self):
         for phase, verb in (("Preflight checks", "Preparing"), ("No world bake needed", "Landing"),

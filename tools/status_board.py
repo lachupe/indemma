@@ -847,6 +847,8 @@ def activity(job: dict) -> tuple[str, str]:
     if match := INSIDE.search(said):
         return "Waiting", f"in the landing queue behind {match[1]}"
     command = job.get("what", "")
+    if not phase and "preview_bake" in command:
+        return "Running", "Preview"
     if not phase and kind_of(command) == "bake":
         return "Baking", ""
     text = phase or said or command

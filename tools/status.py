@@ -317,7 +317,13 @@ def preview_phase(job, log, began):
                     return bake_step(log_tail(land)) or "Baking · preview land"
             except OSError:
                 pass
-    if said.startswith("[verify]"):
+    if said.startswith("[capture]"):
+        return "Preview capture"
+    if said.startswith(("[verify]", "[world_verify]", "[smoke]")):
+        return "Testing preview"
+    if not said.startswith(("preview_bake: timings:", "preview_bake: VERDICT:")) and any(
+        line.startswith("[verify]") for line in log_tail(log)
+    ):
         return "Testing preview"
     if said.startswith(("    done in ", "done in ", "preview_bake: timings:", "preview_bake: VERDICT:")):
         return "Finishing preview"
@@ -402,7 +408,7 @@ def jobs_here() -> list[dict]:
         if re.search(r"(?:^|[/ ])preview_bake[.]sh(?: |$)", job["what"]):
             preview_launchers[words[0]] = job
             job["phase"] = preview_phase(job, Path(words[3]), int(words[2]))
-        elif record.stem.startswith("preview-") and job["what"].startswith("preview_bake "):
+        elif record.stem.startswith("preview-") and job["what"].partition(" ")[0] == "preview_bake":
             previews.append((words[0], job))
         running.append(job)
     for pid, child in previews:
