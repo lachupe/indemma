@@ -58,7 +58,7 @@ transcript_filter_smoke, menu_smoke. quick_gate on both branches.
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: libs 9bb2206; MMapper 873286ac; client none yet
+Commit: libs 9bb2206; client none yet
 Implemented: the filter key `stat`; MumeXmlParser (mumecore and MMapper) reads CharLinesTracker before sending a line and marks a stat line on TerminalOutput; publishTerminal spares it per frontend; Session.State hidden 2. Indemma's Session.State fixtures say hidden 2 (on the FEAT.681 branch).
 Validation: TestFrontend key and output tests, TestMumeCore end to end (stat lines out with the key, Char.Stat still sent, prompt kept; whole with the key off).
 Next action: land part 1; then part 2, the client box Settings > Log and Transcript > "Stat in the transcript" (view.transcript_stat), after FEAT.526 lands (it adds view.transcript_boards and moves the transcript settings per profile).

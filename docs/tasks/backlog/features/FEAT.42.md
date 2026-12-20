@@ -92,7 +92,8 @@ Everything FEAT.42 asks for is on both mains; nothing is missing to build:
   package constant `Protocol.MMAPPER_ROOM_HAND_RAISED` (protocol.gd:133), G bound in data/config/system/keys.txt:196
   (`#bind G=#prompt gtell: tell group $0`), tests/group_asks_smoke.gd. That smoke passed in today's gates (test machine
   and laptop) on claude/feat-482-42-group-59cef5 (FEAT.482, which reuses the same button for a new follower).
-- MMapper origin/mume3d: 9416e02b "MMapper.Room.HandRaised: a player raising a hand to be grouped", `parseHandRaised`
+MMapper: https://github.com/lachupe/MMapper.git mume3d 9416e02b
+- "MMapper.Room.HandRaised: a player raising a hand to be grouped", `parseHandRaised`
   called in src/parser/mumexmlparser.cpp:474, TestFrontend cases (tests/TestFrontend.cpp). The golden frame named
   in the 11-12 triage is no longer a file: ARCH.4 (203d1137) made golden frames one per builder.
 Next: the live look (the user's character, told first): `raise` by another player puts "group" beside the right

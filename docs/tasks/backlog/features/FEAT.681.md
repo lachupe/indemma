@@ -54,7 +54,7 @@ MMapper TestFrontend; tests/group_manage_smoke.gd extended with the new field; q
 ## Handoff / resume
 
 Updated: 2026-12-19 CET
-Commit: Indemma feat/681-677-group-leader-after-effects-1219 4019771903; libs 9bb2206; MMapper 873286ac
+Commit: Indemma feat/681-677-group-leader-after-effects-1219 4019771903; libs 9bb2206
 Implemented: CharFollowersTracker reads the group sentences into MMapper.Char.Followers `groupLeader` {grouped, name, you}; FollowersState decodes it; GroupState.leader_id() takes it first (nobody after leave/disband).
 Validation: TestFollowers groupLeaderTest and line table, TestFrontend Char.Followers frames, TestMumeCore end to end; follow_protect_smoke; quick_gate --landing passed (4 of 4, 131 python modules).
 Next action: coordinator lands libs, MMapper and Indemma together (the client tolerates a package without groupLeader).
