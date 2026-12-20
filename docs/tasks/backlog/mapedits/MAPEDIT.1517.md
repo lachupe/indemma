@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1517"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "790810cae863e795f91d155d9c192635"
+requested_at: "2026-12-20T18:22:38Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1517 — this wall in bree looks a bit strange. which kit is it?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117091",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117091"
+  },
+  "created_at": "2026-12-20T18:22:38Z",
+  "description": "this wall in bree looks a bit strange. which kit is it?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 228924,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 88.7,
+      "looking_down_degrees": -7.8,
+      "position": [
+        -51,
+        3.22,
+        16
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "790810cae863e795f91d155d9c192635",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          241,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          241,
+          -111,
+          0.347826093435287
+        ]
+      },
+      "key": "mume:6790524",
+      "map_id": "117091",
+      "mmapper_cell": [
+        241,
+        -111,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-20T18:22:45.256Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera stands west of the viewed room and looks east (heading 88.7°, nearly due east). It is about 3 units above the ground and tilts down about 8°, so it sees a street-level view of a wall. The viewed room is Old East Road (117091). The camera's position is about 290 units west of that room's position, so the picture may not be centred on it.
+
+**2. What is drawn:**
+- **Ground:** Large cobblestone paving in beige-grey, with a raised dark kerb and a light stone pavement strip along the wall's base.
+- **Wall (centre, straight ahead):** A long stone wall of pale grey-brown blocks, split into bays by vertical pilasters. Each bay has a recessed, shadowed panel. A horizontal stone course runs across the middle, and the top edge has a row of small crenellated blocks.
+- **Pillars:** Thicker square end pillars at each end, the right one overlapping a dark timber house.
+- **Left:** A pale blue half-timbered house with a thatched roof and several windows.
+- **Right:** A dark-timbered house with a large thatched roof and a lit window. Its lower wall is stone.
+- **Far background:** A small gable and a thatched roof with a chimney, behind the wall.
+- **Props:** Two small stone bollards with a chain or rope at the left base, a small pipe-like post near the centre-right base, and a wooden frame/sign at the lower right.
+- **Sky:** Clear blue. No figures or labels are visible.
+
+**3. What looks wrong:** The request asks which kit the wall is, not what is wrong with it. Things that look odd:
+- The recessed bays are very dark, which makes the wall look like separate slabs rather than one solid run.
+- The top crenellation looks like loose small blocks, and the course line is slightly out of line with the pillars.
+- The wall ends abruptly in the right pillar, which runs into the neighbouring house.
+- **Also seen:** the kerb has small gaps and misaligned pieces near the base, and the bollards and pipe stand as separate props.
+
+**4. Likely target:** The wall is most likely a piece of Old East Road (117091), since it is the viewed room. Confidence is low to moderate, because the camera is not clearly inside that room and no other captured rooms are listed.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1517.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

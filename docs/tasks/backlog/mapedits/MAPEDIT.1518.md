@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1518"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "6b40d931a12a8b86394aed375a6fa8f3"
+requested_at: "2026-12-20T18:23:13Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1518 — double window, lower right window on the frontal side
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117091",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117091"
+  },
+  "created_at": "2026-12-20T18:23:13Z",
+  "description": "double window, lower right window on the frontal side",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 172554,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 317.8,
+      "looking_down_degrees": -14.2,
+      "position": [
+        -51,
+        3.22,
+        16
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "6b40d931a12a8b86394aed375a6fa8f3",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          241,
+          -111
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          241,
+          -111,
+          0.347826093435287
+        ]
+      },
+      "key": "mume:6790524",
+      "map_id": "117091",
+      "mmapper_cell": [
+        241,
+        -111,
+        0
+      ],
+      "name": "Old East Road"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-20T18:23:20.312Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands at the south-east corner of the scene, looking northwest (heading 317.8°) and tilted about 14° down, at a height of about 3.2. The viewed room is Old East Road (map id 117091). The camera position (-51, 3.2, 16) is not the room's position (241, -111), so the camera may not be inside that room.
+
+**What is drawn:**
+- **Ground:** grey-beige cobblestone in the foreground, with a raised dark paving edge along the house base. Sand-coloured ground lies to the right and far left.
+- **Main building (centre):** a two-storey half-timbered house with a steep gable and a yellow-brown thatched or tiled roof. The walls are cream plaster with dark brown beams. The base is grey stone blocks.
+- **Frontal wall (left face, toward camera):** an upper window at centre-top, a single lower window at centre (about x 730), and a small lower window at left (about x 565). Each window is a single pane with a brown frame.
+- **Right wall:** a single lower window (about x 1085) and a small window further right (about x 1185).
+- **Left side:** a dark slate-grey building with a yellow-roofed green shed and a brown door.
+- **Props:** a dark iron lantern on a post at right, wooden frames and a gallows-like structure at far left, and buildings on the far right and far horizon.
+- **Sky:** clear blue.
+
+**What looks wrong against the request:**
+- The request asks for a double window at the lower right window on the frontal side. The lower window on the frontal face (about x 730, y 460) is a single window, not a pair. Nothing in the picture is a double window.
+- The lower window on the right wall (about x 1085) is also single.
+
+**Also seen:**
+- Nothing else looks broken. The walls, base and roof meet cleanly. There are no gaps or floating pieces.
+
+**Likely target:** Old East Road (117091) is the only captured room and the viewed room, so it is almost certainly the subject. I am fairly sure the building is the one the request means. Which face counts as "frontal" is a guess; I think it is the left face with the gable, since it faces the camera.
+
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1518.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
