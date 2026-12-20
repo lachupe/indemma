@@ -1,7 +1,7 @@
 ---
 id: "FIX.1216"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_dirty.py run 50 times"
 deep_check: "none: test-only"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "750efaf91e88 2026-12-20"
+proven: "f1d77c4d962c 2026-12-20 test_dirty.py"
+proof_landing: "750efaf91e88 2026-12-20"
+stage: "live"
 branch: "fix/1216-test-dirty-stopped-run-race-1220"
-stage_note: "quick_gate --landing PASS, 200/200 parallel PASS, fresh review PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:04:44Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1216"
 ---
 
 # FIX.1216 — test_dirty StoppedRun checks that a killed runner ended right after taking its lock, which can be before the process shows as ended
