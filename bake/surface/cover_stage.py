@@ -125,7 +125,49 @@ def top_two(weights):
 TREE_STANDS = {"none": "none", "scattered": "scattered", "open": "light", "thick": "ordinary", "impenetrable": "deep"}
 
 
-def growth_of(reading, terrain, cover):
+UNDERGROWTH = ("thicket", "bushes", "brambles", "gorse", "thorns")
+
+
+def growth_hands(rows, rooms, ids):
+    from bake.inputs import hand_layers
+    out = {}
+    for key, row in hand_layers.room_rows(hand_layers.path_of("growth"), rows).items():
+        rid = str(ids.get(key))
+        if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
+            raise ValueError(f"growth needs a dry land room: {key}")
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "reason", "request"}
+                or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
+                or not {"trees", "under", "bare"}.intersection(row)
+                or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
+                or ("under" in row and row["under"] not in cc.SIZES)
+                or ("bare" in row and (row["bare"] is not True or "trees" in row or "under" in row))):
+            raise ValueError(f"invalid growth request for room {key}")
+        out[rid] = row
+    return out
+
+
+def growth_of(reading, terrain, cover, hand=None):
+    if terrain not in OPEN or terrain == "SHALLOW":
+        return None
+    growth = tree_growth(reading, terrain, cover) or {}
+    accents = ((reading or {}).get("cover") or {}).get("accents") or []
+    sizes = [cc.S[a[2]] for a in accents if a[0] in UNDERGROWTH
+             and a[2] in cc.S and a[3] >= OPEN_CONF]
+    if sizes and max(sizes):
+        growth.update(under=cc.SIZES[max(sizes)], under_basis="reading")
+    if hand:
+        growth.update(request=hand["request"], reason=hand["reason"])
+        if hand.get("bare") or "trees" in hand:
+            density = hand.get("trees", "none")
+            growth.update(density=density, stand=TREE_STANDS[density], age="unknown", canopy="unknown", basis="hand")
+        if hand.get("bare") or "under" in hand:
+            growth.update(under=hand.get("under", "none"), under_basis="hand")
+        if hand.get("bare"):
+            growth["bare"] = True
+    return growth or None
+
+
+def tree_growth(reading, terrain, cover):
     if not reading or terrain not in OPEN or terrain == "SHALLOW":
         return None
     trees = reading.get("trees")
@@ -605,20 +647,24 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     box = meta["box"]
     shape = (box["north"] - box["south"] + 1, box["east"] - box["west"] + 1)
     mm = rr.load(map_path)
-    keys, _ = rr.by_key(mm)
+    keys, ids = rr.by_key(mm)
     shores = {}
     heights = world.load("heights.json")["rooms"]
     readings = load_readings(readings_path)
     rooms, own, placed, bloom, census = map_rooms(mm, keys, heights, readings, box, load_areas(areas_path), shores_out=shores)
+    from bake.inputs import hand_layers
+    hands = growth_hands(hand_layers.read("growth").get("rooms", {}), rooms, ids)
     records = fill(rooms, own)
     desol, desol_census = desolation.record(map_path, say=say)
     apply_desolation(records, desol, desol_census)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
     for rid, rec in records.items():
-        growth = growth_of(readings.get(keys.get(int(rid))), rooms[rid]["terrain"], own[rid])
+        growth = growth_of(readings.get(keys.get(int(rid))), rooms[rid]["terrain"], own[rid], hands.get(rid))
         if growth:
             rec["growth"] = growth
+            if growth.get("under") == "none":
+                rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
@@ -675,7 +721,8 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
-                                    "growth": {rid: r["growth"]["stand"] for rid, r in doc["rooms"].items() if "growth" in r},
+                                    "growth": {rid: {k: v for k, v in r["growth"].items() if k in ("stand", "under", "bare")}
+                                               for rid, r in doc["rooms"].items() if "growth" in r},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
         meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)

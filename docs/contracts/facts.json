@@ -4805,7 +4805,7 @@
   },
   {
    "id": "land.growth",
-   "sees": "the tree density a dry outdoor room asks for from its own words, with a name fact only in the absence of described cover and growth",
+   "sees": "tree density and standing undergrowth on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
    "stage": "7c cover",
    "owner": "bake/surface/cover_stage.py:growth_of",
    "record": "cover.json rooms[].growth, projected to world.json surface.cover.growth for the game",

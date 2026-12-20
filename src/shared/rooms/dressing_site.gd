@@ -23,6 +23,8 @@ var mood: String = ""
 var species: String = ""
 var canopy_tier: StringName = Canopy.NONE
 var stand: String = ""
+var under: String = ""
+var bare: bool = false
 var deep: bool = false
 var wood: bool = false
 var tree_raised: bool = false
@@ -139,7 +141,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		samples.append_array(sampled(site.ground))
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
-		"stand": site.stand, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
+		"stand": site.stand, "under": site.under, "bare": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
 		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
 		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
@@ -181,10 +183,18 @@ static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit
 
 func set_growth(catalogue: MapCatalogue) -> void:
 	stand = ""
+	under = ""
+	bare = false
 	var layout: MapLayout = catalogue.layout
 	if layout.ground.land.surface != null and layout.frame_of(id) == MapLayout.WORLD and not tree_raised and not BakedRooms.indoor(catalogue, id):
 		var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
-		stand = str(cover.get("growth", {}).get(id, ""))
+		var growth: Variant = cover.get("growth", {}).get(id, {})
+		if growth is Dictionary:
+			stand = str(growth.get("stand", ""))
+			under = str(growth.get("under", ""))
+			bare = bool(growth.get("bare", false))
+		else:
+			stand = str(growth)
 	var allow_canopy: bool = not tree_raised and stand in ["", "deep"]
 	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 and terrain in TerrainPlacing.DEEP_TERRAINS
 	canopy_tier = BakedRooms.canopy(catalogue, id) if allow_canopy and not deep else Canopy.NONE
@@ -273,6 +283,8 @@ func place() -> Dictionary:
 	if canopy_tier == Canopy.LONE:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	SideDressing.dress(groups, self)
+	if not under.is_empty():
+		dress_under(groups, rng)
 	if bare_rock:
 		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}
@@ -281,6 +293,20 @@ func place() -> Dictionary:
 	var own: DressingPlan = DressingPlan.of(self, groups, OWN_COLOURS, false)
 	var feature_plan: DressingPlan = DressingPlan.of(self, feature_groups, FEATURE_COLOURS, true) if not feature_groups.is_empty() else null
 	return {"own": own, "features": feature_plan}
+
+func dress_under(groups: Dictionary[String, Array], rng: RandomNumberGenerator) -> void:
+	for piece: String in groups.keys():
+		if (bare and NatureKit.is_plant(piece, light)) or piece.begins_with("bush") or piece in ["plant", "fern"]:
+			groups.erase(piece)
+	if under == "none":
+		return
+	rng.seed = (key + ":under-v1").hash()
+	var shrubs: Array = NatureKit.UNDERGROWTH["shrubs"]
+	if under == "whole":
+		TerrainPlacing.scatter(groups, self, rng, 36, shrubs, 1.1)
+	else:
+		for i: int in range(3 if under == "patches" else 1):
+			TerrainPlacing.thicket(groups, self, rng, TerrainPlacing.lean_point(border_open, rng, 5.5), 1.8, 5, shrubs, 0.9)
 
 func dress_shallow(groups: Dictionary[String, Array], rng: RandomNumberGenerator, positions: Array[Vector3]) -> void:
 	var reeds: int = int(round(lerpf(MARSH_REEDS.x, MARSH_REEDS.y, marsh)))

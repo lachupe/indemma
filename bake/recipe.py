@@ -239,7 +239,8 @@ RELEASE_STEPS = {
     "7v": Code(rows=("way_gates",), entry="bake.ways.gate_pieces",
                reads=(WORLD_SURFACE, ("store", way_pieces.SIDE)),
                writes=(("store", gate_pieces.KIND),)),
-    "7c": Code(sources=MAP, rows=("cover_field",), entry="bake.surface.cover_stage",
+    "7c": Code(sources=MAP, rows=("cover_field",), data=(os.path.relpath(hand_layer_files.path_of("growth"), PROJECT),),
+               entry="bake.surface.cover_stage",
                reads=tuple(("7", name) for name in ("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),

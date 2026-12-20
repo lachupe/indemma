@@ -201,4 +201,16 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 		if NatureKit.is_rock(kind, site.light) and not (plan.settled[kind] as Array).is_empty():
 			has_rock = true
 	check(site.stood > 0 and has_rock, "a forested mountain keeps rocks alongside trees")
+	for amount: String in ["whole", "none"]:
+		var profile := {"stand": "none", "under": amount, "bare": amount == "none"}
+		surface.surface_info = {"cover": {"growth": {view.id: profile}}}
+		site.set_growth(map)
+		var cached := DressingSite.laid_of(map, view.id, site.patch, false)
+		check(site.under == amount and cached.under == amount and site.bare == cached.bare, "live and cached undergrowth agree")
+		var ground: DressingPlan = site.place()["own"]
+		var plants: int = 0
+		for piece: String in ground.settled:
+			if NatureKit.is_plant(piece, site.light):
+				plants += (ground.settled[piece] as Array).size()
+		check((plants > 0) == (amount == "whole"), "standing thicket and bare mountain respect the growth record")
 	land.surface = original
