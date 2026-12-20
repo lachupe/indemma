@@ -6,9 +6,10 @@ import argparse
 import contextlib
 import io
 import json
+import queue
 import re
-import select
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -61,7 +62,10 @@ def _compact_diff_lines(root: Path, manifest: dict) -> list[str]:
         link_sha = head_sha if pushed else ""
         for rel in changed[:30]:
             allow_link = bool(link_sha) or rel.startswith(ext_review.LEDGER_PREFIXES) or rel in ext_review.LEDGER_FILES
-            url = ext_review.github_blob_url(repo_url, link_sha, ledger_sha, rel) if allow_link else ""
+            url = (
+                ext_review.github_raw_url(repo_url, link_sha, ledger_sha, rel)
+                or ext_review.github_blob_url(repo_url, link_sha, ledger_sha, rel)
+            ) if allow_link else ""
             lines.append(f"- `{rel}`" + (f" — {url}" if url else ""))
     lines.append(f"\nFull diff saved locally at `{manifest['bundle_path']}` if you want me to attach it.")
     return lines
@@ -84,12 +88,18 @@ def _compact_ticket_lines(root: Path, manifest: dict) -> list[str]:
         if not row:
             lines.append(f"Full context saved locally at `{manifest['bundle_path']}`.")
             continue
-        ticket_url = ext_review.github_blob_url(repo_url, code_sha, ledger_sha, row["path"])
+        ticket_url = (
+            ext_review.github_raw_url(repo_url, code_sha, ledger_sha, row["path"])
+            or ext_review.github_blob_url(repo_url, code_sha, ledger_sha, row["path"])
+        )
         if ticket_url:
             lines.append(f"- Ticket (`ledger`): {ticket_url}")
         topic_plan = row.get("topic_plan", "")
         if topic_plan and topic_plan != "self":
-            topic_url = ext_review.github_blob_url(repo_url, code_sha, ledger_sha, topic_plan)
+            topic_url = (
+                ext_review.github_raw_url(repo_url, code_sha, ledger_sha, topic_plan)
+                or ext_review.github_blob_url(repo_url, code_sha, ledger_sha, topic_plan)
+            )
             if topic_url:
                 lines.append(f"- Topic plan (`ledger`): {topic_url}")
         ticket_path = root / row["path"]
@@ -110,7 +120,10 @@ def _compact_ticket_lines(root: Path, manifest: dict) -> list[str]:
                 lines.extend(["", "```text", stat[:1200], "```"])
             link_sha = landed_sha if ext_review.sha_on_origin(root, landed_sha) else code_sha
             for rel in touched[:20]:
-                url = ext_review.github_blob_url(repo_url, link_sha, ledger_sha, rel)
+                url = (
+                    ext_review.github_raw_url(repo_url, link_sha, ledger_sha, rel)
+                    or ext_review.github_blob_url(repo_url, link_sha, ledger_sha, rel)
+                )
                 lines.append(f"- `{rel}`" + (f" — {url}" if url else ""))
     lines.append(f"\nFull bundle saved locally at `{manifest['bundle_path']}` if you want me to attach it.")
     return lines
@@ -123,7 +136,10 @@ def _compact_adr_lines(root: Path, manifest: dict) -> list[str]:
     ledger_sha = manifest.get("ledger_sha", "")
     lines = ["### Standing Rules and ADRs"]
     for rel in ("AGENTS.md", "docs/decisions/current-project-decisions.md", "docs/adr/INDEX.md"):
-        url = ext_review.github_blob_url(repo_url, code_sha, ledger_sha, rel)
+        url = (
+            ext_review.github_raw_url(repo_url, code_sha, ledger_sha, rel)
+            or ext_review.github_blob_url(repo_url, code_sha, ledger_sha, rel)
+        )
         lines.append(f"- `{rel}`" + (f" — {url}" if url else ""))
     index_path = root / "docs" / "adr" / "INDEX.md"
     if index_path.is_file():
@@ -135,7 +151,10 @@ def _compact_adr_lines(root: Path, manifest: dict) -> list[str]:
             if label not in targets:
                 continue
             rel = f"docs/adr/{match.group(2)}"
-            url = ext_review.github_blob_url(repo_url, code_sha, ledger_sha, rel)
+            url = (
+                ext_review.github_raw_url(repo_url, code_sha, ledger_sha, rel)
+                or ext_review.github_blob_url(repo_url, code_sha, ledger_sha, rel)
+            )
             lines.append(f"- `{label}`: {raw_line.strip()}" + (f" — {url}" if url else ""))
     lines.append(f"\nFull audit bundle saved locally at `{manifest['bundle_path']}` if you want me to attach it.")
     return lines
@@ -269,10 +288,12 @@ def choose_target(root: Path, input_fn=input) -> dict:
     raise ValueError(f"unknown choice: {choice}")
 
 
-def _has_complete_markers(text: str, run_id: str) -> bool:
-    begin_match = any(m.group(1) == run_id for m in ext_review.MARKER_BEGIN.finditer(text))
-    end_marker = ext_review.MARKER_END_FMT.format(run_id=run_id)
-    return begin_match and end_marker in text
+def _is_valid_marked_payload(text: str, run_id: str) -> bool:
+    try:
+        ext_review.extract_marked_payload(text, run_id)
+    except ValueError:
+        return False
+    return True
 
 
 def scan_downloads(run_id: str, download_dirs: list[Path], since_mtime: float) -> Path | None:
@@ -298,7 +319,7 @@ def scan_downloads(run_id: str, download_dirs: list[Path], since_mtime: float) -
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        if _has_complete_markers(text, run_id):
+        if _is_valid_marked_payload(text, run_id):
             return path
     return None
 
@@ -313,11 +334,44 @@ def check_pasted_input(buffer_lines: list[str], run_id: str) -> tuple[str, str] 
         if raw_path and "INDEMMA-REVIEW-" not in raw_path:
             candidate = Path(raw_path).expanduser()
             if candidate.is_file():
-                return str(candidate), candidate.read_text(encoding="utf-8", errors="replace")
+                try:
+                    content = candidate.read_text(encoding="utf-8", errors="replace")
+                except OSError as err:
+                    print(f"Ignoring {candidate}: could not read ({err}); keep waiting...", file=sys.stderr)
+                    buffer_lines.clear()
+                    return None
+                if _is_valid_marked_payload(content, run_id):
+                    return str(candidate), content
+                print(
+                    f"Ignoring {candidate}: missing valid review payload for {run_id}; keep waiting...",
+                    file=sys.stderr,
+                )
+                buffer_lines.clear()
+                return None
     joined = "".join(buffer_lines)
-    if _has_complete_markers(joined, run_id):
+    if _is_valid_marked_payload(joined, run_id):
         return "pasted-stdin", joined
     return None
+
+
+def _start_stdin_reader(stream) -> queue.Queue:
+    lines: queue.Queue = queue.Queue()
+
+    def reader() -> None:
+        try:
+            while True:
+                line = stream.readline()
+                if line == "":
+                    break
+                lines.put(line)
+        except (OSError, ValueError):
+            pass
+        finally:
+            lines.put(None)
+
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    return lines
 
 
 def wait_for_review(
@@ -326,11 +380,13 @@ def wait_for_review(
     started_at: float,
     poll_interval: float = 0.5,
     timeout_s: float = 0.0,
+    stdin_stream=None,
 ) -> tuple[str, str]:
     found = scan_downloads(run_id, download_dirs, started_at)
     if found is not None:
         return str(found), found.read_text(encoding="utf-8", errors="replace")
     buffer_lines: list[str] = []
+    line_queue = _start_stdin_reader(stdin_stream if stdin_stream is not None else sys.stdin)
     stdin_open = True
     deadline = (time.time() + timeout_s) if timeout_s > 0 else 0.0
     try:
@@ -340,25 +396,39 @@ def wait_for_review(
                 return str(found), found.read_text(encoding="utf-8", errors="replace")
             if deadline and time.time() >= deadline:
                 raise TimeoutError(f"timed out waiting for review {run_id}")
-            ready: list = []
-            if stdin_open:
-                try:
-                    ready, _, _ = select.select([sys.stdin], [], [], poll_interval)
-                except (OSError, ValueError):
-                    time.sleep(poll_interval)
-            else:
+            if not stdin_open:
                 time.sleep(poll_interval)
-            if ready:
-                line = sys.stdin.readline()
-                if line == "":
+                continue
+            wait_s = poll_interval
+            if deadline:
+                wait_s = max(0.01, min(wait_s, deadline - time.time()))
+            batch: list = []
+            try:
+                batch.append(line_queue.get(timeout=wait_s))
+                while True:
+                    try:
+                        batch.append(line_queue.get_nowait())
+                    except queue.Empty:
+                        break
+            except queue.Empty:
+                pass
+            for item in batch:
+                if item is None:
                     stdin_open = False
                     if buffer_lines:
-                        return "pasted-stdin", "".join(buffer_lines)
-                else:
-                    buffer_lines.append(line)
-                    parsed = check_pasted_input(buffer_lines, run_id)
-                    if parsed is not None:
-                        return parsed
+                        joined = "".join(buffer_lines)
+                        buffer_lines.clear()
+                        if _is_valid_marked_payload(joined, run_id):
+                            return "pasted-stdin", joined
+                        print(
+                            f"Ignoring invalid pasted input (missing valid payload for {run_id}); keep waiting...",
+                            file=sys.stderr,
+                        )
+                    break
+                buffer_lines.append(item)
+                parsed = check_pasted_input(buffer_lines, run_id)
+                if parsed is not None:
+                    return parsed
     except KeyboardInterrupt as err:
         raise ValueError(f"stopped waiting; resume anytime with: python3 tools/chatgpt_review.py --resume={run_id}") from err
 

@@ -140,7 +140,7 @@ class ChatGptReviewTests(unittest.TestCase):
                 mock.patch.object(ext_review, "sha_on_origin", return_value=True):
             prompt_big = chatgpt_review.build_paste_prompt(self.root, manifest, inline_limit_kb=2)
         self.assertIn("/compare/bbb222...aaa111", prompt_big)
-        self.assertIn("/blob/aaa111/a.py", prompt_big)
+        self.assertIn("https://raw.githubusercontent.com/lachupe/indemma/aaa111/a.py", prompt_big)
         self.assertIn(str(bundle_path), prompt_big)
         self.assertIn("INDEMMA-REVIEW-BEGIN:r-small", prompt_big)
         self.assertLess(len(prompt_big), 4000)
@@ -252,6 +252,87 @@ class ChatGptReviewTests(unittest.TestCase):
         with mock.patch("sys.stdout", menu_out):
             picked = chatgpt_review.choose_target(repo, input_fn=lambda _: "")
         self.assertEqual(picked["kind"], "adr")
+
+    def test_github_raw_url_for_code_and_ledger(self):
+        self.assertEqual(
+            ext_review.github_raw_url("https://github.com/lachupe/indemma", "code123", "led456", "tools/chatgpt_review.py"),
+            "https://raw.githubusercontent.com/lachupe/indemma/code123/tools/chatgpt_review.py",
+        )
+        self.assertEqual(
+            ext_review.github_raw_url("https://github.com/lachupe/indemma", "code123", "led456", "docs/adr/INDEX.md"),
+            "https://raw.githubusercontent.com/lachupe/indemma/led456/docs/adr/INDEX.md",
+        )
+        self.assertEqual(
+            ext_review.github_raw_url("https://example.com/lachupe/indemma", "code123", "led456", "tools/x.py"),
+            "",
+        )
+
+    def test_scan_downloads_skips_malformed_and_out_of_order(self):
+        dl = self.root / "dl"
+        dl.mkdir()
+        now = time.time()
+        valid = dl / "valid.md"
+        valid.write_text('<!-- INDEMMA-REVIEW-BEGIN:run1 -->\n{"ok":true}\n<!-- INDEMMA-REVIEW-END:run1 -->\n', encoding="utf-8")
+        os.utime(valid, (now - 30, now - 30))
+        bad_json = dl / "bad-json.md"
+        bad_json.write_text("<!-- INDEMMA-REVIEW-BEGIN:run1 -->\n{not json}\n<!-- INDEMMA-REVIEW-END:run1 -->\n", encoding="utf-8")
+        os.utime(bad_json, (now - 10, now - 10))
+        reversed_markers = dl / "reversed.md"
+        reversed_markers.write_text("<!-- INDEMMA-REVIEW-END:run1 -->\n{}\n<!-- INDEMMA-REVIEW-BEGIN:run1 -->\n", encoding="utf-8")
+        os.utime(reversed_markers, (now - 5, now - 5))
+        self.assertEqual(chatgpt_review.scan_downloads("run1", [dl], now - 60), valid)
+        valid.unlink()
+        self.assertIsNone(chatgpt_review.scan_downloads("run1", [dl], now - 60))
+
+    def test_wait_for_review_multiline_paste_via_pipe(self):
+        empty = self.root / "empty"
+        empty.mkdir()
+        r_fd, w_fd = os.pipe()
+        r_file = os.fdopen(r_fd, "r", encoding="utf-8")
+        self.addCleanup(r_file.close)
+        payload = (
+            "Review summary\n"
+            "<!-- INDEMMA-REVIEW-BEGIN:run-pipe -->\n"
+            "```json\n"
+            '{"summary":"ok","verdict":"approve","findings":[]}\n'
+            "```\n"
+            "<!-- INDEMMA-REVIEW-END:run-pipe -->\n"
+        )
+        try:
+            os.write(w_fd, payload.encode("utf-8"))
+            source, text = chatgpt_review.wait_for_review(
+                "run-pipe", [empty], time.time(), poll_interval=0.05, timeout_s=2.0, stdin_stream=r_file
+            )
+        finally:
+            os.close(w_fd)
+        self.assertEqual(source, "pasted-stdin")
+        self.assertIn("INDEMMA-REVIEW-END:run-pipe", text)
+
+    def test_wait_for_review_retries_after_invalid_pasted_path(self):
+        empty = self.root / "empty"
+        empty.mkdir()
+        bad_file = self.root / "wrong.md"
+        bad_file.write_text("<!-- INDEMMA-REVIEW-BEGIN:other -->\n{}\n<!-- INDEMMA-REVIEW-END:other -->\n", encoding="utf-8")
+        good_file = self.root / "good.md"
+        good_file.write_text(
+            '<!-- INDEMMA-REVIEW-BEGIN:run-retry -->\n{"summary":"ok","verdict":"approve","findings":[]}\n<!-- INDEMMA-REVIEW-END:run-retry -->\n',
+            encoding="utf-8",
+        )
+        r_fd, w_fd = os.pipe()
+        r_file = os.fdopen(r_fd, "r", encoding="utf-8")
+        self.addCleanup(r_file.close)
+        stderr = io.StringIO()
+        try:
+            os.write(w_fd, f"{bad_file}\n{good_file}\n".encode("utf-8"))
+            with mock.patch("sys.stderr", stderr):
+                source, text = chatgpt_review.wait_for_review(
+                    "run-retry", [empty], time.time(), poll_interval=0.05, timeout_s=2.0, stdin_stream=r_file
+                )
+        finally:
+            os.close(w_fd)
+        self.assertEqual(source, str(good_file))
+        self.assertIn("INDEMMA-REVIEW-BEGIN:run-retry", text)
+        self.assertIn("Ignoring", stderr.getvalue())
 
 
 if __name__ == "__main__":

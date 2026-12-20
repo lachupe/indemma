@@ -76,6 +76,16 @@ def github_blob_url(repo_url: str, code_sha: str, ledger_sha: str, rel_path: str
     return f"{repo_url}/blob/{sha}/{clean}"
 
 
+def github_raw_url(repo_url: str, code_sha: str, ledger_sha: str, rel_path: str) -> str:
+    clean = rel_path.lstrip("./").replace("\\", "/")
+    is_ledger = clean in LEDGER_FILES or clean.startswith(LEDGER_PREFIXES)
+    sha = ledger_sha if is_ledger else code_sha
+    if not repo_url.startswith("https://github.com/") or not sha or not clean:
+        return ""
+    slug = repo_url.removeprefix("https://github.com/").strip("/")
+    return f"https://raw.githubusercontent.com/{slug}/{sha}/{clean}" if slug else ""
+
+
 def github_commit_url(repo_url: str, sha: str) -> str:
     return f"{repo_url}/commit/{sha}" if repo_url and sha else ""
 
