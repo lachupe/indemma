@@ -161,10 +161,10 @@ func run() -> void:
 		and CoverSettle.path_distance(open_p, WEST, NORTH, paint, Vector2i.ZERO, "cover") >= CoverSettle.PATH_CLEAR,
 		"open ground takes pieces")
 
-	for clump: String in ["stalks", "stubble", "blades"]:
+	for clump: String in ["stubble", "blades"]:
 		var spec: Dictionary = CoverPlan.CLUMPS[clump]
 		var mesh: ArrayMesh = CoverSettle.clump_mesh(spec, Color(1, 1, 1), null)
-		check_eq(mesh.surface_get_array_index_len(0), int(spec["blades"]) * (12 if spec.has("ear") else 6), "%s: two triangles a blade, two an ear" % clump)
+		check_eq(mesh.surface_get_array_index_len(0), int(spec["blades"]) * 6, "%s: two triangles a blade" % clump)
 		check(mesh.get_aabb().end.y <= 1.001, "%s is one unit tall at most" % clump)
 	var clutter: Node = CoverClutterScript.new()
 	for piece: String in PiecePlacer.kinds():
@@ -183,6 +183,7 @@ func run() -> void:
 	check_clear(src)
 	check_grass(noise)
 	check_meadow(noise)
+	check_wheat(noise)
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
@@ -293,7 +294,8 @@ func check_clear(src: CoverPlan.Source) -> void:
 		for r: Array in CoverPlan.plan_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room]):
 			var local := Vector3((r[1] as Vector2).x - middle.x, 0.0, (r[1] as Vector2).y - middle.y)
 			if not room.area.keeps_clear(local, 0.0):
-				check(float(r[3]) <= ActiveArea.LOW + 1e-6, "%s %.2f tall on cell %s's active area or a way" % [r[0], r[3], c])
+				var cap: float = CoverPlan.WHEAT_KNEE_CAP if r[0] == "stalks" and r.size() > CoverPlan.ROW_FOOT else ActiveArea.LOW
+				check(float(r[3]) <= cap + 1e-6, "%s %.2f tall on cell %s's active area or a way" % [r[0], r[3], c])
 		var held: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [room])
 		var free: Array = CoverPlan.plan_grass_cell(src, c, CoverPlan.DETAIL["normal"], dial, [])
 		check(held == free, "an open room's area and ways leave the land's grass of cell %s as it grows (%d of %d)" % [c, held.size(), free.size()])
@@ -348,8 +350,14 @@ func check_grass(noise: Image) -> void:
 	for clump: String in ["fine_grass", "fine_tall"]:
 		check_lush_clump(clump)
 		check_lush_lods(clump)
-	var plain: Array = CoverSettle.clump_arrays(CoverPlan.CLUMPS["stalks"], Color.WHITE, 0)
+	var plain: Array = CoverSettle.clump_arrays(CoverPlan.CLUMPS["blades"], Color.WHITE, 0)
 	check(plain[Mesh.ARRAY_TEX_UV] == null, "non-lush clumps keep the shared lighting untagged")
+	var wheat_arrays: Array = CoverSettle.clump_arrays(CoverPlan.CLUMPS["stalks"], Color.WHITE, 0)
+	var wheat_uvs: PackedVector2Array = wheat_arrays[Mesh.ARRAY_TEX_UV]
+	var wheat_tagged: bool = wheat_uvs.size() == (wheat_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	for uv: Vector2 in wheat_uvs:
+		wheat_tagged = wheat_tagged and uv.x > 0.5
+	check(wheat_tagged, "wheat sheaves carry the double-sided sweep tag")
 
 func check_meadow(noise: Image) -> void:
 	var cover := Image.create(4 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
@@ -586,6 +594,511 @@ func check_meadow(noise: Image) -> void:
 		"grass reads the distance of a flagged trail")
 	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, marked, Vector2i.ZERO, "grass") - 0.1) < 0.01,
 		"grass reads the distance of a marked road")
+	var wheat_foot: float = 1.0
+	var near_trail: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	near_trail.fill(Color(1.0, 1.0, 0.0, 0.0))
+	near_trail.set_pixel(6, 6, Color8(0, 102, 128, 0))
+	near_trail.set_pixel(7, 6, Color8(0, 0, 128, 0))
+	var near_p := Vector2(5.9, -155.0)
+	var safe_p := Vector2(5.05, -155.0)
+	check(not CoverSettle.wheat_path_open(near_p, WEST, NORTH, near_trail, Vector2i.ZERO, null, wheat_foot)
+		and CoverSettle.wheat_path_open(safe_p, WEST, NORTH, near_trail, Vector2i.ZERO, null, wheat_foot),
+		"bilinear wheat path sampling separates a nearer marked trail and a safe side within one sampled texel")
+	var way_paint: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	way_paint.fill(Color(1.0, 1.0, 0.0, 0.0))
+	way_paint.set_pixel(6, 6, Color8(0, 200, 128, 0))
+	var way_center := Vector2(5.0, -155.0)
+	var ways: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	ways.fill(Color(1.0, 1.0, 0.0, 0.0))
+	ways.set_pixel(6, 6, Color8(140, 128, 40, 255))
+	check(not CoverSettle.wheat_path_open(way_center, WEST, NORTH, way_paint, Vector2i.ZERO, ways, wheat_foot),
+		"ways offset guards the whole wheat footprint near a marked trail")
+	ways.set_pixel(6, 6, Color8(160, 128, 40, 255))
+	check(CoverSettle.wheat_path_open(way_center, WEST, NORTH, way_paint, Vector2i.ZERO, ways, wheat_foot),
+		"a wider ways offset clears the marked trail edge")
+	ways.set_pixel(6, 6, Color8(160, 128, 48, 255))
+	check(not CoverSettle.wheat_path_open(way_center, WEST, NORTH, way_paint, Vector2i.ZERO, ways, wheat_foot),
+		"a wider variable ways half width keeps the wheat footprint clear")
+	var opposite_paint: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	opposite_paint.fill(Color(1.0, 1.0, 0.0, 0.0))
+	opposite_paint.set_pixel(6, 6, Color8(0, 102, 166, 0))
+	opposite_paint.set_pixel(7, 6, Color8(0, 102, 166, 0))
+	ways.set_pixel(6, 6, Color8(160, 128, 64, 255))
+	ways.set_pixel(7, 6, Color8(96, 128, 64, 255))
+	check(not CoverSettle.wheat_path_open(Vector2(6.0, -155.0), WEST, NORTH, opposite_paint, Vector2i.ZERO, ways, wheat_foot),
+		"opposite signed offsets at a marked road centre cancel and stay blocked")
+	var short_paint: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	short_paint.fill(Color8(0, 80, 128, 0))
+	var gentle_paint: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	gentle_paint.fill(Color8(0, 82, 128, 0))
+	check(not CoverSettle.wheat_path_open(p_way, WEST, NORTH, short_paint, Vector2i.ZERO, null, 0.1)
+		and CoverSettle.wheat_path_open(p_way, WEST, NORTH, gentle_paint, Vector2i.ZERO, null, 0.1),
+		"short growth keeps the original minimum path clearance")
+	check(CoverSettle.wheat_path_open(p_way, WEST, NORTH, unmarked, Vector2i.ZERO, null, wheat_foot)
+		and CoverSettle.wheat_path_open(p_way, WEST, NORTH, null, Vector2i.ZERO, null, wheat_foot),
+		"growing wheat ignores unmarked corridors and absent paint")
+	check(not CoverSettle.wheat_path_open(p_way, WEST, NORTH, marked, Vector2i.ZERO, null, wheat_foot),
+		"growing wheat keeps off a marked road's centre")
+
+func check_wheat(noise: Image) -> void:
+	var cover := Image.create(4 * CoverCodecs.TEXELS_PER_CELL, 2, false, Image.FORMAT_RGBA8)
+	put(cover, Vector2i(0, 0), base("crop_grain", "crop_grain", 1.0, "growing", 0, 10))
+	put(cover, Vector2i(1, 0), base("crop_grain", "crop_grain", 1.0, "growing", 0, 18))
+	put(cover, Vector2i(2, 0), base("crop_grain", "crop_grain", 1.0, "growing", 0, 26))
+	put(cover, Vector2i(3, 0), base("crop_grain", "crop_grain", 1.0, "harvested", CoverCodecs.VARIANT_STUBBLE, 0))
+	put(cover, Vector2i(0, 1), base("crop_grain", "crop_grain", 1.0, "withered", 0, 10))
+	put(cover, Vector2i(1, 1), base("crop_grain", "crop_grain", 1.0, "fallow", 0, 10))
+	put(cover, Vector2i(2, 1), base("crop_grain", "crop_grain", 1.0, "burnt", 0, 10))
+	put(cover, Vector2i(3, 1), base("crop_other", "crop_other", 1.0, "growing", 0, 10))
+	var src: CoverPlan.Source = source(cover, noise, "wheat")
+	var dial: Dictionary = DistanceDial.numbers()
+	var detail: Dictionary = CoverPlan.DETAIL["normal"]
+	check_wheat_fields(src, dial, detail)
+	check_wheat_clearance(src, dial, detail)
+	check_wheat_geometry()
+
+func check_wheat_fields(src: CoverPlan.Source, dial: Dictionary, detail: Dictionary) -> void:
+	var inset: float = CoverPlan.SIZE * (0.5 - CoverCodecs.FIELD_MARGIN - CoverCodecs.FIELD_EDGE_BAND)
+	var plots: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+	var tints: Dictionary = {}
+	var look_table: Dictionary = CoverSettle.look_table()
+	var mesh_keys: Dictionary = {}
+	for c: Vector2i in plots:
+		var plans: Array = CoverPlan.plan_cell(src, c, detail, dial)
+		check(plans == CoverPlan.plan_cell(src, c, detail, dial), "mature grain plot %s repeats its rows deterministically" % c)
+		var middle: Vector2 = CoverPlan.cell_middle(src, c)
+		var plot := Rect2(middle - Vector2(inset, inset), Vector2(inset, inset) * 2.0)
+		var stalks: Array = plans.filter(func(r: Array) -> bool: return r[0] == "stalks")
+		check(stalks.size() > 100, "mature grain plot %s stands a full sheaf crop (%d)" % [c, stalks.size()])
+		var low: float = INF
+		var high: float = 0.0
+		var inside_plot: bool = true
+		var full_growth: bool = true
+		var finitely_tinted: bool = true
+		for i: int in range(stalks.size()):
+			var r: Array = stalks[i]
+			var p: Vector2 = r[1]
+			var foot: float = float(r[CoverPlan.ROW_FOOT]) if r.size() > CoverPlan.ROW_FOOT else float(r[3])
+			inside_plot = inside_plot and plot.grow(-CoverPlan.wheat_reach(foot)).grow(1e-4).has_point(p)
+			full_growth = full_growth and r.size() > CoverPlan.ROW_FOOT and absf(float(r[3]) - foot) < 1e-5 \
+				and float(r[3]) >= 0.75 - 1e-4 and float(r[3]) <= 1.05 + 1e-4
+			finitely_tinted = finitely_tinted and CoverPlan.GRAIN_RIPENESS.has(r[4] as Color)
+			tints[r[4]] = true
+			low = minf(low, float(r[3]))
+			high = maxf(high, float(r[3]))
+			if i < 40:
+				var tint_colour: Color = r[4] as Color
+				var look: Array = CoverSettle.look_row(look_table, "stalks", tint_colour, fposmod(float(r[2]) * 1.618, 1.0))
+				if not look.is_empty():
+					mesh_keys[look[0]] = true
+		check(inside_plot, "mature grain plot %s keeps its sheaf footprint off the headlands" % c)
+		check(full_growth, "mature grain plot %s keeps its full outdoor height range" % c)
+		check(finitely_tinted, "mature grain plot %s uses the finite ripeness palette" % c)
+		check(low < 0.85 and high > 1.0 and high - low > 0.15, "mature grain plot %s varies its full heights (%.2f..%.2f)" % [c, low, high])
+	check(tints.size() <= CoverPlan.GRAIN_RIPENESS.size(), "mature grain keeps a bounded tint set (%d)" % tints.size())
+	check(not mesh_keys.is_empty() and mesh_keys.size() <= CoverPlan.GRAIN_RIPENESS.size() * CoverPlan.VARIANTS.size(),
+		"wheat clump mesh keys stay bounded (%d)" % mesh_keys.size())
+	var harvested: Array = CoverPlan.plan_cell(src, Vector2i(3, 0), detail, dial)
+	check(harvested.all(func(r: Array) -> bool: return r[0] != "stalks"), "harvested grain keeps stubble and no growing wheat")
+	var plough: Array = CoverPlan.plan_cell(src, Vector2i(3, 1), detail, dial)
+	check(plough.all(func(r: Array) -> bool: return r[0] != "stalks"), "another field keeps no standing wheat")
+	var burnt: Array = CoverPlan.plan_cell(src, Vector2i(2, 1), detail, dial)
+	check(burnt.all(func(r: Array) -> bool: return r[0] != "stalks"), "a burnt field keeps no standing wheat")
+	for c: Vector2i in [Vector2i(0, 1), Vector2i(1, 1)]:
+		var old_middle: Vector2 = CoverPlan.cell_middle(src, c)
+		var old_room: PiecePlacer.Clear = PiecePlacer.clear_of(RoomArea.plain(), old_middle)
+		var old_rows: Array = CoverPlan.plan_cell(src, c, detail, dial).filter(func(r: Array) -> bool: return r[0] == "stalks")
+		check(not old_rows.is_empty() and old_rows.all(func(r: Array) -> bool: return r.size() == 8),
+			"non-growing grain %s keeps its legacy row and path rules" % c)
+		check(CoverSettle.path_layer("stalks", old_rows[0] as Array, "cover") == "cover",
+			"non-growing grain %s reads the cover path lanes" % c)
+		var old_held: Array = CoverPlan.plan_cell(src, c, detail, dial, [old_room])
+		var old_inside: int = 0
+		for r: Array in old_held:
+			if r[0] != "stalks":
+				continue
+			var local := Vector3((r[1] as Vector2).x - old_middle.x, 0.0, (r[1] as Vector2).y - old_middle.y)
+			if not old_room.area.keeps_clear(local, 0.0):
+				old_inside += 1
+		var old_free_inside: int = 0
+		for r: Array in old_rows:
+			var local := Vector3((r[1] as Vector2).x - old_middle.x, 0.0, (r[1] as Vector2).y - old_middle.y)
+			if not old_room.area.keeps_clear(local, 0.0):
+				old_free_inside += 1
+		check(old_inside == 0 and old_free_inside > 10, "non-growing grain %s stays off open walking areas" % c)
+
+func check_wheat_clearance(src: CoverPlan.Source, dial: Dictionary, detail: Dictionary) -> void:
+	var spec: Dictionary = CoverPlan.CLUMPS["stalks"]
+	var inset: float = CoverPlan.SIZE * (0.5 - CoverCodecs.FIELD_MARGIN - CoverCodecs.FIELD_EDGE_BAND)
+	var c0 := Vector2i(0, 0)
+	var middle: Vector2 = CoverPlan.cell_middle(src, c0)
+	var plot := Rect2(middle - Vector2(inset, inset), Vector2(inset, inset) * 2.0)
+	var free_stalks: Array = CoverPlan.plan_cell(src, c0, detail, dial).filter(func(r: Array) -> bool: return r[0] == "stalks")
+	var room: PiecePlacer.Clear = PiecePlacer.clear_of(RoomArea.plain(), middle)
+	var room_rows: Array = CoverPlan.plan_cell(src, c0, detail, dial, [room])
+	check(room_rows == CoverPlan.plan_cell(src, c0, detail, dial, [room]), "grain rows with a room clear repeat deterministically")
+	var room_stalks: Array = room_rows.filter(func(r: Array) -> bool: return r[0] == "stalks")
+	check(room_stalks.size() == free_stalks.size() and room_stalks.size() > 100,
+		"an open room's area and ways keep the wheat row count (%d of %d)" % [room_stalks.size(), free_stalks.size()])
+	var same_rows: bool = true
+	var footprints: bool = true
+	for i: int in range(mini(room_stalks.size(), free_stalks.size())):
+		var a: Array = free_stalks[i]
+		var b: Array = room_stalks[i]
+		same_rows = same_rows and a[1] == b[1] and absf(float(a[2]) - float(b[2])) < 1e-5 and a[4] == b[4] \
+			and absf(float(a[5]) - float(b[5])) < 1e-6 and int(a[6]) == int(b[6]) and absf(float(a[7]) - float(b[7])) < 1e-6
+		footprints = footprints and b.size() > CoverPlan.ROW_FOOT and absf(float(b[CoverPlan.ROW_FOOT]) - float(a[3])) < 1e-5
+	check(same_rows, "open area and ways preserve wheat row centres, yaw, thinning, keys and palette")
+	check(footprints, "shortened wheat keeps its full footprint height")
+	check(CoverSettle.path_layer("stalks", room_stalks[0] as Array, "cover") == "wheat"
+		and CoverSettle.path_layer("stubble", room_stalks[0] as Array, "cover") == "cover",
+		"only growing stalks read the wheat path layer")
+	var max_radii: Array[float] = []
+	var max_heights: Array[float] = []
+	var worst_reach: float = 0.0
+	for v: int in range(CoverPlan.VARIANTS.size()):
+		var made: Array = CoverSettle.clump_arrays(spec, Color.WHITE, v)
+		var verts: PackedVector3Array = made[Mesh.ARRAY_VERTEX]
+		var mr: float = 0.0
+		var mh: float = 0.0
+		for point: Vector3 in verts:
+			mr = maxf(mr, Vector2(point.x, point.z).length())
+			mh = maxf(mh, point.y)
+		max_radii.append(mr)
+		max_heights.append(mh)
+		worst_reach = maxf(worst_reach, mr)
+	check(worst_reach <= float(spec["reach"]) + 1e-4,
+		"wheat mesh overhang stays inside its conservative footprint (%.3f <= %.2f)" % [worst_reach, float(spec["reach"])])
+	var inside: int = 0
+	var in_area: int = 0
+	var in_way: int = 0
+	var overhang: int = 0
+	var eased: int = 0
+	var full: int = 0
+	var capped: bool = true
+	var overhang_capped: bool = true
+	var full_ok: bool = true
+	var y_only: bool = true
+	var headland_ok: bool = true
+	var bounds_ok: bool = true
+	var short_low: float = INF
+	var short_high: float = 0.0
+	for i: int in range(room_stalks.size()):
+		var r: Array = room_stalks[i]
+		var other: Array = free_stalks[i]
+		var tall: float = float(other[3])
+		var foot: float = float(r[CoverPlan.ROW_FOOT])
+		var reach: float = CoverPlan.wheat_reach(foot)
+		var p: Vector2 = r[1]
+		var local := Vector3(p.x - middle.x, 0.0, p.y - middle.y)
+		var gap: float = CoverPlan.ease_gap(room.area, local, reach)
+		var height: float = float(r[3])
+		var variant: int = mini(int(fposmod(float(r[2]) * 1.618, 1.0) * CoverPlan.VARIANTS.size()), CoverPlan.VARIANTS.size() - 1)
+		headland_ok = headland_ok and plot.grow(-max_radii[variant] * foot).grow(1e-4).has_point(p)
+		bounds_ok = bounds_ok and max_heights[variant] * height <= tall + 1e-4
+		if gap <= 0.0:
+			inside += 1
+			if room.area.on_area(local, reach):
+				in_area += 1
+			if room.area.on_way(local, reach):
+				in_way += 1
+			if room.area.keeps_clear(local, 0.0):
+				overhang += 1
+				overhang_capped = overhang_capped and height <= CoverPlan.WHEAT_KNEE_CAP + 1e-6
+			capped = capped and height <= CoverPlan.WHEAT_KNEE_CAP + 1e-6 and max_heights[variant] * height <= CoverPlan.WHEAT_KNEE_CAP + 1e-4
+			short_low = minf(short_low, height)
+			short_high = maxf(short_high, height)
+			if height < tall - 1e-5:
+				var scales: Vector3 = CoverSettle.scale_basis("stalks", r, float(r[2]), 1.0, height).get_scale()
+				y_only = y_only and absf(scales.y - height) < 1e-4 and absf(scales.x - foot) < 1e-4 and absf(scales.z - foot) < 1e-4
+		elif gap < CoverPlan.WHEAT_KNEE_EASE:
+			eased += 1
+		else:
+			full += 1
+			full_ok = full_ok and absf(height - tall) < 1e-5
+	check(inside > 50 and in_area > 10 and in_way > 10, "the open room cuts a real area and ways through the crop (%d, %d, %d)" % [inside, in_area, in_way])
+	check(overhang > 10 and overhang_capped, "whole sheaves overhanging the open area or ways cap at knee height (%d)" % overhang)
+	check(capped, "wheat sheaves including their ears stay at most knee height on the outdoor area and ways")
+	check(short_high <= CoverPlan.WHEAT_KNEE_CAP + 1e-6 and short_low > 0.2 and short_high - short_low > 0.02,
+		"short wheat keeps a natural height variation up to the knee cap (%.2f..%.2f)" % [short_low, short_high])
+	check(y_only, "shortened wheat scales only in y and preserves its footprint")
+	check(headland_ok and bounds_ok, "every wheat sheaf's transformed ears stay inside its plot and natural bounds")
+	check(eased > 0 and full > 50 and full_ok,
+		"wheat eases up beyond its footprint and stands full height outside (%d eased, %d full)" % [eased, full])
+	var worn_p := Vector2.ZERO
+	for i: int in range(1000):
+		worn_p = Vector2(float(i) * 0.01, 0.0)
+		if CoverPlan.hash_at(worn_p, 91) <= CoverSettle.WORN_KEEP:
+			break
+	var worn_distance: float = 0.4
+	check(worn_distance >= CoverSettle.PATH_CLEAR and worn_distance < CoverSettle.WORN_EDGE,
+		"the worn test verge survives path clearance inside the worn edge")
+	var worn_row: Array = ["fine_grass", worn_p, 0.0, 0.5, Color.WHITE, 0.0, 0.0, 1.0]
+	var adjusted: Array = CoverSettle.adjust_row("fine_grass", worn_row, "grass", worn_distance)
+	check(not adjusted.is_empty() and str(adjusted[0]) == "fine_worn", "grass worn by a path resolves to fine_worn")
+	if not adjusted.is_empty():
+		var worn_height: float = float(adjusted[1])
+		check(absf(worn_height - CoverPlan.height_of("fine_worn", CoverPlan.hash_at(worn_p, 92))) < 1e-5
+			and absf(worn_height - 0.5) > 1e-3, "worn grass recalculates its height")
+		var worn_scales: Vector3 = CoverSettle.scale_basis("fine_worn", worn_row, 0.0, 1.0, worn_height).get_scale()
+		check(absf(worn_scales.y - worn_height) < 1e-4 and absf(worn_scales.x - worn_height) < 1e-4,
+			"scale_basis uses the resolved worn height")
+	var doors: Array[Vector3] = [Vector3(4.0, 0.0, 0.0)]
+	var walled: PiecePlacer.Clear = PiecePlacer.clear_of(ActiveArea.inside(Rect2(-4.0, -4.0, 8.0, 8.0), doors), middle)
+	var walled_stalks: Array = CoverPlan.plan_cell(src, c0, detail, dial, [walled]).filter(func(r: Array) -> bool: return r[0] == "stalks")
+	var expected: int = 0
+	var overhang_blocked: int = 0
+	for r: Array in free_stalks:
+		var p: Vector2 = r[1]
+		var local := Vector3(p.x - middle.x, 0.0, p.y - middle.y)
+		var reach: float = CoverPlan.wheat_reach(float(r[3]))
+		if walled.area.keeps_clear(local, reach):
+			expected += 1
+		elif walled.area.keeps_clear(local, 0.0):
+			overhang_blocked += 1
+	check(walled_stalks.size() == expected and expected > 0 and expected < free_stalks.size(),
+		"walled room clearance removes the wheat whose footprint touches its area or ways (%d of %d)" % [walled_stalks.size(), free_stalks.size()])
+	check(overhang_blocked > 0, "walled area guards its boundary against overhanging sheaves (%d)" % overhang_blocked)
+	var walled_ok: bool = true
+	for r: Array in walled_stalks:
+		var p: Vector2 = r[1]
+		var local := Vector3(p.x - middle.x, 0.0, p.y - middle.y)
+		var reach: float = CoverPlan.wheat_reach(float(r[3]))
+		walled_ok = walled_ok and walled.area.grows(local) and walled.area.keeps_clear(local, reach) and not walled.area.at_door(local, reach) \
+			and float(r[3]) >= 0.75 - 1e-4 and float(r[3]) <= 1.05 + 1e-4
+	check(walled_ok, "a walled room's area, ways and door stay clear of the whole wheat sheaf")
+
+func check_wheat_geometry() -> void:
+	var spec: Dictionary = CoverPlan.CLUMPS["stalks"]
+	check(bool(spec.get("wheat", false)) and not spec.has("ear") and not spec.has("blades"),
+		"standing wheat uses its sheaf structure, not the legacy blades and ear")
+	var previous_indices: int = 1 << 30
+	var previous_verts: int = 1 << 30
+	for v: int in range(CoverPlan.VARIANTS.size()):
+		var arrays: Array = CoverSettle.clump_arrays(spec, Color.WHITE, v)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var counts: Dictionary = CoverSettle.wheat_counts(spec, v)
+		var stems: int = int(counts["stems"])
+		var ears: int = int(counts["ears"])
+		var leaves: int = int(counts["leaves"])
+		var bare: int = stems - ears
+		check(indices.size() == ears * 21 + bare * 9 + leaves * 3 and verts.size() == ears * 11 + bare * 5 + leaves * 3,
+			"wheat variant %d: stems, tapered ears and leaves make its geometry" % v)
+		check(indices.size() < previous_indices and verts.size() < previous_verts, "wheat variant %d: reduced detail draws fewer elements" % v)
+		previous_indices = indices.size()
+		previous_verts = verts.size()
+		var tagged: bool = uvs.size() == verts.size()
+		for uv: Vector2 in uvs:
+			tagged = tagged and uv.x > 0.5
+		check(tagged, "wheat variant %d carries its double-sided sweep tag" % v)
+		var up: bool = true
+		for n: Vector3 in normals:
+			up = up and n.y > 0.5
+		var max_y: float = 0.0
+		var max_r: float = 0.0
+		for point: Vector3 in verts:
+			max_y = maxf(max_y, point.y)
+			max_r = maxf(max_r, Vector2(point.x, point.z).length())
+		check(up, "wheat variant %d faces its light upward" % v)
+		check(max_y <= 1.0 + 1e-4 and max_y > 0.85, "wheat variant %d stays within one local unit including its ears (%.3f)" % [v, max_y])
+		check(max_r <= float(spec["reach"]) + 1e-4 and max_r > 0.4, "wheat variant %d keeps its mass inside a bounded footprint (%.2f)" % [v, max_r])
+		if v == 0:
+			check(indices.size() <= 500 and verts.size() <= 280, "wheat keeps a bounded geometry budget (%d vertices, %d indices)" % [verts.size(), indices.size()])
+		var parents: PackedInt32Array = CoverSettle.wheat_leaf_parents(counts)
+		var stem_bases: PackedInt32Array = PackedInt32Array()
+		var root_reach: float = 0.0
+		var root_sum: float = 0.0
+		var root_centre := Vector2.ZERO
+		var quadrants: Array[int] = [0, 0, 0, 0]
+		var heights: Array[float] = []
+		var lean_vectors: Array[Vector2] = []
+		var stem_tips: Dictionary = {}
+		var ear_tops: Dictionary = {}
+		var ear_top_max: float = 0.0
+		var lower_straw: float = 0.0
+		var ear_pale: float = 0.0
+		var ear_dark: float = 0.0
+		var warm: bool = true
+		var shapes: bool = true
+		var lean_top: float = 0.0
+		var cursor: int = 0
+		for b: int in range(stems):
+			var seeded: bool = b < ears
+			var at_b: int = cursor
+			stem_bases.append(at_b)
+			cursor += 11 if seeded else 5
+			var w_base: float = (verts[at_b] - verts[at_b + 1]).length()
+			var w_mid: float = (verts[at_b + 2] - verts[at_b + 3]).length()
+			var root_mid: Vector3 = (verts[at_b] + verts[at_b + 1]) * 0.5
+			var stem_tip: Vector3 = verts[at_b + 4]
+			shapes = shapes and w_base > 0.005 and w_base <= 0.025 and w_mid < w_base and w_mid > 0.001 \
+				and absf(root_mid.y) < 1e-5 and stem_tip.y > root_mid.y + 0.3
+			var root2 := Vector2(root_mid.x, root_mid.z)
+			root_reach = maxf(root_reach, root2.length())
+			root_sum += root2.length()
+			root_centre += root2
+			quadrants[(1 if root2.x >= 0.0 else 0) + (2 if root2.y >= 0.0 else 0)] += 1
+			var lean := Vector2(stem_tip.x - root_mid.x, stem_tip.z - root_mid.z)
+			lean_vectors.append(lean)
+			lean_top = maxf(lean_top, lean.length() / maxf(stem_tip.y - root_mid.y, 1e-4))
+			var c_root: Color = colours[at_b]
+			var c_tip: Color = colours[at_b + 4]
+			warm = warm and c_root.r > c_root.g and c_root.g > c_root.b and c_tip.r > c_tip.b
+			lower_straw += c_root.r * 0.2126 + c_root.g * 0.7152 + c_root.b * 0.0722
+			stem_tips[c_tip] = true
+			if seeded:
+				var ear_low: Vector3 = verts[at_b + 5]
+				var ear_top: Vector3 = verts[at_b + 10]
+				var lower_w: float = (verts[at_b + 6] - verts[at_b + 7]).length()
+				var upper_w: float = (verts[at_b + 8] - verts[at_b + 9]).length()
+				var ear_len: float = ear_low.distance_to(ear_top)
+				shapes = shapes and (stem_tip - ear_low).length() < 1e-5 and stem_tip.y < ear_top.y \
+					and lower_w <= 0.05 and upper_w < lower_w * 0.6 and upper_w > 0.001 and ear_len > lower_w * 3.5
+				ear_top_max = maxf(ear_top_max, ear_top.y)
+				var c_low: Color = colours[at_b + 5]
+				var c_high: Color = colours[at_b + 10]
+				warm = warm and c_low.r > c_low.b and c_high.r > c_high.g and c_high.g > c_high.b
+				ear_dark += c_low.r * 0.2126 + c_low.g * 0.7152 + c_low.b * 0.0722
+				ear_pale += c_high.r * 0.2126 + c_high.g * 0.7152 + c_high.b * 0.0722
+				ear_tops[c_high] = true
+				heights.append(ear_top.y)
+			else:
+				heights.append(stem_tip.y)
+		check(shapes, "wheat variant %d: slender tapered stems carry slim attached ears" % v)
+		var leaf_ok: bool = true
+		for l: int in range(leaves):
+			var at_l: int = cursor + l * 3
+			var parent: int = parents[l]
+			var parent_base: int = stem_bases[parent]
+			var stem_root: Vector3 = (verts[parent_base] + verts[parent_base + 1]) * 0.5
+			var stem_mid: Vector3 = (verts[parent_base + 2] + verts[parent_base + 3]) * 0.5
+			var stem_end: Vector3 = verts[parent_base + 4]
+			var node: Vector3 = (verts[at_l] + verts[at_l + 1]) * 0.5
+			var tip_l: Vector3 = verts[at_l + 2]
+			var leaf_w: float = (verts[at_l] - verts[at_l + 1]).length()
+			var reach_l: float = Vector2(tip_l.x - node.x, tip_l.z - node.z).length()
+			var area_l: float = ((verts[at_l + 1] - verts[at_l]).cross(tip_l - verts[at_l])).length() * 0.5
+			var on_stem: bool = minf(segment_distance(node, stem_root, stem_mid), segment_distance(node, stem_mid, stem_end)) < 1e-4
+			leaf_ok = leaf_ok and on_stem and node.y > 0.05 and node.y < 0.7 and tip_l.y > 0.0 \
+				and leaf_w > 0.005 and leaf_w <= 0.03 and reach_l > 0.08 and area_l > 1e-4 \
+				and colours[at_l].r > colours[at_l].b and colours[at_l + 2].r > colours[at_l + 2].g \
+				and colours[at_l + 2].g > colours[at_l + 2].b
+		check(leaf_ok and leaves > 0, "wheat variant %d: narrow angled leaves attach to their rendered parent stem segment" % v)
+		var tallest: float = 0.0
+		var lowest: float = INF
+		for h: float in heights:
+			tallest = maxf(tallest, h)
+			lowest = minf(lowest, h)
+		root_centre /= float(stems)
+		var mean_root: float = root_sum / float(stems)
+		var lean_sum := Vector2.ZERO
+		for one_lean: Vector2 in lean_vectors:
+			lean_sum += one_lean
+		var mean_lean: Vector2 = lean_sum / float(maxi(lean_vectors.size(), 1))
+		var shared_lean: bool = mean_lean.length() > 0.02 and lean_top < 0.35
+		for one_lean: Vector2 in lean_vectors:
+			shared_lean = shared_lean and one_lean.normalized().dot(mean_lean.normalized()) > 0.5
+		check(shared_lean, "wheat variant %d sheaves share a gentle lean (%.3f)" % [v, mean_lean.length()])
+		check(root_reach <= float(spec["spread"]) * 0.5 * 1.05 + 1e-4 and root_reach >= float(spec["spread"]) * 0.5 * 0.7
+			and quadrants[0] > 0 and quadrants[1] > 0 and quadrants[2] > 0 and quadrants[3] > 0
+			and root_centre.length() <= mean_root * 0.5,
+			"wheat variant %d keeps its base footprint bounded and balanced (%.2f)" % [v, root_reach])
+		check(tallest <= 1.0 + 1e-4 and tallest - lowest > 0.12 and lowest > 0.5 and ear_top_max <= 1.0 + 1e-4,
+			"wheat variant %d varies its stalk heights within one unit (%.2f..%.2f)" % [v, lowest, tallest])
+		check(warm and ear_top_max > 0.8 and lower_straw / float(stems) < ear_pale / float(ears) - 0.1
+			and ear_pale / float(ears) > ear_dark / float(ears) and ear_tops.size() >= 3 and stem_tips.size() >= 3,
+			"wheat variant %d grades from warm lower straw to a honey-to-flax palette" % v)
+		check_wheat_lods(spec, arrays, v)
+
+func check_wheat_lods(spec: Dictionary, arrays: Array, v: int) -> void:
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var counts: Dictionary = CoverSettle.wheat_counts(spec, v)
+	var stems: int = int(counts["stems"])
+	var ears: int = int(counts["ears"])
+	var leaves: int = int(counts["leaves"])
+	var parents: PackedInt32Array = CoverSettle.wheat_leaf_parents(counts)
+	var stem_bases: PackedInt32Array = PackedInt32Array()
+	var cursor: int = 0
+	for b: int in range(stems):
+		stem_bases.append(cursor)
+		cursor += 11 if b < ears else 5
+	var lods: Dictionary = CoverSettle.clump_lods(spec, arrays, v)
+	check(not lods.is_empty(), "wheat variant %d carries native index LODs" % v)
+	if lods.is_empty():
+		return
+	var keys: Array = lods.keys()
+	keys.sort()
+	check(keys.size() == 2 and float(keys[0]) > 0.0 and float(keys[1]) > float(keys[0]) * 1.5,
+		"wheat variant %d: two increasing LOD thresholds (%s)" % [v, str(keys)])
+	var full_tris: Dictionary = triangle_set(indices)
+	var middle_lod: PackedInt32Array = lods[keys[0]]
+	var coarse_lod: PackedInt32Array = lods[keys[1]]
+	var middle_tris: Dictionary = triangle_set(middle_lod)
+	var coarse_tris: Dictionary = triangle_set(coarse_lod)
+	var nested: bool = true
+	for tri: Variant in middle_tris:
+		nested = nested and full_tris.has(tri)
+	for tri: Variant in coarse_tris:
+		nested = nested and middle_tris.has(tri)
+	check(nested and coarse_tris.size() < middle_tris.size() and middle_tris.size() < full_tris.size()
+		and coarse_lod.size() * 2 <= indices.size(),
+		"wheat variant %d: LOD triangles are nested and shrink (%d < %d < %d)" % [v, coarse_tris.size(), middle_tris.size(), full_tris.size()])
+	for k: int in range(keys.size()):
+		var lod: PackedInt32Array = lods[keys[k]]
+		var used: Dictionary = {}
+		for index: int in lod:
+			used[index] = true
+		var blocks_ok: bool = true
+		var kept_stems: int = 0
+		for b: int in range(stems):
+			var base: int = stem_bases[b]
+			var block: int = 11 if b < ears else 5
+			var any_used: bool = false
+			var all_used: bool = true
+			for vi: int in range(base, base + block):
+				any_used = any_used or used.has(vi)
+				all_used = all_used and used.has(vi)
+			blocks_ok = blocks_ok and any_used == all_used
+			if all_used:
+				kept_stems += 1
+		var kept_leaves: int = 0
+		var orphans: int = 0
+		for l: int in range(leaves):
+			var base: int = cursor + l * 3
+			var any_used: bool = false
+			var all_used: bool = true
+			for vi: int in range(base, base + 3):
+				any_used = any_used or used.has(vi)
+				all_used = all_used and used.has(vi)
+			blocks_ok = blocks_ok and any_used == all_used
+			if all_used:
+				kept_leaves += 1
+				var pbase: int = stem_bases[parents[l]]
+				var pblock: int = 11 if parents[l] < ears else 5
+				var parent_used: bool = true
+				for vi: int in range(pbase, pbase + pblock):
+					parent_used = parent_used and used.has(vi)
+				if not parent_used:
+					orphans += 1
+		check(blocks_ok and kept_stems > 0 and kept_stems < stems and kept_leaves > 0 and orphans == 0,
+			"wheat variant %d LOD %d keeps whole stems and only leaves whose parent survives (%d stems, %d leaves)" % [v, k, kept_stems, kept_leaves])
+	var mesh: ArrayMesh = CoverSettle.clump_mesh(spec, Color.WHITE, null, v)
+	check(mesh.surface_get_array_index_len(0) == indices.size() and mesh.surface_get_array_len(0) == verts.size()
+		and mesh.get_aabb().end.y <= 1.0 + 1e-4 and GpuReadback.kept(mesh, 0),
+		"wheat variant %d keeps its full mesh maps and budget beside its LODs" % v)
+
+func segment_distance(from: Vector3, a: Vector3, b: Vector3) -> float:
+	var span: Vector3 = b - a
+	var len2: float = span.length_squared()
+	if len2 <= 1e-12:
+		return from.distance_to(a)
+	var along: float = clampf((from - a).dot(span) / len2, 0.0, 1.0)
+	return from.distance_to(a + span * along)
 
 func check_lush_clump(piece: String) -> void:
 	var spec: Dictionary = CoverPlan.CLUMPS[piece]

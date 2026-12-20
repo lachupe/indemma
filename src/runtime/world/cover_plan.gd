@@ -7,8 +7,11 @@ const TAU_F: float = 6.2831853
 
 
 const CLUMPS: Dictionary = {
-	"stalks": {"blades": 14, "spread": 0.5, "lean": 0.1, "width": 0.05, "foot": Color(0.40, 0.46, 0.22), "tip": Color(0.72, 0.68, 0.36),
-		"ear": Color(0.90, 0.78, 0.42)},
+	"stalks": {"wheat": true, "stems": 26, "ears": 16, "leaves": 12, "spread": 0.82, "reach": 0.65, "lean": 0.16, "width": 0.016,
+		"ear_length": 0.24, "ear_width": 0.036, "leaf_reach": 0.26, "leaf_width": 0.024,
+		"foot": Color(0.50, 0.39, 0.20), "ear_low": Color(0.76, 0.58, 0.25), "ear_tip": Color(0.97, 0.89, 0.63),
+		"palette": [Color(0.83, 0.64, 0.28), Color(0.91, 0.77, 0.40), Color(0.95, 0.87, 0.63)],
+		"leaf_foot": Color(0.45, 0.42, 0.20), "leaf_tip": Color(0.72, 0.62, 0.33)},
 	"stubble": {"blades": 12, "spread": 0.6, "lean": 0.06, "width": 0.05, "foot": Color(0.50, 0.45, 0.28), "tip": Color(0.80, 0.72, 0.48)},
 	"leafy": {"blades": 7, "spread": 0.9, "lean": 0.6, "foot": Color(0.20, 0.30, 0.14), "tip": Color(0.34, 0.46, 0.22), "round": true},
 	"leafy_tall": {"blades": 7, "spread": 0.6, "lean": 0.35, "foot": Color(0.24, 0.33, 0.15), "tip": Color(0.42, 0.50, 0.24)},
@@ -104,7 +107,11 @@ const DETAIL: Dictionary = {
 	"normal": {"reach": 72.0, "tuft_reach": 56.0, "share": 1.0, "grass_reach": 40.0, "grass_share": 1.0},
 	"far": {"reach": 80.0, "tuft_reach": 64.0, "share": 1.0, "grass_reach": 48.0, "grass_share": 1.0},
 }
-const GRAIN_RIPENESS: Array[Color] = [Color(0.78, 1.0, 0.72), Color(0.92, 1.0, 0.84), Color(1.06, 1.0, 0.86)]
+const GRAIN_RIPENESS: Array[Color] = [Color(0.94, 0.98, 0.85), Color(1.0, 0.99, 0.92), Color(1.06, 1.0, 0.88)]
+const WHEAT_KNEE_CAP: float = 0.45
+const WHEAT_KNEE_LOW: float = 0.72
+const WHEAT_KNEE_EASE: float = 0.55
+const ROW_FOOT: int = 8
 const MASK_KEEP: float = 0.5
 
 
@@ -415,6 +422,57 @@ static func add_poses(out: Array, piece: String, poses: Array, tint: Color) -> v
 	for pose: Array in poses:
 		out.append([piece, pose[0], pose[1], pose[2], tint, pose[3], pose[4], pose[5]])
 
+static func wheat_height(p: Vector2, tall: float) -> float:
+	return minf(tall, WHEAT_KNEE_CAP * lerpf(WHEAT_KNEE_LOW, 1.0, hash_at(p, 95)))
+
+static func wheat_reach(tall: float) -> float:
+	return float((CLUMPS["stalks"] as Dictionary).get("reach", 0.65)) * tall
+
+static func ease_gap(area: ActiveArea, local: Vector3, reach: float) -> float:
+	if not area.keeps_clear(local, reach + WHEAT_KNEE_EASE):
+		if not area.keeps_clear(local, reach):
+			return 0.0
+		var low: float = reach
+		var high: float = reach + WHEAT_KNEE_EASE
+		for i: int in range(5):
+			var mid: float = (low + high) * 0.5
+			if area.keeps_clear(local, mid):
+				low = mid
+			else:
+				high = mid
+		return low - reach
+	return WHEAT_KNEE_EASE
+
+static func add_wheat_poses(out: Array, piece: String, poses: Array, tint: Color, clear: Array, plot: Rect2) -> void:
+	for pose: Array in poses:
+		var p: Vector2 = pose[0]
+		var tall: float = float(pose[2])
+		var reach: float = wheat_reach(tall)
+		if not plot.grow(-reach).has_point(p):
+			continue
+		var target: float = tall
+		var short: float = tall
+		var sized: bool = false
+		var allowed: bool = true
+		for c: PiecePlacer.Clear in clear:
+			var local := Vector3(p.x - c.middle.x, 0.0, p.y - c.middle.y)
+			if c.area.indoor:
+				if not c.area.allows(local, reach, tall):
+					allowed = false
+					break
+				continue
+			var gap: float = ease_gap(c.area, local, reach)
+			if gap >= WHEAT_KNEE_EASE:
+				continue
+			if not sized:
+				short = wheat_height(p, tall)
+				sized = true
+			var wanted: float = short if gap <= 0.0 else lerpf(short, tall, smoothstep(0.0, WHEAT_KNEE_EASE, gap))
+			target = minf(target, wanted)
+		if not allowed:
+			continue
+		out.append([piece, p, pose[1], target, tint, pose[3], pose[4], pose[5], tall])
+
 static func plan_field(src: Source, c: Vector2i, tx: PackedByteArray, share: float, dial: Dictionary, clear: Array, out: Array) -> void:
 	var kind: String = CoverCodecs.BASE_KINDS[kind_of(tx[0])]
 	var state: int = tx[3] & CoverCodecs.STATE_MASK
@@ -476,6 +534,7 @@ static func plan_field(src: Source, c: Vector2i, tx: PackedByteArray, share: flo
 		area.keys = their_keys
 		return area
 	var seed: int = row_step(tx) * 8
+	var live_grain: bool = kind == "crop_grain" and state_name == "growing" and not cut_
 	for piece: String in field.get("cut" if cut_ and field.has("cut") else "growing", []):
 		var row: Dictionary = PiecePlacer.kind_row(piece)
 		var step: float = float(row["step"]) * CoverCodecs.LAND_DETAIL_SCALE if row.has("step") else spacing
@@ -490,8 +549,13 @@ static func plan_field(src: Source, c: Vector2i, tx: PackedByteArray, share: flo
 			area.reach = ceili(inset * sqrt(2.0) / step)
 		else:
 			area = on_lines.call(int(row.get("every", 1)), not bool(row.get("between", false)))
-		var poses: Array = PiecePlacer.place(area, clear, row_of(piece, step, thin, dial), whole,
+		var wheat_piece: bool = live_grain and piece == "stalks"
+		var place_clear: Array = [] if wheat_piece else clear
+		var poses: Array = PiecePlacer.place(area, place_clear, row_of(piece, step, thin, dial), whole,
 			int(row["seed"]) if row.has("seed") else seed + int(row.get("salt", 0)))
+		if wheat_piece:
+			add_wheat_poses(out, piece, poses, tint, clear, plot)
+			continue
 		var mixes: Dictionary = row.get("mixes", {})
 		if mixes.is_empty():
 			add_poses(out, piece, poses, tint)

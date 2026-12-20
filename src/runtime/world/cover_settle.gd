@@ -2,10 +2,15 @@ class_name CoverSettle
 extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const EAR_LENGTH: float = 0.16
-const EAR_WIDTH: float = 1.8
 const PATH_CLEAR: float = 0.32
 const PATH_MARKED: float = 0.45
+const PATH_ROAD: float = 0.6
+const PATH_TRAIL_HALF: float = 1.25
+const PATH_ROAD_HALF: float = 2.0
+const PATH_SPREAD: float = 4.0
+const PATH_WAY_OFFSET: float = 16.0
+const PATH_WAY_WIDTH: float = 32.0
+const PATH_WAY_CENTRE: float = 128.0
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -21,6 +26,7 @@ const WORN_KEEP: float = 0.45
 const FOOT_MARGIN: float = 0.5
 const LOD_TALL_SHARE: Array[float] = [0.55, 0.28]
 const LOD_BASE_SHARE: Array[float] = [0.55, 0.28]
+const LOD_WHEAT_STEMS: Array[float] = [0.68, 0.42]
 const LOD_KEY_RADIUS: Array[float] = [0.004, 0.008]
 
 const KEY: int = 0
@@ -39,6 +45,7 @@ var width: int = 0
 var classes: Image = null
 var paint: Image = null
 var paint_origin := Vector2i.ZERO
+var ways: Image = null
 var origin := Vector3i.ZERO
 var base := Vector3.ZERO
 var dial_on: bool = false
@@ -56,6 +63,9 @@ class LushBuild:
 
 	static func _at(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, t: float) -> Vector3:
 		return root + Vector3.UP * tall * t + out * bend * t * t + side * bow * t * t
+
+	func stem_point(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, t: float) -> Vector3:
+		return _at(root, out, side, tall, bend, bow, t)
 
 	func blade(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, end_t: float,
 			half_width: float, c_foot: Color, c_tip: Color) -> void:
@@ -131,6 +141,39 @@ class LushBuild:
 		for one: int in [at, at + 1, at + 2, at + 1, at + 3, at + 2]:
 			indices.append(one)
 
+	func ear(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, start_t: float,
+			half_width: float, c_low: Color, c_mid: Color, c_tip: Color) -> void:
+		var low_at: Vector3 = _at(root, out, side, tall, bend, bow, start_t)
+		var lower_t: float = lerpf(start_t, 1.0, 0.3)
+		var upper_t: float = lerpf(start_t, 1.0, 0.72)
+		var lower_at: Vector3 = _at(root, out, side, tall, bend, bow, lower_t)
+		var upper_at: Vector3 = _at(root, out, side, tall, bend, bow, upper_t)
+		var top: Vector3 = _at(root, out, side, tall, bend, bow, 1.0)
+		var tangent: Vector3 = (top - low_at).normalized()
+		var n: Vector3 = (side.cross(tangent) * 0.26 + Vector3.UP * 0.86).normalized()
+		var lower_w: float = half_width
+		var upper_w: float = half_width * 0.42
+		var tag := Vector2(1.0, 0.0)
+		var at: int = verts.size()
+		verts.append(low_at)
+		verts.append(lower_at - side * lower_w)
+		verts.append(lower_at + side * lower_w)
+		verts.append(upper_at - side * upper_w)
+		verts.append(upper_at + side * upper_w)
+		verts.append(top)
+		for i: int in range(6):
+			normals.append(n)
+		colours.append(c_low)
+		colours.append(c_mid)
+		colours.append(c_mid)
+		colours.append(c_tip)
+		colours.append(c_tip)
+		colours.append(Color(c_tip.r * 1.04, c_tip.g * 1.03, c_tip.b * 0.98))
+		for i: int in range(6):
+			uvs.append(tag)
+		for one: int in [at, at + 1, at + 2, at + 1, at + 3, at + 2, at + 2, at + 3, at + 4, at + 3, at + 5, at + 4]:
+			indices.append(one)
+
 	func arrays() -> Array:
 		var out: Array = []
 		out.resize(Mesh.ARRAY_MAX)
@@ -152,6 +195,7 @@ func _init(layer_name: String, map: MapLayout, claimed: Dictionary, surface: Obj
 	classes = surface.get("classes")
 	paint = painted[0]
 	paint_origin = painted[1]
+	ways = painted[2] if painted.size() > 2 else null
 	origin = at
 	base = corner
 	dial_on = dialled
@@ -175,15 +219,23 @@ func all(rows: Array) -> Array:
 func settle_row(row: Array) -> Array:
 	var piece: String = row[0]
 	var p: Vector2 = row[1]
-	var height: float = row[3]
 	if piece == "marsh_blades" and not is_nan(layout.ground.water_near(p.x, p.y, WET_REACH)):
 		piece = "reed"
-	var distance: float = path_distance(p, west, north, paint, paint_origin, layer)
-	if layer == "grass" and piece != "fine_worn" and distance < WORN_EDGE:
-		if CoverPlan.hash_at(p, 91) > WORN_KEEP:
+	var trail: String = path_layer(piece, row, layer)
+	var distance: float
+	if trail == "wheat":
+		if not wheat_path_open(p, west, north, paint, paint_origin, ways, float(row[CoverPlan.ROW_FOOT])):
 			return []
-		piece = "fine_worn"
-		height = CoverPlan.height_of(piece, CoverPlan.hash_at(p, 92))
+		distance = 1.0
+	else:
+		distance = path_distance(p, west, north, paint, paint_origin, trail)
+	var height: float = float(row[3])
+	if layer == "grass" and piece != "fine_worn" and distance < WORN_EDGE:
+		var adjusted: Array = adjust_row(piece, row, layer, distance)
+		if adjusted.is_empty():
+			return []
+		piece = str(adjusted[0])
+		height = float(adjusted[1])
 	var on_way: bool = piece == "road_stone"
 	if on_way:
 		if distance < ROAD_STONE_CENTRE and CoverPlan.hash_at(p, 94) > ROAD_STONE_CENTRE_KEEP:
@@ -199,10 +251,27 @@ func settle_row(row: Array) -> Array:
 	var start: float = float(row[5]) if row.size() > 5 else 0.0
 	var counted: bool = row.size() > 6 and int(row[6]) == int(PiecePlacer.CODES[PiecePlacer.COUNT]) \
 		and str(PiecePlacer.kind_row(piece).get("class", "")) == PiecePlacer.COUNT
-	var scale: float = float(look[2]) * height
-	var at := Vector3(p.x - origin.x * Grid.SIZE, y - origin.z * Grid.LEVEL_HEIGHT - float(look[3]) * scale, p.y + origin.y * Grid.SIZE)
+	var scale_y: float = float(look[2]) * height
+	var at := Vector3(p.x - origin.x * Grid.SIZE, y - origin.z * Grid.LEVEL_HEIGHT - float(look[3]) * scale_y, p.y + origin.y * Grid.SIZE)
 	var custom := Color(start, float(row[6]), float(row[7]), 0.0) if dial_on and row.size() > 7 else Color(0, 0, 0, 0)
-	return [look[0], Transform3D(Basis(Vector3.UP, float(row[2])).scaled(Vector3.ONE * scale), at - base), custom, start, counted, look[4]]
+	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4]]
+
+static func adjust_row(piece: String, row: Array, layer: String, distance: float) -> Array:
+	var height: float = float(row[3])
+	if layer == "grass" and piece != "fine_worn" and distance < WORN_EDGE:
+		var p: Vector2 = row[1]
+		if CoverPlan.hash_at(p, 91) > WORN_KEEP:
+			return []
+		piece = "fine_worn"
+		height = CoverPlan.height_of(piece, CoverPlan.hash_at(p, 92))
+	return [piece, height]
+
+static func path_layer(piece: String, row: Array, layer: String) -> String:
+	return "wheat" if piece == "stalks" and row.size() > CoverPlan.ROW_FOOT else layer
+
+static func scale_basis(piece: String, row: Array, yaw: float, stand: float, height: float) -> Basis:
+	var foot: float = float(row[CoverPlan.ROW_FOOT]) if piece == "stalks" and row.size() > CoverPlan.ROW_FOOT else height
+	return Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stand * foot, stand * height, stand * foot))
 
 func ground_at(p: Vector2, path_clear: float, path_margin: float) -> float:
 	var cell_at: Vector2i = CoverPlan.cell_of(p)
@@ -263,8 +332,62 @@ static func path_paint(p: Vector2, west: int, north: int, paint: Image, paint_or
 	return Color(1.0, 1.0, 0.0, 0.0)
 
 static func path_distance(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, layer: String) -> float:
-	var pixel: Color = path_paint(p, west, north, paint, paint_origin)
-	return 1.0 if layer == "grass" and pixel.b < PATH_MARKED else pixel.g
+	return path_distance_of(path_paint(p, west, north, paint, paint_origin), layer)
+
+static func path_distance_of(pixel: Color, layer: String) -> float:
+	return 1.0 if (layer == "grass" or layer == "wheat") and pixel.b < PATH_MARKED else pixel.g
+
+static func _path_coords(p: Vector2, west: int, north: int, paint_origin: Vector2i) -> Vector2:
+	var fine: float = WorldSurfaceScript.FINE_PER_CELL
+	return Vector2((p.x / Grid.SIZE - (west - 0.5)) * fine - float(paint_origin.x),
+		((north + 0.5) + p.y / Grid.SIZE) * fine - float(paint_origin.y))
+
+static func _texel(image: Image, x: int, y: int, fallback: Color) -> Color:
+	if x >= 0 and y >= 0 and x < image.get_width() and y < image.get_height():
+		return image.get_pixel(x, y)
+	return fallback
+
+static func _bilinear(image: Image, fx: float, fy: float, fallback: Color) -> Color:
+	var sx: float = fx - 0.5
+	var sy: float = fy - 0.5
+	var x0: int = floori(sx)
+	var y0: int = floori(sy)
+	var tx: float = sx - float(x0)
+	var ty: float = sy - float(y0)
+	var c00: Color = _texel(image, x0, y0, fallback)
+	var c10: Color = _texel(image, x0 + 1, y0, fallback)
+	var c01: Color = _texel(image, x0, y0 + 1, fallback)
+	var c11: Color = _texel(image, x0 + 1, y0 + 1, fallback)
+	return c00.lerp(c10, tx).lerp(c01.lerp(c11, tx), ty)
+
+static func _way_offset(way: Color) -> Vector2:
+	return Vector2((way.r * 255.0 - PATH_WAY_CENTRE) / PATH_WAY_OFFSET,
+		(way.g * 255.0 - PATH_WAY_CENTRE) / PATH_WAY_OFFSET)
+
+static func wheat_path_open(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, ways: Image, foot: float) -> bool:
+	if paint == null:
+		return true
+	var coords: Vector2 = _path_coords(p, west, north, paint_origin)
+	var fallback := Color(1.0, 1.0, 0.0, 0.0)
+	var pixel: Color = _bilinear(paint, coords.x, coords.y, fallback)
+	if pixel.b < PATH_MARKED:
+		return true
+	if pixel.g < PATH_CLEAR:
+		return false
+	var reach: float = CoverPlan.wheat_reach(foot)
+	if ways != null:
+		var way: Color = _bilinear(ways, coords.x, coords.y, fallback)
+		if way.a > 0.5:
+			var half_width: float = maxf(way.b * 255.0 / PATH_WAY_WIDTH, 0.05)
+			var span: float = PATH_SPREAD * maxf(half_width, 0.5)
+			var g_dist: float = pixel.g * span
+			var offset: Vector2 = _way_offset(way)
+			var dist: float = minf(offset.length(), g_dist)
+			var quant: float = 0.5 * sqrt(2.0) / PATH_WAY_OFFSET + 0.5 / PATH_WAY_WIDTH + span / 510.0
+			return dist >= half_width + reach + quant
+	var half_width: float = PATH_ROAD_HALF if pixel.b >= PATH_ROAD else PATH_TRAIL_HALF
+	var span: float = PATH_SPREAD * half_width
+	return pixel.g * span >= half_width + reach + span / 510.0
 
 static func look_table() -> Dictionary:
 	var table: Dictionary = {}
@@ -308,7 +431,8 @@ static func look_row(table: Dictionary, piece: String, tint: Color, pick: float)
 	var clump: String = facts["clump"]
 	if clump.is_empty():
 		return []
-	var variant: int = mini(int(pick * CoverPlan.VARIANTS.size()), CoverPlan.VARIANTS.size() - 1) if (CoverPlan.CLUMPS[clump] as Dictionary).has("low") else 0
+	var varied: bool = (CoverPlan.CLUMPS[clump] as Dictionary).has("low") or bool((CoverPlan.CLUMPS[clump] as Dictionary).get("wheat", false))
+	var variant: int = mini(int(pick * CoverPlan.VARIANTS.size()), CoverPlan.VARIANTS.size() - 1) if varied else 0
 	return ["clump|%s|%.2f,%.2f,%.2f|%d" % [clump, tint.r, tint.g, tint.b, variant], "clump", float(facts["stand_scale"]), 0.02, [clump, tint, variant]]
 
 static func drawable(name: String) -> bool:
@@ -346,6 +470,8 @@ static func _spread_positions(count: int, share: float) -> Array[int]:
 	return out
 
 static func clump_lods(spec: Dictionary, arrays: Array, variant: int = 0) -> Dictionary:
+	if bool(spec.get("wheat", false)):
+		return wheat_lods(spec, arrays, variant)
 	if not bool(spec.get("lush", false)):
 		return {}
 	var counts: Dictionary = lush_counts(spec, variant)
@@ -409,6 +535,8 @@ static func clump_lods(spec: Dictionary, arrays: Array, variant: int = 0) -> Dic
 	return lods
 
 static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Array:
+	if bool(spec.get("wheat", false)):
+		return _wheat_arrays(spec, tint, variant)
 	if bool(spec.get("lush", false)):
 		return _lush_arrays(spec, tint, variant)
 	var fine: bool = spec.has("low")
@@ -419,8 +547,6 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	var round_: bool = bool(spec.get("round", false))
 	var foot: Color = (spec["foot"] as Color) * tint
 	var tip: Color = (spec["tip"] as Color) * tint
-	var has_ear: bool = spec.has("ear")
-	var ear: Color = (spec.get("ear", Color.WHITE) as Color) * tint
 	var salt: int = variant * 17
 	var buf: Array = [[], [], [], []]
 	var heads: int = int(spec.get("heads", 0))
@@ -435,7 +561,7 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		var bend: float = lean * (lerpf(float(spec["lean_vary"]), 1.0, ValueHash.cell(b, blades + salt, 64)) if fine else 1.0)
 		var top: Vector3 = from + out * bend * (1.2 if round_ else 1.0) + Vector3.UP * tall
 		var wide: float = float(spec["width"]) if fine else (0.32 if round_ else float(spec.get("width", 0.07))) * maxf(spread, 0.3)
-		var narrow: float = wide * (0.7 if round_ else (0.6 if has_ear else (0.08 if fine else 0.15)))
+		var narrow: float = wide * (0.7 if round_ else (0.08 if fine else 0.15))
 		var n: Vector3 = (top - from).cross(side).normalized()
 		var c_foot: Color = foot
 		var c_tip: Color = tip
@@ -452,8 +578,6 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 			_blade(buf, from - side * wide, from + side * wide, top, n, c_foot, c_tip)
 		else:
 			_quad(buf, from - side * wide, from + side * wide, top - side * narrow, top + side * narrow, n, c_foot, c_tip)
-		if has_ear:
-			_ear(buf, from, top, side, wide * EAR_WIDTH, n, ear)
 		if b < roundi(heads * share + 0.49):
 			var colour: Color = (head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
 			var r: float = float(spec.get("head_r", 0.05))
@@ -478,6 +602,169 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	arrays[Mesh.ARRAY_COLOR] = PackedColorArray(buf[2])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
 	return arrays
+
+static func wheat_counts(spec: Dictionary, variant: int) -> Dictionary:
+	var raw_share: float = CoverPlan.VARIANTS[clampi(variant, 0, CoverPlan.VARIANTS.size() - 1)]
+	var share: float = 0.88 + 0.12 * raw_share
+	var stems: int = maxi(roundi(int(spec["stems"]) * share), 2)
+	var ears: int = clampi(roundi(float(spec.get("ears", 0)) * share), 1, stems)
+	var leaves: int = maxi(roundi(int(spec.get("leaves", 0)) * share), 0)
+	return {"raw": raw_share, "share": share, "stems": stems, "ears": ears, "leaves": leaves}
+
+static func wheat_leaf_parents(counts: Dictionary) -> PackedInt32Array:
+	var stems: int = int(counts["stems"])
+	var leaves: int = int(counts["leaves"])
+	var out := PackedInt32Array()
+	for l: int in range(leaves):
+		out.append(mini(floori(float(l) * float(stems) / float(maxi(leaves, 1))), stems - 1))
+	return out
+
+static func _nested_picks(count: int, shares: Array[float]) -> Array:
+	var first_pos: Array[int] = _spread_positions(count, shares[0])
+	var first: Array[int] = []
+	for p: int in first_pos:
+		first.append(p)
+	var second_pos: Array[int] = _spread_positions(first.size(), shares[1] / shares[0])
+	var second: Array[int] = []
+	for p: int in second_pos:
+		second.append(first[p])
+	return [first, second]
+
+static func wheat_lods(spec: Dictionary, arrays: Array, variant: int = 0) -> Dictionary:
+	if not bool(spec.get("wheat", false)):
+		return {}
+	var counts: Dictionary = wheat_counts(spec, variant)
+	var ears: int = int(counts["ears"])
+	var stems: int = int(counts["stems"])
+	var leaves: int = int(counts["leaves"])
+	var full: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var cursor: int = 0
+	var stem_slices: Array[PackedInt32Array] = []
+	for b: int in range(stems):
+		var count: int = 21 if b < ears else 9
+		if cursor + count > full.size():
+			return {}
+		stem_slices.append(full.slice(cursor, cursor + count))
+		cursor += count
+	var leaf_slices: Array[PackedInt32Array] = []
+	for l: int in range(leaves):
+		if cursor + 3 > full.size():
+			return {}
+		leaf_slices.append(full.slice(cursor, cursor + 3))
+		cursor += 3
+	if cursor != full.size():
+		return {}
+	var stem_picks: Array = _nested_picks(stems, LOD_WHEAT_STEMS)
+	var parents: PackedInt32Array = wheat_leaf_parents(counts)
+	var radius: float = maxf(float(spec.get("spread", 0.8)) * 0.5, 1.0)
+	var lods: Dictionary = {}
+	for level: int in range(LOD_WHEAT_STEMS.size()):
+		var out := PackedInt32Array()
+		var kept: Dictionary = {}
+		var stem_kept: Array = stem_picks[level]
+		for b: int in stem_kept:
+			kept[b] = true
+			out.append_array(stem_slices[b])
+		for l: int in range(leaves):
+			if kept.has(parents[l]):
+				out.append_array(leaf_slices[l])
+		lods[radius * LOD_KEY_RADIUS[level]] = out
+	return lods
+
+static func _wheat_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
+	var build := LushBuild.new()
+	var salt: int = variant * 17
+	var counts: Dictionary = wheat_counts(spec, variant)
+	var stems: int = int(counts["stems"])
+	var ears: int = int(counts["ears"])
+	var leaves: int = int(counts["leaves"])
+	var radius: float = float(spec["spread"]) * 0.5
+	var lean: float = float(spec.get("lean", 0.16))
+	var stem_width: float = float(spec.get("width", 0.016))
+	var ear_length: float = clampf(float(spec.get("ear_length", 0.24)), 0.08, 0.45)
+	var ear_width: float = float(spec.get("ear_width", 0.036))
+	var leaf_reach: float = float(spec.get("leaf_reach", 0.26))
+	var leaf_width: float = float(spec.get("leaf_width", 0.036))
+	var parents: PackedInt32Array = wheat_leaf_parents(counts)
+	var palette: Array = spec.get("palette", [Color(0.85, 0.67, 0.30)])
+	var foot: Color = (spec["foot"] as Color) * tint
+	var ear_low: Color = (spec["ear_low"] as Color) * tint
+	var ear_tip: Color = (spec["ear_tip"] as Color) * tint
+	var leaf_foot: Color = (spec["leaf_foot"] as Color) * tint
+	var leaf_tip: Color = (spec["leaf_tip"] as Color) * tint
+	var wind_angle: float = ValueHash.cell(variant, 131, 109) * TAU
+	var wave_angle: float = wind_angle + 0.35
+	var wave_dir := Vector3(cos(wave_angle), 0.0, sin(wave_angle))
+	var wave_phase: float = ValueHash.cell(variant, 137, 113) * TAU
+	var frames: Array = []
+	for b: int in range(stems):
+		var frac: float = (float(b) + 0.5) / float(stems)
+		var angle: float = float(b) * 2.39996323 + (ValueHash.cell(b, stems + salt, 71) - 0.5) * 0.45
+		var reach: float = radius * sqrt(frac) * lerpf(0.84, 1.0, ValueHash.cell(b, stems + salt, 72))
+		var root := Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
+		var wave: float = 0.5 + 0.5 * sin(root.dot(wave_dir) * 6.0 + wave_phase)
+		var tall: float = lerpf(0.78, 1.0, ValueHash.cell(b, stems + salt, 73)) * lerpf(0.93, 1.0, wave)
+		var spread_angle: float = wind_angle + (ValueHash.cell(b, stems + salt, 74) - 0.5) * 0.55
+		var out := Vector3(cos(spread_angle), 0.0, sin(spread_angle))
+		var side_angle: float = spread_angle + PI * 0.5 + (ValueHash.cell(b, stems + salt, 110) - 0.5) * 1.1
+		var side := Vector3(cos(side_angle), 0.0, sin(side_angle))
+		var bend: float = lean * tall * lerpf(0.78, 1.18, ValueHash.cell(b, stems + salt, 75))
+		var bow: float = (ValueHash.cell(b, stems + salt, 76) - 0.5) * 0.1 * tall
+		frames.append([root, out, side, tall, bend, bow, wave])
+	for b: int in range(stems):
+		var frame: Array = frames[b]
+		var root: Vector3 = frame[0]
+		var out: Vector3 = frame[1]
+		var side: Vector3 = frame[2]
+		var tall: float = float(frame[3])
+		var bend: float = float(frame[4])
+		var bow: float = float(frame[5])
+		var wave: float = float(frame[6])
+		var shade: float = lerpf(0.84, 1.0, ValueHash.cell(b, stems + salt, 77))
+		var tone_index: int = clampi(int(ValueHash.cell(b, stems + salt, 78) * float(palette.size())), 0, palette.size() - 1)
+		var tone: Color = (palette[tone_index] as Color) * tint
+		tone = tone.lerp(ear_tip, wave * 0.32)
+		var c_foot := Color(foot.r * shade, foot.g * shade, foot.b * shade)
+		var c_stem: Color = tone.lerp(foot, 0.18) * lerpf(0.94, 1.04, shade)
+		var stem_half: float = stem_width * 0.5 * lerpf(0.82, 1.16, ValueHash.cell(b, stems + salt, 79))
+		var end_t: float = 1.0 - ear_length if b < ears else 1.0
+		build.blade(root, out, side, tall, bend, bow, end_t, stem_half, c_foot, c_stem)
+		if b < ears:
+			var ear_half: float = ear_width * 0.5 * lerpf(0.86, 1.12, ValueHash.cell(b, stems + salt, 80))
+			var c_ear_low: Color = ear_low.lerp(tone, 0.45)
+			var c_ear_mid: Color = tone.lerp(ear_tip, 0.35)
+			var c_ear_high: Color = ear_tip.lerp(tone, 0.22)
+			build.ear(root, out, side, tall, bend, bow, end_t, ear_half, c_ear_low, c_ear_mid, c_ear_high)
+	for l: int in range(leaves):
+		var b: int = parents[l]
+		var frame: Array = frames[b]
+		var root: Vector3 = frame[0]
+		var out: Vector3 = frame[1]
+		var side: Vector3 = frame[2]
+		var tall: float = float(frame[3])
+		var bend: float = float(frame[4])
+		var bow: float = float(frame[5])
+		var end_t: float = 1.0 - ear_length if b < ears else 1.0
+		var mid_t: float = end_t * 0.52
+		var along: float = end_t * lerpf(0.22, 0.62, ValueHash.cell(l, leaves + salt, 81))
+		var mid_point: Vector3 = build.stem_point(root, out, side, tall, bend, bow, mid_t)
+		var node: Vector3
+		if along <= mid_t:
+			node = root.lerp(mid_point, along / maxf(mid_t, 1e-5))
+		else:
+			var tip_point: Vector3 = build.stem_point(root, out, side, tall, bend, bow, end_t)
+			node = mid_point.lerp(tip_point, (along - mid_t) / maxf(end_t - mid_t, 1e-5))
+		var leaf_angle: float = ValueHash.cell(l, leaves + salt, 82) * TAU
+		var leaf_out := Vector3(cos(leaf_angle), 0.0, sin(leaf_angle))
+		var leaf_side := Vector3(-leaf_out.z, 0.0, leaf_out.x)
+		var rise: float = lerpf(-0.06, 0.16, ValueHash.cell(l, leaves + salt, 83))
+		var reach_l: float = leaf_reach * lerpf(0.62, 1.0, ValueHash.cell(l, leaves + salt, 84))
+		var leaf_half: float = leaf_width * 0.5 * lerpf(0.7, 1.08, ValueHash.cell(l, leaves + salt, 85))
+		var shade: float = lerpf(0.85, 1.02, ValueHash.cell(l, leaves + salt, 86))
+		var c_leaf_foot := Color(leaf_foot.r * shade, leaf_foot.g * shade, leaf_foot.b * shade)
+		var c_leaf_tip := Color(leaf_tip.r * shade, leaf_tip.g * shade, leaf_tip.b * shade)
+		build.tuft(node, leaf_out, leaf_side, rise, reach_l, 0.0, leaf_half, c_leaf_foot, c_leaf_tip)
+	return build.arrays()
 
 static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 	var build := LushBuild.new()
@@ -562,16 +849,6 @@ static func _lush_colours(spec: Dictionary, tint: Color, dry: float, index: int,
 	foot = Color(foot.r * lift * (1.0 + warm), foot.g * lift, foot.b * lift * (1.0 - warm))
 	tip = Color(tip.r * lift * (1.0 + warm), tip.g * lift, tip.b * lift * (1.0 - warm))
 	return [foot, tip]
-
-static func _ear(buf: Array, from: Vector3, top: Vector3, side: Vector3, w: float, n: Vector3, ear: Color) -> void:
-	var back: Vector3 = (top - from) * EAR_LENGTH
-	var low_at: Vector3 = top - back
-	var belly: Vector3 = top - back * 0.66
-	var at: int = (buf[0] as Array).size()
-	(buf[0] as Array).append_array([low_at, belly - side * w, belly + side * w, top])
-	(buf[1] as Array).append_array([n, n, n, n])
-	(buf[2] as Array).append_array([ear * 0.85, ear, ear, ear * 1.08])
-	(buf[3] as Array).append_array([at, at + 1, at + 2, at + 1, at + 3, at + 2])
 
 static func _quad(buf: Array, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, ca: Color, cc: Color) -> void:
 	var at: int = (buf[0] as Array).size()
