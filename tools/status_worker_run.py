@@ -8,6 +8,7 @@ import threading
 import time
 from pathlib import Path
 
+import agent_types
 import session_brief
 import status_messages
 import status_providers
@@ -16,9 +17,12 @@ import status_workers
 
 
 def arguments(job, prompt):
+    size = job.get("worker_size", "small")
+    window = agent_types.windows()[size]
+    prompt = f"Worker size: {size}. Hand back a checkpoint before {window} context tokens.\n" + prompt
     if job["provider"] == "codex":
         return ["codex", "exec", "--sandbox", "workspace-write", "-c", 'approval_policy="never"',
-                "--model", job["model"], "--json", "-"], prompt
+                "-c", f"model_auto_compact_token_limit={window}", "--model", job["model"], "--json", "-"], prompt
     return status_providers.alternate_command(job["provider"], job["model"], prompt)
 
 
@@ -164,9 +168,11 @@ def run(ident):
         update(ident, path=str(root))
         (root / ".godot").mkdir(exist_ok=True)
         prompt = brief(job, root, status_store.read_events())
-        pickup = dict(session=author["session"], machine=status_store.machine(), started=status_store.stamp())
+        worktree = "worker-" + ident
+        pickup = dict(session=author["session"], name=name, machine=status_store.machine(),
+                      worktree=worktree, branch=job["branch"], started=status_store.stamp())
         job = update(ident, pickup=pickup)
-        status_store.append("hello", {**author, "stage": "fixing", "basis": job.get("basis"), "pickup": pickup})
+        status_store.append("hello", {**author, "stage": "in-progress", "worktree": worktree, "basis": job.get("basis"), "pickup": pickup})
         status_store.append("session", {**author, "state": "working", "doing": f'{name} · reading handover'})
         argv, stdin = arguments(job, prompt)
         result = execute(argv, root, stdin, env, job, progress)

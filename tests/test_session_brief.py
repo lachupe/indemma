@@ -96,7 +96,7 @@ class SessionBrief(unittest.TestCase):
         retired = ("channel.sh", "coordinator_status.sh", "FROM-LAPTOP.md", "TO-LAPTOP.md", "laptop-channel",
                    "GODOT_SLOT_CHANNEL", "coordinator/HANDOVER.md")
         listing = subprocess.check_output(["git", "ls-files", "-z", "--", "AGENTS.md", "docs/COORDINATOR.md",
-            "docs/agent-workflow.md", "tools", ".claude/skills", "docs/manual", "docs/current", "docs/agents"],
+            "docs/agent-workflow.md", "tools", "skills", "docs/manual", "docs/current", "docs/agents"],
             cwd=root, text=True)
         for name in listing.split("\0"):
             path = root / name

@@ -319,12 +319,12 @@ def _old_file(from_run, name):
     return None
 
 
-def _store_listing(store_file):
+def _store_listing(store_file, skip=None):
     store_dir = os.path.dirname(store_file)
     if not os.path.isdir(store_dir):
         return {}
     ignored = {store_file, store_file + "-wal", store_file + "-shm", store_file + "-journal"}
-    return {path: entry for path, entry in _listing(store_dir).items() if path not in ignored}
+    return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
 
 
 def _tree_digest(folder_path):
@@ -469,7 +469,7 @@ def prepare(work, tag, argv=(), from_run=None, *, reuse=False):
     store_file = os.path.abspath(paths.bake_store())
     listing = _listing(work, skip=base)
     listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
-    listing.update(_store_listing(store_file))
+    listing.update(_store_listing(store_file, skip=base))
     listing.update(_godot_listing(godot_dir, strict=not godot))
     listing.update(_cache_listing(cache_dirs))
     for path in watched:
@@ -537,7 +537,7 @@ def _outside_problems(work, tag, record=None):
     now = _listing(work, skip=base)
     now.update(_listing(os.path.join(manifest.PROJECT, "data")))
     if before.get("store"):
-        now.update(_store_listing(before["store"]))
+        now.update(_store_listing(before["store"], skip=base))
     now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
     now.update(_cache_listing(before.get("caches", ())))
     for path in before["watched"]:

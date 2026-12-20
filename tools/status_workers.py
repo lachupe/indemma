@@ -93,7 +93,7 @@ def readiness(ticket, records, events):
         return "unknown", "Ticket missing"
     if row.get("status") in ("blocked", "parked", "needs-decision"):
         return "held", row.get("blocked_on") or row["status"]
-    if row.get("status") != "open" or row.get("stage") or row.get("branch") or row.get("assignment"):
+    if row.get("status") != "open" or row.get("stage") or row.get("branch") or row.get("worktree") or row.get("assignment"):
         return "assigned", "Check existing work or verification"
     missing = [i for i in row.get("depends", []) if records.get(i, {}).get("status") != "done"]
     if missing:
@@ -289,7 +289,8 @@ def tick(root, capacity=None):
                 continue
             provider = selected
             data["reason"] = "Capacity available"
-            job.update(state="starting", provider=provider, nickname=status_providers.account_name(data, provider),
+            job.update(state="starting", worker_size=records[job["ticket"]].get("worker_size", "small"),
+                       provider=provider, nickname=status_providers.account_name(data, provider),
                        model=status_providers.model(provider, capacity[provider]), started=now,
                        branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1

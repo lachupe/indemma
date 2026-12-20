@@ -139,6 +139,10 @@ fi
 
 [[ -z "$after_package_min" || "$after_package_min" =~ ^[0-9]+$ ]] || { echo "land.sh: --after-package=MIN takes whole minutes" >&2; exit 5; }
 
+common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
+main_checkout="$(dirname "$common")"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh"
+
 after_package_until=""
 [[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
 queue_take() {
@@ -146,11 +150,24 @@ queue_take() {
   echo "land.sh: waiting in the landing queue$1 behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
   flock -w $(( queue_wait_min * 60 )) 9 || { echo "land.sh: the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
 }
+if (( ! (notests && ! bake) && ! dry )) && [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
+  land_turn_take land "$PWD" || exit 5
+  trap land_turn_release EXIT
+  trap 'land_turn_release; exit 130' INT TERM
+fi
 keep_out_beside_a_package() {
   [[ "${LAND_QUEUE_HELD:-}" != 1 ]] || return 0
   (( notests && ! bake )) && return 0
-  local busy
-  while busy="$(tools/godot_slot.sh --package-status 2>/dev/null)"; do
+  local busy blocker kind said=""
+  while true; do
+    if busy="$(tools/godot_slot.sh --package-status 2>/dev/null)"; then
+      kind="live"
+    elif [[ -n "${LAND_TURN_TICKET:-}" ]] && blocker="$(land_turn_older pkg "$LAND_TURN_TICKET")"; then
+      busy="package queued ahead ($blocker)"
+      kind="queued"
+    else
+      break
+    fi
     if [[ -z "$after_package_until" ]]; then
       echo "land.sh: REFUSED: $busy. While a package is live only text lands beside it (--no-tests, no bake): ride the next" >&2
       echo "land.sh: batch, or land after it (--after-package=MIN waits outside the landing queue; landing-tool and bake-pipeline" >&2
@@ -159,16 +176,20 @@ keep_out_beside_a_package() {
     fi
     (( EPOCHSECONDS < after_package_until )) \
       || { echo "land.sh: the package still runs after $after_package_min min; nothing done (run again)" >&2; exit 2; }
-    echo "land.sh: $busy; waiting OUTSIDE the landing queue for its end, $(( (after_package_until - EPOCHSECONDS + 59) / 60 )) min at most (--after-package)"
+    if [[ "$kind" == live || "$said" != "$busy" ]]; then
+      echo "land.sh: $busy; waiting OUTSIDE the landing queue for its end, $(( (after_package_until - EPOCHSECONDS + 59) / 60 )) min at most (--after-package)"
+      said="$busy"
+    fi
     [[ "$1" != held ]] || flock -u 9
-    tools/godot_slot.sh "--package-wait=$(( after_package_until - EPOCHSECONDS ))" > /dev/null 2>&1
+    if [[ "$kind" == live ]]; then
+      tools/godot_slot.sh "--package-wait=$(( after_package_until - EPOCHSECONDS ))" > /dev/null 2>&1
+    else
+      sleep "${LAND_TURN_POLL:-2}"
+    fi
     [[ "$1" != held ]] || queue_take "$2"
   done
 }
 keep_out_beside_a_package before
-
-common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
-main_checkout="$(dirname "$common")"
 # --sha=SHA --name=NAME (FIX.789): the landing worktree is made here, AFTER this landing is first in the queue and the disk
 # floor holds, never by the caller while it waits (2026-12-01 00:41: each queued landing held a 4-7 GB synced worktree and the
 # disk filled). The worktree <main checkout>-NAME-landing on branch land1/NAME at SHA; then land.sh goes on inside it with the
@@ -240,7 +261,6 @@ if git rev-parse -q --verify FETCH_HEAD > /dev/null; then
     echo "         and give the entry as --changelog-file=FILE, --changelog=TEXT or a Changelog: trailer in a commit message" >&2
     exit 5
   fi
-  # Text: *.md, docs/, and symlinks (a skill's .agents/skills/<name> link to its .claude/skills body; a link holds a path, no code).
   if (( notests )) && [[ -n "$branch_base" ]] \
       && git diff --raw --no-renames "$branch_base" HEAD | awk -F'\t' '{split($1, m, " "); if (m[2] != "120000" && !(m[2] == "000000" && m[1] == ":120000")) print $2}' \
          | grep -q -v -E '(\.md$|^docs/)'; then
@@ -386,7 +406,7 @@ fi
 release() {
   if (( mine )); then rm -rf "$lock"; mine=0; note "lock released"; fi
 }
-cleanup_exit() { (( pushed )) || undo_changelog; release; }
+cleanup_exit() { (( pushed )) || undo_changelog; release; land_turn_release; }
 # The CHANGELOG entry (tools/changelog_add.py): the file and/or the text when given, else the branch's Changelog: trailers (the
 # commits that are not on main: $1..HEAD, merges excluded), as one commit; rolls the old entries (tools/changelog_roll.py).
 pre_changelog="" pushed=0
@@ -540,7 +560,7 @@ quick_gate() {
   IFS=, read -ra names <<< "$tests"
   for name in "${names[@]}"; do extra+=("--add-test=$name"); done
   since="$(date +%s)"
-  GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${extra[@]}" 9>&- || return "$?"
+  GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${extra[@]}" 8>&- 9>&- || return "$?"
   said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since" "--phase=${GATE_PHASE:-}")"
   code=$?
   while IFS= read -r line; do [[ -z "$line" ]] || note "$line"; done <<< "$said"
@@ -548,17 +568,16 @@ quick_gate() {
 }
 
 run_tests() {
-  if (( full )); then tests/run_all.sh --tier=all --no-cache 9>&-
+  if (( full )); then tests/run_all.sh --tier=all --no-cache 8>&- 9>&-
   elif (( gate )); then quick_gate "$1"
   elif (( ! notests )); then
     if (( allfast )); then
-      tests/run_all.sh --tier=fast 9>&- || return 1
+      tests/run_all.sh --tier=fast 8>&- 9>&- || return 1
     else
       pick "$1" || return 1
-      # run_all.sh with no names runs every test: picked is never empty (pick_tests.py's fixed core).
-      tests/run_all.sh ${picked//,/ } 9>&- || return 1
+      tests/run_all.sh ${picked//,/ } 8>&- 9>&- || return 1
     fi
-    [[ -z "$tests" ]] || tests/run_all.sh ${tests//,/ } 9>&-
+    [[ -z "$tests" ]] || tests/run_all.sh ${tests//,/ } 8>&- 9>&-
   fi
 }
 result="picked tests"; (( allfast )) && result="fast tier"; (( notests )) && result="no tests"; (( full )) && result="full suite"
@@ -584,7 +603,7 @@ for round in 1 2 3; do
     note "the records $remote/main still holds could not go to the records branch (tools/records.py absorb, above); nothing landed" >&2
     exit 1; }
   if (( bake )); then
-    python3 tools/preflight.py map-lineage 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
+    python3 tools/preflight.py map-lineage 8>&- 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
   check_merge || exit 1
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
@@ -631,7 +650,7 @@ for round in 1 2 3; do
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
       disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
-      RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 9>&-; baked=$?
+      RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 8>&- 9>&-; baked=$?
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
       bake_resume="" bake_from="" bake_manual=""
       made_by="Release bake for the landing of $branch (world, store push)"
@@ -655,9 +674,9 @@ for round in 1 2 3; do
     quick_gate "$base" || { note "the quick gate failed after merging the moved main; nothing pushed" >&2; exit 1; }
   elif (( ! notests )); then
     if (( allfast )); then
-      tests/run_all.sh --tier=fast 9>&- || { note "fast tier failed after merging the moved main; nothing pushed" >&2; exit 1; }
+      tests/run_all.sh --tier=fast 8>&- 9>&- || { note "fast tier failed after merging the moved main; nothing pushed" >&2; exit 1; }
     else
-      pick "$base" && tests/run_all.sh ${picked//,/ } 9>&- \
+      pick "$base" && tests/run_all.sh ${picked//,/ } 8>&- 9>&- \
         || { note "picked tests failed after merging the moved main; nothing pushed" >&2; exit 1; }
     fi
   fi

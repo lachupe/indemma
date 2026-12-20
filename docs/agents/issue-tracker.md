@@ -1,7 +1,10 @@
 # One record per ticket
 
 The Markdown record in `docs/tasks/backlog/{features,fixes,mapedits,perf}/` owns scope, status, stage and evidence.
-Its path stays fixed. The board reads records on origin/main and overlays events about work in progress.
+Its path stays fixed. The board reads records on `ledger` and overlays events about work in progress.
+All work with tickets goes through the ticket skills and underneath them through scripts (`tools/task_index.py`,
+`tools/ticket_review.py`, `tools/verify_tickets.py`, `tools/accept.py`, `tools/finds.py`, `tools/status.py`).
+Never hand-edit ticket frontmatter, `owner`, `stage`, `branch`, `worktree` or `assignment`.
 Use `tools/status.py brief ID` for local work, `tools/status.py board` for shared state.
 TODO, pipeline, category indexes and the board archive are generated views.
 
@@ -37,10 +40,11 @@ A visual check uses the reported room or a `Capture rooms: 123 456` line. The ti
 tools/task_index.py route ID --topic-plan=self --fast="Check both door states on the fixture" \
   --deep="Walk both ways after reloading the room" --verify="scenario=Opening allows travel in both directions" \
   --verify="visual=The door fits its frame in both states"
-tools/task_index.py stage ID fixing
+tools/task_index.py pickup ID
 ```
 
-Repeat `--verify` for multiple methods. The worker records its identity at fixing and gate. Use the ticket's
+Repeat `--verify` for multiple methods. `pickup` records the session ID, session name, worktree basename, branch and
+sets `owner` to the picking-up session. Use the ticket's
 `## Validation` section for named tools-only tests. A records-only note cannot establish test scope.
 The board and `tools/ticket_review.py list` show the next check and who owns it. A `live` ticket waits
 for a specific non-picture check, review or dated decision. Only a genuine live-game check requires playing.
@@ -68,9 +72,13 @@ Review cannot replace user acceptance. Preserve evidence in the ticket and commi
 
 ## Who is working on a ticket
 
-Use `tools/task_index.py stage ID fixing` in the working branch at pickup. Repeat from the
-receiving session on handover. This records the session, machine, branch and start separately
-from topic and ticket ownership. Use `stage ID none` to relinquish work. Record any hold explicitly.
+Use `tools/task_index.py pickup ID` in the working branch at pickup (sets `stage: in-progress`) and
+`tools/task_index.py handover ID` when finished, gated and handed to the coordinator (sets `stage: handed-over`).
+Both commands record the session ID, sanitized session name, machine, worktree folder basename, branch and start time,
+and set `owner` to the picking-up session (revising ADR 0379 in part; the board shows **In progress** and **Handed over**
+separately with owner, worktree and branch). Use `tools/task_index.py release ID` to relinquish work and reset
+`owner: "unassigned"`. Use `tools/task_index.py supersede ID --by=OTHER --why=...` and
+`tools/task_index.py note ID "..."` instead of editing frontmatter by hand. Record any hold explicitly.
 After failed verification keep the finding and leave the ticket open without an assignment.
 
 The assigned service checks changes on refresh and every 15 minutes. After a 24-hour warning,
@@ -86,7 +94,7 @@ without being ready for the user. Recheck the original request and later answers
 
 | When | Who updates the record | Result |
 |---|---|---|
-| Work starts, then the branch is ready to gate | Worker | `fixing`, then `gate` before the final commit |
+| Work starts, then the branch is ready to land | Worker | `task_index.py pickup ID` (`in-progress`), then `task_index.py handover ID` (`handed-over`) before the final commit |
 | Gate passed and branch collected, then package running | Coordinator | `package`, then `baking` where applicable |
 | A change lands | Landing tools | `Fixes:` names only completed work. Related room tickets enter through the changed-room feed. The landing writes `landed`. |
 | Only tools, tests or records changed and the ticket names checks | Landing or verifier | A gate covering the fix and listing every check as passed proves it. Otherwise `shots` with `prove_by` waits for `python3 tools/verify_tickets.py prove ID` on clean main. New tickets close after review. Legacy tickets close directly (ADRs 0222 and 0371). |

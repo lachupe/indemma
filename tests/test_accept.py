@@ -43,7 +43,7 @@ class Records(unittest.TestCase):
         write_record(self.root, "MAPEDIT.1", "mapedit", stage="user", body=block)
         write_record(self.root, "FIX.2", "fix", stage="user")
         write_record(self.root, "FIX.3", "fix", stage="live")
-        write_record(self.root, "FIX.4", "fix", status="done", stage="user")
+        write_record(self.root, "FIX.4", "fix", status="done")
 
     def tearDown(self):
         self.dir.cleanup()

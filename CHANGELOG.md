@@ -6,6 +6,52 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — A cliff taller than a ladder between two rooms is climbed by a switchback ledge cut into the face, not one tall ladder.
+
+## 2026-12-20 — A rockfall door (loose rocks, a rock pile, a rockslide) now stays a heap of rocks once found instead of shrinking to one boulder, more rock-pile names draw as heaps, and the bank's rocks run up to it on both sides.
+
+## 2026-12-20 — A way into a single tree drawn as a small place, such as Inside a Fallen Tree or A Lonely Mallorn Tree, now shows a tree trunk with its opening at the way; walking in, the trunk comes off and the rooms inside show.
+
+## 2026-12-20 — The Laptop preset uses lighter terrain, lower model textures and less distant grass and switches to simpler distant models sooner.
+
+## 2026-12-20 — External reviews reject self-review, mismatched run IDs and output inside project documentation.
+
+## 2026-12-20 — Added tools/chatgpt_review.py for one-command copy-paste external reviews with working wl-copy/OSC 52 clipboard copy, merge-base diffs, and automatic Downloads/paste ingestion.
+
+## 2026-12-20 — Ticket estimates select small, medium or large worker context windows.
+
+## 2026-12-20 — Codex lists only indemma-index and loads the requested procedure from the skill catalogue.
+
+## 2026-12-20 — Skills are grouped in folders with one generated source for every harness, so all sessions and machines use the same skill set.
+
+## 2026-12-20 — The board's CLI session backlog uses the same stage labels as the board page.
+
+## 2026-12-20 — The status board shows jobs and preview stages by phase, with fixed default launches, checks, captures, topics and legend.
+
+## 2026-12-20 — The board shows one row per preview and distinguishes preparation, baking and tests. New map requests follow in-progress edits again.
+
+## 2026-12-20 — Separate in-progress and handed-over ticket stages on tickets and the status board, require session name/worktree/branch and owner on pickup, and route all ticket updates through scripts.
+
+## 2026-12-20 — Free-standing climbs up in outdoor rooms now draw as rock faces instead of ropes hanging from empty air.
+
+## 2026-12-20 — Isolate status board tests from live INDEMMA_* session environment variables via a shared clean-environment helper.
+
+## 2026-12-20 — Avoid argv length limit when reporting large store check failures in sync_checkout
+
+## 2026-12-20 — Show all store check failure reasons and keep the full log path when sync_checkout store pull fails
+
+## 2026-12-20 — Fix preview_bake step 2p rejecting its own preview folder files as folder-rule violations.
+
+## 2026-12-20 — Packages now yield to gate landings queued before them while still running before landings queued after them.
+
+## 2026-12-20 — Let the user's own checkout import run at the next package step boundary instead of starving behind packages.
+
+## 2026-12-20 — Off-screen GPU runs no longer clash with the user's desktop X display
+
+## 2026-12-20 — Fix lock-vs-reap race in StoppedRun test_dirty regression test
+
+## 2026-12-20 — Global Reader now stays inside the free HUD region below the top bar and above the bottom action/stats bars while filling its vertical height.
+
 ## 2026-12-20 — Update props_smoke for merged PropPrefabs meshes and restore bridge under-clearance for rooms 5549, 12156, and 12637.
 
 ## 2026-12-20 — Multi-storey winding stairwell columns keep an open collar instead of capping the round shaft.
@@ -251,49 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Clicking a mob now opens only one window instead of both the small card and the large examine dialog, and the examine dialog's right-side stats table no longer wraps labels vertically.
 
 ## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
-
-## 2026-12-19 — Lower-right effect notifications now recognize effects and heals cast on you, including the first spell before running stat, refreshes of previously unseen effects, and re-applied spells.
-
-## 2026-12-19 — Group members with numeric labels now show their real name and stats instead of appearing as 'someone' with empty stats.
-
-## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
-
-## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
-
-## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads (the forest's cover took a third of its former main-thread time).
-
-## 2026-12-18 — Arriving at a new place no longer darkens the screen: you see the place being built and can move at once
-
-## 2026-12-18 — The shader warm-up holds every kind the drawers declare, so a changed mesh format can no longer cause a compile freeze
-
-## 2026-12-18 — A land tile beside the player no longer shows as a black square with colour noise when the game window is in the background while the land bakes.
-
-## 2026-12-18 — Entering a cave no longer freezes for seconds while a missing shader compiles
-
-## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
-
-## 2026-12-18 — In a town drawn on its own land, the ground no longer opens under a house whose floor is hidden by its model.
-
-## 2026-12-18 — Archways drawn by the client now stand only where the bake finds wall on both sides of them.
-
-## 2026-12-18 — Archways no longer stand on their own: a way's arch needs wall on both sides, and the free-standing arches in the Mystical Ring, the temple hallway and the Rivendell vale are gone.
-
-## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
-
-## 2026-12-18 — A climb up under open sky is drawn as a rock face, never a rope or frame floating in the air; holes "in the ground" no longer make a hole up.
-
-## 2026-12-18 — The start window's Play online and Play offline wait until the world has finished loading
-
-## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
-
-## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
-
-## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
-
-## 2026-12-18 — The exclusive slot test no longer fails under load.
-
-## 2026-12-18 — The hand-over skill says how to publish the tickets a branch worked on now they live on the ledger branch.
-
-## 2026-12-18 — Your own sounds and music: put files named after a sound id in your sounds folder (Settings > Sound > Open my sounds folder); #audio {reload} reads it again.
-
-## 2026-12-18 — The roof size test checks that each roof sits on its walls, as the game now builds it.

@@ -1,7 +1,6 @@
 """The state store (tools/status_store.py, FEAT.583): events per machine and day, written only for the project's own
 repository, and two machines that push without a conflict."""
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_store  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
+from tests.status_support import patch_status_env, status_env  # noqa: E402
 
 
 def git(folder, *args):
@@ -44,9 +44,8 @@ class Store(unittest.TestCase):
         return self.base / name
 
     def env(self, store, machine, **more):
-        return mock.patch.dict(os.environ, {"INDEMMA_STATUS_REPO": str(store), "INDEMMA_MACHINE": machine,
-                                            "INDEMMA_SESSIONS_DIR": str(self.sessions), "CODEX_THREAD_ID": "",
-                                            "CODEX_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "", "CLAUDE_PID": "", **more})
+        return patch_status_env(INDEMMA_STATUS_REPO=str(store), INDEMMA_MACHINE=machine,
+                                INDEMMA_SESSIONS_DIR=str(self.sessions), **more)
 
     def test_an_event_goes_to_its_machines_file_of_the_day_and_is_committed(self):
         with self.env(self.one, "one"):
@@ -71,8 +70,7 @@ class Store(unittest.TestCase):
     def test_a_repository_that_is_not_the_projects_writes_nothing(self):
         scratch = self.clone("scratch")
         before = git(self.one, "rev-parse", "HEAD")
-        environment = {k: v for k, v in os.environ.items() if k != "INDEMMA_STATUS_REPO"}
-        with mock.patch.dict(os.environ, environment, clear=True):
+        with patch_status_env():
             self.assertFalse(status_store.live(scratch))
             self.assertIsNone(status_store.append("gate", {"result": "passed"}, root=scratch, store=self.one, push=False))
         self.assertEqual(git(self.one, "rev-parse", "HEAD"), before)
@@ -180,9 +178,8 @@ class Store(unittest.TestCase):
                 "    status_store.append('note', {'text': f'{sys.argv[2]} {i}'}, push=False, at=at)\n")
         running = []
         for number, store in enumerate(stores):
-            environment = {**os.environ, "INDEMMA_STATUS_REPO": str(store), "INDEMMA_MACHINE": "arch",
-                           "INDEMMA_SESSIONS_DIR": str(self.sessions), "CODEX_THREAD_ID": "", "CODEX_SESSION_ID": "",
-                           "CLAUDE_CODE_SESSION_ID": "", "CLAUDE_PID": ""}
+            environment = status_env(INDEMMA_STATUS_REPO=str(store), INDEMMA_MACHINE="arch",
+                                     INDEMMA_SESSIONS_DIR=str(self.sessions))
             running.append(subprocess.Popen([sys.executable, "-c", code, str(ROOT / "tools"), f"writer{number}", str(count)],
                                             env=environment))
         self.assertEqual([one.wait(timeout=120) for one in running], [0] * len(stores))
