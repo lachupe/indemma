@@ -39,6 +39,15 @@ var revision: int:
 	get:
 		return map_revision + sight_revision
 
+func copy_map_knowledge(map: MapCatalogue, copy: MapCatalogue) -> void:
+	var policy := DiscoveryPolicy.of(copy)
+	policy.enabled = enabled
+	if enabled:
+		policy.visited = visited.duplicate()
+		policy.secrets = secrets.duplicate(true)
+		copy.set_meta(BakedEdges.HELD, BakedEdges.of(map))
+		copy.set_meta(&"way_records", WayRecords.of(map))
+
 func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
 	enabled = on
 	visited.clear()
@@ -177,7 +186,7 @@ func row_known(row: Dictionary) -> bool:
 	return not enabled or row_found(row)
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if map == null or not map.rooms.has(id):
+	if not enabled or map == null or not map.rooms.has(id):
 		return false
 	return secret_of(map, id, direction) and not secret_known(map, id, direction)
 

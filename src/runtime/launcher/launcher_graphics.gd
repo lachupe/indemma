@@ -4,9 +4,10 @@ extends RefCounted
 const PRESET_CHOICES: Array[String] = ["auto", "minimum", "laptop", "balanced", "full", "custom"]
 const PRESET_WORDS: Dictionary[String, String] = {"auto": "Auto", "minimum": "Minimum", "laptop": "Laptop",
 	"balanced": "Balanced", "full": "Full", "custom": "Custom"}
+const DISPLAY_WORDS: Dictionary[String, String] = {"auto": "Auto", "wayland": "Native Wayland", "x11": "X11 (XWayland)"}
 const ROW_KEYS: Array[String] = ["renderer", "warm_up", "land", "scale", "fps", "vsync", "model_textures", "character_textures",
 	"full_textures"]
-const ROW_LABELS: Dictionary[String, String] = {"preset": "Preset", "renderer": "Renderer", "warm_up": "Shader warm-up",
+const ROW_LABELS: Dictionary[String, String] = {"display_driver": "Game display driver", "preset": "Preset", "renderer": "Renderer", "warm_up": "Shader warm-up",
 	"land": "Land detail", "scale": "Render scale", "fps": "Frame rate cap", "vsync": "VSync", "model_textures": "Model textures",
 	"character_textures": "Character textures", "full_textures": "Full-quality textures"}
 const WARM_WORDS: Dictionary[String, String] = {"auto": "Auto", "on": "On", "off": "Off"}
@@ -26,6 +27,7 @@ var cfg_path: String = RendererChoice.CFG
 var record_path: String = StartLadder.RECORD
 var machine: Dictionary = {}
 var settings_path: String = ""
+var display_driver: String = "auto"
 var adapter: String = ""
 var pick: Dictionary = {}
 var selection: Dictionary = {}
@@ -40,6 +42,9 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 		record: String = StartLadder.RECORD, rules: Dictionary = StartPick.table()) -> LauncherGraphics:
 	var state := LauncherGraphics.new()
 	state.settings_path = settings
+	var saved := ConfigFile.new()
+	if not settings.is_empty() and saved.load(settings) == OK:
+		state.choose("display_driver", saved.get_value(SECTION, "display_driver", "auto"))
 	state.adapter = str(seen.get("adapter", ""))
 	state.cfg_path = cfg
 	state.record_path = record
@@ -195,6 +200,9 @@ func choose_preset(preset: String) -> void:
 
 
 func choose(key: String, value: Variant) -> void:
+	if key == "display_driver":
+		display_driver = str(value) if DISPLAY_WORDS.has(str(value)) else "auto"
+		return
 	selection = with_row(selection, key, value)
 
 
@@ -234,7 +242,8 @@ func apply() -> PackedStringArray:
 	var problems: PackedStringArray = write(selection, cfg_path)
 	problems.append_array(write_performance(performance, cfg_path))
 	StartLadder.launch(machine, cfg_path, record_path)
-	note_started()
+	if note_started() != OK:
+		problems.append("launcher graphics preferences")
 	return problems
 
 
@@ -282,20 +291,23 @@ static func write(rows: Dictionary, path: String = RendererChoice.CFG) -> Packed
 	return problems
 
 
-func note_started() -> void:
+func note_started() -> Error:
 	if settings_path.is_empty():
-		return
+		return OK
 	var file := ConfigFile.new()
 	file.load(settings_path)
 	file.set_value(SECTION, SEEN_KEY, adapter)
+	file.set_value(SECTION, "display_driver", display_driver)
 	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
-	AtomicFile.write_text(settings_path, file.encode_to_text())
+	return AtomicFile.write_text(settings_path, file.encode_to_text())
 
 
 static func choices_of(key: String) -> Array:
 	match key:
 		"preset":
 			return PRESET_CHOICES.duplicate()
+		"display_driver":
+			return DISPLAY_WORDS.keys()
 		"renderer":
 			return RendererChoice.CHOICES.duplicate()
 		"warm_up":
@@ -323,6 +335,8 @@ static func word_of(key: String, value: Variant) -> String:
 	match key:
 		"preset":
 			return PRESET_WORDS.get(str(value), str(value))
+		"display_driver":
+			return DISPLAY_WORDS.get(str(value), "Auto")
 		"renderer":
 			return RendererChoice.NAMES.get(str(value), str(value))
 		"warm_up":

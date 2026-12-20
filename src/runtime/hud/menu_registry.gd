@@ -21,12 +21,14 @@ extends RefCounted
 
 signal changed
 signal developer_changed(on: bool)
+signal offline_changed(on: bool)
 
 enum Kind { ITEM, CHECK, RADIO, SEPARATOR, SUBMENU, PROVIDER }
 
 ## The places, in the tree's order. A top-level path not named here follows them.
-const BAR: Array[String] = ["Game", "Settings", "Minimap", "Character", "HUD", "Developer"]
+const BAR: Array[String] = ["Game", "Settings", "Minimap", "Character", "HUD", "World", "Developer"]
 const DEVELOPER: String = "Developer"
+const WORLD: String = "World"
 const DEFAULT_ORDER: int = 500
 
 class Entry extends RefCounted:
@@ -78,6 +80,7 @@ class Entry extends RefCounted:
 		return state.is_valid() and bool(state.call())
 
 var developer: bool = false
+var offline: bool = false
 
 var _entries: Array[Entry] = []
 var _by_id: Dictionary[StringName, Entry] = {}
@@ -170,6 +173,18 @@ func set_developer(on: bool) -> void:
 	developer = on
 	developer_changed.emit(on)
 
+func set_offline(on: bool) -> void:
+	if offline == on:
+		return
+	offline = on
+	offline_changed.emit(on)
+
+func gated(path: String) -> bool:
+	return path == DEVELOPER or path == WORLD
+
+func gate_open(path: String) -> bool:
+	return developer if path == DEVELOPER else offline if path == WORLD else true
+
 # -- Reading ----------------------------------------------------------------------------------------
 
 func find(id: StringName) -> Entry:
@@ -214,6 +229,9 @@ func entries(path: String) -> Array[Entry]:
 
 static func is_developer_path(path: String) -> bool:
 	return path == DEVELOPER or path.begins_with(DEVELOPER + "/")
+
+static func is_world_path(path: String) -> bool:
+	return path == WORLD or path.begins_with(WORLD + "/")
 
 ## Every entry that does something, as "Place › Submenu › Label" lines in BAR's order: the tree for
 ## the tests and the docs. Providers are named without what they hold at the moment.

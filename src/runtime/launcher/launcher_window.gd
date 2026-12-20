@@ -698,6 +698,8 @@ func _build_graphics_dialog() -> void:
 	box.add_child(grid)
 	var keys: Array[String] = ["preset"]
 	keys.append_array(LauncherGraphics.ROW_KEYS)
+	if run.supports_display_choice():
+		keys.insert(2, "display_driver")
 	for key: String in keys:
 		var label := Label.new()
 		label.text = LauncherGraphics.ROW_LABELS[key]
@@ -738,7 +740,7 @@ func fill_graphics() -> void:
 	graphics_why.text = run.graphics.why
 	graphics_why.visible = not run.graphics.why.is_empty()
 	for key: String in graphics_pickers:
-		var value: Variant = run.graphics.selection[key]
+		var value: Variant = run.graphics.display_driver if key == "display_driver" else run.graphics.selection[key]
 		var choices: Array = LauncherGraphics.choices_of(key)
 		var index: int = -1
 		for at: int in range(choices.size()):

@@ -9179,6 +9179,22 @@
    "state": "open"
   },
   {
+   "id": "figure.rest_match",
+   "sees": "how a body the library animates holds its limbs, hands and fingers: before the retarget its arm and leg lines, each hand's roll (the line along the hand and the knuckle row) and each finger and thumb segment are turned at rest to the library's, so the library's turns carry over as the same bends; the fingers curl toward the palm, never sideways (FIX.1317)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/retargeted_body.gd:match_rest",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finger_curl_smoke.gd"
+   ],
+   "drawn_check": "tests/finger_curl_smoke.gd (every installed body the library animates with finger bones: in Idle, Walk and Punch_Cross each finger and thumb segment points in its hand's frame within 12 degrees of the library's)",
+   "ticket": "FIX.1317",
+   "state": "settled"
+  },
+  {
    "id": "sound.mix",
    "sees": "how loud each kind of sound is heard and whether it is heard at all: the master volume and mute, music on or off and its volume, ambience on or off and its volume, effects on or off and their volume, notifications on or off and their volume; silent in an agent's or a test's game run",
    "stage": "game runtime",
@@ -10480,7 +10496,7 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them). VSync stays independent of presets and the frame cap. The launcher and the game use RendererChoice.write_vsync to save it and the game applies it live",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them). VSync stays independent of presets and the frame cap. The launcher and the game use RendererChoice.write_vsync to save it and the game applies it live. LauncherGraphics keeps the Linux display driver in launcher settings independently of graphics presets. LauncherRun.game_command passes an explicit choice to the game only",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
    "record": "",
