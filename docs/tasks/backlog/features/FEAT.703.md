@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Exterior wear meets soil and paving at actual spans, open gaps and interiors stay clean"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "room_materials_smoke partial spans, public and secret entries"
+deep_check: "Matched prototype street, doorway, rain and cutaway views"
 ---
 
 # FEAT.703 — Weather exterior wall feet and blend adjoining soil and paving at actual house frontages
