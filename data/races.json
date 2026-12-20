@@ -144,7 +144,7 @@
 				{"name": "Troll Warrens", "room": "mume:14121913", "note": "Trolls have no citizenship; this is the room with their board."}
 			],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb", "res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb"],
-			"note": "No troll model exists yet: these are a big orc and a thug, scaled up to a troll's height."
+			"note": "Troll bodies are three Tripo models (FEAT.661, 2026-12-20): a monstrous warrior man, a warrior woman and a cave warrior man. The parked bodies are the older Meshy and Tripo trolls."
 		},
 		{
 			"id": "numenorean", "name": "Black Númenórean", "side": "shadow", "mume": ["Black Numenorean", "Man"], "height": 1.85, "tint": "#3f3d45",
