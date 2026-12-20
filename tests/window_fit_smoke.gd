@@ -111,8 +111,7 @@ func measure(hud: Hud, window: Control, label: String) -> void:
 	var rect: Rect2 = window.get_global_rect()
 	var on_screen := Rect2(Vector2.ZERO, hud.screen)
 	var left: float = hud.window_left()
-	var tall: float = hud.screen.y if window.has_meta(WindowPlace.FULL_HEIGHT) else hud.window_floor()
-	var area := Rect2(left, 0.0, hud.screen.x - left, tall)
+	var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
 	var hp: Rect2 = hud.frame.get_global_rect() if hud.frame.is_visible_in_tree() else Rect2()
 	var primaries: Array[String] = []
 	for found: Node in window.find_children("*", "Button", true, false):

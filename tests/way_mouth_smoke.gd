@@ -16,6 +16,7 @@ func run() -> void:
 	shell_checks()
 	round_stairwell_checks()
 	surfaced_down_checks()
+	outdoor_free_climb_checks()
 	end_test(1 if failed else 0)
 
 func anchor_of(kind: String, variant: int, finish: String = WayMouth.NATURAL) -> Dictionary:
@@ -215,3 +216,62 @@ func surfaced_down_checks() -> void:
 				and aabb.position.z <= land_cut.position.y + 0.001 and aabb.end.z >= land_cut.end.y - 0.001,
 				"surfaced %s down well (%s) seals past the land cut (%s)" % [kind, aabb, land_cut])
 		view.queue_free()
+
+func outdoor_free_climb_checks() -> void:
+	check(WayMouth.free_standing({"branch": "free"}), "branch=free is free-standing")
+	check(WayMouth.free_standing({"support": {"kind": "none"}}), "support.kind=none is free-standing")
+	check(not WayMouth.free_standing({"branch": "default", "support": {"kind": "tree"}}), "tree-supported climb is not free-standing")
+	check(not WayMouth.free_standing({"branch": "default", "support": {"kind": "face"}}), "face-supported climb is not free-standing")
+	check(not WayMouth.free_standing({"support": {"kind": "hang"}}), "hanging way is not free-standing")
+	check(not WayMouth.free_standing({}), "empty anchor is not free-standing")
+
+	var rooms: Dictionary = {}
+	var rows: Dictionary = {}
+	var cases: Array = [
+		["outdoor_free_to_roofed", BakedRooms.OPEN, BakedRooms.ROOFED, {"indoor": true, "built": true}, {"branch": "free", "support": {"kind": "none"}}, true],
+		["outdoor_free_to_underground", BakedRooms.OPEN, BakedRooms.UNDERGROUND, {"indoor": true}, {"branch": "free", "support": {"kind": "none"}}, true],
+		["outdoor_free_to_wall_top", BakedRooms.OPEN, BakedRooms.OPEN, {"built": true, "earth_wall_top": true}, {"branch": "free", "support": {"kind": "none"}}, true],
+		["outdoor_free_to_open", BakedRooms.OPEN, BakedRooms.OPEN, {}, {"branch": "free", "support": {"kind": "none"}}, true],
+		["outdoor_free_support_only", BakedRooms.OPEN, BakedRooms.ROOFED, {"indoor": true}, {"support": {"kind": "none"}}, true],
+		["indoor_free_keeps_rope", BakedRooms.ROOFED, BakedRooms.ROOFED, {"indoor": true}, {"branch": "free", "support": {"kind": "none"}}, false],
+		["underground_free_keeps_rope", BakedRooms.UNDERGROUND, BakedRooms.UNDERGROUND, {"indoor": true}, {"branch": "free", "support": {"kind": "none"}}, false],
+		["outdoor_supported_tree_to_aloft", BakedRooms.OPEN, BakedRooms.OPEN, {"aloft": true}, {"branch": "default", "support": {"kind": "tree"}}, false],
+		["outdoor_supported_face_to_roofed", BakedRooms.OPEN, BakedRooms.ROOFED, {"indoor": true}, {"branch": "default", "support": {"kind": "face"}}, false],
+	]
+	for at: int in range(cases.size()):
+		var near: String = str(500 + at * 2)
+		var far: String = str(501 + at * 2)
+		rooms[near] = {"cell": Vector3i(at * 3, 0, 0), "exits": {"up": far}}
+		rooms[far] = {"cell": Vector3i(at * 3, 0, 1), "exits": {"down": near}}
+		rows[near] = {"look_sky": cases[at][1], "natural_ground": true, "exits": {"up": {"far_end": far}}}
+		var far_row: Dictionary = (cases[at][3] as Dictionary).duplicate()
+		far_row["look_sky"] = cases[at][2]
+		rows[far] = far_row
+	var map: MapCatalogue = made_up_catalogue(rooms)
+	BakedFixture.room_rows(map, rows)
+
+	for at: int in range(cases.size()):
+		var label: String = str(cases[at][0])
+		var near: String = str(500 + at * 2)
+		var anchor: Dictionary = (cases[at][4] as Dictionary).duplicate()
+		anchor["way"] = "climb"
+		anchor[WayShape.REACH] = WayShape.reach("up")
+		var expect_rock: bool = bool(cases[at][5])
+		var is_open: bool = WayMouth.open_air(map, near, "up", anchor)
+		check_eq(is_open, expect_rock, "%s: open_air" % label)
+		var sky: String = str(cases[at][1])
+		var in_rock: bool = sky == BakedRooms.UNDERGROUND
+		var masonry: String = "natural" if sky != BakedRooms.OPEN else "worked"
+		var stamped: Dictionary = anchor.duplicate()
+		stamped[WayMouth.FINISH] = WayShape.finish(false, masonry, in_rock, true)
+		stamped[WayMouth.SEED] = WayMouth.seed_of(near, "up")
+		stamped[WayMouth.OPEN_AIR] = is_open
+		check_eq(WayMouth.rock_faced("climb", "up", stamped), expect_rock, "%s: rock_faced" % label)
+		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		RoomWaysBuilder.shape(m, "climb", "up", WayShape.size_of(stamped), "rock", "rock" if in_rock else "earth", false, stamped)
+		if expect_rock:
+			check(m.timber_mesh() == null, "%s: no hanging rope mesh" % label)
+			check(m.plain_mesh() != null, "%s: draws rock face instead of rope" % label)
+		else:
+			check(m.timber_mesh() != null, "%s: keeps hanging rope mesh" % label)
+			check(m.plain_mesh() == null, "%s: does not draw open-air rock face" % label)

@@ -38,10 +38,11 @@ def stage_windows(events, end):
             continue
         key = session, ticket, event.get("branch")
         when = store.moment(event["at"]).timestamp()
-        if event.get("stage") == "fixing":
+        ev_stage = task_index.canonical_stage(event.get("stage"))
+        if ev_stage == "in-progress":
             pending.setdefault(key, when)
         elif key in pending:
-            matched = ticket if event.get("stage") == "gate" and event.get("branch") else None
+            matched = ticket if ev_stage == "handed-over" and event.get("branch") else None
             spans[session].append((pending.pop(key), when, matched))
     for (session, _, _), start in pending.items():
         spans[session].append((start, end, None))
@@ -188,7 +189,7 @@ def history(root, start, end):
             if new["status"] not in task_index.FINAL:
                 if old.get("status") == "done":
                     result["reopened"].add(ticket)
-                if old.get("stage") in ("user", "shots", "live") and new.get("stage") == "fixing":
+                if old.get("stage") in ("user", "shots", "live") and task_index.canonical_stage(new.get("stage")) == "in-progress":
                     result["returned"].add(ticket)
     return dict(main=main[:10], **{name: sorted(values) for name, values in result.items()})
 
@@ -255,11 +256,11 @@ def summary(data):
         lines.extend(["", f'Local Codex · {usage["measured"]} of {usage["sessions"]} project sessions with usage',
                       f'{tokens:,} tokens · {usage["input"]:,} input including {usage["cached_input"]:,} cached · {usage["output"]:,} output',
                       f'{usage["turn_ms"] / 3600000:.2f} hours across {usage["completed_turns"]} completed turns · {usage["compactions"]} compactions',
-                      f'{share} inside unique fixing-to-gate windows · {usage["unassigned"]:,} tokens unassigned'])
+                      f'{share} inside unique in-progress-to-handed-over windows · {usage["unassigned"]:,} tokens unassigned'])
     if delivery:
         lines.extend(["", f'Main {delivery["main"]} · {len(delivery["done"])} tickets reached done',
                       f'{len(delivery["from_user"])} from user stage · {len(delivery["added_done"])} created done · '
-                      f'{len(delivery["reopened"])} reopened · {len(delivery["returned"])} returned to fixing from verification'])
+                      f'{len(delivery["reopened"])} reopened · {len(delivery["returned"])} returned to in-progress from verification'])
     if gates:
         lines.append(f'Gate runs · {gates["passed"]} passed · {gates["failed"]} failed · {gates["unknown"]} excluded with unknown commit')
     ratio = data["period_tokens_per_done"]
