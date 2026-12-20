@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
-stage: "handed-over"
-branch: "fix/land-two-tops-1220"
+stage: "in-progress"
+branch: "fix/terrain-keep-relief-1220"
 worktree: "mume3d"
-stage_note: "c450dbf57a contains Lofty Zenith cf9335a986 atop 18b16b4c2e. Growth 07e71ccf43 separate. Needs follow-up bake. Check HS.993\u20131015, both summits, western 7776\u20137778 excess and pictures before landing."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-two-tops-1220", "started": "2026-12-20T18:25:43Z"}
+stage_note: "Engine rule for loss of already solved relief in the subsequent height solve. c450dbf57a separately queued."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/terrain-keep-relief-1220", "started": "2026-12-20T19:53:17Z"}
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
