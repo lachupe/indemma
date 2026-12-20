@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bake.inputs import input_view
+from bake.inputs import input_view, reading_rows
 from bake.layout_py import layout_found, layout_spaces, map_catalogue, map_layout as ml, rule_settings, space_schema
 from bake.layout_rooms import layout_emit
 from bake.layout_rooms.kinds import LAND, OUTPUT, STAIR
@@ -64,10 +64,10 @@ def buildings(tx, got, catalogue):
     return emit
 
 
-def geometry(catalogue, frame, space, entry, positions, rules=None, context=None):
+def geometry(catalogue, frame, space, entry, positions, types, rules=None, context=None):
     layout = catalogue.layout
     settled = layout_spaces.settle_spaces(layout, {frame: entry}, rules, positions)
-    layout_spaces.lay_out_spaces(layout, settled["holder"], None, settled)
+    layout_spaces.lay_out_spaces(layout, settled["holder"], None, settled, types)
     if frame not in layout.frames.spaces or layout.warnings or layout_emit.godot_json(layout_emit.frame_space(layout, frame)) != space:
         return None
     emit = buildings(*context, catalogue) if context else layout_emit.Emit(catalogue, None, None)
@@ -131,10 +131,11 @@ def move(tx, got, key, frame, space):
     hand = {rid: tx.get("entry", input_view.LAYOUT_ROOM + k) or {} for rid, k in keys.items()}
     positions = layout_found.room_positions({"rooms": hand})
     prior = dict(positions.get(moving, {}), local={"space": frame, "at": before[moving]["cell"]})
-    check = geometry(catalogue, frame, space, entry, {**positions, moving: prior}, context=(tx, got))
+    types = reading_rows.frame_types(tx, frame)
+    check = geometry(catalogue, frame, space, entry, {**positions, moving: prior}, types, context=(tx, got))
     if not check or any(value != before[rid][name] for rid, fields in check.items() for name, value in fields.items()):
         return None
-    after = geometry(catalogue, frame, space, entry, positions, context=(tx, got))
+    after = geometry(catalogue, frame, space, entry, positions, types, context=(tx, got))
     views = updated(before, after, moving) if after else None
     if not views:
         return None

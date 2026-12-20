@@ -3132,11 +3132,12 @@
   },
   {
    "id": "space.kind",
-   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
-   "stage": "1 layout (GDScript)",
-   "owner": "tools/found_gd/rooms/space_kind.gd:of",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, a trusted whole-space settlement reading over a generic house or hut, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
+   "stage": "1 layout (Python)",
+   "owner": "bake/layout_py/space_kind.py:of",
    "record": "MapLayout space record icon, icon_by, icon_rung, kind, icon_rooms (written by LayoutPlacement.take_kind() alone); found.json spaces icon (the rules' rung, SpaceRules.kind_of() asking SpaceKind.named_over() and settlement_icon())",
    "readers": [
+    "bake/layout_py/layout_placement.py:take_kind",
     "tools/found_gd/layout/layout_placement.gd:take_kind",
     "tools/found_gd/layout/space_rules.gd:kind_of",
     "tools/place_by_hand.py:kind_disagreements"
@@ -3179,6 +3180,7 @@
     }
    ],
    "guards": [
+    "tests/test_edges_portals.py",
     "tests/space_kind_smoke.gd",
     "tests/test_place_by_hand.py",
     "tests/local_spaces_smoke.gd",

@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import os
-
-from bake.inputs import hand_layers, reading_rows
-from bake.shared import hand_layer_files, paths, vocab
+from bake.shared import vocab
 from bake.edges import accents, doors, portal_look
 from bake.room_rules.room_facts import presentation as p, sky, words
 from bake.room_rules.room_facts.catalogue import SIDES
@@ -13,13 +10,6 @@ UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
 ROW_KEYS = ("space", "look", "icon", "model", "by")
 ENTERED = "entered"
-
-
-def instance_readings(project):
-    rows = paths.read_json(os.path.join(project, "data/overlays/readings_instances.json"), missing_ok=True, default={}).get("rows", {})
-    hand_path = os.path.join(project, "data/overlays", os.path.basename(hand_layer_files.path_of("instances")))
-    hand = hand_layers.read(hand_path).get("spaces", {})
-    return {space: row for space, row in rows.items() if space not in hand and not reading_rows.reading_refused(row)}
 
 
 def site_type(row, key):

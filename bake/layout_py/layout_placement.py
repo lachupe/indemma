@@ -158,17 +158,18 @@ def _rx(key):
     return words.rx(key)
 
 
-def place_spaces(layout):
+def place_spaces(layout, space_types):
     frames = layout.frames
     frames.props["order"] = placing_order(layout)
     layout.fit_answers.clear()
     for id in frames.order:
         record = frames.spaces[id]
-        describe(layout, record)
+        site_type = (space_types or {}).get(id, "")
+        describe(layout, record, site_type)
         place(layout, record)
         tree_trunk.stand(layout, record)
         legend_placed(record)
-        take_kind(record, str(record.get("display", "")))
+        take_kind(record, str(record.get("display", "")), site_type)
         start = str(ml.front_way(layout, id).get("room", ""))
         if start != "":
             frames.fronts_from.setdefault(start, []).append(id)
@@ -541,7 +542,7 @@ def lay_out_perch(layout, record, members):
     record["storeys"] = 1
 
 
-def describe(layout, record):
+def describe(layout, record, site_type=""):
     entry = record["entry"]
     names = {}
     terrains = {}
@@ -578,7 +579,7 @@ def describe(layout, record):
     record["icon_guess"] = icon
     found = record.get("found", {})
     record["forest_way"] = False
-    forest_entrance(layout, record, underground * 2 > members, take_kind(record, ""))
+    forest_entrance(layout, record, underground * 2 > members, site_type)
     if "model" in entry:
         record["model"] = str(entry["model"])
     else:
@@ -645,7 +646,7 @@ def legend_placed(record):
     record["inside"] = True
 
 
-def take_kind(record, display):
+def take_kind(record, display, site_type=""):
     entry = record["entry"]
     found = record.get("found", {})
     path = "model" not in entry and ((str(record.get("family", "")) == "path" and str(record.get("origin", "")) == "hand")
@@ -653,7 +654,7 @@ def take_kind(record, display):
     said = str(entry.get("kind", found.get("kind", "")))
     kind_of = space_kind.of(record.get("hand", entry), found, str(record["name"]), str(record.get("icon_guess", "house")),
                             {"legend": space_schema.door_only(record), "path": path, "forest": bool(record.get("forest_way", False)),
-                             "display": display, "said": said})
+                             "display": display, "said": said, "site_type": site_type})
     record["icon"] = str(kind_of["icon"])
     record["icon_by"] = str(kind_of["by"])
     record["icon_rung"] = str(kind_of["rung"])
@@ -668,8 +669,9 @@ def take_kind(record, display):
     return kind_of
 
 
-def forest_entrance(layout, record, underground, kind_of):
+def forest_entrance(layout, record, underground, site_type):
     from bake.room_rules.room_facts import words
+    kind_of = take_kind(record, "", site_type)
     record.pop("variant", None)
     record.pop("ruin", None)
     hand_thicket = str(kind_of["rung"]) == "hand" and str(kind_of["icon"]) == "thicket"
@@ -697,7 +699,7 @@ def forest_entrance(layout, record, underground, kind_of):
         variant = "thicket"
     if not hand_thicket:
         record["forest_way"] = True
-        take_kind(record, "")
+        take_kind(record, "", site_type)
     record["variant"] = variant
     record["ruin"] = variant in ("thicket", "fallen_trunk") and forest_says(_rx("layout_placement.RUIN_WORDS"), found_words)
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from bake.inputs import input_view
+from bake.inputs import input_view, reading_rows
 from bake.layout import baked_layout as baked
 from bake.layout_py import ground_choice, layout_placement, map_layout as ml, rule_settings
 from bake.layout_rooms import portal_move
@@ -70,12 +70,13 @@ def rebuild(tx, got, frame, room, moving_key, previous):
     if len(origin) != 1 or old_cells[origin[0]] != [room]:
         return None
     prior = dict(positions.get(room, {}), local={"space": frame, "at": list(origin[0])})
+    types = reading_rows.frame_types(tx, frame)
     for before in (True, False):
         cat = portal_move.catalogue_of(got, selected)
         if cat is None:
             return None
         use = {**positions, room: prior} if before else positions
-        check = portal_move.geometry(cat, frame, space, entry, use, rules)
+        check = portal_move.geometry(cat, frame, space, entry, use, types, rules)
         if not check or not before and any(views[rid][name] != value for rid, row in check.items() for name, value in row.items()):
             return None
         cat.layout.ground.land.props.update(source=ground_choice.FINE, surface=SimpleNamespace(space_heights={frame: level}))

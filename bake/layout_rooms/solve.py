@@ -61,7 +61,7 @@ def place(state, surface=None):
     catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
     ml.put(layout, "_catalogue_ref", catalogue)
     settled = layout_spaces.settle_spaces(layout, state.extra["spaces"], state.rules, state.extra["positions"])
-    layout_spaces.lay_out_spaces(layout, settled["holder"], state.rules, settled)
+    layout_spaces.lay_out_spaces(layout, settled["holder"], state.rules, settled, state.space_types)
     relief_scale.apply(layout, overlay)
     layout_land.apply_elevation(layout, space_elevation.solve(catalogue, overlay, layout))
     path_rules.find_all(layout, catalogue, overlay, surface)

@@ -153,7 +153,7 @@ def settle_groups(layout, groups, holder):
             layout.frames.group_of[room] = record["id"]
 
 
-def lay_out_spaces(layout, holder, rules, settled):
+def lay_out_spaces(layout, holder, rules, settled, space_types=None):
     from bake.layout_py import storey_rule
     started = settled["started"]
     if not layout.frames.spaces:
@@ -171,7 +171,7 @@ def lay_out_spaces(layout, holder, rules, settled):
     _place_rooms(layout, rules)
     laid_ms = (time.perf_counter() - started) * 1000.0
     put(layout, "surface_version", layout.surface_version + 1)
-    layout_placement.place_spaces(layout)
+    layout_placement.place_spaces(layout, space_types)
     if rules is not None:
         storey_rule.settle(layout)
     total_ms = (time.perf_counter() - started) * 1000.0
