@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance track"
 verification: {"scenario": "Switch VSync independently and match retained samples to their launch and shader evidence"}
 topic_plan: "self"
 fast_check: "Graphics and launcher settings round trip, frame history and shader cache smokes"
 deep_check: "Compare same view before and after restart with cap off and VSync toggled on a graphical device"
+implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
+stage: "in-progress"
+branch: "perf/vsync-telemetry-1220"
+worktree: "mume3d"
+assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/vsync-telemetry-1220", "started": "2026-12-20T12:36:50Z"}
 ---
 
 # PERF.158 — VSync independent of the frame cap and persistent renderer diagnostics across restarts
