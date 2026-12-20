@@ -463,3 +463,7 @@ Local comparison rerun with the drawn layout and one isolated hill_lifts call on
 ## 2026-12-20 Growth review
 
 Growth follow-up 07e71ccf43 contains 46b83fc783 and caa516ae6f. Independent ADR 0212 reviewer LAND. Active area smoke 3273 checks, landing gate 5 Godot tests and 33 Python modules passed. Coordinator request 8855fe3b0874 for separate bake. Summit tip 18b16b4c2e confirmed in win1300-1220.
+
+## 2026-12-20 Three remaining local comparisons
+
+Checked the remaining three of the original 46 against descriptions, drawn contacts, and existing core floors. 9606 Atop the Carrock is a stone top, down only to 9601 with matching carved steps. No horizontal contacts. Ground delta +1.25 m, deck reading gap 4.6 m. Verify visible elevation independently. 119097 shares the hilltop west with 119096, level at 88.3164 m in trial. Only other contact 15176 rises south to 91.4951 m. No lower side of its own. Check level relation and uphill direction, never chase the ridge. 16327 Lofty Zenith is an explicit apex. North 16326 Verdant Mesa is a closed smooth contact with a climb west to another summit 16333, no descent from Zenith stated. Existing 44.5566 m to 59.4658 m target leaves 5.7092 m after cap. Even excluding the mesa, east basin 16392 requires at least 49.8594 m while south basin 16328 limits the summit to 47.6441 m at the 6.9 m climb limit with unchanged neighbours. Recheck these floors jointly after bake. No cap or classification changes. Separate all-map capped set includes 118541 and 111890 outside the original 46.
