@@ -6,11 +6,11 @@ priority: "P2"
 area: "gameplay/group"
 renamed_from: []
 owner: "Laptop stabilization"
-stage: "baking"
-branch: "claude/feat-482-42-group-59cef5@938e2f150e"
-worktree: "feat-482-42-group-59cef5"
-stage_note: "package win1300-1220"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "feat-482-42-group-59cef5", "branch": "claude/feat-482-42-group-59cef5@938e2f150e", "started": "2026-12-20T09:47:39Z"}
+stage: "handed-over"
+branch: "claude/feat-482-42-group-59cef5@91606606f7"
+worktree: "mume3d-feat482"
+stage_note: "drawn_check for group.leader added; gate PASS; PLEASE LAND re-sent"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat482", "branch": "claude/feat-482-42-group-59cef5@91606606f7", "started": "2026-12-20T10:24:00Z"}
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
