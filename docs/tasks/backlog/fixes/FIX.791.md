@@ -350,3 +350,7 @@ Left (next slices):
    package with a `Fixes:` trailer; proposal: record as covered.
 3. Step 9e (count bands warn, rules fail): a band policy change; bands widen only by the user's word, so it is FIX.737's
    (P2), not a code slice here. Close FIX.791 when the coordinator accepts 1 and 2 and FIX.737 carries 9e.
+
+## Gap found 2026-12-20
+
+Room prints (tools/room_fingerprint.gd --rooms via tools/room_prints.sh) walk only the MapRoomView, never the LocalSpaceRoot whose PortalIcon draws a way into a local space; FIX.1000's landed rim at 10037 printed unchanged though its space changed (measured on the test machine). Filed FIX.1313: the room print must cover the way's local-space icon, or the feed must print a ticket's spaces too.
