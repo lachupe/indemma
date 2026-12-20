@@ -40,10 +40,21 @@ def record(ident: str, status: str = "open", **fields) -> dict:
 class Counts(unittest.TestCase):
     def test_a_ticket_is_counted_once_by_its_stage_and_closed_wins(self):
         table = status_board.counts([record("FIX.1"), record("FIX.2", stage="gate"), record("FIX.3", "done", stage="user"),
-                                     record("MAPEDIT.4", "needs-verification", stage="user"), record("FEAT.5", "superseded")])
-        self.assertEqual((table["fix"]["open"], table["fix"]["gate"], table["fix"]["closed"]), (1, 1, 1))
+                                     record("MAPEDIT.4", "needs-verification", stage="user"), record("FEAT.5", "superseded"),
+                                     record("FIX.6", stage="in-progress"), record("FIX.7", stage="handed-over")])
+        self.assertEqual((table["fix"]["open"], table["fix"]["in-progress"], table["fix"]["handed-over"], table["fix"]["closed"]),
+                         (1, 1, 2, 1))
         self.assertEqual((table["mapedit"]["user"], table["feature"]["closed"]), (1, 1))
-        self.assertEqual(sum(sum(row.values()) for row in table.values()), 5)
+        self.assertEqual(sum(sum(row.values()) for row in table.values()), 7)
+
+    def test_render_lists_in_progress_and_handed_over_with_assignment(self):
+        board = {"main": "abc", "notes": [], "branches": [], "events": [], "machines": [],
+                 "records": [record("FIX.1", stage="in-progress", owner="Caves", worktree="wt-caves", branch="fix/1"),
+                             record("FIX.2", stage="handed-over", owner="Doors", worktree="wt-doors", branch="fix/2")]}
+        rendered = status_board.render(board, NOW)
+        for expected in ("in-progress", "handed-over", "in progress: 1", "handed over: 1",
+                         "FIX.1 P2 · Caves · wt-caves · fix/1", "FIX.2 P2 · Doors · wt-doors · fix/2"):
+            self.assertIn(expected, rendered)
 
     def test_what_waits_on_the_user_leaves_closed_tickets_out(self):
         waits = status_board.waits_on_user([record("FIX.1", questions=2), record("FIX.2", "done", questions=1),

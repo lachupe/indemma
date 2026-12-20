@@ -24,5 +24,5 @@ Runs in the assigned session. Use [the ticket procedure](../../../docs/agents/is
 4. Choose the fastest check that would catch the reported problem and a likely regression. Name a deeper check
    for risky interactions or explain why it adds little. Choose the evidence route for each result. Run
    `tools/task_index.py route` as documented in the ticket procedure, then check the brief.
-5. If a necessary answer is missing, record the question and block the affected work. Otherwise begin the work.
+5. If a necessary answer is missing, block via `python3 tools/task_index.py block ID --question="..."`. Otherwise pick up via `python3 tools/task_index.py pickup ID` and begin the work.
    On changed instructions or compaction, compare against the original constraints again.
