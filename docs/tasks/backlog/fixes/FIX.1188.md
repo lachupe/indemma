@@ -1,7 +1,7 @@
 ---
 id: "FIX.1188"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_status_board.py"
 deep_check: "none: test env isolation"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "aa0998fc8459 2026-12-20"
+stage: "shots"
 branch: "fix/1188-board-tests-env-leak-1220"
-stage_note: "quick_gate --landing PASS, 315/315 live-env PASS, fresh review PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:15:43Z"}
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1188 (no pictures)"
+prove_by: "test_status_board.py,test_status_dispatch.py,test_status_followup.py,test_status_messages.py"
 ---
 
 # FIX.1188 — Board tests fail when run inside a live agent session: the session's INDEMMA_* variables leak into the status tests
