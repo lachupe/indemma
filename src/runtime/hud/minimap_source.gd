@@ -39,14 +39,7 @@ func preparation_source() -> MinimapSource:
 	var copy: MapCatalogue = _seed.sibling()
 	copy.bake_folder = _seed.bake_folder
 	BakedRooms.hold(copy, BakedRooms.of(_seed))
-	var knowledge := DiscoveryPolicy.of(_seed)
-	var policy := DiscoveryPolicy.of(copy)
-	policy.enabled = knowledge.enabled
-	if policy.enabled:
-		policy.visited = knowledge.visited.duplicate()
-		policy.secrets = knowledge.secrets.duplicate(true)
-		copy.set_meta(BakedEdges.HELD, BakedEdges.of(_seed))
-		WayRecords.hold(copy, WayRecords.of(_seed))
+	DiscoveryPolicy.of(_seed).copy_map_knowledge(_seed, copy)
 	var visual: MapOverlay = null
 	if overlay != null:
 		if overlay.look_rule.is_valid():
