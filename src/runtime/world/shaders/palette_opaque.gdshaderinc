@@ -10,6 +10,11 @@ global uniform bool ground_fine;
 
 #ifdef FRAME_SOIL
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform sampler2D frame_cover : filter_nearest, repeat_disable;
+uniform vec2 cover_corner;
+uniform float cover_scale;
+uniform vec4 gravel_sample;
+uniform vec4 rock_sample;
 uniform vec4 grass_sample;
 uniform vec4 soil_sample;
 uniform vec2 soil_origin;
@@ -19,15 +24,38 @@ vec3 soil_grain(vec2 at, vec4 layer) {
 	return clamp(mix(vec3(dot(ratio, vec3(0.299, 0.587, 0.114))), ratio, 0.38), vec3(0.45), vec3(1.55));
 }
 
+vec3 ground_weights(vec2 index, vec2 size) {
+	float layer = round(textureLod(frame_cover, (index + 0.5) / size, 0.0).r * 255.0);
+	return vec3(float(layer == grass_sample.w), float(layer == gravel_sample.w), float(layer == rock_sample.w));
+}
+
+vec3 local_cover(vec2 position) {
+	if (cover_scale <= 0.0) {
+		return vec3(0.5, 0.0, 0.0);
+	}
+	vec2 size = vec2(textureSize(frame_cover, 0));
+	vec2 grid = (position - cover_corner) * cover_scale - 0.5;
+	vec2 base = floor(grid);
+	vec2 part = smoothstep(vec2(0.0), vec2(1.0), fract(grid));
+	return mix(mix(ground_weights(base, size), ground_weights(base + vec2(1.0, 0.0), size), part.x),
+		mix(ground_weights(base + vec2(0.0, 1.0), size), ground_weights(base + vec2(1.0), size), part.x), part.y);
+}
+
 vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away) {
 	vec2 at = world.xz + soil_origin;
 	float fields = cover_noise(at * 0.027);
 	float patches = cover_noise(at * 0.124 + fields * 2.4);
-	float grass = smoothstep(0.26, 0.72, fields * 0.56 + patches * 0.44) * smoothstep(0.60, 0.95, face.y);
+	vec3 cover = local_cover(world.xz + (vec2(fields, patches) - 0.5) * 4.0);
+	float grass = smoothstep(0.26, 0.72, fields * 0.56 + patches * 0.44 + (cover.x - 0.5) * 0.45) * smoothstep(0.60, 0.95, face.y);
 	vec3 grain = mix(soil_grain(at / 4.2, soil_sample), soil_grain(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * at / 5.3, grass_sample), grass);
 	vec3 pigment = mix(vec3(1.10, 0.96, 0.82), vec3(0.76, 0.94, 0.65), grass);
+	grain = mix(grain, soil_grain(at / 3.6, gravel_sample), cover.y * (0.36 + 0.46 * patches));
+	float stone = max(cover.z, 1.0 - smoothstep(0.35, 0.88, face.y));
+	vec2 cliff = vec2(abs(face.x) > abs(face.z) ? at.y : at.x, world.y);
+	grain = mix(grain, soil_grain(mix(cliff, at, step(0.58, face.y)) / 5.5, rock_sample), stone);
+	pigment = mix(pigment, vec3(1.0), stone);
 	pigment *= mix(0.84, 1.14, patches) * mix(vec3(1.0), grain, 0.86);
-	float weight = smoothstep(0.08, 0.46, face.y) * step(0.9, instance_tint.a) * (1.0 - smoothstep(170.0, 320.0, away));
+	float weight = step(0.9, instance_tint.a) * (1.0 - smoothstep(170.0, 320.0, away));
 	return colour * mix(vec3(1.0), pigment, weight);
 }
 #endif

@@ -186,7 +186,33 @@ func check_socket() -> void:
 	check(is_equal_approx(field[28], grade) and mask[28] == FrameLand.OPEN, "The ground beside the foundation keeps its surface")
 	check(field[29] > -1.0 and field[29] < grade and field[30] == -1.0, "Dry soil eases back to its original grade")
 
+func check_dry_profile() -> void:
+	var land := FrameLandFile.new()
+	var entry := {"west":0, "north":0, "wide":1, "deep":1, "offset":0, "count":64, "cover_offset":384}
+	land.header = {"frames":{"s":entry}, "per":8}
+	land.body.resize(7 * 64)
+	land.loaded = true
+	for k: int in 64:
+		var col := k % 8
+		land.body.encode_s16(k * 2, (col + k / 8) * 115 if col < 5 else 1600)
+		land.body[384 + k] = CoverCodecs.LAYER_GRASS_SHORT if col < 5 else CoverCodecs.LAYER_ROCK
+	var layers := land.cover_plane(&"s")
+	check(layers[4] == CoverCodecs.LAYER_GRASS_SHORT and layers[5] == CoverCodecs.LAYER_ROCK, "The land reads the room's ground layer")
+	var surface: Array = FrameLand.make(land, &"s", Vector3i.ZERO, [Color.WHITE], 4)["ground"]
+	var slope := false
+	var wall := false
+	for k: int in (surface[0] as PackedVector3Array).size():
+		var vertex: Vector3 = surface[0][k]
+		var normal: Vector3 = surface[1][k]
+		if is_equal_approx(vertex.x, -2.0) and is_equal_approx(vertex.z, 0.0):
+			check(is_equal_approx(vertex.y, 6.9) and normal.y > 0.0 and normal.y < 1.0, "The diagonal grade has one shared corner without a riser")
+			slope = true
+		if is_equal_approx(vertex.x, 2.0) and is_zero_approx(normal.y) and is_equal_approx(vertex.y, 16.0):
+			wall = true
+	check(slope and wall, "Both a continuous grade and a retained steep edge reach the mesh")
+
 func run() -> void:
+	check_dry_profile()
 	check_socket()
 	check_open_corners()
 	check_plot_datum()

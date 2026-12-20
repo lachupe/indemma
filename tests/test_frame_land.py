@@ -343,6 +343,20 @@ class Terraces(Rules, unittest.TestCase):
     def test_past_the_rooms_never_under_the_base(self):
         self.assertGreaterEqual(float(self.land.height.min()), self.land.base - UNDER_ROOM - 1e-3)
 
+    def test_grade_and_cover(self):
+        rows = {"1": row(0, 0, 0, terrain="CITY"), "2": row(2, 0, 1, terrain="FIELD"), "3": row(3, 0, 1, terrain="MOUNTAINS")}
+        land = fl.make(rows)
+        back = fl.decode(fl.encode({"mixed": land}))[1]["mixed"]
+        for rid, layer in zip(rows, ("gravel", "grass_short", "rock")):
+            self.assertTrue(np.all(back.cover[mask(land, rows[rid])] == fl.cover_codecs.LAYERS.index(layer)))
+        self.assert_footing(back, rows)
+        self.assert_nothing_covered(back, rows)
+        px, py = game_axes(back)
+        profile = back.height[abs(py).argmin(), px > 3.5 + fl.SPREAD / fl.PER]
+        self.assertTrue(np.allclose(profile[:fl.TERRACE], LH * (1 - np.arange(1, fl.TERRACE + 1) / fl.TERRACE) - UNDER_ROOM, atol=0.006))
+        land.cover = None
+        self.assertIsNone(fl.decode(fl.encode({"old": land}))[1]["old"].cover)
+
     def test_round_trip(self):
         head, lands = fl.decode(fl.encode({"f": self.land}))
         back = lands["f"]
@@ -410,6 +424,21 @@ class Water(Rules, unittest.TestCase):
         self.assert_footing(land, self.rows)
         self.assert_nothing_covered(land, self.rows)
         self.assert_faces(land)
+
+    def test_river_current_requires_unambiguous_words_across_the_body(self):
+        facts = {"12": {"text": "Dirty water flows westwards."}, "13": {"text": "A road runs east."}}
+        world = {"900": "river"}
+        def current():
+            land = fl.make(self.rows, facts=facts, world_kinds=world)
+            return next(b.get("current") for b in land.bodies if "12" in b["rooms"])
+        self.assertEqual(current(), [-1, 0])
+        facts["13"]["text"] = "The river flows to the east."
+        self.assertIsNone(current())
+        facts.clear()
+        self.assertIsNone(current())
+        facts["13"] = {"text": "The current flows north."}
+        world["900"] = "lake"
+        self.assertIsNone(current())
 
     def test_words_only_where_no_world_water(self):
         land = fl.make(self.rows, world_kinds={})

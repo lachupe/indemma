@@ -106,6 +106,11 @@ func entry(frame: StringName) -> Dictionary:
 func point_count(frame: StringName) -> int:
 	return int(entry(frame).get("count", 0))
 
+func cover_plane(frame: StringName) -> PackedByteArray:
+	var e := entry(frame)
+	var start := int(e.get("cover_offset", -1))
+	return body.slice(start, start + point_count(frame)) if start >= 0 else PackedByteArray()
+
 func height_at_index(frame: StringName, index: int) -> float:
 	var e: Dictionary = entry(frame)
 	return float(body.decode_s16(int(e["offset"]) + 2 * index)) / 100.0

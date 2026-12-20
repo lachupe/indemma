@@ -99,6 +99,7 @@ var waters: SurroundSea
 var tufts: SurroundCover
 var rock: MeshInstance3D
 var ground: MeshInstance3D
+var exposed_soil: ShaderMaterial
 var looking_out: Dictionary[String, Dictionary] = {}
 var views: Dictionary[String, Node3D] = {}
 var map_window: MapWindow
@@ -862,6 +863,7 @@ func clear() -> void:
 	body = null
 	rock = null
 	ground = null
+	exposed_soil = null
 	waters.clear()
 	kinds.clear()
 	counts.clear()
@@ -913,7 +915,8 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"
 		ground.mesh = kept["ground"]
-		ground.material_override = looks["ground"]
+		exposed_soil = frame_material(looks["ground"])
+		ground.material_override = exposed_soil
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
@@ -936,10 +939,26 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	if not maps.has("gs_albedo_map"):
 		return fallback
 	var active := current_land()
-	if not bool(active.get("planned", false)):
-		return fallback
-	var origin: Vector3i = active["origin"]
+	# Single-storey courtyards use SurroundMesh and have no cover plane.
+	# Anchor their detail in the same frame coordinates as the large cities.
+	var origin: Vector3i = active.get("origin", map_window.origin if map_window != null else Vector3i.ZERO)
+	var cover: ImageTexture
+	var corner := Vector2.ZERO
+	var scale_uv := 0.0
+	if not active.is_empty():
+		var file: FrameLandFile = active["file"]
+		var plane := file.cover_plane(frame)
+		if not plane.is_empty():
+			var info := file.entry(frame)
+			var per := int(file.header.get("per", 8))
+			var image := Image.create_from_data(int(info["wide"]) * per, int(info["deep"]) * per, false, Image.FORMAT_R8, plane)
+			cover = ImageTexture.create_from_image(image)
+			corner = Vector2(FrameLand.window_x(info, per, origin, 0), FrameLand.window_z(info, per, origin, 0))
+			scale_uv = float(per) / Grid.SIZE
 	return MaterialLibrary.of_shader(FRAME_SOIL, {
+		"frame_cover": cover, "cover_scale": scale_uv, "cover_corner": corner,
+		"gravel_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRAVEL),
+		"rock_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_ROCK),
 		"use_texture": false, "gs_albedo_map": maps["gs_albedo_map"],
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
@@ -992,6 +1011,6 @@ func update_view(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
 		if rock != null:
 			rock.material_override = looks["rock_faded" if fade else "rock"]
 		if ground != null:
-			ground.material_override = looks["ground_faded" if fade else "ground"]
+			ground.material_override = looks["ground_faded"] if fade else exposed_soil
 		for node: Node3D in views.values():
 			node.visible = not fade

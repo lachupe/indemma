@@ -7,6 +7,7 @@ extends RefCounted
 ## heights, kinds, faces and bodies are the file's.
 ## The file's layout: FrameLandFile.
 
+const Shore = preload("res://src/runtime/world/frame_shore.gd")
 const OPEN: int = FrameLandFile.OPEN
 const ROOM: int = FrameLandFile.ROOM
 const ROCK: int = FrameLandFile.ROCK
@@ -67,7 +68,7 @@ static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> fl
 ## in patches of them and of dry earth, as the surround's ground was (SurroundField). Static of the scene: heights, colours and positions only.
 ## `floors` are the rooms the window draws with storey `shown` ({"rect": the room's window rectangle, "floor": its floor in the window's
 ## units}, floors_of() InstanceSurround's holes): the land never stands over a drawn room's floor (under_floors()).
-static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = [], planned: bool = false) -> Dictionary:
+static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = []) -> Dictionary:
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
 	var body: PackedByteArray = land.body
@@ -83,7 +84,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var cut: float = cut_level(header, shown) - lift
 	var kinds: PackedByteArray = body.slice(at + 2 * count, at + 3 * count)
 	FrameLandFile.as_rock(kinds)
-	var heights := drawn_heights(land, frame, origin, shown, floors, kinds if planned else PackedByteArray())
+	var heights := drawn_heights(land, frame, origin, shown, floors, kinds)
 	var faces: PackedByteArray = body.slice(at + 3 * count, at + 4 * count)
 	var waters: PackedByteArray = body.slice(at + 4 * count, at + 5 * count)
 	var verts := PackedVector3Array()
@@ -99,11 +100,16 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var band: int = edge_band(per, wide, deep)
 	var far: float = far_level(heights, kinds, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
-	if planned:
-		join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
+	join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
 	for cut_floor: Dictionary in floors:
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
+	var levels := {}
+	for body_info: Dictionary in e.get("bodies", []):
+		var id := int(body_info["id"])
+		if water_kind(e, id) == "river" and sheet_shown(e, id, shown, cut + lift):
+			levels[id] = water_level(e, id) - lift
+	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -121,6 +127,27 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var xb: float = window_x(e, per, origin, i + 1)
 				var top: int = j * (wide + 1) + i
 				var low: int = top + wide + 1
+				if shore.has(top) or shore.has(top + 1) or shore.has(low) or shore.has(low + 1):
+					var points: Array[Vector3] = [Vector3(xa, h, z0), Vector3(xb, h, z0), Vector3(xb, h, z1), Vector3(xa, h, z1)]
+					var indices: Array[int] = [top, top + 1, low + 1, low]
+					var shades: Array[Color] = []
+					var center := (points[0] + points[2]) * 0.5
+					for m: int in 4:
+						var idx := indices[m]
+						if not is_nan(corners[idx]):
+							points[m].y = corners[idx]
+						if shore.has(idx):
+							points[m] += shore[idx] as Vector3
+							shades.append(bed)
+						else:
+							shades.append(bed if w != 0 else soil_at(points[m], grounds, origin, noise))
+					Shore.bank(verts, norms, cols, points, shades, center, bed if w != 0 else soil_at(center, grounds, origin, noise))
+					if w != 0:
+						for m: int in 4:
+							points[m].y = levels[w]
+						sheet_patch(sheets, w, points[0], points[1], points[2], points[3])
+					i += 1
+					continue
 				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
 					Vector3(xa, corners[low], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
@@ -155,7 +182,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var lo: float = minf(heights[k], heights[k + 1])
 			var hi: float = maxf(heights[k], heights[k + 1])
 			var first := j * (wide + 1) + i + 1
-			step_face(verts, norms, cols, Vector3(x, lo, za), Vector3(x, lo, zb), hi, corners[first], corners[first + wide + 1],
+			step_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO),
+				Vector3(x, lo, zb) + shore.get(first + wide + 1, Vector3.ZERO), hi, corners[first], corners[first + wide + 1],
 				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k))
 	for j: int in range(deep - 1):
 		var i: int = 0
@@ -177,14 +205,15 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var xb: float = window_x(e, per, origin, run)
 			var lo: float = minf(heights[k], heights[k + wide])
 			var hi: float = maxf(heights[k], heights[k + wide])
-			step_face(verts, norms, cols, Vector3(xa, lo, z), Vector3(xb, lo, z), hi, corners[first], corners[first + run - i],
+			step_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO),
+				Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO), hi, corners[first], corners[first + run - i],
 				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k))
 			i = run
 	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	return {"ground": [verts, norms, cols], "water": water}
+	return {"ground": [verts, norms, cols], "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
 		wide: int, deep: int, spacing: float) -> void:
@@ -202,7 +231,11 @@ static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, 
 				continue
 			var high := maxf(maxf(heights[a], heights[b]), maxf(heights[c], heights[k]))
 			var low := minf(minf(heights[a], heights[b]), minf(heights[c], heights[k]))
-			if high > low and high - low <= spacing * 0.5:
+			if high == low:
+				continue
+			var across := maxf(absf(heights[a] - heights[b]), absf(heights[c] - heights[k]))
+			var along := maxf(absf(heights[a] - heights[c]), absf(heights[b] - heights[k]))
+			if maxf(across, along) <= spacing * 0.6:
 				corners[k + j] = (heights[a] + heights[b] + heights[c] + heights[k]) * 0.25
 
 static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
@@ -424,11 +457,13 @@ static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, col
 
 ## One quad of body `w`'s sheet at `level` over window x0..x1, z0..z1.
 static func sheet_quad(sheets: Dictionary, w: int, level: float, x0: float, x1: float, z0: float, z1: float) -> void:
+	sheet_patch(sheets, w, Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1), Vector3(x0, level, z1))
+
+static func sheet_patch(sheets: Dictionary, w: int, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	if not sheets.has(w):
 		sheets[w] = {"verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray()}
 	var sheet: Dictionary = sheets[w]
-	quad(sheet["verts"], sheet["norms"], sheet["cols"], Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1),
-		Vector3(x0, level, z1), Vector3.UP, Color.WHITE)
+	quad(sheet["verts"], sheet["norms"], sheet["cols"], a, b, c, d, Vector3.UP, Color.WHITE)
 
 ## The far plane past the land's border (FEAT.261): four strips and four corners FAR out, at the far level, in the ground's colour a little
 ## darker; a side where a sea body's water reaches the border (its points on the border row) carries that sea's sheet over its strip, and a
@@ -486,7 +521,16 @@ static func water_level(e: Dictionary, id: int) -> float:
 			return float((found as Dictionary)["level"])
 	return 0.0
 
-## A body's kind ("river", "lake", "sea").
+static func body_look(e: Dictionary, id: int, map_origin: Vector2) -> Dictionary:
+	var look := BODY_LOOK.merged({"map_origin": map_origin})
+	for info: Dictionary in e.get("bodies", []):
+		if int(info["id"]) != id or info.get("kind") != "river" or not info.has("current"):
+			continue
+		var flow: Array = info["current"]
+		var corners := Vector4(flow[0], flow[1], flow[0], flow[1])
+		return look.merged({"flow_north": corners, "flow_south": corners})
+	return look
+
 static func water_kind(e: Dictionary, id: int) -> String:
 	for found: Variant in e.get("bodies", []):
 		if int((found as Dictionary).get("id", -1)) == id:
@@ -587,7 +631,7 @@ static func meshes_of(made: Dictionary) -> Dictionary:
 	var meshes: Dictionary = {}
 	for id: Variant in made["water"]:
 		meshes[id] = mesh_of(made["water"][id])
-	return {"ground": mesh_of(made["ground"]), "water": meshes}
+	return {"ground": mesh_of(made["ground"]), "water": meshes, "map_origin": made["map_origin"]}
 
 ## build_from()'s node under `parent`, where there is a land.
 static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:
@@ -622,7 +666,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 			water.material_override = SurroundSea.sea_material()
 		else:
 			WaterShaders.bind_surface(water,
-				MaterialLibrary.shaded_with(WaterShaders.surface_shader(), BODY_LOOK))
+				MaterialLibrary.shaded_with(WaterShaders.surface_shader(), body_look(e, int(id), made["map_origin"])))
 		DrawReach.none(water)
 		water.layers = RenderLayers.OUTSIDE_LAYER
 		water.set_meta("decorative", true)
