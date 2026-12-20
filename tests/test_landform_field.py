@@ -120,7 +120,7 @@ class HillRules(unittest.TestCase):
         self.assertAlmostEqual(h["2"] - h["1"], lf.SUMMIT_MIN)
 
     def test_only_standing_independent_tops_pass_their_original_ceiling_to_the_story(self):
-        rims = {"a": {"b", "c"}, "b": {"c"}, "d": {"c"}, "e": {"c"}, "f": {"c"}}
+        rims = {"a": {"b", "c"}, "b": {"c"}, "d": {"c"}, "e": {"c"}, "f": {"c"}, "g": {"h"}}
         land = lf.Land([], {i: {"summit_sides": {j: "below" for j in rim}} for i, rim in rims.items()})
         land.rows["d"]["summit_sides"]["g"] = "level"
         results = {i: {"met": i != "e"} for i in rims}
