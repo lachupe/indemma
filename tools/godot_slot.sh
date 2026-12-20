@@ -322,6 +322,11 @@ stagger_ok() {
 # The kernel's start time of a process, which tells a pid from a later process given the same (proc_start, the lib).
 born() { proc_start "$1"; }
 
+user_exclusive=0
+if (( exclusive && ! member && ! inside )); then
+  { read -r git_dir; read -r git_common; } < <(git rev-parse --path-format=absolute --git-dir --git-common-dir 2>/dev/null || true)
+  [[ -n "${git_dir:-}" && "$git_dir" == "${git_common:-}" ]] && user_exclusive=1
+fi
 ticket=""
 yield=0
 [[ "${GODOT_SLOT_YIELD:-0}" == 1 ]] && (( ! exclusive )) && yield=1
@@ -329,6 +334,7 @@ take_ticket() {
   local mark=""
   (( yield )) && mark=y
   (( member )) && mark=p
+  (( user_exclusive )) && mark=u
   micros
   [[ -n "$ticket" ]] || ticket="$dir/queue/$mark$(printf '%016d%08d' "$now" "$$")"
   echo "$$ $(born $$)" > "$dir/queue/.new.$$" && mv "$dir/queue/.new.$$" "$ticket"
@@ -355,16 +361,17 @@ look_ahead() {
   local t pid at
   ahead=0
   [[ -e "$ticket" ]] || take_ticket
-  for t in "$dir"/queue/[0-9]* "$dir"/queue/y[0-9]* "$dir"/queue/p[0-9]*; do
-    # An ordinary waiter counts the ordinary tickets older than its own; a yielding one every ordinary ticket and
-    # the yielding ones older than its own; a package's waiter only the package's tickets older than its own, and no
-    # one else counts those (the others take no slot while the package is live).
-    case "$member:$yield:${t##*/}" in
-      1:*:p*) [[ "${t##*/}" < "${ticket##*/}" ]] || continue ;;
+  for t in "$dir"/queue/[0-9]* "$dir"/queue/y[0-9]* "$dir"/queue/p[0-9]* "$dir"/queue/u[0-9]*; do
+    case "$user_exclusive:$member:$yield:${t##*/}" in
+      1:*:*:u*) [[ "${t##*/}" < "${ticket##*/}" ]] || continue ;;
       1:*) continue ;;
-      0:*:p*) continue ;;
-      0:0:y*) continue ;;
-      0:1:[0-9]*) ;;
+      0:1:*:u*) ;;
+      0:1:*:p*) [[ "${t##*/}" < "${ticket##*/}" ]] || continue ;;
+      0:1:*) continue ;;
+      0:0:*:u*) ;;
+      0:0:*:p*) continue ;;
+      0:0:0:y*) continue ;;
+      0:0:1:[0-9]*) ;;
       *) [[ "${t##*/}" < "${ticket##*/}" ]] || continue
          (( member || yield || exclusive )) || ! passable "$t" || continue ;;
     esac
@@ -507,17 +514,13 @@ deadline=$(( SECONDS + wait_s ))
 said=$SECONDS
 while true; do
   ahead=0 why="" refused=0
-  # An outside --exclusive waiter holds no place in line while a package is live (2026-11-29, 21:43-22:33: a fresh worktree's
-  # first import took the head of the queue while s1129p ran; it waited for the package, the package's land.sh waited in the
-  # landing queue behind a gate whose test waited behind that ticket: 50 min of nothing). Like a yielding waiter it drops its
-  # ticket and takes a fresh one, at the back, when the package has ended. As the bake lock and landing queue rules of 11-15/16.
-  if (( exclusive && ! member && ! inside )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
+  if (( exclusive && ! member && ! inside && ! user_exclusive )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
     [[ -z "$ticket" ]] || { rm -f "$ticket"; ticket=""; }
   else
     (( inside )) || look_ahead
   fi
   beside=0
-  if (( ! member && ! inside )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
+  if (( ! member && ! inside && ! user_exclusive )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
     if (( exclusive )); then why="package $pkg_name runs (pid $pkg_pid): packages first (an --exclusive job waits for its end)"
     elif package_waiting; then why="package $pkg_name runs (pid $pkg_pid): its own jobs wait for slots, they go first"
     else beside=1; fi
