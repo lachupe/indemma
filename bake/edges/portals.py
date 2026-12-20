@@ -1,15 +1,37 @@
 from __future__ import annotations
 
-from bake.shared import vocab
+import os
+
+from bake.inputs import hand_layers, reading_rows
+from bake.shared import hand_layer_files, paths, vocab
 from bake.edges import accents, doors, portal_look
 from bake.room_rules.room_facts import presentation as p, sky, words
 from bake.room_rules.room_facts.catalogue import SIDES
-from bake.room_rules.side_records import boundary
+from bake.room_rules.side_records import boundary, door_models
 
 UNPLACED_TERRAIN = "FIELD"
 MOUTH_HIGH_TERRAINS = ("HILLS", "MOUNTAINS")
 ROW_KEYS = ("space", "look", "icon", "model", "by")
 ENTERED = "entered"
+
+
+def instance_readings(project):
+    rows = paths.read_json(os.path.join(project, "data/overlays/readings_instances.json"), missing_ok=True, default={}).get("rows", {})
+    hand_path = os.path.join(project, "data/overlays", os.path.basename(hand_layer_files.path_of("instances")))
+    hand = hand_layers.read(hand_path).get("spaces", {})
+    return {space: row for space, row in rows.items() if space not in hand and not reading_rows.reading_refused(row)}
+
+
+def site_type(row, key):
+    sites = row.get("sites") or []
+    if not sites:
+        return row.get("type", "")
+    matches = [site for site in sites if key in (site.get("ways") or [])]
+    if len(matches) == 1:
+        return matches[0].get("type") or (row.get("type", "") if len(sites) == 1 else "")
+    if len(sites) == 1 and not sites[0].get("ways"):
+        return sites[0].get("type") or row.get("type", "")
+    return ""
 
 
 def unmodelled(edge):
@@ -24,7 +46,7 @@ def told_of_entered(step, rid, at):
     evil = sum(1 for member in members if member in c.rooms and c.field(member, "align", "") == "EVIL")
     return {"evil": bool(members) and evil * 3 >= len(members), "region": p.region_around(step, members) if members else "",
             "own_names": " . ".join(str(c.name(member)) for member in members),
-            "hobbit_house": str(entered.get("icon", "")) in portal_look.HOUSE_ICONS and (p.is_smial(step, members) or p.is_home(step, members))}
+            "hobbit_house": str(entered.get("icon", "")) in door_models.HOUSE_ICONS and (p.is_smial(step, members) or p.is_home(step, members))}
 
 
 def faces_of(edge, paired):
@@ -127,6 +149,11 @@ class Portals:
                  "cave_door": front_way and portal_look.cave_door(c, entered, outside, inside),
                  "hand_icon": str(entered.get("icon_by", "")) == "hand", "city": c.city_street(way_out),
                  "hobbit_house": told["hobbit_house"]}
+        if front_way and icon in door_models.HOUSE_ICONS:
+            facts["description"] = words.room_words(c, inside)["description"] if inside in c.rooms else ""
+            if not (facts["hand_icon"] or entered.get("has_model") or entry.get("by") == "hand"):
+                row = step.instance_readings.get(space, {})
+                facts["instance_look"] = door_models.INSTANCE_LOOKS.get(site_type(row, edge["key"]), "")
         facts.update(self.mouth_facts(rid, direction, inside if front_way else into))
         facts.update({"hand": portal_look.hand_mouth(space, rid, direction), "seed": str(entered.get("seed", space)),
                       "storeys": int(entered.get("storeys", 0)), "look": str(entry.get("look", "")), "by": str(entry.get("by", "")),

@@ -3190,11 +3190,13 @@
   },
   {
    "id": "wayin.look",
-   "sees": "which kind of model a place's way in gets: a cabin, a farm, a tent, an inn, a tree, a town house... (the look; entrance_fronts then picks a piece of it)",
-   "stage": "2 edge bake (GDScript)",
+   "sees": "The entrance model family for a building. The place name, inside name and what the description calls the building precede a confident site reading, other room names, the door name and regional defaults. The edge bake and in-place buildings share the chooser.",
+   "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:entrance_model",
    "record": "data/world/edges.json.gz#portal.entrance_model",
    "readers": [
+    "bake/edges/portal_look.py:entrance_model_of",
+    "bake/edges/portals.py:site_type",
     "bake/planes/entrance_fronts.py",
     "src/runtime/rooms/entrance_models.gd"
    ],
@@ -3224,13 +3226,28 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 3a: the waves name no way-in model; the chooser's look, picked by the bake, draws it (111 rule rows migrated)"
+    },
+    {
+     "pattern": "^def (entrance_model|house_look|named_house)\\(",
+     "paths": [
+      "bake/**/*.py"
+     ],
+     "allow": [
+      "bake/room_rules/side_records/door_models.py"
+     ],
+     "known": [],
+     "removed_by": "FEAT.274",
+     "sample": [
+      "def entrance_model(icon, kind):"
+     ]
     }
    ],
    "guards": [
-    "tests/entrance_models_smoke.gd"
+    "tests/entrance_models_smoke.gd",
+    "tests/test_edges_portals.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd: no house outside a town falls to the town cottage; every look has an installed piece",
-   "ticket": "FIX.797 (the entrance review, agreed 2026-12-02)",
+   "ticket": "FIX.797 and FEAT.274",
    "state": "open"
   },
   {

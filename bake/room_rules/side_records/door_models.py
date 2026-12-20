@@ -24,6 +24,8 @@ OWN_SHAPE_KINDS = ("barrow", "cave", "mine")
 EVIL_REGIONS = ("angmar", "dol_guldur", "goblin_caves", "isengard", "mordor")
 WHITE_TOWER_REGIONS = ("grey_havens", "lindon", "rivendell", "lorien", "valinor")
 HOUSE_ICONS = ("house", "hut")
+INSTANCE_LOOKS = {"tent": "tent", "inn": "inn", "temple": "temple", "elven_home": "elven_house", "tree_house": "tree",
+                  "ent_house": "tree", "farm": "farm", "barn": "barn", "mill": "mill"}
 TOWN_REGIONS = ("bree",)
 DUNLAND_REGIONS = ("dunland",)
 HOUSE_FAMILIES = (("SMIAL_WORDS", "smial"), ("CAVE_WORDS", "cave_door"), ("TENT_WORDS", "tent"), ("TREE_WORDS", "tree"),
@@ -47,16 +49,44 @@ def said(key, text):
     return words.rx("entrance_models." + key).search(text) is not None
 
 
-def house_look(region, text, building=False):
+def named_house(region, text):
     shire = region in SHIRE_REGIONS
     if shire and words.rx("smial.HOLE_WORDS").search(text):
         return "smial"
     for key, family in HOUSE_FAMILIES:
         if said(key, text):
             return HOBBIT_HOUSE if shire and family in SHIRE_HOUSE_LOOKS else family
+    return ""
+
+
+def house_look(region, text, building=False, evidence=None):
+    evidence = evidence or {}
+    primary = named_house(region, text)
+    if primary:
+        return primary
+    inside = str(evidence.get("inside_name", "")).lower()
+    subject = words.rx("entrance_models.BUILDING_SUBJECT").search(str(evidence.get("description", "")))
+    for local in (inside, subject[1].lower() if subject else ""):
+        family = named_house(region, local)
+        if family:
+            return family
+    instance = evidence.get("instance_look", "")
+    if instance:
+        return HOBBIT_HOUSE if region in SHIRE_REGIONS and instance in SHIRE_HOUSE_LOOKS else instance
     if not building and said("NOT_BUILDING_WORDS", text):
         return ""
-    if shire:
+    names = str(evidence.get("own_names", "")).lower().split(" . ")
+    if all(said("RUIN_WORDS", part) or said("HOUSE_RUIN_WORDS", part) for part in names):
+        return "ruined_house"
+    if not building and all(said("NOT_BUILDING_WORDS", part) for part in names):
+        return ""
+    members = {named_house(region, part) for part in names}
+    if len(members) == 1 and "" not in members:
+        return next(iter(members))
+    door = named_house(region, str(evidence.get("named", "")).lower())
+    if door and door != "tree":
+        return door
+    if region in SHIRE_REGIONS:
         return HOBBIT_HOUSE
     if region in TOWN_REGIONS:
         return "cottage"
@@ -67,13 +97,18 @@ def house_look(region, text, building=False):
     return "cabin"
 
 
-def entrance_model(icon, kind, dark, evil, region, name, said_words, own=""):
+def entrance_model(icon, kind, dark, evil, region, name, said_words, own="", evidence=None):
     if kind in OWN_SHAPE_KINDS:
         return ""
     if icon in ENTRANCE_ICONS["chapel"]:
         return "chapel"
     text = (name + " " + said_words).lower()
     home = (name + " " + own).lower() if own else text
+    if icon in HOUSE_ICONS and evidence:
+        text = name.lower()
+        if not named_house(region, text):
+            text += " " + str(evidence.get("inside_name", "")).lower()
+        home = text
     if evil or kind == "dark tower" or region in EVIL_REGIONS or said("EVIL_WORDS", text):
         return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
     if icon in HOUSE_ICONS and (said("RUIN_WORDS", home) or said("HOUSE_RUIN_WORDS", home)):
@@ -97,7 +132,11 @@ def entrance_model(icon, kind, dark, evil, region, name, said_words, own=""):
             return "ruined_tower"
         return "white_tower" if region in WHITE_TOWER_REGIONS or said("WHITE_TOWER_WORDS", name.lower()) else "tower"
     if icon in HOUSE_ICONS:
-        return TEMPLE if kind == TEMPLE else house_look(region, home)
+        if kind == TEMPLE:
+            return TEMPLE
+        if not evidence:
+            evidence = {"own_names": own or said_words}
+        return house_look(region, name.lower(), bool(evidence.get("in_place")), evidence)
     return ""
 
 
@@ -109,9 +148,10 @@ def pieces_of(look):
 
 
 def in_place_model(icon, region, name, said_words, seed):
-    look = entrance_model(icon, "", False, False, region, name, "", name)
+    evidence = {"description": said_words, "in_place": True}
+    look = entrance_model(icon, "", False, False, region, name, "", evidence=evidence)
     if not look:
-        look = house_look(region, (name + " " + said_words).lower(), True)
+        look = house_look(region, name.lower(), True, evidence)
     pool = sorted(pieces_of(look))
     if not pool:
         return ""
