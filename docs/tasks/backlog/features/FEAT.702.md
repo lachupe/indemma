@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "launcher_graphics_smoke"
 deep_check: "launcher_run_smoke and matched Arch profiles"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/linux-display-1220"
 worktree: "mume3d"
+stage_note: "918fd30b08 launcher and telemetry gated 5/5 + 7 Python modules. Arch comparison queued after win1300-1220. Keep open for results and independent review."
 assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/linux-display-1220", "started": "2026-12-20T17:19:17Z"}
 ---
 
