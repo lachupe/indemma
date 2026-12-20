@@ -12,36 +12,40 @@ verification: {}
 # FIX.1305 — Ledges drawn as ladders: 42 of 46 shipped ledge courses are 'notch lost' because the planes stage rewrites the land after the notch
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the FIX.371 worker, 2026-12-20, reading main's shipped world (d00fcdb9de, data/world/ways.json.gz and world.json).
+world.json's ledges block says 47 planned, 47 shipped, 0 left to ladders; but ways.json.gz draws only 4 ground ways as `ledge`,
+and 42 are `piece: ladder, chosen_by: "notch lost"` (3 of them over faces taller than 8 units): bake/ways/ground_between.py re-seats
+each shipped course on the final land (ledge_course.seated()) and finds it no longer whole. This is FIX.533's bug (the planes stage
+writes the land again after surface_bake.notch_ledges()), which was closed 2026-12-11 as a duplicate of FIX.365 and FIX.365 closed by
+the bulk close without re-checking. It is still there.
+Outcome: every ledge course the bake ships stands whole on the land the game loads, so it is drawn as a ledge, not as a ladder:
+one owner of the course on the final land (plan after the last pass that writes the land, or keep the notch through those passes).
+Depends on: none. FIX.371 (a face taller than ladder_most() is a ledge) adds about 77 more planned ledges; they only draw once this holds.
+Constraints: ADR 0140 (one builder, the coordinator's bake); the facts row way.ground (owner bake/ways/seat_queue.py:seated) and
+ledge.steep (bake/ways/ledge_course.py:ledge_whole).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: way.ground (bake/ways/seat_queue.py:seated); the notch: bake/surface/surface_blades.py:notch_ledges.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- On a release bake, ways.json.gz holds no ground way with chosen_by "notch lost" for a course in ledges.json (or the count only falls,
+  as a ratchet at today's 42).
+- 8551 Below a Ledge to 8563 Dark Valley is drawn as a ledge zigzag up the face (with FIX.371 landed).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+bake/verification/checks.py verify_ground_ways counts the lost notches; a ratchet on that count. Visual: Capture rooms: 8551 8563 15242.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Census (FIX.371 worker, main d00fcdb9de): ladder/notch lost 42, ledge/profile 4, ledges.json 47 courses.
+- FIX.533 history: MAPEDIT.796's notch once more on the final land was worse (lanes on a vertical cut line).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20 CET
+Commit: none
+Implemented: nothing; filed.
+Validation: none.
+Next action: find which pass after notch_ledges() writes the land under the lanes (surface stage order, planes_faces), then choose the owner.
+Blockers / unverified: whether the 4 surviving ledges are the ones away from tile seams.
