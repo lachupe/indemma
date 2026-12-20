@@ -20,6 +20,15 @@ class MissingScenery(unittest.TestCase):
         self.assertEqual(scenery.nouns("door→slab south: double doors wood (DISAGREE)"), {"door"})
         self.assertEqual(scenery.nouns("gate→stonedoor east: hidden iron door (DISAGREE)"), {"gate"})
 
+    def test_local_fixed_props_are_separate_from_card_noun_matches(self):
+        kinds = {"post": {"decision": "none", "queue": "models"}}
+        post = {"kind": "post", "fixed": "fixed", "place": "east", "verdict": "right"}
+        items = {"a": {"p0": post, "p1": post}, "b": {"p0": dict(post, place="far")},
+                 "c": {"p0": dict(post, fixed="loose")}, "d": {"p0": dict(post, verdict="mismap")}}
+        self.assertEqual(scenery.model_candidates(items, kinds, dict.fromkeys(items)), [("post", {"a"})])
+        self.assertEqual(scenery.nouns("iron railing tangled in branches"), {"railing"})
+        self.assertEqual(scenery.nouns("stone pillars of a pier"), {"pier pillar"})
+
     def test_registry_lookup_preserves_system_and_model_routes(self):
         kinds = {"bar": {"decision": "alias", "to": "rail"}, "rail": {"decision": "system"},
                  "stone": {"decision": "none", "queue": "models"}}
@@ -31,6 +40,6 @@ class MissingScenery(unittest.TestCase):
         notes = {"made": "test", "rooms": {"first": {"m": ["river"] + ["item" + chr(i) + chr(j)
                                                                                for i in range(97, 103) for j in range(97, 107)]},
                                            "second": {"m": ["river", "river"]}}}
-        lines = list(scenery.report(notes, {"first": "1", "second": "2"}, {}, ["1"], {"1": 7}))
+        lines = list(scenery.report(notes, {"first": "1", "second": "2"}, {}, ["1"], {"1": 7}, {}))
         self.assertIn("| river | 2 | 1 |", lines)
         self.assertEqual(sum("unmatched" in line for line in lines if line.startswith("|")), 50)
