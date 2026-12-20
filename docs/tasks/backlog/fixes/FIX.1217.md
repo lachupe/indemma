@@ -1,7 +1,7 @@
 ---
 id: "FIX.1217"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_headless_gpu_run.py"
 deep_check: "none: off-screen display selection"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "5189b94ba180 2026-12-20"
+stage: "shots"
 branch: "fix/1217-headless-gpu-display-clash-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:04:16Z"}
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1217 (no pictures)"
+prove_by: "test_headless_gpu_display.py,test_headless_gpu_run.py"
 ---
 
 # FIX.1217 — headless_gpu_run: an off-screen run clashed on X display :1, the user's desktop display
