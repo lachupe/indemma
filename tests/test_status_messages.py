@@ -245,12 +245,11 @@ class Commands(unittest.TestCase):
         self.assertIn("for you", self.run_as("s-other", "inbox").stdout)
 
     def test_the_hook_prints_the_unread_messages_and_only_the_waiter_line_when_there_are_none(self):
-        alone = status_wake.WAITER_LINE + "\n"
-        self.assertEqual(self.run_as("s-other", "beat").stdout, alone)
+        self.assertEqual(self.run_as("s-other", "beat").stdout, "")
         self.run_as("s-tools", "say", "--to=all", "--alert", "main is red")
         self.assertIn("main is red", self.run_as("s-other", "beat").stdout)
         self.run_as("s-other", "ack", "--all")
-        self.assertEqual(self.run_as("s-other", "beat").stdout, alone)
+        self.assertEqual(self.run_as("s-other", "beat").stdout, "")
 
     def test_the_user_can_answer_a_question_and_the_answer_reaches_the_asker(self):
         asked = self.run_as("s-tools", "ask", "--to=user", "--options=Publish|Wait", "--topic=release", "Ship today?")

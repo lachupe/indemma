@@ -49,7 +49,7 @@
     tools/status.py reply ID TEXT      reply in the conversation
     tools/status.py comms [--no-fetch] [--topic=TOPIC] [--session=WHO]
                                       open questions, status reports and conversations
-    tools/status.py inbox [--brief]   open questions and unread messages, --brief folds older broadcasts
+    tools/status.py inbox [--all]     open questions and recent unread messages (--all shows older broadcasts)
     tools/status.py ack ID... | --all this session has read its messages
     tools/status.py note --topic=TOPIC [--about=ID] TEXT
                                       this session's state note on a topic: what is done, what is next, what blocks
@@ -1080,7 +1080,7 @@ def main(argv: list[str]) -> int:
         ok, reason = store.sync()
         if not ok:
             print(f"status: showing local messages only ({reason})", file=sys.stderr)
-        return inbox(store.store_root(), brief=bool(named.get("brief")))
+        return inbox(store.store_root(), brief=not named.get("all"))
     if command == "answers":
         store.sync()
         return answers(store.store_root())

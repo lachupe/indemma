@@ -43,7 +43,7 @@ def turn_lines(found: list[dict], now: datetime.datetime, waiting: bool | None) 
     if older := len(broadcasts) - len(recent):
         lines.append(f"status: {older} older broadcast(s): tools/status.py inbox, then `tools/status.py ack --all`")
     if waiting is False:
-        lines.append(WAITER_LINE)
+        return lines
     return lines
 
 
@@ -53,8 +53,6 @@ def stop_reason(found: list[dict], waiting: bool) -> str:
     if mine:
         parts.append("Board messages to you are unread; answer or reply, then `tools/status.py ack ID...`:\n"
                      + "\n".join(f"  {status_messages.line(one)}" for one in mine))
-    if not waiting:
-        parts.append(WAITER_LINE)
     return "\n".join(parts)
 
 

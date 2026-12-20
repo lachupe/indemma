@@ -24,7 +24,7 @@ class Dispatch(unittest.TestCase):
         patch = mock.patch.object(status_dispatch, "folder", return_value=self.folder)
         patch.start()
         self.addCleanup(patch.stop)
-        self.event = {"kind": "message", "at": status_store.stamp(), "machine": "test", "id": "request", "to": "coordinator", "text": "PLEASE LAND"}
+        self.event = {"kind": "message", "at": status_store.stamp(), "machine": "test", "id": "request", "to": "coordinator", "text": "PLEASE LAND", "request": True}
         self.root = Path(__file__).resolve().parents[1]
 
     def enable(self, command):
@@ -91,6 +91,8 @@ class Dispatch(unittest.TestCase):
         direct = {**self.event, "id": "direct", "to": "lead"}
         other = {**self.event, "id": "other", "to": "worker"}
         self.assertEqual(status_dispatch.signals([hello, worker, self.event, direct, other], []), ["direct", "request"])
+        chatter = {"kind": "message", "at": self.event["at"], "machine": "test", "id": "chat", "to": "coordinator", "type": "reply", "text": "thanks"}
+        self.assertEqual(status_dispatch.signals([hello, chatter], []), [])
 
     def test_blocked_request_waits_for_new_input_instead_of_polling_an_agent(self):
         event = {**self.event, "request": True}
@@ -201,7 +203,7 @@ class Dispatch(unittest.TestCase):
     @unittest.skipUnless(hasattr(time, "tzset"), "local timezone switching unavailable")
     def test_next_cutoff_keeps_local_clock_across_both_dst_transitions(self):
         try:
-            with mock.patch.dict(os.environ, TZ="Europe/Berlin"):
+            with patch_status_env(TZ="Europe/Berlin"):
                 time.tzset()
                 for evening in (datetime.datetime(2027, 3, 27, 22), datetime.datetime(2027, 10, 30, 22)):
                     next_day = evening + datetime.timedelta(hours=15)

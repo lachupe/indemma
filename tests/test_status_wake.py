@@ -41,7 +41,7 @@ class TurnLines(unittest.TestCase):
         self.assertIn("1 older broadcast(s)", lines[-1])
 
     def test_missing_waiter_is_said_last(self):
-        self.assertEqual(status_wake.turn_lines([], NOW, False), [status_wake.WAITER_LINE])
+        self.assertEqual(status_wake.turn_lines([], NOW, False), [])
         self.assertEqual(status_wake.turn_lines([], NOW, True), [])
         self.assertEqual(status_wake.turn_lines([], NOW, None), [])
 
@@ -56,7 +56,7 @@ class StopReason(unittest.TestCase):
         self.assertNotIn(status_wake.WAITER_LINE, reason)
 
     def test_no_waiter_blocks(self):
-        self.assertEqual(status_wake.stop_reason([], False), status_wake.WAITER_LINE)
+        self.assertEqual(status_wake.stop_reason([], False), "")
 
 
 class Beat(unittest.TestCase):
@@ -106,7 +106,7 @@ class Beat(unittest.TestCase):
     def test_prompt_prints_the_turn_lines(self):
         printed = self.run_beat({"hook_event_name": "UserPromptSubmit"}, [entry("d", "tools", 1)], False)
         self.assertIn("text d", printed)
-        self.assertIn(status_wake.WAITER_LINE, printed)
+        self.assertNotIn(status_wake.WAITER_LINE, printed)
 
 
 class HeldNames(unittest.TestCase):
