@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Climb up to bridge with no drop beside deck is not turned into bank stairs"}
+topic_plan: "self"
+fast_check: "tests/test_way_encode.py"
+deep_check: "none: synthetic bridge way rule test"
 ---
 
 # FIX.1214 — A climb up to a bridge with no drop beside the deck is still turned into a flight of stairs on the bank
