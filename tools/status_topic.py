@@ -32,7 +32,7 @@ def group(ticket):
         return "On hold"
     if ticket["column"] in ("shots", "user", "live") or ticket.get("status") in ("needs-review", "needs-verification"):
         return "To verify"
-    if ticket["column"] in ("fixing", "gate", "baking", "package"):
+    if ticket["column"] in ("in-progress", "handed-over", "baking", "package"):
         return "In progress"
     return "Backlog"
 

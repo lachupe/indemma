@@ -51,7 +51,8 @@ on the test machine, or use `--questions` for questions alone. Submit writes a r
 ## 4. After the round
 
 1. Route each reopened ticket: its record's `Root cause (...)` line names the class ticket (FIX.791-798 on 2026-12-02);
-   the session owning that class gets the ids in one message (skill indemma-channel). A ticket with no class goes to the
+   the session owning that class gets the ids in one message (skill indemma-channel). The next worker claims it via
+   `tools/task_index.py pickup ID` (never hand-edit ticket frontmatter). A ticket with no class goes to the
    map-edit batches (skill indemma-map-edits). The user's words are the brief: give them verbatim, never a paraphrase.
 2. A reopened ticket comes back only the lawful way: a branch whose commit carries `Fixes: ID`, landing, pictures, a
    verifier's pass. Several "broken" rounds on one ticket: send it to the class ticket's owner with all the verdicts, or

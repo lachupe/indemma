@@ -78,16 +78,100 @@ classes_changed() {
   [[ -n "$(git diff --name-only -G'^class_name' "$from" HEAD -- '*.gd')" ]]
 }
 
-# The pull is decided by the files, not by git history (FIX.360: after land.sh --no-tests the remembered commit already was
-# the new HEAD, the diff was empty and three stale world files stayed): `tools/store.sh check` compares every file
-# data/store.json names with the checkout's, and any that is missing or differs means a pull.
+report_store_pull_failure() {
+  local pull_log="$1"
+  python3 - "$pull_log" <<'PY'
+import collections, json, subprocess, sys
+
+log_path = sys.argv[1]
+try:
+    log_lines = open(log_path, encoding="utf-8", errors="replace").read().splitlines()
+except OSError:
+    log_lines = []
+
+emitted = 0
+for line in log_lines:
+    if line.startswith("tools/store.sh pull:"):
+        print(f"sync_checkout: store pull error: {line}")
+        emitted += 1
+
+rep = None
+try:
+    raw_json = subprocess.run(
+        ["tools/store.sh", "check", "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+except OSError:
+    raw_json = ""
+if raw_json.strip():
+    try:
+        parsed = json.loads(raw_json)
+        if isinstance(parsed, dict):
+            rep = parsed
+    except ValueError:
+        rep = None
+
+if rep is not None:
+    def emit_rows(kind, rows):
+        count = 0
+        grouped = collections.OrderedDict()
+        for entry in rows:
+            if not isinstance(entry, dict) or entry.get("where") == "old":
+                continue
+            where = entry.get("where") or entry.get("store") or "store"
+            store = entry.get("store") or where
+            label = f"pack {store}" if where == "pack" else (store if where == store else f"{where}/{store}")
+            why = entry.get("why") or ""
+            grouped.setdefault((label, why), []).append(entry.get("path") or entry.get("file") or "?")
+        for (label, why), paths in grouped.items():
+            sample = ", ".join(paths[:5])
+            if len(paths) > 5:
+                sample += f", ... (+{len(paths) - 5} more)"
+            detail = f" ({why})" if why else ""
+            print(f"sync_checkout: store check reason: {kind} [{label}] ({len(paths)}): {sample}{detail}")
+            count += 1
+        return count
+
+    emitted += emit_rows("missing", rep.get("missing") or [])
+    emitted += emit_rows("differing", rep.get("differing") or [])
+
+    dropped = [str(p) for p in (rep.get("dropped") or [])]
+    if dropped:
+        sample = ", ".join(dropped[:5])
+        if len(dropped) > 5:
+            sample += f", ... (+{len(dropped) - 5} more)"
+        print(f"sync_checkout: store check reason: dropped ({len(dropped)}): {sample}")
+        emitted += 1
+
+    for note in rep.get("notes") or []:
+        text = str(note)
+        if text.startswith(("a release checkout:", "a library checkout:", "kept set ")):
+            continue
+        if "not in keep/ here" in text or "old copies " in text:
+            continue
+        print(f"sync_checkout: store check reason: {text}")
+        emitted += 1
+
+if emitted == 0 and log_lines:
+    for line in log_lines[-20:]:
+        print(line)
+PY
+}
+
 store_stale() { ! tools/store.sh check > /dev/null 2>&1; }
 if [[ -f data/store.json ]] && grep -q '"packs"' data/store.json && store_stale; then
   pull=(tools/store.sh pull); (( local_pull )) && pull+=(--local)
   pull_log="$(mktemp)"
-  if "${pull[@]}" > "$pull_log" 2>&1; then say "store pull done"
-  else tail -n 8 "$pull_log" >&2; say "tools/store.sh pull failed NOT FINISHED" >&2; status=1; fi
-  rm -f "$pull_log"
+  if "${pull[@]}" > "$pull_log" 2>&1; then
+    rm -f "$pull_log"
+    say "store pull done"
+  else
+    report_store_pull_failure "$pull_log" >&2
+    say "tools/store.sh pull failed (full log: $pull_log) NOT FINISHED" >&2
+    status=1
+  fi
 else
   say "store pull not needed"
 fi
