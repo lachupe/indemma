@@ -83,3 +83,7 @@ Turning the guard on now would fail an unknown set at once, so this is more than
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned. The seven fixture changes landed earlier (6b3ed9c501); the fail-loud guard is the part not started.
+
+## Guard survey 2026-12-20
+
+The survey for the guard (run from this session on the laptop) put the user's game into swap: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5. Filed as FIX.1310 (the slot counts Godots, not memory); not a bypass of the slot.
