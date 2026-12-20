@@ -29,7 +29,7 @@ Constraints: ADR 0412 and its amendment 2026-12-17; one owner of the sizes (the 
 
 ## Validation
 
-Tests for the generator (three sizes per type), context_pack size choice and the dispatcher argv.
+tests/test_agent_types.py covers three sizes per type, context pack selection, missing or invalid size and dispatcher arguments. tests/test_task_index.py covers ticket metadata. Check the generated forms with tools/agent_types.py --check.
 
 ## Decisions and evidence
 
