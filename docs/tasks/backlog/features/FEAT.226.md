@@ -205,3 +205,7 @@ The user's mapedit requests MAPEDIT.589-598 (Greenway 120416/120423, 120484, 120
 ## 2026-12-20 Closed hill faces
 
 Pushed feat/hill-faces-226 @ a6c1a7d4b3. Closed hill bands now enter the held set after all existing constraints. Water and join use the same wall points. Hill faces yield to pit fill like crests. Synthetic coverage added for profile ownership, exclusions and joining. No gate, tests, bake or captures under freeze 7c6cc152a5c0. After clearance run focused tests and gate, request package proof on final heights and samples. Old 340 is historical only.
+
+## 2026-12-21 Hill classification and rendering
+
+Pushed feat/hill-faces-226 @97c30000973df8fbc1b6602f2c4452064ad0e12d on main f2aef37242. Horizontal one-way exits, local gentle slopes and named blockers excluded from forced hill faces. Full-strength hold only. Fix narrow ridge drop, crossing cut axis and order-dependent side materials. Two DeepSeek readers. Static git diff checks clean. Testing held. Reconcile FIX.798 level_pairs after package lands, check focused landform_field, face_kinds, abrupt_face and planes_keep tests, trial bake, check walk deltas, faceless ratchet and pictures before review.
