@@ -1,7 +1,7 @@
 ---
 id: "FEAT.688"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "python3 -m unittest tests.test_chatgpt_review tests.test_ext_review
 deep_check: "tools/quick_gate.sh --landing covering tool, convention, doc-path and audit tests"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
 landed: "9e2582cb8c92 2026-12-20"
-proven: "5d272b7b70d3 2026-12-20 test_chatgpt_review.py,test_doc_tool_paths.py,test_ext_review.py,test_file_sizes.py,test_project_audit.py,test_tools_conventions.py"
-proof_landing: "9e2582cb8c92 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.688"
 ---
 
 # FEAT.688 — Turnkey interactive ChatGPT review wrapper with pasteable prompt, working clipboard and download watcher
@@ -62,3 +58,17 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-20 · 9e2582cb8c92 2026-12-20 · GPT-6 · 01a292eb-c562-76a2-b361-5d0643a296a7
+
+- ticket-1 pass · copy_to_clipboard sends both subprocess outputs to DEVNULL. tests/test_chatgpt_review.py exercises OSC 52 fallback on the terminal.
+- ticket-2 pass · pack_diff uses merge-base for log, stat, names and diff, handling identical tips with an empty diff. Diverged branches covered by test_pack_diff_uses_merge_base_no_reverse_diff.
+- ticket-3 pass · choose_target handles default Enter and direct choices. _selection_from_args covers tickets, diff, branch, ADR and logs. CLI default menu test passed.
+- ticket-4 pass · build_paste_prompt inlines small bundles or compacts larger targets. main copies and frames the result with a full bundle path. Compact and inline tests passed.
+- ticket-5 pass · scan_downloads returns the exact validated marked text. Pipe replay retained confirmation input after paste and download, and removing the validated file before return preserved its contents.
+- ticket-6 fail · tools/chatgpt_review.py finish_ingest.confirm returns true immediately with auto_apply. Both normal and resume paths forward the undocumented --yes flag, skipping the required [y/N] prompt for an unseen formal result. Remove this shortcut and test that formal runs require review confirmation. Advisory and default negative paths correctly save without applying.
+- ticket-7 fail · tools/chatgpt_review.py implements all three options, but docs/manual/external-review.md:26-31 omits --no-wait. docs/manual/README.md:21 links to that page without listing the switches. Document the framed prompt and resume command for --no-wait alongside --prompt-only and --resume.
+- fast_check pass · 5d272b7b70d3 proof records passing test_chatgpt_review.py and test_ext_review.py.
+- deep_check pass · 5d272b7b70d3 proof includes doc paths, file sizes, tool conventions and project audit after the citation repair.
+- test pass · test_chatgpt_review.py passes clipboard, merge-base, download, paste, resume and normal affirmative and negative checks. The bypass lacks coverage as recorded in ticket-6.
+- regression pass · wait_for_review no longer leaves a background reader consuming confirmation input. Replayed both input sources. The remaining confirmation and documentation issues are recorded separately.
