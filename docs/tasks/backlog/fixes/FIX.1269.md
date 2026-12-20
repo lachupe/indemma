@@ -10,12 +10,12 @@ verification: {"live": "after the indemma-libs landing and native rebuild, prac 
 topic_plan: "self"
 fast_check: "indemma-libs mumetext TestTradeLines"
 deep_check: "indemma-libs ctest; live prac after the rebuild"
-implementers: ["59cb7517-d512-4f8d-9794-05545f1cfb0b", "agy-ca702afd"]
+implementers: ["59cb7517-d512-4f8d-9794-05545f1cfb0b", "FIX.1269: dashed line in the transcript", "agy-ca702afd"]
 stage: "handed-over"
 branch: "indemma-libs:fix/1269-prac-rule-line@841c82ab12f94624a14cf56c9e15dfaa1e6a4af2"
-stage_note: "libs merged into indemma-libs main; waits for a native core rebuild in an Indemma main landing, then verify_tickets live evidence (coordinator 2026-12-20)"
-assignment: {"session": "59cb7517-d512-4f8d-9794-05545f1cfb0b", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T23:13:58Z", "name": "FIX.1269: dashed line in the transcript", "worktree": "fix-1269-dash-line-969b50", "branch": "indemma-libs:fix/1269-prac-rule-line@841c82ab12f94624a14cf56c9e15dfaa1e6a4af2"}
 worktree: "fix-1269-dash-line-969b50"
+stage_note: "libs merged into indemma-libs main; waits for a native core rebuild in an Indemma main landing, then verify_tickets live evidence"
+assignment: {"session": "59cb7517-d512-4f8d-9794-05545f1cfb0b", "name": "FIX.1269: dashed line in the transcript", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1269-dash-line-969b50", "branch": "indemma-libs:fix/1269-prac-rule-line@841c82ab12f94624a14cf56c9e15dfaa1e6a4af2", "started": "2026-12-19T23:13:58Z"}
 ---
 
 # FIX.1269 — Unexpected white line in the log window
