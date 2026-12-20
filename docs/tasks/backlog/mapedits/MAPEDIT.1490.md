@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1490.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Combined package checks
+
+House Kit 66c72127c3 in win2200-1220. On the shipped map, the Forward+ probe house-streets4 passed all 50 checks, including all 17 minimum paving widths and three chest-height readings on each of eight surveyed fronts. The probe counts instanced panes. Use a rendering device for --streets since dummy headless runs miss centre panes. Visual acceptance on the new world remains pending.
