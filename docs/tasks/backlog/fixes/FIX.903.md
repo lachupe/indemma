@@ -1,16 +1,14 @@
 ---
 id: "FIX.903"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix-903-tree-ways"
-stage: "baking"
-branch: "claude/fix-903-tree-ways-691e5c@bef25d5abb"
-worktree: "fix-903-tree-ways-691e5c"
-stage_note: "package bake1220-1300"
-assignment: {"session": "60b18e9c-0e9e-4c4a-8932-a115d7517433", "name": "fix-903-tree-ways", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-903-tree-ways-691e5c", "branch": "claude/fix-903-tree-ways-691e5c@bef25d5abb", "started": "2026-12-20T10:08:13Z"}
+owner: "unassigned"
+landed: "ba26f6cf5f85 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.903 — Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door")

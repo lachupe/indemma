@@ -1,21 +1,19 @@
 ---
 id: "PERF.156"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "agy-perf-1219"
+owner: "unassigned"
 verification: {"measurement": "Fewer triangles and lower GPU frame time on the matched Laptop walk"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "graphics_settings_smoke checks Laptop and switching back to Balanced"
 deep_check: "Matched Mobile East of Bree tour and manual near scenery check"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71"]
-stage: "baking"
-branch: "perf/laptop-budget-1220@50907bb7d3"
-worktree: "mume3d"
-stage_note: "package bake1220-1300"
-assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "agy-perf-1219", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/laptop-budget-1220@50907bb7d3", "started": "2026-12-20T08:00:00Z"}
+landed: "50907bb7d37c 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 measurement \u00b7 Fewer triangles and lower GPU frame time on the matched Laptop walk"
 ---
 
 # PERF.156 — Laptop polygon and overdraw budget: coarser land mesh, low model textures, tighter near cover/grass caps and LOD reach

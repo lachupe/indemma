@@ -1,16 +1,14 @@
 ---
 id: "FIX.371"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "FIX.371: a believable ramp for long climbs"
-stage: "baking"
-branch: "claude/fix-371-long-climb-9b8e18@94f7dfa28b"
-worktree: "fix-371-long-climb-9b8e18"
-stage_note: "package bake1220-1300"
-assignment: {"session": "8dad342c-9429-4ff3-b6ac-ac02ee7cf010", "name": "FIX.371: a believable ramp for long climbs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-371-long-climb-9b8e18", "branch": "claude/fix-371-long-climb-9b8e18@94f7dfa28b", "started": "2026-12-20T10:15:03Z"}
+owner: "unassigned"
+landed: "624ae509c11d 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.371 — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback
