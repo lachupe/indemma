@@ -7,9 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "Laptop stabilization"
 landed: "286a948e8225 2026-12-18"
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1000-432-way-looks-1219@c4f2ce71db"
 worktree: "mume3d-remerge"
+stage_note: "re-merged 12-20, PLEASE LAND sent; lands by land.sh after land-fix1215"
 assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge", "branch": "fix/1000-432-way-looks-1219@c4f2ce71db", "started": "2026-12-20T09:54:24Z"}
 ---
 
