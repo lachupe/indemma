@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The rock you climb onto at open-air ways up (such as the mossy rock at 10037) is now grey, textured and uneven with worn ledges up its face instead of a dark block, and a climb up into a tree is drawn as a trunk with a platform in its branches instead of a rock.
+
+## 2026-12-20 — Two player bodies (an elf warrior, a man cleric) now curl every finger properly.
+
+## 2026-12-20 — Send a performance report from Settings → Profiles & Data, including frame statistics and the slowest frames.
+
 ## 2026-12-20 — The missing scenery tool ranks local fixed props from registry decisions.
 
 ## 2026-12-20 — The Tripo bodies close their hands in the idle, the walk and the punches instead of holding them open with the palms up.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Multi-storey buildings no longer poke through upper floors or hide your character beneath upper storeys.
 
 ## 2026-12-19 — Fixed flickering ground west of End of the Path and under other standalone portal buildings whose footprint is drawn by the world terrain.
-
-## 2026-12-19 — Rock floors now show carved rock texture and relief instead of a washed-out blur, and outdoor land keeps ground texture detail even when live land baking is off or still filling in.
-
-## 2026-12-19 — Fix room_materials_smoke test setup so floor records are seeded before room views build their shell facts.
-
-## 2026-12-19 — Curtains now hang flush against their wall instead of floating out in the room.
