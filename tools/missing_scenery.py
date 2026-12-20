@@ -20,6 +20,8 @@ COMPOUNDS = ("cliff top", "cliff foot", "valley floor", "river bank", "pier pill
 
 def nouns(label):
     text = re.sub(r"\([^)]*\)", "", label.lower()).split(" drawn as ")[0].strip()
+    if "→" in text:
+        text = text.split("→", 1)[0].strip()
     if EFFECT.search(text):
         return set()
     text = DIRECTION.sub(" ", text)

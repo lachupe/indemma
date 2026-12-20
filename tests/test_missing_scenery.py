@@ -16,6 +16,10 @@ class MissingScenery(unittest.TestCase):
         self.assertEqual(scenery.nouns("other north"), set())
         self.assertEqual(scenery.nouns("dust light everywhere"), set())
 
+    def test_entrance_disagreement_counts_the_requested_kind(self):
+        self.assertEqual(scenery.nouns("door→slab south: double doors wood (DISAGREE)"), {"door"})
+        self.assertEqual(scenery.nouns("gate→stonedoor east: hidden iron door (DISAGREE)"), {"gate"})
+
     def test_registry_lookup_preserves_system_and_model_routes(self):
         kinds = {"bar": {"decision": "alias", "to": "rail"}, "rail": {"decision": "system"},
                  "stone": {"decision": "none", "queue": "models"}}
