@@ -680,7 +680,7 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
-	var framed := sky == BakedRooms.ROOFED and not bool(roof[1]) and (stated == "worked" or roof[0] == VAULT) and timber_frame(catalogue, overlay, id)
+	var framed: bool = sky == BakedRooms.ROOFED and not bool(roof[1]) and (stated == "worked" or roof[0] == VAULT) and timber_frame(catalogue, overlay, id)
 	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
