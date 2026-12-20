@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Minimap"
 verification: {"measurement": "After a relocation to 117089 and to 6321 the arrival's minimap tiles are complete within 3 frames of the view showing and no frame spends more than 9 ms in minimap (mm_run.sh relocation runs, cold and warm)"}
 topic_plan: "self"
 fast_check: "minimap_smoke, minimap_lines_smoke"
 deep_check: "storage probe loading-1216/minimap/mm.gd via mm_run.sh (relocations 117089 and 6321, cold and warm, look parts); tools/minimap_probe.gd --registry --burst=4 pan and zoom"
+implementers: ["01a293a6-f58b-7121-8b24-d4e9263c7633", "Minimap"]
+stage: "in-progress"
+branch: "perf/mmload1220"
+worktree: "mmload1220"
+stage_note: "User 2026-12-20: \u201cDo it. Preload the minimap and its data before we let the player in.\u201d"
+assignment: {"session": "01a293a6-f58b-7121-8b24-d4e9263c7633", "name": "Minimap", "machine": "archalpha", "worktree": "mmload1220", "branch": "perf/mmload1220", "started": "2026-12-20T17:21:14Z"}
 ---
 
 # PERF.145 — Minimap room looks cost 0.27 ms a room on the main thread: after a relocation the tiles fill over up to 30 frames at the 8 ms slice
