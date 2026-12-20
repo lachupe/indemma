@@ -204,6 +204,30 @@ static func _append_primitive(tool: SurfaceTool, mesh: PrimitiveMesh, xform: Tra
 		tool.add_vertex(xform * verts[k])
 
 
+static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
+	var any := false
+	for i: int in roof.rooms.size():
+		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
+		for side: int in heights.size():
+			var foot := heights[side]
+			if foot <= 0.0 or foot >= roof.base or is_equal_approx(foot, roof.base):
+				continue
+			var step := Grid.OFFSETS[side]
+			if roof.cells.has(roof.cells[i] + step):
+				continue
+			var out := MapRoof.offset(step).normalized()
+			var middle := MapRoof.offset(roof.cells[i] - anchor)
+			middle.y = (roof.base + foot) * 0.5
+			middle += out * (Grid.SIZE * 0.5 - 0.18)
+			var size := Vector3(0.32, roof.base - foot, Grid.SIZE) if step.x else Vector3(Grid.SIZE, roof.base - foot, 0.32)
+			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
+			any = true
+	return tool.commit() if any else null
+
+
 static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
 	var hx: float = size.x * 0.5
 	var hy: float = size.y * 0.5
@@ -446,6 +470,7 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 		first = false
 		if map_roof != null:
 			map_roof.pieces.append(node)
+			map_roof.labels.append("HouseKitCrown")
 	if not pane_xforms.is_empty():
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D

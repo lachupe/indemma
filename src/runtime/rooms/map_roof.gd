@@ -85,6 +85,8 @@ var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
 var base: float = BASE
+var bearings: Dictionary[String, PackedFloat32Array] = {}
+var bearing: MeshInstance3D
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -459,6 +461,7 @@ static func wall_height() -> float:
 func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 	if pieces.is_empty():
 		return
+	var changed := false
 	for room: String in rooms:
 		var view: MapRoomView = views.get(room, null) as MapRoomView
 		if view == null or view.wall_shells.size() < 4:
@@ -467,17 +470,41 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 		if measured.has(key):
 			continue
 		measured[key] = true
+		changed = true
+		var heights := PackedFloat32Array()
 		var walled: Array[float] = []
 		for side: int in range(view.wall_shells.size()):
 			var top: float = wall_top(view, side)
+			if fits_wall_top:
+				heights.append(top if RoomFaces.full_wall(RoomBuild.side(view, side), true) else 0.0)
 			if top > 0.0:
 				walled.append(top)
+		if fits_wall_top:
+			bearings[room] = heights
 		if not walled.is_empty():
 			tops[room] = walled.max()
 			lows[room] = walled.min()
-	if tops.is_empty():
+	if tops.is_empty() or (fits_wall_top and not changed):
 		return
 	seat_on(tops.values().max(), lows.values().min())
+
+func fit_bearings() -> void:
+	var mesh := HouseKitCrown.bearing_mesh(self)
+	if mesh == null:
+		if bearing != null:
+			var index := pieces.find(bearing)
+			pieces.remove_at(index)
+			labels.remove_at(index)
+			bearing.queue_free()
+			bearing = null
+	elif bearing == null:
+		var timber := HouseKitCrown.material_for("timber")
+		add_mesh(mesh, timber, "WallHead")
+		bearing = pieces.back()
+		if faded:
+			bearing.material_override = Chamber.translucent_copy(timber)
+	else:
+		bearing.mesh = mesh
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
@@ -519,10 +546,12 @@ func seat_on(height: float, lowest: float) -> void:
 	for i: int in range(finials.size()):
 		finials[i].y += amount
 	for piece: MeshInstance3D in pieces:
-		if piece != fascia:
+		if piece != fascia and piece != bearing:
 			piece.position.y += amount
 	if fits_wall_top and window_panes != null:
 		window_panes.position.y += amount
+	if not bearings.is_empty():
+		fit_bearings()
 	if fascia != null:
 		set_fascia(lowest)
 	refresh_extent()

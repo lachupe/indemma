@@ -201,9 +201,12 @@ func house_wall_rule() -> void:
 	check_eq(RoomFaces.retaining_lining(baked, {}), "", "A bare hillside keeps its terrain")
 	spans[1]["from"] = 1.0
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "A partial wall cannot paint the whole bank")
+	check(not RoomFaces.full_wall(baked, true), "A beam cannot cross an unplanned opening")
 	spans[1]["from"] = 0.0
 	spans[1]["kind"] = "door"
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "An opening is not a continuous retaining wall")
+	spans[1]["kind"] = "gate"
+	check(RoomFaces.full_wall(baked, true) and not RoomFaces.full_wall(baked, false), "A framed gate carries a beam without closing its opening")
 	var roof := MapRoof.new()
 	roof.fits_wall_top = true
 	var beam := MeshInstance3D.new()
@@ -217,6 +220,19 @@ func house_wall_rule() -> void:
 	roof.seat_on(start + 0.5, start)
 	check_eq(beam.position.y, 0.5, "Reseating a crown uses the measured wall top once")
 	check_eq(roof.window_panes.position.y, beam.position.y, "Glazing moves with the upper wall")
+	roof.anchor_id = "a"
+	roof.rooms.assign(["a", "b"])
+	roof.cells.assign([Vector3i.ZERO, Vector3i.RIGHT])
+	roof.labels.append("beam")
+	roof.bearings["a"] = PackedFloat32Array([0.0, 5.65, 1.0, 4.0])
+	roof.seat_on(5.65, 4.0)
+	var box := roof.bearing.mesh.get_aabb()
+	check(is_equal_approx(box.position.y, 4.0), "Only the exterior wall carries a beam above its opening")
+	check(is_equal_approx(box.end.y, roof.base), "The short edge meets the common roof")
+	check(box.position.z > 7.5, "Open sides and internal partitions stay clear")
+	roof.seat_on(6.0, 4.0)
+	check_eq(roof.bearing.position.y, 0.0, "The beam foot stays on the wall as new rooms arrive")
+	check_eq(roof.pieces.size(), 2, "One mesh for the entire stepped perimeter")
 	roof.free()
 
 func roof_ownership_rule() -> void:

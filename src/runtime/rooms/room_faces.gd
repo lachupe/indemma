@@ -12,16 +12,21 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
 
-static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
-	if finish.is_empty() or not bool(baked.get("walled", false)) or bool(baked.get("outside_model", false)):
-		return ""
+static func full_wall(baked: Dictionary, gates: bool) -> bool:
+	if not bool(baked.get("walled", false)) or bool(baked.get("outside_model", false)):
+		return false
 	var spans: Array = baked.get("stretches", [])
 	var end: float = -Grid.SIZE * 0.5
 	for span: Dictionary in spans:
-		if span.get("kind") != "wall" or float(span["from"]) > end:
-			return ""
+		if span.get("kind") != "wall" and not (gates and span.get("kind") == "gate"):
+			return false
+		if float(span["from"]) > end:
+			return false
 		end = maxf(end, float(span["to"]))
-	return str(finish["lining"]) if end >= Grid.SIZE * 0.5 else ""
+	return end >= Grid.SIZE * 0.5
+
+static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
+	return str(finish["lining"]) if not finish.is_empty() and full_wall(baked, false) else ""
 
 static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> ShaderMaterial:
 	if rows.cliff or rows.lip or rows.leaves or not rows.rocks.is_empty() or view.room_build == null:
