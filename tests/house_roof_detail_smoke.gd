@@ -6,6 +6,15 @@ func run() -> void:
 		for yaw: float in [0.0, PI * 0.5]:
 			cap(straw, yaw)
 	field()
+	var roof := MapRoof.new()
+	var surface := HouseKitCrown._crown_material("shingle", "")
+	roof.add_mesh(BoxMesh.new(), surface, "HouseKitCrown")
+	var piece := roof.pieces.front() as MeshInstance3D
+	roof.set_faded(true)
+	check(piece.material_override == surface and piece.get_instance_shader_parameter("house_cutaway") == true, "Cut only foreground fragments on the original roof")
+	roof.set_faded(false)
+	check(piece.material_override == surface and piece.get_instance_shader_parameter("house_cutaway") == false, "Restore the solid roof when sight clears")
+	roof.free()
 	var trim := {"ground": true, "size": [2, 1, 0.3], "origin": [-8, -3, 0], "yaw": 270}
 	var upper := {"size": [2, 4, 0.3], "origin": [-8, 2, 0], "yaw": 270}
 	var plan := {"placements": [trim, upper]}

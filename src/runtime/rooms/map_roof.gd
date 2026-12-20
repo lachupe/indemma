@@ -355,7 +355,11 @@ func dress_windows(seat: Transform3D) -> void:
 
 func show_windows() -> void:
 	if window_panes != null:
-		window_panes.visible = not taken_inside and not faded
+		if window_panes.material_override is ShaderMaterial and (window_panes.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
+			window_panes.visible = not taken_inside
+			window_panes.set_instance_shader_parameter("house_cutaway", faded)
+		else:
+			window_panes.visible = not taken_inside and not faded
 
 func on_house_floor() -> bool:
 	var catalogue: MapCatalogue = map_catalogue
@@ -511,7 +515,10 @@ func fit_bearings() -> void:
 		add_mesh(mesh, timber, "WallHead")
 		bearing = pieces.back()
 		if faded:
-			bearing.material_override = Chamber.translucent_copy(timber)
+			if timber is ShaderMaterial and (timber as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+				bearing.set_instance_shader_parameter("house_cutaway", true)
+			else:
+				bearing.material_override = Chamber.translucent_copy(timber)
 	else:
 		bearing.mesh = mesh
 
@@ -1150,6 +1157,9 @@ func set_faded(value: bool) -> void:
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
+		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+			piece.set_instance_shader_parameter("house_cutaway", value)
+			continue
 		piece.material_override = Chamber.translucent_copy(material) if value else material
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D

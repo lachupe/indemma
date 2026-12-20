@@ -1,4 +1,5 @@
 #include "res://src/runtime/houses/shaders/house_surface.gdshaderinc"
+#include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
 
 #ifdef HOUSE_FADE
 uniform float opacity;
@@ -66,6 +67,9 @@ float hs_micro(vec3 p) {
 }
 
 void fragment() {
+	if (house_blocking(world_position)) {
+		discard;
+	}
 #ifdef HOUSE_WALL
 	if (world_position.y > cut_y) {
 		discard;

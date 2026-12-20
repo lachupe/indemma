@@ -3,15 +3,22 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley;
 
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
+#include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
+
 global uniform float night_glow;
+varying vec3 pane_position;
 
 varying vec4 pane_meta;
 
 void vertex() {
 	pane_meta = INSTANCE_CUSTOM;
+	pane_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
+	if (house_blocking(pane_position)) {
+		discard;
+	}
 	vec2 uv = UV;
 	float round_flag = pane_meta.b;
 	float wood = 0.0;
