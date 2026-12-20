@@ -1,0 +1,11 @@
+{
+	"name": "mapedit1471-one-roof",
+	"who": "the user, 2026-12-19 (MAPEDIT.1471)",
+	"rooms": [],
+	"spaces": {
+		"space:the-last-bridge-fortress": {
+			"one_roof": true,
+			"evidence": "MAPEDIT.1471 (the user, 2026-12-19: \"temple is special case - we know it is one building, we added them into one instance ourself\"; and confirmed that two separate huts or buildings are joined only where a hand states it): inside an instance, roofed rooms that only touch are no longer one building through the rules; this instance alone keeps them one building under one roof by this hand line, as MAPEDIT.1427 asked (The Entrance Hall of the Temple 5704 under Dark Hallway's choked end, one roof with the temple's halls). Undo: drop the one_roof key (spec mapedit1471-one-roof)"
+		}
+	}
+}
