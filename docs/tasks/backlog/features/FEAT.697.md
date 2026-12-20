@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "Token counts, coverage and landing links are accurate for synthetic usage records and real board events"}
 topic_plan: "self"
 fast_check: "tests/test_status_usage.py checks deduplication, totals and missing usage"
 deep_check: "Serve the page locally and compare with CLI footer counts and board landing events"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
+stage: "in-progress"
+branch: "feat/token-usage-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/token-usage-1220", "started": "2026-12-20T15:55:56Z"}
 ---
 
 # FEAT.697 — Status board shows token usage for coordinator runs and reviews
