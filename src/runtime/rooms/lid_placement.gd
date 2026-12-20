@@ -1,9 +1,5 @@
 class_name LidPlacement
 extends RefCounted
-## Where a building's lid stands, from the layout alone: static, so that the lids of a whole map can be checked without a window
-## (tests/buildings_smoke.gd) and the bake's local space roots (LocalSpaceRoot.fit_lid()) need not name the window (ARCH.22: moved
-## out of WindowRoofs, which the bake's Godot reach no longer takes in).
-
 static func lid_transform(layout: MapLayout, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
 	var anchor: String = str(cluster["anchor"])
 	var cells: Array = cluster["cells"]
@@ -14,6 +10,18 @@ static func lid_transform(layout: MapLayout, cluster: Dictionary, active: String
 		return placed
 	placed = Placement.building_base(layout, cluster["rooms"], placed, walls_floor(layout, cluster))
 	if not MapRoof.named_model_of(cluster).is_empty():
+		if layout.realised(anchor):
+			var source := RectIndex.authored_rect(layout, anchor)
+			var target := layout.rect_of(anchor)
+			for member: Variant in cluster["rooms"]:
+				source = source.merge(RectIndex.authored_rect(layout, str(member)))
+				target = target.merge(layout.rect_of(str(member)))
+			var ratios := target.size / source.size
+			var uniform := minf(ratios.x, ratios.y)
+			var pivot := Vector2(anchor_cell.x, anchor_cell.y)
+			var delta := target.get_center() - pivot - (source.get_center() - pivot) * uniform
+			placed.origin += Vector3(delta.x, 0.0, -delta.y) * Grid.SIZE
+			placed.basis = Basis.from_scale(Vector3.ONE * uniform)
 		return placed
 	var tall: float = 0.0
 	for room: Variant in cluster["rooms"]:
