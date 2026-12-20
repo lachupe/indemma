@@ -19,6 +19,11 @@ def inside(inner, outer, slack=0.011):
 
 
 class Shape(unittest.TestCase):
+    def test_a_winding_down_hole_is_round_and_straight_stairs_are_not(self):
+        self.assertTrue(ws.round_hole({"way": "winding"}))
+        self.assertFalse(ws.round_hole({"way": "stairs"}))
+        self.assertFalse(ws.round_hole({"way": "ladder"}))
+
     def test_a_turned_way_turns_its_footprint(self):
         size = ws.size("stairs")
         for facing, across in ((0.0, False), (90.0, True), (180.0, False), (270.0, True)):
@@ -83,6 +88,24 @@ class Shape(unittest.TestCase):
             self.assertNotIn("footprint_off", row)
             self.assertEqual(row["ground"], "ground_way" in place)
             self.assertEqual(row["arrow"], "facing_way" in place)
+
+    def test_arrow_down_carries_opening_without_footprint(self):
+        for kind in ("ladder", "stairs", "hole", "climb", "trapdoor", "winding"):
+            place = {"at": [4.45, 0.0], "facing": 90.0, "way": kind, "facing_way": "arrow", "drawn_here": False}
+            drawn = dict(place)
+            drawn.pop("facing_way")
+            drawn.pop("drawn_here")
+            row = way_encode.encode("down", place)
+            want = way_encode.encode("down", drawn)
+            self.assertTrue(row["arrow"])
+            self.assertFalse(row["ground"])
+            self.assertNotIn("footprint_off", row)
+            self.assertEqual(row["opening_off"], want["opening_off"], kind)
+            self.assertEqual(row["arrow_off"], want["arrow_off"], kind)
+        self.assertNotIn("opening_off", way_encode.encode("up", {"at": [0.0, 0.0], "way": "ladder", "facing_way": "arrow"}))
+        self.assertNotIn("opening_off", way_encode.encode("down", {"at": [0.0, 0.0], "way": "ladder", "ground_way": {"lo": "1"}}))
+        kept = way_encode.kept_of({"down": {"at": [0.0, 0.0], "facing": 180.0, "way": "ladder", "facing_way": "arrow"}})
+        self.assertEqual(len(kept), 1)
 
     def test_facing_is_kept_in_one_turn(self):
         row = way_encode.encode("up", {"at": [0.0, 0.0], "facing": -90.0, "way": "stairs"})

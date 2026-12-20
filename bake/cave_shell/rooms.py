@@ -824,6 +824,8 @@ def load_from(inputs) -> Place:
     trees = tone.trees_of_frame({k: (names[k].get("name", ""), names[k].get("desc", "")) for k, r in rooms.items() if r.shell and k in names})
     for k, tree in trees.items():
         rooms[k].tree = tree
+    for k, rock in tone.rocks_of_frame(rooms, mine).items():
+        rooms[k].rock = rock
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))
     place.voids = place_voids(frame, rooms, names, inputs["shown"])
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)

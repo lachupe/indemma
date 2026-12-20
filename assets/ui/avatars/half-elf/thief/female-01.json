@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "half-elf--thief--female--01",
+  "race": "half-elf",
+  "subrace": "",
+  "sex": "female",
+  "class": "thief",
+  "variation": 1,
+  "style": "",
+  "image": "assets/ui/avatars/half-elf/thief/female-01.png"
+}

@@ -542,11 +542,12 @@ MMapper -> that frontend
 MMapper.Terminal.Filter {"roomDescriptions":true}
 ```
 
-A frontend asks to be spared parts of its own `MMapper.Terminal.Output`. One filter today:
+A frontend asks to be spared parts of its own `MMapper.Terminal.Output`. Two filters today:
 
 | Field | Type | Meaning |
 |---|---|---|
 | `roomDescriptions` | bool | leave the description paragraph of every room display out of this frontend's terminal output |
+| `stat` | bool | leave the lines of a typed `stat` reply (the ones MMapper reads into `MMapper.Char.Stat`) out of this frontend's terminal output; `MMapper.Char.Stat` still comes, the prompt stays, and no `MMapper.Terminal.Hidden` is sent for them. Since `hidden` 2 (FEAT.679) |
 
 - **Per frontend connection.** Nothing is set when a frontend connects; the filter lasts until it
   disconnects and is not kept between connections, so a frontend sends it at attach, after its
@@ -827,8 +828,10 @@ MMapper.Session.State {
   request with the `unsupported` error (section 23): a frontend that finds no `quiet` sends its
   command through `MMapper.Input.Command`, as before.
 - `hidden` is the version of `MMapper.Terminal.Filter` and `MMapper.Terminal.Hidden` (section
-  9.3); it is 1 today: the filter `roomDescriptions` and the kinds `room.description`,
-  `quiet.command` and `char.level`. Absent from an MMapper without them.
+  9.3); 1: the filter `roomDescriptions` and the kinds `room.description`,
+  `quiet.command` and `char.level`; 2 (FEAT.679): the filter `stat` as well. Absent from an MMapper
+  without them. An MMapper with 1 ignores `stat` (a key it does not know), so a frontend sends it only
+  where `hidden` >= 2.
 - `packages` (ARCH.8 part 2) is the list of the packages, and package fields, this MMapper sends that a client can stop
   parsing MUME's text for, named without the `MMapper.` prefix; a field is `Package.field`. One name is added per
   package or field, when MMapper starts sending it, from one constant list (`g_sentPackages`,
@@ -1890,6 +1893,19 @@ sent empty:
   `pow/send/tmp/magic.pow`) and logs, each cited in `CombatLines.cpp`; `disorientation` and
   `blood of sauron` are in the action files only, in no log, and none has been seen live.
 
+  **After-effects** (FEAT.677; the community table, `data/ui/effect_timings.json`, ADR 0184): one line ends an
+  effect and starts the one that follows it, and gives two events, the `down` of the first and then the `up` of
+  the second, with the same `text` (`afterEffectOf()` in `CombatLines.cpp`):
+
+  | Line | `down` | `up` | The after-effect ends with |
+  |---|---|---|---|
+  | You feel less hasty. | `haste` | `haste recovery` | Your muscles feel normal again. |
+  | Your energy wanes as your second wind fades. | `second wind` | `winded` | You feel less winded. |
+  | Your new-found clarity fades and is replaced by a slight headache. | `heightened senses` | `faded senses` | The prickly feeling behind your eyes dissipates. |
+  | The dark aura surrounding you fades. | `dark aura` | `faded dark aura` | The last vestiges of darkness surrounding you dissipates. |
+
+  The after-effects' names are MMapper's, not seen in a `stat`; none of these lines has been seen live.
+
   Only a change is told, not a state: an effect already on when a frontend connects, or one
   MUME does not announce, gives no event. `MMapper.Char.Affects` is the state: what these
   events and `stat` add up to for the player's own character.
@@ -2882,6 +2898,7 @@ MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 | `leader` | object | who leads: `{"name": X, "you": false}` when the character follows X; `{"you": true}`, without `name`, when it follows nobody and a player or a bound follower follows it; left out when nobody is known to lead |
 | `players` | array of strings | the players that follow the character, in the order they began; always there, at most 32 |
 | `protect` | object | `{"protecting": [names]}`: whom the character said it will try to protect, `[]` for nobody; left out until a line of this session stated it. MUME has no line saying who protects the player, so there is no such field |
+| `groupLeader` | object | who leads the character's group by MUME's group sentences (FEAT.681): `{"grouped": true, "name": X, "you": false}`, `{"grouped": true, "you": true}` when the character leads, `{"grouped": false, "you": false}` after it left the group or the group was disbanded; left out until a group sentence of this session was read |
 
 | Line | Effect |
 |---|---|
@@ -2896,6 +2913,11 @@ MMapper.Char.Followers {"followers":[],"players":[],"protect":{"protecting":[]}}
 | `You will try to protect:` and the indented names after it | `protecting` replaced by the names, at the line or prompt that ends the list |
 | `You aren't trying to protect anyone.`; `Very well, you concentrate on your own health.` (`protect self`) | `protecting` = `[]` |
 | `You can only protect those in your group.` | none here; `MMapper.Char.Refused` `protect` `not-grouped` |
+| `You are now a member of X's group.` (also `X' group.`, and X with its label: `Ugúlukk (ugu)'s group.`) | `groupLeader` = X |
+| `X transfers group leadership to you.` | `groupLeader` = the character |
+| `You transfer group leadership to X.` | `groupLeader` = X |
+| `You are no longer a member of the group!`; `You leave the group.` | `groupLeader` grouped false |
+| `X disbands his group.` (also `her`, `its`) | `groupLeader` grouped false, unless another than X is known to lead the character's group |
 
 MUME answers `follow` and `protect` in these sentences and never with `Ok.`, so the player's
 commands are not paired with anything: `follow X`, `follow self`, `protect X` (which turns the
@@ -2904,7 +2926,8 @@ protection of X on or off), a bare `protect` (the list, and the way to resynchro
 when MUME's sentence is read. Several characters can be protected at once.
 
 Indemma (`FollowersState`, `GroupState.leader_id()`; `docs/current/session-and-protocol.md`, "Group fight",
-"Leader, Follow and Protect"): `leader` says who leads the group, ahead of GMCP Group's own `leader`; a click sends
+"Leader, Follow and Protect"): `groupLeader` says who leads the group, nobody where it says grouped false; without it
+`leader` says, ahead of GMCP Group's own `leader`; a click sends
 `follow <name>`, `follow self` or `protect <name>` (again to stop) and waits until the field
 changes, until one of the three refusals above is read off the terminal's text, or five seconds. Since ARCH.8 part 2
 the refusals arrive as `MMapper.Char.Refused` with `action` `follow` or `protect`, and the terminal's text is no

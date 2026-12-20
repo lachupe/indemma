@@ -61,11 +61,12 @@ def module_name(rel):
 class Source:
     """One parsed source: {local name: (module, attribute or None)} of its imports, a tools module by its full name."""
 
-    def __init__(self, rel, text, known):
+    def __init__(self, rel, text, known, packages):
         self.rel = rel
         self.name = module_name(rel)
         self.tree = ast.parse(text, rel)
         self.known = known
+        self.packages = packages
         self.imports = {}
         self.aliases = {}
         package = self.name if rel.endswith("__init__.py") else self.name.rpartition(".")[0]
@@ -91,8 +92,7 @@ class Source:
     def full(self, name):
         """A module's full name: a tools module imported by its bare name (the steps put tools/ on sys.path) is tools.<name>."""
         head = name.partition(".")[0]
-        if head and head not in PROJECT_ROOTS and not any(k == name or k.startswith(name + ".") for k in self.known if k.partition(".")[0] == head) \
-                and any(k == "tools." + name or k.startswith("tools." + name + ".") for k in self.known):
+        if head and head not in PROJECT_ROOTS and name not in self.packages and "tools." + name in self.packages:
             return "tools." + name
         return name
 
@@ -148,7 +148,8 @@ def project(module, runners=()):
 
 def sources_of(texts):
     known = {module_name(rel) for rel in texts}
-    return {rel: Source(rel, text, known) for rel, text in texts.items()}
+    packages = {".".join(parts[:end]) for parts in (name.split(".") for name in known) for end in range(1, len(parts) + 1)}
+    return {rel: Source(rel, text, known, packages) for rel, text in texts.items()}
 
 
 def load(root, runners=()):
@@ -166,15 +167,26 @@ def load(root, runners=()):
 
 
 IMPORT_READS_DRIVER = r"""
-import importlib, json, os, sys
+import importlib, importlib.util, json, os, sys
 root = os.path.realpath(sys.argv[1])
 jobs = int(sys.argv[2])
-names = json.loads(sys.stdin.read())
+asked = json.loads(sys.stdin.read())
+names = asked["names"]
 sys.path[:0] = [root, os.path.join(root, "tools")]
-try:
-    import numpy
-except ImportError:
-    pass
+answer = os.dup(1)
+os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+for outside in asked["outside"]:
+    try:
+        top = outside.partition(".")[0]
+        spec = importlib.util.find_spec(top)
+        where = os.path.realpath(spec.origin or next(iter(spec.submodule_search_locations or []), "")) if spec is not None else root
+        installed = top in sys.stdlib_module_names or any(part in ("site-packages", "dist-packages") for part in where.split(os.sep))
+        if installed and not where.startswith(root + os.sep):
+            importlib.import_module(outside)
+    except BaseException:
+        pass
+sys.stdout.flush()
+os.dup2(answer, 1)
 seen = []
 
 
@@ -257,11 +269,19 @@ def tools_libraries(root):
     return sorted(found)
 
 
-def import_reads(root, names, jobs=4):
+def outside_imports(sources):
+    """The modules `sources` ({rel: Source}) import by absolute name but the project's own: the standard library and third-party ones."""
+    return sorted({module for source in sources.values() for module, _attr in source.imports.values()
+                   if module and module.partition(".")[0] not in PROJECT_ROOTS})
+
+
+def import_reads(root, names, outside=(), jobs=4):
     """{module: {"read": [the project data files (under `root`, no code) it opened before bake.shared.code_ran was loaded], "failed": why its
-    import failed, or None}} of the modules `names`, each imported in a process forked from one that imported nothing of the project; a
-    module that read none and imported is left out."""
-    done = subprocess.run([sys.executable, "-c", IMPORT_READS_DRIVER, root, str(jobs)], input=json.dumps(sorted(names)), cwd=root, check=True,
+    import failed, or None}} of the modules `names`, each imported in a process forked from one that imported nothing of the project (only
+    the modules `outside` that are the standard library's or installed packages', loaded once before the forks: outside_imports()); a module that read none and
+    imported is left out."""
+    asked = {"names": sorted(names), "outside": sorted(outside)}
+    done = subprocess.run([sys.executable, "-c", IMPORT_READS_DRIVER, root, str(jobs)], input=json.dumps(asked), cwd=root, check=True,
                           capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
     return json.loads(done.stdout)
 
@@ -403,6 +423,23 @@ def mutations(sources, runners=(), scope=None):
     return sorted(set(out))
 
 
+def _enclosing_functions(tree):
+    """{id(node): the innermost function around it} of every node of `tree` inside a function."""
+    out = {}
+    stack = [(tree, None)]
+    while stack:
+        node, scope = stack.pop()
+        inner = node if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) else scope
+        for child in ast.iter_child_nodes(node):
+            if inner is not None:
+                out[id(child)] = inner
+            stack.append((child, inner))
+    return out
+
+
+VALUES = (ast.Name, ast.Attribute, ast.Subscript, ast.Call)
+
+
 def _parents(tree):
     parents = {}
     for node in ast.walk(tree):
@@ -457,7 +494,11 @@ class Modules:
         self.sources = sources
         self.runners = runners
         self.parents = {rel: _parents(source.tree) for rel, source in sources.items()}
+        self.scopes = {rel: _enclosing_functions(source.tree) for rel, source in sources.items()}
+        self.tops = {rel: _top_functions(source.tree) for rel, source in sources.items()}
+        self.by_id = {(rel, id(node)): node for rel, tops in self.tops.items() for node in tops.values()}
         self.by_module = {source.name: rel for rel, source in sources.items()}
+        values = {rel: [node for node in ast.walk(source.tree) if isinstance(node, VALUES)] for rel, source in sources.items()}
         self.names = {}
         self.returners = {}
         self.lost = {}
@@ -467,17 +508,14 @@ class Modules:
             changed = False
             self.lost = {}
             self.held_by = {}
-            for rel, source in sources.items():
-                for node in ast.walk(source.tree):
+            for rel, nodes in values.items():
+                for node in nodes:
                     held = self.modules(rel, node)
                     if held:
                         changed |= self._follow(rel, node, held)
 
     def enclosing(self, rel, node):
-        up = self.parents[rel].get(id(node))
-        while up is not None and not isinstance(up, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            up = self.parents[rel].get(id(up))
-        return up
+        return self.scopes[rel].get(id(node))
 
     def held(self, rel, node, name):
         """The modules the name `name` read at `node` may hold: its function's binding, else (where its function binds no such name)
@@ -556,7 +594,7 @@ class Modules:
         module, or of a module a held name holds."""
         source = self.sources[rel]
         if isinstance(func, ast.Name) and func.id not in source.imports:
-            found = _top_functions(source.tree).get(func.id)
+            found = self.tops[rel].get(func.id)
             return (rel, id(found)) if found is not None else None
         name = dotted(func)
         if not name:
@@ -564,7 +602,7 @@ class Modules:
         if "." not in name:
             module, _dot, function = (source.canonical(func) or "").rpartition(".")
             other = self.by_module.get(module)
-            found = _top_functions(self.sources[other].tree).get(function) if other is not None else None
+            found = self.tops[other].get(function) if other is not None else None
             return (other, id(found)) if found is not None else None
         head, _dot, rest = name.partition(".")
         held = self.held(rel, func, head)
@@ -572,7 +610,7 @@ class Modules:
             module_path, _dot, function = rest.rpartition(".")
             for module in sorted(held):
                 owner = self._walk(module, module_path.split(".") if module_path else [])
-                found = _top_functions(self.sources[self.by_module[owner]].tree).get(function) if owner in self.by_module else None
+                found = self.tops[self.by_module[owner]].get(function) if owner in self.by_module else None
                 if found is not None:
                     return self.by_module[owner], id(found)
             return None
@@ -580,15 +618,11 @@ class Modules:
         other = self.by_module.get(module)
         if other is None:
             return None
-        found = _top_functions(self.sources[other].tree).get(function)
+        found = self.tops[other].get(function)
         return (other, id(found)) if found is not None else None
 
     def _function(self, key):
-        rel, ident = key
-        for node in self.sources[rel].tree.body:
-            if id(node) == ident:
-                return node
-        return None
+        return self.by_id.get(key)
 
     def _add(self, table, key, held):
         before = table.setdefault(key, set())
@@ -638,6 +672,17 @@ class Modules:
         return bool(self.modules(rel, node))
 
 
+_FOLLOWED = {}
+
+
+def modules_of(sources, runners=()):
+    """The one Modules of `sources` and `runners`, built once a process: dynamic_reads() and module_values() read the same."""
+    key = id(sources), tuple(runners)
+    if key not in _FOLLOWED:
+        _FOLLOWED[key] = sources, Modules(sources, runners)
+    return _FOLLOWED[key][1]
+
+
 def _binds(function, name):
     """Whether a function binds `name` itself (a parameter or a store not declared global), shadowing the module's."""
     declared = getattr(function, "global_names", None)
@@ -653,7 +698,7 @@ def _parameters(function):
 
 def dynamic_reads(sources, runners=(), scope=None):
     out = []
-    held = Modules(sources, runners)
+    held = modules_of(sources, runners)
     for rel, source in sources.items():
         if not _in(rel, scope):
             continue
@@ -687,7 +732,7 @@ def module_values(sources, runners=(), scope=None):
     type(self).__module__): a name bound to one (`m = x`, `P = sys.modules[__name__]`), a function returning one, one stored in a
     container or an attribute or handed to a class or a method. A module handed straight to a project function stays allowed: its
     parameter is followed (Modules)."""
-    held = Modules(sources, runners)
+    held = modules_of(sources, runners)
     out = []
     for table in (held.held_by, held.lost):
         for (rel, line, _column), said in table.items():

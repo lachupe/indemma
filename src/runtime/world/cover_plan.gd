@@ -639,11 +639,9 @@ static func plan_grass_cell(src: Source, c: Vector2i, detail: Dictionary, dial: 
 		var p: Vector2 = pose[0]
 		var e: Dictionary = ground.at(p)
 		var piece: String = grass_piece(src, e, p)
+		if not PiecePlacer.clear_grows(clear, p):
+			continue
 		var tall: float = height_of(piece, PiecePlacer.h(p, 73))
-		if not PiecePlacer.clear_allows(clear, p, tall):
-			tall = minf(tall, ActiveArea.LOW)
-			if not PiecePlacer.clear_allows(clear, p, tall):
-				continue
 		var tint := Color(1, 1, 1)
 		for name: String in (e["state"] as Dictionary):
 			if CoverCodecs.STATES[int(e["state"][name])] == "withered":
@@ -653,6 +651,8 @@ static func plan_grass_cell(src: Source, c: Vector2i, detail: Dictionary, dial: 
 		var e: Dictionary = ground.at(p)
 		return 0.0 if float(e["field"]) > 0.5 or float(e["total"]) <= 0.0 else float((e["w"] as Dictionary).get("tall_grass", 0.0)) / float(e["total"]))
 	tall_area.by_share = true
-	for pose: Array in PiecePlacer.place(tall_area, clear, row_of("fine_tall", sqrt(100.0 / TALL_DENSITY) * lds, share, dial), whole, 80):
+	for pose: Array in PiecePlacer.place(tall_area, [], row_of("fine_tall", sqrt(100.0 / TALL_DENSITY) * lds, share, dial), whole, 80):
+		if not PiecePlacer.clear_grows(clear, pose[0]):
+			continue
 		add_poses(out, "fine_tall", [pose], state_tint(ground.at(pose[0]), "tall_grass"))
 	return out

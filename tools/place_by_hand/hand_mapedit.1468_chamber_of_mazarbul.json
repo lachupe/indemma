@@ -1,0 +1,38 @@
+{
+	"name": "hand-mapedit.1468-chamber-of-mazarbul",
+	"who": "the user, 2026-12-17 (MAPEDIT.1468)",
+	"rooms": [
+		{
+			"room": "map:37201",
+			"frame": "space:moria",
+			"at": [
+				128.0,
+				-199.5,
+				14
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.1468 (the user, 2026-12-17, at Chamber of Mazarbul 37201: \"this room MUST be of normal size, at least not much\"): Pandora stretched Chamber of Mazarbul to 1x5 cells at [128, -202, 14] to bridge to Hidden Stairs 37200 at [129, -199.5, 14]; sized back to normal 1x1 cells at [128, -199.5, 14] so it stays normal-sized and meets Hidden Stairs cleanly on its east side. Undo: drop this line"
+		},
+		{
+			"room": "map:37200",
+			"frame": "space:moria",
+			"at": [
+				129.0,
+				-199.5,
+				14
+			],
+			"evidence": "MAPEDIT.1468 (the user, 2026-12-17, at Chamber of Mazarbul 37201: \"this room MUST be of normal size, at least not much\"): Hidden Stairs 37200 pinned at its Pandora cell [129, -199.5, 14] in layout_hand so its west exit meets Chamber of Mazarbul 37201 at [128, -199.5, 14] in hand_exits_meet (MAPEDIT.1432). Undo: drop this line"
+		}
+	],
+	"spaces": {},
+	"watch": [
+		37201,
+		37200,
+		37255,
+		37248,
+		37243
+	]
+}

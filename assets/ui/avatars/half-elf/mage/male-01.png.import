@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtot445lsjyvi"
-path="res://.godot/imported/elvish-female-02.png-dd363bf7498a9986dfd7917b6bbf0e92.ctex"
+uid="uid://cjsk4heuogyia"
+path="res://.godot/imported/male-01.png-5f60b7d9f46045c12803cd5574ce38b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/avatars/elf/defensive-warrior/elvish-female-02.png"
-dest_files=["res://.godot/imported/elvish-female-02.png-dd363bf7498a9986dfd7917b6bbf0e92.ctex"]
+source_file="res://assets/ui/avatars/half-elf/mage/male-01.png"
+dest_files=["res://.godot/imported/male-01.png-5f60b7d9f46045c12803cd5574ce38b6.ctex"]
 
 [params]
 
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=256
+process/size_limit=0
 detect_3d/compress_to=1

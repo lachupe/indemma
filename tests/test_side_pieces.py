@@ -467,6 +467,12 @@ class Footing(unittest.TestCase):
 
 
 class Canopy(unittest.TestCase):
+    def setUp(self):
+        from bake.room_rules import aloft_tree
+        held = mock.patch.object(aloft_tree, "model_now", return_value="")
+        held.start()
+        self.addCleanup(held.stop)
+
     def test_s31_a_canopy_is_leaves_and_a_limb_lifted_to_the_platform(self):
         rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}
         edges = [closed("t", "north"), closed("t", "east", "g", "west")]
@@ -500,6 +506,12 @@ class Canopy(unittest.TestCase):
 
 
 class CanopyTones(unittest.TestCase):
+    def setUp(self):
+        from bake.room_rules import aloft_tree
+        held = mock.patch.object(aloft_tree, "model_now", return_value="")
+        held.start()
+        self.addCleanup(held.stop)
+
     def test_fix395_clumps_vary_in_tone_but_stay_muted(self):
         from bake.side_pieces import side_canopy as canopy
         rooms = {"t": dict(room(0, 0), floor=14.0), "g": room(1, 0)}

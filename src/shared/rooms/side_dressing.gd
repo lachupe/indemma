@@ -69,8 +69,8 @@ static func wood_sides(site: DressingSite) -> void:
 			continue
 		var normal: Vector3 = site.normals[side] if side < site.normals.size() else [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
 		var toward: Vector3 = Vector3.ZERO
-		if side < site.sides_known.size():
-			toward = site.sides_known[side].get("toward", Vector3.ZERO)
+		if side < site.sides.size():
+			toward = site.sides[side].get("toward", Vector3.ZERO)
 		var door: Vector3 = normal * (Grid.SIZE * 0.5 + GAP_PAST) + Vector3(toward.x, 0.0, toward.z)
 		site.side.gaps.append(PackedVector2Array([Vector2.ZERO, Vector2(door.x, door.z)]))
 

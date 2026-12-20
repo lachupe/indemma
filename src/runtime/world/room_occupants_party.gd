@@ -113,7 +113,7 @@ static func party_shadow(occ: RoomOccupants, taken: Array[Vector3]) -> void:
 		var towards := Vector3(occ._party_at[id].x - occ.viewer.x, 0.0, occ._party_at[id].z - occ.viewer.z)
 		for step: int in range(1, RoomOccupants.PARTY_SHADOW_STEPS + 1):
 			var behind: Vector3 = occ._party_at[id] + towards.normalized() * RoomOccupants.PARTY_PITCH * float(step) * occ.room_scale
-			taken.append(Vector3(behind.x, behind.z, RoomOccupants.PERSON_ROOM * occ.room_scale))
+			taken.append(Vector3(behind.x, behind.z, occ.person_room()))
 
 ## The way the party stands along: where the eyes look, or on the map the way the player faces.
 static func party_axis(occ: RoomOccupants) -> Vector3:

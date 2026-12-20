@@ -54,14 +54,25 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func drawn(kit: String, terrain: String, name: String, sky: String = "underground", hewn: bool = false, family: String = "worked",
-		description: String = "") -> String:
-	var got: Dictionary = MasonryRule.drawer({"hewn": hewn}, terrain, name, description, sky == "underground", kit, family)
+		description: String = "", look: String = "") -> String:
+	var got: Dictionary = MasonryRule.drawer({"hewn": hewn}, terrain, name, description, sky == "underground", kit, family, look)
 	return "built" if str(got["drawer"]) == MasonryRule.BUILDER else str(got["finish"])
 
-## FIX.816: who draws a room, case for case as the shell's own rule (bake/cave_shell/rooms.py owner_of()) drew it before.
 func check_drawer() -> void:
 	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
 	check(drawn("", "INDOORS", "A Damp and Murky Tunnel") == "natural", "A kitless indoor room is rock where its name says cave")
+	check(drawn("", "INDOORS", "Guard Watering Hole", "roofed", false, "", "", MaterialRule.TIMBER) == "built",
+		"An indoor room with timber walls stays built even when its name has a cave word")
+	check(drawn("", "INDOORS", "Damp Watering Hole", "roofed", false, "", "", MaterialRule.LEATHER) == "built",
+		"An indoor room with leather walls stays built even when its name has a cave word")
+	check(drawn("", "INDOORS", "Canvas Shelter Hole", "roofed", false, "", "", MaterialRule.CANVAS) == "built",
+		"An indoor room with canvas walls stays built even when its name has a cave word")
+	check(drawn("", "INDOORS", "Sunken Hole", "underground", false, "", "", MaterialRule.EARTH) == "natural",
+		"An indoor room with earthen walls stays rock when its name says cave")
+	check(drawn("", "INDOORS", "An Escape Route", "underground", false, "natural", "", MaterialRule.TIMBER) == "rough",
+		"An underground timber-shored room in natural rock stays rough")
+	check(drawn("", "CAVERN", "A Secret Cave", "underground", false, "worked", "", MaterialRule.TIMBER) == "natural",
+		"A cave-type room named cave still wins over a timber look")
 	check(drawn("", "CAVERN", "Kitchen") == "natural", "MUME's own word for the place wins: a kitless cavern is rock")
 	check(drawn("", "TUNNEL", "A Crudely Carved Passage") == "rough", "Dug by hands: rough")
 	check(drawn("", "TUNNEL", "Durin's Way") == "finished", "A people's named road through the rock: finished")
@@ -86,6 +97,14 @@ func check_drawer() -> void:
 	check(drawn("cut_rock", "INDOORS", "Inside a Dim Hobbit Hole", "underground", true) == "rough",
 		"A hobbit hole cut in the rock is a hand-cut home, as the Shire's (FIX.962)")
 	check(drawn("", "INDOORS", "A Rabbit Burrow") == "natural", "A burrow nobody built stays rock (FIX.962)")
+	check(drawn("", "CAVERN", "Kitchen", "roofed") == "built", "A roofed cavern not named a cave is built, not rock")
+	check(drawn("", "TUNNEL", "Sleeping Quarters", "roofed") == "built", "A roofed tunnel not named a cave is built, not rock")
+	check(drawn("", "CAVERN", "Canyon Floor", "open") == "built", "An open-sky cavern not named a cave is not rock")
+	check(drawn("", "CAVERN", "A Damp Cave", "open") == "natural", "An open-sky cavern named a cave stays rock")
+	check(CaveRule.default_family("CAVERN", "roofed") == "worked" and CaveRule.default_family("TUNNEL", "roofed") == "worked",
+		"A roofed cavern or tunnel defaults to worked masonry")
+	check(CaveRule.default_family("CAVERN", "underground") == "natural" and CaveRule.default_family("TUNNEL", "underground") == "natural",
+		"An underground cavern or tunnel defaults to natural masonry")
 
 ## FIX.816: rock cut by hand in a tunnel or a cavern (cut_in_rock(); decided by Fable, 2026-12-03, call B).
 func check_cut_in_rock() -> void:

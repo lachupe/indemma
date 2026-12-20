@@ -12,5 +12,4 @@ test_quick_gate_gate.py
 test_quick_gate_verifier.py
 test_godot_slot.py
 test_place_by_hand.py
-test_pick_tests.py
 test_landing.py

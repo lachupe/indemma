@@ -232,5 +232,5 @@ static func room_for(occ: RoomOccupants, id: int) -> float:
 	if view != null:
 		for other: int in occ.views:
 			if occ.views[other].saddle.mount == view:
-				return RoomOccupants.MOUNT_ROOM * occ.room_scale
-	return RoomOccupants.PERSON_ROOM * occ.room_scale
+				return occ.mount_room()
+	return occ.person_room()

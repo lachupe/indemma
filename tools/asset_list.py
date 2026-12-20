@@ -27,8 +27,9 @@ murals by culture, the town kit and wall kits inside rooms (CaveKit), and every 
 pieces get the files that name them (tools/model_census.py's scan: code, pick lists, hand lines) and status `named`.
   pickers    a picker that chooses a piece by its catalogue row, never by its name, so no scan sees it (picked_by(), the one place):
              `way` rows (NatureKit.way_pieces() and RoomWaysBuilder.pick_model(): kind and material, never a hand_only row, stairs only
-             with a slope) and `entrance.looks` (model_pool.pieces_of(), the bake's and the game's building pool). Such a piece is `named`
-             by "picker way KIND" or "picker entrance LOOK".
+             with a slope; held to the game's own rule by tests/fixtures/way_pick.json, facts.json way.pick) and `entrance.looks` (the
+             installed pieces model_pool.pieces_of() gives a look, the bake's and the game's building pool). Such a piece is `named` by
+             "picker way KIND" or "picker entrance LOOK".
 
 Status per piece: drawn (a room draws it for certain) | may (only as one of several) | named (a game or bake file names it, no output
 counts it) | rule-only (only a rules kind no room holds names it) | unused (nothing names it, or only a catalogue listing in
@@ -50,6 +51,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 from bake.props import released as props_released  # noqa: E402
+from bake.room_rules import model_pool  # noqa: E402
 
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
@@ -241,14 +243,15 @@ def mouth_uses(uses, seats):
             uses.use(room, frame.get(field), True, "cave mouth " + field)
 
 
-def picked_by(row):
-    """{label: {"kind": "picker", "n": 1}} of every attribute picker that may return the piece of catalogue row `row` (see the header)."""
+def picked_by(name, row, pieces, root=ROOT):
+    """{label: {"kind": "picker", "n": 1}} of every attribute picker that may return piece `name` of catalogue `pieces` (see the header)."""
     labels = {}
     way = row.get("way") or {}
     if way.get("kind") and way.get("materials") and not way.get("hand_only") and (way["kind"] != "stairs" or float(way.get("slope") or 0) > 0):
         labels["picker way " + str(way["kind"])] = {"kind": "picker", "n": 1}
     for look in (row.get("entrance") or {}).get("looks") or ():
-        labels["picker entrance " + str(look)] = {"kind": "picker", "n": 1}
+        if name in model_pool.pieces_of(look, pieces, root):
+            labels["picker entrance " + str(look)] = {"kind": "picker", "n": 1}
     return labels
 
 
@@ -266,12 +269,12 @@ def status_of(exact_rooms, may_rooms, named):
     return "rule-only" if kinds else "unused"
 
 
-def assemble(uses, named, release="", made=""):
+def assemble(uses, named, release="", made="", root=ROOT):
     pieces_out = {}
     for name, row in sorted(uses.pieces.items()):
         rooms = [r for r, got in uses.rooms.items() if name in got]
         exact = [r for r in rooms if uses.rooms[r][name]]
-        mine = {**named.get(name, {}), **picked_by(row)}
+        mine = {**named.get(name, {}), **picked_by(name, row, uses.pieces, root)}
         pieces_out[name] = {
             "kit": row.get("kit", ""), "what": row.get("what", ""), "path": row.get("path", ""),
             "status": status_of(exact, rooms, mine), "rooms": len(exact), "may_rooms": len(rooms) - len(exact),
@@ -306,7 +309,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     if scan:
         import model_census as mc
         named = mc.scan_current(mc.lookup_of(pieces), mc.tracked_sources())
-    return assemble(uses, named, release, datetime.date.today().isoformat())
+    return assemble(uses, named, release, datetime.date.today().isoformat(), root)
 
 
 def changes(old, new):

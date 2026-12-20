@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -189,11 +190,17 @@ class StubRelease(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.tmp = tmp.name
+        self.build(tmp.name)
+
+    def at(self, tmp):
+        self.tmp = tmp
         self.project = os.path.join(self.tmp, "project")
         self.scratch = os.path.join(self.tmp, "scratch")
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
+
+    def build(self, tmp):
+        self.at(tmp)
         real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
                 "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
@@ -320,9 +327,26 @@ class ReleaseResume(StubRelease):
     """A failed release keeps its folder with failed.json and never places or pushes; --resume runs again only the steps whose done.json does
     not hold (bake/step_folders.py); --from=TAG removes that step's folder and every later one first; --manual takes the steps before TAG."""
 
+    @classmethod
+    def setUpClass(cls):
+        cls.place = tempfile.mkdtemp()
+        cls.template = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.place, True)
+        cls.addClassCleanup(shutil.rmtree, cls.template, True)
+        first = cls("test_no_place_or_push_from_a_failed_run")
+        first.build(cls.place)
+        cls.first = first.release("--kept-record=" + os.path.join(cls.place, "bake-kept"), fail="8o")
+        shutil.rmtree(cls.template)
+        shutil.copytree(cls.place, cls.template, symlinks=True)
+
+    def setUp(self):
+        shutil.rmtree(self.place)
+        shutil.copytree(self.template, self.place, symlinks=True)
+        self.at(self.place)
+
     def fail_at_8o(self):
         record = os.path.join(self.tmp, "bake-kept")
-        done = self.release("--kept-record=" + record, fail="8o")
+        done = self.first
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         kept = self.kept()
         self.assertEqual(len(kept), 1, done.stderr)
@@ -387,6 +411,11 @@ class ReleaseResume(StubRelease):
         folder, _ = self.fail_at_8o()
         done = self.release("--resume=" + folder, "--manual")
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+
+
+
+class ReleaseSuccess(StubRelease):
+    """A release that succeeds keeps its folder in bake-kept and names it in the kept record."""
 
     def test_success_keeps_the_folder_in_bake_kept_and_names_it_in_the_record(self):
         record = os.path.join(self.tmp, "bake-kept")

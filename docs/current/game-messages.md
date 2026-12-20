@@ -1,6 +1,6 @@
 ---
 status: design
-checked: 2026-11-30
+checked: 2026-12-19
 ---
 # Game messages: the catalogue and where each is shown (FEAT.419)
 
@@ -13,9 +13,9 @@ This page is the catalogue by kind and the design of the place table; the table 
 
 | Source | What it holds | Who reads it |
 |---|---|---|
-| MMapper's line table, `g_affectLines[]` in its CombatLines.cpp (parser folder) | 95 lines MMapper reads: an effect up, down or renewed, a condition, a wound tended | MMapper, into MMapper.Char.Affects |
+| The line table, `g_affectLines[]` in indemma-libs `mumetext/src/mumetext/CombatLines.cpp` | 126 lines MMapper reads (2026-12-19): an effect up, down or renewed, a condition, a wound tended | MMapper, into MMapper.Char.Affects |
 | MMapper's affect library page (its docs folder, frontend-affect-library) | the same lines with their evidence, and what is unknown | people |
-| MMapper's log rules (rules.json in its resources) | about 1,700 rules that rank a line for the Log (0 to 10) | MMapper, into MMapper.Log.Line |
+| The log rules, indemma-libs `mumeproto/resources/log/rules.json` | about 1,700 rules that rank a line for the Log (0 to 10) | MMapper, into MMapper.Log.Line |
 | `data/ui/affects.json` | the 41 effects the client can show, with their words | the client (CharAffects, EffectsStrip) |
 | `data/ui/effect_timings.json` | a community timer tool's table: 47 effects with their start and end lines, 37 with a timing, and three other timers (a blinded target, a stored spell, a follower) | the census; no client code yet |
 | `data/combat/combat-powwow-patterns.tsv` | the user's powwow patterns, 261 of them on spells and effects | the census |
@@ -98,11 +98,16 @@ is FEAT.412's list of the important ones.
 
 ## Next steps
 
-1. Review of this table (the Coordinator), then the code step: one reader of `message_places.json`, typed, that the
-   status line, the change notices and the alert ask; their own rules go.
-2. FEAT.412, the icons at the lower right.
-3. MMapper tasks, the lines named above: the community lines MMapper does not read (the census lists them), wound got,
-   the partial cure, potions, miruvor, food and drink.
-4. Census (b): the lines no source has, from real captures only.
-5. Open: whether a cited community timing may draw a countdown (ADR 0123 forbids invented ones; these are cited, not
+Done: the census (it reads the line table and the log rules from the indemma-libs checkout since FEAT.441 moved them
+there), the place table, and its one reader (`MessagePlaces`, asked by the status line, the change notices and the
+alert). The census of 2026-12-19: 126 lines read, 18 community lines left unread on purpose (their reasons are beside
+the table in CombatLines.cpp).
+
+1. FEAT.412, the icons at the lower right.
+2. The after-effects, a line that ends one effect and starts the next (`You feel less hasty.`, `Your energy wanes as
+   your second wind fades.`, `Your new-found clarity fades and is replaced by a slight headache.`, `The dark aura
+   surrounding you fades.`): one line gives two events in the line table. Filed as its own ticket.
+3. Census (b), from real captures only: the line that makes a wound, which wound a partial cure took, a potion's own
+   lines, the end of hunger and thirst. Filed as its own ticket; nothing is written from a help page or a guess.
+4. Open: whether a cited community timing may draw a countdown (ADR 0123 forbids invented ones; these are cited, not
    invented), with the learned time per character marked as measured.

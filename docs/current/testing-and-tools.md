@@ -60,9 +60,7 @@ Compare the Python batches in `python-runner.log` with the Godot wall time in `r
 The two run concurrently. Set `OUT` to the run directory printed on the verdict line.
 Sort `$OUT/python/times.txt` by descending seconds and check `$OUT/tests/results.txt` for slot waits.
 Replay the selection with
-`python3 tools/pick_tests.py --python-modules --explain --files-from="$OUT/changed.txt"`.
-Add `--landing --base=REV` to see wider dependencies against the original base. The picker uses local
-file contents with a file list. Add `--head=REV` to compare prop rules at a committed revision instead.
+`python3 tools/gate_lists.py --mode=quick --kind=python --files-from="$OUT/changed.txt"` (or `--mode=land` for landing).
 
 On 2026-12-15 the 90-file test cleanup at `0aa2571f50` selected 259 Python modules, including 42 edited
 modules. Python took 290 s over two batches and Godot 264 s within a 307 s gate. A diagnostic subset of
@@ -81,14 +79,11 @@ use successive runs against the same store.
 
 Declare the tier on the first line of a smoke and run `python3 tools/tiers.py --write`, then `--check`.
 Keep variants in `tests/tiers.txt`. Duplicate names, missing scripts and unknown tiers fail the check.
-For Python, inspect `python3 tools/preflight.py modules --why` and
-`python3 tools/pick_tests.py --python-modules --explain --files=PATH`. Use `# guards:` for dynamic dependencies,
-`# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
+For Python, maintain the explicit fixed lists `tests/quick_tests.txt` and `tests/land_tests.txt`
+(`tools/gate_lists.py --check` validates syntax, scopes, duplicates, headers and tiers).
+Use `# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
 for tool tests that mention data in a fixture or perform an expensive audit. That last directive only removes
-the unconditional preflight run. Put a measured slow integration module in `tests/landing_python.txt`
-to leave it to the expanded selection. Check both selections with `--explain`.
-The picker caches parsed dependencies per worktree, invalidating changed
-sources and rebuilding on scanner, Python version or file-list changes. This cache holds no verdicts.
+the unconditional preflight run. The full Python suite (`python_unittests`) runs in the verifier.
 
 ## File map
 
@@ -105,8 +100,9 @@ sources and rebuilding on scanner, Python version or file-list changes. This cac
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
 | `map.conf` | The default map is the tracked seed in `data/map/`. `MUME_MAP` can select another seed folder |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |
-| `tools/quick_gate.sh` | What a session runs before handing a branch over |
-| `tools/pick_tests.py` | The tests a set of changed files needs |
+| `tools/quick_gate.sh` | What a session runs before handing a branch over (reads `tests/quick_tests.txt` / `tests/land_tests.txt`) |
+| `tools/gate_lists.py` | Selects scoped tests from `tests/quick_tests.txt` and `tests/land_tests.txt` (`--check` validates them) |
+| `tools/pick_tests.py` | Godot test coverage/index, strace dep recording, and sparse-checkout import closure |
 | `tools/pick_tests.py --covers=src/x.gd` / `--index` | The smokes that exercise a file (recorded opens, else static graph); `--index [--out=PATH]` prints the tests index (generated on demand, not committed; `--index --durations` prints tier and last seconds). `tools/test_cache.py --slowest=N` lists the slowest tests |
 | `tools/test_cache.py` | The shared pass cache |
 | `tools/verifier.sh` | The background loop that verifies each new head of main |
@@ -224,8 +220,8 @@ changed files to tests:
 
 The map-tier tests reached are printed after `# suggested (map tier): `. `--map-budget` keeps the nearest that fit, and
 the rest go after `# left to the nightly run: `. `--always` prints the fixed pair `architecture_smoke` and
-`overlay_source_smoke` used at landing. `--python-modules --files-from=FILE` prints direct worker checks.
-Add `--landing` for indirect dependencies and integration suites.
+`overlay_source_smoke` used at landing. Python gate selection lives in `tools/gate_lists.py` with
+`tests/quick_tests.txt` and `tests/land_tests.txt`.
 
 ## The quick gate
 
@@ -240,17 +236,15 @@ broader plan. Worker handover uses the plain gate.
 2. Every changed `*.json` parses.
 3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
 4. No untracked `*.uid`.
-5. Worker Python selection uses changed short tests, direct imports, exact paths and literal guards.
-   World readers, Godot callers and listed integration suites wait for the merged landing.
-6. Godot runs alongside Python. Script or project changes trigger compilation and the overlay source check.
-   Overlay JSON also triggers that source check. Run changed fast smokes except architecture, the footprint
-   smoke on prop rule edits and extra tests added with `--add-test=NAME`. Passes can come from the cache.
+5. Python selection comes from the fixed list `tests/quick_tests.txt` (plus edited `tests/test_*.py`), filtered by
+   change scope. Modules marked `# reads: world` or `# runs: godot` wait for `--landing`.
+6. Godot runs alongside Python, selecting scoped smokes from `tests/quick_tests.txt`, changed fast smokes except
+   `architecture_smoke`, and extra tests added with `--add-test=NAME`. Passes can come from the cache.
    `--no-cache` also disables reuse of Python preflight passes.
 
-   The coordinator's merge gate selects the broader checks automatically, including architecture, changed map
-   smokes, world prop placement and transitive Python dependencies. For numeric prop transforms the full
-   verifier handles distant readers in its suite. See the [selection table](../manual/tests-and-gates.md#quick_gatesh-the-workers-one-gate).
-   Run `tools/quick_gate.sh --landing` to reproduce that selection. Neither mode bakes.
+   The landing gate (`tools/quick_gate.sh --landing` and the coordinator's merge gate) uses `tests/land_tests.txt`
+   plus `tests/quick_tests.txt`, changed map smokes, and all edited `tests/test_*.py`. Neither mode bakes.
+   See the [selection table](../manual/tests-and-gates.md#quick_gatesh-the-workers-one-gate).
 7. **Failure lines (T1).** For each test that failed, leaked, timed out or left unpaired geometry, up to 8 lines of
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.

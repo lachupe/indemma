@@ -75,6 +75,26 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 
+func check_fortress_tower_icon(overlay: MapOverlay) -> void:
+	var map := MapCatalogue.new()
+	var add_named := func(id: String, name: String, at: Vector3i, terrain: String, ways: Dictionary) -> void:
+		var exits: Dictionary = {}
+		for dir: String in ways:
+			exits[dir] = {"flags": ["EXIT"], "outgoing": [ways[dir]], "door_name": "", "door_flags": [], "fields": {}}
+		map.index_room({"room_id": id, "server_id": "", "name": name, "attributes": {}, "map_position_enu": [at.x, at.y, at.z],
+			"fields": {"terrain": [terrain]}, "exits": exits})
+	add_named.call("1", "Hill Trail", Vector3i(0, 0, 0), "HILLS", {"east": "2"})
+	add_named.call("2", "Rock Hill", Vector3i(1, 0, 0), "HILLS", {"west": "1", "north": "3"})
+	add_named.call("3", "Fortress", Vector3i(1, 1, 0), "INDOORS", {"south": "2", "up": "4", "down": "5"})
+	add_named.call("4", "On the Battlement", Vector3i(1, 1, 1), "CITY", {"down": "3"})
+	add_named.call("5", "Beneath the Fortress", Vector3i(1, 1, -1), "CAVERN", {"up": "3"})
+	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
+	LayoutSpaces.apply_spaces(map.layout, {}, rules)
+	var sid: StringName = space_holding(map.layout, "3")
+	var space: Dictionary = map.layout.space(sid)
+	check(not space.is_empty() and space["kind"] == "keep" and space["icon"] == "tower" and space["display"] == "portal",
+		"A 3-storey stacked fortress entered from a hill is a keep drawn with a tower icon, not a gate: %s" % [space])
+
 func check_water_down() -> void:
 	var map := MapCatalogue.new()
 	var ways: Dictionary = {}
@@ -317,6 +337,11 @@ func check_rules() -> void:
 	check(SpaceRules.building_icon("barrow", 4, 4, 1, true) == "door" and SpaceRules.building_icon("door", 16, 16, 1, false) == "door"
 		and SpaceRules.building_icon("temple", 1, 2, 1, true) == "door" and SpaceRules.building_icon("temple", 0, 4, 1, true) == "door",
 		"A crypt keeps its doorway into the ground, and so do rooms no word calls a building, half under rock, or open to the sky")
+	check(SpaceRules.keep_icon(["tower"], 3, 1, false) == "tower" and SpaceRules.keep_icon(["tower"], 3, 1, true) == "dark_tower"
+		and SpaceRules.keep_icon(["displaced"], 3, 2, false) == "tower"
+		and SpaceRules.keep_icon(["keep"], 2, 4, false) == "gate" and SpaceRules.keep_icon(["keep"], 3, 4, false) == "gate",
+		"A stacked tower named as a keep draws as a tower or dark tower, while a wide keep keeps its gate")
+	check_fortress_tower_icon(overlay)
 	var cottage: Dictionary = layout.space(space_holding(layout, "40"))
 	check(not cottage.is_empty() and cottage["display"] == "miniature" and is_equal_approx(float(cottage["scale"]), 0.5)
 		and cottage["kind"] == "hut", "The cottage drawn far away is a displaced patch, a hut at half size: %s %s" % [cottage.get("kind"), cottage.get("scale")])

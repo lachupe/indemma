@@ -64,7 +64,7 @@ var always_times: bool = false
 var gutter := TimeGutter.new()
 var split_share: float = SPLIT_SHARE
 var echo_in_log: bool = false
-var show_boards: bool = true
+var show_boards: bool = false
 var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
 var _pending_time: float = 0.0
 const PLACEHOLDER: String = "Enter to type command"
@@ -652,6 +652,8 @@ var _last_log_count: int = 0
 const ECHO_TAG: String = "echo"
 
 func log_hides(entry: Dictionary) -> bool:
+	if str(entry.get("route", "")) == ImportantLog.INFO_ROUTE:
+		return true
 	if ECHO_TAG in entry.get("tags", []):
 		return not echo_in_log
 	if not AutoCommands.TAG in entry.get("tags", []):
@@ -1048,7 +1050,9 @@ func flush_render() -> void:
 	if not _render_queued:
 		return
 	_render_queued = false
+	FrameBudget.begin(&"hud.console")
 	render()
+	FrameBudget.end(&"hud.console")
 
 func render() -> void:
 	_render_queued = false

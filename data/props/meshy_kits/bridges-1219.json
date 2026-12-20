@@ -1,0 +1,242 @@
+{
+ "_comment": "The bridge batch of 2026-12-19 (the user: \"Replace some of the procedural models, bridges!\"; FEAT.124, FIX.495, MAPEDIT.1168, MAPEDIT.1219). Pictures by gpt-image-2 through the OpenAI API from indemma-knowledge generations/image-batches/2026-12-19-bridges.md (library: stone/bridges/*, wood/bridges/*, elven/bridges/*, spiders/*); models by Meshy image-to-3D, meshy-t2.5 smart topology at 3000, meshy-n1 paint, 15 credits each (120, balance 8935 -> 8815). Each bridge is one room's deck, 16 m long along X (BridgeModel), stood by data/props/bridges.json `model`; the cobweb sheet is drawn by the cobweb kind (data/props/rules.json, RoomObjectView.build_cobweb()). Finished smooth at 1024, never decimated.",
+ "kit": "bridges-1219",
+ "culture": "general",
+ "dest": "assets/props/meshy-bridges",
+ "piece_prefix": "br1219_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-bridges-1219",
+  "name": "Meshy AI: bridges and the cobweb sheet (2026-12-19)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, meshy-n1) from pictures made with OpenAI gpt-image-2 on the user's API account from Indemma's prompts",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-12-19",
+  "notes": [
+   "120 credits (2026-12-19, balance 8935 -> 8815): 8 x meshy-t2.5 (15); jobs keep/meshy/bridges-1219-<slug>."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      118738,
+      21792,
+      13669,
+      120627,
+      115363
+     ]
+    }
+   ],
+   "name": "Weathered_Narrow_Bridge",
+   "piece": "narrow_weathered_stone",
+   "what": "a narrow ancient stone footbridge: one long run of weather-beaten grey slabs on a very low arch, no rail or kerb (16 m long, about 2 m wide)",
+   "source_file": {
+    "path": "bridges-1219-001-narrow-weathered-stone/model.glb",
+    "name": "model.glb",
+    "md5": "022cd04282d09bffb336a1bbf39c9f7a",
+    "time": "2026-12-19T09:53:51Z",
+    "bytes": 3211388
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 1.59
+  },
+  "2": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      5012,
+      5110,
+      7131,
+      11530,
+      12151,
+      12156,
+      13847,
+      14893,
+      15265,
+      15549,
+      110559,
+      116180,
+      116798,
+      96230
+     ]
+    }
+   ],
+   "name": "Stone_Arch_Bridge",
+   "piece": "stone_arch",
+   "what": "an old single-arch stone bridge of dressed grey stone, wedge arch stones, a low solid parapet each side with corner posts (16 m long, 4.4 wide)",
+   "source_file": {
+    "path": "bridges-1219-002-stone-arch/model.glb",
+    "name": "model.glb",
+    "md5": "59b8008d20c47ba040ff6e7523dde5c8",
+    "time": "2026-12-19T09:54:10Z",
+    "bytes": 3039576
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 4.35
+  },
+  "3": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      12637,
+      13239,
+      13293
+     ]
+    }
+   ],
+   "name": "Crumbled_Stone_Bridge",
+   "piece": "ruined_stone",
+   "what": "a ruined low-arched granite bridge, still crossable: two holes in the roadway, the parapets broken to stumps, sagging slabs (16 m long)",
+   "source_file": {
+    "path": "bridges-1219-003-ruined-stone/model.glb",
+    "name": "model.glb",
+    "md5": "0538ac537e5a8f0aeb03fc720535d35e",
+    "time": "2026-12-19T09:54:14Z",
+    "bytes": 3447692
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 3.31
+  },
+  "4": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      11216,
+      11526,
+      20238,
+      102783,
+      113413,
+      116112,
+      116924,
+      34314,
+      34315,
+      37520,
+      37521
+     ]
+    }
+   ],
+   "name": "Rotten_Plank_Bridge",
+   "piece": "plank_rotten",
+   "what": "a rickety rotten plank footbridge on two beams, boards missing, cracked or sunk, one crooked pole rail, the other broken to stumps (16 m long, 3 wide)",
+   "source_file": {
+    "path": "bridges-1219-004-plank-rotten/model.glb",
+    "name": "model.glb",
+    "md5": "51bd213e52eb307881a22a50db8d6063",
+    "time": "2026-12-19T09:54:16Z",
+    "bytes": 4070624
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 1.9
+  },
+  "5": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      902,
+      21229,
+      116166
+     ]
+    }
+   ],
+   "name": "Fallen_Oak_Trunk_Bridge",
+   "piece": "fallen_trunk",
+   "what": "one great fallen oak trunk lying level as a bridge, furrowed bark, broken ends and branch stubs (16 m long, about 3.6 thick)",
+   "source_file": {
+    "path": "bridges-1219-005-fallen-trunk/model.glb",
+    "name": "model.glb",
+    "md5": "1d8ddc2ad361a9283a41dfcc77f17e5b",
+    "time": "2026-12-19T09:54:22Z",
+    "bytes": 3325148
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 3.65
+  },
+  "6": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      21954,
+      21966,
+      105228
+     ]
+    }
+   ],
+   "name": "Elven_Arched_Bridge",
+   "piece": "elven_ornate",
+   "what": "a slender high-arched elven bridge of pale white stone without pillars, carved leaf banisters, thin silver lines in the roadway (16 m long, 3.6 wide)",
+   "source_file": {
+    "path": "bridges-1219-006-elven-ornate/model.glb",
+    "name": "model.glb",
+    "md5": "5910f51ac996cf49199198ccbdbe30d8",
+    "time": "2026-12-19T09:54:22Z",
+    "bytes": 2231836
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 4.91
+  },
+  "7": {
+   "target": [
+    {
+     "hand": "data/props/bridges.json `model` (BridgeModel), chosen from the rooms' words",
+     "rooms": [
+      108045,
+      106515
+     ]
+    }
+   ],
+   "name": "Spider_Web_Bridge",
+   "piece": "web",
+   "what": "a bridge spun by giant spiders: thick grey silk strands pulled taut and knotted into a walkway, drooping strands under it (16 m long, 3 wide)",
+   "source_file": {
+    "path": "bridges-1219-007-web-bridge/model.glb",
+    "name": "model.glb",
+    "md5": "2bfedaa3b6c8cdf7e57bd789db9da52e",
+    "time": "2026-12-19T09:54:09Z",
+    "bytes": 3084592
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 3.61
+  },
+  "8": {
+   "target": [
+    {
+     "none": "drawn by the cobweb kind's procedural build (RoomObjectView.build_cobweb(), its piece's `model` in data/props/rules.json) so Spiders as ladybirds still turns it to ivy"
+    }
+   ],
+   "name": "Cobweb_Sheet_Thick",
+   "piece": "cobweb_sheet_thick",
+   "what": "a thick old cobweb sheet to hang across a corner: dusty matted grey silk in heavy drapes, holes and a torn lower edge (about 2.3 m wide, 2 tall)",
+   "source_file": {
+    "path": "bridges-1219-008-cobweb-sheet-thick/model.glb",
+    "name": "model.glb",
+    "md5": "e1ffaa80cb16155bc11e6ce86cc0b01c",
+    "time": "2026-12-19T09:54:29Z",
+    "bytes": 2901236
+   },
+   "tris": 3000,
+   "metallic": 0,
+   "height": 2.0
+  }
+ },
+ "assign": {}
+}

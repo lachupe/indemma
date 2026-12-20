@@ -86,6 +86,12 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.window(args)
 		if not why.is_empty():
 			engine.said.emit("#window: " + why, true), "Windows", "Window")
+	add("comms", "#comms [CHANNEL|all|only CHANNEL]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
+		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone",
+		func(args: String, _c: Dictionary) -> void:
+			var why: String = input_controller.comms(args)
+			if not why.is_empty():
+				engine.said.emit("#comms: " + why, true), "Windows", "Communications")
 	add("walk", "#walk forward|back|left|right|up|down: a step the way the camera faces in first and third person (north, west ... by the compass)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.walk(args, false)
 		if not why.is_empty():
@@ -424,7 +430,8 @@ func join_known() -> void:
 	if examine_popup != null:
 		DialogStack.join(examine_popup, examine_popup.close, examine_popup.up)
 	DialogStack.join(session_controller.fate_dialog, session_controller.fate_dialog.close)
-	DialogStack.join(main_menu.settings, main_menu.settings.close)
+	if main_menu.settings != null:
+		DialogStack.join(main_menu.settings, main_menu.settings.close)
 	var login: LoginDialog = ports.ui.login_dialog()
 	if login != null:
 		DialogStack.join(login, login.dismiss)
@@ -1169,11 +1176,14 @@ func rules_stamps() -> Dictionary[String, String]:
 	return stamps
 
 func poll_rules() -> bool:
+	FrameBudget.begin(&"session.rules")
 	var now: Dictionary[String, String] = rules_stamps()
 	if _stamps.is_empty():
 		_stamps = now
+		FrameBudget.end(&"session.rules")
 		return false
 	if now == _stamps:
+		FrameBudget.end(&"session.rules")
 		return false
 	var changed: PackedStringArray = []
 	for path: String in now:
@@ -1183,6 +1193,7 @@ func poll_rules() -> bool:
 	_stamps = rules_stamps()
 	ports.ui.console.write_to("info", "Rules: %s read again%s." % [", ".join(changed),
 		": " + "; ".join(problems) if not problems.is_empty() else ""])
+	FrameBudget.end(&"session.rules")
 	return true
 
 func reload(say: bool = false) -> void:

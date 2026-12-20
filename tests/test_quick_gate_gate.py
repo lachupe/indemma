@@ -461,11 +461,11 @@ class Gate(Scratch):
         times = (self.repo / ".git/python-durations").read_text().split()
         self.assertIn("test_two.py", times, "the run's times are kept for the next one's order")
 
-    def test_a_guard_line_that_does_not_parse_fails_the_gate(self):
-        (self.repo / "tests/test_guarded.py").write_text("# guards:data/*.json\n")
+    def test_a_malformed_gate_list_fails_the_gate(self):
+        (self.repo / "tests/quick_tests.txt").write_text("test_bad.py unknown_scope\n")
         code, said = self.gate()
         self.assertEqual(code, 1, said)
-        self.assertIn("FAILED: the Python picker", said)
+        self.assertIn("FAILED: the gate test lists", said)
 
 
 class AParentBoard(unittest.TestCase):

@@ -59,15 +59,17 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 			anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y, cut)
 			anchor["lining_skirt_tops"] = lining_tops(direction, anchor, ground, floor_y, cut.grow(WayShape.opening_margin() + WayMouth.SKIRT_OVER))
 		WayMouth.on_ground(anchor, direction, ground, floor_y)
+	var arrow_only: bool = WayShape.arrow_only(anchor)
+	var reach: float = WayShape.reach(direction) if arrow_only else WayShape.reach_of(anchor, direction)
 	var door: bool = bool(anchor.get("way_door", false))
-	var model: String = chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
+	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
 	var walled: bool = kit and view.in_rock()
 	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
-	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
-		WayShape.reach_of(anchor, direction), model, walled] \
+	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s|%s|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
+		reach, model, walled, arrow_only, anchor.get(WayMouth.DECK, false), anchor.has("column")] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
@@ -117,7 +119,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		bottom.material_override = OpeningDark.flat(view.kit_tint * STONE)
 		parent.add_child(bottom)
 	if not str(meshes[3]).is_empty():
-		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", WayShape.reach_of(anchor, direction), size)
+		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", reach, size)
 		if walled and material in ROCK_MATERIALS:
 			for surface: int in range(stair.mesh.get_surface_count()):
 				stair.set_surface_override_material(surface, view.wall_rock_material(stair.mesh, surface, walls))
@@ -141,12 +143,22 @@ static func chosen_model(view: MapRoomView, kind: String, direction: String, mat
 static func model_pieces(view: MapRoomView, kind: String, material: String, said: String) -> Array[String]:
 	var pieces: Array[String] = []
 	for piece: String in NatureKit.way_pieces(kind, material):
-		if bool((NatureKit.entry_of(piece).get("way", {}) as Dictionary).get("hand_only", false)) and piece != said:
-			continue
-		var terrains: Array = (NatureKit.entry_of(piece).get("way", {}) as Dictionary).get("terrains", [])
-		if terrains.is_empty() or view.terrain in terrains:
+		if way_allowed(NatureKit.entry_of(piece).get("way", {}) as Dictionary, view.terrain, piece == said):
 			pieces.append(piece)
 	return pieces
+
+static func way_allowed(way: Dictionary, terrain: String, by_hand: bool) -> bool:
+	if bool(way.get("hand_only", false)) and not by_hand:
+		return false
+	var terrains: Array = way.get("terrains", [])
+	return terrains.is_empty() or terrain in terrains
+
+static func climb_fits(way: Dictionary, kind: String, h: float, size: Vector2) -> bool:
+	if kind != "stairs":
+		return true
+	var steep: float = float(way.get("slope", 0.0))
+	var wanted: float = h / maxf(size.y, 0.1)
+	return steep > 0.0 and steep <= wanted * 2.0 and wanted <= steep * 2.0
 
 static func hand_model(view: MapRoomView, direction: String) -> String:
 	if view._overlay == null or view._catalogue == null or not view._catalogue.rooms.has(view.id):
@@ -157,6 +169,7 @@ static func way_head(view: MapRoomView, direction: String) -> String:
 	var piece: String = hand_model(view, direction)
 	return piece if ImportedPieces.way_head(piece) else ""
 
+const WAY_HEAD: String = "WayHead"
 const HEAD_TALLEST: float = Grid.LEVEL_HEIGHT * 0.85
 const HEAD_SINK: float = 0.15
 const HEAD_INSET: float = 0.3
@@ -204,7 +217,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 				break
 		tall -= 0.25
 	var node := MeshInstance3D.new()
-	node.name = "WayHead"
+	node.name = WAY_HEAD
 	node.mesh = mesh
 	node.basis = Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * fit)
 	var middle := Vector3(shift.x, 0.0, shift.y + box.size.z * fit * 0.5)
@@ -212,6 +225,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	node.position = Vector3(shift.x + box.get_center().x * fit, ground - box.position.y * fit - HEAD_SINK, shift.y + box.end.z * fit)
 	WayModel.seat_head(node, box, piece, ground_of, HEAD_SINK)
 	node.set_meta("head_scale", fit)
+	node.set_meta(WayModel.PIECE, piece)
 	return node
 
 static func space_head(view: MapRoomView, direction: String) -> bool:
@@ -255,11 +269,8 @@ static func pick_model(pieces: Array[String], kind: String, h: float, size: Vect
 	var plain: Array[String] = []
 	for piece: String in pieces:
 		var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
-		if kind == "stairs":
-			var steep: float = float(way.get("slope", 0.0))
-			var wanted: float = h / maxf(size.y, 0.1)
-			if steep <= 0.0 or steep > wanted * 2.0 or wanted > steep * 2.0:
-				continue
+		if not climb_fits(way, kind, h, size):
+			continue
 		var tags: Array = way.get("tags", [])
 		var named: bool = false
 		for tag: Variant in tags:
@@ -343,14 +354,16 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	var up: bool = direction == "up"
 	var sx: float = 1.0 if up else -1.0
 	var back: float = size.y / 2.0
-	var h: float = WayShape.reach_of(anchor, direction)
+	var h: float = WayShape.reach(direction) if WayShape.arrow_only(anchor) else WayShape.reach_of(anchor, direction)
 	m.height = h
 	if kind == "water":
 		return
 	if not up:
 		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
-	if WayMouth.rock_faced(kind, direction, anchor) and not hewn(kind, material, lining):
-		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, "stone" if material == "stone" else "rock")
+	if WayShape.arrow_only(anchor):
+		return
+	if WayMouth.rock_faced(kind, direction, anchor):
+		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, WayMouth.face_material(material))
 		return
 	match kind:
 		"ladder":
@@ -397,7 +410,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 			elif not up and kind == "hole" and hewn(kind, material, lining):
 				m.winding(false, material, 0.64, 0.1, false)
 			elif WayMouth.finish_of(anchor) == WayMouth.FINISHED and kind == "climb" and up:
-				m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, material)
+				m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, WayMouth.face_material(material))
 			else:
 				WayMouth.climbing_rope(m, anchor, up, h)
 		"tree":
@@ -557,6 +570,16 @@ class Mesher:
 			dark.set_uv(uvs[i])
 			dark.add_vertex(corners[i])
 
+	func dark_tri(a: Vector3, b: Vector3, c: Vector3) -> void:
+		dark_used = true
+		var corners: Array[Vector3] = [a, b, c]
+		var uvs: Array[Vector2] = [Vector2(0.5, 0.5), Vector2(1.0, 0.5), Vector2(0.5, 1.0)]
+		var turn: bool = (b - a).cross(c - a).dot(Vector3.UP) > 0.0
+		for i: int in ([0, 2, 1] if turn else [0, 1, 2]):
+			dark.set_normal(Vector3.UP)
+			dark.set_uv(uvs[i])
+			dark.add_vertex(corners[i])
+
 	func timber_stuff(stuff: String) -> bool:
 		return stuff in ["wood", "wood_dark", "rope", "bark", "leaf"]
 
@@ -670,7 +693,7 @@ class Mesher:
 			triangle(ring_b[0], ring_b[k], ring_b[k + 1], along, stuff)
 
 	func lining(cut: Rect2, stuff: String, rim: bool, tops: PackedFloat32Array = PackedFloat32Array(), floored: bool = true,
-			skirt_tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+			skirt_tops: PackedFloat32Array = PackedFloat32Array(), open_through: bool = false) -> void:
 		var h: float = height
 		var x0: float = cut.position.x
 		var x1: float = cut.end.x
@@ -678,7 +701,7 @@ class Mesher:
 		var z1: float = cut.end.y
 		var well: float = SurfaceRank.offset(SurfaceRank.Layer.WELL)
 		var t: PackedFloat32Array = tops if tops.size() == 4 else PackedFloat32Array([well, well, well, well])
-		var bottom: float = -h if floored else -h - well
+		var bottom: float = -WayMouth.COLUMN_COLLAR if open_through else (-h if floored else -h - well)
 		shaft_stuff = stuff
 		shaft_quad(Vector3(x0, t[0], z0), Vector3(x0, t[3], z1), Vector3(x0, bottom, z1), Vector3(x0, bottom, z0), Vector3.RIGHT)
 		shaft_quad(Vector3(x1, t[1], z0), Vector3(x1, t[2], z1), Vector3(x1, bottom, z1), Vector3(x1, bottom, z0), Vector3.LEFT)
@@ -700,8 +723,9 @@ class Mesher:
 			shaft_quad(Vector3(ox1, st[1], oz0), Vector3(ox1, st[2], oz1), Vector3(x1, t[2], z1), Vector3(x1, t[1], z0), Vector3.UP, 0.0, 0.0)
 			shaft_quad(Vector3(ox1, st[2], oz1), Vector3(ox0, st[3], oz1), Vector3(x0, t[3], z1), Vector3(x1, t[2], z1), Vector3.UP, 0.0, 0.0)
 			shaft_quad(Vector3(ox0, st[3], oz1), Vector3(ox0, st[0], oz0), Vector3(x0, t[0], z0), Vector3(x0, t[3], z1), Vector3.UP, 0.0, 0.0)
-		var dark: float = bottom + well * float(floored)
-		dark_quad(Vector3(x0, dark, z0), Vector3(x1, dark, z0), Vector3(x1, dark, z1), Vector3(x0, dark, z1))
+		if not open_through:
+			var dark: float = bottom + well * float(floored)
+			dark_quad(Vector3(x0, dark, z0), Vector3(x1, dark, z0), Vector3(x1, dark, z1), Vector3(x0, dark, z1))
 		if rim:
 			edges += 1
 			var lip: float = 0.28
@@ -712,6 +736,71 @@ class Mesher:
 				var size: Vector3 = edge[1]
 				size.y = 0.26
 				box((edge[0] as Vector3) + Vector3.UP * 0.13, size, stuff)
+
+	func round_lining(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array(),
+			floored: bool = true, skirt: PackedVector2Array = PackedVector2Array(), skirt_tops: PackedFloat32Array = PackedFloat32Array(),
+			open_through: bool = false) -> void:
+		var n: int = outline.size()
+		if n < 3:
+			return
+		var c: Vector2 = cut.get_center()
+		var well: float = SurfaceRank.offset(SurfaceRank.Layer.WELL)
+		var bottom: float = -WayMouth.COLUMN_COLLAR if open_through else (-height if floored else -height - well)
+		shaft_stuff = stuff
+		var has_tops: bool = tops.size() == n
+		var has_skirt: bool = has_tops and skirt.size() == n and skirt_tops.size() == n
+		var dark_y: float = bottom + well * float(floored)
+		var mid_dark := Vector3(c.x, dark_y, c.y)
+		for k: int in range(n):
+			var j: int = (k + 1) % n
+			var tk: float = maxf(tops[k], well) if has_tops else well
+			var tj: float = maxf(tops[j], well) if has_tops else well
+			var a := Vector3(outline[k].x, tk, outline[k].y)
+			var b := Vector3(outline[j].x, tj, outline[j].y)
+			var toward := Vector3(c.x, 0.0, c.y) - (a + b) * 0.5
+			toward.y = 0.0
+			shaft_quad(a, b, Vector3(b.x, bottom, b.z), Vector3(a.x, bottom, a.z), toward)
+			if has_skirt:
+				var sa := Vector3(skirt[k].x, skirt_tops[k] - WayMouth.SKIRT_DROP, skirt[k].y)
+				var sb := Vector3(skirt[j].x, skirt_tops[j] - WayMouth.SKIRT_DROP, skirt[j].y)
+				shaft_quad(sa, sb, b, a, Vector3.UP, 0.0, 0.0)
+			if not open_through:
+				dark_tri(mid_dark, Vector3(outline[k].x, dark_y, outline[k].y), Vector3(outline[j].x, dark_y, outline[j].y))
+
+	func round_kerb(cut: Rect2, outline: PackedVector2Array, stuff: String, tops: PackedFloat32Array = PackedFloat32Array()) -> void:
+		var n: int = outline.size()
+		if n < 3:
+			return
+		var c: Vector2 = cut.get_center()
+		var width: float = minf(0.14, minf(cut.size.x, cut.size.y) * 0.125)
+		var tall: float = 0.16
+		var kerb_stuff: String = "wood_dark" if stuff == "wood" else stuff
+		var gap: float = -PI * 0.5
+		var gap_half: float = 0.45
+		var has_tops: bool = tops.size() == n
+		for k: int in range(n):
+			var j: int = (k + 1) % n
+			var mid_p: Vector2 = (outline[k] + outline[j]) * 0.5 - c
+			if absf(angle_difference(mid_p.angle(), gap)) < gap_half:
+				continue
+			var dir_k: Vector2 = (outline[k] - c).normalized()
+			var dir_j: Vector2 = (outline[j] - c).normalized()
+			var out_k: Vector2 = outline[k] + dir_k * width
+			var out_j: Vector2 = outline[j] + dir_j * width
+			var y_k: float = tops[k] if has_tops else 0.0
+			var y_j: float = tops[j] if has_tops else 0.0
+			var p: Array[Vector3] = [
+				Vector3(outline[k].x, y_k, outline[k].y),
+				Vector3(out_k.x, y_k, out_k.y),
+				Vector3(out_j.x, y_j, out_j.y),
+				Vector3(outline[j].x, y_j, outline[j].y),
+				Vector3(outline[k].x, y_k + tall, outline[k].y),
+				Vector3(out_k.x, y_k + tall, out_k.y),
+				Vector3(out_j.x, y_j + tall, out_j.y),
+				Vector3(outline[j].x, y_j + tall, outline[j].y),
+			]
+			hexa(p, kerb_stuff)
+		edges += 1
 
 	func rim(kind: String, back: float, stuff: String, width: float = 1.8, mode: String = "") -> void:
 		match kind:
@@ -800,12 +889,14 @@ class Mesher:
 			var at: Vector3 = foot.lerp(top, t)
 			box(at, Vector3(width, 0.045, 0.05), "wood", turn)
 
-	func rope_ladder(top: Vector3, foot: Vector3) -> void:
+	func rope_ladder(top: Vector3, foot: Vector3, across: Vector3 = Vector3.RIGHT) -> void:
+		var span: Vector3 = across.normalized() if across.length() > 0.001 else Vector3.RIGHT
+		var turn: float = atan2(-span.z, span.x)
 		for side: float in [-0.25, 0.25]:
-			tube(top + Vector3(side, 0.0, 0.0), foot + Vector3(side, 0.0, 0.0), 0.022, 0.022, "rope", 4)
+			tube(top + span * side, foot + span * side, 0.022, 0.022, "rope", 4)
 		var rungs: int = int((top.y - foot.y) / 0.33)
 		for i: int in range(rungs):
-			box(Vector3(top.x, top.y - 0.2 - i * 0.33, top.z), Vector3(0.56, 0.04, 0.07), "wood")
+			box(Vector3(top.x, top.y - 0.2 - i * 0.33, top.z), Vector3(0.56, 0.04, 0.07), "wood", turn)
 
 	func rope(top: Vector3, foot: Vector3) -> void:
 		tube(top, foot, 0.035, 0.035, "rope", 5)

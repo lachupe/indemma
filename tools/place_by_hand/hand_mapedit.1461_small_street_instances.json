@@ -1,0 +1,65 @@
+{
+	"name": "hand-mapedit.1461-small-street-instances",
+	"who": "the user, 2026-12-17 (MAPEDIT.1461)",
+	"rooms": [],
+	"spaces": {
+		"space:small-street": {
+			"remove": [
+				"map:2429",
+				"map:2430",
+				"map:2431"
+			],
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): Tembur's Quality Pet Store 2429, In a Small Hobbit Hole 2430, and A Comfortable Smial 2431 leave space:small-street's miniature to stand as three child instances north of the street. Undo: drop this line"
+		},
+		"space:temburs-quality-pet-store": {
+			"rooms": [
+				"map:2429"
+			],
+			"display": "instance",
+			"parent": "space:small-street",
+			"front": "map:2428 north",
+			"name": "Tembur's Quality Pet Store",
+			"family": "house",
+			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): Tembur's Quality Pet Store 2429, north of Small Street 2428, made a clean instance inside space:small-street with the Shire cottage model outside and normal walls inside. Undo: drop this line"
+		},
+		"space:in-a-small-hobbit-hole": {
+			"rooms": [
+				"map:2430"
+			],
+			"display": "instance",
+			"parent": "space:small-street",
+			"front": "map:2426 north",
+			"name": "In a Small Hobbit Hole",
+			"family": "house",
+			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): In a Small Hobbit Hole 2430, north of Small Street 2426, made a clean instance inside space:small-street with the Shire hobbit-hole model outside and normal walls inside, replacing the broken miniature boundaries. Undo: drop this line"
+		},
+		"space:a-comfortable-smial": {
+			"rooms": [
+				"map:2431"
+			],
+			"display": "instance",
+			"parent": "space:small-street",
+			"front": "map:2427 north",
+			"name": "A Comfortable Smial",
+			"family": "house",
+			"icon": "house",
+			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+			"evidence": "MAPEDIT.1461 (the user, 2026-12-17, at In a Small Hobbit Hole 2430: \"When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.\"): A Comfortable Smial 2431, north of East of Hobbiton 2427, made a clean instance inside space:small-street with the Shire long-burrow model outside and normal walls inside, replacing the broken miniature boundaries. Undo: drop this line"
+		}
+	},
+	"watch": [
+		2425,
+		2426,
+		2427,
+		2428,
+		2429,
+		2430,
+		2431,
+		2432,
+		2475
+	]
+}

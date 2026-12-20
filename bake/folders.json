@@ -46,6 +46,8 @@
     "bake.shared.plate_rim",
     "bake.shared.piece_digest",
     "bake.shared.piece_runner",
+    "bake.shared.pool_size",
+    "bake.shared.slot_charge",
     "bake.shared.reads",
     "bake.shared.rect_index",
     "bake.shared.sea_cells",
@@ -128,6 +130,7 @@
    "name": "room_rules",
    "modules": [
     "bake.room_rules",
+    "bake.room_rules.aloft_tree",
     "bake.room_rules.model_doors",
     "bake.room_rules.model_pool",
     "bake.room_rules.room_facts",
@@ -257,9 +260,11 @@
    "bake.shared.dirty",
    "bake.shared.manifest",
    "bake.shared.paths",
+   "bake.shared.pool_size",
    "bake.shared.reads",
    "bake.shared.step_record",
    "bake.shared.step_rows",
+   "bake.shared.slot_charge",
    "bake.shared.store"
   ]
  },
@@ -418,7 +423,8 @@
       "data/props/ways.json",
       "data/props/wall_kits.json",
       "data/model_doors.json",
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     }
    },
@@ -1235,7 +1241,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_first": {
@@ -1246,7 +1253,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_plan": {
@@ -1257,7 +1265,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_laid": {
@@ -1268,7 +1277,8 @@
       "bake.world_bake"
      ],
      "data": [
-      "data/props/way_shapes.json"
+      "data/props/way_shapes.json",
+      "data/props/aloft_tree.json"
      ]
     },
     "side_models": {

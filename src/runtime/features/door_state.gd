@@ -542,12 +542,14 @@ func built(id: String) -> MapRoomView:
 func dress_view(view: MapRoomView) -> void:
 	if not is_instance_valid(view) or room.is_empty():
 		return
+	FrameBudget.begin(&"world.door_dress")
 	for direction: String in shown:
 		if not shown[direction]:
 			continue
 		for pair: Array in leaves_of(direction):
 			if pair[0] == view:
 				WayLid.set_door_open(view, str(pair[1]), true, false, bool(pair[2]))
+	FrameBudget.end(&"world.door_dress")
 
 ## The body has left the room, or the link has gone: its doors settle shut where they stand, with
 ## no swing, and nothing known of them is kept.

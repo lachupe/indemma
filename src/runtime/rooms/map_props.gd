@@ -47,7 +47,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var firm: Array[Vector3] = PropSlots.occupied(room, false)
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
-		sides.append(KnownExits.closure_on(catalogue, room.id, side))
+		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
 	var group := Node3D.new()
 	group.name = "Props"
 	room.add_child(group)
@@ -408,9 +408,10 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var open: Array[bool] = []
 	var wide: Array[bool] = []
 	for side: int in range(4):
-		open.append(side < room.open_sides.size() and room.open_sides[side])
+		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
+		open.append((side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"]))
 		walled.append(side < room.open_sides.size() and room.boundary_styles[side] != "none"
-			and RoomSides.walled(room, side, open[side], room.doors.has(Grid.SIDES[side])))
+			and RoomSides.walled(room, side, open[side], room.doors.has(Grid.SIDES[side]) or bool(closure["door"])))
 		wide.append(side < room.wide_sides.size() and room.wide_sides[side])
 	var rect: Vector2 = RectIndex.authored_rect(catalogue.layout, room.id).size
 	var small: bool = minf(rect.x, rect.y) < PropArrangement.SMALL or room.scale.x < PropArrangement.SMALL
@@ -477,9 +478,10 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 	var by_side: Array[Array] = []
 	for side: int in range(4):
 		var slots: Array[Dictionary] = []
-		var open: bool = side < room.open_sides.size() and room.open_sides[side]
+		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
+		var open: bool = (side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"])
 		if side < room.boundary_styles.size() and room.boundary_styles[side] != "none" \
-				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side])):
+				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side]) or bool(closure["door"])):
 			var normal: Vector3 = room.normals[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
 			var rough: bool = room.boundary_styles[side] != "stone" or not room.cave_sides[side].is_empty() or room.cave
@@ -837,6 +839,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var view := RoomObjectView.new()
 			view.openings.assign(slot.get("openings", []))
 			view.turn = int(slot.get("turn", 0))
+			if piece.has("model"):
+				view.model = NatureMeshes.mesh(str(piece["model"]))
 			view.variety = PropPrefabs.variety_of(("%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index]).hash())
 			PropPrefabs.build(view, str(piece["procedural"]), appearance)
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))

@@ -43,8 +43,10 @@ func check_dialogs_and_layouts() -> void:
 		hud.skill_intel = skill_intel
 		hud.track_pill = track_pill
 		hud.unread_banner = unread_banner
-		for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
+		for overlay: Control in [comms_drawer, track_pill, unread_banner]:
 			hud.mount(overlay, Hud.Mount.OVERLAY)
+		hud.mount(skill_intel, Hud.Mount.BACKGROUND)
+		intel_state.shown = func() -> bool: return skill_intel.visible
 
 		global_reader.command_requested.connect(func(cmd: String) -> void:
 			sent.append(cmd)
@@ -68,8 +70,8 @@ func check_dialogs_and_layouts() -> void:
 			hud.system.set_badge("News", text_reader.total_global_unread()))
 		comms_feed.unread_changed.connect(func(total: int, _by: Dictionary) -> void:
 			hud.system.set_badge("Comms", total))
-		intel_state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
-			skill_intel.open("track")
+		intel_state.reply_started.connect(func(tab: String) -> void:
+			skill_intel.open(tab)
 			hud.queue_layout())
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			track_pill.show_hunting(active, info)
@@ -303,20 +305,20 @@ func check_dialogs_and_layouts() -> void:
 		check(drawer_rect.end.y <= hud.status_corner.rest_top() + 0.5
 			and Rect2(Vector2.ZERO, Vector2(screen)).encloses(drawer_rect),
 			"CommsDrawer sits above StatusCorner and inside screen at %s: %s" % [screen, drawer_rect])
-		comms_drawer.select_channel("tell")
+		comms_feed.show_command("only tell")
 		comms_drawer.reply_input.text = "Almost there"
 		comms_drawer.send_reply()
 		check(sent[-1] == "tell Elrond Almost there", "CommsDrawer quick reply sends tell: %s" % sent[-1])
 		comms_drawer.reply_input.insert_text_at_caret("Private reply")
 		comms_feed.on_speech({"tag": "tell", "text": "Beren tells you 'Wait!'"})
 		check(comms_drawer.reply_prefix.text == "tell Elrond", "an incoming tell cannot redirect a draft")
-		comms_drawer.select_channel("room")
+		comms_feed.show_command("only room")
 		check(comms_drawer.reply_input.text.is_empty(), "a private draft does not follow a switch to public speech")
-		comms_drawer.select_channel("tell")
+		comms_feed.show_command("only tell")
 		comms_drawer.send_reply()
 		check(sent[-1] == "tell Elrond Private reply" and comms_drawer.reply_prefix.text == "tell Beren",
 			"send uses the displayed recipient and the next draft follows the latest tell")
-		comms_drawer.select_channel("watched")
+		comms_feed.show_command("only watched")
 		comms_feed.on_watch_line("Elrond", {"text": "Elrond has arrived."})
 		comms_drawer.reply_input.text = "Hello"
 		comms_drawer.send_reply()
@@ -325,7 +327,7 @@ func check_dialogs_and_layouts() -> void:
 		comms_drawer.reply_input.text = "Unsent"
 		comms_feed.forget()
 		comms_feed.on_speech({"tag": "say", "text": "Beren says 'Hello'"})
-		comms_drawer.select_channel("tell")
+		comms_feed.show_command("only tell")
 		check(comms_drawer.reply_input.text.is_empty() and comms_drawer.send_button.disabled,
 			"session reset drops drafts and room speech cannot become the default tell target")
 		comms_drawer.close()
@@ -337,26 +339,36 @@ func check_dialogs_and_layouts() -> void:
 		await settle(1)
 		check(skill_intel.visible and skill_intel.active_tab == "track",
 			"bare track opens SkillIntelWindow on Track tab")
+		var log_rect: Rect2 = console.get_global_rect()
+		var intel_rect: Rect2 = skill_intel.get_global_rect()
+		check(not intel_rect.intersects(log_rect) and intel_rect.position.x >= log_rect.end.x
+			and intel_rect.end.x <= hud.status_corner.left() and intel_rect.size.y <= maxf(log_rect.size.y * SkillIntelWindow.LOG_SHARE, skill_intel.get_combined_minimum_size().y) + 1.0,
+			"the information window stands between the Log and the stat corner, 3/4 of the Log's height or its own least at %s: %s beside %s"
+			% [screen, intel_rect, log_rect])
+		check(skill_intel.get_parent() == hud.log_layer and hud.log_layer.layer < hud.popup_layer.layer
+			and not skill_intel.is_in_group(DialogStack.GROUP),
+			"the information window is a background window under every pop-up and no dialog of Escape's")
 		var before_drag: Vector2 = skill_intel.position
 		var press_ev := InputEventMouseButton.new()
 		press_ev.button_index = MOUSE_BUTTON_LEFT
 		press_ev.pressed = true
 		press_ev.global_position = Vector2(100.0, 100.0)
-		skill_intel.head_row.gui_input.emit(press_ev)
+		skill_intel.gui_input.emit(press_ev)
 		var drag_ev := InputEventMouseMotion.new()
 		drag_ev.global_position = Vector2(160.0, 60.0)
-		skill_intel.head_row.gui_input.emit(drag_ev)
+		skill_intel.gui_input.emit(drag_ev)
 		var rel_ev := InputEventMouseButton.new()
 		rel_ev.button_index = MOUSE_BUTTON_LEFT
 		rel_ev.pressed = false
 		rel_ev.global_position = Vector2(160.0, 60.0)
-		skill_intel.head_row.gui_input.emit(rel_ev)
+		skill_intel.gui_input.emit(rel_ev)
 		await settle(1)
-		check(skill_intel.has_custom_position and skill_intel.position != before_drag
+		check(WindowFrame.kept(skill_intel) and skill_intel.position != before_drag
 			and Rect2(Vector2.ZERO, Vector2(screen)).encloses(skill_intel.get_global_rect()),
-			"SkillIntelWindow header drag moves and clamps inside %s" % screen)
+			"SkillIntelWindow drag moves and clamps inside %s" % screen)
 		skill_intel.reset_position()
-		check(not skill_intel.has_custom_position and skill_intel.position.is_equal_approx(before_drag),
+		await settle(2)
+		check(not WindowFrame.kept(skill_intel) and skill_intel.position.is_equal_approx(before_drag),
 			"reset_position restores default placement")
 
 		skill_intel.close()
@@ -396,7 +408,7 @@ func check_text_dialogs_auto_open() -> void:
 	hud.add_child(dialogs)
 	await settle(2)
 
-	var reader := dialogs.global_reader
+	var reader := dialogs.ensure_global_reader()
 	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
 	readers.text_reader.on_viewed("Ancient Map", "+---+\n| X |\n+---+")
 	await settle(1)
@@ -452,7 +464,7 @@ func check_window_link() -> void:
 	for feature: Node in app.features:
 		if feature is TextDialogs:
 			dialogs = feature
-	var reader := dialogs.global_reader
+	var reader := dialogs.ensure_global_reader()
 	var state := app.readers.text_reader
 	link.sent.clear()
 	dialogs.open_news_section("help")
@@ -531,7 +543,7 @@ func check_window_link() -> void:
 	app.readers.comms_feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Wait!'"})
 	dialogs.open_comms()
 	var drawer := dialogs.comms_drawer
-	drawer.select_channel("tell")
+	app.readers.comms_feed.show_command("only tell")
 	drawer.reply_input.text = "private"
 	link.sent.clear()
 	link.driving = false

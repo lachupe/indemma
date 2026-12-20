@@ -357,6 +357,17 @@ static func image(texture: Texture2D) -> Image:
 		texture.set_meta(IMAGE, read.duplicate())
 	return read
 
+static func screen(texture: ViewportTexture) -> Image:
+	if texture == null or DisplayServer.get_name() == "headless":
+		return null
+	_counted(1)
+	if logging():
+		print("READBACK screen frame=%d" % Engine.get_process_frames() + _callers())
+	FrameBudget.begin(&"gpu.readback")
+	var read: Image = texture.get_image()
+	FrameBudget.end(&"gpu.readback")
+	return read
+
 ## Adds a surface to `mesh` from `arrays` (ArrayMesh.add_surface_from_arrays()) and keeps the arrays on it, so that
 ## arrays() reads them without the GPU. For a mesh whose arrays are read again; the copy costs its memory once.
 static func add_surface(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array, blend_shapes: Array = [],
