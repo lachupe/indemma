@@ -10,6 +10,9 @@ verification: {"test": "Outdoor free-standing climb up does not hang a rope from
 topic_plan: "self"
 fast_check: "tests/way_mouth_smoke.gd"
 deep_check: "none: synthetic way-mouth smoke test"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing outdoor free-standing climb up rope"
 ---
 
 # FIX.1215 — A free-standing climb up outdoors is drawn as a rope hanging from ceiling height
