@@ -227,7 +227,7 @@ def sweep(o, bed, rim, half, ang, lip=RIM_HOLD):
     return values, parts.astype(np.int8)
 
 
-def hill_points(ctx):
+def hill_points(ctx, full_weight):
     """Only the winning band of a closed hill face, after all openings have been cut."""
     hills = [ctx.pc.abrupt_faces.get(frozenset(pair)) == "hill" for pair, _ in ctx.fp_list]
     if not any(hills):
@@ -235,7 +235,7 @@ def hill_points(ctx):
     winning = (ctx.band_pair >= 0) & np.asarray(hills)[ctx.band_pair]
     free = ~ctx.fixed & (ctx.canyon_part == FREE) & ~ctx.canyon_deck & ~ctx.is_bridge
     clear = ~(ctx.walk_tube | ctx.road_mask | ctx.door_any | ctx.side_wet | ctx.vacated | ctx.ledge_mask)
-    return winning & free & clear & (ctx.band_w > 0) & (ctx.ledge_w == 0) & (ctx.side_w == 0)
+    return winning & free & clear & (ctx.band_w >= full_weight) & (ctx.ledge_w == 0) & (ctx.side_w == 0)
 
 
 def hold(fixed, rfix, base, mask, values):

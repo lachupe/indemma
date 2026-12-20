@@ -339,11 +339,15 @@ def side_kinds_step(ctx):
         letter_of = {a: la, b: opp[la]}
         rec = {"a": a, "b": b, "side": la, "drop": round(d, 2), "hi": hi}
         sc = land_pair_scale(rooms[a], rooms[b])
-        owner = ctx.pc.abrupt_faces.get(frozenset((a, b))); cls_hi = "hills" if owner == "hill" else rooms[hi]["cls"]
+        boundary = frozenset((a, b))
+        owner = ctx.pc.abrupt_faces.get(boundary)
+        cls_hi = "hills" if owner == "hill" else rooms[hi]["cls"]
         if pr["walked"]:
             gw = surface_recipe.G_CLIMB if pr["climb"] else max(surface_recipe.G_WALK[rooms[a]["cls"]], surface_recipe.G_WALK[rooms[b]["cls"]])
             rec["kind"] = "walk"
             rec["stair"] = bool(d > 1e-6 and d / (8.0 * sc) > gw)
+        elif not owner and boundary in ctx.pc.hill_exclusions:
+            rec.update(kind="slope", why=ctx.pc.hill_exclusions[boundary])
         elif d <= (pf.BANK_FACE_DROP if pf.cut_bank(rooms[hi], rooms[lo], klass[hi]) else pf.face_drop(cls_hi) * sc):
             rec["kind"] = "slope"
         else:
@@ -1273,7 +1277,7 @@ def held_points_step(ctx):
     ctx.abut, ctx.fixed, ctx.pvalue, ctx.rfix, ctx.today_land = abut, fixed, pvalue, rfix, today_land
     ctx.canyon_held = canyon_planes.settle(ctx) & ~fixed
     abrupt_face.hold(fixed, rfix, B, ctx.canyon_held, ctx.canyon_v)
-    hill = abrupt_face.hill_points(ctx)
+    hill = abrupt_face.hill_points(ctx, pf.W_BAND)
     abrupt_face.hold(fixed, rfix, B, hill, ctx.band_t)
     ctx.hill_held = hill
 

@@ -443,6 +443,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     land = landform_field.load(world)
     hill_faces = landform_field.face_pairs(land)     # FEAT.226: held at the side by the planes, drawn as rock cliffs
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
+    pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
     pc.abrupt_faces.update(abrupt_face.faces_of(hill_faces, "hill"))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons

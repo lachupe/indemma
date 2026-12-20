@@ -202,7 +202,7 @@ class HillHolds(unittest.TestCase):
     def test_only_live_closed_band_wins(self):
         from types import SimpleNamespace
         flags = "fixed canyon_deck is_bridge walk_tube road_mask door_any side_wet vacated ledge_mask".split()
-        shape = (1, len(flags) + 7)
+        shape = (1, len(flags) + 8)
         ctx = SimpleNamespace(pc=SimpleNamespace(abrupt_faces=af.faces_of([("a", "b")], "hill")),
                               fp_list=[(("b", "a"), {}), (("b", "c"), {})],
                               band_pair=np.zeros(shape, int), band_w=np.ones(shape),
@@ -212,12 +212,13 @@ class HillHolds(unittest.TestCase):
             mask = np.zeros(shape, bool)
             mask[0, i] = True
             setattr(ctx, name, mask)
+        ctx.band_w[0, -8] = 0.5
         ctx.band_pair[0, -7:-5] = [-1, 1]
         ctx.band_w[0, -5] = 0
         ctx.side_w[0, -4] = 1
         ctx.ledge_w[0, -3] = 1
         ctx.canyon_part[0, -2] = af.BED
-        take = af.hill_points(ctx)
+        take = af.hill_points(ctx, 1.0)
         self.assertEqual(np.flatnonzero(take).tolist(), [shape[1] - 1])
         residual = np.zeros(shape)
         base = np.full(shape, 2.0)
@@ -226,7 +227,7 @@ class HillHolds(unittest.TestCase):
         self.assertEqual((base + residual)[0, -1], 11.0)
         np.testing.assert_array_equal(residual[:, :-1], 0)
         ctx.fp_list.clear()
-        self.assertFalse(af.hill_points(ctx).any())
+        self.assertFalse(af.hill_points(ctx, 1.0).any())
 
 
 if __name__ == "__main__":
