@@ -417,7 +417,7 @@ room_prints_after() {
 feed_tied() {
   [[ -f "$log_dir/feed.json" ]] || return 0
   python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; return 0; }
-  while IFS= read -r line; do step "feed: $line"; done < <(grep -E '^(staged|unchanged|already|trial)' "$log_dir/feed.log")
+  while IFS= read -r line; do step "feed: $line"; done < <(grep -E '^(staged|unchanged|already|held|trial)' "$log_dir/feed.log")
   python3 tools/room_changes.py report "--package=$name" > "$log_dir/feed-report.txt" 2>&1
   while IFS= read -r line; do step "report: $line"; done < "$log_dir/feed-report.txt"
 }

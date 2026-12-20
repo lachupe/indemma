@@ -124,6 +124,60 @@ class TiedFeed(Scratch):
                                  "FIX.798: tied 1: changed 1 / pictured 0 / passed 0 / failed 0 / unchanged 0"])
 
 
+class UnchangedFixes(Scratch):
+    """FIX.791: a landing's own `Fixes:` ticket whose rooms the package printed unchanged goes back to the pool at the
+    feed; it never waits in the picture queue for a pass apply must refuse."""
+
+    def setUp(self):
+        super().setUp()
+        write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n")
+        write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n")
+        write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n")
+        write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n")
+        self.base = self.commit("records")
+        self.commit("check\n\nFixes: FIX.8", tests__props_smoke_gd="extends SceneTree\n")
+        self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
+        self.head = self.commit("CHANGELOG")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+
+    def judged(self):
+        return {"MAPEDIT.5": {"changed": False, "prints": {"1005": "d1"}},
+                "MAPEDIT.6": {"changed": True, "prints": {"1006": "d2"}},
+                "MAPEDIT.7": {"changed": False, "prints": {"1007": "d3"}},
+                "FIX.8": {"changed": False, "prints": {"1008": "d4"}}}
+
+    def test_an_unchanged_fixes_ticket_is_open_again_with_the_reason(self):
+        self.assertEqual(self.record("MAPEDIT.5")["stage"], "shots", "move() staged it before the prints were judged")
+        held = land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-03")
+        self.assertEqual(held, ["MAPEDIT.5"])
+        row = self.record("MAPEDIT.5")
+        self.assertEqual(row["status"], "open")
+        self.assertNotIn("stage", row)
+        text = (self.root / row["path"]).read_text()
+        self.assertIn("## Verification 2026-12-03: failed", text)
+        self.assertIn("1005", text.split("## Verification 2026-12-03: failed", 1)[1])
+        self.assertEqual(self.record("MAPEDIT.6")["stage"], "shots", "a changed room waits for its pictures")
+        self.assertEqual(self.record("MAPEDIT.7")["stage"], "user", "an earlier verified pass is not undone")
+        self.assertEqual(self.record("FIX.8")[land_stages.PROVE_FIELD], "props_smoke",
+                         "a test-only fix names a room only in passing; its proof is the test")
+        found = verify_tickets.next_landing(self.root)
+        self.assertEqual(found[1] if found else [], ["MAPEDIT.6"], "the picture queue holds only the changed one")
+        self.assertEqual(land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-03"), [],
+                         "a second feed holds nothing again")
+
+    def test_the_feed_command_holds_them(self):
+        feed = self.root.parent / "feed.json"
+        feed.write_text(json.dumps({"head": self.head, "package": "p1", "fixes": self.judged(), "tied": {}}))
+        from unittest.mock import patch
+        out = []
+        with patch.object(land_stages.records, "write") as write, patch("builtins.print", side_effect=out.append):
+            write.return_value.__enter__ = lambda s: None
+            write.return_value.__exit__ = lambda s, *a: False
+            land_stages.main_feed([f"--judged={feed}", f"--root={self.root}"])
+        self.assertIn("held: 1 MAPEDIT.5", out)
+        self.assertEqual(self.record("MAPEDIT.5")["status"], "open")
+
+
 class Verdicts(Scratch):
     """3.C: pass or fail only. "PASS (weak)" went to the user on 2026-12-02 and came back "Nothing change" (MAPEDIT.1322)."""
 

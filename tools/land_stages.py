@@ -300,6 +300,28 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
     return out
 
 
+def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool = False) -> list[str]:
+    """The landing's own `Fixes:` tickets whose rooms the package printed unchanged (tools/room_changes.py judge --feed:
+    id -> {"changed", "prints"}) go back to the pool with a `## Verification DAY: failed` section, so none waits for
+    pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left."""
+    day = day or datetime.date.today().isoformat()
+    rows = {r["id"]: r for r in task_index.load(root)}
+    held = []
+    for ident, entry in sorted(judged.items()):
+        row = rows.get(ident)
+        if (entry.get("changed") is not False or row is None or row["status"] in task_index.FINAL
+                or row.get("stage") == "user" or row.get(PROVE_FIELD) or not row.get("stage")):
+            continue
+        held.append(ident)
+        if not dry:
+            rooms = " ".join(sorted(entry.get("prints") or {})) or "?"
+            task_index.return_to_backlog(root, row, (
+                f"\n## Verification {day}: failed\n\nThe landing {sha[:12]} names it in a `Fixes:` trailer, but its rooms "
+                f"({rooms}) printed the same before and after the package (tools/room_changes.py show {ident}): an "
+                "unchanged room cannot pass, so it is open again.\n"))
+    return held
+
+
 def queue_dir() -> Path:
     """<storage>/verify-queue (MUME_STORAGE, else storage/ beside the checkout): one file per landing."""
     storage = os.environ.get("MUME_STORAGE")
@@ -519,12 +541,14 @@ def main_feed(argv: list[str]) -> int:
     if args.dry_run:
         records.sync(root)
         result = feed(root, doc.get("tied", {}), doc["head"], dry=True)
-        for key in ("staged", "already", "unchanged", "gone"):
+        result["held"] = hold_unchanged(root, doc.get("fixes", {}), doc["head"], dry=True)
+        for key in ("staged", "already", "unchanged", "gone", "held"):
             print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         return 0
     with records.write(f"Pipeline: tied tickets whose rooms changed in the landing of {doc['head'][:12]} (feed)", root):
         result = feed(root, doc.get("tied", {}), doc["head"], dry=False)
-        for key in ("staged", "already", "unchanged", "gone"):
+        result["held"] = hold_unchanged(root, doc.get("fixes", {}), doc["head"])
+        for key in ("staged", "already", "unchanged", "gone", "held"):
             print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         import room_changes  # noqa: PLC0415
         for line in room_changes.apply_standing_trials(root, {**doc.get("fixes", {}), **doc.get("tied", {})}):
