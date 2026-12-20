@@ -1,7 +1,7 @@
 ---
 id: "PERF.146"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_keyed_table"
 deep_check: "python3 -m bake.tools.part_wakes_proof --rev 6cc0c80734 --record data/world/manifest.json after the next bake"
 implementers: ["2f38e15c-1f93-4e48-81cd-b178ea3db05b"]
-stage: "baking"
+landed: "9305a8a0ddd6 2026-12-20"
+stage: "live"
 branch: "claude/fix-1287-perf-146-4be020"
-stage_note: "package bake1219night"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # PERF.146 — A model swap re-bakes the world: bake steps key on the whole imported_pieces.json, not on what they read

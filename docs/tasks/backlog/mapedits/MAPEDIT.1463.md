@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1463"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "68715f704e61 2026-12-20"
+stage: "shots"
 branch: "fix/1463-heights-5705-1219"
-stage_note: "package bake1219night-r3"
+stage_note: "Verifier \u00b7 visual \u00b7 Second hill layer removed at 5705 and north icon/room aligned \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1463 — This whole second layer of the hill is NOT needed. THe icon to the north and room to the north shoul

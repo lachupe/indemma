@@ -1,7 +1,7 @@
 ---
 id: "FIX.1191"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused platform-tree clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "a54906f7a06e 2026-12-20"
+stage: "shots"
 branch: "fix/1191-platform-trees-over-below-1219"
-stage_note: "package bake1219night"
+stage_note: "Verifier \u00b7 visual \u00b7 Trees of a platform room do not hang over the room below (1378) \u00b7 capture --queue"
 ---
 
 # FIX.1191 — A platform room's trees hang over the room below it (Among Long Grass 1378 under the tree room)

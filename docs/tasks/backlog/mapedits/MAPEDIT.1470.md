@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1470"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for chasm trail open-side rule"
 deep_check: "visual capture of room 60842 after bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "0d6d74ced3ac 2026-12-20"
+stage: "shots"
 branch: "fix/1470-chasm-trail-ledge-60842-1219"
-stage_note: "package bake1219night-r3"
+stage_note: "Verifier \u00b7 visual \u00b7 Chasm trail room 60842 keeps an open chasm side along the ledge rather than a closed cave wall with windows \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1470 — this is broken now :(( This is a chasm trail, trail going down like on the ledge. Right now it looks

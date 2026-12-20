@@ -1,7 +1,7 @@
 ---
 id: "FIX.1225"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ fast_check: "Test that every release-set model path resolves to a readable file 
 deep_check: "A start with the study probe and a picture of a town hall room"
 topic_plan: "docs/plan/loading-track.md"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "baking"
+landed: "159e9180a9b4 2026-12-20"
+stage: "live"
 branch: "claude/fix-1225-1237-1230-models-a21b41@09e3a9bf71"
-stage_note: "package bake1219night"
+stage_note: "Coordinator \u00b7 scenario \u00b7 A town room whose kit uses EA03_Town_Building_Administrative _01a draws the model"
 ---
 
 # FIX.1225 — Two model files with a space in the name never load; their stand-in stays

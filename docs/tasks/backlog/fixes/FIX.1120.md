@@ -1,15 +1,15 @@
 ---
 id: "FIX.1120"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "c834b757cf84 2026-12-13"
-stage: "baking"
+landed: "7e020ce61d33 2026-12-20"
+stage: "shots"
 branch: "claude/fix-1120-tree-platform-fe48e1"
-stage_note: "package bake1219night"
+stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1120 — A tree's canopy stretched flat and floating over Sandy Ground (1158): the flying platform

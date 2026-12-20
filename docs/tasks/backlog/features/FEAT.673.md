@@ -1,7 +1,7 @@
 ---
 id: "FEAT.673"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke"
 implementers: ["49575fe3-9902-4571-8172-26105700b251"]
-stage: "baking"
+landed: "df3fdc3b635f 2026-12-20"
+stage: "live"
 branch: "claude/feat-673-672-walkable-2c0312@df3fdc3b63"
-stage_note: "package bake1219night"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FEAT.673 — Crowds on a small playable area: scale or tighten the figures instead of overflow rows off the floor (narrow bridges first)

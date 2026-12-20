@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1461"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "4d0c9836cb13 2026-12-20"
+stage: "shots"
 branch: "mapedit/1461-1468-pre13h-batch-1219@4d0c9836cb13407e6759ab47e01b1af603ccc2ed"
-stage_note: "package bake1219night"
+stage_note: "Verifier \u00b7 visual \u00b7 All three hobbit house rooms are clean instances \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1461 — When I enter the hobbits house, its all broken miniature inside. Make all three instances inside.

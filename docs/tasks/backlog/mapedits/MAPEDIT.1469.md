@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1469"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "Focused cave-classification rule test"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "5089b6801ff3 2026-12-20"
+stage: "shots"
 branch: "fix/1469-not-caves-17787-1219"
-stage_note: "package bake1219night"
+stage_note: "Verifier \u00b7 visual \u00b7 Rooms north and south of 17787 are not drawn as caves \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1469 — North and south are NOT CAVES

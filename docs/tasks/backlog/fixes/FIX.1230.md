@@ -1,7 +1,7 @@
 ---
 id: "FIX.1230"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "test_asset_list.py"
 deep_check: "stairs_smoke"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
-stage: "baking"
+landed: "a8c16f84f8fa 2026-12-20"
+stage: "live"
 branch: "claude/fix-1225-1237-1230-models-a21b41@09e3a9bf71"
-stage_note: "package bake1219night"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1230 — The asset list's picker rule has no parity test with the game's way and entrance pickers

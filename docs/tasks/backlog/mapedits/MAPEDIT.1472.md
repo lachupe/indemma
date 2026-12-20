@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1472"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "0a09419d7406 2026-12-20"
+stage: "shots"
 branch: "mapedit/dec17-batch-a-1219"
-stage_note: "package bake1219night-r3"
+stage_note: "Verifier \u00b7 visual \u00b7 House above 11593 made smaller via place_by_hand.py \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1472 — Cant see myself below the house above. 1 its a bug with the disappearing storeys. 2 actually make th

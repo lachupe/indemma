@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1467"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "94919b793685 2026-12-20"
+stage: "shots"
 branch: "mapedit/dec17-batch-b-1219"
-stage_note: "package bake1219night-r3"
+stage_note: "Verifier \u00b7 visual \u00b7 Verify requested layout/visual fix in reported room after bake \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 

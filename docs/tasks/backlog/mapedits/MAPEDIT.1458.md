@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1458"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for prop/clutter selection rule"
 deep_check: "visual capture of room 120512 after bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "95d3cceb36e1 2026-12-20"
+stage: "shots"
 branch: "fix/1458-horse-and-cones-120512-1219"
-stage_note: "package bake1219night-r3"
+stage_note: "Verifier \u00b7 visual \u00b7 Room 120512 has no unwanted horse prop and no repeated identical cone clutter \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1458 — Please, get rid of this horse. And check where the cones come from. Why so many, why exactly the sam

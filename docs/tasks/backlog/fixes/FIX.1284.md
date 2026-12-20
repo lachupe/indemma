@@ -1,7 +1,7 @@
 ---
 id: "FIX.1284"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused MapProps/Discovery clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "ee0039e6177a 2026-12-20"
+stage: "shots"
 branch: "fix/1284-props-clear-secret-exits-1219@ee0039e6177a4fa4b6e210154e7e6b4db5408a6c"
-stage_note: "package bake1219night"
+stage_note: "Verifier \u00b7 visual \u00b7 Props and dressing keep secret doorway ways clear regardless of Discovery (3029/1930) \u00b7 capture --queue"
 ---
 
 # FIX.1284 — A room's props stand where an unfound secret door's way runs, and move away once it is found (3029 north / 1930 south: a barn in the doorway)

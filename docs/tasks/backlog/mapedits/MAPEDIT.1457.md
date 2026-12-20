@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1457"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,9 +14,10 @@ topic_plan: "self"
 fast_check: "unit/smoke tests for portal/entrance icon selection"
 deep_check: "visual capture of room 6559 looking north after bake"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+landed: "fd6251fcd701 2026-12-20"
+stage: "shots"
 branch: "fix/1457-fortress-gate-entrance-6559-1219"
-stage_note: "package bake1219night-r3"
+stage_note: "Verifier \u00b7 visual \u00b7 Entrance north from room 6559 renders as a proper fortress/tower entrance instead of a mismatched gate \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1457 — WTF is this gate as an entrance??
