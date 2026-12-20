@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Outdoor free-standing climb up does not hang a rope from ceiling height"}
+topic_plan: "self"
+fast_check: "tests/way_mouth_smoke.gd"
+deep_check: "none: synthetic way-mouth smoke test"
 ---
 
 # FIX.1215 — A free-standing climb up outdoors is drawn as a rope hanging from ceiling height
