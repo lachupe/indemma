@@ -12,8 +12,10 @@ fast_check: "python3 -m unittest tests.test_agent_types tests.test_task_index"
 deep_check: "Check generated forms and landing gate, no runtime changes"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "f94fedcbb8cf 2026-12-20"
+proven: "30ecfd36139e 2026-12-20 test_agent_types.py,test_task_index.py"
+proof_landing: "f94fedcbb8cf 2026-12-20"
 stage: "live"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.663"
 ---
 
 # FEAT.663 — Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pack pick the worker
