@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "offline play shows the World menu and the three buttons; a new offline game runs a 2-minute day and changing weather; online play shows neither and MUME's sky stands"}
+topic_plan: "self"
+fast_check: "offline world smoke"
+deep_check: "user look in offline play"
 ---
 
 # FEAT.696 — Offline play controls: weather, ground, time and darkness in the menu and by the zone icon; 2-minute day and slowly changing random weather by default
