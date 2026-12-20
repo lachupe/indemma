@@ -12,11 +12,12 @@ verification: {"visual": "Verify requested layout/visual fix in reported room af
 topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
-implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-815f00dfdacd", "agy-ca702afd"]
+implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-815f00dfdacd", "Laptop stabilization", "agy-ca702afd"]
 stage: "handed-over"
 branch: "claude/mapedit-1471-1470-1465-973457@659ce5503f"
-stage_note: "re-merged with main 12-20; quick_gate PASS, needs bake"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:17Z", "name": "Laptop stabilization", "branch": "claude/mapedit-1471-1470-1465-973457@659ce5503f"}
+worktree: "mume3d-remerge1471"
+stage_note: "PLEASE LAND sent 12-20; coordinator adds it to win1300-1220 (bake)"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge1471", "branch": "claude/mapedit-1471-1470-1465-973457@659ce5503f", "started": "2026-12-20T09:47:32Z"}
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac
