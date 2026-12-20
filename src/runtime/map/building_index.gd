@@ -16,9 +16,11 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 	var by_cluster: Dictionary[String, Dictionary] = {}
 	for anchor: String in plans:
 		var key: String = TypedRead.text(keys, anchor)
-		if key.is_empty():
-			continue
 		var members: Array = TypedRead.arr(TypedRead.dict(plans, anchor), "rooms")
+		if key.is_empty():
+			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.rooms.has(anchor):
+				register_hillside_home(anchor)
+			continue
 		if not members.has(anchor) or not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
 			continue
 		if not by_cluster.has(key):
@@ -27,14 +29,51 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 		for room: String in members:
 			owners[room] = anchor
 	for key: String in by_cluster:
-		var parts: Array[Dictionary] = planned_parts(TypedRead.dict(clusters, key), by_cluster[key])
+		var cluster := TypedRead.dict(clusters, key)
+		var outdoors: Array[String] = []
+		for room: String in TypedRead.arr(cluster, "rooms"):
+			if BakedRooms.sky(map_data, room) == BakedRooms.OPEN:
+				outdoors.append(room)
+		var parts := planned_parts(cluster, by_cluster[key], outdoors)
+		if parts.is_empty():
+			continue
+		for room: String in outdoors:
+			planned_keys[room] = ""
 		for part: Dictionary in parts:
 			var anchor: String = part["anchor"]
 			planned_clusters[anchor] = part
 			for room: String in part["rooms"]:
 				planned_keys[room] = anchor
 
-static func planned_parts(cluster: Dictionary, owners: Dictionary) -> Array[Dictionary]:
+func register_hillside_home(room: String) -> void:
+	if not BakedRooms.flag(catalogue, room, "home") or BakedRooms.sky(catalogue, room) != BakedRooms.ROOFED \
+			or BakedRooms.look_sky(catalogue, room) != BakedRooms.UNDERGROUND:
+		return
+	var layout := catalogue.layout
+	if RectIndex.authored_dims(layout, room) != Vector2.ONE or layout.frame_of(room) == MapLayout.WORLD:
+		return
+	var cell := RectIndex.authored_cell(layout, room)
+	var ways: Array[Array] = []
+	var edges := BakedEdges.of(catalogue)
+	for side: int in Grid.SIDES.size():
+		var edge := edges.record_at(room, side)
+		if edge == null:
+			continue
+		var outside := edge.far_of(room)
+		if outside.is_empty() or not catalogue.rooms.has(outside) or layout.frame_of(outside) != layout.frame_of(room):
+			continue
+		if RectIndex.authored_cell(layout, outside) != cell + Grid.OFFSETS[side]:
+			continue
+		ways.append([cell, side, outside, not edge.door.is_empty(), room])
+	if ways.is_empty():
+		return
+	var roof := {"smial":true, "model_over":true, "ways":ways, "house":{}}
+	var house := {"rooms":[room], "front":front_of(roof, [cell])}
+	planned_clusters[room] = {"anchor":room, "rooms":[room], "cells":[cell], "capped":[false],
+			"ridge_x":true, "eaves":[[true, true, true, true]], "house":house, "roof":roof}
+	planned_keys[room] = room
+
+static func planned_parts(cluster: Dictionary, owners: Dictionary, outdoors: Array[String] = []) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var rooms: Array = TypedRead.arr(cluster, "rooms")
 	var roof: Dictionary = TypedRead.dict(cluster, "roof")
@@ -42,12 +81,14 @@ static func planned_parts(cluster: Dictionary, owners: Dictionary) -> Array[Dict
 		return parts
 	var groups: Dictionary[String, Array] = {}
 	for i: int in rooms.size():
+		if rooms[i] in outdoors:
+			continue
 		var anchor: String = owners.get(rooms[i], "")
 		if not groups.has(anchor):
 			groups[anchor] = []
 		var indices: Array = groups[anchor]
 		indices.append(i)
-	if groups.size() < 2:
+	if groups.size() < 2 and outdoors.is_empty():
 		return parts
 	for anchor: String in groups:
 		var part: Dictionary = footprint_part(cluster, groups[anchor])

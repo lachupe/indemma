@@ -230,5 +230,11 @@ func roof_ownership_rule() -> void:
 		check_eq(parts[0]["rooms"], ["1", "2"], "The rooms of one house stay together")
 		check_eq(parts[1]["anchor"], "3", "The next house uses its own floor")
 		check_eq(TypedRead.arr(TypedRead.dict(parts[1], "roof"), "ways").size(), 1, "The next house keeps only its own entrance")
+	var street: Array[String] = ["3"]
+	var only_house := BuildingIndex.planned_parts(cluster, {"1":"1", "2":"1"}, street)
+	check_eq(only_house.size(), 1, "An open yard does not receive its own roof")
+	if only_house.size() == 1:
+		check_eq(only_house[0]["rooms"], ["1", "2"], "The yard stays out of the adjacent building")
+		check_eq(TypedRead.arr(TypedRead.dict(only_house[0], "roof"), "ways").size(), 1, "Yard exits do not become house entrances")
 	cluster["capped"] = [true, false, false]
 	check(BuildingIndex.planned_parts(cluster, owners).is_empty(), "A stacked building keeps its storeys together")
