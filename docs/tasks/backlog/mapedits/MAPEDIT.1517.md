@@ -117,7 +117,7 @@ _Read at intake on 2026-12-20 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Between 117091 east and 117661 west show one tall timber fence from both rooms. No stone kit stack, gap or new exit.
 
 ## Processing and acceptance
 

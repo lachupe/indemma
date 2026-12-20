@@ -94,6 +94,7 @@ The three appearance studies are research only. Test pedestrian wear and dry gro
 
 ### Player reports by location
 
+- Bree MAPEDIT.1517–1519 cover the yard fence, duplicate window and green house joinery on Old East Road. Preserve gate and door travel, and inspect both sides of each face.
 - Bree MAPEDIT.1477–1494 cover the duplicate miniature, buried houses, interior walls, street flicker, furnishings, ground, entrances, return behaviour, special homes and gate approaches.
 - Fornost MAPEDIT.1495–1503 cover routes, roofs, missing half-plot walls, timber overlap, door alignment and pavement.
 - Tharbad MAPEDIT.1504–1516 cover exposed interiors, roads, gate, shadows, missing frontage, mansion support, bridges, arrows and defensive wall alignment.

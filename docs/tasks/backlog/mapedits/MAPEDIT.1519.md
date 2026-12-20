@@ -117,7 +117,7 @@ _Read at intake on 2026-12-20 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 117093 and inside 117690, show timber grain, visible door fittings and window trim. Both door leaves still swing clear, close and permit travel when open.
 
 ## Processing and acceptance
 

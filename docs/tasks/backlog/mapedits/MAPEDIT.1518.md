@@ -117,7 +117,7 @@ _Read at intake on 2026-12-20 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- From 117091 looking northwest, the lower right window on 117693 has one frame. A planned wall owns its openings, and unplanned buildings keep their windows.
 
 ## Processing and acceptance
 
