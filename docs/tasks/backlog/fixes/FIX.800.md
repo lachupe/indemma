@@ -5,7 +5,12 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-800-one-writer"
+stage: "handed-over"
+branch: "claude/fix-800-one-writer-9df855@4be416117d"
+worktree: "fix-800-one-writer-9df855"
+stage_note: "slice 5w-tools ready for coordinator; ticket stays open"
+assignment: {"session": "e7fbb243-292f-419a-8a17-f4626a4b5019", "name": "fix-800-one-writer", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-800-one-writer-9df855", "branch": "claude/fix-800-one-writer-9df855@4be416117d", "started": "2026-12-20T10:13:46Z"}
 ---
 
 # FIX.800 — One fact, one writer: a registry of what the player sees and who decides it, the architecture map, and the copies deleted
