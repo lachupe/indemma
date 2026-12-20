@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_agent_skills tests.test_workspace_links"
 deep_check: "tools/agent_types.py --check and landing gate, no runtime changes"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/694-codex-index-1220"
 worktree: "mume3d"
+stage_note: "One Codex index, Claude links preserved, 33 focused tests passed"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/694-codex-index-1220", "started": "2026-12-20T09:48:53Z"}
 ---
 
