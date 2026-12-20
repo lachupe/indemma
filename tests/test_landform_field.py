@@ -183,6 +183,15 @@ class HillRules(unittest.TestCase):
         self.assertTrue(all(v > 0 for v in lifts.values()))
         self.assertEqual(lf.hill_lifts({"1": 0.0, "2": 0.0}, land, skip={"1"}), {})
 
+    def test_joined_summits_do_not_bypass_the_lift_cap(self):
+        land = lf.Land([{"members": ["1", "2"], "summits": ["1", "2"], "ridge": []}],
+                       {"1": {"edges": {"e": {"edge": "walk", "to": [2]}}},
+                        "2": {"edges": {"w": {"edge": "walk", "to": [1]}, "n": {"edge": "smooth", "nb": 3}}}})
+        h = {"1": 0.0, "2": 1.0, "3": lf.FACE_LIFT_MOST + 1.0}
+        lifts = lf.hill_lifts(h, land)
+        self.assertAlmostEqual(lifts["1"], lf.FACE_LIFT_MOST)
+        self.assertAlmostEqual(lifts["2"], lf.FACE_LIFT_MOST)
+
     def test_two_hills_never_chase_each_other(self):
         land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}, {"members": ["2"], "summits": ["2"], "ridge": []}],
                        {"1": {"edges": {"e": {"edge": "face", "nb": 2}}}, "2": {"edges": {"w": {"edge": "face", "nb": 1}}}})

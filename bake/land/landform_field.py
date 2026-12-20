@@ -223,9 +223,10 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
                 need = h[b] - max(step_max, solved.get(b, height[b]) - solved.get(a, height[a]))
                 if h[a] < need - 1e-9:
                     h[a], moved = need, True
-            for a, b in top_pairs:                   # one hilltop: no step
-                if h[a] < h[b] - 1e-9:
-                    h[a], moved = h[b], True
+            for a, b in top_pairs:
+                need = min(h[b], solved.get(a, height[a]) + lift_most)
+                if h[a] < need - 1e-9:
+                    h[a], moved = need, True
         if not moved:
             break
     return {i: h[i] - height[i] for i in h if h[i] - height[i] > 1e-9}
