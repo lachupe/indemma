@@ -39,3 +39,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: find where the Missing lines are computed and write the census
 Blockers / unverified: none; evidence is from the user's walk and not yet re-checked on main
+
+## Landed scenery census tooling
+
+Missing scenery tool and tests 5e38e20ed0 landed on main d21ea5f120. Root only. The wider scenery work stays open.
