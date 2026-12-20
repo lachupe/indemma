@@ -1,7 +1,7 @@
 ---
 id: "FIX.1308"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,7 @@ implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "0524728b54d8 2026-12-20"
 proven: "cc63693b0bfb 2026-12-20 test_agent_types.py,test_tied_feed.py"
 proof_landing: "0524728b54d8 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1308"
+review: {"reviewer": "01a292eb-c562-76a2-b361-5d0643a296a7", "model": "GPT-6", "day": "2026-12-20", "scope": "1372a808e7ada12ffeb7d6539953ffff59d2ef9e4206ffead58b3b37a2de75d0", "topic": {}, "checks": {"ticket-1": ["pass", "tools/land_stages.py test_only requires test_agent_types.py, checks generator-owned TOML paths, and compares git show output for the fixed SHA byte for byte with agent_types.outputs."], "ticket-2": ["pass", "tests/test_tied_feed.py rejects changed committed bytes despite local corrections, unrelated agent config and missing generator test. test_only retains the tools/tests requirement and both tickets still required review."], "fast_check": ["pass", "Gate proof cc63693b0bfb records passing test_agent_types.py and test_tied_feed.py."], "deep_check": ["pass", "Replayed test_only on 0ea5b7434f..f94fedcbb8 with 39 changed files. Returned exactly test_agent_types.py and test_task_index.py. Gate at cc63693b0bfb passed."], "test": ["pass", "tests/test_tied_feed.py test_only_exact_generated_codex_forms_with_their_test_are_tool_changes proves exact committed forms qualify despite local edits and unrelated files fail."], "regression": ["pass", "Inspected land_stages.move. Eligibility still precedes gate_proof, and missing evidence retains the existing proof queue. No gate list, order, independent review or map routing changes."]}}
 ---
 
 # FIX.1308 — Recognize verified generated Codex worker forms in tool-only landings
@@ -35,3 +34,12 @@ Run tests/test_tied_feed.py and tests/test_agent_types.py. Check the original wo
 ## Handoff / resume
 
 Use the existing verification pipeline for the worker-size landing after the fix lands.
+
+## Independent review 2026-12-20 · 0524728b54d8 2026-12-20 · GPT-6 · 01a292eb-c562-76a2-b361-5d0643a296a7
+
+- ticket-1 pass · tools/land_stages.py test_only requires test_agent_types.py, checks generator-owned TOML paths, and compares git show output for the fixed SHA byte for byte with agent_types.outputs.
+- ticket-2 pass · tests/test_tied_feed.py rejects changed committed bytes despite local corrections, unrelated agent config and missing generator test. test_only retains the tools/tests requirement and both tickets still required review.
+- fast_check pass · Gate proof cc63693b0bfb records passing test_agent_types.py and test_tied_feed.py.
+- deep_check pass · Replayed test_only on 0ea5b7434f..f94fedcbb8 with 39 changed files. Returned exactly test_agent_types.py and test_task_index.py. Gate at cc63693b0bfb passed.
+- test pass · tests/test_tied_feed.py test_only_exact_generated_codex_forms_with_their_test_are_tool_changes proves exact committed forms qualify despite local edits and unrelated files fail.
+- regression pass · Inspected land_stages.move. Eligibility still precedes gate_proof, and missing evidence retains the existing proof queue. No gate list, order, independent review or map routing changes.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.663"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,7 @@ implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "f94fedcbb8cf 2026-12-20"
 proven: "30ecfd36139e 2026-12-20 test_agent_types.py,test_task_index.py"
 proof_landing: "f94fedcbb8cf 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.663"
+review: {"reviewer": "01a292eb-c562-76a2-b361-5d0643a296a7", "model": "GPT-6", "day": "2026-12-20", "scope": "d576bbd758b1250b0bcf7d6cb11ab9d84937928fb50f8e218b86f3c614bccdaa", "topic": {}, "checks": {"ticket-1": ["pass", "docs/agents/types/sizes.json supplies 120000, 250000 and 400000. tools/agent_types.py generates all four roles with Claude and Codex limits. Worker card documents the Antigravity checkpoint prompt."], "ticket-2": ["pass", "tools/task_index.py accepts worker_size through new, route and set. context_pack.worker and status_workers default to small, and status_providers.start passes the selected form to the launcher."], "ticket-3": ["pass", "docs/agents/worker-card.md requires a checkpoint and next step, small to medium, medium to large and splitting large work."], "fast_check": ["pass", "Gate proof 30ecfd36139e records passing test_agent_types.py and test_task_index.py."], "deep_check": ["pass", "python3 tools/agent_types.py --check passed on main. Gate at 30ecfd36139e covers landing d61b887779."], "test": ["pass", "tests/test_agent_types.py exercises an absent size, medium and large for three providers, checks Codex flags and board prompt, and rejects invalid sizes."], "regression": ["pass", "Small keeps existing role names. Generated forms retain the neutral tools and card. Verified that FIX.1308 restores gate evidence for these generated TOML files on the original range."]}}
 ---
 
 # FEAT.663 — Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pack pick the worker
@@ -48,3 +47,13 @@ Evidence: PERF.146 needed four fresh 120k fixers in a row; FEAT.655 step B stopp
 
 Updated: 2026-12-17 CET
 Next action: implement after FEAT.656 lands
+
+## Independent review 2026-12-20 · f94fedcbb8cf 2026-12-20 · GPT-6 · 01a292eb-c562-76a2-b361-5d0643a296a7
+
+- ticket-1 pass · docs/agents/types/sizes.json supplies 120000, 250000 and 400000. tools/agent_types.py generates all four roles with Claude and Codex limits. Worker card documents the Antigravity checkpoint prompt.
+- ticket-2 pass · tools/task_index.py accepts worker_size through new, route and set. context_pack.worker and status_workers default to small, and status_providers.start passes the selected form to the launcher.
+- ticket-3 pass · docs/agents/worker-card.md requires a checkpoint and next step, small to medium, medium to large and splitting large work.
+- fast_check pass · Gate proof 30ecfd36139e records passing test_agent_types.py and test_task_index.py.
+- deep_check pass · python3 tools/agent_types.py --check passed on main. Gate at 30ecfd36139e covers landing d61b887779.
+- test pass · tests/test_agent_types.py exercises an absent size, medium and large for three providers, checks Codex flags and board prompt, and rejects invalid sizes.
+- regression pass · Small keeps existing role names. Generated forms retain the neutral tools and card. Verified that FIX.1308 restores gate evidence for these generated TOML files on the original range.
