@@ -943,7 +943,7 @@
    "role": "span",
    "material": "stone",
    "rails": "unstated",
-   "arch": "low",
+   "arch": "high",
    "condition": "sound",
    "width": "large",
    "features": [
@@ -953,8 +953,10 @@
    "said": "You are walking on a large and strong stone bridge.",
    "today": "bridge:stone@north",
    "note": "Tharbad's stone bridge over the Greyflood",
-   "model": "br1219_stone_arch",
-   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
+   "built_model": "high_masonry_span",
+   "model_swapped_out": "br1219_stone_arch",
+   "dropped_by_user": "The bridge is not high enough, we need new model here.",
+   "model_origin": "Built high stone vault with street aprons and sunk piers"
   },
   "mume:15428556": {
    "map_id": 11603,

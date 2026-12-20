@@ -21,6 +21,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	arch_checks()
 	imported_profile()
+	high_span()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -251,3 +252,24 @@ func imported_profile() -> void:
 	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, -4)), 0.75), "Walk follows the sampled road")
 	check(is_zero_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, 8))), "The measured deck meets the bank")
 	deck.free()
+
+func high_span() -> void:
+	var slot := {}
+	var look := PropLooks.catalogue_look("mume:1529262", "stone", slot)
+	check(look == BridgeModel.LOOK + BridgeModel.HIGH and BridgeModel.stands(look, slot), "Tharbad selects the built high span")
+	var span := BridgeModel.make(BridgeModel.HIGH, 1.0, 0.0, true, 6.1)
+	var road := span.get_node("BridgeModel") as MeshInstance3D
+	var vault := span.get_node("Vault") as MeshInstance3D
+	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
+	check(vault.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
+	check(profile[16] > 2.8 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "High crown with street-level ends")
+	var surface := GpuReadback.triangles(road.mesh)
+	for i: int in range(-18, 19):
+		for z: float in [-2.4, 0.0, 2.4]:
+			var point := Vector3(i * 0.5, 0, z)
+			var hit := surface.intersect_segment(point + Vector3.UP*4, point + Vector3.DOWN)
+			check(not hit.is_empty(), "Road reaches into both streets at %s" % point)
+			if not hit.is_empty():
+				var at: Vector3 = hit["position"]
+				check(absf(at.y - profile[clampi(i+16, 0, 32)]) < 0.02, "Road meets walk at %s" % point)
+	span.free()

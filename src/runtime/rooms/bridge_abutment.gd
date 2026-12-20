@@ -15,7 +15,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var id: String = view.id
 	var model := view.get_node_or_null("Props/bridge/" + BridgeModel.NODE) as Node3D
 	if model != null:
-		if model.has_meta(BridgeModel.PROFILE):
+		if model.has_meta(BridgeModel.PROFILE) and not model.has_node("Vault"):
 			var space := layout.frame_of(id)
 			var body := FrameLandFile.of(catalogue).body_at(space, layout.rect_of(id).get_center())
 			if not body.is_empty():

@@ -131,6 +131,14 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 	var look: String = said if not said.is_empty() else banks_look(catalogue, id)
 	if kind == "bridge":
 		look = catalogue_look(key, look, slot)
+		if look == BridgeModel.LOOK + BridgeModel.HIGH:
+			var layout := catalogue.layout
+			var space := layout.frame_of(id)
+			var land := FrameLandFile.of(catalogue)
+			var bed := land.bed_at(space, layout.rect_of(id).get_center())
+			if is_finite(bed):
+				var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
+				fit["bed_drop"] = SpaceRead.floor_in_frame(layout, id, space) - bed
 	if natural_bridge(catalogue, id):
 		look = "natural_turf" if BakedRooms.word(catalogue, id, "text").containsn("grass") else "natural"
 	return look
@@ -162,7 +170,8 @@ static func catalogue_look(key: String, said: String, slot: Dictionary = {}) -> 
 ## The model the catalogue draws the bridge of the room keyed `key` by (its record's `model`: a piece of
 ## data/props/imported_pieces.json), "" for the built deck. The only way a bridge model is drawn (BridgeModel).
 static func bridge_model(key: String) -> String:
-	return str(bridge_room(key).get("model", ""))
+	var row := bridge_room(key)
+	return str(row.get("model", row.get("built_model", "")))
 
 ## How the catalogue fits the model of the bridge in the room keyed `key` to its crossing (BridgeModel.FIT_SCALE, FIT_YAW): the
 ## keys its record has, empty where it has none (the model as installed, along the crossing).
