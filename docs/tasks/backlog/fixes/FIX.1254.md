@@ -26,6 +26,8 @@ Fact and owner: the slot order, tools/godot_slot.sh.
 
 ## Validation
 
+- `tests/test_godot_slot.py`
+
 A slot test that queues an exclusive user import behind a held package and sees it served at the next release; one real sync_checkout.sh during a package.
 
 ## Decisions and evidence

@@ -33,6 +33,8 @@ Fact and owner: none; landing tools.
 
 ## Validation
 
+- `tests/test_land_queue.py`
+
 A Python test of the queue order in tools/land.sh / tools/land_package.sh (or the queue they share), with fake jobs.
 
 ## Decisions and evidence

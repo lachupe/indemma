@@ -32,6 +32,8 @@ Fact and owner: none (test only).
 
 ## Validation
 
+- `tests/test_dirty.py`
+
 Fast: tests/test_dirty.py run repeatedly in parallel. Deep: none, test-only.
 
 ## Decisions and evidence
