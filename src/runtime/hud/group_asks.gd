@@ -1,19 +1,6 @@
 class_name GroupAsks
 extends Node
 
-# Two small asks of the group (FEAT.42; the user, 2026-10-15, reviewing their Powwow setup: "We need a button for group
-# tell in Indemma", and instead of Powwow's auto-grouping "Add a button 'group' when someone raises his hand in a room?
-# Right next to him."):
-#
-#   - "gtell", a small plain button just under the group's column (GroupFrames) while the player has a group: it opens
-#     the Prompted field labelled "gtell:", and Enter sends `tell group <text>` (MUME's group tell: "tell group ok"
-#     answered "You tell the group 'ok'", storage/logs-survey);
-#   - "group", a small button beside a player in the room who raised a hand (MMapper.Room.HandRaised: MUME's `raise`
-#     social, "Tipp raises his hand."): a click sends `group <keyword>`. Nothing groups anybody by itself. The button
-#     goes when they are grouped, leave the room's figures, are clicked, or after HAND_SECONDS.
-#
-# No tooltips; both buttons are the HUD's muted small ones.
-
 const GTELL_WORDS: String = "gtell"
 const GTELL_COMMAND: String = "#prompt gtell: tell group $0"
 const GROUP_WORDS: String = "group"
@@ -28,6 +15,7 @@ var ctx: Contexts = null
 var gtell := Button.new()
 ## Raised hands by keyword, lower case: {"keyword", "name", "at" (ticks seconds), "button"}.
 var hands: Dictionary[String, Dictionary] = {}
+var followers_seen: PackedStringArray = []
 ## The seconds clock, replaced by a test.
 var now: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## Where the head of the room's figure called `keyword` is on screen, or null while none is to be seen:
@@ -53,6 +41,9 @@ func _ready() -> void:
 		ctx.ui.hud.mount(gtell, Hud.Mount.ROOT)
 	if ctx.session.link != null:
 		ctx.session.router().on(Protocol.MMAPPER_ROOM_HAND_RAISED, on_package)
+	if ctx.session.group != null:
+		followers_seen = ctx.session.group.following.players.duplicate()
+		ctx.session.group.following.changed.connect(on_followers)
 
 func on_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_ROOM_HAND_RAISED and payload is Dictionary:
@@ -63,9 +54,24 @@ func ask_gtell() -> void:
 	if ctx != null:
 		ctx.commands.run(GTELL_COMMAND)
 
-## A hand raised in the room (MMapper.Room.HandRaised's payload): a "group" button for it, unless they are grouped.
 func hand_raised(payload: Dictionary) -> void:
-	var keyword: String = str(payload.get("keyword", "")).strip_edges()
+	offer(str(payload.get("keyword", "")).strip_edges(), str(payload.get("name", "")), "hand")
+
+func on_followers() -> void:
+	var now_following: PackedStringArray = ctx.session.group.following.players
+	for name: String in now_following:
+		if not followers_seen.has(name):
+			offer(GroupAsks.first_word(name), name, "follow")
+	for key: String in hands.keys():
+		if str(hands[key].get("by", "")) == "follow" and not now_following.has(str(hands[key]["name"])):
+			drop(key)
+	followers_seen = now_following.duplicate()
+
+static func first_word(name: String) -> String:
+	var words: PackedStringArray = RoomChars.bare_name({"name": name}).split(" ", false)
+	return words[0] if not words.is_empty() else ""
+
+func offer(keyword: String, given: String, by: String) -> void:
 	if keyword.is_empty() or grouped(keyword):
 		return
 	var key: String = keyword.to_lower()
@@ -81,7 +87,7 @@ func hand_raised(payload: Dictionary) -> void:
 		else:
 			add_child(button)
 		hands[key] = {"button": button}
-	hands[key].merge({"keyword": keyword, "name": str(payload.get("name", keyword)), "at": float(now.call())}, true)
+	hands[key].merge({"keyword": keyword, "name": given if not given.is_empty() else keyword, "at": float(now.call()), "by": by}, true)
 	place()
 
 ## The "group" button's click: `group <keyword>`, sent as the player's own command.

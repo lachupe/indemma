@@ -406,6 +406,12 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   sentences, first: nobody after a leave or disband; else its `leader`, else GMCP's `leader`; FEAT.681); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
   `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
   package's change, MUME's refusal line or five seconds.
+- **Group commands** (FEAT.482, `GroupState.group_offers()`): a member's frame menu offers Remove from group
+  (`group <word> remove`) and Make leader (`group <word> transfer`) while the player leads or nobody is known to;
+  the player's own frame offers Leave group (`group me`) unless the player leads, and Disband group
+  (`group <own word>`, asked first) while the player leads or nobody is known to. Each waits five seconds or until
+  the group's members or leader change. A player who starts following (the followers package's `players`) gets the
+  same small "group" button beside the figure as a raised hand (`GroupAsks`); only the click sends `group <name>`.
 
 ## One source: the group in hard sync
 
