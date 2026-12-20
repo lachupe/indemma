@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Select each Linux backend and check game command, startup stages and settled frames"}
+topic_plan: "self"
+fast_check: "launcher_graphics_smoke"
+deep_check: "launcher_run_smoke and matched Arch profiles"
 ---
 
 # FEAT.702 — Linux game display driver choice in the launcher and matched XWayland and Wayland profiles
