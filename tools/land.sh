@@ -261,7 +261,6 @@ if git rev-parse -q --verify FETCH_HEAD > /dev/null; then
     echo "         and give the entry as --changelog-file=FILE, --changelog=TEXT or a Changelog: trailer in a commit message" >&2
     exit 5
   fi
-  # Text: *.md, docs/, and symlinks (a skill's .agents/skills/<name> link to its .claude/skills body; a link holds a path, no code).
   if (( notests )) && [[ -n "$branch_base" ]] \
       && git diff --raw --no-renames "$branch_base" HEAD | awk -F'\t' '{split($1, m, " "); if (m[2] != "120000" && !(m[2] == "000000" && m[1] == ":120000")) print $2}' \
          | grep -q -v -E '(\.md$|^docs/)'; then

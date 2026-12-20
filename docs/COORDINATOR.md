@@ -23,6 +23,7 @@ run follows this checklist and exits after reporting progress, leaving long work
 After a landing, check `tools/ticket_review.py list`. Run the listed checks and group ready tickets for a
 fresh reviewer using [indemma-review](../.claude/skills/indemma-review/SKILL.md). Check `tools/status.py capacity`.
 Keep a pending review visible if no reviewer can run. Avoid launching a second run for work already claimed.
+For optional external review of non-visual changes, ask first with `tools/ext_review.py propose --ask` and keep work moving while awaiting a reply ([ADR 0437](adr/0437-third-party-reviews-use-a-paste-and-download-bundle-and-always-ask-the.md)).
 Use [the ticket procedure](agents/issue-tracker.md) for the legacy backlog and individual next actions.
 
 ## 1. Where things stand

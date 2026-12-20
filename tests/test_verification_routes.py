@@ -322,6 +322,11 @@ class Verification(unittest.TestCase):
         batch = {"FIX.1": self.result()}
         with self.assertRaisesRegex(ValueError, "external:"):
             ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="other-session")
+        for session, harness, error in (("worker", "other", "implementer"), ("other", "worker", "implementer"), ("", "", "session")):
+            with self.subTest(session=session), mock.patch("status_store.session", return_value={"session": session, "harness_session": harness}):
+                with self.assertRaisesRegex(ValueError, error):
+                    ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="external:chatgpt-instant")
+        os.environ["INDEMMA_SESSION_ID"] = "independent"
         ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="external:chatgpt-instant")
         self.assertEqual(self.get()["review"]["reviewer"], "external:chatgpt-instant")
         self.assertTrue(routes.reviewed(self.root, self.get()))

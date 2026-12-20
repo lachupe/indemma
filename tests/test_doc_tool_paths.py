@@ -15,7 +15,7 @@ PLACEHOLDER = re.compile(r"(?:^|[/_.-])(?:NAME|ID|X|x|FOO|SOMETHING)(?:$|[/_.-])
 
 
 def documents():
-    names = ["AGENTS.md"] + sorted(glob.glob(".claude/skills/*/SKILL.md", root_dir=ROOT))
+    names = ["AGENTS.md"] + sorted(glob.glob("skills/*/*/SKILL.md", root_dir=ROOT))
     names += sorted(glob.glob("docs/manual/**/*.md", root_dir=ROOT, recursive=True))
     return names
 

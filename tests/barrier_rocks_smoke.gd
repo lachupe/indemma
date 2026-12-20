@@ -119,6 +119,12 @@ func run() -> void:
 				nearest.y = minf(nearest.y, along)
 		check(nearest.x < BarrierRocks.HIDDEN_HALF + 3.0 and nearest.y < BarrierRocks.HIDDEN_HALF + 3.0,
 			"h%d: the rocks reach the hidden door on both sides (%.2f, %.2f)" % [n, nearest.x, nearest.y])
+	for leaf: String in BarrierRocks.BANK_LEAVES:
+		check(BarrierRocks.in_bank(false, leaf), "a door whose leaf is the bank's rock (%s), hidden or not, is part of the barrier: the rocks run up to it" % leaf)
+	for leaf: String in ["", "plank", "kit", "thicket", "field_gate", "slab"]:
+		check(not BarrierRocks.in_bank(false, leaf), "a door of %s, not hidden, keeps the exit's gap" % (leaf if not leaf.is_empty() else "no leaf"))
+	check(BarrierRocks.in_bank(true, "plank"), "a hidden door is part of the barrier whatever its leaf")
+	check(BarrierRocks.BANK_LEAVES == DoorLook.BANK_LEAVES, "the barrier and the bake agree on the leaves of the bank's rock: %s, %s" % [BarrierRocks.BANK_LEAVES, DoorLook.BANK_LEAVES])
 	check(light_count * 4 < full_count * 3, "the light detail: %d rocks against %d" % [light_count, full_count])
 	# package 19: the groups of a room spread apart; the first by a boulder slope's side
 	var positions: Array[Vector3] = []

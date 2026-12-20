@@ -134,13 +134,18 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
-		"cascades": 2, "dynamic_scale": true, "cache_max": 4096},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
+		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain", "clouds": "flat",
+		"atmosphere": "classic", "cascades": 2, "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
-	check(GraphicsSettings.dynamic_scale_in(PATH), "Laptop preset enables dynamic_scale")
+	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
+		"Laptop preset enables dynamic_scale, 2x2 land mesh and low model textures")
+	GraphicsSettings.write_model_textures("high", PATH)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "raising model_textures after Laptop reads Custom")
 	check(GraphicsSettings.store_preset("balanced", PATH), "balanced preset stored after laptop")
-	check(not GraphicsSettings.dynamic_scale_in(PATH), "switching from Laptop to Balanced resets dynamic_scale to false")
+	check(not GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "adaptive"
+		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
+		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
 		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
 		"cascades": 2, "cache_max": 0},
