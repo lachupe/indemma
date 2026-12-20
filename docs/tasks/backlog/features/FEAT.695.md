@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Original request
 
 Can we add a button to "send report about this run"? Which then picks frames logs, some information about configuration and the system and sends a report?
+
+## Decision 2026-12-20
+
+User: A summary of the entire run plus detailed samples of the slowest frames, using the existing service
