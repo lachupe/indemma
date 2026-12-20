@@ -10,6 +10,10 @@ verification: {"test": "Turnkey ChatGPT review wrapper, clipboard fix, three-dot
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_chatgpt_review tests.test_ext_review"
 deep_check: "tools/quick_gate.sh --landing covering tool, convention, doc-path and audit tests"
+implementers: ["d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
+stage: "fixing"
+branch: "feat/chatgpt-review-turnkey-1220"
+assignment: {"session": "d2ec6d74-4c43-445e-aa12-aaa7b5768832", "machine": "archalpha", "started": "2026-12-20T00:03:08Z"}
 ---
 
 # FEAT.688 — Turnkey interactive ChatGPT review wrapper with pasteable prompt, working clipboard and download watcher
