@@ -13,7 +13,7 @@ deep_check: "indemma-libs ctest; live prac after the rebuild"
 implementers: ["59cb7517-d512-4f8d-9794-05545f1cfb0b", "agy-ca702afd"]
 stage: "gate"
 branch: "indemma-libs:fix/1269-prac-rule-line@841c82ab12f94624a14cf56c9e15dfaa1e6a4af2"
-stage_note: "indemma-libs only; waits for the libs merge and native rebuild"
+stage_note: "libs merged into indemma-libs main; waits for a native core rebuild in an Indemma main landing, then verify_tickets live evidence (coordinator 2026-12-20)"
 assignment: {"session": "59cb7517-d512-4f8d-9794-05545f1cfb0b", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T23:13:58Z"}
 ---
 
