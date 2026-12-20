@@ -1,20 +1,21 @@
 ---
 id: "PERF.160"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Board and orga"
+owner: "unassigned"
 verification: {"test": "Unchanged work backs off while new work wakes immediately with bounded context and existing safety constraints"}
 topic_plan: "self"
 fast_check: "Run dispatch and provider tests with fake adapters and clocks"
 deep_check: "Compare status output sizes and replay four hours without launching real agents"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "handed-over"
-branch: "perf/coordinator-tokens-1220"
-worktree: "mume3d"
-assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/coordinator-tokens-1220", "started": "2026-12-20T16:25:09Z"}
+landed: "745793f27a12 2026-12-20"
+proven: "745793f27a12 2026-12-20 test_status_dispatch.py,test_status_providers.py"
+proof_landing: "745793f27a12 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare PERF.160"
 ---
 
 # PERF.160 — Reduce coordinator tokens spent on unchanged requests and running jobs
