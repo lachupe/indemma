@@ -194,7 +194,7 @@ class Between(unittest.TestCase):
 
     def test_a_ladder_on_the_land_climbs_its_face_in_stages(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}}, height=cliff(2.0, 0.0, 9.0))
-        way = ground_between.between(laid, (0.0, 0.0, 0.0), (4.0, 9.0, 0.0), True)
+        way = ground_between.between(laid, (0.0, 0.0, 0.0), (4.0, 9.0, 0.0), True, "ladder")
         self.assertEqual(way["piece"], "ladder")
         stages = way["stages"]
         self.assertEqual(len(stages), 2)
