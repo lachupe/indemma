@@ -10,6 +10,9 @@ verification: {"test": "sync_checkout shows full actionable error context on fai
 topic_plan: "self"
 fast_check: "tests/test_sync_checkout.py"
 deep_check: "none: CLI error reporting"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing sync_checkout failed store pull output"
 ---
 
 # FIX.1185 — sync_checkout shows only the last 8 lines of a failed store pull
