@@ -1,14 +1,12 @@
 ---
 id: "FIX.1000"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "20dc97ea25f9 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
@@ -153,3 +151,7 @@ vertex-coloured face the landing's material, which darkened the rock a second ti
   keeps rock_mass and passes it FIX.1252's material choice.
 - Hand-over: fix/1000-432-way-looks-1219 @ ddf5272e361990e4e373155ab263bb368a56198b; remote gate PASSED (4 of 4, no red
   beyond main's), handover_check ok; PLEASE LAND sent 2026-12-19. No bake needed.
+
+## Verification 2026-12-20: failed
+
+The landing 25fad6c0857a names it in a `Fixes:` trailer, but its rooms (10037) printed the same before and after the package (tools/room_changes.py show FIX.1000): an unchanged room cannot pass, so it is open again.
