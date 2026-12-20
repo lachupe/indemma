@@ -39,3 +39,7 @@ House Kit approved 8ca39e838a as the local base and retains geometry. Land impro
 ## Handoff / resume
 
 Local trial only, no landing before user inspection.
+
+## Prototype views
+
+Capture rooms: 117078 117091 117093 117079
