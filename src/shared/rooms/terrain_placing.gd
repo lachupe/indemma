@@ -111,7 +111,7 @@ static func dress_forest(groups: Dictionary[String, Array], site: DressingSite, 
 	var taller: float = NatureKit.trial_tall(site.id, site.mood)
 	var crown: float = NatureKit.trial_crown(site.id, tree_scale * (1.25 if variant == 3 else 1.0))
 	var data: Dictionary = ForestStand.numbers()
-	var kind: String = ForestStand.kind_of(data, site.region, site.name, site.biome_density)
+	var kind: String = site.stand if not site.stand.is_empty() else ForestStand.kind_of(data, site.region, site.name, site.biome_density)
 	var high: Callable = func(draws: RandomNumberGenerator) -> float:
 		return draws.randf_range(3.0, 4.6) * tree_scale * (1.0 + site.biome_density * 0.35) * (1.25 if variant == 3 else 1.0)
 	var reach_of: Callable = func(tree: String, height: float) -> Array:
@@ -120,6 +120,8 @@ static func dress_forest(groups: Dictionary[String, Array], site: DressingSite, 
 		return [scale, NatureKit.radius_of(tree, site.light) * scale * (crown if NatureKit.is_kit_tree(tree, site.light) else 1.0)]
 	var stood: Array[Vector3] = ForestStand.plant(groups, site, rng, 0 if site.tree_raised else ForestStand.asked(data, kind, rng),
 		ForestStand.spacing(data, kind), species, high, reach_of)
+	if site.terrain != "FOREST":
+		return
 	for foot: Vector3 in stood:
 		if rng.randf() < 0.55 * minf(density, 1.5):
 			thicket(groups, site, rng, foot, 1.5, rng.randi_range(2, 4), under, 0.55)
@@ -130,7 +132,8 @@ static func dress_forest(groups: Dictionary[String, Array], site: DressingSite, 
 		var tree: String = str(species[rng.randi() % species.size()])
 		var made: Array = reach_of.call(tree, float(high.call(rng)) * 0.9)
 		add(groups, site, tree, point, Vector3.ONE * float(made[0]), rng.randf_range(0.0, TAU), float(made[1]) * 0.7)
-	SideDressing.band(groups, site, rng, Vector2i(2, 3), close, NatureKit.UNDERGROWTH["shrubs"] + NatureKit.UNDERGROWTH["ferns"])
+	if kind != "scattered":
+		SideDressing.band(groups, site, rng, Vector2i(2, 3), close, NatureKit.UNDERGROWTH["shrubs"] + NatureKit.UNDERGROWTH["ferns"])
 	scatter(groups, site, rng, rng.randi_range(4, 7), NatureKit.UNDERGROWTH["tufts"], 0.28)
 	scatter(groups, site, rng, rng.randi_range(1, 3), pool_or(NatureKit.pick("forest", rng, 2), ["rock_small", "rock"]), 0.5, true)
 	var fallen: int = 3 if variant == 3 else (1 if rng.randf() < 0.4 else 0)
