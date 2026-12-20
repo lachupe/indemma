@@ -4141,13 +4141,6 @@
       "tools/found_gd/rooms/side_water.gd",
       "tools/found_gd/ground/water_flow.gd",
       "tools/found_gd/edges/door_look.gd",
-      "tools/arrow_census.py",
-      "tools/proofreading_rules.py",
-      "tools/readings_dryrun_heights.py",
-      "tools/readings_land.py",
-      "tools/readings_stats.py",
-      "tools/rim_rocks_census.gd",
-      "bake/tools/walk_depth.py",
       "src/shared/map/space_schema.gd"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
