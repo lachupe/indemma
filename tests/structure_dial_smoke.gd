@@ -252,6 +252,17 @@ func wall_tile_rule() -> void:
 				check(actual == reference and headers == frame, edge + " grade and adjacent room type cannot move either face or its doorway")
 
 func house_wall_rule() -> void:
+	var fence := Node3D.new()
+	SideKitDraw.yard_fence(fence, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0)
+	var limits := MapProps.extent_of(fence)
+	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
+	fence.free()
+	for left: bool in [true, false]:
+		var oak := MeshInstance3D.new()
+		WayLooks.plank_detail(oak, 1.25, 2.4, left)
+		var fittings := MapProps.extent_of(oak)
+		check(fittings.size.x <= 1.251 and fittings.size.z <= 0.121 and fittings.size.y <= 2.401, "Planks and ironwork keep the leaf envelope")
+		oak.free()
 	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
 	var bars := int(gate_model.get("bars", 0))
 	check(bars >= 2 and HouseKitCrown.gate_model("117700:west|123191:east").is_empty(), "Only the planned city gate gets reinforced bars")
@@ -335,6 +346,7 @@ func house_wall_rule() -> void:
 		check_eq(Palette.cut(street, 1.5).get_shader_parameter("layer"), plaster.get_shader_parameter("layer"), "Cutaway retains plaster")
 		check(Palette.cuts(street) and Palette.fades(street), "House walls support storey cuts and obstruction fading")
 		var faded := Palette.faded(street)
+		check_eq(faded.get_shader_parameter("plank_siding"), true, "Faded siding keeps its weathering")
 		check_eq(faded.shader, Palette.HOUSE_WALL_FADE, "Fading keeps the house material")
 		check_eq(faded.get_shader_parameter("albedo_height"), street.get_shader_parameter("albedo_height"), "Faded timber keeps its texture array")
 		check_eq(Palette.cut(street, 1.5).get_shader_parameter("cut_y"), 1.5, "The cut height applies to the house finish")
@@ -347,6 +359,7 @@ func house_wall_rule() -> void:
 	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), 0.72, "Whitewashed beams survive fading")
 	white["neighbour"] = {"lining": "plaster"}
 	var common := draw.wall_finish("house:south|neighbour:north", white)
+	check_eq(common.get_shader_parameter("plank_siding"), false, "Interior partitions stay dry")
 	check_eq(common.get_shader_parameter("frame_paint"), 0.0, "A shared partition does not inherit whitewashed exterior beams")
 	check(draw.wall_finish("field:east|street:west", finishes) == null, "A street edge keeps its own material")
 	finishes["neighbour"] = {"material": "plank", "lining": "stone", "colour": "d0a840"}

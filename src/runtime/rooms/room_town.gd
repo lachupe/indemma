@@ -121,5 +121,5 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var centre := normal * Grid.SIZE
 	var size := Vector3(Grid.SIZE * 0.86, floor_y - bottom + 0.35, Grid.SIZE * 0.86)
 	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
-	SideKitDraw.add_course(view, "PlotBase", [base], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.add_course(view, "PlotBase", [base], HouseKitCrown.material_for("stone"))
 	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id)

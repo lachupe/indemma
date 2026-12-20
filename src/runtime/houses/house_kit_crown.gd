@@ -284,6 +284,18 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	return tool.commit() if any else null
 
 
+static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for box: AABB in boxes:
+		_append_box(tool, box.size, Transform3D(Basis.IDENTITY, box.get_center()))
+	var course := MeshInstance3D.new()
+	course.name = label
+	course.mesh = GpuReadback.made(tool)
+	course.material_override = material
+	course.set_meta("opaque_material", material)
+	holder.add_child(course)
+
 static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
 	var hx: float = size.x * 0.5
 	var hy: float = size.y * 0.5

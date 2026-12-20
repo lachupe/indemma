@@ -273,6 +273,7 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 			mat.set_shader_parameter("wainscot", boards)
 			mat.set_shader_parameter("outer_paint", reverse_mat.get_shader_parameter("painted_coat"))
 			mat.set_shader_parameter("exterior", exterior)
+			mat.set_shader_parameter("plank_siding", exterior and reverse_kind in ["plank", "boards"])
 			_materials[key] = mat
 		return _materials[key]
 	return null
@@ -309,6 +310,9 @@ static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height
 		bay_box(tool, bay, Rect2(bay.position.x, rim.position.y, rim.position.x - bay.position.x, rim.size.y), field.z, 0)
 	if rim.end.x < bay.end.x:
 		bay_box(tool, bay, Rect2(rim.end.x, rim.position.y, bay.end.x - rim.end.x, rim.size.y), field.z, 0)
+	# Widen the timber sill and drip cap inside the shared wall envelope.
+	bay_box(tool, bay, Rect2(rim.position.x - 0.09, rim.position.y - 0.08, rim.size.x + 0.18, 0.08), 1.0, -1)
+	bay_box(tool, bay, Rect2(rim.position.x - 0.06, rim.end.y, rim.size.x + 0.12, 0.09), 1.0, -1)
 	for x: float in [rim.position.x, glass.end.x]:
 		bay_box(tool, bay, Rect2(x, glass.position.y, 0.13, glass.size.y), 0.96, -1)
 	for y: float in [rim.position.y, glass.end.y]:
@@ -536,18 +540,6 @@ static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictiona
 			var beam := section + Vector3.UP * (seat.y - height)
 			frame.append(AABB(line + Vector3.UP * (height + beam.y * 0.5) - beam * 0.5, beam))
 
-static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for box: AABB in boxes:
-		HouseKitCrown._append_box(tool, box.size, Transform3D(Basis.IDENTITY, box.get_center()))
-	var course := MeshInstance3D.new()
-	course.name = label
-	course.mesh = GpuReadback.made(tool)
-	course.material_override = material
-	course.set_meta("opaque_material", material)
-	holder.add_child(course)
-
 static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
 	var axis := normal.abs().max_axis_index()
 	var along := Vector3.UP.cross(normal).abs().max_axis_index()
@@ -587,7 +579,7 @@ static func ring_house(holder: Node3D, design: String, edge: String, catalogue: 
 	var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
 	if apron.has_volume():
 		foundation = foundation.merge(apron)
-	add_course(holder, "Quay", [foundation], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.add_course(holder, "Quay", [foundation], HouseKitCrown.material_for("stone"))
 	HouseKitCrown.stand_house(holder, design, centre, edge)
 
 
@@ -618,9 +610,60 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			return apron
 	return AABB()
 
+# Closed outdoor boundaries can have a surveyed fence instead of house
+# panels. Seat the two faces together, including the drop on the low side.
+static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height: float, drop: float) -> void:
+	var tangent := Vector3.UP.cross(normal)
+	var pales: Array[AABB] = []
+	var rails: Array[AABB] = []
+	var depth := height + drop + 0.22
+	var foot := centre - Vector3.UP * (drop + 0.22)
+	for i: int in 64:
+		var tall := depth + 0.045 * sin(i * 7.4)
+		var size := tangent.abs() * 0.242 + normal.abs() * 0.13 + Vector3.UP * tall
+		var point := foot + tangent * ((i + 0.5) * 0.25 - 8.0)
+		pales.append(AABB(point - size * 0.5 + Vector3.UP * tall * 0.5, size))
+	for i: int in 6:
+		var size := Vector3(0.30, depth + 0.11, 0.30)
+		var point := foot + tangent * lerpf(-7.85, 7.85, i / 5.0)
+		rails.append(AABB(point - size * 0.5 + Vector3.UP * size.y * 0.5, size))
+	for level: float in [0.17, 0.78, 1.0]:
+		var size := tangent.abs() * Grid.SIZE + normal.abs() * 0.24 + Vector3.UP * 0.14
+		rails.append(AABB(centre + Vector3.UP * height * level - size * 0.5, size))
+	HouseKitCrown.add_course(holder, "FenceBoards", pales, HouseKitCrown.material_for("boards", "987854"))
+	HouseKitCrown.add_course(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
+
+static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
+	var layout := catalogue.layout
+	var levels: Array[float] = []
+	var centre := Vector3.ZERO
+	var normal := Vector3.ZERO
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		var direction := face.get_slice(":", 1)
+		var side := Grid.SIDES.find(direction)
+		if side < 0 or not layout.rooms.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+			return false
+		if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+			return false
+		var at := wall_line(face, {id: true}, layout, tile)
+		at.y = 0.0
+		if not levels.is_empty() and not centre.is_equal_approx(at):
+			return false
+		centre = at
+		normal = RectIndex.side_normal(side)
+		levels.append(SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)) - tile.y * Grid.LEVEL_HEIGHT)
+	if levels.size() != 2:
+		return false
+	centre.y = maxf(levels[0], levels[1])
+	yard_fence(holder, centre, normal, height, absf(levels[0] - levels[1]))
+	holder.set_meta("plane_center", centre + Vector3.UP * height * 0.5)
+	return true
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	var fences: Dictionary = JsonFile.fixed("res://data/house_kit/street_fences.json")
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
 	var locals: Dictionary = prepared["locals"]
@@ -646,9 +689,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_center", middle)
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
+		var tile: Vector4i = prepared.get("tile", Vector4i.ZERO)
+		if fences.has(edge) and stand_fence(holder, edge, tile, catalogue, TypedRead.num(TypedRead.dict(fences, edge), "height")):
+			node.add_child(holder)
+			made += Vector2i(2, 2)
+			continue
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
 		var paired := false
-		var tile: Vector4i = prepared.get("tile", Vector4i.ZERO)
 		var seats: Array[Vector3] = []
 		if finish != null:
 			seats = wall_seats(edge, sockets, tile.y)
@@ -729,9 +776,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.add_child(layer)
 			made += Vector2i(count, 1)
 		if not bases.is_empty():
-			add_course(holder, "Foundation", bases, HouseKitCrown.material_for("stone"))
+			HouseKitCrown.add_course(holder, "Foundation", bases, HouseKitCrown.material_for("stone"))
 		if not headers.is_empty():
-			add_course(holder, "HouseFrame", headers, frame_material())
+			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material())
 		node.add_child(holder)
 	return made
 

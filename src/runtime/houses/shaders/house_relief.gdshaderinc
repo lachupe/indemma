@@ -17,6 +17,7 @@ instance uniform float house_age = 0.0;
 #ifdef HOUSE_WALL
 global uniform float night_glow;
 uniform bool exterior = false;
+uniform bool plank_siding = false;
 varying float panel_height;
 uniform vec3 outer_normal = vec3(0.0);
 uniform vec3 outer_tint : source_color = vec3(1.0);
@@ -183,6 +184,14 @@ void fragment() {
 	}
 	if (exterior && facing > 0.5) {
 		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
+		// Follow the sampled plank relief so worn paint and shadow stay
+		// registered with the timber, including at oblique viewing angles.
+		if (plank_siding && UV2.x >= -0.5 && !boards) {
+			float seam = 1.0 - smoothstep(0.12, 0.54, a.a);
+			float wear = smoothstep(0.53, 0.83, rain * 0.45 + micro * 0.55);
+			colour = mix(colour, a.rgb * vec3(0.68, 0.53, 0.38), wear * paint * 0.45);
+			colour *= (1.0 - seam * 0.56) * (0.78 + 0.44 * rain);
+		}
 		float damp = 1.0 - smoothstep(0.04, 0.34 + 0.46 * rain, panel_height);
 		colour *= mix(vec3(1.0), vec3(0.66, 0.72, 0.58), damp * (0.55 + 0.45 * micro));
 	}
