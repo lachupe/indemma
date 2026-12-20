@@ -205,3 +205,34 @@ MAPEDIT.1411 and FIX.1233).
    a. No arrowhead on an up or down stub: the glyph is the way's one marker (fact way.mouth).
    b. Keep it: the exit lines are the map's own layer.
    Recommendation: a, after the user's picture verdict on 1401 shows it is the second arrow.
+
+## Check 2026-12-20
+
+Every item still open after the 2026-12-17 check, against origin/main d00fcdb9de and the records (ledger) of 2026-12-20.
+Done since 12-17 (record status done or superseded): MAPEDIT.1373, 1374, 1376, 1377, 1381, 1385, 1386, 1388, 1391, 1401,
+1409 (superseded by FIX.1200); FIX.645, FIX.667. 39 of the 52 listed tickets are done or superseded; the rest are below.
+
+| Item | Verdict 2026-12-20 | Evidence |
+|---|---|---|
+| MAPEDIT.1383, 1393, FIX.768 | moved: House Kit (FIX.793) | 1383 broken 2026-12-16 "Still the same"; FIX.793 verification failed 2026-12-19. Board message 804b34fc2f74 to House Kit (01a290a3) |
+| MAPEDIT.1411 | moved: House Kit (FIX.1194) | FIX.1194 verification failed 2026-12-19 (106590 roof). Same message |
+| MAPEDIT.1384 | moved: House Kit | 3028 In a Huge Garden: ground under the house, town-wall stubs and opening. Same message |
+| MAPEDIT.1390 | moved: House Kit | 13230 Village Circle (Eregion instance): broken ground under the huts, broken 2026-12-17 "Still broken". Same message |
+| MAPEDIT.1409 / FIX.1200 | fixed on a branch, waits for landing | Cause of the failed verification of 2026-12-19: Shallow Shoreline (110704) has no way up; derive() read its words "The land rises up out of the waters in a very gentle slope" as a slope named for that way, so deck_mode() went "flight" (stairs beside the pier). claude/fix-1008-wtf-pack-439b8f: a room's words describe only the ways it has an exit for (kinds.derive and the found tool's twin); rule test PierWays |
+| MAPEDIT.1407 | covered by FIX.1233, landed | db056fd04385 (2026-12-19), stage shots |
+| MAPEDIT.1392 | covered by FIX.1192 | needs-verification; 6859's way down is a shell/kit cover FIX.1199 round 2 leaves untouched |
+| MAPEDIT.1410 | still real, under FIX.1199 | broken 2026-12-17 "Still exactly the same"; FIX.1199 round 2 (course cover) does not touch 106590's kit cover |
+| MAPEDIT.1389 | still real, under FIX.1193 | broken 2026-12-17 "Still too small, exit is there, but it's like 0.5 of the doorway" (15690); FIX.1193 acceptance "the opening is at least the way's width" |
+| MAPEDIT.1402, 1403 | still real, under FIX.1193 | 1403 broken 2026-12-17 "Still exactly the same"; FIX.1193 open, nothing implemented |
+| MAPEDIT.1382 | still real, under FIX.794 | 118096 doors; door leaf scale landed f212bd472e, no picture since |
+| MAPEDIT.1414 | still real, own item | broken 2026-12-17 "Yes, removed. But SOME instance entrance is needed." (2423 Hobbiton Village); no ticket carries the entrance yet |
+| FIX.380, FIX.928 | needs-verification | landed, wait for their pictures |
+| FEAT.564 | moved: Sound track | open P2 |
+| FIX.375 | open P2 | the class of MAPEDIT.1375 (done) |
+
+What remains in the pack outside House Kit: FIX.1193 (1389, 1402, 1403), FIX.1199 at 106590 (1410), FIX.794 (1382), the
+Hobbiton entrance (1414) and the landing of FIX.1200. The pack stays open at P0 (decision 2026-12-11).
+
+Rooms that need pictures on main (the coordinator's slot on the test machine; none taken here): 110713 after the bake that
+carries FIX.1200 (the ladder past the pier's west end, no stairs); 118101 (FIX.1233); 6859 (1392); 118096 (1382);
+15690, 9211, 9093 (FIX.1193, before work starts); 106590 (1410); 2423 (1414).

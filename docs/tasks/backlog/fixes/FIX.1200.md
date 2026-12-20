@@ -78,3 +78,18 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-down.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1200/110713-close.png
+
+## Round 2, 2026-12-20 (FIX.1008 pack): the shore's words chose the way it does not have
+
+Cause of the 2026-12-19 failure: the 12-19 world's record of 110713 down is a ground way with `beside_deck: true`, `border: 0`,
+`way_kind: ladder` and `way: stairs`, no `deck ladder` branch: the deck and its west run-out were found, but deck_mode() returned
+"flight". It reads both ends' ways; Shallow Shoreline (110704) has no exit up, yet derive() gathered its words for "up" and took
+"The land rises up out of the waters in a very gentle slope" as a slope named in the words (origin words, a run kind).
+Fix (branch claude/fix-1008-wtf-pack-439b8f @ 25a9a192a4): derive() gathers a room's own words only for a direction it has an exit
+in (bake/ways/kinds.py; the found tool's twin tools/found_gd/ways/room_ways.gd the same). pair_words() and the ground plan's
+pair kind read derive() too, so those words no longer reach them either.
+Validation: tests/test_ground_ways.py PierWays test_the_water_rooms_words_choose_no_way_it_has_no_exit_for (red before, green
+after); way tests (test_way_kinds, test_way_placement, test_land_ways, test_way_encode, test_way_columns, test_way_supports,
+test_vertical_ways_census, test_fact_owners, test_cut_off_ways, test_story_storey_ways: 132 OK); quick_gate on the branch.
+Not measured: how many other one-way vertical pairs change; the landing bake's way diff shows it.
+Needs the landing package's bake. Then 110713: the ladder past the pier's west end, no stairs.
