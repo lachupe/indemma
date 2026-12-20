@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_preview_bake.py"
 deep_check: "none: preview_bake folder rule"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing preview_bake step 2p folder refusal"
+stage: "gate"
+branch: "fix/1209-preview-bake-2p-folder-1220"
+stage_note: "quick_gate --landing PASS, fresh review PASS; bake data/world: fresh"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:14:17Z"}
 ---
 
 # FIX.1209 — preview_bake: step 2p refuses its own preview folder as outside its folder rule
