@@ -26,6 +26,7 @@ func run() -> void:
 	app.startup_watch.begin_load(path, _World.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return
+	check_plans()
 	for stop: Array in VISITS:
 		var room: String = stop[0]
 		app.navigator.request_room(room, true)
@@ -38,6 +39,30 @@ func run() -> void:
 	app.queue_free()
 	await process_frame
 	end_test()
+
+func check_plans() -> void:
+	var index := app.window.buildings
+	var layout := index.catalogue.layout
+	var plans := HouseKitCrown.wall_plans()
+	var finishes := HouseKitCrown.wall_finishes()
+	var owners: Dictionary[String, String] = {}
+	for anchor: String in plans:
+		var plan: Dictionary = plans[anchor]
+		var members: Array = plan["rooms"]
+		for room: String in members:
+			var key := index.key_of(room)
+			var level := RectIndex.authored_cell(layout, room).z
+			var cluster := index.building(key)
+			var part := BuildingIndex.on_level(cluster, level, level, layout) if not cluster.is_empty() else {}
+			var rooms := TypedRead.arr(part, "rooms")
+			check(not owners.has(room) and finishes.has(room), "%s duplicate or unfinished room %s" % [anchor, room])
+			owners[room] = anchor
+			check(TypedRead.text(part, "anchor") == anchor and rooms.size() == members.size() and rooms.has(room),
+				"%s room %s on level %d has roof %s over %s" % [anchor, room, level, key, rooms])
+	check(owners.size() == finishes.size() and not owners.is_empty(), "Each finish needs an occupied plot")
+	for room: String in ["117614", "117627", "117717"]:
+		check(index.key_of(room).is_empty(), room + " outdoor plot covered by a roof")
+	print("Bree plans ", plans.size(), ", rooms ", owners.size())
 
 func visit(room: String, house: String, direction: String) -> void:
 	var view := app.window.view_of(room)

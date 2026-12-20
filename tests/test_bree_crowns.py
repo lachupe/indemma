@@ -79,6 +79,8 @@ class BreeCrownsTest(unittest.TestCase):
         crowns = doc.get("crowns") or {}
         self.assertGreaterEqual(len(crowns), 40)
         self.assertIn("117079", crowns)
+        self.assertTrue(bree_crowns.HIGHBLUFF_UNDER_ROCK.isdisjoint(crowns))
+        self.assertTrue(bree_crowns.HIGHBLUFF_UNDER_ROCK.isdisjoint(doc["wall_finishes"]))
         self.assertGreater(len(crowns["117079"]["placements"]), 100)
         for anchor, entry in crowns.items():
             self.assertTrue(entry["placements"], f"empty crown for {anchor}")
