@@ -95,19 +95,28 @@ func check_dialogs_and_layouts() -> void:
 			"opening GlobalReader on News with unread posts automatically requests unread news: %s" % [sent])
 		var reader_rect: Rect2 = global_reader.get_global_rect()
 		var expected_margin: float = GlobalReaderWindow.VERTICAL_MARGIN
-		check(absf(reader_rect.position.y - expected_margin) <= 1.0
-			and absf(reader_rect.end.y - (hud.screen.y - expected_margin)) <= 1.0,
-			"GlobalReader spans full vertical height minus margins at %s (hud %s): %s" % [screen, hud.screen, reader_rect])
+		var free_area: Rect2 = hud.window_area()
+		var expected_top: float = maxf(free_area.position.y, expected_margin)
+		var expected_bottom: float = minf(free_area.end.y, hud.screen.y - expected_margin)
+		check(absf(reader_rect.position.y - expected_top) <= 1.0
+			and absf(reader_rect.end.y - expected_bottom) <= 1.0
+			and free_area.grow(1.0).encloses(reader_rect),
+			"GlobalReader spans full vertical height of the free region at %s (hud %s, free %s): %s" % [screen, hud.screen, free_area, reader_rect])
 		check(not reader_rect.intersects(hud.frame.get_global_rect())
-			and not reader_rect.intersects(hud.console.get_global_rect()),
-			"GlobalReader avoids avatar and console at %s" % screen)
+			and not reader_rect.intersects(hud.console.get_global_rect())
+			and not reader_rect.intersects(hud.menu_back.get_global_rect()),
+			"GlobalReader avoids avatar, console and top bar at %s" % screen)
 		root.size = Vector2i(1280, 960)
 		await settle(2)
 		var resized_rect: Rect2 = global_reader.get_global_rect()
+		var resized_free: Rect2 = hud.window_area()
+		var resized_top: float = maxf(resized_free.position.y, expected_margin)
+		var resized_bottom: float = minf(resized_free.end.y, hud.screen.y - expected_margin)
 		check(absf(hud.screen.y - 960.0) <= 1.0
-			and absf(resized_rect.position.y - expected_margin) <= 1.0
-			and absf(resized_rect.end.y - (hud.screen.y - expected_margin)) <= 1.0,
-			"GlobalReader tracks viewport resize with top/bottom margins (hud %s): %s" % [hud.screen, resized_rect])
+			and absf(resized_rect.position.y - resized_top) <= 1.0
+			and absf(resized_rect.end.y - resized_bottom) <= 1.0
+			and resized_free.grow(1.0).encloses(resized_rect),
+			"GlobalReader tracks viewport resize inside the free region (hud %s, free %s): %s" % [hud.screen, resized_free, resized_rect])
 		root.size = screen
 		await settle(2)
 		text_reader.feed_terminal("News of Arda\n21002* : Unread post (Estel)\no HP:Fine>", true)

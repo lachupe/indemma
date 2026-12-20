@@ -93,7 +93,7 @@ def readiness(ticket, records, events):
         return "unknown", "Ticket missing"
     if row.get("status") in ("blocked", "parked", "needs-decision"):
         return "held", row.get("blocked_on") or row["status"]
-    if row.get("status") != "open" or row.get("stage") or row.get("branch") or row.get("assignment"):
+    if row.get("status") != "open" or row.get("stage") or row.get("branch") or row.get("worktree") or row.get("assignment"):
         return "assigned", "Check existing work or verification"
     missing = [i for i in row.get("depends", []) if records.get(i, {}).get("status") != "done"]
     if missing:

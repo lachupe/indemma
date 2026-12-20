@@ -2,8 +2,24 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
+SESSION_ENV = frozenset(("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID"))
+
+
+def status_env(overrides=None, /, base=None, **more) -> dict[str, str]:
+    source = os.environ if base is None else base
+    env = {key: value for key, value in source.items()
+           if not key.startswith("INDEMMA_") and key not in SESSION_ENV}
+    if overrides:
+        env.update(overrides)
+    env.update(more)
+    return env
+
+
+def patch_status_env(overrides=None, /, **more):
+    return mock.patch.dict(os.environ, status_env(overrides, **more), clear=True)
 
 
 def copy_status_tools(target: Path) -> None:
@@ -23,7 +39,7 @@ def parent_board(tmp: Path) -> tuple[dict, Path]:
     subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "seed"], **run)
     sessions = Path(tmp) / "parent-sessions"
     sessions.mkdir()
-    env = {**os.environ, **PARENT_SESSION, "INDEMMA_STATUS_REPO": str(board), "INDEMMA_SESSIONS_DIR": str(sessions)}
+    env = status_env(PARENT_SESSION, INDEMMA_STATUS_REPO=str(board), INDEMMA_SESSIONS_DIR=str(sessions))
     return env, board
 
 

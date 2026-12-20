@@ -1,5 +1,4 @@
 import datetime
-import os
 import sqlite3
 import sys
 import tempfile
@@ -7,10 +6,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_harnesses
 import status_runtime
 import status_store
+from tests.status_support import patch_status_env
 
 NOW = status_store.moment("2026-12-15T12:00:00Z")
 
@@ -67,7 +68,7 @@ class Runtime(unittest.TestCase):
         self.assertEqual(one["status"], "closed")
 
     def test_report_uses_neutral_identity_and_validates_fields(self):
-        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "neutral", "INDEMMA_HARNESS": "example"}):
+        with patch_status_env(INDEMMA_SESSION_ID="neutral", INDEMMA_HARNESS="example"):
             write = mock.Mock()
             status_runtime.report({"state": "blocked", "blocked": "Needs input", "topics": "UX, Sound"}, write=write)
             fields = write.call_args.args[1]

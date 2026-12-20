@@ -164,9 +164,11 @@ def run(ident):
         update(ident, path=str(root))
         (root / ".godot").mkdir(exist_ok=True)
         prompt = brief(job, root, status_store.read_events())
-        pickup = dict(session=author["session"], machine=status_store.machine(), started=status_store.stamp())
+        worktree = "worker-" + ident
+        pickup = dict(session=author["session"], name=name, machine=status_store.machine(),
+                      worktree=worktree, branch=job["branch"], started=status_store.stamp())
         job = update(ident, pickup=pickup)
-        status_store.append("hello", {**author, "stage": "fixing", "basis": job.get("basis"), "pickup": pickup})
+        status_store.append("hello", {**author, "stage": "in-progress", "worktree": worktree, "basis": job.get("basis"), "pickup": pickup})
         status_store.append("session", {**author, "state": "working", "doing": f'{name} · reading handover'})
         argv, stdin = arguments(job, prompt)
         result = execute(argv, root, stdin, env, job, progress)

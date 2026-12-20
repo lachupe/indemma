@@ -395,7 +395,7 @@ class PipelineStageTest(unittest.TestCase):
         return {r["id"]: r.get("stage") for r in task_index.load(self.root)}
 
     def test_stage_values_are_in_pipeline_order(self):
-        self.assertEqual(list(task_index.STAGES), ["fixing", "gate", "package", "baking", "shots", "live", "user"])
+        self.assertEqual(list(task_index.STAGES), ["in-progress", "handed-over", "package", "baking", "shots", "live", "user"])
         self.assertNotIn("blocked", task_index.STAGES)
 
     def land(self, ident, value=None):
@@ -435,10 +435,10 @@ class PipelineStageTest(unittest.TestCase):
     def test_a_sweeps_note_is_refused_at_any_stage(self):
         for note in ("triage 2026-12-01: a landing or hand spec names it", "likely-fixed sweep 2026-11-27",
                      "landed on main: 5dfbb7d85 names it", "already on main"):
-            ran = self.tool("stage", "FIX.1", "fixing", f"--note={note}", check=False)
+            ran = self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", f"--note={note}", check=False)
             self.assertEqual(ran.returncode, 1, note)
             self.assertIn("sweep's word", ran.stderr)
-        self.tool("stage", "FIX.1", "fixing", "--note=acceptance 2026-12-01: broken, see the record")
+        self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--note=acceptance 2026-12-01: broken, see the record")
 
     def test_check_refuses_a_landed_stage_without_landed(self):
         path = self.root / "docs/tasks/backlog/fixes/FIX.2.md"
@@ -474,15 +474,64 @@ class PipelineStageTest(unittest.TestCase):
         self.tool("stage", "FIX.1", "shots")
 
     def test_branch_and_note_are_written_and_note_follows_its_stage(self):
-        self.tool("stage", "FIX.1", "gate", "--branch=fix/a@abc1234", "--note=waits for a slot")
+        self.tool("stage", "FIX.1", "gate", "--session=s1", "--name=Worker One",
+                  "--branch=fix/a@abc1234", "--note=waits for a slot")
         row = task_index.load(self.root)[0]
-        self.assertEqual((row["branch"], row["stage_note"]), ("fix/a@abc1234", "waits for a slot"))
+        self.assertEqual((row["stage"], row["branch"], row["stage_note"]), ("handed-over", "fix/a@abc1234", "waits for a slot"))
+        self.assertEqual((row["owner"], row["worktree"]), ("Worker One", "work"))
+        self.assertEqual(row["assignment"]["session"], "s1")
+        self.assertEqual(row["assignment"]["name"], "Worker One")
+        self.assertEqual(row["assignment"]["worktree"], "work")
         self.tool("stage", "FIX.1", "package")
         row = task_index.load(self.root)[0]
-        self.assertEqual(row["branch"], "fix/a@abc1234")   # the branch stays with the ticket
-        self.assertNotIn("stage_note", row)                # the note explained the old stage
+        self.assertEqual(row["branch"], "fix/a@abc1234")
+        self.assertNotIn("stage_note", row)
         self.tool("stage", "FIX.1", "none")
-        self.assertFalse({"branch", "stage_note"} & set(task_index.load(self.root)[0]))
+        self.assertFalse({"branch", "stage_note", "worktree", "assignment"} & set(task_index.load(self.root)[0]))
+        self.assertEqual(task_index.load(self.root)[0]["owner"], "unassigned")
+
+    def test_pickup_handover_release_require_and_track_metadata(self):
+        self.assertNotEqual(self.tool("pickup", "FIX.1", check=False).returncode, 0)
+        self.assertNotEqual(self.tool("pickup", "FIX.1", "--session=s1", "--branch=HEAD", check=False).returncode, 0)
+        multiline = "House Kit\n\n\nLong pasted prompt line\nSecond line"
+        self.tool("pickup", "FIX.1", "--session=s1", f"--name={multiline}", "--branch=feat/kit", "--worktree=parent/wt-kit")
+        row = task_index.load(self.root)[0]
+        self.assertEqual(row["stage"], "in-progress")
+        self.assertEqual(row["owner"], "House Kit")
+        self.assertEqual(row["worktree"], "wt-kit")
+        self.assertEqual(row["branch"], "feat/kit")
+        self.assertEqual(row["assignment"]["name"], "House Kit")
+        self.assertEqual(row["assignment"]["worktree"], "wt-kit")
+        self.tool("handover", "FIX.1", "--note=ready to land")
+        row = task_index.load(self.root)[0]
+        self.assertEqual(row["stage"], "handed-over")
+        self.assertEqual((row["owner"], row["worktree"], row["branch"]), ("House Kit", "wt-kit", "feat/kit"))
+        self.tool("release", "FIX.1")
+        row = task_index.load(self.root)[0]
+        self.assertEqual(row["owner"], "unassigned")
+        self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))
+
+    def test_set_done_and_superseded_strip_stage_fields_and_check_catches_bad_records(self):
+        self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
+        self.tool("set", "FIX.1", "done")
+        row = task_index.load(self.root)[0]
+        self.assertEqual((row["status"], row["owner"]), ("done", "unassigned"))
+        self.assertFalse(set(task_index.STAGE_FIELDS) & set(row))
+        self.tool("supersede", "FIX.2", "--by=FIX.1", "--why=duplicate of FIX.1")
+        row2 = next(r for r in task_index.load(self.root) if r["id"] == "FIX.2")
+        self.assertEqual((row2["status"], row2["superseded_by"], row2["owner"]), ("superseded", "FIX.1", "unassigned"))
+        self.tool("note", "FIX.3", "--heading=Audit 2026-12-20", "Checked against main.")
+        self.assertIn("## Audit 2026-12-20\n\nChecked against main.", (self.root / "docs/tasks/backlog/fixes/FIX.3.md").read_text())
+        path = self.root / "docs/tasks/backlog/fixes/FIX.3.md"
+        path.write_text(path.read_text().replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "in-progress"\nworktree: "a/b"\n'))
+        ran = self.tool("check", "--strict", check=False)
+        self.assertNotEqual(ran.returncode, 0)
+        self.assertIn("folder basename", ran.stderr)
+        self.assertIn("without branch, owner, assignment", ran.stderr)
+        done_path = self.root / "docs/tasks/backlog/fixes/FIX.4.md"
+        done_path.write_text(done_path.read_text().replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "shots"\n'))
+        ran_done = self.tool("check", "--strict", check=False)
+        self.assertIn("FIX.4 is done but still has stage fields", ran_done.stderr)
 
     def test_unknown_stage_or_id_is_refused(self):
         self.assertNotEqual(self.tool("stage", "FIX.1", "blocked", check=False).returncode, 0)
@@ -500,9 +549,9 @@ class PipelineStageTest(unittest.TestCase):
     def test_view_orders_by_stage_not_by_id_and_skips_finished_records(self):
         self.land("FIX.1")
         self.tool("stage", "FIX.1", "live", "--note=look at the gate")
-        self.tool("stage", "FIX.2", "fixing")
-        self.tool("stage", "FIX.3", "gate", "--branch=fix/c@1234567")
-        self.tool("stage", "FIX.4", "package")  # done: shows no stage
+        self.tool("pickup", "FIX.2", "--session=s2", "--name=Builder Two", "--branch=fix/b", "--worktree=wt-b")
+        self.tool("handover", "FIX.3", "--session=s3", "--name=Builder Three", "--branch=fix/c@1234567", "--worktree=wt-c")
+        self.tool("stage", "FIX.4", "package")
         view = task_index.pipeline_view(task_index.load(self.root))
         self.assertIn("Generated by tools/task_index.py", view)
         order = [view.index(f"## {name}") for name in task_index.STAGES]
@@ -512,16 +561,20 @@ class PipelineStageTest(unittest.TestCase):
         self.assertLess(place[3], place[1])
         self.assertNotIn("FIX.4", view)
         self.assertIn("3 in flight", view)
+        self.assertIn("Builder Two", view)
+        self.assertIn("wt-c", view)
         self.assertIn("fix/c@1234567", view)
         self.assertIn("look at the gate", view)
 
     def test_a_write_publishes_the_stage_and_rebuilds_the_views(self):
-        self.tool("stage", "FIX.1", "fixing")
+        self.tool("pickup", "FIX.1", "--session=s1", "--name=Worker", "--branch=fix/1", "--worktree=wt-1")
         text = (self.root / "docs/tasks/pipeline.md").read_text()
         self.assertEqual(text, task_index.pipeline_view(task_index.load(self.root)))
         self.assertIn("pipeline.md", (self.root / "TODO.md").read_text())
         published = git(self.root, "show", "origin/ledger:docs/tasks/backlog/fixes/FIX.1.md").stdout
-        self.assertIn('stage: "fixing"', published)
+        self.assertIn('stage: "in-progress"', published)
+        self.assertIn('owner: "Worker"', published)
+        self.assertIn('worktree: "wt-1"', published)
         self.assertEqual(git(self.root, "status", "--short").stdout, "")
 
 
