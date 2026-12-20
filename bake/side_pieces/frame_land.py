@@ -1,4 +1,4 @@
-"""A local frame's own land and water (FEAT.231 step B): every frame with two or more storeys stands on land of its own, so no storey of an
+"""A local frame's own land and water (FEAT.231 step B): every non-vessel frame with surface rooms stands on land of its own, so no storey of an
 instance floats (the user, 2026-11-11, Ost-in-Edhil: "the 3+ levels float in the air"; "add the river waters down below at the piers").
 
 The rule, one grid a frame (the edge bake's rows, data/world/edges.json.gz `frames`, bake/edges/frames.py: rectangle, storey,
@@ -172,12 +172,8 @@ def point_axes(west, north, wide, deep):
     return west + (np.arange(wide * PER) + 0.5) / PER, north + 1 - (np.arange(deep * PER) + 0.5) / PER
 
 
-def needs_land(rows, faces=None):
-    """Whether a frame's rows get a land: a room that is not underground, and two storeys or more or a hand face line on one of its rooms
-    (`faces`, faces_of_frame(): FIX.798 call C, the land owes the line its step: the Stoor gorge 5441-5445, one storey)."""
-    if not any(row_field(r, "sky") != UNDERGROUND for r in rows.values()):
-        return False
-    return len({int(r[4]) for r in rows.values()}) >= 2 or any(rid in rows for rid in faces or ())
+def needs_land(rows):
+    return any(row_field(r, "sky") != UNDERGROUND for r in rows.values())
 
 
 FACE_HOLD = 16.0
@@ -356,7 +352,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
     sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
     frame's ways out (frame_ways_out()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces())."""
-    if not needs_land(rows, faces):
+    if not needs_land(rows):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
     front_sides = (fronts or {}).get("sides") or {}
@@ -1096,7 +1092,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
-        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell_here, mouths_here, faces)
+        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows) else None, shell_here, mouths_here, faces)
 
         return args[fid]
 

@@ -422,8 +422,6 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
-			if bool(state["land"]) and sockets.has(id) and layout.storey_of(id) == 0:
-				hole["socket"] = true
 			if bool(state["land"]) and BakedRooms.flag(catalogue, id, "bridge"):
 				var axis := RoomFloor.dry_span(catalogue, id)
 				if axis != Vector2.ZERO:
@@ -448,6 +446,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 						tilted = tilted or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.02
 					if tilted:
 						hole["relief"] = relief
+			if bool(state["land"]) and not hole.has("dry_dike") and not BakedRooms.flag(catalogue, id, "bridge"):
+				if sockets.has(id) or (sky == ROOFED and not hole.has("relief") and not BakedRooms.flag(catalogue, id, "aloft")):
+					hole["socket"] = true
+					hole["storey"] = layout.storey_of(id)
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
@@ -939,8 +941,6 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	if not maps.has("gs_albedo_map"):
 		return fallback
 	var active := current_land()
-	# Single-storey courtyards use SurroundMesh and have no cover plane.
-	# Anchor their detail in the same frame coordinates as the large cities.
 	var origin: Vector3i = active.get("origin", map_window.origin if map_window != null else Vector3i.ZERO)
 	var cover: ImageTexture
 	var corner := Vector2.ZERO

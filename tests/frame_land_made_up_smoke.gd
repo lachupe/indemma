@@ -175,6 +175,13 @@ func check_socket() -> void:
 	check(is_equal_approx(heights[0], grade) and is_equal_approx(heights[2], grade), "A socket raises low terrain to its floor")
 	check(heights[1] == 6.0 and heights[3] == 3.0, "The neighbouring terrain keeps its own height")
 
+	var levels := PackedByteArray([255, 0, 0, 0])
+	var layered := PackedFloat32Array([-4.6, 0, -4.6, 0])
+	holes[0]["storey"] = -1
+	FrameLand.under_floors(layered, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
+			FrameLand.floors_of(holes), plots, PackedByteArray(), PackedByteArray(), levels)
+	check(is_equal_approx(layered[0], grade) and is_equal_approx(layered[2], -4.6), "A socket follows its signed storey without filling the other level")
+	holes[0]["storey"] = 0
 	var field := PackedFloat32Array()
 	field.resize(64)
 	field.fill(-1.0)

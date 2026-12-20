@@ -280,7 +280,7 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			continue
 		var floor: float = float(hole["floor"])
 		if hole.has("socket"):
-			out.push_front({"rect": hole["rect"], "floor": floor, "socket": true})
+			out.push_front({"rect": hole["rect"], "floor": floor, "socket": true, "storey": int(hole.get("storey", 0))})
 			continue
 		if hole.has("dry_dike"):
 			var rect: Rect2 = hole["rect"]
@@ -327,11 +327,12 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 			heights[k] += room_offset
 	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket")):
 		plots = body.slice(kinds, kinds + count)
-	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets)
+	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
+			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
 	return heights
 
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
-		water := PackedByteArray(), sockets := PackedByteArray()) -> void:
+		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:
 	if floors.is_empty():
 		return
 	var wide: int = int(e["wide"]) * per
@@ -344,6 +345,7 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 		var rect: Rect2 = (found as Dictionary)["rect"]
 		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 		var socket := bool(found.get("socket", false))
+		var storey := int(found.get("storey", 0))
 		var limit := rect.grow(1.5 + minf(step, 2.0)) if socket else rect
 		var i0: int = maxi(ceili((limit.position.x - west) / step - 0.5), 0)
 		var i1: int = mini(floori((limit.end.x - west) / step - 0.5), wide - 1)
@@ -353,6 +355,8 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 			for i: int in range(i0, i1 + 1):
 				var k: int = j * wide + i
 				if socket:
+					if not levels.is_empty() and levels.decode_s8(k) != storey:
+						continue
 					if plots.is_empty() or plots[k] not in [ROOM, OPEN] or (not water.is_empty() and water[k] != 0):
 						continue
 					var point := Vector2(west + step * (i + 0.5), north + step * (j + 0.5))

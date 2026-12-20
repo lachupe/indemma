@@ -549,8 +549,19 @@ class Rock(unittest.TestCase):
         self.assertNotIn("space:ship", lands)
         self.assertIn("space:house", lands)
 
-    def test_one_storey_has_no_land(self):
-        self.assertIsNone(fl.make({"22": row(0, 0, 0), "23": row(1, 0, 0)}))
+    def test_single_storeys_keep_their_own_ground(self):
+        for sky in ("open", "roofed"):
+            rows = {"22": row(0, 0, 0, 1.2, sky=sky), "23": row(1, 0, 0, sky=sky)}
+            land = fl.make(rows)
+            for record in rows.values():
+                self.assertTrue(np.allclose(land.height[mask(land, record)], top(record), atol=0.05))
+
+    def test_one_level_bank_shares_a_water_body(self):
+        rows = {"22": row(0, 0, 0, terrain="WATER", water="river"), "23": row(1, 0, 0, 1.2, terrain="CITY")}
+        land = fl.make(rows)
+        self.assertEqual(len(land.bodies), 1)
+        self.assertTrue(np.all(land.water[mask(land, rows["22"])] != 0))
+        self.assertTrue(np.all(land.water[mask(land, rows["23"])] == 0))
 
     def test_underground_room_is_left_to_rock(self):
         rows = {"24": row(0, 0, 0), "25": row(0, 0, 1), "26": row(3, 0, -2, sky="underground", terrain="CAVERN")}
