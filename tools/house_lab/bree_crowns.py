@@ -102,6 +102,28 @@ MULTI_ANCHORS = {
     "117641": (("117641", "117642", "117643", "117644"), 2, "x", "shingle", 48.0, plan.Face("kopfband", "plaster", "warm_cream", windows="multipane")),
 }
 
+# Room descriptions in data/map/rooms/{117,119,123}.txt. A face can
+# replace the room's whole coating (e.g. bare masonry in a painted office).
+LININGS = {
+    "117079": {"lining": "boards", "inside_colour": "aecbd5"},
+    "117641": {"lining": "plank"},
+    "117643": {"lining": "stone"},
+    "117644": {"lining": "rubble"},
+    "117649": {"lining": "boards", "inside_colour": "665043"},
+    "117653": {"lining": "red_brick"},
+    "117655": {"lining": "plaster", "inside_colour": "589aca"},
+    "117681": {"lining": "stone"},
+    "117682": {"lining": "plank", "inside_colour": "eac45c", "faces": {"north": {"lining": "stone"}}},
+    "117684": {"lining": "boards"},
+    "117718": {"lining": "plank", "inside_colour": "79543f"},
+    "119385": {"lining": "plank"},
+    "119463": {"lining": "plaster", "inside_colour": "843c4c"},
+    "119479": {"lining": "plank"},
+    "119753": {"lining": "stone", "inside_colour": "605857"},
+    "119754": {"lining": "boards"},
+    "123195": {"lining": "stone"},
+}
+
 SHARED_PLANS = {
     "117079": ("117079", "117080", "117610", "117611", "117612"),
     **{anchor: spec[0] for anchor, spec in MULTI_ANCHORS.items()},
@@ -357,7 +379,11 @@ def build_crowns() -> dict:
         ground = [p for p in crown["placements"] if p.get("ground")]
         wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
         finish = {"lining": crown.pop("lining"), "material": wall["material"], "colour": wall.get("colour", "")}
+        finish["framing"] = sorted({p["part"] for p in ground} & {"stud", "mid_rail", "brace"})
         crown["finish"] = finish
+        linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
+        if linings:
+            crown["linings"] = linings
         crown["offsets"] = plot_cells(bree_rows, crown["rooms"])
         crown["miniature_ground"] = ground
         crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]

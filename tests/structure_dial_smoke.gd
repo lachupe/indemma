@@ -208,6 +208,9 @@ func house_wall_rule() -> void:
 	var braced := draw.wall_panel(wall.merged({"piece":"wall_detail"}, true))
 	check(braced != panel and braced.get_aabb().is_equal_approx(panel.get_aabb()), "A braced bay uses the same measured wall envelope")
 	var box_pose := BatchPoses.from_rows(pose, 0)
+	for style: Array in [[], ["stud"], ["stud","mid_rail"], ["stud","mid_rail","brace"]]:
+		var variant_panel := draw.wall_panel(wall.merged({"framing":style}, true))
+		check(variant_panel.get_aabb().is_equal_approx(panel.get_aabb()), "The plan can change its timber without moving the wall")
 	var panel_box := box_pose * panel.get_aabb()
 	check(panel_box.position.is_equal_approx(Vector3(-2, 0, -0.5)) and panel_box.end.is_equal_approx(Vector3(2, 4.15, 0.5)), "One panel spans both half walls at their original bearing")
 	var sockets := {"a":Vector2(2.3, 4.6), "b":Vector2(2.3, 4.6)}
@@ -286,6 +289,17 @@ func house_wall_rule() -> void:
 		check_eq(other.get_shader_parameter("layer"), shared.get_shader_parameter("outer_layer"), "Reversing a partition preserves the opposite lining")
 		check_eq(other.get_shader_parameter("outer_layer"), shared.get_shader_parameter("layer"), "The near lining follows the room")
 	var spans := [{"kind":"wall", "from":-8.0, "to":0.0}, {"kind":"wall", "from":0.0, "to":8.0}]
+	var painted := {"a":{"material":"plank", "lining":"boards", "inside_colour":"aecbd5", "faces":{"north":{"lining":"stone"}}},
+			"b":{"material":"plank", "lining":"boards"}}
+	var pair := draw.wall_finish("a:east|b:west", painted)
+	var reverse_pair := draw.wall_finish("b:west|a:east", painted)
+	check_eq(pair.get_shader_parameter("outer_paint"), 0.0, "Same boards can remain unpainted on the far face")
+	check_eq(pair.get_shader_parameter("tint"), reverse_pair.get_shader_parameter("outer_tint"), "Paint stays with its room")
+	check_eq(pair.get_shader_parameter("exterior"), false, "Interior partitions stay dry")
+	var north := draw.wall_finish("a:north", painted)
+	check_eq(north.get_shader_parameter("painted_coat"), 0.0, "Bare north stone replaces the room's painted boards")
+	check_eq(north.get_shader_parameter("exterior"), true, "Only a street face receives rain")
+	check_eq(north.get_shader_parameter("outer_paint"), 0.0, "Inside paint never colours the siding")
 	var baked := {"walled":true, "stretches":spans}
 	var finish: Dictionary = finishes["house"]
 	check_eq(RoomFaces.retaining_lining(baked, finish), "plaster", "An enclosed uphill side continues the room finish")

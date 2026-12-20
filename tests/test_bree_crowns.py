@@ -53,6 +53,23 @@ class BreeCrownsTest(unittest.TestCase):
             for wall in walls:
                 self.assertGreaterEqual(round(wall["origin"][1] - wall["size"][1] / 2, 4), 0, anchor)
 
+    def test_linings_belong_to_the_room_and_face(self) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
+            materials = json.load(handle)["materials"]
+        exported = {}
+        for plan_row in crowns.values():
+            for rid, lining in plan_row.get("linings", {}).items():
+                self.assertIn(rid, plan_row["rooms"])
+                exported[rid] = lining
+                for face in [lining, *lining.get("faces", {}).values()]:
+                    self.assertIn(face["lining"], materials)
+                    self.assertRegex(face.get("inside_colour", "ffffff"), "^[0-9a-f]{6}$")
+        self.assertEqual(exported, bree_crowns.LININGS)
+        self.assertEqual(exported["117079"]["lining"], "boards")
+        self.assertEqual(exported["117682"]["faces"]["north"], {"lining": "stone"})
+
     def test_playable_ground_has_one_wall_and_door_owner(self) -> None:
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             doc = json.load(handle)
@@ -63,6 +80,8 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertNotIn(rid, doc.get("room_groups", {}))
                 self.assertIn(crown["finish"]["material"], materials)
                 self.assertIn(crown["finish"]["lining"], materials)
+            framing = {p["part"] for p in crown["miniature_ground"]} & {"stud", "mid_rail", "brace"}
+            self.assertEqual(crown["finish"]["framing"], sorted(framing))
             self.assertGreater(crown["wall_top"], 0)
             upper = [p for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
             if upper:

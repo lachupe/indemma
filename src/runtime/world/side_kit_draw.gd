@@ -221,6 +221,9 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
+static func lining_of(finish: Dictionary, side: String) -> Dictionary:
+	return TypedRead.dict(finish, "faces").get(side, finish)
+
 func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 	var faces: PackedStringArray = edge.split("|", false)
 	for face: String in faces:
@@ -231,17 +234,21 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		if side < 0:
 			continue
 		var finish: Dictionary = finishes[room]
-		var kind: String = str(finish["lining"])
-		var coat: String = str(finish.get("colour", ""))
-		var reverse_kind: String = str(finish["material"])
+		var inside := lining_of(finish, Grid.SIDES[side])
+		var kind := TypedRead.text(inside, "lining")
+		var paint := TypedRead.text(inside, "inside_colour")
+		var coat := TypedRead.text(finish, "colour")
+		var reverse_kind := TypedRead.text(finish, "material")
+		var exterior := true
 		for other: String in faces:
 			if other != face and finishes.has(other.get_slice(":", 0)):
-				var reverse: Dictionary = finishes[other.get_slice(":", 0)]
-				reverse_kind = str(reverse["lining"])
-				coat = ""
-		var key: String = "house|%s|%s|%s|%d" % [kind, reverse_kind, coat, side]
+				var reverse := lining_of(finishes[other.get_slice(":", 0)], other.get_slice(":", 1))
+				reverse_kind = TypedRead.text(reverse, "lining")
+				coat = TypedRead.text(reverse, "inside_colour")
+				exterior = false
+		var key := "house|%s|%s|%s|%s|%d|%s" % [kind, paint, reverse_kind, coat, side, exterior]
 		if not _materials.has(key):
-			var mat := HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+			var mat := HouseKitCrown.material_for(kind, paint, Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
 				return null
 			var frame := frame_material()
@@ -251,15 +258,14 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 			var step: Vector3i = Grid.OFFSETS[side]
 			mat.set_shader_parameter("outer_normal", Vector3(step.x, 0, -step.y))
 			var reverse_mat: ShaderMaterial = mat
-			if reverse_kind != kind:
-				reverse_mat = HouseKitCrown.material_for(reverse_kind) as ShaderMaterial
+			if reverse_kind != kind or coat != paint:
+				reverse_mat = HouseKitCrown.material_for(reverse_kind, coat) as ShaderMaterial
 			if reverse_mat == null:
 				return null
 			for field: String in ["layer", "metres", "bump", "rough", "tint"]:
 				mat.set_shader_parameter("outer_" + field, reverse_mat.get_shader_parameter(field))
-			if not coat.is_empty():
-				mat.set_shader_parameter("outer_tint", Color(coat))
-				mat.set_shader_parameter("outer_paint", 0.72)
+			mat.set_shader_parameter("outer_paint", reverse_mat.get_shader_parameter("painted_coat"))
+			mat.set_shader_parameter("exterior", exterior)
 			_materials[key] = mat
 		return _materials[key]
 	return null
@@ -281,8 +287,8 @@ static func paired_panels(groups: Dictionary, meshes: Dictionary) -> bool:
 
 func wall_panel(facts: Dictionary) -> Mesh:
 	var size := Vector3(float(facts["width"]), float(facts["height"]), 1.0 / float(facts["depth"]))
-	var braced := str(facts["piece"]) == "wall_detail"
-	var key := "house|panel|%s|%s" % [size, braced]
+	var framing: Array = facts.get("framing", ["stud", "brace"] if str(facts["piece"]) == "wall_detail" else [])
+	var key := "house|panel|%s|%s" % [size, framing]
 	if not _meshes.has(key):
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -293,8 +299,14 @@ func wall_panel(facts: Dictionary) -> Mesh:
 		tool.set_uv2(Vector2(-1, 0))
 		for y: float in [beam * 0.5, size.y - beam * 0.5]:
 			HouseKitCrown._append_box(tool, Vector3(size.x, beam, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * y))
-		if braced:
+		if "stud" in framing:
 			HouseKitCrown._append_box(tool, Vector3(beam, field.y, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+		if "mid_rail" in framing:
+			var width := (size.x - beam) * 0.5
+			for hand: float in [-1.0, 1.0]:
+				var middle := Vector3(hand * (width + beam) * 0.5, size.y * 0.45, 0)
+				HouseKitCrown._append_box(tool, Vector3(width, beam, size.z * 0.98), Transform3D(Basis.IDENTITY, middle))
+		if "brace" in framing:
 			for hand: float in [-1.0, 1.0]:
 				var centre := Vector3(hand * 0.48, size.y - beam - 0.48, 0.0)
 				var brace := Transform3D(Basis(Vector3.BACK, -hand * PI / 4.0), centre)
@@ -409,13 +421,13 @@ static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: 
 					bases.append(AABB(at - Vector3.UP * depth * 0.5 - size * 0.5, size))
 	return poses
 
-func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB]) -> Vector2i:
+func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array) -> Vector2i:
 	var poses := panel_runs(spans, seats, line, bed, bases)
 	if poses.is_empty():
 		return Vector2i.ZERO
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail"})
+	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail", "framing":framing})
 	multi.instance_count = poses.size()
 	for i: int in poses.size():
 		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
@@ -527,7 +539,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if sockets.has(TypedRead.text(face, "room")):
 					doorway(spans, seats[0], boundary, TypedRead.dict(face, "window"), bed, bases, headers)
 					break
-			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases)
+			var framing: Array = []
+			for id: String in edge_rooms:
+				if finishes.has(id):
+					framing = TypedRead.arr(finishes[id], "framing")
+					break
+			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing)
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)

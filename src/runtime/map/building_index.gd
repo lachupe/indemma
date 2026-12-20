@@ -141,7 +141,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		var height := TypedRead.num(plan, "wall_top", 0.0)
 		for room: String in members:
 			owners[room] = anchor
-			finishes[room] = plan["finish"]
+			var lining := TypedRead.dict(TypedRead.dict(plan, "linings"), room)
+			finishes[room] = TypedRead.dict(plan, "finish").merged(lining, true)
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)
 	var fronts := {}

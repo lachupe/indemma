@@ -454,6 +454,8 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 		var mat: Material = key_mats[mkey]
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
+		if crowns.has(anchor_id) and mkey.get_slice("|", 0) in ["shingle", "thatch", "slate"] and mat is ShaderMaterial:
+			(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
 		node.material_override = mat
 		node.set_meta("opaque_material", mat)
 		if is_old:

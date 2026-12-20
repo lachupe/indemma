@@ -14,6 +14,8 @@ instance uniform float house_shade = 0.0;
 instance uniform float house_age = 0.0;
 
 #ifdef HOUSE_WALL
+uniform bool exterior = false;
+varying float panel_height;
 uniform vec3 outer_normal = vec3(0.0);
 uniform vec3 outer_tint : source_color = vec3(1.0);
 uniform float outer_layer;
@@ -28,11 +30,17 @@ uniform float frame_rough = 0.9;
 uniform vec3 frame_tint : source_color = vec3(1.0);
 #endif
 
+uniform bool roof_courses = false;
+varying vec3 course_position;
 varying vec3 world_position;
 varying vec3 world_normal;
 
 void vertex() {
+	course_position = VERTEX;
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef HOUSE_WALL
+	panel_height = VERTEX.y * length(MODEL_MATRIX[1].xyz);
+#endif
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
@@ -96,38 +104,65 @@ void fragment() {
 	vec3 view_w = normalize(CAMERA_POSITION_WORLD - world_position);
 	float ndv = abs(dot(view_w, n));
 	float pdepth = clamp(0.036 * strength, 0.0, 0.055) * smoothstep(0.15, 0.55, ndv) / max(ndv, 0.35);
-	vec2 ux = hs_pom(vec2(p.z * sign(n.x), -p.y), vec2(view_w.z * sign(n.x), -view_w.y), pdepth, slice_index);
-	vec2 uy = hs_pom(vec2(p.x, -p.z * sign(n.y)), vec2(view_w.x, -view_w.z * sign(n.y)), pdepth, slice_index);
-	vec2 uz = hs_pom(vec2(-p.x * sign(n.z), -p.y), vec2(-view_w.x * sign(n.z), -view_w.y), pdepth, slice_index);
-	vec4 ax = texture(albedo_height, vec3(ux, slice_index));
-	vec4 ay = texture(albedo_height, vec3(uy, slice_index));
-	vec4 az = texture(albedo_height, vec3(uz, slice_index));
-	vec4 nx = texture(normal_rough, vec3(ux, slice_index));
-	vec4 ny = texture(normal_rough, vec3(uy, slice_index));
-	vec4 nz = texture(normal_rough, vec3(uz, slice_index));
-	vec4 a = ax * w.x + ay * w.y + az * w.z;
-	vec4 m = nx * w.x + ny * w.y + nz * w.z;
-	vec3 tx = hs_unpack(nx, strength);
-	vec3 ty = hs_unpack(ny, strength);
-	vec3 tz = hs_unpack(nz, strength);
-	tx = vec3(tx.x * sign(n.x), tx.y, tx.z);
-	tz = vec3(-tz.x * sign(n.z), tz.y, tz.z);
-	ty = vec3(ty.x, ty.y * sign(n.y), ty.z);
-	vec3 bx = vec3(abs(tx.z) * n.x, tx.y + n.y, tx.x + n.z);
-	vec3 by = vec3(ty.x + n.x, abs(ty.z) * n.y, ty.y + n.z);
-	vec3 bz = vec3(tz.x + n.x, tz.y + n.y, abs(tz.z) * n.z);
-	vec3 bent = normalize(bx * w.x + by * w.y + bz * w.z);
+	vec4 a;
+	vec4 m;
+	vec3 bent;
+	// Roof planes share the assembled crown origin. Measure rows along
+	// the pitch so that a steeper roof doesn't stretch or crossfade tiles.
+	if (roof_courses && n.y > 0.05 && n.y < 0.999) {
+		vec3 eave = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+		vec3 down = cross(eave, n);
+		vec2 uv = vec2(dot(course_position, eave), dot(course_position, down)) / scale_m;
+		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
+		vec2 at = hs_pom(uv, look, pdepth, slice_index);
+		a = texture(albedo_height, vec3(at, slice_index));
+		m = texture(normal_rough, vec3(at, slice_index));
+		vec3 detail = hs_unpack(m, strength);
+		bent = normalize(eave * detail.x - down * detail.y + n * detail.z);
+	} else {
+		vec2 ux = hs_pom(vec2(p.z * sign(n.x), -p.y), vec2(view_w.z * sign(n.x), -view_w.y), pdepth, slice_index);
+		vec2 uy = hs_pom(vec2(p.x, -p.z * sign(n.y)), vec2(view_w.x, -view_w.z * sign(n.y)), pdepth, slice_index);
+		vec2 uz = hs_pom(vec2(-p.x * sign(n.z), -p.y), vec2(-view_w.x * sign(n.z), -view_w.y), pdepth, slice_index);
+		vec4 ax = texture(albedo_height, vec3(ux, slice_index));
+		vec4 ay = texture(albedo_height, vec3(uy, slice_index));
+		vec4 az = texture(albedo_height, vec3(uz, slice_index));
+		vec4 nx = texture(normal_rough, vec3(ux, slice_index));
+		vec4 ny = texture(normal_rough, vec3(uy, slice_index));
+		vec4 nz = texture(normal_rough, vec3(uz, slice_index));
+		a = ax * w.x + ay * w.y + az * w.z;
+		m = nx * w.x + ny * w.y + nz * w.z;
+		vec3 tx = hs_unpack(nx, strength);
+		vec3 ty = hs_unpack(ny, strength);
+		vec3 tz = hs_unpack(nz, strength);
+		tx = vec3(tx.x * sign(n.x), tx.y, tx.z);
+		tz = vec3(-tz.x * sign(n.z), tz.y, tz.z);
+		ty = vec3(ty.x, ty.y * sign(n.y), ty.z);
+		vec3 bx = vec3(abs(tx.z) * n.x, tx.y + n.y, tx.x + n.z);
+		vec3 by = vec3(ty.x + n.x, abs(ty.z) * n.y, ty.y + n.z);
+		vec3 bz = vec3(tz.x + n.x, tz.y + n.y, abs(tz.z) * n.z);
+		bent = normalize(bx * w.x + by * w.y + bz * w.z);
+	}
 	float macro = hs_macro(world_position);
 	float micro = hs_micro(world_position);
 #ifdef HOUSE_WALL
 	float patch_tone = 0.94 + 0.12 * hs_noise(vec2((world_position.x + world_position.z) / 6.0, world_position.y / 3.0));
 #else
-	float patch_tone = 0.94 + 0.12 * hs_noise(vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
+	vec2 patch_at = vec2((world_position.x + world_position.z) / 6.0, world_position.y / 3.0);
+	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? patch_at : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 #endif
 	float age = clamp(house_age, 0.0, 1.0);
 	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
 	vec3 base = mix(a.rgb, vec3(grain), paint);
 	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+#ifdef HOUSE_WALL
+	// Rain splash at the foot of the outward face. The height is above
+	// this panel's own sill, independent of storey, terrain and camera.
+	if (exterior && dot(n, outer_normal) > 0.5) {
+		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
+		float damp = 1.0 - smoothstep(0.04, 0.34 + 0.46 * rain, panel_height);
+		colour *= mix(vec3(1.0), vec3(0.66, 0.72, 0.58), damp * (0.55 + 0.45 * micro));
+	}
+#endif
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * strength, 0.0, 1.0));
