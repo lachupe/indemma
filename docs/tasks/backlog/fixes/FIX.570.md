@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "fix-570-redhorn"
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-570-redhorn-af8dcf@fe197ebf9b16849105a8d2cce48494eee39b262a"
 worktree: "fix-570-redhorn-af8dcf"
-stage_note: "Regenerated the decisions table (facts.py table --write); gated on arch PASSED, handover_check ok; PLEASE LAND sent; needs a bake."
+stage_note: "package bake1220-1300"
 assignment: {"session": "06c08ddc-b958-40ea-b458-83df25f4564d", "name": "fix-570-redhorn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-570-redhorn-af8dcf", "branch": "claude/fix-570-redhorn-af8dcf@fe197ebf9b16849105a8d2cce48494eee39b262a", "started": "2026-12-20T12:14:44Z"}
 ---
 
