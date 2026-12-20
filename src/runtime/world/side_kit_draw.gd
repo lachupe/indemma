@@ -237,6 +237,7 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		var inside := lining_of(finish, Grid.SIDES[side])
 		var kind := TypedRead.text(inside, "lining")
 		var paint := TypedRead.text(inside, "inside_colour")
+		var boards := Vector2(TypedRead.num(inside, "wainscot"), 0.0)
 		var coat := TypedRead.text(finish, "colour")
 		var reverse_kind := TypedRead.text(finish, "material")
 		var exterior := true
@@ -245,8 +246,9 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 				var reverse := lining_of(finishes[other.get_slice(":", 0)], other.get_slice(":", 1))
 				reverse_kind = TypedRead.text(reverse, "lining")
 				coat = TypedRead.text(reverse, "inside_colour")
+				boards.y = TypedRead.num(reverse, "wainscot")
 				exterior = false
-		var key := "house|%s|%s|%s|%s|%d|%s" % [kind, paint, reverse_kind, coat, side, exterior]
+		var key := "house|%s|%s|%s|%s|%d|%s|%s" % [kind, paint, reverse_kind, coat, side, exterior, boards]
 		if not _materials.has(key):
 			var mat := HouseKitCrown.material_for(kind, paint, Palette.HOUSE_WALL) as ShaderMaterial
 			if mat == null:
@@ -264,6 +266,7 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 				return null
 			for field: String in ["layer", "metres", "bump", "rough", "tint"]:
 				mat.set_shader_parameter("outer_" + field, reverse_mat.get_shader_parameter(field))
+			mat.set_shader_parameter("wainscot", boards)
 			mat.set_shader_parameter("outer_paint", reverse_mat.get_shader_parameter("painted_coat"))
 			mat.set_shader_parameter("exterior", exterior)
 			_materials[key] = mat

@@ -63,8 +63,12 @@ class BreeCrownsTest(unittest.TestCase):
             for rid, lining in plan_row.get("linings", {}).items():
                 self.assertIn(rid, plan_row["rooms"])
                 exported[rid] = lining
+                self.assertLessEqual(lining.get("faces", {}).keys(), {"north", "south", "east", "west"})
                 for face in [lining, *lining.get("faces", {}).values()]:
                     self.assertIn(face["lining"], materials)
+                    if "wainscot" in face:
+                        self.assertGreater(face["wainscot"], 0)
+                        self.assertLess(face["wainscot"], plan_row["wall_top"])
                     self.assertRegex(face.get("inside_colour", "ffffff"), "^[0-9a-f]{6}$")
         self.assertEqual(exported, bree_crowns.LININGS)
         self.assertEqual(exported["117079"]["lining"], "boards")

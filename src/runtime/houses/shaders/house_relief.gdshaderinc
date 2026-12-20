@@ -24,6 +24,7 @@ uniform float outer_metres = 1.0;
 uniform float outer_rough = 0.9;
 uniform float outer_bump = 1.0;
 uniform float outer_paint = 0.0;
+uniform vec2 wainscot = vec2(0.0);
 uniform float frame_layer = -1.0;
 uniform float frame_metres = 1.0;
 uniform float frame_bump = 1.0;
@@ -85,14 +86,17 @@ void fragment() {
 	vec3 pigment = tint;
 	float paint = painted_coat;
 #ifdef HOUSE_WALL
-	if (frame_layer >= 0.0 && UV2.x < -0.5) {
+	float facing = dot(n, outer_normal);
+	float rail = facing > 0.0 ? wainscot.y : wainscot.x;
+	bool boards = rail > 0.0 && abs(facing) > 0.5 && UV2.x >= -0.5 && panel_height < rail;
+	if (frame_layer >= 0.0 && (UV2.x < -0.5 || boards)) {
 		slice_index = frame_layer;
 		scale_m = frame_metres;
 		strength = frame_bump;
 		roughness = frame_rough;
 		pigment = frame_tint;
 		paint = 0.0;
-	} else if (dot(n, outer_normal) > 0.0) {
+	} else if (facing > 0.0) {
 		slice_index = outer_layer;
 		scale_m = outer_metres;
 		strength = outer_bump;
@@ -156,9 +160,20 @@ void fragment() {
 	vec3 base = mix(a.rgb, vec3(grain), paint);
 	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
 #ifdef HOUSE_WALL
-	// Rain splash at the foot of the outward face. The height is above
-	// this panel's own sill, independent of storey, terrain and camera.
-	if (exterior && dot(n, outer_normal) > 0.5) {
+	float along = world_position.x + world_position.z;
+	float blur = max(fwidth(along), 0.002);
+	if (boards) {
+		float board = along * 4.0;
+		float edge = min(fract(board), 1.0 - fract(board)) * 0.25;
+		float below = rail - panel_height;
+		float gap = 1.0 - smoothstep(0.0, 0.012 + blur, edge);
+		float tone = mix(1.0, mix(0.90, 1.12, hs_hash(vec2(floor(board), 1.0))), 1.0 - smoothstep(0.06, 0.25, blur));
+		float panel = tone * (1.0 - 0.60 * gap * 0.012 / (0.012 + blur));
+		float cap = 1.05 + 0.42 * (1.0 - smoothstep(0.0, 0.035, below));
+		float groove = 1.0 - smoothstep(0.0, 0.028 + blur, abs(below - 0.12));
+		colour *= mix(cap, panel, smoothstep(0.10, 0.13, below)) * (1.0 - 0.65 * groove * 0.028 / (0.028 + blur));
+	}
+	if (exterior && facing > 0.5) {
 		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
 		float damp = 1.0 - smoothstep(0.04, 0.34 + 0.46 * rain, panel_height);
 		colour *= mix(vec3(1.0), vec3(0.66, 0.72, 0.58), damp * (0.55 + 0.45 * micro));
