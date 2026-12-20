@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_board tests.test_mapedit_inbox"
 deep_check: "Status page and landing gate, no map bake"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/board-bake-phase-1220"
 worktree: "mume3d"
+stage_note: "104 tests passed, including live preview step and map intake"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/board-bake-phase-1220", "started": "2026-12-20T10:00:03Z"}
 ---
 
