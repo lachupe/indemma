@@ -69,3 +69,7 @@ Blockers / unverified: none
 ## Startup requirement 2026-12-20
 
 User: “Do this at startup as well. Before login in”. Prepare on startup behind the login window. Check that the normal password form and Play both wait, including a change of profile during preparation.
+
+## Startup and travel evidence 2026-12-20
+
+Headless offline whole-client run with model preload enabled at 9dcaac7ed1, no live character. <storage>/perf/minimap-1220-check/login-warm.gd and login-warm.log. Login and Play blocked throughout minimap preparation with the HUD hidden. All 30,057 rooms and nine starting tiles ready by 23.439 s, before login opened at 56.738 s after the other work. Each move to 117089 and 6321 filled in one frame with zero look misses. Busy machine, functional proof only. Login dialog smoke also checks a profile change during preparation. Startup monitor smoke passed separately, 1,701 checks. Full discovery smoke passed 89 checks with a worker group allocator warning on exit. Rendered cold/warm timing and pan comparison pending an exclusive measurement window.
