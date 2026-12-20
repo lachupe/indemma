@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
-stage: "handed-over"
-branch: "fix/land-tops-1220"
+stage: "in-progress"
+branch: "fix/land-summit-audit-1220"
 worktree: "mume3d"
-stage_note: "Additional independent terrain branch. Room solve asks 0.5 over highest non-hill perimeter room. summit_solve measures that pass only. Check final floors of 116754 vs 116732, 116725, 116753 after bake. Growth pair caa516ae6f and 71cd27cc6c remains separate."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-tops-1220", "started": "2026-12-20T12:55:49Z"}
+stage_note: "Investigating remaining 46 summit solve cases on top of c8961bc759. Preserve earlier queue and growth pair."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-summit-audit-1220", "started": "2026-12-20T14:53:16Z"}
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
