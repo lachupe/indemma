@@ -45,3 +45,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## From the independent architecture recheck of FEAT.482 @ 4a88bf6872 (2026-12-20, verdict pass with nits)
+Report: `<storage>/reports/arch-recheck-feat482-4a88bf6872.md` on the edit machine.
+- N1 (low): the `group.commands` forbid misses single-quoted strings, `str("group ", w)`, `.format()`, `join` and
+  `"group" + " " + w`, and has no `sample` line (ADR 0212 asks for one). Widen the pattern and add a sample.
+- N2 (nit): `group.leader` "sees" says "where neither names anybody"; when groupLeader is present the Followers leader is never
+  consulted (group_state.gd:695). Reword.
+- N3 (nit): `add_word` leaves the player's own follower entry out by exact string match (group_state.gd:774); a differently
+  formed name in a raised-hand message suppresses that hand's button. Compare by command word.
+- N4 (nit): Assist with no known leader is now disabled; the FEAT.482 changelog line does not say so. Add a CHANGELOG entry
+  through the next branch's `Changelog:` trailer.
+- Still untested from the first review: Disband offered while the leader is unknown.
