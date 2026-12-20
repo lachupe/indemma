@@ -59,6 +59,8 @@ const PAINT_ENV: String = "MUME_LAND_PAINT"
 const GROUND_SURFACE_ENV: String = "MUME_GROUND_SURFACE"
 const WATER_ENV: String = "MUME_WATER"
 const UNBAKED_ENV: String = "INDEMMA_UNBAKED"
+const UNBAKED_READ: String = "BakeFolder: a map that never went through the bake was read"
+const UNBAKED_TOLD: StringName = &"bake_folder_unbaked_told"
 ## Every environment variable that changes which bake files are read or drawn, and what it does.
 const ENVIRONMENT: Dictionary[String, String] = {
 	WORLD_FINE_ENV: "a trial bake's folder: every bake file is read from it instead of data/world",
@@ -67,7 +69,7 @@ const ENVIRONMENT: Dictionary[String, String] = {
 	PAINT_ENV: "off: read no paint (LandPaint)",
 	GROUND_SURFACE_ENV: "off: the land without the ground pictures (LandBind.ground_maps())",
 	WATER_ENV: "off: draw no water; sheets: the sheets without the falls (WaterReaches)",
-	UNBAKED_ENV: "the bake folder of a map that has none (the tests' made-up maps read the bake's empty room row file from it)",
+	UNBAKED_ENV: "the empty bake folder a test's map with none reads (tests/test_support.gd): each such read is an error naming the two ways to bake the map, and fails the test",
 }
 
 ## The trial bake's folder, MUME_WORLD_FINE as given; "" when unset.
@@ -83,7 +85,18 @@ static func of_map(catalogue: Object) -> String:
 	var map: MapCatalogue = catalogue as MapCatalogue
 	if map == null:
 		return ""
-	return map.bake_folder if not map.bake_folder.is_empty() else OS.get_environment(UNBAKED_ENV)
+	if not map.bake_folder.is_empty():
+		return map.bake_folder
+	var unbaked: String = OS.get_environment(UNBAKED_ENV)
+	if not unbaked.is_empty():
+		_tell_unbaked(map)
+	return unbaked
+
+static func _tell_unbaked(map: MapCatalogue) -> void:
+	if map.has_meta(UNBAKED_TOLD):
+		return
+	map.set_meta(UNBAKED_TOLD, true)
+	push_error(UNBAKED_READ + ": bake a made-up map with bake_made_up() (BakedFixture), open the real map with open_baked_map() (BakedMapLoad.open_map)")
 
 static func baking(file: String) -> String:
 	return folder().path_join(file)

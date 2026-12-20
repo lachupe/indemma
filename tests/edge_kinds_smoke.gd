@@ -25,6 +25,7 @@ func add_room(map: MapCatalogue, id: String, cell: Array, terrain: String, descr
 
 func make_map() -> Array:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	add_room(map, "1", [0, 0, 0], "INDOORS", "A hall.", {"east": exit_to("2", "door"), "north": exit_to("3"), "up": exit_to("5", "hatch"),
 		"south": exit_to("999")})
 	add_room(map, "2", [1, 0, 0], "INDOORS", "A side room.", {"west": exit_to("1", "door")})
@@ -132,6 +133,7 @@ func named_room(map: MapCatalogue, id: String, name: String, cell: Array, terrai
 
 func roofless_buildings() -> void:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	named_room(map, "1", "Ruined Hut", [0, 0, 0], "INDOORS", "SUNDEATH", {"east": exit_to("2")})
 	named_room(map, "2", "A Muddy Field", [1, 0, 0], "FIELD", "SUNDEATH", {"west": exit_to("1")})
 	named_room(map, "3", "Top of the Tower", [10, 0, 0], "INDOORS", "SUNDEATH", {})
@@ -345,6 +347,7 @@ func elven_arch_owner() -> void:
 
 func run_closures() -> void:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var hidden: Dictionary = exit_to("201", "stone")
 	hidden["door_flags"] = ["HIDDEN"]
 	var back: Dictionary = exit_to("200", "stone")

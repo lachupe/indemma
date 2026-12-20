@@ -274,6 +274,7 @@ func root_of(parent: Array[int], t: int) -> int:
 func material_checks() -> void:
 	WayRules.use_rules(true)
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	for spec: Array in [
 		["100", "101", "FIELD", "FIELD", "The walls of the well are made of white stone.", "A stone well stands here.", 0],
@@ -356,6 +357,7 @@ func far_checks() -> void:
 		far_row["look_sky"] = cases[at][2]
 		rows[far] = far_row
 	var map: MapCatalogue = made_up_catalogue(rooms)
+	BakedFixture.bake_input(map)
 	BakedFixture.room_rows(map, rows)
 	for at: int in range(cases.size()):
 		check_eq(WayMouth.open_air(map, str(10 + at * 2), "up"), cases[at][4], "nothing overhead, from the far room: %s" % cases[at][0])
