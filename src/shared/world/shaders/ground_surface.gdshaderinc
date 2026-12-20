@@ -102,6 +102,12 @@ GroundPoint ground_point(vec2 xz, vec2 dx, vec2 dy, vec3 grass_palette, float wo
 		vec3 grass_tint = mix(vec3(0.94, 1.01, 0.97), vec3(1.05, 1.02, 0.86), smoothstep(0.3, 0.7, grass_swath));
 		grass_tint *= mix(0.95, 1.04, near.a);
 		grass_colour = grass_palette * grass * grass_tint;
+		float meadow_rich = smoothstep(0.01, 0.53, cm.meadow);
+		if (meadow_rich > 0.0) {
+			vec3 rich = mix(vec3(0.42, 0.54, 0.27), vec3(0.55, 0.59, 0.30), smoothstep(0.35, 0.75, grass_swath));
+			rich *= max(mix(vec3(1.0), g_short.rgb, 0.55 + 0.45 * meadow_rich), vec3(0.0));
+			grass_colour = mix(grass_colour, rich, meadow_rich);
+		}
 		float worn_reach = spot.g * 0.7 + texture(noise_map, xz / 9.3 + vec2(0.41, 0.07)).b * 0.3 + slope * 0.6 - wet * 0.4;
 		float worn = smoothstep(0.66, 0.82, worn_reach) * 0.7 * (1.0 - afar * 0.5);
 		if (worn > 0.0) {

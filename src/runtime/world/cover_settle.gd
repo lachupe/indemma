@@ -226,6 +226,8 @@ static func clump_wrap(arrays: Array, mat: Material) -> ArrayMesh:
 	return mesh
 
 static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Array:
+	if bool(spec.get("lush", false)):
+		return _lush_arrays(spec, tint, variant)
 	var fine: bool = spec.has("low")
 	var share: float = CoverPlan.VARIANTS[clampi(variant, 0, CoverPlan.VARIANTS.size() - 1)] if fine else 1.0
 	var blades: int = maxi(roundi(int(spec["blades"]) * share), 2 if fine else 1)
@@ -240,10 +242,6 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	var buf: Array = [[], [], [], []]
 	var heads: int = int(spec.get("heads", 0))
 	var head_colours: Array = spec.get("head_colours", [Color.WHITE])
-	var seed_heads: int = int(spec.get("seed_heads", 0))
-	var seed_colours: Array = spec.get("seed_colours", [Color.WHITE])
-	var seed_len: float = float(spec.get("seed_len", EAR_LENGTH))
-	var soft: bool = bool(spec.get("up_normal", false))
 	for b: int in range(blades):
 		var angle: float = (b + ValueHash.cell(b, blades + salt, 61) * 0.6) * TAU / blades
 		var out := Vector3(cos(angle), 0.0, sin(angle))
@@ -253,14 +251,9 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		var tall: float = lerpf(low, 1.0, ValueHash.cell(b, blades + salt, 63)) * (0.6 if round_ else 1.0)
 		var bend: float = lean * (lerpf(float(spec["lean_vary"]), 1.0, ValueHash.cell(b, blades + salt, 64)) if fine else 1.0)
 		var top: Vector3 = from + out * bend * (1.2 if round_ else 1.0) + Vector3.UP * tall
-		var wide: float = float(spec["width"]) * lerpf(0.65, 1.25, ValueHash.cell(b, blades + salt, 68)) if fine and soft \
-			else (float(spec["width"]) if fine else (0.32 if round_ else float(spec.get("width", 0.07))) * maxf(spread, 0.3))
+		var wide: float = float(spec["width"]) if fine else (0.32 if round_ else float(spec.get("width", 0.07))) * maxf(spread, 0.3)
 		var narrow: float = wide * (0.7 if round_ else (0.6 if has_ear else (0.08 if fine else 0.15)))
 		var n: Vector3 = (top - from).cross(side).normalized()
-		if soft:
-			n = (n * 0.25 + Vector3.UP * 0.75).normalized()
-		var seeded: bool = b < roundi(seed_heads * share + 0.49)
-		var blade_top: Vector3 = top - (top - from) * seed_len if seeded else top
 		var c_foot: Color = foot
 		var c_tip: Color = tip
 		if fine:
@@ -273,7 +266,7 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 			c_foot = Color(c_foot.r * lift * (1.0 + warm), c_foot.g * lift, c_foot.b * lift * (1.0 - warm))
 			c_tip = Color(c_tip.r * lift * (1.0 + warm), c_tip.g * lift, c_tip.b * lift * (1.0 - warm))
 		if fine:
-			_blade(buf, from - side * wide, from + side * wide, blade_top, n, c_foot, c_tip)
+			_blade(buf, from - side * wide, from + side * wide, top, n, c_foot, c_tip)
 		else:
 			_quad(buf, from - side * wide, from + side * wide, top - side * narrow, top + side * narrow, n, c_foot, c_tip)
 		if has_ear:
@@ -284,9 +277,6 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 			var up := Vector3.UP
 			_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
 				top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03, (out * 0.3 + up).normalized(), colour, colour)
-		if seeded:
-			var seed_colour: Color = (seed_colours[posmod(b + variant, seed_colours.size())] as Color) * tint
-			_ear(buf, from, top, side, float(spec.get("seed_r", 0.06)), n, seed_colour, seed_len)
 	for l: int in range(roundi(int(spec.get("leaves", 0)) * share + 0.49)):
 		var angle: float = ValueHash.cell(l, variant, 68) * TAU
 		var at_l: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * spread * 0.4 * ValueHash.cell(l, variant, 69) + Vector3.UP * lerpf(0.4, 0.9, ValueHash.cell(l, variant, 70))
@@ -306,10 +296,150 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
 	return arrays
 
-static func _ear(buf: Array, from: Vector3, top: Vector3, side: Vector3, w: float, n: Vector3, ear: Color, length: float = EAR_LENGTH) -> void:
-	var run: Vector3 = top - from
-	var low_at: Vector3 = top - run * length
-	var belly: Vector3 = top - run * (length * 0.66)
+static func _lush_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
+	var buf: Array = [[], [], [], [], []]
+	var salt: int = variant * 17
+	var raw_share: float = CoverPlan.VARIANTS[clampi(variant, 0, CoverPlan.VARIANTS.size() - 1)]
+	var share: float = 0.82 + 0.18 * raw_share
+	var width_boost: float = 1.0 + 0.08 * (1.0 - raw_share)
+	var radius: float = float(spec.get("radius", 2.0))
+	var lean: float = float(spec.get("lean", 0.45))
+	var low: float = float(spec.get("low", 0.5))
+	var lean_vary: float = float(spec.get("lean_vary", 0.35))
+	var width: float = float(spec.get("width", 0.04)) * width_boost
+	var dry: float = float(spec.get("dry", 0.0))
+	var seeds: int = int(spec.get("seed_heads", 0))
+	var seed_len: float = clampf(float(spec.get("seed_len", 0.28)), 0.05, 0.7)
+	var seed_r: float = float(spec.get("seed_r", 0.02))
+	var seed_colours: Array = spec.get("seed_colours", [Color.WHITE])
+	var tall_count: int = maxi(roundi(int(spec["blades"]) * share), 2)
+	var seeded: int = clampi(roundi(float(seeds) * raw_share + 0.49), 0, seeds) if seeds > 0 else 0
+	seeded = mini(seeded, tall_count)
+	var bunches: int = maxi(int(spec.get("bunches", 4)), 1)
+	for b: int in range(tall_count):
+		var bunch: int = floori(float(b * bunches) / float(tall_count))
+		var bunch_angle: float = float(bunch) * 2.39996323 + ValueHash.cell(bunch, bunches + salt, 71) * 0.8
+		var bunch_reach: float = radius * sqrt((float(bunch) + 0.7) / float(bunches))
+		var centre: Vector3 = Vector3(cos(bunch_angle), 0.0, sin(bunch_angle)) * bunch_reach
+		var fan: float = bunch_angle + (ValueHash.cell(bunch, bunches + salt, 72) - 0.5) * 0.5
+		var angle: float = fan + (ValueHash.cell(b, tall_count + salt, 73) - 0.5) * 1.25
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var side := Vector3(-out.z, 0.0, out.x)
+		var first_b: int = ceili(float(bunch) * float(tall_count) / float(bunches))
+		var next_b: int = ceili(float(bunch + 1) * float(tall_count) / float(bunches))
+		var slot: float = (float(b - first_b) + 0.5) / float(maxi(next_b - first_b, 1)) - 0.5
+		var root: Vector3 = centre + side * radius * 0.28 * slot + out * radius * 0.035 * ValueHash.cell(b, tall_count + salt, 74)
+		var tall: float = lerpf(low, 1.0, sqrt(ValueHash.cell(b, tall_count + salt, 63)))
+		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(b, tall_count + salt, 64))
+		var bend: float = lean * vary * tall
+		var bow: float = (ValueHash.cell(b, tall_count + salt, 65) - 0.5) * 0.18 * tall
+		var paired: Array = _lush_colours(spec, tint, dry, b, tall_count + salt, 66)
+		var streak: bool = b < seeded
+		var end_t: float = 1.0 - seed_len if streak else 1.0
+		var half_width: float = width * lerpf(0.76, 1.3, ValueHash.cell(b, tall_count + salt, 75))
+		_lush_blade(buf, root, out, side, tall, bend, bow, end_t, half_width, paired[0] as Color, paired[1] as Color)
+		if streak:
+			var seed_colour: Color = (seed_colours[posmod(b + variant, seed_colours.size())] as Color) * tint
+			var ear_width: float = seed_r * lerpf(0.86, 1.1, ValueHash.cell(b, tall_count + salt, 76))
+			_lush_spike(buf, root, out, side, tall, bend, bow, end_t, 1.0, ear_width, seed_colour)
+	var under_total: int = int(spec.get("undergrowth", 0))
+	var under: int = maxi(roundi(float(under_total) * share), 1 if under_total > 0 else 0)
+	var under_low: float = float(spec.get("under_low", 0.22))
+	var under_high: float = float(spec.get("under_high", 0.5))
+	for u: int in range(under):
+		var root_angle: float = float(u) * 2.39996323 + (ValueHash.cell(u, under + salt, 81) - 0.5) * 0.35
+		var frac: float = clampf((float(u) + 0.5) / maxf(float(under), 1.0), 0.0, 1.0)
+		var reach: float = radius * sqrt(frac)
+		var root: Vector3 = Vector3(cos(root_angle), 0.0, sin(root_angle)) * reach
+		var angle: float = root_angle + (ValueHash.cell(u, under + salt, 83) - 0.5) * 1.1
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var side := Vector3(-out.z, 0.0, out.x)
+		var tall: float = lerpf(under_low, under_high, ValueHash.cell(u, under + salt, 63))
+		var vary: float = lerpf(lean_vary, 1.0, ValueHash.cell(u, under + salt, 64))
+		var bend: float = lean * 0.55 * vary * tall
+		var bow: float = (ValueHash.cell(u, under + salt, 65) - 0.5) * 0.15 * tall
+		var paired: Array = _lush_colours(spec, tint, dry * 0.75, u, under + salt, 84)
+		var c_foot: Color = (paired[0] as Color).lerp(paired[1] as Color, 0.14)
+		var c_tip: Color = (paired[0] as Color).lerp(paired[1] as Color, 0.88)
+		var half_width: float = width * 1.05 * lerpf(0.85, 1.2, ValueHash.cell(u, under + salt, 87))
+		_lush_tuft(buf, root, out, side, tall, bend, bow, half_width, c_foot, c_tip)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array(buf[0])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array(buf[1])
+	arrays[Mesh.ARRAY_COLOR] = PackedColorArray(buf[2])
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
+	arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array(buf[4])
+	return arrays
+
+static func _lush_colours(spec: Dictionary, tint: Color, dry: float, index: int, span: int, salt: int) -> Array:
+	var foot: Color = (spec["foot"] as Color) * tint
+	var tip: Color = (spec["tip"] as Color) * tint
+	if ValueHash.cell(index, span, salt) < dry:
+		foot = (spec["dry_foot"] as Color) * tint
+		tip = (spec["dry_tip"] as Color) * tint
+	var hue: float = float(spec.get("hue", 0.0))
+	var lift: float = 1.0 + (ValueHash.cell(index, span, salt + 1) - 0.5) * hue
+	var warm: float = (ValueHash.cell(index, span, salt + 2) - 0.5) * hue * 0.5
+	foot = Color(foot.r * lift * (1.0 + warm), foot.g * lift, foot.b * lift * (1.0 - warm))
+	tip = Color(tip.r * lift * (1.0 + warm), tip.g * lift, tip.b * lift * (1.0 - warm))
+	return [foot, tip]
+
+static func _lush_at(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, t: float) -> Vector3:
+	return root + Vector3.UP * tall * t + out * bend * t * t + side * bow * t * t
+
+static func _lush_blade(buf: Array, root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float,
+		end_t: float, half_width: float, c_foot: Color, c_tip: Color) -> void:
+	var mid_t: float = end_t * 0.52
+	var mid_c: Vector3 = _lush_at(root, out, side, tall, bend, bow, mid_t)
+	var tip_c: Vector3 = _lush_at(root, out, side, tall, bend, bow, end_t)
+	var tangent: Vector3 = (tip_c - root).normalized()
+	var n: Vector3 = (side.cross(tangent) * 0.26 + Vector3.UP * 0.86).normalized()
+	var mid_w: float = half_width * 0.68
+	var c_mid: Color = c_foot.lerp(c_tip, 0.56)
+	var c_top: Color = Color(c_tip.r * 1.02, c_tip.g * 1.01, c_tip.b * 0.99)
+	var tag := Vector2(1.0, 0.0)
+	var at: int = (buf[0] as Array).size()
+	(buf[0] as Array).append_array([root - side * half_width, root + side * half_width, mid_c - side * mid_w,
+		mid_c + side * mid_w, tip_c])
+	(buf[1] as Array).append_array([n, n, n, n, n])
+	(buf[2] as Array).append_array([c_foot, c_foot, c_mid, c_mid, c_top])
+	(buf[3] as Array).append_array([at, at + 2, at + 1, at + 1, at + 2, at + 3, at + 2, at + 4, at + 3])
+	(buf[4] as Array).append_array([tag, tag, tag, tag, tag])
+
+static func _lush_tuft(buf: Array, root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float,
+		half_width: float, c_foot: Color, c_tip: Color) -> void:
+	var tip: Vector3 = root + Vector3.UP * tall + out * bend + side * bow
+	var tangent: Vector3 = (tip - root).normalized()
+	var n: Vector3 = (side.cross(tangent) * 0.26 + Vector3.UP * 0.86).normalized()
+	var at: int = (buf[0] as Array).size()
+	(buf[0] as Array).append_array([root - side * half_width, root + side * half_width, tip])
+	(buf[1] as Array).append_array([n, n, n])
+	(buf[2] as Array).append_array([c_foot, c_foot, c_tip])
+	(buf[3] as Array).append_array([at, at + 2, at + 1])
+	var tag := Vector2(1.0, 0.0)
+	(buf[4] as Array).append_array([tag, tag, tag])
+
+static func _lush_spike(buf: Array, root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float,
+		start_t: float, end_t: float, half_width: float, colour: Color) -> void:
+	var low_at: Vector3 = _lush_at(root, out, side, tall, bend, bow, start_t)
+	var top: Vector3 = _lush_at(root, out, side, tall, bend, bow, end_t)
+	var run: Vector3 = top - low_at
+	var belly: Vector3 = low_at + run * 0.58
+	var tangent: Vector3 = run.normalized()
+	var n: Vector3 = (side.cross(tangent) * 0.26 + Vector3.UP * 0.86).normalized()
+	var at: int = (buf[0] as Array).size()
+	(buf[0] as Array).append_array([low_at, belly - side * half_width, belly + side * half_width, top])
+	(buf[1] as Array).append_array([n, n, n, n])
+	(buf[2] as Array).append_array([colour * 0.86, colour, colour, colour * 1.08])
+	(buf[3] as Array).append_array([at, at + 1, at + 2, at + 1, at + 3, at + 2])
+	var tag := Vector2(1.0, 0.0)
+	(buf[4] as Array).append_array([tag, tag, tag, tag])
+
+static func _ear(buf: Array, from: Vector3, top: Vector3, side: Vector3, w: float, n: Vector3, ear: Color) -> void:
+	var back: Vector3 = (top - from) * EAR_LENGTH
+	var low_at: Vector3 = top - back
+	var belly: Vector3 = top - back * 0.66
 	var at: int = (buf[0] as Array).size()
 	(buf[0] as Array).append_array([low_at, belly - side * w, belly + side * w, top])
 	(buf[1] as Array).append_array([n, n, n, n])

@@ -345,6 +345,10 @@ func check_grass(noise: Image) -> void:
 		for v: int in range(CoverPlan.VARIANTS.size()):
 			var mesh: ArrayMesh = CoverSettle.clump_mesh(CoverPlan.CLUMPS[clump], Color(1, 1, 1), null, v)
 			check(mesh.get_aabb().end.y <= 1.06 and mesh.surface_get_array_index_len(0) >= 6, "%s variant %d: a small clump" % [clump, v])
+	for clump: String in ["fine_grass", "fine_tall"]:
+		check_lush_clump(clump)
+	var plain: Array = CoverSettle.clump_arrays(CoverPlan.CLUMPS["stalks"], Color.WHITE, 0)
+	check(plain[Mesh.ARRAY_TEX_UV] == null, "non-lush clumps keep the shared lighting untagged")
 
 func check_meadow(noise: Image) -> void:
 	var cover := Image.create(4 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
@@ -505,32 +509,66 @@ func check_meadow(noise: Image) -> void:
 	var tip: Color = spec["tip"]
 	var foot: Color = spec["foot"]
 	var seeded: int = int(spec.get("seed_heads", 0))
+	var tall_count: int = int(spec["blades"])
+	var under_count: int = int(spec["undergrowth"])
 	check(seeded > 0 and not spec.has("heads") and tip.r > foot.r and tip.r / maxf(tip.g, 1e-4) > foot.r / maxf(foot.g, 1e-4),
 		"tall meadow tips warm toward straw and carry tapered seed heads")
+	check(bool(spec.get("lush", false)) and int(spec.get("bunches", 0)) >= 4 and under_count >= tall_count
+		and float(spec.get("radius", 0.0)) >= 1.15,
+		"tall meadow grass grows bunches over a dense basal carpet")
 	var arrays: Array = CoverSettle.clump_arrays(spec, Color.WHITE, 0)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	check(indices.size() == int(spec["blades"]) * 3 + seeded * 6, "each seed head keeps its two triangles")
+	check(indices.size() == tall_count * 9 + seeded * 6 + under_count * 3,
+		"tall blades curve through three triangles, short tufts take one, and each seed head adds two")
+	check(verts.size() == tall_count * 5 + seeded * 4 + under_count * 3, "each lush blade has a bend and taper cross-sections")
 	var up_facing: bool = true
 	for normal: Vector3 in normals:
 		up_facing = up_facing and normal.y > 0.5
 	check(up_facing, "meadow blades and seed heads face upward")
+	var tall_sum: float = 0.0
+	for b: int in range(tall_count):
+		var at_b: int = b * 9 if b < seeded else seeded * 9 + (b - seeded) * 5
+		var root_mid: Vector3 = (verts[at_b] + verts[at_b + 1]) * 0.5
+		var mid_mid: Vector3 = (verts[at_b + 2] + verts[at_b + 3]) * 0.5
+		var stem_tip: Vector3 = verts[at_b + 4]
+		var top_at: int = at_b + 8 if b < seeded else at_b + 4
+		var top: Vector3 = verts[top_at]
+		check((verts[at_b] - verts[at_b + 1]).length() > (verts[at_b + 2] - verts[at_b + 3]).length()
+			and (verts[at_b + 2] - verts[at_b + 3]).length() > 0.001, "meadow blade %d tapers from foot to mid" % b)
+		var mid_share: float = (mid_mid.y - root_mid.y) / (stem_tip.y - root_mid.y)
+		check((mid_mid - root_mid.lerp(stem_tip, mid_share)).length() > 0.01,
+			"meadow blade %d bends its mid-section off the straight chord at the same height" % b)
+		tall_sum += top.y
+	var under_from: int = tall_count * 5 + seeded * 4
+	var under_high: float = 0.0
+	var under_sum: float = 0.0
+	for u: int in range(under_count):
+		var at_u: int = under_from + u * 3
+		var top_u: Vector3 = verts[at_u + 2]
+		check((verts[at_u] - verts[at_u + 1]).length() > 0.001 and top_u.y > 0.0,
+			"undergrowth blade %d is one tapered triangle" % u)
+		under_high = maxf(under_high, top_u.y)
+		under_sum += top_u.y
+	check(under_high <= float(spec["under_high"]) + 1e-4, "short undergrowth stays low (%.2f)" % under_high)
+	check(tall_sum / float(tall_count) > under_sum / float(under_count) * 1.5,
+		"taller meadow blades rise well above the basal carpet (%.2f against %.2f)" % [tall_sum / float(tall_count), under_sum / float(under_count)])
 	for h: int in range(seeded):
-		var head_at: int = h * 7
-		var stem_top: Vector3 = verts[head_at + 2]
-		var ear_low: Vector3 = verts[head_at + 3]
-		var left: Vector3 = verts[head_at + 4]
-		var right: Vector3 = verts[head_at + 5]
-		var head_top: Vector3 = verts[head_at + 6]
+		var head_at: int = h * 9
+		var stem_top: Vector3 = verts[head_at + 4]
+		var ear_low: Vector3 = verts[head_at + 5]
+		var left: Vector3 = verts[head_at + 6]
+		var right: Vector3 = verts[head_at + 7]
+		var head_top: Vector3 = verts[head_at + 8]
 		check((ear_low - stem_top).length() < 1e-5, "seed head %d shares its stem junction" % h)
 		check(head_top.y > stem_top.y and left.y > stem_top.y and right.y > stem_top.y,
 			"seed head %d extends up from the junction" % h)
 		check(ear_low.y < head_top.y and left.y < head_top.y and right.y < head_top.y, "seed head %d lies along the upper stem" % h)
-		check((left - right).length() > 0.001 and ear_low.distance_to(head_top) > (left - right).length(),
-			"seed head %d is an elongated tapered ear" % h)
-		check(colours[head_at + 6].r > colours[head_at + 6].b, "seed head %d is warm straw" % h)
+		check((left - right).length() > 0.001 and ear_low.distance_to(head_top) > (left - right).length() * 3.5,
+			"seed head %d is a much slimmer elongated tapered spike" % h)
+		check(colours[head_at + 8].r > colours[head_at + 8].b, "seed head %d is warm straw" % h)
 	var p_way: Vector2 = Vector2(4.0, -NORTH * 16.0 + 4.0)
 	var unmarked: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	unmarked.fill(Color(0.0, 0.1, 0.2, 0.0))
@@ -547,6 +585,181 @@ func check_meadow(noise: Image) -> void:
 		"grass reads the distance of a flagged trail")
 	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, marked, Vector2i.ZERO, "grass") - 0.1) < 0.01,
 		"grass reads the distance of a marked road")
+
+func check_lush_clump(piece: String) -> void:
+	var spec: Dictionary = CoverPlan.CLUMPS[piece]
+	var radius: float = float(spec["radius"])
+	var seeds: int = int(spec.get("seed_heads", 0))
+	var former: Dictionary = {"fine_grass": [28, 0.045], "fine_tall": [22, 0.04]}
+	var former_blades: int = int((former[piece] as Array)[0])
+	var former_width: float = float((former[piece] as Array)[1])
+	var former_full: float = former_width * 2.0
+	var base_width: float = 0.0
+	var base_area: float = 0.0
+	var base_tri: int = 0
+	var root_min: float = INF
+	var root_max: float = 0.0
+	var previous_verts: int = 1 << 30
+	for v: int in range(CoverPlan.VARIANTS.size()):
+		var arrays: Array = CoverSettle.clump_arrays(spec, Color(1, 1, 1), v)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var raw_share: float = CoverPlan.VARIANTS[v]
+		var share: float = 0.82 + 0.18 * raw_share
+		var tall_count: int = maxi(roundi(int(spec["blades"]) * share), 2)
+		var under_count: int = maxi(roundi(int(spec["undergrowth"]) * share), 1)
+		var seeded: int = clampi(roundi(float(seeds) * raw_share + 0.49), 0, seeds) if seeds > 0 else 0
+		seeded = mini(seeded, tall_count)
+		var tri_count: int = roundi(float(indices.size()) / 3.0)
+		check(indices.size() == tall_count * 9 + seeded * 6 + under_count * 3,
+			"%s variant %d: curved blades, slim spikes and one-triangle tufts make its triangles" % [piece, v])
+		check(verts.size() == tall_count * 5 + seeded * 4 + under_count * 3,
+			"%s variant %d: every tall blade carries its curved cross-sections" % [piece, v])
+		check(verts.size() < previous_verts, "%s variant %d: reduced detail uses fewer vertices (%d)" % [piece, v, verts.size()])
+		previous_verts = verts.size()
+		if v == 0:
+			base_tri = tri_count
+		else:
+			check(tri_count < base_tri, "%s variant %d: reduced detail draws fewer triangles (%d)" % [piece, v, tri_count])
+		var up_facing: bool = true
+		for n: Vector3 in normals:
+			up_facing = up_facing and n.y > 0.5
+		check(up_facing, "%s variant %d: blades and spikes face upward for soft light" % [piece, v])
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var tagged: bool = uvs.size() == verts.size()
+		for uv: Vector2 in uvs:
+			tagged = tagged and uv.x > 0.5
+		check(tagged, "%s variant %d: lush geometry carries its double-sided sweep tag" % [piece, v])
+		var face_area: float = 0.0
+		for i: int in range(0, indices.size(), 3):
+			var ia: Vector3 = verts[indices[i]]
+			var ib: Vector3 = verts[indices[i + 1]]
+			var ic: Vector3 = verts[indices[i + 2]]
+			face_area += (ib - ia).cross(ic - ia).length() * 0.5
+		check(face_area >= float(former_blades) * former_width,
+			"%s variant %d: blade face area keeps the former %.0f x %.3f cover (%.2f)" % [piece, v, former_blades, former_width, face_area])
+		if v == 0:
+			base_area = face_area
+		else:
+			check(face_area >= base_area * 0.9, "%s variant %d: reduced detail keeps its visual blade area (%.2f against %.2f)" % [piece, v, face_area, base_area])
+		var mesh_height: float = 0.0
+		for pos: Vector3 in verts:
+			mesh_height = maxf(mesh_height, pos.y)
+		var roots: Array[Vector2] = []
+		var basal: Array[Vector2] = []
+		var tall_roots: Array[Vector2] = []
+		var widths: float = 0.0
+		for b: int in range(tall_count):
+			var at_b: int = b * 9 if b < seeded else seeded * 9 + (b - seeded) * 5
+			var w_base: float = (verts[at_b] - verts[at_b + 1]).length()
+			var w_mid: float = (verts[at_b + 2] - verts[at_b + 3]).length()
+			check(w_base <= former_width * 1.1 and w_base > w_mid and w_mid > 0.0,
+				"%s variant %d blade %d: a slender tapered blade no wider than the former half-width" % [piece, v, b])
+			widths += w_base
+			var root_mid: Vector3 = (verts[at_b] + verts[at_b + 1]) * 0.5
+			var mid_mid: Vector3 = (verts[at_b + 2] + verts[at_b + 3]) * 0.5
+			var stem_tip: Vector3 = verts[at_b + 4]
+			check(absf(root_mid.y) < 1e-5, "%s variant %d blade %d: roots at ground level" % [piece, v, b])
+			roots.append(Vector2(root_mid.x, root_mid.z))
+			tall_roots.append(Vector2(root_mid.x, root_mid.z))
+			check(stem_tip.y > root_mid.y + 0.05 and mid_mid.y > root_mid.y and mid_mid.y < stem_tip.y,
+				"%s variant %d blade %d: mid-section sits between root and tip" % [piece, v, b])
+			var mid_share: float = (mid_mid.y - root_mid.y) / (stem_tip.y - root_mid.y)
+			check((mid_mid - root_mid.lerp(stem_tip, mid_share)).length() > 0.01,
+				"%s variant %d blade %d: mid-section bends off the straight chord at the same height" % [piece, v, b])
+			if b < seeded:
+				var ear_low: Vector3 = verts[at_b + 5]
+				var left: Vector3 = verts[at_b + 6]
+				var right: Vector3 = verts[at_b + 7]
+				var head_top: Vector3 = verts[at_b + 8]
+				check((verts[at_b + 4] - ear_low).length() < 1e-5 and head_top.y > ear_low.y,
+					"%s variant %d spike %d attaches to its stem" % [piece, v, b])
+				check(ear_low.distance_to(head_top) > (left - right).length() * 3.5,
+					"%s variant %d spike %d is much slimmer than its length" % [piece, v, b])
+		var under_from: int = tall_count * 5 + seeded * 4
+		for u: int in range(under_count):
+			var at_u: int = under_from + u * 3
+			var w_base: float = (verts[at_u] - verts[at_u + 1]).length()
+			var root_u: Vector3 = (verts[at_u] + verts[at_u + 1]) * 0.5
+			var tip_u: Vector3 = verts[at_u + 2]
+			check(w_base > 0.001 and w_base <= former_width * 1.1,
+				"%s variant %d undergrowth %d is a simple slender tapered tuft" % [piece, v, u])
+			check(absf(root_u.y) < 1e-5 and tip_u.y > 0.0 and tip_u.y <= float(spec["under_high"]) + 1e-4,
+				"%s variant %d undergrowth %d roots at ground and stays short" % [piece, v, u])
+			roots.append(Vector2(root_u.x, root_u.z))
+			basal.append(Vector2(root_u.x, root_u.z))
+			widths += w_base
+		var mean_width: float = widths / float(tall_count + under_count)
+		check(mean_width <= former_full / 2.3, "%s variant %d: average blade width keeps a %.1f cut from the former width (%.4f)" % [piece, v, 2.3, mean_width])
+		var root_reach: float = 0.0
+		var root_sum: float = 0.0
+		var root_centre := Vector2.ZERO
+		var outer: int = 0
+		var quadrants: Array[int] = [0, 0, 0, 0]
+		for root: Vector2 in roots:
+			var r: float = root.length()
+			root_reach = maxf(root_reach, r)
+			root_sum += r
+			root_centre += root
+			if r >= radius * 0.5 * mesh_height:
+				outer += 1
+				quadrants[(1 if root.x >= 0.0 else 0) + (2 if root.y >= 0.0 else 0)] += 1
+		root_centre /= float(roots.size())
+		var mean_root: float = root_sum / float(roots.size())
+		check(root_reach >= radius * 0.88 * mesh_height and root_reach <= radius * 1.3 * mesh_height,
+			"%s variant %d: roots reach the clump's %.2f height-unit radius (%.2f at height %.2f)" % [piece, v, radius, root_reach, mesh_height])
+		check(mean_root >= radius * 0.5 * mesh_height, "%s variant %d: roots spread across the disc (mean %.2f)" % [piece, v, mean_root])
+		check(float(outer) / float(roots.size()) >= 0.45, "%s variant %d: most roots sit in the outer half of the clump (%.2f)" % [piece, v, float(outer) / float(roots.size())])
+		check(root_centre.length() <= mean_root * 0.3, "%s variant %d: roots balance around the clump centre (%.2f)" % [piece, v, root_centre.length()])
+		check(quadrants[0] > 0 and quadrants[1] > 0 and quadrants[2] > 0 and quadrants[3] > 0,
+			"%s variant %d: outer roots reach every quarter around the clump (%s)" % [piece, v, quadrants])
+		var basal_reach: float = 0.0
+		var basal_outer: int = 0
+		for root: Vector2 in basal:
+			var r: float = root.length()
+			basal_reach = maxf(basal_reach, r)
+			if r >= radius * 0.5 * mesh_height:
+				basal_outer += 1
+		check(basal_reach >= radius * 0.82 * mesh_height,
+			"%s variant %d: the basal carpet reaches the ground's edge (%.2f of %.2f)" % [piece, v, basal_reach, radius * mesh_height])
+		check(float(basal_outer) / float(basal.size()) >= 0.4,
+			"%s variant %d: the basal carpet spreads outward evenly (%.2f)" % [piece, v, float(basal_outer) / float(basal.size())])
+		var tall_reach: float = 0.0
+		var tall_outer: int = 0
+		var tall_quadrants: Array[int] = [0, 0, 0, 0]
+		for root: Vector2 in tall_roots:
+			var r: float = root.length()
+			tall_reach = maxf(tall_reach, r)
+			if r >= radius * 0.5 * mesh_height:
+				tall_outer += 1
+				tall_quadrants[(1 if root.x >= 0.0 else 0) + (2 if root.y >= 0.0 else 0)] += 1
+		check(tall_reach >= radius * 0.75 * mesh_height, "%s variant %d: tall fans reach across the clump (%.2f)" % [piece, v, tall_reach])
+		check(float(tall_outer) / float(tall_roots.size()) >= 0.45, "%s variant %d: tall fans spread outward evenly (%.2f)" % [piece, v, float(tall_outer) / float(tall_roots.size())])
+		check(tall_quadrants[0] > 0 and tall_quadrants[1] > 0 and tall_quadrants[2] > 0 and tall_quadrants[3] > 0,
+			"%s variant %d: tall fans point into every quarter (%s)" % [piece, v, tall_quadrants])
+		var closest_basal: float = INF
+		for i: int in range(basal.size()):
+			for j: int in range(i + 1, basal.size()):
+				closest_basal = minf(closest_basal, basal[i].distance_to(basal[j]))
+		check(closest_basal > 0.02, "%s variant %d: basal roots stay spaced apart (%.3f)" % [piece, v, closest_basal])
+		var closest_tall: float = INF
+		for i: int in range(tall_roots.size()):
+			for j: int in range(i + 1, tall_roots.size()):
+				closest_tall = minf(closest_tall, tall_roots[i].distance_to(tall_roots[j]))
+		check(closest_tall > 0.02, "%s variant %d: tall fan roots stay spaced apart (%.3f)" % [piece, v, closest_tall])
+		var closest_roots: float = INF
+		for i: int in range(roots.size()):
+			for j: int in range(i + 1, roots.size()):
+				closest_roots = minf(closest_roots, roots[i].distance_to(roots[j]))
+		check(closest_roots > 0.004, "%s variant %d: basal and tall roots do not pile up (%.3f)" % [piece, v, closest_roots])
+		root_min = minf(root_min, root_reach)
+		root_max = maxf(root_max, root_reach)
+		if v == 0:
+			base_width = widths
+		check(widths >= base_width * 0.72, "%s variant %d: reduced detail keeps its visible coverage" % [piece, v])
+	check(root_min >= root_max * 0.9, "%s: reduced variants keep the clump's root footprint (%.2f..%.2f)" % [piece, root_min, root_max])
+
 func check_budget() -> void:
 	check(CoverClutterScript.within(99, 100, 0.0, false, 0.7), "a near piece under the budget stands")
 	check(not CoverClutterScript.within(100, 100, 0.0, false, 0.7), "a near piece at the budget is left out")
