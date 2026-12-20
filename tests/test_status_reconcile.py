@@ -311,9 +311,19 @@ class Service(unittest.TestCase):
         self.git(self.root, "commit", "-qm", "working")
         self.stage("gate")
         projected = status_workers.board_at(self.root)["records"][0]
-        self.assertEqual(projected["stage"], "gate")
+        self.assertEqual(projected["stage"], "handed-over")
         self.assertEqual(projected["assignment"]["session"], "builder")
         self.assertFalse(projected["_projected"])
+
+    def test_pickup_projects_owner_and_worktree_and_release_clears_session_owner(self):
+        self.stage("fixing")
+        row = status_workers.board_at(self.root)["records"][0]
+        self.assertEqual(row["owner"], "builder")
+        self.assertTrue(row["worktree"])
+        self.stage("none")
+        row = status_workers.board_at(self.root)["records"][0]
+        self.assertEqual(row["owner"], "unassigned")
+        self.assertNotIn("worktree", row)
 
     def test_release_checks_local_edits_and_rechecks_before_append(self):
         self.stage("gate")

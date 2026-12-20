@@ -629,7 +629,7 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
                 task_index.set_stage(root, current, "none")
                 changes.append(f"{ident}: stage cleared")
         else:
-            if record.get("stage") in ("fixing", "gate", "package", "baking") or record.get("hold") or record.get("blocked_on"):
+            if task_index.canonical_stage(record.get("stage")) in ("in-progress", "handed-over", "package", "baking") or record.get("hold") or record.get("blocked_on"):
                 changes.append(f"{ident}: broken REFUSED: active work or hold")
                 continue
             task_index.return_to_backlog(root, record, section)

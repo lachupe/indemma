@@ -9,7 +9,7 @@ from pathlib import Path
 METHODS = ("test", "scenario", "measurement", "live", "visual", "judgement")
 OBSERVED = ("scenario", "measurement", "live")
 EVIDENCE_FIELDS = ("review", "visual_proof", "checked", "proven", "proof_landing")
-READY = ("fixing", "gate", "package", "baking", "shots", "user")
+READY = ("in-progress", "handed-over", "fixing", "gate", "package", "baking", "shots", "user")
 
 
 def parse(items: list[str]) -> dict:

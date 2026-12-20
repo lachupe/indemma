@@ -16,7 +16,7 @@ Commands, examples and traps: docs/manual/map-edits.md (the script header of `to
 
 Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tools/place_by_hand.py apply; a move through `place_by_hand.py move`), `hand.read` (bake/inputs/hand_layers.py), closed sides (tools/side_kinds.py, the one writer of sides_hand.json). Never write a hand file by its own path from a new tool.
 
-1. Worktree branch, then `tools/worktree_setup.sh` (else "geo failed (2)"). The coordinator lands and bakes; no `preview_bake.sh` (method 11-25: sessions code and push). Never write `data/world_overlay.json` or `found.json` from a worktree.
+1. Worktree branch, then `tools/worktree_setup.sh` (else "geo failed (2)"). Pick up the MAPEDIT ticket(s) via `indemma-task-records` (`python3 tools/task_index.py pickup ID [ID...] --branch=BRANCH`: sets `in-progress`, records session name, worktree and branch, and assigns `owner`). The coordinator lands and bakes; no `preview_bake.sh` (method 11-25: sessions code and push). Never write `data/world_overlay.json` or `found.json` from a worktree.
 2. Read the ticket's rooms and words, both rooms of each exit; layout follows the exits (a room sits where its ways lead).
    A ticket that asks for a model ("we need a model here", a named building or thing no installed piece draws): indemma-request-model
    adds the row with this ticket as its ticket and the ticket gets a `Waits on model: <thing id>` line; do the room's layout now;
@@ -33,5 +33,5 @@ Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tool
 5. Several specs: `tools/mapedit_batch.py run SPEC... --trial --no-captures --out=../storage/mapedit-batch/NAME` (drift, proofs, apply, check, `review.html`); a clean checkout only.
 6. Closed sides: `tools/side_kinds.py --add-line` (manual section). A player's `#createticket`: `tools/finds.py` files it as a MAPEDIT ticket.
 7. Proof nothing else moved: `tools/space_dump.gd` / `tools/room_fingerprint.gd` with `--against` (tests-and-gates "The proofs"); `tests/test_specs_apply.py` applies every spec offline.
-8. Judge the WHOLE room against the user's words (every side, the floor, the look), not only the line you wrote. A call left to the user goes under the record's `## Question for the user` heading (task-records step 8), never as a loose "Question:" in prose.
+8. Judge the WHOLE room against the user's words (every side, the floor, the look), not only the line you wrote. A call left to the user goes through `python3 tools/task_index.py block ID --question="..."` (task-records step 8), never as a loose "Question:" in prose.
 9. Gate and hand over: gate-and-hand-over. Captures only off screen and as CAPTURES allows (`geo.gd ... render`, pictures in `../storage/`).
