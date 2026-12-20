@@ -10,6 +10,9 @@ verification: {"test": "Board tests pass when run inside a live agent session wi
 topic_plan: "self"
 fast_check: "tests/test_status_board.py"
 deep_check: "none: test env isolation"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing INDEMMA_* env leak in board tests"
 ---
 
 # FIX.1188 — Board tests fail when run inside a live agent session: the session's INDEMMA_* variables leak into the status tests
