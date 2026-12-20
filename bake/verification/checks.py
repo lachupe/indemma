@@ -1052,7 +1052,7 @@ def verify_ground(folder, expect):
     fine, rooms, exits, portals = gc.read_world(folder)
     plates, box = gc.read_plates(folder)
     walks = gc.spikes(fine, rooms, exits, portals)
-    stand = [r for r in gc.stand_intrusions(fine, rooms, plates=plates, box=box) if not r["canyon"]]
+    stand = [r for r in gc.stand_intrusions(fine, rooms, plates=plates, box=box, water=gc.read_water(folder)) if not r["canyon"]]
     seams = gc.floor_seams(fine, rooms, gc.read_cuts(folder), plates=plates, box=box, wet=gc.read_wet(folder, fine))
     for name, rows in (("walk peak", walks), ("stand", stand), ("seam", seams)):
         for r in rows[:6]:

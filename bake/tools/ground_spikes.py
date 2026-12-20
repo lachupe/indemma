@@ -9,7 +9,7 @@ import json
 import os
 import sys
 
-from bake.tools.ground_census import (RISE, cell_peaks, floor_seams, read_cuts, read_plates, read_wet, read_world, set_in_unmet, spikes,
+from bake.tools.ground_census import (RISE, cell_peaks, floor_seams, read_cuts, read_plates, read_water, read_wet, read_world, set_in_unmet, spikes,
                                 stand_intrusions, summary, walked_sides)
 
 
@@ -28,7 +28,7 @@ def main(argv):
     statements = hand_layers.statements(a.hand) if a.hand else []
     plates, box = read_plates(a.world)
     found = {"sides": spikes(fine, rooms, exits, portals, a.rise), "cells": cell_peaks(fine, rooms, a.rise),
-             "stand": stand_intrusions(fine, rooms, a.rise, plates, box),
+             "stand": stand_intrusions(fine, rooms, a.rise, plates, box, read_water(a.world)),
              "seams": floor_seams(fine, rooms, read_cuts(a.world), plates=plates, box=box, wet=read_wet(a.world, fine)),
              "set_in": set_in_unmet(fine, rooms, statements, walked=walked_sides(exits))}
     print(json.dumps({"sides": summary(found["sides"]), "cells": len(found["cells"]),
