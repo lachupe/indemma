@@ -769,6 +769,30 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
     return rows
 
 
+def keep_summits(rims, base, moved, shifts, limits, inequalities, fixed):
+    floor = lambda i: moved[i] + shifts.get(i, 0.0)
+    targets = {}
+    for top, (rim, ceiling) in rims.items():
+        if top in fixed or top not in moved or not rim or not all(i in moved for i in rim):
+            continue
+        high = max(floor(i) for i in rim)
+        if floor(top) >= high + landform_field.SUMMIT_MIN:
+            continue
+        target = high + landform_field.SUMMIT_MIN + floor_quantum(high, floor(top))
+        if target <= min(ceiling, base[top] + STEP_HOLD_REACH) + shifts.get(top, 0.0):
+            targets[top] = target
+    for a, b, limit in limits:
+        for i, j in ((a, b), (b, a)):
+            if i in targets and (j not in moved or targets[i] > floor(j) + limit - floor_quantum(targets[i], floor(j))):
+                del targets[i]
+    for upper, lower, need, *_ in inequalities:
+        if lower in targets and targets[lower] > floor(upper) - need - floor_quantum(targets[lower], floor(upper)):
+            del targets[lower]
+    for i, target in targets.items():
+        moved[i] = target - shifts.get(i, 0.0)
+    return len(targets)
+
+
 def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_out, shifts=None, weight=STORY_WEIGHT, clock=None, solves=None):
     """The first solve's last step: the rooms' heights moved so that every up and down is up and down (SPEC section 4).
     `height` (and the first solve's copy in `solve["first"]`, which the land outside the knowledge layer's areas is made of)
@@ -874,6 +898,9 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     lap("hold_steps")
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
     lap("dips")
+    if solve.get("summit_rims"):
+        report["summits_kept"] = keep_summits(solve["summit_rims"], base, moved, sh_all, limits, inequalities,
+                                               set(held) | free | set(decks))
     if silent:
         report["silent"] = story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks)
         lap("listen")

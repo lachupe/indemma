@@ -11,6 +11,34 @@ from bake.land import area_solve
 from bake.shared import story_levels
 
 
+class KeepSummits(unittest.TestCase):
+
+    def test_restore_against_the_current_highest_shifted_neighbour(self):
+        base = {"top": 11.0, "east": 10.0, "west": 9.0}
+        moved = {"top": 9.8, "east": 9.0, "west": 9.75}
+        shifts = {"top": -0.25, "west": 0.25}
+        count = story.keep_summits({"top": (["east", "west"], 11.0)}, base, moved, shifts,
+                                   [("top", "east", 2.4)], [], set())
+        self.assertEqual(count, 1)
+        self.assertGreaterEqual(moved["top"] + shifts["top"], 10.5)
+        self.assertLessEqual(moved["top"], base["top"])
+        self.assertEqual((moved["east"], moved["west"]), (9.0, 9.75))
+
+    def test_restore_yields_to_walks_upper_bounds_held_rooms_and_solved_height(self):
+        for limit, bounds, fixed, ceiling in [
+            (2.4, [], set(), 8.0),
+            (4.6, [("ridge", "top", 1.0)], set(), 8.0),
+            (4.6, [], {"top"}, 8.0),
+            (4.6, [], set(), 6.2),
+        ]:
+            with self.subTest(limit=limit, bounds=bounds, fixed=fixed, ceiling=ceiling):
+                moved = {"top": 6.0, "low": 4.0, "high": 6.0, "ridge": 7.25}
+                count = story.keep_summits({"top": (["low", "high"], ceiling)}, dict(moved), moved, {},
+                                           [("top", "low", limit)], bounds, fixed)
+                self.assertEqual(count, 0)
+                self.assertEqual(moved["top"], 6.0)
+
+
 class HoldSteps(unittest.TestCase):
 
     def test_a_named_ascent_holds_both_ends_of_its_range(self):

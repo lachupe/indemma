@@ -119,6 +119,14 @@ class HillRules(unittest.TestCase):
         self.assertEqual(lf.summit_rims(land, set(h)), {"1": set(), "2": {"1"}})
         self.assertAlmostEqual(h["2"] - h["1"], lf.SUMMIT_MIN)
 
+    def test_only_standing_independent_tops_pass_their_original_ceiling_to_the_story(self):
+        rims = {"a": {"b", "c"}, "b": {"c"}, "d": {"c"}, "e": {"c"}, "f": {"c"}}
+        land = lf.Land([], {i: {"summit_sides": {j: "below" for j in rim}} for i, rim in rims.items()})
+        land.rows["d"]["summit_sides"]["g"] = "level"
+        results = {i: {"met": i != "e"} for i in rims}
+        standing = lf.standing_summits(land, rims, results, dict.fromkeys(rims, 3.0), {"f"})
+        self.assertEqual(standing, {"a": (["b", "c"], 3.0 + lf.FACE_LIFT_MOST)})
+
     def test_readback_rechecks_the_highest_neighbour_after_floor_changes(self):
         land = lf.Land([{"members": ["1"], "summits": ["1"]}],
                        {"1": {"summit_sides": {"2": "below", "3": "below"}}})

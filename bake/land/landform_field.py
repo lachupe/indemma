@@ -179,6 +179,13 @@ def summit_results(height, rims, before, skip):
     return results
 
 
+def standing_summits(land, rims, results, before, skip):
+    lower = {j for rim in rims.values() for j in rim}
+    return {i: (sorted(rim), before[i] + FACE_LIFT_MOST) for i, rim in rims.items()
+            if rim and i not in skip and i not in lower and results[i]["met"]
+            and "level" not in land.rows[i]["summit_sides"].values()}
+
+
 def summit_floors(land, rooms):
     height = {i: row["floor"] for i, row in rooms.items() if row.get("core") and row.get("floor") is not None}
     uphill = {i: row["summit_solve"]["uphill"] for i, row in rooms.items()
