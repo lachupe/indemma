@@ -52,6 +52,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. 66bf3f9443 removes a second exterior owner from fully planned miniature storeys in the active frame. Before this change the guard tower shell blocked all 39 sampled passage lines on approach and return while navigation succeeded. See storage/house-arches3.log and house-seven.log. Retain the original miniature when travelling in other frames.
 
+2026-12-20 local prototype f3a577b0b0. Removing the miniature alone left an upper floor suspended. The wall mask still expected a model over seven rooms. Resolve the visible four-room storey once for the shell, sides, supports and leaves. Checked storage/bree-storey1/tower.png, inside.png and return.png. The ground floor supports the upper, the arch remains open and the same outside wall returns. The new shape is a broad house. It needs a more convincing tower design. The barracks frontage and banks remain visually incomplete.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

@@ -54,6 +54,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. Use additional entries --entry=120219:north --entry=117652:east --entry=117699:south for the tower, shop and barracks. Open passages check movement both ways and return, empty leaf ownership, wall intervals and nearby individual meshes. All seven passed 435 checks at 66bf3f9443, alongside 437 scene checks and 46 architecture checks. Grand Hall is the outstanding model-owned crossing.
 
+2026-12-20 local prototype f3a577b0b0 adds a visible wall assertion for walled open passages. Seven offline trips passed 441 checks and 18 scene visits passed 437. Architecture passed 46. See storage/house-storey.log, bree-storeycheck.log and house-storey-architecture.log. The final eight pictures in storage/bree-storey1 were inspected.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
