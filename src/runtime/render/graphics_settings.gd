@@ -111,8 +111,8 @@ const PRESETS: Dictionary[String, Dictionary] = {
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2,
-		"dynamic_scale": true, "cache_max": 4096},
+		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
+		"cascades": 2, "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
 		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
@@ -136,8 +136,8 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 	return stored(key, null, path) == value
 
 const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
-	WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY,
-	FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
+	LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
+	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
 	RendererChoice._forget_keys(path, [[SECTION, key]])
@@ -684,7 +684,8 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"clouds": str(stored(SKY_CLOUDS_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
-		"warm_up": warm_up_in(path), "model_textures": model_textures_in(path),
+		"warm_up": warm_up_in(path),
+		"model_textures": model_textures_in(path) if not str(stored(TEXTURES_KEY, "", path)).is_empty() else "",
 		"character_textures": character_textures_in(path), "full_textures": full_textures_in(path),
 		"light_overrides": overrides, "land_light": land_light_in(path),
 		"barrier": barrier_detail_in(path), "cache_max": cache_max_in(path)}
@@ -727,7 +728,8 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("atmosphere", "")) in ["", preset["atmosphere"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
 				and (rows.get("cache_max", "") is String or TypedRead.int_val(rows.get("cache_max")) == int(preset["cache_max"])) \
-				and PRESET_START_ROWS.all(func(row: String) -> bool: return not preset.has(row) or rows.get(row) == preset[row]):
+				and PRESET_START_ROWS.all(func(row: String) -> bool:
+					return not preset.has(row) or rows.get(row) == preset[row] or (row == "model_textures" and str(rows.get(row, "")).is_empty())):
 			return name
 	return "custom"
 
@@ -763,8 +765,7 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_cache_max(int(preset["cache_max"]), path) and held
 	if preset.has("warm_up"):
 		held = write_warm_up(str(preset["warm_up"]), path) and held
-	if preset.has("model_textures"):
-		held = write_model_textures(str(preset["model_textures"]), path) and held
+	held = write_model_textures(str(preset.get("model_textures", TEXTURES_DEFAULT)), path) and held
 	if preset.has("character_textures"):
 		held = write_character_textures(str(preset["character_textures"]), path) and held
 	if preset.has("full_textures"):
@@ -773,5 +774,6 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 		held = write_land_light(str(preset["land_light"]), path) and held
 	if preset.has("barrier"):
 		held = write_barrier_detail(str(preset["barrier"]), path) and held
+	held = write_land_mesh(str(preset.get("land_mesh", LAND_MESH_DEFAULT)), path) and held
 	held = write_dynamic_scale(bool(preset.get("dynamic_scale", DYNAMIC_SCALE_DEFAULT)), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held

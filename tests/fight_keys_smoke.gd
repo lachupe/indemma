@@ -186,7 +186,7 @@ func the_table() -> void:
 func out_of_the_game() -> void:
 	check(hud.get_node_or_null("FightKeys") == fight and fight.bindings == keys and bar.bindings == keys and skills.bindings == keys,
 		"the HUD has one FightKeys, and the band reads the same bindings")
-	say("Group.Set", [{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100}, {"id": 1, "name": "Tester", "type": "you", "mapid": 100}])
+	say("Group.Set", [{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "leader": true}, {"id": 1, "name": "Tester", "type": "you", "mapid": 100}])
 	say("Room.Chars.Set", [{"id": 21, "name": "*Gandalf*", "type": "ally"}])
 	var all: Array[String] = []
 	for chord: String in ["F4", "F9", "F12"]:
@@ -207,7 +207,7 @@ func the_assist() -> void:
 	check(assist_words(bar) == "Assist" and assist_off(bar), "nobody to assist: the button is disabled, and says no key: %s" % assist_words(bar))
 	check((await key("F4")).is_empty() and not bar.waiting("assist"), "F4 with nobody sends nothing, never a bare assist")
 	say("Group.Set", [
-		{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100},
+		{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true},
 		{"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100},
 		{"id": 3, "name": "Sam", "type": "ally", "mapid": 100, "hp": 60, "maxhp": 90},
 	])

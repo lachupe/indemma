@@ -102,6 +102,30 @@ func run() -> void:
 	await process_frame
 	check(sent == ["group Budach"] and not asks.hands.has("budach"), "following again, a click sends `group Budach`: %s" % [sent])
 
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "-Brego the Rider-"]})
+	await process_frame
+	check(asks.hands.has("brego") and asks.hands["brego"]["keyword"] == "Brego",
+		"a decorated follower is named by the first word of letters of the name: %s" % [asks.hands.keys()])
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "-Brego the Rider-", "Thor", "Thorin"]})
+	await process_frame
+	check(not asks.hands.has("thor") and asks.hands.has("thorin"),
+		"Thor cannot be named apart from Thorin, so only Thorin gets a button: %s" % [asks.hands.keys()])
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Thorin"]})
+	await process_frame
+	link.package_received.emit(Protocol.MMAPPER_ROOM_HAND_RAISED, {"name": "Thor", "keyword": "Thor", "text": "Thor raises his hand."})
+	await process_frame
+	check(not asks.hands.has("thor"), "a raised hand whose word also begins a follower's name gets no button: %s" % [asks.hands.keys()])
+	sent.clear()
+	link.package_received.emit(Protocol.MMAPPER_ROOM_HAND_RAISED, {"name": "Gimli", "keyword": "Gimli", "text": "Gimli raises his hand."})
+	await process_frame
+	check(asks.hands.has("gimli"), "a raised hand with a word of its own gets a button: %s" % [asks.hands.keys()])
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Thorin", "Gimlison"]})
+	await process_frame
+	(asks.hands["gimli"]["button"] as Button).pressed.emit()
+	await process_frame
+	check(sent.is_empty() and not asks.hands.has("gimli"),
+		"Gimlison following meanwhile, the click works the word out again and sends nothing: %s" % [sent])
+
 	for node: Node in [asks, group, link]:
 		node.queue_free()
 	await process_frame

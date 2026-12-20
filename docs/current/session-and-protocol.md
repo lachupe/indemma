@@ -403,15 +403,39 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
 - **Calls** (`GroupCalls`, `data/ui/group_calls.json`): six calls sent through `via` (`emote says : {text}`), no
   default keys. Heard from speech markup and `Comm.Channel.Text`, from members only; the leader's as a banner.
 - **Leader, Follow and Protect**: `GroupState.leader_id()` (the followers package's `groupLeader`, MUME's group
-  sentences, first: nobody after a leave or disband; else its `leader`, else GMCP's `leader`; FEAT.681); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
+  sentences, first: nobody after a leave or disband, which counts as not known; else its `leader`, else GMCP's `leader`;
+  FEAT.681); frames say leads, following, protected. While nobody is known to lead, nothing guesses one from the list's
+  order: Assist with nobody picked names nobody (`GroupState.leader_member()` is empty) and sends nothing. `FollowersState.bond_offers()` offers `follow <name>`,
   `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
   package's change, MUME's refusal line or five seconds.
 - **Group commands** (FEAT.482, `GroupState.group_offers()`): a member's frame menu offers Remove from group
   (`group <word> remove`) and Make leader (`group <word> transfer`) while the player leads or nobody is known to;
   the player's own frame offers Leave group (`group me`) unless the player leads, and Disband group
-  (`group <own word>`, asked first) while the player leads or nobody is known to. Each waits five seconds or until
-  the group's members or leader change. A player who starts following (the followers package's `players`) gets the
-  same small "group" button beside the figure as a raised hand (`GroupAsks`); only the click sends `group <name>`.
+  (`group <own word>`, asked first) while the player leads or nobody is known to. `<word>` is the name's first run
+  of letters (`GroupState.command_word()`, MMapper's rule for a raised hand's keyword: "Brego" for "-Brego the
+  Rider-"); MUME takes a name by the start of a word, so where that word also begins a word of another member's name
+  ("Sam" beside "Samwise", members only, creatures included) the entry is not offered rather than guessed. Each entry
+  carries its member's id and kind;
+  the choice, and the dialog's Disband, is checked again against the group as it stands (`GroupState.fresh_offer()`)
+  and sends nothing where the leader, the members or the target changed meanwhile (the dialog closes when they do).
+  Each waits five seconds or until the group's members or leader change (`GroupState.revision`, raised at every such
+  change, so a change and back still ends the wait). Every `group ...` command is built by `GroupState`; a forbid on
+  the `group.commands` row keeps any other file from writing one.
+- **Group asks** (FEAT.42, `GroupAsks`). The user, 2026-10-15, reviewing their Powwow setup: "We need a button for
+  group tell in Indemma", and instead of Powwow's auto-grouping "Add a button 'group' when someone raises his hand in
+  a room? Right next to him." So two small muted buttons, no tooltips, nothing grouping anybody by itself:
+  - "gtell", just under the group's column (`GroupFrames`) while the player has a group: it opens the Prompted field
+    labelled "gtell:", and Enter sends `tell group <text>` (MUME's group tell: "tell group ok" answered "You tell the
+    group 'ok'").
+  - "group", beside a player in the room who raised a hand (`MMapper.Room.HandRaised`: MUME's `raise` social, "Tipp
+    raises his hand.") or who started following the player (the followers package's `players`, FEAT.482). The
+    command is `GroupState.add_command()`: `group <word>`, the first run of letters of the player's name, and no
+    button where that word also begins a word of a member's or another follower's name ("Thor" beside a following
+    "Thorin"). The click works the command out again against the group and followers as they stand and sends nothing
+    where it no longer holds; the button goes on the click, so there is no five-second wait. It also goes when they
+    are grouped, leave the room's figures, stop following (the follower's button), or after `HAND_SECONDS`.
+  - The Group verb on a figure and the order bar's grouping of a creature follower send `group <room keyword>`, the
+    room's own target word for that figure, through `GroupState.room_add_command()`.
 
 ## One source: the group in hard sync
 

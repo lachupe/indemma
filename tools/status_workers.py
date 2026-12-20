@@ -289,7 +289,8 @@ def tick(root, capacity=None):
                 continue
             provider = selected
             data["reason"] = "Capacity available"
-            job.update(state="starting", provider=provider, nickname=status_providers.account_name(data, provider),
+            job.update(state="starting", worker_size=records[job["ticket"]].get("worker_size", "small"),
+                       provider=provider, nickname=status_providers.account_name(data, provider),
                        model=status_providers.model(provider, capacity[provider]), started=now,
                        branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1

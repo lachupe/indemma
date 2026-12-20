@@ -770,10 +770,9 @@ static func build_rock_run(view: MapRoomView, batch: BarrierBatch, site: BorderS
 	var line: Vector3 = site.line
 	var ground: Callable = site.ground
 	var cover: Vector2 = site.cover
-	# A hidden door (MapPresentation.secret_door()) is part of the rock barrier: the rocks run up to it on both sides (HIDDEN_HALF).
-	var hidden: bool = site.opening and batch.side < view.door_entries.size() and bool(view.door_entries[batch.side].get("secret", false))
+	var in_bank: bool = site.opening and BarrierRocks.door_in_bank(view, batch.side)
 	var plan: Array[Dictionary] = given if not given.is_empty() else BarrierRocks.plan(key.hash(), site.opening,
-		accent == "lip" and not hidden, scree, light, BarrierRocks.HIDDEN_HALF if hidden else BarrierRocks.EXIT_HALF)
+		accent == "lip" and not in_bank, scree, light, BarrierRocks.HIDDEN_HALF if in_bank else BarrierRocks.EXIT_HALF)
 	var side: int = batch.side
 	var normal: Vector3 = site.normal
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -813,7 +812,7 @@ static func build_rock_run(view: MapRoomView, batch: BarrierBatch, site: BorderS
 		Placement.place(node, where, Placement.Footing.SLOPE)
 		var colour: Color = view.SHADES[absi((key + str(step)).hash()) % view.SHADES.size()] * bank_tone(view, side, key, step)
 		var placed: Dictionary = node.get_meta(Placement.META, {})
-		batch.add(mesh, node.transform, material, colour, float(placed.get("lift", 0.0)), accent, hidden, true,
+		batch.add(mesh, node.transform, material, colour, float(placed.get("lift", 0.0)), accent, in_bank, true,
 			BarrierBatch.SHADOW_NONE if str(rock["role"]) == "foot" else BarrierBatch.SHADOW_DEFAULT)
 		stood += 1
 	node.free()

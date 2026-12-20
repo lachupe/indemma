@@ -35,7 +35,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `tools/things.py`, `tools/thingsdb/core.py`, `data/things/<family>/*.json` | The things database |
 | `docs/model-requests.md` | The one request file for every wanted model (place, ticket and session, importance, status, prompt, triangle class) |
 | `tools/blender/*.py` | Headless Blender steps: `meshy_finish.py`, `fit_box.py`, `normalise_weapon.py`, rig and clip makers |
-| `.claude/skills/indemma-import-meshy-kit/SKILL.md` | The agent's checklist for importing a kit |
+| `skills/models/indemma-import-meshy-kit/SKILL.md` | The agent's checklist for importing a kit |
 
 ## Catalogues
 
@@ -44,7 +44,7 @@ source and a failing check: [asset management review](../tasks/review/asset-mana
 user). Until then, where two lists disagree, the baked world (`data/world/edges.json.gz` `models`, `mouth_seats.json`) is what
 the player sees.
 
-Project skills for working with them (`.claude/skills/`, linked for Codex in `.agents/skills/`): `request-model` (the request list), `picture-batches`, `create-models`, `fix-models`, `tripo-bodies`, `rig-and-animate`, `manage-assets`, `place-assets`, `import-meshy-kit`; where a new file goes: `where-files-go`.
+Project skills for working with them (`skills/models/`, linked at `.claude/skills/` and for Codex at `.agents/skills/`): `request-model` (the request list), `picture-batches`, `create-models`, `fix-models`, `tripo-bodies`, `rig-and-animate`, `manage-assets`, `place-assets`, `import-meshy-kit`; where a new file goes: `where-files-go`.
 
 | Question | Catalogue | Written by |
 |---|---|---|

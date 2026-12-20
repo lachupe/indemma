@@ -65,7 +65,6 @@ class Intake(unittest.TestCase):
         self.assertEqual([pair[1] for pair in result], ["MAPEDIT.29", "MAPEDIT.30"])
 
     def test_a_fresh_request_on_a_room_in_flight_follows_its_ticket(self):
-        # FIX.791 step 6: the new ticket names the older one (`follows:`), the older closes as superseded, never as done
         path = self.root / "docs/tasks/backlog/mapedits/MAPEDIT.28.md"
         inbox.atomic_write(path, inbox.markdown(request(28), "MAPEDIT.28"), exclusive=True)
         other = request(27)
@@ -85,7 +84,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(rows["MAPEDIT.29"]["follows"], "MAPEDIT.28")
         self.assertEqual((rows["MAPEDIT.28"]["status"], rows["MAPEDIT.28"]["superseded_by"]), ("superseded", "MAPEDIT.29"))
         self.assertNotIn("stage", rows["MAPEDIT.28"])
-        self.assertEqual((rows["MAPEDIT.27"]["status"], rows["MAPEDIT.27"]["stage"]), ("open", "fixing"))   # another room
+        self.assertEqual((rows["MAPEDIT.27"]["status"], rows["MAPEDIT.27"]["stage"]), ("open", "in-progress"))
 
     def test_a_request_on_a_room_with_no_ticket_in_flight_follows_nothing(self):
         path = self.root / "docs/tasks/backlog/mapedits/MAPEDIT.28.md"

@@ -27,6 +27,7 @@ signal member_joined(id: int, member: Dictionary)
 signal member_updated(id: int, member: Dictionary, changed: PackedStringArray)
 signal member_left(id: int, member: Dictionary)
 signal group_reset
+signal stands_changed
 ## One line for the Group tab.
 signal event(text: String)
 ## Where a member went is known, or no longer shown (note_departure(), TODO 12.3): the frames draw it.
@@ -54,6 +55,12 @@ var following := FollowersState.new()
 
 func _init() -> void:
 	following.attach(self)
+	_stood = _stands()
+	member_joined.connect(func(_id: int, _member: Dictionary) -> void: _note_stands())
+	member_updated.connect(func(_id: int, _member: Dictionary, _fields: PackedStringArray) -> void: _note_stands())
+	member_left.connect(func(_id: int, _member: Dictionary) -> void: _note_stands())
+	group_reset.connect(_note_stands)
+	following.changed.connect(_note_stands)
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.GROUP_SET, Protocol.GROUP_ADD, Protocol.GROUP_UPDATE, Protocol.GROUP_REMOVE,
@@ -326,15 +333,8 @@ func has_company() -> bool:
 			return true
 	return false
 
-## The member who leads the group when that is not the player, or {}: what Assist names. leader_id() where it knows (what
-## MMapper says of whom the player follows, then MUME's `leader` flag); else the first of the group's list, since MUME
-## lists the leader first in `group` (GMCP's order is not verified). {} where that is the player.
 func leader_member() -> Dictionary:
 	var id: int = leader_id()
-	if id == 0:
-		for first: int in members:
-			id = first
-			break
 	if id == 0 or not members.has(id) or is_you(members[id]):
 		return {}
 	return members[id]
@@ -715,6 +715,9 @@ const REMOVE_COMMAND: String = "group %s remove"
 const TRANSFER_COMMAND: String = "group %s transfer"
 const LEAVE_COMMAND: String = "group me"
 const DISBAND_COMMAND: String = "group %s"
+const ADD_COMMAND: String = "group %s"
+var revision: int = 0
+var _stood: Array = []
 var _asked: Dictionary[String, Dictionary] = {}
 
 func has_players() -> bool:
@@ -730,9 +733,54 @@ func you_lead() -> bool:
 func may_lead() -> bool:
 	return leader_id() == 0 or you_lead()
 
-static func keyword_of(name: String) -> String:
-	var words: PackedStringArray = RoomChars.bare_name({"name": name}).split(" ", false)
-	return words[0].to_lower() if not words.is_empty() else ""
+static func name_words(name: String) -> PackedStringArray:
+	var words: PackedStringArray = []
+	var word: String = ""
+	for ch: String in RoomChars.bare_name({"name": name}):
+		if ch.to_lower() != ch.to_upper():
+			word += ch
+		elif not word.is_empty():
+			words.append(word)
+			word = ""
+	if not word.is_empty():
+		words.append(word)
+	return words
+
+static func command_word(name: String) -> String:
+	var words: PackedStringArray = name_words(name)
+	return words[0] if not words.is_empty() else ""
+
+static func unique_word(name: String, others: PackedStringArray) -> String:
+	var word: String = command_word(name)
+	if word.is_empty():
+		return ""
+	var wanted: String = word.to_lower()
+	for other: String in others:
+		for one: String in name_words(other):
+			if one.to_lower().begins_with(wanted):
+				return ""
+	return word
+
+func names_besides(id: int) -> PackedStringArray:
+	var names: PackedStringArray = []
+	for other: int in members:
+		if other != id:
+			names.append(str(members[other].get("name", "")))
+	return names
+
+func add_word(name: String) -> String:
+	var others: PackedStringArray = names_besides(0)
+	for player: String in following.players:
+		if player != name:
+			others.append(player)
+	return unique_word(name, others)
+
+func add_command(name: String) -> String:
+	var word: String = add_word(name)
+	return ADD_COMMAND % word if not word.is_empty() else ""
+
+static func room_add_command(keyword: String) -> String:
+	return ADD_COMMAND % keyword if not keyword.is_empty() else ""
 
 func group_offers(id: int) -> Array[Dictionary]:
 	var offers: Array[Dictionary] = []
@@ -741,38 +789,56 @@ func group_offers(id: int) -> Array[Dictionary]:
 	var member: Dictionary = members[id]
 	if is_npc(member):
 		return offers
+	var word: String = unique_word(str(member.get("name", "")), names_besides(id)).to_lower()
 	if is_you(member):
-		var own: String = keyword_of(str(member.get("name", "")))
 		if not you_lead():
-			offers.append(_offer(LEAVE, "Leave group", LEAVE_COMMAND, ""))
-		if may_lead() and not own.is_empty():
-			offers.append(_offer(DISBAND, "Disband group", DISBAND_COMMAND % own, ""))
+			offers.append(_offer(id, LEAVE, "Leave group", LEAVE_COMMAND, ""))
+		if may_lead() and not word.is_empty():
+			offers.append(_offer(id, DISBAND, "Disband group", DISBAND_COMMAND % word, ""))
 		return offers
-	var word: String = keyword_of(str(member.get("name", "")))
 	if word.is_empty() or not may_lead():
 		return offers
-	offers.append(_offer(REMOVE, "Remove from group", REMOVE_COMMAND % word, word))
-	offers.append(_offer(TRANSFER, "Make leader", TRANSFER_COMMAND % word, word))
+	offers.append(_offer(id, REMOVE, "Remove from group", REMOVE_COMMAND % word, word))
+	offers.append(_offer(id, TRANSFER, "Make leader", TRANSFER_COMMAND % word, word))
 	return offers
 
-func _offer(kind: String, label: String, command: String, word: String) -> Dictionary:
-	return {"kind": kind, "label": label, "command": command, "name": word, "waiting": group_waiting(kind, word),
-		"by": "group", "confirm": kind == DISBAND}
+func _offer(id: int, kind: String, label: String, command: String, word: String) -> Dictionary:
+	return {"id": id, "kind": kind, "label": label, "command": command, "name": word, "revision": revision,
+		"waiting": group_waiting(kind, word), "by": "group", "confirm": kind == DISBAND}
+
+func fresh_offer(offer: Dictionary) -> Dictionary:
+	if int(offer.get("revision", -1)) != revision:
+		return {}
+	for current: Dictionary in group_offers(int(offer.get("id", 0))):
+		if current["kind"] == offer.get("kind") and current["command"] == offer.get("command"):
+			return current
+	return {}
 
 func _stands() -> Array:
 	var ids: Array = members.keys()
 	ids.sort()
-	return [ids, leader_id()]
+	var names: Array = []
+	for id: int in ids:
+		names.append(str(members[id].get("name", "")))
+	return [ids, names, leader_id()]
+
+func _note_stands() -> void:
+	var now_stands: Array = _stands()
+	if now_stands == _stood:
+		return
+	_stood = now_stands
+	revision += 1
+	stands_changed.emit()
 
 func group_asked(kind: String, word: String) -> void:
-	_asked[kind + ":" + word] = {"at": following.now(), "was": _stands()}
+	_asked[kind + ":" + word] = {"at": following.now(), "revision": revision}
 
 func group_waiting(kind: String, word: String) -> bool:
 	var key: String = kind + ":" + word
 	var wait: Dictionary = _asked.get(key, {})
 	if wait.is_empty():
 		return false
-	if following.now() - float(wait["at"]) >= ASK_SECONDS or wait["was"] != _stands():
+	if following.now() - float(wait["at"]) >= ASK_SECONDS or int(wait["revision"]) != revision:
 		_asked.erase(key)
 		return false
 	return true

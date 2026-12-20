@@ -206,6 +206,8 @@
 	"entrance_models.NOT_BUILDING_WORDS": "(?i)\\b(?:road|roads|path|track|trail|lane|square|courtyard|court|lawn|garden|field|fields|meadow|bridge|ford|fording|valley|forest|woods?|clearing|crossroads?|centre|center)\\b",
 	"entrance_models.CAVE_WORDS": "(?i)\\b(?:caves?|caverns?|grotto|den|lair)\\b",
 	"entrance_models.TENT_WORDS": "(?i)\\b(?:tents?|pavilions?|yurts?)\\b",
+	"tree_trunk.ONE_TREE": "\\b(?:tree|trunk|treehouse|ent-home|stump|oak|pine|fir|mallorn|beech|elm|willow|ash|chestnut)\\b",
+	"tree_trunk.NOT_ONE_TREE": "\\b(?:trees|trunks|forest|forests|woods?|grove|groves|copse|path|paths|road|street|garden|gardens|branch(?:es)?|boughs?|top|tops|up|high|upon|flet|flets|talan|platform)\\b",
 	"entrance_models.TREE_WORDS": "(?i)\\b(?:trees?|trunk|treehouse|ent-home|stump|oak|pine|mallorn|beech)\\b",
 	"entrance_models.SMIAL_WORDS": "(?i)\\b(?:smials?|hobbit\\w*|mathom\\w*|burrows?)\\b",
 	"entrance_models.MILL_WORDS": "(?i)\\b(?:mills?|millhouse|watermill|windmill)\\b",

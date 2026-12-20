@@ -4,6 +4,7 @@ reviewers and ingest marked downloadable Markdown results."""
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -75,6 +76,16 @@ def github_blob_url(repo_url: str, code_sha: str, ledger_sha: str, rel_path: str
     return f"{repo_url}/blob/{sha}/{clean}"
 
 
+def github_raw_url(repo_url: str, code_sha: str, ledger_sha: str, rel_path: str) -> str:
+    clean = rel_path.lstrip("./").replace("\\", "/")
+    is_ledger = clean in LEDGER_FILES or clean.startswith(LEDGER_PREFIXES)
+    sha = ledger_sha if is_ledger else code_sha
+    if not repo_url.startswith("https://github.com/") or not sha or not clean:
+        return ""
+    slug = repo_url.removeprefix("https://github.com/").strip("/")
+    return f"https://raw.githubusercontent.com/{slug}/{sha}/{clean}" if slug else ""
+
+
 def github_commit_url(repo_url: str, sha: str) -> str:
     return f"{repo_url}/commit/{sha}" if repo_url and sha else ""
 
@@ -115,11 +126,29 @@ def copy_to_clipboard(text: str) -> str | None:
         if not shutil.which(name):
             continue
         try:
-            done = subprocess.run(cmd, input=text, text=True, capture_output=True, timeout=10, check=False)
+            done = subprocess.run(
+                cmd,
+                input=text,
+                text=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+                check=False,
+            )
             if done.returncode == 0:
                 return name
         except (OSError, subprocess.SubprocessError):
             continue
+    raw = text.encode("utf-8")
+    if len(raw) <= 100 * 1024 and sys.stdout.isatty():
+        encoded = base64.b64encode(raw).decode("ascii")
+        try:
+            with open("/dev/tty", "w", encoding="ascii") as tty:
+                tty.write(f"\033]52;c;{encoded}\a")
+                tty.flush()
+            return "osc52"
+        except OSError:
+            return None
     return None
 
 
@@ -262,7 +291,19 @@ def build_output_contract(run_id: str, mode: str, template_obj: dict) -> list[st
     return lines
 
 
+def review_directory(root: Path, out_dir: Path, run_id: str) -> Path:
+    directory = out_dir / run_id
+    docs = root / "docs"
+    if directory.absolute().is_relative_to(docs.absolute()) or directory.resolve().is_relative_to(docs.resolve()):
+        raise ValueError("review output cannot be under docs")
+    for name in ("bundle.md", "manifest.json", "ingested.md", "result.json", "prompt.md"):
+        if (directory / name).is_symlink():
+            raise ValueError(f"refusing linked review output: {name}")
+    return directory
+
+
 def write_bundle(
+    root: Path,
     out_dir: Path,
     run_id: str,
     mode: str,
@@ -271,7 +312,7 @@ def write_bundle(
     manifest: dict,
     copy_clip: bool,
 ) -> dict:
-    run_dir = out_dir / run_id
+    run_dir = review_directory(root, out_dir, run_id)
     run_dir.mkdir(parents=True, exist_ok=True)
     bundle_path = run_dir / "bundle.md"
     manifest_path = run_dir / "manifest.json"
@@ -393,7 +434,7 @@ def pack_ticket(root: Path, args: argparse.Namespace) -> dict:
     if mode == "ticket":
         manifest["prepared"] = prepared
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, mode, ids, "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, mode, ids, "\n".join(lines), manifest, args.copy)
 
 
 def pack_diff(root: Path, args: argparse.Namespace) -> dict:
@@ -417,19 +458,26 @@ def pack_diff(root: Path, args: argparse.Namespace) -> dict:
     if rubric:
         lines.extend(["## Reviewer Rubric", "", rubric, ""])
 
-    pushed = sha_on_origin(root, head_sha) and sha_on_origin(root, base_sha)
-    if pushed and repo_url:
-        lines.extend([f"- **Compare link:** {github_compare_url(repo_url, base_sha, head_sha)}", ""])
-    else:
+    merge_base = run_git(root, "merge-base", base_sha, head_sha).stdout.strip() or base_sha
+    pushed = sha_on_origin(root, head_sha) and sha_on_origin(root, merge_base)
+    if pushed and repo_url and merge_base != head_sha:
+        lines.extend([f"- **Compare link:** {github_compare_url(repo_url, merge_base, head_sha)}", ""])
+    elif not pushed:
         lines.extend(["- **Note:** Commit is local-only; push the branch before sharing GitHub links.", ""])
 
-    log_text = run_git(root, "log", "--oneline", f"{base_sha}..{head_sha}").stdout.strip()
-    stat_text = run_git(root, "diff", "--stat", f"{base_sha}..{head_sha}").stdout.strip()
-    changed = [f for f in run_git(root, "diff", "--name-only", f"{base_sha}..{head_sha}").stdout.splitlines() if f]
-    diff_raw = run_git(root, "diff", f"{base_sha}..{head_sha}").stdout
+    if merge_base == head_sha:
+        log_text = ""
+        stat_text = ""
+        changed: list[str] = []
+        diff_raw = ""
+    else:
+        log_text = run_git(root, "log", "--oneline", f"{merge_base}..{head_sha}").stdout.strip()
+        stat_text = run_git(root, "diff", "--stat", f"{merge_base}..{head_sha}").stdout.strip()
+        changed = [f for f in run_git(root, "diff", "--name-only", f"{merge_base}..{head_sha}").stdout.splitlines() if f]
+        diff_raw = run_git(root, "diff", f"{merge_base}..{head_sha}").stdout
     diff_text, _ = truncate_bytes(diff_raw, args.max_diff_kb)
 
-    lines.extend(["## Commits", "", "```text", log_text or "(no commits between refs)", "```", ""])
+    lines.extend(["## Commits", "", "```text", log_text or "(no commits ahead of base)", "```", ""])
     lines.extend(["## Diff Stat", "", "```text", stat_text or "(no differences)", "```", ""])
     if changed:
         lines.extend(["## Changed Files", ""])
@@ -444,9 +492,9 @@ def pack_diff(root: Path, args: argparse.Namespace) -> dict:
 
     lines.extend(["## Diff", "", "```diff", diff_text.rstrip("\n") or "(empty diff)", "```", ""])
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, [label])))
-    manifest = {"code_sha": head_sha, "base_sha": base_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
+    manifest = {"code_sha": head_sha, "base_sha": merge_base, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, "advisory", [label], "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, "advisory", [label], "\n".join(lines), manifest, args.copy)
 
 
 def tail_lines(path: Path, count: int) -> str:
@@ -536,7 +584,7 @@ def pack_logs(root: Path, args: argparse.Namespace) -> dict:
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, targets)))
     manifest = {"code_sha": code_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
 
 
 def select_adrs(index_text: str, words: list[str], max_adrs: int) -> list[tuple[str, str, str]]:
@@ -608,7 +656,7 @@ def pack_adr_audit(root: Path, args: argparse.Namespace) -> dict:
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, targets)))
     manifest = {"code_sha": code_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
 
 
 def extract_marked_payload(text: str, expected_run: str | None = None) -> tuple[str, object]:
@@ -634,6 +682,8 @@ def extract_marked_payload(text: str, expected_run: str | None = None) -> tuple[
         payload = json.loads(raw_json)
     except json.JSONDecodeError as err:
         raise ValueError(f"invalid JSON inside markers for run {run_id}: {err}") from err
+    if isinstance(payload, dict) and payload.get("run_id", run_id) != run_id:
+        raise ValueError("payload run_id does not match the review markers")
     return run_id, payload
 
 
@@ -762,10 +812,17 @@ def cmd_ingest(root: Path, args: argparse.Namespace) -> int:
         source = find_latest_marked(dirs, args.run)
 
     raw_text = source.read_text(encoding="utf-8", errors="replace")
-    run_id, payload = extract_marked_payload(raw_text, args.run)
-    run_dir = out_dir / run_id
+    return ingest_review(root, out_dir, args.run, str(source), raw_text, args.model, args.reviewer, apply=args.apply)
+
+
+def ingest_review(root: Path, out_dir: Path, expected_run: str | None, source: str, raw_text: str,
+                  model: str, reviewer: str, *, apply: bool = False, confirm=None) -> int:
+    run_id, payload = extract_marked_payload(raw_text, expected_run)
+    run_dir = review_directory(root, out_dir, run_id)
     manifest_path = run_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    if manifest.get("run_id", run_id) != run_id:
+        raise ValueError("manifest run_id does not match the review markers")
     mode = manifest.get("mode", "advisory")
 
     if mode == "ticket":
@@ -773,47 +830,40 @@ def cmd_ingest(root: Path, args: argparse.Namespace) -> int:
         if not isinstance(prepared, dict) or not prepared:
             raise ValueError(f"run {run_id}: manifest is missing prepared ticket templates")
         summary_lines = validate_formal(prepared, payload)
-        run_dir.mkdir(parents=True, exist_ok=True)
-        ingested_md = run_dir / "ingested.md"
-        result_json = run_dir / "result.json"
-        ingested_md.write_text(raw_text, encoding="utf-8")
-        result_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"Ingested formal review {run_id} from {source}")
-        print("\n".join(summary_lines))
-        if not args.apply:
-            print(
-                "Not applied yet. Review the verdicts above, then run:\n"
-                f"  python3 tools/ext_review.py ingest {ingested_md} --apply "
-                f"--model={args.model} --reviewer={args.reviewer}"
-            )
-            return 0
-        records.fresh(root)
-        with records.write(f"ext_review.py apply {run_id}", root):
-            rows = {r["id"]: r for r in task_index.load(root)}
-            applied = ticket_review.apply(root, rows, payload, model=args.model, reviewer=args.reviewer)
-        manifest["applied_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        manifest["applied_model"] = args.model
-        manifest["applied_reviewer"] = args.reviewer
-        manifest["applied_results"] = applied
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print("Applied:")
-        for line in applied:
-            print(f"  {line}")
-        return 0
-
-    if args.apply:
-        raise ValueError("--apply only applies to formal ticket runs")
-    summary_lines = validate_advisory(payload)
+    else:
+        if apply:
+            raise ValueError("--apply only applies to formal ticket runs")
+        summary_lines = validate_advisory(payload)
     run_dir.mkdir(parents=True, exist_ok=True)
     ingested_md = run_dir / "ingested.md"
-    result_json = run_dir / "result.json"
     ingested_md.write_text(raw_text, encoding="utf-8")
-    result_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Ingested advisory review {run_id} from {source}")
+    (run_dir / "result.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    kind = "formal" if mode == "ticket" else "advisory"
+    print(f"Ingested {kind} review {run_id} from {source}")
     print("\n".join(summary_lines))
-    print(f"Saved: {ingested_md}")
+    if mode != "ticket":
+        print(f"Saved: {ingested_md}")
+        return 0
+    if not apply and not (confirm and confirm()):
+        print(
+            "Not applied yet. Review the verdicts above, then run:\n"
+            f"  python3 tools/ext_review.py ingest {ingested_md} --apply "
+            f"--model={model} --reviewer={reviewer}"
+        )
+        return 0
+    records.fresh(root)
+    with records.write(f"ext_review.py apply {run_id}", root):
+        rows = {r["id"]: r for r in task_index.load(root)}
+        applied = ticket_review.apply(root, rows, payload, model=model, reviewer=reviewer)
+    manifest["applied_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    manifest["applied_model"] = model
+    manifest["applied_reviewer"] = reviewer
+    manifest["applied_results"] = applied
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("Applied:")
+    for line in applied:
+        print(f"  {line}")
     return 0
-
 
 def cmd_list(args: argparse.Namespace) -> int:
     out_dir = Path(args.out) if args.out else default_out_dir()

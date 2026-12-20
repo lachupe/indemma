@@ -43,7 +43,7 @@ class Generated(unittest.TestCase):
             self.assertFalse((root / ".agents/agents/indemma-gone.md").exists())
 
     def test_each_form_carries_the_types_limits_and_card(self):
-        for agent in agent_types.types():
+        for agent in (a for size in agent_types.windows() for a in agent_types.types(size)):
             with self.subTest(kind=agent.kind):
                 claude = head(agent_types.claude(agent))
                 self.assertEqual(claude["name"], agent.name)
@@ -61,12 +61,44 @@ class Generated(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for tools, tier in (("shell, teleport", "standard"), ("shell", "huge")):
                 path = Path(tmp) / "odd.md"
-                path.write_text(f"---\nstatus: current\nchecked: 2026-12-17\ndescription: d\ntools: {tools}\ncompact: 1000\ntier: {tier}\n---\n\ncard\n")
+                path.write_text(f"---\nstatus: current\nchecked: 2026-12-17\ndescription: d\ntools: {tools}\ntier: {tier}\n---\n\ncard\n")
                 with self.subTest(tools=tools, tier=tier), self.assertRaises(ValueError):
                     agent_types.load(path)
 
 
 class Launcher(unittest.TestCase):
+    def test_ticket_size_drives_prompt_and_dispatch(self):
+        import context_pack
+        import status_worker_run
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(context_pack, "ROOT", Path(tmp)), \
+                mock.patch.object(context_pack.session_brief, "brief", return_value=[]), \
+                mock.patch.object(context_pack.status_store, "read_events", return_value=[]), \
+                mock.patch.object(context_pack, "covering", return_value=[]), \
+                mock.patch.object(status_providers.subprocess, "run") as run:
+            record = Path(tmp, "docs/tasks/FIX.1.md")
+            record.parent.mkdir(parents=True)
+            for size, limit in (("small", 120000), ("medium", 250000), ("large", 400000)):
+                field = "" if size == "small" else f'worker_size: "{size}"\n'
+                record.write_text('---\nid: "FIX.1"\n' + field + '---\n')
+                name = "indemma-fixer" + ("" if size == "small" else "-" + size)
+                for provider in ("codex", "claude", "antigravity"):
+                    status_providers.start(provider, "fixer", "FIX.1", ["tools/x.py"])
+                    argv = run.call_args.args[0]
+                    prompt = run.call_args.kwargs["input"] or argv[-1]
+                    self.assertIn(name, prompt)
+                    self.assertIn(str(limit), prompt)
+                    if provider == "codex":
+                        self.assertIn(f"model_auto_compact_token_limit={limit}", argv)
+                    else:
+                        self.assertEqual(argv[argv.index("--agent") + 1], name)
+                cmd, prompt = status_worker_run.arguments(dict(provider="codex", model="m", worker_size=size), "job")
+                self.assertIn(f"model_auto_compact_token_limit={limit}", cmd)
+                self.assertIn(size, prompt)
+            record.write_text('---\nid: "FIX.1"\nworker_size: "invalid"\n---\n')
+            with self.assertRaisesRegex(ValueError, "worker size"):
+                context_pack.worker("fixer", "FIX.1")
+
     def test_claude_and_antigravity_start_as_the_named_type(self):
         for provider in ("claude", "prclaude", "antigravity"):
             with self.subTest(provider=provider):
@@ -97,7 +129,7 @@ class Launcher(unittest.TestCase):
                 mock.patch.object(status_providers.subprocess, "run") as run:
             run.return_value.returncode = 0
             self.assertEqual(status_providers.start("codex", "fixer", "FIX.1", ["tools/x.py"], "t"), 0)
-        pack.assert_called_once_with("fixer", "FIX.1", ["tools/x.py"], "t")
+        pack.assert_called_once_with("fixer", "FIX.1", ["tools/x.py"], "t", agent=agent_types.named("fixer"))
         self.assertEqual(run.call_args.kwargs["input"], "PACK\n")
         self.assertEqual(run.call_args.args[0][:2], ["codex", "exec"])
 

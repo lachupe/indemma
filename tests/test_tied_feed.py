@@ -124,6 +124,74 @@ class TiedFeed(Scratch):
                                  "FIX.798: tied 1: changed 1 / pictured 0 / passed 0 / failed 0 / unchanged 0"])
 
 
+class UnchangedFixes(Scratch):
+    """FIX.791: a landing's own `Fixes:` ticket whose rooms the package printed unchanged goes back to the pool at the
+    feed; it never waits in the picture queue for a pass apply must refuse."""
+
+    def setUp(self):
+        super().setUp()
+        write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n")
+        write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n")
+        write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n")
+        write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n")
+        self.base = self.commit("records")
+        self.commit("check\n\nFixes: FIX.8", tests__props_smoke_gd="extends SceneTree\n")
+        self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
+        self.head = self.commit("CHANGELOG")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+
+    def judged(self):
+        return {"MAPEDIT.5": {"changed": False, "prints": {"1005": "d1"}},
+                "MAPEDIT.6": {"changed": True, "prints": {"1006": "d2"}},
+                "MAPEDIT.7": {"changed": False, "prints": {"1007": "d3"}},
+                "FIX.8": {"changed": False, "prints": {"1008": "d4"}}}
+
+    def test_an_unchanged_fixes_ticket_is_open_again_with_the_reason(self):
+        self.assertEqual(self.record("MAPEDIT.5")["stage"], "shots", "move() staged it before the prints were judged")
+        held = land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-03")
+        self.assertEqual(held, ["MAPEDIT.5"])
+        row = self.record("MAPEDIT.5")
+        self.assertEqual(row["status"], "open")
+        self.assertNotIn("stage", row)
+        text = (self.root / row["path"]).read_text()
+        self.assertIn("## Verification 2026-12-03: failed", text)
+        self.assertIn("1005", text.split("## Verification 2026-12-03: failed", 1)[1])
+        self.assertEqual(self.record("MAPEDIT.6")["stage"], "shots", "a changed room waits for its pictures")
+        self.assertEqual(self.record("MAPEDIT.7")["stage"], "user", "an earlier verified pass is not undone")
+        self.assertEqual(self.record("FIX.8")[land_stages.PROVE_FIELD], "props_smoke",
+                         "a test-only fix names a room only in passing; its proof is the test")
+        found = verify_tickets.next_landing(self.root)
+        self.assertEqual(found[1] if found else [], ["MAPEDIT.6"], "the picture queue holds only the changed one")
+        self.assertEqual(land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-03"), [],
+                         "a second feed holds nothing again")
+
+    def test_a_replayed_feed_never_reopens_a_ticket_a_newer_landing_staged(self):
+        later_base = self.head
+        self.commit("move again\n\nFixes: MAPEDIT.5", data__layout="rows 2\n")
+        newer = self.commit("CHANGELOG 2")
+        land_stages.move(self.root, later_base, day="2026-12-04")
+        self.assertEqual(self.record("MAPEDIT.5")["landed"].split()[1], "2026-12-04")
+        self.assertEqual(land_stages.hold_unchanged(self.root, self.judged(), self.head, day="2026-12-04"), [],
+                         "the old package's feed, replayed, is older than the record's landing")
+        row = self.record("MAPEDIT.5")
+        self.assertEqual((row["stage"], row["status"]), ("shots", "needs-verification"))
+        self.assertEqual(land_stages.hold_unchanged(self.root, {"MAPEDIT.5": self.judged()["MAPEDIT.5"]}, newer,
+                                                    day="2026-12-04"), ["MAPEDIT.5"],
+                         "the newer package's own unchanged print still holds it")
+
+    def test_the_feed_command_holds_them(self):
+        feed = self.root.parent / "feed.json"
+        feed.write_text(json.dumps({"head": self.head, "package": "p1", "fixes": self.judged(), "tied": {}}))
+        from unittest.mock import patch
+        out = []
+        with patch.object(land_stages.records, "write") as write, patch("builtins.print", side_effect=out.append):
+            write.return_value.__enter__ = lambda s: None
+            write.return_value.__exit__ = lambda s, *a: False
+            land_stages.main_feed([f"--judged={feed}", f"--root={self.root}"])
+        self.assertIn("held: 1 MAPEDIT.5", out)
+        self.assertEqual(self.record("MAPEDIT.5")["status"], "open")
+
+
 class Verdicts(Scratch):
     """3.C: pass or fail only. "PASS (weak)" went to the user on 2026-12-02 and came back "Nothing change" (MAPEDIT.1322)."""
 
@@ -202,6 +270,26 @@ class TestOnly(Scratch):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{sha}.json").write_text(json.dumps({"head": sha, "status": 0, "dirty": False, "reds": list(reds),
                                                         "passed": list(passed)}))
+
+    def test_only_exact_generated_codex_forms_with_their_test_are_tool_changes(self):
+        import agent_types
+        path, content = next((p, text) for p, text in agent_types.outputs(self.root).items() if p.suffix == ".toml")
+        path.parent.mkdir(parents=True)
+        path.write_text(content)
+        tip = self.commit("worker generator", tools__worker="new")
+        row = dict(self.record("FIX.786"), verification={"test": "forms match"}, topic_plan="self",
+                   fast_check="generator", deep_check="gate")
+        ticket = self.root / row["path"]
+        ticket.write_text("## Acceptance\n\n- Worker forms match.\n\n## Validation\n\ntests/test_agent_types.py\n")
+        path.write_text("local edits")
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), ["test_agent_types.py"])
+        edited = self.commit("edited form")
+        path.write_text(content)
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, edited), [])
+        extra = self.commit("other config", **{".codex__agents__other.toml": content})
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, extra), [])
+        ticket.write_text(ticket.read_text().replace("test_agent_types", "test_other"))
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), [])
 
     def test_a_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
         self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
