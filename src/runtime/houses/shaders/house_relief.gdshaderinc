@@ -69,7 +69,7 @@ float hs_micro(vec3 p) {
 }
 
 void fragment() {
-	if (house_blocking(world_position)) {
+	if (house_blocking(world_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
 		discard;
 	}
 #ifdef HOUSE_WALL

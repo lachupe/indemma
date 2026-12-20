@@ -16,7 +16,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (house_blocking(pane_position)) {
+	if (house_blocking(pane_position, INV_VIEW_MATRIX[0].xyz, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec2 uv = UV;
