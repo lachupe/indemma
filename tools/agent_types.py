@@ -11,7 +11,7 @@ Codex .codex/agents/indemma-TYPE.toml (a role for spawned agents; `codex exec` t
 tools/status_providers.py typed_command).
 
 A skill's one body is skills/GROUP/NAME/SKILL.md, GROUP a group of docs/agents/skills.md. Claude Code finds skills only at
-.claude/skills/NAME and Codex at .agents/skills/NAME: each is a relative link to the body. A real folder there is reported,
+.claude/skills/NAME. Codex discovers only .agents/skills/indemma-index. A real folder there is reported,
 never removed.
 """
 import argparse
@@ -31,7 +31,9 @@ AGY_TOOLS = {"shell": ["run_command", "command_status", "send_command_input"], "
              "write": ["write_to_file"], "web": ["search_web", "read_url_content"]}
 FORMS = {".claude/agents": ".md", ".agents/agents": ".md", ".codex/agents": ".toml"}
 SKILLS = "skills"
-SKILL_LINKS = (".claude/skills", ".agents/skills")
+CLAUDE_SKILLS = ".claude/skills"
+CODEX_SKILLS = ".agents/skills"
+SKILL_LINKS = (CLAUDE_SKILLS, CODEX_SKILLS)
 
 
 @dataclass(frozen=True)
@@ -143,7 +145,8 @@ def skill_bodies(root: Path = ROOT) -> dict[str, Path]:
 
 def skill_links(root: Path = ROOT) -> dict[Path, str]:
     return {root / folder / name: os.path.relpath(body, root / folder)
-            for folder in SKILL_LINKS for name, body in skill_bodies(root).items()}
+            for name, body in skill_bodies(root).items() for folder in SKILL_LINKS
+            if folder == CLAUDE_SKILLS or name == "indemma-index"}
 
 
 def stale_links(root: Path, links: dict[Path, str]) -> list[Path]:
