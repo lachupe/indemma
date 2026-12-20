@@ -12,36 +12,40 @@ verification: {}
 # FIX.1318 — FEAT.682 follow-up: the native ruin band mirrors the new ruin wall models, and stone blocks and rubble keep their companion pieces
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the coordinator, 2026-12-20 21:07, on the package win1300-1220 with FEAT.682: "extra fast suite native_bands_smoke
+differs in all six ruin_wall bodies (GDScript new models vs native). Main 0e24cf25e8 passes. meshy_looks_smoke also expects
+old quarry wagon. Track separately". FEAT.682 is the user's "Replace all following" of 2026-12-19.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: two defects of FEAT.682 removed at their source.
+1. The ruin_wall band has two writers, SideKindBands.ruin() (GDScript) and ruin() in native/band_body/src/body.cpp (the C++
+   band body, fast rooms). FEAT.682 changed only the GDScript one (the desolation ruin wall models, run and breach, with
+   fallen masonry, in place of one plinth stone stretched into blocks); the native one still drew the plinth. The native
+   ruin() is ported to the same models, the same random draws in the same order (arguments drawn into locals first).
+2. FEAT.682's kit assign replaced the whole piece list of stone_blocks and rubble, dropping their companions: the hand's
+   wagon of stones (2026-10-16), the arcane block piles, the rustic stone heaps and the boulder. They are back beside the
+   new first piece; the catalogue no longer assigns those two kinds (a reinstall would drop them again).
+
+Depends on: FEAT.682.
+Constraints: ADR 0212 (one owner per fact; a mirror changes with its twin); hand choices are never dropped silently.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- native_bands_smoke: every ruin_wall body alike between GDScript and native.
+- meshy_looks_smoke: a quarry's blocks have the wagon of stones.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+native_bands_smoke, meshy_looks_smoke, props_smoke on the test machine; the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-20: found by the coordinator's package suite (message c4916e075b95).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20 (CET)
+Commit: branch fix/ruin-band-native-1220 (worktree mume3d-ruinnative-1220)
+Implemented: port and restore, not yet tested.
+Validation: pending.
+Next action: build native, run the three smokes on the test machine.
+Blockers / unverified: none
