@@ -101,6 +101,7 @@ WATERFRONT = re.compile(r"\b(?:coves?|beach(?:es)?|piers?|quays?|docks?|wharf|wh
 OPENING_SAID = re.compile(r"\b(?:openings?|gaps?|breach\w*|way out|ways out|exit|exits|leads? out|open to the)\b", re.I)
 WET = tuple(pw.WET_TERRAINS) + ("SHALLOW", "WATER", "RAPIDS", "UNDERWATER")
 WAY_KINDS = ("opening", "drawn", "open")
+DISTANT_WALL = re.compile(r"\b(?:city|town) walls?\b[^.]{0,48}\bin the distance\b", re.I)
 OUTSIDE_GATE = re.compile(r"\b(?:outside|before|approaching)\b[^.]*\bgates?\b", re.I)
 GATE_NAMED = re.compile(r"\b(?:inside|outside|under|within)\b[^.]*\bgates?\b", re.I)
 NO_EXIT = ("closed", "void")
@@ -192,6 +193,8 @@ def towns(table, facts, town_edge):
     cells = {}
     for rid, fact in facts.items():
         if fact.get("terrain") == CITY and rid not in out["frame"] and "x" in fact:
+            if DISTANT_WALL.search(str(fact.get("text") or "")):
+                continue
             cells.setdefault((int(fact["x"]), int(fact["y"])), []).append(rid)
     seen = set()
     for cell in sorted(cells):

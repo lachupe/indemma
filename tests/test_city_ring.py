@@ -155,6 +155,14 @@ class Exceptions(unittest.TestCase):
 
 
 class Kinds(unittest.TestCase):
+    def test_an_approach_that_sees_the_wall_in_the_distance_is_outside(self):
+        facts = {"road": {"terrain": "CITY", "name": "The North-South Road", "x": 3, "y": 2,
+                          "text": "The causeway bends where a city wall can be seen in the distance."}}
+        edges = ({"road": "Town"}, {"Town": "town_wall"})
+        self.assertNotIn("road", ring.towns({}, facts, edges)["kind"])
+        facts["road"]["text"] = "The city wall rises beside the street."
+        self.assertEqual(ring.towns({}, facts, edges)["kind"]["road"], ring.STONE)
+
     def kind(self, texts, stated=None, rings=None, place="space:town", n=6, name="A Street"):
         rows = {"r%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(n)}
         facts = {rid: {"terrain": "CITY", "name": name, "text": texts.get(rid, "")} for rid in rows}
