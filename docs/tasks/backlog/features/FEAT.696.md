@@ -32,3 +32,7 @@ no play-mode tooltips rules.
 ## Validation
 
 A smoke on the offline menu entries and the defaults; the user's look in offline play.
+
+## Note 2026-12-20
+
+The user, 2026-12-20, on placement: 'World menu + 3 buttons' - a World menu on the bar in offline play (time of day, day length, weather, fog, Darkness, ground, Changing weather on/off) plus three small buttons beside the zone picture under the minimap: Time, Weather, Ground; a click steps to the next option, a right click opens that part of the menu.
