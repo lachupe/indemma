@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Land improvement"
 verification: {"visual": "Standing wheat reads together while plough and orchard stay distinct", "scenario": "Cross planted edges and reload without moving rows or obstructing exits"}
 worker_size: "medium"
 topic_plan: "docs/plan/land-improvement-track.md"
 fast_check: "cover_plan_smoke and cover_cells_smoke, inspect 2234 against 2229"
 deep_check: "Compare oblique and overhead views across adjoining crops, orchard and wasteland"
+implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963", "Land improvement"]
+stage: "in-progress"
+branch: "feat/shire-meadow-698"
+worktree: "mume3d"
+assignment: {"session": "Land improvement", "name": "Land improvement", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/shire-meadow-698", "started": "2026-12-20T20:35:23Z"}
 ---
 
 # FEAT.700 — Shire farmland — connected wheat, field margins and orchard groups
