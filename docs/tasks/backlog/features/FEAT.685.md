@@ -10,13 +10,12 @@ verification: {"test": "External review pack, ingest, apply, propose and ticket_
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_ext_review tests.test_verification_routes"
 deep_check: "tools/quick_gate.sh --landing covering tool, doc-path, skill and verification-route tests"
-implementers: ["d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
 landed: "b2ce540b92cd 2026-12-20"
-proven: "d00fcdb9de49 2026-12-20 test_adr_index.py,test_agent_skills.py,test_doc_tool_paths.py,test_ext_review.py,test_tools_outputs_not_in_docs.py,test_verification_routes.py"
-proof_landing: "b2ce540b92cd 2026-12-20"
-stage: "live"
-branch: "feat/external-review-bundle-1219"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.685"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
+stage: "fixing"
+branch: "fix/685-review-validation-1220"
+stage_note: "Independent review found missing caller, run ID and docs output checks. Fix and prove again."
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "machine": "archalpha", "started": "2026-12-20T09:42:47Z"}
 ---
 
 # FEAT.685 — External review bundle and ingest tool for third-party reviewers
