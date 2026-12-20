@@ -86,12 +86,12 @@ mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn
   step brings its tunnel form and its dressing with its surface.
 ## Handoff / resume
 
-Updated: 2026-12-18 CET (Unfinished topics, handed over)
-Commit: step 4 landed on main e217ba0a04 (feat/453-step4-rocks-1217), in release bake bake1218b (b8e0ca24d7)
-Implemented: A, B1, step 3 (granite, marble, basalt) and step 4 (more rocks from the words); see the step sections below
-Validation: the landing gates of each step; review <storage>/reviews/claude/feat-453-step4-rocks.md
-Next action: step 5: rocks step 4 missed (119886, 9260, 115690, 115686, 109703, the slate rooms); then the roof cap's frame follow-up from the review
-Blockers / unverified: no picture of the step 4 rooms yet after bake1218b
+Updated: 2026-12-20 03:35 CET (agy-ea3b, clean handover)
+Commit: step 5 landed on `origin/main` in `d00fcdb9de` (`bake1219night-r3`, branch `feat/453-step5-followups-1219` @ `295fba248f`; step 4 in `e217ba0a04` / `bake1218b`)
+Implemented: A, B1, step 3 (granite, marble, basalt), step 4 (remaining rocks, water-worn/collapsed forms, crystal), and step 5 (+18 missed rock rooms, -5 false collapses, glass-like crystal / crystal ice fixes, `CUSTOM_PARTS` derived from `TileStore.MOST_LAYERS >> 2`).
+Validation: `quick_gate.sh --landing` PASSED (4/4 Godot smokes + 404 Python modules) + `bake1219night-r3` release bake & landing gate PASSED.
+Next action: B2 cave dressing (`dress_room()`: roots, webs, fungus, moss, ore, slime, formations, rubble by the words) and post-bake visual verification pictures of step 4/5 rock rooms.
+Blockers / unverified: no picture of the step 4/5 rock rooms yet after `bake1219night-r3`.
 
 Earlier state (2026-12-01):
 Updated: 2026-12-01 CET
