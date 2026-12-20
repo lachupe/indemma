@@ -62,6 +62,12 @@ The prototype consumes the side and way records, including which stretches close
 
 Run `tools/bree_houses_probe.gd` with `--all-plans` to include every accepted member. Check actual transformed bays, foundation beds, door frames, flat floors and opposite thresholds. Verify the cooked world separately. A pass at one site cannot close a different report.
 
+### Instance terrain dependencies
+
+[FEAT.231](../tasks/backlog/features/FEAT.231.md) supplies the local ground and water grid. The [FEAT.257 instance land epic](../tasks/backlog/features/FEAT.257.md) covers the rooms, near ground and distant backdrop. Its steps are FEAT.258 coastline, FEAT.259 ground, FEAT.260 rivers, FEAT.261 backdrop, FEAT.262 underground water and FEAT.263 dressing. Check actual landed slices before assuming an open epic has no code. FEAT.287 covers site fitting and FEAT.629 covers scanned paths and paving.
+
+Keep the [graphics track’s city ground and water work](visuals-track.md#city-ground-and-water) as the owner of the terrain between plots. [FEAT.689](../tasks/backlog/features/FEAT.689.md) owns the contact with planned floors, foundations and approaches. Use the same sampled edge for the exposed ground and the support. Do not cover gaps with props. Repeat [FEAT.259](../tasks/backlog/features/FEAT.259.md) at Tharbad 11530 and Ost-in-Edhil 13246 and 13303. Check [FEAT.260](../tasks/backlog/features/FEAT.260.md) at 11595 and 13375 before judging water gates. Keep FIX.908 as a Tharbad bridge regression. The Pony is a house check only.
+
 ### Stabilization referrals, 2026-12-20
 
 Keep the original tickets and acceptance tests. No blanket supersession. Track these groups together with the prototype.
