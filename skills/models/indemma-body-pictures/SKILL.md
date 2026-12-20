@@ -66,7 +66,7 @@ Facing and feet, the skeleton test, then the game's clips (walk, cast, punch) in
    "copy its pose, arm angle, arm length and open hands exactly, and the figure's size and place; take nothing else".
 
 Views (left, right, back) are drawn from the approved front alone, never view from view: keep everything, change only
-the camera; left = the character's own left side (facing the picture's right edge), strict 90-degree profile; back =
+the camera; left = the figure facing the picture's LEFT edge, right = facing the RIGHT edge, as Tripo's left and right slots expect (2026-12-20: the old wording put every profile in the wrong slot and Tripo built a second face on the back of the head; 24 bodies remade, FEAT.661), strict 90-degree profile; back =
 backs of both hands, fingers fanned; "exactly as tall in the picture as in the reference, feet on the same line, the
 arms keep their length"; plus the HANDS and PROPORTIONS blocks again.
 

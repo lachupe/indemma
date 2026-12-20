@@ -930,6 +930,61 @@ class Mesher:
 				box(Vector3(x, y, z), Vector3(0.24, 0.11, 0.16), stuff, 0.3 * ((k % 3) - 1))
 
 	const ROCK_DEPTHS: Array[float] = [0.85, 0.62, 0.42]
+	const MASS_BATTER: float = 0.7
+	const MASS_FACE_BATTER: float = 0.22
+	const MASS_SUNK: float = 0.25
+	const MASS_LEVELS: Array[float] = [0.42, 0.78]
+	const MASS_CHAMFER: float = 0.3
+	const MASS_JITTER: Array[float] = [0.06, -0.08, 0.12, 0.02, -0.05, 0.1, -0.1, 0.04, 0.09, -0.03, 0.0, 0.11, -0.07, 0.05, -0.12, 0.08]
+
+	func rock_mass(top: Rect2, top_y: float, stuff: String) -> void:
+		var levels: Array[float] = [-MASS_SUNK]
+		for share: float in MASS_LEVELS:
+			levels.append(top_y * share)
+		levels.append(top_y)
+		var rings: Array[PackedVector3Array] = []
+		for i: int in range(levels.size()):
+			var below: float = 1.0 - clampf(levels[i] / top_y, 0.0, 1.0)
+			var side: float = MASS_BATTER * below
+			var face: float = MASS_FACE_BATTER * below
+			var r := Rect2(top.position.x - side, top.position.y - face, top.size.x + side * 2.0, top.size.y + face + side)
+			var ring: PackedVector3Array = mass_ring(r, MASS_CHAMFER * (1.0 + below), levels[i])
+			if i > 0 and i < levels.size() - 1:
+				var centre := Vector3(r.get_center().x, levels[i], r.get_center().y)
+				for k: int in range(2, ring.size()):
+					var out: Vector3 = (ring[k] - centre) * Vector3(1.0, 0.0, 1.0)
+					ring[k] += out.normalized() * MASS_JITTER[(i * ring.size() + k) % MASS_JITTER.size()]
+			rings.append(ring)
+		for i: int in range(rings.size() - 1):
+			var lower: PackedVector3Array = rings[i]
+			var upper: PackedVector3Array = rings[i + 1]
+			var middle := Vector3(top.get_center().x, (levels[i] + levels[i + 1]) * 0.5, top.get_center().y)
+			for k: int in range(lower.size()):
+				var next: int = (k + 1) % lower.size()
+				var toward: Vector3 = (lower[k] + lower[next] + upper[k] + upper[next]) / 4.0 - middle
+				quad(lower[k], lower[next], upper[next], upper[k], toward * Vector3(1.0, 0.0, 1.0), stuff, [1.0, 0.94, 0.88][mini(i, 2)])
+		var crown: PackedVector3Array = rings[rings.size() - 1]
+		var centre_top := Vector3(top.get_center().x, top_y, top.get_center().y)
+		for k: int in range(crown.size()):
+			triangle(centre_top, crown[k], crown[(k + 1) % crown.size()], Vector3.UP, stuff)
+
+	func mass_holds(top: Rect2, top_y: float, stuff: String) -> void:
+		var rows: int = int(top_y / 0.34)
+		for k: int in range(rows):
+			var y: float = (k + 0.5) * top_y / rows
+			var z: float = top.position.y - MASS_FACE_BATTER * (1.0 - y / top_y) - 0.06
+			var x: float = top.get_center().x + (-0.3 if k % 2 == 0 else 0.28) * top.size.x * 0.4
+			box(Vector3(x, y, z), Vector3(0.26, 0.11, 0.16), stuff, 0.3 * ((k % 3) - 1))
+
+	static func mass_ring(r: Rect2, chamfer: float, y: float) -> PackedVector3Array:
+		var c: float = minf(chamfer, minf(r.size.x, r.size.y) * 0.3)
+		var ring := PackedVector3Array()
+		for corner: Vector2 in [Vector2(r.position.x + c, r.position.y), Vector2(r.end.x - c, r.position.y),
+				Vector2(r.end.x, r.position.y + c), Vector2(r.end.x, r.end.y - c),
+				Vector2(r.end.x - c, r.end.y), Vector2(r.position.x + c, r.end.y),
+				Vector2(r.position.x, r.end.y - c), Vector2(r.position.x, r.position.y + c)]:
+			ring.append(Vector3(corner.x, y, corner.y))
+		return ring
 
 	func trunk(foot: Vector3, height: float, radius: float, sx: float, reach: float) -> void:
 		tube(foot, foot + Vector3.UP * 0.5, radius * 1.45, radius, "bark", 7)

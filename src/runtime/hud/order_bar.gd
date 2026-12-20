@@ -644,7 +644,7 @@ func group_command() -> String:
 		return ""
 	var occupant: int = frames.certain_occupant(member)
 	var keyword: String = targets.chars.target_for(occupant) if occupant >= 0 else ""
-	return "group %s" % keyword if not keyword.is_empty() else ""
+	return GroupState.room_add_command(keyword)
 
 ## The room's door as a command names it, or "" with no door or nobody to ask. Only what `door` gives: a hidden
 ## door's name is never taken from the map here (MUME forbids automatic actions on hidden doors).

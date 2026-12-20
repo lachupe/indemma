@@ -219,6 +219,7 @@
     "bake.layout_py.storey_rule",
     "bake.layout_py.storeys",
     "bake.layout_py.terrain_facts",
+    "bake.layout_py.tree_trunk",
     "bake.layout_py.water_flow",
     "bake.layout_py.world_surface"
    ]
@@ -559,6 +560,7 @@
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
+      "data/props/imported_pieces.json",
       "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",
@@ -1535,6 +1537,7 @@
      "data": [
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
+      "data/props/imported_pieces.json",
       "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",
@@ -1602,6 +1605,7 @@
      "data": [
       "data/overlays/heights_hand.json",
       "data/overlays/space_ids.json",
+      "data/props/imported_pieces.json",
       "data/props/rules.json",
       "data/props/wall_kits.json",
       "data/props/way_shapes.json",

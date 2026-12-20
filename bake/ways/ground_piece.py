@@ -1,5 +1,6 @@
 """Which piece draws a ground way (GroundWays.choose): the hand's kind, then the words of the pair (ladder, ledge), then the profile:
-a face climbed by a ladder or a ledge, a slope walked as a path or steps; an arrow where no piece can be drawn off the land."""
+a face climbed by a ladder or a ledge (a face taller than a ladder climbs, ladder_most(), always a ledge: the switchback cut up it), a slope
+walked as a path or steps; an arrow where no piece can be drawn off the land."""
 from __future__ import annotations
 
 from bake.room_rules.room_facts import words as room_words
@@ -13,6 +14,14 @@ SHEER_GRADE = 2.4
 
 def stair_most():
     return grid.LEVEL_HEIGHT * ws.number("stair_most_storeys")
+
+
+def ladder_most():
+    return grid.LEVEL_HEIGHT * ws.number("ladder_most_storeys")
+
+
+def tallest_face(section, faces):
+    return max((abs(section[int(last)][1] - section[int(first)][1]) for first, last in faces), default=0.0)
 
 
 def _said(key, text):
@@ -66,6 +75,8 @@ def choose(way, hand, said="", wide=True):
             return "ladder"
         if ledge_said:
             way["chosen_by"] = "words"
+            return "ledge"
+        if wide and tallest_face(section, way["faces"]) > ladder_most():
             return "ledge"
         sheer = False
         for one in way["faces"]:

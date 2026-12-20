@@ -39,11 +39,14 @@ func way_checks() -> void:
 	check(roofed.timber_mesh() != null, "a rope up under a roof is still a rope")
 
 func rim_checks() -> void:
+	var size := Vector2(2.4, 1.8)
+	var reach: Vector2 = PortalIcon.landing_reach(size)
+	var landing := Rect2(-reach / 2.0, reach)
 	for kind: String in UP_KINDS:
 		for open_air: bool in [true, false]:
 			var icon := PortalIcon.new()
 			root.add_child(icon)
-			icon.build_shaft_rim({"way": "up", "kind": kind, WayMouth.OPEN_AIR: open_air}, {}, "")
+			icon.build_shaft_rim({"way": "up", "kind": kind, "size": size, WayMouth.OPEN_AIR: open_air}, {}, "")
 			var rails: int = 0
 			var face: MeshInstance3D = null
 			for piece: MeshInstance3D in icon.pieces:
@@ -53,12 +56,220 @@ func rim_checks() -> void:
 			var under: String = "open sky" if open_air else "a roof"
 			if rock:
 				check(rails == 0, "%s up under %s into a local space: no frame or rail in the air (%d)" % [kind, under, rails])
-				check(face != null and face.mesh.get_aabb().end.y >= PortalIcon.WAY_UP * 0.8,
-					"%s up under %s into a local space: a rock face up to the landing" % [kind, under])
-				check(face != null and vertices(face.mesh) > bare_face(), "%s up under %s into a local space: the face carries its holds" % [kind, under])
+				check(icon.pieces.size() == 1 and face != null, "%s up under %s into a local space: one rock, nothing beside it" % [kind, under])
+				if face != null:
+					var placed: PackedVector3Array = placed_faces(face)
+					var fault: String = landing_fault(placed, landing, PortalIcon.LANDING_TOP)
+					check(fault == "", "%s up under %s into a local space: one massive rock whose top is the landing (%s)" % [kind, under, fault])
+					var bare := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+					bare.rock_mass(landing, PortalIcon.LANDING_TOP, "rock")
+					var holds: String = holds_fault(placed, GpuReadback.faces(bare.plain_mesh()), PortalIcon.LANDING_TOP)
+					check(holds == "", "%s up under %s into a local space: the rock carries holds up its face (%s)" % [kind, under, holds])
 			else:
 				check(rails > 0 and face == null, "%s up under %s keeps its landing rails" % [kind, under])
 			icon.queue_free()
+	wood_rim_checks(size, landing)
+	landing_rule_checks(landing)
+
+func wood_rim_checks(size: Vector2, landing: Rect2) -> void:
+	for kind: String in ["climb", "hole"]:
+		var icon := PortalIcon.new()
+		root.add_child(icon)
+		icon.build_shaft_rim({"way": "up", "kind": kind, "size": size, "material": "wood", WayMouth.OPEN_AIR: true}, {}, "")
+		var deck: MeshInstance3D = null
+		var face: MeshInstance3D = null
+		var rails: int = 0
+		for piece: MeshInstance3D in icon.pieces:
+			var label: String = str(piece.get_meta("label", ""))
+			deck = piece if label == "Landing" else deck
+			face = piece if label == "RockFace" else face
+			rails += 1 if label == "Rail" else 0
+		check(rails == 0, "a wood-faced %s up under open sky: no rail in the air (%d)" % [kind, rails])
+		check(deck != null and face != null, "a wood-faced %s up under open sky keeps its timber landing over a timber face" % kind)
+		if deck != null:
+			var top: AABB = deck.transform * deck.mesh.get_aabb()
+			check(absf(top.end.y - PortalIcon.LANDING_TOP) < 0.01 and absf(top.size.x - landing.size.x) < 0.01 and absf(top.size.z - landing.size.y) < 0.01,
+				"a wood-faced %s up under open sky: the landing is the requested one (%s)" % [kind, top])
+		if face != null:
+			var box: AABB = face.transform * face.mesh.get_aabb()
+			check(box.position.y <= 0.0 and box.end.y >= PortalIcon.LANDING_TOP - PortalIcon.LANDING_THICK - 0.01,
+				"a wood-faced %s up under open sky: its face climbs from the ground to the landing (%s)" % [kind, box])
+		icon.queue_free()
+
+func landing_rule_checks(landing: Rect2) -> void:
+	var top: float = PortalIcon.LANDING_TOP
+	var whole := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	whole.rock_mass(landing, top, "rock")
+	check(landing_fault(GpuReadback.faces(whole.plain_mesh()), landing, top) == "", "a rock mass on the requested landing passes the landing rule")
+	var small := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	frustum(small, landing.grow(0.6), landing.grow(-0.5), top)
+	check(landing_fault(GpuReadback.faces(small.plain_mesh()), landing, top) != "", "a wide base under an undersized crown fails the landing rule")
+	var low := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	low.rock_mass(landing, top - 0.4, "rock")
+	check(landing_fault(GpuReadback.faces(low.plain_mesh()), landing, top) != "", "a crown below the landing fails the landing rule")
+	var floating := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	floating.box(Vector3(0.0, 0.5, 0.0), Vector3(landing.size.x + 1.0, 1.0, landing.size.y + 1.0), "rock")
+	floating.box(Vector3(0.0, top - 0.1, 0.0), Vector3(landing.size.x, 0.2, landing.size.y), "rock")
+	check(landing_fault(GpuReadback.faces(floating.plain_mesh()), landing, top) != "", "a wide base under a floating crown fails the landing rule")
+	var column := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	column.box(Vector3(0.0, top * 0.5, 0.0), Vector3(0.6, top, 0.6), "rock")
+	column.box(Vector3(0.0, top - 0.1, 0.0), Vector3(landing.size.x, 0.2, landing.size.y), "rock")
+	check(landing_fault(GpuReadback.faces(column.plain_mesh()), landing, top) != "", "a crown on a thin column fails the landing rule")
+	var held := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	held.rock_mass(landing, top, "rock")
+	held.mass_holds(landing, top, "rock")
+	var bare: PackedVector3Array = GpuReadback.faces(whole.plain_mesh())
+	check(holds_fault(GpuReadback.faces(held.plain_mesh()), bare, top) == "", "a rock mass with its holds passes the holds rule")
+	check(holds_fault(bare, bare, top) != "", "a rock mass without holds fails the holds rule")
+
+func frustum(m: RoomWaysBuilder.Mesher, base: Rect2, crown: Rect2, top: float) -> void:
+	var lower: PackedVector3Array = RoomWaysBuilder.Mesher.mass_ring(base, 0.0, -0.2)
+	var upper: PackedVector3Array = RoomWaysBuilder.Mesher.mass_ring(crown, 0.0, top)
+	var middle := Vector3(crown.get_center().x, top * 0.5, crown.get_center().y)
+	for k: int in range(lower.size()):
+		var next: int = (k + 1) % lower.size()
+		m.quad(lower[k], lower[next], upper[next], upper[k], ((lower[k] + upper[next]) * 0.5 - middle) * Vector3(1.0, 0.0, 1.0), "rock")
+		m.triangle(Vector3(middle.x, top, middle.z), upper[k], upper[next], Vector3.UP, "rock")
+
+func placed_faces(piece: MeshInstance3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for p: Vector3 in GpuReadback.faces(piece.mesh):
+		out.append(piece.transform * p)
+	return out
+
+func landing_fault(faces: PackedVector3Array, landing: Rect2, top: float) -> String:
+	var highest: float = -INF
+	for p: Vector3 in faces:
+		highest = maxf(highest, p.y)
+	if absf(highest - top) > 0.01:
+		return "the top is at %.3f, the landing at %.3f" % [highest, top]
+	for group: PackedVector3Array in joined(faces):
+		var crown := PackedVector3Array()
+		var ground := AABB()
+		var grounded: bool = false
+		for i: int in range(0, group.size(), 3):
+			var flat: bool = true
+			for p: Vector3 in [group[i], group[i + 1], group[i + 2]]:
+				flat = flat and absf(p.y - top) < 0.01
+				if p.y <= 0.0:
+					ground = ground.expand(p) if grounded else AABB(p, Vector3.ZERO)
+					grounded = true
+			if flat:
+				crown.append_array([group[i], group[i + 1], group[i + 2]])
+		if crown.is_empty():
+			continue
+		if not grounded:
+			return "the crown is not joined to sides that reach the ground"
+		if ground.position.x > landing.position.x or ground.end.x < landing.end.x or ground.position.z > landing.position.y or ground.end.z < landing.end.y:
+			return "the sides meet the ground over %s, narrower than the landing %s" % [ground, landing]
+		for spot: Vector2 in landing_spots(landing, RoomWaysBuilder.Mesher.MASS_CHAMFER):
+			if not under_crown(crown, spot):
+				return "the crown leaves the landing open at %s" % spot
+		return ""
+	return "nothing lies flat at the landing"
+
+func landing_spots(landing: Rect2, chamfer: float) -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	var inner: Rect2 = landing.grow(-0.02)
+	for i: int in range(9):
+		for k: int in range(9):
+			var spot := Vector2(lerpf(inner.position.x, inner.end.x, i / 8.0), lerpf(inner.position.y, inner.end.y, k / 8.0))
+			var corner: float = minf(spot.x - landing.position.x, landing.end.x - spot.x) + minf(spot.y - landing.position.y, landing.end.y - spot.y)
+			if corner >= chamfer + 0.03:
+				spots.append(spot)
+	return spots
+
+func under_crown(crown: PackedVector3Array, spot: Vector2) -> bool:
+	for i: int in range(0, crown.size(), 3):
+		if inside(spot, Vector2(crown[i].x, crown[i].z), Vector2(crown[i + 1].x, crown[i + 1].z), Vector2(crown[i + 2].x, crown[i + 2].z)):
+			return true
+	return false
+
+func inside(spot: Vector2, a: Vector2, b: Vector2, c: Vector2) -> bool:
+	var area: float = (b - a).cross(c - a)
+	if absf(area) < 0.000001:
+		return false
+	var u: float = (b - spot).cross(c - spot) / area
+	var v: float = (c - spot).cross(a - spot) / area
+	return u >= -0.0001 and v >= -0.0001 and 1.0 - u - v >= -0.0001
+
+func holds_fault(faces: PackedVector3Array, bare: PackedVector3Array, top: float) -> String:
+	var known: Dictionary = {}
+	for p: Vector3 in bare:
+		known[spot_key(p)] = true
+	var extra := PackedVector3Array()
+	for i: int in range(0, faces.size(), 3):
+		if not (known.has(spot_key(faces[i])) and known.has(spot_key(faces[i + 1])) and known.has(spot_key(faces[i + 2]))):
+			extra.append_array([faces[i], faces[i + 1], faces[i + 2]])
+	var holds: Array[PackedVector3Array] = joined(extra)
+	if holds.size() < 3:
+		return "%d holds" % holds.size()
+	var low: float = INF
+	var high: float = -INF
+	for hold: PackedVector3Array in holds:
+		var box := AABB(hold[0], Vector3.ZERO)
+		for p: Vector3 in hold:
+			box = box.expand(p)
+		var middle: Vector3 = box.get_center()
+		var face: float = front_at(bare, middle.x, middle.y)
+		if face == INF:
+			return "a hold at %s has no rock behind it" % middle
+		if box.position.z > face - 0.05:
+			return "a hold at %s does not stand out of the face at %.2f" % [middle, face]
+		if box.end.z < face - 0.01:
+			return "a hold at %s floats in front of the face at %.2f" % [middle, face]
+		low = minf(low, middle.y)
+		high = maxf(high, middle.y)
+	if low > top / 3.0 or high < top * 2.0 / 3.0:
+		return "the holds run only from %.2f to %.2f" % [low, high]
+	return ""
+
+func front_at(faces: PackedVector3Array, x: float, y: float) -> float:
+	var front: float = INF
+	var spot := Vector2(x, y)
+	for i: int in range(0, faces.size(), 3):
+		var a: Vector3 = faces[i]
+		var b: Vector3 = faces[i + 1]
+		var c: Vector3 = faces[i + 2]
+		if not inside(spot, Vector2(a.x, a.y), Vector2(b.x, b.y), Vector2(c.x, c.y)):
+			continue
+		var hit: Variant = Plane(a, b, c).intersects_ray(Vector3(x, y, -100.0), Vector3.BACK)
+		if hit != null:
+			front = minf(front, (hit as Vector3).z)
+	return front
+
+func spot_key(p: Vector3) -> Vector3i:
+	return Vector3i(roundi(p.x * 1000.0), roundi(p.y * 1000.0), roundi(p.z * 1000.0))
+
+func joined(faces: PackedVector3Array) -> Array[PackedVector3Array]:
+	var parent: Array[int] = []
+	var first: Dictionary = {}
+	for t: int in range(int(faces.size() / 3.0)):
+		parent.append(t)
+		for p: Vector3 in [faces[t * 3], faces[t * 3 + 1], faces[t * 3 + 2]]:
+			var key: Vector3i = spot_key(p)
+			if first.has(key):
+				parent[root_of(parent, t)] = root_of(parent, int(first[key]))
+			else:
+				first[key] = t
+	var groups: Dictionary = {}
+	for t: int in range(parent.size()):
+		var r: int = root_of(parent, t)
+		if not groups.has(r):
+			groups[r] = PackedVector3Array()
+		var group: PackedVector3Array = groups[r]
+		group.append_array([faces[t * 3], faces[t * 3 + 1], faces[t * 3 + 2]])
+		groups[r] = group
+	var out: Array[PackedVector3Array] = []
+	for group: PackedVector3Array in groups.values():
+		out.append(group)
+	return out
+
+func root_of(parent: Array[int], t: int) -> int:
+	while parent[t] != t:
+		parent[t] = parent[parent[t]]
+		t = parent[t]
+	return t
 
 func material_checks() -> void:
 	WayRules.use_rules(true)
