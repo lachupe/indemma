@@ -8,7 +8,8 @@ extends RefCounted
 ## Last Bridge 5549 and Durin's Bridge 34275 were, a model stood by a hand line beside the deck). Where the model is not
 ## installed the deck is built as the catalogue's plain look (ObjectBridges.build_bridge()).
 ##
-## The model stands at its installed size (data/props/imported_pieces.json: the install finished it to its words' length),
+## An arched stone span stands by the two ends of the road, with its sampled crown shared with walkers.
+## Other models stand at their installed size (data/props/imported_pieces.json: the install finished it to its words' length),
 ## times its room's `model_scale` in the catalogue, turned off the crossing by its `model_yaw` (degrees; FIT_SCALE, FIT_YAW: the
 ## Last Bridge 5549 shorter and a little askew over the Mitheithel, the user, 2026-11-22), its long side along the deck's X, its middle over the deck's middle and the top of its roadway at the walk: the highest
 ## point within WALK_ALONG and WALK_ACROSS of its middle (its parapet stubs and abutment blocks, nearer the edges and the
@@ -32,6 +33,11 @@ const WALK_META: StringName = &"bridge_walk_top"
 const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner"]
 ## The keys of a room's catalogue record (data/props/bridges.json) that fit its model to the crossing: a uniform scale of its installed
 ## size, and a turn about the vertical off the crossing in degrees. MapProps carries the record's fit in the slot (FIT_SLOT).
+const FIT_ARCH: String = "arch_span"
+const PROFILE: StringName = &"bridge_road_profile"
+const INTERVALS := 32
+# Sample just inside the posts so the continuous road reaches slightly into each approach.
+const ROAD_SHARE := 0.95
 const FIT_SCALE: String = "model_scale"
 const FIT_YAW: String = "model_yaw"
 ## The slot key MapProps.place() reads the fit from (PropLooks.bridge_fit()).
@@ -65,14 +71,14 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 	if piece_of(appearance).is_empty():
 		return RopeBridgeModel.make()
 	var deck: Node3D = make_corner(piece_of(appearance), turn) if piece_of(appearance) in CORNER_PIECES \
-			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))))
+			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)))
 	holder.set_meta(ObjectBridges.WIDTH_META, deck.get_meta(ObjectBridges.WIDTH_META))
 	return deck
 
 ## The model of `piece` stood as a deck in a holder of its own, null where it is not installed: `grown` times its installed
 ## size, turned `yaw` (radians) off the crossing about its middle. Its width walked is left on the returned node
 ## (ObjectBridges.WIDTH_META), which MapProps.place() carries to the holder.
-static func make(piece: String, grown: float = 1.0, yaw: float = 0.0) -> Node3D:
+static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false) -> Node3D:
 	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		return null
@@ -83,9 +89,21 @@ static func make(piece: String, grown: float = 1.0, yaw: float = 0.0) -> Node3D:
 	var along_z: bool = box.size.z > box.size.x
 	drawn.rotation.y = (PI / 2 if along_z else 0.0) + yaw
 	drawn.scale = Vector3.ONE * grown
-	var middle: Vector3 = drawn.transform.basis * box.get_center()
-	drawn.position = Vector3(-middle.x, -walk_top(piece, mesh) * grown - SINK, -middle.z)
 	var deck := Node3D.new()
+	var profile := road_profile(mesh) if arch and grown == 1.0 and yaw == 0.0 else PackedFloat32Array()
+	var seat: float
+	if profile.is_empty():
+		seat = walk_top(piece, mesh) * grown
+	else:
+		var factor := ObjectBridges.DECK_LENGTH / (ROAD_SHARE * maxf(box.size.x, box.size.z))
+		drawn.scale = Vector3(1, 1, factor) if along_z else Vector3(factor, 1, 1)
+		seat = (profile[0] + profile[-1]) * 0.5
+		profile = profile.duplicate()
+		for i: int in profile.size():
+			profile[i] -= seat
+		deck.set_meta(PROFILE, profile)
+	var middle: Vector3 = drawn.transform.basis * box.get_center()
+	drawn.position = Vector3(-middle.x, -seat - SINK, -middle.z)
 	deck.name = NODE
 	deck.add_child(drawn)
 	deck.set_meta(ObjectBridges.WIDTH_META, minf((box.size.x if along_z else box.size.z) * grown, WayShape.deck_width()))
@@ -132,3 +150,28 @@ static func walk_top(piece: String, mesh: Mesh) -> float:
 		top = box.end.y
 	mesh.set_meta(WALK_META, top)
 	return top
+
+## A sparsely triangulated road can have no centre vertices at all. Intersect
+## the actual faces down the centreline, excluding parapets, once per mesh.
+static func road_profile(mesh: Mesh) -> PackedFloat32Array:
+	if mesh.has_meta(PROFILE):
+		return mesh.get_meta(PROFILE)
+	var box := mesh.get_aabb()
+	var axis := Vector3.RIGHT if box.size.x >= box.size.z else Vector3.BACK
+	var extent := maxf(box.size.x, box.size.z) * ROAD_SHARE
+	var profile := PackedFloat32Array()
+	profile.resize(INTERVALS + 1)
+	var triangles := GpuReadback.triangles(mesh)
+	var up := Vector3.UP * (box.size.y + 1.0)
+	for k: int in profile.size():
+		var centre := box.get_center() + axis * (extent * (float(k) / INTERVALS - 0.5))
+		var hit := triangles.intersect_segment(centre + up, centre - up)
+		if hit.is_empty():
+			profile.clear()
+			break
+		var point: Vector3 = hit["position"]
+		profile[k] = point.y
+	if not profile.is_empty() and (absf(profile[0] - profile[-1]) > SINK or profile[INTERVALS >> 1] <= maxf(profile[0], profile[-1])):
+		profile.clear()
+	mesh.set_meta(PROFILE, profile)
+	return profile

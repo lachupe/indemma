@@ -20,6 +20,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	arch_checks()
+	imported_profile()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -224,3 +225,29 @@ func arch_checks() -> void:
 		and is_zero_approx(DrawnGround.deck_lift(root.get_child(0) as Node3D, Vector3.ZERO) if root.get_child(0) is Node3D else 0.0),
 		"A view with the record lifts the deck over it; one without lifts nothing")
 	view.free()
+
+func imported_profile() -> void:
+	# Two long slopes, no vertices on the centreline. A vertex search
+	# cannot distinguish the walking surface from the parapet.
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		var a := Vector3(8 * side, 1, -2)
+		var b := Vector3(8 * side, 1, 2)
+		var c := Vector3(0, 3, 2)
+		var d := Vector3(0, 3, -2)
+		for point: Vector3 in [a, b, c, a, c, d]:
+			tool.add_vertex(point)
+	var profile := BridgeModel.road_profile(GpuReadback.made(tool))
+	check(profile.size() == BridgeModel.INTERVALS + 1, "The roadway is sampled through faces between vertices")
+	if profile.is_empty():
+		return
+	check(is_equal_approx(profile[0], profile[-1]) and is_equal_approx(profile[BridgeModel.INTERVALS >> 1], 3.0),
+			"Both banks and the crown are measured")
+	var deck := Node3D.new()
+	root.add_child(deck)
+	deck.set_meta(DrawnGround.DECK_ARCH, {"origin":Vector3.ZERO, "along":Vector3.FORWARD, "length":16.0,
+			"profile":PackedFloat32Array([0.0, 1.5, 0.0])})
+	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, -4)), 0.75), "Walk follows the sampled road")
+	check(is_zero_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, 8))), "The measured deck meets the bank")
+	deck.free()
