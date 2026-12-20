@@ -14083,6 +14083,25 @@
    "drawn_check": "tests/props_secret_exits_smoke.gd (props and dressing stand at identical transforms whether a secret door is found or unfound, and none stands in the secret doorway)",
    "ticket": "FIX.1284",
    "state": "settled"
+  },
+  {
+   "id": "land.hill_face",
+   "sees": "A closed hill face holds its winning profile through the terrain solve and join outside walks, stands, openings, ledges and water.",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/abrupt_face.py:hill_points",
+   "record": "height_fine.bin",
+   "readers": [
+    "bake/planes/planes_region.py",
+    "bake/planes/canyon_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_abrupt_face.py"
+   ],
+   "drawn_check": "tests/test_abrupt_face.py",
+   "ticket": "FEAT.226",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

@@ -227,6 +227,17 @@ def sweep(o, bed, rim, half, ang, lip=RIM_HOLD):
     return values, parts.astype(np.int8)
 
 
+def hill_points(ctx):
+    """Only the winning band of a closed hill face, after all openings have been cut."""
+    hills = [ctx.pc.abrupt_faces.get(frozenset(pair)) == "hill" for pair, _ in ctx.fp_list]
+    if not any(hills):
+        return np.zeros_like(ctx.fixed)
+    winning = (ctx.band_pair >= 0) & np.asarray(hills)[ctx.band_pair]
+    free = ~ctx.fixed & (ctx.canyon_part == FREE) & ~ctx.canyon_deck & ~ctx.is_bridge
+    clear = ~(ctx.walk_tube | ctx.road_mask | ctx.door_any | ctx.side_wet | ctx.vacated | ctx.ledge_mask)
+    return winning & free & clear & (ctx.band_w > 0) & (ctx.ledge_w == 0) & (ctx.side_w == 0)
+
+
 def hold(fixed, rfix, base, mask, values):
     """The held points `mask` at `values` into the membrane's held set (`fixed`, `rfix` = value - `base`: planes_region's arrays, in
     place): the solve leaves them as they are and style_step() keeps the solve on every held point, so nothing in the tile softens them.
