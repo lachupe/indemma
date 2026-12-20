@@ -112,12 +112,15 @@ void fragment() {
 	vec4 a;
 	vec4 m;
 	vec3 bent;
-	// Roof planes share the assembled crown origin. Measure rows along
-	// the pitch so that a steeper roof doesn't stretch or crossfade tiles.
-	if (roof_courses && n.y > 0.05 && n.y < 0.999) {
+	bool pitch = roof_courses && n.y > 0.05 && n.y < 0.999 && UV2.x >= 0.0 && UV2.x + UV2.y > 0.0;
+	vec2 courses = vec2(0.0);
+	if (pitch) {
 		vec3 eave = normalize(cross(vec3(0.0, 1.0, 0.0), n));
 		vec3 down = cross(eave, n);
-		vec2 uv = vec2(dot(course_position, eave), dot(course_position, down)) / scale_m;
+		vec3 along_local = normalize(eave * mat3(MODEL_MATRIX));
+		vec3 down_local = normalize(down * mat3(MODEL_MATRIX));
+		courses = vec2(dot(course_position, along_local), dot(course_position, down_local));
+		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
 		vec2 at = hs_pom(uv, look, pdepth, slice_index);
 		a = texture(albedo_height, vec3(at, slice_index));
@@ -147,13 +150,13 @@ void fragment() {
 		vec3 bz = vec3(tz.x + n.x, tz.y + n.y, abs(tz.z) * n.z);
 		bent = normalize(bx * w.x + by * w.y + bz * w.z);
 	}
-	float macro = hs_macro(world_position);
-	float micro = hs_micro(world_position);
+	vec3 grain_position = roof_courses ? course_position : world_position;
+	float macro = hs_macro(grain_position);
+	float micro = hs_micro(grain_position);
 #ifdef HOUSE_WALL
 	float patch_tone = 0.94 + 0.12 * hs_noise(vec2((world_position.x + world_position.z) / 6.0, world_position.y / 3.0));
 #else
-	vec2 patch_at = vec2((world_position.x + world_position.z) / 6.0, world_position.y / 3.0);
-	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? patch_at : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
+	float patch_tone = 0.94 + 0.12 * hs_noise(roof_courses ? course_position.xz / 4.5 : vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
 #endif
 	float age = clamp(house_age, 0.0, 1.0);
 	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
@@ -179,6 +182,21 @@ void fragment() {
 		colour *= mix(vec3(1.0), vec3(0.66, 0.72, 0.58), damp * (0.55 + 0.45 * micro));
 	}
 #endif
+	if (pitch) {
+		float wash = hs_noise(courses * vec2(0.88, 0.19));
+		float runnel = hs_noise(courses * vec2(3.1, 0.26) + wash);
+		float low = 1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x);
+		float crest = 1.0 - smoothstep(0.0, 1.0 + 1.4 * runnel, UV2.y);
+		float runoff = mix(wash, runnel, 0.42);
+		float damp = low * (0.32 + 0.68 * runoff) + age * smoothstep(0.56, 1.0, runoff);
+		colour *= mix(vec3(1.0), vec3(0.53, 0.63, 0.57), damp);
+		colour *= 0.82 + 0.37 * wash + 0.25 * crest;
+		roughness += 0.12 * crest - 0.24 * damp;
+	} else if (roof_courses && UV2.x < -0.5) {
+		float spread = max(fwidth(UV2.y), 0.001);
+		float tie = 1.0 - smoothstep(0.02, 0.055 + spread, abs(fract(UV2.y) - 0.5));
+		colour *= 1.14 - 0.73 * tie * 0.055 / (0.055 + spread);
+	}
 	float grey = dot(colour, vec3(0.299, 0.587, 0.114));
 	colour = mix(colour, vec3(grey) * vec3(0.97, 0.95, 0.9), age * 0.35) * (1.0 - age * 0.18);
 	float cavity = mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.72 * strength, 0.0, 1.0));

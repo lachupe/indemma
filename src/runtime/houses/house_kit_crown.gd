@@ -143,18 +143,48 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 	return MaterialLibrary.standard(Color(col_str))
 
 
+static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
+	var profile := PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, -0.3),
+		Vector2(0.35, 1), Vector2(-0.35, 1), Vector2(-1, -0.3)])
+	if straw:
+		profile.clear()
+		for i: int in 10:
+			var angle := TAU * i / 10.0
+			profile.append(Vector2(cos(angle), sin(angle) / sin(TAU * 0.2)))
+	var verts: Array[Vector3] = []
+	var faces: Array = []
+	var count := profile.size()
+	for sign_x: float in [-1.0, 1.0]:
+		var end: Array[int] = []
+		for pt: Vector2 in profile:
+			end.append(verts.size())
+			verts.append(size * Vector3(sign_x, pt.y, pt.x) * 0.5)
+		faces.append(end)
+	for i: int in count:
+		var j := (i + 1) % count
+		faces.append([i, j, count + j, count + i])
+	_hull_faces(tool, verts, faces, pose, size.x)
+
+
 static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D) -> void:
 	if not points_v is Array or not faces_v is Array:
 		return
 	var points_arr: Array = points_v
-	var faces_arr: Array = faces_v
 	var at: Array[Vector3] = []
-	var centre := Vector3.ZERO
 	for pv: Variant in points_arr:
-		var pt: Vector3 = _as_vec3(pv)
-		at.append(pt)
+		at.append(_as_vec3(pv))
+	var faces: Array = faces_v
+	_hull_faces(tool, at, faces, xform, 0.0)
+
+
+static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float) -> void:
+	if at.is_empty():
+		return
+	var centre := Vector3.ZERO
+	for pt: Vector3 in at:
 		centre += pt
-	centre /= maxf(1.0, float(at.size()))
+	centre /= float(at.size())
+	var ties := maxf(1.0, roundf(cap_length / 0.92))
 	var basis: Basis = xform.basis
 	for fv: Variant in faces_arr:
 		if not fv is Array:
@@ -163,8 +193,13 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 		if face.size() < 3:
 			continue
 		var mid := Vector3.ZERO
+		var low := INF
+		var high := -INF
 		for iv: Variant in face:
-			mid += at[_as_int(iv)]
+			var vertex := at[_as_int(iv)]
+			mid += vertex
+			low = minf(low, vertex.y)
+			high = maxf(high, vertex.y)
 		mid /= float(face.size())
 		var first: Vector3 = at[_as_int(face[0])]
 		for k: int in range(1, face.size() - 1):
@@ -178,12 +213,14 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 			if not outward:
 				normal = -normal
 			var wn: Vector3 = (basis * normal).normalized()
-			tool.set_normal(wn)
-			tool.add_vertex(xform * first)
-			tool.set_normal(wn)
-			tool.add_vertex(xform * (c if outward else b))
-			tool.set_normal(wn)
-			tool.add_vertex(xform * (b if outward else c))
+			for pt: Vector3 in [first, c if outward else b, b if outward else c]:
+				tool.set_normal(wn)
+				if cap_length > 0.0:
+					tool.set_uv2(Vector2(-1, (pt.x / cap_length + 0.5) * ties))
+				else:
+					tool.set_uv2(Vector2(pt.y - low, high - pt.y))
+				tool.add_vertex(xform * pt)
+	tool.set_uv2(Vector2.ZERO)
 
 
 static func _append_primitive(tool: SurfaceTool, mesh: PrimitiveMesh, xform: Transform3D) -> void:
@@ -351,6 +388,24 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 	return out
 
 
+static func _crown_material(kind: String, colour: String) -> Material:
+	var mat := material_for(kind, colour)
+	if kind in ["shingle", "thatch", "slate", "ridge"] and mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+	return mat
+
+
+static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: String, sz: Vector3, xform: Transform3D) -> void:
+	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
+		_roof_cap(tool, sz, xform, part != "ridge")
+	elif kind == "box":
+		_append_box(tool, sz, xform)
+	elif kind == "hull":
+		_append_hull(tool, p.get("points"), p.get("faces"), xform)
+	else:
+		_append_primitive(tool, _primitive_mesh(p, sz), xform)
+
+
 static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[String, SurfaceTool],
 		key_mats: Dictionary[String, Material], pane_xforms: Array[Transform3D],
 		pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
@@ -391,15 +446,11 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 		else:
 			tool = SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.set_uv2(Vector2.ZERO)
 			builders[mkey] = tool
-			key_mats[mkey] = material_for(mat_name, colour)
+			key_mats[mkey] = _crown_material(mat_name, colour)
 		var xform := Transform3D(Basis.from_euler(rot), pos)
-		if kind == "box":
-			_append_box(tool, sz, xform)
-		elif kind == "hull":
-			_append_hull(tool, p.get("points"), p.get("faces"), xform)
-		else:
-			_append_primitive(tool, _primitive_mesh(p, sz), xform)
+		_emit_piece(tool, p, part, kind, sz, xform)
 
 
 static func build(roof: MapRoof, anchor_id: String) -> bool:
@@ -427,7 +478,7 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 			targets.append({"crown": outside[anchor_id], "shift": Vector3.ZERO})
 	if targets.is_empty():
 		return false
-	return draw_plans(roof, anchor_id, targets, crowns.has(anchor_id))
+	return draw_plans(roof, anchor_id, targets)
 
 
 static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String) -> void:
@@ -441,10 +492,10 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 	house.position = centre
 	house.scale = Vector3(0.85, 1.0, 0.85)
 	holder.add_child(house)
-	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}], true)
+	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 
 
-static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary], courses: bool) -> bool:
+static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
@@ -473,8 +524,6 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		var mat: Material = key_mats[mkey]
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
-		if courses and mkey.get_slice("|", 0) in ["shingle", "thatch", "slate"] and mat is ShaderMaterial:
-			(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
 		node.material_override = mat
 		node.set_meta("opaque_material", mat)
 		if is_old:
@@ -571,16 +620,12 @@ static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builder
 		else:
 			tool = SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.set_uv2(Vector2.ZERO)
 			bucket[mkey] = tool
 		if not key_mats.has(mkey):
-			key_mats[mkey] = material_for(mat_name, colour)
+			key_mats[mkey] = _crown_material(mat_name, colour)
 		var xform := Transform3D(Basis.from_euler(rot), pos)
-		if kind == "box":
-			_append_box(tool, sz, xform)
-		elif kind == "hull":
-			_append_hull(tool, p.get("points"), p.get("faces"), xform)
-		else:
-			_append_primitive(tool, _primitive_mesh(p, sz), xform)
+		_emit_piece(tool, p, part, kind, sz, xform)
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:

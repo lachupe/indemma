@@ -1,0 +1,46 @@
+extends "res://tests/test_support.gd"
+
+
+func run() -> void:
+	for straw: bool in [true, false]:
+		for yaw: float in [0.0, PI * 0.5]:
+			cap(straw, yaw)
+	field()
+	end_test()
+
+
+func cap(straw: bool, yaw: float) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var size := Vector3(17, 0.6, 0.5)
+	var pose := Transform3D(Basis.from_euler(Vector3(0, yaw, 0.02)), Vector3(9, 18, -12))
+	HouseKitCrown._roof_cap(tool, size, pose, straw)
+	var arrays := GpuReadback.arrays(GpuReadback.made(tool), 0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var bounds := AABB()
+	var inverse := pose.affine_inverse()
+	var correct := true
+	for i: int in vertices.size():
+		var vertex := inverse * vertices[i]
+		bounds = bounds.expand(vertex)
+		if coords[i].x != -1.0 or absf(coords[i].y - (vertex.x / size.x + 0.5) * 18.0) > 0.001:
+			correct = false
+	check(correct, "Ridge bindings rotate and tilt with the placement")
+	check(vertices.size() > 36, "Ridge has shaped shoulders")
+	check(bounds.position.distance_to(-size / 2.0) < 0.001 and bounds.size.distance_to(size) < 0.001, "Cap retains planned envelope")
+
+
+func field() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var vertices: Array[Vector3] = [Vector3(-4, 2, 0), Vector3(4, 2, 0), Vector3(4, 6, 5), Vector3(-4, 6, 5)]
+	HouseKitCrown._hull_faces(tool, vertices, [[0, 1, 2, 3]], Transform3D.IDENTITY, 0.0)
+	var arrays := GpuReadback.arrays(GpuReadback.made(tool), 0)
+	var coords: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in points.size():
+		check(coords[i].is_equal_approx(Vector2(points[i].y - 2, 6 - points[i].y)), "Exposure describes distances from eave and ridge")
+	for material: String in ["shingle", "thatch", "slate", "ridge", "plaster", "timber"]:
+		var mat := HouseKitCrown._crown_material(material, "") as ShaderMaterial
+		check(mat != null and (mat.get_shader_parameter("roof_courses") == true) == (material not in ["plaster", "timber"]), "Weather follows only roof materials")
