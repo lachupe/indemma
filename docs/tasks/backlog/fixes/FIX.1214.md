@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "agy-ca70"
+owner: "Stabilize lead (agy-ca702afd)"
 verification: {"test": "Climb up to bridge with no drop beside deck is not turned into bank stairs"}
 topic_plan: "self"
 fast_check: "tests/test_way_encode.py"
 deep_check: "none: synthetic bridge way rule test"
-implementers: ["agy-ca702afd"]
+implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
 stage: "handed-over"
-branch: "fix/1214-bridge-climb-no-drop-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; queued for 13:00 bake"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:20:03Z", "name": "agy-ca70", "worktree": "mume3d-fix1214", "branch": "fix/1214-bridge-climb-no-drop-1220"}
+branch: "fix/1214-bridge-climb-no-drop-1220@9055b80f97"
 worktree: "mume3d-fix1214"
+stage_note: "quick_gate --landing PASS, fresh review PASS; queued for 13:00 bake"
+assignment: {"session": "agy-ca702afd", "name": "Stabilize lead (agy-ca702afd)", "machine": "archalpha", "worktree": "mume3d-fix1214", "branch": "fix/1214-bridge-climb-no-drop-1220@9055b80f97", "started": "2026-12-20T09:56:32Z"}
 ---
 
 # FIX.1214 — A climb up to a bridge with no drop beside the deck is still turned into a flight of stairs on the bank
