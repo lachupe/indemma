@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Verify the opt-in flag and GPU data with scaling and cost measurements"}
+topic_plan: "self"
+fast_check: "launcher_run_smoke"
+deep_check: "GPU readings and fixed-scene Arch runs"
 ---
 
 # PERF.162 — Opt-in GPU pass and hardware logging for sustained gameplay slowdowns
