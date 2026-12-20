@@ -29,11 +29,27 @@ static func bind_floor_maps(catalogue: MapCatalogue, maps: Dictionary[String, Te
 	params.merge(maps)
 	catalogue.derived_set(FLOOR_MAPS, GroundProducer.LAND, params)
 
-static func ground_material(catalogue: MapCatalogue, key: String, params: Dictionary) -> Material:
+static func yard_at(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+	if view.terrain != "FIELD" or view.bridge or view.aloft:
+		return false
+	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(view.id) or catalogue.layout.frame_of(view.id) == MapLayout.WORLD:
+		return false
+	if BakedRooms.sky(catalogue, view.id) != BakedRooms.OPEN:
+		return false
+	var finishes := HouseKitCrown.wall_finishes()
+	for side: int in Grid.SIDES.size():
+		for neighbour: Variant in catalogue.layout.beside(view.id, side):
+			if finishes.has(str(neighbour)):
+				return true
+	return false
+
+static func ground_material(catalogue: MapCatalogue, key: String, params: Dictionary, yard: bool = false) -> Material:
 	if catalogue != null and key == GroundProducer.LAND:
 		var maps: Variant = catalogue.derived_get(FLOOR_MAPS, key)
 		if maps is Dictionary:
 			params = params.merged(maps)
+			if yard and RenderPath.method() != "gl_compatibility":
+				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	return MaterialLibrary.of_shader(KEYED_SHADERS[key], params)
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -53,6 +69,7 @@ static func warm_drawn() -> Array[Dictionary]:
 
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
+	var yard := yard_at(view, view.catalogue_of())
 	for k: int in ground_batches.size():
 		var batch: Dictionary = ground_batches[k]
 		var record: Dictionary = batch["record"]
@@ -62,7 +79,7 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 		node.mesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
 		if bool(record.get("relief", false)):
 			view.set_meta("floor_mesh", node.mesh)
-		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), record.get("params", {}))
+		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), record.get("params", {}), yard)
 		DrawReach.none(node)
 		node.visible = not bool(record.get("hidden", false)) and not view.has_meta(CaveRoomField.META)
 		RoomGroundFrame.ground_node(view).add_child(node)

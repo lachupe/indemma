@@ -40,6 +40,10 @@ func check_floor_maps() -> void:
 		maps[key] = Texture2DArray.new()
 	RoomAttach.bind_floor_maps(catalogue, maps)
 	var street := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	var yard := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params, true) as ShaderMaterial
+	check_eq(yard.get_shader_parameter("yard_sample"), RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND), "Yards use the installed worn ground scan")
+	check(street.get_shader_parameter("yard_sample") != yard.get_shader_parameter("yard_sample"), "Yard treatment does not leak into streets")
+	check(not params.has("yard_sample"), "Yards leave the shared ground record intact")
 	var other := RoomAttach.ground_material(MapCatalogue.new(), GroundProducer.LAND, params) as ShaderMaterial
 	check(other.get_shader_parameter("floor_grain_on") != true, "floor scans stay with the map that supplied them")
 	var river := RoomAttach.ground_material(catalogue, GroundProducer.WATER, params) as ShaderMaterial

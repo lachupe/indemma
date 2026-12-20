@@ -1489,6 +1489,7 @@ uniform bool floor_grain_on = false;
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform vec4 earth_sample;
+uniform vec4 yard_sample = vec4(0.0);
 uniform vec4 gravel_sample;
 uniform vec4 stone_sample;
 uniform vec4 rock_sample;
@@ -2164,6 +2165,16 @@ void fragment() {
 		vec2 grain_dy = dFdy(p);
 		float grain_share = (1.0 - smoothstep(0.035, 0.11, pixel)) * (1.0 - water_cover) * (1.0 - road_water);
 		vec3 grains = weights * grain_share;
+		if (yard_sample.x > 0.0 && terrain_type == 0) {
+			vec2 inward = 8.0 * room_scale - abs(real);
+			float border = smoothstep(0.0, 1.6, min(inward.x, inward.y));
+			float dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
+			float earth = smoothstep(0.27, 0.74, road_noise(p * 0.27) * 0.7 + road_noise(p * 1.35) * 0.3);
+			float yard = border * dry * (1.0 - smoothstep(0.075, 0.21, pixel));
+			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earth), yard);
+			floor_picture(p, grain_dx, grain_dy, yard_sample, 4.2, yard * (1.0 - earth), albedo, floor_slope);
+			grains.x += yard * earth;
+		}
 		floor_picture(p, grain_dx, grain_dy, earth_sample, 3.2, grains.x * 0.88, albedo, floor_slope);
 		floor_picture(p, grain_dx, grain_dy, gravel_sample, 2.6, grains.y * 0.88, albedo, floor_slope);
 		floor_picture(street_at, grain_dx, grain_dy, stone_sample, 1.8, grains.z * smoothstep(0.12, 0.56, stone_height), albedo, floor_slope);
