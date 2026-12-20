@@ -338,6 +338,9 @@ func set_in_game(on: bool) -> void:
 	var entering: bool = on and not in_game
 	in_game = on
 	sync_map()
+	var world: OfflineWorld = OfflineWorld.of(ports.ui.hud) if ports != null and ports.ui != null else null
+	if world != null:
+		world.set_on(on and phase == "offline")
 	if entering and session_controller != null and session_controller.console != null:
 		session_controller.console.write_notice(BUG_KEY_LINE)
 		if phase == "offline":

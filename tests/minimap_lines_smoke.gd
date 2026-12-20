@@ -58,7 +58,7 @@ func run() -> void:
 			["8", "west", "7"]]:
 		link(map, pair[0], pair[1], pair[2])
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
+	bake_made_up(map)
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
@@ -96,6 +96,13 @@ func run() -> void:
 	for id: String in ["1", "2", "4", "5", "6", "7"]:
 		DiscoveryPolicy.of(map).visit(id)
 	minimap.invalidate()
+	var worker_map := map.sibling()
+	DiscoveryPolicy.of(map).copy_map_knowledge(map, worker_map)
+	check(is_same(WayRecords.of(worker_map), WayRecords.of(map)), "the worker reuses the loaded way records")
+	minimap.prepare_map()
+	await await_until(func() -> bool: return not minimap.preparing(), 10.0, "preparing discovered rooms")
+	var prepared: Dictionary = minimap.get("_cells")
+	check(prepared.has("2") and not prepared.has("3"), "only entered rooms are prepared in Discovery mode")
 	lines = minimap.strokes()
 	check(count(lines["links"], leave, leave + Vector2(step * 0.25, 0.0)) == 0, "under Discovery mode the line to 3 waits for it")
 	check(lines["link_arrows"].size() == 1 and lines["stub_dots"].size() == 1, "the line to 5, entered, and the stub stay")

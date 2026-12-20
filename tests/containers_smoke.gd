@@ -264,6 +264,23 @@ func spawned_checks() -> void:
 	stone = view.shown[1]
 	check((plain["node"] as Node3D).get_node("Chest").mesh == ContainerView.model_mesh("Chest_Open"), "known open: the open chest")
 	check(float((plain["ring"] as Node).get_meta("strength")) < ContainerView.RING_STRENGTH, "known empty: a dimmer ring")
+	var plain_ring: MeshInstance3D = plain["ring"]
+	var stone_ring: MeshInstance3D = stone["ring"]
+	var shared: StandardMaterial3D = ContainerView.ring_material()
+	check(plain_ring.material_override == shared and stone_ring.material_override == shared,
+		"every ring draws with the one ring material the warm-up holds")
+	check(shared.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and shared.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
+		and shared.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and shared.albedo_color.a == 1.0,
+		"the ring material is the additive unshaded see-through one, at full alpha")
+	check(plain_ring.transparency > stone_ring.transparency, "the dimmer ring is more transparent on its instance: %f > %f"
+		% [plain_ring.transparency, stone_ring.transparency])
+	var colour_before: Color = shared.albedo_color
+	ContainerView.shine(stone_ring, 0.5)
+	check(is_equal_approx(stone_ring.transparency, 1.0 - ContainerView.RING_STRENGTH * 0.5) and shared.albedo_color == colour_before,
+		"fading a ring changes its own transparency and leaves the shared material alone: %f" % stone_ring.transparency)
+	var warm_ring: Dictionary = ContainerView.warm_drawn().back()
+	check((warm_ring["piece"] as MeshInstance3D).material_override == shared, "the warm-up's ring piece carries the same material")
+	(warm_ring["piece"] as Node).free()
 	check(stone["padlock"] != null and bool((stone["padlock"] as Node).get_meta("pickproof"))
 		and ((stone["padlock"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.is_equal_approx(ContainerView.DARK_IRON),
 		"pickproof: the padlock in dark iron")

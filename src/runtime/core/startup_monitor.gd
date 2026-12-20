@@ -43,6 +43,9 @@ const STAGES: Array[Dictionary] = [
 		"why": "One long frame; the screen and this clock stand still. On the first start after an update or a shader"
 			+ " change it compiles the shaders for your graphics card, which can take a minute; later starts reuse them.",
 		"why_at_once": true},
+	{"id": "minimap", "name": "Preparing the minimap", "part": SETTLING, "unit": "rooms",
+		"short": "Room colours, roads and exits",
+		"explain": "Prepare the rooms this character can see and draw the starting area before play."},
 	{"id": "rooms", "name": "Building the rooms around you", "part": SETTLING, "unit": "rooms",
 		"short": "Detailed nearby rooms · you can move",
 		"explain": "The rooms near the body built in detail, a few a frame, so that the frames keep coming."},
@@ -91,7 +94,7 @@ const SOURCES: Dictionary[String, String] = {
 	"capped": "stopped after its time; the rest compile when first seen",
 }
 const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "layout": 1000,
-	"ground": 150, "edges": 3000, "view": 1500, "rooms": 3000, "tiles": 8000, "models": 30000, "distant": 3000,
+	"ground": 150, "edges": 3000, "view": 1500, "minimap": 3000, "rooms": 3000, "tiles": 8000, "models": 30000, "distant": 3000,
 	"mask": 600, "graphics": 1000, "horizon": 1500, "renderer": 0}
 const TYPICAL_RUNS: int = 20
 const SLOW_MS: int = 1500
