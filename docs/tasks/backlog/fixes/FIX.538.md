@@ -69,3 +69,15 @@ Blockers / unverified: none.
   seated `stands: room` records. Deleting them first needs a bake row for every such piece (a stage beside
   bake/planes/building_fronts.py for the small pieces, written to mouth_seats.json). That is a design across the bake and
   the game, plus a bake. The ticket stays open; its acceptance is unchanged.
+
+## Decision (Laptop stabilization, 2026-12-20)
+
+- Option 2: no game-only cut. Deleting add_foot()/build_foot() alone trades feet for floating pieces, and AGENTS.md principle 1 rules
+  out a game foot living beside a bake seat. The bake seats first, then the foot goes, kind by kind.
+- Houses, huts and towers seated from a hand `model` (and any SET_INTO kind with no BuildingFront row) belong to FIX.1293 (House Kit,
+  01a290a3, told on the board 2026-12-20): add_foot() at the end of ModelFooting.seat() still seats them.
+- Waymarks and small markers, cave knobs (knob_on_land()) and the hand `stands: room` seats (LocalSpaceRoot.build_foot()) go to the
+  child FIX.1304: bake rows in entrance_fronts.py, ground raised under the hand seats, then the foot deleted with the forbid at 0.
+- Not counted: this laptop cannot load the full map; the census of footed pieces is FIX.1304's first step on the test machine.
+- FIX.538 closes when FIX.1293 and FIX.1304 have both removed their feet and tests/test_entrance_no_foot.py forbids add_foot() and a
+  `Placement.FOOT` piece everywhere (ratchet 0).
