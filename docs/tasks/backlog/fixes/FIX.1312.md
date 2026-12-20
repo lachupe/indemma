@@ -39,3 +39,7 @@ Depends on: none (PERF.157 is the freeze after it).
 ## Validation
 
 A smoke in the real HUD as above; a play check by the user.
+
+## Note 2026-12-20
+
+The user, 2026-12-20: "fix it everywhere, inclyding wizard and keyboard layouta"; asked which places, the user chose: the keys dialog and the keymap overlay, the user's own keys file (move Ctrl+T=#cycle view to the FEAT.670 scheme), and the character wizard. Not chosen: physical-position layouts.
