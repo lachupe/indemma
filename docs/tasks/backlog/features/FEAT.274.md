@@ -42,3 +42,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: design the resolver order against the current look code; slice by look family
 Blockers / unverified: none; evidence is from the user's walk and not yet re-checked on main
+
+## 2026-12-20 Model selection
+
+First implementation slice pushed to feat/model-evidence-274 @ ac48c279853b74c8f6ff6d94f256dea630651de8. Door models now own the Python family choice for portals and in-place buildings. Read the inside description and matching confident site before regional defaults. Protect hand choices. Added shared Python/GDScript fixtures and ban on duplicate Python choosers. Read-only evidence corrects FEAT.275: 7 named inns, 5 halls misrouted by the old vocabulary. House Kit correction 2d2a13d248ac. No tests, gate, bake or captures while frozen. After clearance run test_edges_portals, test_edges_houses, test_transform_edges and entrance_models_smoke with parity, check storey requests and room cards on the new bake. Remaining scope includes upstream space.kind evidence for settlement icons, and the separate floor and wall rules in coordination with House Kit.
