@@ -41,7 +41,22 @@ func made_up(kind: String = "sea") -> PackedByteArray:
 	raw.append_array(PackedByteArray([0, 0, 1, 1, 0, 0, 1, 1]))
 	return raw
 
+func check_dry_dike() -> void:
+	var rect := Rect2(-8, -8, 16, 16)
+	for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		var holes: Array[Dictionary] = [{"rect":rect, "floor":0.6, "dry_dike":axis}]
+		var cuts := FrameLand.floors_of(holes)
+		check_eq(cuts.size(), 3, "The dry channel has two sloping banks and a bed")
+		for cut: Dictionary in cuts:
+			var band: Rect2 = cut["rect"]
+			check(not band.has_point(axis * 7.0) and not band.has_point(axis * -7.0), "Both landings remain at approach height")
+			check(band.has_point(axis.orthogonal() * 7.0) and band.has_point(axis.orthogonal() * -7.0), "The channel continues either side of the deck")
+		check(is_equal_approx(cuts.back()["floor"], 0.6 - RoomFloor.DRY_BRIDGE_DROP), "Room and frame agree on dry channel depth")
+		holes[0].erase("dry_dike")
+		check_eq(FrameLand.floors_of(holes), holes, "Ordinary plots keep their floor")
+
 func run() -> void:
+	check_dry_dike()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")

@@ -417,6 +417,11 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
+			if bool(state["land"]) and BakedRooms.flag(catalogue, id, "bridge"):
+				var axis := HouseKitCrown.dry_dike_axis(id)
+				if axis != Vector2.ZERO and not FrameLandFile.land_under_deck(layout, id) and not BakedRooms.flag(catalogue, id, "over_water") \
+						and not BakedRooms.flag(catalogue, id, "over_lava") and BakedRooms.word(catalogue, id, "water_under").is_empty() and is_nan(layout.deck_water(id)):
+					hole["dry_dike"] = axis
 			if (state["left"] as Dictionary).has(id):
 				hole["left_to_land"] = true
 			var apart: bool = false

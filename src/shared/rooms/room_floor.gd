@@ -96,7 +96,7 @@ func ground() -> void:
 			water = true
 		var deck_floor: float = layout.ground.room_floor(id)
 		var beside: float = water_beside(catalogue, id)
-		var drop: float = -4.5
+		var drop: float = -DRY_BRIDGE_DROP
 		if not is_nan(level):
 			drop = level - deck_floor
 		elif not deck_front.is_empty():
@@ -354,6 +354,7 @@ const LAND: String = GroundProducer.LAND
 const WATER: String = GroundProducer.WATER
 const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
+const DRY_BRIDGE_DROP: float = 4.5
 const BRIDGE_SHEET: float = 0.6
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 const MARSH_STREAM: float = 0.6

@@ -189,6 +189,14 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 		if bool(hole.get("virtual", false)) or bool(hole.get("left_to_land", false)) or not hole.has("floor"):
 			continue
 		var floor: float = float(hole["floor"])
+		if hole.has("dry_dike"):
+			var rect: Rect2 = hole["rect"]
+			var axis: Vector2 = hole["dry_dike"]
+			for band: int in range(1, 4):
+				var inset := axis * rect.size * (float(band) / 8.0)
+				var bed := floor - RoomFloor.DRY_BRIDGE_DROP * float(band) / 3.0
+				out.append({"rect": Rect2(rect.position + inset, rect.size - inset * 2.0), "floor": bed})
+			continue
 		var relief: PackedFloat32Array = hole.get("relief", PackedFloat32Array())
 		if relief.size() >= ReliefMaths.LIFT_AT + 9:
 			var least: float = 0.0
