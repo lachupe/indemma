@@ -79,25 +79,49 @@ class HillRules(unittest.TestCase):
         self.assertEqual(lf.hill_lifts(h, land, solved=before), {})
         self.assertTrue(lf.summit_results(h, lf.summit_rims(land, set(h)), before, ())["1"]["met"])
 
-    def test_the_summit_sees_the_plain_beyond_the_flank_and_respects_the_cap(self):
-        land = lf.Land([{"members": ["1", "2"], "summits": ["1"], "ridge": []}],
-                       {"2": {"edges": {"w": {"edge": "walk", "to": [1]}, "e": {"edge": "smooth", "nb": 3}}}})
-        before = {"1": 0.0, "2": 0.0, "3": 50.0}
+    def test_only_the_touching_flank_sets_the_target(self):
+        rooms = world({1: ("Hilltop", 0, 0, "HILLS"), 2: ("Hill Path", 1, 0, "HILLS"),
+                       3: ("Plain", 2, 0, "FIELD"), 4: ("Distant Plain", -5, 0, "FIELD")},
+                      [(1, "e", 2), (2, "e", 3), (1, "w", 4)])
+        land, h = lifted(rooms, {"1": 0.0, "2": 1.0, "3": 50.0, "4": 60.0})
+        self.assertEqual(lf.summit_rims(land, set(h)), {"1": {"2"}})
+        self.assertAlmostEqual(h["1"], 1.0 + lf.SUMMIT_MIN)
+
+    def test_the_summit_follows_a_flank_that_itself_rises(self):
+        rooms = world({1: ("Hilltop", 0, 0, "HILLS"), 2: ("Hill Path", 1, 0, "HILLS"),
+                       3: ("Plain", 2, 0, "FIELD")}, [(1, "e", 2)])
+        _, h = lifted(rooms, {"1": 0.0, "2": 0.0, "3": 0.0})
+        self.assertGreaterEqual(h["2"], lf.FACE_LEAST)
+        self.assertAlmostEqual(h["1"], h["2"] + lf.SUMMIT_MIN)
+
+    def test_summit_limits_and_missing_ground(self):
+        land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}],
+                       {"1": {"summit_sides": {"2": "below"}}})
+        before = {"1": 0.0, "2": 50.0}
         rims = lf.summit_rims(land, set(before))
-        self.assertEqual(rims, {"1": {"3"}})
         lifts = lf.hill_lifts(before, land)
         self.assertEqual(lifts["1"], lf.FACE_LIFT_MOST)
-        self.assertLessEqual(lifts["1"] - lifts["2"], lf.STEP_MAX + 1e-9)
         h = {i: v + lifts.get(i, 0.0) for i, v in before.items()}
         self.assertEqual(lf.summit_results(h, rims, before, ())["1"]["why"], "capped")
         self.assertEqual(lf.hill_lifts(before, land, skip={"1"}), {})
         self.assertEqual(lf.summit_results(before, rims, before, {"1"})["1"]["why"], "held")
-        cut = lf.summit_rims(land, {"1", "2"})
+        cut = lf.summit_rims(land, {"1"})
         self.assertEqual(lf.summit_results(before, cut, before, ())["1"]["why"], "no surrounding room in solve")
+
+    def test_the_path_climbs_from_one_summit_room_to_the_next(self):
+        rooms = world({1: ("High Basin", 0, 0, "MOUNTAINS"), 2: ("Rocky Peak", 1, 0, "MOUNTAINS")}, [(1, "e", 2)])
+        for i in rooms:
+            reading = {"verdicts": {"indoors": [False, "stated"]}}
+            if i == 1:
+                reading["rises"] = [["east", "+", "stated", "a path climbs east from the basin"]]
+            rooms[i] = rooms[i]._replace(land={"form": ["hilltop", 0.7, "on the summit"]}, reading=reading)
+        land, h = lifted(rooms, {"1": 10.0, "2": 10.0})
+        self.assertEqual(lf.summit_rims(land, set(h)), {"1": set(), "2": {"1"}})
+        self.assertAlmostEqual(h["2"] - h["1"], lf.SUMMIT_MIN)
 
     def test_readback_rechecks_the_highest_neighbour_after_floor_changes(self):
         land = lf.Land([{"members": ["1"], "summits": ["1"]}],
-                       {"1": {"edges": {"e": {"edge": "walk", "to": [2]}, "w": {"edge": "smooth", "nb": 3}}}})
+                       {"1": {"summit_sides": {"2": "below", "3": "below"}}})
         initial = {"1": 10.0, "2": 9.5, "3": 9.0}
         solved = lf.summit_results(initial, lf.summit_rims(land, set(initial)), initial, ())
         rooms = {i: {"core": [1, 2, 1, 2], "floor": v} for i, v in initial.items()}
@@ -217,8 +241,8 @@ class HillRules(unittest.TestCase):
 
     def test_joined_summits_do_not_bypass_the_lift_cap(self):
         land = lf.Land([{"members": ["1", "2"], "summits": ["1", "2"], "ridge": []}],
-                       {"1": {"edges": {"e": {"edge": "walk", "to": [2]}}},
-                        "2": {"edges": {"w": {"edge": "walk", "to": [1]}, "n": {"edge": "smooth", "nb": 3}}}})
+                       {"1": {"summit_sides": {"2": "level"}, "edges": {"e": {"edge": "walk", "to": [2]}}},
+                        "2": {"summit_sides": {"1": "level", "3": "below"}, "edges": {"w": {"edge": "walk", "to": [1]}, "n": {"edge": "smooth", "nb": 3}}}})
         h = {"1": 0.0, "2": 1.0, "3": lf.FACE_LIFT_MOST + 1.0}
         lifts = lf.hill_lifts(h, land)
         self.assertAlmostEqual(lifts["1"], lf.FACE_LIFT_MOST)
@@ -268,7 +292,7 @@ class WalksFirst(unittest.TestCase):
     def test_the_room_solve_records_the_vertical_exit_that_holds_a_slope(self):
         from bake.land.room_heights import room_heights
         land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}],
-                       {"1": {"edges": {"e": {"edge": "smooth", "nb": 2}}}})
+                       {"1": {"summit_sides": {"2": "below"}}})
         rooms = {i: {"name": "Slope", "server": "", "terrain": "MOUNTAINS", "x": int(i), "y": 0, "z": 0,
                      "area": "", "exits": [(direction, [dest], [])], "desc": ""}
                  for i, direction, dest in (("1", "up", "2"), ("2", "down", "1"))}

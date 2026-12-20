@@ -9026,10 +9026,10 @@
   },
   {
    "id": "land.summit",
-   "sees": "a summit rises above the surrounding rooms outside hill bodies, subject to walk limits, held rooms and the hill lift cap",
+   "sees": "a described summit rises above immediately adjoining ground, respecting uphill paths, walk limits, held rooms and the hill lift cap",
    "stage": "3 bake Python",
    "owner": "bake/land/landform_field.py:hill_lifts",
-   "record": "heights.json rooms[].summit_solve reports the room solve before later floor adjustments. Step 10 summit_floors compares final ground floors",
+   "record": "land_hills.summits_of selects outdoor tops. land_sides.summit_sides records adjoining ground and level walks in room_land.json.gz. heights.json rooms[].summit_solve and step 10 summit_floors use the same contacts",
    "readers": [
     "bake/land/room_heights.py:room_heights",
     "bake/verification/checks.py:verify_summit_floors"

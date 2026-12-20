@@ -6,7 +6,27 @@ Which of the 46 unmet targets in the first isolated lift trial describe a summit
 Compare the existing floor, requested rise, land reading and ways out for each case. Use the existing
 map and compiled land locally. No external model run or paid data.
 
-## Findings
+## Local comparison under ADR 0443
+
+**26 of the original 46 rooms remain summit rooms.** A stated hilltop reading takes precedence over the
+name. An implied hilltop needs a name that places the room on top. A hill group can have no summit.
+Check each summit against outdoor ground sharing a side on the drawn map, including the hill's own flanks.
+Leave out uphill walks and other summits unless the path descends to them. Keep adjoining level summit
+walks level. Use the same contacts when checking the final floors.
+
+- 118735 Atop a Whispering Mountain is a high basin with a frozen lake. Compare it with 118736 and 118740.
+  The icy path climbs east to 118734 Howling Mountain. That peak has slopes falling away around it.
+  Compare it with 118735, 118733, 118741 and 119073. Neither target depends on distant 15187.
+- 8543 On a Steep Slope says the walker has reached the top. 8256 Trail beside a Peak describes the
+  view from this peak toward a taller one. Keep both. 9606 Atop the Carrock is a stone top with a
+  down exit. Record the drop separately when no horizontal comparison exists.
+- Remove eight hillsides (114220, 111332, 20917, 20969, 8663, 14726, 116255, 7814), four slopes
+  (118647, 15620, 8688, 14651), three cliff feet (8735, 113000, 15171) and rolling downs (8523).
+  The last describes travel across several small hilltops, without locating a single crest.
+- Remove the nest on a ledge (114558), treetop (17831), hut (113199) and implied high ground on the
+  moors (7049). The moor drops to the west and south but its description places no summit here.
+
+## Historical perimeter trial
 
 The original 46 are a useful test set. **Keep the 9.2 m lift cap and the walking constraints.**
 The isolated lift pass lacks the holds used in the room solve. Restoring vertical exit pairs
@@ -50,7 +70,7 @@ The visible height can also include a raised room or tree.
 - In a diagnostic trial each perimeter contact went to the nearest summit by number of internal walks,
   with equal distances shared. Contacts unreachable from every summit stayed shared. Sixteen limiting
   rooms fell outside the corresponding local comparison. Substituting these local targets reduced lifts
-  in 335 rooms and lost 87 passes against the full perimeter criterion. The bake retains the full criterion.
+  in 335 rooms and lost 87 passes against the full perimeter criterion. ADR 0443 replaces the perimeter criterion.
 
 ### Method
 

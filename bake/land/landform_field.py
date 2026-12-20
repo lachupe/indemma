@@ -13,8 +13,7 @@ rooms, land_compile's `hill` object):
     and a hill lying along a long slope keeps its slope: the face's lift fades inward, it never levels the body into a plateau);
   - at most FACE_LIFT_MOST: where the terrain map puts the land across far over the hill (the words and the map disagree), the
     hill is lifted two storeys and no more; the face stays short and is counted (faces_beyond), never a tower;
-  - one hilltop, no step: summit members joined by an exit stand at one height.
-Rise steps (the readings' + / ++) stay a minor input of the solve; they never decide an edge here.
+  - one hilltop, no step: touching summit rooms joined by a walk stay level unless the reading gives a grade.
 
     from bake.land import landform_field as lf
     land = lf.load(dir)                  # Land(hills, rows) from the folder land_compile wrote them into
@@ -145,18 +144,9 @@ def _targets(e):
 
 
 def summit_rims(land, known):
-    hills = hill_rooms(land)
-    rims = {}
-    for hill in land.hills:
-        tops = known.intersection(hill["summits"])
-        if not tops:
-            continue
-        rim = {j for i in hill["members"] if i in known
-               for edge in ((land.rows.get(i) or {}).get("edges") or {}).values()
-               for j in _targets(edge) if j in known and j not in hills}
-        for top in tops:
-            rims.setdefault(top, set()).update(rim)
-    return rims
+    return {i: {j for j, relation in land.rows.get(i, {}).get("summit_sides", {}).items()
+                if relation == "below" and j in known}
+            for hill in land.hills for i in hill["summits"] if i in known}
 
 
 def summit_measure(height, top, rim):
@@ -233,10 +223,7 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
     h = {i: height[i] for i in known}
     if rims is None:
         rims = summit_rims(land, known)
-    for top, rim in rims.items():
-        if rim and top not in skip:
-            target = max(height[i] for i in rim) + SUMMIT_MIN
-            h[top] = max(h[top], min(target, solved.get(top, height[top]) + lift_most))
+    comparisons = [(top, rim) for top, rim in rims.items() if rim and top not in skip]
     bodies, every = [], hill_rooms(land)
     for hill in land.hills:
         body = [i for i in hill["members"] if i in known and i not in skip]
@@ -253,11 +240,14 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
                         faces.append((i, j))
                     elif e.get("edge") in ("walk", "smooth") and j in inside:
                         joins.append((i, j))
-        tops = [i for i in hill["summits"] if i in inside]
-        top_pairs = [(a, b) for a, b in joins if a in tops and b in tops]
+        top_pairs = [(a, b) for a, b in joins if land.rows[a].get("summit_sides", {}).get(b) == "level"]
         bodies.append((faces, joins, top_pairs))
     for _ in range(ROUNDS):
         moved = False
+        for top, rim in comparisons:
+            target = min(max(h[i] for i in rim) + SUMMIT_MIN, solved.get(top, height[top]) + lift_most)
+            if h[top] < target - 1e-9:
+                h[top], moved = target, True
         for faces, joins, top_pairs in bodies:
             for i, j in faces:                       # the face: the member a storey over the different land across
                 need = min(height[j] + face_least, solved.get(i, height[i]) + lift_most)
