@@ -12,36 +12,23 @@ verification: {}
 # FEAT.696 — Offline play controls: weather, ground, time and darkness in the menu and by the zone icon; 2-minute day and slowly changing random weather by default
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-20 (exact words): "Please, reshape the developers menu. In oflfine mode it's points:
+weather, ground, time etc should be available in the menu. May be even as buttons next to the zone icon below minimap.
+I.e. take a look at the developers menu and enable buttons interesting for the normal user playing in the offline mode.
+Per default enable 2 minutes day and also add slowly changing randomized weather, ground and darkness, cloud etc."
+Outcome: in offline play, the developer menu's world controls a normal player cares about (weather, ground, time of day,
+darkness, clouds and the like) are in the player's menu, and maybe as buttons beside the zone icon under the minimap;
+offline play starts with a 2-minute day and weather, ground, darkness and clouds that change slowly at random.
+Depends on: none.
+Constraints: offline only; developer-only controls stay in the developer menu; the user's restrained screen text and
+no play-mode tooltips rules.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The developer menu is reviewed and its offline-useful entries named; those show in the offline player's menu.
+- Buttons by the zone icon (if kept after the review) switch the same settings.
+- A new offline game runs a 2-minute day and slowly changing random weather, ground, darkness and clouds by default.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+A smoke on the offline menu entries and the defaults; the user's look in offline play.
