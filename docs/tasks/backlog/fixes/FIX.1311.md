@@ -12,10 +12,9 @@ fast_check: "back-of-head render in the body check"
 deep_check: "animation lab captures on the test machine"
 implementers: ["Tripo player model regeneration", "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35"]
 stage: "handed-over"
-branch: "feat/player-bodies-fix-1220@bbbea378de"
+branch: "feat/player-bodies-fix-1220"
 worktree: "mume3d"
-stage_note: "PLEASE LAND sent; contains feat/player-bodies-3-1220 and -4-1220"
-assignment: {"session": "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35", "name": "Tripo player model regeneration", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "feat/player-bodies-fix-1220@bbbea378de", "started": "2026-12-20T13:46:54Z"}
+assignment: {"session": "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35", "name": "Tripo player model regeneration", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/player-bodies-fix-1220", "started": "2026-12-20T14:52:54Z"}
 ---
 
 # FIX.1311 — Player bodies show a second face on the back of the head: side views went into Tripo's left and right slots swapped
