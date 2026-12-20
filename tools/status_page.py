@@ -599,13 +599,13 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
                    f'<td><div class="phase-bar"><span>{flying}</span><div class="bar" style="width:{flying / most * 86:.1f}%">{marks}</div>'
                    f'</div></td><td class="number">{row["closed"]}</td></tr>')
     out.append('</tbody></table></div><div class="legend">' + "".join(
-        f'<span><i style="background:{fill(phase)}"></i>{e(phase)} ({e(", ".join(stages))}) {sum(row[c] for row in counted.values() for c in stages)}</span>'
+        f'<span><i style="background:{fill(phase)}"></i>{e(phase)} ({e(", ".join(map(status_board.stage_label, stages)))}) {sum(row[c] for row in counted.values() for c in stages)}</span>'
         for phase, stages in PHASES.items()) + "</div>")
     checks = verification_routes.waiting(board["records"])
     if checks:
         out.append(f'<details><summary>Verification · {len(checks)} routed tickets</summary><ul>')
         for row in checks:
-            out.append(f'<li><b>{e(row["title"])}</b> · {e(row.get("stage_note") or row["stage"])}</li>')
+            out.append(f'<li><b>{e(row["title"])}</b> · {e(row.get("stage_note") or status_board.stage_label(row["stage"]))}</li>')
         out.append('</ul></details>')
     out.append(active_stage_list(board, live) + not_started_list(board, live) + "</section>")
     return "".join(out)
