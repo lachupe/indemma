@@ -202,15 +202,22 @@ def started(pid: str) -> str:
         return ""
 
 
+def log_tail(path: Path) -> list[str]:
+    try:
+        with path.open("rb") as source:
+            source.seek(max(0, os.fstat(source.fileno()).st_size - 32768))
+            return source.read().decode(errors="replace").splitlines()
+    except OSError:
+        return []
+
+
+def bake_step(lines):
+    step = next((match for line in reversed(lines) if (match := BAKE_STEP.match(line))), None)
+    return f"Baking · step {step[1]} {step[2]}" if step else ""
+
+
 def package_phase(folder):
-    def tail(file):
-        try:
-            with (folder / file).open("rb") as source:
-                source.seek(max(0, os.fstat(source.fileno()).st_size - 32768))
-                return source.read().decode(errors="replace").splitlines()
-        except OSError:
-            return []
-    steps = tail("steps.log")
+    steps = log_tail(folder / "steps.log")
     step = next((line for line in reversed(steps) if line.startswith("== ")), "")
     if "preflight:" in step:
         return "Preflight checks"
@@ -224,13 +231,11 @@ def package_phase(folder):
               "quick_gate: PASSED": "Gate passed",
               "quick_gate: FAILED": "Gate failed",
               "land.sh: landed ": "Landed"}
-    log = tail("land.log")
+    log = log_tail(folder / "land.log")
     phase = next((label for line in reversed(log) for marker, label in labels.items()
                   if line.startswith(marker)), "Landing checks")
-    if phase == "World bake requested":
-        step = next((match for line in reversed(log) if (match := BAKE_STEP.match(line))), None)
-        if step:
-            phase = f"Baking · step {step[1]} {step[2]}"
+    if phase == "World bake requested" or (phase == "Landing checks" and not any(line.startswith("quick_gate:") for line in log)):
+        phase = bake_step(log) or phase
     if phase.startswith(("Godot", "Landing", "Python")) and any(line.startswith("land.sh: no bake needed") for line in log):
         phase += " · no world bake needed"
     return phase
@@ -300,9 +305,45 @@ def fixes_of(revisions: list[str]) -> list[str]:
     return list(dict.fromkeys(ids))
 
 
+def preview_phase(job, log, began):
+    said = job.get("said", "")
+    if said.startswith("[land]"):
+        output = next((line.split(" (the client", 1)[0].removeprefix("preview_bake: output ")
+                       for line in log_tail(log) if line.startswith("preview_bake: output ")), "")
+        if output:
+            land = Path(output) / "logs/land.log"
+            try:
+                if land.is_file() and land.stat().st_mtime >= began:
+                    return bake_step(log_tail(land)) or "Baking · preview land"
+            except OSError:
+                pass
+    if said.startswith("[verify]"):
+        return "Testing preview"
+    if said.startswith(("    done in ", "done in ", "preview_bake: timings:", "preview_bake: VERDICT:")):
+        return "Finishing preview"
+    if match := BAKE_STEP.match(said):
+        return f"Baking · preview {match[1]}"
+    return "Preparing preview"
+
+
+def preview_launcher(pid, launchers):
+    seen = set()
+    while pid not in seen and pid not in ("0", "1"):
+        seen.add(pid)
+        try:
+            pid = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1]
+        except (OSError, IndexError):
+            return None
+        if pid in launchers:
+            return launchers[pid]
+    return None
+
+
 def jobs_here() -> list[dict]:
     folder = Path(os.environ["JOBS_DIR"]) if os.environ.get("JOBS_DIR") else store.storage() / "jobs"
     running = []
+    preview_launchers = {}
+    previews = []
     for record in sorted(folder.glob("*.job")):
         if record.with_suffix(".status").exists():
             continue
@@ -358,10 +399,20 @@ def jobs_here() -> list[dict]:
         if sha := JOB_SHA.search(job["what"]):
             job["sha"] = sha[1]
             job["fixes"] = fixes_of([sha[1]])
+        if re.search(r"(?:^|[/ ])preview_bake[.]sh(?: |$)", job["what"]):
+            preview_launchers[words[0]] = job
+            job["phase"] = preview_phase(job, Path(words[3]), int(words[2]))
+        elif record.stem.startswith("preview-") and job["what"].startswith("preview_bake "):
+            previews.append((words[0], job))
         running.append(job)
+    for pid, child in previews:
+        parent = preview_launcher(pid, preview_launchers)
+        if parent:
+            parent["preview_job"] = child["name"]
+            running.remove(child)
     usual = usual_minutes(folder)
     for job in running:
-        if job.get("phase"):
+        if job.get("phase") and job["name"].startswith("package-"):
             home = folder.parent / "packages" / job["name"][8:]
             if home.is_dir():
                 job["minutes"] = int((store.now().timestamp() - package_began(home)) // 60)

@@ -349,6 +349,37 @@ class Queue(unittest.TestCase):
         self.assertEqual(found["waiting"], [])
         self.assertEqual([(i["kind"], i["track"]) for i in found["job queue"]], [("landing", "bake track")])
 
+    def test_one_preview_with_live_step_and_an_unrelated_preview(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "logs").mkdir()
+            (folder / "logs/land.log").write_text("[2p] people (bake/people)\n[8c] side tiles (bake/tiles)\n")
+            log = folder / "launcher.log"
+            log.write_text(f"preview_bake: output {folder} (the client reads it here)\n[land] bake/release.sh --run\n")
+            (folder / "outer.job").write_text(f"42 100 1 {log} tools/preview_bake.sh --stale")
+            (folder / "preview-inner.job").write_text("43 200 1 - preview_bake --stale")
+            (folder / "preview-other.job").write_text("44 300 1 - preview_bake --stale")
+            with patch_status_env(JOBS_DIR=tmp), mock.patch.object(
+                status, "started", side_effect={"42": "100", "43": "200", "44": "300"}.get
+            ), mock.patch.object(status, "preview_launcher", side_effect=lambda pid, jobs: jobs["42"] if pid == "43" else None):
+                jobs = status.jobs_here()
+            self.assertEqual({j["name"] for j in jobs}, {"outer", "preview-other"})
+            board = self.board([], jobs)
+            running = status_board.queue(board, NOW)["in progress"]
+            row = next(item for item in running if item["job"] == "outer")
+            self.assertEqual((row["activity"], row["detail"]), ("Baking", "step 8c side tiles"))
+            self.assertIn("step 8c side tiles", status_page.work_row(board, row, "in progress"))
+            self.assertIs(status.preview_launcher(str(os.getpid()), {str(os.getppid()): row}), row)
+
+    def test_negative_bake_messages_and_checks_are_not_active_bakes(self):
+        for phase, verb in (("Preflight checks", "Preparing"), ("No world bake needed", "Landing"),
+                            ("Landing checks · no world bake needed", "Testing"), ("World bake requested", "Preparing"),
+                            ("Godot checks finished · gate continues · no world bake needed", "Testing")):
+            self.assertEqual(status_board.activity({"phase": phase})[0], verb)
+        self.assertEqual(status_board.activity({"what": "tools/verify_capture.sh", "said": "capture after bake"})[0],
+                         "Taking screenshots")
+        self.assertEqual(status_board.stage_label("baking"), "landing")
+
     def test_package_launcher_uses_command_identity_and_confirmed_gate_phase(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)

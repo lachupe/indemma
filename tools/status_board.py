@@ -768,6 +768,10 @@ def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
             + [f"    {line}" for line in items[:shown]] + ([f"    +{rest} more"] if rest > 0 else []))
 
 
+def stage_label(stage: str) -> str:
+    return "landing" if stage == "baking" else stage
+
+
 def kind_of(command: str) -> str:
     return next((kind for kind, words in JOB_KINDS if any(word in command for word in words)), "other")
 
@@ -822,12 +826,13 @@ def job_groups(jobs):
     return active, background
 
 
-ACTIVITIES = (("Baking", ("Baking", "World bake requested", "bake")),
+ACTIVITIES = (("Baking", ("Baking · ",)),
               ("Taking screenshots", ("capture", "screenshot", "shots", "verify_tickets")),
               ("Building", ("import", "store.sh pull", "build")),
-              ("Testing", ("quick_gate", "Godot checks", "Python checks", "Landing checks", "Gate ", "tests", "run_all")),
-              ("Preparing", ("Preflight", "preflight", "Package preparation", "merging", "merge")),
-              ("Landing", ("Landed", "landed", "push")))
+              ("Testing", ("Testing preview", "quick_gate", "Godot checks", "Python checks", "Landing checks", "Gate ", "tests", "run_all")),
+              ("Preparing", ("Preparing preview", "World bake requested", "Preflight", "preflight", "Package preparation", "merging", "merge")),
+              ("Finishing", ("Finishing preview",)),
+              ("Landing", ("No world bake needed", "Landed", "landed", "push")))
 OUTSIDE = re.compile(r"package (\S+) runs .*waiting OUTSIDE the landing queue")
 INSIDE = re.compile(r"waiting in the landing queue .*behind: .*? (land/\S+)")
 TITLE_SHOWN = 45
@@ -841,7 +846,10 @@ def activity(job: dict) -> tuple[str, str]:
         return "Waiting", f"for package {match[1]} to finish"
     if match := INSIDE.search(said):
         return "Waiting", f"in the landing queue behind {match[1]}"
-    text = phase or said or job.get("what", "")
+    command = job.get("what", "")
+    if not phase and kind_of(command) == "bake":
+        return "Baking", ""
+    text = phase or said or command
     verb = next((verb for verb, words in ACTIVITIES if any(word in text for word in words)), "Running")
     detail = phase.removeprefix("Baking · ") if phase else ""
     return verb, detail
@@ -1110,7 +1118,7 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
     out.append("\n== tickets (in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
     columns = ["open", "aside", *COLUMNS[1:]]
     widths = [max(8, len(c) + 1) for c in columns]
-    out.append(f"  {'':10}" + "".join(f"{c:>{w}}" for c, w in zip(columns, widths)))
+    out.append(f"  {'':10}" + "".join(f"{stage_label(c):>{w}}" for c, w in zip(columns, widths)))
     aside = set_aside(board["records"])
     for kind, row in counts(board["records"]).items():
         row["aside"] = aside[kind]
@@ -1140,7 +1148,7 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
         if snapshot.get("package"):
             out.append(f"    package: {brief(snapshot['package'], 100)}")
         out += [f"    queue: {brief(line, 100)}" for line in snapshot.get("queue", [])]
-        for job in snapshot.get("jobs", [])[:rows]:
+        for job in job_groups(snapshot.get("jobs", []))[0][:rows]:
             state = "waiting" if job.get("waiting") else "job"
             out.append(f"    {state} {job['name']} ({job['minutes']} min): {job.get('what', '')}")
     if not board["machines"]:
