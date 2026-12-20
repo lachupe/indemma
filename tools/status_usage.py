@@ -38,6 +38,7 @@ def codex(day, home, wanted):
                 if ident not in wanted and meta.get("agent_role") != "indemma-reviewer":
                     continue
                 start = dt.datetime.fromisoformat(meta["timestamp"])
+                found[ident] = (start, None)
                 usage, _ = agent_efficiency.measure(stream, start.timestamp(), float("inf"), ())
                 if usage["tokens"]:
                     cached = usage["cached_input"]

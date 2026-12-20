@@ -45,6 +45,19 @@ class TokenUsage(unittest.TestCase):
         self.assertIn("65</b><span>Tokens per landing", page)
         self.assertIn("65</b><span>Reviewer tokens", page)
 
+    def test_reviewer_without_counters_is_visible_and_excluded_from_average(self):
+        self.codex("measured", "indemma-reviewer")
+        self.codex("missing", "indemma-reviewer")
+        path = self.home / ".codex/sessions/2026/12/20/missing.jsonl"
+        path.write_text(path.read_text().splitlines()[0] + "\n")
+        rows = usage.collect(self.day, [], self.home, self.home)
+        self.assertEqual(len(rows), 2)
+        self.assertIsNone(next(row[3] for row in rows if row[2] == "missing"))
+        page = usage.render(self.day, rows, [], "")
+        self.assertIn("1</b><span>Missing counters", page)
+        self.assertIn("65</b><span>Reviewer tokens", page)
+        self.assertIn("<td>65</td><td>65</td>", page)
+
     def test_claude_counts_writes_once_and_excludes_missing(self):
         ident = "a" * 36
         folder = self.home / ".claudepr/projects" / usage.agent_cost.project_slug(self.home)
