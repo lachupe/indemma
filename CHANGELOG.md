@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
+
+## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
+
+## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
+
+## 2026-12-20 — A player who starts following you gets a small "group" button beside them, and the group frames' menu can now remove a member, make someone leader, leave the group or disband it (asked first).
+
 ## 2026-12-20 — VSync can be changed independently of the frame limit in the launcher and in game. Performance logs retain settings and timing history across restarts.
 
 ## 2026-12-20 — A climb up a rock in the open (such as the blue rock at 10037) is now one massive rock with holds on its face and the landing on top, not a thin column under a slab hanging in the air.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Procedural props and bridges can now be prepared ahead of time as shared prefabs, and fire glows, lamp glows, and room windows share their meshes.
 
 ## 2026-12-19 — Highlight the current step and show inline short descriptions and hints in the startup details window
-
-## 2026-12-19 — Fixed down exits in outdoor terrain tearing a gap into the ground around the opening
-
-## 2026-12-19 — Fixed the dark translucent polygon sheet covering the ground inside Barazinbar (and Zirakzigil) when entering the carved mountains.
-
-## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
-
-## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
