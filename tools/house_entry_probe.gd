@@ -130,12 +130,14 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 		return
 	check(HouseDoor.leaves_of(view, direction).is_empty(), label + " model door blocks arch")
 	var count := 0
+	var floor_at_arch := NAN
 	for way: WayObject in WayObject.of_view(view):
 		if way.row["key"] != row["key"]:
 			continue
 		count += 1
 		check(way.get_node_or_null(WayObject.LEAF_NODE) == null, label + " room door blocks arch")
 		var at := view.to_local(way.global_position)
+		floor_at_arch = at.y
 		check(absf(DrawnGround.in_room(view, at) - at.y) < 0.04, label + " arch misses floor")
 	var expected := 0
 	var faces := TypedRead.dict(row, "faces")
@@ -149,8 +151,9 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 	var wall_key := pieces.key_of(BakedEdges.of(app.catalogue), room, side)
 	var face_row := HouseDoor.entry_face(app.catalogue, room, direction)
 	var opening := WayObject.window_transform(face_row)
-	opening.origin.y = DrawnGround.in_room(view, opening.origin)
-	var sill := view.global_transform * opening
+	if not is_finite(floor_at_arch):
+		floor_at_arch = DrawnGround.in_room(view, opening.origin)
+	var sill := view.global_transform * opening.translated(Vector3.UP * floor_at_arch)
 	var far := TypedRead.text(face_row, "far")
 	if HouseKitCrown.owns_room(far) and not HouseKitCrown.owns_room(room):
 		var width := TypedRead.num(TypedRead.dict(face_row, "window"), "width")
@@ -163,7 +166,7 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 	var normal := RectIndex.side_normal(side)
 	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
 	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes arch")
-	print(label, " arch floor ", sill.origin, " above room datum ", opening.origin.y)
+	print(label, " arch floor ", sill.origin, " above room datum ", floor_at_arch)
 	var corridor := sill * AABB(Vector3(-0.3, 0.55, -2), Vector3(0.6, 1.1, 4))
 	var space := StringName(WayObject.model_space(row))
 	var building: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
