@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-903-tree-ways"
+stage: "in-progress"
+branch: "claude/fix-903-tree-ways-691e5c"
+worktree: "fix-903-tree-ways-691e5c"
+stage_note: "trunk shell for tree miniatures; gate re-running"
+assignment: {"session": "60b18e9c-0e9e-4c4a-8932-a115d7517433", "name": "fix-903-tree-ways", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-903-tree-ways-691e5c", "branch": "claude/fix-903-tree-ways-691e5c", "started": "2026-12-20T09:51:09Z"}
 ---
 
 # FIX.903 — Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door")
