@@ -42,3 +42,7 @@ Can we add a button to "send report about this run"? Which then picks frames log
 ## Decision 2026-12-20
 
 User: A summary of the entire run plus detailed samples of the slowest frames, using the existing service
+
+## Local verification 2026-12-20
+
+2b6335fbb2. Godot 4.7.2 headless. 13 run report checks, 47 existing sharing checks, 17 Python intake tests passed. Real client confirmation through loopback requests Worker registration and POST to finds.pull returned one 50-frame report, zero pictures or map requests, cleared from Worker after storage. No production upload. Visible layout still needs a look.
