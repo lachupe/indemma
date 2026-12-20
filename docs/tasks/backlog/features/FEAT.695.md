@@ -12,39 +12,19 @@ verification: {}
 # FEAT.695 — Let testers send a performance report about this run from the client
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The tester can send a current-run performance report to the existing service. See original request and decision below. Respect ADR 0298 privacy constraints.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: FrameBudget supplies current frame metrics, SystemReport supplies system details, FindsShare owns transmission.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Settings offers Send report about this run. Confirmation shares only this run’s aggregate timings, slowest frame samples, graphics settings, system and version data. Cancel leaves no record.
+- Stay within 16 KiB, exclude names, chat, commands, paths and pictures. Preserve unrelated sharing preferences and handle offline delivery.
+- A new run starts empty. Project intake can read the performance report independently of map requests.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Run run_report_smoke and check the existing requests Worker contract and intake.
 
 ## Original request
 
