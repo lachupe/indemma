@@ -143,10 +143,14 @@ speech, blows and achievements copied to the transcript's tabs; `object` fills t
 Transcript › "Room descriptions in the transcript" is ticked (`TranscriptFilter.shown`, off as shipped, saved as
 `transcript_descriptions`; missing means left out). Boards and viewed texts are left out the same way unless "Boards and
 viewed texts in the transcript" is ticked (`show_boards`, off as shipped, `transcript_boards`; the reader has them, FEAT.491).
-Both are kept with the played profile (Settings scope `character`) and are menu entries (`view.transcript_descriptions`,
-`view.transcript_boards`). The room card keeps the text; nothing is said about the cut.
+A typed `stat` reply stays unless "Stat in the transcript" is unticked (`show_stat`, on as shipped, `transcript_stat`;
+the character sheet and the stat peek have it, FEAT.679).
+All three are kept with the played profile (Settings scope `character`) and are menu entries (`view.transcript_descriptions`,
+`view.transcript_boards`, `view.transcript_stat`). The room card keeps the text; nothing is said about the cut.
 With `hidden` >= 1 in `MMapper.Session.State` the client sends `MMapper.Terminal.Filter {"roomDescriptions": true}`
-once per connection and on a change, and MMapper cuts
+once per connection and on a change, and MMapper cuts; with `hidden` >= 2 the same filter carries `"stat"` (true when
+the box is unticked). An MMapper with `hidden` 1 ignores the key, so there the client does not send it and, with the box
+unticked, writes one line in Info a connection (`stat: stays in the transcript (this MMapper cannot leave it out)`)
 ([spec §9.3](../specs/mmapper_frontend_protocol_spec.md#93-sparing-a-frontend-parts-of-the-stream-and-saying-what-was-hidden));
 `MMapper.Terminal.Hidden` is read by nobody. The client keeps no cut of its own (ARCH.8: `TranscriptFilter.cut()` is gone);
 an MMapper without `hidden` is below the minimum (see "The minimum MMapper").
@@ -398,8 +402,8 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   map's neighbour of the member's new `mapid`; a way is never guessed.
 - **Calls** (`GroupCalls`, `data/ui/group_calls.json`): six calls sent through `via` (`emote says : {text}`), no
   default keys. Heard from speech markup and `Comm.Channel.Text`, from members only; the leader's as a banner.
-- **Leader, Follow and Protect**: `GroupState.leader_id()` (the followers package's `leader`, else GMCP's
-  `leader`); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
+- **Leader, Follow and Protect**: `GroupState.leader_id()` (the followers package's `groupLeader`, MUME's group
+  sentences, first: nobody after a leave or disband; else its `leader`, else GMCP's `leader`; FEAT.681); frames say leads, following, protected. `FollowersState.bond_offers()` offers `follow <name>`,
   `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
   package's change, MUME's refusal line or five seconds.
 

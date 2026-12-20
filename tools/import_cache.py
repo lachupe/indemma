@@ -53,9 +53,13 @@ import subprocess
 import sys
 
 IMPORTED = os.path.join(".godot", "imported")
-NAME_RE = re.compile(r'res://\.godot/imported/([^"\]\s,]+)')
+NAME_RE = re.compile(r'"res://\.godot/imported/([^"]+)"')
 SOURCE_RE = re.compile(r'^source_file="res://([^"]*)"', re.M)
 PREFIX_RE = re.compile(r"^(.*-[0-9a-f]{32})\.")
+
+
+def imported_names(text):
+    return NAME_RE.findall(text.split("[params]", 1)[0])
 
 
 # ---------------------------------------------------------------- discovery
@@ -168,11 +172,10 @@ def live_names(root, others=()):
                 text = f.read()
         except OSError:
             continue
-        text = text.split("[params]", 1)[0]
-        m = SOURCE_RE.search(text)
+        m = SOURCE_RE.search(text.split("[params]", 1)[0])
         if m and not os.path.exists(os.path.join(root, m.group(1))):
-            continue                                        # source gone: what it names is stale
-        for n in NAME_RE.findall(text):
+            continue
+        for n in imported_names(text):
             names.add(n)
             pm = PREFIX_RE.match(n)
             if pm:
@@ -424,13 +427,13 @@ def missing_imports(root, under=()):
             continue
         try:
             with open(imp, encoding="utf-8", errors="replace") as f:
-                text = f.read().split("[params]", 1)[0]
+                text = f.read()
         except OSError:
             continue
-        m = SOURCE_RE.search(text)
+        m = SOURCE_RE.search(text.split("[params]", 1)[0])
         if not m or not os.path.exists(os.path.join(root, m.group(1))):
             continue
-        names = re.findall(r'^path[.\w]*="res://\.godot/imported/([^"]+)"', text, re.M)   # names may hold spaces
+        names = imported_names(text)
         if names and not any(n in have for n in names):
             out.append(rel)
     return out

@@ -1059,15 +1059,17 @@ def walls(f, loops, seed):
 
 
 def open_voids(parts, rects):
-    """`parts` with every triangle whose middle lies in one of `rects` (plan units) left out: a shaft under a void stays open."""
     if not rects:
         return parts
+    seams = fields.void_seams(list(dict.fromkeys(rects)), lap=1e-3)
     out = {}
     for name, (v, n, tri) in parts.items():
         mid = v[tri].mean(axis=1)
         px, py = mid[:, 0], -mid[:, 2]
         inside = np.zeros(len(tri), bool)
         for x0, y0, x1, y1 in rects:
+            inside |= (px > x0) & (px < x1) & (py > y0) & (py < y1)
+        for x0, y0, x1, y1 in seams:
             inside |= (px > x0) & (px < x1) & (py > y0) & (py < y1)
         if (~inside).any():
             out[name] = (v, n, tri[~inside])

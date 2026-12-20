@@ -195,6 +195,9 @@ static func side_secrets(catalogue: MapCatalogue, id: String, side: int) -> Arra
 	var held: Dictionary = record(catalogue, id, "sides")
 	return [] if held.is_empty() else TypedRead.arr_of(TypedRead.arr(held, "secrets")[side])
 
+static func all_side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+	return side_facts(catalogue, id, [true, true, true, true])
+
 static func side_facts(catalogue: MapCatalogue, id: String, known: Array[bool]) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	var held: Dictionary = record(catalogue, id, "sides")

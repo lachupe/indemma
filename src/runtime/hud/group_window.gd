@@ -66,6 +66,7 @@ func place() -> void:
 	var area: Rect2 = region.call() if region.is_valid() else get_viewport_rect()
 	position = area.position
 	size = Vector2(minf(WIDTH, area.size.x), area.size.y)
+	WindowFrame.settle(self, place)
 
 func queue_refresh() -> void:
 	if visible and not _queued:

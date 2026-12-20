@@ -334,7 +334,7 @@ class ImportReads(unittest.TestCase):
 
     def test_bake_and_the_tools_libraries_have_none(self):
         bake = support.modules_under(ROOT)
-        said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT))
+        said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT), support.outside_imports(SOURCES))
         self.assertEqual({name: held["read"] for name, held in said.items() if held["read"]}, {})
         self.assertEqual({name: held["failed"] for name, held in said.items() if held["failed"]}, {})
 

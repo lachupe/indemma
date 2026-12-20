@@ -182,14 +182,24 @@ static func skirt_ring(cut: Rect2, outline: PackedVector2Array) -> PackedVector2
 		out.append(c + dir * dist)
 	return out
 
+static func circle_ring(cut: Rect2) -> PackedVector2Array:
+	var c: Vector2 = cut.get_center()
+	var rx: float = cut.size.x * 0.5
+	var rz: float = cut.size.y * 0.5
+	var out := PackedVector2Array()
+	for k: int in range(GroundProducer.ROUND_SIDES):
+		var angle: float = TAU * float(k) / float(GroundProducer.ROUND_SIDES)
+		out.append(Vector2(c.x + cos(angle) * rx, c.y + sin(angle) * rz))
+	return out
+
 static func on_ground(anchor: Dictionary, direction: String, ground: Callable, floor_y: float) -> void:
 	var over: Callable = func(local: Vector2) -> float:
 		var at: Vector3 = WayShape.in_room(direction, anchor, Vector3(local.x, 0.0, local.y))
 		var y: float = float(ground.call(Vector2(at.x, at.z)))
 		return 0.0 if is_nan(y) else maxf(snappedf(y - floor_y, 0.05), 0.0)
-	if direction == "down" and round_opening(anchor):
+	if direction == "down" and (round_opening(anchor) or WayShape.round_hole(anchor)):
 		var cut: Rect2 = WayShape.hole(anchor)
-		var outline: PackedVector2Array = ring(cut, int(anchor.get(SEED, 0)))
+		var outline: PackedVector2Array = ring(cut, int(anchor.get(SEED, 0))) if round_opening(anchor) else circle_ring(cut)
 		var tops := PackedFloat32Array()
 		for p: Vector2 in outline:
 			tops.append(over.call(p))
@@ -212,6 +222,14 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 		return
 	var open_through: bool = arrow_down and anchor.has("column")
 	if not round_opening(anchor):
+		if WayShape.round_hole(anchor):
+			var circle: PackedVector2Array = circle_ring(cut)
+			var circle_tops: PackedFloat32Array = anchor.get(TOPS, PackedFloat32Array())
+			var circle_skirt_tops: PackedFloat32Array = anchor.get(SKIRT_TOPS, PackedFloat32Array())
+			var circle_skirt: PackedVector2Array = skirt_ring(cut, circle) if circle_skirt_tops.size() == circle.size() else PackedVector2Array()
+			m.round_lining(cut, circle, lining_stuff, circle_tops, floored, circle_skirt, circle_skirt_tops, open_through)
+			m.round_kerb(cut, circle, material, circle_tops)
+			return
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored,
 			anchor.get("lining_skirt_tops", PackedFloat32Array()), open_through)
 		kerb(m, kind, material, cut)

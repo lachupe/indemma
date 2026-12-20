@@ -62,7 +62,7 @@ func prompt() -> void:
 	await click(hud.modes.buttons["W"])
 	check(link.sent.slice(sent) == ["climb", "swim"], "clicking the prompt letters sends one command for each")
 	await click(app.console.gear)
-	check(app.session_controller.log_settings.is_visible_in_tree() and not app.main_menu.settings.visible,
+	check(app.session_controller.log_settings.is_visible_in_tree() and (app.main_menu.settings == null or not app.main_menu.settings.visible),
 		"clicking the prompt gear opens only Log & Transcript")
 	check(DialogStack.close_top(self) and not app.session_controller.log_settings.visible,
 		"Close dialog dismisses Log & Transcript")
@@ -79,7 +79,7 @@ func safe_layout() -> void:
 		root.size = resolution
 		await settle(3)
 		var log: LogSettingsDialog = app.session_controller.log_settings
-		var settings: SettingsWindow = app.main_menu.settings
+		var settings: SettingsWindow = app.main_menu.ensure_settings()
 		log.open()
 		settings.open(SettingsWindow.INTERFACE)
 		await settle(4)

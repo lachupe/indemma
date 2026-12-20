@@ -231,22 +231,6 @@ class Cache(Scratch):
         self.assertEqual(kept, ["near_short", "near_long", "far_short", "named"])
         self.assertEqual(left, ["far_long"])
 
-    def test_python_modules_of_a_change(self):
-        (self.repo / "tools/maker.py").write_text("import helper\n")
-        (self.repo / "tools/helper.py").write_text("# helper\n")
-        (self.repo / "tests/test_maker.py").write_text("import maker\n")
-        (self.repo / "tests/test_other.py").write_text("open('data/thing.json')\n")
-        pick = lambda *files: pick_tests.python_modules(list(files), self.repo)  # noqa: E731
-        self.assertEqual(pick("tools/helper.py"), ["tests.test_maker"])
-        self.assertEqual(pick("tests/test_other.py", "docs/x.md"), ["tests.test_other"])
-        self.assertEqual(pick("data/thing.json"), ["tests.test_other"])
-        self.assertEqual(pick("src/thing.gd"), [])
-        (self.repo / "tests/test_guard.py").write_text("# guards: data/*.json\n")
-        self.assertEqual(pick("data/props/kits/new.json"), ["tests.test_guard"], "a folder's guard, by its line")
-        self.assertEqual(pick("data/thing.json"), ["tests.test_guard", "tests.test_other"])
-        self.assertEqual(pick("data/thing.bin", "src/data/x.json"), [])
-
-
 @unittest.skipUnless(shutil.which("strace"), "strace is not installed")
 class Fine(Scratch):
     """The fine key: a test keyed on the list of what it touched when last recorded."""

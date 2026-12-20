@@ -666,7 +666,7 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	hud.set_map_large(false)
 	app.mob_panel.toggle()
 	await settle(2)
-	var settings: SettingsWindow = app.main_menu.settings
+	var settings: SettingsWindow = app.main_menu.ensure_settings()
 	settings.open(SettingsWindow.INTERFACE)
 	await settle(2)
 	var box: CheckBox = settings.controls.get(&"view.large_map") as CheckBox

@@ -177,6 +177,38 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.w.sky.sky("1"), "underground")
         self.assertTrue(self.w.sky.indoor("1"))
 
+    def test_roofed_cavern_and_tunnel_are_not_caves(self):
+        from bake.room_rules.room_facts import facts, presentation
+        rooms = {
+            31: ["131", "Living Room", "Bree", "INDOORS", (0, 0, 0), {"north": [32], "south": [33]}, {}, "Wooden hut."],
+            32: ["132", "Kitchen", "Bree", "CAVERN", (0, 1, 0), {"south": [31]}, {}, "A stove with a chimney."],
+            33: ["133", "Sleeping Quarters", "Bree", "TUNNEL", (0, -1, 0), {"north": [31]}, {}, "Bare floorboards."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_roofed_cave_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            overlay.data["rooms"]["32"] = {"sky": "roofed"}
+            overlay.data["rooms"]["33"] = {"sky": "roofed"}
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            for rid in ("32", "33"):
+                row = facts.room_of(w, rid)
+                self.assertEqual(row["sky"], "roofed")
+                self.assertFalse(row["cave"])
+                self.assertEqual(row["masonry"], "worked")
+                self.assertFalse(presentation.in_rock(w, rid))
+                self.assertEqual(presentation.stated_kind(w, rid), "stone")
+                self.assertEqual(presentation.cave_masonry(w, rid, 0, []), "")
+            self.assertEqual(presentation.cave_masonry(w, "31", 1, ["32"]), "")
+            self.assertEqual(presentation.cave_masonry(w, "31", 3, ["33"]), "")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_water_walled_by_rock_is_sunless(self):
         self.assertEqual(self.w.sky.sky("2"), "underground")
 

@@ -24,10 +24,10 @@
 	},
 	"kits": {
 		"slash": [
-			"res://assets/weapons/quaternius/Sword.glb"
+			"res://assets/weapons/meshy/Steel_Longsword.glb"
 		],
 		"pierce": [
-			"res://assets/weapons/quaternius/Dagger.glb"
+			"res://assets/weapons/meshy/Steel_Dagger.glb"
 		],
 		"stab": [
 			"res://assets/weapons/meshy/Longspear.glb"
@@ -42,22 +42,19 @@
 		],
 		"whip": [],
 		"missile": [
-			"res://assets/weapons/quaternius/Bow_Wooden.glb"
+			"res://assets/weapons/meshy/Recurve_Bow.glb"
 		],
 		"sword": [
-			"res://assets/weapons/quaternius/Sword.glb",
 			"res://assets/weapons/meshy/Steel_Longsword.glb"
 		],
 		"greatsword": [
-			"res://assets/weapons/quaternius/Sword_big.glb",
 			"res://assets/weapons/meshy/Curl_Guard_Greatsword.glb"
 		],
 		"dagger": [
-			"res://assets/weapons/quaternius/Dagger.glb",
 			"res://assets/weapons/meshy/Steel_Dagger.glb"
 		],
 		"curved": [
-			"res://assets/weapons/quaternius/Dagger.glb"
+			"res://assets/weapons/meshy/Backsword.glb"
 		],
 		"rapier": [
 			"res://assets/weapons/meshy/Rapier.glb"
@@ -66,11 +63,9 @@
 			"res://assets/weapons/quaternius/Axe_small.glb"
 		],
 		"greataxe": [
-			"res://assets/weapons/quaternius/Axe_Double.glb",
 			"res://assets/weapons/meshy/Runed_Double_Axe.glb"
 		],
 		"hammer": [
-			"res://assets/weapons/quaternius/Hammer_Double.glb",
 			"res://assets/weapons/meshy/Spiked_Warhammer.glb",
 			"res://assets/weapons/meshy/Heavy_Warhammer.glb"
 		],
@@ -88,7 +83,6 @@
 			"res://assets/weapons/meshy/Longspear.glb"
 		],
 		"bow": [
-			"res://assets/weapons/quaternius/Bow_Wooden.glb",
 			"res://assets/weapons/meshy/Recurve_Bow.glb"
 		],
 		"crossbow": [
@@ -176,54 +170,12 @@
 		"2026-10-10 (the user: \"remove the standout 7 pack files\"): every Standout 7 weapon is gone from the kits; each kit keeps at least one Meshy or Quaternius model, and slash, pierce, stab, cleave, missile, curved, rapier, axe, mace, flail, club, spear, crossbow and shield are down to one."
 	],
 	"sources": {
-		"res://assets/weapons/quaternius/Sword.glb": {
-			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Sword.fbx",
-			"kind": "sword",
-			"grip": "where the hilt meets the guard's lower end",
-			"grip_share": 0.281,
-			"tris": 872
-		},
-		"res://assets/weapons/quaternius/Sword_big.glb": {
-			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Sword_big.fbx",
-			"kind": "greatsword",
-			"grip": "where the hilt meets the guard's lower end",
-			"grip_share": 0.25,
-			"tris": 830
-		},
-		"res://assets/weapons/quaternius/Dagger.glb": {
-			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Dagger.fbx",
-			"kind": "dagger",
-			"grip": "where the hilt meets the guard's lower end",
-			"grip_share": 0.312,
-			"tris": 726
-		},
 		"res://assets/weapons/quaternius/Axe_small.glb": {
 			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Axe_small.fbx",
 			"kind": "axe",
 			"grip": "25% up from the butt",
 			"grip_share": 0.25,
 			"tris": 966
-		},
-		"res://assets/weapons/quaternius/Axe_Double.glb": {
-			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Axe_Double.fbx",
-			"kind": "greataxe",
-			"grip": "25% up from the butt",
-			"grip_share": 0.25,
-			"tris": 1454
-		},
-		"res://assets/weapons/quaternius/Hammer_Double.glb": {
-			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Hammer_Double.fbx",
-			"kind": "hammer",
-			"grip": "25% up from the butt",
-			"grip_share": 0.25,
-			"tris": 1454
-		},
-		"res://assets/weapons/quaternius/Bow_Wooden.glb": {
-			"from": "quaternius/Ultimate RPG Items Pack - Aug 2019/FBX/Bow_Wooden.fbx",
-			"kind": "bow",
-			"grip": "at the riser",
-			"grip_share": 0.5,
-			"tris": 660
 		},
 		"res://assets/weapons/meshy/Backsword.glb": {
 			"from": "Meshy text-to-3D (2026-10-04), prompt from tools/meshy/prompt.py on MUME's examine text of a backsword; /home/db/mume/storage/meshy/sword.glb",

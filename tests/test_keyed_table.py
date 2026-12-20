@@ -4,6 +4,7 @@ read one piece's one field still holds when another piece or another field chang
 (the step's tables, bake/shared/code_ran.py; the read recording, bake/shared/reads.py). A read outside the loader stays a whole-file
 read. No bake code names the table's file but the loader."""
 import ast
+import hashlib
 import json
 import os
 import shutil
@@ -111,6 +112,23 @@ class ReadParts(Folder):
         self.assertTrue(self.holds(gems))
         self.changed(lambda d: d["hut"]["gem"].__setitem__("size", [3, 2]))
         self.assertFalse(self.holds(gems))
+
+    def test_the_bake_s_record_of_its_inputs_keys_no_step_by_a_whole_table(self):
+        project = os.path.join(self.folder, "project")
+        held = os.path.join(project, keyed_table.PIECES)
+        os.makedirs(os.path.dirname(held))
+        shutil.copy(self.path, held)
+        sums = []
+        recorded = self.recorded(lambda _table: sums.append(bake_inputs.input_sums(project=project, names=list(bake_inputs.VIEWED))))
+        with open(held, "rb") as handle:
+            self.assertEqual(sums[0][keyed_table.PIECES], hashlib.sha256(handle.read()).hexdigest())
+        self.assertFalse({name for _kind, name, _sum in recorded[1]} & {held, self.path})
+        doc = json.loads(json.dumps(PIECES))
+        doc["hut"]["gem"]["size"] = [3, 3, 3]
+        with open(held, "w", encoding="utf-8") as handle:
+            json.dump({"pieces": doc}, handle)
+        self.assertTrue(self.holds(recorded))
+        self.assertNotEqual(bake_inputs.input_sums(project=project, names=list(bake_inputs.VIEWED)), sums[0])
 
     def test_a_plain_dict_reads_alike(self):
         table = keyed_table.load(self.path)

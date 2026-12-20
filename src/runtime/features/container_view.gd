@@ -423,7 +423,7 @@ func stand_in(keyword: String, state: Dictionary, view: Node3D) -> Node3D:
 			node.add_child(model)
 			return node
 	var chest: MeshInstance3D = model_instance("Chest_Open" if state.get("open") == true else "Chest_Closed",
-		CHEST_HEIGHT, view, "Chest_Closed")
+		CHEST_HEIGHT, view)
 	if chest != null:
 		chest.name = "Chest"
 		node.add_child(chest)
@@ -445,6 +445,8 @@ func model_instance(model: String, height: float, view: Node3D, sized_by: String
 	return instance
 
 static func model_mesh(model: String) -> Mesh:
+	if model == "Chest_Closed":
+		return NatureMeshes.mesh("chest_wooden")
 	var path: String = MODELS % model
 	if not ResourceLoader.exists(path):
 		return null
@@ -460,7 +462,7 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 	var open: bool = state.get("open") == true
 	if bool(record["matched"]) and open and _is_chest(record):
 		var extent: AABB = node.get_meta("extent", AABB())
-		var lid: MeshInstance3D = model_instance("Chest_Open", maxf(extent.size.y, 0.1), view, "Chest_Closed")
+		var lid: MeshInstance3D = model_instance("Chest_Open", maxf(extent.size.y, 0.1), view)
 		if lid != null:
 			for child: Node in node.get_children():
 				if child is Node3D and (child as Node3D).visible:

@@ -19,6 +19,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 main="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+rm -f "$(git rev-parse --path-format=absolute --git-common-dir)"/bake-pools/peaks.json{,.lock}
 # The readiness check (cheap: counts, no hashes, but the world pack's: its files by sha256, through store_check's cache of
 # sums, BAKE.17: a count passed a data/world of another release). A first Godot run in a worktree makes its own near-empty
 # .godot/imported (1,112 of 32,368 files on 2026-10-21) and every smoke then fails with thousands of "Cannot open file

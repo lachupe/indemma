@@ -688,7 +688,10 @@ func most_endangered(chars: RoomChars, buffer: String = "") -> Dictionary:
 ## name, or the player where it says the player leads. Else by MUME's own word in the group (a true `leader` on a
 ## member), which is all there is until MMapper sends the first, and where it names nobody of the group.
 func leader_id() -> int:
-	var said: Dictionary = following.leader
+	var group: Dictionary = following.group_leader
+	if not group.is_empty() and not bool(group.get("grouped", false)):
+		return 0
+	var said: Dictionary = group if not group.is_empty() else following.leader
 	if bool(said.get("you", false)):
 		for id: int in members:
 			if is_you(members[id]):

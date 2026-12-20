@@ -1,10 +1,11 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.363: the picture a map request may carry. The grab draws only the 3D view (a SubViewport of the game's own 3D
-# world and a copy of its camera: no HUD, chat or log text can be in it), at most 1920 px wide; the WebP fits 1 MB and
-# aims at 300 KB; FindsShare asks (Yes / No / Always / Never), keeps the choice, holds the picture beside its record in the
-# outbox and uploads it after the record, leaving the outbox only on success. No network, no drawing (headless).
+# FEAT.363, FEAT.686: the picture a map request may carry. The grab reads the very viewport the HUD draws into, so its
+# windows, chat and log text are in the picture, and it reads it at once, before the picture question is drawn; at most
+# 1920 px wide, the WebP fits 1 MB and aims at 300 KB; FindsShare asks (Yes / No / Always / Never), keeps the choice,
+# holds the picture beside its record in the outbox and uploads it after the record, leaving the outbox only on success.
+# No network, no drawing (headless).
 
 var failed: bool = false
 
@@ -53,9 +54,6 @@ func check_view() -> void:
 	camera.fov = 61.0
 	camera.position = Vector3(3, 4, 5)
 	source.add_child(camera)
-	var box := MeshInstance3D.new()
-	box.mesh = BoxMesh.new()
-	source.add_child(box)
 	var hud := CanvasLayer.new()
 	var chat := Label.new()
 	chat.text = "Idwar tells you 'secret'"
@@ -63,20 +61,12 @@ func check_view() -> void:
 	source.add_child(hud)
 	root.add_child(source)
 	camera.make_current()
-	var view: SubViewport = RequestPicture.view_of(source)
-	check(view != null and view.world_3d == source.find_world_3d(), "the grab draws the game's own 3D world")
-	if view != null:
-		var kinds: Array[String] = []
-		for child: Node in view.get_children():
-			kinds.append(child.get_class())
-		check(kinds == ["Camera3D"] and view.world_2d != source.world_2d,
-			"the grab holds only a camera and a 2D world of its own: no HUD, chat or log text can be in it")
-		var copy: Camera3D = view.get_child(0)
-		check(copy.transform.origin.is_equal_approx(camera.global_transform.origin) and is_equal_approx(copy.fov, 61.0),
-			"the grab sees what the player's camera sees, as it was when #createticket was typed")
-		check_eq(view.size, Vector2i(1920, 1080), "the grab is drawn at most 1920 px wide")
-		view.free()
-	check(RequestPicture.view_of(null) == null, "no view, no grab")
+	var children: int = source.get_child_count()
+	check(RequestPicture.picture_of(source) == source.get_texture() and chat.get_viewport() == source,
+		"the grab reads the picture of the very viewport the HUD is drawn in: windows, chat and log text are in it")
+	check(RequestPicture.grab(source) == null and source.get_child_count() == children,
+		"the grab draws no view of its own, and headless (nothing drawn) it gives no picture")
+	check(RequestPicture.picture_of(null) == null and RequestPicture.grab(null) == null, "no screen, no grab")
 	camera.look_at(camera.position + Vector3(1, -1, 0))
 	var facts: Dictionary = RequestPicture.camera_facts(camera)
 	check(is_equal_approx(float(facts["heading_degrees"]), 90.0) and is_equal_approx(float(facts["looking_down_degrees"]), 45.0),
@@ -91,15 +81,18 @@ func check_flow() -> void:
 	share.load_config()
 	share.set_joined(true)
 	var grabs: Array[int] = [0]
+	var asked_before: Array[int] = []
 	share.grab = func() -> Image:
 		grabs[0] += 1
+		asked_before.append(share.asking.size())
 		return gradient(640, 360)
 	check_eq(share.picture_mode, FindsShare.PICTURE_ASK, "a fresh install asks before adding a picture")
 
 	var first: String = "1".repeat(32)
 	var asked: Dictionary = share.queue_request(request(first))
 	check(str(asked["message"]).contains("picture") and share.outbox().is_empty() and share.asking.size() == 1 and grabs[0] == 1,
-		"ask: the view is taken at once, the request waits for the answer")
+		"ask: the screen is taken at once, the request waits for the answer")
+	check_eq(asked_before, [0], "the screen is taken before the picture question is put, so the question is not in it")
 	share.picture_dialog.confirmed.emit()
 	var outbox: String = folder.path_join("outbox")
 	check(share.outbox().size() == 1 and FileAccess.file_exists(outbox.path_join(first + FindsShare.PICTURE_SUFFIX)), "Yes: the request is queued with its picture beside it")
@@ -173,14 +166,14 @@ func check_held(base: String) -> void:
 	var id: String = "6".repeat(32)
 	var waiting: Dictionary = share.queue_request(request(id))
 	check(str(waiting["message"]).contains("join") and share.held.size() == 1 and grabs[0] == 1 and share.asking.is_empty(),
-		"held for the program: the view is taken when the request is typed, no picture question yet")
+		"held for the program: the screen is taken when the request is typed, no picture question yet")
 	share.dialog.confirmed.emit()
 	check(share.enabled and share.held.is_empty() and share.asking.size() == 1 and share.outbox().is_empty() and grabs[0] == 1,
-		"Join: the held request asks the picture question, with the view already taken")
+		"Join: the held request asks the picture question, with the screen already taken")
 	share.picture_dialog.confirmed.emit()
 	var outbox: String = folder.path_join("outbox")
 	check(share.outbox().size() == 1 and FileAccess.file_exists(outbox.path_join(id + FindsShare.PICTURE_SUFFIX)),
-		"Attach: the held request goes with the picture of the view as it was when typed")
+		"Attach: the held request goes with the picture of the screen as it was when typed")
 	share.set_joined(false)
 	share.set_picture_mode(FindsShare.PICTURE_NEVER)
 	var never: String = "7".repeat(32)

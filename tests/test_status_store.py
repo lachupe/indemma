@@ -173,6 +173,54 @@ class Store(unittest.TestCase):
             self.assertFalse(status_store.sync(two)[0])
         self.assertEqual(status_store.unsettled(two), "")
 
+    def appenders(self, stores, count):
+        code = ("import sys; sys.path[:0] = [sys.argv[1]]; import status_store\n"
+                "at = status_store.moment('2026-12-17T10:00:00Z')\n"
+                "for i in range(int(sys.argv[3])):\n"
+                "    status_store.append('note', {'text': f'{sys.argv[2]} {i}'}, push=False, at=at)\n")
+        running = []
+        for number, store in enumerate(stores):
+            environment = {**os.environ, "INDEMMA_STATUS_REPO": str(store), "INDEMMA_MACHINE": "arch",
+                           "INDEMMA_SESSIONS_DIR": str(self.sessions), "CODEX_THREAD_ID": "", "CODEX_SESSION_ID": "",
+                           "CLAUDE_CODE_SESSION_ID": "", "CLAUDE_PID": ""}
+            running.append(subprocess.Popen([sys.executable, "-c", code, str(ROOT / "tools"), f"writer{number}", str(count)],
+                                            env=environment))
+        self.assertEqual([one.wait(timeout=120) for one in running], [0] * len(stores))
+        return {f"writer{number} {i}" for number in range(len(stores)) for i in range(count)}
+
+    def test_two_appenders_to_one_new_day_file_then_sync_keep_every_line_once(self):
+        two = self.clone("two")
+        texts = self.appenders((self.one, self.one, two), 5)
+        for store in (self.one, two, self.one):
+            with self.env(store, "arch"):
+                self.assertEqual(status_store.sync(store), (True, "in step with origin"))
+        for store in (self.one, two):
+            lines = self.day_lines(store)
+            self.assertFalse([line for line in lines if line.startswith(("<<<<<<<", "=======", ">>>>>>>"))])
+            self.assertEqual(sorted(json.loads(line)["text"] for line in lines), sorted(texts))
+            self.assertEqual(status_store.unsettled(store), "")
+
+    def test_the_store_carries_the_union_so_a_hand_run_pull_merges_event_logs(self):
+        with self.env(self.one, "arch"):
+            self.assertTrue(status_store.sync(self.one)[0])
+        self.assertIn(status_store.UNION, (self.one / ".gitattributes").read_text().splitlines())
+        hand, other = self.clone("hand"), self.clone("other")
+        for store in (hand, other):
+            day = store / "events/arch/2026-12-17.jsonl"
+            day.parent.mkdir(parents=True, exist_ok=True)
+            day.write_text(json.dumps({"at": "2026-12-17T10:00:00Z", "kind": "note", "text": store.name}) + "\n")
+            git(store, "add", "events")
+            git(store, "commit", "-qm", store.name)
+        git(other, "push", "-q", "origin", "HEAD:main")
+        git(hand, "pull", "-q", "--rebase", "origin", "main")
+        self.assertEqual(sorted(json.loads(line)["text"] for line in self.day_lines(hand)), ["hand", "other"])
+
+    def test_a_line_still_being_written_is_not_read(self):
+        day = self.one / "events/arch/2026-12-17.jsonl"
+        day.parent.mkdir(parents=True)
+        day.write_text('{"at": "2026-12-17T10:00:00Z", "kind": "note"}\n{"at": "2026-12-17T10:00:01Z", "ki')
+        self.assertEqual([e["kind"] for e in status_store.read_events(self.one)], ["note"])
+
     def test_a_bad_event_line_is_named_by_file_and_line(self):
         day = self.one / "events/arch/2026-12-17.jsonl"
         day.parent.mkdir(parents=True)

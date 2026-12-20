@@ -475,7 +475,9 @@ static func poll() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
 	var paced: bool = budget != null and budget.pacing.online
 	if not paced:
+		FrameBudget.begin(&"kit.poll")
 		_read_completed(Time.get_ticks_msec(), -1)
+		FrameBudget.end(&"kit.poll")
 		if _s.arrived.is_empty():
 			return
 	var started: int = Time.get_ticks_usec()

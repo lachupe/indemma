@@ -163,13 +163,13 @@ def spaces_of(answer, rooms, source=None):
                     "cells": [(int(c[0]), int(c[1])) for c in p.get("cells", []) if int(c[2]) == 0]}
                    for p in entry.get("portals", []) if str(p.get("room", "")) in rooms]
         front = next((p for p in entry.get("portals", []) if p.get("front")), None)
+        ground_room = next((str(p.get("room", "")) for p in entry.get("portals", [])
+                            if not p.get("front") and p.get("stands") == "room" and str(p.get("room", "")) in rooms), "")
         spaces[space_id] = {"front": str(entry.get("front", "")).split(" ")[0], "rule": str(entry.get("rule", "")),
                             "rooms": {str(r) for r in entry.get("rooms", []) if str(r) in rooms},
                             "footprint": [(int(c[0]), int(c[1])) for c in entry.get("footprint", []) if int(c[2]) == 0],
-                            # A hand stood the space on its front Portal's outside room's floor (LayoutPlacement's floor_by).
                             "stands_front": bool(front) and front.get("stands") == "room",
-                            # who made the space (a hand or the rules) and where its front Portal's model stands (cells), for
-                            # the warp's anchors in a space drawn away from its rooms' MMapper cells (bake/land/warp.py with_stand_cells())
+                            **({"ground_room": ground_room} if ground_room else {}),
                             "origin": str(entry.get("origin", "")),
                             "front_at": (float(front["at"][0]), float(front["at"][1])) if front and len(front.get("at") or []) >= 2 else None,
                             "portals": portals if "portals" in entry else None}

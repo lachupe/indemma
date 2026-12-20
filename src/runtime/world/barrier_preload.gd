@@ -44,16 +44,24 @@ func start() -> void:
 	var at: int = Time.get_ticks_usec()
 	_started_msec = Time.get_ticks_msec()
 	var jobs: Array = []
+	var lod_paths: Array[String] = []
 	var have: Dictionary = {}
 	var crowns_have: Dictionary = {}
-	for piece: String in NatureMeshes.barrier_pieces():
+	for piece: String in NatureMeshes.all_pieces():
 		if NatureMeshes.cached(piece):
 			have[piece] = NatureMeshes.mesh(piece)
 			continue
 		var path: String = NatureKit.path_of(piece)
 		if path.is_empty() or not ResourceLoader.exists(path):
 			continue
-		jobs.append([piece, path, NatureMeshes.making_entry(piece).duplicate(true)])
+		var entry: Dictionary = NatureMeshes.making_entry(piece).duplicate(true)
+		jobs.append([piece, path, entry])
+		if entry.has("lod"):
+			var lod_path: String = str(entry["lod"])
+			var far_path: String = lod_path.replace("_Lod.", "_Far.")
+			for extra: String in [lod_path, far_path]:
+				if ResourceLoader.exists(extra) and not extra in lod_paths:
+					lod_paths.append(extra)
 	for piece: String in NatureKit.HEDGE_CROWNS:
 		if NatureMeshes.crown_cached(piece):
 			crowns_have[piece] = NatureMeshes.crown(piece)
@@ -67,21 +75,51 @@ func start() -> void:
 			var key: String = GrowthStems.key_of(kind, variant)
 			if not MaterialLibrary.shapes().has_built(key):
 				stems.append(kind + "|" + key)
+	var town_jobs: Array = []
+	for piece: String in TownKit.PIECES:
+		if TownKit.cached(piece):
+			continue
+		var path: String = TownKit.path_of(piece)
+		if not path.is_empty() and ResourceLoader.exists(path):
+			town_jobs.append([piece, path])
+	var cave_jobs: Array = []
+	for entry: Array in CaveKit.preload_entries():
+		if not ModelMeshes.has(str(entry[0])):
+			cave_jobs.append([str(entry[0]), str(entry[1]), str(entry[2])])
 	TownKit.source_material()
 	var bark: Material = MaterialLibrary.standard(GrowthStems.BARK)
 	main_usec += Time.get_ticks_usec() - at
-	_work = [jobs, have, crowns_have, clumps, stems, bark]
+	_work = [jobs, lod_paths, have, crowns_have, clumps, stems, bark, town_jobs, cave_jobs]
 	if not threaded:
 		for job: Array in jobs:
 			job[1] = KitLoad.scene(job[1], &"kit.load.barrier")
+		var lod_scenes: Dictionary = {}
+		for extra: String in lod_paths:
+			lod_scenes[extra] = KitLoad.scene(extra, &"kit.load.barrier")
+		for job: Array in town_jobs:
+			job[1] = KitLoad.scene(job[1], &"kit.load")
+		for job: Array in cave_jobs:
+			job[1] = KitLoad.scene(job[1], &"kit.load")
+		_work[1] = lod_scenes
 		_run.callv(_work)
 		take()
 		return
+	var queued: Dictionary[String, bool] = {}
 	for job: Array in jobs:
-		if not job[1] in _to_read:
-			_to_read.append(job[1])
+		_queue_path(str(job[1]), queued)
+	for extra: String in lod_paths:
+		_queue_path(extra, queued)
+	for job: Array in town_jobs:
+		_queue_path(str(job[1]), queued)
+	for job: Array in cave_jobs:
+		_queue_path(str(job[1]), queued)
 	_reading_on = true
 	read()
+
+func _queue_path(path: String, queued: Dictionary[String, bool]) -> void:
+	if not path.is_empty() and not queued.has(path):
+		queued[path] = true
+		_to_read.append(path)
 
 func read() -> void:
 	while _reading.size() < READ_MOST and not _to_read.is_empty():
@@ -94,6 +132,14 @@ func read() -> void:
 	var at: int = Time.get_ticks_usec()
 	for job: Array in _work[0]:
 		job[1] = _read.get(job[1]) as PackedScene
+	var lod_scenes: Dictionary = {}
+	for extra: String in _work[1]:
+		lod_scenes[extra] = _read.get(extra) as PackedScene
+	_work[1] = lod_scenes
+	for job: Array in _work[7]:
+		job[1] = _read.get(job[1]) as PackedScene
+	for job: Array in _work[8]:
+		job[1] = _read.get(job[1]) as PackedScene
 	main_usec += Time.get_ticks_usec() - at
 	_task = Workers.start(_run.bindv(_work), null, true, "BarrierPreload")
 	_work = []
@@ -103,19 +149,20 @@ func _took(got: Resource, path: String) -> void:
 	_read[path] = got
 	_reading.erase(path)
 
-func _run(jobs: Array, have: Dictionary, crowns_have: Dictionary, clumps: Array[String], stems: Array[String], bark: Material) -> void:
+func _run(jobs: Array, lod_scenes: Dictionary, have: Dictionary, crowns_have: Dictionary, clumps: Array[String],
+		stems: Array[String], bark: Material, town_jobs: Array, cave_jobs: Array) -> void:
 	var at: int = Time.get_ticks_usec()
 	var meshes: Dictionary = {}
 	for job: Array in jobs:
 		if _cancel:
 			return
-		var mesh: Mesh = ModelMeshes.leveled(NatureMeshes.from_scene(job[1], job[2]))
+		var mesh: Mesh = ModelMeshes.leveled(NatureMeshes.from_scene(job[1], job[2], lod_scenes))
 		if mesh != null:
 			meshes[job[0]] = mesh
 	var all: Dictionary = have.merged(meshes)
 	var crowns: Dictionary = {}
 	for piece: String in NatureKit.HEDGE_CROWNS:
-		var source: String = ModelSet.crown_source(piece)   # the model set's leaf crown where installed (PERF.35)
+		var source: String = ModelSet.crown_source(piece)
 		if not crowns_have.has(piece) and all.get(source) != null:
 			var leaves: Mesh = ModelMeshes.leveled(NatureMeshes.crown_of_model(all[source], piece))
 			if leaves != null:
@@ -137,8 +184,22 @@ func _run(jobs: Array, have: Dictionary, crowns_have: Dictionary, clumps: Array[
 		var kind: String = each.get_slice("|", 0)
 		var key: String = each.substr(kind.length() + 1)
 		generated[key] = GrowthStems.make(kind, key, bark)
+	var town: Dictionary = {}
+	for job: Array in town_jobs:
+		if _cancel:
+			return
+		var mesh: Mesh = ModelMeshes.leveled(TownKit.from_scene(job[1], job[0]))
+		if mesh != null:
+			town[job[0]] = mesh
+	var cave: Dictionary = {}
+	for job: Array in cave_jobs:
+		if _cancel:
+			return
+		var mesh: Mesh = ModelMeshes.leveled(CaveKit.from_scene(job[1], job[2]))
+		if mesh != null:
+			cave[job[0]] = mesh
 	_mutex.lock()
-	_result = {"meshes": meshes, "crowns": crowns, "clumps": masses, "stems": generated}
+	_result = {"meshes": meshes, "crowns": crowns, "clumps": masses, "stems": generated, "town": town, "cave": cave}
 	worker_usec = Time.get_ticks_usec() - at
 	_mutex.unlock()
 
@@ -151,13 +212,15 @@ func take() -> void:
 	done = true
 	if result.is_empty():
 		return
-	for part: String in ["meshes", "crowns", "clumps", "stems"]:
+	for part: String in ["meshes", "crowns", "clumps", "stems", "town", "cave"]:
 		made += (result[part] as Dictionary).size()
 	adopted = NatureMeshes.adopt(result["meshes"], result["crowns"], result["clumps"])
 	for key: String in result["stems"]:
 		if not MaterialLibrary.shapes().has_built(key):
 			adopted += 1
 		GrowthStems.adopt(key, result["stems"][key])
+	adopted += TownKit.adopt(result["town"])
+	adopted += CaveKit.adopt(result["cave"])
 	main_usec += Time.get_ticks_usec() - at
 	_done_msec = Time.get_ticks_msec()
 

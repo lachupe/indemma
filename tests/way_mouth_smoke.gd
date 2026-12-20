@@ -14,6 +14,7 @@ func run() -> void:
 	for kind: String in UP_KINDS:
 		up_checks(kind)
 	shell_checks()
+	round_stairwell_checks()
 	surfaced_down_checks()
 	end_test(1 if failed else 0)
 
@@ -111,13 +112,81 @@ func shell_checks() -> void:
 	var built_stairs: RoomWaysBuilder.Mesher = built("stairs", "down", anchor_of("stairs", 0, WayMouth.FINISHED))
 	check(built_stairs.shaft_mesh() != null and built_stairs.edges > 0, "stairs down in a built room: its straight well and kerb")
 
+func round_stairwell_checks() -> void:
+	check(WayShape.round_hole({"way": "winding"}), "winding stairwell down exit has a round hole")
+	for straight: String in ["stairs", "ladder", "trapdoor", "slope"]:
+		check(not WayShape.round_hole({"way": straight}), "%s down exit stays rectangular" % straight)
+	for finish: String in [WayMouth.FINISHED, WayMouth.ROUGH]:
+		var anchor: Dictionary = anchor_of("winding", 0, finish)
+		var cut: Rect2 = WayShape.hole(anchor)
+		var centre: Vector2 = cut.get_center()
+		var radius: float = cut.size.x * 0.5
+		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		RoomWaysBuilder.shape(m, "winding", "down", WayShape.size_of(anchor), "stone", "stone", false, anchor)
+		check(m.shaft_mesh() != null and m.dark_mesh() != null and m.edges > 0,
+			"winding down in a %s room builds a round well, dark bottom and kerb" % finish)
+		for p: Vector3 in points_of(m.shaft_mesh()):
+			var d: float = Vector2(p.x, p.z).distance_to(centre)
+			check(absf(d - radius) < 0.02, "winding shaft vertex in %s room lies on circle r=%.2f (got %.3f at %s)" % [finish, radius, d, p])
+		for p: Vector3 in points_of(m.dark_mesh()):
+			var d: float = Vector2(p.x, p.z).distance_to(centre)
+			check(d <= radius + 0.02, "winding dark bottom vertex in %s room stays inside circle r=%.2f (got %.3f)" % [finish, radius, d])
+	var col_anchor: Dictionary = anchor_of("winding", 0, WayMouth.FINISHED)
+	col_anchor["facing_way"] = "arrow"
+	col_anchor["column"] = "below"
+	var cm := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	cm.height = WayShape.reach("down")
+	WayMouth.opening(cm, "winding", "stone", "stone", col_anchor, true)
+	check(cm.shaft_mesh() != null and cm.dark_mesh() == null, "open_through winding opening omits dark bottom cap")
+	if cm.shaft_mesh() != null:
+		var col_aabb: AABB = cm.shaft_mesh().get_aabb()
+		check(absf(col_aabb.position.y + WayMouth.COLUMN_COLLAR) < 0.01,
+			"open_through winding shaft stops at -COLUMN_COLLAR %.2f (got %.3f)" % [WayMouth.COLUMN_COLLAR, col_aabb.position.y])
+	var stairs_anchor: Dictionary = anchor_of("stairs", 0, WayMouth.FINISHED)
+	var stairs_cut: Rect2 = WayShape.hole(stairs_anchor)
+	var sm := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	RoomWaysBuilder.shape(sm, "stairs", "down", WayShape.size_of(stairs_anchor), "stone", "stone", false, stairs_anchor)
+	var stairs_pts: PackedVector3Array = points_of(sm.shaft_mesh())
+	for corner: Vector2 in [stairs_cut.position, Vector2(stairs_cut.end.x, stairs_cut.position.y), stairs_cut.end,
+			Vector2(stairs_cut.position.x, stairs_cut.end.y)]:
+		var hit: bool = false
+		for p: Vector3 in stairs_pts:
+			if Vector2(p.x, p.z).distance_to(corner) < 0.01:
+				hit = true
+				break
+		check(hit, "straight stairs shaft keeps rectangular corner %s" % corner)
+	var hole := Rect2(1.9, -5.1, 3.2, 3.2)
+	var around: Array[Rect2] = RoomFloor.floor_without([hole])
+	var round_floor: Array = GroundProducer.flat_arrays(around, 0.0, [hole])
+	var rect_floor: Array = GroundProducer.flat_arrays(around, 0.0)
+	var c: Vector2 = hole.get_center()
+	var r: float = hole.size.x * 0.5
+	for sign_x: float in [-1.0, 1.0]:
+		for sign_z: float in [-1.0, 1.0]:
+			var probe := Vector2(c.x + sign_x * (r - 0.12), c.y + sign_z * (r - 0.18))
+			check(flat_covers(round_floor, probe), "round floor cutout fills spandrel corner %s" % probe)
+			check(not flat_covers(rect_floor, probe), "rectangular floor cutout leaves corner %s open" % probe)
+	check(not flat_covers(round_floor, c), "round floor cutout stays open at stairwell centre")
+	check(not flat_covers(round_floor, c + Vector2(r * 0.5, r * 0.5)), "round floor cutout stays open inside circle")
+
+func flat_covers(arrays: Array, point: Vector2) -> bool:
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idxs: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i: int in range(0, idxs.size(), 3):
+		var a := Vector2(verts[idxs[i]].x, verts[idxs[i]].z)
+		var b := Vector2(verts[idxs[i + 1]].x, verts[idxs[i + 1]].z)
+		var c := Vector2(verts[idxs[i + 2]].x, verts[idxs[i + 2]].z)
+		if Geometry2D.point_is_inside_triangle(point, a, b, c):
+			return true
+	return false
+
 func surfaced_down_checks() -> void:
 	var lift: float = 2.0
 	var relief := PackedFloat32Array()
 	relief.resize(ReliefMaths.LIFT_AT + 10)
 	for i: int in range(9):
 		relief[ReliefMaths.LIFT_AT + i] = lift
-	for spec: Array in [["slope", "CAVERN", ""], ["climb", "CAVERN", ""], ["stairs", "CITY", "worked"]]:
+	for spec: Array in [["slope", "CAVERN", ""], ["climb", "CAVERN", ""], ["stairs", "CITY", "worked"], ["winding", "CITY", "worked"]]:
 		var kind: String = str(spec[0])
 		var view := MapRoomView.new()
 		view.id = "surfaced_" + kind

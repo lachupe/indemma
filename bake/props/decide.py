@@ -46,7 +46,7 @@ from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
 from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
-from bake.props.looks import corpse_look, y13_look  # noqa: F401
+from bake.props.looks import corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
@@ -150,7 +150,7 @@ NAMES = {
              r'fennel|tarragon|lovage|aromatic|fragran',
     'hedge': r'hedge',
     'palisade': r'palisade|stockade|stakes?\b|fenc|wooden wall|barricade',
-    'wagon': r'wagon|waggon|carts?\b|carriage|wain',
+    'wagon': r'wagon|waggon|carts?\b|carriage|wain|coach',
     'bracken': r'bracken|ferns?\b',
     'stall': r'stalls?\b|booths?\b|stands?\b|market|counter|wares',
     'crystals': r'crystal|gems?\b|gemstone|quartz|mineral|glitter|sparkl|glint',
@@ -165,7 +165,7 @@ NAMES = {
     'barrel': r'barrels?\b|casks?\b|kegs?\b|vats?\b|tuns?\b|hogshead',
     'target': r'targets?\b|butts?\b|archery|bullseye',
     'bread_oven': r'ovens?\b|bake|bakin|kiln',
-    'cart': r'carts?\b|wagon|wheelbarrow|barrow',
+    'cart': r'carts?\b|wagon|waggon|carriage|wain|coach|wheelbarrow|barrow',
     'trough': r'trough|manger',
     'millstone': r'millstone|grindstone|quern|mill',
     'fish_rack': r'racks?\b|fish|drying|nets?\b',

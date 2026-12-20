@@ -532,7 +532,9 @@ func queue_facts() -> void:
 
 func flush_facts() -> void:
 	if _facts_due:
+		FrameBudget.begin(&"session.facts")
 		update_facts()
+		FrameBudget.end(&"session.facts")
 
 func engaged() -> bool:
 	flush_facts()

@@ -58,7 +58,7 @@ func spread_checks(what: String, keeper: int) -> void:
 		for b: int in range(a + 1, ids.size()):
 			nearest = minf(nearest, flat(points[ids[a]]).distance_to(flat(points[ids[b]])))
 	print("%s: %d figures, nearest two %.2f apart" % [what, ids.size(), nearest])
-	check(nearest >= RoomOccupants.PERSON_ROOM * occupants.room_scale - 0.01,
+	check(nearest >= occupants.person_room() - 0.01,
 		"%s: no two figures stand within a person's room (%.2f)" % [what, nearest])
 	check(flat(points[keeper]).distance_to(flat(SPOT)) < 0.05, "%s: the keeper keeps the spot" % what)
 	for id: int in ids:
