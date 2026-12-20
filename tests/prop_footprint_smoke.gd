@@ -10,6 +10,22 @@ func run() -> void:
 		check(is_equal_approx(fitted.dot(normal) + 1.1, 7.5), "The bed footprint ends at the lining")
 		check_eq(PropSlots.wall_clearance(fitted, normal, spans, 1.1), fitted, "An already fitted pose is stable")
 		check_eq(PropSlots.wall_clearance(point, normal, [], 1.1), point, "Open plots keep their placement")
+	var wall := {"walled": true, "drawn": true, "foot": 0.0, "top": 4.15, "stretches": [
+		{"from": 5.0, "to": 8.0, "kind": "wall", "face": 7.5},
+		{"from": -8.0, "to": 2.0, "kind": "wall", "face": 7.5},
+		{"from": 2.0, "to": 5.0, "kind": "gate", "face": 7.5}]}
+	check(RoomFaces.full_wall(wall, true) and not RoomFaces.full_wall(wall, false), "A header spans the gate while retaining fill leaves it free")
+	check(RoomWindows.wall_holds(wall, 0, 2.0) and not RoomWindows.wall_holds(wall, 3.5, 2.0), "Windows respect the displaced opening")
+	var room := MapRoomView.new()
+	room.bake_sides.append(wall)
+	var normal: Vector3 = room.normals[0]
+	var tangent := Vector3(-normal.z, 0, normal.x)
+	var seat := {"side": 0, "position": normal * 7.25}
+	check(is_equal_approx(PropSlots.furniture_position(room, seat, 1.1).dot(normal), 6.4), "Furniture uses the same face without a finish assignment")
+	check(PropSlots.clear_of_opening(room, [], seat, 1.1), "The middle of the side is solid")
+	seat["position"] += tangent * 1.5
+	check(not PropSlots.clear_of_opening(room, [], seat, 1.1), "A footprint must clear the displaced jamb")
+	room.free()
 	var checked := 0
 	for kind: String in PropNames.kinds():
 		var spec: Dictionary = PropNames.kinds()[kind]

@@ -103,6 +103,23 @@ func bake_sides(id: String) -> Array[Dictionary]:
 	return found
 
 ## The bake's facts of `view`'s side `side` (bake_sides()), {} where none were read (no map, no bake, or no build yet).
+static func wall_run(facts: Dictionary, start: float, end: float, gates: bool = false) -> bool:
+	if not TypedRead.flag(facts, "walled") or TypedRead.flag(facts, "outside_model") or end <= start:
+		return false
+	var spans := TypedRead.arr(facts, "stretches").duplicate()
+	if spans.size() > 1:
+		spans.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["from"]) < float(b["from"]))
+	var reached := start
+	for span: Dictionary in spans:
+		if float(span["to"]) <= start or float(span["from"]) >= end:
+			continue
+		if span["kind"] != "wall" and not (gates and span["kind"] == "gate"):
+			return false
+		if float(span["from"]) > reached + 0.0001:
+			return false
+		reached = maxf(reached, float(span["to"]))
+	return reached >= end
+
 static func side(view: MapRoomView, side_index: int) -> Dictionary:
 	if view == null or side_index < 0 or side_index >= view.bake_sides.size():
 		return {}

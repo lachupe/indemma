@@ -13,17 +13,7 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 	attach(view, surface, side, plane, rows)
 
 static func full_wall(baked: Dictionary, gates: bool) -> bool:
-	if not bool(baked.get("walled", false)) or bool(baked.get("outside_model", false)):
-		return false
-	var spans: Array = baked.get("stretches", [])
-	var end: float = -Grid.SIZE * 0.5
-	for span: Dictionary in spans:
-		if span.get("kind") != "wall" and not (gates and span.get("kind") == "gate"):
-			return false
-		if float(span["from"]) > end:
-			return false
-		end = maxf(end, float(span["to"]))
-	return end >= Grid.SIZE * 0.5
+	return RoomBuild.wall_run(baked, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, gates)
 
 static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
 	return str(finish["lining"]) if not finish.is_empty() and full_wall(baked, false) else ""
