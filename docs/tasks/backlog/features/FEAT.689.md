@@ -11,11 +11,11 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Sample both sides of adjacent street and yard edges under the instance transform, including a slope and a real drop."
 deep_check: "Inspect the Bree gate approach, dike and yard at near and far range and after re-entry. Compare a world control."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
-stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Measure outdoor ground material and upper wall supports on the Bree prototype."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
 worktree: "mume3d-fornost-tharbad"
+stage: "in-progress"
 ---
 
 # FEAT.689 — Join outdoor instance ground across streets, plots and yards
