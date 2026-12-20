@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/land-zenith-1220"
 worktree: "mume3d"
+stage_note: "Includes the pending summit branches through 18b16b4c2e. Growth 07e71ccf43 separate. Needs follow-up bake for nine relative height statements."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-zenith-1220", "started": "2026-12-20T17:28:14Z"}
 ---
 
