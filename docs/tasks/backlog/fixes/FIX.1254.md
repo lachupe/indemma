@@ -10,6 +10,9 @@ verification: {"test": "User sync_checkout import runs at package step boundary 
 topic_plan: "self"
 fast_check: "tests/test_godot_slot.py"
 deep_check: "none: slot scheduler rule"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing import slot starvation behind packages"
 ---
 
 # FIX.1254 — The user's own checkout import waits behind packages for an exclusive Godot slot and gives up
