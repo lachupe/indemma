@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_godot_slot.py"
 deep_check: "none: slot scheduler rule"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing import slot starvation behind packages"
+stage: "gate"
+branch: "fix/1254-import-slot-behind-packages-1220"
+stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:05:41Z"}
 ---
 
 # FIX.1254 — The user's own checkout import waits behind packages for an exclusive Godot slot and gives up
