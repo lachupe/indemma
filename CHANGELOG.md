@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — VSync can be changed independently of the frame limit in the launcher and in game. Performance logs retain settings and timing history across restarts.
+
+## 2026-12-20 — A climb up a rock in the open (such as the blue rock at 10037) is now one massive rock with holds on its face and the landing on top, not a thin column under a slab hanging in the air.
+
 ## 2026-12-20 — The player bodies no longer have a second face on the back of the head: 24 bodies are remade with their side views the right way round.
 
 ## 2026-12-20 — The last two remade player bodies are in: the Black Numenorean mage-scout and the orc shaman woman.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
 
 ## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
-
-## 2026-12-19 — Added a Group action to player and mob menus.
-
-## 2026-12-19 — Going down ladders and cliff steps now walks smoothly across flat ground and plays a smooth looping climb-down animation on the steep face instead of a reversed ledge-vault loop.

@@ -237,6 +237,11 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var unbound: Dictionary = now.duplicate()
 	unbound.erase("pipeline_cache_bytes")
 	check(not ShaderWarmup.warm_by(unbound, now), "nor a stamp that says nothing of the saved cache's size")
+	check(ShaderWarmup.stamp_reason({}, now) == "no_device_stamp"
+		and ShaderWarmup.stamp_reason(now, now) == "match"
+		and ShaderWarmup.stamp_reason(now, shorter) == "pipeline_shrank"
+		and ShaderWarmup.stamp_reason(now, fewer) == "shader_files_decreased",
+		"cache evidence explains the warm decision")
 	check(not ShaderWarmup.warm_by({}, now), "nor no stamp at all")
 	var stamp: String = folder + "/stamp.json"
 	var pipes: String = folder + "/vulkan"
