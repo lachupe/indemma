@@ -4,6 +4,7 @@ reviewers and ingest marked downloadable Markdown results."""
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -115,11 +116,29 @@ def copy_to_clipboard(text: str) -> str | None:
         if not shutil.which(name):
             continue
         try:
-            done = subprocess.run(cmd, input=text, text=True, capture_output=True, timeout=10, check=False)
+            done = subprocess.run(
+                cmd,
+                input=text,
+                text=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+                check=False,
+            )
             if done.returncode == 0:
                 return name
         except (OSError, subprocess.SubprocessError):
             continue
+    raw = text.encode("utf-8")
+    if len(raw) <= 100 * 1024 and sys.stdout.isatty():
+        encoded = base64.b64encode(raw).decode("ascii")
+        try:
+            with open("/dev/tty", "w", encoding="ascii") as tty:
+                tty.write(f"\033]52;c;{encoded}\a")
+                tty.flush()
+            return "osc52"
+        except OSError:
+            return None
     return None
 
 
@@ -417,19 +436,26 @@ def pack_diff(root: Path, args: argparse.Namespace) -> dict:
     if rubric:
         lines.extend(["## Reviewer Rubric", "", rubric, ""])
 
-    pushed = sha_on_origin(root, head_sha) and sha_on_origin(root, base_sha)
-    if pushed and repo_url:
-        lines.extend([f"- **Compare link:** {github_compare_url(repo_url, base_sha, head_sha)}", ""])
-    else:
+    merge_base = run_git(root, "merge-base", base_sha, head_sha).stdout.strip() or base_sha
+    pushed = sha_on_origin(root, head_sha) and sha_on_origin(root, merge_base)
+    if pushed and repo_url and merge_base != head_sha:
+        lines.extend([f"- **Compare link:** {github_compare_url(repo_url, merge_base, head_sha)}", ""])
+    elif not pushed:
         lines.extend(["- **Note:** Commit is local-only; push the branch before sharing GitHub links.", ""])
 
-    log_text = run_git(root, "log", "--oneline", f"{base_sha}..{head_sha}").stdout.strip()
-    stat_text = run_git(root, "diff", "--stat", f"{base_sha}..{head_sha}").stdout.strip()
-    changed = [f for f in run_git(root, "diff", "--name-only", f"{base_sha}..{head_sha}").stdout.splitlines() if f]
-    diff_raw = run_git(root, "diff", f"{base_sha}..{head_sha}").stdout
+    if merge_base == head_sha:
+        log_text = ""
+        stat_text = ""
+        changed: list[str] = []
+        diff_raw = ""
+    else:
+        log_text = run_git(root, "log", "--oneline", f"{merge_base}..{head_sha}").stdout.strip()
+        stat_text = run_git(root, "diff", "--stat", f"{merge_base}..{head_sha}").stdout.strip()
+        changed = [f for f in run_git(root, "diff", "--name-only", f"{merge_base}..{head_sha}").stdout.splitlines() if f]
+        diff_raw = run_git(root, "diff", f"{merge_base}..{head_sha}").stdout
     diff_text, _ = truncate_bytes(diff_raw, args.max_diff_kb)
 
-    lines.extend(["## Commits", "", "```text", log_text or "(no commits between refs)", "```", ""])
+    lines.extend(["## Commits", "", "```text", log_text or "(no commits ahead of base)", "```", ""])
     lines.extend(["## Diff Stat", "", "```text", stat_text or "(no differences)", "```", ""])
     if changed:
         lines.extend(["## Changed Files", ""])
@@ -444,7 +470,7 @@ def pack_diff(root: Path, args: argparse.Namespace) -> dict:
 
     lines.extend(["## Diff", "", "```diff", diff_text.rstrip("\n") or "(empty diff)", "```", ""])
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, [label])))
-    manifest = {"code_sha": head_sha, "base_sha": base_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
+    manifest = {"code_sha": head_sha, "base_sha": merge_base, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
     return write_bundle(out_dir, run_id, "advisory", [label], "\n".join(lines), manifest, args.copy)
 
