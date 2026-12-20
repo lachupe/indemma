@@ -246,6 +246,7 @@ Oct 11 direction-first landing (archive: history/changelog-through-2026-10-11.md
 
 ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readings-override-pandora.md), [0020](../adr/0020-pandora-layer-applied-and-done.md), [0047](../adr/0047-readings-use-all-room-data.md), [0055](../adr/0055-never-drop-data.md), [0017](../adr/0017-one-baked-height-field.md), [0053](../adr/0053-land-follows-passability.md), [0052](../adr/0052-exits-decide-passage.md), [0050](../adr/0050-bake-order-water-first.md), [0033](../adr/0033-drop-rivers-not-raise-banks.md).
 
+- [ADR 0447](../adr/0447-standing-grain-reaches-knee-height-on-open-walking-areas-and-ways.md) allows knee-high standing grain on outdoor walking areas and ways. Keep marked roads, walled doors and field margins clear.
 - Later authored layers override earlier ones field by field; the edited file is
   last and saving records its differences from the base. The actual order is
   `MapOverlay.DEFAULTS`, not a prose shorthand such as “readings always win”.

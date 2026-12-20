@@ -1,5 +1,5 @@
 # 0431 — The land's grass grows across a room's walking area and ways; only a walled room's door keeps it off
-Status: accepted
+Status: accepted, revised in part by 0447
 Date: 2026-12-19   Decided by: the user (the FIX.1119 goal and acceptance; applied by a worker, judged at acceptance)
 Tags: dial, land-cover   Tickets: FIX.1119
 
@@ -27,6 +27,7 @@ The user's: the grid of grass blocks is to go. Grass is walked through; the play
 - Refines ADR 0339 (its first point no longer holds for the land's grass) and ADR 0315 decision 1, second point.
 - Judged by `tests/cover_plan_smoke.gd` check_clear (an open room's area and ways leave the land's grass as it grows; none at a
   walled room's door) and `tests/active_area_smoke.gd`.
+- [0447](0447-standing-grain-reaches-knee-height-on-open-walking-areas-and-ways.md) revises the other-piece clause for standing grain on outdoor walks.
 - Open: the land's other ground cover (heath, marsh blades, weeds) and a field's crops still take `allows()`, so a wide heath may
   still show lanes; a ticket if seen.
 

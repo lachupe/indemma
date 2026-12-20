@@ -251,7 +251,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0220 — No addons in what the game runs or ships; a tool that helps debug or test may be added](0220-addons-only-for-debugging-and-testing.md) · accepted · tools, verify, release
 - [0221 — A delta carries each changed pack as unpacking instructions; the launcher rebuilds the pack](0221-a-delta-carries-each-changed-pack-as-unpacking-instructions-the-launch.md) · accepted · release, launcher
 - [0339 — Low grass may stand on a room's ways; only a walled room's door stays clear](0339-low-grass-may-stand-on-a-room-s-ways-only-a-walled-room-s-door-stays-c.md) · accepted, revised in part by 0431 · dial, land-cover, perf
-- [0431 — The land's grass grows across a room's walking area and ways; only a walled room's door keeps it off](0431-the-land-s-grass-grows-across-a-room-s-walking-area-and-ways-only-a-wa.md) · accepted · dial, land-cover
+- [0431 — The land's grass grows across a room's walking area and ways; only a walled room's door keeps it off](0431-the-land-s-grass-grows-across-a-room-s-walking-area-and-ways-only-a-wa.md) · accepted, revised in part by 0447 · dial, land-cover
+- [0447 — Standing grain reaches knee height on open walking areas and ways](0447-standing-grain-reaches-knee-height-on-open-walking-areas-and-ways.md) · accepted · dial, land-cover
 
 ## Places: entrances, instances, caves and doors
 
@@ -477,7 +478,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231, 0422
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0081, 0142
-- **dial**: 0068, 0069, 0315, 0339, 0431
+- **dial**: 0068, 0069, 0315, 0339, 0431, 0447
 - **directions**: 0014, 0098
 - **discovery**: 0011, 0039, 0145, 0162, 0164, 0297, 0327
 - **distance**: 0215
@@ -516,7 +517,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ladders**: 0408
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401, 0414, 0423, 0443
-- **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339, 0431
+- **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339, 0431, 0447
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398, 0409, 0421, 0436
 - **launcher**: 0209, 0221, 0278, 0296, 0298
 - **layout**: 0002, 0008, 0014, 0018, 0020, 0023, 0045, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0281, 0300, 0334, 0394, 0406, 0408, 0426, 0434, 0435
