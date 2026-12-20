@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Ticket size selects matching worker form and launch flags, default small"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_agent_types tests.test_task_index"
+deep_check: "Check generated forms and landing gate, no runtime changes"
 ---
 
 # FEAT.663 — Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pack pick the worker
