@@ -5,12 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Caves"
-stage: "handed-over"
-branch: "feat/missing-scenery-277"
-worktree: "mume3d"
-stage_note: "Pushed 5e38e20ed0. Gate passed 15 Python modules, 6 focused tests, three card probes, independent LAND and handover check passed. Report in storage/terrain-811-277-20261220/report.md. Tools only. Respect gate freeze."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/missing-scenery-277", "started": "2026-12-20T20:41:36Z"}
+owner: "unassigned"
 ---
 
 # FEAT.277 — S6 Missing-lines census: rank the nouns in the rooms' Missing lines to choose the next rules and models by count
