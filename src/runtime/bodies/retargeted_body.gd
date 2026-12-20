@@ -1508,12 +1508,10 @@ static func hand_basis(skeleton: Skeleton3D, names: Array[String], turn: Basis, 
 		if bone < 0:
 			return Basis()
 		points.append(turn * (global_rest(skeleton, bone).origin if walked else skeleton.get_bone_global_rest(bone).origin))
-	var along: Vector3 = points[1] - points[0]
-	var row: Vector3 = points[3] - points[2]
-	var palm: Vector3 = along.cross(row)
-	if along.length_squared() < 0.000001 or palm.length_squared() < 0.000001:
+	var along: Vector3 = (points[1] - points[0]).normalized()
+	var palm: Vector3 = along.cross((points[3] - points[2]).normalized())
+	if along == Vector3.ZERO or palm.length_squared() < 0.01:
 		return Basis()
-	along = along.normalized()
 	palm = palm.normalized()
 	return Basis(along, palm.cross(along), palm)
 

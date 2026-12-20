@@ -85,7 +85,7 @@ func hand_frame(skeleton: Skeleton3D, side: String) -> Basis:
 	var along: Vector3 = segment(skeleton, side + "Hand", side + "MiddleProximal")
 	var row: Vector3 = segment(skeleton, side + "IndexProximal", side + "LittleProximal")
 	var palm: Vector3 = along.cross(row)
-	if along == Vector3.ZERO or palm.length_squared() < 0.000001:
+	if along == Vector3.ZERO or palm.length_squared() < 0.01:
 		return Basis()
 	palm = palm.normalized()
 	return Basis(along, palm.cross(along), palm)
