@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_chatgpt_review tests.test_ext_review"
 deep_check: "tools/quick_gate.sh --landing covering tool, convention, doc-path and audit tests"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
-stage: "handed-over"
+stage: "in-progress"
 branch: "fix/685-review-validation-1220"
 worktree: "mume3d"
-stage_note: "Shared review validation and ChatGPT wrapper, 38 focused tests passed"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/685-review-validation-1220", "started": "2026-12-20T09:44:32Z"}
 ---
 
