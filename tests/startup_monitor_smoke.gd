@@ -103,6 +103,9 @@ func check_synthetic() -> void:
 	check(not monitor.settle_if_done(), "not settled while a step is waiting")
 	check(monitor.running_besides(StartupMonitor.GRAPHICS), "the world is still prepared beside the shaders: the horizon waits")
 	monitor.skip("horizon", "no landmarks to draw")
+	monitor.begin("minimap")
+	check(monitor.running_besides(StartupMonitor.GRAPHICS) and not monitor.settle_if_done(), "play waits for the minimap alone")
+	monitor.end("minimap")
 	check(monitor.settle_if_done() and monitor.is_settled() and not monitor.settling() and not monitor.is_active(),
 		"settled once every step is done or skipped")
 	monitor.note_frame(5000.0)

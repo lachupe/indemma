@@ -21,6 +21,9 @@ class MovedSource extends MinimapSource:
 		by = moved
 		seed_cells = seed_map.cells
 
+	func copy_for_grid(map: MapCatalogue, _visual: MapOverlay) -> MinimapSource:
+		return MovedSource.new(map, by)
+
 	func cell(id: String) -> Vector3i:
 		return super(id) + by
 
@@ -56,6 +59,7 @@ func run() -> void:
 	link(map, "1", "east", "2")
 	link(map, "2", "west", "1")
 	link(map, "1", "south", "3")
+	bake_made_up(map)
 
 	var plain := Minimap.new()
 	plain.size = Vector2(170.0, 170.0)
@@ -68,6 +72,9 @@ func run() -> void:
 	var by := Vector3i(0, 3, 0)
 	moved.show_source(MovedSource.new(map, by))
 	moved.centre_on("1", "1")
+	moved.prepare_map()
+	await await_until(func() -> bool: return not moved.preparing(), 10.0, "preparing the moved grid")
+	check_eq(moved.get("_extent"), moved.source.extents(), "prepared bounds follow the source")
 
 	for id: String in ["0", "1", "2", "3"]:
 		var cell: Vector3i = moved.source.cell(id)

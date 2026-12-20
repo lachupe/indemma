@@ -177,9 +177,9 @@ func row_known(row: Dictionary) -> bool:
 	return not enabled or row_found(row)
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if map == null or not map.rooms.has(id):
+	if not enabled or map == null or not map.rooms.has(id):
 		return false
-	return secret_of(map, id, direction) and not secret_known(map, id, direction)
+	return secret_of(map, id, direction) and not way_found(map, id, direction)
 
 static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
 	var row: Dictionary = WayRecords.side_row(map, id, direction)
