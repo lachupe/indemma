@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "Run dispatch and provider tests with fake adapters and clocks"
 deep_check: "Compare status output sizes and replay four hours without launching real agents"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/coordinator-tokens-1220"
 worktree: "mume3d"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/coordinator-tokens-1220", "started": "2026-12-20T16:25:09Z"}
