@@ -18,7 +18,7 @@ extends RefCounted
 var _seed: MapCatalogue
 ## The map's overlay, for the ground colours and roads the minimap draws; null draws the terrain's own colours.
 var overlay: MapOverlay
-## marks() by level, worked out when first asked for.
+var _marks_ready: bool = false
 var _marks_of: Dictionary[int, Array] = {}
 var _places: Array[Dictionary] = []
 
@@ -31,6 +31,26 @@ func _init(seed_map: MapCatalogue, visual_data: MapOverlay = null, candidates: A
 ## Whether there is a map to draw at all.
 func ready() -> bool:
 	return _seed != null
+
+func room_ids() -> Array:
+	return _seed.rooms.keys() if _seed != null else []
+
+func preparation_source() -> MinimapSource:
+	var copy: MapCatalogue = _seed.sibling()
+	copy.bake_folder = _seed.bake_folder
+	BakedRooms.hold(copy, BakedRooms.of(_seed))
+	DiscoveryPolicy.of(_seed).copy_map_knowledge(_seed, copy)
+	var visual: MapOverlay = null
+	if overlay != null:
+		if overlay.look_rule.is_valid():
+			visual = overlay.snapshot()
+		else:
+			visual = MapOverlay.new()
+			visual.looks = overlay.looks
+	return copy_for_grid(copy, visual)
+
+func copy_for_grid(map: MapCatalogue, visual: MapOverlay) -> MinimapSource:
+	return MinimapSource.new(map, visual)
 
 ## Whether the minimap has room `id`.
 func has(id: String) -> bool:
@@ -53,9 +73,12 @@ func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 	for at: Vector3i in _seed.cells:
 		if room_shown.is_valid() and not (_seed.cells[at] as Array).any(func(id: String) -> bool: return bool(room_shown.call(id))):
 			continue
-		var here := Rect2i(at.x, at.y, 1, 1)
-		result[at.z] = result[at.z].merge(here) if result.has(at.z) else here
+		include_cell(result, at)
 	return result
+
+static func include_cell(bounds: Dictionary[int, Rect2i], at: Vector3i) -> void:
+	var here := Rect2i(at.x, at.y, 1, 1)
+	bounds[at.z] = bounds[at.z].merge(here) if bounds.has(at.z) else here
 
 ## Whether Discovery mode lets room `id` be drawn: entered, or any room with `everything`.
 func shown(id: String, everything: bool = false) -> bool:
@@ -163,26 +186,25 @@ func links(id: String) -> Array[Dictionary]:
 			"one_way": one_way(id, side, target), "level": there.z != here.z})
 	return result
 
-## The mapper's marks on level `level` (MMapper's infomarks: texts, lines and arrows), in the minimap's cells -- a
-## room's square centred on its whole numbers, x east, y north -- each {"type": "TEXT", "LINE" or "ARROW", "class",
-## "text", "angle" (degrees, anticlockwise), "at": Vector2, "to": Vector2 (the line's or arrow's end; "at" for a text)}.
-## Worked out once a level.
+func prepare_marks() -> void:
+	if _marks_ready or _seed == null:
+		return
+	var corner := Vector2(0.5, 0.5)
+	for mark: Dictionary in _seed.markers:
+		var at: Vector3 = mark.get("at", Vector3.ZERO)
+		var level: int = roundi(at.z)
+		var to: Vector3 = mark.get("to", at)
+		if not _marks_of.has(level):
+			_marks_of[level] = [] as Array[Dictionary]
+		_marks_of[level].append({"type": str(mark.get("type", "")), "class": str(mark.get("class", "")), "text": str(mark.get("text", "")),
+			"angle": float(mark.get("angle", 0.0)), "at": Vector2(at.x, at.y) - corner, "to": Vector2(to.x, to.y) - corner})
+	_marks_ready = true
+
 func marks(level: int) -> Array[Dictionary]:
+	prepare_marks()
 	var result: Array[Dictionary] = []
 	if _marks_of.has(level):
 		result.assign(_marks_of[level])
-		return result
-	if _seed != null:
-		# MMapper measures a mark from a room's south-west corner; the minimap's square is centred on the cell.
-		var corner := Vector2(0.5, 0.5)
-		for mark: Dictionary in _seed.markers:
-			var at: Vector3 = mark.get("at", Vector3.ZERO)
-			if roundi(at.z) != level:
-				continue
-			var to: Vector3 = mark.get("to", at)
-			result.append({"type": str(mark.get("type", "")), "class": str(mark.get("class", "")), "text": str(mark.get("text", "")),
-				"angle": float(mark.get("angle", 0.0)), "at": Vector2(at.x, at.y) - corner, "to": Vector2(to.x, to.y) - corner})
-	_marks_of[level] = result
 	return result
 
 ## The seed room (the world's, the room menu's, the routes') a minimap room stands for; "" for one only the player's

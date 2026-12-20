@@ -36,7 +36,34 @@ const STAND_INS: Dictionary = {
 static func warm_drawn() -> Array[Dictionary]:
 	var kinds: Dictionary[String, bool] = {}
 	RoomObjectView.named_in(STAND_INS, kinds)
-	return RoomObjectView.built(kinds)
+	var drawn: Array[Dictionary] = RoomObjectView.built(kinds)
+	drawn.append({"piece": ring_piece(1.0, RING_STRENGTH)})
+	return drawn
+
+static func ring_material() -> StandardMaterial3D:
+	var held: StandardMaterial3D = MaterialLibrary.held(RING_KEY) as StandardMaterial3D
+	if held != null:
+		return held
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.albedo_color = RING_COLOUR
+	MaterialLibrary.hold(RING_KEY, material)
+	return material
+
+static func ring_piece(radius: float, strength: float) -> MeshInstance3D:
+	var ring := MeshInstance3D.new()
+	ring.name = "Ring"
+	ring.mesh = SelectionMarker.ring_mesh(radius, RING_WIDTH, 40)
+	ring.material_override = ring_material()
+	ring.set_meta("strength", strength)
+	shine(ring, 1.0)
+	return ring
+
+static func shine(ring: MeshInstance3D, alpha: float) -> void:
+	ring.transparency = 1.0 - float(ring.get_meta("strength", RING_STRENGTH)) * alpha
 
 const CHEST_HEIGHT: float = 0.75
 const PADLOCK_HEIGHT: float = 0.2
@@ -44,6 +71,7 @@ const PADLOCK_AT: float = 0.5
 const LOCK_COLOUR := Color(0.74, 0.6, 0.34)
 const DARK_IRON := Color(0.15, 0.14, 0.16)
 const RING_COLOUR := Color(0.95, 0.5, 0.2)
+const RING_KEY: String = "container_view.ring"
 const RING_STRENGTH: float = 0.75
 const EMPTY_STRENGTH: float = 0.28
 const RING_WIDTH: float = 0.06
@@ -482,21 +510,11 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 			record["padlock"] = padlock
 			if bool(record["matched"]):
 				(record["added"] as Array).append(padlock)
-	var ring := MeshInstance3D.new()
-	ring.name = "Ring"
 	var extent: AABB = node.get_meta("extent", AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 0.8, 0.8)))
 	var reach: float = maxf(extent.size.x, extent.size.z) * 0.5 * maxf(node.scale.x, 0.01)
-	ring.mesh = SelectionMarker.ring_mesh(reach + RING_MARGIN, RING_WIDTH, 40)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var strength: float = EMPTY_STRENGTH if state.get("empty") == true else RING_STRENGTH
-	material.albedo_color = Color(RING_COLOUR, strength)
-	ring.material_override = material
+	var ring: MeshInstance3D = ring_piece(reach + RING_MARGIN, strength)
 	DrawReach.none(ring)
-	ring.set_meta("strength", strength)
 	_holder.add_child(ring)
 	record["ring"] = ring
 	if not record.has("floor_spot"):
@@ -551,8 +569,7 @@ func fade() -> void:
 		if not is_instance_valid(ring):
 			continue
 		var alpha: float = ring_alpha(camera, ring.global_position)
-		var material: StandardMaterial3D = ring.material_override as StandardMaterial3D
-		material.albedo_color = Color(RING_COLOUR, float(ring.get_meta("strength", RING_STRENGTH)) * alpha)
+		shine(ring, alpha)
 		ring.visible = alpha > 0.02
 
 static func ring_alpha(camera: Camera3D, at: Vector3) -> float:

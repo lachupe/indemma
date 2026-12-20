@@ -1447,32 +1447,25 @@ const LIMBS: Array[Array] = [
 ## The spine's and the neck's lines, which match_rest() turns before the limbs when a rig asks for it.
 const SPINE: Array[Array] = [["Spine", "Neck"], ["Neck", "Head"]]
 
-## Turns the rests of the body's limbs to point the way the library's do, by the shortest turn,
-## leaving the bind poses as they were. The retarget hands each bone its turn away from rest, so
-## a body whose rest holds its arms down where the library's hold them out level had every pose's
-## arms 69 degrees too low. The skin now shows the library's T at rest, which nothing ever draws.
-## `into_target` takes a direction from the library's skeleton space into the body's.
-## With `spine`, the spine and the neck are turned first, the same way.
+const HAND_SIDES: Array[String] = ["Left", "Right"]
+const DIGITS: Array[Array] = [
+	["ThumbMetacarpal", "ThumbProximal", "ThumbDistal"],
+	["IndexProximal", "IndexIntermediate", "IndexDistal"],
+	["MiddleProximal", "MiddleIntermediate", "MiddleDistal"],
+	["RingProximal", "RingIntermediate", "RingDistal"],
+	["LittleProximal", "LittleIntermediate", "LittleDistal"],
+]
+
 static func match_rest(target: Skeleton3D, source: Skeleton3D, into_target: Basis, spine: bool = false) -> void:
 	var turn_in: Basis = into_target.orthonormalized().inverse()
 	var ankles_before: float = lowest_ankle(target)
 	for limb: Array in (SPINE + LIMBS) if spine else LIMBS:
-		var bone: int = target.find_bone(str(limb[0]))
-		var child: int = target.find_bone(str(limb[1]))
-		var source_bone: int = source.find_bone(str(limb[0]))
-		var source_child: int = source.find_bone(str(limb[1]))
-		if bone < 0 or child < 0 or source_bone < 0 or source_child < 0:
-			continue
-		var wanted: Vector3 = turn_in * (source.get_bone_global_rest(source_child).origin
-			- source.get_bone_global_rest(source_bone).origin)
-		var rest: Transform3D = global_rest(target, bone)
-		var now: Vector3 = global_rest(target, child).origin - rest.origin
-		if wanted.length_squared() < 0.000001 or now.length_squared() < 0.000001:
-			continue
-		var turned := Transform3D(Basis(Quaternion(now.normalized(), wanted.normalized())) * rest.basis, rest.origin)
-		var parent: int = target.get_bone_parent(bone)
-		var above: Transform3D = global_rest(target, parent) if parent >= 0 else Transform3D.IDENTITY
-		target.set_bone_rest(bone, above.affine_inverse() * turned)
+		match_line(target, source, turn_in, str(limb[0]), str(limb[1]))
+	for side: String in HAND_SIDES:
+		match_hand(target, source, turn_in, side)
+		for digit: Array in DIGITS:
+			match_line(target, source, turn_in, side + str(digit[0]), side + str(digit[1]))
+			match_line(target, source, turn_in, side + str(digit[1]), side + str(digit[2]))
 	# Straightened, the legs reach further down than the skin's own stance, and the feet would stand
 	# in the floor (0.022 of height on the Modular King): the hips are raised by what they gained.
 	var gained: float = ankles_before - lowest_ankle(target)
@@ -1484,6 +1477,49 @@ static func match_rest(target: Skeleton3D, source: Skeleton3D, into_target: Basi
 		var above: Transform3D = global_rest(target, parent) if parent >= 0 else Transform3D.IDENTITY
 		target.set_bone_rest(hips, above.affine_inverse() * raised)
 	target.reset_bone_poses()
+
+static func match_line(target: Skeleton3D, source: Skeleton3D, turn_in: Basis, from: String, to: String) -> void:
+	var bone: int = target.find_bone(from)
+	var child: int = target.find_bone(to)
+	var source_bone: int = source.find_bone(from)
+	var source_child: int = source.find_bone(to)
+	if bone < 0 or child < 0 or source_bone < 0 or source_child < 0:
+		return
+	var wanted: Vector3 = turn_in * (source.get_bone_global_rest(source_child).origin
+		- source.get_bone_global_rest(source_bone).origin)
+	var now: Vector3 = global_rest(target, child).origin - global_rest(target, bone).origin
+	if wanted.length_squared() < 0.000001 or now.length_squared() < 0.000001:
+		return
+	turn_rest(target, bone, Basis(Quaternion(now.normalized(), wanted.normalized())))
+
+static func match_hand(target: Skeleton3D, source: Skeleton3D, turn_in: Basis, side: String) -> void:
+	var names: Array[String] = [side + "Hand", side + "MiddleProximal", side + "IndexProximal", side + "LittleProximal"]
+	var hand: int = target.find_bone(names[0])
+	var now: Basis = hand_basis(target, names, Basis.IDENTITY, true)
+	var wanted: Basis = hand_basis(source, names, turn_in, false)
+	if hand < 0 or now == Basis() or wanted == Basis():
+		return
+	turn_rest(target, hand, wanted * now.inverse())
+
+static func hand_basis(skeleton: Skeleton3D, names: Array[String], turn: Basis, walked: bool) -> Basis:
+	var points: Array[Vector3] = []
+	for name: String in names:
+		var bone: int = skeleton.find_bone(name)
+		if bone < 0:
+			return Basis()
+		points.append(turn * (global_rest(skeleton, bone).origin if walked else skeleton.get_bone_global_rest(bone).origin))
+	var along: Vector3 = (points[1] - points[0]).normalized()
+	var palm: Vector3 = along.cross((points[3] - points[2]).normalized())
+	if along == Vector3.ZERO or palm.length_squared() < 0.01:
+		return Basis()
+	palm = palm.normalized()
+	return Basis(along, palm.cross(along), palm)
+
+static func turn_rest(target: Skeleton3D, bone: int, turn: Basis) -> void:
+	var rest: Transform3D = global_rest(target, bone)
+	var parent: int = target.get_bone_parent(bone)
+	var above: Transform3D = global_rest(target, parent) if parent >= 0 else Transform3D.IDENTITY
+	target.set_bone_rest(bone, above.affine_inverse() * Transform3D(turn * rest.basis, rest.origin))
 
 ## The height of the lower ankle at rest, in the skeleton's space, or INF where it has no feet.
 static func lowest_ankle(skeleton: Skeleton3D) -> float:

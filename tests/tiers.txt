@@ -656,6 +656,7 @@ room_facts_drawn_smoke fast
 exit_rule_smoke fast
 relief_height_smoke fast
 head_ties_smoke map
+finger_curl_smoke map
 figure_stage_smoke fast
 sound_mix_smoke fast
 material_kinds_smoke fast
@@ -788,3 +789,8 @@ window_move_resize_smoke fast
 props_secret_exits_smoke fast
 aloft_tree_swap_smoke fast
 unbaked_read_smoke fast
+group_manage_smoke fast
+lazy_hud_windows_smoke fast
+offline_world_smoke fast
+run_report_smoke fast
+transcript_key_smoke fast

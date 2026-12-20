@@ -997,7 +997,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb10/pb10-elf-defensive-warrior-male-02-hardened-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb10/pb10-elf-defensive-warrior-male-02-hardened-mcp-fix-fingers.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb": {
@@ -1081,7 +1081,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Cleric_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Cleric_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb02/pb02-man-cleric-male-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb02/pb02-man-cleric-male-mcp-fix-fingers.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb": {
