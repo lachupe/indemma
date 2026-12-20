@@ -146,6 +146,22 @@ def growth_hands(rows, rooms, ids):
     return out
 
 
+def room_growth(mm, keys, readings, hands):
+    out = {}
+    for i, room in mm.items():
+        rid, terrain = str(i), room["terrain"]
+        if terrain not in OPEN or terrain == "SHALLOW":
+            continue
+        row = readings.get(keys.get(i))
+        if not row and rid not in hands:
+            continue
+        cover = own_cover(row, terrain) if row and row.get("name_facts", {}).get("trees") else None
+        growth = growth_of(row, terrain, cover, hands.get(rid))
+        if growth:
+            out[rid] = growth
+    return out
+
+
 def growth_of(reading, terrain, cover, hand=None):
     if terrain not in OPEN or terrain == "SHALLOW":
         return None
@@ -653,14 +669,15 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     readings = load_readings(readings_path)
     rooms, own, placed, bloom, census = map_rooms(mm, keys, heights, readings, box, load_areas(areas_path), shores_out=shores)
     from bake.inputs import hand_layers
-    hands = growth_hands(hand_layers.read("growth").get("rooms", {}), rooms, ids)
+    hands = growth_hands(hand_layers.read("growth").get("rooms", {}), {str(i): m for i, m in mm.items()}, ids)
+    profiles = room_growth(mm, keys, readings, hands)
     records = fill(rooms, own)
     desol, desol_census = desolation.record(map_path, say=say)
     apply_desolation(records, desol, desol_census)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
     for rid, rec in records.items():
-        growth = growth_of(readings.get(keys.get(int(rid))), rooms[rid]["terrain"], own[rid], hands.get(rid))
+        growth = profiles.get(rid)
         if growth:
             rec["growth"] = growth
             if growth.get("under") == "none":
@@ -713,6 +730,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
                                                   "patch": cc.PATCHES[region_of.get(rid, ([], 0))[1]], **({"rows": round(float(np.degrees(cc.row_angle(r["row"]))), 1)}
                                                                           if "row" in r else {}), **({"road": list(roads[rid])} if rid in roads else {})}
                                 for rid, r in sorted(records.items(), key=lambda e: int(e[0]))},
+               "local_growth": {rid: v for rid, v in profiles.items() if rid not in records},
                "roads": {rid: list(v) for rid, v in sorted(roads.items(), key=lambda e: int(e[0])) if rid not in records},
                "census": {k: v for k, v in census.items()}}
         world.dump("cover.json", doc, separators=(",", ":"))
@@ -721,8 +739,8 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
-                                    "growth": {rid: {k: v for k, v in r["growth"].items() if k in ("stand", "under", "bare")}
-                                               for rid, r in doc["rooms"].items() if "growth" in r},
+                                    "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare")}
+                                               for rid, profile in profiles.items()},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
         meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)

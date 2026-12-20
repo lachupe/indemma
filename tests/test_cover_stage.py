@@ -49,6 +49,14 @@ class OwnCover(unittest.TestCase):
         self.assertEqual(cs.growth_of(row, "FIELD", None)["under"], "few")
         self.assertIsNone(cs.growth_of(reading(accents=[("hedge", None, "patches", 0.9, "hedge")]), "FIELD", None))
 
+    def test_local_outdoor_rooms_get_growth_without_a_height_cell(self):
+        mm = {1: {"terrain": "FIELD"}, 2: {"terrain": "INDOORS"}}
+        keys = {1: "mume:101", 2: "mume:102"}
+        row = {"trees": ["scattered", [], "old", "open", {}, 0.9, "a few trees still living"]}
+        profiles = cs.room_growth(mm, keys, {key: row for key in keys.values()}, {})
+        self.assertEqual(list(profiles), ["1"])
+        self.assertEqual(profiles["1"]["stand"], "scattered")
+
     def test_growth_request_controls_only_the_named_layer_unless_bare(self):
         row = reading(accents=[("thicket", None, "whole", 0.9, "thicket")])
         row["trees"] = ["thick", [], "old", "closed", {}, 0.9, "trees"]

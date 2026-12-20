@@ -141,7 +141,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		samples.append_array(sampled(site.ground))
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
-		"stand": site.stand, "under": site.under, "bare": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
+		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
 		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
 		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
@@ -186,7 +186,7 @@ func set_growth(catalogue: MapCatalogue) -> void:
 	under = ""
 	bare = false
 	var layout: MapLayout = catalogue.layout
-	if layout.ground.land.surface != null and layout.frame_of(id) == MapLayout.WORLD and not tree_raised and not BakedRooms.indoor(catalogue, id):
+	if layout.ground.land.surface != null and terrain in TerrainPlacing.BORDER_TERRAINS and not tree_raised and not BakedRooms.indoor(catalogue, id):
 		var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
 		var growth: Variant = cover.get("growth", {}).get(id, {})
 		if growth is Dictionary:

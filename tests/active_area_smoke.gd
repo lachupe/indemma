@@ -213,4 +213,9 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 			if NatureKit.is_plant(piece, site.light):
 				plants += (ground.settled[piece] as Array).size()
 		check((plants > 0) == (amount == "whole"), "standing thicket and bare mountain respect the growth record")
+	map.layout.frames.frame_of[view.id] = &"space:camp"
+	surface.surface_info = {"cover": {"growth": {view.id: {"stand": "scattered"}}}}
+	site.set_growth(map)
+	check(site.stand == "scattered" and not site.deep, "local outdoor camp keeps its scattered trees")
+	map.layout.frames.frame_of.erase(view.id)
 	land.surface = original
