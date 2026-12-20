@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "walk, cast and punch lab captures play facing forward with no twist and the head turns clean"}
+topic_plan: "self"
+fast_check: "tools/blender/facing.py at install"
+deep_check: "animation lab captures on the test machine"
 ---
 
 # FEAT.687 — Remake the player bodies whose Tripo models came out faulty from low-resolution views (pb07 sealed lips and twisting face, pb29 slit eyes)
