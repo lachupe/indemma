@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6b40d931a12a8b86394aed375a6fa8f3"
 requested_at: "2026-12-20T18:23:13Z"
-verification: {"visual": "**Ground:** grey-beige cobblestone in the foreground, with a raised dark paving edge along the house base. Sand-coloured ground lies to the right and far left."}
+verification: {"visual": "From 117091 looking northwest, the lower right window on 117693 has one frame. A planned wall owns its openings, and unplanned buildings keep their windows."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check room_windows_smoke and compare legacy slots with planned windows"
 deep_check: "Return from the reverse approach and compare with the supplied camera"

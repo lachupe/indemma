@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "790810cae863e795f91d155d9c192635"
 requested_at: "2026-12-20T18:22:38Z"
-verification: {"visual": "**Ground:** Large cobblestone paving in beige-grey, with a raised dark kerb and a light stone pavement strip along the wall's base."}
+verification: {"visual": "Between 117091 east and 117661 west show one tall timber fence from both rooms. No stone kit stack, gap or new exit."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Inspect both baked faces and compare timber fence with the yard words"
 deep_check: "Return from the reverse approach and compare with the supplied camera"

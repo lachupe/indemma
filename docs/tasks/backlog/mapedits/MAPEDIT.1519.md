@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "830fa20e0871a22f87bddcc5d0a6e880"
 requested_at: "2026-12-20T18:24:30Z"
-verification: {"visual": "**Ground:** Grey-beige cobblestones fill the foreground and right. A pale sandy or tan patch lies on the left. A raised stone kerb runs along the base of the buildings."}
+verification: {"visual": "From 117093 and inside 117690, show timber grain, visible door fittings and window trim. Both door leaves still swing clear, close and permit travel when open."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check structure_dial_smoke and house_entry_probe 117093 north, open and closed"
 deep_check: "Return from the reverse approach and compare with the supplied camera"
