@@ -6,42 +6,74 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No small way-in piece or stands:room model floats over its land or sinks past its door's floor", "visual": "Waymarks, cave knobs and the hand stands:room seats (5705, 87, 16444, 16292, 113722) sit on land with no rock plinth"}
+topic_plan: "self"
+fast_check: "Unit tests of entrance_fronts small-piece rows and raised ground on flat, slope, cliff-edge and water-edge fixtures; tests/test_entrance_no_foot.py"
+deep_check: "After the landing bake on the test machine: entrances_smoke, placement_contract_smoke, rules_build_smoke R2, cave_mouths_smoke, and a census of pieces with a rock foot before and after"
 ---
 
 # FIX.1304 — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-11-15, of the rock plinth (FIX.538): "This rock plinth, when is it added? Can we get rid of it and sit the
+object properly instead during bake?" and "I guess we need to add a ticket to remove the plinth code". Split out of FIX.538 by
+Laptop stabilization, 2026-12-20: houses, huts and towers seated from a hand `model` go to the House Kit (FIX.1293); this ticket keeps
+the rest.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the bake gives every remaining small way-in piece a seat row and lays the land under it, and raises the ground under the
+hand `stands: room` seats; then the game's rock foot is deleted for these kinds. The pieces:
+- waymarks, thickets and other small markers stood by `ModelFooting.to_side()` / `at_side()` and seated LEVEL by `ModelFooting.seat()`,
+  which still ends in `ModelFooting.add_foot()` where the land falls away more than `Placement.FOOT_LEAST`;
+- cave knobs (`CaveMouth.KNOB`, a mouth with no seat in mouth_seats.json): `ModelFooting.knob_on_land()` stands the knob at its land
+  and calls `add_foot()` where the land falls away behind or beside it;
+- the hand `stands: room` seats, footed by `LocalSpaceRoot.build_foot()`: 12541023 north, 5213486 east (hall-of-heroes, 87 E),
+  13164186 west (16444 W, MAPEDIT.320), 13715119 west (the East Gate of Moria, 16292 W), 16490480 east, 15022359 north (Way Station
+  of Tower Hills 113722, MAPEDIT.228), and the temple on the hill of Among the Ruins (5705 north, the user 2026-12-10). The hand chose
+  the floor (ADR 0216: a rule never drops a hand's model), so the bake raises the land under the seat to that floor; the model never moves.
+
+Exclusions: houses, huts, towers, chapels, gates and doors seated from a hand `model` or otherwise without a BuildingFront row (FIX.1293,
+House Kit session 01a290a3, told 2026-12-20); way-in entrance models (already foot-free, B3 step 2c, 385efa436f); settlements and draped
+markers (already drape, no foot).
+Depends on: none. FIX.1293 removes the foot for the house kinds; FIX.538 closes when both are done.
+Constraints: AGENTS.md principle 1 (one writer: no game foot beside a bake seat); ADR 0100 (every way in seated by the ladder, the
+warning list to zero); ADR 0216 (a hand's model is never dropped by a rule); ADR 0132 (mouth seat limits hard). Workers do not bake
+(ADR 0140): code and unit tests in the branch, the landing package bakes.
+
+Fact and owner: `wayin.model` — bake/planes/entrance_fronts.py (open). Extend that writer to the small pieces (rows in mouth_seats.json
+`buildings`, as building_fronts.py's seat code writes them) instead of adding a second writer. The ground raised under a stands:room
+seat needs a row (new: `wayin.stands_ground`, owner the land stage that already levels under building fronts) if `tools/facts.py who`
+finds none.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Rule test (any correct map): no small way-in piece and no stands:room model of the world floats over its land by more than
+  `Placement.FOOT_LEAST` and none is sunk past its door's floor; asserted from the bake's rows and land, not from a list of rooms.
+- Every small way-in piece from the open land has a row in mouth_seats.json or a line in the entrance warning list
+  (tools/entrance_report.py); none passes silently.
+- `ModelFooting.knob_on_land()` and `ModelFooting.seat()` call no `add_foot()` for these kinds, `LocalSpaceRoot.build_foot()` is deleted,
+  and tests/test_entrance_no_foot.py forbids them (ratchet 0 for these kinds; the house kinds reach 0 under FIX.1293).
+- Unchanged: bake-stood building fronts, way-in models, settlements and draped markers seat as before; the hand seats keep their floor.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: python unit tests of the new entrance_fronts rows and the raised ground on fixtures (flat, slope, cliff edge, water edge);
+tests/test_entrance_no_foot.py.
+Deep (test machine, after the landing bake): entrances_smoke, placement_contract_smoke, rules_build_smoke (R2), cave_mouths_smoke,
+path_marker_drape_smoke; a census of pieces carrying a `Placement.FOOT` piece before and after (the list FIX.538 could not take on the laptop).
+Capture rooms: 5705 87 16444 16292 113722
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Laptop stabilization, 2026-12-20: option 2 (bake rows first); hand-model houses to FIX.1293; this ticket for waymarks, knobs and
+  stands:room. Too large for one job: a bake stage, a land edit and the game's reader.
+- Code found 2026-12-20: add_foot() at the end of ModelFooting.seat() (guard: not stood, not entrance, not settled, not cut, not grounded)
+  and in knob_on_land(); build_foot() in LocalSpaceRoot for `stands: room` seated records.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20 CET
+Commit: none (ticket only)
+Implemented: nothing.
+Validation: none.
+Next action: take the census on the test machine (list every world portal icon with a Placement.FOOT piece, by kind), then design the rows in entrance_fronts.py.
+Blockers / unverified: the census (the laptop cannot load the full map).
