@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/way_mouth_smoke.gd"
 deep_check: "none: synthetic way-mouth smoke test"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing outdoor free-standing climb up rope"
+stage: "gate"
+branch: "fix/1215-outdoor-climb-up-rope-1220"
+stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:23:04Z"}
 ---
 
 # FIX.1215 — A free-standing climb up outdoors is drawn as a rope hanging from ceiling height
