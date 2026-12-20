@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "agy-ca70"
+owner: "Stabilize lead (agy-ca702afd)"
 verification: {"test": "Clicking a player does not leak examine output into the transcript"}
 topic_plan: "self"
 fast_check: "Focused GDScript transcript/examine suppression smoke test"
 deep_check: "quick_gate.sh"
-implementers: ["agy-ca702afd"]
+implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
 stage: "handed-over"
-branch: "indemma-libs:fix/1265-quiet-entity-neutral-1219@e4563f99dc5728485a20fe637f30de880dc54e31"
-stage_note: "indemma-libs ctest 32/32 PASS; follow-up mume3d test after libs merge"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:56:22Z", "name": "agy-ca70", "branch": "indemma-libs:fix/1265-quiet-entity-neutral-1219@e4563f99dc5728485a20fe637f30de880dc54e31"}
+branch: "indemma-libs:main@e4563f99dc5728485a20fe637f30de880dc54e31"
+worktree: "mume3d"
+stage_note: "Merged to indemma-libs origin/main e4563f99dc (ctest 32/32 PASS); awaits mume3d libmumecore_godot.so rebuild & follow-up test"
+assignment: {"session": "agy-ca702afd", "name": "Stabilize lead (agy-ca702afd)", "machine": "archalpha", "worktree": "mume3d", "branch": "indemma-libs:main@e4563f99dc5728485a20fe637f30de880dc54e31", "started": "2026-12-20T09:56:39Z"}
 ---
 
 # FIX.1265 — Transcript shows examine output when clicking on a player
