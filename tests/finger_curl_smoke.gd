@@ -30,7 +30,7 @@ func run() -> void:
 			continue
 		var rig := RetargetedBody.new()
 		holder.add_child(rig)
-		if not rig.build(path) or rig.target_skeleton.find_bone("LeftIndexIntermediate") < 0:
+		if not rig.build(path, true) or rig.target_skeleton.find_bone("LeftIndexIntermediate") < 0:
 			rig.queue_free()
 			await process_frame
 			continue
@@ -60,6 +60,7 @@ func run() -> void:
 		% [fingered, most, most_where])
 	if not failed:
 		print("finger curl smoke OK: the fingers bend in their hands as the library's do")
+	end_test(1 if failed else 0)
 
 func worst_digit(source: Skeleton3D, target: Skeleton3D) -> Array:
 	var worst: Array = [0.0, ""]
