@@ -238,20 +238,6 @@ static func config_pass(root: String, mark_name: String, rewrite: Callable, what
 		said.append("%s: %s (the file before: %s%s)" % [name, what, name.get_file(), BACKUP])
 	put(mark, "Rules rewritten once: %s.\n" % what)
 	return said
-	for name: String in ConfigTree.files_under(config):
-		if name.get_slice("/", 0) in SHIPPED_COPIES or name in ClientDocs.NAMES:
-			continue
-		var path: String = config.path_join(name)
-		var text: String = FileAccess.get_file_as_string(path)
-		var made: String = "\n".join(rewrite.call(text.split("\n")) as PackedStringArray)
-		if made == text:
-			continue
-		if not FileAccess.file_exists(path + BACKUP):
-			put(path + BACKUP, text)
-		put(path, made)
-		said.append("%s: %s (the file before: %s%s)" % [name, what, name.get_file(), BACKUP])
-	put(mark, "Rules rewritten once: %s.\n" % what)
-	return said
 
 static func migrate_tell_notice(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
