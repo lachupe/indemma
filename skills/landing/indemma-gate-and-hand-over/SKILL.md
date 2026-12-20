@@ -13,7 +13,7 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
 
 Commands: docs/manual/tests-and-gates.md and docs/manual/landing.md ("Worktree routine", "Hand-over"); policy: AGENTS.md "Verify" and "Integrate".
 
-For skill changes, check both `.claude/skills/<name>` and `.agents/skills/<name>` with `tools/agent_types.py --check`.
+For skill changes, check both `.claude/skills/<name>` and `.agents/skills/indemma-index` with `tools/agent_types.py --check`.
 
 Check the diff against the original request, current ADRs and recorded acceptance checks before handover.
 Report any unmet clause explicitly. Never name an incomplete ticket in a Fixes trailer.

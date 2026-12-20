@@ -68,7 +68,7 @@ if [[ "$target" == "$(git -C "$work" rev-parse origin/main)" ]]; then
   cleanup
   exit 0
 fi
-git -C "$work" push -q origin main:main || refuse "origin refused main at ${target:0:9} (pushed without force)"
+git -C "$work" push -q origin "$target:refs/heads/main" || refuse "origin refused main at ${target:0:9} (pushed without force)"
 remote="$(git -C "$repo" ls-remote origin refs/heads/main | cut -f1)"
 [[ "$remote" == "$target" ]] || refuse "origin's main reads ${remote:0:9}, not ${target:0:9}"
 say "main at ${target:0:9} on origin (from ${before})${branch:+, fast-forwarded to $branch}"

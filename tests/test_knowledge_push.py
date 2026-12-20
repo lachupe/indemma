@@ -9,6 +9,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,6 +52,23 @@ class KnowledgePush(unittest.TestCase):
 
     def origin_main(self):
         return git(self.origin, "rev-parse", "main")
+
+    def test_concurrent_local_commit_stays_local(self):
+        target = commit(self.repo, "ready.md", "ready\n")
+        wrapper = Path(self.tmp.name) / "git"
+        wrapper.write_text(
+            '#!/bin/sh\n'
+            'PATH="$ORIGINAL_PATH"\n'
+            'if [ "$3" = push ]; then git -C "$2" commit --allow-empty -qm concurrent || exit 1; fi\n'
+            'exec git "$@"\n'
+        )
+        wrapper.chmod(0o755)
+        path = os.environ["PATH"]
+        with mock.patch.dict(os.environ, PATH=f"{wrapper.parent}{os.pathsep}{path}", ORIGINAL_PATH=path):
+            result = self.push()
+        self.assertEqual(git(self.repo, "rev-parse", "HEAD^"), target)
+        self.assertEqual(self.origin_main(), target)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_local_commits_are_rebased_onto_a_moved_origin_and_pushed(self):
         theirs = commit(self.other, "theirs.md", "theirs\n")
