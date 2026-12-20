@@ -12,36 +12,37 @@ verification: {}
 # FIX.1310 — The Godot slot counts Godots, not memory: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5 and swapped out the player's game
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Laptop stabilization session, 2026-12-20, on the user's behalf after the user's game lagged (161 long frames,
+waits on swapped-out memory) until its watchdog stopped it at 12:09: "the Godot slot counts Godots but not memory ... Root
+cause, not a laptop special case: the slot should hold a run's measured peak, or the map runner its budget."
+Outcome: a Godot run is admitted only where the memory it will use fits beside the player's reserve; one map-tier shared
+runner can no longer push the player's game into swap on a machine with GODOT_SLOTS=1.
+Depends on: none. Found while running FIX.1089's survey.
+Constraints: tools/godot_slot.sh stays the one admission path (AGENTS.md Verify: never bypass slots); no per-machine special case.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new (tools/godot_slot.sh and machine.conf keys GODOT_SLOT_GB, PLAYER_RESERVE_GB).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A run whose measured peak (godot-slots/peaks.json) is above GODOT_SLOT_GB is admitted for its peak, not for one slot,
+  or the map-tier shared runner holds itself to the slot's budget (restarts before passing it).
+- With the player's game running, a map-tier test run leaves PLAYER_RESERVE_GB free.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A map-tier run on a GODOT_SLOTS=1 machine: godot-slots/runs.log peaks stay within the admitted budget.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- godot-slots/runs.log on the laptop, 2026-12-20 11:28 to 12:09: six tests/shared_runner.gd@map runs from the FIX.1089
+  survey, one at a time and each granted by tools/godot_slot.sh (no bypass), peaks 6551, 8143 and 8006 MB against
+  GODOT_SLOT_GB=4.5; SHARED_RSS_CAP_MB was 9000, so the runner restarted only above 9 GB. 17 of 29 GB swap in use.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-20 CET
+Commit: none
+Implemented: nothing (filed, not started)
+Validation: none
+Next action: decide between admitting by measured peak and capping the shared runner at the slot's budget
+Blockers / unverified: whether peaks.json already holds a per-test peak the slot could read
