@@ -152,6 +152,11 @@ func check_open_corners() -> void:
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "Water beds never slope onto dry ground")
 	water[3] = 0
+	heights[3] = 2.0
+	var gradients := FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(gradients[4].is_equal_approx(Vector3(-1.8, 4.0, -2.2).normalized()), "Adjoining slopes share the same lighting gradient")
+	check(is_equal_approx(corners[4], 0.75), "Open ground under a one-to-one grade flows across the old terrace break")
+	corners.fill(NAN)
 	heights[3] = 4.6
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A storey drop retains its vertical face")

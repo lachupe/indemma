@@ -43,4 +43,52 @@ func run() -> void:
 	var lifted := FrameLand.make(river(FrameLand.OPEN), &"river", Vector3i(4, -4, 1), [Color.GRAY], 1)
 	for point: Vector3 in lifted["water"][1][0]:
 		check(is_equal_approx(point.y, -4.6), "A storey change keeps the water at the same physical height")
+	check_quay()
 	end_test()
+
+func check_quay() -> void:
+	var file := river(FrameLand.ROOM, 460)
+	var origin := Vector3i(4, -4, 1)
+	var before := FrameLand.make(file, &"river", origin, [Color.GRAY], 1)
+	check(before["masonry"].is_empty(), "A hard bank without paving keeps its natural cliff material")
+	var cover := PackedByteArray()
+	cover.resize(256)
+	cover.fill(CoverCodecs.LAYER_GRAVEL)
+	file.header["frames"]["river"]["cover_offset"] = file.body.size()
+	file.body.append_array(cover)
+	var paved := FrameLand.make(file, &"river", origin, [Color.GRAY], 1)
+	check_eq(paved["ground"][0], before["ground"][0], "Dressing the retaining wall leaves the bank in place")
+	check_eq(paved["water"][1][0], before["water"][1][0], "Finishing a quay keeps the river surface fixed")
+	var ground: ArrayMesh = FrameLand.meshes_of(paved)["ground"]
+	check(ground.get_surface_count() == 1, "The quay shares one surface with the ground")
+	var uvs: Dictionary = paved["masonry"]
+	var sides := Vector3.ZERO
+	for index: int in uvs:
+		var point: Vector3 = paved["ground"][0][index]
+		var normal: Vector3 = paved["ground"][1][index]
+		sides += normal.abs()
+		check((uvs[index] as Vector2).is_equal_approx(Vector2(1.0, point.y + 4.6)), "Masonry weathering stays anchored to the waterline")
+	check(sides.x > 0 and sides.z > 0 and sides.y == 0, "Both axes of the quay get masonry, leaving horizontal ground untouched")
+	for k: int in 256:
+		if k % 16 > 11:
+			file.body.encode_s16(k * 2, 0)
+	var terrace := FrameLand.make(file, &"river", origin, [Color.GRAY], 1)
+	var dry := false
+	for index: int in terrace["masonry"]:
+		var uv: Vector2 = terrace["masonry"][index]
+		if uv.x == 2.0:
+			dry = true
+			var point: Vector3 = terrace["ground"][0][index]
+			check(is_equal_approx(uv.y, point.y + 4.6 - SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)), "Dry masonry starts at the lower terrace")
+	check(dry, "A paved drop between occupied terraces gets a dry retaining wall")
+	cover.fill(CoverCodecs.LAYER_GRASS_SHORT)
+	file.body.resize(6 * 256)
+	file.body.append_array(cover)
+	var grassy := FrameLand.make(file, &"river", origin, [Color.GRAY], 1)
+	check(grassy["masonry"].is_empty(), "Grass-covered slopes and banks retain their own face family")
+	var floors := [{"rect": Rect2(16.0, -32.0, 16.0, 32.0), "floor": -4.6, "socket": true}]
+	var supported := FrameLand.make(file, &"river", origin, [Color.GRAY], 1, floors)
+	check(not supported["masonry"].is_empty(), "A house socket retains the higher occupied grass plot next door")
+	for index: int in supported["masonry"]:
+		var uv: Vector2 = supported["masonry"][index]
+		check(uv.x == 2.0, "A dry socket never adds a waterline to the hillside")

@@ -41,8 +41,30 @@ vec3 local_cover(vec2 position) {
 		mix(ground_weights(base + vec2(0.0, 1.0), size), ground_weights(base + vec2(1.0), size), part.x), part.y);
 }
 
-vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away) {
+vec3 retaining_stone(vec3 colour, vec2 wall, float away, bool wet) {
+	float mottling = cover_noise(wall * 1.6);
+	vec2 block = (wall + 0.035 * (mottling - 0.5)) / vec2(1.18, 0.47);
+	float course = floor(block.y);
+	block.x += cover_hash(vec2(course, 2.0));
+	vec2 edge = (0.5 - abs(fract(block) - 0.5)) * vec2(1.18, 0.47);
+	float seam = min(edge.x, edge.y);
+	float blur = clamp(away * 0.0007, 0.002, 0.07);
+	float joint = smoothstep(0.008 - blur, 0.030 + blur, seam);
+	float value = mix(0.78, 1.10, cover_hash(floor(block))) * mix(0.49, 1.0, joint);
+	vec3 grain = soil_grain(wall / 3.2, rock_sample);
+	vec3 stone = mix(vec3(0.90), value * grain, 1.0 - smoothstep(32.0, 100.0, away));
+	if (!wet) {
+		return colour * stone * mix(0.74, 1.0, smoothstep(0.0, 0.6, wall.y));
+	}
+	float dry = smoothstep(0.05, 0.83, wall.y + (mottling - 0.5) * 0.6);
+	return colour * stone * mix(vec3(0.36, 0.47, 0.33), vec3(1.0), dry);
+}
+
+vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry) {
 	vec2 at = world.xz + soil_origin;
+	if (masonry.x > 0.5 && cover_scale > 0.0) {
+		return retaining_stone(colour, vec2(abs(face.x) > abs(face.z) ? at.y : at.x, masonry.y), away, masonry.x < 1.5);
+	}
 	float fields = cover_noise(at * 0.027);
 	float patches = cover_noise(at * 0.124 + fields * 2.4);
 	vec3 cover = local_cover(world.xz + (vec2(fields, patches) - 0.5) * 4.0);
@@ -76,7 +98,7 @@ void fragment() {
 		ground_fine ? rock_parallax_share(away) : 0.0, ground_fine ? rock_parallax_steps(away) : 0) : UV;
 	vec3 surface = surface_detail(palette_albedo(seen).rgb, world, face, eye);
 #ifdef FRAME_SOIL
-	surface = frame_surface(surface, world, face, away);
+	surface = frame_surface(surface, world, face, away, UV);
 #endif
 	vec3 lit_albedo = dusting(surface, world, face);
 	float pbr_rough = 0.94;
