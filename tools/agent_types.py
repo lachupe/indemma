@@ -5,8 +5,8 @@ and the native form Claude Code, Codex and Antigravity read, generated from it.
     tools/agent_types.py            # write each harness's files
     tools/agent_types.py --check    # exit 1 when a generated file is missing, stale, edited by hand or left over
 
-A source is front matter (description, tools in neutral words, compact: the compaction window in tokens, tier: the
-model tier) and the card text. Claude Code reads .claude/agents/indemma-TYPE.md, Antigravity .agents/agents/indemma-TYPE.md,
+A source is front matter (description, tools in neutral words, tier: the
+model tier) and the card text. sizes.json defines the compaction windows. Claude Code reads .claude/agents/indemma-TYPE.md, Antigravity .agents/agents/indemma-TYPE.md,
 Codex .codex/agents/indemma-TYPE.toml (a role for spawned agents; `codex exec` takes the same limits as flags, see
 tools/status_providers.py typed_command).
 """
@@ -14,6 +14,7 @@ import argparse
 import json
 import sys
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,20 +33,37 @@ class AgentType:
     kind: str
     description: str
     tools: tuple[str, ...]
-    compact: int
     tier: str
     card: str
+    size: str = "small"
+
+    @property
+    def compact(self) -> int:
+        return windows()[self.size]
 
     @property
     def name(self) -> str:
-        return f"indemma-{self.kind}"
+        suffix = "" if self.size == "small" else f"-{self.size}"
+        return f"indemma-{self.kind}{suffix}"
 
     @property
     def writes(self) -> bool:
         return bool({"edit", "write"} & set(self.tools))
 
 
-def load(path: Path) -> AgentType:
+@cache
+def windows() -> dict[str, int]:
+    limits = json.loads((SOURCE / "sizes.json").read_text(encoding="utf-8"))
+    if set(limits) != {"small", "medium", "large"} or any(type(n) is not int or n <= 0 for n in limits.values()):
+        raise ValueError("sizes.json needs positive integer limits for small, medium and large")
+    if not limits["small"] < limits["medium"] < limits["large"]:
+        raise ValueError("worker sizes must increase")
+    return limits
+
+
+def load(path: Path, size: str = "small") -> AgentType:
+    if size not in windows():
+        raise ValueError(f"unknown worker size: {size}")
     text = path.read_text(encoding="utf-8")
     parts = text.split("---\n", 2)
     if len(parts) != 3 or parts[0]:
@@ -56,22 +74,23 @@ def load(path: Path) -> AgentType:
         if not sep or key in head:
             raise ValueError(f"{path.name}: bad front matter line {line!r}")
         head[key] = value.strip()
-    if set(head) != {"status", "checked", "description", "tools", "compact", "tier"}:
-        raise ValueError(f"{path.name}: front matter needs status, checked, description, tools, compact, tier")
+    if set(head) != {"status", "checked", "description", "tools", "tier"}:
+        raise ValueError(f"{path.name}: front matter needs status, checked, description, tools, tier")
     tools = tuple(word.strip() for word in head["tools"].split(","))
     if not tools or any(word not in CLAUDE_TOOLS for word in tools) or len(set(tools)) != len(tools):
         raise ValueError(f"{path.name}: tools must be distinct words of {', '.join(CLAUDE_TOOLS)}")
-    if not head["compact"].isdigit() or head["tier"] not in TIERS or not head["description"] or not parts[2].strip():
-        raise ValueError(f"{path.name}: compact is a whole number, tier one of {', '.join(TIERS)}, description and card set")
-    return AgentType(path.stem, head["description"], tools, int(head["compact"]), head["tier"], parts[2].strip())
+    if head["tier"] not in TIERS or not head["description"] or not parts[2].strip():
+        raise ValueError(f"{path.name}: tier one of {', '.join(TIERS)}, description and card set")
+    description = head["description"] if size == "small" else f"{path.stem} with a {size} context window."
+    return AgentType(path.stem, description, tools, head["tier"], parts[2].strip(), size)
 
 
-def types() -> list[AgentType]:
-    return [load(path) for path in sorted(SOURCE.glob("*.md"))]
+def types(size: str = "small") -> list[AgentType]:
+    return [load(path, size) for path in sorted(SOURCE.glob("*.md"))]
 
 
-def named(kind: str) -> AgentType:
-    return load(SOURCE / f"{kind}.md")
+def named(kind: str, size: str = "small") -> AgentType:
+    return load(SOURCE / f"{kind}.md", size)
 
 
 def native(words: tuple[str, ...], table: dict[str, list[str]]) -> list[str]:
@@ -112,7 +131,7 @@ def codex(agent: AgentType) -> str:
 
 def outputs(root: Path = ROOT) -> dict[Path, str]:
     files = {}
-    for agent in types():
+    for agent in (worker for size in windows() for worker in types(size)):
         files[root / ".claude/agents" / f"{agent.name}.md"] = claude(agent)
         files[root / ".agents/agents" / f"{agent.name}.md"] = antigravity(agent)
         files[root / ".codex/agents" / f"{agent.name}.toml"] = codex(agent)

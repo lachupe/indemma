@@ -22,3 +22,11 @@ covering tests into the first prompt: do not read them again.
 - Messages go to one session or role (`tools/status.py say --to=coordinator|SESSION`), never to all.
 - Finishing a branch: the gate and hand-over skill, `.claude/skills/indemma-gate-and-hand-over/SKILL.md`.
 - Other procedures: [the skill index](skills.md). Decisions: `rg -i WORD docs/adr/INDEX.md`.
+
+## Worker size
+
+Use `tools/task_index.py set ID --worker-size=medium` for several files or `--worker-size=large` for a broad change.
+Small is the default. Before exhausting a window, checkpoint work and record the next step. Move small to medium,
+medium to large, and split a large task before resuming. Use `tools/status_providers.py start PROVIDER TYPE ID`
+for the next round. The typed launcher sets the compaction window for Claude and Codex. Antigravity receives a
+checkpoint target in its prompt. Board workers leave the checkpoint in their checkout for the controller.

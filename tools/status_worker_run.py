@@ -8,6 +8,7 @@ import threading
 import time
 from pathlib import Path
 
+import agent_types
 import session_brief
 import status_messages
 import status_providers
@@ -16,9 +17,12 @@ import status_workers
 
 
 def arguments(job, prompt):
+    size = job.get("worker_size", "small")
+    window = agent_types.windows()[size]
+    prompt = f"Worker size: {size}. Hand back a checkpoint before {window} context tokens.\n" + prompt
     if job["provider"] == "codex":
         return ["codex", "exec", "--sandbox", "workspace-write", "-c", 'approval_policy="never"',
-                "--model", job["model"], "--json", "-"], prompt
+                "-c", f"model_auto_compact_token_limit={window}", "--model", job["model"], "--json", "-"], prompt
     return status_providers.alternate_command(job["provider"], job["model"], prompt)
 
 
