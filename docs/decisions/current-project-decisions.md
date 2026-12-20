@@ -100,6 +100,8 @@ Use [the ticket procedure](../agents/issue-tracker.md). A fresh session may use 
 [ADR 0437](../adr/0437-third-party-reviews-use-a-paste-and-download-bundle-and-always-ask-the.md) adds an optional
 paste-and-download third-party review path via `tools/ext_review.py` (advisory reports, or user-confirmed `--apply`
 formal ticket reviews under `external:<name>`); agents must ask the user first and never block if they are away.
+After approval, `tools/chatgpt_review.py` prepares the ChatGPT prompt, accepts a paste or downloaded review,
+and asks before applying the result by default.
 
 ## Worker tests (2026-12-19)
 
