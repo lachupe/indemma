@@ -967,6 +967,8 @@ class Mesher:
 		var centre_top := Vector3(top.get_center().x, top_y, top.get_center().y)
 		for k: int in range(crown.size()):
 			triangle(centre_top, crown[k], crown[(k + 1) % crown.size()], Vector3.UP, stuff)
+
+	func mass_holds(top: Rect2, top_y: float, stuff: String) -> void:
 		var rows: int = int(top_y / 0.34)
 		for k: int in range(rows):
 			var y: float = (k + 0.5) * top_y / rows
