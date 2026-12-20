@@ -81,7 +81,7 @@ Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and
 
 ## Validation
 
-Capture rooms: 552 1522 3311 6858 6860
+Capture rooms: 113374 116777 17266 552 1522 3311 6858 6860
 
 Bake tests for the surface weights (tests of bake/cave_shell); a rock shader smoke; tools/quick_gate.sh; off-screen pictures of a
 mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn hall) after the package's bake.
@@ -94,6 +94,8 @@ mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn
   fungus, moss, ore veins, slime, formations, rubble, the props the words name) are part of the goal, not an afterthought: each
   step brings its tunnel form and its dressing with its surface.
 ## Handoff / resume
+
+2026-12-20 B2 first part, feat/cave-dressing-1220 at bccaead8fe. The pre-change cave_shell.bin lacks the named stalactites in Small Cavern 113374, flowstone in Sloping Tube 116777 and stalagmites in Bed Cavern 17266. Check these after the package bake, including the floor model footprints and clear paths. Tests in test_cave_shell and test_cave_shell_ways passed (124). Named growth now gets first choice of space in natural dry caves. The other B2 props, mixed hollow pictures and deferred step 7b remain open.
 
 Updated: 2026-12-20 03:35 CET (agy-ea3b, clean handover)
 Commit: step 5 landed on `origin/main` in `d00fcdb9de` (`bake1219night-r3`, branch `feat/453-step5-followups-1219` @ `295fba248f`; step 4 in `e217ba0a04` / `bake1218b`)
