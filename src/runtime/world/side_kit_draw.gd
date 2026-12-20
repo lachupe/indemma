@@ -312,6 +312,52 @@ func frame_material() -> ShaderMaterial:
 		_materials["house|gate"] = HouseKitCrown.material_for("timber", "", Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials["house|gate"]
 
+static func site_facts(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
+	var beds: Dictionary[String, float] = {}
+	for id: String in sockets:
+		var socket: Vector2 = sockets[id]
+		beds[id] = ModelFooting.storey_bed(catalogue, id, socket.x)
+	return {"beds": beds, "courses": planned_courses(catalogue, sockets)}
+
+static func planned_courses(catalogue: MapCatalogue, sockets: Dictionary) -> Dictionary:
+	var result := {}
+	if sockets.is_empty():
+		return result
+	var edges := BakedEdges.of(catalogue)
+	if edges == null or not edges.loaded():
+		return result
+	var pieces := SidePieces.of(edges)
+	if pieces == null:
+		return result
+	for id: String in sockets:
+		for side: int in Grid.SIDES.size():
+			var key := pieces.key_of(edges, id, side)
+			if not pieces.draws(key) or pieces.held.has(key) or not pieces.wall_layout(key).is_empty() or not pieces.covered_rooms(catalogue, key).is_empty():
+				continue
+			var way := WayRecords.side_row(catalogue, id, Grid.SIDES[side])
+			var spans := course_spans(way, id)
+			if not spans.is_empty():
+				result[key] = {"spans": spans, "way": way}
+	return result
+
+static func course_spans(way: Dictionary, id: String) -> Array:
+	var half := Grid.SIZE * 0.5
+	var face := half - 0.5
+	if way.is_empty():
+		return [{"from":-half, "to":half, "kind":"wall", "face":face}]
+	for side: Dictionary in TypedRead.dict(way, "faces").values():
+		if TypedRead.text(side, "room") != id or TypedRead.flag(side, "secret") or TypedRead.text(way, "drawer") != WayObject.DRAWER:
+			continue
+		var window := TypedRead.dict(side, "window")
+		var at := TypedRead.arr(window, "at")
+		var width := TypedRead.num(window, "width", 0.0)
+		if at.size() != 2 or width <= 0.0 or width >= half or minf(absf(TypedRead.num_of(at[0])), absf(TypedRead.num_of(at[1]))) > 0.01:
+			return []
+		var gap := maxf(2.0, width * 0.5 + 0.2)
+		return [{"from":-half, "to":-gap, "kind":"wall", "face":face}, {"from":-gap, "to":gap, "kind":"gate", "face":face},
+			{"from":gap, "to":half, "kind":"wall", "face":face}]
+	return []
+
 static func wall_seats(edge: String, sockets: Dictionary, level: int) -> Array[Vector3]:
 	var seats: Array[Vector3] = []
 	for face: String in edge.split("|", false):

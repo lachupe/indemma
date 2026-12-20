@@ -228,14 +228,14 @@ func house_wall_rule() -> void:
 	check(is_equal_approx(bases[0].position.y, -1.0) and is_equal_approx(bases[0].end.y, 2.3), "The foundation fills the gap to the downhill ground")
 	var doorway := {"room":"a","window":{"at":[0,-8],"width":2.75,"height":3.4}}
 	var side_record := {"drawer":"way_object","faces":{"a":doorway}}
-	var course := BuildingIndex.course_spans(side_record, "a")
+	var course := SideKitDraw.course_spans(side_record, "a")
 	check_eq(course.size(), 3, "A low outdoor course at a planned entrance needs both walls and the opening")
 	check_eq(str(course[1]["kind"]), "gate", "The way owns the centre")
 	doorway["secret"] = true
-	check(BuildingIndex.course_spans(side_record, "a").is_empty(), "A secret way keeps its discovery cover")
+	check(SideKitDraw.course_spans(side_record, "a").is_empty(), "A secret way keeps its discovery cover")
 	doorway["secret"] = false
 	side_record["drawer"] = "model:space:other"
-	check(BuildingIndex.course_spans(side_record, "a").is_empty(), "Keep a model-owned opening intact")
+	check(SideKitDraw.course_spans(side_record, "a").is_empty(), "Keep a model-owned opening intact")
 	var frame_boxes: Array[AABB] = []
 	SideKitDraw.doorway(panel_spans, seats[0], Vector3.ZERO, {"width":2.75, "height":3.4}, 1.0, bases, frame_boxes)
 	check_eq(frame_boxes.size(), 3, "The way makes two jambs and one lintel")
