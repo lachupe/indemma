@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves"
+stage: "in-progress"
+branch: "fix/terrain-class-811"
+worktree: "mume3d"
+stage_note: "One terrain vocabulary for plate, walled, built-or-dug and cave eligibility. Preserve current decisions and remove conflicting duplicate membership tests."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/terrain-class-811", "started": "2026-12-20T20:36:26Z"}
 ---
 
 # FIX.811 — terrain.class: one owner for the terrain's class (walled, built or dug, plate, who draws a room); the 25 copies the room.sky forbid still knows
