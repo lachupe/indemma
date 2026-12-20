@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import argparse
 import gzip
 import json
 from collections import Counter, defaultdict
+from pathlib import Path
 
 from tools.house_lab import bree_crowns, parts
 
@@ -79,7 +81,10 @@ def inspect_plans(doc, plots, sides, rooms):
             plot = plots[face["room"]]
             centres.append(tuple(round((plot[i] + plot[i + 2] / 2) * float(parts.CELL) + at[i] * plot[i + 2], 4)
                                  for i in range(2)))
-        if len(set(centres)) > 1:
+        if len({face.get("frame") for face in faces}) > 1:
+            counts["instance_ways"] += 1
+            skipped.append(f"{key}: verify the transition between frames in play")
+        elif len(set(centres)) > 1:
             issues.append(f"{key}: opening centres {centres} m disagree")
     for room, owner in owners.items():
         if room not in rooms:
@@ -100,13 +105,18 @@ def inspect_plans(doc, plots, sides, rooms):
 
 
 def main():
-    with gzip.open(bree_crowns.EDGES_PATH, "rt", encoding="utf-8") as handle:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--world", type=Path, default=bree_crowns.EDGES_PATH.parent)
+    world = parser.parse_args().world
+    with gzip.open(world / "edges.json.gz", "rt", encoding="utf-8") as handle:
         edges = json.load(handle)
-    with gzip.open(bree_crowns.EDGES_PATH.with_name("rooms.json.gz"), "rt", encoding="utf-8") as handle:
+    with gzip.open(world / "rooms.json.gz", "rt", encoding="utf-8") as handle:
         rooms = json.load(handle)["rooms"]
     doc = json.loads(bree_crowns.OUT_PATH.read_text(encoding="utf-8"))
-    plots = edges["frames"]["space:bree"]["rooms"]
-    counts, issues, skipped = inspect_plans(doc, plots, edges["sides"]["rows"], rooms)
+    plots = bree_crowns.plan_plots(edges["frames"])
+    with gzip.open(world / "ways.json.gz", "rt", encoding="utf-8") as handle:
+        sides = json.load(handle)["sides"]["rows"]
+    counts, issues, skipped = inspect_plans(doc, plots, sides, rooms)
     print(json.dumps({"counts": counts, "issues": issues, "unmeasured": skipped,
                       "scope": "Plan and opening records only. Verify placed support, wall spans, clearance and return in the scene."}, indent=2))
     return bool(issues)

@@ -1,6 +1,7 @@
 extends "res://tools/lib/tool_base.gd"
 
 var app: MapExplorer
+var instances: Dictionary[String, String] = {}
 
 func run() -> void:
 	var path := real_map_path()
@@ -8,6 +9,10 @@ func run() -> void:
 		return
 	var entries: Array[String] = []
 	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--instance="):
+			var pair := arg.trim_prefix("--instance=").split(",", false, 1)
+			entries.append(pair[0])
+			instances[pair[0]] = pair[1]
 		if arg.begins_with("--entry="):
 			entries.append(arg.trim_prefix("--entry="))
 	if entries.is_empty():
@@ -51,6 +56,11 @@ func exercise(room: String, direction: String) -> void:
 		check(false, label + " needs a reciprocal way")
 		return
 	var space := WayObject.model_space(row)
+	var layout := app.catalogue.layout
+	print(label, " to ", far, " frame ", layout.frame_of(room), " -> ", layout.frame_of(far), " drawer ", row.get("drawer"), " leaf ", TypedRead.dict(row, "leaf").get("kind"))
+	if instances.has(label):
+		check(str(layout.frame_of(far)) == instances[label] and layout.frame_of(far) != layout.frame_of(room), label + " missing instance")
+		check(WayRecords.shuts(row), label + " lost door commands")
 	var plan := HouseKitCrown.portal_plan(space)
 	if plan.has("way"):
 		check(HouseKitCrown.portal_fits(plan, row, space, app.catalogue), label + " model cannot adopt the live way")
@@ -64,6 +74,10 @@ func exercise(room: String, direction: String) -> void:
 	await settle(4)
 	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, label):
 		return
+	if instances.has(label):
+		var building: LocalSpaceRoot = app.window.local_spaces.space_roots.get(StringName(instances[label]))
+		check(building != null and building.outside_room() == room and building.icon != null and building.icon.is_visible_in_tree(),
+			label + " missing visible entrance on the street")
 	if not WayRecords.shuts(row):
 		check(TypedRead.arr(row, "states") == ["open"], label + " expected an open arch")
 		verify_arch(row, room, direction)
@@ -161,6 +175,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	var owners := 0
 	var sill := view.global_transform * WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
 	var frame := app.catalogue.layout.frame_of(room)
+	check(frame == app.window.active_frame, label + " wrong active frame")
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
 		var other := app.window.view_of(id)
@@ -169,6 +184,8 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 		for way: WayObject in WayObject.of_view(other):
 			if way.row["key"] != row["key"]:
 				continue
+			var offset := way.global_position - sill.origin
+			check(Vector2(offset.x, offset.z).length() < 0.03, label + " opposing sill offset on " + id + " " + str(offset))
 			var local := other.to_local(way.global_position)
 			var ground := DrawnGround.in_room(other, local)
 			check(absf(ground - local.y) < 0.04, label + " sill misses floor on " + id)

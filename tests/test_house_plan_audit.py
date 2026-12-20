@@ -60,6 +60,17 @@ class HousePlanAudit(unittest.TestCase):
         self.plots["b"][0] += 0.25
         self.assertIn("centres", self.audit()[1][0])
 
+    def test_instances_have_local_centres_and_still_need_a_working_door(self):
+        for key, face in self.way["faces"].items():
+            face["frame"] = key
+        self.plots["b"][0] += 3
+        self.way["states"].append("closed")
+        counts, issues, skipped = self.audit()
+        self.assertEqual(counts["instance_ways"], 1)
+        self.assertTrue(skipped)
+        self.assertEqual(len(issues), 1)
+        self.assertIn("leaf", issues[0])
+
     def test_model_needs_scene_check(self):
         self.way["drawer"] = "model:house"
         self.assertTrue(self.audit()[2])

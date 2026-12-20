@@ -312,10 +312,21 @@ def plot_cells(rows: dict, members: list[str]) -> list[tuple[int, int]]:
     return cells
 
 
+def plan_plots(frames: dict) -> dict:
+    plots = dict(frames["space:bree"]["rooms"])
+    for frame in ("space:bree-taphouse",):
+        nested = frames.get(frame, {}).get("rooms", {})
+        repeated = plots.keys() & nested.keys()
+        if repeated:
+            raise ValueError(f"{frame}: rooms in two frames: {sorted(repeated)}")
+        plots.update(nested)
+    return plots
+
+
 def build_crowns() -> dict:
     with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
         ed = json.load(handle)
-    bree_rows = ed["frames"]["space:bree"]["rooms"]
+    bree_rows = plan_plots(ed["frames"])
     components = building_plots(bree_rows, SHARED_PLANS)
     crowns = {}
     for idx, comp in enumerate(components):
