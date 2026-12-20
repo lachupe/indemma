@@ -491,3 +491,7 @@ User direction 2026-12-20 “We need to solve the root cause - issue in the engi
 ## Landed general summit rules
 
 Summit rules through 18b16b4c2e landed in f2aef37242. Later relief and growth changes are separate.
+
+## 2026-12-21 Walk gradients after relief
+
+Grass footing bdbdddf3456a reported win2200 stage 5 ground floors 7776–7778 at 82.9854, 90.0820, 100.4316 m. Walk deltas increased from 4.92/5.17 to 7.10/10.35 m. Retain for engine relief follow-up after step 10. No local room edits.
