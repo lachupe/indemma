@@ -50,6 +50,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 engine work, local prototype. 808bff2733 extends the scene checks to 18 visits and 231 checks. 55d6480734 adds offline game command checks across active frames. Four round trips passed 225 checks on the prototype. The test checks leaf motion and movement blocking, not every possible obstacle in a swept volume.
 
+2026-12-20 local engine prototype. At 8947211855 the 18-visit probe passed 437 checks including shifted and overlapping plans, read-only wall measurements, measured roof seat, closed and open gate and return. The offline passage probe also tests stale model apertures and actual visible leaf geometry. Four remote or model openings remain outside the record audit.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

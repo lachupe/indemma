@@ -48,6 +48,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 engine work, local prototype. 39cf02137b excludes four Highbluff rooms under rock. 843232e3a4 and d196dc1f7b replace the painted door with an independently moving leaf assembly on the recorded way. The same aperture drives jambs, hinge and leaf count. A change to a portal way requires regenerating its kit. The offline trip through 15104 south and 15120 north exercised both sides.
 
+2026-12-20 local engine prototype. 3cdea11b40 removed the independent finish registry. One accepted plan now supplies roof, wall faces, lining, retaining treatment and yard adjacency. A displaced member rejects the whole plan and duplicate claims reject both candidates. 8947211855 seats the complete roof from shared wall records before any room streams in. The stable east and west supports need opposite terrain corrections of 0.30 m. The 18-visit check compares the calculated supports to loaded walls within 5 mm.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

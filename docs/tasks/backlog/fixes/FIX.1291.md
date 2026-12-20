@@ -48,6 +48,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 engine work, local prototype. 51dd0658c8 and 43d4ab2f58 join matching wall and lining panels and restore framing. 88920287b6 returns window entrances that have only an unused model suggestion to the wall stage. 72 way and 216 seat, wall and fit tests passed. Grand Hall 117667 north requires fresh side data before scene acceptance.
 
+2026-12-20 local engine prototype. f5b71e7e77 checks both openings against the actual working leaf, rejects a stale width and rejects an open arch retaining its old door. The default four offline round trips also test the leaf triangles at calf, torso and head height across 0.60 m of passage. Separate checks for furniture and the rest of the swing arc remain.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
