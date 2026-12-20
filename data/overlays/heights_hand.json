@@ -5345,6 +5345,66 @@
 			"author": "Codex",
 			"made": "2026-12-20",
 			"request": "FIX.798"
+		},
+		{
+			"id": "HS.996",
+			"kind": "above",
+			"rooms": ["16390", "16391"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. Cloudcapt Mountains describes a peak high above the meadows. The north climb leads into the hidden flowered floor of Sheltered Basin. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.997",
+			"kind": "above",
+			"rooms": ["16269", "16391"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The northernmost of the three cloud-covered peaks stands above the fertile basin at the foot of its west climb. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.998",
+			"kind": "above",
+			"rooms": ["16269", "16270"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Keep that northern peak above the grassy Regal Cliffs on its north climb. The cliffs in turn overlook the valley to the east. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.999",
+			"kind": "above",
+			"rooms": ["16390", "16268"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The sunflowers of Shallow Basin are hidden by the surrounding mountains. The climb east goes up to the misty summit, as does the approach from Sheltered Basin. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1000",
+			"kind": "above",
+			"rooms": ["16408", "16409"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. Highland Dale explicitly looks down on the canyon to the north. Keep the start of the walk down from this plateau above Angular Canyon. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1001",
+			"kind": "above",
+			"rooms": ["16409", "16410"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. Angular Canyon connects the high plateau in the south to low land in the north. The north walk descends to Hidden Hollow under the cliffs, where only half the mountainside is visible. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
 		}
 	]
 }
