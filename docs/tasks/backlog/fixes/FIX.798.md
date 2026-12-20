@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/land-growth-1220"
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "machine": "archalpha", "started": "2026-12-20T09:30:59Z"}
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
