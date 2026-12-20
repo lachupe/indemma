@@ -71,11 +71,11 @@ CATALOGUE = {
     "cliff_face":     ("rock",  1.5, True,  "the face"),
     "earth_bank":     ("bank",  1.5, True,  "the hill's earthen face"),
     "crag":           ("rock",  4.0, True,  "the fin and its tors"),
-    "scree":          ("rock",  3.0, True,  "the slope's depth of stones"),
-    "boulder_field":  ("rock",  3.0, True,  "the clusters' depth and the hummocks"),
+    "scree":          ("rock",  2.0, True,  "the slope's depth of stones"),
+    "boulder_field":  ("rock",  2.0, True,  "the clusters' depth and the hummocks"),
     "crevice":        ("rock",  4.0, True,  "the trench"),
     "ledge":          ("rock",  2.0, True,  "the shelf step"),
-    "rockfall":       ("rock",  3.0, True,  "the rubble lobe"),
+    "rockfall":       ("rock",  2.0, True,  "the rubble lobe"),
     "ridge":          ("bank",  5.0, True,  "the crest"),
     "steep_hillside": ("wood",  3.0, False, "the slope and the trees across it"),
     "bank":           ("bank",  2.0, True,  "the mound with its scrub"),
@@ -110,7 +110,7 @@ HAND_BY, HAND_MOVED = "hand", "hand_moved"
 HAND_UNLAID = "hand_unlaid"
 NO_STEP = "no step yet"
 UNFIT = "unfit"
-FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}
+FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bramble", "ledge": "boulder_field"}
 SECONDARY_ONLY = ("lone_tree",)
 FAMILY_KIND = {"fence": "fence", "hedge": "hedgerow", "wall": "drystone_wall", "ruin": "ruined_wall", "rock": "cliff_face", "wood": "forest_edge",
                "front": "building_back", "water": "shore", "bank": "bank"}
@@ -1022,7 +1022,7 @@ def enclosure_family(world, e, neighbours):
     if hand and hand[0] in CATALOGUE:
         return CATALOGUE[hand[0]][0], HAND_BY
     words, _ = words_of(world, e)
-    named = {k: v for k, v in words.items() if v >= 5 and k in CATALOGUE}
+    named = {k: v for k, v in words.items() if v >= 5 and k in CATALOGUE and (CATALOGUE[k][0] != "bank" or k in MOUND_KINDS)}
     if named:
         top = max(sorted(named), key=lambda k: named[k])
         return CATALOGUE[top][0], "words"
@@ -1035,7 +1035,7 @@ def enclosure_family(world, e, neighbours):
             if kind == "stone" and terr and all(t in ("CITY", "BUILDING") for t in terr):
                 return "front", "closure"
             return CLOSURE_FAMILY[kind], "closure"
-    fams = Counter(CATALOGUE[r["blocker"]][0] for r in neighbours)
+    fams = Counter(CATALOGUE[r["blocker"]][0] for r in neighbours if CATALOGUE[r["blocker"]][0] != "bank")
     if fams:
         return sorted(fams.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "neighbours"
     for t in terrain_pair(world, e):
@@ -1271,17 +1271,15 @@ def load_plates(map_path, world):
 
 
 def land_world(map_path, floors, overlays_dir, table, off, land_dir):
-    """The world the land's side passes compose on: the rooms on the world's land (bake/inputs/spaces.py land_floors(): no local frame of the edge
-    table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
-    `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.inputs.spaces import land_floors
-    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
+    world = pw.load_world(map_path, land_floors(floors, table.get("frames"), off), overlays_dir, table.get("world"), land_dir)
     world["way_sides"] = way_records.sides(table)
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)
     world["open_world"], world["over"] = True, small.table_over(table)
     world["buildings"] = small.table_buildings(table)
+    world["shells"] = table.get("shells") or {}
     side_miniature.load(world, table, overlays_dir)
     for rid, row in (table.get("world") or {}).items():
         if rid in world["plates"]:
@@ -1297,7 +1295,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
     sk.use(table)
     world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
     world["landforms"] = landforms or {}
-    split_off = set(off) - cn.aloft_rooms()
+    split_off = set(off)
     result = compose(world, portals.split(world, table, off=split_off))
     write_sides(result, os.path.join(out_dir, "sides.json"), split_off)
     return report_text(result, table["edges"])
@@ -1322,7 +1320,7 @@ def main(argv=None):
     sk.use(table)
     world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms), os.path.dirname(os.path.abspath(args.edges)))
     world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
-    split_off = off_land(rooms) - cn.aloft_rooms()
+    split_off = off_land(rooms)
     result = compose(world, portals.split(world, table, off=split_off))
     print(report_text(result, table["edges"]))
     if args.out:

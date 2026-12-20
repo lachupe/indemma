@@ -75,10 +75,11 @@ func run() -> void:
 		"another reason is said: %s" % share.said[-1])
 
 	share.batch = share.outbox()
+	share.batch_requests.assign([first, second])
 	share.took_records(200, {"accepted": [first], "duplicate": [], "rejected": [{"id": second, "reason": "too many links"}]})
 	check(share.outbox().is_empty(), "taken and refused records leave the outbox")
-	check(share.said[-1] == "the Indemma project answers again.", "after failures a send that goes through is said: %s"
-		% share.said[-1])
+	check(share.said[-1] == "the Indemma project answers again: 1 map request(s) sent.",
+		"after failures a send that goes through says how many went: %s" % share.said[-1])
 	var refused: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("rejected").path_join(second + ".json")))
 	check(refused["reason"] == "too many links" and refused["record"]["id"] == second, "a refused record is kept with its reason")
 
@@ -162,7 +163,8 @@ func answers(folder: String) -> void:
 		"fields of the wrong type: the batch waits with a back-off, never re-sent at once: %s" % share.said[-1])
 	# Success, JSON.
 	records_answer(share, 200, json, '{"ok":true,"accepted":["%s"],"duplicate":["%s"],"rejected":[]}' % ids)
-	check(share.outbox().is_empty() and share.said[-1].begins_with("the Indemma project answers again"), "a JSON success empties the outbox")
+	check(share.outbox().is_empty() and share.said[-1] == "the Indemma project answers again: 2 find(s) sent.",
+		"a JSON success empties the outbox and says how many went: %s" % share.said[-1])
 
 	# A picture's answer: an empty body is no engine error and the picture waits.
 	var picture: String = folder.path_join("outbox").path_join(a + FindsShare.PICTURE_SUFFIX)

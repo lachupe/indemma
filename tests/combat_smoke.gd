@@ -530,7 +530,7 @@ func crowd_spread(occupants: RoomOccupants, where: String, width: float = 8.0, d
 	for a: int in range(points.size()):
 		for b: int in range(a + 1, points.size()):
 			nearest = minf(nearest, Vector2(points[a].x - points[b].x, points[a].z - points[b].z).length())
-	check(nearest >= RoomOccupants.PERSON_ROOM - 0.01, "%s nobody stands on anyone else: %.2f apart at the nearest" % [where, nearest])
+	check(nearest >= occupants.person_room() - 0.01, "%s nobody stands on anyone else: %.2f apart at the nearest" % [where, nearest])
 	print("combat: crowd %s %.1f across, %.1f deep, %.2f apart at the nearest" % [where, high.x - low.x, high.y - low.y, nearest])
 
 ## Whether every living figure's place is clear of the corpse lying at `corpse`.

@@ -53,15 +53,31 @@
    "why": "Today: bridge:stone (flagstones, stubby parapet posts); BridgeArch (a hump where the banks cannot rise) (models: assets/nature/naturekit/bridge_stone.glb (in NatureKit's table, placed by no rule)). Covers the words: partly. The deck is a flat slab on posts: no arch under it, no spandrels or voussoirs, the parapet is posts not a wall; high bridges (5012's twenty-yard arch over a ravine, 7131 over the Bruinen) read as a slab at road height. A model to generate: the user's yes on list and price first (Tripo preferred for a non-humanoid)."
   }
  ],
- "decision": "placeholder",
+ "decision": null,
  "family": "prop",
  "id": "prop:bridge-stone-arch",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "by": "the bridge batch session, off-screen Blender stills judged good, 2026-12-19",
+   "bytes": 3039576,
+   "file": "model.glb",
+   "installed": {
+    "asset": "assets/props/meshy-bridges/Stone_Arch_Bridge.glb",
+    "pack": "meshy-bridges-1219"
+   },
+   "job": "bridges-1219-002-stone-arch",
+   "md5": "59b8008d20c47ba040ff6e7523dde5c8",
+   "made_with": "Meshy image-to-3D meshy-t2.5 (3000), meshy-n1 paint, from a gpt-image-2 picture (indemma-knowledge 2026-12-19-bridges.md)",
+   "verdict": "accepted",
+   "when": "2026-12-19",
+   "why": "good in the off-screen stills against the picture and the rooms words; drawn by data/props/bridges.json `model`"
+  }
+ ],
  "pictures": [],
  "placeholder": "ObjectBridges \"stone_arch\" (FEAT.124, 2026-10-27): a procedural look-alike drawn until a model from the brief replaces it",
  "prompts": [],
- "status": "placeholder",
+ "status": "installed",
  "subject": {
   "db": "hand"
  }

@@ -9,7 +9,7 @@ var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
 var queue_prop: Callable
 var model_walled: Callable
-var course_piece: Callable
+var course_stones: Callable
 var indoor: bool = false
 var lidded: bool = false
 var doors: Array[String] = []
@@ -50,6 +50,7 @@ var shape_back := Basis.IDENTITY
 var spiral_share: Dictionary = {}
 var deck_front: Dictionary = {}
 var aloft: bool = false
+var tree_model: String = ""
 var frontage: int = 0
 var sky: String = BakedRooms.OPEN
 var ceiling: MeshInstance3D
@@ -173,6 +174,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	if not bridge:
 		ground_across = catalogue.layout.ground.cell_grounds(id)
 	aloft = BakedRooms.flag(catalogue, id, "aloft")
+	tree_model = BakedRooms.word(catalogue, id, "tree_model") if aloft else ""
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
@@ -214,7 +216,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
 	side_steps.assign(across[0])
 	side_facts.face_spans = across[1]
-	if aloft:
+	if aloft and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
 		RoomTrees.build_tree(self, catalogue)
 	for side: int in range(4):
 		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))

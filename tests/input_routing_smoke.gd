@@ -62,8 +62,8 @@ func alt(held: bool) -> void:
 	Input.parse_input_event(key)
 	await settle(2)
 
-## Ctrl+T as a keyboard sends it: Ctrl down, T down and up, Ctrl up (the cycle commits on Ctrl's release, FEAT.478).
-func ctrl_t() -> void:
+## Ctrl+L as a keyboard sends it: Ctrl down, L down and up, Ctrl up (the cycle commits on Ctrl's release, FEAT.478).
+func ctrl_l() -> void:
 	var ctrl := InputEventKey.new()
 	ctrl.keycode = KEY_CTRL
 	ctrl.physical_keycode = KEY_CTRL
@@ -71,7 +71,7 @@ func ctrl_t() -> void:
 	ctrl.pressed = true
 	Input.parse_input_event(ctrl)
 	await settle(1)
-	await send(KEY_T, 0, KEY_NONE, true)
+	await send(KEY_L, 0, KEY_NONE, true)
 	var up: InputEventKey = ctrl.duplicate()
 	up.pressed = false
 	up.ctrl_pressed = false
@@ -491,7 +491,7 @@ func escape_order(console: ConsolePanel) -> void:
 	await send(KEY_ESCAPE, 0)
 	check(app.camera_controller.look.looking, "Escape again takes the pointer back")
 	# FIX.677: an open dialog frees the pointer while it is up, and the eyes take it back when it closes.
-	app.main_menu.settings.open(SettingsWindow.INTERFACE)
+	app.main_menu.open_settings(SettingsWindow.INTERFACE)
 	await settle(2)
 	check(not app.camera_controller.look.looking and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless" and not app.camera_controller.look.looking,
 		"an open dialog (Settings) frees the pointer in first person")
@@ -738,9 +738,9 @@ func space_keys(link: OfflineLink) -> void:
 	await type_text("a b")
 	check(app.console.input.text == "a b" and link.sent.size() == before, "typed into the command line Space is a space: '%s'" % app.console.input.text)
 	var expanded: bool = app.console.expanded
-	await ctrl_t()
-	check(app.console.expanded != expanded and app.console.input.text == "a b", "Ctrl+T opens the transcript up while the command line is typed into")
-	await ctrl_t()
+	await ctrl_l()
+	check(app.console.expanded != expanded and app.console.input.text == "a b", "Ctrl+L opens the transcript up while the command line is typed into")
+	await ctrl_l()
 	check(app.console.expanded == expanded, "and closes it again")
 	app.console.input.text = ""
 	await send(KEY_ESCAPE, 0)

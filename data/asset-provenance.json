@@ -31477,6 +31477,106 @@
 					"sha256": "2ade6b96ddd5204b950acc7af049a638ce20097726ca0708cfdd5e01f4fb7604"
 				}
 			]
+		},
+		{
+			"id": "meshy-bridges-1219",
+			"name": "Meshy AI: bridges and the cobweb sheet (2026-12-19)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, meshy-n1) from pictures made with OpenAI gpt-image-2 on the user's API account from Indemma's prompts",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-19",
+			"notes": [
+				"120 credits (2026-12-19, balance 8935 -> 8815): 8 x meshy-t2.5 (15); jobs keep/meshy/bridges-1219-<slug>.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/bridges-1219.json."
+			],
+			"imported": "assets/props/meshy-bridges",
+			"files": [
+				{
+					"path": "assets/props/meshy-bridges/Cobweb_Sheet_Thick.glb",
+					"bytes": 266324,
+					"sha256": "0f20df2a89813a33805b1cb7b386530ef9d058a16a8469e67f24e9312eca0b22"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Cobweb_Sheet_Thick_Image_0.jpg",
+					"bytes": 149417,
+					"sha256": "28df4cc7cfc272b53ef9812526c9a4d432c56283de573f2ec3363265d967fe9e"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Crumbled_Stone_Bridge.glb",
+					"bytes": 253916,
+					"sha256": "aed1f2d1540cfe71a5c30d07479032f5a3d820d920843a522c0b9d254a353620"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Crumbled_Stone_Bridge_Image_0.jpg",
+					"bytes": 118606,
+					"sha256": "ccb2c70246ed5aafc6ff351fb71fc61048826a262ec24de03bd618249a4785ec"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Elven_Arched_Bridge.glb",
+					"bytes": 255780,
+					"sha256": "16834130838b9b66a3955b930c83bff94a3fbf7a8fc89dbf7f507aa6c5c43d23"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Elven_Arched_Bridge_Image_0.jpg",
+					"bytes": 139303,
+					"sha256": "4717f6575fe82aefbccf7eaf2e90c1751cc893f5be03592b99ed38f1a726c6b6"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge.glb",
+					"bytes": 214340,
+					"sha256": "fe188e53e02f10092717cbda8e7c16d9f60f7050ee9eebbf76c09f8403483ae3"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge_Image_0.jpg",
+					"bytes": 105999,
+					"sha256": "0a5ad5adfefcb6bd87ea1fd0772103f1781945007bd12d48a47d009e537847a1"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Rotten_Plank_Bridge.glb",
+					"bytes": 239108,
+					"sha256": "61823634df8822e2d21a931fe061027706f6620b3e0bc2b1a67fab09041b5e17"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Rotten_Plank_Bridge_Image_0.jpg",
+					"bytes": 115422,
+					"sha256": "76d7f078554c8f66c2f6683224b08b1ad3ebe0f54a5e1cf72a6d00c4584736a0"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Spider_Web_Bridge.glb",
+					"bytes": 235156,
+					"sha256": "55faf6c754228a28a1c9de87df0628832b57b4240744bea89f25d37600348eca"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Spider_Web_Bridge_Image_0.jpg",
+					"bytes": 126332,
+					"sha256": "045fdf3bb06e8b8a2e2bc00157358507e1d3e3b08103ae7abb31504a28c314d9"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Stone_Arch_Bridge.glb",
+					"bytes": 211260,
+					"sha256": "42a7c54fc478a0111a0bcec7cd749e065ef50e7d06dfd75fdb60721f4b14a20d"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Stone_Arch_Bridge_Image_0.jpg",
+					"bytes": 101997,
+					"sha256": "9cdbd52a9e98b29da6417425abdb9bc393603a22a06dc582e4ce002ff7294f1a"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Weathered_Narrow_Bridge.glb",
+					"bytes": 195256,
+					"sha256": "9cd907b86c68215a8bfb27dcdff20ded53aa19f6cadafcd14386701c01e40eee"
+				},
+				{
+					"path": "assets/props/meshy-bridges/Weathered_Narrow_Bridge_Image_0.jpg",
+					"bytes": 89132,
+					"sha256": "33686e7bcfbd80e722d2a47958c7ee55f5b379378eafc6c4ef3cb2f137b9129e"
+				}
+			]
 		}
 	],
 	"_staged": {

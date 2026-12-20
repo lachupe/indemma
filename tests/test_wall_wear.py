@@ -100,6 +100,13 @@ class OneBuildingOneWear(unittest.TestCase):
         w = World({"1": stone("dark"), "2": stone("dark"), "3": stone("pale")}, houses=[("1", "2", "3")])
         self.assertEqual({source for _, _, source in worn(w).values()}, {"1"})
 
+    def test_roofed_cavern_and_tunnel_in_a_building_share_its_worked_wear(self):
+        w = World({"1": timber(), "2": {}, "3": {}}, houses=[("1", "2", "3")],
+                  terrains={"1": "INDOORS", "2": "CAVERN", "3": "TUNNEL"},
+                  skies={"1": "roofed", "2": "roofed", "3": "roofed"})
+        got = worn(w)
+        self.assertEqual({(kit, wall_look) for kit, wall_look, _ in got.values()}, {("", "timber")})
+
 
 class OneSpaceOneWear(unittest.TestCase):
     def test_the_rooms_of_a_space_outside_its_buildings_wear_one_kit(self):

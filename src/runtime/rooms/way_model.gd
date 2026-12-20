@@ -43,6 +43,32 @@ static func seat_head(node: Node3D, box: AABB, piece: String, land: Callable, si
 static func is_way(view: MapRoomView, direction: String) -> bool:
 	return view.side_facts.model_way.has(direction) or not RoomWaysBuilder.way_head(view, direction).is_empty() or RoomWaysBuilder.space_head(view, direction)
 
+const PIECE: StringName = &"piece"
+
+static func head_of(view: MapRoomView, direction: String) -> MeshInstance3D:
+	if not view.stair_frames.has(direction) or not is_instance_valid(view.stair_frames[direction]):
+		return null
+	var well: Node = view.stair_frames[direction].get_parent()
+	return well.find_child(RoomWaysBuilder.WAY_HEAD, true, false) as MeshInstance3D if well != null else null
+
+static func mouth(view: Node, head: MeshInstance3D) -> Dictionary:
+	var row: Dictionary = NatureKit.entry_of(str(head.get_meta(PIECE, ""))).get("mouth", {})
+	if row.is_empty() or head.mesh == null:
+		return {}
+	var box: AABB = head.mesh.get_aabb()
+	var at: Array = row["at"]
+	var size: Array = row["size"]
+	var chain: Transform3D = head.transform
+	var up: Node = head.get_parent()
+	while up != view and up is Node3D:
+		chain = (up as Node3D).transform * chain
+		up = up.get_parent()
+	var local := Vector3(box.position.x + box.size.x * float(at[0]), box.position.y + box.size.y * float(row["rim"]),
+		box.position.z + box.size.z * float(at[1]))
+	var scale: Vector3 = chain.basis.get_scale()
+	return {"frame": Transform3D(chain.basis.orthonormalized(), chain * local),
+		"size": Vector2(box.size.x * float(size[0]) * scale.x, box.size.z * float(size[1]) * scale.z)}
+
 ## How far the land under a way's head may stand off the slope it leans to (seat_head(): the plane through it, no steeper than
 ## Placement.MAX_LEAN) for the head to stand there at that size: its ground layer meets the land along its edge, never over a step.
 const EVEN_MOST: float = 0.6

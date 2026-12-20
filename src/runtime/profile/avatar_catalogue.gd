@@ -78,7 +78,7 @@ func compatible(item: Dictionary, profile: Dictionary) -> bool:
 	var subrace: String = str(profile.get("subrace", ""))
 	var matches: bool = artwork_race == race
 	if race == "half-elf":
-		matches = artwork_race in ["man", "elf"]
+		matches = artwork_race in ["half-elf", "man", "elf"]
 	elif race == "orc" and subrace == "zaugurz":
 		matches = artwork_race == "zaugurz"
 	elif race == "man" and subrace == "beorning":
@@ -100,8 +100,12 @@ func score(item: Dictionary, profile: Dictionary) -> int:
 	var value: int = 10 if str(item.get("class", "")) == wanted else 0
 	if wanted in str(item.get("class", "")).split("-"):
 		value += 3
+	if str(item.get("race", "")) == str(profile.get("race", "")):
+		value += 4
 	var subrace: String = str(profile.get("subrace", ""))
-	if (subrace == "sinda" and item.get("subrace", "") == "sindarin") or (subrace == "silvan" and item.get("subrace", "") == "lorien"):
+	if not subrace.is_empty() and str(item.get("subrace", "")) == subrace:
+		value += 2
+	elif (subrace == "sinda" and item.get("subrace", "") == "sindarin") or (subrace == "silvan" and item.get("subrace", "") == "lorien"):
 		value += 2
 	if item.get("style", "") != "hardened":
 		value += 1

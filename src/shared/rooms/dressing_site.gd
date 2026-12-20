@@ -28,7 +28,7 @@ var wood: bool = false
 var tree_raised: bool = false
 var border_open: Array = []
 var closed: Array[int] = []
-var sides_known: Array[Dictionary] = []
+var sides: Array[Dictionary] = []
 var normals: Array[Vector3] = SIDE_NORMALS
 var area: ActiveArea = null
 var play_area: ActiveArea = null
@@ -65,8 +65,7 @@ var drawn: Array[Dictionary] = []
 var asked: int = -1
 var stood: int = -1
 
-static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowledge: WayKnowledge, facts: RoomGroundFacts,
-		known_sides: Array[Dictionary], kit_light: bool) -> DressingSite:
+static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts: RoomGroundFacts, kit_light: bool) -> DressingSite:
 	var site := DressingSite.new()
 	var layout: MapLayout = catalogue.layout
 	site.id = room
@@ -89,11 +88,13 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 		site.species = TreeSpecies.room_species(catalogue, room)
 	if site.terrain == "BRUSH":
 		site.words = RoomWords.joined(catalogue, room)
+	var all_ways := WayKnowledge.new()
+	var all_sides: Array[Dictionary] = BakedRooms.all_side_facts(catalogue, room)
 	if site.terrain in TerrainPlacing.BORDER_TERRAINS:
-		site.border_open = TerrainPlacing.open_sides_of(catalogue, room, knowledge)
+		site.border_open = TerrainPlacing.open_sides_of(catalogue, room, all_ways)
 		site.side_edge = SideFalloff.room_of(catalogue, room)
-	site.closed = CanopyStand.closed_sides(catalogue, room, knowledge)
-	site.sides_known = known_sides
+	site.closed = CanopyStand.closed_sides(catalogue, room, all_ways)
+	site.sides = all_sides
 	site.roads = facts.road_lines
 	site.relief = facts.relief
 	site.edge = facts.land_edge
@@ -103,7 +104,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 	site.kept_clear = KeptClear.of(catalogue, room, site.miniature, vertical, anchors)
 	site.wells = KeptClear.wells(vertical, anchors, site.kept_clear)
 	var zone: Dictionary = PlayZone.of(catalogue, room)
-	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, known_sides, site.terrain)
+	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, site.terrain, all_sides)
 	site.area = site.play_area.laid()
 	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads)
 	if site.terrain == "HILLS" or site.terrain == "MOUNTAINS":
@@ -143,7 +144,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
 		"biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
-		"open": site.border_open, "closed": site.closed, "sides": known_sides, "zone": zone, "player": anchors.get("spot:player", {}),
+		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
 		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
 		"bare": site.bare_rock, "top": site.rock_top, "gnarled": site.gnarled, "one": site.one_tree, "miniature": site.miniature,
@@ -167,8 +168,9 @@ static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: Strin
 	return anchors
 
 static func play_area_of(catalogue: MapCatalogue, room: String, zone: Dictionary, anchors: Dictionary, roads: Dictionary,
-		known_sides: Array[Dictionary], floor_terrain: String) -> ActiveArea:
-	return ActiveArea.of_room(zone, anchors, roads, known_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS")
+		floor_terrain: String, all_sides: Array[Dictionary] = []) -> ActiveArea:
+	var room_sides: Array[Dictionary] = all_sides if all_sides.size() == 4 else BakedRooms.all_side_facts(catalogue, room)
+	return ActiveArea.of_room(zone, anchors, roads, room_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS")
 
 static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit_light: bool) -> DressingSite:
 	var site := DressingSite.new()

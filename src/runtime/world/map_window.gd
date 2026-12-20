@@ -205,6 +205,7 @@ func _notification(what: int) -> void:
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	catalogue = map_data
 	overlay = visual_data
+	exit_lines.use_map(map_data, visual_data)
 	buildings.configure(map_data)
 	origin = catalogue.coordinate(first)
 	cache.drop_all()
@@ -1499,7 +1500,7 @@ func make_view(id: String, frame: StringName) -> MapRoomView:
 	view.phases = timer
 	view.plans = plans
 	view.edge_layer = edges; view.ground_facts.shaped = shaped
-	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_piece = sides.course_piece
+	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_stones = sides.course_stones
 	add_child(view)
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
 	shaped.shaped_changed()

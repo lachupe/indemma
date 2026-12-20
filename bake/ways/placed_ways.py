@@ -166,6 +166,9 @@ class Ways:
             return result
         return reads.memo(self._own, (rid, tuple(directions)), lambda: self._placed_own(rid, directions, exits))
 
+    def open_deathtrap(self, rid, far):
+        return bool(far) and far in self.rooms() and self.w.catalogue.deathtrap(far) and not presentation.is_indoor(self.w, rid)
+
     def _placed_own(self, rid, directions, exits):
         laid, w = self.laid, self.w
         result = {}
@@ -185,7 +188,8 @@ class Ways:
             laid_model = self.laid_model(rid, far, direction)
             point = bare_point(hand, direction)
             handed = "exit:" + direction in hand
-            if (not handed or self.hand_toward(hand, direction, rid, far) or (deck and point is not None)) \
+            death_open = self.open_deathtrap(rid, far) and not handed and not modelled
+            if not death_open and (not handed or self.hand_toward(hand, direction, rid, far) or (deck and point is not None)) \
                     and (not modelled or laid_model) and not over and ground_reach.applies(laid, rid, far, bool(laid_model), deck):
                 placed = self.ground.placed(self, rid, direction, far, way, laid_model, deck, point, doorways)
                 if placed:
@@ -198,11 +202,11 @@ class Ways:
                 room_depths = [max(depths[side], above[side]) for side in range(4)]
             depths_of[direction] = room_depths
             placed, by, fit_pending = {}, "", False
-            if not handed and not modelled:
+            if not death_open and not handed and not modelled:
                 placed = shell_ways.shell_placed(self, rid, direction, far, kind, over, doorways)
                 if placed:
                     by = "shell"
-            if not placed and direction == "down" and over:
+            if not death_open and not placed and direction == "down" and over:
                 partner = self.way_up_of(rid, far)
                 if partner and "ground_way" not in partner:
                     placed = columns.column_under(laid, rid, far, rs.linked(partner, kind))
@@ -225,9 +229,9 @@ class Ways:
                 lean_side = said_side if by == "described" else columns.toward_side(laid, rid, far) if by == "toward" else -1
                 spot = stand.inside_stand(self, who, direction, placed, lean_side)
                 placed = spot if stand.feature_way(w, who) else stand.shorter_walk([spot, placed], stand.walk_ends(doorways, result))
-                fit_pending = direction == "down" and not handed
+                fit_pending = direction == "down" and not handed and not death_open
             anchor.update(placed)
-            if by != "shell" and not over and not modelled and ground_reach.applies(laid, rid, far) and not handed:
+            if not death_open and by != "shell" and not over and not modelled and ground_reach.applies(laid, rid, far) and not handed:
                 anchor["way"] = kind
                 if run_toward(anchor, direction, laid, rid, far) < 0.0:
                     anchor["facing"] = fposmod(float(anchor.get("facing", ws.exit_place(direction)["facing"])) + 180.0, 360.0)
@@ -236,6 +240,16 @@ class Ways:
                 anchor["way_door"] = way["door"]
                 anchor = self.plate_fitted(rid, anchor)
                 kind = str(anchor["way"])
+                if far and far in self.rooms() and self.w.catalogue.deathtrap(far) and str(anchor.get("plate_fit", "")) == plate_fit.NOWHERE:
+                    anchor.pop("fit_plate", None)
+                    anchor.pop("plate_fit", None)
+                    anchor["facing_way"] = "arrow"
+                    anchor["drawn_here"] = False
+                    anchor["no_opening"] = True
+            if death_open:
+                anchor["facing_way"] = "arrow"
+                anchor["drawn_here"] = False
+                anchor["no_opening"] = True
             anchor["way"] = kind
             for field in ("origin", "evidence", "material", "door", "said"):
                 anchor["way_" + field] = way[field]

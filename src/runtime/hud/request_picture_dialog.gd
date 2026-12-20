@@ -1,8 +1,8 @@
 class_name RequestPictureDialog
 extends ConfirmationDialog
 
-# FEAT.363: asked when a map request (#createticket) is filed while the player's choice is "ask": may a picture of this view
-# go with it? Yes / No for this request, Always / Never for every later one (kept by FindsShare, changeable in
+# FEAT.363: asked when a map request (#createticket) is filed while the player's choice is "ask": may a picture of the
+# whole screen (FEAT.686: windows and chat included) go with it? Yes / No for this request, Always / Never for every later one (kept by FindsShare, changeable in
 # Settings › Profiles & Data › Picture with map requests). It only asks; FindsShare takes the picture and keeps the choice.
 #
 # FEAT.438 slice 2: the two answers say what they do -- Attach picture, Send without picture -- and the lasting choice
@@ -10,8 +10,8 @@ extends ConfirmationDialog
 # Escape and the window's close send this request without a picture and keep nothing.
 
 const TITLE: String = "Picture with the map request"
-const ASK: String = ("Add a picture of this view to the request?\n\n" +
-	"Only the 3D view as it was when you typed #createticket: no windows, chat or log text.")
+const ASK: String = ("Add a picture of your screen to the request?\n\n" +
+	"The whole screen as it was when you typed #createticket, your windows, chat and log text included.")
 const YES: String = "yes"
 const NO: String = "no"
 const ALWAYS: String = "always"

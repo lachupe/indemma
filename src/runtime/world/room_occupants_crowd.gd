@@ -11,6 +11,7 @@ extends RefCounted
 ## `2.orc` is the second orc from the left. Nobody is stood within reach of a corpse or of someone
 ## else, a mount taking more room. Those the floor has no place left for stand in the rows ahead.
 static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
+	fit_pitch(occ, laid.size())
 	var taken: Array[Vector3] = []
 	for corpse: Vector3 in occ.corpse_points():
 		taken.append(Vector3(corpse.x, corpse.z, RoomOccupants.CORPSE_ROOM * occ.room_scale))
@@ -108,6 +109,25 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int]) -> void:
 	occ._spare_of = beside
 	for index: int in range(rows.size()):
 		occ._overflow[rows[index]] = RoomOccupants.row_of(index, rows.size())
+
+static func fit_pitch(occ: RoomOccupants, count: int) -> void:
+	if not occ.claim_pitch_count(count):
+		return
+	var pitch: float = 1.0
+	var size: float = 1.0
+	while true:
+		if not is_equal_approx(pitch, occ.crowd_pitch) or not is_equal_approx(size, occ.crowd_scale) or occ.spot_count() == 0:
+			occ.crowd_pitch = pitch
+			occ.crowd_scale = size
+			take_spots(occ)
+		if occ.total_spot_count() >= count:
+			return
+		if pitch > RoomOccupants.TIGHTEST + 0.0001:
+			pitch = maxf(RoomOccupants.TIGHTEST, pitch - RoomOccupants.TIGHTEN_STEP)
+		elif size > RoomOccupants.SMALLEST + 0.0001:
+			size = maxf(RoomOccupants.SMALLEST, size - RoomOccupants.SHRINK_STEP)
+		else:
+			return
 
 ## Works the floor's places out (floor_spots()) for the room and the view as they are now.
 static func take_spots(occ: RoomOccupants) -> void:

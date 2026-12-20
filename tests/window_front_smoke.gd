@@ -66,7 +66,7 @@ func run() -> void:
 		check(DialogStack.top(root.get_tree()) == oldest, "and it is the one Escape closes")
 	for window: Control in windows:
 		window.hide()
-	var settings: SettingsWindow = app.main_menu.settings
+	var settings: SettingsWindow = app.main_menu.ensure_settings()
 	var log_window: LogSettingsDialog = app.session_controller.log_settings
 	settings.open()
 	log_window.open()
@@ -88,7 +88,7 @@ func run() -> void:
 	check(carries(top_item(hud), oldest), "a window opened over the room details window is in front of it")
 	hud.info.open_details()
 	check(top_item(hud) == hud.info.details_host, "the room details window opened again is in front of the windows")
-	app.commands.prompt.ask_whom("tell", "tell $0", "", PackedStringArray())
+	app.commands.run("#prompt -pick=tellers tell: tell $0")
 	await settle(2)
 	check(top_item(hud) == app.commands.prompt, "the tell prompt asking is in front of the room details window")
 	if not failed:

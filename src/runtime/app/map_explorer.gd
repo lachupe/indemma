@@ -377,20 +377,30 @@ func _ready() -> void:
 	add_child(mob_db)
 	if persist_settings:
 		console.load_history(ConsolePanel.HISTORY_FILE)
+	FrameBudget.begin(&"boot.lighting")
 	setup_lighting()
+	FrameBudget.end(&"boot.lighting")
+	FrameBudget.begin(&"boot.ui")
 	setup_ui()
+	FrameBudget.end(&"boot.ui")
+	FrameBudget.begin(&"boot.link")
 	session_controller.setup_link()
+	FrameBudget.end(&"boot.link")
 	editor.bind_contexts(contexts)
 	editor.recovery_path = OverlayEditor.RECOVERY if persist_settings else ""
 	add_child(editor)
+	FrameBudget.begin(&"boot.features")
 	ExplorerRoot.add_features(self)
+	FrameBudget.end(&"boot.features")
 	get_tree().auto_accept_quit = false
 	if "--input-debug" in OS.get_cmdline_user_args():
 		get_viewport().gui_focus_changed.connect(func(node: Control) -> void:
 			print("[focus] -> ", node.get_class(), " ", node.name))
 		input_debug = true
 	if auto_load:
+		FrameBudget.begin(&"boot.settings")
 		settings.restore(Settings.USER, kept)
+		FrameBudget.end(&"boot.settings")
 		main_menu.load_key_layers()
 		if not MapSeed.is_seed(map_path):
 			map_path = SHIPPED_MAP
@@ -408,7 +418,9 @@ func _ready() -> void:
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
 			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
+	FrameBudget.begin(&"boot.profiles")
 	profiles_controller.start_profiles()
+	FrameBudget.end(&"boot.profiles")
 	lighting.settings_changed.connect(remember_settings)
 	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)

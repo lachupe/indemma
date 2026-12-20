@@ -2,6 +2,11 @@
 # without # goes to MUME, a #command is the client's. This file is the system level: always read, under the player's
 # core.txt and the character's file, which win. Every key the game reacts to is here, and each can be rebound.
 #
+# Which modifier does what (FEAT.670): a plain letter acts (walk, flee, tell, reply, group tell), Alt with a letter is
+# its alternative (the ghost's look ahead, the stat beside the sheet), Ctrl with a letter sets a variable or a mode
+# (Ctrl+T the target, Ctrl+D the door, Ctrl+W the wimpy, Ctrl+M the mood, Ctrl+L the view). The keypad is a direction
+# pad whose modifiers pick the verb: Ctrl opens, Alt closes, Shift sets $door, Ctrl+Shift escapes.
+#
 # When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, and the combo once
 # all its keys are up. An event word overrides it: press:KEY, release:KEY, hold:KEY (on press, and the command is told
 # the release).
@@ -135,19 +140,21 @@
 # Lists a key cycles through (FEAT.478): `#cycle NAME` on a key. A tap toggles the current option and the last other
 # one chosen; with the modifier held each further tap steps through the list (a strip shows it), and letting the
 # modifier go commits; Escape while the strip shows cancels. Each list belongs to its setting: the view (the world, the
-# opened-up log or Transcript mode), the mood, the spellcasting effort, the alertness. The three modes ship with no key.
+# opened-up log or Transcript mode), the mood, the spellcasting effort, the alertness. Ctrl+L steps the view, Ctrl+M the
+# mood; the effort and the alertness ship with no key.
 #list view=world, log, transcript
 #list mood=wimpy, normal, aggressive, berserk
 #list cast=quick, fast, normal, careful, thorough
 #list alert=normal, paranoid
-#bind global:Ctrl+T=#cycle view
+#bind global:Ctrl+L=#cycle view
+#bind Ctrl+M=#cycle mood
 #bind I=#window inventory
 #bind Shift+I=#window inventory
 #bind P=#window sheet
 #bind Shift+P=#window sheet
 #bind Shift+Slash=#window keymap
-# Ctrl+P also shows stat.
-#bind Ctrl+P=#peek stat
+# Alt+P shows stat beside P's sheet, for a keyboard with no keypad.
+#bind Alt+P=#peek stat
 #bind Ctrl+Shift+E=#dev editor
 #bind Ctrl+Shift+B=#dev mobs
 #bind dialog:Escape=#dismiss
@@ -181,12 +188,14 @@
 #bind Double Left on door=#way toggle $dir
 #bind Right on door=#way menu $dir
 #bind Double Left on room=#travel $room
-# Prompted bindings: a field opens and Enter runs the command with what was typed as $0.
-#bind Alt+T=#tellto
-#bind R=#reply
+# Prompted bindings: a field opens and Enter runs the command with what was typed as $0. -value= fills the field as it
+# opens; -pick= puts a box first whose options are a variable's list ($tellers: who told you something, newest first),
+# Up and Down stepping through them.
+#bind T=#prompt -pick=tellers tell: tell $0
+#bind R=#prompt -pick=tellers -value=$tell tell: tell $0
 #bind G=#prompt gtell: tell group $0
-#bind Alt+N=#prompt narrate: narrate $0
-#bind Alt+G=#prompt target: #var target=$0
-#bind Alt+O=#prompt door: #var door=$0
-#bind Alt+P=#prompt wimpy: wimpy $0
+#bind N=#prompt narrate: narrate $0
+#bind Ctrl+T=#prompt -value=$target target: #var target=$0
+#bind Ctrl+D=#prompt -value=$door door: #var door=$0
+#bind Ctrl+W=#prompt wimpy: wimpy $0
 #bind F11=#prompt bug report: #createticket $0

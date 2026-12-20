@@ -787,6 +787,8 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     for space in spaces.values():
         if space.get("stands_front") and space.get("front") in story["land"]:
             held.setdefault(space["front"], "held")
+        if space.get("ground_room") and space["ground_room"] in story["land"]:
+            held.setdefault(space["ground_room"], "held")
     silent = solve.get("silent") or {}
     base = {i: height[i] for i in story["land"] if i in height and i not in silent}
     near = set()

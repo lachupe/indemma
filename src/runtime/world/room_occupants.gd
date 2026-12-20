@@ -75,6 +75,11 @@ const ROLE_CLEARANCE: float = 1.2
 const PERSON_ROOM: float = 1.0
 const MOUNT_ROOM: float = 1.6
 const CORPSE_ROOM: float = 0.9
+const TIGHTEST: float = 0.6
+const TIGHTEN_STEP: float = 0.1
+const SMALLEST: float = 0.75
+const SHRINK_STEP: float = 0.05
+const SHRINK_SECONDS: float = 0.6
 ## Where the first group stands: the free place nearest this far straight ahead. Every later group
 ## takes the free place farthest from the others, counted up to GROUP_SEPARATION, a little farther
 ## in rather than out (group_centre()).
@@ -141,13 +146,10 @@ const WALK_MOST: float = 2.0
 ## place.
 const ENTRY_RADIUS: float = 7.4
 const WALK_SECONDS: float = 0.5
-## Coming in and going out are walked at WALK_PACE too, in no more than ENTRANCE_MOST: until 2026-10-03 both took
-## WALK_SECONDS whatever the way, seven units and more in half a second, which the user saw as figures appearing and
-## vanishing "like insta" (TODO FIX.26).
-const ENTRANCE_MOST: float = 3.0
-## How long a figure takes to come into sight as it steps in at the door, and to go out of it at the door on its way
-## out (EntityView.fade_to()); and, where nobody said which way, to come into sight or go out of it where it stands.
-const FADE_SECONDS: float = 0.35
+const ENTRANCE_PACE: float = 12.0
+const ENTRANCE_LEAST: float = 0.45
+const ENTRANCE_MOST: float = 0.85
+const FADE_SECONDS: float = 0.2
 const UNSEEN_FADE_SECONDS: float = 0.6
 const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
 ## How long a word about someone's arrival or departure is kept waiting for the arrival or
@@ -286,6 +288,7 @@ var _dead: Dictionary[int, bool] = {}
 ## (RoomOccupantsDeparture.lie_fallen(), FIX.187). They are no longer anyone in the room, but still nobody is to
 ## stand on them.
 var _fallen: Array[EntityView] = []
+var departing: Array[Dictionary] = []
 ## How near a corpse a place in the rows may come before it is left empty: under half the gap
 ## between neighbours in the back row, where they stand closest, so that a row merely shifting by
 ## half a place is not taken for standing on one.
@@ -457,19 +460,62 @@ func water_here(spot: Vector3) -> String:
 ## size: it carries the player through the door, where the explorer changes the size of the pair
 ## (MapExplorer.fit_to_room()). A figure left at another size -- a mount the player got off before the door --
 ## takes the room's at the next call.
+var crowd_pitch: float = 1.0
+var crowd_scale: float = 1.0
+var crowd_shown: float = 1.0
+var _pitch_for: int = -1
+
+func person_room() -> float:
+	return PERSON_ROOM * room_scale * crowd_pitch * crowd_scale
+
+func mount_room() -> float:
+	return MOUNT_ROOM * room_scale * crowd_pitch * crowd_scale
+
+func spacing() -> float:
+	return room_scale * crowd_pitch * crowd_scale
+
+func figure_scale() -> float:
+	return room_scale * crowd_shown
+
+func overflow_count() -> int:
+	return _overflow.size()
+
+func spot_count() -> int:
+	return _spots.size()
+
+func total_spot_count() -> int:
+	return _spots.size() + _spare.size()
+
+func claim_pitch_count(count: int) -> bool:
+	if count == _pitch_for:
+		return false
+	_pitch_for = count
+	return true
+
+func ease_crowd(delta: float) -> void:
+	if is_equal_approx(crowd_shown, crowd_scale):
+		return
+	var next: float = lerpf(crowd_shown, crowd_scale, 1.0 - exp(-delta * 3.0 / SHRINK_SECONDS))
+	crowd_shown = crowd_scale if absf(next - crowd_scale) < 0.004 else next
+	size_views()
+
+func size_views() -> void:
+	var own: EntityView = own_mount_view()
+	for id: int in views:
+		var view: EntityView = views[id]
+		if view != own and not is_equal_approx(view.scale.x, figure_scale()):
+			view.scale = Vector3.ONE * figure_scale()
+
 var room_scale: float = 1.0
 func set_room_scale(value: float) -> void:
 	var changed: bool = not is_equal_approx(value, room_scale)
 	room_scale = value
-	var own: EntityView = own_mount_view()
-	for id: int in views:
-		var view: EntityView = views[id]
-		if view == own:
-			continue
-		if changed or not is_equal_approx(view.scale.x, room_scale):
-			view.scale = Vector3.ONE * room_scale
-		if changed:
-			place(id)
+	size_views()
+	if changed:
+		var own: EntityView = own_mount_view()
+		for id: int in views:
+			if views[id] != own:
+				place(id)
 
 ## The room's spots for roles, and for the group, in world space. Who keeps to a role's spot and
 ## who stands on the floor can change with them, so the room is laid out again first, and everyone
@@ -549,6 +595,7 @@ static func flat_distance(a: Vector3, b: Vector3) -> float:
 
 ## Every place given is forgotten: the room is laid out afresh.
 func forget_places() -> void:
+	_pitch_for = -1
 	_spot_of.clear()
 	_fight_at.clear()
 	_fight_point.clear()
@@ -1248,6 +1295,7 @@ func rebuild() -> void:
 	_unrouted.clear()
 	_entering.clear()
 	_knocked.clear()
+	RoomOccupantsDeparture.clear_departing(self)
 	for held: Dictionary in _held.values():
 		if is_instance_valid(held["view"]):
 			(held["view"] as EntityView).retire()
@@ -1301,6 +1349,7 @@ func rebuild() -> void:
 func add_occupant(id: int, mob: Dictionary, walk_in: bool = true) -> void:
 	if views.has(id) or is_self(mob) or views.size() >= SLOT_COUNT:
 		return
+	RoomOccupantsDeparture.cancel_departing(self, id, mob)
 	var view: EntityView = RoomOccupantsBodies.build_view(self, mob)
 	view.ground_under = walk_ground.bind(view)
 	views[id] = view
@@ -1606,9 +1655,8 @@ func arrive(id: int, direction: String = "") -> void:
 			if is_instance_valid(view):
 				turn_to_rest(view))
 
-## How long coming in or going out between `from` and `to` takes: at WALK_PACE, in WALK_SECONDS to ENTRANCE_MOST.
 func entrance_seconds(from: Vector3, to: Vector3) -> float:
-	return clampf(flat_distance(from, to) / (WALK_PACE * maxf(room_scale, 0.01)), WALK_SECONDS, ENTRANCE_MOST)
+	return clampf(flat_distance(from, to) / (ENTRANCE_PACE * maxf(room_scale, 0.01)), ENTRANCE_LEAST, ENTRANCE_MOST)
 
 ## The figure `id` came in without a word of where from: a line saying so may still send it the right way.
 func _note_unrouted_arrival(id: int, rider_name: String) -> void:
@@ -1630,6 +1678,13 @@ func body_came(view: EntityView) -> void:
 ## line says is dead: it dies where it stands instead of leaving (RoomOccupantsDeparture.die_leaving()). Null when
 ## there is none.
 func dying_departure(name: String) -> EntityView: return RoomOccupantsDeparture.die_leaving(self, name)
+
+func cancel_unrouted_out(view: EntityView) -> void:
+	for index: int in range(_unrouted.size() - 1, -1, -1):
+		var walker: Dictionary = _unrouted[index]
+		if walker.get("way") == "out" and walker.get("view") == view:
+			walker["routed"] = true
+			_unrouted.remove_at(index)
 
 ## Where the way out in `direction` is, in the world.
 func way_point(direction: String) -> Vector3:

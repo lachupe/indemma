@@ -28,6 +28,7 @@ func unlink() -> void:
 
 var _faded_decks: Dictionary[int, int] = {}
 var _uncovered: int = 0
+var _tree_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
 var _cut_views: Dictionary[int, Vector2] = {}
@@ -85,6 +86,7 @@ func fade_again() -> void:
 func forget_covers() -> void:
 	_faded_decks = {}
 	_uncovered = 0
+	_tree_inside = 0
 	over_rooms = {}
 	cut_rooms = {}
 	_cut_views = {}
@@ -100,6 +102,8 @@ func covers() -> Array[int]:
 func release(view: MapRoomView) -> void:
 	_faded_decks.erase(view.get_instance_id())
 	_cut_views.erase(view.get_instance_id())
+	if _tree_inside == view.get_instance_id():
+		_tree_inside = 0
 	var cover: Node3D = instance_from_id(_uncovered) as Node3D if _uncovered != 0 else null
 	if cover != null and is_instance_valid(cover) and view.is_ancestor_of(cover):
 		cover.visible = true
@@ -187,6 +191,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		roofing.over_rooms = over_rooms
 		roofing.update_roofs(camera, focus)
 	update_cover()
+	update_tree()
 	var spaces_for: Array[int] = [_fade_pass, window.current.hash(), over_rooms.hash()]
 	var holding: bool = false
 	for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -242,6 +247,9 @@ func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) 
 		return
 	view.transparent_walls = window.transparent_walls
 	view.update_wall_visibility(camera, focus)
+	var vid: int = view.get_instance_id()
+	if _cut_views.has(vid):
+		_cut_views[vid] = Vector2(STOREY_UNCUT, -1.0)
 	if view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 	elif was_faded:
@@ -390,6 +398,40 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 			cuts[id] = lowest
 	return cuts
 
+static func clear_storey_cut(piece: MeshInstance3D) -> void:
+	if piece.has_meta("storey_cut_materials"):
+		var kept: Array = piece.get_meta("storey_cut_materials")
+		var cur_override := piece.material_override as ShaderMaterial
+		if cur_override != null and cur_override.shader == Palette.CUT_SHADER:
+			piece.material_override = kept[0]
+		for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
+			var cur_surf := piece.get_surface_override_material(index) as ShaderMaterial
+			if cur_surf != null and cur_surf.shader == Palette.CUT_SHADER:
+				piece.set_surface_override_material(index, kept[index + 1])
+		piece.remove_meta("storey_cut_materials")
+	if piece.has_meta("storey_cut_fade"):
+		piece.set_instance_shader_parameter(&"cut_y", STOREY_UNCUT)
+		piece.remove_meta("storey_cut_fade")
+	if piece.has_meta("storey_cut_y"):
+		piece.remove_meta("storey_cut_y")
+	if piece.has_meta("storey_hidden"):
+		piece.visible = true
+		piece.remove_meta("storey_hidden")
+
+static func is_fade_material(mat: Material) -> bool:
+	var shaded := mat as ShaderMaterial
+	return shaded != null and shaded.shader == Palette.FADE_SHADER
+
+static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
+	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):
+		return false
+	if is_fade_material(piece.material_override):
+		return piece.has_meta("storey_cut_fade")
+	var cur := piece.material_override as ShaderMaterial
+	if cur != null:
+		return cur.shader == Palette.CUT_SHADER
+	return piece.has_meta("storey_cut_materials")
+
 static func apply_storey_cut(node: Node, cut_y: float) -> void:
 	var active: bool = cut_y < STOREY_UNCUT * 0.5
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
@@ -397,27 +439,48 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 		if piece.has_meta("shell_open"):
 			continue
 		if not active:
-			piece.set_instance_shader_parameter(&"cut_y", STOREY_UNCUT)
-			if piece.has_meta("storey_cut_y"):
-				piece.remove_meta("storey_cut_y")
-			if piece.has_meta("storey_hidden"):
-				piece.visible = true
-				piece.remove_meta("storey_hidden")
+			clear_storey_cut(piece)
 			continue
-		if supports_cut_y(piece):
+		if piece.mesh == null:
+			continue
+		var box: AABB = piece.global_transform * piece.get_aabb()
+		if box.end.y <= cut_y:
+			clear_storey_cut(piece)
+			continue
+		if is_cut_applied(piece, cut_y):
+			continue
+		if piece.has_meta("storey_cut_materials"):
+			clear_storey_cut(piece)
+		if is_fade_material(piece.material_override):
 			piece.set_instance_shader_parameter(&"cut_y", cut_y)
+			piece.set_meta("storey_cut_fade", true)
 			piece.set_meta("storey_cut_y", cut_y)
 			if piece.has_meta("storey_hidden"):
 				piece.visible = true
 				piece.remove_meta("storey_hidden")
-		elif piece.mesh != null:
-			var box: AABB = piece.global_transform * piece.get_aabb()
-			if piece.visible and box.end.y > cut_y:
-				piece.set_meta("storey_hidden", true)
-				piece.visible = false
-			elif piece.has_meta("storey_hidden") and box.end.y <= cut_y:
+		elif supports_cut_y(piece):
+			var kept: Array = [piece.material_override]
+			for index: int in range(piece.get_surface_override_material_count()):
+				kept.append(piece.get_surface_override_material(index))
+			piece.set_meta("storey_cut_materials", kept)
+			if piece.material_override != null:
+				piece.material_override = Palette.cut(piece.material_override as ShaderMaterial, cut_y)
+			else:
+				for index: int in range(piece.get_surface_override_material_count()):
+					var mat := piece.get_active_material(index) as ShaderMaterial
+					if mat != null:
+						if mat.shader == Palette.FADE_SHADER:
+							piece.set_instance_shader_parameter(&"cut_y", cut_y)
+							piece.set_meta("storey_cut_fade", true)
+						else:
+							piece.set_surface_override_material(index, Palette.cut(mat, cut_y))
+			piece.set_meta("storey_cut_y", cut_y)
+			if piece.has_meta("storey_hidden"):
 				piece.visible = true
 				piece.remove_meta("storey_hidden")
+		elif piece.visible:
+			piece.set_meta("storey_hidden", true)
+			piece.visible = false
 
 static func supports_cut_y(piece: MeshInstance3D) -> bool:
 	if piece.material_override != null:
@@ -434,10 +497,7 @@ static func supports_cut_y(piece: MeshInstance3D) -> bool:
 	return true
 
 static func material_supports_cut_y(mat: Material) -> bool:
-	var shaded := mat as ShaderMaterial
-	if shaded == null or shaded.shader == null:
-		return false
-	return Palette.is_palette(shaded.shader) or shaded.shader.resource_path.ends_with("way_piece.gdshader")
+	return Palette.cuts(mat as ShaderMaterial)
 
 ## What stands over the body's room `id` and is seen through while it is there (update_bridge()): the deck over it
 ## (LayoutLand.deck_over(): the bridge it runs under, a deck in its cell well over its floor), then every room of each
@@ -474,6 +534,18 @@ func update_cover() -> void:
 	_uncovered = roof.get_instance_id() if roof != null else 0
 	if roof != null:
 		roof.visible = false
+
+func update_tree() -> void:
+	var view: MapRoomView = window.views.get(window.current) as MapRoomView
+	var now: int = view.get_instance_id() if view != null and view.has_node(RoomTrees.MODEL_NODE) else 0
+	if now == _tree_inside:
+		return
+	var before: MapRoomView = instance_from_id(_tree_inside) as MapRoomView if _tree_inside != 0 else null
+	if before != null and is_instance_valid(before):
+		RoomTrees.show_up(before, false)
+	_tree_inside = now
+	if now != 0:
+		RoomTrees.show_up(view, true)
 
 ## How much of a bridge's deck shows while the character is in the river under it (update_bridge()): enough
 ## to tell there is a bridge overhead, and little enough that whoever is under it reads through it from

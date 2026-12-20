@@ -223,11 +223,14 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).way_unknown(view.room_build.catalogue, view.id, "down"):
 			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
-		if WayShape.arrow_only(anchor):
+		if not WayShape.has_down_opening(anchor):
 			continue
 		if WayShape.shell_cut(anchor):
 			continue
-		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
+		var hole: Rect2 = RoomSpots.hole_rect(anchor)
+		if not hole.has_area():
+			continue
+		var rect: Rect2 = hole.grow(WayShape.opening_margin())
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])

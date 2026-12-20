@@ -106,6 +106,16 @@ def unread_now(store: Path) -> list[dict]:
     return status_messages.unread(events, status_messages.me(events), now)
 
 
+def readable_unread(store: Path, said: set) -> list[dict]:
+    try:
+        return directed(unread_now(store))
+    except status_store.BadEvent as error:
+        if str(error) not in said:
+            said.add(str(error))
+            print(f"status: {error}; waiting on until the store reads again", file=sys.stderr)
+        return []
+
+
 def owner_gone() -> bool:
     pid = os.environ.get("CLAUDE_PID", "")
     return pid.isdigit() and not Path(f"/proc/{pid}").exists()
@@ -123,10 +133,11 @@ def wait(minutes: float = WAIT_MINUTES, check: float = CHECK_SECONDS) -> int:
     me = os.getpid()
     record(store, session, me)
     end = time.time() + minutes * 60
-    seen = {one["id"] for one in directed(unread_now(store))}
+    said = set()
+    seen = {one["id"] for one in readable_unread(store, said)}
     while True:
         pull_if_stale(store)
-        found = [one for one in directed(unread_now(store)) if one["id"] not in seen]
+        found = [one for one in readable_unread(store, said) if one["id"] not in seen]
         if found:
             print(f"status: {len(found)} message(s) to you; answer or reply, then `tools/status.py ack ID...`")
             for one in found:

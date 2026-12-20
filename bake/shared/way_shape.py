@@ -95,6 +95,10 @@ def hole_row(kind, project=PROJECT):
     return copy.deepcopy(rows("holes", project).get(kind, {}))
 
 
+def round_hole(anchor, project=PROJECT):
+    return bool(hole_row(str(anchor.get("way", "")), project).get("round", False))
+
+
 def opening_margin(project=PROJECT):
     return number("opening_margin", project)
 
@@ -113,6 +117,10 @@ def wall_natural(project=PROJECT):
 
 def arrow_only(anchor):
     return str(anchor.get("facing_way", "")) == "arrow"
+
+
+def has_down_opening(anchor):
+    return "way" in anchor and "ground_way" not in anchor and not bool(anchor.get("no_opening", False))
 
 
 def drawn_room_end(anchor):

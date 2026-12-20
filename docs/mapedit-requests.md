@@ -30,14 +30,16 @@ everyone not in it, and Game › Data collection program… opens it again with 
 player not in it offers the program; Join sends the request, Not now drops it, said so. Requests do not launch agents
 or modify tracked tickets.
 
-## A picture of the view (FEAT.363)
+## A picture of the screen (FEAT.363, FEAT.686)
 
 A request may carry a picture of what the player saw. On `#createticket`, the client asks once per request "Add a picture
-of this view to the request?" with Yes, No, Always and Never; Always and Never are kept (in `user://share/install.cfg`)
+of your screen to the request?" with Yes, No, Always and Never; Always and Never are kept (in `user://share/install.cfg`)
 and changed in Settings › Data and logs › Picture with map requests (Ask each time, Always, Never). The picture is taken
-as the command is typed, before the question is drawn, and holds only the 3D view: it is drawn again in a SubViewport of
-the game's own 3D world through a copy of the camera, so no HUD window, chat or log text can be in it
-(`src/runtime/features/request_picture.gd`). It is lossy WebP, at most 1920 px wide, aimed at 300 KB and never over
+as the command is typed, before the question is drawn, and is the whole screen exactly as the player saw it: the root
+viewport's last drawn frame, HUD windows, chat and log text included, since many reports are about the HUD (the user,
+2026-12-20, FEAT.686; this replaces FEAT.363's 3D-view-only picture). The question says the picture shows the player's
+windows and chat (the grab:
+`src/runtime/features/request_picture.gd`). It is lossy WebP, at most 1920 px wide, aimed at 300 KB and never over
 1 MB (quality lowered first, then the size). The record says a picture goes with it (`payload.picture`: size, and the
 camera's position, compass heading and downward look). The picture waits beside its record in the outbox
 (`<id>.webp64`, base64 text written through AtomicFile); once the Worker took the record it is uploaded on its own (`PUT /v1/pictures/<id>`) and leaves the

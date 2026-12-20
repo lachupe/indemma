@@ -323,15 +323,18 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 		if over_body(roof):
 			roof.take_off(true)
 			follow_turf_walls(window, roof, true)
+			follow_way_lids(window.views, roof, true)
 			roof.set_faded(false)
 			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
+			follow_way_lids(window.views, roof, false)
 			roof.set_faded(window.transparent_walls and walls_faded(roof))
 			continue
 		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
+		follow_way_lids(window.views, roof, inside)
 		if inside:
 			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
 			continue
@@ -395,10 +398,10 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 		var mesh := node as MeshInstance3D
 		if not open:
 			if mesh.has_meta("shell_open"):
+				mesh.set_instance_shader_parameter(&"cut_y", WallFade.STOREY_UNCUT)
+				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 				mesh.material_override = mesh.get_meta("shell_own") as Material
 				mesh.remove_meta("shell_open")
-				mesh.set_instance_shader_parameter(&"cut_y", float(mesh.get_meta("storey_cut_y", WallFade.STOREY_UNCUT)))
-				mesh.set_instance_shader_parameter(&"cut_below", -1.0e6)
 			continue
 		if not mesh.has_meta("shell_open"):
 			var own: Material = mesh.get_active_material(0)
@@ -492,6 +495,14 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 	for id: String in touched:
 		if window.views.has(id):
 			window.update_owners(id)
+
+static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> void:
+	var shown: bool = roof.keeps_inside or not inside
+	for id: String in roof.rooms:
+		var view: MapRoomView = views.get(id) as MapRoomView
+		var lid: Node3D = view.get_node_or_null(RoomExits.HATCH + "up") as Node3D if view != null and is_instance_valid(view) else null
+		if lid != null:
+			lid.visible = shown
 
 static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> void:
 	for id: String in roof.rooms:

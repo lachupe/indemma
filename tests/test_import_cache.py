@@ -270,6 +270,48 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class SpacesInNames(unittest.TestCase):
+    """FIX.1225: a source whose name holds a space (EA03_Town_Building_Administrative _01a.fbx) is read like any other."""
+
+    SOURCE = "assets/m/Town Hall _01a.fbx"
+    NAME = "Town Hall _01a.fbx-%s.scn" % H4
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.main = make_checkout(self.tmp.name, "main")
+        self.wt = make_checkout(self.tmp.name, "wt")
+        make_import(self.main, self.SOURCE, [self.NAME])
+        make_import(self.wt, self.SOURCE, [self.NAME])
+        cache(self.main, self.NAME, b"SCN")
+        cache(self.main, self.NAME[:-4] + ".md5", b"m")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_names_keep_their_spaces(self):
+        with open(os.path.join(self.main, self.SOURCE + ".import")) as f:
+            self.assertEqual(ic.imported_names(f.read()), [self.NAME, self.NAME])
+
+    def test_live_not_pruned_and_filled(self):
+        self.assertEqual(set(ic.live_files(self.main, [self.main])), {self.NAME, self.NAME[:-4] + ".md5"})
+        self.assertEqual(ic.prune_root(self.main, [self.main], False)[0], 0)
+        self.assertEqual(ic.fill_from(self.wt, self.main), (2, 0))
+        self.assertEqual(ic.missing_imports(self.wt), [])
+
+    def test_missing_when_absent(self):
+        self.assertEqual(ic.missing_imports(self.wt), [self.SOURCE + ".import"])
+
+    def test_every_import_of_this_tree_with_a_space_names_its_results(self):
+        root = os.path.realpath(os.path.join(HERE, ".."))
+        spaced = [p for p in ic.import_files(root) if " " in os.path.basename(p)]
+        for imp in spaced:
+            with open(imp, encoding="utf-8", errors="replace") as f:
+                names = ic.imported_names(f.read())
+            base = os.path.basename(imp)[:-len(".import")]
+            self.assertTrue(names, imp)
+            self.assertTrue(all(n.startswith(base + "-") for n in names), (imp, names))
+
+
 class Fill(unittest.TestCase):
     """PERF.51 step 9: a new worktree's cache is hard links to main's live files, never a replaced name, never a stale file."""
 

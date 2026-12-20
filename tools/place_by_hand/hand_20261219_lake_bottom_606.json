@@ -1,0 +1,27 @@
+{
+ "name": "hand-20261219-lake-bottom-606",
+ "who": "the user, 2026-12-18",
+ "rooms": [],
+ "spaces": {
+  "space:at-the-bottom-of-a-lake": {
+   "name": "At the Bottom of a Lake",
+   "rooms": [
+    "map:17679"
+   ],
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:606 down",
+   "evidence": "MAPEDIT.1474 (the user, 2026-12-18, at On the Shore of a Lake 606: \"exit down is tearing the terrain. For one, this is a bug. For other, room below should likely be an instance\"): At the Bottom of a Lake 17679 (UNDERWATER, Lhun Valley; entered down from 606, with a one-way out north from An Earth Tunnel 797 in space:end-of-a-corridor-halls) was placed by rule L-4 at (36,-58,-1) directly under 606 on the world grid; it is its own underwater instance entered via 606 down. Undo: drop this line"
+  }
+ },
+ "watch": [
+  606,
+  17679,
+  797,
+  605,
+  604,
+  614,
+  628,
+  110129
+ ]
+}

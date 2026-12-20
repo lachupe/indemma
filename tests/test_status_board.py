@@ -326,7 +326,7 @@ class Queue(unittest.TestCase):
                 {"name": "b", "minutes": 50, "what": "tools/run_all.sh"},
                 {"name": "c", "minutes": 9, "what": "tools/land_package.sh p", "branch": "fix/FIX.2-y", "waiting": True}]
         found = status_board.queue(self.board([], jobs), NOW)
-        self.assertEqual(list(found), ["waiting", "in progress", "landed", "job queue"])
+        self.assertEqual(list(found), ["waiting", "waiting for a bake", "in progress", "landed", "job queue"])
         self.assertEqual([i["what"].split(":")[0] for i in found["in progress"]], ["b", "a"])
         first, second = found["in progress"]
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))
@@ -366,6 +366,12 @@ class Queue(unittest.TestCase):
                   event("package", 1, package="p", branch="land/p", branches=["fix/1", "fix/2"], step="LANDED da34561; dropped: fix/2")]
         found = status_board.queue(self.board(events, []), NOW)["landed"]
         self.assertEqual([(entry["what"], entry["tickets"]) for entry in found], [("package p", ["FIX.1"])])
+
+    def test_landed_event_accepts_sha_fallback_and_skips_missing_commit(self):
+        events = [event("landed", 1, branch="HEAD", package="p1", sha="4e798780dc", tickets="FEAT.685"),
+                  event("landed", 2, branch="HEAD", package="p2")]
+        found = status_board.recent_landings(events, 5)
+        self.assertEqual([entry["sha"] for entry in found], ["4e798780dc"])
 
     def test_silent_machines_do_not_supply_live_jobs_or_sessions(self):
         board = self.board([], [{"name": "stopped", "minutes": 2}])
