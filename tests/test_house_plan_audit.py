@@ -41,6 +41,25 @@ class HousePlanAudit(unittest.TestCase):
         self.assertTrue(any("leaf" in text for text in issues))
         self.assertTrue(any("centres" in text for text in issues))
 
+    def test_courtyard_door_needs_a_leaf_and_a_matching_street_opening(self):
+        self.plots["c"] = [3, 2, 1, 1, 0, 1.5, 1, "", "open"]
+        self.sides["street"] = {"drawer": "way_object", "states": ["open", "closed"], "faces": {
+            "a": dict(self.way["faces"]["a"], room="b", far="c"),
+            "b": dict(self.way["faces"]["b"], room="c", far="b")}}
+        counts, issues, _ = self.audit()
+        self.assertEqual(counts["approach_doors"], 1)
+        self.assertTrue(any("leaf" in text for text in issues))
+        self.assertTrue(any("centres" in text for text in issues))
+        self.sides["street"]["leaf"] = {"kind": "kit"}
+        self.plots["c"][0] = 0
+        self.assertEqual(self.audit()[1:], ([], []))
+
+    def test_local_opening_uses_the_plot_centre_and_size(self):
+        self.plots["b"][:4] = [0.25, 1, 0.5, 0.5]
+        self.assertEqual(self.audit()[1:], ([], []))
+        self.plots["b"][0] += 0.25
+        self.assertIn("centres", self.audit()[1][0])
+
     def test_model_needs_scene_check(self):
         self.way["drawer"] = "model:house"
         self.assertTrue(self.audit()[2])

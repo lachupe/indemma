@@ -47,11 +47,15 @@ def inspect_plans(doc, plots, sides, rooms):
             seat = plan["wall_top"] + (int(storey[1:]) - 1) * float(parts.LEVEL)
             if abs(foot - seat) > 0.001:
                 issues.append(f"{anchor}: {piece['key']} wall foot {foot:g} m, expected {seat:g} m")
+    approaches = {face["far"] for row in sides.values() for face in row["faces"].values()
+                  if face["room"] in owners and face.get("exit") and face.get("far") in plots}
     indexed = defaultdict(list)
     for key, row in sides.items():
         faces = row["faces"].values()
         if not any(face["room"] in owners for face in faces):
-            continue
+            if "closed" not in row["states"] or not any(face["room"] in approaches for face in faces):
+                continue
+            counts["approach_doors"] += 1
         counts["ways"] += 1
         for face in faces:
             if face.get("exit") and face["room"] in owners:
@@ -73,7 +77,8 @@ def inspect_plans(doc, plots, sides, rooms):
                 issues.append(f"{key}: {face['room']}:{face['dir']} missing opening")
                 continue
             plot = plots[face["room"]]
-            centres.append(tuple(round(plot[i] * float(parts.CELL) + at[i], 4) for i in range(2)))
+            centres.append(tuple(round((plot[i] + plot[i + 2] / 2) * float(parts.CELL) + at[i] * plot[i + 2], 4)
+                                 for i in range(2)))
         if len(set(centres)) > 1:
             issues.append(f"{key}: opening centres {centres} m disagree")
     for room, owner in owners.items():
