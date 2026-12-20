@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_agent_skills.py tests/test_knowledge_push.py"
 deep_check: "none (tools and docs only, no bake)"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "463dedd3-6e37-4dea-8700-09130f7a0ea1", "Board and orga", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "baking"
+stage: "handed-over"
 branch: "feat/665-skill-sync-1220"
 worktree: "mume3d"
-stage_note: "package feat665-skill-folders-1220"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/665-skill-sync-1220", "started": "2026-12-20T09:32:41Z"}
 ---
 
