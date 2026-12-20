@@ -786,3 +786,8 @@ loading_panel_let_in_hidden_smoke fast
 window_move_resize_smoke fast
 props_secret_exits_smoke fast
 aloft_tree_swap_smoke fast
+group_manage_smoke fast
+lazy_hud_windows_smoke fast
+offline_world_smoke fast
+run_report_smoke fast
+transcript_key_smoke fast
