@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The board's CLI session backlog uses the same stage labels as the board page.
+
 ## 2026-12-20 — The status board shows jobs and preview stages by phase, with fixed default launches, checks, captures, topics and legend.
 
 ## 2026-12-20 — The board shows one row per preview and distinguishes preparation, baking and tests. New map requests follow in-progress edits again.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — A land tile beside the player no longer shows as a black square with colour noise when the game window is in the background while the land bakes.
 
 ## 2026-12-18 — Entering a cave no longer freezes for seconds while a missing shader compiles
-
-## 2026-12-18 — An archway written on a wall with no way through now stands in that wall as a blind arch, and the Dark Hallway's arch stands in its south wall instead of free in the hall.
