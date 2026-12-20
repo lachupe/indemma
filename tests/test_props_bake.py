@@ -86,6 +86,20 @@ class Precedence(unittest.TestCase):
         self.assertTrue(any('archway-desc' in a for a in item['also']), 'the words\' record rides on the reading\'s item')
         self.assertIn('natural archway', item['evidence'])
 
+    def test_cave_mushrooms_take_their_own_look_from_the_reading(self):
+        for what, look in [('glowing fungi', 'glowing'), ('luminous fungi', 'glowing'), ('bioluminescent fungus', 'glowing'),
+                           ('phosphorescent mushrooms', 'glowing'), ('black sickly fungi', 'black'), ('red toadstool', 'red'),
+                           ('giant fungus', 'giant'), ('huge mushroom clusters', 'huge'), ('green mushrooms', 'green')]:
+            entry, _, _ = bake(props=[prop('mushrooms', what, what=what)], terrain='CAVERN', desc=what)
+            self.assertIn(look, RULES['kinds']['mushrooms']['appearances'])
+            self.assertEqual(names(entry), ['mushrooms:' + look])
+        row = ['vegetation', 'fungi', 'glowing fungi', 'stated', 'fungi']
+        self.assertEqual(names(bake(features=[row], terrain='TUNNEL')[0]), ['mushrooms:glowing'])
+        self.assertEqual(names(bake(features=[row], terrain='FIELD')[0]), ['mushrooms'])
+        self.assertEqual(names(bake(features=[row], terrain='TUNNEL', hand={'mume:1': {'suppress': {'mushrooms'}}})[0]), [])
+        ordinary = prop('mushrooms', 'mushrooms', what='mushrooms on a black shelf', where='beside glowing stones')
+        self.assertEqual(names(bake(props=[ordinary], terrain='TUNNEL', desc='mushrooms')[0]), ['mushrooms'])
+
     def test_one_item_a_kind_from_the_reading(self):
         entry, report, _ = bake(props=[prop('flowers', 'Pale flowers grow here'), prop('flower', 'Pale flowers')])
         self.assertEqual(names(entry), ['flowers'])
