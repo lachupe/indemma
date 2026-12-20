@@ -225,7 +225,10 @@ func index_of(frame: StringName, lattice: Vector2) -> int:
 		return -1
 	return row * int(e["wide"]) * per + column
 
-## The body standing at a room's middle (its layout rectangle's, in the frame's cells), {} where there is none.
+func bed_at(frame: StringName, middle: Vector2) -> float:
+	var index := index_of(frame, middle + Vector2(0.5, 0.5))
+	return height_at_index(frame, index) if index >= 0 else NAN
+
 func body_at(frame: StringName, middle: Vector2) -> Dictionary:
 	var index: int = index_of(frame, middle + Vector2(0.5, 0.5))
 	if index < 0:

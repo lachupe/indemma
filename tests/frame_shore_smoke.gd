@@ -17,6 +17,16 @@ func river(kind: int, rise: int = 20) -> FrameLandFile:
 	return file
 
 func run() -> void:
+	var land := river(FrameLand.OPEN)
+	check(is_equal_approx(land.bed_at(&"river", Vector2(3.2, -0.5)), -1.5), "The footing samples the same cell as the river")
+	check(is_nan(land.bed_at(&"river", Vector2(-4, 0))), "Missing ground has no height")
+	var piers := RoomPlinths.river_piers(6.1)
+	var solid := GpuReadback.triangles(piers.mesh)
+	check(piers.mesh.get_aabb().position.y < -6.1, "The occupied plot stands on submerged piers")
+	for dir: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+		var start := Vector3.DOWN * 3.2
+		check(solid.intersect_segment(start - dir * 9, start + dir * 9).is_empty(), "The river stays open under the building")
+	piers.free()
 	var origin := Vector3i(4, -4, 0)
 	var bend := Vector3(-8.0, 0.0, -8.0)
 	var made := FrameLand.make(river(FrameLand.OPEN), &"river", origin, [Color.GRAY], 0)
