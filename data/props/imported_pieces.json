@@ -12565,6 +12565,106 @@
 			"item": 7,
 			"what": "a bridge spun by giant spiders: thick grey silk strands pulled taut and knotted into a walkway, drooping strands under it (16 m long, 3 wide)",
 			"walk": {"width": 1.92, "across": 0.035, "top": 3.172, "level": [-7.91, 6.152], "profile": [3.415, 3.251, 3.179, 3.231, 3.172, 3.178, 3.11, 3.228, 2.724]}
+		},
+		"ruins1219_beehive_skep": {
+			"path": "res://assets/props/meshy-ruins-props/Beehive_Skep.glb",
+			"width": 1.1753,
+			"depth": 1.1666,
+			"height": 1.3,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 6,
+			"what": "a huge pyramidal beehive of coiled straw rope bound with willow on a round stone, a small entrance hole (1.3 m tall)"
+		},
+		"ruins1219_burned_farmhouse_ruin": {
+			"path": "res://assets/props/meshy-ruins-props/Burned_Farmhouse_Ruin.glb",
+			"width": 6.6988,
+			"depth": 6.3577,
+			"height": 5,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 10,
+			"what": "the ruin of a small burned farmhouse: two crumbling soot-blackened fieldstone walls with an empty window, charred boards and a fallen beam inside, low footings (about 6.4 m wide, 5 m high)"
+		},
+		"ruins1219_cocoon_hanging": {
+			"path": "res://assets/props/meshy-ruins-props/Cocoon_Hanging.glb",
+			"width": 0.4177,
+			"depth": 0.4169,
+			"height": 1.5,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 8,
+			"what": "a giant man-sized spider cocoon tightly wrapped in grey silk, hanging from its silk cord (1.5 m long)"
+		},
+		"ruins1219_crystal_cluster": {
+			"path": "res://assets/props/meshy-ruins-props/Crystal_Cluster.glb",
+			"width": 0.8953,
+			"depth": 0.8763,
+			"height": 1,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 4,
+			"what": "a cluster of chunky pale quartz crystals on a dark rock base, tintable (about 0.9 m across, 1 m high)"
+		},
+		"ruins1219_fallen_masonry_blocks": {
+			"path": "res://assets/props/meshy-ruins-props/Fallen_Masonry_Blocks.glb",
+			"width": 1.9936,
+			"depth": 1.7779,
+			"height": 0.7,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 2,
+			"what": "fallen masonry: broken carved ashlar blocks tumbled at angles, a cornice fragment, chips (about 2 m across, 0.7 high); also the ruin band's fallen stones"
+		},
+		"ruins1219_nest_large": {
+			"path": "res://assets/props/meshy-ruins-props/Nest_Large.glb",
+			"width": 1.4617,
+			"depth": 1.3521,
+			"height": 0.5,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 7,
+			"what": "a large wild nest of interwoven sticks lined with grass, leaves and feathers, three speckled eggs (about 1.4 m across, 0.5 high)"
+		},
+		"ruins1219_ore_vein_rock": {
+			"path": "res://assets/props/meshy-ruins-props/Ore_Vein_Rock.glb",
+			"width": 1.4735,
+			"depth": 1.4271,
+			"height": 0.9,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 5,
+			"what": "a rough dark rock shot through with thick pale metal ore veins, tintable (about 1.5 m across, 0.9 high)"
+		},
+		"ruins1219_rubble_heap": {
+			"path": "res://assets/props/meshy-ruins-props/Rubble_Heap.glb",
+			"width": 2.1508,
+			"depth": 1.882,
+			"height": 0.8,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 3,
+			"what": "a heap of rubble: broken masonry, rough stones, gravel, a broken plank and a bent iron rod (about 2.1 m across, 0.8 high)"
+		},
+		"ruins1219_spider_egg_sacs": {
+			"path": "res://assets/props/meshy-ruins-props/Spider_Egg_Sacs.glb",
+			"width": 1.5382,
+			"depth": 1.3868,
+			"height": 0.45,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 9,
+			"what": "a clump of silk spider egg sacs in a matted web on the ground (about 1.4 m across, 0.45 high)"
+		},
+		"ruins1219_stone_blocks_pile": {
+			"path": "res://assets/props/meshy-ruins-props/Stone_Blocks_Pile.glb",
+			"width": 1.488,
+			"depth": 1.4405,
+			"height": 1,
+			"centre": true,
+			"kit": "ruins-props-1219",
+			"item": 1,
+			"what": "a pile of large dressed grey granite building stones, stacked unevenly, chips and moss at their foot (about 1.5 m across, 1 m high)"
 		}
 	}
 }
