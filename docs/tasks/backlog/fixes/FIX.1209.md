@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "preview_bake step 2p accepts its own preview folder"}
+topic_plan: "self"
+fast_check: "tests/test_preview_bake.py"
+deep_check: "none: preview_bake folder rule"
 ---
 
 # FIX.1209 — preview_bake: step 2p refuses its own preview folder as outside its folder rule
