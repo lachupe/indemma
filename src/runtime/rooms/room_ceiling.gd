@@ -1,5 +1,7 @@
 extends RefCounted
 
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
 
 const ROCK: String = "rock"
 const HEWN: String = "hewn"
@@ -185,6 +187,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
 	return {"skirts": skirts, "scale": scale,
+		"dwarven": vaulted and view.wall_kit == "dwarven" and DwarvenHall.applies(catalogue, view.id),
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
@@ -797,6 +800,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
+	if bool(plan.get("dwarven", false)):
+		key += "|dwarven"
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
 	var surface := SurfaceTool.new()
@@ -1441,8 +1446,9 @@ static func course_height(plan: Dictionary, across: float) -> float:
 static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, stone: SurfaceTool = null) -> void:
 	var hole: Rect2 = plan["hole"]
 	var half: float = Grid.SIZE / 2.0
-	var block: float = 2.0
-	var joint: float = 0.05
+	var carved := bool(plan.get("dwarven", false))
+	var block: float = Grid.SIZE / 6.0 if carved else 2.0
+	var joint: float = 0.028 if carved else 0.05
 	var seed: int = int(plan["variant"]) * 104729 + 3
 	var bed := Color(0.55, 0.55, 0.55)
 	var edge: float = float(plan["edge"])
@@ -1512,6 +1518,28 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		depth = 0.35
 		ribs = [-half + width / 2.0, half - width / 2.0]
 	for rib_x: float in ribs:
+		if carved and not hole.has_area():
+			for side: int in [1, 3]:
+				if side_of(plan, side) != WALL:
+					continue
+				var hand := -1.0 if side == 1 else 1.0
+				var y := vault_height(plan, hand * half) - depth - 0.02
+				var inner := hand * (half - 1.25)
+				var lift := course_height(plan, inner) - vault_height(plan, hand * half)
+				if lift > 0.001:
+					var left := Vector3(rib_x - width * 0.5, y, inner)
+					var right := left + Vector3.RIGHT * width
+					var up := Vector3.UP * lift
+					var back := Vector3.BACK * hand * 1.25
+					quad(surface, left, right, right + up, left + up, -back, rib_colour, uv)
+					triangle(surface, left, left + up, left + back, Vector3.LEFT, rib_colour * 0.9, uv)
+					triangle(surface, right, right + up, right + back, Vector3.RIGHT, rib_colour * 0.9, uv)
+				for tier: int in 3:
+					var reach := 1.25 - tier * 0.22
+					var span := minf(width + 0.36 - tier * 0.1, 2.0 * (half - absf(rib_x)))
+					var centre := Vector3(rib_x, y - 0.105 - tier * 0.22, hand * (half - reach * 0.5))
+					surface.set_uv(uv)
+					DwarvenHall.block(surface, centre, Vector3(span, 0.22, reach), 0.93 - tier * 0.08)
 		var l: float = rib_x - width / 2.0
 		var r: float = rib_x + width / 2.0
 		var crossed: bool = hole.has_area() and r > hole.position.x and l < hole.end.x

@@ -1,6 +1,8 @@
 class_name SideKitDraw
 extends RefCounted
 
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
@@ -802,6 +804,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(EDGE_META, int(locals[edge]))
 		var edge_rooms := PackedStringArray(Array(edge.split("|", false)).map(func(face: String) -> String: return face.get_slice(":", 0)))
 		holder.set_meta("rooms", edge_rooms)
+		var hall := not edge_rooms.is_empty() and DwarvenHall.applies(catalogue, edge_rooms[0])
 		var kit_rooms := pieces.covered_rooms(catalogue, edge)
 		if kit_rooms.is_empty():
 			kit_rooms = HouseKitCrown.owned_in(edge_rooms)
@@ -874,6 +877,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
+			var part := DwarvenHall.panel_kind(TypedRead.text(facts, "path")) if hall and finish == null and not facts.has("flat") and not facts.get("box", false) else ""
+			if not part.is_empty():
+				var key := "hall|" + part
+				if not _meshes.has(key):
+					_meshes[key] = DwarvenHall.panel(shape.get_aabb(), part == "wall-half-column")
+				shape = _meshes[key]
 			var rows: PackedFloat32Array = row[4]
 			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
 				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder,
@@ -890,7 +899,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
 			DrawReach.far(layer, float(row[5]), row[6])
-			var material := piece_finish(finish, str(row[0]))
+			var material := DwarvenHall.stone() if not part.is_empty() else piece_finish(finish, str(row[0]))
 			if material == null:
 				material = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material

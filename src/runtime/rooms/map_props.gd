@@ -1,6 +1,8 @@
 class_name MapProps
 extends RefCounted
 
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
@@ -587,6 +589,19 @@ static func mark(holder: Node3D, kind: String, name: String, appearance: String,
 static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	if room == null:
 		return
+	if room.wall_kit == "dwarven" and room.masonry == "worked" and DwarvenHall.applies(catalogue, room.id):
+		for child: Node in holder.get_children():
+			holder.remove_child(child)
+			child.free()
+		var column := MeshInstance3D.new()
+		column.mesh = DwarvenHall.column(RoomCeiling.standard_edge())
+		column.material_override = DwarvenHall.stone()
+		column.scale = Vector3(0.85, 1, 0.85)
+		holder.add_child(column)
+		holder.set_meta("hall_column", column)
+		holder.set_meta("extent", extent_of(holder))
+		holder.set_meta("bed", BED_STONE)
+		return
 	var parts: Array[Mesh] = pillar_parts_of(room, catalogue)
 	if not parts.is_empty():
 		holder.set_meta("pillar_parts", parts)
@@ -642,12 +657,17 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(holder.position.x, 0.0, holder.position.z)) - holder.position.y
 	if top < 1.5:
 		return
-	if holder.has_meta("pillar_parts"):
-		var parts: Array[Mesh] = []
-		parts.assign(holder.get_meta("pillar_parts"))
+	if holder.has_meta("pillar_parts") or holder.has_meta("hall_column"):
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		if room.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, room.id, "encloses"):
 			tall = minf(tall, extent.end.y)
+		if holder.has_meta("hall_column"):
+			var column := holder.get_meta("hall_column") as MeshInstance3D
+			column.mesh = DwarvenHall.column(tall)
+			holder.set_meta("extent", extent_of(holder))
+			return
+		var parts: Array[Mesh] = []
+		parts.assign(holder.get_meta("pillar_parts"))
 		stand_parts(holder, room, parts, tall)
 		return
 	var ratio: float = (top + CEILING_INTO) / (extent.end.y * holder.scale.y)
