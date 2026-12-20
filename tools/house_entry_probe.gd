@@ -16,7 +16,7 @@ func run() -> void:
 		if arg.begins_with("--entry="):
 			entries.append(arg.trim_prefix("--entry="))
 	if entries.is_empty():
-		entries.assign(["117093:north", "117710:east", "120219:east", "15104:south"])
+		entries.assign(["102536:north", "117093:north", "117710:east", "120219:east", "15104:south"])
 	var offline := OfflineLink.new()
 	offline.attached = false
 	offline.driving = false
@@ -221,7 +221,10 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 				continue
 			sill = way.global_transform
 			owners += 1
-			leaves.append_array(WayObject.hung_leaves(node))
+			var hung := WayObject.hung_leaves(node)
+			if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "kit":
+				check_gate_fit(way, other, hung, label)
+			leaves.append_array(hung)
 			for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
 				check(shape.disabled == opened, label + " collision disagrees")
 	var model := HouseDoor.leaves_of(view, direction).filter(func(node: Node) -> bool:
@@ -245,6 +248,32 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	var hits := passage_hits(sill, leaves)
 	check(hits == 0 if opened else hits > 0, label + " physical passage disagrees, hits %d" % hits)
 	print(label, " passage hits ", hits, " owners ", owners, " leaves ", leaves.size())
+
+# Compare the hung leaf against the wall drawer's opening, independently of the
+# way window. A misplaced window and its leaf can pass a passage test together.
+func check_gate_fit(way: WayObject, view: MapRoomView, hung: Array[MeshInstance3D], label: String) -> void:
+	var edges := BakedEdges.of(app.catalogue)
+	var pieces := SidePieces.of(edges)
+	var key := TypedRead.text(way.row, "key")
+	var seat := TypedRead.arr(pieces.entrances, key)
+	if seat.size() < 5 or not str(seat[3]).begins_with("kit:"):
+		return
+	var side := Grid.SIDES.find(way.direction())
+	var along := pieces.entrance_of(edges, view.id, side).x
+	var axis := Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
+	var local := view.to_local(way.global_position)
+	var scale := (view.global_basis * axis).length()
+	check(absf(local.dot(axis) * scale - along) < 0.03, label + " window misses the kit frame")
+	var opening: Array = TypedRead.arr(seat[4] as Dictionary, "opening")
+	if opening.is_empty():
+		return
+	for leaf: MeshInstance3D in hung:
+		var door := Door.of(leaf)
+		var parent := leaf.get_parent_node_3d()
+		var pin := parent.global_transform * (door.frame * door.hinge)
+		var offset := view.to_local(pin).dot(axis) * scale - along
+		check(absf(absf(offset) - float(opening[0]) * 0.5) < 0.03,
+				label + " hinge misses jamb by %.3f" % (absf(offset) - float(opening[0]) * 0.5))
 
 func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
 	var hits := 0
