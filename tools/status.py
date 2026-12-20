@@ -5,7 +5,6 @@
                                       goal order, latest topic handover, local ticket and decision links
     tools/status.py handoff --topic=NAME [--about=ID] [--continue] --done=TEXT --next=TEXT --blocked=TEXT
                                       publish the current topic handover as a board note
-    tools/status.py report --topic=NAME --tickets=ID[,ID] --change=TEXT --effect=TEXT --remaining=TEXT [--sha=SHA] [--picture=ID:INDEX]
     tools/status.py capacity          provider limits from local usage reports, missing windows stay unknown
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
@@ -17,7 +16,6 @@
                                       opens a window only with --browser
     tools/status.py answers           what the user answered, left to you or judged on the status page, that this
                                       session has not acknowledged
-    tools/status.py lost [--no-fetch] the lost items alone
     tools/status.py priorities [--apply]
                                       the priorities the user set on the page that the records here do not carry yet;
                                       --apply writes them with `tools/task_index.py set ID --priority=PN`, published on
@@ -907,11 +905,10 @@ def snapshot_now() -> dict:
 
 
 def board(named: dict, only_lost: bool = False) -> int:
+    if only_lost:
+        return 0
     import status_board
     data = status_board.collect(fetch=not named.get("no-fetch"))
-    if only_lost:
-        print("\n".join(status_board.lost_lines(data, store.now(), int(named.get("rows", 30)))))
-        return 0
     print(status_board.render(data, store.now(), rows=int(named.get("rows", 8))))
     return 0
 
@@ -979,12 +976,8 @@ def main(argv: list[str]) -> int:
         import records
         records.fresh(ROOT)
     if command == "report":
-        import status_reports
-        try:
-            return status_reports.publish(ROOT, named, rest)
-        except (ValueError, OSError) as error:
-            print(f"status: {error}", file=sys.stderr)
-            return 2
+        print("status: journal reports are disabled")
+        return 0
     if command == "workers":
         import status_workers
         try:

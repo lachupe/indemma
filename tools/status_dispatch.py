@@ -168,8 +168,7 @@ without a resumable owner, queue ONE eligible unowned ticket via workers queue I
 No other worker launches. Queueing alone is not pickup. Consider independent ready work if one ticket is held.
 Inspect worker reports and workspaces, require independent review, gates and handover. Advisors check original
 request, design, diff and tests independently, block if involved. Keep disputed work held pending both responses.
-Before landing ask for missing author reports on the tip without blocking approved work. Report integrated
-worker changes via status.py report --sha=SHA including relevant pictures. Use only existing approvals.
+Use only existing approvals.
 No reassignment, second dispatcher, release publication or Idwar use. Keep checkout clean, isolate edits,
 preserve shared libraries and releases. Leave long jobs detached via tools/job.sh. Bake only at 13:00/22:00
 local cutoffs, reconcile eligible branches and check the actual clock. Between windows land no-bake work.

@@ -1309,7 +1309,7 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
-TABS = (("overview", "Overview"), ("topics", "Topics"), ("workers", "Workers"), ("journal", "Journal"), ("communication", "Messages"),
+TABS = (("overview", "Overview"), ("topics", "Topics"), ("workers", "Workers"), ("communication", "Messages"),
         ("acceptance", "Decisions and reviews"), ("landed", "Landings"), ("operations", "Machines and tickets"))
 
 
@@ -1368,7 +1368,6 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
     bodies = {
         "workers": [status_worker_ui.panel(board, live)],
-        "journal": [status_worker_ui.journal(board)],
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
         "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
