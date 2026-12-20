@@ -42,3 +42,7 @@ Use an isolated compositor and sandbox profile. Ubuntu remains a separate verifi
 ## Handoff / resume
 
 Arch performance track, implementation pending.
+
+## Arch verification 2026-12-20
+
+918fd30b08, full gate passed. Scratch storage/perf/vsync1220/recovery/compare/REPORT.md, frames.csv, stages.csv and pair logs. Native Wayland 106.04 FPS, real XWayland 144.54 at 240 Hz, identical camera, 2560×1440, Full, VSync on, cap off, warm caches. Cold RoomFill 54.58 s includes wall facts 15.72 s, all seven measured sections 24.51 s, read 4.85 s and other elapsed 25.22 s. No sustained slowdown on Arch. Ubuntu remains unverified. First-start UI in size/runtime/ui.png.
