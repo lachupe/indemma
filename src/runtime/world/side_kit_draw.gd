@@ -260,6 +260,31 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		return _materials[key]
 	return null
 
+static func panel_facts(facts: Dictionary) -> bool:
+	return facts.get("piece", "") in ["wall", "wall_half", "wall_detail"] and not facts.has("flat") \
+			and not facts.get("box", false) and float(facts.get("depth", 0.0)) > 0.0
+
+static func paired_panels(groups: Dictionary, meshes: Dictionary) -> bool:
+	var supports: Dictionary[Vector3, int] = {}
+	for row: Array in groups.values():
+		var key := str(row[0])
+		var lining := key.ends_with(":lining")
+		if not lining and not panel_facts(meshes.get(key, {})):
+			continue
+		for pose: Transform3D in poses_of(row[4]):
+			supports[pose.origin] = supports.get(pose.origin, 0) + (-1 if lining else 1)
+	return not supports.is_empty() and supports.values().all(func(balance: int) -> bool: return balance == 0)
+
+func wall_panel(facts: Dictionary) -> Mesh:
+	var size := Vector3(float(facts["width"]), float(facts["height"]), 1.0 / float(facts["depth"]))
+	var key := "house|panel|" + str(size)
+	if not _meshes.has(key):
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		HouseKitCrown._append_box(tool, size, Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
+		_meshes[key] = GpuReadback.made(tool)
+	return _meshes[key]
+
 func piece_finish(finish: ShaderMaterial, mesh_name: String) -> ShaderMaterial:
 	if finish == null or mesh_name.trim_suffix(":m").get_file() != "gate":
 		return finish
@@ -297,10 +322,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
+		var paired := finish != null and paired_panels(by_edge[edge], pieces.kit_meshes)
 		for group: String in by_edge[edge]:
 			var row: Array = by_edge[edge][group]
 			var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
-			var shape: Mesh = mesh_of(str(row[0]), facts)
+			if paired and str(row[0]).ends_with(":lining"):
+				continue
+			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
 			var count: int = row[3]

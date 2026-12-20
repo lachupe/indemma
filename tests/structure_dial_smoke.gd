@@ -167,6 +167,20 @@ func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 
 func house_wall_rule() -> void:
 	var draw := SideKitDraw.new()
+	var pose := PackedFloat32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.5, 0])
+	var wall := {"width":4.0, "height":4.15, "depth":0.5, "piece":"wall"}
+	var meshes := {"outer":wall, "gate":{"piece":"gate"}}
+	var groups := {"a":["outer", [], 0, 1, pose], "b":["inner:lining", [], 0, 1, pose], "c":["gate", [], 0, 1, pose]}
+	check(SideKitDraw.paired_panels(groups, meshes), "Two finishes at one support share a panel")
+	check(not SideKitDraw.panel_facts(meshes["gate"]), "A doorway must retain its opening")
+	var panel := draw.wall_panel(wall)
+	var box_pose := BatchPoses.from_rows(pose, 0)
+	var panel_box := box_pose * panel.get_aabb()
+	check(panel_box.position.is_equal_approx(Vector3(-2, 0, -0.5)) and panel_box.end.is_equal_approx(Vector3(2, 4.15, 0.5)), "One panel spans both half walls at their original bearing")
+	var other_pose := pose.duplicate()
+	other_pose[3] = 4.0
+	groups["b"][4] = other_pose
+	check(not SideKitDraw.paired_panels(groups, meshes), "Separate spans keep their original linings")
 	var finishes := {"house": {"material": "plank", "lining": "plaster", "colour": "4e8a4e"}}
 	var street := draw.wall_finish("street:north|house:south", finishes)
 	check(street != null, "A house finish applies to the actual edge even when the street owns it")
