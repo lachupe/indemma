@@ -213,6 +213,8 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
   still belong to its own frame. Vertical spaces and portals may retain separate
   drawing frames; do not collapse these cases into one rule.
 - A miniature's shell may stand over its rooms and come off when the player enters.
+  A miniature named for one tree stands in a trunk, its opening at the way, which comes off inside (2026-12-04,
+  [0440](../adr/0440-a-miniature-named-for-one-tree-stands-in-a-trunk-with-its-opening-at-t.md)).
   A cave mouth should read as an opening in rock; a door set in rock is not made into
   a free-standing portal merely because a model is available.
 - Keep the skull marker. Draw falls as pits and other death traps according to their description.
