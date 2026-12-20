@@ -6,6 +6,15 @@ func run() -> void:
 		for yaw: float in [0.0, PI * 0.5]:
 			cap(straw, yaw)
 	field()
+	var trim := {"ground": true, "size": [2, 1, 0.3], "origin": [-8, -3, 0], "yaw": 270}
+	var upper := {"size": [2, 4, 0.3], "origin": [-8, 2, 0], "yaw": 270}
+	var plan := {"placements": [trim, upper]}
+	var shift := Vector3.RIGHT * Grid.SIZE
+	var gaps: Array[AABB] = [AABB(Vector3(-9, 0, -1.5), Vector3(2, 4, 3))]
+	var target := HouseKitCrown.storey_plan(plan, shift, gaps)
+	check(target["shift"] == shift + Vector3.UP * Grid.LEVEL_HEIGHT, "Eave-relative trim starts one storey above the floor")
+	check(target["crown"]["placements"] == [upper], "Leave the upper storey above an open passage")
+	check(HouseKitCrown.storey_plan(plan, shift, [])["crown"]["placements"] == [trim, upper], "A second use retains the closed facade")
 	end_test()
 
 

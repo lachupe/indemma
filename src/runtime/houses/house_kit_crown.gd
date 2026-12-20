@@ -453,6 +453,37 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 		_emit_piece(tool, p, part, kind, sz, xform)
 
 
+static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
+	var skin := crown.duplicate()
+	var pieces: Array = []
+	for piece: Dictionary in TypedRead.arr(crown, "placements"):
+		if TypedRead.flag(piece, "ground") and not openings.is_empty():
+			var size := _as_vec3(piece.get("size"))
+			var turn := Basis(Vector3.UP, deg_to_rad(TypedRead.num(piece, "yaw")))
+			var centre := _as_vec3(piece.get("origin")) + Vector3.UP * Grid.LEVEL_HEIGHT
+			var box := Transform3D(turn, centre) * AABB(-size * 0.5, size)
+			if openings.any(func(gap: AABB) -> bool: return gap.intersects(box)):
+				continue
+		pieces.append(piece)
+	skin["placements"] = pieces
+	return {"crown": skin, "shift": offset + Vector3.UP * Grid.LEVEL_HEIGHT}
+
+
+static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB]:
+	var openings: Array[AABB] = []
+	if catalogue == null or not WayRecords.ours(catalogue):
+		return openings
+	for side: String in Grid.SIDES:
+		var face := HouseDoor.entry_face(catalogue, room, side)
+		if face.is_empty() or TypedRead.flag(face, "secret"):
+			continue
+		var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
+		if width > 0.0:
+			var gap := AABB(Vector3(-width * 0.5, 0, -1), Vector3(width, Grid.LEVEL_HEIGHT, 2))
+			openings.append(WayObject.window_transform(face) * gap)
+	return openings
+
+
 static func build(roof: MapRoof, anchor_id: String) -> bool:
 	var crowns := BuildingIndex.resolved(roof.map_catalogue, "crowns")
 	var targets: Array[Dictionary] = []
@@ -473,9 +504,9 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append({"crown": crown, "shift": shift})
+				targets.append(storey_plan(crown, shift, storey_openings(roof.map_catalogue, rid)))
 		elif outside.has(anchor_id):
-			targets.append({"crown": outside[anchor_id], "shift": Vector3.ZERO})
+			targets.append(storey_plan(TypedRead.dict(outside, anchor_id), Vector3.ZERO, storey_openings(roof.map_catalogue, anchor_id)))
 	if targets.is_empty():
 		return false
 	return draw_plans(roof, anchor_id, targets)
@@ -518,7 +549,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var first: bool = true
 	for mkey: String in builders.keys():
 		var tool: SurfaceTool = builders[mkey]
-		var mesh: ArrayMesh = tool.commit()
+		var mesh: ArrayMesh = GpuReadback.made(tool)
 		if mesh.get_surface_count() == 0:
 			continue
 		var mat: Material = key_mats[mkey]
