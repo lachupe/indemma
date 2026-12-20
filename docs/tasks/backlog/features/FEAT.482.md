@@ -7,10 +7,10 @@ area: "gameplay/group"
 renamed_from: []
 owner: "Laptop stabilization"
 stage: "handed-over"
-branch: "claude/feat-482-42-group-59cef5@f8caadd3f3"
-worktree: "mume3d-feat482r"
-stage_note: "advisory 20261220-153839-2be29d accepted, all four findings fixed; arch gate PASS"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat482r", "branch": "claude/feat-482-42-group-59cef5@f8caadd3f3", "started": "2026-12-20T15:00:29Z"}
+branch: "claude/feat-482-42-group-59cef5@4a88bf6872"
+worktree: "mume3d-feat482s"
+stage_note: "arch review 6dfdbd6e86a4 F1-F7 addressed; arch gate PASS; independent recheck running"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat482s", "branch": "claude/feat-482-42-group-59cef5@4a88bf6872", "started": "2026-12-20T15:26:22Z"}
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
