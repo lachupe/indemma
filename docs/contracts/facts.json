@@ -4832,6 +4832,28 @@
    "state": "settled"
   },
   {
+   "id": "land.growth",
+   "sees": "tree density and standing undergrowth on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
+   "stage": "7c cover",
+   "owner": "bake/surface/cover_stage.py:growth_of",
+   "record": "cover.json rooms[].growth and local_growth outside the raster, projected to world.json surface.cover.growth for the game",
+   "readers": [
+    "src/shared/rooms/dressing_site.gd:set_growth",
+    "src/shared/rooms/forest_stand.gd:plant",
+    "src/shared/rooms/terrain_placing.gd:dress_forest",
+    "src/shared/rooms/side_dressing.gd:dress"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cover_stage.py",
+    "tests/active_area_smoke.gd"
+   ],
+   "drawn_check": "tests/active_area_smoke.gd checks tree stands and clear walking areas on a synthetic map",
+   "ticket": "FIX.798",
+   "state": "open"
+  },
+  {
    "id": "tree.size",
    "sees": "how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9)",
    "stage": "game runtime",
