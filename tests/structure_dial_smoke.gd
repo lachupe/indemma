@@ -495,4 +495,16 @@ func front_walks() -> void:
 		check(surface.intersect_segment(rim + Vector3.UP, rim).is_empty(), "The curb has no second slab beneath it")
 		var lowered := StreetDressing.section(street, corner, -n, false)
 		check(lowered[0] == lowered[1] and lowered[4] == lowered[5], "Both surfaces meet the street at a door")
+	street.shell_facts = ShellFacts.new()
+	street.shell_facts.floor = {"floor": "", "street": "earth"}
+	var dirt := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
+	check(dirt[3].y < dirt[1].y and dirt[4] == dirt[5], "Packed earth tapers to the road without a stone curb")
+	street.shell_facts.floor["floor"] = "gravel"
+	check(StreetDressing.surface_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
+	var gravel := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
+	check(gravel[3].y > gravel[1].y and gravel[4].y > gravel[5].y, "Stone edge blocks stand above the gravel")
+	var stone := StreetDressing.edge_material("gravel", true) as ShaderMaterial
+	var paving := StreetDressing.edge_material("cobbles", true) as ShaderMaterial
+	check(stone != null and paving != null and stone.get_shader_parameter("tint") != paving.get_shader_parameter("tint"),
+		"Pale gravel edging differs from the paving of the stone street")
 	street.free()

@@ -29,6 +29,9 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	at.y = DrawnGround.in_room(view, at)
 	lip.y = DrawnGround.in_room(view, lip)
 	toe.y = DrawnGround.in_room(view, toe)
+	# Loose road edges wear down towards the wheel tracks without a stone lip.
+	if raised and surface_of(view) in ["earth", "sand"]:
+		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
 	return PackedVector3Array([at, at + slab, lip + slab, lip + curb, toe + curb, toe])
@@ -49,15 +52,18 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 	var length := start.distance_to(finish)
 	var blocks := maxi(1, roundi(length / 1.45))
 	var previous := section(view, start, start_dir, true)
+	var loose := surface_of(view) in ["earth", "sand"]
 	var seed := (view.id + str(start)).hash()
 	for i: int in range(blocks):
 		var tone := 0.81 + 0.19 * float(hash(seed + i) & 255) / 255.0
 		var last := i == blocks - 1
 		var cut := float(i + 1) / blocks
-		var stop := cut if last else cut - 0.023 / length
+		var stop := cut if last or loose else cut - 0.023 / length
 		var edge := section(view, start.lerp(finish, stop), start_dir.lerp(end_dir, stop), true)
-		strip(walk, curb, previous, edge, tone)
-		if not last:
+		strip(walk, curb, previous, edge, 1.0 if loose else tone)
+		if loose:
+			previous = edge
+		elif not last:
 			var joint := section(view, start.lerp(finish, cut), start_dir.lerp(end_dir, cut), true)
 			for index: int in range(1, 5):
 				joint[index].y -= 0.014
@@ -111,6 +117,27 @@ static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: i
 			return true
 	return false
 
+# The shell and its street edge read the same resolved floor. A room's
+# floor takes precedence over the street inherited from its area.
+static func surface_of(view: MapRoomView) -> String:
+	if view.shell_facts == null:
+		return ""
+	var look := view.shell_facts.floor
+	var floor := TypedRead.text(look, RoomMaterials.FLOOR)
+	return TypedRead.text(look, RoomMaterials.STREET) if floor.is_empty() else floor
+
+static func edge_material(surface: String, curb: bool) -> Material:
+	match surface:
+		"gravel":
+			return HouseKitCrown.material_for("stone", "d7d0bc") if curb else HouseKitCrown.material_for("earth", "c4bcaa")
+		"earth":
+			return HouseKitCrown.material_for("earth", "80674b" if curb else "917859")
+		"sand":
+			return HouseKitCrown.material_for("earth", "b3a17d" if curb else "c7b690")
+		"planks":
+			return HouseKitCrown.material_for("timber", "705339") if curb else HouseKitCrown.material_for("boards", "886a49")
+	return HouseKitCrown.material_for("stone", "747068") if curb else HouseKitCrown.material_for("rubble", "8a857b")
+
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or view.bridge or not _street(catalogue, view.id):
 		return
@@ -153,12 +180,13 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holder := Node3D.new()
 	holder.name = "StreetDressing"
 	view.add_child(holder)
+	var surface := surface_of(view)
 	var walk_mesh: ArrayMesh = GpuReadback.made(walk_st)
 	if walk_mesh.get_surface_count() > 0:
 		var walk := MeshInstance3D.new()
 		walk.name = "Sidewalks"
 		walk.mesh = walk_mesh
-		walk.material_override = HouseKitCrown.material_for("rubble", "8a857b")
+		walk.material_override = edge_material(surface, false)
 		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(walk)
 	var curb_mesh: ArrayMesh = GpuReadback.made(curb_st)
@@ -166,6 +194,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var curb := MeshInstance3D.new()
 		curb.name = "Curbs"
 		curb.mesh = curb_mesh
-		curb.material_override = HouseKitCrown.material_for("stone", "747068")
+		curb.material_override = edge_material(surface, true)
 		curb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(curb)
