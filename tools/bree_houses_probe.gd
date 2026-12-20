@@ -6,6 +6,7 @@ const VISITS := [
 	["117081", "117613", "north"], ["117613", "117613", "north"], ["117614", "117613", "south"],
 	["117081", "117613", "north"],
 	["117710", "119462", "east"], ["119462", "119462", "west"], ["117710", "119462", "east"],
+	["117661"], ["117660"], ["117661"], ["120219"], ["117068"],
 ]
 
 var app: MapExplorer
@@ -34,7 +35,15 @@ func run() -> void:
 			await process_frame
 		if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60.0, room):
 			return
-		visit(room, stop[1], stop[2])
+		match room:
+			"117661", "117660":
+				check_bed(room)
+			"120219":
+				check_gate()
+			"117068":
+				check_bridge()
+			_:
+				visit(room, stop[1], stop[2])
 	print("Bree visits ", VISITS.size(), ", checks ", checks_run, ", failures ", _failures.size())
 	app.queue_free()
 	await process_frame
@@ -126,3 +135,74 @@ func check_header(roof: MapRoof, home: MapRoomView, label: String) -> void:
 			head = head or is_equal_approx(point.y, roof.base)
 		contact = contact and head
 	check(contact, label + " south header missing between %.3f and %.3f" % [foot, roof.base])
+
+func check_bed(room: String) -> void:
+	var home := app.window.view_of("117660")
+	var bed := home.get_node_or_null("Props/bed") if home != null else null
+	check(bed != null, "117660 missing bed from " + room)
+	if bed == null:
+		return
+	var edge := INF
+	for piece: MeshInstance3D in bed.find_children("*", "MeshInstance3D", true, false):
+		var bounds := (home.global_transform.affine_inverse() * piece.global_transform) * piece.get_aabb()
+		edge = minf(edge, bounds.position.x)
+	var spans: Array = RoomBuild.side(home, Grid.SIDES.find("west"))["stretches"]
+	var face := float(spans[0]["face"])
+	check(is_finite(edge) and edge > -face, "117660 west bed edge %.3f meets wall at %.3f" % [edge, -face])
+	print("117660 bed to west lining from ", room, " ", edge + face)
+
+func check_gate() -> void:
+	var outside := app.window.view_of("120214")
+	var count := 0
+	if outside != null:
+		for way: WayObject in WayObject.of_view(outside):
+			if way.direction() != "west":
+				continue
+			var node := way.get_node_or_null(WayObject.LEAF_NODE)
+			if not node:
+				continue
+			var leaves := WayObject.hung_leaves(node)
+			count += leaves.size()
+			for opened: bool in [false, true, false]:
+				way.swing(opened, false)
+				var gap := INF
+				for leaf: MeshInstance3D in leaves:
+					var box := (way.global_transform.affine_inverse() * leaf.global_transform) * leaf.get_aabb()
+					gap = minf(gap, absf(box.get_center().x) - box.size.x * 0.5)
+				print("120219 east gate open ", opened, " centre clearance ", gap)
+				check(gap > 0.75 if opened else absf(gap) < 0.01, "120219 east gate clearance %.3f open %s" % [gap, opened])
+				for collider: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
+					check(collider.disabled == opened, "120219 east gate collider follows its leaves")
+	check(count == 2, "120219 east gate expected one pair, found %d leaves" % count)
+
+func check_bridge() -> void:
+	var surround := app.window.surround
+	var known: Dictionary = surround._gathered.get(surround.key, {})
+	var land := FrameLandFile.of(app.window.catalogue)
+	var frame := StringName("space:bree")
+	var origin := app.window.origin
+	var found := 0
+	for hole: Dictionary in known.get("holes", []):
+		if not hole.has("dry_dike"):
+			continue
+		var rect: Rect2 = hole["rect"]
+		var bridge := app.window.view_of("117068")
+		if bridge == null or not rect.has_point(Vector2(bridge.position.x, bridge.position.z)):
+			continue
+		found += 1
+		var heights := FrameLand.drawn_heights(land, frame, origin, 0, known["job"]["floors"])
+		var e := land.entry(frame)
+		var per := int(land.header["per"])
+		var step := Grid.SIZE / per
+		var x := floori((rect.get_center().x - FrameLand.window_x(e, per, origin, 0)) / step)
+		var z := floori((rect.get_center().y - FrameLand.window_z(e, per, origin, 0)) / step)
+		var wide := int(e["wide"]) * per
+		var deck := float(hole["floor"])
+		var bed := heights[z * wide + x]
+		check(absf(deck - bed - RoomFloor.DRY_BRIDGE_DROP) < 0.05, "117068 frame covers the dry bed at %.2f" % bed)
+		for end: float in [-1.0, 1.0]:
+			var iz := floori((rect.get_center().y + (rect.size.y - step) * 0.5 * end - FrameLand.window_z(e, per, origin, 0)) / step)
+			var bank := heights[iz * wide + x]
+			check(absf(deck - bank) < 0.05, "117068 landing %.2f misses deck %.2f" % [bank, deck])
+		print("117068 deck ", deck, " bed ", bed)
+	check(found == 1, "117068 missing crossing from current terrain")
