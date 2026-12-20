@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves"
+stage: "in-progress"
+branch: "feat/missing-scenery-277"
+worktree: "mume3d"
+stage_note: "Count displayed Missing nouns by room and report visual disagreements and terrain effects separately. No room edits."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/missing-scenery-277", "started": "2026-12-20T20:41:36Z"}
 ---
 
 # FEAT.277 — S6 Missing-lines census: rank the nouns in the rooms' Missing lines to choose the next rules and models by count
