@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "fix-903-tree-ways"
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-903-tree-ways-691e5c@bef25d5abb"
 worktree: "fix-903-tree-ways-691e5c"
-stage_note: "gated, NEEDS BAKE; PLEASE LAND sent"
+stage_note: "package bake1220-1300"
 assignment: {"session": "60b18e9c-0e9e-4c4a-8932-a115d7517433", "name": "fix-903-tree-ways", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-903-tree-ways-691e5c", "branch": "claude/fix-903-tree-ways-691e5c@bef25d5abb", "started": "2026-12-20T10:08:13Z"}
 ---
 

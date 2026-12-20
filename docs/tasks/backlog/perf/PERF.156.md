@@ -11,10 +11,10 @@ topic_plan: "docs/plan/performance-track.md"
 fast_check: "graphics_settings_smoke checks Laptop and switching back to Balanced"
 deep_check: "Matched Mobile East of Bree tour and manual near scenery check"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71"]
-stage: "package"
+stage: "baking"
 branch: "perf/laptop-budget-1220@50907bb7d3"
-stage_note: "Landing gate 5/5 Godot and 13 Python modules passed. Replacement request b9dbc175d5c8 needs 8t bake."
 worktree: "mume3d"
+stage_note: "package bake1220-1300"
 assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "agy-perf-1219", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/laptop-budget-1220@50907bb7d3", "started": "2026-12-20T08:00:00Z"}
 ---
 

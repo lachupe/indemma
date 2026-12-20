@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "fix-570-redhorn"
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-570-redhorn-af8dcf@7b18f2a146ffed53463bc05e70c7a4a1cb736d19"
 worktree: "fix-570-redhorn-af8dcf"
-stage_note: "Merged origin/main (FEAT.693 refresh), re-gated PASSED, handover_check ok; PLEASE LAND sent; needs a bake. Not fixed: cliff slab is FIX.1095's rock door face; pale boulder look awaits FIX.568's design call."
+stage_note: "package bake1220-1300"
 assignment: {"session": "06c08ddc-b958-40ea-b458-83df25f4564d", "name": "fix-570-redhorn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-570-redhorn-af8dcf", "branch": "claude/fix-570-redhorn-af8dcf@7b18f2a146ffed53463bc05e70c7a4a1cb736d19", "started": "2026-12-20T10:09:21Z"}
 ---
 

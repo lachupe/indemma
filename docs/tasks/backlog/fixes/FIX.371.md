@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "FIX.371: a believable ramp for long climbs"
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-371-long-climb-9b8e18@94f7dfa28b"
 worktree: "fix-371-long-climb-9b8e18"
-stage_note: "merged origin/main; PLEASE LAND @94f7dfa28b replaces 624ae509c1; needs a bake"
+stage_note: "package bake1220-1300"
 assignment: {"session": "8dad342c-9429-4ff3-b6ac-ac02ee7cf010", "name": "FIX.371: a believable ramp for long climbs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-371-long-climb-9b8e18", "branch": "claude/fix-371-long-climb-9b8e18@94f7dfa28b", "started": "2026-12-20T10:15:03Z"}
 ---
 
