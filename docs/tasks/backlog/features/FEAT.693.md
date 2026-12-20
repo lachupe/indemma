@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Ticket stages and backlog audit"
 verification: {"test": "All 23 affected Python unit test modules, agent_types check, and quick_gate.sh --landing pass."}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_task_index tests.test_status_board tests.test_status_page tests.test_status_reconcile tests.test_agent_skills tests.test_agent_types"
 deep_check: "Full landing gate covers 23 affected Python unit tests, agent_types check, and skills check; no world bake needed."
+implementers: ["Ticket stages and backlog audit", "agy-20c1b974"]
+stage: "handed-over"
+branch: "feat/ticket-stages-pickup-1220"
+worktree: "mume3d-ticket-stages"
+stage_note: "Ready for nobake landing; ledger stage migration follows on landing"
+assignment: {"session": "agy-20c1b974", "name": "Ticket stages and backlog audit", "machine": "archalpha", "worktree": "mume3d-ticket-stages", "branch": "feat/ticket-stages-pickup-1220", "started": "2026-12-20T09:37:16Z"}
 ---
 
 # FEAT.693 — Explicit in-progress and handed-over ticket stages, pickup metadata, and script-only ticket workflow
