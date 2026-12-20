@@ -6,6 +6,46 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Update props_smoke for merged PropPrefabs meshes and restore bridge under-clearance for rooms 5549, 12156, and 12637.
+
+## 2026-12-20 — Multi-storey winding stairwell columns keep an open collar instead of capping the round shaft.
+
+## 2026-12-20 — The orc outpost tower east of Smelly Plains (9096) now stands as a full-room stone watchtower with a normal entrance instead of a small hut with a rough stone gate slab.
+
+## 2026-12-20 — Remove the extra cliff layer at Among the Ruins (5705) and lay the temple footprint to its north at the same hill height
+
+## 2026-12-20 — Outdoor rocks, boulders, pebbles, grass tufts, wooden chests, mine timbering, pickaxes, and six fallback weapon classes now use Indemma's own models instead of Kenney and Quaternius kit assets.
+
+## 2026-12-20 — Coach reading props are no longer dropped as unverified before deduplicating with frozen contents.
+
+## 2026-12-20 — People on a bridge drawn by a model stand on its roadway, between its parapets and on the level of its arch, and a crowd too big for a small floor stands closer and then shrinks together, the player too, down to three quarters of its size.
+
+## 2026-12-20 — Stacked fortress towers draw as a tower entrance instead of a freestanding gate arch.
+
+## 2026-12-20 — Wrecked and unhitched wagons now appear as carts without a standing horse in front of them.
+
+## 2026-12-20 — Chasm trail ledges stay open to the chasm along the whole side instead of closing behind rock walls with rare windows.
+
+## 2026-12-20 — The farmhouse at In a Farm now stands at full size, and the Tharbad stable is squeezed south onto Black Moon Street instead of floating over the Greyflood.
+
+## 2026-12-20 — Down exits into winding stairwells now render with a round floor opening, cylindrical shaft, and curved rim matching the spiral stairwell below.
+
+## 2026-12-20 — A model's catalogue edit no longer makes the world bake and its follow-up step bake again unless they read that model.
+
+## 2026-12-20 — Roofed rooms whose raw map terrain is cavern or tunnel (such as the kitchen and sleeping quarters of the hunter's hut) are now drawn as built rooms matching their building instead of rock caves.
+
+## 2026-12-20 — Tree canopies of elevated platform rooms no longer hang over the ground rooms below them.
+
+## 2026-12-20 — Outside Lórien, a lone room up a tree, such as the one over the long grass by Sandy Ground, is now one tree with a platform in its branches from outside instead of a flat leafy platform floating in the air; climbing up shows the platform.
+
+## 2026-12-20 — Model loading: the town hall model now loads in test worktrees instead of its stand-in shape, and the asset list's stair and building pickers are checked against the game's own rules.
+
+## 2026-12-20 — Hobbiton's Small Street hobbit holes and pet store now open as three clean interior instances, and Moria's Chamber of Mazarbul is restored to normal room size.
+
+## 2026-12-20 — Props and room dressing no longer stand in unfound secret doorways or shift when a secret exit is found.
+
+## 2026-12-20 — Cave rock, collapse and crystal detection now matches surrounding, native and floor rock wording, skips crumbly and sturdy-section false collapses, and handles glass-like crystals and crystal ice.
+
 ## 2026-12-20 — Fixed land_package.sh aborting merges when git rerere.autoupdate is enabled.
 
 ## 2026-12-20 — Fixed a crash in tools/status.py board when a landed event uses sha instead of landed.
@@ -257,43 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — Your own sounds and music: put files named after a sound id in your sounds folder (Settings > Sound > Open my sounds folder); #audio {reload} reads it again.
 
 ## 2026-12-18 — The roof size test checks that each roof sits on its walls, as the game now builds it.
-
-## 2026-12-18 — Walls of rooms drawn above their land no longer block the land's passages beside them.
-
-## 2026-12-18 — the side drawing test follows the bake-chosen side models
-
-## 2026-12-18 — Small rooms drawn a storey over their land now stand their sides on the land.
-
-## 2026-12-18 — Rooms drawn a storey off their land at storey 0 stand on the land under them instead of hanging over it.
-
-## 2026-12-18 — Tower floors and other rooms drawn above the land keep their walls reaching down to the ground instead of hanging in the air.
-
-## 2026-12-18 — The side pieces read the off-land rooms from the side plan instead of working them out again.
-
-## 2026-12-18 — The side pieces split the ways exactly as the side plan did, so a change to which rooms stand off the land can no longer leave a way without a record.
-
-## 2026-12-18 — A Graphics row's choice stays shown at its old look while its shaders compile, with no shared state of its own.
-
-## 2026-12-18 — Creeks and shallows whose words name gravel or sand show that bed through the water.
-
-## 2026-12-18 — Gravel, pebble and shingle floors are drawn as gravel, no longer as rock or sand.
-
-## 2026-12-18 — A secret door found in a house wall shows the house's own door, not a rock face, from either side.
-
-## 2026-12-18 — Flat ground beside a cliff now runs out to the foot of the stair that climbs it.
-
-## 2026-12-18 — the ground over a cave no longer turns to shell rock under a room a storey above it
-
-## 2026-12-18 — A hobbit hole outside the Shire, such as the dim hobbit hole and Bree's hillside homes, is built with the Shire's hobbit look.
-
-## 2026-12-18 — Cave rock in many-storey caves such as Moria now belongs to the right storey, so there are no more holes or stray ground at a cave's walls.
-
-## 2026-12-18 — side fences now follow their place: hobbit farms, elven gardens, ruined yards and plain roads each draw their own fence models
-
-## 2026-12-18 — The bake no longer reports high river banks as rivers flowing uphill
-
-## 2026-12-18 — A cold start compiles every shader it draws before you enter; LET ME IN lets you in early while the rest compile.
-
-## 2026-12-18 — River banks are no longer cut down to the river in the height solve
-
-## 2026-12-18 — The river's downhill guarantee now covers only the channel, not banks or bridge decks
