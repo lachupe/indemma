@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Distinct jobs and correct bake phase, map intake follows current stages"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_status_board tests.test_mapedit_inbox"
+deep_check: "Status page and landing gate, no map bake"
 ---
 
 # FIX.1306 — Show a bake once with its actual phase and keep map intake compatible with ticket stages
