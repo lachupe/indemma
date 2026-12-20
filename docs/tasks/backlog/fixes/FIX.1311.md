@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "every body seen from behind shows hair or the back of the head; walk, cast and punch lab captures play facing forward"}
+topic_plan: "self"
+fast_check: "back-of-head render in the body check"
+deep_check: "animation lab captures on the test machine"
 ---
 
 # FIX.1311 — Player bodies show a second face on the back of the head: side views went into Tripo's left and right slots swapped
