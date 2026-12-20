@@ -2617,7 +2617,7 @@
   },
   {
    "id": "door.found_leaf",
-   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
+   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
    "stage": "edges",
    "owner": "bake/edges/door_look.py:found_of",
    "record": "data/world/edges.json.gz doors.<room:dir>.found_leaf",
