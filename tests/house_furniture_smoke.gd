@@ -4,6 +4,17 @@ extends "res://tests/test_support.gd"
 const Furniture = preload("res://src/runtime/houses/house_furniture.gd")
 
 func run() -> void:
+	var layout := Furniture.Layout.new()
+	layout.metres = Vector2(0.5, 1)
+	for turned: bool in [true, false]:
+		var group := Node3D.new()
+		layout.add_child(group)
+		layout.fit(group, turned)
+		var aligned := layout.local_size(Vector2(2.6, 2.5), turned)
+		var span := group.basis * Vector3(2.6, 0, 2.5)
+		check(Vector2(absf(span.x), absf(span.z)).is_equal_approx(aligned), "Reserved width matches the mesh")
+		check(group.basis.scaled(Vector3(0.5, 1, 1)).get_scale().is_equal_approx(Vector3.ONE), "Narrow rooms preserve furniture dimensions")
+	layout.free()
 	var area := ActiveArea.inside(Rect2(-8, -8, 16, 16), [Vector3.FORWARD * 8, Vector3.BACK * 8])
 	var divider := Rect2(3.5, 3.2, 3.65, 0.22)
 	check(Furniture.free_area(divider, area, []), "The divider fits against an empty wall")

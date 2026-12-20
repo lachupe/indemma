@@ -2,6 +2,14 @@ extends RefCounted
 
 class Layout extends Node3D:
 	var footprints: Array[Vector3] = []
+	var metres := Vector2.ONE
+
+	func local_size(size: Vector2, turned: bool) -> Vector2:
+		return (Vector2(size.y, size.x) if turned else size) / metres
+
+	func fit(group: Node3D, turned: bool) -> void:
+		var basis := Basis(Vector3.UP, PI / 2 if turned else 0.0)
+		group.basis = basis.scaled(Vector3(1.0 / metres.x, 1, 1.0 / metres.y))
 
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const WALL_LIMIT := Grid.SIZE * 0.5 - 0.82
@@ -12,7 +20,10 @@ const SPACING := 0.55
 static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 	if room.sky != BakedRooms.ROOFED or room.miniature or room.bridge or not room.play_zone.is_empty():
 		return ""
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(room.id) or catalogue.layout.rect_of(room.id).size != Vector2.ONE:
+	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(room.id):
+		return ""
+	var dims := catalogue.layout.dims_of(room.id)
+	if dims.x <= 0 or dims.y <= 0:
 		return ""
 	var name := RoomWords.name_of(catalogue, room.id)
 	if WordLists.rx("house_furniture.STABLE").search(name) != null:
@@ -84,7 +95,7 @@ static func free_area(rect: Rect2, area: ActiveArea, taken: Array[Vector3], room
 		return false
 	for spot: Vector3 in samples(rect):
 		var point := Vector3(spot.x, 0, spot.y)
-		if point.distance_to(area.stand) < 1.2 + spot.z or area.on_way(point, spot.z) or not area.clears_swing(point, spot.z):
+		if point.distance_to(area.stand) < 1.2 * area.play_scale + spot.z or area.on_way(point, spot.z) or not area.clears_swing(point, spot.z):
 			return false
 		if PropSlots.in_stairwell(room, point, spot.z) or not PropSlots.unoccupied(point, spot.z, taken):
 			return false
@@ -194,24 +205,32 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 	var area := routes(room, catalogue)
 	var furniture := Layout.new()
 	furniture.name = "HouseFurniture"
+	furniture.metres = catalogue.layout.dims_of(room.id)
+	var dims := furniture.metres
+	area.play_scale = maxf(1.0, 1.0 / minf(dims.x, dims.y))
 	room.add_child(furniture)
 	var spots: Array[Vector3] = []
 	if use == "stable":
 		var east := area.way_distance(Vector3.RIGHT * 6.0) + area.way_distance(Vector3.LEFT * 6.0)
 		var north := area.way_distance(Vector3.BACK * 6.0) + area.way_distance(Vector3.FORWARD * 6.0)
 		var across := Vector3.RIGHT if east >= north else Vector3.BACK
+		if minf(dims.x, dims.y) < 1.0:
+			across = Vector3.RIGHT if dims.x > dims.y else Vector3.BACK
 		var along := across.cross(Vector3.UP)
+		var inset := STALL_DEPTH * 0.5 / (dims.x if across.x != 0 else dims.y)
+		var spacing := 3.3 / (dims.y if across.x != 0 else dims.x)
+		var bays := floori(6.6 / spacing)
 		for side: float in [-1, 1]:
-			for offset: float in [-6.6, -3.3, 0, 3.3, 6.6]:
-				var at := across * side * 5.32 + along * offset
-				if Ceiling.height_over(room, catalogue, overlay, at) >= STALL_HEIGHT:
+			for index: int in range(-bays, bays + 1):
+				var at := across * side * (WALL_LIMIT - 0.035 - inset) + along * spacing * index
+				if inset * 2 + 1.2 * area.play_scale < WALL_LIMIT and Ceiling.height_over(room, catalogue, overlay, at) >= STALL_HEIGHT:
 					try_group(room, furniture, area, taken, spots, "StallDivider", at, across.z != 0.0, Vector2(STALL_DEPTH, 0.22))
 	else:
 		if not seated:
 			for table: AABB in tables:
 				var count := 0
 				for axis: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]:
-					var at := table.get_center() + axis * (table.size.dot(axis.abs()) * 0.5 + 0.72)
+					var at := table.get_center() + axis * (table.size.dot(axis.abs()) * 0.5 + 0.72 / (dims.x if axis.x != 0 else dims.y))
 					at.y = 0.0
 					if try_group(room, furniture, area, taken, spots, "Bench", at, axis.x != 0, Vector2(1.65, 0.42)):
 						count += 1
@@ -228,10 +247,11 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 		furniture.free()
 	else:
 		furniture.footprints = spots
+		occupied.append_array(spots)
 
-static func try_group(room: MapRoomView, furniture: Node3D, area: ActiveArea, taken: Array[Vector3], spots: Array[Vector3],
+static func try_group(room: MapRoomView, furniture: Layout, area: ActiveArea, taken: Array[Vector3], spots: Array[Vector3],
 		label: String, at: Vector3, turned: bool, size: Vector2) -> bool:
-	var span := Vector2(size.y, size.x) if turned else size
+	var span := furniture.local_size(size, turned)
 	var rect := Rect2(Vector2(at.x, at.z) - span * 0.5, span)
 	if not free_area(rect, area, taken, room):
 		return false
@@ -240,7 +260,7 @@ static func try_group(room: MapRoomView, furniture: Node3D, area: ActiveArea, ta
 	furniture.add_child(group, true)
 	group.position = at
 	Placement.place(group, Placement.spot(Placement.under_ground(room, furniture)), Placement.Footing.SLOPE)
-	group.rotation.y = PI / 2 if turned else 0.0
+	furniture.fit(group, turned)
 	if label == "StallDivider":
 		divider(group)
 	else:

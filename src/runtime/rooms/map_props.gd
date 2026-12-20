@@ -43,6 +43,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
 	FrameBudget.end(&"props.items")
 	var furnishing := HouseFurniture.purpose(room, catalogue)
+	var stable := furnishing == "stable"
 	if items.is_empty() and exact.is_empty() and furnishing not in ["dining", "stable"]:
 		return records
 	var taken: Array[Vector3] = PropSlots.occupied(room)
@@ -111,11 +112,16 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
 	for index: int in order:
+		if not spares.is_empty() and index == spares[0] and not furnishing.is_empty():
+			var before := taken.size()
+			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+			firm.append_array(taken.slice(before))
+			furnishing = ""
 		var item: Dictionary = items[index]
 		var name: String = item["prop"]
 		var seeded: bool = item["origin"] == "seeded"
 		var kind: String = name if seeded else PropNames.kind_of(name)
-		if kind == "stall" and furnishing == "stable" and item["origin"] != "hand" and not bool(item.get("by_hand", false)):
+		if kind == "stall" and stable and item["origin"] != "hand" and not bool(item.get("by_hand", false)):
 			fates[str(item["id"])] = "animal stalls are built from the stable wall bays"
 			continue
 		if not seeded and PropNames.side_owned(name):
