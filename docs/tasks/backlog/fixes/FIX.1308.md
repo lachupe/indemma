@@ -12,9 +12,10 @@ fast_check: "python3 -m unittest tests.test_tied_feed tests.test_agent_types"
 deep_check: "Verify FEAT.663 range and landing gate, no map change"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "0524728b54d8 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1308 (no pictures)"
-prove_by: "test_agent_types.py,test_tied_feed.py"
+proven: "cc63693b0bfb 2026-12-20 test_agent_types.py,test_tied_feed.py"
+proof_landing: "0524728b54d8 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1308"
 ---
 
 # FIX.1308 — Recognize verified generated Codex worker forms in tool-only landings
