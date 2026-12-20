@@ -228,6 +228,8 @@ func _ready() -> void:
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		game_log = GameLog.made()
 		OS.add_logger(game_log)
+		if "--gpu-telemetry" in OS.get_cmdline_user_args():
+			add_child(preload("res://src/runtime/core/gpu_telemetry.gd").new())
 		watchdog = Watchdog.install(self, game_log)
 		if KitLoad.playing():
 			KitLoad.history().open(FindsShare.world_key)

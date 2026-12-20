@@ -35,6 +35,18 @@ class PerfQuickSummaryTest(unittest.TestCase):
         self.assertIn("2 tables in the second half; total mean 3.50 ms, max 4.00 ms", lines[0])
         self.assertTrue(lines[1].strip().startswith("gpu-profile:   Render Opaque"))
 
+    def test_game_interval(self):
+        raw = "2026-12-20T15:00:00.001 GPU PROFILE (total 22.0ms)\n"
+        raw += "2026-12-20T15:00:00.002 \t-Render Shadows: 9.5ms\n"
+        raw += "2026-12-20T15:00:01.001 GPU PROFILE (total 11.0ms)\n"
+        text = pqs.log_window(raw, "2026-12-20T15:00:00", "2026-12-20T15:00:01")
+        self.assertEqual(pqs.gpu_tables(text), [{"total": 22.0, "Render Shadows": 9.5}])
+
+    def test_sensor_means_per_device(self):
+        text = 'GPU TELEMETRY {"index":0,"power_w":null}\nGPU TELEMETRY {"index":0,"power_w":42}\n'
+        text += 'GPU TELEMETRY {"index":1,"power_w":10}\nGPU TELEMETRY {"index":'
+        self.assertEqual(pqs.devices(text), ["GPU 0 (2 readings, means) power_w=42.0", "GPU 1 (1 readings, means) power_w=10.0"])
+
     def test_nothing_drawn(self):
         self.assertIn("no samples", pqs.fps_line("nothing"))
         self.assertIn("no tables", pqs.gpu_lines("nothing")[0])
