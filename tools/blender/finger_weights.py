@@ -13,7 +13,9 @@ no weight; one standing off the mesh (pb02's left thumb tip) is set in line with
 
 Prints "FINGERS " with a JSON object: the vertices moved per hand and the end bones set.
 """
-
+import os as _guard_os, sys as _guard_sys  # tools/write_guard.py: never over the input without --in-place
+_guard_sys.path.insert(0, _guard_os.path.join(_guard_os.path.dirname(_guard_os.path.abspath(__file__)), ".."))
+import write_guard  # noqa: E402
 import argparse
 import json
 import math
@@ -36,7 +38,7 @@ def arguments():
     p.add_argument("--output", required=True)
     p.add_argument("--hands", default="Left,Right")
     p.add_argument("--fingers", default=",".join(FINGERS))
-    return p.parse_args(argv)
+    return write_guard.parse(p, argv)
 
 
 def short(name):
