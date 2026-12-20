@@ -9,7 +9,6 @@ const SKIES: Array[String] = [OPEN, ROOFED, UNDERGROUND]
 const CAVE_TERRAIN: Array[String] = ["TUNNEL", "CAVERN"]
 const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS"]
 const WATER_TERRAIN: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
-const INDOOR_TERRAIN: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
 
 static func terrain_sky(terrain: String) -> String:
 	if terrain in CAVE_TERRAIN:
@@ -148,7 +147,7 @@ func built_indoor(room: Variant) -> bool:
 
 func inside_of(room: Variant, with_rock: bool) -> bool:
 	var ground: String = terrain(room)
-	var inside: bool = ground in INDOOR_TERRAIN or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
+	var inside: bool = Vocab.has_terrain("indoor", ground) or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
 	if ground == "INDOORS" and deathtrap(room):
 		inside = deathtrap_sky(room) != OPEN
 	elif with_rock and not inside and not sunlit(room) and rock_over(room):

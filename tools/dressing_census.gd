@@ -4,7 +4,6 @@ extends SceneTree
 # One wall dressing per complex (ComplexRule, FIX.537): what every walled room of every complex (an area whose overlay entry says
 # `complex: true` beside its `culture`) wears, and why. For each complex:
 #
-#   rooms      its walled rooms (ComplexRule.WALLED)
 #   complex    those wearing the complex's dressing; `kits` counts them by the kit resolve() gave (the people's, its ruined or defiled one)
 #   natural    those in the mountain's natural rock, by reason, each listed with its name and why
 #   own        those left to their own words (another people's, walls of wood or cloth, a stated masonry), listed
@@ -105,7 +104,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	for id: String in ids:
 		var area: String = catalogue.field(id, "area", "")
 		# The terrain the rule itself reads (MapOverlay.map_facts(): a natural place is its land's terrain, not a walled room).
-		if not report.has(area) or not str(RoomLook.map_facts(overlay, catalogue, id)[0]) in ComplexRule.WALLED:
+		if not report.has(area) or not Vocab.has_terrain("walled", str(RoomLook.map_facts(overlay, catalogue, id)[0])):
 			continue
 		var row: Dictionary = report[area]
 		var patch: Dictionary = overlay.resolve(catalogue, id)

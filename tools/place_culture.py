@@ -39,6 +39,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import vocab
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
@@ -58,7 +59,7 @@ KIT_CULTURES = ('numenorean', 'dwarven', 'elven', 'mannish', 'dunlending')
 WHO = dict(rm.CULTURE_OF, mannish_hillmen='mannish', mannish_woodmen='mannish')
 CONF = {'stated': 0.9, 'implied': 0.7, 'context': 0.5, 'lore': 0.5, 'guess': 0.3}
 STRONG_CONF = 0.7
-WALLED_TERRAINS = ('INDOORS', 'TUNNEL', 'CAVERN', 'CITY')
+WALLED_TERRAINS = vocab.terrain("walled")
 # The words of a room that name a people (its name, description or contents).
 WORDS = {
     'dwarven': re.compile(r'\bdwar(?:f|ves|ven|rows?|vish)\b|\bkhazad|\bdurin'),

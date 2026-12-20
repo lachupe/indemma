@@ -133,7 +133,7 @@ class Portals:
                       "way_icon": str(entry.get("icon", "")), "dug": into in layout.rooms and self.terrain(into, UNPLACED_TERRAIN) in boundary.DUG,
                       "underground": into in c.rooms and step.sky.sky(into) == "underground",
                       "outside_open": rid in c.rooms and step.sky.sky(rid) == "open",
-                      "open": inside in layout.rooms and self.terrain(inside, UNPLACED_TERRAIN) not in vocab.terrain("enclosed_terrain"), "front": wants,
+                      "open": inside in layout.rooms and self.terrain(inside, UNPLACED_TERRAIN) not in vocab.terrain("built_or_dug"), "front": wants,
                       "door": door, "named": named, "family": boundary.door_family(named),
                       "cave": kind in portal_look.MOUTH_KINDS and icon == "cave", "under": self.terrain(way_out) in sky.INDOOR_TERRAIN,
                       "mouth_words": portal_look.mouth_words(c, outside, inside) if front_way else portal_look.mouth_words(c, rid, into),

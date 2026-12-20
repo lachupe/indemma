@@ -9,6 +9,7 @@ import os
 
 import numpy as np
 
+from bake.shared import vocab
 from bake.shared import keys
 from bake.surface import house_pads
 from bake.planes.building_size import model_size
@@ -98,7 +99,7 @@ def climb_lifts(out, members, realised, rooms):
                         out[m]["lift"] += short
 
 
-BUILT_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER", "CITY")
+BUILT_TERRAINS = vocab.terrain("built_or_dug")
 
 
 def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras):

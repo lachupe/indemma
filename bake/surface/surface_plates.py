@@ -8,6 +8,7 @@ import math
 
 import numpy as np
 
+from bake.shared import vocab
 from bake.shared.rect_index import RectIndex
 from bake.sockets import socket_bed
 from bake.shared.ctx import pt_of
@@ -173,7 +174,7 @@ def plate_kind(r):
     return "floor" if r["terrain"] in PLATE_TERRAINS and not r.get("natural") else "blob"
 
 
-PLATE_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+PLATE_TERRAINS = vocab.terrain("enclosed")
 TERRACE_WANDER = 2.4
 FLOOR_OVER = 0.5
 

@@ -28,7 +28,7 @@ static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: Strin
 	var area_patch: Variant = overlay.data["areas"].get(area)
 	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch, read_builders)
 	var rural: String = "|rural" if bool(facts[2]) else ""
-	var complex: String = ComplexRule.culture_of(area_patch) if terrain in ComplexRule.WALLED and catalogue.rooms.has(id) else ""
+	var complex: String = ComplexRule.culture_of(area_patch) if Vocab.has_terrain("walled", terrain) and catalogue.rooms.has(id) else ""
 	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() \
 		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
 	return overlay.remembered_look(catalogue, key, [terrain_patch, region_patch, room_patch],

@@ -10,13 +10,19 @@ static func table(name: String) -> Dictionary:
 		return {}
 	return parsed
 
-static func terrain(kind: String) -> Array[String]:
-	var out: Array[String] = []
+static func _terrain_names(kind: String) -> Array:
 	var names: Variant = table("terrain_kinds").get(kind)
 	if not names is Array:
 		push_error("Vocab: terrain_kinds.json has no set %s" % kind)
-		return out
-	for name: Variant in names:
+		return []
+	return names
+
+static func has_terrain(kind: String, terrain_name: String) -> bool:
+	return terrain_name in _terrain_names(kind)
+
+static func terrain(kind: String) -> Array[String]:
+	var out: Array[String] = []
+	for name: Variant in _terrain_names(kind):
 		out.append(str(name))
 	return out
 

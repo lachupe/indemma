@@ -122,7 +122,7 @@ func indoor_branch(rule: SkyRule.OnLayout, id: String) -> String:
 	var ground: String = rule.terrain(id)
 	if ground == "INDOORS" and rule.deathtrap(id):
 		return "deathtrap"
-	if ground in SkyRule.INDOOR_TERRAIN:
+	if Vocab.has_terrain("indoor", ground):
 		return "terrain"
 	if ground == "CITY" and rule.sundeath(id) == "NO_SUNDEATH":
 		return "city_no_sun"

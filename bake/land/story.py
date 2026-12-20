@@ -53,7 +53,7 @@ from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, 
 # (and never under the words' own step), so heights.json `unmet` keeps listing the pairs that read flat, not every one short of a storey.
 STORY_UPDOWN_LEAST = STORY_STOREY
 STORY_UPDOWN_GIVE = 1.0
-STORY_INDOOR = ("TUNNEL", "CAVERN", "INDOORS", "CITY", "UNDERWATER")
+STORY_INDOOR = vocab.terrain("built_or_dug")
 STORY_NEAR = 3                        # MapElevation.NEAR / room_heights(): a way up or down this near is a pair of the land
 # SPEC section 4 (b): flet, talan, tree house, platform, tower, battlements, rampart, wall walk, in/on/up a tree, in the branches;
 # the plurals and a tree's top (MapElevation's tree_top) are added.
@@ -679,7 +679,7 @@ DIP_TARGET = 0.5                       # and it is raised to this far under the 
 DIP_WORDS = re.compile(r"\b(?:dips?|hollows?|pits?|fords?|basins?|depressions?|rills?|gullys?|gullies|gulch|ravines?|chasms?|gorges?|canyons?|"
                        r"craters?|sinks?|troughs?|dells?|dales?|bottom|valleys?|creeks?|streams?|brooks?|rivers?|lakes?|pools?|ponds?|"
                        r"marsh|bogs?|swamps?|fens?|moats?|ditch(?:es)?|trenches|trench|holes?|wells?|shafts?|sunken|low-lying|drops? (?:down|away))\b")
-DIP_TERRAIN = {"TUNNEL", "CAVERN", "INDOORS", "CITY", "UNDERWATER"}
+DIP_TERRAIN = set(STORY_INDOOR)
 
 
 def story_dips(rooms, moved, limits, held, inequalities, rounds=4):

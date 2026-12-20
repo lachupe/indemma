@@ -46,7 +46,6 @@ var version: int = 0
 const GROUND_TABLE: String = "grounds"
 const GROUND_ROWS_KEPT: int = 4096
 const NO_RECORD: Dictionary = {}
-const BUILT_OR_DUG: Array[String] = ["CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER"]
 var ground: GroundHeight
 var grounds: Dictionary = {}
 var ground_rows: WorldRows = null
@@ -474,7 +473,7 @@ func deck_water(id: String) -> float:
 	return level if not is_nan(level) else ground.land_under(id)
 
 func built_or_dug(id: String) -> bool:
-	return terrain_of(id) in BUILT_OR_DUG
+	return Vocab.has_terrain("built_or_dug", terrain_of(id))
 
 var _catalogue_ref: WeakRef = null
 
