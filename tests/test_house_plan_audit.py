@@ -54,6 +54,12 @@ class HousePlanAudit(unittest.TestCase):
         self.plots["c"][0] = 0
         self.assertEqual(self.audit()[1:], ([], []))
 
+    def test_fractional_plot_rounding_cannot_hide_a_shifted_entrance(self):
+        self.plots["b"][:4] = [0.334, 1, 0.333, 1]
+        self.assertEqual(self.audit()[1:], ([], []))
+        self.plots["b"][0] += 0.001
+        self.assertIn("centres", self.audit()[1][0])
+
     def test_local_opening_uses_the_plot_centre_and_size(self):
         self.plots["b"][:4] = [0.25, 1, 0.5, 0.5]
         self.assertEqual(self.audit()[1:], ([], []))

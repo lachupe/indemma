@@ -84,7 +84,7 @@ def inspect_plans(doc, plots, sides, rooms):
         if len({face.get("frame") for face in faces}) > 1:
             counts["instance_ways"] += 1
             skipped.append(f"{key}: verify the transition between frames in play")
-        elif len(set(centres)) > 1:
+        elif any(abs(x - centres[0][0]) > 0.01 or abs(y - centres[0][1]) > 0.01 for x, y in centres[1:]):
             issues.append(f"{key}: opening centres {centres} m disagree")
     for room, owner in owners.items():
         if room not in rooms:
