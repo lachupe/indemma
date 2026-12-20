@@ -555,7 +555,23 @@ def build_tharbad_crowns() -> dict:
     return {"schema": "house-kit-crowns-1", "crowns": crowns, "room_groups": room_groups}
 
 
+def ring_houses() -> dict:
+    fixture, origin = _build_fixture("quay_house", "Old Tower Street quay house", [(0, 0)], 1,
+                                     "x", "gable", "shingle", 38, door_side="", old=True)
+    house = _extract_crown(fixture, origin, [], stone_colour="86827a", roof_colour="443c35", shutter_colour="45554d")
+    house["placements"] = [p for p in house["placements"] if p["part"] != "plinth"]
+    for p in house["placements"]:
+        p["origin"][1] = round(p["origin"][1] + float(P.LEVEL), 4)
+    return {fixture.key: house}
+
+
+def write_ring_houses() -> None:
+    path = ROOT / "data" / "house_kit" / "ring_houses.json"
+    path.write_text(json.dumps(ring_houses(), separators=(",", ":")), encoding="utf-8")
+
+
 def main() -> None:
+    write_ring_houses()
     fornost = build_fornost_crowns()
     FORNOST_OUT.parent.mkdir(parents=True, exist_ok=True)
     FORNOST_OUT.write_text(json.dumps(fornost, separators=(",", ":")), encoding="utf-8")

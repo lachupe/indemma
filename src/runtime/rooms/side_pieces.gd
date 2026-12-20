@@ -38,6 +38,7 @@ var room_a: PackedStringArray = []
 var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
 var entrances: Dictionary = {}
+var ring_houses: Dictionary = {}
 var tower_ways: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
@@ -352,6 +353,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if not _read_index(header["side_index"], header.get("tiles", [])):
 		return false
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
+	ring_houses = TypedRead.dict(header, "ring_houses")
 	tower_ways.clear()
 	for key: Variant in header.get("tower_ways", []):
 		tower_ways[str(key)] = true

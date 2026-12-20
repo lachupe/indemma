@@ -58,6 +58,7 @@ LAID = (STONE, RUINED, PALISADE)
 COURSE = {"hedge": "hedgerow", "fence": "fence", "low_wall": "drystone_wall"}
 STATED = {"town_wall": STONE, "hedge": "hedge", "fence": "fence", "low_wall": "low_wall"}
 HAND = {"space:lorien": "hedge"}
+RING_HOUSES = {"space:tharbad": [("11527:east|", "11493:south|", "11493:east|", "quay_house")]}
 MIN_ROOMS = 3
 MIN_SKY = 4
 CITY_ROOMS = 20
@@ -444,6 +445,30 @@ def segment(P, world, e):
     return P.plan_to_world(st[0]), P.plan_to_world(st[1])
 
 
+def fit_ring_houses(world, rows, segs, plots=RING_HOUSES):
+    towns = (world.get("ring") or {}).get("town") or {}
+    for town, lots in plots.items():
+        for street, turn, back, design in lots:
+            if not all(key in segs and towns.get(rows[key]["room"]) == town and rows[key]["kind"] == STONE for key in (street, turn, back)):
+                continue
+            if rows[street]["gate"] or rows[turn]["gate"] or rows[street]["roofed"] or not rows[turn]["roofed"]:
+                continue
+            p, q, normal = segs[street]
+            if normal != segs[back][2] or not math.isclose(math.dist(p, q), CELL):
+                continue
+            shifted = tuple((x + CELL * normal[0], y + CELL * normal[1]) for x, y in (p, q))
+            if not any({a, b} == set(segs[turn][:2]) and b in segs[back][:2] for a, b in zip((p, q), shifted)):
+                continue
+            rect = pw.drawn_rect(world["rooms"][rows[street]["room"]])
+            lot = tuple(v + normal[i % 2] for i, v in enumerate(rect))
+            if any(pw.rects_share(lot, pw.drawn_rect(room)) for room in world["rooms"].values()):
+                continue
+            segs[street] = (*shifted, normal)
+            rows[street]["house"] = design
+            rows[turn]["why"] = "party wall"
+            del segs[turn]
+
+
 def ends_of(segs):
     """{key: (lo, hi)} how each ring side's run changes at its two ends: +OUT where the ring turns outwards there (the two runs meet at the
     corner), -OUT where it turns inwards, 0 where it runs straight on or ends. `segs` {key: (p, q, (ox, oy))}: the line and the way out."""
@@ -520,7 +545,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
     register()
     k = P.sm.scale_of(world, e)
     out = (g.nx * row["out"], g.ny * row["out"])
-    off = OUT * k * row["out"]
+    off = (OUT * k + (CELL if row.get("house") else 0.0)) * row["out"]
     kind = row["kind"]
     if kind in COURSE:
         if row.get("front"):
@@ -772,6 +797,7 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
             row["why"] = "shore"
             continue
         segs[key] = (seg[0], seg[1], (n[0] * row["out"], n[1] * row["out"]))
+    fit_ring_houses(world, rows, segs)
     ends, corners = ends_of(segs)
     roofed = {r["room"] for r in rows.values() if r["roofed"]}
     beside = {}

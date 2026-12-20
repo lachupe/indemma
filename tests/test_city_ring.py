@@ -40,6 +40,45 @@ def town(cells, kind=ring.STONE, names=None, texts=None, others=None):
     return world, edges
 
 
+class RingHouses(unittest.TestCase):
+    def setUp(self):
+        self.world, edges = town({"street": (0, 0), "home": (1, 1)})
+        self.rows = ring.plan(self.world, edges)
+        self.street, self.turn, self.back = "street:east|", "home:south|", "home:east|"
+        self.rows[self.turn]["roofed"] = True
+        self.plots = {"space:town": [(self.street, self.turn, self.back, "house")]}
+        d = ring.CELL
+        self.lines = {self.street: ((0, 0), (0, d), (1, 0)), self.turn: ((0, d), (d, d), (0, -1)),
+                      self.back: ((d, d), (d, 2 * d), (1, 0))}
+
+    def fit(self):
+        ring.fit_ring_houses(self.world, self.rows, self.lines, self.plots)
+
+    def test_closed_plot_replaces_corner_but_keeps_party_wall(self):
+        self.fit()
+        self.assertNotIn(self.turn, self.lines)
+        self.assertEqual(self.lines[self.street][1], self.lines[self.back][0])
+        self.assertEqual(ring.ends_of(self.lines)[1], {})
+        self.assertEqual(self.rows[self.street]["house"], "house")
+        self.assertIn("home", self.world["rooms"])
+        self.assertEqual(len(self.world["rooms"]), 2)
+
+    def test_no_plot_over_a_way_or_mapped_room(self):
+        self.rows[self.turn]["gate"] = True
+        self.fit()
+        self.assertNotIn("house", self.rows[self.street])
+        self.rows[self.turn]["gate"] = False
+        self.world["rooms"]["water"] = {"x": 1, "y": 0}
+        self.fit()
+        self.assertNotIn("house", self.rows[self.street])
+
+    def test_moved_neighbour_never_leaves_a_detached_wall(self):
+        self.lines[self.back] = ((50, 0), (50, 16), (1, 0))
+        self.fit()
+        self.assertIn(self.turn, self.lines)
+        self.assertNotIn("house", self.rows[self.street])
+
+
 class Outline(unittest.TestCase):
     def test_the_ring_is_the_towns_outline_never_a_side_between_its_rooms(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0)})

@@ -562,7 +562,32 @@ static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
 	size[along] = high - low
 	return AABB(start, size)
 
-static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array) -> AABB:
+static func ring_house(holder: Node3D, design: String, edge: String, catalogue: MapCatalogue,
+		street: String, centre: Vector3, normal: Vector3, run: AABB) -> void:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(street)
+	var land := FrameLandFile.of(catalogue)
+	var per := int(land.header.get("per", 8))
+	var lot := layout.rect_of(street).position + Vector2(normal.x, -normal.z)
+	var floor_y := SpaceRead.floor_in_frame(layout, street, frame)
+	var bottom := floor_y
+	for y: int in per:
+		for x: int in per:
+			var sample := lot + Vector2(x + 0.5, y + 0.5) / float(per)
+			var ground := land.bed_at(frame, sample)
+			if is_finite(ground):
+				bottom = minf(bottom, ground)
+	var base := Vector3(Grid.SIZE, floor_y - bottom + 0.35, Grid.SIZE)
+	var foundation := AABB(centre - base * 0.5 - Vector3.UP * (base.y * 0.5), base)
+	var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
+	if apron.has_volume():
+		foundation = foundation.merge(apron)
+	add_course(holder, "Quay", [foundation], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.stand_house(holder, design, centre, edge)
+
+
+static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
+		holder: Node3D, design: String) -> AABB:
 	var layout := catalogue.layout
 	if tile.x == 0 or layout == null or SidePieces.is_ring(edge) or rows.is_empty():
 		return AABB()
@@ -579,6 +604,10 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 		var normal := RectIndex.side_normal(side)
 		var centre := RectIndex.room_transform(layout, id, layout.frame_of(id)).origin
 		centre -= Vector3(tile.z * SidePieces.TILE, tile.y * Grid.LEVEL_HEIGHT, -tile.w * SidePieces.TILE)
+		if not design.is_empty():
+			if not holder.has_node("RingHouse"):
+				ring_house(holder, design, edge, catalogue, id, centre + normal * Grid.SIZE, normal, run)
+			return AABB()
 		var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
 		if apron.has_volume():
 			return apron
@@ -668,7 +697,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				continue
 			var rows: PackedFloat32Array = row[4]
 			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
-				var apron := pave_wall(catalogue, edge, tile, shape, rows)
+				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder, TypedRead.text(pieces.ring_houses, edge))
 				if apron.has_volume():
 					bases.append(apron)
 			var count := rows.size() / 12

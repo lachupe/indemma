@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
+const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
@@ -426,6 +427,24 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 			targets.append({"crown": outside[anchor_id], "shift": Vector3.ZERO})
 	if targets.is_empty():
 		return false
+	return draw_plans(roof, anchor_id, targets, crowns.has(anchor_id))
+
+
+static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String) -> void:
+	var designs: Dictionary = JsonFile.fixed(RING_PATH)
+	var plan := TypedRead.dict(designs, design)
+	if plan.is_empty():
+		push_error("Missing ring house design " + design)
+		return
+	var house := MapRoof.new()
+	house.name = "RingHouse"
+	house.position = centre
+	house.scale = Vector3(0.85, 1.0, 0.85)
+	holder.add_child(house)
+	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}], true)
+
+
+static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary], courses: bool) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
@@ -454,7 +473,7 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 		var mat: Material = key_mats[mkey]
 		var node := MeshInstance3D.new()
 		node.mesh = mesh
-		if crowns.has(anchor_id) and mkey.get_slice("|", 0) in ["shingle", "thatch", "slate"] and mat is ShaderMaterial:
+		if courses and mkey.get_slice("|", 0) in ["shingle", "thatch", "slate"] and mat is ShaderMaterial:
 			(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
 		node.material_override = mat
 		node.set_meta("opaque_material", mat)
