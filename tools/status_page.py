@@ -592,20 +592,20 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
     for kind, row in counted.items():
         flying = sum(row[stage] for stage in STAGES)
         marks = "".join(f'<i style="flex:{sum(row[c] for c in stages)};background:{fill(phase)}" title="{e(status_board.KINDS[kind])}, '
-                        f'{e(phase)}: {e(", ".join(f"{c} {row[c]}" for c in stages))}"></i>'
+                        f'{e(phase)}: {e(", ".join(f"{status_board.stage_label(c)} {row[c]}" for c in stages))}"></i>'
                         for phase, stages in PHASES.items() if sum(row[c] for c in stages))
         out.append(f'<tr><th scope="row">{e(status_board.KINDS[kind])}</th><td class="number">{len(starts[kind])}</td>'
                    f'<td class="number" title="parked, blocked or waiting on review or verification, no stage">{aside[kind]}</td>'
                    f'<td><div class="phase-bar"><span>{flying}</span><div class="bar" style="width:{flying / most * 86:.1f}%">{marks}</div>'
                    f'</div></td><td class="number">{row["closed"]}</td></tr>')
     out.append('</tbody></table></div><div class="legend">' + "".join(
-        f'<span><i style="background:{fill(phase)}"></i>{e(phase)} ({e(", ".join(stages))}) {sum(row[c] for row in counted.values() for c in stages)}</span>'
+        f'<span><i style="background:{fill(phase)}"></i>{e(phase)} ({e(", ".join(map(status_board.stage_label, stages)))}) {sum(row[c] for row in counted.values() for c in stages)}</span>'
         for phase, stages in PHASES.items()) + "</div>")
     checks = verification_routes.waiting(board["records"])
     if checks:
         out.append(f'<details><summary>Verification · {len(checks)} routed tickets</summary><ul>')
         for row in checks:
-            out.append(f'<li><b>{e(row["title"])}</b> · {e(row.get("stage_note") or row["stage"])}</li>')
+            out.append(f'<li><b>{e(row["title"])}</b> · {e(row.get("stage_note") or status_board.stage_label(row["stage"]))}</li>')
         out.append('</ul></details>')
     out.append(active_stage_list(board, live) + not_started_list(board, live) + "</section>")
     return "".join(out)
@@ -686,7 +686,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
 def backlog_item(ticket: dict, live: bool = False) -> str:
     return (f'<div class="busy-line"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{linked(ticket["id"])}</span> '
             f'{status_priority.control(ticket, live)} {e(status_board.ticket_title(ticket))} '
-            f'<span class="dim">· {e(ticket["column"])}</span> {status_accept.goto(ticket.get("rooms", []))}'
+            f'<span class="dim">· {e(status_board.stage_label(ticket["column"]))}</span> {status_accept.goto(ticket.get("rooms", []))}'
             f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div>')
 
 
@@ -765,7 +765,7 @@ def ticket_lane(ticket: dict, board: dict, now: datetime.datetime, flights: dict
     name = status_board.ticket_title(ticket) or "not on main"
     when = datetime.datetime.fromtimestamp(created).strftime("%Y-%m-%d") if created else "unknown"
     slices = flights.get(ticket["id"], [])
-    info = [f'stage <b>{e(ticket["column"])}</b>', f"created {when}",
+    info = [f'stage <b>{e(status_board.stage_label(ticket["column"]))}</b>', f"created {when}",
             f'owner {e(ticket.get("owner", "unassigned"))}']
     if assignment := ticket.get("assignment"):
         who = status_store.clean_name(assignment.get("name") or assignment.get("session") or "")
@@ -781,7 +781,7 @@ def ticket_lane(ticket: dict, board: dict, now: datetime.datetime, flights: dict
     info += [f'slices: {e(", ".join(slices))}'] if slices else []
     return (f'<details id="{key("lane", track, ticket["id"])}"><summary class="lane"><span><span class="chip"><i style="background:{fill(ticket["column"])}"></i>'
             f'{linked(ticket["id"])}</span> {e(name)} {status_priority.control(ticket, live)} {status_accept.goto(ticket.get("rooms", []))}</span>'
-            f'<span class="time" title="created {when}; {e(ticket["column"])}"><i style="left:{left:.1f}%;right:0;background:{fill(ticket["column"])}"></i></span>'
+            f'<span class="time" title="created {when}; {e(status_board.stage_label(ticket["column"]))}"><i style="left:{left:.1f}%;right:0;background:{fill(ticket["column"])}"></i></span>'
             f'</summary><div class="info">{" · ".join(info)}<br>{e(ticket.get("goal", ""))}'
             f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div></details>')
 
@@ -805,7 +805,7 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
         said = track["tickets"]
         order = ["closed", *reversed(STAGES), "open", "unknown"]
         groups = [(c, sum(1 for t in said if t["column"] == c)) for c in order]
-        marks = "".join(f'<i style="flex:{n};background:{fill(c)}" title="{c}: {n}"></i>' for c, n in groups if n)
+        marks = "".join(f'<i style="flex:{n};background:{fill(c)}" title="{status_board.stage_label(c)}: {n}"></i>' for c, n in groups if n)
         closed = sum(1 for t in said if t["column"] == "closed")
         bar = (f'<span class="bar">{marks}</span> '
                f'<span class="dim">{closed} of {len(said)} closed</span>') if said else '<span class="dim">no ticket of its own</span>'
@@ -1036,7 +1036,7 @@ def ticket_page(board: dict, ident: str, read=None) -> bytes | None:
               or ident in str(one.get("text", ""))][-30:]
     assignment = row.get("assignment") or {}
     facts = [("Priority", row.get("priority", "")), ("Status", row.get("status", "")),
-             ("Stage", status_board.column(row) if row.get("stage") else ""),
+             ("Stage", status_board.stage_label(status_board.column(row)) if row.get("stage") else ""),
              ("Assigned", row.get("owner", "")),
              ("Session", status_store.clean_name(assignment.get("name") or assignment.get("session") or "")),
              ("Worktree", str(row.get("worktree") or assignment.get("worktree") or "")),
