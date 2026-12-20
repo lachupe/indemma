@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "run_report_smoke: isolate runs, bound samples and payload, exclude private data"
 deep_check: "Exercise the settings action, cancellation, offline queue and Worker validation"
 implementers: ["01a29315-33ed-7ed0-974d-c043744e6aee", "Run diagnostics"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/run-report-695"
 worktree: "mume3d"
+stage_note: "Current run diagnostics, 13 smoke checks and 17 intake tests passed. Local Worker validator accepted a 4745-byte report. Landing gate next."
 assignment: {"session": "01a29315-33ed-7ed0-974d-c043744e6aee", "name": "Run diagnostics", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/run-report-695", "started": "2026-12-20T12:44:33Z"}
 ---
 
