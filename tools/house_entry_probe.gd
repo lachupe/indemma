@@ -1,0 +1,125 @@
+extends "res://tools/lib/tool_base.gd"
+
+var app: MapExplorer
+
+func run() -> void:
+	var path := real_map_path()
+	if path.is_empty():
+		return
+	var entries: Array[String] = []
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--entry="):
+			entries.append(arg.trim_prefix("--entry="))
+	if entries.is_empty():
+		entries.assign(["117093:north", "117710:east", "120219:east", "15104:south"])
+	var offline := OfflineLink.new()
+	offline.attached = false
+	offline.driving = false
+	offline.open_state = ""
+	app = _World.open_world(self, "house_entry_probe")
+	if app == null:
+		return
+	app.auto_load = false
+	app.persist_settings = false
+	app.link.free()
+	app.link = offline
+	root.add_child(app)
+	current_scene = app
+	app.initial_reference = "local:" + entries[0].get_slice(":", 0)
+	app.startup_watch.begin_load(path, _World.OVERLAY)
+	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
+		return
+	app.navigator.doors_block = true
+	if app.navigator.free_travel():
+		for entry: String in entries:
+			await exercise(entry.get_slice(":", 0), entry.get_slice(":", 1))
+	else:
+		check(false, "Need offline free travel")
+	check(offline.sent.is_empty(), "Commands must stay offline")
+	print("House entries ", entries.size(), ", checks ", checks_run, ", failures ", _failures.size())
+	app.queue_free()
+	await settle()
+	end_test()
+
+func exercise(room: String, direction: String) -> void:
+	var row := WayRecords.side_row(app.catalogue, room, direction)
+	var face := HouseDoor.entry_face(app.catalogue, room, direction)
+	var far := TypedRead.text(face, "far")
+	var back := BakedRooms.opposite(direction)
+	var label := room + ":" + direction
+	if far.is_empty() or not WayRecords.shuts(row) or WayRecords.side_row(app.catalogue, far, back) != row:
+		check(false, label + " needs a reciprocal door")
+		return
+	app.navigator.request_room(room, true)
+	await settle(4)
+	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, label):
+		return
+	if app.session_controller.offline_doors.door_at(room, direction).get("locked", false):
+		check(false, label + " is locked")
+		return
+	for leg: Array in [[room, direction, far], [far, back, room]]:
+		var here: String = leg[0]
+		var out: String = leg[1]
+		var to: String = leg[2]
+		await command("close " + out, here)
+		await verify_door(row, here, out, false)
+		await command(out, here)
+		await command("open " + out, here)
+		await verify_door(row, here, out, true)
+		await command(out, to)
+		if app.body_view.body_room != to:
+			return
+		await verify_door(row, to, BakedRooms.opposite(out), true)
+	await command("close " + direction, room)
+	await verify_door(row, room, direction, false)
+
+func command(text: String, expected: String) -> void:
+	app.session_controller.run_line(text)
+	await settle(3)
+	check(app.body_view.body_room == expected, "%s expected %s got %s" % [text, expected, app.body_view.body_room])
+	if app.body_view.body_room == expected:
+		await await_until(func() -> bool: return app.window.current == expected and app.window.drawn_whole(), 60, text)
+
+func verify_door(row: Dictionary, room: String, direction: String, opened: bool) -> void:
+	var view := app.window.view_of(room)
+	var label := "%s:%s open=%s" % [room, direction, opened]
+	var doors := app.session_controller.door_state()
+	check(doors.is_open(doors.room, direction) == opened, label + " incorrect door state")
+	var leaves: Array[MeshInstance3D] = []
+	var owners := 0
+	var frame := app.catalogue.layout.frame_of(room)
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var id := TypedRead.text(face, "room")
+		var other := app.window.view_of(id)
+		if other == null or app.catalogue.layout.frame_of(id) != frame:
+			continue
+		for way: WayObject in WayObject.of_view(other):
+			if way.row["key"] != row["key"]:
+				continue
+			var local := other.to_local(way.global_position)
+			var ground := DrawnGround.in_room(other, local)
+			check(absf(ground - local.y) < 0.04, label + " sill misses floor on " + id)
+			var node := way.get_node_or_null(WayObject.LEAF_NODE)
+			if node == null:
+				continue
+			owners += 1
+			leaves.append_array(WayObject.hung_leaves(node))
+			for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
+				check(shape.disabled == opened, label + " collision disagrees")
+	var model := HouseDoor.leaves_of(view, direction).filter(func(node: Node) -> bool:
+		return (node as Node3D).is_visible_in_tree())
+	if not model.is_empty():
+		owners += 1
+		for node: Node in model:
+			leaves.append(node as MeshInstance3D)
+	check(owners == 1 and not leaves.is_empty(), label + " expected one working door, got %d owners, %d leaves" % [owners, leaves.size()])
+	var shape := TypedRead.dict(row, "leaf")
+	if shape.get("kind") == "plank":
+		var width := float(TypedRead.arr(shape, "size")[0])
+		check(leaves.size() == DoorwayOpenings.leaves("plank", width), label + " plank count differs across the way")
+	for leaf: MeshInstance3D in leaves:
+		var door := Door.of(leaf)
+		var target := door.open_angle if opened else 0.0
+		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
+		check(reached, label + " leaf did not reach its target")
+	print(label, " owners ", owners, " leaves ", leaves.size())
