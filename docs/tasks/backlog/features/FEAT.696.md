@@ -36,3 +36,7 @@ A smoke on the offline menu entries and the defaults; the user's look in offline
 ## Note 2026-12-20
 
 The user, 2026-12-20, on placement: 'World menu + 3 buttons' - a World menu on the bar in offline play (time of day, day length, weather, fog, Darkness, ground, Changing weather on/off) plus three small buttons beside the zone picture under the minimap: Time, Weather, Ground; a click steps to the next option, a right click opens that part of the menu.
+
+## Note 2026-12-20
+
+Decided by the session (reversible detail): changing weather steps every 3-6 real minutes between neighbouring skies (clear, cloudy, rain, storm; snow and blizzard when cold), fog now and then; the ground follows the weather (snow lays snow, rain wets, clear dries); the Darkness comes rarely (about 1 change in 12) and lasts one step. Day length: 2 minutes by default in offline play, also 10 minutes and Stopped in the World menu.
