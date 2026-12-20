@@ -223,7 +223,11 @@ void fragment() {
 	if (UV2.x < -1.5) {
 		float outside = step(0.5, dot(n, outer_normal));
 		float reflection = pow(1.0 - ndv, 3.0);
-		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow);
+		// Six panes share the wall material. Their channel stores the row
+		// and column, so the sky brightens higher panes across bay seams.
+		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);
+		float sky = 0.62 + 0.32 * floor(pane * 0.5) + 0.09 * mod(pane, 2.0);
+		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow) * sky;
 		vec3 candle = vec3(1.0, 0.32, 0.065) * night_glow;
 		ALBEDO = vec3(0.055, 0.08, 0.105) * (0.8 + reflection);
 		EMISSION = mix(daylight * 0.6, candle * (0.8 + macro * 0.6), outside);

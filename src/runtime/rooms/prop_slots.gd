@@ -81,6 +81,16 @@ static func spaced_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 		slot = find_slot(room, sides, spec, taken, rng, side, toward)
 	return slot
 
+# The neighbouring room predicts the same pavement sites without building its view.
+static func street_lamp_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay, room: MapRoomView, spec: Dictionary,
+		taken: Array[Vector3], preferred: Dictionary, memo: Dictionary) -> Dictionary:
+	var apart := spaced_from(id, catalogue, overlay, "lamp", spec, memo)
+	if not apart.is_empty():
+		var spaced := StreetDressing.post_slot(id, room, catalogue, spec, taken + apart, preferred)
+		if not spaced.is_empty():
+			return spaced
+	return StreetDressing.post_slot(id, room, catalogue, spec, taken, preferred)
+
 static func spaced_from(id: String, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, spec: Dictionary,
 		memo: Dictionary) -> Array[Vector3]:
 	var result: Array[Vector3] = []
@@ -143,6 +153,8 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			rng.seed = slot_seed(key, item)
 			var slot: Dictionary = spaced_slot(id, catalogue, overlay, null, sides, kind, spec, taken, rng, slot_seed(key, item),
 				-1, toward, memo)
+			if kind == "lamp" and spec.get("place") == "approach" and StreetDressing.is_street(catalogue, id):
+				slot = street_lamp_slot(id, catalogue, overlay, null, spec, taken, slot, memo)
 			if slot.is_empty():
 				continue
 			var point: Vector3 = slot["position"]

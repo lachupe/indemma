@@ -205,6 +205,7 @@ func glazed_bays() -> void:
 	var bases: Array[AABB] = []
 	var draw := SideKitDraw.new()
 	var wall := {"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail"}
+	var panes := {}
 	var count := 0
 	for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, Vector3.ZERO, 2.3, bases, false):
 		var glass := SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, spans)
@@ -215,7 +216,13 @@ func glazed_bays() -> void:
 		var panel := draw.wall_panel(wall.merged({"glass":glass}))
 		check(panel.get_aabb().is_equal_approx(draw.wall_panel(wall).get_aabb()), "The window retains the wall envelope")
 		var channels: PackedVector2Array = GpuReadback.arrays(panel, 0)[Mesh.ARRAY_TEX_UV2]
-		check(channels.has(Vector2(-2,0)) and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
+		var glazed := false
+		for channel: Vector2 in channels:
+			if channel.x < -1.5:
+				glazed = true
+				panes[channel.x] = true
+		check(glazed and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
+	check_eq(panes.size(), 6, "All six panes survive across a panel joint")
 	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
 
 func wall_tile_rule() -> void:
@@ -260,6 +267,8 @@ func house_wall_rule() -> void:
 	for left: bool in [true, false]:
 		var oak := MeshInstance3D.new()
 		WayLooks.plank_detail(oak, 1.25, 2.4, left)
+		for piece: String in ["Planks", "Straps", "Rivets"]:
+			check(oak.has_node(piece), piece + " moves with the leaf")
 		var fittings := MapProps.extent_of(oak)
 		check(fittings.size.x <= 1.251 and fittings.size.z <= 0.121 and fittings.size.y <= 2.401, "Planks and ironwork keep the leaf envelope")
 		oak.free()
@@ -281,7 +290,7 @@ func house_wall_rule() -> void:
 	var braced := draw.wall_panel(wall.merged({"piece":"wall_detail"}, true))
 	check(braced != panel and braced.get_aabb().is_equal_approx(panel.get_aabb()), "A braced bay uses the same measured wall envelope")
 	var box_pose := BatchPoses.from_rows(pose, 0)
-	for style: Array in [[], ["stud"], ["stud","mid_rail"], ["stud","mid_rail","brace"]]:
+	for style: Array in [[], ["battens"], ["stud"], ["stud","mid_rail"], ["stud","mid_rail","brace"]]:
 		var variant_panel := draw.wall_panel(wall.merged({"framing":style}, true))
 		check(variant_panel.get_aabb().is_equal_approx(panel.get_aabb()), "The plan can change its timber without moving the wall")
 	var panel_box := box_pose * panel.get_aabb()
@@ -503,6 +512,12 @@ func front_walks() -> void:
 	var face := {"dir": "west", "window": {"at": [-8, 2], "width": 2.0}}
 	var runs := StreetDressing.front_runs(face, Vector3.BACK)
 	check(runs.size() == 2 and runs[0].y < -3 and runs[1].x > -1, "The pavement leaves a clear path at an off-centre door")
+	check(StreetDressing.lamp_sites(Vector2(1.0, 2.0), 0.3).is_empty(), "No post on a dropped curb")
+	for run: Vector2 in runs:
+		var sites := StreetDressing.lamp_sites(run, 0.3)
+		check(not sites.is_empty(), "Lamp sites remain beside a doorway")
+		for along: float in sites:
+			check(along - 0.3 >= run.x + 0.84 and along + 0.3 <= run.y - 0.84, "Lamp feet clear both approach ramps")
 	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
 	face["window"] = {"at": [-8, 6], "width": 2.0}
 	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")

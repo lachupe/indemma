@@ -317,8 +317,20 @@ static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height
 		bay_box(tool, bay, Rect2(x, glass.position.y, 0.13, glass.size.y), 0.96, -1)
 	for y: float in [rim.position.y, glass.end.y]:
 		bay_box(tool, bay, Rect2(rim.position.x, y, rim.size.x, 0.13), 1.0, -1)
+	# Stepped jambs and sill brackets are clipped to each bay, including
+	# windows spanning a panel seam. Leave the opening itself unchanged.
+	for x: float in [rim.position.x - 0.065, rim.end.x]:
+		bay_box(tool, bay, Rect2(x, rim.position.y, 0.065, rim.size.y), 0.99, -1)
+	for x: float in [rim.position.x, rim.end.x - 0.16]:
+		bay_box(tool, bay, Rect2(x, rim.position.y - 0.26, 0.16, 0.18), 0.98, -1)
+		bay_box(tool, bay, Rect2(x + 0.03, rim.position.y - 0.35, 0.10, 0.09), 0.96, -1)
+	bay_box(tool, bay, Rect2(rim.position.x - 0.13, rim.end.y + 0.09, rim.size.x + 0.26, 0.075), 0.97, -1)
 	var mid := glass.get_center()
-	bay_box(tool, bay, glass, 0.58, -2)
+	var pane := glass.size / Vector2(2, 3)
+	for col: int in 2:
+		for row: int in 3:
+			var corner := glass.position + pane * Vector2(col, row)
+			bay_box(tool, bay, Rect2(corner, pane), 0.58, -2.0 - (row * 2 + col) * 0.125)
 	bay_box(tool, bay, Rect2(mid.x - 0.045, glass.position.y, 0.09, glass.size.y), 0.75, -1)
 	for fraction: float in [0.33, 0.67]:
 		bay_box(tool, bay, Rect2(glass.position.x, glass.position.y + fraction * glass.size.y - 0.035, glass.size.x, 0.07), 0.70, -1)
@@ -341,6 +353,16 @@ func wall_panel(facts: Dictionary) -> Mesh:
 		tool.set_uv2(Vector2(-1, 0))
 		for y: float in [beam * 0.5, size.y - beam * 0.5]:
 			HouseKitCrown._append_box(tool, Vector3(size.x, beam, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * y))
+		# Exterior boarding is battened at bay ends. The back face retains
+		# its lining and a window always takes priority over a batten.
+		if "battens" in framing:
+			for hand: float in [-1.0, 1.0]:
+				var x := hand * (size.x * 0.5 - 0.055)
+				var rect := Rect2(x - 0.055, beam, 0.11, field.y)
+				if glass.has_area() and glass.grow(0.27).intersects(rect):
+					continue
+				var at := Vector3(x, size.y * 0.5, size.z * 0.475)
+				HouseKitCrown._append_box(tool, Vector3(0.11, field.y, size.z * 0.05), Transform3D(Basis.IDENTITY, at))
 		if glass.has_area():
 			framing = []
 		if "stud" in framing:
@@ -635,26 +657,16 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 
 static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
 	var layout := catalogue.layout
+	var room := edge.get_slice(":", 0)
+	var side := StreetDressing.fence_side(catalogue, edge, room)
+	if side < 0:
+		return false
+	var centre := wall_line(edge, {room: true}, layout, tile)
+	var normal := -RectIndex.side_normal(side)
 	var levels: Array[float] = []
-	var centre := Vector3.ZERO
-	var normal := Vector3.ZERO
 	for face: String in edge.split("|", false):
 		var id := face.get_slice(":", 0)
-		var direction := face.get_slice(":", 1)
-		var side := Grid.SIDES.find(direction)
-		if side < 0 or not layout.rooms.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
-			return false
-		if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
-			return false
-		var at := wall_line(face, {id: true}, layout, tile)
-		at.y = 0.0
-		if not levels.is_empty() and not centre.is_equal_approx(at):
-			return false
-		centre = at
-		normal = RectIndex.side_normal(side)
 		levels.append(SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)) - tile.y * Grid.LEVEL_HEIGHT)
-	if levels.size() != 2:
-		return false
 	centre.y = maxf(levels[0], levels[1])
 	yard_fence(holder, centre, normal, height, absf(levels[0] - levels[1]))
 	holder.set_meta("plane_center", centre + Vector3.UP * height * 0.5)
@@ -663,7 +675,7 @@ static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue:
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
-	var fences: Dictionary = JsonFile.fixed("res://data/house_kit/street_fences.json")
+	var fences: Dictionary = JsonFile.fixed(StreetDressing.FENCES)
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
 	var locals: Dictionary = prepared["locals"]
@@ -729,6 +741,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					if owners == 1:
 						framing = TypedRead.arr(TypedRead.dict(finishes, id), "framing")
 						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
+			if owners == 1 and finish.get_shader_parameter("plank_siding") == true and framing.is_empty():
+				framing = ["battens"]
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5

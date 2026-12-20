@@ -158,6 +158,96 @@ static func edge_material(surface: String, curb: bool) -> Material:
 			return HouseKitCrown.material_for("timber", "705339") if curb else HouseKitCrown.material_for("boards", "886a49")
 	return HouseKitCrown.material_for("stone", "747068") if curb else HouseKitCrown.material_for("rubble", "8a857b")
 
+const FENCES := "res://data/house_kit/street_fences.json"
+
+# Both the side renderer and the prop pass must accept the same boundary.
+static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> int:
+	var layout := catalogue.layout
+	var centre := Vector3.INF
+	var found := -1
+	var faces := edge.split("|", false)
+	if faces.size() != 2:
+		return -1
+	for face: String in faces:
+		var id := face.get_slice(":", 0)
+		var direction := face.get_slice(":", 1)
+		var side := Grid.SIDES.find(direction)
+		if side < 0 or not layout.rooms.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+			return -1
+		if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+			return -1
+		var at := RectIndex.units(layout.cell_of(id)) + RectIndex.side_normal(side) * HALF
+		at.y = 0.0
+		if centre.is_finite() and not centre.is_equal_approx(at):
+			return -1
+		centre = at
+		if id == room:
+			found = side
+	return found
+
+static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -> bool:
+	for edge: String in JsonFile.fixed(FENCES):
+		var side := fence_side(catalogue, edge, room)
+		if side >= 0 and at.dot(RectIndex.side_normal(side)) >= HALF - SIDEWALK_WIDTH - CURB_WIDTH:
+			return true
+	return false
+
+static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
+	var runs: Array[Array] = []
+	var lane := HouseKitCrown.street_widths(id)
+	for side: int in range(4):
+		if lane.y > 0.0 and side % 2 == int(lane.w):
+			# The forecourt must stop on both sides of a junction, even if
+			# the opening leads outside rather than into a shop.
+			var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
+			if not face.is_empty() and not TypedRead.flag(face, "secret"):
+				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
+				continue
+		runs.append(_runs(catalogue, id, side))
+	return runs
+
+# Reserve the post's whole foot on the flat part of the walk. Avoid
+# ramps, corner mitres and the central path to each doorway.
+static func lamp_sites(run: Vector2, radius: float) -> Array[float]:
+	var low := maxf(-HALF + RUN_MIN, run.x + DROP_LENGTH + radius)
+	var high := minf(HALF - RUN_MIN, run.y - DROP_LENGTH - radius)
+	var sites: Array[float] = []
+	if low > high or 2.0 * radius > SIDEWALK_WIDTH - CURB_WIDTH * 0.5:
+		return sites
+	for along: float in [low, high, (low + high) * 0.5]:
+		if not sites.has(along):
+			sites.append(along)
+	return sites
+
+static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
+	var runs := pavement_runs(id, catalogue)
+	var lane := HouseKitCrown.street_widths(id)
+	var radius := TypedRead.num(spec, "footprint")
+	var target: Vector3 = preferred.get("position", Vector3.ZERO)
+	var nearest := INF
+	var result := {}
+	var level := 0.06 if view != null and surface_of(view) in ["earth", "sand"] else SIDEWALK_HEIGHT
+	for side: int in range(4):
+		var normal: Vector3 = RectIndex.side_normal(side)
+		var tangent: Vector3 = RectIndex.side_normal(3 - side % 2)
+		for run: Vector2 in runs[side]:
+			for along: float in lamp_sites(run, radius):
+				var edge := HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+				if lane.y > 0.0 and side % 2 == int(lane.w):
+					edge = maxf(lane_edge(lane, along - radius), lane_edge(lane, along + radius))
+				var reach := maxf(HALF - 1.1, edge + CURB_WIDTH + radius + 0.08)
+				if reach + radius > HALF - 0.5:
+					continue
+				var at := normal * reach + tangent * along + Vector3.UP * level
+				var distance := target.distance_squared_to(at)
+				var slot := {"position": at, "yaw": PropSlots.facing(-normal), "side": side}
+				if distance >= nearest or not PropSlots.unoccupied(at, radius, taken):
+					continue
+				if view == null or PropSlots.usable(view, slot, spec, taken):
+					result = slot
+					nearest = distance
+	return result
+
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or view.bridge or not is_street(catalogue, view.id):
 		return
@@ -166,17 +256,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var curb_st := SurfaceTool.new()
 	curb_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var any := false
-	var runs: Array[Array] = []
-	var lane := HouseKitCrown.street_widths(view.id)
-	for side: int in range(4):
-		if lane.y > 0.0 and side % 2 == int(lane.w):
-			# The forecourt must stop on both sides of a junction, even if
-			# the opening leads outside rather than into a shop.
-			var face := HouseDoor.entry_face(catalogue, view.id, Grid.SIDES[side])
-			if not face.is_empty() and not TypedRead.flag(face, "secret"):
-				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
-				continue
-		runs.append(_runs(catalogue, view.id, side))
+	var runs := pavement_runs(view.id, catalogue)
 	for side: int in range(4):
 		var n: Vector3 = view.normals[side]
 		var first := 1 - side % 2

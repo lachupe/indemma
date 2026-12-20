@@ -209,6 +209,17 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		if on_host.is_empty():
 			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item))
+		if kind == "fence" and not slot.is_empty() and not bool(item.get("by_hand", false)) and item["origin"] != "hand" \
+				and StreetDressing.replaces_fence(catalogue, room.id, slot["position"]):
+			FrameBudget.end(&"props.slot")
+			fates[str(item["id"])] = "the street boundary already draws this fence"
+			continue
+		if kind in ["lamp", "signpost"] and place_kind == "approach" and on_host.is_empty() and not bool(item.get("by_hand", false)) \
+				and StreetDressing.is_street(catalogue, room.id):
+			if kind == "lamp":
+				slot = PropSlots.street_lamp_slot(room.id, catalogue, overlay, room, spec, taken, slot, spaced_memo)
+			else:
+				slot = StreetDressing.post_slot(room.id, room, catalogue, spec, taken, slot)
 		if not slot.is_empty() and ((room.bridge and room.deck_front.is_empty() and place_kind != "span" and not bool(item.get("by_hand", false)) \
 				and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)))) or (bool(spec.get("closed_only", false)) \
 				and (SidePieces.in_interface(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):

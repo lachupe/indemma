@@ -528,26 +528,38 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 static func plank_detail(leaf: MeshInstance3D, width: float, height: float, left: bool) -> void:
 	var boards: Array[AABB] = []
 	var hardware: Array[AABB] = []
-	var count := maxi(3, roundi(width / 0.19))
+	var pins: Array[AABB] = []
+	var count := maxi(3, roundi(width / 0.21))
 	var pitch := width / count
 	var hinge := -1.0 if left else 1.0
 	for i: int in count:
-		boards.append(AABB(Vector3(-width * 0.5 + pitch * i + 0.004, -height * 0.5, -0.047), Vector3(pitch - 0.008, height, 0.094)))
+		boards.append(AABB(Vector3(-width * 0.5 + pitch * i + 0.007, -height * 0.5, -0.042), Vector3(pitch - 0.014, height, 0.084)))
+	var scale := minf(1.0, minf(width / 0.85, height / 1.8))
 	for face: float in [-1, 1]:
 		for y: float in [-0.32, 0.32]:
-			var size := Vector3(width * 0.66, 0.085, 0.009)
-			var at := Vector3(hinge * width * 0.17, y * height, face * 0.05)
-			hardware.append(AABB(at - size * 0.5, size))
-			for j: int in 4:
-				var stud := Vector3(0.026, 0.026, 0.009)
-				var pin := at + Vector3(width * (j - 1.5) * 0.18, 0, face * 0.005)
-				hardware.append(AABB(pin - stud * 0.5, stud))
-		var latch := Vector3(-hinge * width * 0.34, -height * 0.07, face * 0.052)
-		hardware.append(AABB(latch - Vector3(0.047, 0.115, 0.006), Vector3(0.094, 0.23, 0.012)))
-	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width, height, 0.077))
+			# Stepped forged strap with a broad heel and a flared end.
+			for band: Vector3 in [Vector3(0.44, 0.12, 0.24), Vector3(0.23, 0.30, 0.15),
+					Vector3(-0.06, 0.28, 0.11), Vector3(-0.24, 0.08, 0.18), Vector3(-0.32, 0.08, 0.08)]:
+				var size := Vector3(width * band.y, scale * band.z, 0.012)
+				var at := Vector3(hinge * width * band.x, y * height, face * 0.047)
+				hardware.append(AABB(at - size * 0.5, size))
+			for x: float in [0.44, 0.23, -0.06, -0.24]:
+				var stud := Vector3(0.045 * scale, 0.045 * scale, 0.007)
+				var pin := Vector3(hinge * width * x, height * y, face * 0.056)
+				pins.append(AABB(pin - stud * 0.5, stud))
+		var latch := Vector3(-hinge * width * 0.34, -height * 0.07, face * 0.047)
+		var plate := Vector3(0.18 * scale, 0.34 * scale, 0.012)
+		hardware.append(AABB(latch - plate * 0.5, plate))
+		for y: float in [-0.085, 0.085]:
+			var bar := Vector3(0.12 * scale, 0.034 * scale, 0.007)
+			pins.append(AABB(latch + Vector3(0, y * scale, face * 0.009) - bar * 0.5, bar))
+		var grip := Vector3(0.038 * scale, 0.14 * scale, 0.007)
+		pins.append(AABB(latch + Vector3(hinge * 0.041 * scale, 0, face * 0.009) - grip * 0.5, grip))
+	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width, height, 0.066))
 	leaf.material_override = HouseKitCrown.material_for("oak", "382a22")
-	HouseKitCrown.add_course(leaf, "Planks", boards, HouseKitCrown.material_for("oak", "91603e"))
-	HouseKitCrown.add_course(leaf, "Straps", hardware, HouseKitCrown.material_for("iron", "453b33"))
+	HouseKitCrown.add_course(leaf, "Planks", boards, HouseKitCrown.material_for("oak", "a37048"))
+	HouseKitCrown.add_course(leaf, "Straps", hardware, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
+	HouseKitCrown.add_course(leaf, "Rivets", pins, MaterialLibrary.standard(Color("c6a575"), 0.39, 0, 0.48))
 
 ## A plank leaf `gap` wide and `tall` (the row's leaf.size and a rebate), between the posts the bake draws.
 ##
