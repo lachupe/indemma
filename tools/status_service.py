@@ -168,6 +168,10 @@ def command(action: str, named: dict) -> int:
     if action in ("start", "restart", "stop"):
         return subprocess.run(["systemctl", "--user", action, UNIT]).returncode
     if action == "status":
-        print(json.dumps(health(), indent=2))
-        return 0 if health()["state"] in ("online", "starting", "degraded") else 1
+        data = health()
+        if named.get("brief") and "coordinator" in data:
+            import status_dispatch
+            data["coordinator"] = status_dispatch.brief(data["coordinator"])
+        print(json.dumps(data, indent=2))
+        return 0 if data["state"] in ("online", "starting", "degraded") else 1
     raise ValueError("service requires install, start, restart, stop or status")
