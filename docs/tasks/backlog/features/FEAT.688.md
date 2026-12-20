@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "Turnkey ChatGPT review wrapper, clipboard fix, three-dot diff, download/paste watcher and confirm-apply pass unit tests"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_chatgpt_review tests.test_ext_review"
 deep_check: "tools/quick_gate.sh --landing covering tool, convention, doc-path and audit tests"
-implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
 landed: "9e2582cb8c92 2026-12-20"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
+stage: "in-progress"
+branch: "fix/688-explicit-review-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/688-explicit-review-1220", "started": "2026-12-20T11:01:30Z"}
 ---
 
 # FEAT.688 — Turnkey interactive ChatGPT review wrapper with pasteable prompt, working clipboard and download watcher
