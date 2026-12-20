@@ -96,6 +96,8 @@ mixed hollow (the Troll Warrens 6858/6860, an ABR ice-and-rock run, a Moria hewn
   step brings its tunnel form and its dressing with its surface.
 ## Handoff / resume
 
+2026-12-20 B2 second part, feat/cave-props-1220 at d6c76301a4. The reading selects an existing mushroom look in caves and tunnels. The first and second parts are independent. Props tests passed (148), landing gate passed. Check the glowing fungi in 1569 and 8328 and the huge fungi in 115417 after bake. Ceiling roots still need measured hanging positions. Do not duplicate the exact ceiling lines in the Troll Warrens. Moss, slime and mineral stains already use the shell overlays.
+
 2026-12-20 B2 first part, feat/cave-dressing-1220 at bccaead8fe. The pre-change cave_shell.bin lacks the named stalactites in Small Cavern 113374, flowstone in Sloping Tube 116777 and stalagmites in Bed Cavern 17266. Check these after the package bake, including the floor model footprints and clear paths. Tests in test_cave_shell and test_cave_shell_ways passed (124). Named growth now gets first choice of space in natural dry caves. The other B2 props, mixed hollow pictures and deferred step 7b remain open.
 
 Updated: 2026-12-20 03:35 CET (agy-ea3b, clean handover)

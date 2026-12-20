@@ -219,6 +219,8 @@ Possibly the same kind, to check against the ask table before assigning (heights
 
 ## Handoff / resume
 
+2026-12-20, step 6 first part, fix/land-growth-1220. The dry outdoor cover stage records tree density, canopy, age and basis and projects the stand into surface.cover.growth. The 6,796 candidates in the map input scan are before layout and placement exclusions. Check 115499 (scattered field), 112047 (forested mountain) and 14630 (thick forest). Scattered asks for two to four trees where there is room. Check paths at every detail level. The synthetic active area fixture now bakes its edges and ways. Cover tests and 3,266 fixture checks passed. Remaining work includes the undergrowth and hand controls, age-based appearance, full default migration, heights and the deck-end follow-up. No city or instance geometry changed.
+
 Updated: 2026-12-02 (coordinator)
 Commit: none (filed from the root-cause run; analyst notes storage/rootcause-2026-12-02/findings/terrain.md)
 Implemented: nothing yet; this record is the analyst's ticket as written.
