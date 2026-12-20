@@ -29,7 +29,10 @@ class OuterCrownsTest(unittest.TestCase):
     def test_recorded_aperture_drives_both_jambs_and_the_leaf(self):
         window = {"at": [1, 8], "width": 2.75, "height": 3.4}
         face = {"room": "a", "dir": "north", "exit": True, "window": window}
-        row = {"drawer": "model:test", "faces": {"b": face}, "leaf": {"kind": "plank"}}
+        outside = dict(window, at=[1, -8])
+        row = {"drawer": "model:test", "states": ["open", "closed"], "faces": {
+            "a": {"room": "street", "window": outside}, "b": face},
+            "leaf": {"kind": "plank", "size": [2.75, 3.4]}}
 
         def build():
             return outer.portal_plan(outer._khuzur_fixture(), ["a", "b"], "test", {"way": row})
@@ -42,7 +45,15 @@ class OuterCrownsTest(unittest.TestCase):
         self.assertEqual(len(jambs), 2)
         for jamb in jambs:
             self.assertAlmostEqual(abs(jamb["origin"][0] - leaf["origin"][0]), (jamb["size"][0] + window["width"]) / 2)
+        row["states"].remove("closed")
+        with self.assertRaisesRegex(ValueError, "operable"):
+            build()
+        row["states"].append("closed")
+        outside["width"] = 4.5
+        with self.assertRaisesRegex(ValueError, "incompatible"):
+            build()
         window["width"] = 4.5
+        row["leaf"]["size"][0] = 4.5
         with self.assertRaises(ValueError):
             build()
 

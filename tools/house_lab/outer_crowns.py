@@ -250,6 +250,13 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
     if face["room"] != members[[room.key for room in fixture.rooms].index(socket.room)] or face["dir"] != socket.side:
         raise ValueError(f"{space}: {key} misses the entrance wall")
     window = face["window"]
+    row = rows[key]
+    size = [window["width"], window["height"]]
+    if "closed" not in row["states"] or row["leaf"]["kind"] != "plank" or row["leaf"]["size"] != size:
+        raise ValueError(f"{space}: {key} needs a fitted operable plank door")
+    for end in row["faces"].values():
+        if [end["window"]["width"], end["window"]["height"]] != size:
+            raise ValueError(f"{space}: {key} has incompatible door openings")
     host = next(room for room in fixture.rooms if room.key == socket.room)
     x, y = map(q, window["at"])
     along = (host.x0 + host.x1) / 2 + x if socket.side in ("north", "south") else (host.z0 + host.z1) / 2 - y

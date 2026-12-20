@@ -558,6 +558,27 @@ static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builder
 			_append_primitive(tool, _primitive_mesh(p, sz), xform)
 
 
+static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
+	if row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
+		return false
+	if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") != src["leaf_kind"]:
+		return false
+	var panels := TypedRead.arr(src, "placements").filter(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
+	if panels.size() != 1:
+		return false
+	var size := _as_vec3(TypedRead.arr(TypedRead.dict_of(panels[0]), "size"))
+	var faces := TypedRead.dict(row, "faces")
+	var inside := false
+	for key: String in faces:
+		var face := TypedRead.dict(faces, key)
+		if TypedRead.arr(src, "rooms").has(face.get("room")):
+			inside = face.get("dir") == src["door_side"] and TypedRead.flag(face, "exit")
+		var opening := WayObject.opening_of(row, key, catalogue)
+		if not is_equal_approx(size.x, _as_float(opening.get("width"))) or not is_equal_approx(size.y, _as_float(opening.get("height"))):
+			return false
+	return inside and faces.size() == 2
+
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var spaces: Dictionary = _outer_spaces()
 	if not spaces.has(space_id):
@@ -568,9 +589,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src: Dictionary = src_v
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
-		if row.get("key") != src["way"] or WayObject.model_space(row) != space_id:
-			return false
-		if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") != src["leaf_kind"]:
+		if not portal_fits(src, row, space_id, icon.catalogue_of()):
 			return false
 	var body_builders: Dictionary[String, SurfaceTool] = {}
 	var foot_builders: Dictionary[String, SurfaceTool] = {}

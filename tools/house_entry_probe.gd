@@ -50,6 +50,16 @@ func exercise(room: String, direction: String) -> void:
 	if far.is_empty() or not WayRecords.shuts(row) or WayRecords.side_row(app.catalogue, far, back) != row:
 		check(false, label + " needs a reciprocal door")
 		return
+	var space := WayObject.model_space(row)
+	var plan := TypedRead.dict(HouseKitCrown._outer_spaces(), space)
+	if plan.has("way"):
+		check(HouseKitCrown.portal_fits(plan, row, space, app.catalogue), label + " model cannot adopt the live way")
+		var changed := row.duplicate(true)
+		changed["states"] = ["open"]
+		check(not HouseKitCrown.portal_fits(plan, changed, space, app.catalogue), label + " open arch kept a door")
+		changed = row.duplicate(true)
+		changed["leaf"]["size"][0] = 0.9
+		check(not HouseKitCrown.portal_fits(plan, changed, space, app.catalogue), label + " moved jambs kept a stale door")
 	app.navigator.request_room(room, true)
 	await settle(4)
 	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, label):
@@ -87,6 +97,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	check(doors.is_open(doors.room, direction) == opened, label + " incorrect door state")
 	var leaves: Array[MeshInstance3D] = []
 	var owners := 0
+	var sill := view.global_transform * WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
 	var frame := app.catalogue.layout.frame_of(room)
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
@@ -102,6 +113,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 			var node := way.get_node_or_null(WayObject.LEAF_NODE)
 			if node == null:
 				continue
+			sill = way.global_transform
 			owners += 1
 			leaves.append_array(WayObject.hung_leaves(node))
 			for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
@@ -122,4 +134,18 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 		var target := door.open_angle if opened else 0.0
 		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
 		check(reached, label + " leaf did not reach its target")
-	print(label, " owners ", owners, " leaves ", leaves.size())
+	var hits := passage_hits(sill, leaves)
+	check(hits == 0 if opened else hits > 0, label + " physical passage disagrees, hits %d" % hits)
+	print(label, " passage hits ", hits, " owners ", owners, " leaves ", leaves.size())
+
+func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
+	var hits := 0
+	for leaf: MeshInstance3D in leaves:
+		var local := leaf.global_transform.affine_inverse() * sill
+		var triangles := GpuReadback.triangles(leaf.mesh)
+		for y: float in [0.55, 1.15, 1.65]:
+			for step: int in range(-6, 7):
+				var x := 0.05 * step
+				if not triangles.intersect_segment(local * Vector3(x, y, -2.0), local * Vector3(x, y, 2.0)).is_empty():
+					hits += 1
+	return hits
