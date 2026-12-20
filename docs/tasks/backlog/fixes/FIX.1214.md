@@ -1,21 +1,19 @@
 ---
 id: "FIX.1214"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Stabilize lead (agy-ca702afd)"
+owner: "unassigned"
 verification: {"test": "Climb up to bridge with no drop beside deck is not turned into bank stairs"}
 topic_plan: "self"
 fast_check: "tests/test_way_encode.py"
 deep_check: "none: synthetic bridge way rule test"
 implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
-stage: "baking"
-branch: "fix/1214-bridge-climb-no-drop-1220@9055b80f97"
-worktree: "mume3d-fix1214"
-stage_note: "package win1300-1220"
-assignment: {"session": "agy-ca702afd", "name": "Stabilize lead (agy-ca702afd)", "machine": "archalpha", "worktree": "mume3d-fix1214", "branch": "fix/1214-bridge-climb-no-drop-1220@9055b80f97", "started": "2026-12-20T09:56:32Z"}
+landed: "9055b80f9765 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1214 — A climb up to a bridge with no drop beside the deck is still turned into a flight of stairs on the bank

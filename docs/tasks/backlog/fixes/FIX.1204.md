@@ -1,21 +1,19 @@
 ---
 id: "FIX.1204"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Laptop stabilization"
+owner: "unassigned"
 verification: {"visual": "120512 shows no field of identical grey cones", "scenario": "the dressing field variety rule check passes: no dense field repeats one model past the stated share unless the words name it"}
 topic_plan: "self"
 fast_check: "test_dressing_field_variety"
 deep_check: "capture of 120512 after landing"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-0bb62d02a354", "Laptop stabilization"]
-stage: "baking"
-branch: "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"
-worktree: "mume3d-remerge1204"
-stage_note: "package win1300-1220"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge1204", "branch": "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6", "started": "2026-12-20T09:47:23Z"}
+landed: "29f0ce902b17 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 the dressing field variety rule check passes: no dense field repeats one model past the stated share unless the words name it"
 ---
 
 # FIX.1204 — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask

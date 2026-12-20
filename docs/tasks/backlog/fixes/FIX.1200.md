@@ -1,22 +1,19 @@
 ---
 id: "FIX.1200"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fix-1008-wtf-pack"
-landed: "06e12cd548e0 2026-12-17"
+owner: "unassigned"
 verification: {"visual": "110713 shows a ladder beside the pier, no stair well under it into the water"}
 topic_plan: "self"
 fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake"
 implementers: ["2691da9c-74d4-4681-98fd-2d00a39d7eb3", "fix-1008-wtf-pack"]
-stage: "baking"
-branch: "claude/fix-1008-wtf-pack-439b8f@25a9a192a484e2d05e2276983481cfd4dbbaf92e"
-worktree: "fix-1008-wtf-pack-439b8f"
-stage_note: "package win1300-1220"
-assignment: {"session": "2691da9c-74d4-4681-98fd-2d00a39d7eb3", "name": "fix-1008-wtf-pack", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1008-wtf-pack-439b8f", "branch": "claude/fix-1008-wtf-pack-439b8f@25a9a192a484e2d05e2276983481cfd4dbbaf92e", "started": "2026-12-20T09:55:38Z"}
+landed: "25a9a192a484 2026-12-20"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 110713 shows a ladder beside the pier, no stair well under it into the water \u00b7 capture --queue"
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water

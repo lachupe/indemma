@@ -1,21 +1,19 @@
 ---
 id: "FIX.1294"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "fix-832-hand-receipts"
+owner: "unassigned"
 verification: {"test": "tests/test_hand_field_answers.py and tests/test_hand_receipts_baked.py pass on the package bake"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 implementers: ["271a8595-c646-4a59-a1d8-00c451cfea9f", "FIX.832: every hand row gets a receipt", "fix-832-hand-receipts"]
-stage: "baking"
-branch: "claude/fix-832-hand-receipts-6ebbb9@f759dc83b3"
-worktree: "fix-832-hand-receipts-6ebbb9"
-stage_note: "package win1300-1220"
-assignment: {"session": "271a8595-c646-4a59-a1d8-00c451cfea9f", "name": "fix-832-hand-receipts", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-832-hand-receipts-6ebbb9", "branch": "claude/fix-832-hand-receipts-6ebbb9@f759dc83b3", "started": "2026-12-20T10:07:42Z"}
+landed: "95364cdfc9d7 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1294 — Every hand room field names its answer: receipt, held check, words or the open ticket (FIX.832 child 1)

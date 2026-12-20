@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1471"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Laptop stabilization"
+owner: "unassigned"
 request_id: "e3226f29ee0ab6f57ba619a2231fa277"
 requested_at: "2026-12-17T21:12:47Z"
 verification: {"visual": "Verify requested layout/visual fix in reported room after bake"}
@@ -13,11 +13,9 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-815f00dfdacd", "Laptop stabilization", "agy-ca702afd"]
-stage: "baking"
-branch: "claude/mapedit-1471-1470-1465-973457@659ce5503f"
-worktree: "mume3d-remerge1471"
-stage_note: "package win1300-1220"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge1471", "branch": "claude/mapedit-1471-1470-1465-973457@659ce5503f", "started": "2026-12-20T09:47:32Z"}
+landed: "29638f99f894 2026-12-20"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 Verify requested layout/visual fix in reported room after bake \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac

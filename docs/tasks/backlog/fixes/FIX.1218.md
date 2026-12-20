@@ -1,21 +1,19 @@
 ---
 id: "FIX.1218"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Stabilize lead (agy-ca702afd)"
+owner: "unassigned"
 verification: {"visual": "Troll doorway model is ~1.4m deep with centred origin so door leaf seats in its throat"}
 topic_plan: "self"
 fast_check: "Focused troll doorway depth/seat test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
-stage: "baking"
-branch: "fix/1218-troll-doorway-depth-1219@f076c32f26"
-worktree: "mume3d-fix1218"
-stage_note: "package win1300-1220"
-assignment: {"session": "agy-ca702afd", "name": "Stabilize lead (agy-ca702afd)", "machine": "archalpha", "worktree": "mume3d-fix1218", "branch": "fix/1218-troll-doorway-depth-1219@f076c32f26", "started": "2026-12-20T09:56:36Z"}
+landed: "f076c32f26e4 2026-12-20"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 Troll doorway model is ~1.4m deep with centred origin so door leaf seats in its throat \u00b7 capture --queue"
 ---
 
 # FIX.1218 — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)

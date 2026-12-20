@@ -1,17 +1,14 @@
 ---
 id: "FIX.1089"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "fix-1089-unbaked-maps"
-landed: "6b3ed9c50125 2026-12-11"
-stage: "baking"
-branch: "claude/fix-1089-unbaked-maps-4ba31e@58771924cb"
-worktree: "fix-1089-unbaked-maps-4ba31e"
-stage_note: "package win1300-1220"
-assignment: {"session": "e17057b5-bfdc-416f-af59-5e8bcbda5a26", "name": "fix-1089-unbaked-maps", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1089-unbaked-maps-4ba31e", "branch": "claude/fix-1089-unbaked-maps-4ba31e@58771924cb", "started": "2026-12-20T11:39:41Z"}
+owner: "unassigned"
+landed: "58771924cbce 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1089 — Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the empty unbaked folder

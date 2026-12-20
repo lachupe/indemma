@@ -1,21 +1,19 @@
 ---
 id: "FEAT.682"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Models generator procedural model replacement"
+owner: "unassigned"
 verification: {"visual": "the capture rooms show the models, no boxes, cones or capsules"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "spider_comfort_smoke"
 implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
-stage: "handed-over"
-branch: "models/ruins-props-1219"
-worktree: "mume3d-ruins-1219"
-stage_note: "re-requested 2026-12-20 20:40: package win1300-1220 failed (resume 19:40), FEAT.682 fell out of the queue; same tip 7b9df0e9a1"
-assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "name": "Models generator procedural model replacement", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-ruins-1219", "branch": "models/ruins-props-1219", "started": "2026-12-19T22:09:22Z"}
+landed: "69b45213aa14 2026-12-20"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 the capture rooms show the models, no boxes, cones or capsules \u00b7 capture --queue"
 ---
 
 # FEAT.682 — Procedural pieces replaced by models: stone blocks, crystals, beehives, nests, cocoons, rubble, corpses, ruined walls, burned farmhouse ruin
