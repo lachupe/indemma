@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "headless_gpu_run never claims user desktop X display :1"}
+topic_plan: "self"
+fast_check: "tests/test_headless_gpu_run.py"
+deep_check: "none: off-screen display selection"
 ---
 
 # FIX.1217 — headless_gpu_run: an off-screen run clashed on X display :1, the user's desktop display
