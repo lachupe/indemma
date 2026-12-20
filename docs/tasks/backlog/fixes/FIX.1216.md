@@ -10,6 +10,9 @@ verification: {"test": "test_dirty StoppedRun passes reliably without lock-vs-re
 topic_plan: "self"
 fast_check: "tests/test_dirty.py run 50 times"
 deep_check: "none: test-only"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing test_dirty StoppedRun race"
 ---
 
 # FIX.1216 — test_dirty StoppedRun checks that a killed runner ended right after taking its lock, which can be before the process shows as ended
