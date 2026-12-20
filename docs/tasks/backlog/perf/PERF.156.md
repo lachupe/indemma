@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "agy-perf-1219"
-verification: {}
+verification: {"measurement": "Fewer triangles and lower GPU frame time on the matched Laptop walk"}
+topic_plan: "docs/plan/performance-track.md"
+fast_check: "graphics_settings_smoke checks Laptop and switching back to Balanced"
+deep_check: "Matched Mobile East of Bree tour and manual near scenery check"
 ---
 
 # PERF.156 — Laptop polygon and overdraw budget: coarser land mesh, low model textures, tighter near cover/grass caps and LOD reach
