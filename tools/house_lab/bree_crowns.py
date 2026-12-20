@@ -248,7 +248,12 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
             "pitch": 0.0,
             "material": "glass",
         })
+    linings = {p["material"] for p in doc["placements"]
+               if p["role"] == "interior" and p["storey"] == 0 and p["part"] in ("wall", "wall_half")}
+    if len(linings) != 1:
+        raise ValueError(f"{fixture.key} needs per-room ground linings: {sorted(linings)}")
     return {
+        "lining": linings.pop(),
         "key": fixture.key,
         "family": fixture.family,
         "old": bool(fixture.old),
@@ -325,7 +330,7 @@ def build_crowns() -> dict:
     for crown in crowns.values():
         ground = [p for p in crown["placements"] if p.get("ground")]
         wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
-        finish = {"material": wall["material"], "colour": wall.get("colour", "")}
+        finish = {"lining": crown.pop("lining"), "material": wall["material"], "colour": wall.get("colour", "")}
         for rid in crown["rooms"]:
             wall_finishes[rid] = finish
         crown["miniature_ground"] = ground

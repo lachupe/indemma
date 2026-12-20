@@ -4,11 +4,23 @@ import json
 import os
 import unittest
 
+from tools.house_lab import bree, bree_crowns, plan
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
 
 
 class BreeCrownsTest(unittest.TestCase):
+    def test_exterior_boards_do_not_replace_the_indoor_finish(self) -> None:
+        fixture = bree._westhill_house("sample", "Sample", 1, "plank", "warm_cream", "kopfband", "shuttered")
+        design = plan.build(fixture, 0)
+        inner = {p["material"] for p in design["placements"]
+                 if p["role"] == "interior" and p["storey"] == 0 and p["part"] == "wall"}
+        crown = bree_crowns._extract_crown(fixture, (8.0, 8.0), ["sample"])
+        outside = {p["material"] for p in crown["placements"] if p.get("ground") and p["part"] == "wall"}
+        self.assertEqual({crown["lining"]}, inner)
+        self.assertTrue(outside and outside.isdisjoint(inner))
+
     def test_ground_walls_start_at_the_room_floor_or_on_a_base_course(self) -> None:
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             crowns = json.load(handle)["crowns"]
@@ -32,6 +44,7 @@ class BreeCrownsTest(unittest.TestCase):
             for rid in crown["rooms"]:
                 self.assertNotIn(rid, doc.get("room_groups", {}))
                 self.assertIn(doc["wall_finishes"][rid]["material"], materials)
+                self.assertIn(doc["wall_finishes"][rid]["lining"], materials)
             self.assertGreater(crown["wall_top"], 0)
             upper = [p for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
             if upper:

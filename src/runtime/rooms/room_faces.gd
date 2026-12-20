@@ -12,6 +12,36 @@ static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vec
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
 
+static func retaining_lining(baked: Dictionary, finish: Dictionary) -> String:
+	if finish.is_empty() or not bool(baked.get("walled", false)) or bool(baked.get("outside_model", false)):
+		return ""
+	var spans: Array = baked.get("stretches", [])
+	var end: float = -Grid.SIZE * 0.5
+	for span: Dictionary in spans:
+		if span.get("kind") != "wall" or float(span["from"]) > end:
+			return ""
+		end = maxf(end, float(span["to"]))
+	return str(finish["lining"]) if end >= Grid.SIZE * 0.5 else ""
+
+static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> ShaderMaterial:
+	if rows.cliff or rows.lip or rows.leaves or not rows.rocks.is_empty() or view.room_build == null:
+		return null
+	var baked := RoomBuild.side(view, side)
+	if not bool(baked.get("walled", false)):
+		return null
+	var rise: float = float(rows.metas.get(&"face_rise", 0.0))
+	if is_zero_approx(rise):
+		return null
+	var edge := view.room_build.edge_at(view.id, side)
+	if edge == null or edge.through:
+		return null
+	var lower: String = view.id if rise > 0 else (edge.b if edge.a == view.id else edge.a)
+	var finish: Dictionary = HouseKitCrown.wall_finishes().get(lower, {})
+	var lining := retaining_lining(baked, finish)
+	if lining.is_empty():
+		return null
+	return HouseKitCrown.material_for(lining, "", Palette.HOUSE_WALL) as ShaderMaterial
+
 static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, rows: FaceRows) -> void:
 	if rows.nothing:
 		return
@@ -30,7 +60,8 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, rows.arrays)
 		node.mesh = mesh
 		DrawReach.none(node)
-		node.material_override = view.face_material(rows.leaves, rows.toned)
+		var lining := retaining_material(view, side, rows)
+		node.material_override = lining if lining != null else view.face_material(rows.leaves, rows.toned)
 		holder.add_child(node)
 	if not rows.rocks.is_empty():
 		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key)

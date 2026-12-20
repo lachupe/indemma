@@ -231,13 +231,13 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		if side < 0:
 			continue
 		var finish: Dictionary = finishes[room]
-		var kind: String = str(finish["material"])
+		var kind: String = str(finish["lining"])
 		var coat: String = str(finish.get("colour", ""))
-		var reverse_kind: String = kind
+		var reverse_kind: String = str(finish["material"])
 		for other: String in faces:
 			if other != face and finishes.has(other.get_slice(":", 0)):
 				var reverse: Dictionary = finishes[other.get_slice(":", 0)]
-				reverse_kind = str(reverse["material"])
+				reverse_kind = str(reverse["lining"])
 				coat = ""
 		var key: String = "house|%s|%s|%s|%d" % [kind, reverse_kind, coat, side]
 		if not _materials.has(key):
