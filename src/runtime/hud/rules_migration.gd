@@ -9,6 +9,9 @@ const MARK_GAGS: String = "rules-migrated-feat368"
 const OLD_GAGS: String = "gags.txt"
 const MARK_TELL_NOTICE: String = "rules-migrated-fix698"
 const MARK_PROMPT: String = "rules-migrated-feat670"
+const MARK_VIEW_KEY: String = "rules-migrated-fix1312"
+const VIEW_KEY: String = "Ctrl+T"
+const VIEW_CYCLE: String = "#cycle view"
 const TELL_PROMPT: String = "#prompt -pick=tellers tell: tell $0"
 const REPLY_PROMPT: String = "#prompt -pick=tellers -value=$tell tell: tell $0"
 const SHIPPED_COPIES: PackedStringArray = ["system", "templates"]
@@ -152,6 +155,7 @@ static func run(root: String) -> PackedStringArray:
 		said.append_array(ConfigMove.run(root))
 	said.append_array(migrate_tell_notice(root))
 	said.append_array(migrate_prompt_keys(root))
+	said.append_array(migrate_view_key(root))
 	said.append_array(migrate_highlights(root))
 	said.append_array(migrate_log_rules(root))
 	return said
@@ -185,8 +189,38 @@ static func flat_passes(root: String) -> PackedStringArray:
 	return said
 
 static func migrate_prompt_keys(root: String) -> PackedStringArray:
+	return config_pass(root, MARK_PROMPT, prompt_lines, "#tellto and #reply rewritten to #prompt -pick=tellers")
+
+static func prompt_lines(lines: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for line: String in lines:
+		out.append(prompt_line_of(line))
+	return out
+
+static func migrate_view_key(root: String) -> PackedStringArray:
+	return config_pass(root, MARK_VIEW_KEY, without_view_key,
+		"Ctrl+T on #cycle view dropped: Ctrl+L steps the view, Ctrl+T sets the target")
+
+static func without_view_key(lines: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for line: String in lines:
+		if not view_key_line(line):
+			out.append(line)
+	return out
+
+static func view_key_line(line: String) -> bool:
+	var text: String = line.strip_edges()
+	if not text.begins_with("#bind "):
+		return false
+	var parts: PackedStringArray = text.trim_prefix("#bind ").split("=", true, 1)
+	if parts.size() != 2 or parts[1].strip_edges() != VIEW_CYCLE:
+		return false
+	var chord: String = parts[0].strip_edges()
+	return chord.get_slice(":", chord.get_slice_count(":") - 1).strip_edges().to_lower() == VIEW_KEY.to_lower()
+
+static func config_pass(root: String, mark_name: String, rewrite: Callable, what: String) -> PackedStringArray:
 	var said: PackedStringArray = []
-	var mark: String = root.path_join(MARK_PROMPT)
+	var mark: String = root.path_join(mark_name)
 	var config: String = ConfigTree.folder(root)
 	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root):
 		return said
@@ -195,17 +229,28 @@ static func migrate_prompt_keys(root: String) -> PackedStringArray:
 			continue
 		var path: String = config.path_join(name)
 		var text: String = FileAccess.get_file_as_string(path)
-		var lines: PackedStringArray = text.split("\n")
-		for n: int in range(lines.size()):
-			lines[n] = prompt_line_of(lines[n])
-		var made: String = "\n".join(lines)
+		var made: String = "\n".join(rewrite.call(text.split("\n")) as PackedStringArray)
 		if made == text:
 			continue
 		if not FileAccess.file_exists(path + BACKUP):
 			put(path + BACKUP, text)
 		put(path, made)
-		said.append("%s: #tellto and #reply rewritten to #prompt -pick=tellers (the file before: %s%s)" % [name, name.get_file(), BACKUP])
-	put(mark, "Rules rewritten once: #tellto and #reply became #prompt -pick=tellers.\n")
+		said.append("%s: %s (the file before: %s%s)" % [name, what, name.get_file(), BACKUP])
+	put(mark, "Rules rewritten once: %s.\n" % what)
+	return said
+	for name: String in ConfigTree.files_under(config):
+		if name.get_slice("/", 0) in SHIPPED_COPIES or name in ClientDocs.NAMES:
+			continue
+		var path: String = config.path_join(name)
+		var text: String = FileAccess.get_file_as_string(path)
+		var made: String = "\n".join(rewrite.call(text.split("\n")) as PackedStringArray)
+		if made == text:
+			continue
+		if not FileAccess.file_exists(path + BACKUP):
+			put(path + BACKUP, text)
+		put(path, made)
+		said.append("%s: %s (the file before: %s%s)" % [name, what, name.get_file(), BACKUP])
+	put(mark, "Rules rewritten once: %s.\n" % what)
 	return said
 
 static func migrate_tell_notice(root: String) -> PackedStringArray:
