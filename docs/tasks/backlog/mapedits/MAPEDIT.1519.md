@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "830fa20e0871a22f87bddcc5d0a6e880"
 requested_at: "2026-12-20T18:24:30Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "**Ground:** Grey-beige cobblestones fill the foreground and right. A pale sandy or tan patch lies on the left. A raised stone kerb runs along the base of the buildings."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check structure_dial_smoke and house_entry_probe 117093 north, open and closed"
+deep_check: "Return from the reverse approach and compare with the supplied camera"
 ---
 
 # MAPEDIT.1519 — the doors are way too plain. the windows and walls as well
