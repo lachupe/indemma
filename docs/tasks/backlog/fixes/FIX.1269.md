@@ -77,3 +77,7 @@ Blockers / unverified: not checked in a live session after the rebuild.
   So it is a row of dashes printed between two transcript lines, not a drawn border. First suspects: a separator our client
   inserts (reconnect/session marker, a reader or pager break, a block divider) or a game line MUME sends that the client shows
   without its context. Search the client for dash separators before asking for more.
+
+## Note 2026-12-20
+
+Waiting for the user (decided 2026-12-20: will test later). The fix (indemma-libs 841c82ab, a table rule in box-drawing characters counts as the table's line) is in the core of main 9f36876955, coordinator-confirmed. To close: the user types prac once in Indemma outside a guild; then the transcript excerpt and client SHA from that capture go to the coordinator. No stage could be set: the landing came through the core rebuild, not a Fixes: trailer.
