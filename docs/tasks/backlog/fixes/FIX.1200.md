@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-1008-wtf-pack"
 landed: "06e12cd548e0 2026-12-17"
 verification: {"visual": "110713 shows a ladder beside the pier, no stair well under it into the water"}
 topic_plan: "self"
 fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake"
+implementers: ["2691da9c-74d4-4681-98fd-2d00a39d7eb3", "fix-1008-wtf-pack"]
+stage: "handed-over"
+branch: "claude/fix-1008-wtf-pack-439b8f@25a9a192a484e2d05e2276983481cfd4dbbaf92e"
+worktree: "fix-1008-wtf-pack-439b8f"
+stage_note: "Round 2 (FIX.1008 pack): a room's words describe only the ways it has an exit for; quick_gate PASSED, coordinator queued for win1300-1220."
+assignment: {"session": "2691da9c-74d4-4681-98fd-2d00a39d7eb3", "name": "fix-1008-wtf-pack", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1008-wtf-pack-439b8f", "branch": "claude/fix-1008-wtf-pack-439b8f@25a9a192a484e2d05e2276983481cfd4dbbaf92e", "started": "2026-12-20T09:55:38Z"}
 ---
 
 # FIX.1200 — A pier's way down is the ladder its words name beside the deck, never a stair well hanging under it into the water
