@@ -37,6 +37,25 @@ func check_frontage() -> void:
 	face["secret"] = true
 	check_eq(RoomAttach.doorway(face, 1, site.size), Vector2.ZERO, "Secret entrances leave no outward trail")
 	check_eq(RoomAttach.doorway({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
+	var spans := RoadLines.span_vectors([[], [Vector2(-12, -6), Vector2(3, 10)], [], []])
+	var params := {"house_fronts": spans, "has_frontage": true, "room_scale": site.size,
+		"entry_centres": Vector4(0, -9, 0, 0), "entry_half_widths": Vector4(0, 1.5, 0, 0)}
+	var view := MapRoomView.new()
+	var ground := Node3D.new()
+	ground.name = "Ground"
+	view.add_child(ground)
+	var surface := MeshInstance3D.new()
+	surface.name = RoomAttach.GROUND_NODE
+	ground.add_child(surface)
+	surface.material_override = RoomAttach.ground_material(null, GroundProducer.LAND, params)
+	var walk := StreetDressing.sidewalk_material("stone", view) as ShaderMaterial
+	if walk != null:
+		for key: String in params:
+			check_eq(walk.get_shader_parameter(key), params[key], "Raised walk shares the ground's split frontage and opening: " + key)
+		surface.material_override = RoomAttach.ground_material(null, GroundProducer.LAND, {})
+		var open := StreetDressing.sidewalk_material("stone", view) as ShaderMaterial
+		check(open.get_shader_parameter("has_frontage") != true, "An open edge inherits no dirt from another walk")
+	view.free()
 
 
 func check_floor_maps() -> void:
