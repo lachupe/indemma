@@ -2,14 +2,15 @@
 
 Skills are procedures, loaded only when a job needs them (ADR 0412). AGENTS.md names the groups; this page names
 each skill in one line. A skill's one body is `skills/<group>/<name>/SKILL.md`, the group folder named after its
-section here (session, tickets, landing, map, models, play, research, knowledge). Claude Code finds it through the link
-`.claude/skills/<name>`, Codex through `.agents/skills/<name>`; `tools/agent_types.py` writes both links (never by hand)
-and `--check` reports a missing or stale one. The user can still start any of them as `/<name>`.
+section here (session, tickets, landing, map, models, play, research, knowledge). Claude Code keeps individual
+shortcuts through `.claude/skills/<name>`. Codex discovers only `.agents/skills/indemma-index` and reads the selected
+body on demand. Run `tools/agent_types.py` to update links and `tools/agent_types.py --check` to verify them.
 
 ## Session and board
 
 Starting, keeping and ending a session; the board, reports and the plan.
 
+- indemma-index — find the procedure for a task in this catalogue.
 - indemma-start-session — start or reset a session: goals, roadmap, role, where state lives.
 - indemma-context-check — context past 35-40 %: state note at a clean point, keep working.
 - indemma-channel — board messages, questions, acks, waiters, PLEASE LAND and LANDED.

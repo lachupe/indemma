@@ -30,7 +30,7 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    making, fixing, rigging, catalogues, Blender); **play and pictures** (live play, picture machine, players' finds);
    **research**; **knowledge** (the knowledge repo: find, file, publish). Find the skill in
    [the skill index](docs/agents/skills.md), then read `skills/<group>/<name>/SKILL.md` (linked for Claude Code at
-   `.claude/skills/<name>`, for Codex at `.agents/skills/<name>`; `tools/agent_types.py` writes the links).
+   `.claude/skills/<name>`, for Codex through `.agents/skills/indemma-index`; `tools/agent_types.py` writes the links).
    [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
    Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 

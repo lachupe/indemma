@@ -1,8 +1,4 @@
-"""One skill body, two discovery paths: the body is `skills/<group>/<name>/SKILL.md`; Claude Code reads
-`.claude/skills/<name>` and Codex `.agents/skills/<name>` (Codex 0.163 found 0 repo skills under .claude/skills; the Codex
-organisation review, 2026-11-28). Both are relative links to the body that tools/agent_types.py writes (FEAT.665): every
-skill linked, no stale link, no copy. Each body has the front matter both read (`name` equal to its folder, a
-`description`). A new or moved skill: run tools/agent_types.py.
+"""Claude discovers all grouped procedures and Codex discovers the index alone.
 
     python3 -m unittest tests.test_agent_skills
 """
@@ -22,18 +18,19 @@ BODIES = {name: str(path) for name, path in agent_types.skill_bodies(Path(ROOT))
 
 
 class AgentSkills(unittest.TestCase):
-    def test_every_skill_is_linked_from_both_paths_and_no_stale_link_remains(self):
+    def test_generated_links_match_the_discovery_policy(self):
         self.assertTrue(BODIES)
         self.assertEqual(agent_types.link_problems(Path(ROOT)), [], 'run tools/agent_types.py')
 
     def test_each_link_is_relative_and_reaches_the_body(self):
-        for folder in agent_types.SKILL_LINKS:
-            for name, body in BODIES.items():
-                path = os.path.join(ROOT, folder, name)
+        for folder, names in (('.claude/skills', set(BODIES)), ('.agents/skills', {'indemma-index'})):
+            self.assertEqual(set(os.listdir(os.path.join(ROOT, folder))), names)
+            for name in names:
+                path = Path(ROOT, folder, name)
                 with self.subTest(path=path):
                     self.assertFalse(os.path.isabs(os.readlink(path)))
-                    self.assertEqual(os.path.realpath(path), os.path.realpath(body))
-                    self.assertTrue(os.path.isfile(os.path.join(path, 'SKILL.md')))
+                    self.assertEqual(path.resolve(), Path(BODIES[name]))
+                    self.assertTrue((path / 'SKILL.md').is_file())
 
     def test_each_body_has_front_matter_a_standard_yaml_parser_reads(self):
         """`name` equal to its folder and a non-empty `description`, read by a standard YAML parser where one is installed.
@@ -120,7 +117,25 @@ class Links(unittest.TestCase):
         self.assertIn('.claude/skills/indemma-one: missing', agent_types.link_problems(self.root))
         agent_types.write_links(self.root)
         self.assertEqual(agent_types.link_problems(self.root), [])
-        self.assertEqual(os.readlink(self.root / '.agents/skills/indemma-two'), '../../skills/tickets/indemma-two')
+        self.assertEqual(os.readlink(self.root / '.claude/skills/indemma-two'), '../../skills/tickets/indemma-two')
+
+    def test_workspace_discovers_only_index_after_migrating_legacy_links(self):
+        index = self.root / 'skills/session/indemma-index'
+        index.mkdir(parents=True)
+        (index / 'SKILL.md').write_text('index')
+        discovery = self.root / '.agents/skills'
+        discovery.mkdir(parents=True)
+        legacy = discovery / 'indemma-one'
+        legacy.symlink_to('../../skills/tickets/indemma-one')
+        workspace = self.root / 'workspace'
+        workspace.mkdir()
+        (workspace / 'skills').symlink_to(discovery)
+        self.assertTrue(agent_types.link_problems(self.root))
+        agent_types.write_links(self.root)
+        self.assertEqual(list((workspace / 'skills').iterdir()), [workspace / 'skills/indemma-index'])
+        self.assertEqual((workspace / 'skills/indemma-index/SKILL.md').read_text(), 'index')
+        self.assertEqual(agent_types.write_links(self.root), [])
+        self.assertTrue((self.root / '.claude/skills/indemma-one/SKILL.md').is_file())
 
     def test_a_stale_link_is_reported_and_removed(self):
         agent_types.write_links(self.root)
