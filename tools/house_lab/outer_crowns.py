@@ -102,17 +102,21 @@ def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
     return ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
 
 
-def _extract_outer(fixture: plan.Fixture, member_rooms: list[str], door_xz: tuple[float, float]) -> dict:
+def _extract_outer(fixture: plan.Fixture, member_rooms: list[str]) -> dict:
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise RuntimeError(f"fixture {fixture.key} diagnostics: {doc['diagnostics']}")
     w, d = float(fixture.size[0]), float(fixture.size[1])
     ox, oz = w * 0.5, d * 0.5
-    door_prefixes = {
-        str(p["key"]).rsplit("/", 1)[0]
-        for p in doc["placements"]
-        if p["part"] == "door" and "/" in str(p["key"])
-    }
+    doors = [door for door in doc["doors"] if door["exterior"]]
+    if len(doors) != 1 or doors[0]["hidden"]:
+        raise ValueError(f"{fixture.key}: portal requires a single visible entrance")
+    door = doors[0]
+
+    def local(point):
+        return [round(point[0] - ox, 4), point[1], round(point[2] - oz, 4)]
+
+    foot = local(door["foot"])
     plinth_h = round(PLINTH_TOP + PLINTH_DEPTH, 4)
     plinth_y = round(PLINTH_TOP - plinth_h * 0.5, 4)
     kept = []
@@ -121,29 +125,23 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str], door_xz: tupl
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
+        if p["part"] == "door_leaf":
+            if p["source"]["door"] != door["key"]:
+                continue
+            leaf = _compact(p, ox, oz)
+            leaf.update(pivot=local(door["pivot"]), axis=door["axis"], material="oak", colour="3b2a1e")
+            kept.append(leaf)
+            kept.append({
+                "key": door["key"] + "/plinth", "part": "plinth", "shape": "box",
+                "role": "exterior", "layer": "wall",
+                "origin": [foot[0], round(foot[1] + plinth_y, 4), foot[2]],
+                "size": [round(leaf["size"][0] + 0.6, 4), plinth_h, 0.72],
+                "yaw": leaf["yaw"], "pitch": 0.0, "material": "rubble",
+            })
+            continue
         if not (is_roof or st >= 1 or _is_ground_exterior(p, w, d)):
             continue
         cp = _compact(p, ox, oz)
-        key_prefix = str(p["key"]).rsplit("/", 1)[0] if "/" in str(p["key"]) else ""
-        if p["part"] == "blind_glass" and key_prefix in door_prefixes:
-            cp["part"] = "door_leaf"
-            cp["material"] = "oak"
-            cp["colour"] = "3b2a1e"
-            cp["size"] = [cp["size"][0], cp["size"][1], 0.16]
-            kept.append(cp)
-            kept.append({
-                "key": cp["key"] + "/plinth",
-                "part": "plinth",
-                "shape": "box",
-                "role": "exterior",
-                "layer": "wall",
-                "origin": [cp["origin"][0], plinth_y, round(cp["origin"][2] - 0.15, 4)],
-                "size": [round(cp["size"][0] + 0.6, 4), plinth_h, 0.72],
-                "yaw": cp["yaw"],
-                "pitch": 0.0,
-                "material": "rubble",
-            })
-            continue
         kept.append(cp)
         if p["part"] in ("wall", "wall_half") and not is_roof and st == 0:
             kept.append({
@@ -163,7 +161,7 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str], door_xz: tupl
         "family": fixture.family,
         "old": bool(fixture.old),
         "rooms": member_rooms,
-        "door_foot": [round(door_xz[0] - ox, 4), 0.0, round(door_xz[1] - oz, 4)],
+        "door_foot": foot,
         "placements": kept,
     }
 
@@ -242,7 +240,7 @@ def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float =
 
 def build_outer_crowns() -> dict:
     spaces = {
-        "space:house-15120": _extract_outer(_khuzur_fixture(), ["15120", "15121"], (8.0, 0.0)),
+        "space:house-15120": _extract_outer(_khuzur_fixture(), ["15120", "15121"]),
     }
     if BREE_CROWNS_PATH.exists():
         spaces["space:bree"] = _build_city_miniature(BREE_CROWNS_PATH, "space:bree")

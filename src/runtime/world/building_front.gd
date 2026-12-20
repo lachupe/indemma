@@ -99,17 +99,18 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 	var room: String = root.outside_room()
 	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return false
+	var direction := TypedRead.text(root.entry, "dir")
 	var placed: Transform3D
 	if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
-		var door_line: Array = side_line(layout, room, str(root.entry.get("dir", "")), 0.0, origin)
-		var door_normal: Vector3 = door_line[1]
-		var turn := Basis(Vector3.UP, atan2(door_normal.x, door_normal.z))
-		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META) as Vector3
-		placed = Transform3D(turn, (door_line[0] as Vector3) - turn * foot)
+		var face := HouseDoor.entry_face(root.catalogue, room, direction)
+		if face.is_empty():
+			return false
+		var outside := RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
+		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+		placed = HouseDoor.on_threshold(outside, face, foot)
 	else:
-		var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
-		var normal: Vector3 = line[1]
-		placed = placed_of(ModelFooting.bounds(root.icon), line[0] as Vector3, normal, front)
+		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
+		placed = placed_of(ModelFooting.bounds(root.icon), line[0], line[1], front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
 	if bool(front.get("on_water", false)):
@@ -188,7 +189,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	root.add_icon(shown_of(shown, front))
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		if SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
+		if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
 			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")), root.icon.drop_piece)
 		return true
 	root.remove_child(root.icon)

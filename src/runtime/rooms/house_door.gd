@@ -2,6 +2,7 @@ class_name HouseDoor
 extends RefCounted
 
 const LEAF: StringName = &"house_leaf"
+const AXIS: StringName = &"house_axis"
 const WAY: StringName = &"house_way"
 const OPEN_DEGREES: float = 80.0
 
@@ -11,6 +12,18 @@ static func group_of(room: String, direction: String) -> StringName:
 static func of_house(icon: PortalIcon) -> bool:
 	var catalogue: MapCatalogue = icon.catalogue_of()
 	return catalogue != null and SpaceRead.house_model(catalogue.layout, icon.space)
+
+static func entry_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
+	var row := WayRecords.side_row(catalogue, room, direction)
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		if face.get("room") == room and face.get("dir") == direction and face.has("window"):
+			return face
+	return {}
+
+static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3) -> Transform3D:
+	var opening := outside * WayObject.window_transform(face)
+	var basis := opening.basis.orthonormalized()
+	return Transform3D(basis, opening.origin - basis * foot)
 
 static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String, drop: Callable) -> int:
 	if catalogue == null or icon == null or room.is_empty() or direction.is_empty():
@@ -52,7 +65,8 @@ static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction
 static func hang(leaf: MeshInstance3D) -> void:
 	var rest: Transform3D = leaf.transform
 	var reach: float = (rest.basis * leaf.mesh.get_aabb().get_center()).x
-	WayLid.hang_leaf(null, leaf, Transform3D.IDENTITY, Vector3.UP if reach >= 0.0 else Vector3.DOWN, rest.origin, Vector3.ONE,
+	var axis: Vector3 = leaf.get_meta(AXIS, Vector3.UP if reach >= 0.0 else Vector3.DOWN)
+	WayLid.hang_leaf(null, leaf, Transform3D.IDENTITY, axis, rest.origin, Vector3.ONE,
 		Transform3D(rest.basis, Vector3.ZERO), deg_to_rad(OPEN_DEGREES))
 	Door.of(leaf).fixed = true
 

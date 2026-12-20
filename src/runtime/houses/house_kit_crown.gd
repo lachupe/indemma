@@ -528,7 +528,23 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 	return true
 
 
-static func _append_portal_crown(src: Dictionary, body_builders: Dictionary[String, SurfaceTool],
+static func portal_leaf(icon: PortalIcon, piece: Dictionary, size: Vector3, pose: Transform3D) -> void:
+	var catalogue := icon.catalogue_of()
+	if catalogue != null:
+		var row := WayRecords.side_row(catalogue, icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
+		if not WayRecords.shuts(row) or WayObject.model_space(row) != str(icon.space):
+			return
+	var pivot := _as_vec3(piece.get("pivot"))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_append_box(tool, size, Transform3D(pose.basis, pose.origin - pivot))
+	var material := material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
+	var leaf := icon.add_piece(GpuReadback.made(tool), Transform3D(Basis.IDENTITY, pivot), material, "HouseKitDoor")
+	leaf.set_meta(HouseDoor.LEAF, piece["key"])
+	leaf.set_meta(HouseDoor.AXIS, Vector3.UP * _as_float(piece["axis"]))
+
+
+static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builders: Dictionary[String, SurfaceTool],
 		foot_builders: Dictionary[String, SurfaceTool], key_mats: Dictionary[String, Material],
 		pane_xforms: Array[Transform3D], pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
 	var placements_v: Variant = src.get("placements")
@@ -550,6 +566,9 @@ static func _append_portal_crown(src: Dictionary, body_builders: Dictionary[Stri
 			deg_to_rad(_as_float(p.get("roll", 0.0))),
 		)
 		var pos: Vector3 = _as_vec3(p.get("origin"))
+		if part == "door_leaf":
+			portal_leaf(icon, p, sz, Transform3D(Basis.from_euler(rot), pos))
+			continue
 		var mat_name: String = str(p.get("material", "plaster"))
 		if part == "mid_rail" and mat_name == "plaster":
 			mat_name = "timber"
@@ -595,12 +614,12 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var pane_data: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (space_id + "|kitwin").hash()
-	_append_portal_crown(src, body_builders, foot_builders, key_mats, pane_xforms, pane_data, rng)
+	_append_portal_crown(icon, src, body_builders, foot_builders, key_mats, pane_xforms, pane_data, rng)
 	if body_builders.is_empty():
 		return false
 	var is_old: bool = src.get("old", false) == true
 	for mkey: String in body_builders.keys():
-		var mesh: ArrayMesh = body_builders[mkey].commit()
+		var mesh: ArrayMesh = GpuReadback.made(body_builders[mkey])
 		if mesh.get_surface_count() == 0:
 			continue
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, key_mats[mkey], "HouseKit")
@@ -608,7 +627,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
 	for mkey: String in foot_builders.keys():
-		var mesh: ArrayMesh = foot_builders[mkey].commit()
+		var mesh: ArrayMesh = GpuReadback.made(foot_builders[mkey])
 		if mesh.get_surface_count() == 0:
 			continue
 		var plinth := MeshInstance3D.new()

@@ -479,6 +479,7 @@ def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, st
     far = [far_face - s * (0.8 if line.kind == "exterior" else 0.2), far_face - s * (3.8 if line.kind == "exterior" else 3.2)]
     key = f"{line.name}/{float(seg.start):g}-{float(seg.end):g}"
     return {"key": key, "run": line.name, "part": seg.part, "source": door.source, "hidden": door.hidden, "swing": s, "hinge": door.hinge,
+            "pivot": b.world(*_xyz(b.run_point(line, ht, zf), base)), "axis": -s * h,
             "clear": [c0, c1], "span": [float(seg.start), float(seg.end)], "head": head, "base": base, "face": zf, "states": states, "envelope": envelope,
             "approach_swing": [c0, c1, min(near), max(near)], "approach_other": [c0, c1, min(far), max(far)],
             "state": state, "exterior": line.kind == "exterior",
@@ -963,7 +964,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
         _crossing(b, line, f"{key}/step", c0, c1, base, rise, storey, source)
         b.markers.append({"key": f"{key}/secret", "kind": "secret", "at": b.world(*_xyz(b.run_point(line, mid, 0.0), base))})
         return
-    blind = line.shell == "dressing" if isinstance(line, Line) else False
+    blind = isinstance(line, Line) and line.shell == "dressing" and door is None
     front = -skin if blind else -depth
     trim = b.m.trim if line.kind == "exterior" else None
     if trim is None:

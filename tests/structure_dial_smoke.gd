@@ -133,6 +133,24 @@ func khuzur_portal_rule() -> void:
 	check(box.position.y >= -0.05 and box.size.x > 10.0 and box.size.y > 6.0, "Khuzur bounds exclude deep plinth and start at floor y=0")
 	check(khuzur.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "Khuzur portal carries DOOR_FOOT_META")
 	var door_local: Vector3 = khuzur.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+	var leaf := khuzur.icon.get_node_or_null("HouseKitDoor") as MeshInstance3D
+	check(leaf != null and leaf.has_meta(HouseDoor.LEAF), "A portal leaf must move independently of the wall")
+	if leaf != null:
+		HouseDoor.hang(leaf)
+		var shut := leaf.transform
+		var closed_box := shut * leaf.get_aabb()
+		check(is_equal_approx(closed_box.position.y, door_local.y) and is_equal_approx(closed_box.get_center().x, door_local.x), "The closed door meets its threshold")
+		WayLid.swing_leaves(null, [leaf], true, false)
+		var open_box := leaf.transform * leaf.get_aabb()
+		check(open_box.end.x < door_local.x or open_box.position.x > door_local.x, "The swung leaf clears the threshold centre")
+		WayLid.swing_leaves(null, [leaf], false, false)
+		check(leaf.transform.is_equal_approx(shut), "The closing leaf returns to its jamb")
+	for direction: String in Grid.SIDES:
+		var outside := Transform3D(Basis.from_scale(Vector3(0.75, 1, 0.5)), Vector3(15, 2, 33))
+		var face := {"dir": direction, "window": {"at": [2.25, -5.0]}}
+		var placed := HouseDoor.on_threshold(outside, face, door_local)
+		check((placed * door_local).is_equal_approx(outside * Vector3(2.25, 0, 5)), direction + " entrance follows recorded offset and floor")
+		check(placed.basis.z.is_equal_approx(RectIndex.side_normal(Grid.SIDES.find(direction))), direction + " entrance faces the way")
 	var front: Dictionary = {"width": 10.39, "depth": 8.69}
 	var stood: Transform3D = BuildingFront.placed_of(box, Vector3(40.0, 2.0, -30.0), Vector3.BACK, front)
 	khuzur.icon.transform = stood

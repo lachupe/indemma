@@ -3,12 +3,29 @@ from __future__ import annotations
 import json
 import os
 import unittest
+from dataclasses import replace
+
+from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTER_PATH = os.path.join(ROOT, "data", "house_kit", "outer_crowns.json")
 
 
 class OuterCrownsTest(unittest.TestCase):
+    def test_door_follows_moved_opening_and_hinge(self) -> None:
+        fixture = outer._khuzur_fixture()
+        for hinge, axis in (("low", 1), ("high", -1)):
+            opening = replace(fixture.openings[0], at=outer.q(6), hinge=hinge)
+            shifted = replace(fixture, openings=(opening, *fixture.openings[1:]))
+            doc = outer._extract_outer(shifted, ["a", "b"])
+            leaf, = [p for p in doc["placements"] if p["part"] == "door_leaf"]
+            self.assertEqual(doc["door_foot"], [-10, 0, -8])
+            self.assertEqual(leaf["axis"], axis)
+            self.assertEqual(leaf["pivot"][0], leaf["origin"][0] + axis * leaf["size"][0] / 2)
+            self.assertEqual(leaf["origin"][1] - leaf["size"][1] / 2, doc["door_foot"][1])
+            self.assertFalse(any(p["part"] in ("backing", "blind_glass") and
+                                 p["key"].startswith(leaf["key"].rsplit("/", 1)[0] + "/") for p in doc["placements"]))
+
     def test_khuzur_outer_crown_valid(self) -> None:
         with open(OUTER_PATH, encoding="utf-8") as handle:
             doc = json.load(handle)
