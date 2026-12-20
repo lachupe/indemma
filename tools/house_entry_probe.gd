@@ -114,6 +114,13 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 	check(count == expected, label + " expected %d way objects, got %d" % [expected, count])
 	var side := Grid.SIDES.find(direction)
 	var wall := RoomBuild.side(view, side)
+	var pieces := SidePieces.of(BakedEdges.of(app.catalogue))
+	var wall_key := pieces.key_of(BakedEdges.of(app.catalogue), room, side)
+	if TypedRead.flag(wall, "walled"):
+		var holder_name := SideKitDraw.EDGE_PREFIX + wall_key.replace(":", "_").replace("|", "__")
+		var holders := app.window.find_children(holder_name, "Node3D", true, false)
+		check(holders.any(func(holder: Node) -> bool: return (holder as Node3D).is_visible_in_tree() and holder.get_child_count() > 0),
+				label + " missing visible walls around the opening")
 	var opening := WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
 	var normal := RectIndex.side_normal(side)
 	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))

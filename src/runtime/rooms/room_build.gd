@@ -68,7 +68,7 @@ func inside_only(id: String, side: int) -> PackedStringArray:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
-	return PackedStringArray(pieces.inside_only.get(key, []) as Array) if not key.is_empty() else PackedStringArray()
+	return pieces.covered_rooms(catalogue, key) if not key.is_empty() else PackedStringArray()
 
 func wall_top_by_bake(id: String, side: int) -> float:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -112,7 +112,7 @@ func read_sides(id: String) -> Array[Dictionary]:
 		found.append({"drawn": drawn_by_bake(id, side), "walled": not wall.is_empty(),
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
 			"stretches": pieces.wall_spans(wall) if pieces != null else [],
-			"outside_model": pieces != null and not (pieces.inside_only.get(key, []) as Array).is_empty()})
+			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
 	return found
 
 ## The bake's facts of `view`'s side `side` (bake_sides()), {} where none were read (no map, no bake, or no build yet).

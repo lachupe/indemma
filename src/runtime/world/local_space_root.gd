@@ -778,9 +778,9 @@ static func shelled(space_record: Dictionary, shown_as: String) -> bool:
 func covered_by_plan(outer: StringName) -> bool:
 	if wanted.is_empty() or natural:
 		return false
-	var owners := BuildingIndex.resolved(catalogue, "owners")
+	var fronts := BuildingIndex.resolved(catalogue, "fronts")
 	for room: String in wanted:
-		if not owners.has(room) or catalogue.layout.frame_of(room) != outer:
+		if fronts.get(room) != outer:
 			return false
 	return true
 

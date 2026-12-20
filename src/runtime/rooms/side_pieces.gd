@@ -177,6 +177,17 @@ static func missing(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and not pieces.edge_index.has(pieces.key_of(ways, id, side)) and drawer_of(catalogue, id, side) == "no_record"
 
+func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
+	if not inside_only.has(edge):
+		return PackedStringArray()
+	var listed: Array = inside_only[edge]
+	var fronts := BuildingIndex.resolved(catalogue, "fronts")
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		if id in listed and fronts.has(id):
+			return PackedStringArray()
+	return PackedStringArray(listed)
+
 static func taken_off_with(catalogue: MapCatalogue, rooms: Array[String]) -> PackedStringArray:
 	var found := PackedStringArray()
 	if catalogue == null:

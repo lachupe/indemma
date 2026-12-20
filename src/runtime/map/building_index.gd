@@ -108,7 +108,22 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		for room: String in members:
 			owners[room] = anchor
 			finishes[room] = plan["finish"]
-	return {"crowns": accepted, "owners": owners, "finishes": finishes}
+	var fronts := {}
+	var layout := catalogue.layout
+	for id: String in owners:
+		var space := layout.space_of(id)
+		var frame := layout.frame_of(id)
+		if space == frame or fronts.has(id):
+			continue
+		var record := layout.space(space)
+		if record.get("display") != "miniature":
+			continue
+		var rooms := SpaceRead.members_at(layout, space, int(TypedRead.num(record, "front_level", 0.0)))
+		if rooms.is_empty() or not rooms.all(func(member: String) -> bool: return owners.has(member) and layout.frame_of(member) == frame):
+			continue
+		for member: String in rooms:
+			fronts[member] = frame
+	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts}
 
 static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 	if map_data == null:
