@@ -8,17 +8,16 @@ func run() -> void:
 	if path.is_empty():
 		return
 	var entries: Array[String] = []
-	for arg: String in OS.get_cmdline_user_args():
-		if arg == "--streets":
-			var profiles: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
-			for id: String in profiles:
-				entries.append(id + ":street")
-		if arg.begins_with("--instance="):
-			var pair := arg.trim_prefix("--instance=").split(",", false, 1)
-			entries.append(pair[0])
-			instances[pair[0]] = pair[1]
-		if arg.begins_with("--entry="):
-			entries.append(arg.trim_prefix("--entry="))
+	if _World.flag("streets"):
+		var profiles: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+		for id: String in profiles:
+			entries.append(id + ":street")
+	for value: String in _World.values("instance"):
+		var pair := value.split(",", false, 1)
+		entries.append(pair[0])
+		instances[pair[0]] = pair[1]
+	for value: String in _World.values("entry"):
+		entries.append(value)
 	if entries.is_empty():
 		entries.assign(["102536:north", "117093:north", "117710:east", "120219:east", "15104:south"])
 	var offline := OfflineLink.new()

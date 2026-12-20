@@ -295,7 +295,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		walk.name = "Sidewalks"
 		walk.mesh = walk_mesh
 		walk.material_override = edge_material(surface, false)
-		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(walk)
 		walk.set_meta(StandClear.WALKABLE, true)
 		holder.add_child(walk)
 	var curb_mesh: ArrayMesh = GpuReadback.made(curb_st)
@@ -304,6 +304,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		curb.name = "Curbs"
 		curb.mesh = curb_mesh
 		curb.material_override = edge_material(surface, true)
-		curb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(curb)
 		curb.set_meta(StandClear.WALKABLE, true)
 		holder.add_child(curb)

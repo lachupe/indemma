@@ -6,6 +6,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from bake.ways import way_records
+
 from tools.house_lab import bree_crowns, parts
 
 
@@ -114,8 +116,7 @@ def main():
         rooms = json.load(handle)["rooms"]
     doc = json.loads(bree_crowns.OUT_PATH.read_text(encoding="utf-8"))
     plots = bree_crowns.plan_plots(edges["frames"])
-    with gzip.open(world / "ways.json.gz", "rt", encoding="utf-8") as handle:
-        sides = json.load(handle)["sides"]["rows"]
+    sides = way_records.read_sides(way_records.path_in(world))
     counts, issues, skipped = inspect_plans(doc, plots, sides, rooms)
     print(json.dumps({"counts": counts, "issues": issues, "unmeasured": skipped,
                       "scope": "Plan and opening records only. Verify placed support, wall spans, clearance and return in the scene."}, indent=2))

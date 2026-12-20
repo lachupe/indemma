@@ -160,7 +160,7 @@ static func portal_gate(source: Dictionary, f: String) -> Dictionary:
 	if frame.is_empty() or TypedRead.dict(TypedRead.dict(source, "faces"), f).get("frame") != frame:
 		return source
 	var local := source.duplicate(true)
-	local["leaf"].merge({"kind":"portcullis", "hinge":f, "material":"iron", "model":model, "opening":source["opening"]}, true)
+	local["leaf"].merge({"kind":"portcullis", "material":"iron", "model":model, "opening":source["opening"]}, true)
 	return local
 
 static func refusal(row_in: Dictionary, f: String = "") -> String:
@@ -368,6 +368,12 @@ static func seats(row_in: Dictionary) -> Array[String]:
 ## The face that draws the way's leaf: leaf.hinge, the seat the side stage chose (fact face.wall); "" where the row names none (refusal()).
 static func hinge_of(row_in: Dictionary) -> String:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
+	var frame := TypedRead.text(TypedRead.dict(leaf, "model"), "lift_frame")
+	if not frame.is_empty() and not leaf.has("hinge"):
+		var faces := TypedRead.dict(row_in, "faces")
+		for side: String in faces:
+			if TypedRead.dict(faces, side).get("frame") == frame:
+				return side
 	return str(leaf.get("hinge", ""))
 
 static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:

@@ -696,12 +696,10 @@ static func ring_house(holder: Node3D, design: String, edge: String, catalogue: 
 
 
 static func ring_foot(apron: AABB, gate: bool, bottom: float, height: float) -> AABB:
-	var top := apron.end.y
-	apron.position.y = minf(bottom, apron.position.y)
-	apron.size.y = top - apron.position.y
+	var foot := apron.expand(Vector3(apron.position.x, bottom, apron.position.z)) if bottom < apron.position.y else apron
 	if not gate:
-		apron.size.y += height
-	return apron
+		foot.size.y += height
+	return foot
 
 static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
 		holder: Node3D, design: String, ring: Array) -> AABB:

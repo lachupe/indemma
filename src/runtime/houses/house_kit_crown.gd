@@ -291,7 +291,7 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var size := Vector3(0.32, roof.base - foot, Grid.SIZE) if step.x else Vector3(Grid.SIZE, roof.base - foot, 0.32)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
-	return tool.commit() if any else null
+	return GpuReadback.made(tool) if any else null
 
 
 static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
@@ -343,7 +343,7 @@ static func _pane_mesh() -> ArrayMesh:
 	var b3 := Vector3(-0.5, 0.5, -0.5)
 	_emit_uv_quad(tool, f0, f1, f2, f3, Vector3.BACK)
 	_emit_uv_quad(tool, b1, b0, b3, b2, Vector3.FORWARD)
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 
 static func _emit_uv_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
@@ -600,7 +600,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		node.set_meta("opaque_material", mat)
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		DrawReach.cast(node)
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
@@ -745,7 +745,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		if mesh.get_surface_count() == 0:
 			continue
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, key_mats[mkey], "HouseKit")
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		DrawReach.cast(node)
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
 	for mkey: String in foot_builders.keys():
@@ -758,7 +758,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		plinth.material_override = key_mats[mkey]
 		plinth.set_meta("opaque_material", key_mats[mkey])
 		plinth.set_meta("label", Placement.FOOT)
-		plinth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		DrawReach.cast(plinth)
 		if is_old:
 			plinth.set_instance_shader_parameter("house_age", 0.55)
 		icon.add_child(plinth)

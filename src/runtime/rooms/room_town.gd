@@ -90,9 +90,18 @@ static func alley_plot(lane: Vector4, side: int) -> Rect2:
 	var size := across.abs() * (far - near) + across.orthogonal().abs() * half_run * 2.0
 	return Rect2(across * (near + far) * 0.5 - size * 0.5, size)
 
+class AlleyHouses extends Node3D:
+	var plots: Array[Rect2] = []
+
+static func alley_plots(view: Node) -> Array[Rect2]:
+	var houses := view.get_node_or_null("AlleyHouses") as AlleyHouses
+	if houses == null:
+		return []
+	return houses.plots
+
 static func overlaps_alley(view: MapRoomView, box: AABB) -> bool:
 	var rect := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
-	for plot: Rect2 in view.get_node("AlleyHouses").get_meta("plots", []):
+	for plot: Rect2 in alley_plots(view):
 		if plot.intersects(rect):
 			return true
 	return false
@@ -106,7 +115,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	var lane := HouseKitCrown.street_widths(view.id)
 	var plots: Array[Rect2] = []
-	var group := Node3D.new()
+	var group := AlleyHouses.new()
 	group.name = "AlleyHouses"
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
@@ -142,7 +151,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if plots.is_empty():
 		group.free()
 	else:
-		group.set_meta("plots", plots)
+		group.plots = plots
 
 ## The town pack in this room's colours.
 ##

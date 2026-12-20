@@ -5,6 +5,8 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from bake.ways import way_records
+
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
@@ -240,7 +242,7 @@ def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float =
 
 
 def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dict) -> dict:
-    entries = [(key, face) for key, row in rows.items() if row["drawer"] == "model:" + space
+    entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
     sockets = [o for o in fixture.openings if o.kind == "door"]
     if len(entries) != 1 or len(sockets) != 1:
@@ -271,8 +273,7 @@ def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dic
 
 
 def build_outer_crowns() -> dict:
-    with gzip.open(EDGES_PATH.with_name("ways.json.gz"), "rt", encoding="utf-8") as handle:
-        rows = json.load(handle)["sides"]["rows"]
+    rows = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
