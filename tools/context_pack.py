@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import agent_types
 import session_brief
 import status_store
+import task_index
 
 CARD = ROOT / "docs/agents/worker-card.md"
 PATH = re.compile(r"(?<![\w/.-])((?:bake|src|tools|tests|data|docs|native|scenes|shaders)/[\w./-]+\.\w+)")
@@ -52,8 +53,15 @@ def covering(files: list[str]) -> list[str]:
     return [line for line in done.stdout.splitlines() if line.strip()][:12]
 
 
-def pack(kind: str, ident: str, files: list[str], task: str) -> str:
-    lines = [f"Worker type: indemma-{kind}. Ticket: {ident}.", ""]
+def worker(kind: str, ident: str) -> agent_types.AgentType:
+    record = ticket_file(ident)
+    row = task_index.front_of(record.read_text(encoding="utf-8")) if record else {}
+    return agent_types.named(kind, row.get("worker_size", "small"))
+
+
+def pack(kind: str, ident: str, files: list[str], task: str, *, agent=None) -> str:
+    agent = agent or worker(kind, ident)
+    lines = [f"Worker type: {agent.name}. Ticket: {ident}. Size: {agent.size} ({agent.compact} tokens).", ""]
     if task:
         lines += ["Task:", task, ""]
     lines += [CARD.read_text(encoding="utf-8").strip(), "", "## Ticket brief", ""]

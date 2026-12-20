@@ -61,15 +61,14 @@ def prepare(root: Path, row: dict) -> dict:
 
 
 def apply(root: Path, rows: dict, batch: dict, model: str, reviewer: str | None = None) -> list[str]:
+    identity = status_store.session()
+    caller = identity.get("session")
     if reviewer is None:
-        identity = status_store.session()
-        reviewer = identity["session"]
-        identities = (reviewer, identity.get("harness_session"))
-    else:
-        if not isinstance(reviewer, str) or not EXTERNAL_REVIEWER.fullmatch(reviewer):
-            raise ValueError("external reviewer must match external:<name>")
-        identities = (reviewer,)
-    if not reviewer or not model.strip() or not isinstance(batch, dict) or not batch:
+        reviewer = caller
+    elif not isinstance(reviewer, str) or not EXTERNAL_REVIEWER.fullmatch(reviewer):
+        raise ValueError("external reviewer must match external:<name>")
+    identities = (caller, identity.get("harness_session"), reviewer)
+    if not caller or not model.strip() or not isinstance(batch, dict) or not batch:
         raise ValueError("a fresh registered session, model and per-ticket review results are required")
     planned = []
     for ident, result in batch.items():

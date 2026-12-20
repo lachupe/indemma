@@ -128,11 +128,11 @@ def atomic_write(path: Path, text: str, *, exclusive: bool = False) -> None:
         Path(temporary).unlink(missing_ok=True)
 
 
-FOLLOWED_STAGES = ("fixing", "shots", "user")
+FOLLOWED_STAGES = ("in-progress", "shots", "user")
 
 
 def followed(root: Path, rows: list[dict], request: dict, ident: str) -> list[dict]:
-    """The active tickets a fresh request on the same room follows (FIX.791 step 6): a map edit at fixing, shots or user
+    """The active tickets a fresh request on the same room follows (FIX.791 step 6): a map edit in progress, shots or user
     whose own request names the room the player asked from. The new ticket carries their ask; they close as superseded."""
     import accept  # noqa: PLC0415  (its request_block()/room_of() read a record's request)
     room, _ = accept.room_of(request)
@@ -142,7 +142,7 @@ def followed(root: Path, rows: list[dict], request: dict, ident: str) -> list[di
     for row in rows:
         if row["id"] == ident or row["kind"] != "mapedit" or row["status"] in task_index.FINAL:
             continue
-        if row.get("stage") not in FOLLOWED_STAGES:
+        if task_index.canonical_stage(row.get("stage")) not in FOLLOWED_STAGES:
             continue
         older, _ = accept.room_of(accept.request_block((root / row["path"]).read_text()))
         if older == room:

@@ -187,7 +187,15 @@ def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
     tests = tests_of(text)
     files = branch_files(root, base, sha)
     if "verification" in row:
-        files = {f for f in files if f != ".claude/settings.json" and not f.startswith(".agents/skills/")}
+        files = {f for f in files if f != ".claude/settings.json" and not f.startswith((".agents/skills/", ".claude/skills/"))}
+        if "test_agent_types.py" in tests and any(f.startswith(".codex/agents/") for f in files):
+            import agent_types
+            for path, content in agent_types.outputs(root).items():
+                name = path.relative_to(root).as_posix()
+                if path.suffix == ".toml" and name in files:
+                    blob = subprocess.run(["git", "-C", str(root), "show", f"{sha}:{name}"], capture_output=True)
+                    if blob.returncode == 0 and blob.stdout == content.encode("utf-8"):
+                        files.remove(name)
     if not tests or not files or any(not TEXT_OR_TEST.search(f) for f in files):
         return []
     if not any(f.startswith(("tools/", "tests/")) for f in files):
