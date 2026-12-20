@@ -107,7 +107,8 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 			return false
 		var outside := RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
-		placed = HouseDoor.on_threshold(outside, face, foot)
+		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
+		placed = HouseDoor.on_threshold(outside, face, foot, side)
 	else:
 		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
 		placed = placed_of(ModelFooting.bounds(root.icon), line[0], line[1], front)

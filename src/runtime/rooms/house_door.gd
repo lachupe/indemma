@@ -20,9 +20,10 @@ static func entry_face(catalogue: MapCatalogue, room: String, direction: String)
 			return face
 	return {}
 
-static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3) -> Transform3D:
+static func on_threshold(outside: Transform3D, face: Dictionary, foot: Vector3, side: String) -> Transform3D:
 	var opening := outside * WayObject.window_transform(face)
-	var basis := opening.basis.orthonormalized()
+	var normal := RectIndex.side_normal(Grid.SIDES.find(side))
+	var basis := opening.basis.orthonormalized() * Basis(Vector3.UP, normal.signed_angle_to(Vector3.FORWARD, Vector3.UP))
 	return Transform3D(basis, opening.origin - basis * foot)
 
 static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String, drop: Callable) -> int:

@@ -446,9 +446,8 @@ def _faces(line: Line, kit: P.Kit) -> tuple[str, str, str, str]:
     return "exterior", "", "interior", ""
 
 
-def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, state: str) -> dict:
+def _door_rows(b: Builder, line: Line, seg: Segment, door: Door, base: float, state: str, o: P.Opening) -> dict:
     part = P.PARTS[seg.part]
-    o = part.opening
     depth, proj = float(P.WALL_DEPTH), (float(part.projection[0]) if line.kind == "exterior" else 0.0)
     mid = float(seg.start + seg.end) / 2
     c0, c1 = mid - float(o.clear) / 2, mid + float(o.clear) / 2
@@ -941,20 +940,22 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
             box("beam", seg.part, "exterior", t0, t1, 0.0, 0.2, top * 0.5 - 0.15, top * 0.5 + 0.15)
         _bay_framing(b, line, key, t0, t1, base, top, storey, source)
         return
-    o = part.opening
+    door = doors.get(seg.source)
+    o = door.opening if door and door.opening else part.opening
     mid = float(seg.start + seg.end) / 2
     c0, c1 = mid - float(o.clear) / 2, mid + float(o.clear) / 2
     rise = _sole(b, line, mid) - base
     sill, head = float(o.sill) + rise, float(o.head) + rise
     proj = float(part.projection[0]) * (2 if variant == "deep" else 1) if line.kind == "exterior" else 0.0
-    door = doors.get(seg.source)
+    if door and door.opening and (c0 <= t0 or c1 >= t1 or head >= top or c1 <= c0 or head <= sill):
+        raise ValueError(f"{door.source}: recorded opening does not fit {key}")
     if seg.part in b.kit.hidden:
         for name, role, z0, z1 in (("exterior", outer, -skin, 0.0), ("interior", inner, -depth, -skin)):
             box(f"{name}-left", "secret_panel", role, t0, c0, z0, z1, 0.0, top)
             box(f"{name}-right", "secret_panel", role, c1, t1, z0, z1, 0.0, top)
             box(f"{name}-head", "secret_panel", role, c0, c1, z0, z1, head, top)
             box(f"{name}-sole", "secret_panel", role, c0, c1, z0, z1, 0.0, rise)
-        row = _door_rows(b, line, seg, door, base + rise, state)
+        row = _door_rows(b, line, seg, door, base + rise, state, o)
         door_rows.append(row)
         if row["state"] == "closed":
             _leaf(b, line, row, storey)
@@ -985,7 +986,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
     if o.sill == 0:
         _crossing(b, line, f"{key}/step", c0, c1, base, rise, storey, source)
         if door is not None:
-            row = _door_rows(b, line, seg, door, base + rise, state)
+            row = _door_rows(b, line, seg, door, base + rise, state, o)
             door_rows.append(row)
             _leaf(b, line, row, storey)
             envelope = row["envelope"]

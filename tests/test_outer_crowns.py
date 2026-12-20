@@ -26,6 +26,26 @@ class OuterCrownsTest(unittest.TestCase):
             self.assertFalse(any(p["part"] in ("backing", "blind_glass") and
                                  p["key"].startswith(leaf["key"].rsplit("/", 1)[0] + "/") for p in doc["placements"]))
 
+    def test_recorded_aperture_drives_both_jambs_and_the_leaf(self):
+        window = {"at": [1, 8], "width": 2.75, "height": 3.4}
+        face = {"room": "a", "dir": "north", "exit": True, "window": window}
+        row = {"drawer": "model:test", "faces": {"b": face}, "leaf": {"kind": "plank"}}
+
+        def build():
+            return outer.portal_plan(outer._khuzur_fixture(), ["a", "b"], "test", {"way": row})
+
+        doc = build()
+        self.assertEqual(doc["door_foot"], [-7, 0, -8])
+        leaf, = [p for p in doc["placements"] if p["part"] == "door_leaf"]
+        self.assertEqual(leaf["size"][:2], [window["width"], window["height"]])
+        jambs = [p for p in doc["placements"] if p["part"] == "door" and "/jamb-" in p["key"]]
+        self.assertEqual(len(jambs), 2)
+        for jamb in jambs:
+            self.assertAlmostEqual(abs(jamb["origin"][0] - leaf["origin"][0]), (jamb["size"][0] + window["width"]) / 2)
+        window["width"] = 4.5
+        with self.assertRaises(ValueError):
+            build()
+
     def test_khuzur_outer_crown_valid(self) -> None:
         with open(OUTER_PATH, encoding="utf-8") as handle:
             doc = json.load(handle)

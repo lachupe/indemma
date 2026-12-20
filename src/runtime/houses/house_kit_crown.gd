@@ -5,6 +5,7 @@ const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
+const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
@@ -528,20 +529,24 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 	return true
 
 
-static func portal_leaf(icon: PortalIcon, piece: Dictionary, size: Vector3, pose: Transform3D) -> void:
-	var catalogue := icon.catalogue_of()
-	if catalogue != null:
-		var row := WayRecords.side_row(catalogue, icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
-		if not WayRecords.shuts(row) or WayObject.model_space(row) != str(icon.space):
-			return
-	var pivot := _as_vec3(piece.get("pivot"))
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_append_box(tool, size, Transform3D(pose.basis, pose.origin - pivot))
+static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> void:
+	var kind := TypedRead.text(src, "leaf_kind")
+	if kind in ["", "none"]:
+		return
+	var count := DoorwayOpenings.leaves(kind, size.x)
+	var hinge := _as_vec3(piece.get("pivot"))
+	var axis := _as_float(piece["axis"])
+	var across := pose.basis.x * axis
 	var material := material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
-	var leaf := icon.add_piece(GpuReadback.made(tool), Transform3D(Basis.IDENTITY, pivot), material, "HouseKitDoor")
-	leaf.set_meta(HouseDoor.LEAF, piece["key"])
-	leaf.set_meta(HouseDoor.AXIS, Vector3.UP * _as_float(piece["axis"]))
+	for i: int in count:
+		var pivot := hinge if i == 0 else hinge + across * size.x
+		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_append_box(tool, Vector3(size.x / count, size.y, size.z), Transform3D(pose.basis, centre - pivot))
+		var leaf := icon.add_piece(GpuReadback.made(tool), Transform3D(Basis.IDENTITY, pivot), material, "HouseKitDoor")
+		leaf.set_meta(HouseDoor.LEAF, piece["key"])
+		leaf.set_meta(HouseDoor.AXIS, Vector3.UP * (axis if i == 0 else -axis))
 
 
 static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builders: Dictionary[String, SurfaceTool],
@@ -567,7 +572,7 @@ static func _append_portal_crown(icon: PortalIcon, src: Dictionary, body_builder
 		)
 		var pos: Vector3 = _as_vec3(p.get("origin"))
 		if part == "door_leaf":
-			portal_leaf(icon, p, sz, Transform3D(Basis.from_euler(rot), pos))
+			portal_leaf(icon, src, p, sz, Transform3D(Basis.from_euler(rot), pos))
 			continue
 		var mat_name: String = str(p.get("material", "plaster"))
 		if part == "mid_rail" and mat_name == "plaster":
@@ -607,6 +612,12 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if not src_v is Dictionary:
 		return false
 	var src: Dictionary = src_v
+	if src.has("way") and icon.catalogue_of() != null:
+		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
+		if row.get("key") != src["way"] or WayObject.model_space(row) != space_id:
+			return false
+		if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") != src["leaf_kind"]:
+			return false
 	var body_builders: Dictionary[String, SurfaceTool] = {}
 	var foot_builders: Dictionary[String, SurfaceTool] = {}
 	var key_mats: Dictionary[String, Material] = {}
@@ -655,5 +666,6 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		icon.add_child(panes)
 	if src.has("door_foot"):
+		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
 	return true

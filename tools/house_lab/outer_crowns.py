@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from tools.house_lab import parts as P
@@ -238,9 +239,35 @@ def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float =
     }
 
 
+def portal_plan(fixture: plan.Fixture, members: list[str], space: str, rows: dict) -> dict:
+    entries = [(key, face) for key, row in rows.items() if row["drawer"] == "model:" + space
+               for face in row["faces"].values() if face["room"] in members and face.get("exit")]
+    sockets = [o for o in fixture.openings if o.kind == "door"]
+    if len(entries) != 1 or len(sockets) != 1:
+        raise ValueError(f"{space}: expected one exterior way and one door socket")
+    key, face = entries[0]
+    socket = sockets[0]
+    if face["room"] != members[[room.key for room in fixture.rooms].index(socket.room)] or face["dir"] != socket.side:
+        raise ValueError(f"{space}: {key} misses the entrance wall")
+    window = face["window"]
+    host = next(room for room in fixture.rooms if room.key == socket.room)
+    x, y = map(q, window["at"])
+    along = (host.x0 + host.x1) / 2 + x if socket.side in ("north", "south") else (host.z0 + host.z1) / 2 - y
+    opening = P.Opening(q(window["width"]), q(0), q(window["height"]))
+    fitted = replace(socket, source=key, opening=opening, at=along)
+    fixture = replace(fixture, openings=tuple(fitted if o is socket else o for o in fixture.openings))
+    doc = _extract_outer(fixture, members)
+    doc["way"] = key
+    doc["door_side"] = socket.side
+    doc["leaf_kind"] = rows[key]["leaf"]["kind"]
+    return doc
+
+
 def build_outer_crowns() -> dict:
+    with gzip.open(EDGES_PATH.with_name("ways.json.gz"), "rt", encoding="utf-8") as handle:
+        rows = json.load(handle)["sides"]["rows"]
     spaces = {
-        "space:house-15120": _extract_outer(_khuzur_fixture(), ["15120", "15121"]),
+        "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
     if BREE_CROWNS_PATH.exists():
         spaces["space:bree"] = _build_city_miniature(BREE_CROWNS_PATH, "space:bree")

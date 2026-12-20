@@ -133,22 +133,28 @@ func khuzur_portal_rule() -> void:
 	check(box.position.y >= -0.05 and box.size.x > 10.0 and box.size.y > 6.0, "Khuzur bounds exclude deep plinth and start at floor y=0")
 	check(khuzur.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "Khuzur portal carries DOOR_FOOT_META")
 	var door_local: Vector3 = khuzur.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
-	var leaf := khuzur.icon.get_node_or_null("HouseKitDoor") as MeshInstance3D
-	check(leaf != null and leaf.has_meta(HouseDoor.LEAF), "A portal leaf must move independently of the wall")
-	if leaf != null:
+	var boards: Array[MeshInstance3D] = []
+	var closed := AABB()
+	for leaf: MeshInstance3D in khuzur.icon.pieces:
+		if not leaf.has_meta(HouseDoor.LEAF):
+			continue
 		HouseDoor.hang(leaf)
-		var shut := leaf.transform
-		var closed_box := shut * leaf.get_aabb()
-		check(is_equal_approx(closed_box.position.y, door_local.y) and is_equal_approx(closed_box.get_center().x, door_local.x), "The closed door meets its threshold")
-		WayLid.swing_leaves(null, [leaf], true, false)
+		var bounds := leaf.transform * leaf.get_aabb()
+		closed = bounds if boards.is_empty() else closed.merge(bounds)
+		boards.append(leaf)
+	check(not boards.is_empty() and boards.size() == DoorwayOpenings.leaves("plank", closed.size.x), "The kit hangs the same number of leaves as the room opening")
+	check(is_equal_approx(closed.position.y, door_local.y) and is_equal_approx(closed.get_center().x, door_local.x), "The closed door meets its threshold")
+	WayLid.swing_leaves(null, boards, true, false)
+	for leaf: MeshInstance3D in boards:
 		var open_box := leaf.transform * leaf.get_aabb()
 		check(open_box.end.x < door_local.x or open_box.position.x > door_local.x, "The swung leaf clears the threshold centre")
-		WayLid.swing_leaves(null, [leaf], false, false)
-		check(leaf.transform.is_equal_approx(shut), "The closing leaf returns to its jamb")
+	WayLid.swing_leaves(null, boards, false, false)
+	for leaf: MeshInstance3D in boards:
+		check(leaf.transform.is_equal_approx(Door.of(leaf).shut_transform()), "The closing leaf returns to its jamb")
 	for direction: String in Grid.SIDES:
 		var outside := Transform3D(Basis.from_scale(Vector3(0.75, 1, 0.5)), Vector3(15, 2, 33))
 		var face := {"dir": direction, "window": {"at": [2.25, -5.0]}}
-		var placed := HouseDoor.on_threshold(outside, face, door_local)
+		var placed := HouseDoor.on_threshold(outside, face, door_local, "north")
 		check((placed * door_local).is_equal_approx(outside * Vector3(2.25, 0, 5)), direction + " entrance follows recorded offset and floor")
 		check(placed.basis.z.is_equal_approx(RectIndex.side_normal(Grid.SIDES.find(direction))), direction + " entrance faces the way")
 	var front: Dictionary = {"width": 10.39, "depth": 8.69}
