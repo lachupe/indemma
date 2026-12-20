@@ -67,3 +67,7 @@ DeepSeek V4.1 Flash implemented the revised grass on feat/shire-meadow-698 at 51
 ## Third iteration request
 
 Much better. Go on with another iteration. Richer grass in the foreground, more natural variation on the distant hills, and optimize performance. You refine, DeepSeek implements. Then go on with another type - crops, bushes etc.
+
+## Third meadow comparison
+
+DeepSeek V4.1 Flash third grass pass at e4ab3a0424. Independent Codex review cleared the nested distance meshes and the grass-only grade after a correction for crop layers. Eight views including overcast under <storage>/land698/third/grass. Natural olive and green swaths improved on Far Downs. The mapped wasteland remains sparse. Existing far bake unchanged. Same nine-step walk on near median/p95 167.85/228.55 ms vs 163.47/217.37, normal 141.16/182.43 vs 165.27/238.94 and 165.80/206.42. Opening scene primitives near 582522 vs 970937 and normal 785829 vs 1831476. Opening render time rose from 20.68/20.38 to 24.35/29.62 ms. Peak static near/normal 5507/5636 MB vs 5519/5654. Ending 1949 near identical, normal 11278 vs 15028 and 11700. Median settle frames 0. Single runs with differing visible counts do not establish a general frame-time improvement. Same allocator message at exit. Measurements before crop changes.
