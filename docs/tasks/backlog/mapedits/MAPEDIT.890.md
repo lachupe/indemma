@@ -109,3 +109,8 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 The user's words (tools/accept.py, 2026-12-17-2251.json):
 
 > North, the tree has to be NORTH
+
+## Retake 2026-12-20
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): The huge trunk is visible, but the views do not show where the north boundary runs beneath its footprint. The eye-height north view clips the model.
+Missing view: Room 121458 from above with north up and the outlines of 121458 and north neighbor 121459 visible, plus an eye-height northward view from the south half of 121458.

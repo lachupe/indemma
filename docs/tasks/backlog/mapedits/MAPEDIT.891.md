@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.891"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "27496b4ca2a9318206e32b9f102715a6"
 requested_at: "2026-11-16T21:18:07Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.891 — actually a hollow trunk icon
@@ -116,3 +114,17 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 The user's words (tools/accept.py, 2026-12-17-2252.json):
 
 > waiting for the caves-based replacement. not yet done
+
+## Verification 2026-12-20: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Both play views, the overview and the close view of room 121459 show an open grassy stone-and-shrub enclosure with a gate. The requested hollow trunk and cave-like interior are absent.
+
+Look at: Room 121459 interior from the north and south play views.
+
+Pictures:
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-play-north.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-play-south.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-overview.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-close.png

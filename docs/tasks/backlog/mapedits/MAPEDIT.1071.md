@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1071"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "20d3f081a44613861b4f96e1627d59ce"
 requested_at: "2026-11-19T01:06:00Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1071 — east needs one proper icon, ocish camp icon likely
@@ -118,3 +116,21 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 The user's words (tools/accept.py, 2026-12-17-2239.json):
 
 > It has to be a camp. This specifically is a wooden gate. Or the eastern one
+
+## Verification 2026-12-20: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> The east-facing and overview views of 112245 show gates and an open clearing. The close view shows a skull gate. The requested orc camp icon is absent.
+
+Look at: Room 112245 east toward Garbage Pile 112244. Capture room 1071 is absent from the baked map.
+
+Pictures:
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/112245-play-east.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/112245-side-east.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/112245-overview.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/112245-close.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-play-east.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-side-east.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-overview.png
+- <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-close.png
