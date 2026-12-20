@@ -240,10 +240,13 @@ def model(name, provider, tier="standard"):
     return TIERS[tier][name]
 
 
-def worker_environment(provider, session, name, env):
-    env = {key: value for key, value in env.items() if key not in IDENTITY_KEYS and key != "INDEMMA_COORDINATOR_RUN"}
+def worker_environment(provider, session, name, env, ticket=None):
+    drop = set(IDENTITY_KEYS) | {"INDEMMA_COORDINATOR_RUN", "INDEMMA_TICKET", "SCRATCH", "TMPDIR"}
+    env = {key: value for key, value in env.items() if key not in drop}
     env = environment(provider, env)
     env.update(INDEMMA_SESSION_ID=session, INDEMMA_SESSION_NAME=name, INDEMMA_HARNESS=provider, INDEMMA_WAKE="adapter")
+    if ticket:
+        env["INDEMMA_TICKET"] = ticket
     return env
 
 
@@ -299,7 +302,13 @@ def start(provider, kind, ident, files=(), task="", dry_run=False):
         print(shlex.join(argv))
         sys.stdout.write(stdin or "")
         return 0
-    env = worker_environment(provider, f"worker-{kind}-{ident}-{uuid.uuid4().hex[:8]}", f"{LABELS[provider]} {kind} {ident}", os.environ)
+    env = worker_environment(
+        provider,
+        f"worker-{kind}-{ident}-{uuid.uuid4().hex[:8]}",
+        f"{LABELS[provider]} {kind} {ident}",
+        os.environ,
+        ticket=ident,
+    )
     return subprocess.run(argv, input=stdin, text=True, env=env).returncode
 
 

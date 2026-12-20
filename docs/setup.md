@@ -86,7 +86,7 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `WORK_SLICE` | 1: tests, gates and jobs run in the systemd user slice `indemma-work.slice` (`tools/godot_slot.sh`, `tools/job.sh`) | 1 |
 | `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight (the desktop's: 100) | 20 |
 | `PLAYER_NICE` | niceness, with the idle I/O class, of work started while the user's game runs | 15 |
-| `SCRATCH` | temporary files (`TMPDIR` is set to it); never `/tmp`, a RAM tmpfs that fills | `<storage>/tmp` beside the checkout |
+| `SCRATCH` | base folder for temporary files (`TMPDIR` is set to `<base>/<agent>/<session>/<ticket>`); never `/tmp`, a RAM tmpfs that fills | `<storage>/tmp/<agent>/<session>/<ticket>` beside the checkout |
 | `BAKE_WORKERS` | surface-bake processes (`bake/baseline.sh` keeps its own fixed 8) | all cores |
 | `BAKE_JOBS` | the bake's one-core passes side by side: the planes stage's tiles (FEAT.107; the same bytes for any count) | all cores (a laptop that runs hot: fewer); every bake pool takes at most what memory allows beside it (`bake/shared/pool_size.py`: MemAvailable less the pool's reserve (3 GB; the cave shell `GODOT_SLOT_GB`) and less the growth still owed in the Godot slot ledger, where running Godots and live pools both write their promises, over the step's charge or, where larger, its worker peak a release bake measured in `<git common dir>/bake-pools/worker-peaks.json`, PERF.2) |
 | `DEV_MODE` | 1: a game started by `run.sh` starts in developer mode (the Developer menu and the map editor's commands, FEAT.77); never passed to a `--script` run, never read by an exported release | 0 |

@@ -21,7 +21,7 @@ new `indemma*` names. To see the parent folder run `python3 tools/store_paths.py
 | [indemma-knowledge](https://github.com/lachupe/indemma-knowledge) (private) | Game and lore studies, questions, methods, prompts, findings and illustrations. Start a study here. Commit the data the game consumes to Indemma. | `python3 tools/store_paths.py knowledge`. Check the branch before citing a finding. Public sharing requires a separate reviewed extract (ADR 0141). |
 | [indemma-status](https://github.com/lachupe/indemma-status) (private) | [Board](status-board.md) events, messages, answers, topic notes and machine snapshots. Tools write this repository. A board click leaves the ticket record unchanged until applied. | `tools/status.py setup` on first use, then `tools/status.py board`. The usual sibling can be overridden with `INDEMMA_STATUS_REPO`. |
 | `keep/` outside Git | Paid or irreplaceable originals, picture inboxes, vendor kits, raw reading runs and archives. Preserve these files. | `python3 tools/store_paths.py keep`. Backups are manual. |
-| `storage/` outside Git | Regenerable trial bakes, captures, logs, reports and scratch. The job and package tools own their live records. | `python3 tools/store_paths.py storage`. Preserve the finding in the ticket or study before clearing your scratch. |
+| `storage/` outside Git | Regenerable trial bakes, captures, logs, reports and scratch. Temp and scratch files live under `storage/tmp/<agent>/<session>/<ticket>` (resolved via `tools/machine.sh` `$SCRATCH`/`$TMPDIR` and `tools/store_paths.py scratch`) so finished sessions and tickets sweep cleanly (`tools/sweep_scratch.py`). The job and package tools own their live records. | `python3 tools/store_paths.py storage`, `python3 tools/store_paths.py scratch`. Preserve the finding in the ticket or study before clearing your scratch. |
 
 [Player releases](releasing.md) use GitHub Releases for the base and Cloudflare R2 for a single cumulative
 delta. Private source repositories are development inputs. See ADRs 0096, 0141, 0188, 0196, 0265 and 0306.
@@ -137,7 +137,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `VERIFY_TIMEOUT` | seconds the one Godot of `tools/verify_capture.sh` may run (600; a slow laptop uses 1500) |
 | `STAGGER` | seconds between two Godot starts, a heat guard (0; a laptop that runs hot uses 20) |
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
-| `SCRATCH` | where temporary files go; `TMPDIR` is set to it (the storage folder beside the checkout, never `/tmp`) |
+| `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
 | `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
 | `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |

@@ -102,7 +102,7 @@ tools/preview_bake.sh --verify                                         # checks 
 tools/preview_bake.sh --no-bake --then=NAME                            # another look at the output as it is
 ```
 
-**See**: the output folder (`$SCRATCH/preview-<worktree>`, or `--out`), a timing per step, a last line `VERDICT: PASSED (...)`
+**See**: the output folder (`$SCRATCH/preview-<worktree>` under `<storage>/tmp/<agent>/<session>/<ticket>`, or `--out`), a timing per step, a last line `VERDICT: PASSED (...)`
 or `FAILED`. The folder is one complete bake: the baked files are real, the rest link to `data/world`; the client reads it
 through `MUME_WORLD_FINE=OUT` (`BakeFolder.named()` for edges.json.gz and side_pieces.bin too). Exit 0 / 1 failed / 2 usage /
 5 refused (output older than the head or tracked files changed since: `--verify`; `--out` inside the checkout, another

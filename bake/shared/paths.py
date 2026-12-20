@@ -113,9 +113,12 @@ def scratch(create=True):
     return where
 
 
+def scratch_root():
+    return os.path.join(storage(), 'tmp')
+
+
 def machine_scratch():
-    """This machine's scratch folder (SCRATCH), whatever folder a bake step's own tmp/ is: the release's work folders are made in it."""
-    return machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
+    return machine('SCRATCH') or scratch_root()
 
 
 OWNER_FILE = 'owner.json'
@@ -555,7 +558,7 @@ def main():
              'repo': store_repo, 'knowledge': knowledge_repo, 'reports': reports, 'readings-runs': readings_runs, 'readings-sides': lambda: folder('readings-sides'),
              'height-field': lambda: folder('height-field'), 'map': map_path,
              'pandora': pandora, 'beside': beside_checkout, 'cache': lambda: cache(create=False),
-             'scratch': lambda: scratch(create=False), 'arda': arda, 'common': common_dir}
+             'scratch': lambda: scratch(create=False), 'scratch-root': scratch_root, 'arda': arda, 'common': common_dir}
     if len(sys.argv) > 1:
         if sys.argv[1] not in known: sys.exit(f'store_paths.py: {" | ".join(known)}')
         print(known[sys.argv[1]]()); return
