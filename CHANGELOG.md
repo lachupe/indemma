@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The Tripo bodies close their hands in the idle, the walk and the punches instead of holding them open with the palms up.
+
 ## 2026-12-20 — The minimap prepares its rooms and starting tiles before login so travel can reuse them.
 
 ## 2026-12-20 — The Linux launcher can start the game on native Wayland or X11. Startup logs show how long each room preparation stage took.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Curtains now hang flush against their wall instead of floating out in the room.
 
 ## 2026-12-19 — Domed and vaulted ceilings no longer have a splitting bar down their middle, and dome murals follow the dome's curve without stretching.
-
-## 2026-12-19 — In an instance, clicking a door opens the door instead of the outside map's region, and outside region marks stay hidden there.
