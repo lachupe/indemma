@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Run tests/test_cave_shell.py for formation choice, clearance and excluded cave forms"
 deep_check: "Check the baked mixed hollow and named ceiling and floor formations from the walking line"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "Caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/cave-roots-1220"
 worktree: "mume3d"
-stage_note: "Additional root ceiling support on feat/cave-roots-1220 while both FEAT.453 branches await package. Keep bccaead8fe and d6c76301a4 in queue."
+stage_note: "Additional branch for automatically hanging ceiling roots. Keep bccaead8fe formations and d6c76301a4 fungus queued. Check 117382, 117773 and hand-set 6883 after bake."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/cave-roots-1220", "started": "2026-12-20T12:46:14Z"}
 ---
 
