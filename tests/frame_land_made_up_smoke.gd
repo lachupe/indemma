@@ -224,6 +224,15 @@ func check_dry_profile() -> void:
 	check(slope and wall, "Both a continuous grade and a retained steep edge reach the mesh")
 
 func run() -> void:
+	var stacked := FrameLandFile.new()
+	check(stacked.from_raw(made_up()), "Stacked room fixture loads")
+	stacked.body[18] = FrameLand.ROCK
+	stacked.body[19] = FrameLandFile.SHELL
+	for shown: int in [0, 1, 0]:
+		var surface := stacked.kinds_on(&"f", shown)
+		var surround: PackedByteArray = stacked.cap_of(&"f", shown)["rock"]
+		check(surface[2] == (FrameLand.ROCK if shown else FrameLand.OPEN) and surround[2] == shown, "Ground and rock agree across storey changes")
+		check(surface[3] == FrameLandFile.SHELL and surround[3] == 1, "The cave shell retains its own storey mask")
 	check_dry_profile()
 	check_socket()
 	check_open_corners()

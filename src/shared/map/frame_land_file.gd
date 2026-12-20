@@ -125,8 +125,19 @@ func storey_at_index(frame: StringName, index: int) -> int:
 	var e: Dictionary = entry(frame)
 	return body.decode_s8(int(e["offset"]) + 2 * int(e["count"]) + (STOREY_PLANE - 1) * int(e["count"]) + index)
 
-func cap_of(frame: StringName) -> Dictionary:
-	var key: String = "%s|%d" % [frame, get_instance_id()]
+func kinds_on(frame: StringName, shown: int) -> PackedByteArray:
+	var e := entry(frame)
+	var count := int(e["count"])
+	var at := int(e["offset"])
+	var kinds := body.slice(at + 2 * count, at + 3 * count)
+	var levels := at + 5 * count
+	for k: int in count:
+		if kinds[k] == ROCK and body.decode_s8(levels + k) > shown:
+			kinds[k] = OPEN
+	return kinds
+
+func cap_of(frame: StringName, shown: int = 127) -> Dictionary:
+	var key: String = "%s|%d|%d" % [frame, shown, get_instance_id()]
 	if _caps.has(key):
 		return _caps[key]
 	var e: Dictionary = entry(frame)
@@ -144,8 +155,9 @@ func cap_of(frame: StringName) -> Dictionary:
 	rock.resize(count)
 	var lo := Vector2i(wide, deep)
 	var hi := Vector2i(-1, -1)
+	var kinds := kinds_on(frame, shown)
 	for k: int in range(count):
-		var kind: int = body[at + 2 * count + k]
+		var kind: int = kinds[k]
 		if kind == ROOM or kind == WATER:
 			own[k] = float(body.decode_s16(at + 2 * k)) / 100.0
 		rock[k] = 1 if kind == ROCK or kind == SHELL else 0

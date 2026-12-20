@@ -74,7 +74,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
 	var cut: float = cut_level(header, shown) - lift
-	var kinds: PackedByteArray = body.slice(at + 2 * count, at + 3 * count)
+	var kinds := land.kinds_on(frame, shown)
 	FrameLandFile.as_rock(kinds)
 	var sockets := PackedByteArray()
 	sockets.resize(count)
