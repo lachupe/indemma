@@ -656,6 +656,20 @@ static func shape(kind: String, large: bool, above: bool, sides: Array[String]) 
 	return {"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05), "cap": cap,
 		"large": large, "sides": sides, "axis": 1 if along_z > along_x else 0}
 
+static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var patch := overlay.resolve(catalogue, id)
+	if patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null:
+		return false
+	if HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
+		return true
+	for direction: String in Grid.SIDES:
+		var way := WayRecords.side_row(catalogue, id, direction)
+		if way.get("kind") == "portal":
+			var model := HouseKitCrown.gate_model(TypedRead.text(way, "key"))
+			if model.has("lift_frame") and model["lift_frame"] == catalogue.layout.frame_of(id):
+				return true
+	return false
+
 static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "kind:" + id
 	freshen(catalogue, overlay)
@@ -666,7 +680,8 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
-	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]))
+	var framed := sky == BakedRooms.ROOFED and not bool(roof[1]) and (stated == "worked" or roof[0] == VAULT) and timber_frame(catalogue, overlay, id)
+	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
 	if StoreyRead.open_above(catalogue.layout, id):
@@ -689,13 +704,13 @@ static func freshen(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		_outline_frame = frame
 		_outline_source = source
 
-static func kind_of(sky: String, masonry: String, stated_masonry: String, roof: String = "", said: bool = false) -> String:
+static func kind_of(sky: String, masonry: String, stated_masonry: String, roof: String = "", said: bool = false, framed: bool = false) -> String:
 	if sky == BakedRooms.UNDERGROUND:
 		return HEWN if masonry == "worked" else ROCK
 	if sky != BakedRooms.ROOFED:
 		return ""
 	if stated_masonry == "natural": return ROCK
-	if said and roof == TIMBER:
+	if (said and roof == TIMBER) or (framed and not said):
 		return TIMBER
 	if stated_masonry == "worked" or roof == VAULT:
 		return VAULT
