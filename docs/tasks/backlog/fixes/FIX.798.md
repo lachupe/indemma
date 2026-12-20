@@ -443,3 +443,7 @@ Named checks: a new test: test_land_words_met.py (to be written by the fix: a su
 
 Capture rooms: 116754, 112047, 14630, 115499
 Look from the south at the summit and its neighbours.
+
+## 2026-12-20 Standing growth and summit solve
+
+fix/land-under-1220 46b83fc783 includes caa516ae6f. Pushed, coordinator 723db8ca5f7f. 3271 active-area checks, gate 5 Godot and 33 Python modules. 9811 source profiles including 392 absent from heights. Check 112121 whole thicket and 115499 local camp scattered trees. Independent fix/land-tops-1220 c8961bc759 sent 4bfe8b905fac, 27 focused checks and 30 gate modules. Trial against old floors before clamps met 1434 of 1480, 43 capped and 3 without surrounding rooms. summit_solve measures room solve only. 116754 reached 13.3154 vs 116732 at 12.8154. 116725 at 13.5 is a diagonal separate hilltop, outside this rule and still unmet. Need final floors, roomless cells, broader terrain work, ADR 0212 land.growth and land.summit review, bake and visual checks.
