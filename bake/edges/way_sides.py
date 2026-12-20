@@ -213,7 +213,7 @@ def frame_of(e, portal, by, disagree):
 
 
 def drawer_of(step, e, portal):
-    model = str(portal.get("entrance_model", ""))
+    model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
     if model:

@@ -377,6 +377,13 @@ class TheOneDrawer(MadeUpSides):
     def test_a_portals_entrance_model_draws_the_way(self):
         self.assertEqual(self.row(portal={"entrance_model": "m.glb", "space": "space:inn"})["drawer"], "model:space:inn")
 
+    def test_window_does_not_assign_a_door_to_an_unused_entrance_suggestion(self):
+        portal = {"piece": "window", "look": "window", "space": "space:inn", "entrance_model": "inn"}
+        self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "way_object")
+        self.assertEqual(self.row(door=door(), portal=dict(portal, model="inn.glb"))["drawer"], "model:space:inn")
+        self.piece("2").update(space="space:home", own_space=self.HOME)
+        self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "model:space:home")
+
     def test_a_portals_model_draws_it_unless_its_piece_is_an_opening_set_into_the_land(self):
         self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")
         for piece in ("cut", "inset"):
