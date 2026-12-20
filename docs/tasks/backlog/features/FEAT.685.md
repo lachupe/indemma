@@ -12,9 +12,10 @@ fast_check: "python3 -m unittest tests.test_ext_review tests.test_verification_r
 deep_check: "tools/quick_gate.sh --landing covering tool, doc-path, skill and verification-route tests"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
 landed: "9e2582cb8c92 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.685 (no pictures)"
-prove_by: "test_adr_index.py,test_agent_skills.py,test_doc_tool_paths.py,test_ext_review.py,test_tools_outputs_not_in_docs.py,test_verification_routes.py"
+proven: "66a7f0dbec10 2026-12-20 test_adr_index.py,test_agent_skills.py,test_doc_tool_paths.py,test_ext_review.py,test_tools_outputs_not_in_docs.py,test_verification_routes.py"
+proof_landing: "9e2582cb8c92 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.685"
 ---
 
 # FEAT.685 — External review bundle and ingest tool for third-party reviewers
