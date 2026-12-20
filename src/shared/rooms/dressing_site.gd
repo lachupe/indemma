@@ -13,6 +13,7 @@ const MARSH_STONES := Vector2(7.0, 1.0)
 var id: String = ""
 var key: String = ""
 var name: String = ""
+var words: String = ""
 var terrain: String = ""
 var patch: Dictionary = {}
 var variant: int = 0
@@ -85,6 +86,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	if site.wood or site.terrain == "FOREST":
 		site.mood = NatureKit.room_mood(catalogue, room)
 		site.species = TreeSpecies.room_species(catalogue, room)
+	if site.terrain == "BRUSH":
+		site.words = RoomWords.joined(catalogue, room)
 	var all_ways := WayKnowledge.new()
 	var all_sides: Array[Dictionary] = BakedRooms.all_side_facts(catalogue, room)
 	if site.terrain in TerrainPlacing.BORDER_TERRAINS:
@@ -150,6 +153,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
+	if not site.words.is_empty():
+		site.input["brush"] = [TerrainPlacing.brush_look(site.words), TerrainPlacing.brush_amount(site.words)]
 	return site
 
 static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, vertical: Array[String]) -> Dictionary:

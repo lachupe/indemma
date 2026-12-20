@@ -40,6 +40,7 @@ from bake.inputs import room_reading as rr  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 import claude_batch  # noqa: E402
 from bake.surface import land_fields as lf  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 OUT = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_land.json.gz')
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'land-canyons-lc3-2026-11-15.md')
@@ -50,7 +51,7 @@ MODEL = 'claude-sonnet-5-5'
 SCOPE_TERRAIN = ('FIELD', 'HILLS', 'MOUNTAINS', 'BRUSH', 'ROAD', 'FOREST', 'WATER', 'SHALLOW', 'RAPIDS')
 NOT_SCOPE = ('CITY', 'UNDERWATER')
 INDOORS = 'INDOORS'      # in scope at any storey, answers floor, builder, enclosure, ceiling_m, notice, props, way_in only
-WATER = ('WATER', 'SHALLOW', 'RAPIDS')
+WATER = vocab.terrain('water')
 CAVE = ('CAVERN', 'TUNNEL')
 OUT_PER_ROOM = 760     # lc-3: road, builder, floor material and accent size add about 60 tokens a room
 # Older readings_*.json layers that say something about the land; the others (materials, skies, light ...) do not.

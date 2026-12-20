@@ -115,6 +115,11 @@ def house_apart(layout, space):
     return isinstance(record, dict) and bool(record.get("entry", {}).get("house_apart", False))
 
 
+def one_roof(layout, space):
+    record = layout.frames.spaces.get(space)
+    return isinstance(record, dict) and bool(record.get("entry", {}).get("one_roof", False))
+
+
 def hole_key(cell):
     return "hole:%d:%d:%d" % (cell[0], cell[1], cell[2])
 

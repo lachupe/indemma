@@ -21,6 +21,10 @@ const REED_BED_RADIUS: float = 2.6
 const REED_MOST: int = 120
 const REED_BED_TALL: float = 1.6
 const REED_STALK: float = 0.05
+const BRUSH_KINDS: int = 4
+const BRUSH_KEYS: Array = [["thorny", "terrain_placing.BRUSH_THORNY"], ["dry", "terrain_placing.BRUSH_DRY"], ["green", "terrain_placing.BRUSH_GREEN"]]
+const AMOUNT_KEYS: Array = [["dense", "terrain_placing.AMOUNT_DENSE"], ["sparse", "terrain_placing.AMOUNT_SPARSE"]]
+const BRUSH_PATCHES: Dictionary = {"dense": 5, "some": 3, "sparse": 2}
 
 static func variant_of(catalogue: MapCatalogue, id: String, terrain: String, patch: Dictionary) -> int:
 	var count: int = int(VARIANTS.get(terrain, 1))
@@ -232,16 +236,41 @@ static func dress_field(groups: Dictionary[String, Array], site: DressingSite, r
 static func dress_brush(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator,
 		density: float) -> void:
 	var variant: int = site.variant
-	var shrubs: Array = NatureKit.UNDERGROWTH["brush"]
-	var patches: int = int(round((5.0 if variant == 1 else 3.0 if variant == 0 else 2.0) * minf(density, 2.0)))
+	var shrubs: Array[String] = brush_kinds(site)
+	var patches: int = int(round(float(BRUSH_PATCHES[brush_amount(site.words)]) * minf(density, 2.0)))
 	for i: int in range(patches):
 		var centre: Vector3 = edge_point(rng, site.border_open)
 		thicket(groups, site, rng, centre, 2.2 if variant == 1 else 1.8, rng.randi_range(5, 9), shrubs,
-			1.35 if variant == 1 else 1.05)
+			1.35 if variant == 1 else 1.05, false, true)
 		thicket(groups, site, rng, centre, 2.8, rng.randi_range(2, 4), NatureKit.UNDERGROWTH["ferns"] + ["grass_large"], 0.35)
 	scatter(groups, site, rng, int(8 * density), NatureKit.UNDERGROWTH["tufts"], 0.28)
 	if variant == 2:
 		scatter(groups, site, rng, rng.randi_range(4, 7), pool_or(NatureKit.pick("stones", rng, 3), NatureKit.UNDERGROWTH["stones"]), 0.5, true)
+
+static func first_named(named: Array, words: String, otherwise: String) -> String:
+	for entry: Array in named:
+		if WordLists.rx(entry[1]).search(words) != null:
+			return entry[0]
+	return otherwise
+
+static func brush_look(words: String) -> String:
+	return first_named(BRUSH_KEYS, words, "mixed")
+
+static func brush_amount(words: String) -> String:
+	return first_named(AMOUNT_KEYS, words, "some")
+
+static func brush_kinds(site: DressingSite) -> Array[String]:
+	var listed: Array[String] = []
+	listed.assign(NatureKit.BRUSH_LOOKS[brush_look(site.words)])
+	var present: Array[String] = NatureKit.present(listed).duplicate()
+	if present.is_empty():
+		return listed.slice(0, BRUSH_KINDS)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (site.key + ":brush").hash()
+	var chosen: Array[String] = [present.pop_at(0)]
+	while chosen.size() < BRUSH_KINDS and not present.is_empty():
+		chosen.append(present.pop_at(rng.randi() % present.size()))
+	return chosen
 
 static func dress_high_country(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator,
 		positions: Array[Vector3], density: float, massif: bool = false, slope_sides: Array[int] = []) -> void:
@@ -343,14 +372,15 @@ static func edge_point(rng: RandomNumberGenerator, open: Array = []) -> Vector3:
 	return point
 
 static func thicket(groups: Dictionary[String, Array], site: DressingSite, rng: RandomNumberGenerator,
-		centre: Vector3, spread: float, count: int, kinds: Array, height: float, lying: bool = false) -> void:
+		centre: Vector3, spread: float, count: int, kinds: Array, height: float, lying: bool = false, dealt: bool = false) -> void:
+	var first: int = rng.randi() % kinds.size() if dealt else 0
 	for i: int in range(count):
 		var angle: float = rng.randf_range(0.0, TAU)
 		var reach: float = spread * sqrt(rng.randf())
 		var point := centre + Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
 		if absf(point.x) > 7.6 or absf(point.z) > 7.6 or KeptClear.in_wells(site.wells, point, 0.3):
 			continue
-		var kind: String = str(kinds[mini(int(pow(rng.randf(), 1.7) * kinds.size()), kinds.size() - 1)])
+		var kind: String = str(kinds[(first + i) % kinds.size()]) if dealt else str(kinds[mini(int(pow(rng.randf(), 1.7) * kinds.size()), kinds.size() - 1)])
 		var size: float = height * rng.randf_range(0.7, 1.3) * (1.0 - 0.4 * reach / maxf(spread, 0.01))
 		if lying:
 			strew(groups, site, kind, point, size * 2.0, rng.randf_range(0.0, TAU))

@@ -49,6 +49,7 @@ func run() -> void:
 			check(rock.dot(normal) < -0.99, "and the carved side faces in")
 
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var overlay := MapOverlay.new()
 	for y: int in range(3):
 		for x: int in range(3): add_room(map, str(y * 3 + x), Vector3i(x, y, 0))
@@ -60,6 +61,7 @@ func run() -> void:
 		check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "4", side)["kind"] == "none", "Connected cave center has no internal walls")
 	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "0", 0)["kind"] == "rock", "Cave outside edge stays enclosed")
 	var fields := MapCatalogue.new()
+	BakedFixture.bake_input(fields)
 	var hand := MapOverlay.new()
 	add_room(fields, "1", Vector3i(0, 0, 0), "MOUNTAINS")
 	add_room(fields, "2", Vector3i(1, 0, 0), "FIELD")

@@ -20,13 +20,16 @@ each, are in docs/tasks/player-bodies/README.md.
     tools/player_bodies.py intake [--from DIR] [--dry]
                                                  take Tripo zips or GLBs named with a body's code (pb01..) from the downloads
                                                  folder into keep/tripo-studio/player-bodies/<code>/
-    tools/player_bodies.py install CODE NAME [--park FILE ...] [--zip FILE]
+    tools/player_bodies.py install CODE NAME [--park FILE ...] [--zip FILE] [--fingers Right[:Ring,Pinky]]
                                                  the body's newest zip in keep/ as assets/creatures/tripo/players/
                                                  NAME.glb: refused without a rig; 1K with its 2K/4K tiers, its portrait's
                                                  `body` (assets/ui/avatars/index.json, the one list of player bodies),
                                                  the earlier body --park names added to the race's parked_bodies in
                                                  data/races.json; then ./run.sh --headless
-                                                 --import, the gate, tools/store.sh push --only=creatures,texture_variants
+                                                 --import, the gate, tools/store.sh push --only=creatures,texture_variants;
+                                                 --fingers SIDE[:FINGER,...] (repeatable) first gives that hand's finger
+                                                 skin back to the finger it lies on (tools/blender/finger_weights.py),
+                                                 for a body whose finger-tip check fails (pb10, 2026-12-20)
 
 plan keeps a body's code and anything already recorded (picture, models) when it is run again. The T-pose picture
 goes into the picture library as players/tpose/<code>-<name> (img.py import); status reads it from there. A file
@@ -303,7 +306,7 @@ def set_list(text, race_id, field, paths):
     return text[:start] + block + text[end:]
 
 
-def install(code, name, park, chosen):
+def install(code, name, park, chosen, fingers=()):
     plan = read(PLAN)
     body = next((b for b in plan["bodies"] if b["code"] == code), None)
     if body is None:
@@ -327,6 +330,14 @@ def install(code, name, park, chosen):
         write(PLAN, plan)
         sys.exit("player_bodies.py: %s has no rig (0 bones): download it again from Tripo Studio with the rig" %
                  os.path.basename(archive))
+    fixed = []
+    for spec in fingers:
+        side, _, which = spec.partition(":")
+        mended = unpacked + "-fingers.glb"
+        extra = ["--fingers", which] if which else []
+        fixed.append(run_blender(("finger_weights.py", "FINGERS"), "--input", converted, "--output", mended,
+                                 "--hands", side, *extra))
+        converted = mended
     facing = run_blender(("facing.py", "FACING"), "--input", converted)
     if "error" in facing or facing.get("left_on_left") is False:
         sys.exit("player_bodies.py: %s: cannot tell which way it faces (%s)" % (os.path.basename(archive), facing))
@@ -340,6 +351,9 @@ def install(code, name, park, chosen):
     os.remove(full)
     model.update({"installed": path, "rig": "%d bones" % found["bones"], "triangles": finished.get("tris"),
                   "turn": facing["turn"]})
+    if fixed:
+        model["fingers"] = {"hands": list(fingers), "moved": [f["moved"] for f in fixed],
+                            "tips_set": [t for f in fixed for t in f["tips_set"]]}
     write(PLAN, plan)
     earlier = []
     for where, key in (("index.json", "avatars"), ("prompts.json", "assets")):
@@ -505,6 +519,8 @@ def main():
     put.add_argument("name", help="the body's file name without .glb, e.g. Orc_Scout_Male_Tripo")
     put.add_argument("--park", action="append", default=[], help="an earlier body's file name it replaces")
     put.add_argument("--zip", default="", help="which of the body's zips (default: the newest)")
+    put.add_argument("--fingers", action="append", default=[],
+                     help="SIDE[:FINGER,...]: mend that hand's finger weights first (tools/blender/finger_weights.py)")
     args = parser.parse_args()
     if args.command == "plan":
         with open(args.picks) as f:
@@ -516,7 +532,7 @@ def main():
     elif args.command == "body-proportions":
         body_proportions(set(args.codes), args.dry)
     elif args.command == "install":
-        install(args.code, args.name, args.park, args.zip)
+        install(args.code, args.name, args.park, args.zip, args.fingers)
     else:
         intake(args.source or store_paths.downloads(), args.dry)
 

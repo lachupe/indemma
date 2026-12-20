@@ -185,10 +185,15 @@ You can reopen the editor from the game menu if you change its shortcut.
 The button in the top-right corner is the game menu: Settings…, Keys and mouse…, Log off…, Exit client. **Settings** has
 the tabs Graphics, Interface (palette, panels, quick actions, group frames, room description, key hints and the
 views), Discovery, Keys and aliases, Comfort (lightning flashes, ground mist, spiders as
-ladybirds) and Data and logs (capture, session logs, picture with map requests, mobs where they belong, Developer menu).
+ladybirds) and Profiles & Data (capture, session logs, picture with map requests, mobs where they belong, Developer menu).
 The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
 database" button; the mob database also saves itself), the collector and the demo studio to the game menu. Another map
 file is played with `#loadmap` (or `--map=FILE` at launch).
+
+To report slow or uneven play, open **Settings → Profiles & Data → Send report about this run…** before exiting.
+Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
+The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
+Offline reports retry automatically. Sending a report leaves your data collection choice unchanged.
 
 **Log off…** rents at an inn after showing the price; elsewhere it offers Disconnect from MUME or Quit and drop equipment, which drops all
 equipment and is confirmed twice.

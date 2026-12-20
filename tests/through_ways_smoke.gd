@@ -19,6 +19,7 @@ func add_room(map: MapCatalogue, id: String, cell: Array, terrain: String, descr
 
 func make_map(display: String) -> Array:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	add_room(map, "1", [0, 0, 0], "FIELD", "A meadow.", {"north": exit_to("2"), "east": exit_to("3"), "west": exit_to("4")})
 	add_room(map, "2", [0, 1, 0], "FIELD", "A clearing among tall grass.", {"south": exit_to("1"), "east": exit_to("3"),
 		"west": exit_to("4", ["RANDOM"]), "north": exit_to("5")})

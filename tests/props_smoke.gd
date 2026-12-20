@@ -118,7 +118,7 @@ func run() -> void:
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,
 						"Kind %s's piece may be %s, a piece with a mesh" % [kind, entry])
-				if piece.get("any") is Array and (piece["any"] as Array).size() > 1:
+				if piece.get("any") is Array and PropLooks.matching_models(piece["any"]).size() > 1:
 					var picks: Dictionary = {}
 					for i: int in range(40):
 						picks[PropLooks.any_piece(piece["any"], "room%d|(0, 0, 0)|0" % i)] = true

@@ -137,7 +137,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 	var door_name: String = str(entry.get("door_name", ""))
 	var candidates: Array[Dictionary] = []
 	var deck: String = deck_over_water(catalogue, overlay, id, direction)
-	if deck in ["", id]:
+	if not entry.is_empty() and deck in ["", id]:
 		gather(catalogue, id, direction, candidates)
 	var other: String = far_end(catalogue, id, direction)
 	if not other.is_empty():

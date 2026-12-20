@@ -40,6 +40,7 @@ func both(a: String, direction: String, b: String) -> void:
 ## rules stand over it, and two rooms no exit reaches.
 func make_map() -> void:
 	map = MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	add_room("1", Vector3i(0, 0, 0), "ROAD", "West End")
 	add_room("2", Vector3i(1, 0, 0), "ROAD", "At the Old Oak")
 	add_room("3", Vector3i(2, 0, 0), "ROAD", "East End")

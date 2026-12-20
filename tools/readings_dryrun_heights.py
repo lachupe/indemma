@@ -29,6 +29,7 @@ import os
 
 import readings_dryrun_common as c
 from bake.shared import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
+from bake.shared import vocab  # noqa: E402
 import vocab_directions as ways
 
 UNITS = {'++': 4.6, '+': 1.5, '=': 0.0, '-': -1.5, '--': -4.6}
@@ -140,7 +141,7 @@ def main():
         if not kind:
             continue
         tier = 'dropped' if basis not in SIGMA else TIER[basis]
-        if w.mm[i]['terrain'] in ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER') and basis == 'context':
+        if w.mm[i]['terrain'] in vocab.terrain('water_and_under') and basis == 'context':
             tier = 'held (rivers: decision D2 open)'
         elev[(kind, tier)] += 1
         if tier == 'soft':

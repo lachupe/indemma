@@ -35,7 +35,8 @@ func run() -> void:
 		for side: int in range(4):
 			for other: Variant in layout.beside(id, side):
 				var theirs: String = index.key_of(str(other))
-				if not key.is_empty() and not theirs.is_empty() and theirs != key and layout.space_of(str(other)) == layout.space_of(id):
+				if not key.is_empty() and not theirs.is_empty() and theirs != key and layout.space_of(str(other)) == layout.space_of(id) \
+						and SpaceNesting.one_roof(layout, layout.space_of(id)):
 					split.append("%s and %s beside it: buildings %s and %s" % [id, other, key, theirs])
 		for side: int in RoomPositions.MEET_SIDES:
 			gaps.append_array(gap_to(layout, id, side))
@@ -61,7 +62,7 @@ func run() -> void:
 	print("instance rooms: %d; buildings split beside each other: %d; gaps: %d; buildings with rooms off their lid: %d; rooms over each other: %d" % [
 		measured, split.size(), gaps.size(), unroofed.size(), overlaps.size()])
 	check(measured > 100, "the instances' rooms are measured: %d" % measured)
-	check(split.is_empty(), "roofed rooms beside each other inside an instance are one building under one roof: %s" % [split.slice(0, 8)])
+	check(split.is_empty(), "roofed rooms beside each other inside an instance a hand says is one roof (one_roof, MAPEDIT.1427/1471) are one building: %s" % [split.slice(0, 8)])
 	check(gaps.is_empty(), "rooms of a building inside an instance on neighbouring cells meet, no gap: %s" % [gaps.slice(0, 8)])
 	check(unroofed.is_empty(), "every room of a building inside an instance stands under its lid: %s" % [unroofed.slice(0, 8)])
 	check(overlaps.is_empty(), "no room inside an instance stands over another of its space and storey, a grown room least of all: %s" % [overlaps.slice(0, 8)])
