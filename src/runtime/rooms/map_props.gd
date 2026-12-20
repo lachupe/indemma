@@ -243,13 +243,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			holder.set_meta("standing", place_kind != "wall")
 		var ceiling_roots: bool = kind == "hanging_roots" and not fixed and on_host.is_empty()
 		if ceiling_roots:
-			fit_exact(holder, holder.get_meta("extent", AABB()))
-			var extent: AABB = holder.get_meta("extent")
+			var extent: AABB = extent_of(holder)
+			fit_exact(holder, extent)
 			var ceiling: float = RoomCeiling.height_over(room, catalogue, overlay, holder.position)
 			if extent.size.y > 0.0:
 				size = minf(size, ceiling * 0.8 / extent.size.y)
 			var anchor := Placement.spot(Callable())
-			anchor.level = ceiling - extent.end.y * size
+			anchor.level = ceiling - extent.size.y * size
 			Placement.place(holder, anchor, Placement.Footing.HANG)
 			holder.set_meta("hung", true)
 			holder.set_meta("standing", false)
