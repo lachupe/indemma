@@ -13982,6 +13982,7 @@
     "tests/run_report_smoke.gd",
     "tests/test_finds_pull.py"
    ],
+   "drawn_check": "tests/menu_smoke.gd (the report action is visible under Profiles & Data), tests/run_report_smoke.gd (confirming queues only the current run)",
    "ticket": "FEAT.695",
    "state": "settled"
   }
