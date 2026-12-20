@@ -10,6 +10,9 @@ verification: {"test": "headless_gpu_run never claims user desktop X display :1"
 topic_plan: "self"
 fast_check: "tests/test_headless_gpu_run.py"
 deep_check: "none: off-screen display selection"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing headless_gpu_run X display clash"
 ---
 
 # FIX.1217 — headless_gpu_run: an off-screen run clashed on X display :1, the user's desktop display
