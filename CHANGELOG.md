@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Offline play gets a World menu and three buttons under the minimap for time of day, weather and ground; the day lasts two minutes and the weather changes slowly by itself.
+
 ## 2026-12-20 — A Ctrl+T you set to switch the view moves to the new keys (Ctrl+L the view, Ctrl+T the target), and view switches are written to the game log.
 
 ## 2026-12-20 — The coordinator wakes on direct messages, its own job endings, explicit retries and bake calls. Automated reminders wait in the inbox.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Fixed: in an instance a click on a door no longer picks the outside region behind it, and region names and tint are no longer shown there.
 
 ## 2026-12-19 — Entering a new zone no longer freezes for the ground mask or a 50 ms arrival budget: you can see, move, read text and run commands at once while the surrounding rooms stream in
-
-## 2026-12-19 — Eliminates periodic minimap re-renders caused by the FPS counter and turns on dynamic resolution scaling for the Laptop preset
