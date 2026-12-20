@@ -161,7 +161,33 @@ func check_open_corners() -> void:
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
 
+func check_socket() -> void:
+	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
+	var heights := PackedFloat32Array([-2.0, 6.0, -0.5, 3.0])
+	var holes: Array[Dictionary] = [{"rect":Rect2(-8,-8,8,16), "floor":2.3, "socket":true}]
+	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO, FrameLand.floors_of(holes), plots)
+	var grade := 2.3 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	check(is_equal_approx(heights[0], grade) and is_equal_approx(heights[2], grade), "A socket raises low terrain to its floor")
+	check(heights[1] == 6.0 and heights[3] == 3.0, "The neighbouring terrain keeps its own height")
+
+	var field := PackedFloat32Array()
+	field.resize(64)
+	field.fill(-1.0)
+	var mask := PackedByteArray()
+	mask.resize(64)
+	var water := mask.duplicate()
+	water[4] = 1
+	mask[12] = FrameLand.ROCK
+	mask[20] = FrameLand.ROOM
+	field[2] = 9.0
+	FrameLand.under_floors(field, {"west":0, "north":0, "wide":1, "deep":1}, 8, Vector3i.ZERO, FrameLand.floors_of(holes), mask, water)
+	check(is_equal_approx(field[2], grade), "High ground is cut below the floor")
+	check(field[4] == -1.0 and field[12] == -1.0 and field[20] == -1.0, "The apron skips water, rock and neighbouring plots")
+	check(is_equal_approx(field[28], grade) and mask[28] == FrameLand.OPEN, "The ground beside the foundation keeps its surface")
+	check(field[29] > -1.0 and field[29] < grade and field[30] == -1.0, "Dry soil eases back to its original grade")
+
 func run() -> void:
+	check_socket()
 	check_open_corners()
 	check_plot_datum()
 	check_step_seam()

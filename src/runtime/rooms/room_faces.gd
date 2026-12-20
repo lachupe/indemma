@@ -33,7 +33,8 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	var far: String = edge.b if edge.a == view.id else edge.a
 	var lower := view.id if rise > 0.0 else far
 	var higher := far if rise > 0.0 else view.id
-	var kind := retaining_finish(baked, BuildingIndex.resolved(view.catalogue_of(), "finishes"), lower, higher)
+	var sockets := BuildingIndex.resolved(view.catalogue_of(), "sockets")
+	var kind := "stone" if sockets.has(lower) and full_wall(baked, false) else retaining_finish(baked, BuildingIndex.resolved(view.catalogue_of(), "finishes"), lower, higher)
 	if kind.is_empty():
 		return null
 	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
@@ -95,7 +96,8 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 		var arrays := rows.arrays
 		if lining != null:
 			var spans: Array = RoomBuild.side(view, side)["stretches"]
-			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), float(spans[0]["face"]))
+			var face := Grid.SIZE * 0.5 if RoomBuild.side(view, side).has("storey_top") else float(spans[0]["face"])
+			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), face)
 		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		node.mesh = mesh
 		DrawReach.none(node)

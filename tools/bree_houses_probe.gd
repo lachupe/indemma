@@ -28,13 +28,39 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return
 	check_plans()
-	for stop: Array in VISITS:
+	var stops := VISITS.duplicate()
+	if "--all-plans" in OS.get_cmdline_user_args():
+		for member: String in BuildingIndex.resolved(app.catalogue, "sockets"):
+			stops.append([member, member, ""])
+	for stop: Array in stops:
 		var room: String = stop[0]
 		app.navigator.request_room(room, true)
 		for frame: int in 4:
 			await process_frame
 		if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60.0, room):
 			return
+		if stop.size() == 3 and stop[2] == "":
+			var view := app.window.view_of(room)
+			var socket: Vector2 = BuildingIndex.resolved(app.catalogue, "sockets")[room]
+			check(view != null, room + " missing planned room")
+			if view != null:
+				check(view.ground_facts.relief.is_empty(), room + " raised room surface")
+				var floor_mesh := view.get_meta("floor_mesh", null) as Mesh if view.has_meta("floor_mesh") else null
+				if floor_mesh != null:
+					var floor_box := floor_mesh.get_aabb()
+					check(absf(floor_box.end.y) < 0.02, room + " floor height " + str(floor_box))
+				for way: WayObject in WayObject.of_view(view):
+					var face: Dictionary = way.row["faces"][way.face]
+					var far := app.window.view_of(str(face["far"]))
+					if far == null or app.catalogue.layout.frame_of(far.id) != app.catalogue.layout.frame_of(room):
+						continue
+					for peer: WayObject in WayObject.of_view(far):
+						if peer.row["key"] == way.row["key"]:
+							var delta := peer.global_position - way.global_position
+							check(delta.length() < 0.03, str(way.row["key"]) + " threshold offset " + str(delta))
+				for side: int in Grid.SIDES.size():
+					check_panels(view, side, socket.y)
+			continue
 		match room:
 			"117661", "117660":
 				check_bed(room)
@@ -44,7 +70,7 @@ func run() -> void:
 				check_bridge()
 			_:
 				visit(room, stop[1], stop[2])
-	print("Bree visits ", VISITS.size(), ", checks ", checks_run, ", failures ", _failures.size())
+	print("Bree visits ", stops.size(), ", checks ", checks_run, ", failures ", _failures.size())
 	app.queue_free()
 	await process_frame
 	end_test()
@@ -61,8 +87,11 @@ func check_plans() -> void:
 		var plan: Dictionary = plans[anchor]
 		check(accepted.has(anchor), anchor + " rejected by building index")
 		var members: Array = plan["rooms"]
+		var beds := BuildingIndex.resolved(index.catalogue, "beds")
 		for room: String in members:
 			var key := index.key_of(room)
+			var floor_y := SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
+			check(beds.has(room) and is_finite(float(beds[room])) and float(beds[room]) < floor_y, room + " missing foundation bed")
 			var level := RectIndex.authored_cell(layout, room).z
 			var cluster := index.building(key)
 			var part := BuildingIndex.on_level(cluster, level, level, layout) if not cluster.is_empty() else {}
@@ -116,6 +145,8 @@ func visit(room: String, house: String, direction: String) -> void:
 			check(is_same(shared, member_view.bake_sides) and shared.is_read_only(), label + " separate wall measurements for " + member)
 			for side: int in Grid.SIDES.size():
 				var shown := roof.wall_top(member_view, side)
+				if house == room:
+					check_panels(member_view, side, roof.base)
 				high = maxf(high, shown)
 				if RoomFaces.full_wall(RoomBuild.side(member_view, side), true):
 					var supports: PackedFloat32Array = roof.bearings[member]
@@ -153,6 +184,37 @@ func visit(room: String, house: String, direction: String) -> void:
 		check(previous[room] == state, label + " changed on return from " + str(previous[room]) + " to " + str(state))
 	previous[room] = state
 	print(label, " ", state)
+
+func check_panels(view: MapRoomView, side: int, height: float) -> void:
+	var edges := BakedEdges.of(app.catalogue)
+	var key := SidePieces.of(edges).key_of(edges, view.id, side)
+	var label := SideKitDraw.EDGE_PREFIX + key.replace(":", "_").replace("|", "__")
+	var count := 0
+	var frames := 0
+	var normal := view.normals[side]
+	for holder: Node in app.window.find_children(label, "Node3D", true, false):
+		for child: Node in holder.get_children():
+			if child.name == &"HouseFrame":
+				frames += 1
+			var layer := child as MultiMeshInstance3D
+			if layer == null or not layer.has_meta("house_panels"):
+				continue
+			var transform := view.global_transform.affine_inverse() * layer.global_transform
+			for pose: Transform3D in BatchPoses.of(layer):
+				var box := transform * pose * layer.multimesh.mesh.get_aabb()
+				var reach := normal.dot(box.get_center()) - Grid.SIZE * 0.5
+				if int(layer.get_meta("house_panels")) == 2 and reach > 0.0:
+					continue
+				check(absf(reach + (0.25 if int(layer.get_meta("house_panels")) == 2 else 0.0)) < 0.01, key + " panel off plot " + str(box))
+				count += 1
+				check(absf(box.position.y) < 0.01 and absf(box.end.y - height) < 0.01, key + " panel misses storey " + str(box))
+	var facts := RoomBuild.side(view, side)
+	if RoomFaces.full_wall(facts, true) and not RoomFaces.full_wall(facts, false):
+		check(frames == 1, key + " planned gate frames " + str(frames))
+	if RoomFaces.full_wall(facts, false):
+		check(count == 4, key + " planned wall expects four bays, found " + str(count))
+	if count > 0:
+		print(view.id, " ", Grid.SIDES[side], " panels ", count, " wall height ", height)
 
 func check_header(roof: MapRoof, home: MapRoomView, label: String) -> void:
 	var foot := roof.wall_top(home, Grid.SIDES.find("south"))

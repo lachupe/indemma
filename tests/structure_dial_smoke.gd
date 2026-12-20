@@ -210,6 +210,34 @@ func house_wall_rule() -> void:
 	var box_pose := BatchPoses.from_rows(pose, 0)
 	var panel_box := box_pose * panel.get_aabb()
 	check(panel_box.position.is_equal_approx(Vector3(-2, 0, -0.5)) and panel_box.end.is_equal_approx(Vector3(2, 4.15, 0.5)), "One panel spans both half walls at their original bearing")
+	var sockets := {"a":Vector2(2.3, 4.6), "b":Vector2(2.3, 4.6)}
+	var seats := SideKitDraw.wall_seats("a:north|b:south", sockets, 0)
+	check_eq(seats.size(), 1, "A partition on one floor has one support")
+	var bases: Array[AABB] = []
+	var panel_spans := [{"from":-8.0, "to":-2.0, "kind":"wall"}, {"from":-2.0, "to":2.0, "kind":"gate"}, {"from":2.0, "to":8.0, "kind":"wall"}]
+	var unit := AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
+	for ground: float in [-1.0, 2.3, 7.65]:
+		var panels := SideKitDraw.panel_runs(panel_spans, seats, Vector3.ZERO, ground, bases, false)
+		check_eq(panels.size(), 4, "One run either side of the opening")
+		for placed: Transform3D in panels:
+			var box := placed * unit
+			check(is_zero_approx(box.get_center().z), "A raised terrain tier cannot push the wall outside the plot")
+			check(box.end.x <= -2.0 or box.position.x >= 2.0, "The wall leaves the passage free")
+			check(is_equal_approx(box.position.y, 2.3) and is_equal_approx(box.end.y, 6.9), "The uphill wall and downhill wall have one floor and ceiling")
+	check_eq(bases.size(), 4, "Only exposed foundations get masonry")
+	check(is_equal_approx(bases[0].position.y, -1.0) and is_equal_approx(bases[0].end.y, 2.3), "The foundation fills the gap to the downhill ground")
+	var frame_boxes: Array[AABB] = []
+	SideKitDraw.doorway(panel_spans, seats[0], Vector3.ZERO, {"width":2.75, "height":3.4}, 1.0, bases, frame_boxes)
+	check_eq(frame_boxes.size(), 3, "The way makes two jambs and one lintel")
+	check(is_equal_approx(frame_boxes[0].position.x, 1.375) and is_equal_approx(frame_boxes[1].end.x, -1.375), "The recorded passage is clear")
+	check(is_equal_approx(frame_boxes[2].position.y, 5.7) and is_equal_approx(frame_boxes[2].end.y, 6.9), "The lintel spans from the clear height to the planned ceiling")
+	check(is_equal_approx(bases.back().end.y, 2.3), "The door stands on its storey foundation")
+	sockets["b"] = Vector2(4.0, 4.6)
+	var split := SideKitDraw.panel_runs(panel_spans, SideKitDraw.wall_seats("a:north|b:south", sockets, 0), Vector3.ZERO, 0.0, bases, false)
+	check_eq(split.size(), 8, "Adjoining houses at different levels retain their own inside faces")
+	var near := split[0] * unit
+	var far := split[7] * unit
+	check(is_equal_approx(near.position.z, far.end.z) and near.position.y < far.position.y, "The two skins meet at the party wall centre")
 	var other_pose := pose.duplicate()
 	other_pose[3] = 4.0
 	groups["b"][4] = other_pose

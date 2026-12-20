@@ -50,7 +50,36 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 
 	if map_data != null:
 		map_data.derived_drop(PLANS)
-		map_data.derived_set(PLANS, &"current", resolve(candidates))
+		var plans_in_use := resolve(candidates)
+		map_data.derived_set(PLANS, &"current", plans_in_use)
+		if map_data.layout != null:
+			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
+			map_data.layout.ground.building_approaches = {}
+			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
+
+func approaches(sockets: Dictionary) -> Dictionary:
+	var layout := catalogue.layout
+	var result := {}
+	for id: String in sockets:
+		for pair: Array in WayRecords.sides_of(catalogue, id):
+			var row := TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
+			var face := TypedRead.dict(TypedRead.dict(row, "faces"), str(pair[1]))
+			var far := TypedRead.text(face, "far")
+			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
+			if side < 0 or sockets.has(far) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+				continue
+			if layout.storey_of(far) != layout.storey_of(id) or layout.rect_of(far).size != Vector2.ONE or layout.ground.surfaced(far):
+				continue
+			if not result.has(far):
+				var raw := layout.ground.relief(far).duplicate()
+				if raw.size() < ReliefMaths.LIFT_AT + 9:
+					raw.resize(ReliefMaths.LIFT_AT + 9)
+					raw[2] = -1.0
+				result[far] = raw
+			var relief: PackedFloat32Array = result[far]
+			var socket: Vector2 = sockets[id]
+			relief[ReliefMaths.LIFT_AT + 1 + (side + 2) % 4] = socket.x - SpaceRead.floor_in_frame(layout, far, layout.frame_of(far))
+	return result
 
 func compatible_plans(plans: Dictionary) -> Dictionary:
 	var candidates := {}
@@ -91,6 +120,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
 	var owners := {}
 	var finishes := {}
+	var sockets: Dictionary[String, Vector2] = {}
+	var beds: Dictionary[String, float] = {}
 	for anchor: String in candidates:
 		var plan := TypedRead.dict(candidates, anchor)
 		var members := TypedRead.arr(plan, "rooms")
@@ -105,9 +136,14 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_of(id) == key_of(anchor)):
 			continue
 		accepted[anchor] = plan
+		var floor := SpaceRead.floor_in_frame(catalogue.layout, anchor, catalogue.layout.frame_of(anchor))
+		var height := TypedRead.num(plan, "wall_top", 0.0)
 		for room: String in members:
 			owners[room] = anchor
 			finishes[room] = plan["finish"]
+			if height > 0.0:
+				sockets[room] = Vector2(floor, height)
+				beds[room] = ModelFooting.storey_bed(catalogue, room, floor)
 	var fronts := {}
 	var layout := catalogue.layout
 	for id: String in owners:
@@ -123,7 +159,7 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			continue
 		for member: String in rooms:
 			fronts[member] = frame
-	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts}
+	return {"crowns": accepted, "owners": owners, "finishes": finishes, "fronts": fronts, "sockets": sockets, "beds": beds}
 
 static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 	if map_data == null:

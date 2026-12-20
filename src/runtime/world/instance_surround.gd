@@ -401,6 +401,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var space: StringName = state["space"]
 	var origin: Vector3i = state["origin"]
 	var rooms: Array = state["rooms"]
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var holes: Array[Dictionary] = state["holes"]
 	var under: Array[String] = state["under"]
 	var wedges: Array[Dictionary] = state["wedges"]
@@ -420,6 +421,8 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
+			if bool(state["land"]) and sockets.has(id) and layout.storey_of(id) == 0:
+				hole["socket"] = true
 			if bool(state["land"]) and BakedRooms.flag(catalogue, id, "bridge"):
 				var axis := RoomFloor.dry_span(catalogue, id)
 				if axis != Vector2.ZERO:

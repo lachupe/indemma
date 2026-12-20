@@ -670,7 +670,7 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 			steps.append(_add_bank.bind(tile, node, bank))
 	var prepared: Dictionary = kit_prepared(posed)
 	for edge: String in prepared["groups"]:
-		steps.append(_add_kits.bind(node, {"groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}))
+		steps.append(_add_kits.bind(node, {"tile": tile, "groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}))
 	steps.append(_finish_upload.bind(tile, node))
 	return steps
 

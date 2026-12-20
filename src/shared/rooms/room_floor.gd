@@ -155,7 +155,7 @@ func ground() -> void:
 		var under: Color = DECK_WATER if not deck_front.is_empty() else tint
 		lay(under if water else tint.darkened(0.45), GroundKinds.TYPES["WATER"] if water else GroundKinds.TYPES.get(terrain, 2), drop, false)
 		return
-	if not miniature:
+	if not miniature or layout.ground.building_approaches.has(id):
 		var relief: PackedFloat32Array = layout.ground.relief(id)
 		var edge: PackedFloat32Array = PackedFloat32Array() if indoor else layout.ground.edge(id)
 		facts.land_edge = edge

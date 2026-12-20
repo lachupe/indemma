@@ -102,6 +102,7 @@ func bake_sides(id: String) -> Array[Dictionary]:
 func read_sides(id: String) -> Array[Dictionary]:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	var socket: Vector2 = BuildingIndex.resolved(catalogue, "sockets").get(id, Vector2.ZERO)
 	var floor: float = NAN
 	var found: Array[Dictionary] = []
 	for side: int in range(4):
@@ -113,6 +114,8 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
 			"stretches": pieces.wall_spans(wall) if pieces != null else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
+		if socket.y > 0.0 and not wall.is_empty() and not found.back()["outside_model"]:
+			found.back()["storey_top"] = socket.y
 	return found
 
 ## The bake's facts of `view`'s side `side` (bake_sides()), {} where none were read (no map, no bake, or no build yet).
@@ -143,6 +146,8 @@ static func wall_top(view: MapRoomView, side_index: int) -> float:
 	return raised_top(side(view, side_index), normal, view.ground_facts.relief)
 
 static func raised_top(facts: Dictionary, normal: Vector3, relief: PackedFloat32Array) -> float:
+	if facts.has("storey_top"):
+		return float(facts["storey_top"])
 	var top: float = float(facts.get("top", 0.0))
 	if top <= 0.0 or normal == Vector3.ZERO:
 		return top

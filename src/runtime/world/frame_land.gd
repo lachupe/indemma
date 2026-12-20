@@ -236,6 +236,9 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 		if bool(hole.get("virtual", false)) or bool(hole.get("left_to_land", false)) or not hole.has("floor"):
 			continue
 		var floor: float = float(hole["floor"])
+		if hole.has("socket"):
+			out.push_front({"rect": hole["rect"], "floor": floor, "socket": true})
+			continue
 		if hole.has("dry_dike"):
 			var rect: Rect2 = hole["rect"]
 			var axis: Vector2 = hole["dry_dike"]
@@ -280,10 +283,12 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 			heights[k] = minf(heights[k], cut)
 		if body[kinds + k] == ROOM:
 			heights[k] += room_offset
-	under_floors(heights, e, per, origin, floors, plots)
+	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket")):
+		plots = body.slice(kinds, kinds + count)
+	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray())
 	return heights
 
-static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray()) -> void:
+static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(), water := PackedByteArray()) -> void:
 	if floors.is_empty():
 		return
 	var wide: int = int(e["wide"]) * per
@@ -291,19 +296,38 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var step: float = Grid.SIZE / float(per)
 	var west: float = window_x(e, per, origin, 0)
 	var north: float = window_z(e, per, origin, 0)
+	var grades: Dictionary[int, Vector2] = {}
 	for found: Variant in floors:
 		var rect: Rect2 = (found as Dictionary)["rect"]
 		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
-		var i0: int = maxi(ceili((rect.position.x - west) / step - 0.5), 0)
-		var i1: int = mini(floori((rect.end.x - west) / step - 0.5), wide - 1)
-		var j0: int = maxi(ceili((rect.position.y - north) / step - 0.5), 0)
-		var j1: int = mini(floori((rect.end.y - north) / step - 0.5), deep - 1)
+		var socket := bool(found.get("socket", false))
+		var limit := rect.grow(1.5 + minf(step, 2.0)) if socket else rect
+		var i0: int = maxi(ceili((limit.position.x - west) / step - 0.5), 0)
+		var i1: int = mini(floori((limit.end.x - west) / step - 0.5), wide - 1)
+		var j0: int = maxi(ceili((limit.position.y - north) / step - 0.5), 0)
+		var j1: int = mini(floori((limit.end.y - north) / step - 0.5), deep - 1)
 		for j: int in range(j0, j1 + 1):
 			for i: int in range(i0, i1 + 1):
 				var k: int = j * wide + i
-				heights[k] = minf(heights[k], top)
+				if socket:
+					if plots.is_empty() or plots[k] not in [ROOM, OPEN] or (not water.is_empty() and water[k] != 0):
+						continue
+					var point := Vector2(west + step * (i + 0.5), north + step * (j + 0.5))
+					var distance := point.distance_to(point.clamp(rect.position, rect.end))
+					if distance > 0.0:
+						if plots[k] == OPEN and distance < 1.5 + minf(step, 2.0):
+							var old := grades.get(k, Vector2(INF, INF)) as Vector2
+							if distance < old.x or (distance == old.x and top < old.y):
+								grades[k] = Vector2(distance, top)
+						continue
+					heights[k] = top
+				else:
+					heights[k] = minf(heights[k], top)
 				if not plots.is_empty() and plots[k] == OPEN:
 					plots[k] = ROOM
+	for k: int in grades:
+		if plots[k] == OPEN:
+			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
 
 ## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`
 ## points), so that a small land keeps its middle; 0 for a land too small to taper (it keeps its edge, the far plane under it).

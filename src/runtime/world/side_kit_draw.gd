@@ -312,8 +312,123 @@ func frame_material() -> ShaderMaterial:
 		_materials["house|gate"] = HouseKitCrown.material_for("timber", "", Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials["house|gate"]
 
+static func wall_seats(edge: String, sockets: Dictionary, level: int) -> Array[Vector3]:
+	var seats: Array[Vector3] = []
+	for face: String in edge.split("|", false):
+		var socket: Vector2 = sockets.get(face.get_slice(":", 0), Vector2.ZERO)
+		var side := Grid.SIDES.find(face.get_slice(":", 1))
+		if socket.y <= 0.0 or side < 0:
+			continue
+		var seat := Vector3(socket.x - level * Grid.LEVEL_HEIGHT, socket.y, side)
+		if seats.is_empty() or not Vector2(seats[0].x, seats[0].y).is_equal_approx(Vector2(seat.x, seat.y)):
+			seats.append(seat)
+	return seats
+
+static func wall_line(edge: String, sockets: Dictionary, layout: MapLayout, tile: Vector4i) -> Vector3:
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		if sockets.has(id):
+			var cell := layout.cell_of(id)
+			var centre := RectIndex.units(cell) - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE)
+			return centre + RectIndex.side_normal(Grid.SIDES.find(face.get_slice(":", 1))) * Grid.SIZE * 0.5
+	return Vector3.ZERO
+
+static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: float, bases: Array[AABB], tiled := true) -> Array[Transform3D]:
+	var poses: Array[Transform3D] = []
+	for seat: Vector3 in seats:
+		var normal := RectIndex.side_normal(int(seat.z))
+		var tangent := Vector3.UP.cross(normal)
+		var thickness := 1.0 / seats.size()
+		var centre := line - normal * (1.0 - thickness) * 0.5
+		centre.y = seat.x
+		for span: Dictionary in spans:
+			if span["kind"] != "wall":
+				continue
+			var start := float(span["from"])
+			var length := float(span["to"]) - start
+			var bays := ceili(length / 4.0)
+			if bays <= 0:
+				continue
+			var width := length / bays
+			for i: int in bays:
+				var at := centre + tangent * (start + (i + 0.5) * width)
+				var along := at.x if absf(tangent.x) > 0.5 else -at.z
+				if tiled and (along < 0.0 or along >= SidePieces.TILE):
+					continue
+				var basis := Basis(tangent * width, Vector3.UP * seat.y, normal * thickness)
+				poses.append(Transform3D(basis, at))
+				var depth := seat.x - bed
+				if depth > 0.001:
+					var size := tangent.abs() * width + normal.abs() * thickness + Vector3.UP * depth
+					bases.append(AABB(at - Vector3.UP * depth * 0.5 - size * 0.5, size))
+	return poses
+
+func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB]) -> Vector2i:
+	var poses := panel_runs(spans, seats, line, bed, bases)
+	if poses.is_empty():
+		return Vector2i.ZERO
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = wall_panel({"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail"})
+	multi.instance_count = poses.size()
+	for i: int in poses.size():
+		var pose := poses[i].scaled_local(Vector3(0.25, 0.25, 1.0))
+		poses[i] = pose
+		multi.set_instance_transform(i, pose)
+	var layer := MultiMeshInstance3D.new()
+	layer.name = "HousePanels"
+	layer.multimesh = multi
+	layer.material_override = finish
+	layer.set_meta("opaque_material", finish)
+	layer.set_meta("house_panels", seats.size())
+	BatchPoses.keep(layer, poses)
+	DrawReach.far(layer, FarLevels.bias_of(poses), FarLevels.plan_of(poses))
+	DrawReach.cast(layer)
+	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	holder.add_child(layer)
+	return Vector2i(poses.size(), 1)
+
+static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictionary, bed: float, bases: Array[AABB], frame: Array[AABB]) -> void:
+	var normal := RectIndex.side_normal(int(seat.z))
+	var tangent := Vector3.UP.cross(normal)
+	var along := line.x if absf(tangent.x) > 0.5 else -line.z
+	if along < 0.0 or along >= SidePieces.TILE:
+		return
+	for span: Dictionary in spans:
+		if span["kind"] != "gate":
+			continue
+		var gap := float(span["to"]) - float(span["from"])
+		var width := TypedRead.num(window, "width", gap)
+		var height := TypedRead.num(window, "height", seat.y)
+		var jamb := (gap - width) * 0.5
+		line.y = seat.x
+		var section := tangent.abs() * gap + normal.abs()
+		var base := section + Vector3.UP * (seat.x - bed)
+		bases.append(AABB(line - base * 0.5 - Vector3.UP * base.y * 0.5, base))
+		if jamb > 0.001:
+			var size := tangent.abs() * jamb + Vector3.UP * height + normal.abs() * 1.04
+			for hand: float in [-1.0, 1.0]:
+				var centre := line + tangent * hand * (gap - jamb) * 0.5 + Vector3.UP * height * 0.5
+				frame.append(AABB(centre - size * 0.5, size))
+		if seat.y > height:
+			var beam := section + Vector3.UP * (seat.y - height)
+			frame.append(AABB(line + Vector3.UP * (height + beam.y * 0.5) - beam * 0.5, beam))
+
+static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for box: AABB in boxes:
+		HouseKitCrown._append_box(tool, box.size, Transform3D(Basis.IDENTITY, box.get_center()))
+	var course := MeshInstance3D.new()
+	course.name = label
+	course.mesh = GpuReadback.made(tool)
+	course.material_override = material
+	course.set_meta("opaque_material", material)
+	holder.add_child(course)
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
 	var locals: Dictionary = prepared["locals"]
@@ -340,21 +455,54 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_normal", line[2])
 			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if not holder.has_meta(InsideOnly.META) else null
-		var paired := finish != null and paired_panels(by_edge[edge], pieces.kit_meshes)
+		var paired := false
+		var tile: Vector4i = prepared.get("tile", Vector4i.ZERO)
+		var seats: Array[Vector3] = []
+		if finish != null:
+			seats = wall_seats(edge, sockets, tile.y)
+		var boundary := wall_line(edge, sockets, catalogue.layout, tile) if not seats.is_empty() else Vector3.ZERO
+		var bases: Array[AABB] = []
+		var headers: Array[AABB] = []
+		var spans := pieces.wall_spans(pieces.wall_layout(edge)) if not seats.is_empty() else []
+		if not spans.is_empty():
+			var bed := seats[0].x
+			var beds := BuildingIndex.resolved(catalogue, "beds")
+			for id: String in edge_rooms:
+				var layout := catalogue.layout
+				if layout.rooms.has(id):
+					var foot := float(beds[id]) if beds.has(id) else SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
+					bed = minf(bed, foot - tile.y * Grid.LEVEL_HEIGHT)
+			var way := TypedRead.dict(WayRecords.sides(catalogue), edge)
+			var faces := TypedRead.dict(way, "faces")
+			for face: Dictionary in faces.values():
+				if sockets.has(TypedRead.text(face, "room")):
+					doorway(spans, seats[0], boundary, TypedRead.dict(face, "window"), bed, bases, headers)
+					break
+			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases)
+			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
+			boundary.y = seats[0].x + seats[0].y * 0.5
+			holder.set_meta("plane_center", boundary)
+			holder.set_meta("plane_span", [boundary - tangent * Grid.SIZE * 0.5, boundary + tangent * Grid.SIZE * 0.5])
+			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
+		elif finish != null:
+			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		for group: String in by_edge[edge]:
 			var row: Array = by_edge[edge][group]
 			var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
+			if not spans.is_empty():
+				continue
 			if paired and str(row[0]).ends_with(":lining"):
 				continue
 			var shape: Mesh = wall_panel(facts) if paired and panel_facts(facts) else mesh_of(str(row[0]), facts)
 			if shape == null:
 				continue
-			var count: int = row[3]
+			var rows: PackedFloat32Array = row[4]
+			var count := rows.size() / 12
 			var multi := MultiMesh.new()
 			multi.transform_format = MultiMesh.TRANSFORM_3D
 			multi.mesh = shape
 			multi.instance_count = count
-			multi.buffer = row[4]
+			multi.buffer = rows
 			var layer := MultiMeshInstance3D.new()
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
@@ -369,9 +517,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):
 					layer.set_meta("fades_over", true)
-					BatchPoses.keep(layer, poses_of(row[4]))
+					BatchPoses.keep(layer, poses_of(rows))
 			holder.add_child(layer)
 			made += Vector2i(count, 1)
+		if not bases.is_empty():
+			add_course(holder, "Foundation", bases, HouseKitCrown.material_for("stone"))
+		if not headers.is_empty():
+			add_course(holder, "HouseFrame", headers, frame_material())
 		node.add_child(holder)
 	return made
 
