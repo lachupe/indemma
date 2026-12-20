@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "Run dispatch and provider tests with fake adapters"
 deep_check: "Replay actual coordinator trigger references without spawning models"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/coordinator-wakes-1220"
 worktree: "mume3d"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/coordinator-wakes-1220", "started": "2026-12-20T18:58:21Z"}
