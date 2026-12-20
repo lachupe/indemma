@@ -32,7 +32,7 @@ static func plain() -> ActiveArea:
 	return ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
 
 static func make(view: MapRoomView) -> ActiveArea:
-	return ActiveArea.of_room(view.play_zone, view.anchors, view.ground_facts.road_lines, view.sides_known, built_interior(view))
+	return ActiveArea.of_room(view.play_zone, view.anchors, view.ground_facts.road_lines, view.sides_known, built_interior(view), view.catalogue_of(), view.id)
 
 static func built_interior(view: MapRoomView) -> bool:
 	return view != null and view.indoor and view.terrain == "INDOORS"

@@ -26,6 +26,14 @@ func run() -> void:
 	seat["position"] += tangent * 1.5
 	check(not PropSlots.clear_of_opening(room, [], seat, 1.1), "A footprint must clear the displaced jamb")
 	room.free()
+	var area := ActiveArea.inside(Rect2(-8, -8, 16, 16), [])
+	var way := {"states": ["open", "closed"], "leaf": {"kind":"plank", "size":[3.0, 3.5]},
+			"faces": {"b":{"room":"house", "dir":"north", "window":{"at":[3.5, 8.0]}}}}
+	area.reserve_swing(way, "house", Grid.SIDES.find("north"))
+	check(not PropSlots.clear_lane(area, Vector3(3.5, 0, -6.8), 0.25, true), "Even a preferred slot must clear the moving leaf")
+	check(PropSlots.clear_lane(area, Vector3(3.5, 0, -6.0), 0.25, false), "Paired leaves only need half the entrance depth")
+	check(PropSlots.clear_lane(area, Vector3(0, 0, -7.0), 0.25, false), "The swing follows the displaced opening")
+	check(not PropSlots.clear_lane(area, Vector3(1.9, 0, -7.0), 0.25, false), "The footprint must clear the whole door")
 	var checked := 0
 	for kind: String in PropNames.kinds():
 		var spec: Dictionary = PropNames.kinds()[kind]

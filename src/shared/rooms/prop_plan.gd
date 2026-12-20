@@ -261,7 +261,7 @@ static func floor_order(place: String, spec: Dictionary, radius: float, sides: A
 			return edge_slots(rng)
 
 static func area_key(area: ActiveArea) -> Array:
-	return [area.indoor, area.stand, area.reach, area.play_scale, area.ways, area.zone]
+	return [area.indoor, area.stand, area.reach, area.play_scale, area.ways, area.zone, area.swings]
 
 static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveArea, taken: Array[Vector3],
 		rng: RandomNumberGenerator) -> Dictionary:
@@ -302,4 +302,4 @@ static func fits_floor(point: Vector3, radius: float) -> bool:
 	return absf(point.x) + radius <= half and absf(point.z) + radius <= half
 
 static func clear_lane(area: ActiveArea, point: Vector3, radius: float, lane_ok: bool) -> bool:
-	return lane_ok or area.indoor or area.keeps_clear(point, radius)
+	return area.clears_swing(point, radius) if area.indoor else lane_ok or area.keeps_clear(point, radius)

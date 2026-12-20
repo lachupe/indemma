@@ -163,7 +163,7 @@ static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: Strin
 
 static func play_area_of(catalogue: MapCatalogue, room: String, zone: Dictionary, anchors: Dictionary, roads: Dictionary,
 		known_sides: Array[Dictionary], floor_terrain: String) -> ActiveArea:
-	return ActiveArea.of_room(zone, anchors, roads, known_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS")
+	return ActiveArea.of_room(zone, anchors, roads, known_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS", catalogue, room)
 
 static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit_light: bool) -> DressingSite:
 	var site := DressingSite.new()

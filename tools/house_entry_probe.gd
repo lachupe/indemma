@@ -134,6 +134,8 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 		var target := door.open_angle if opened else 0.0
 		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
 		check(reached, label + " leaf did not reach its target")
+	if opened:
+		check_swing(row, frame, leaves, label)
 	var hits := passage_hits(sill, leaves)
 	check(hits == 0 if opened else hits > 0, label + " physical passage disagrees, hits %d" % hits)
 	print(label, " passage hits ", hits, " owners ", owners, " leaves ", leaves.size())
@@ -149,3 +151,39 @@ func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
 				if not triangles.intersect_segment(local * Vector3(x, y, -2.0), local * Vector3(x, y, 2.0)).is_empty():
 					hits += 1
 	return hits
+
+func check_swing(row: Dictionary, frame: StringName, leaves: Array[MeshInstance3D], label: String) -> void:
+	var count := 0
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var id := TypedRead.text(face, "room")
+		var room := app.window.view_of(id)
+		if room == null or app.catalogue.layout.frame_of(id) != frame:
+			continue
+		var area := RoomArea.dressing_of(room)
+		if area.indoor and TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "plank":
+			var centre := WayObject.window_transform(face).origin
+			check(not area.clears_swing(centre, 0.1), label + " indoor furniture ignores the working door in " + id)
+		var props := room.get_node_or_null("Props")
+		if props == null:
+			continue
+		for node: Node in props.get_children():
+			var prop := node as Node3D
+			if prop == null or not prop.has_meta("extent"):
+				continue
+			var box: AABB = prop.get_meta("extent")
+			if not box.has_volume():
+				continue
+			count += 1
+			for leaf: MeshInstance3D in leaves:
+				check(swing_clear(leaf, prop, box), "%s swept %s in %s" % [label, prop.name, id])
+	print(label, " checked swing against ", count, " prop bounds")
+
+func swing_clear(leaf: MeshInstance3D, prop: Node3D, box: AABB) -> bool:
+	var door := Door.of(leaf)
+	var relative := prop.global_transform.affine_inverse() * leaf.get_parent_node_3d().global_transform
+	var panel := leaf.get_aabb()
+	for step: int in 33:
+		var pose := relative * door.transform_at(door.open_angle * step / 32.0)
+		if box.intersects(pose * panel) and panel.intersects(pose.affine_inverse() * box):
+			return false
+	return true
