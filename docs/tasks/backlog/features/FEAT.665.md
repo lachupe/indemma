@@ -1,7 +1,7 @@
 ---
 id: "FEAT.665"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,7 @@ implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "463dedd3-6e37-4dea-8700-
 landed: "a192d224716b 2026-12-20"
 proven: "a192d224716b 2026-12-20 test_agent_skills.py,test_agent_types.py,test_doc_tool_paths.py,test_knowledge_push.py,test_session_brief.py,test_workspace_links.py"
 proof_landing: "a192d224716b 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.665"
+review: {"reviewer": "01a29301-1467-75b3-ab45-eb687a032232", "model": "GPT-6", "day": "2026-12-20", "scope": "533b6e3c4a84fe4f9cfb4dbe004b6f841fd3a08b08de6c8f7ba8fdeb212d456b", "topic": {}, "checks": {"ticket-1": ["pass", "At a192d224716b git ls-files lists all 43 SKILL.md bodies under skills in the eight groups in docs/agents/skills.md. OnDemand checks index coverage."], "ticket-2": ["pass", "python3 tools/agent_types.py --check exited 0. tests/test_agent_skills.py exercises missing, stale and moved links, duplicate groups and preservation of real folders. ADR 0442 and FEAT.694 supersede the individual Codex shortcuts in merged main."], "ticket-3": ["pass", "Verified all 43 .claude/skills paths resolve through the workspace. The Codex workspace now exposes indemma-index as decided in ADR 0442."], "ticket-4": ["pass", "tools/knowledge_push.sh fetches and rebases before checking ancestry and merging with --ff-only. Seven bare-origin tests verify rebase history, branch forwarding, concurrent commits, unchanged origin after divergence, conflict or dirty tracked files, and a no-op."], "ticket-5": ["pass", "docs/agents/skills.md lists indemma-knowledge and indemma-file-knowledge in Knowledge. Their grouped bodies cover discovery, layout, exclusions, prompts, study write-ups and branch publication."], "fast_check": ["pass", "Independent rerun at a192d224716b through tools/godot_slot.sh passed all 18 tests in tests.test_agent_skills and tests.test_knowledge_push."], "deep_check": ["pass", "Only the publisher and its regression test changed in a192d224716b. No bake or game data changed."], "test": ["pass", "AgentSkills follows every relative link in both trees at the reviewed SHA. KnowledgePush compares bare origin refs after success and refusal. Both suites passed."], "regression": ["pass", "The prior race is fixed at tools/knowledge_push.sh line 71. It now pushes the captured commit to refs/heads/main without force. test_concurrent_local_commit_stays_local injects a new commit before push and confirmed it remained local while the bare origin received only the inspected commit. No caller or landing sequence changes in the fix."]}}
 ---
 
 # FEAT.665 — Skills in folders by group, a knowledge push tool and knowledge skills
@@ -84,3 +83,15 @@ Blockers / unverified: none
 - deep_check pass · Diff from 90b2ea087e changes workflow files, docs, tools and tests only. No bake or game data changed.
 - test pass · AgentSkills follows every relative link in both trees. KnowledgePush compares bare origin refs after success and refusal. Both suites passed.
 - regression fail · tools/knowledge_push.sh lines 65–73 reads target but pushes mutable main:main. In the temporary bare KnowledgePush fixture I injected a concurrent empty commit immediately before git push. Origin received 9912ea9d5 instead of approved 4ea1d10b2, then the script exited 1 after publishing the other commit. Push the captured target to refs/heads/main without force and test this interleaving. The skill moves preserve the landing test list and order, and project_audit and doc tests now scan skills/.
+
+## Independent review 2026-12-20 · a192d224716b 2026-12-20 · GPT-6 · 01a29301-1467-75b3-ab45-eb687a032232
+
+- ticket-1 pass · At a192d224716b git ls-files lists all 43 SKILL.md bodies under skills in the eight groups in docs/agents/skills.md. OnDemand checks index coverage.
+- ticket-2 pass · python3 tools/agent_types.py --check exited 0. tests/test_agent_skills.py exercises missing, stale and moved links, duplicate groups and preservation of real folders. ADR 0442 and FEAT.694 supersede the individual Codex shortcuts in merged main.
+- ticket-3 pass · Verified all 43 .claude/skills paths resolve through the workspace. The Codex workspace now exposes indemma-index as decided in ADR 0442.
+- ticket-4 pass · tools/knowledge_push.sh fetches and rebases before checking ancestry and merging with --ff-only. Seven bare-origin tests verify rebase history, branch forwarding, concurrent commits, unchanged origin after divergence, conflict or dirty tracked files, and a no-op.
+- ticket-5 pass · docs/agents/skills.md lists indemma-knowledge and indemma-file-knowledge in Knowledge. Their grouped bodies cover discovery, layout, exclusions, prompts, study write-ups and branch publication.
+- fast_check pass · Independent rerun at a192d224716b through tools/godot_slot.sh passed all 18 tests in tests.test_agent_skills and tests.test_knowledge_push.
+- deep_check pass · Only the publisher and its regression test changed in a192d224716b. No bake or game data changed.
+- test pass · AgentSkills follows every relative link in both trees at the reviewed SHA. KnowledgePush compares bare origin refs after success and refusal. Both suites passed.
+- regression pass · The prior race is fixed at tools/knowledge_push.sh line 71. It now pushes the captured commit to refs/heads/main without force. test_concurrent_local_commit_stays_local injects a new commit before push and confirmed it remained local while the bare origin received only the inspected commit. No caller or landing sequence changes in the fix.
