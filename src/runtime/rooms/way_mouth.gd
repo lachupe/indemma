@@ -29,6 +29,8 @@ const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
 const SKIRT_TOPS: String = "mouth_skirt_tops"
 const OPEN_AIR: String = "open_air"
+const INTO_TREE: String = "into_tree"
+const TREE_MARKS: Array[String] = ["aloft", "one_tree"]
 const DECK: String = "way_deck"
 const COLUMN_COLLAR: float = 0.35
 const SEEDS: int = 8
@@ -90,6 +92,7 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction, anchor)
+	out[INTO_TREE] = into_tree_of(view.catalogue_of(), view.id, direction)
 	out[DECK] = view.aloft
 	return out
 
@@ -115,9 +118,40 @@ static func open_air(catalogue: MapCatalogue, id: String, direction: String, anc
 			return false
 	return true
 
-static func rock_faced(kind: String, direction: String, anchor: Dictionary) -> bool:
+static func into_tree_of(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or direction != "up":
+		return false
+	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
+	if far.is_empty():
+		return false
+	for key: String in TREE_MARKS:
+		if BakedRooms.flag(catalogue, far, key):
+			return true
+	return named_up_a_tree(RoomWords.name_of(catalogue, far))
+
+static func named_up_a_tree(name: String) -> bool:
+	var said: String = name.to_lower()
+	return WordLists.rx("tree_trunk.ONE_TREE").search(said) != null and WordLists.rx("room_facts.ALOFT_NAME").search(said) != null \
+		and WordLists.rx("room_facts.NOT_UP_A_TREE").search(said) == null and WordLists.rx("room_facts.LAND_RISE_NAME").search(said) == null
+
+static func into_tree(anchor: Dictionary) -> bool:
+	return bool(anchor.get(INTO_TREE, false))
+
+static func open_air_climb(kind: String, direction: String, anchor: Dictionary) -> bool:
 	return direction == "up" and bool(anchor.get(OPEN_AIR, false)) and kind in WayShape.open_air_faced() \
 		and str(anchor.get("way_model", "")).is_empty()
+
+static func rock_faced(kind: String, direction: String, anchor: Dictionary) -> bool:
+	return open_air_climb(kind, direction, anchor) and not into_tree(anchor)
+
+static func tree_faced(kind: String, direction: String, anchor: Dictionary) -> bool:
+	return open_air_climb(kind, direction, anchor) and into_tree(anchor)
+
+static func rim_tree(kind: String, anchor: Dictionary) -> bool:
+	return kind == "tree" or (into_tree(anchor) and kind in WayShape.open_air_faced())
+
+static func rim_rock(kind: String, anchor: Dictionary) -> bool:
+	return not rim_tree(kind, anchor) and (kind == "climb" or rock_faced(kind, "up", anchor))
 
 static func face_material(material: String) -> String:
 	return material if material in ["stone", "rock", "wood", "iron"] else "rock"
