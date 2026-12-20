@@ -41,36 +41,14 @@ static func _as_vec3(v: Variant) -> Vector3:
 	return Vector3.ZERO
 
 
-static func _merged_section(section: String) -> Dictionary:
-	var merged: Dictionary = {}
-	for path: String in [PATH, FORNOST_PATH]:
-		var raw: Variant = JsonFile.fixed(path)
-		if raw is Dictionary:
-			var doc: Dictionary = raw
-			var table: Variant = doc.get(section)
-			if table is Dictionary:
-				var d: Dictionary = table
-				for key: Variant in d.keys():
-					merged[key] = d[key]
-	return merged
-
-
-static func _crowns_table() -> Dictionary:
-	return _merged_section("crowns")
-
-
 static func _room_groups() -> Dictionary:
-	return _merged_section("room_groups")
+	var doc: Dictionary = JsonFile.fixed(FORNOST_PATH)
+	return TypedRead.dict(doc, "room_groups")
 
 
 static func wall_plans() -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	return doc.get("crowns", {})
-
-
-static func wall_finishes() -> Dictionary:
-	var doc: Dictionary = JsonFile.fixed(PATH)
-	return doc.get("wall_finishes", {})
 
 
 static func gate_model(edge: String) -> Dictionary:
@@ -348,10 +326,6 @@ static func _primitive_mesh(p: Dictionary, size: Vector3) -> PrimitiveMesh:
 	return box
 
 
-static func has_plan(anchor_id: String) -> bool:
-	return _crowns_table().has(anchor_id)
-
-
 static func owns_room(room_id: String) -> bool:
 	return _room_groups().has(room_id)
 
@@ -423,36 +397,29 @@ static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[
 			_append_primitive(tool, _primitive_mesh(p, sz), xform)
 
 
-static func build(roof: Node3D, anchor_id: String) -> bool:
-	var crowns: Dictionary = _crowns_table()
-	var map_roof := roof as MapRoof
+static func build(roof: MapRoof, anchor_id: String) -> bool:
+	var crowns := BuildingIndex.resolved(roof.map_catalogue, "crowns")
 	var targets: Array[Dictionary] = []
-	var used: Dictionary[String, bool] = {}
-	if map_roof != null and not map_roof.rooms.is_empty() and map_roof.rooms.size() == map_roof.cells.size():
-		var anchor_idx: int = map_roof.rooms.find(anchor_id)
-		var anchor_cell: Vector3i = map_roof.cells[maxi(anchor_idx, 0)]
-		for i: int in range(map_roof.rooms.size()):
-			var rid: String = map_roof.rooms[i]
-			if used.has(rid) or not crowns.has(rid):
-				continue
-			var cv: Variant = crowns.get(rid)
-			if not cv is Dictionary:
-				continue
-			var cd: Dictionary = cv
-			var rv: Variant = cd.get("rooms")
-			if rv is Array:
-				var rlist: Array = rv
-				for member: Variant in rlist:
-					used[str(member)] = true
-			else:
-				used[rid] = true
-			var delta: Vector3i = map_roof.cells[i] - anchor_cell
-			var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-			targets.append({"crown": cd, "shift": shift})
-	elif crowns.has(anchor_id):
-		var cv: Variant = crowns.get(anchor_id)
-		if cv is Dictionary:
-			targets.append({"crown": cv, "shift": Vector3.ZERO})
+	if crowns.has(anchor_id):
+		targets.append({"crown": crowns[anchor_id], "shift": Vector3.ZERO})
+	else:
+		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
+		var outside := TypedRead.dict(legacy, "crowns")
+		var used: Dictionary[String, bool] = {}
+		if not roof.rooms.is_empty() and roof.rooms.size() == roof.cells.size():
+			var anchor_cell: Vector3i = roof.cells[maxi(roof.rooms.find(anchor_id), 0)]
+			for i: int in roof.rooms.size():
+				var rid: String = roof.rooms[i]
+				if used.has(rid) or not outside.has(rid):
+					continue
+				var crown := TypedRead.dict(outside, rid)
+				for member: String in TypedRead.arr(crown, "rooms"):
+					used[member] = true
+				var delta: Vector3i = roof.cells[i] - anchor_cell
+				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
+				targets.append({"crown": crown, "shift": shift})
+		elif outside.has(anchor_id):
+			targets.append({"crown": outside[anchor_id], "shift": Vector3.ZERO})
 	if targets.is_empty():
 		return false
 	var holder := Node3D.new()
@@ -492,9 +459,8 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
 		first = false
-		if map_roof != null:
-			map_roof.pieces.append(node)
-			map_roof.labels.append("HouseKitCrown")
+		roof.pieces.append(node)
+		roof.labels.append("HouseKitCrown")
 	if not pane_xforms.is_empty():
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -509,13 +475,11 @@ static func build(roof: Node3D, anchor_id: String) -> bool:
 		panes.multimesh = batch
 		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		holder.add_child(panes)
-		if map_roof != null:
-			map_roof.window_panes = panes
-	if map_roof != null:
-		map_roof.extent = bounds
-		if wall_top > 0.0:
-			map_roof.base = wall_top
-			map_roof.fits_wall_top = true
+		roof.window_panes = panes
+	roof.extent = bounds
+	if wall_top > 0.0:
+		roof.base = wall_top
+		roof.fits_wall_top = true
 	return true
 
 

@@ -36,7 +36,7 @@ static func yard_at(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 		return false
 	if BakedRooms.sky(catalogue, view.id) != BakedRooms.OPEN:
 		return false
-	var finishes := HouseKitCrown.wall_finishes()
+	var finishes := BuildingIndex.resolved(catalogue, "finishes")
 	for side: int in Grid.SIDES.size():
 		for neighbour: Variant in catalogue.layout.beside(view.id, side):
 			if finishes.has(str(neighbour)):

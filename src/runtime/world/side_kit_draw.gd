@@ -312,8 +312,8 @@ func frame_material() -> ShaderMaterial:
 		_materials["house|gate"] = HouseKitCrown.material_for("timber", "", Palette.HOUSE_WALL) as ShaderMaterial
 	return _materials["house|gate"]
 
-func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
-	var finishes: Dictionary = HouseKitCrown.wall_finishes()
+func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
+	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var by_edge: Dictionary = prepared["groups"]
 	var lines: Dictionary = prepared["lines"]
 	var locals: Dictionary = prepared["locals"]

@@ -33,7 +33,7 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	var far: String = edge.b if edge.a == view.id else edge.a
 	var lower := view.id if rise > 0.0 else far
 	var higher := far if rise > 0.0 else view.id
-	var kind := retaining_finish(baked, HouseKitCrown.wall_finishes(), lower, higher)
+	var kind := retaining_finish(baked, BuildingIndex.resolved(view.catalogue_of(), "finishes"), lower, higher)
 	if kind.is_empty():
 		return null
 	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial

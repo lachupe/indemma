@@ -61,8 +61,8 @@ class BreeCrownsTest(unittest.TestCase):
         for crown in doc["crowns"].values():
             for rid in crown["rooms"]:
                 self.assertNotIn(rid, doc.get("room_groups", {}))
-                self.assertIn(doc["wall_finishes"][rid]["material"], materials)
-                self.assertIn(doc["wall_finishes"][rid]["lining"], materials)
+                self.assertIn(crown["finish"]["material"], materials)
+                self.assertIn(crown["finish"]["lining"], materials)
             self.assertGreater(crown["wall_top"], 0)
             upper = [p for p in crown["placements"] if p["part"] in ("wall", "wall_half")]
             if upper:
@@ -80,7 +80,8 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertGreaterEqual(len(crowns), 40)
         self.assertIn("117079", crowns)
         self.assertTrue(bree_crowns.HIGHBLUFF_UNDER_ROCK.isdisjoint(crowns))
-        self.assertTrue(bree_crowns.HIGHBLUFF_UNDER_ROCK.isdisjoint(doc["wall_finishes"]))
+        self.assertNotIn("wall_finishes", doc)
+        self.assertTrue(bree_crowns.HIGHBLUFF_UNDER_ROCK.isdisjoint(r for c in crowns.values() for r in c["rooms"]))
         self.assertGreater(len(crowns["117079"]["placements"]), 100)
         for anchor, entry in crowns.items():
             self.assertTrue(entry["placements"], f"empty crown for {anchor}")

@@ -2,6 +2,8 @@ class_name BuildingIndex
 extends RefCounted
 
 
+const PLANS := &"building_plans"
+
 var catalogue: MapCatalogue
 
 var planned_keys: Dictionary[String, String] = {}
@@ -14,9 +16,10 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 	var keys: Dictionary = TypedRead.dict(_held(), "keys")
 	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
 	var by_cluster: Dictionary[String, Dictionary] = {}
-	for anchor: String in plans:
+	var candidates := compatible_plans(plans)
+	for anchor: String in candidates:
 		var key: String = TypedRead.text(keys, anchor)
-		var members: Array = TypedRead.arr(TypedRead.dict(plans, anchor), "rooms")
+		var members: Array = TypedRead.arr(TypedRead.dict(candidates, anchor), "rooms")
 		if key.is_empty():
 			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.rooms.has(anchor):
 				register_hillside_home(anchor)
@@ -44,6 +47,70 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 			planned_clusters[anchor] = part
 			for room: String in part["rooms"]:
 				planned_keys[room] = anchor
+
+	if map_data != null:
+		map_data.derived_set(PLANS, &"current", resolve(candidates))
+
+func compatible_plans(plans: Dictionary) -> Dictionary:
+	var candidates := {}
+	var counts: Dictionary[String, int] = {}
+	for plan: Dictionary in plans.values():
+		for room: String in TypedRead.arr(plan, "rooms"):
+			counts[room] = counts.get(room, 0) + 1
+	for anchor: String in plans:
+		var plan := TypedRead.dict(plans, anchor)
+		var rooms := TypedRead.arr(plan, "rooms")
+		if rooms.any(func(id: String) -> bool: return counts[id] != 1):
+			continue
+		if fits(anchor, rooms, TypedRead.arr(plan, "offsets")) and not TypedRead.dict(plan, "finish").is_empty():
+			candidates[anchor] = plan
+	return candidates
+
+func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
+	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
+		return false
+	var layout := catalogue.layout
+	for i: int in rooms.size():
+		var id: String = rooms[i]
+		var offset := TypedRead.arr_of(offsets[i])
+		if not catalogue.drawn(id) or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or offset.size() != 2:
+			return false
+		if layout.frame_of(id) != layout.frame_of(anchor) or layout.cell_of(id).z != layout.cell_of(anchor).z:
+			return false
+		var dx: float = offset[0]
+		var dy: float = offset[1]
+		var rect := layout.rect_of(id)
+		if rect.size != Vector2.ONE or rect.get_center() - layout.centre_of(anchor) != Vector2(dx, dy):
+			return false
+		if not is_equal_approx(layout.ground.room_floor(id), layout.ground.room_floor(anchor)):
+			return false
+	return true
+
+func resolve(candidates: Dictionary) -> Dictionary:
+	var accepted := {}
+	var finishes := {}
+	for anchor: String in candidates:
+		var plan := TypedRead.dict(candidates, anchor)
+		var members := TypedRead.arr(plan, "rooms")
+		var level := RectIndex.authored_cell(catalogue.layout, anchor).z
+		var cluster := building(key_of(anchor))
+		if cluster.is_empty():
+			continue
+		var part := on_level(cluster, level, level, catalogue.layout)
+		var rooms := TypedRead.arr(part, "rooms")
+		if TypedRead.text(part, "anchor") != anchor or rooms.size() != members.size():
+			continue
+		if not members.all(func(id: String) -> bool: return rooms.has(id) and key_of(id) == key_of(anchor)):
+			continue
+		accepted[anchor] = plan
+		for room: String in members:
+			finishes[room] = plan["finish"]
+	return {"crowns": accepted, "finishes": finishes}
+
+static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
+	if map_data == null:
+		return {}
+	return TypedRead.dict(TypedRead.dict_of(map_data.derived_get(PLANS, &"current")), section)
 
 func register_hillside_home(room: String) -> void:
 	if not BakedRooms.flag(catalogue, room, "home") or BakedRooms.sky(catalogue, room) != BakedRooms.ROOFED \

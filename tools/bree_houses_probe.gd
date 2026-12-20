@@ -53,10 +53,13 @@ func check_plans() -> void:
 	var index := app.window.buildings
 	var layout := index.catalogue.layout
 	var plans := HouseKitCrown.wall_plans()
-	var finishes := HouseKitCrown.wall_finishes()
+	var finishes := BuildingIndex.resolved(index.catalogue, "finishes")
+	var accepted := BuildingIndex.resolved(index.catalogue, "crowns")
+	check(accepted.size() == plans.size(), "All plans must fit the loaded layout")
 	var owners: Dictionary[String, String] = {}
 	for anchor: String in plans:
 		var plan: Dictionary = plans[anchor]
+		check(accepted.has(anchor), anchor + " rejected by building index")
 		var members: Array = plan["rooms"]
 		for room: String in members:
 			var key := index.key_of(room)
@@ -71,6 +74,20 @@ func check_plans() -> void:
 	check(owners.size() == finishes.size() and not owners.is_empty(), "Each finish needs an occupied plot")
 	for room: String in ["117614", "117627", "117717"]:
 		check(index.key_of(room).is_empty(), room + " outdoor plot covered by a roof")
+	var faulty := plans.duplicate()
+	var shifted := TypedRead.dict(plans, "117079").duplicate()
+	var offsets := TypedRead.arr(shifted, "offsets").duplicate()
+	offsets[1] = [8, 8]
+	shifted["offsets"] = offsets
+	faulty["117079"] = shifted
+	var rejected := index.resolve(index.compatible_plans(faulty))
+	check(not TypedRead.dict(rejected, "crowns").has("117079"), "Displaced plot kept its roof")
+	for id: String in TypedRead.arr(shifted, "rooms"):
+		check(not TypedRead.dict(rejected, "finishes").has(id), "Displaced plot kept finish on " + id)
+	check(TypedRead.dict(rejected, "crowns").size() == plans.size() - 1, "Displaced plot changed another plan")
+	faulty["other"] = plans["117079"]
+	var unique := index.compatible_plans(faulty)
+	check(not unique.has("other") and not unique.has("117079"), "Two plans claimed one room")
 	print("Bree plans ", plans.size(), ", rooms ", owners.size())
 
 func visit(room: String, house: String, direction: String) -> void:

@@ -342,13 +342,12 @@ def build_crowns() -> dict:
             fix = _auto_single_fixture(anchor, idx)
             crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp)
 
-    wall_finishes = {}
     for crown in crowns.values():
         ground = [p for p in crown["placements"] if p.get("ground")]
         wall = next(p for p in ground if p["part"] in ("wall", "wall_half"))
         finish = {"lining": crown.pop("lining"), "material": wall["material"], "colour": wall.get("colour", "")}
-        for rid in crown["rooms"]:
-            wall_finishes[rid] = finish
+        crown["finish"] = finish
+        crown["offsets"] = plot_cells(bree_rows, crown["rooms"])
         crown["miniature_ground"] = ground
         crown["placements"] = [p for p in crown["placements"] if not p.get("ground")]
         upper = [round(p["origin"][1] - p["size"][1] / 2, 4)
@@ -360,7 +359,7 @@ def build_crowns() -> dict:
     east_gate = "120214:west|120219:east"
     if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
-    return {"schema": "house-kit-crowns-1", "crowns": crowns, "wall_finishes": wall_finishes,
+    return {"schema": "house-kit-crowns-1", "crowns": crowns,
             "gate_models": {east_gate: {"bars": 5}}}
 
 

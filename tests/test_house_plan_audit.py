@@ -9,8 +9,8 @@ class HousePlanAudit(unittest.TestCase):
                      "origin": [0, 7, 0], "size": [4, 4, 0.3]}
         self.rail = {"part": "sill_beam", "key": "s1/bay/exterior/rail",
                      "origin": [0, 4.8, 0], "size": [4, 0.4, 0.3]}
-        self.plan = {"rooms": ["a"], "placements": [self.wall, self.rail], "wall_top": 4.6}
-        self.doc = {"crowns": {"a": self.plan}, "wall_finishes": {"a": {}}}
+        self.plan = {"rooms": ["a"], "offsets": [[0, 0]], "finish": {"lining": "wood"}, "placements": [self.wall, self.rail], "wall_top": 4.6}
+        self.doc = {"crowns": {"a": self.plan}}
         self.plots = {"a": [0, 0, 1, 1, 0, 2, 1, "", "roofed"], "b": [0, 1, 1, 1, 0, 1.5, 1, "", "open"]}
         self.rooms = {"a": {"exits": {"north": {"target": "b"}}}}
         self.way = {"drawer": "way_object", "states": ["open"], "faces": {
@@ -45,9 +45,9 @@ class HousePlanAudit(unittest.TestCase):
         self.way["drawer"] = "model:house"
         self.assertTrue(self.audit()[2])
 
-    def test_orphan_and_duplicate_plot(self):
-        self.doc["wall_finishes"]["x"] = {}
+    def test_stale_and_duplicate_plot(self):
+        self.plan["offsets"][0][0] = 1
         self.plan["rooms"].append("a")
         issues = self.audit()[1]
-        self.assertTrue(any("no owner" in text for text in issues))
+        self.assertTrue(any("moved off" in text for text in issues))
         self.assertTrue(any("also belongs" in text for text in issues))

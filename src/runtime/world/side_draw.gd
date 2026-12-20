@@ -724,7 +724,7 @@ func _add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
 	return int(bank[3])
 
 func _add_kits(node: Node3D, prepared: Dictionary) -> int:
-	var made: Vector2i = _kits.build(pieces, node, prepared)
+	var made: Vector2i = _kits.build(pieces, node, prepared, catalogue)
 	instances += made.x
 	layers += made.y
 	return 0

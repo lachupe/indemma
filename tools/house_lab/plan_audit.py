@@ -16,7 +16,9 @@ def inspect_plans(doc, plots, sides, rooms):
         members = plan["rooms"]
         if anchor not in members:
             issues.append(f"{anchor}: missing anchor")
-        for room in members:
+        if not plan.get("finish"):
+            issues.append(f"{anchor}: missing finish")
+        for i, room in enumerate(members):
             if room in owners:
                 issues.append(f"{anchor}: {room} also belongs to {owners[room]}")
             owners[room] = anchor
@@ -24,8 +26,10 @@ def inspect_plans(doc, plots, sides, rooms):
                 issues.append(f"{anchor}: {room} lacks a roofed plot")
             elif plots[room][2:4] != [1, 1]:
                 issues.append(f"{anchor}: {room} covers {plots[room][2:4]} cells, needs a fitted plan")
-            if room not in doc["wall_finishes"]:
-                issues.append(f"{anchor}: {room} has no finish")
+            elif anchor in plots:
+                offset = [plots[room][j] - plots[anchor][j] for j in (0, 1)]
+                if i >= len(plan["offsets"]) or plan["offsets"][i] != offset or plots[room][4:6] != plots[anchor][4:6]:
+                    issues.append(f"{anchor}: {room} moved off the planned footprint or floor")
         pieces = {p["key"]: p for p in plan["placements"]}
         for piece in plan["placements"]:
             if piece.get("ground") or piece["part"] in ("door_leaf", "threshold", "plinth"):
@@ -43,8 +47,6 @@ def inspect_plans(doc, plots, sides, rooms):
             seat = plan["wall_top"] + (int(storey[1:]) - 1) * float(parts.LEVEL)
             if abs(foot - seat) > 0.001:
                 issues.append(f"{anchor}: {piece['key']} wall foot {foot:g} m, expected {seat:g} m")
-    for room in doc["wall_finishes"].keys() - owners.keys():
-        issues.append(f"{room}: no owner")
     indexed = defaultdict(list)
     for key, row in sides.items():
         faces = row["faces"].values()
