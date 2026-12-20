@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "FIX.371: a believable ramp for long climbs"
 stage: "handed-over"
-branch: "claude/fix-371-long-climb-9b8e18@624ae509c1"
+branch: "claude/fix-371-long-climb-9b8e18@94f7dfa28b"
 worktree: "fix-371-long-climb-9b8e18"
-stage_note: "PLEASE LAND sent (c819b350d91f); needs a bake"
-assignment: {"session": "8dad342c-9429-4ff3-b6ac-ac02ee7cf010", "name": "FIX.371: a believable ramp for long climbs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-371-long-climb-9b8e18", "branch": "claude/fix-371-long-climb-9b8e18@624ae509c1", "started": "2026-12-20T09:43:32Z"}
+stage_note: "merged origin/main; PLEASE LAND @94f7dfa28b replaces 624ae509c1; needs a bake"
+assignment: {"session": "8dad342c-9429-4ff3-b6ac-ac02ee7cf010", "name": "FIX.371: a believable ramp for long climbs", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-371-long-climb-9b8e18", "branch": "claude/fix-371-long-climb-9b8e18@94f7dfa28b", "started": "2026-12-20T10:15:03Z"}
 ---
 
 # FIX.371 — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback
