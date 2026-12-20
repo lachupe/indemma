@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "native_bands_smoke: every ruin_wall body alike between GDScript and native; meshy_looks_smoke: a quarry keeps its wagon"}
+topic_plan: "self"
+fast_check: "native_bands_smoke"
+deep_check: "meshy_looks_smoke"
 ---
 
 # FIX.1318 — FEAT.682 follow-up: the native ruin band mirrors the new ruin wall models, and stone blocks and rubble keep their companion pieces
