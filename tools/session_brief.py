@@ -78,7 +78,7 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
         matches.append("bake track")
     lines += [row["title"], row["path"], "Tracks — " + (", ".join(matches) or "no direct listing"),
               " · ".join(f"{key}={row[key]}" for key in
-                         ("priority", "status", "stage", "blocked_on", "owner", "branch", "stage_note") if row.get(key))]
+                         ("priority", "status", "stage", "blocked_on", "owner", "worktree", "branch", "stage_note") if row.get(key))]
     if "verification" in row:
         issue = routes.readiness(root, row, text)
         if issue:
