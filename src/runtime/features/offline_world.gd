@@ -35,7 +35,7 @@ var buttons := HBoxContainer.new()
 var time_button := Button.new()
 var sky_button := Button.new()
 var ground_button := Button.new()
-var _next_change_msec: int = 0
+var next_change_msec: int = 0
 
 static func of(holder: Node) -> OfflineWorld:
 	return holder.get_node_or_null(NODE_NAME) as OfflineWorld if holder != null else null
@@ -206,14 +206,14 @@ func follow_ground() -> void:
 		"clear": set_ground("Frost" if ground_name in ["Some snow", "Deep snow"] else "Dry")
 
 func plan_change() -> void:
-	_next_change_msec = Time.get_ticks_msec() + int(rng.randf_range(CHANGE_SECONDS.x, CHANGE_SECONDS.y) * 1000.0)
+	next_change_msec = Time.get_ticks_msec() + int(rng.randf_range(CHANGE_SECONDS.x, CHANGE_SECONDS.y) * 1000.0)
 
 func _process(_delta: float) -> void:
 	place_buttons()
 	var shown: String = label_of(TIMES, time_word())
 	if time_button.text != shown:
 		time_button.text = shown
-	if changing and Time.get_ticks_msec() >= _next_change_msec:
+	if changing and Time.get_ticks_msec() >= next_change_msec:
 		change_weather()
 
 func change_weather() -> void:

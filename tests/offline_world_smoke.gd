@@ -77,7 +77,7 @@ func run() -> void:
 		var was: String = world.sky
 		world.change_weather()
 		check(world.sky in OfflineWorld.NEXT_SKIES[was], "a change goes to a neighbouring sky: %s -> %s" % [was, world.sky])
-	check(world._next_change_msec > Time.get_ticks_msec() + int(OfflineWorld.CHANGE_SECONDS.x * 1000.0) - 1000,
+	check(world.next_change_msec > Time.get_ticks_msec() + int(OfflineWorld.CHANGE_SECONDS.x * 1000.0) - 1000,
 		"the next change is minutes away")
 
 	world.set_darkness(true)
