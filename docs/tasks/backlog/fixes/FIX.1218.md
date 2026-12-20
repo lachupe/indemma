@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Focused troll doorway depth/seat test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
-stage: "baking"
+stage: "gate"
 branch: "fix/1218-troll-doorway-depth-1219"
-stage_note: "package bake1219night"
+stage_note: "rebased onto origin/main d00fcdb9de, data/store.json resolved, quick_gate --landing PASS"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T08:36:08Z"}
 ---
 
 # FIX.1218 — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)
