@@ -187,6 +187,10 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 			if radius < GROUND_COVER:
 				continue
 			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	var houses := room.get_node_or_null("AlleyHouses")
+	if houses != null:
+		for plot: Rect2 in houses.get_meta("plots", []):
+			result.append_array(rect_footprints(plot))
 	for group_name: String in ["Frontage", "TownProps"]:
 		if not room.has_node(group_name):
 			continue

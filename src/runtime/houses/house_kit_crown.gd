@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
+const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
@@ -54,9 +55,12 @@ static func wall_plans() -> Dictionary:
 
 # Authored widths in metres at each end and the centre. An unspecified
 # end opens into the adjoining square. The floor and both curbs share this profile.
+static func street_profile(room: String) -> Dictionary:
+	var doc: Dictionary = JsonFile.fixed(STREETS_PATH)
+	return TypedRead.dict(doc, room)
+
 static func street_widths(room: String) -> Vector4:
-	var doc: Dictionary = JsonFile.fixed("res://data/house_kit/street_widths.json")
-	var profile := TypedRead.dict(doc, room)
+	var profile := street_profile(room)
 	if profile.is_empty():
 		return Vector4.ZERO
 	var east_west := TypedRead.text(profile, "axis") == "ew"
@@ -542,7 +546,8 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 	return draw_plans(roof, anchor_id, targets)
 
 
-static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String) -> void:
+static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: String,
+		stretch: Vector3 = Vector3(0.85, 1.0, 0.85), finish: String = "") -> void:
 	var designs: Dictionary = JsonFile.fixed(RING_PATH)
 	var plan := TypedRead.dict(designs, design)
 	if plan.is_empty():
@@ -551,7 +556,13 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 	var house := MapRoof.new()
 	house.name = "RingHouse"
 	house.position = centre
-	house.scale = Vector3(0.85, 1.0, 0.85)
+	house.scale = stretch
+	if not finish.is_empty():
+		plan = plan.duplicate(true)
+		for piece: Dictionary in TypedRead.arr(plan, "placements"):
+			if TypedRead.text(piece, "part") in ["base_course", "backing", "gable"]:
+				piece["material"] = finish
+				piece.erase("colour")
 	holder.add_child(house)
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 

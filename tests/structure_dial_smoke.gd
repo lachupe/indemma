@@ -554,6 +554,28 @@ func front_walks() -> void:
 		check(lane.y >= 1.5 and lane.y <= 3.2, "A narrow lane in " + room)
 		check(is_equal_approx(2 * StreetDressing.lane_edge(lane, 0), lane.y), "The two raised curbs fit " + room)
 	check(HouseKitCrown.street_widths("117621").z == HouseKitCrown.street_widths("117620").x, "Brick alley narrows east")
+	var designs: Dictionary = JsonFile.fixed(HouseKitCrown.RING_PATH)
+	for id: String in ["117620", "3918", "3921", "11499", "11524"]:
+		var profile := HouseKitCrown.street_profile(id)
+		var fronts := TypedRead.dict(profile, "fronts")
+		var lane := HouseKitCrown.street_widths(id)
+		check(fronts.size() == (1 if id in ["3921", "11524"] else 2), "Surveyed house sides in " + id)
+		for direction: String in fronts:
+			var side := Grid.SIDES.find(direction)
+			var plot := RoomTown.alley_plot(lane, side)
+			var normal := RectIndex.side_normal(side)
+			var along := Vector2(normal.x, normal.z).orthogonal()
+			var inward := -Vector2(normal.x, normal.z)
+			var centre := plot.get_center()
+			var front_edge := centre + inward * plot.size.dot(inward.abs()) * 0.5
+			check(plot.has_area() and front_edge.dot(-inward) < 3.0, "House reaches the alley in " + id)
+			for t: float in [-1.0, 0.0, 1.0]:
+				var at := t * plot.size.dot(along.abs()) * 0.5
+				check(front_edge.dot(-inward) > StreetDressing.lane_edge(lane, at) + StreetDressing.CURB_WIDTH, "Curb stays clear in " + id)
+			var design := TypedRead.dict(designs, TypedRead.text(fronts, direction))
+			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
+			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
+	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")
 	var south := HouseKitCrown.street_widths("117075")

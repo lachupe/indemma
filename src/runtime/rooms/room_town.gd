@@ -20,6 +20,7 @@ static func build_town(view: MapRoomView) -> void:
 	StreetDressing.build(view, catalogue)
 	if catalogue != null and view.terrain == "CITY":
 		street_plot(view, catalogue)
+		alley_houses(view, catalogue)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()
 	# A city room under a roof -- a dwarves' delving, a shop -- is furnished, not a street.
@@ -69,8 +70,79 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 		node.rotation = Vector3(0.0, TownKit.facing(piece) + rng.randf_range(0.0, TAU), 0.0)
 		# On the ground there, which slopes towards a side where a room beside is raised.
 		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * DrawnGround.in_room(view, point)
+		if view.has_node("AlleyHouses") and overlaps_alley(view, node.transform * mesh.get_aabb()):
+			node.free()
+			continue
 		node.set_meta("decorative", true)
 		things.add_child(node)
+
+static func alley_plot(lane: Vector4, side: int) -> Rect2:
+	if lane.y <= 0.0 or side < 0 or side >= Grid.SIDES.size() or side % 2 != int(lane.w):
+		return Rect2()
+	var half_run := Grid.SIZE * 0.30
+	var edge := maxf(StreetDressing.lane_edge(lane, -half_run), StreetDressing.lane_edge(lane, half_run))
+	var near := maxf(edge, lane.y * 0.5) + StreetDressing.CURB_WIDTH + 0.15
+	var far := Grid.SIZE * 0.5
+	if far - near < 4.0:
+		return Rect2()
+	var normal := RectIndex.side_normal(side)
+	var across := Vector2(normal.x, normal.z)
+	var size := across.abs() * (far - near) + across.orthogonal().abs() * half_run * 2.0
+	return Rect2(across * (near + far) * 0.5 - size * 0.5, size)
+
+static func overlaps_alley(view: MapRoomView, box: AABB) -> bool:
+	var rect := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+	for plot: Rect2 in view.get_node("AlleyHouses").get_meta("plots", []):
+		if plot.intersects(rect):
+			return true
+	return false
+
+static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var profile := HouseKitCrown.street_profile(view.id)
+	var fronts := TypedRead.dict(profile, "fronts")
+	if fronts.is_empty() or view.miniature or not StreetDressing.is_street(catalogue, view.id):
+		return
+	if catalogue.layout.rect_of(view.id).size != Vector2.ONE or PlayZone.has(catalogue, view.id):
+		return
+	var lane := HouseKitCrown.street_widths(view.id)
+	var plots: Array[Rect2] = []
+	var group := Node3D.new()
+	group.name = "AlleyHouses"
+	for direction: String in fronts:
+		var side := Grid.SIDES.find(direction)
+		var plot := alley_plot(lane, side)
+		if not plot.has_area() or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+			continue
+		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
+			continue
+		var top := -INF
+		var bottom := INF
+		for u: float in [0.0, 0.5, 1.0]:
+			for v: float in [0.0, 0.5, 1.0]:
+				var at := plot.position + plot.size * Vector2(u, v)
+				var level := DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
+				top = maxf(top, level)
+				bottom = minf(bottom, level)
+		if not is_finite(top) or not is_finite(bottom) or top - bottom > 1.0:
+			continue
+		if plots.is_empty():
+			view.add_child(group)
+		plots.append(plot)
+		var holder := Node3D.new()
+		holder.name = direction
+		group.add_child(holder)
+		var middle := plot.get_center()
+		var centre := Vector3(middle.x, top + StreetDressing.SIDEWALK_HEIGHT, middle.y)
+		var size := Vector3(plot.size.x, centre.y - bottom + 0.35, plot.size.y)
+		var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
+		HouseKitCrown.add_course(holder, "Foundation", [base], HouseKitCrown.material_for("stone"))
+		var stretch := Vector3(plot.size.x / Grid.SIZE, 0.68, plot.size.y / Grid.SIZE)
+		HouseKitCrown.stand_house(holder, TypedRead.text(fronts, direction), centre, view.id + direction,
+				stretch, TypedRead.text(profile, "finish"))
+	if plots.is_empty():
+		group.free()
+	else:
+		group.set_meta("plots", plots)
 
 ## The town pack in this room's colours.
 ##

@@ -9,6 +9,10 @@ func run() -> void:
 		return
 	var entries: Array[String] = []
 	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--streets":
+			var profiles: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+			for id: String in profiles:
+				entries.append(id + ":street")
 		if arg.begins_with("--instance="):
 			var pair := arg.trim_prefix("--instance=").split(",", false, 1)
 			entries.append(pair[0])
@@ -46,7 +50,50 @@ func run() -> void:
 	await settle()
 	end_test()
 
+func street(room: String) -> void:
+	app.navigator.request_room(room, true)
+	await settle(4)
+	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, room):
+		return
+	var view := app.window.view_of(room)
+	var profile := HouseKitCrown.street_widths(room)
+	var across := 2 if profile.w > 0.5 else 0
+	var minimum := INF
+	for name_part: String in ["Curbs", "Sidewalks"]:
+		var mesh := view.get_node_or_null("StreetDressing/" + name_part) as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		var points: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
+			minimum = minf(minimum, absf(point[across]))
+	var expected := minf(profile.y, minf(profile.x if profile.x > 0 else INF, profile.z if profile.z > 0 else INF))
+	print(room, " narrowest paving gap ", minimum * 2.0, " planned ", expected)
+	check(absf(minimum * 2.0 - expected) < 0.05, room + " paving misses its narrowest width")
+	var fronts := TypedRead.dict(HouseKitCrown.street_profile(room), "fronts")
+	for direction: String in fronts:
+		var normal := RectIndex.side_normal(Grid.SIDES.find(direction))
+		var group := view.get_node_or_null("AlleyHouses/" + direction + "/RingHouse/HouseKitCrown")
+		check(group != null, room + " missing surveyed frontage " + direction)
+		if group == null:
+			continue
+		for along: float in [-3.0, 0.0, 3.0]:
+			var start := Vector3.UP.cross(normal) * along
+			start.y = DrawnGround.in_room(view, start) + 1.4
+			var distance := INF
+			for mesh: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
+				if not mesh.is_visible_in_tree() or mesh.mesh == null:
+					continue
+				var local := mesh.global_transform.affine_inverse() * view.global_transform
+				var hit := GpuReadback.triangles(mesh.mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))
+				if not hit.is_empty():
+					distance = minf(distance, start.distance_to(local.affine_inverse() * (hit["position"] as Vector3)))
+			print(room, " ", direction, " at ", along, " wall from centre ", distance)
+			check(distance >= StreetDressing.lane_edge(profile, along) and distance < 3.0, room + " alley wall outside its strip " + direction)
+
 func exercise(room: String, direction: String) -> void:
+	if direction == "street":
+		await street(room)
+		return
 	var row := WayRecords.side_row(app.catalogue, room, direction)
 	var face := HouseDoor.entry_face(app.catalogue, room, direction)
 	var far := TypedRead.text(face, "far")
