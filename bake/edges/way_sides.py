@@ -8,6 +8,7 @@ from bake.edges import door_look, kit_face, portal_look, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.side_records import geometry
+from bake.water import mouth_water
 
 SCHEMA = 1
 KINDS = {"door": "door", "hidden": "door", "gate": "gate", "gateway": "arch", "arch": "arch", "portal": "portal", "ford": "ford",
@@ -97,10 +98,18 @@ def face_of(step, e, f, rid, door, size, scale):
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
     covered = secret and not bool(door.get("described", False))
-    return {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
+    made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
             "covered": covered}
+    if behind_falls(step, rid, direction):
+        made["falls"] = True
+    return made
+
+
+def behind_falls(step, rid, direction):
+    entry = step.overlay.rooms().get(rid)
+    return isinstance(entry, dict) and mouth_water.opening_behind(entry.get("waterfall"), direction)
 
 
 def mume_door(step, faces):
@@ -256,6 +265,9 @@ def row(step, e):
         if rid and str(e.get("dir_" + f, "")) in SIDES:
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     by["window"] = window_by(e, door, kind, opening)
+    if any(face.get("falls") for face in faces.values()):
+        by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
+                       "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
     by["cover"] = "MapPresentation.secret_door() (discovery) and the door's words (described); its look the side stage's (face.cover)"
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
