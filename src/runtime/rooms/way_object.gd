@@ -517,7 +517,7 @@ class StoneGatehouse:
 				block(trim, Vector3(x, y, 1.25 + 2.26 * s), Vector3(1.16, 0.19, 0.35))
 
 	func build(opening: Vector2, radius: float) -> Node3D:
-		var materials := {stone:"rubble", trim:"stone", oak:"oak", iron:"iron"}
+		var materials := {stone:"stone", trim:"stone", oak:"oak", iron:"iron"}
 		for tool: SurfaceTool in materials:
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var half := opening.x * 0.5
@@ -542,7 +542,7 @@ class StoneGatehouse:
 		for tool: SurfaceTool in materials:
 			var piece := MeshInstance3D.new()
 			piece.mesh = GpuReadback.made(tool)
-			piece.material_override = HouseKitCrown.material_for(str(materials[tool]))
+			piece.material_override = HouseKitCrown.material_for(str(materials[tool]), "8b877d" if tool == stone else "")
 			piece.set_meta("opaque_material", piece.material_override)
 			node.add_child(piece)
 		return node

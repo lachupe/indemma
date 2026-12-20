@@ -65,6 +65,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	if BakedRooms.flag(catalogue, view.id, "natural_city"):
 		return
+	if PropLooks.bridge_room(OverlayKeys.stable_key(catalogue, view.id)).get("kind") == "embankment":
+		return
 	var rooms_tbl: Dictionary = catalogue.rooms
 	var half: float = Grid.SIZE * 0.5
 	var walk_st := SurfaceTool.new()
@@ -112,6 +114,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var curb := MeshInstance3D.new()
 		curb.name = "Curbs"
 		curb.mesh = curb_mesh
-		curb.material_override = HouseKitCrown.material_for("dressed", "747068")
+		curb.material_override = HouseKitCrown.material_for("stone", "747068")
 		curb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(curb)
