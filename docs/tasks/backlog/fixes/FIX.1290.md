@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "window_region_smoke passes at 1280x800 and all sizes"}
+topic_plan: "self"
+fast_check: "tests/window_region_smoke.gd"
+deep_check: "none: pure layout smoke test"
 ---
 
 # FIX.1290 — window_region_smoke red on main: the Global Reader stands over the top bar at 1280x800
