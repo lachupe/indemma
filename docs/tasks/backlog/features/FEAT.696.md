@@ -1,21 +1,19 @@
 ---
 id: "FEAT.696"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Laptop performance and shader tracks"
+owner: "unassigned"
 verification: {"scenario": "offline play shows the World menu and the three buttons; a new offline game runs a 2-minute day and changing weather; online play shows neither and MUME's sky stands"}
 topic_plan: "self"
 fast_check: "offline world smoke"
 deep_check: "user look in offline play"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
-stage: "handed-over"
-branch: "feat/696-offline-world-1220@b2224c5a7b"
-worktree: "mume3d-feat696"
-stage_note: "gate --landing passed on the test machine; the user's look in offline play after landing"
-assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat696", "branch": "feat/696-offline-world-1220@b2224c5a7b", "started": "2026-12-20T16:51:35Z"}
+landed: "b2224c5a7bf1 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 offline play shows the World menu and the three buttons; a new offline game runs a 2-minute day and changing weather; online play shows neither and MUME's sky stands"
 ---
 
 # FEAT.696 — Offline play controls: weather, ground, time and darkness in the menu and by the zone icon; 2-minute day and slowly changing random weather by default
