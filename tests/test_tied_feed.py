@@ -203,6 +203,26 @@ class TestOnly(Scratch):
         (folder / f"{sha}.json").write_text(json.dumps({"head": sha, "status": 0, "dirty": False, "reds": list(reds),
                                                         "passed": list(passed)}))
 
+    def test_only_exact_generated_codex_forms_with_their_test_are_tool_changes(self):
+        import agent_types
+        path, content = next((p, text) for p, text in agent_types.outputs(self.root).items() if p.suffix == ".toml")
+        path.parent.mkdir(parents=True)
+        path.write_text(content)
+        tip = self.commit("worker generator", tools__worker="new")
+        row = dict(self.record("FIX.786"), verification={"test": "forms match"}, topic_plan="self",
+                   fast_check="generator", deep_check="gate")
+        ticket = self.root / row["path"]
+        ticket.write_text("## Acceptance\n\n- Worker forms match.\n\n## Validation\n\ntests/test_agent_types.py\n")
+        path.write_text("local edits")
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), ["test_agent_types.py"])
+        edited = self.commit("edited form")
+        path.write_text(content)
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, edited), [])
+        extra = self.commit("other config", **{".codex__agents__other.toml": content})
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, extra), [])
+        ticket.write_text(ticket.read_text().replace("test_agent_types", "test_other"))
+        self.assertEqual(land_stages.test_only(self.root, row, self.base, tip), [])
+
     def test_a_test_only_ticket_is_proven_by_its_gate_and_closes_without_pictures(self):
         self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
         self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
