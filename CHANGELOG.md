@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Free-standing climbs up in outdoor rooms now draw as rock faces instead of ropes hanging from empty air.
+
 ## 2026-12-20 — Isolate status board tests from live INDEMMA_* session environment variables via a shared clean-environment helper.
 
 ## 2026-12-20 — Avoid argv length limit when reporting large store check failures in sync_checkout
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — Archways drawn by the client now stand only where the bake finds wall on both sides of them.
 
 ## 2026-12-18 — Archways no longer stand on their own: a way's arch needs wall on both sides, and the free-standing arches in the Mystical Ring, the temple hallway and the Rivendell vale are gone.
-
-## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
