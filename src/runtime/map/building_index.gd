@@ -49,6 +49,7 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 				planned_keys[room] = anchor
 
 	if map_data != null:
+		map_data.derived_drop(PLANS)
 		map_data.derived_set(PLANS, &"current", resolve(candidates))
 
 func compatible_plans(plans: Dictionary) -> Dictionary:
@@ -88,6 +89,7 @@ func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
 
 func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
+	var owners := {}
 	var finishes := {}
 	for anchor: String in candidates:
 		var plan := TypedRead.dict(candidates, anchor)
@@ -104,8 +106,9 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			continue
 		accepted[anchor] = plan
 		for room: String in members:
+			owners[room] = anchor
 			finishes[room] = plan["finish"]
-	return {"crowns": accepted, "finishes": finishes}
+	return {"crowns": accepted, "owners": owners, "finishes": finishes}
 
 static func resolved(map_data: MapCatalogue, section: String) -> Dictionary:
 	if map_data == null:

@@ -104,6 +104,23 @@ func visit(room: String, house: String, direction: String) -> void:
 	camera.look_at(view.global_position)
 	app.window.roofing.update_roofs(camera, view.global_position)
 	check(roof.visible == (room != house), label + " incorrect cutaway")
+	if roof.fits_wall_top:
+		check(roof.measured.is_empty(), label + " roof fitted from streamed views")
+		var high := 0.0
+		for member: String in roof.rooms:
+			check(roof.bearings.has(member), label + " missing planned support " + member)
+			var member_view := app.window.view_of(member)
+			if member_view == null:
+				continue
+			var shared := RoomBuild.new(app.window.catalogue, app.window.overlay).bake_sides(member)
+			check(is_same(shared, member_view.bake_sides) and shared.is_read_only(), label + " separate wall measurements for " + member)
+			for side: int in Grid.SIDES.size():
+				var shown := roof.wall_top(member_view, side)
+				high = maxf(high, shown)
+				if RoomFaces.full_wall(RoomBuild.side(member_view, side), true):
+					var supports: PackedFloat32Array = roof.bearings[member]
+					check(absf(shown - supports[side]) < 0.005, label + " support mismatch on " + member + ":" + Grid.SIDES[side])
+		check(absf(roof.base - high) < 0.005, label + " roof seat differs from loaded wall tops")
 	var state := [roof.visible, roof.faded, roof.base]
 	var count := 0
 	for way: WayObject in WayObject.of_view(view):

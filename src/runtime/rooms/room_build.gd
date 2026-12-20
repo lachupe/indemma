@@ -87,6 +87,19 @@ static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	return made
 
 func bake_sides(id: String) -> Array[Dictionary]:
+	if not BuildingIndex.resolved(catalogue, "owners").has(id):
+		return read_sides(id)
+	var kept: Variant = catalogue.derived_get(BuildingIndex.PLANS, id)
+	if kept == null:
+		var facts := read_sides(id)
+		for side_record: Dictionary in facts:
+			side_record.make_read_only()
+		facts.make_read_only()
+		kept = catalogue.derived_keep(BuildingIndex.PLANS, id, facts)
+	var sides: Array[Dictionary] = kept
+	return sides
+
+func read_sides(id: String) -> Array[Dictionary]:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var floor: float = NAN
@@ -125,12 +138,13 @@ static func side(view: MapRoomView, side_index: int) -> Dictionary:
 		return {}
 	return view.bake_sides[side_index]
 
-## How high the bake's wall on `view`'s side `side` stands in the room's own frame (side()'s `top` over the ground at the side's middle, where the
-## bake stands it: RoomSides.side_top() measures the room's own walls so), 0.0 where the bake draws none. Read as the top over the room's level, a
-## sloping room's ceiling came down to a wall that stood lower (34062 east, First Hall of Moria: skirt 6.4 over a wall of 4.15 on ground 2.25 down).
 static func wall_top(view: MapRoomView, side_index: int) -> float:
-	var top: float = float(side(view, side_index).get("top", 0.0))
-	if top <= 0.0 or side_index >= view.normals.size():
+	var normal := view.normals[side_index] if side_index >= 0 and side_index < view.normals.size() else Vector3.ZERO
+	return raised_top(side(view, side_index), normal, view.ground_facts.relief)
+
+static func raised_top(facts: Dictionary, normal: Vector3, relief: PackedFloat32Array) -> float:
+	var top: float = float(facts.get("top", 0.0))
+	if top <= 0.0 or normal == Vector3.ZERO:
 		return top
-	var middle: Vector3 = view.normals[side_index] * Grid.SIZE * 0.5
-	return top + GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(middle.x, middle.z))
+	var middle := normal * Grid.SIZE * 0.5
+	return top + GroundHeight.room_lift_at(relief, Vector2(middle.x, middle.z))

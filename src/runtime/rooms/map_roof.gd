@@ -165,7 +165,8 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
 	elif HouseKitCrown.build(self, anchor_id):
-		pass
+		if fits_wall_top:
+			seat_on_plan(RoomBuild.new(catalogue, overlay))
 	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
 		if covering == "elven":
 			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
@@ -458,10 +459,24 @@ static func wall_height() -> float:
 				_wall_height = maxf(_wall_height, mesh.get_aabb().end.y)
 	return _wall_height
 
+func seat_on_plan(building: RoomBuild) -> void:
+	var supported: Array[float] = []
+	for room: String in rooms:
+		var facts := building.bake_sides(room)
+		var relief := building.layout.ground.relief(room)
+		var heights := PackedFloat32Array()
+		for side: int in facts.size():
+			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
+			heights.append(top if RoomFaces.full_wall(facts[side], true) else 0.0)
+			if top > 0.0:
+				supported.append(top)
+		bearings[room] = heights
+	if not supported.is_empty():
+		seat_on(supported.max(), supported.min())
+
 func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
-	if pieces.is_empty():
+	if pieces.is_empty() or fits_wall_top:
 		return
-	var changed := false
 	for room: String in rooms:
 		var view: MapRoomView = views.get(room, null) as MapRoomView
 		if view == null or view.wall_shells.size() < 4:
@@ -470,21 +485,15 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 		if measured.has(key):
 			continue
 		measured[key] = true
-		changed = true
-		var heights := PackedFloat32Array()
 		var walled: Array[float] = []
 		for side: int in range(view.wall_shells.size()):
 			var top: float = wall_top(view, side)
-			if fits_wall_top:
-				heights.append(top if RoomFaces.full_wall(RoomBuild.side(view, side), true) else 0.0)
 			if top > 0.0:
 				walled.append(top)
-		if fits_wall_top:
-			bearings[room] = heights
 		if not walled.is_empty():
 			tops[room] = walled.max()
 			lows[room] = walled.min()
-	if tops.is_empty() or (fits_wall_top and not changed):
+	if tops.is_empty():
 		return
 	seat_on(tops.values().max(), lows.values().min())
 
