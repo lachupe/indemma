@@ -67,7 +67,7 @@ class PreviewBake(unittest.TestCase):
         store_lines = [line for line in said.splitlines() if "python3 -m bake." in line and "coarse_bodies" not in line]
         self.assertEqual(len(store_lines), 9, said)
         for line in store_lines:
-            self.assertIn(f"{out}/pieces.sqlite", line)
+            self.assertIn(f"{out}/preview-store/pieces.sqlite", line)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):
         out = self.tmp / "out"

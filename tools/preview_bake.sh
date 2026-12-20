@@ -161,21 +161,21 @@ esac
 # --- the commands ----------------------------------------------------------------------------------------------------------
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
-step_folder() { printf '%s\n' env "MUME_BAKE_STORE=$out/pieces.sqlite" python3 -m bake.step_folders try "$1" "--work=$out/steps" "--map=$map"; }
+step_folder() { printf '%s\n' env "MUME_BAKE_STORE=$out/preview-store/pieces.sqlite" python3 -m bake.step_folders try "$1" "--work=$out/steps" "--map=$map"; }
 mapfile -t cmd_people < <(step_folder 2p)
 mapfile -t cmd_props < <(step_folder props)
 mapfile -t cmd_layout < <(step_folder 3l)
 mapfile -t cmd_edges < <(step_folder 3)
-cmd_land_cells=(python3 -m bake.edge_land.land_cells_step "--land=$root/data/world" --stage=world "--store=$out/pieces.sqlite")
-cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world "--store=$out/pieces.sqlite")
-cmd_land_surface=(python3 -m bake.shared.land_surface_pieces "--land=$root/data/world" --stage=world "--store=$out/pieces.sqlite")
-cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=world "--store=$out/pieces.sqlite")
-cmd_edge_export=(python3 -m bake.edge_land.answered_edges "--map=$map" "--out=$out/edges.json.gz" "--store=$out/pieces.sqlite")
+cmd_land_cells=(python3 -m bake.edge_land.land_cells_step "--land=$root/data/world" --stage=world "--store=$out/preview-store/pieces.sqlite")
+cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world "--store=$out/preview-store/pieces.sqlite")
+cmd_land_surface=(python3 -m bake.shared.land_surface_pieces "--land=$root/data/world" --stage=world "--store=$out/preview-store/pieces.sqlite")
+cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=world "--store=$out/preview-store/pieces.sqlite")
+cmd_edge_export=(python3 -m bake.edge_land.answered_edges "--map=$map" "--out=$out/edges.json.gz" "--store=$out/preview-store/pieces.sqlite")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_plan.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_pieces.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
-cmd_shell=(python3 -m bake.cave_shell.shell_members "--map=$map" "--store=$out/pieces.sqlite")
-cmd_pieces=(python3 -m bake.side_pieces.side_pieces --map "$map" --world "$out" --out "$out/side_pieces.bin" --store "$out/pieces.sqlite")
+cmd_shell=(python3 -m bake.cave_shell.shell_members "--map=$map" "--store=$out/preview-store/pieces.sqlite")
+cmd_pieces=(python3 -m bake.side_pieces.side_pieces --map "$map" --world "$out" --out "$out/side_pieces.bin" --store "$out/preview-store/pieces.sqlite")
 cmd_smoke=(tools/godot_slot.sh ./run.sh --quiet --headless --script "tests/$smoke_name.gd" -- "--map=$map")
 cmd_capture=()
 if [[ -n "$capture" ]]; then
@@ -237,7 +237,7 @@ fi
 source tools/lib/job.sh
 job_record "preview-$(basename "$root")" - "preview_bake $*"
 
-mkdir -p "$out" "$logs" || { echo "preview_bake: cannot make $out" >&2; exit 5; }
+mkdir -p "$out" "$logs" "$out/preview-store" || { echo "preview_bake: cannot make $out" >&2; exit 5; }
 began=$(date +%s)
 declare -a times=()
 fail() { echo "preview_bake: FAILED: $*" >&2; echo "preview_bake: VERDICT: FAILED ($*); output $out, logs $logs"; exit 1; }
