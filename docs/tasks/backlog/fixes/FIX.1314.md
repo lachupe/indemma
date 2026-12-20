@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From below, the ways up into the tree spaces read as the tree (trunk, branches, platform), with no rock-mass rim"}
+topic_plan: "self"
+fast_check: "open_air_climb rule test: a way up into a tree space never builds the rock-mass rim"
+deep_check: "captures of the three tree spaces from below on arch"
 ---
 
 # FIX.1314 — A climb up into tree branches draws FIX.1000's rock-mass rim: tree spaces 21382, 6109, 110881
