@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "617aa1ac5e08139d4d80338751cd0227"
 requested_at: "2026-12-19T23:52:11Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare 11567 floor, foundation and terrain heights."
+deep_check: "Revisit 11509 at the reported camera and from adjacent rooms after exit and return. The mansion north sits on supported ground without daylight under the base."
 ---
 
 # MAPEDIT.1511 — This mansion to the north also flies in the air
@@ -109,15 +112,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **4. Likely target:** The mansion itself, probably in or near room 11509 "Master Road" (guess; the context lists no other rooms). Confidence: moderate. The mansion is not a captured room, so its own id is unknown.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The mansion north sits on supported ground without daylight under the base.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

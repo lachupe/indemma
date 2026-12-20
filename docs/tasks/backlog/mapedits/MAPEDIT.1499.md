@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "ab7b4ee35d2ce87184fb438fee415364"
 requested_at: "2026-12-19T23:47:39Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare hinge and opening coordinates within the hallway frame."
+deep_check: "Revisit 102536 at the reported camera and from adjacent rooms after exit and return. The north door fits its opening and clears the way."
 ---
 
 # MAPEDIT.1499 — The door north is sitting at the wrong place
@@ -119,15 +122,17 @@ The camera sits high (y≈28) over the east side of the map, looking almost stra
 
 Room 102536 "A Comfortable Living Room," its north exit door. Confidence: high for the room; high that the displaced door is the north door, since it is the only door standing off a wall.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The north door fits its opening and clears the way.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

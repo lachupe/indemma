@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "b08697bf6591c1bc58423286ee6c40e1"
 requested_at: "2026-12-19T23:50:41Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Trace each side to its owning structure and preserve all three routes."
+deep_check: "Revisit 11603 at the reported camera and from adjacent rooms after exit and return. The west, south and east road exits stay open without surrounding wall kit pieces."
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 
@@ -118,15 +121,17 @@ The camera is high and tilted down about 35 degrees, heading roughly north (347.
 - **Room 11603, "The North-South Road":** high confidence (about 80%). It is the viewed and current room, and the walls around the courtyard match the W, S and E sides the request names.
 - **Wall pieces:** the W, S and E walls are the likely target; the north gatehouse is probably not part of the request (medium confidence).
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The west, south and east road exits stay open without surrounding wall kit pieces.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "24fadbdf5838e5f6559ff72ccd8611af"
 requested_at: "2026-12-19T23:48:43Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check street dressing against actual frontage and way spans."
+deep_check: "Revisit 3923 at the reported camera and from adjacent rooms after exit and return. The pavement fits the street without an isolated fragment."
 ---
 
 # MAPEDIT.1502 — This piece of pedestrian walk way is placed wrongly. and only partially
@@ -108,15 +111,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 4. **Likely target:** Short Street (3923), the walkway piece on the right side. Confidence is moderate, because the walkway is the only pale slab feature in the view and the room is the only captured one, but I cannot confirm the room boundaries from the picture.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The pavement fits the street without an isolated fragment.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "e1a4a897cbcc03b6f2b57e4447aeddc2"
 requested_at: "2026-12-19T23:54:20Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Measure plot depth and neighbouring wall endpoints."
+deep_check: "Revisit 11527 at the reported camera and from adjacent rooms after exit and return. The east frontage fits against a straight city wall with routes clear."
 ---
 
 # MAPEDIT.1515 — I'd add a house to the east andmake city wall straight
@@ -112,15 +115,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 11527 (The Old Tower Street), about 60% sure. The wall and the open ground east of it are the likely pieces the request means.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The east frontage fits against a straight city wall with routes clear.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

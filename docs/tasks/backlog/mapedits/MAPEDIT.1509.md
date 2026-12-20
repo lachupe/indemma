@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "d6c0479ddaea7a8c85ef13627e401dda"
 requested_at: "2026-12-19T23:51:46Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check available depth, adjoining plots and the absence of a north way."
+deep_check: "Revisit 11504 at the reported camera and from adjacent rooms after exit and return. A north frontage fits the street without inventing a north exit or blocking real ways."
 ---
 
 # MAPEDIT.1509 — Add a house N?
@@ -112,15 +115,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely pieces:** The request most likely points at the open paved area north of room 11504, between the centre basins and the top edge. I am moderately confident (about 60%) of this, because the picture does not show room ids or labels. I cannot match any other captured room to the picture.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A north frontage fits the street without inventing a north exit or blocking real ways.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "f22c550a245dcb36e0eee4280135471e"
 requested_at: "2026-12-19T23:44:58Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare sky, roof group and cutaway membership along the reported route."
+deep_check: "Revisit 3853 at the reported camera and from adjacent rooms after exit and return. Enclosed buildings east, north, east, south and beyond show roofs from outside. Open ruins stay open."
 ---
 
 # MAPEDIT.1496 — All the rooms to the east ( E N E S and further), they do not have any roofs
@@ -118,15 +121,17 @@ Also seen: a blue band along the top edge looks like a map border, and the botto
 
 The request most likely points at the roofless east cells on the right, not at room 3853. I am moderately sure of this. I cannot confirm any room id from the picture alone, and the captured room 3853 is not identifiable in it.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Enclosed buildings east, north, east, south and beyond show roofs from outside. Open ruins stay open.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "744068ae93557028f3e3b1efd5ad2f13"
 requested_at: "2026-12-19T23:44:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Trace the gate and south connection to 3373."
+deep_check: "Revisit 3855 at the reported camera and from adjacent rooms after exit and return. The south way reads clearly and works in both directions. Preserve the exterior entrance."
 ---
 
 # MAPEDIT.1495 — Exit south is missing
@@ -110,15 +113,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **4. Likely target:** Room 3855 ("Under the Wall, between the Gates", map id 3855), its south exit. Confidence is high that the viewed room is 3855, since it is the only captured room. Confidence that the gap in the south wall is the exit in question is moderate; it is inferred from the picture, not from any label or data.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The south way reads clearly and works in both directions. Preserve the exterior entrance.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

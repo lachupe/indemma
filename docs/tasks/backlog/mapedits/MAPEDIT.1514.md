@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "6efa587bba88e059ab97d941785d2c2e"
 requested_at: "2026-12-19T23:53:48Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare deck depth and landing geometry with all connected ways."
+deep_check: "Revisit 11526 at the reported camera and from adjacent rooms after exit and return. The bridge fits its span and shows a usable way east to 11573."
 ---
 
 # MAPEDIT.1514 — This bridge does not really fit. There iis exit east as well - it is not manifested at all
@@ -111,15 +114,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 11526 "A Small Bridge", high confidence. The missing east connection is the piece to add, most likely between the bridge's middle and the east quay (the request does not specify which way it should be built beyond "east").
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The bridge fits its span and shows a usable way east to 11573.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

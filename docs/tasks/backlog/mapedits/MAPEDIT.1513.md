@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "04b19d211121e2dd1240ae2ddbe20445"
 requested_at: "2026-12-19T23:53:16Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Trace fence and arrow ownership independently at both sides."
+deep_check: "Revisit 11530 at the reported camera and from adjacent rooms after exit and return. East and west grey fences are gone and both arrows remain visible and usable."
 ---
 
 # MAPEDIT.1513 — Also, remove this grey fences west and east of the bridge. Keep the arrows
@@ -116,15 +119,17 @@ The camera looks north (heading 1°) from above and in front, tilted down about 
 - The room "On the Bridge" (map id 11530) is the only captured room, and the request most likely refers to it. I am fairly sure of this, since the viewed room and current room are both 11530.
 - The piece the request most likely points at is the bridge's side kerbs. I am not confident about this (roughly 50%), because no separate fence is visible.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- East and west grey fences are gone and both arrows remain visible and usable.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "33ecb4d49f9f18d9fb63bf318079fe3e"
 requested_at: "2026-12-19T23:48:03Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare half-width bounds to the west wall and fade state."
+deep_check: "Revisit 103261 at the reported camera and from adjacent rooms after exit and return. The west wall encloses the back room."
 ---
 
 # MAPEDIT.1500 — The wall to the west disappeared
@@ -113,15 +116,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 103261 (Cluttered Back Room, mume:7731901). I am fairly confident (about 75%) it is the room in question, since it is the only captured room. The west wall is the most likely piece the request refers to. This reading depends on which side of the room counts as west, which I inferred from the heading and could be wrong.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The west wall encloses the back room.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

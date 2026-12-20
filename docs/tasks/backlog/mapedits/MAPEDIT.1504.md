@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "58c2b165b6ed958f79fedc30418468e9"
 requested_at: "2026-12-19T23:49:48Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check enclosure and floor ownership at 93651."
+deep_check: "Revisit 11214 at the reported camera and from adjacent rooms after exit and return. The east structure encloses its down way. The outside approach shows no exposed indoor descent."
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t
@@ -111,15 +114,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 11214, "Approaching the North Gate of Tharbad," is the only captured room. The tower to the east and the grey marker near it are the likely pieces. Confidence is moderate. The label and marker could be a debug overlay rather than an exit. No other room ids were captured.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The east structure encloses its down way. The outside approach shows no exposed indoor descent.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

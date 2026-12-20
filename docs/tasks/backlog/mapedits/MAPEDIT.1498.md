@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "3eb6fc153124396c2a37cb6886278332"
 requested_at: "2026-12-19T23:47:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Inspect overlapping surfaces of the kit and underlying wall at 3914."
+deep_check: "Revisit 3911 at the reported camera and from adjacent rooms after exit and return. The horizontal timber east then north stays steady during orbit and zoom."
 ---
 
 # MAPEDIT.1498 — this house E N is flickering. The timber horizontal line, like on the next house is overlapping with
@@ -112,15 +115,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **4. Likely target:** Room 3911 (Junction on the King's Road), high confidence it is the viewed room. Medium-low confidence that the flicker comes from the red translucent overlay block in the lower right rather than the timber band. The request's "E N" house label is unclear, so I could not match it to a specific building.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The horizontal timber east then north stays steady during orbit and zoom.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

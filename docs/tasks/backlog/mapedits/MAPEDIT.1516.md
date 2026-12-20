@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "e3397bc045441b62ad53917c71dbf457"
 requested_at: "2026-12-19T23:55:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Measure wall offsets relative to both adjoining segments."
+deep_check: "Revisit 11546 at the reported camera and from adjacent rooms after exit and return. The corner wall follows the room without an oversized empty strip."
 ---
 
 # MAPEDIT.1516 — And this distance between city walls and the room - it's real bad
@@ -113,15 +116,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 11546 ("Northwest Corner of the Wall", key mume:9306524) is the only captured room and is almost certainly the subject. My confidence is high for the room. Confidence in the exact wall-to-floor gap is moderate, because only the viewed room was captured and no other pieces were named.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The corner wall follows the room without an oversized empty strip.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

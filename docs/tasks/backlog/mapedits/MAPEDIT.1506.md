@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "b97351197ae16739ffffc4e6695fc9f9"
 requested_at: "2026-12-19T23:51:05Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare road, gate, receiver and terrain elevations."
+deep_check: "Revisit 11602 at the reported camera and from adjacent rooms after exit and return. Shadows meet the visible ground at the approach without a detached lower ground plane."
 ---
 
 # MAPEDIT.1506 — Shadow falls on the ground which is like a storey below the city
@@ -112,15 +115,17 @@ Also seen:
 
 **4. Likely target:** Room 11602 "Outside the South Gate of Tharbad", with the outer ground and wall shadows as the pieces in question. I am fairly confident about the room, since it is the viewed and current room. I am less sure whether the ground-level difference or the shadow edges are the actual complaint.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Shadows meet the visible ground at the approach without a detached lower ground plane.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

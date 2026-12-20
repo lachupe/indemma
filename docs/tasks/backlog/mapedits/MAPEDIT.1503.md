@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "e73c57bc62228d3a91c1ec687ebd7860"
 requested_at: "2026-12-19T23:48:58Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check half-width room limits against the south wall and cutaway state."
+deep_check: "Revisit 3926 at the reported camera and from adjacent rooms after exit and return. The inn has a continuous south wall."
 ---
 
 # MAPEDIT.1503 — wall south is gone
@@ -108,15 +111,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Room 3926 (The Crown of Arnor Inn, key mume:13131583). I am fairly confident (about 80%) the request concerns its south wall, since that is the only captured room and the south edge is missing or faded. I am less sure whether the missing part is the whole south wall or only the western section.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The inn has a continuous south wall.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "f435b94a3827e040538e432b6ad90457"
 requested_at: "2026-12-19T23:45:47Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare half-depth bounds to the structural side and its visibility."
+deep_check: "Revisit 119654 at the reported camera and from adjacent rooms after exit and return. The chamber has a continuous north wall."
 ---
 
 # MAPEDIT.1497 — northern wall is gone
@@ -114,15 +117,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** Arvedui's Memoir Chamber, 119654 (viewed and current room). Confidence is fairly high, since it is the only captured room and it is the viewed room. The exact wall piece is a guess: the translucent north wall.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The chamber has a continuous north wall.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 

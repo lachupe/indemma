@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "d66513353bcef3c93f13f76d96bf2e62"
 requested_at: "2026-12-19T23:52:41Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Compare deck endpoints with 11531 and 11523."
+deep_check: "Revisit 11530 at the reported camera and from adjacent rooms after exit and return. Both ends of the bridge meet the approaches without a vertical gap."
 ---
 
 # MAPEDIT.1512 — The bridge does not connect N and S sides, it is below
@@ -111,15 +114,17 @@ verification: {"visual": "Check every requested change in the reported room and 
 
 **Likely target:** The "On the Bridge" room (11530), with the "Under the Bridge" room near it. I am fairly sure the bridge is involved, but the under-bridge room's map id is not in the context, so I cannot name it.
 
-_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+_Read at intake on 2026-12-20 from the player's picture of the view (claude-haiku-5-5); the original is linked below._
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Both ends of the bridge meet the approaches without a vertical gap.
+
+See [Bree prototype boundary](../../../plan/house-kit-track.md#prototype-boundary-2026-12-20).
 
 ## Processing and acceptance
 
-Process with compatible small requests in one batch. Verify the requested result
+Hold for house prototype review. Preserve the Fornost exterior and entrance. Keep out of landing batches. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
