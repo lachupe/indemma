@@ -16,7 +16,6 @@ const RESTARTED_ARG: String = "--renderer-restarted"
 
 ## What this start decided, in words, for the StartupMonitor's renderer row: "" until decide() ran.
 static var reason: String = ""
-static var requested_vsync: bool = true
 
 static func wanted(choice: String, seen: Dictionary) -> String:
 	if choice in METHODS:
@@ -119,8 +118,11 @@ static func write_vsync(enabled: bool, path: String = CFG) -> bool:
 	file.set_value("display", VSYNC_KEY, DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
 	return file.save(path) == OK and vsync_in(path) == enabled
 
+static func requested_vsync() -> bool:
+	return ProjectSettings.get_setting("display/" + VSYNC_KEY, DisplayServer.VSYNC_ENABLED) != DisplayServer.VSYNC_DISABLED
+
 static func apply_vsync(enabled: bool) -> void:
-	requested_vsync = enabled
+	ProjectSettings.set_setting("display/" + VSYNC_KEY, DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
 
@@ -398,7 +400,7 @@ static func summary() -> Dictionary:
 	var running: String = RenderingServer.get_current_rendering_method()
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var scale: String = "" if tree == null else "; render scale %s" % scale_name(tree.root.scaling_3d_scale)
-	var sync: String = "VSync requested %s" % ("On" if requested_vsync else "Off")
+	var sync: String = "VSync requested %s" % ("On" if requested_vsync() else "Off")
 	if DisplayServer.get_name() != "headless":
 		sync += ", mode %d" % DisplayServer.window_get_vsync_mode()
 	return {"label": name_of(running), "note": "%s; frame rate cap %s%s; %s" % [reason if not reason.is_empty() else "%s on %s"
@@ -426,7 +428,6 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	if not safe_words.is_empty():
 		print(safe_words)
 	print(adapter_line(choice))
-	requested_vsync = vsync_in()
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:

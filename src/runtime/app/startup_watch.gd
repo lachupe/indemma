@@ -151,10 +151,10 @@ func begin_warmup() -> void:
 	warmup.features_compiled = ports.ui.lighting.feature_warm.see
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
-	startup.graphics_extra["scene_at_warmup"] = RenderHistory.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)
+	startup.graphics_extra["scene_at_warmup"] = RenderSnapshot.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)
 	var root := ports.ui.viewport() as Window
 	if root != null:
-		startup.graphics_extra["display_at_warmup"] = RenderHistory.display(root)
+		startup.graphics_extra["display_at_warmup"] = RenderHistory.display(root).merged(RenderSnapshot.preferences(root))
 	startup.graphics_extra["warm_groups"] = warmup.feature_groups
 	startup.graphics_extra["warm_features"] = warmup.features_on
 	startup.graphics_extra["warm_enabled"] = warmup.begun

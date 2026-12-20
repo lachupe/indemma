@@ -10371,7 +10371,7 @@
     "src/runtime/render/start_pick.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/launcher/launcher_graphics.gd",
-    "src/runtime/core/render_history.gd",
+    "src/runtime/render/render_snapshot.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],

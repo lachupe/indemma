@@ -191,7 +191,8 @@ func render_snapshot() -> Dictionary:
 		if land != null:
 			context["terrain"] = {"idle": land.idle(), "tiles": land.stats["chunks"], "passes": land.stats["passes"],
 				"texels": land.texels, "detail": world_terrain.land_detail}
-	context.merge(RenderHistory.scene_settings(lighting.environment, lighting.sun))
+	context.merge(RenderSnapshot.preferences(get_window()))
+	context.merge(RenderSnapshot.scene_settings(lighting.environment, lighting.sun))
 	context.merge({"room": window.current, "settled": startup.is_settled(),
 		"cache": window.cache.counters(), "play": play_snapshot(),
 		"props": GraphicsSettings.live_prop_detail(),

@@ -70,7 +70,7 @@ func check_history() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.shadow_enabled = not GraphicsSettings.live_shadows()
 	environment.ssr_enabled = not bool(GraphicsSettings.live_lighting()["ssr"])
-	var scene: Dictionary = RenderHistory.scene_settings(environment, sun)
+	var scene: Dictionary = RenderSnapshot.scene_settings(environment, sun)
 	check(scene["applied"]["shadows"] != scene["shadows"] and scene["applied"]["ssr"] != scene["lighting"]["ssr"],
 		"actual scene settings are sampled independently of preferences")
 	check(scene["model_textures"] == GraphicsSettings.live_model_textures() and scene["land_mesh"] == GraphicsSettings.live_land_mesh(),

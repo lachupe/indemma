@@ -75,15 +75,13 @@ func interval(now: int, count: int) -> Dictionary:
 	return record
 
 static func display(root: Window) -> Dictionary:
-	var owner: RenderScale = RenderScale.owner_of(root)
 	var view: Vector2i = Vector2i(root.get_visible_rect().size)
 	var result: Dictionary = {"renderer": RenderingServer.get_current_rendering_method(),
 		"display": DisplayServer.get_name(), "window_mode": root.mode,
-		"window_name": GraphicsSettings.mode_word(root.mode) if root.mode in GraphicsSettings.WINDOW_MODES.values() else str(root.mode),
 		"window_px": [root.size.x, root.size.y], "viewport_px": [view.x, view.y],
 		"scaling_mode": root.scaling_3d_mode,
-		"msaa_3d": root.msaa_3d, "taa": root.use_taa, "scale": root.scaling_3d_scale, "dynamic": owner != null and owner.dynamic,
-		"fps_cap": Engine.max_fps, "vsync_requested": RendererChoice.requested_vsync,
+		"msaa_3d": root.msaa_3d, "taa": root.use_taa, "scale": root.scaling_3d_scale,
+		"fps_cap": Engine.max_fps,
 		"vsync_mode": -1, "refresh_hz": -1.0, "focused": root.has_focus(),
 		"drawing": RenderingServer.render_loop_enabled}
 	if DisplayServer.get_name() != "headless":
@@ -97,25 +95,12 @@ static func display(root: Window) -> Dictionary:
 			camera.projection, camera.fov, camera.size]
 	return result
 
-static func scene_settings(environment: Environment, sun: DirectionalLight3D) -> Dictionary:
-	return {"chosen_words": FeatureGroups.live_words(false), "shown_words": FeatureGroups.live_words(),
-		"lighting": GraphicsSettings.live_lighting(), "shadows": GraphicsSettings.live_shadows(),
-		"model_textures": GraphicsSettings.live_model_textures(), "character_textures": GraphicsSettings.live_character_textures(),
-		"full_textures": GraphicsSettings.live_full_textures(), "land_mesh": GraphicsSettings.live_land_mesh(),
-		"applied": {"ssao": environment.ssao_enabled, "ssil": environment.ssil_enabled,
-			"ssr": environment.ssr_enabled, "sdfgi": environment.sdfgi_enabled,
-			"shadows": sun.shadow_enabled, "shadow_mode": sun.directional_shadow_mode}}
-
 static func workload() -> Dictionary:
-	var switches: Dictionary = {}
-	for row: Dictionary in PerformanceSwitches.SWITCHES:
-		var key: String = row["key"]
-		switches[key] = PerformanceSwitches.live(key)
 	var compiled: Dictionary = {}
 	var counts: PackedInt64Array = FrameBudget.pipelines()
 	for i: int in counts.size():
 		compiled[FrameBudget.PIPELINE_NAMES[i]] = counts[i]
-	return {"switches": switches, "draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+	return {"draw_calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"primitives": int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
 		"objects_drawn": int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
