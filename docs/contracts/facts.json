@@ -9025,6 +9025,25 @@
    "state": "open"
   },
   {
+   "id": "land.summit",
+   "sees": "a described summit rises above immediately adjoining ground, respecting uphill paths, walk limits, held rooms and the hill lift cap",
+   "stage": "3 bake Python",
+   "owner": "bake/land/landform_field.py:hill_lifts",
+   "record": "land_hills.summits_of selects outdoor tops. land_sides.summit_sides records adjoining ground and level walks in room_land.json.gz. heights.json rooms[].summit_solve and step 10 summit_floors use the same contacts",
+   "readers": [
+    "bake/land/room_heights.py:room_heights",
+    "bake/verification/checks.py:verify_summit_floors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landform_field.py"
+   ],
+   "drawn_check": "tests/test_landform_field.py checks solve heights. After baking compare the floor of 116754 with 116732, 116725 and 116753 and look south over Fornost.",
+   "ticket": "FIX.798",
+   "state": "open"
+  },
+  {
    "id": "world.gzip",
    "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
    "stage": "world files",
