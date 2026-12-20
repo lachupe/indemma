@@ -122,6 +122,25 @@ def top_two(weights):
     return [(k, round(w / total, 3)) for w, k in best] if total > 0 else []
 
 
+TREE_STANDS = {"none": "none", "scattered": "scattered", "open": "light", "thick": "ordinary", "impenetrable": "deep"}
+
+
+def growth_of(reading, terrain, cover):
+    if not reading or terrain not in OPEN or terrain == "SHALLOW":
+        return None
+    trees = reading.get("trees")
+    if trees and trees[5] >= OPEN_CONF:
+        density, _, age, canopy = trees[:4]
+        basis = "reading"
+    else:
+        fact = reading.get("name_facts", {}).get("trees")
+        if cover or not fact or fact[1] < OPEN_CONF:
+            return None
+        density, age, canopy, basis = fact[0], "unknown", "unknown", "name"
+    stand = "deep" if density == "thick" and canopy == "closed" else TREE_STANDS[density]
+    return {"density": density, "stand": stand, "age": age, "canopy": canopy, "basis": basis}
+
+
 def own_cover(reading, terrain, census=None):
     """A room's own cover from its lc-3 entry (rule 1): {"base": [(kind, share)], "accents": [(kind, size)], "state", "variant", "conf"}, or None
     where its words say nothing of the ground (no base row of OPEN_CONF). Words that name only accents give a record with an empty base:
@@ -588,16 +607,18 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     mm = rr.load(map_path)
     keys, _ = rr.by_key(mm)
     shores = {}
-    rooms, own, placed, bloom, census = map_rooms(mm, keys, world.load("heights.json")["rooms"], load_readings(readings_path), box,
-                                                  load_areas(areas_path), shores_out=shores)
-    records = fill(rooms, own)
     heights = world.load("heights.json")["rooms"]
     readings = load_readings(readings_path)
+    rooms, own, placed, bloom, census = map_rooms(mm, keys, heights, readings, box, load_areas(areas_path), shores_out=shores)
+    records = fill(rooms, own)
     desol, desol_census = desolation.record(map_path, say=say)
     apply_desolation(records, desol, desol_census)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
     for rid, rec in records.items():
+        growth = growth_of(readings.get(keys.get(int(rid))), rooms[rid]["terrain"], own[rid])
+        if growth:
+            rec["growth"] = growth
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
@@ -640,6 +661,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         region_of = {rid: regions.get(cell, ([], 0)) for cell, rid in owner.items()}
         doc = {"schema": SCHEMA, "rooms": {rid: {"cell": cell_of.get(rid), "base": [list(b) for b in r["base"]],
                                                   "accents": [list(a) for a in r["accents"]], "state": r["state"], "variant": r["variant"],
+                                                  **({"growth": r["growth"]} if "growth" in r else {}),
                                                   **({"desolation": r["desolation"]} if "desolation" in r else {}),
                                                   "basis": r["basis"], "region": [list(b) for b in region_of.get(rid, ([], 0))[0]],
                                                   "patch": cc.PATCHES[region_of.get(rid, ([], 0))[1]], **({"rows": round(float(np.degrees(cc.row_angle(r["row"]))), 1)}
@@ -653,6 +675,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
+                                    "growth": {rid: r["growth"]["stand"] for rid, r in doc["rooms"].items() if "growth" in r},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
         meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)

@@ -24,6 +24,22 @@ def rooms(*spec):
 
 
 class OwnCover(unittest.TestCase):
+    def test_growth_uses_description_before_name_and_only_on_dry_land(self):
+        row = {"name_facts": {"trees": ["thick", 0.95, "Forested"]}}
+        self.assertEqual(cs.growth_of(row, "HILLS", None)["basis"], "name")
+        self.assertIsNone(cs.growth_of(row, "HILLS", {"base": [("grass", 1.0)]}))
+        for density, stand in (("none", "none"), ("scattered", "scattered"), ("open", "light"),
+                               ("thick", "ordinary"), ("impenetrable", "deep")):
+            row["trees"] = [density, [], "old", "unknown", {}, 0.9, "trees"]
+            self.assertEqual(cs.growth_of(row, "MOUNTAINS", None),
+                             {"density": density, "age": "old", "canopy": "unknown", "stand": stand, "basis": "reading"})
+        row["trees"] = ["thick", [], "mature", "closed", {}, 0.7, "the trees provide shade"]
+        self.assertEqual(cs.growth_of(row, "FOREST", None)["stand"], "deep")
+        for terrain in ("SHALLOW", "CITY", "TUNNEL"):
+            self.assertIsNone(cs.growth_of(row, terrain, None))
+        self.assertIsNone(cs.growth_of({}, "FOREST", None))
+        self.assertIsNone(cs.growth_of({"trees": ["open", [], "old", "open", {}, 0.2, None]}, "ROAD", None))
+
     def test_base_shares_and_accents_as_read(self):
         c = cs.own_cover(reading([("grass", 0.5, 0.9, "grass"), ("heath", 0.5, 0.9, "heather")], [("gorse", None, "patches", 0.7, "gorse")]),
                          "HILLS")

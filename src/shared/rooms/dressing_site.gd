@@ -22,6 +22,7 @@ var biome_density: float = 0.0
 var mood: String = ""
 var species: String = ""
 var canopy_tier: StringName = Canopy.NONE
+var stand: String = ""
 var deep: bool = false
 var wood: bool = false
 var tree_raised: bool = false
@@ -79,10 +80,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.miniature = layout.realised(room)
 	site.light = kit_light
 	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
-	site.deep = float(site.patch.get("canopy", 0.0)) > 0.0 and site.terrain in TerrainPlacing.DEEP_TERRAINS and not site.tree_raised
-	site.canopy_tier = Canopy.NONE if site.deep or site.tree_raised else BakedRooms.canopy(catalogue, room)
-	site.wood = site.deep or site.canopy_tier == Canopy.CLOSED or site.canopy_tier == Canopy.SHADED
-	if site.wood or site.terrain == "FOREST":
+	site.set_growth(catalogue)
+	if site.wood or site.has_stand():
 		site.mood = NatureKit.room_mood(catalogue, room)
 		site.species = TreeSpecies.room_species(catalogue, room)
 	var all_ways := WayKnowledge.new()
@@ -140,7 +139,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		samples.append_array(sampled(site.ground))
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
-		"biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
+		"stand": site.stand, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
 		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
 		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
@@ -176,10 +175,25 @@ static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit
 	site.patch = look
 	site.light = kit_light
 	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
-	site.deep = float(look.get("canopy", 0.0)) > 0.0 and site.terrain in TerrainPlacing.DEEP_TERRAINS and not site.tree_raised
-	site.canopy_tier = Canopy.NONE if site.deep or site.tree_raised else BakedRooms.canopy(catalogue, room)
+	site.set_growth(catalogue)
 	site.dial = DistanceDial.numbers(catalogue)
 	return site
+
+func set_growth(catalogue: MapCatalogue) -> void:
+	stand = ""
+	var layout: MapLayout = catalogue.layout
+	if layout.ground.land.surface != null and layout.frame_of(id) == MapLayout.WORLD and not tree_raised and not BakedRooms.indoor(catalogue, id):
+		var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
+		stand = str(cover.get("growth", {}).get(id, ""))
+	var allow_canopy: bool = not tree_raised and stand in ["", "deep"]
+	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 and terrain in TerrainPlacing.DEEP_TERRAINS
+	canopy_tier = BakedRooms.canopy(catalogue, id) if allow_canopy and not deep else Canopy.NONE
+	if not stand.is_empty() and canopy_tier == Canopy.LONE:
+		canopy_tier = Canopy.NONE
+	wood = deep or canopy_tier == Canopy.CLOSED or canopy_tier == Canopy.SHADED
+
+func has_stand() -> bool:
+	return terrain == "FOREST" if stand.is_empty() else stand != "none"
 
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
@@ -227,15 +241,18 @@ func place() -> Dictionary:
 			continue
 		positions.append(point)
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))
-	if deep or (terrain == "FOREST" and not wood):
+	if deep or (has_stand() and not wood):
 		SideDressing.wood_sides(self)
 	if deep:
 		TerrainPlacing.dress_deep_forest(groups, self, rng, patch)
 	elif wood:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
+	elif has_stand():
+		TerrainPlacing.dress_forest(groups, self, rng, density, tree_scale)
 	match terrain if not wood else "":
 		"FOREST":
-			TerrainPlacing.dress_forest(groups, self, rng, density, tree_scale)
+			if stand == "none":
+				TerrainPlacing.dress_field(groups, self, rng, density, false)
 		"FIELD", "ROAD":
 			TerrainPlacing.dress_field(groups, self, rng, density, terrain == "ROAD")
 		"BRUSH":

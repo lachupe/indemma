@@ -40,6 +40,7 @@ func run() -> void:
 	map = made_up_map()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the forest fixture has edges and ways")
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in map.rooms:
 		views[id] = build(map, overlay, id)
@@ -48,6 +49,7 @@ func run() -> void:
 	check_standing(views)
 	check_dressing(views)
 	check_forests(views)
+	check_growth(views, overlay)
 	check_low_on_ways()
 	for view: MapRoomView in views.values():
 		view.free()
@@ -170,3 +172,33 @@ func check_forests(views: Dictionary[String, MapRoomView]) -> void:
 		var stood: int = int(view.get_meta(ForestStand.STOOD, -1))
 		print("forest %s: asked %d, stood %d, ways %d" % [id, asked, stood, RoomArea.of(view).ways.size()])
 		check(asked > 0 and stood * 5 >= asked * 4, "forest %s carries four fifths of what it asks: %d of %d" % [id, stood, asked])
+
+func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -> void:
+	var land: GroundLand = map.layout.ground.land
+	var original := land.surface
+	var surface := preload("res://src/shared/map/world_surface.gd").new()
+	var view: MapRoomView = views["102"]
+	var site := DressingSite.of(map, overlay, view.id, view.ground_facts, false)
+	site.patch = {"canopy": 1.0}
+	land.surface = surface
+	for kind: String in ["none", "scattered", "deep"]:
+		surface.surface_info = {"cover": {"growth": {view.id: kind}}}
+		site.set_growth(map)
+		var laid := DressingSite.laid_of(map, view.id, site.patch, false)
+		check(site.stand == kind and laid.stand == kind and site.deep == laid.deep, "live and cached stands agree for " + kind)
+		check(site.deep == (kind == "deep"), "a regional canopy respects " + kind)
+		check(site.has_stand() == (kind != "none"), "explicit absence controls a forest stand")
+		if kind == "scattered":
+			site.place()
+			var span: Array = ForestStand.numbers()["kinds"]["scattered"]["trees"]
+			check(site.asked >= int(span[0]) and site.asked <= int(span[1]) and site.stood > 0, "a scattered stand stays sparse")
+			check(site.counted.size() == site.stood, "the distance dial cannot multiply scattered trees")
+	site.terrain = "MOUNTAINS"
+	site.set_growth(map)
+	var plan: DressingPlan = site.place()["own"]
+	var has_rock: bool = false
+	for kind: String in plan.settled:
+		if NatureKit.is_rock(kind, site.light) and not (plan.settled[kind] as Array).is_empty():
+			has_rock = true
+	check(site.stood > 0 and has_rock, "a forested mountain keeps rocks alongside trees")
+	land.surface = original
