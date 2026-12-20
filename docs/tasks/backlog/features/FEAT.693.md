@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "All 23 affected Python unit test modules, agent_types check, and quick_gate.sh --landing pass."}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_task_index tests.test_status_board tests.test_status_page tests.test_status_reconcile tests.test_agent_skills tests.test_agent_types"
+deep_check: "Full landing gate covers 23 affected Python unit tests, agent_types check, and skills check; no world bake needed."
 ---
 
 # FEAT.693 — Explicit in-progress and handed-over ticket stages, pickup metadata, and script-only ticket workflow
