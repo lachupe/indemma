@@ -59,3 +59,7 @@ House Kit agreed base 8ca39e838a. Local feat/visual-contact-703 @ 3ad32b5dc5. De
 ## Bree comparison requested
 
 User 2026-12-20: "Once the freeze is lifted, do the before and after pictures in Bree and show me. Check the performance impact too." House Kit message 53910302c63a updates the geometry base to 3f48610d8c. Identical trial on feat/visual-bree-703 @ bd9e06272a. Scratch visuals-poc/dec20/bree.sh and bree.gd prepared for serial captures with viewport timings. Check clearance first.
+
+## Comparison preparation during hold
+
+The 2026-12-21 board message ddbf0a8c9d8e selects preview-mume3d-fornost-tharbad-bronze-1220-cities. Matched geometry 3f48610d8c, trial bd9e06272a, no later alley or roof edits. Scratch visuals-poc/dec20/bree.sh, bree.gd and compare.py prepared, unrun. Order before1 after1 after2 before2. The store and stable are roofed rooms, so use street anchors 117075 east and 117081 north. Read six public openings from the preview ways. The street shader packs two spans per side via RoadLines.span_vectors. A third separate wall could be omitted, no such Bree case established. The newer House Kit pass adds sealed wall and projected alley wear. Keep that out of the isolated comparison. No runs during package hold.
