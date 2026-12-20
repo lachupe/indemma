@@ -342,7 +342,7 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	var sight_changed: bool = policy.look(ports.map.catalogue(), ports.body_view.body_room, ports.body.first_person() and not ports.body_view.peeking and ports.body_view.body_confirmed, discovery_door_open)
 	var changed: Array[String] = visited.duplicate()
 	changed.append_array(learned)
-	if full:
+	if full and (was_enabled or policy.enabled):
 		ports.ui.hud.minimap.invalidate()
 	elif not changed.is_empty():
 		ports.ui.hud.minimap.reveal(changed)

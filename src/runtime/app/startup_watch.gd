@@ -276,6 +276,8 @@ func finish_load(result: Dictionary) -> void:
 	begin_settling()
 
 func begin_settling() -> void:
+	startup.begin("minimap")
+	ports.ui.hud.minimap.prepare_map()
 	startup.begin("rooms")
 	startup.begin("tiles")
 	startup.begin("distant")
@@ -323,6 +325,13 @@ func watch_startup() -> void:
 				meshes_ready = not ports.map.window().barrier_preload.enabled or ports.map.window().barrier_preload.done
 		models_ahead.follow(startup, startup.state_of("rooms") in ["done", "skipped"] and meshes_ready)
 		if startup.settling():
+			if startup.state_of("minimap") == "running":
+				var minimap: Minimap = ports.ui.hud.minimap
+				var progress: Vector2i = minimap.preparation_progress()
+				if minimap.preparing():
+					startup.count("minimap", progress.x, progress.y)
+				else:
+					startup.end("minimap", {"done": progress.x, "total": progress.y})
 			if startup.state_of("rooms") == "running":
 				var made: int = ports.map.window().created_count
 				if ports.map.window().drawn_whole():
