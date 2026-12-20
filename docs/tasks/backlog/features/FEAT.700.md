@@ -41,3 +41,7 @@ The seed explicitly continues wheat east and west at 2234. The recently worked f
 ## Handoff / resume
 
 2026-12-20 · Planning only. DeepSeek implementation and independent review pending. Start with the shared comparison protocol.
+
+## Wheat prototype scope
+
+The user asked “Then go on with another type - crops, bushes etc.” after the third meadow pass. Prototype standing wheat now using current relief and roads. Compare 2230, 2234 and 2239 against the plough, orchard and sparse land. Full grouping and terrain integration still depend on FEAT.699 relief and roads.
