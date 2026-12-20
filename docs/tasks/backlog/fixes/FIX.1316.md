@@ -12,36 +12,26 @@ verification: {}
 # FIX.1316 — Hill grass floats above the drawn ground in terrain_smoke after win1300-1220
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on 2026-12-20 in the forced bake chat, after the floating grass report, said “Well, land it and fix the issue separately” and “Let the bake and the process continue”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Correct grass placement on hills. The user accepted this failure for win1300-1220 only. Preserve the existing terrain check and tolerances.
+
+DressingPlan.settle places the grass. DrawnGround.in_room reads the surface. The facts registry currently names neither file. Trace the placement through stored rows and live rendering before assigning the cause.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Terrain_grass_leafs stands on the drawn slope in the Eregion hill selected by terrain_smoke.check_relief.
+- No terrain instance in that check floats above the existing 0.001 tolerance or sinks past the existing burial bound.
+- The same position remains grounded after loading cached dressing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare BatchPoses.of origins to DrawnGround.in_room with the same map, cold and cached. Run terrain_smoke and check the hill and its neighbours.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The post-bake gate on 61ce8b4fde passed seven of eight Godot tests. Only terrain_smoke failed. Diagnostic job grass-leafs-map reproduced a pose at (5.125, 0.296875, 1.765625) over ground reported as 0.293. Check placement and transform precision before deciding the fix. See <storage>/jobs/grass-leafs-map.log.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 CET. Reproduced on 61ce8b4fde. Separate repair pending. Trace the first divergence from the drawn surface.
