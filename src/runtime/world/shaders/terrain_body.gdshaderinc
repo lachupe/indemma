@@ -46,6 +46,12 @@ uniform sampler2D culture_floor_picture : filter_linear_mipmap, repeat_enable, h
 // The sides -- west, north, east, south -- a grand floor's room has a wall along (RoomMaterials.dress_culture_floor(), 1 closed, 0 an exit or
 // none): the grand floor lays a border course of one slab along each (dwarven_grand()). All zero: no border, the field only.
 uniform vec4 floor_walls = vec4(0.0);
+#ifdef LAND_FLOOR
+uniform bool has_frontage = false;
+uniform vec4 house_fronts[4];
+uniform vec4 entry_centres = vec4(0.0);
+uniform vec4 entry_half_widths = vec4(0.0);
+#endif
 uniform vec4 wall_grime_sides = vec4(0.0);
 const int CULTURE_FLOOR_PICTURE = 1;
 const int CULTURE_FLOOR_DWARVEN = 2;   // the common floor: straight courses of mixed rectangles (dwarven_tiles())
@@ -1509,6 +1515,37 @@ void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float am
 }
 #endif
 
+#ifdef LAND_FLOOR
+vec2 frontage_wear(vec2 point, vec2 at, float pixel) {
+	vec2 extent = 8.0 * room_scale;
+	vec4 depths = vec4(extent + point, extent - point);
+	float margin = 0.0;
+	float steps = 0.0;
+	float variation = (road_noise(at * 0.72) - 0.5) * 0.56 + (noise(at * 4.1) - 0.5) * 0.21;
+	for (int side = 0; side < 4; side++) {
+		vec4 runs = house_fronts[side];
+		float depth = depths[side];
+		if (runs.y <= runs.x || depth > 5.5) {
+			continue;
+		}
+		float along = side % 2 == 0 ? point.y : point.x;
+		float outside = min(max(runs.x - along, along - runs.y), max(runs.z - along, along - runs.w));
+		float width = entry_half_widths[side];
+		float reach = 1.0 - smoothstep(-0.3, 0.0, outside);
+		float edge = 1.0 - smoothstep(0.05, 0.95, depth + variation);
+		if (width > 0.0) {
+			float across = abs(along - entry_centres[side]) + variation;
+			float fan = width + 0.27 * depth;
+			steps = max(steps, reach * (1.0 - smoothstep(fan * 0.48, fan + 0.38, across)) *
+				(1.0 - smoothstep(0.65, 5.1, depth + variation)));
+			edge *= smoothstep(width, width + 0.48, across);
+		}
+		margin = max(margin, reach * edge);
+	}
+	return vec2(margin, steps) * (1.0 - smoothstep(0.10, 0.28, pixel));
+}
+#endif
+
 void fragment() {
 	// In room units from the room's middle, whatever it is stretched over.
 	vec2 real = local_point * room_scale;
@@ -2213,6 +2250,19 @@ void fragment() {
 	float polish = crowns * weights.z;
 	roughness = mix(roughness, 0.67 - 0.19 * polish, crowns);
 	specular = mix(specular, 0.34, crowns);
+#ifdef LAND_FLOOR
+	if (has_frontage && pixel < 0.28) {
+		vec2 wear = frontage_wear(real, p, pixel) * (1.0 - water_cover) * (1.0 - road_water);
+		float paved = weights.z;
+		float compact = wear.y * (1.0 - paved) * (1.0 - rocky);
+		float dust = wear.x * (1.0 - wear.y);
+		float grain = noise(p * 9.0);
+		albedo *= 1.0 - dust * (0.32 + grain * 0.18);
+		albedo = mix(albedo, vec3(0.39, 0.32, 0.22) * (0.75 + grain * 0.5), compact * 0.73);
+		albedo *= 1.0 + wear.y * paved * (0.10 + grain * 0.08);
+		roughness = mix(roughness, 0.40, wear.y * polish * 0.7);
+	}
+#endif
 	float wet = cover.w * (1.0 - open_water);
 	float frost = cover.y;
 	float snow = cover.x * mix(1.0, smoothstep(0.7, 0.95, cover.z), open_water);

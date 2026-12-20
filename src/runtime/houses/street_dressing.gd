@@ -33,7 +33,9 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
 	return PackedVector3Array([at, at + slab, lip + slab, lip + curb, toe + curb, toe])
 
-static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b: PackedVector3Array) -> void:
+static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b: PackedVector3Array, tone: float = 1.0) -> void:
+	walk.set_color(Color(tone, tone, tone, 1))
+	curb.set_color(Color(tone, tone, tone, 1))
 	var across := a[5] - a[0] + b[5] - b[0]
 	across.y = 0.0
 	_quad(walk, a[0], b[0], b[1], a[1], -across)
@@ -41,6 +43,29 @@ static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b
 	_quad(curb, a[2], b[2], b[3], a[3], -across)
 	_quad(curb, a[3], b[3], b[4], a[4], Vector3.UP)
 	_quad(curb, a[4], b[4], b[5], a[5], across)
+
+static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
+		start_dir: Vector3, end_dir: Vector3) -> void:
+	var length := start.distance_to(finish)
+	var blocks := maxi(1, roundi(length / 1.45))
+	var previous := section(view, start, start_dir, true)
+	var seed := (view.id + str(start)).hash()
+	for i: int in range(blocks):
+		var tone := 0.81 + 0.19 * float(hash(seed + i) & 255) / 255.0
+		var last := i == blocks - 1
+		var cut := float(i + 1) / blocks
+		var stop := cut if last else cut - 0.023 / length
+		var edge := section(view, start.lerp(finish, stop), start_dir.lerp(end_dir, stop), true)
+		strip(walk, curb, previous, edge, tone)
+		if not last:
+			var joint := section(view, start.lerp(finish, cut), start_dir.lerp(end_dir, cut), true)
+			for index: int in range(1, 5):
+				joint[index].y -= 0.014
+			strip(walk, curb, edge, joint, 0.48)
+			var next := cut + 0.023 / length
+			previous = section(view, start.lerp(finish, next), start_dir.lerp(end_dir, next), true)
+			strip(walk, curb, joint, previous, 0.65)
+
 
 static func front_runs(face: Dictionary, tangent: Vector3) -> Array[Vector2]:
 	var half := Grid.SIZE * 0.5
@@ -113,7 +138,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			if run.y < HALF:
 				strip(walk_st, curb_st, section(view, finish - t * DROP_LENGTH, -n, true), section(view, finish, -n, false))
 				finish -= t * DROP_LENGTH
-			strip(walk_st, curb_st, section(view, start, start_dir, true), section(view, finish, end_dir, true))
+			laid_run(view, walk_st, curb_st, start, finish, start_dir, end_dir)
 			any = true
 		var adjacent := (side + 1) % 4
 		if not runs[side].is_empty() or not runs[adjacent].is_empty():
