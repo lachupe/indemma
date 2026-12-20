@@ -228,6 +228,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0234 — One owner a stretch of a side, decided before laying; a miniature or instance behind a stretch always owns it](0234-one-owner-a-stretch-decided-before-laying.md) · accepted · bake, sides, walls, miniatures
 - [0286 — The bake owns a world footprint's level; it is read where rooms meet it, never a mean across a face](0286-the-bake-owns-a-world-footprint-s-level.md) · accepted, revised in part by 0288 · bake, land, spaces
 - [0288 — A footprint's level reads the final side letters](0288-a-footprint-s-level-reads-the-final-side-letters.md) · accepted, revised in part by 0423 · bake, land, spaces
+- [0443 — Summits follow descriptions and stand over their immediate surroundings](0443-summits-follow-descriptions-and-stand-over-their-immediate-surrounding.md) · accepted · land, hills, heights
 
 ## Ground, cover and roads
 
@@ -500,8 +501,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **growth**: 0211
 - **guide**: 0301
 - **hand**: 0210, 0232, 0332, 0416
-- **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377
-- **hills**: 0053, 0061
+- **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377, 0443
+- **hills**: 0053, 0061, 0443
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402, 0416, 0422, 0425, 0439
 - **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435
 - **icons**: 0158, 0167, 0171
@@ -511,7 +512,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402, 0403
 - **ladders**: 0408
 - **lamps**: 0395
-- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401, 0414, 0423
+- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401, 0414, 0423, 0443
 - **land-cover**: 0065, 0067, 0068, 0072, 0076, 0211, 0315, 0339, 0431
 - **landing**: 0027, 0051, 0057, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323, 0378, 0398, 0409, 0421, 0436
 - **launcher**: 0209, 0221, 0278, 0296, 0298

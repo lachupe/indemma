@@ -10,6 +10,11 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Summit heights (2026-12-20)
+
+Classify summits from room descriptions. Compare each summit with its immediate surroundings and
+keep a described climb between adjacent high rooms ([ADR 0443](../adr/0443-summits-follow-descriptions-and-stand-over-their-immediate-surrounding.md)).
+
 ## Alpha-ready: the clean sheet (2026-12-17)
 
 [ADR 0417](../adr/0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md): stabilization ends at zero open FIX
