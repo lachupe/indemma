@@ -1,7 +1,7 @@
 ---
 id: "FIX.1215"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/way_mouth_smoke.gd"
 deep_check: "none: synthetic way-mouth smoke test"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "903821c1589d 2026-12-20"
+stage: "live"
 branch: "fix/1215-outdoor-climb-up-rope-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:23:04Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1215 — A free-standing climb up outdoors is drawn as a rope hanging from ceiling height
