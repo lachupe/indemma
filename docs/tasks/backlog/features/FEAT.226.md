@@ -201,3 +201,7 @@ Landing bakes from read (stale.py: land_compile inputs, bake.json, the lexicon):
 ## Update 2026-11-14 (arch worker, intake)
 
 The user's mapedit requests MAPEDIT.589-598 (Greenway 120416/120423, 120484, 120692, 120481, 120472, 120827, 120846, 120845, 120824) are this ticket's round-7 samples (RC1 blockers/hills, feat/226-hills-r7): verify each after it lands.
+
+## 2026-12-20 Closed hill faces
+
+Pushed feat/hill-faces-226 @ a6c1a7d4b3. Closed hill bands now enter the held set after all existing constraints. Water and join use the same wall points. Hill faces yield to pit fill like crests. Synthetic coverage added for profile ownership, exclusions and joining. No gate, tests, bake or captures under freeze 7c6cc152a5c0. After clearance run focused tests and gate, request package proof on final heights and samples. Old 340 is historical only.
