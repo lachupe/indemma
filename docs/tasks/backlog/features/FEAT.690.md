@@ -46,6 +46,8 @@ Deep check — Run against the existing Bree export and compare findings with wh
 The prototype at 204b121891 separates roofs and restores ground openings. It still shows coarse rear surfaces and uncovered special plots.
 Each linked player report needs separate evidence. A passing fixture alone leaves visual acceptance pending.
 
+2026-12-20 local prototype. 4f5f420325 checks 49 plans, 60 members and 69 exit faces over 58 ways. Four model entrances still need scene inspection. 28a7daef3d adds tools/bree_houses_probe.gd. On the local map 13 visits passed 98 checks. These compare paired thresholds, leaf counts, selected header contact and roof return states. They do not prove triangle clearance, all foundations or visual acceptance.
+
 ## Handoff / resume
 
-2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
+Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

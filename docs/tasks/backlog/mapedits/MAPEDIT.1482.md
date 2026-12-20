@@ -131,7 +131,7 @@ Hold for the Bree prototype check. Keep out of landing batches. Verify the reque
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: pending.
+2026-12-20 local prototype. The Dainty Home (117660) west bed reached x = −8.25 m through the wall into the Open Yard. The furnishing slot had only 0.75 m inset. PropSlots now checks the declared footprint against the drawn inner face before accepting a new or saved position. In three loaded views the bed remains present and ends at −7.40 m, 0.10 m inside the −7.50 m face. The footprint smoke passed 16 checks. Undo by reverting the MAPEDIT.1482 furniture commit. Whole-room visual acceptance and batch remain pending.
 
 ## Request picture
 

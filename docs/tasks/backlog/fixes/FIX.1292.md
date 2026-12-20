@@ -44,6 +44,8 @@ Deep check — Walk Hummock Lane and the Pony block through reload and compare v
 The prototype at 204b121891 separates roofs and restores ground openings. It still shows coarse rear surfaces and uncovered special plots.
 Each linked player report needs separate evidence. A passing fixture alone leaves visual acceptance pending.
 
+2026-12-20 local prototype. 73bb3ccbc5 derives footprints from explicit groups and actual plots. f8775742ce separates three open plots and registers three hillside homes from recorded ways. 5ea7644464 seats the upper floor on unequal outer walls. Front gaps measured 1.65 m at the Pony and 1.20 m at the stable. The loaded walkthrough checks contact and return. Partial sides stay clear.
+
 ## Handoff / resume
 
-2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
+Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

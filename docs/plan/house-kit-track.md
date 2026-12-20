@@ -30,6 +30,16 @@ The older lab sequence below records the design history. This sequence governs t
 | After clearance | Validate bridges, gates and defensive walls in Tharbad. Check half plots and real openings inside Fornost while preserving its exterior. Finish room-specific linings, exterior wear, timber detail and consistent variation with FIX.1231, FIX.1234 and FIX.1235. |
 | Later | [FEAT.691](../tasks/backlog/features/FEAT.691.md) Fit one miniature per existing socket. Rivendell needs separate terrain proof. [FEAT.692](../tasks/backlog/features/FEAT.692.md) Replace whole buildings and retire the old house path only after the coverage audit. Keep FEAT.652 and further cultures paused. |
 
+### Bree overnight work, 2026-12-20
+
+The user asked to “Check how the interiors actually look now, fix the walls and doors and move on to the unified building plans. Keep it all on the prototype branch.”
+All game edits remain local on `feat/bree-3d-miniature-city-icon-1219`. No landing, new kit family or change to the Fornost entrance.
+The player will check Bree again. Keep each visual report open through that check.
+
+1. Work from the plot assignments. `python3 -m tools.house_lab.plan_audit` checks the current Bree export against rooms and ways. It cannot certify what the renderer draws.
+2. With the current map configured, run `source map.conf` then `./run.sh --headless --script tools/bree_houses_probe.gd -- --map="$MUME_MAP"`. Compare both way faces, one working hillside leaf, roof visibility on return and stepped headers at the Pony and stable. Review whole-room pictures separately.
+3. Next compare actual prop extents and ground against the inner wall and threshold, including the Dainty Home beside the Open Yard. Track the southeast, ditch, West Gate and bridges separately. No global ground offset.
+
 ### Player reports by location
 
 - Bree MAPEDIT.1477–1494 cover the duplicate miniature, buried houses, interior walls, street flicker, furnishings, ground, entrances, return behaviour, special homes and gate approaches.

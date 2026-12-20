@@ -44,6 +44,8 @@ Deep check — Inspect the Bree gate approach, dike and yard at near and far ran
 The prototype at 204b121891 separates roofs and restores ground openings. It still shows coarse rear surfaces and uncovered special plots.
 Each linked player report needs separate evidence. A passing fixture alone leaves visual acceptance pending.
 
+2026-12-20 local prototype. ce6aed66c0 gives open FIELD plots beside planned homes worn soil from the installed ground pack. The scene probe found the sample on 117661 and 117614 and none on paved 117092. Room material checks passed (394). Ground shape, banks and approaches remain open.
+
 ## Handoff / resume
 
-2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
+Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
