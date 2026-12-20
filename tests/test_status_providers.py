@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status
 import status_board
 import status_dispatch
@@ -15,6 +16,7 @@ import status_providers as providers
 import status_store
 import status_worker_run
 import status_workers
+from tests.status_support import patch_status_env
 
 
 class Providers(unittest.TestCase):
@@ -22,7 +24,7 @@ class Providers(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        env = patch.dict(os.environ, HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
+        env = patch_status_env(HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
         env.start()
         self.addCleanup(env.stop)
         self.now = datetime.datetime.fromisoformat("2026-12-15T17:00:00+00:00").timestamp()
@@ -107,7 +109,8 @@ class Providers(unittest.TestCase):
             self.assertEqual(Path(env["CLAUDE_CONFIG_DIR"]), self.root / profile)
             self.assertNotIn("ANTHROPIC_API_KEY", env)
             command, stdin = status_worker_run.arguments(dict(provider=name, model="sonnet"), "P")
-            self.assertEqual(stdin, "P")
+            self.assertIn("Worker size: small", stdin)
+            self.assertEqual(stdin.splitlines()[-1], "P")
             self.assertEqual(command[0], "claude")
             self.assertIn("Bash", command[command.index("--tools") + 1].split(","))
         self.assertEqual(base["CLAUDE_CONFIG_DIR"], "other")
@@ -115,7 +118,7 @@ class Providers(unittest.TestCase):
         self.assertEqual((argv[0], argv[-1], stdin), ("agy", "--print=P", None))
         self.assertEqual(argv[argv.index("--effort") + 1], "medium")
 
-    def test_coordinator_uses_cheaper_models_on_medium_effort(self):
+    def test_coordinator_uses_low_effort_and_cheaper_routine_checks(self):
         self.assertEqual(providers.model("codex", {}, "coordinator"), "gpt-6.2-sol")
         self.assertEqual(providers.model("claude", {}, "coordinator"), "sonnet")
         self.assertEqual(providers.model("prclaude", {}, "coordinator"), "sonnet")
@@ -125,13 +128,30 @@ class Providers(unittest.TestCase):
         self.assertEqual(providers.model("antigravity", {}), "gemini-4-neon-medium")
         codex_argv, _ = status_dispatch.command(dict(adapter="codex", executable="codex"), self.root, self.root, "P")
         self.assertEqual(codex_argv[codex_argv.index("--model") + 1], "gpt-6.2-sol")
-        self.assertIn('model_reasoning_effort="medium"', codex_argv)
+        self.assertIn('model_reasoning_effort="low"', codex_argv)
         claude_argv, _ = status_dispatch.command(dict(adapter="claude", model="sonnet"), self.root, self.root, "P")
         self.assertEqual(claude_argv[claude_argv.index("--model") + 1], "sonnet")
-        self.assertEqual(claude_argv[claude_argv.index("--effort") + 1], "medium")
+        self.assertEqual(claude_argv[claude_argv.index("--effort") + 1], "low")
+        self.assertEqual(providers.model("prclaude", {}, "check"), "haiku")
+        self.assertEqual(providers.model("prclaude", {}), "sonnet")
         agy_argv, _ = status_dispatch.command(dict(adapter="antigravity", model="gemini-helium-medium"), self.root, self.root, "P")
         self.assertEqual(agy_argv[agy_argv.index("--model") + 1], "gemini-helium-medium")
         self.assertEqual(agy_argv[agy_argv.index("--effort") + 1], "medium")
+
+    def test_small_arch_skips_old_timer_and_runs_on_direct_message(self):
+        home = status_dispatch.folder()
+        home.mkdir(parents=True)
+        status_dispatch.save(home / "config.json", dict(enabled=True, adapter="codex"))
+        status_dispatch.save(home / "state.json", dict(signals=["old"], next_check=self.now))
+        with status_workers.locked() as data:
+            data.update(routing=dict(workers=["codex"], coordinator=["prclaude"]), capacity=self.cap)
+        event = dict(id="old", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator")
+        with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
+            run.return_value.returncode = 0
+            result = status_dispatch.tick(self.root, [event], [], self.now)
+            run.assert_not_called()
+            result = status_dispatch.tick(self.root, [event, dict(event, id="new")], [], self.now + 1)
+            self.assertEqual((result["provider"], result["model"]), ("prclaude", "sonnet"))
 
     def test_coordinator_holds_and_continues_under_same_assignment(self):
         home = status_dispatch.folder()

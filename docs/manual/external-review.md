@@ -2,13 +2,36 @@
 status: current
 checked: 2026-12-19
 ---
-# External third-party reviews (`tools/ext_review.py`)
+# External third-party reviews (`tools/chatgpt_review.py` & `tools/ext_review.py`)
 
 Pack self-contained Markdown review bundles (with pinned GitHub links for public browsing) for a third-party reviewer
 such as ChatGPT Instant, then ingest the marked downloadable Markdown result without spending local coding-agent quota.
 See [ADR 0437](../adr/0437-third-party-reviews-use-a-paste-and-download-bundle-and-always-ask-the.md).
 
-## Commands
+## Quickest way (one command)
+
+```sh
+python3 tools/chatgpt_review.py
+```
+
+`tools/chatgpt_review.py` handles the manual steps: it shows a short menu (bare Enter picks the recommended default),
+builds both the full `bundle.md` and a compact pasteable `prompt.md` with pinned GitHub links, copies the prompt to the
+clipboard (`wl-copy`/`xclip`/`xsel`, with OSC 52 terminal fallback), prints it framed for direct copy-paste, watches
+`~/Downloads` for `review-<run_id>.md` (or accepts a pasted reply or file path directly on stdin, finishing as soon as
+`<!-- INDEMMA-REVIEW-END:<run_id> -->` arrives), validates the result, and asks `[y/N]` before applying a formal
+ticket review.
+
+Useful shortcuts:
+
+- `python3 tools/chatgpt_review.py FEAT.685` — review one ticket directly.
+- `python3 tools/chatgpt_review.py --diff [BASE..HEAD]` — review a branch or commit diff (three-dot merge-base diff).
+- `python3 tools/chatgpt_review.py --adr` — audit `AGENTS.md`, standing decisions, and recent ADRs.
+- `python3 tools/chatgpt_review.py --logs` — inspect the latest failure logs.
+- `python3 tools/chatgpt_review.py --prompt-only` — copy and print only the pasteable prompt without waiting.
+- `python3 tools/chatgpt_review.py --no-wait` — print the prompt, file locations and resume command, then exit.
+- `python3 tools/chatgpt_review.py --resume=<run_id>` — replace `<run_id>` with the printed ID to watch for a download or paste the reply. Formal reviews still require confirmation before applying.
+
+## Lower-level commands (`tools/ext_review.py`)
 
 Run from the worktree root. Bundles and ingested results are stored under `<storage>/reports/ext-review/<run_id>/`,
 never under `docs/`.

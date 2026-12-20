@@ -59,6 +59,8 @@ def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict
 def before(current: str, stage: str) -> bool:
     """True when a record at stage `current` (empty: none) has not reached `stage` yet in the pipeline's order."""
     order = list(task_index.STAGES)
+    current = task_index.canonical_stage(current) or ""
+    stage = task_index.canonical_stage(stage) or ""
     return not current or current not in order or order.index(current) < order.index(stage)
 
 
@@ -185,7 +187,15 @@ def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
     tests = tests_of(text)
     files = branch_files(root, base, sha)
     if "verification" in row:
-        files = {f for f in files if f != ".claude/settings.json" and not f.startswith(".agents/skills/")}
+        files = {f for f in files if f != ".claude/settings.json" and not f.startswith((".agents/skills/", ".claude/skills/"))}
+        if "test_agent_types.py" in tests and any(f.startswith(".codex/agents/") for f in files):
+            import agent_types
+            for path, content in agent_types.outputs(root).items():
+                name = path.relative_to(root).as_posix()
+                if path.suffix == ".toml" and name in files:
+                    blob = subprocess.run(["git", "-C", str(root), "show", f"{sha}:{name}"], capture_output=True)
+                    if blob.returncode == 0 and blob.stdout == content.encode("utf-8"):
+                        files.remove(name)
     if not tests or not files or any(not TEXT_OR_TEST.search(f) for f in files):
         return []
     if not any(f.startswith(("tools/", "tests/")) for f in files):
@@ -300,6 +310,33 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
     return out
 
 
+def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool = False) -> list[str]:
+    """The landing's own `Fixes:` tickets whose rooms the package printed unchanged (tools/room_changes.py judge --feed:
+    id -> {"changed", "prints"}) go back to the pool with a `## Verification DAY: failed` section, so none waits for
+    pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left, and so
+    is one whose `landed:` commit is not in `sha`: a newer landing staged it, and a replayed feed never undoes that."""
+    day = day or datetime.date.today().isoformat()
+    rows = {r["id"]: r for r in task_index.load(root)}
+    held = []
+    for ident, entry in sorted(judged.items()):
+        row = rows.get(ident)
+        if (entry.get("changed") is not False or row is None or row["status"] in task_index.FINAL
+                or row.get("stage") == "user" or row.get(PROVE_FIELD) or not row.get("stage")):
+            continue
+        landed_at = task_index.LANDED_FIELD.match(str(row.get("landed", "")))
+        if not landed_at or subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", landed_at[1], sha],
+                                           capture_output=True).returncode != 0:
+            continue
+        held.append(ident)
+        if not dry:
+            rooms = " ".join(sorted(entry.get("prints") or {})) or "?"
+            task_index.return_to_backlog(root, row, (
+                f"\n## Verification {day}: failed\n\nThe landing {sha[:12]} names it in a `Fixes:` trailer, but its rooms "
+                f"({rooms}) printed the same before and after the package (tools/room_changes.py show {ident}): an "
+                "unchanged room cannot pass, so it is open again.\n"))
+    return held
+
+
 def queue_dir() -> Path:
     """<storage>/verify-queue (MUME_STORAGE, else storage/ beside the checkout): one file per landing."""
     storage = os.environ.get("MUME_STORAGE")
@@ -340,7 +377,7 @@ def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
     return sorted(i for i in fixes(root, base, head) if i not in known)
 
 
-CLAIMING_STAGES = ("gate", "package", "baking")
+CLAIMING_STAGES = ("handed-over", "gate", "package", "baking")
 UNTRAILED = 3
 
 
@@ -352,7 +389,7 @@ def _commit(root: Path, rev: str) -> str:
 
 def untrailed(root: Path, base: str, head: str = "HEAD", branch: str = "", remote: str = "origin") -> list[str]:
     """FIX.1189: the active tickets handed over on this landing that it would not land. A record claims the landing when its
-    stage is gate, package or baking and its `branch:` (`name` or `name@sha`) is the branch, its sha is one of base..head, or
+    stage is handed-over (or legacy gate), package or baking and its `branch:` (`name` or `name@sha`) is the branch, its sha is one of base..head, or
     the remote's copy of that name has its tip in base..head (land.sh --sha, a package merge). Such a ticket must be named by a
     `Fixes:` or `Root:` trailer of base..head, else the landing leaves it at its stage with nothing said."""
     named = set(fixes(root, base, head)) | set(fixes(root, base, head, key="Root"))
@@ -519,12 +556,14 @@ def main_feed(argv: list[str]) -> int:
     if args.dry_run:
         records.sync(root)
         result = feed(root, doc.get("tied", {}), doc["head"], dry=True)
-        for key in ("staged", "already", "unchanged", "gone"):
+        result["held"] = hold_unchanged(root, doc.get("fixes", {}), doc["head"], dry=True)
+        for key in ("staged", "already", "unchanged", "gone", "held"):
             print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         return 0
     with records.write(f"Pipeline: tied tickets whose rooms changed in the landing of {doc['head'][:12]} (feed)", root):
         result = feed(root, doc.get("tied", {}), doc["head"], dry=False)
-        for key in ("staged", "already", "unchanged", "gone"):
+        result["held"] = hold_unchanged(root, doc.get("fixes", {}), doc["head"])
+        for key in ("staged", "already", "unchanged", "gone", "held"):
             print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
         import room_changes  # noqa: PLC0415
         for line in room_changes.apply_standing_trials(root, {**doc.get("fixes", {}), **doc.get("tied", {})}):

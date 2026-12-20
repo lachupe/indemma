@@ -107,6 +107,7 @@ func _init() -> void:
 	add_row("window", "Window")
 	add_row("size", "Window size")
 	add_row("fps", "Frame rate cap")
+	add_row("vsync", "VSync")
 	add_row("dim", "Dim when unused")
 	add_row("scale", "Render scale")
 	add_row("dynamic_scale", "Dynamic resolution")
@@ -225,6 +226,8 @@ func refresh() -> void:
 	var fps: int = Engine.max_fps if path == RendererChoice.CFG or RendererChoice.fps_in(path) < 0 else RendererChoice.fps_in(path)
 	fill("fps", RendererChoice.FPS_CHOICES, RendererChoice.FPS_CHOICES.map(func(each: int) -> String: return RendererChoice.fps_name(each)), fps)
 	notes["fps"].text = NOTE_AT_ONCE
+	fill("vsync", [false, true], ["Off", "On"], RendererChoice.vsync_in(path))
+	notes["vsync"].text = "Sync to display refresh. Off may cause tearing."
 	var scale_values: Array = ["auto"]
 	var scale_names: Array = ["Auto (%s)" % RendererChoice.scale_name(RendererChoice.default_scale(adapter))]
 	for each: float in RendererChoice.SCALE_CHOICES:
@@ -396,6 +399,14 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_window("windowed", size, path)
 			GraphicsSettings.apply_window(get_window(), "windowed", size)
 			said.emit("Window size: %s" % GraphicsSettings.size_name(size))
+		"vsync":
+			if RendererChoice.write_vsync(bool(value), path):
+				if path == RendererChoice.CFG:
+					RendererChoice.apply_vsync(bool(value))
+				said.emit("VSync: %s" % ("On" if value else "Off"))
+			else:
+				said.emit("Could not save VSync")
+				refresh()
 		"fps":
 			Engine.max_fps = int(value)
 			RendererChoice.write_fps(int(value), path)

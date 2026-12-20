@@ -4080,7 +4080,8 @@
 			"what": "huge dead split trunk, a dark hollow opening at its foot, a few bare boughs; a landmark tree",
 			"entrance": {
 				"looks": [
-					"tree"
+					"tree",
+					"trunk"
 				],
 				"tallest": 6.0
 			}
@@ -6582,7 +6583,8 @@
 			"what": "the lower trunk of a huge ancient living tree, 6 m across and 8 m tall, with a rounded opening 1.4 m wide into the heart of the tree",
 			"entrance": {
 				"looks": [
-					"tree"
+					"tree",
+					"trunk"
 				],
 				"tallest": 8.0
 			}

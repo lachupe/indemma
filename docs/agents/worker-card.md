@@ -12,8 +12,9 @@ covering tests into the first prompt: do not read them again.
 - Godot, tests and imports only through `run.sh` / `tools/godot_slot.sh`, `--headless`. Workers never bake.
 - Work only in your worktree; never stash, reset, `git add -A` or touch another session's files or locks.
   Commit named files as the project identity (`git config user.email`).
-- Records (docs/tasks, docs/adr, docs/plan, docs/decisions) are never on your branch: tools publish them on the records
-  branch at once, a hand edit with `python3 tools/records.py commit -m MSG PATH...`. Name the ticket a commit closes with
+- Records (docs/tasks, docs/adr, docs/plan, docs/decisions) are never on your branch: all ticket work goes through
+  `indemma-task-records` and scripts (`tools/task_index.py pickup|handover|release|note`), never hand-edited frontmatter.
+  Publish any prose record edit with `python3 tools/records.py commit -m MSG PATH...`. Name the ticket a commit closes with
   a `Fixes: ID` trailer (ADR 0400).
 - A blocking bug outside your ticket: write it in your report (file, line, how it fails) and stop; never fix it out of
   scope. The coordinator files it.
@@ -21,3 +22,11 @@ covering tests into the first prompt: do not read them again.
 - Messages go to one session or role (`tools/status.py say --to=coordinator|SESSION`), never to all.
 - Finishing a branch: the gate and hand-over skill, `.claude/skills/indemma-gate-and-hand-over/SKILL.md`.
 - Other procedures: [the skill index](skills.md). Decisions: `rg -i WORD docs/adr/INDEX.md`.
+
+## Worker size
+
+Use `tools/task_index.py set ID --worker-size=medium` for several files or `--worker-size=large` for a broad change.
+Small is the default. Before exhausting a window, checkpoint work and record the next step. Move small to medium,
+medium to large, and split a large task before resuming. Use `tools/status_providers.py start PROVIDER TYPE ID`
+for the next round. The typed launcher sets the compaction window for Claude and Codex. Antigravity receives a
+checkpoint target in its prompt. Board workers leave the checkpoint in their checkout for the controller.

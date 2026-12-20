@@ -391,9 +391,15 @@ func settle() -> void:
 	if not memory_warned.is_empty():
 		push_warning(memory_warned)
 
+func run_key() -> String:
+	_lock.lock()
+	var current: String = _run
+	_lock.unlock()
+	return current
+
 func memory_now() -> Dictionary:
 	var own: Dictionary = memory_reader.call() if memory_reader.is_valid() else {}
-	return {"rss_mb": TypedRead.int_of(own, "rss_mb", -1), "swap_mb": TypedRead.int_of(own, "swap_mb", -1),
+	return {"peak_mb": TypedRead.int_of(own, "peak_mb", -1), "rss_mb": TypedRead.int_of(own, "rss_mb", -1), "swap_mb": TypedRead.int_of(own, "swap_mb", -1),
 		"static_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),
 		"video_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0) if Threads.main() else -1}
 

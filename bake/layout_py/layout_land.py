@@ -387,7 +387,7 @@ def land_rooms(layout, space):
 
 def land_rooms_by_rule(layout, space):
     record = map_layout.space(layout, space)
-    if float(record.get("scale", 1.0)) < LAND_ROOM_SCALE or "model" in record.get("entry", {}):
+    if float(record.get("scale", 1.0)) < LAND_ROOM_SCALE or "model" in record:
         return False
     if record.get("parent", map_layout.WORLD) != map_layout.WORLD or bool(record.get("inside", False)) \
             or str(record.get("level", {}).get("floor", "")) != "cells" or not miniature_on_land(layout, space):

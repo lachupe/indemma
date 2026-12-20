@@ -22,7 +22,8 @@ from status_service import IDENTITY_KEYS
 LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
 MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-4-neon-medium"}
 COORDINATOR_MODELS = {"codex": "gpt-6.2-sol", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-helium-medium"}
-TIERS = {"standard": MODELS, "coordinator": COORDINATOR_MODELS}
+TIERS = {"standard": MODELS, "coordinator": COORDINATOR_MODELS,
+         "check": {**COORDINATOR_MODELS, "claude": "haiku", "prclaude": "haiku"}}
 ROLES = ("workers", "coordinator")
 INTERVAL = 600
 
@@ -264,13 +265,13 @@ def alternate_command(provider, selected_model, prompt, coordinator=False):
         raise ValueError("Unsupported profile")
     base = ["claude", "-p", "--model", selected_model]
     if coordinator:
-        return base + ["--effort", "medium", "--permission-mode", "auto", "--output-format", "text"], prompt
+        return base + ["--effort", "low", "--permission-mode", "auto", "--output-format", "text"], prompt
     return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
                    "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
 
 
-def typed_command(provider, kind, selected_model, prompt):
-    agent = agent_types.named(kind)
+def typed_command(provider, kind, selected_model, prompt, *, agent=None):
+    agent = agent or agent_types.named(kind)
     if provider == "codex":
         return ["codex", "exec", "--sandbox", agent_types.sandbox(agent), "-c", 'approval_policy="never"',
                 "-c", f"developer_instructions={agent_types.quoted(agent.card)}",
@@ -291,8 +292,9 @@ def start(provider, kind, ident, files=(), task="", dry_run=False):
     if kind not in context_pack.types():
         print(f"status_providers: unknown type {kind!r}; types: {', '.join(context_pack.types())}", file=sys.stderr)
         return 2
-    prompt = context_pack.pack(kind, ident, list(files) or context_pack.named_files(ident), task)
-    argv, stdin = typed_command(provider, kind, model(provider, {}, agent_types.named(kind).tier), prompt)
+    agent = context_pack.worker(kind, ident)
+    prompt = context_pack.pack(kind, ident, list(files) or context_pack.named_files(ident), task, agent=agent)
+    argv, stdin = typed_command(provider, kind, model(provider, {}, agent.tier), prompt, agent=agent)
     if dry_run:
         print(shlex.join(argv))
         sys.stdout.write(stdin or "")

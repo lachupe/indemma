@@ -9,6 +9,17 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
 messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
+## Token usage
+
+Open **Token usage** on the live board (`/usage`) and select a local calendar day. The page reads local counters
+on demand. A run belongs to its start day. The coordinator totals cover Claude and Codex sessions matched by
+board session ID. Dedicated Codex reviewers are counted separately. Reviews inside another session stay there.
+New input includes cache writes. The total adds output once and shows cache reads separately.
+Missing counters are excluded. The rate per landing divides measured coordinator tokens by distinct landed
+commits attributed to those runs, including packages that finished later. A run without a landing can still
+resolve issues. The external section estimates prepared prompts and imported replies from character counts.
+The page never publishes transcript text or changes provider settings.
+
 ## Reviewer capacity
 
 `tools/status.py capacity` shows local provider readings. Machines show reported five-hour and weekly utilization,
@@ -41,8 +52,14 @@ started before that change stay in the service's group until they end.
 
 The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
 `tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
-launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five
-minutes. Each run has at most 20 minutes, reports on the board, leaves durable jobs running and exits. The run lock
+waking the model for direct user or session messages, its own job endings and landing outcomes, explicit
+retries and local bake cutoffs. Automated reminders stay in the inbox for the next run. Check deferred
+reminders then. Queue activity and unchanged work stay quiet. A run is bounded to 20 minutes and leaves
+long jobs detached. See ADR 0446.
+Use `tools/status.py workers status --brief`, `coordinator status --brief` and `service status --brief`
+for compact checks. Omit the flag for the full state. The coordinator reports the selected model and wake reason.
+The Claude accounts use Sonnet for coordination. Claude and Codex use low reasoning
+effort for coordination. Provider preferences, worker models and review requirements are unchanged. The run lock
 prevents overlap. A failed/interrupted invocation is visible on the overview; inspect its journal and use
 `coordinator retry` after fixing the cause. New work can also trigger another run. CLI credentials/model configuration
 belong to the installed harness; service health alone does not prove that adapter works.

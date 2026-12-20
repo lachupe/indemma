@@ -91,10 +91,10 @@ class RecordsBranchTest(unittest.TestCase):
         with records.write("FIX.1 stage", self.a):
             row = next(r for r in task_index.load(self.a) if r["id"] == "FIX.1")
             task_index.set_stage(self.a, row, "gate", note="waits")
-        self.assertIn('stage: "gate"', self.on_branch("docs/tasks/backlog/fixes/FIX.1.md"))
+        self.assertIn('stage: "handed-over"', self.on_branch("docs/tasks/backlog/fixes/FIX.1.md"))
         self.assertEqual(git(self.a / ".records", "status", "--porcelain"), "")
         records.sync(self.b)
-        self.assertEqual(next(r for r in task_index.load(self.b) if r["id"] == "FIX.1")["stage"], "gate")
+        self.assertEqual(next(r for r in task_index.load(self.b) if r["id"] == "FIX.1")["stage"], "handed-over")
         self.assertEqual(git(self.a, "rev-parse", "origin/main"), git(self.b, "rev-parse", "origin/main"))
 
     def test_two_writers_of_different_tickets_both_land(self):
@@ -178,7 +178,7 @@ class RecordsBranchTest(unittest.TestCase):
             records.merge3 = real
         records.commit(self.a, [path], "a")
         text = self.on_branch(path)
-        self.assertIn('stage: "gate"', text)
+        self.assertIn('stage: "handed-over"', text)
         self.assertIn('priority: "P1"', text)
         self.assertIn('area: "y"', text)
 
@@ -295,7 +295,7 @@ class RecordsBranchTest(unittest.TestCase):
         self.carried()
         text = self.on_branch(path)
         self.assertIn("branch note", text)
-        self.assertIn('stage: "gate"', text)
+        self.assertIn('stage: "handed-over"', text)
 
     def test_an_old_branch_adding_a_ticket_carries_it_to_the_records_branch(self):
         def add():

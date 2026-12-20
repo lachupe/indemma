@@ -87,6 +87,9 @@ static func winding_steps() -> int:
 static func stair_most() -> float:
 	return Grid.LEVEL_HEIGHT * _number("stair_most_storeys")
 
+static func ladder_most() -> float:
+	return Grid.LEVEL_HEIGHT * _number("ladder_most_storeys")
+
 static func wall_kit() -> float:
 	return _number("wall_kit")
 
