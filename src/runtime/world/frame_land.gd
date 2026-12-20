@@ -122,7 +122,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var top: int = j * (wide + 1) + i
 				var low: int = top + wide + 1
 				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
-					Vector3(xa, corners[low], z1), h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0), bed if w != 0 else Color(), grounds, origin, noise)
+					Vector3(xa, corners[low], z1), h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0), bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
 					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1

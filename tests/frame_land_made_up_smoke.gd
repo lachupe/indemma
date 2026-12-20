@@ -187,6 +187,8 @@ func check_edge() -> void:
 	check(land.from_raw(made_up_wide()), "the wide made-up file decodes (%s)" % land.reason)
 	var made: Dictionary = FrameLand.make(land, &"w", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], 0)
 	var verts: PackedVector3Array = (made["ground"] as Array)[0]
+	var colours: PackedColorArray = (made["ground"] as Array)[2]
+	check(not colours.has(Color.BLACK), "Dry slopes use ground colour at every corner")
 	var e: Dictionary = land.entry(&"w")
 	var west: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 0)
 	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)
