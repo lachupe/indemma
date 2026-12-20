@@ -52,6 +52,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype, pending review. 534bb18efc, 6b22a2bf05, bd22b8f1fc. Room and terrain textures now share the installed ground array in planned frames. Surface rank is applied once to sampled ground. Short steps and one-ended slope joins now have faces. Shallow dry slopes use common corners outside occupied plots. 431 terrain fixture checks and 438 scene checks passed. The instance floor sweep at 6b22a2bf05 saw no buried floors among 5,244 rooms in 217 frames. Compare the road and southern approach under <storage>/bree-soil1 and <storage>/bree-slope1. Steep terraces and broad streets remain visible.
 
+2026-12-20, local prototype a7ed1c322c. A planned storey now grades the dry instance site under the actual footprint and eases onto surrounding soil. Reserved rock, water and neighbouring plots have independent checks. The room surface and its approach use the same height as the door. Frame land fixture passed 437 checks.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

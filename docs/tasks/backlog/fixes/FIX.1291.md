@@ -54,6 +54,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype, pending review. 1b17b8ce82 shares the exit flag between leaf selection and allowed states. Four arch readings and three hedge gaps in the installed map currently suppress closable leaves. Six synthetic cases reproduced that conflict. d105efdcd4 seats paired openings on shared fractional frontages. Replaying the inn plots removed the 5.32 m discrepancy. The two Hummock Lane doors and inn passed 258 offline checks on the existing data. The remote courtyard route failed ten physical checks, logged at <storage>/house-lane.log. Regenerate and recheck both fixes before acceptance. Keep the courtyard layout issue separate.
 
+2026-12-20, local prototype a7ed1c322c. Planned wall runs now use one geometry for the two faces, independent of legacy panel transforms. Two different floor elevations split the support into two half-depth faces. A controlled test at the Pony caught a lateral displacement of one metre. The 45 current plans still specify plaster for every lining. Per-room finish variation needs further work.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

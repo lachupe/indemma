@@ -68,13 +68,13 @@ Keep the original tickets and acceptance tests. No blanket supersession. Track t
 
 | Work | Cases to check |
 | --- | --- |
-| Wall ownership and finish | FIX.793 single course, FIX.768 doubled house, FIX.534 earlier follow-ups, MAPEDIT.1383 Log Preparation Site, MAPEDIT.1393 mixed kits. Include a dungeon control. |
+| Wall ownership and finish | FIX.793 single course, FIX.768 doubled house, FIX.534 earlier follow-ups, FIX.963 wall variants, MAPEDIT.1383 Log Preparation Site, MAPEDIT.1393 mixed kits. Include a dungeon control. |
 | Ways | FIX.794 single drawer, FIX.934 model leaf, FIX.1193 visible exit and miniature, FIX.896 Grand Hall arch, FIX.906 stretched plots, FIX.1195 frame centring, FIX.1211 undiscovered ways, FIX.1221 frame depth. Include a cave and a hidden passage. |
 | Roof | FIX.1194 scaled lids and MAPEDIT.1411 missing roof at 106590. Test full size, squeezed and cutaway. |
 | Sites and ground | FIX.962 Bree hollow, FIX.1070 frame hole, FIX.1289 dark hut cells, MAPEDIT.1384 Huge Garden, MAPEDIT.1390 Village Circle, MAPEDIT.1466 Ruined Cottage. Count fallback model feet under FIX.1293 before removing rock supports. |
 | Hand data | FIX.850 generated flags, FIX.1295 model placement receipts and FIX.1296 wall and door fields after FIX.1294 field table. |
 | City checks | FIX.790 Fornost border, FIX.564 Tharbad docks, FIX.1206 ceded wall spans, MAPEDIT.1452 Tharbad South Gate. Preserve the Fornost entrance. |
-| Held | FIX.545 Grey Havens wall, FIX.562 tower fronts, FIX.1234 dwarven junction, FIX.1235 shared dimensions. Resume family work only after stable mechanics across Bree, Fornost and Tharbad including walls, terrain, water and gates. |
+| Held | FEAT.200 settlement miniatures including Bree hill and Rivendell valley, FIX.545 Grey Havens wall, FIX.562 tower fronts, FIX.1234 dwarven junction, FIX.1235 shared dimensions. Resume family work only after stable mechanics across Bree, Fornost and Tharbad including walls, terrain, water and gates. |
 
 The three appearance studies are research only. Test pedestrian wear and dry ground contact before growth. Reserve every passage and leaf sweep before props. Compare roof textures, eaves, brace rhythm and night lighting. Select lining per room and face from the words and keep structural dimensions independent. The reading drafts are in the House Kit evidence folder.
 

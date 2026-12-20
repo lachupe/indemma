@@ -54,6 +54,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype f3a577b0b0. Removing the miniature alone left an upper floor suspended. The wall mask still expected a model over seven rooms. Resolve the visible four-room storey once for the shell, sides, supports and leaves. Checked storage/bree-storey1/tower.png, inside.png and return.png. The ground floor supports the upper, the arch remains open and the same outside wall returns. The new shape is a broad house. It needs a more convincing tower design. The barracks frontage and banks remain visually incomplete.
 
+2026-12-20, local prototype a7ed1c322c. Frame and jambs for a planned wall now derive from the way window and floor. Existing discovery and command handlers retain the leaf. The all-room sweep caught a 0.30 m mismatch beside a miniature. The approach now retains relief there.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

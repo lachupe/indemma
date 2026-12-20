@@ -46,6 +46,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 engine work, local prototype. 7bc9184e3a separates the retaining surface from terrain at the measured inside face. a66c64e80e moves and uniformly scales a named model with the realised room. The lumberjack’s hut previously stood 34 m from its room. The named model fixture went from two failed checks to all 22 passing.
 
+2026-12-20, local prototype a7ed1c322c. Shared the special-object 5 by 5 survey with the instance foundation. The plot and floor remain fixed. Measure dry support below the footprint and extend masonry to it. Structure fixture passed 190 checks. Separate work remains for PortalIcon rock feet and non-plan supports referred by FIX.538.
+
 ## Handoff / resume
 
 2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.

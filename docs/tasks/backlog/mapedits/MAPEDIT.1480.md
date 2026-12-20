@@ -141,6 +141,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. The room renderer now places the retaining face at the measured lining. Inspect movement and zoom before acceptance.
 
+2026-12-20, local prototype a7ed1c322c. Measured panels on a raised tier that began 5.35 m above the common room floor and shifted 1 m sideways. New storey panel coordinates use the plot. The Pony panels reach 4.60 m above the level floor. All-plan sweep passed on installed data. Keep for visual review.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1480.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

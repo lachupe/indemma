@@ -137,6 +137,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype, pending review. 117712 north and 117717 south closed logically while the scene had zero leaves and zero hits in the closed passage. See <storage>/house-lane.log and <storage>/bree-slope1/1486.png. The arched entrance reading erased a working door. 1b17b8ce82 fixes the bake rule. The leaf needs regenerated data and the offset of 48 m east and 16 m north between mouths still needs the requested instance. Do not cover the occupied garden.
 
+2026-12-20, local prototype a7ed1c322c. Local 1b931fc04e moves the Small Courtyard and Taphouse into space:bree-taphouse. The placement check reports the two crossing directions and the pre-existing Sanctum crossing because the checker cannot join different frames. Verify in the regenerated game before acceptance.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1486.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

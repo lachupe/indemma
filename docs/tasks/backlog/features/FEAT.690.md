@@ -58,6 +58,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype, pending review. e96c8450d3 adds the doors of approaches and uses the actual plot centre and dimensions. On installed data 65 ways include nine approach doors. There are three failures across two ways and six unmeasured model or remote ways. The fractional inn frontage disagrees by 5.32 m. The courtyard door lacks a leaf and its opposing centres differ by 48 m east and 16 m north. Repeat after data regeneration.
 
+2026-12-20, local prototype a7ed1c322c. The optional --all-plans sweep in tools/bree_houses_probe.gd visits every accepted room. Installed world passed 2884 checks across 74 visits after new panel, bed, frame and floor checks. Cooked courtyard and visual review remain separate.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
