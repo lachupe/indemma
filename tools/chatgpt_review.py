@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import io
-import json
 import queue
 import re
 import sys
@@ -444,54 +443,10 @@ def finish_ingest(
     auto_apply: bool,
     input_fn=input,
 ) -> int:
-    extracted_id, payload = ext_review.extract_marked_payload(raw_text, run_id)
-    run_dir = out_dir / extracted_id
-    manifest_path = run_dir / "manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
-    mode = manifest.get("mode", "advisory")
-    run_dir.mkdir(parents=True, exist_ok=True)
-    ingested_md = run_dir / "ingested.md"
-    result_json = run_dir / "result.json"
-    if mode == "ticket":
-        prepared = manifest.get("prepared")
-        if not isinstance(prepared, dict) or not prepared:
-            raise ValueError(f"run {extracted_id}: manifest is missing prepared ticket templates")
-        summary_lines = ext_review.validate_formal(prepared, payload)
-        ingested_md.write_text(raw_text, encoding="utf-8")
-        result_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"Ingested formal review {extracted_id} from {source_label}")
-        print("\n".join(summary_lines))
-        should_apply = auto_apply
-        if not should_apply:
-            answer = input_fn(f"Apply this review to ledger as {reviewer}? [y/N]: ").strip().lower()
-            should_apply = answer in ("y", "yes")
-        if not should_apply:
-            print(
-                "Not applied. To apply later, run:\n"
-                f"  python3 tools/ext_review.py ingest {ingested_md} --apply "
-                f"--model={model} --reviewer={reviewer}"
-            )
-            return 0
-        records.fresh(root)
-        with records.write(f"chatgpt_review.py apply {extracted_id}", root):
-            rows = {r["id"]: r for r in task_index.load(root)}
-            applied = ticket_review.apply(root, rows, payload, model=model, reviewer=reviewer)
-        manifest["applied_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        manifest["applied_model"] = model
-        manifest["applied_reviewer"] = reviewer
-        manifest["applied_results"] = applied
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print("Applied:")
-        for line in applied:
-            print(f"  {line}")
-        return 0
-    summary_lines = ext_review.validate_advisory(payload)
-    ingested_md.write_text(raw_text, encoding="utf-8")
-    result_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Ingested advisory review {extracted_id} from {source_label}")
-    print("\n".join(summary_lines))
-    print(f"Saved: {ingested_md}")
-    return 0
+    def confirm():
+        return auto_apply or input_fn(f"Apply this review to ledger as {reviewer}? [y/N]: ").strip().lower() in ("y", "yes")
+
+    return ext_review.ingest_review(root, out_dir, run_id, source_label, raw_text, model, reviewer, confirm=confirm)
 
 
 def _pack_selection(root: Path, selection: dict, args: argparse.Namespace, out_dir: Path) -> dict:

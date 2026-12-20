@@ -296,7 +296,7 @@ def review_directory(root: Path, out_dir: Path, run_id: str) -> Path:
     docs = root / "docs"
     if directory.absolute().is_relative_to(docs.absolute()) or directory.resolve().is_relative_to(docs.resolve()):
         raise ValueError("review output cannot be under docs")
-    for name in ("bundle.md", "manifest.json", "ingested.md", "result.json"):
+    for name in ("bundle.md", "manifest.json", "ingested.md", "result.json", "prompt.md"):
         if (directory / name).is_symlink():
             raise ValueError(f"refusing linked review output: {name}")
     return directory
@@ -812,7 +812,12 @@ def cmd_ingest(root: Path, args: argparse.Namespace) -> int:
         source = find_latest_marked(dirs, args.run)
 
     raw_text = source.read_text(encoding="utf-8", errors="replace")
-    run_id, payload = extract_marked_payload(raw_text, args.run)
+    return ingest_review(root, out_dir, args.run, str(source), raw_text, args.model, args.reviewer, apply=args.apply)
+
+
+def ingest_review(root: Path, out_dir: Path, expected_run: str | None, source: str, raw_text: str,
+                  model: str, reviewer: str, *, apply: bool = False, confirm=None) -> int:
+    run_id, payload = extract_marked_payload(raw_text, expected_run)
     run_dir = review_directory(root, out_dir, run_id)
     manifest_path = run_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
@@ -825,47 +830,40 @@ def cmd_ingest(root: Path, args: argparse.Namespace) -> int:
         if not isinstance(prepared, dict) or not prepared:
             raise ValueError(f"run {run_id}: manifest is missing prepared ticket templates")
         summary_lines = validate_formal(prepared, payload)
-        run_dir.mkdir(parents=True, exist_ok=True)
-        ingested_md = run_dir / "ingested.md"
-        result_json = run_dir / "result.json"
-        ingested_md.write_text(raw_text, encoding="utf-8")
-        result_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"Ingested formal review {run_id} from {source}")
-        print("\n".join(summary_lines))
-        if not args.apply:
-            print(
-                "Not applied yet. Review the verdicts above, then run:\n"
-                f"  python3 tools/ext_review.py ingest {ingested_md} --apply "
-                f"--model={args.model} --reviewer={args.reviewer}"
-            )
-            return 0
-        records.fresh(root)
-        with records.write(f"ext_review.py apply {run_id}", root):
-            rows = {r["id"]: r for r in task_index.load(root)}
-            applied = ticket_review.apply(root, rows, payload, model=args.model, reviewer=args.reviewer)
-        manifest["applied_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        manifest["applied_model"] = args.model
-        manifest["applied_reviewer"] = args.reviewer
-        manifest["applied_results"] = applied
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print("Applied:")
-        for line in applied:
-            print(f"  {line}")
-        return 0
-
-    if args.apply:
-        raise ValueError("--apply only applies to formal ticket runs")
-    summary_lines = validate_advisory(payload)
+    else:
+        if apply:
+            raise ValueError("--apply only applies to formal ticket runs")
+        summary_lines = validate_advisory(payload)
     run_dir.mkdir(parents=True, exist_ok=True)
     ingested_md = run_dir / "ingested.md"
-    result_json = run_dir / "result.json"
     ingested_md.write_text(raw_text, encoding="utf-8")
-    result_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Ingested advisory review {run_id} from {source}")
+    (run_dir / "result.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    kind = "formal" if mode == "ticket" else "advisory"
+    print(f"Ingested {kind} review {run_id} from {source}")
     print("\n".join(summary_lines))
-    print(f"Saved: {ingested_md}")
+    if mode != "ticket":
+        print(f"Saved: {ingested_md}")
+        return 0
+    if not apply and not (confirm and confirm()):
+        print(
+            "Not applied yet. Review the verdicts above, then run:\n"
+            f"  python3 tools/ext_review.py ingest {ingested_md} --apply "
+            f"--model={model} --reviewer={reviewer}"
+        )
+        return 0
+    records.fresh(root)
+    with records.write(f"ext_review.py apply {run_id}", root):
+        rows = {r["id"]: r for r in task_index.load(root)}
+        applied = ticket_review.apply(root, rows, payload, model=model, reviewer=reviewer)
+    manifest["applied_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    manifest["applied_model"] = model
+    manifest["applied_reviewer"] = reviewer
+    manifest["applied_results"] = applied
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("Applied:")
+    for line in applied:
+        print(f"  {line}")
     return 0
-
 
 def cmd_list(args: argparse.Namespace) -> int:
     out_dir = Path(args.out) if args.out else default_out_dir()

@@ -29,3 +29,5 @@ model. A fresh Codex reviewer is valid when Codex is the only option. If none ca
    ADR 0437): agents and the coordinator may propose a third-party reviewer for suitable non-visual or quota-constrained
    changes (`tools/ext_review.py propose`), must ask the user first, must never block waiting on the user if they are
    away, and formal ticket closure requires the user's `--apply` confirmation.
+   After approval, `tools/chatgpt_review.py` prepares the ChatGPT prompt and watches for the downloaded review.
+   A session that implemented the ticket cannot apply the result.

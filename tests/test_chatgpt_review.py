@@ -188,6 +188,9 @@ class ChatGptReviewTests(unittest.TestCase):
         self.assertEqual(self.get("FIX.1")["status"], "needs-verification")
 
         with mock.patch("sys.stdout", new_callable=io.StringIO):
+            with self.assertRaisesRegex(ValueError, "implementer"):
+                chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", True)
+            os.environ["INDEMMA_SESSION_ID"] = "independent"
             rc_yes = chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", False, input_fn=lambda _: "y")
         self.assertEqual(rc_yes, 0)
         self.assertEqual(self.get("FIX.1")["status"], "done")
