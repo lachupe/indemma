@@ -6,7 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_hand_field_answers.py and tests/test_hand_receipts_baked.py pass on the package bake"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_hand_field_answers"
+deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 ---
 
 # FIX.1294 — Every hand room field names its answer: receipt, held check, words or the open ticket (FIX.832 child 1)
