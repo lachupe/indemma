@@ -85,9 +85,10 @@ Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 [ADR 0398](../adr/0398-board-deploys-never-wait-for-a-bake.md): board deploys never wait for a bake. Jobs leave their starter's cgroup, the service and the coordinator use separate checkouts, the board moves to its own repository (FEAT.645), the user's Issues list shows only what the coordinator raises (FEAT.646), and a ticket branch lands only with a `Fixes:` or `Root:` trailer (FIX.1189).
 
-[ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) separates topic responsibility from active work.
+[ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) (revised in part by [ADR 0441](../adr/0441-explicit-in-progress-and-handed-over-ticket-stages-pickup-assignment-a.md)) keeps automated reconciliation of active assignments.
 The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
 Ambiguity goes to the coordinator. Failed verification returns work to the open backlog with findings.
+Under [ADR 0441](../adr/0441-explicit-in-progress-and-handed-over-ticket-stages-pickup-assignment-a.md), active work uses explicit stages `in-progress` and `handed-over` (shown separately on the board with owner, worktree basename, and branch), pickup sets `owner` to the picking-up session's clean name, release/closure clears stage fields and session-assigned `owner`, and all ticket work goes through the ticket skills and scripts.
 
 ## Refinement and review (2026-12-15)
 

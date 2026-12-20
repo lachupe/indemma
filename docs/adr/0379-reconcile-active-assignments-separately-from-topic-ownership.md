@@ -1,5 +1,5 @@
 # 0379 — Reconcile active assignments separately from topic ownership
-Status: accepted
+Status: accepted, revised in part by 0441
 Date: 2026-12-15   Decided by: the user
 Tags: process, tickets, sessions   Tickets: FEAT.627, FIX.1169
 
