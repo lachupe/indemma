@@ -81,10 +81,13 @@ func check_history() -> void:
 	history.source = func() -> Dictionary: return {}
 	var log_file: String = folder.path_join("frames.jsonl")
 	var path: String = folder.path_join("frames.history.jsonl")
-	history.sample(100, 250000, 180000, 45000, root, log_file, 30000)
+	history.sample(100, 900000, 850000, 760000, root, log_file, 710000)
+	history.sample(250100, 250000, 180000, 45000, root, log_file, 30000)
 	history.sample(100 + RenderHistory.PERIOD_US, 16000, -1, -1, root, log_file)
 	IoQueue.settle(path)
 	var record: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	check(record["frames"] == 1 and record["span_s"] == 10 and record["gpu_worst_ms"] == 45,
+		"the initial frame sets the time and draw baseline without entering the interval")
 	check(record["run"] == "one" and record["worst_frame_ms"] == 250 and record["frames_ge_100ms"] == 1
 		and record["gpu_median_ms"] == 45 and record["unmeasured"] == 1, "interval keeps stalls and unmeasured frames separate")
 	check(record["work_median_ms"] == 30 and record["draw_median_ms"] == 220, "draw wall time stays distinct from GPU time")
@@ -97,7 +100,7 @@ func check_history() -> void:
 	check(rows.size() == 2 and next["worst_frame_ms"] == 8 and next["frames_ge_100ms"] == 0,
 		"rolling intervals reset without losing the previous sample")
 	history.begin("two")
-	history.sample(0, 9000, 3000, -1, root, log_file)
+	history.sample(0, 9000, 3000, 2000, root, log_file, 4000)
 	history.sample(RenderHistory.PERIOD_US, 12000, 7000, -1, root, log_file)
 	IoQueue.settle(path)
 	rows = FileAccess.get_file_as_string(path).strip_edges().split("\n")

@@ -4,6 +4,7 @@ extends RefCounted
 static func preferences(root: Window) -> Dictionary:
 	var owner: RenderScale = RenderScale.owner_of(root)
 	return {"dynamic": owner != null and owner.dynamic,
+		"scale_ceiling": owner.ceiling if owner != null else root.scaling_3d_scale,
 		"window_name": GraphicsSettings.mode_word(root.mode) if root.mode in GraphicsSettings.WINDOW_MODES.values() else str(root.mode)}
 
 static func scene_settings(environment: Environment, sun: DirectionalLight3D) -> Dictionary:

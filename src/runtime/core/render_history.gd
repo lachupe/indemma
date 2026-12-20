@@ -29,6 +29,7 @@ func sample(now: int, elapsed: int, held: int, gpu: int, root: Window, frame_log
 	if began_us < 0:
 		began_us = now
 		drawn = Engine.get_frames_drawn()
+		return
 	meter.add(held, now, gpu)
 	if work >= 0:
 		work_times.append(work)
