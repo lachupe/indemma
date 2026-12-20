@@ -14,7 +14,8 @@ ticket tied to the roots the branches name (tools/land_stages.py roots(): a `Roo
 `branch:` names the branch, and the `Fixes:` tickets) by a "Covered by ROOT" line or `covered_by:` (land_stages.tied()),
 with its rooms, under "tied". `judge --feed=FILE` judges them as well (only a root whose branch landed) and writes FILE:
 {"head", "package", "fixes": {ID: {...}}, "tied": {ID: {"root", "changed", "prints"}}}; tools/land_package.sh hands it
-to `land_stages.py feed`, which stages the changed ones (shots, `landed:`) and lists the rest, and to `report`.
+to `land_stages.py feed`, which stages the changed tied ones (shots, `landed:`) and lists the rest, and sends the
+landing's own `Fixes:` tickets whose rooms printed unchanged back to the pool (hold_unchanged()), and to `report`.
 A trial (tools/preview_bake.sh's OUT) keeps its prints by ticket in <storage>/room-changes/trial/ID.json; a verdict on
 the trial's pictures (verify_tickets.py apply --trial=NAME) stands after the landing when the landed print equals the
 trial's (apply_standing_trials(), called by `land_stages.py feed`).

@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The player bodies no longer have a second face on the back of the head: 24 bodies are remade with their side views the right way round.
+
+## 2026-12-20 — The last two remade player bodies are in: the Black Numenorean mage-scout and the orc shaman woman.
+
+## 2026-12-20 — Eleven more player bodies are remade with proper proportions and full hands: a Black Numenorean scout, the elf scout, five uruk-hai and orcs, an orc shaman woman and three trolls.
+
+## 2026-12-20 — A landed fix whose rooms did not change goes straight back to the open tickets instead of waiting for pictures.
+
 ## 2026-12-20 — A cliff taller than a ladder between two rooms is climbed by a switchback ledge cut into the face, not one tall ladder.
 
 ## 2026-12-20 — A rockfall door (loose rocks, a rock pile, a rockslide) now stays a heap of rocks once found instead of shrinking to one boulder, more rock-pile names draw as heaps, and the bank's rocks run up to it on both sides.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Added a Group action to player and mob menus.
 
 ## 2026-12-19 — Going down ladders and cliff steps now walks smoothly across flat ground and plays a smooth looping climb-down animation on the steep face instead of a reversed ledge-vault loop.
-
-## 2026-12-19 — Sun shadows under Enhanced atmosphere are now smooth and solid on mobs, characters, and street props instead of stippled with dots.
-
-## 2026-12-19 — Your own group tells now appear in the Log, and both incoming and outgoing group tells land in the Communications Group tab.
-
-## 2026-12-19 — Clicking a mob now opens only one window instead of both the small card and the large examine dialog, and the examine dialog's right-side stats table no longer wraps labels vertically.
-
-## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
