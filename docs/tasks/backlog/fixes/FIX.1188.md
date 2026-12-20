@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_status_board.py"
 deep_check: "none: test env isolation"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing INDEMMA_* env leak in board tests"
+stage: "gate"
+branch: "fix/1188-board-tests-env-leak-1220"
+stage_note: "quick_gate --landing PASS, 315/315 live-env PASS, fresh review PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:15:43Z"}
 ---
 
 # FIX.1188 — Board tests fail when run inside a live agent session: the session's INDEMMA_* variables leak into the status tests
