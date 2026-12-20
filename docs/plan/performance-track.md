@@ -34,3 +34,9 @@ Once all 6 queued branches below land on `main` and we have fresh numbers from t
    Hand static room geometry (floors, walls, shells, dressing, static props) directly to Godot's `RenderingServer` per spatial chunk instead of keeping thousands of scene-tree `MapRoomView` node trees (~1.15 MB/room in `FrameCache`), shrinking `MapRoomView` to only live interactive elements (doors, lights, mobs, labels, particles). Must preserve instant zone entry (no arrival hold).
 3. **Item 6 — `PERF.142` (Ring-0 land tiles from bake)** and **`PERF.128`** (bake-time ready far LODs / mesh copies, replacing `PERF.138`'s Loading worker).
 4. **Optional follow-up — `PERF.150` part 2**: lazy-build remaining Tier-1 HUD windows (`InventoryWindow`, `CharacterSheetWindow`, `SkillsWindow`, `LogSettingsDialog`, `LineFateDialog`, `GroupWindow`) if frame 0 / startup RAM still shows them.
+
+## Topic acceptance
+
+- Verify all six branch tips or their reviewed replacements on main before the combined tour. Reapply Laptop and confirm the effective settings. A legacy preset label alone does not establish that the new budgets ran.
+- Compare the same Mobile East of Bree walk with dynamic scaling and balanced power. Record build, switches, shader warm-up time, total Loading, FPS, frame and GPU times, triangles, peak RAM and swap change. Separate warm-up differences from runtime gains.
+- Check nearby scenery and walking by hand before choosing the next change. Keep network and transcript responsive and zone entry immediate. A faster tour with missing nearby scenery or an arrival hold fails.
