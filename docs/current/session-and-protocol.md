@@ -409,9 +409,16 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
 - **Group commands** (FEAT.482, `GroupState.group_offers()`): a member's frame menu offers Remove from group
   (`group <word> remove`) and Make leader (`group <word> transfer`) while the player leads or nobody is known to;
   the player's own frame offers Leave group (`group me`) unless the player leads, and Disband group
-  (`group <own word>`, asked first) while the player leads or nobody is known to. Each waits five seconds or until
-  the group's members or leader change. A player who starts following (the followers package's `players`) gets the
-  same small "group" button beside the figure as a raised hand (`GroupAsks`); only the click sends `group <name>`.
+  (`group <own word>`, asked first) while the player leads or nobody is known to. `<word>` is the name's first run
+  of letters (`GroupState.command_word()`, MMapper's rule for a raised hand's keyword: "Brego" for "-Brego the
+  Rider-"); MUME takes a name by the start of a word, so where that word also begins a word of another member's name
+  ("Sam" beside "Samwise") the entry is not offered rather than guessed. Each entry carries its member's id and kind;
+  the choice, and the dialog's Disband, is checked again against the group as it stands (`GroupState.fresh_offer()`)
+  and sends nothing where the leader, the members or the target changed meanwhile (the dialog closes when they do).
+  Each waits five seconds or until the group's members or leader change (`GroupState.revision`, raised at every such
+  change, so a change and back still ends the wait). A player who starts following (the followers package's
+  `players`) gets the same small "group" button beside the figure as a raised hand (`GroupAsks`), named by the same
+  word and not offered where another follower or member shares it; only the click sends `group <word>`.
 
 ## One source: the group in hard sync
 

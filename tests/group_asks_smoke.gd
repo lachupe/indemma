@@ -102,6 +102,15 @@ func run() -> void:
 	await process_frame
 	check(sent == ["group Budach"] and not asks.hands.has("budach"), "following again, a click sends `group Budach`: %s" % [sent])
 
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "-Brego the Rider-"]})
+	await process_frame
+	check(asks.hands.has("brego") and asks.hands["brego"]["keyword"] == "Brego",
+		"a decorated follower is named by the first word of letters of the name: %s" % [asks.hands.keys()])
+	group.receive(Protocol.MMAPPER_CHAR_FOLLOWERS, {"followers": [], "players": ["Zmej", "-Brego the Rider-", "Thor", "Thorin"]})
+	await process_frame
+	check(not asks.hands.has("thor") and asks.hands.has("thorin"),
+		"Thor cannot be named apart from Thorin, so only Thorin gets a button: %s" % [asks.hands.keys()])
+
 	for node: Node in [asks, group, link]:
 		node.queue_free()
 	await process_frame

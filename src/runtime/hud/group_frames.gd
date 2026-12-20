@@ -384,6 +384,7 @@ func _init() -> void:
 	confirm.dialog_text = "Disband the group?"
 	confirm.ok_button_text = "Disband"
 	confirm.confirmed.connect(on_confirmed)
+	confirm.canceled.connect(on_confirm_canceled)
 	add_child(confirm)
 	view.changed.connect(refresh)
 	hide_timer.name = "HideTimer"
@@ -405,6 +406,7 @@ func watch(group: GroupState, router: PackageRouter = null) -> void:
 		refresh())
 	group.group_reset.connect(refresh)
 	group.departure_changed.connect(func(_id: int) -> void: refresh())
+	group.stands_changed.connect(on_stands_changed)
 	if router != null:
 		router.on_position(func(payload: Dictionary) -> void:
 			set_player_room(maxi(MumeLink.server_id(payload), 0)))
@@ -1275,13 +1277,17 @@ func do_offer(offer: Dictionary) -> bool:
 	return true
 
 func group_offer(offer: Dictionary) -> bool:
-	if state.group_waiting(str(offer["kind"]), str(offer["name"])):
+	var current: Dictionary = state.fresh_offer(offer)
+	if current.is_empty():
+		drop_group_asks()
 		return false
-	if bool(offer.get("confirm", false)):
-		confirming = offer
+	if state.group_waiting(str(current["kind"]), str(current["name"])):
+		return false
+	if bool(current.get("confirm", false)):
+		confirming = current
 		confirm.popup_centered()
 		return true
-	return send_group(offer)
+	return send_group(current)
 
 func on_confirmed() -> void:
 	var offer: Dictionary = confirming
@@ -1289,13 +1295,30 @@ func on_confirmed() -> void:
 	if not offer.is_empty():
 		send_group(offer)
 
+func on_stands_changed() -> void:
+	if not confirming.is_empty():
+		confirming = {}
+		confirm.hide()
+
+func on_confirm_canceled() -> void:
+	confirming = {}
+
+func drop_group_asks() -> void:
+	confirming = {}
+	confirm.hide()
+	menu.hide()
+
 func send_group(offer: Dictionary) -> bool:
-	if state.group_waiting(str(offer["kind"]), str(offer["name"])):
+	var current: Dictionary = state.fresh_offer(offer)
+	if current.is_empty():
+		drop_group_asks()
 		return false
-	var went: Variant = send.call(str(offer["command"]))
+	if state.group_waiting(str(current["kind"]), str(current["name"])):
+		return false
+	var went: Variant = send.call(str(current["command"]))
 	if went != null and not bool(went):
 		return false
-	state.group_asked(str(offer["kind"]), str(offer["name"]))
+	state.group_asked(str(current["kind"]), str(current["name"]))
 	return true
 
 func add_offers() -> void:

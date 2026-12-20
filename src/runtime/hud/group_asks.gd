@@ -61,15 +61,11 @@ func on_followers() -> void:
 	var now_following: PackedStringArray = ctx.session.group.following.players
 	for name: String in now_following:
 		if not followers_seen.has(name):
-			offer(GroupAsks.first_word(name), name, "follow")
+			offer(ctx.session.group.follower_word(name), name, "follow")
 	for key: String in hands.keys():
 		if str(hands[key].get("by", "")) == "follow" and not now_following.has(str(hands[key]["name"])):
 			drop(key)
 	followers_seen = now_following.duplicate()
-
-static func first_word(name: String) -> String:
-	var words: PackedStringArray = RoomChars.bare_name({"name": name}).split(" ", false)
-	return words[0] if not words.is_empty() else ""
 
 func offer(keyword: String, given: String, by: String) -> void:
 	if keyword.is_empty() or grouped(keyword):

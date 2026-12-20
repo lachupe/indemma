@@ -34,12 +34,6 @@ func labels() -> Array[String]:
 			found.append(column.menu.get_item_text(index))
 	return found
 
-func entry(id: int, kind: String) -> Dictionary:
-	for one: Dictionary in column.menu_entries(id):
-		if one["kind"] == kind:
-			return one
-	return {}
-
 func leads_tagged() -> Array[int]:
 	var found: Array[int] = []
 	for id: int in column.tags.keys():
@@ -47,10 +41,28 @@ func leads_tagged() -> Array[int]:
 			found.append(id)
 	return found
 
-func take(one: Dictionary) -> Array[String]:
+func pick(id: int, label: String) -> Array[String]:
+	column.open_menu(id, Vector2(40, 40))
+	return press(label)
+
+func disabled(label: String) -> bool:
+	for index: int in range(column.menu.item_count):
+		if column.menu.get_item_text(index) == label:
+			return column.menu.is_item_disabled(index)
+	return false
+
+func press(label: String) -> Array[String]:
 	sent.clear()
-	column.do_offer(one)
+	for index: int in range(column.menu.item_count):
+		if column.menu.get_item_text(index) == label and not column.menu.is_item_disabled(index):
+			column.menu.id_pressed.emit(column.menu.get_item_id(index))
+			break
+	column.menu.hide()
 	return sent.duplicate()
+
+func lead() -> void:
+	the_group()
+	package({"leader": {"you": true}, "players": ["Gandalf", "Sam"]})
 
 func run() -> void:
 	root.size = Vector2i(1920, 1080)
@@ -64,12 +76,10 @@ func run() -> void:
 	column = hud.group
 	column.watch(group)
 	column.send = record
-	the_group()
+	lead()
 	await settle()
 
-	package({"leader": {"you": true}, "players": ["Gandalf", "Sam"]})
 	check(group.you_lead() and group.leader_id() == 1, "MMapper's leader.you: the player leads")
-	await settle()
 	check(leads_tagged().is_empty(), "the player leads: no other member's card carries the leads tag: %s" % [leads_tagged()])
 	check(column.open_menu(2, Vector2(40, 40)), "a member's menu opens")
 	check(labels() == ["Follow Gandalf", "Protect Gandalf", "Remove from group", "Make leader"],
@@ -77,29 +87,59 @@ func run() -> void:
 	column.menu.hide()
 	check(sent.is_empty(), "opening it sends nothing")
 	check(column.menu_entries(30).is_empty(), "a creature of the group has no group entries")
-	check(take(entry(3, GroupState.REMOVE)) == ["group sam remove"], "Remove sends `group sam remove`, which works out of the room too: %s" % [sent])
-	check(entry(3, GroupState.REMOVE)["waiting"] and take(entry(3, GroupState.REMOVE)).is_empty(),
-		"and waits: the entry is disabled and a second click sends nothing")
+	check(pick(3, "Remove from group") == ["group sam remove"], "choosing Remove sends exactly `group sam remove`, which works out of the room too: %s" % [sent])
+	column.open_menu(3, Vector2(40, 40))
+	check(disabled("Remove from group"), "and waits: reopened, the entry is disabled")
+	check(press("Remove from group").is_empty(), "and nothing more is sent")
 	group.receive("Group.Remove", 3)
 	check(not group.group_waiting(GroupState.REMOVE, "sam"), "the group's change ends the wait")
-	check(take(entry(2, GroupState.TRANSFER)) == ["group gandalf transfer"], "Make leader sends `group gandalf transfer`: %s" % [sent])
+
+	lead()
+	check(pick(2, "Make leader") == ["group gandalf transfer"], "choosing Make leader sends exactly `group gandalf transfer`: %s" % [sent])
+	group.receive("Group.Remove", 2)
+	group.receive("Group.Add", {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100})
+	check(not group.group_waiting(GroupState.TRANSFER, "gandalf"),
+		"a change and back again (Gandalf leaves and rejoins) still ends the wait, with no look in between")
+	check(pick(2, "Make leader") == ["group gandalf transfer"], "so it may be sent again: %s" % [sent])
 	clock_now += GroupState.ASK_SECONDS - 0.1
 	check(group.group_waiting(GroupState.TRANSFER, "gandalf"), "still waiting before five seconds")
 	clock_now += 0.2
 	check(not group.group_waiting(GroupState.TRANSFER, "gandalf"), "over after five seconds with no word")
 
+	column.open_menu(3, Vector2(40, 40))
+	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": []})
+	check(press("Remove from group").is_empty(), "a menu opened while leading sends nothing once Gandalf leads")
+	lead()
+	column.open_menu(3, Vector2(40, 40))
+	group.receive("Group.Remove", 3)
+	check(press("Make leader").is_empty(), "nor once its member has left the group")
+	lead()
+	column.open_menu(3, Vector2(40, 40))
+	group.receive("Group.Update", {"id": 3, "name": "Merry"})
+	check(press("Remove from group").is_empty(), "nor once its frame names somebody else")
+	lead()
+
 	check(column.open_menu(0, Vector2(40, 40)), "the player's own frame menu opens")
 	check(labels() == ["Disband group"], "the leader's own menu offers Disband, not Leave: %s" % [labels()])
-	column.menu.hide()
-	sent.clear()
-	column.do_offer(entry(1, GroupState.DISBAND))
-	check(sent.is_empty() and column.confirm.visible, "Disband asks first and sends nothing yet")
-	column.confirm.hide()
-	column.confirming = {}
-	check(sent.is_empty(), "cancelled, nothing goes")
-	column.do_offer(entry(1, GroupState.DISBAND))
-	column.confirm.confirmed.emit()
-	check(sent == ["group tester"], "confirmed, it sends `group <own name>`: %s" % [sent])
+	check(press("Disband group").is_empty() and column.confirm.visible, "Disband asks first and sends nothing yet")
+	column.confirm.get_cancel_button().pressed.emit()
+	await settle()
+	check(sent.is_empty() and not column.confirm.visible and column.confirming.is_empty(), "cancelled, the dialog goes and nothing is sent")
+	column.confirm.get_ok_button().pressed.emit()
+	check(sent.is_empty(), "nor by a later OK")
+	press_disband()
+	column.confirm.get_ok_button().pressed.emit()
+	check(sent == ["group tester"], "confirmed, exactly `group <own name>` is sent: %s" % [sent])
+	group.receive("Group.Add", {"id": 4, "name": "Pippin", "type": "ally", "mapid": 100})
+	press_disband()
+	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": []})
+	column.confirm.get_ok_button().pressed.emit()
+	check(sent.is_empty() and not column.confirm.visible, "Gandalf leads while the dialog is open: it goes and nothing is sent")
+	lead()
+	press_disband()
+	group.receive("Group.Remove", 2)
+	column.confirm.get_ok_button().pressed.emit()
+	check(sent.is_empty(), "a member leaves while the dialog is open: nothing is sent")
 	column.confirm.hide()
 
 	the_group()
@@ -110,8 +150,7 @@ func run() -> void:
 	check(of_kind(column.menu_entries(3)).is_empty(), "a member's menu has no leader entries then")
 	column.open_menu(0, Vector2(40, 40))
 	check(labels() == ["Leave group"], "the own menu offers Leave alone: %s" % [labels()])
-	column.menu.hide()
-	check(take(entry(1, GroupState.LEAVE)) == ["group me"], "Leave sends `group me`: %s" % [sent])
+	check(press("Leave group") == ["group me"], "choosing Leave sends exactly `group me`: %s" % [sent])
 
 	package({"players": []})
 	group.receive("Group.Update", {"id": 2, "leader": false})
@@ -120,6 +159,15 @@ func run() -> void:
 	check(leads_tagged().is_empty(), "with nobody known to lead no card carries the leads tag: %s" % [leads_tagged()])
 	check(of_kind(column.menu_entries(3)) == [GroupState.REMOVE, GroupState.TRANSFER], "Remove and Make leader: %s" % [of_kind(column.menu_entries(3))])
 
+	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 5, "name": "-Brego the Rider-", "type": "ally"},
+		{"id": 6, "name": "Sam", "type": "ally"}, {"id": 7, "name": "Samwise", "type": "ally"}])
+	check(pick(5, "Remove from group") == ["group brego remove"], "a decorated name is named by its first word of letters: %s" % [sent])
+	check(of_kind(column.menu_entries(6)).is_empty(), "Sam cannot be named apart from Samwise: no Remove or Make leader on him")
+	check(pick(7, "Remove from group") == ["group samwise remove"], "Samwise can: %s" % [sent])
+	group.receive("Group.Set", [{"id": 1, "name": "Sam", "type": "you"}, {"id": 7, "name": "Samwise", "type": "ally"}])
+	check(column.menu_entries(1).filter(func(one: Dictionary) -> bool: return one["kind"] == GroupState.DISBAND).is_empty(),
+		"nor is Disband offered when the player's own word names another member too")
+
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 30, "name": "a mother eagle", "type": "npc"}])
 	check(column.menu_entries(1).is_empty(), "a group of the player and a creature has no Leave or Disband")
 
@@ -127,8 +175,12 @@ func run() -> void:
 		node.queue_free()
 	await process_frame
 	if not failed:
-		print("PASS: the group's own menu entries: Remove, Make leader, Leave and Disband (asked first), each one command sent on a click and waiting for the group's change")
+		print("PASS: the group's own menu entries: Remove, Make leader, Leave and Disband (asked first), each one command sent on a choice, checked again against the group as it stands, waiting for the group's change, never on a name shared by two")
 	end_test(1 if failed else 0)
+
+func press_disband() -> void:
+	column.open_menu(0, Vector2(40, 40))
+	press("Disband group")
 
 static func of_kind(offers: Array[Dictionary]) -> Array[String]:
 	var kinds: Array[String] = []
