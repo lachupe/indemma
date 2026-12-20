@@ -47,8 +47,8 @@ func exercise(room: String, direction: String) -> void:
 	var far := TypedRead.text(face, "far")
 	var back := BakedRooms.opposite(direction)
 	var label := room + ":" + direction
-	if far.is_empty() or not WayRecords.shuts(row) or WayRecords.side_row(app.catalogue, far, back) != row:
-		check(false, label + " needs a reciprocal door")
+	if far.is_empty() or WayRecords.side_row(app.catalogue, far, back) != row:
+		check(false, label + " needs a reciprocal way")
 		return
 	var space := WayObject.model_space(row)
 	var plan := HouseKitCrown.portal_plan(space)
@@ -63,6 +63,14 @@ func exercise(room: String, direction: String) -> void:
 	app.navigator.request_room(room, true)
 	await settle(4)
 	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, label):
+		return
+	if not WayRecords.shuts(row):
+		check(TypedRead.arr(row, "states") == ["open"], label + " expected an open arch")
+		verify_arch(row, room, direction)
+		await command(direction, far)
+		verify_arch(row, far, back)
+		await command(back, room)
+		verify_arch(row, room, direction)
 		return
 	if app.session_controller.offline_doors.door_at(room, direction).get("locked", false):
 		check(false, label + " is locked")
@@ -82,6 +90,53 @@ func exercise(room: String, direction: String) -> void:
 		await verify_door(row, to, BakedRooms.opposite(out), true)
 	await command("close " + direction, room)
 	await verify_door(row, room, direction, false)
+
+func verify_arch(row: Dictionary, room: String, direction: String) -> void:
+	var view := app.window.view_of(room)
+	var label := room + ":" + direction
+	check(view != null, label + " missing room")
+	if view == null:
+		return
+	check(HouseDoor.leaves_of(view, direction).is_empty(), label + " model door blocks arch")
+	var count := 0
+	for way: WayObject in WayObject.of_view(view):
+		if way.row["key"] != row["key"]:
+			continue
+		count += 1
+		check(way.get_node_or_null(WayObject.LEAF_NODE) == null, label + " room door blocks arch")
+		var at := view.to_local(way.global_position)
+		check(absf(DrawnGround.in_room(view, at) - at.y) < 0.04, label + " arch misses floor")
+	var expected := 0
+	var faces := TypedRead.dict(row, "faces")
+	for key: String in faces:
+		if TypedRead.dict(faces, key).get("room") == room and WayObject.draws_face(row, key):
+			expected += 1
+	check(count == expected, label + " expected %d way objects, got %d" % [expected, count])
+	var side := Grid.SIDES.find(direction)
+	var wall := RoomBuild.side(view, side)
+	var opening := WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
+	var normal := RectIndex.side_normal(side)
+	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
+	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes arch")
+	var sill := view.global_transform * opening
+	var corridor := sill * AABB(Vector3(-0.3, 0.55, -2), Vector3(0.6, 1.1, 4))
+	var space := StringName(WayObject.model_space(row))
+	var building: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
+	if building != null and building.covered_by_plan(app.window.active_frame):
+		check(building.shell == null and not building.roofs.is_empty(), label + " miniature replaced a playable building")
+	var tested := 0
+	for piece: MeshInstance3D in app.window.find_children("*", "MeshInstance3D", true, false):
+		if piece.mesh == null or not piece.is_visible_in_tree() or not corridor.intersects(piece.global_transform * piece.get_aabb()):
+			continue
+		if is_zero_approx(piece.global_transform.basis.determinant()):
+			continue
+		if GpuReadback.is_shown(piece.mesh):
+			print(label, " draw-only mesh ", piece.get_path())
+			continue
+		tested += 1
+		var hits := passage_hits(sill, [piece])
+		check(hits == 0, label + " obstruction " + str(piece.get_path()) + " hits " + str(hits))
+	print(label, " arch objects ", count, " nearby meshes ", tested, " wall spans ", TypedRead.arr(wall, "stretches").size())
 
 func command(text: String, expected: String) -> void:
 	app.session_controller.run_line(text)
