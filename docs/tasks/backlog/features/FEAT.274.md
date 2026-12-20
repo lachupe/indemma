@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves"
+stage: "in-progress"
+branch: "feat/model-evidence-274"
+worktree: "mume3d"
+stage_note: "First slice. Trace and unify entrance and in-place building evidence before stock defaults. Freeze active."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/model-evidence-274", "started": "2026-12-20T21:47:02Z"}
 ---
 
 # FEAT.274 — S1 Words-first look resolver: one order for every look choice (room name, room words, instance reading, door name, culture, terrain fallback)
