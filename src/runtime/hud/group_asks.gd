@@ -55,13 +55,18 @@ func ask_gtell() -> void:
 		ctx.commands.run(GTELL_COMMAND)
 
 func hand_raised(payload: Dictionary) -> void:
-	offer(str(payload.get("keyword", "")).strip_edges(), str(payload.get("name", "")), "hand")
+	if ctx == null or ctx.session.group == null:
+		return
+	var given: String = str(payload.get("name", "")).strip_edges()
+	if given.is_empty():
+		given = str(payload.get("keyword", "")).strip_edges()
+	offer(ctx.session.group.add_word(given), given, "hand")
 
 func on_followers() -> void:
 	var now_following: PackedStringArray = ctx.session.group.following.players
 	for name: String in now_following:
 		if not followers_seen.has(name):
-			offer(ctx.session.group.follower_word(name), name, "follow")
+			offer(ctx.session.group.add_word(name), name, "follow")
 	for key: String in hands.keys():
 		if str(hands[key].get("by", "")) == "follow" and not now_following.has(str(hands[key]["name"])):
 			drop(key)
@@ -86,14 +91,16 @@ func offer(keyword: String, given: String, by: String) -> void:
 	hands[key].merge({"keyword": keyword, "name": given if not given.is_empty() else keyword, "at": float(now.call()), "by": by}, true)
 	place()
 
-## The "group" button's click: `group <keyword>`, sent as the player's own command.
 func group_them(key: String) -> void:
 	if not hands.has(key):
 		return
-	var keyword: String = str(hands[key]["keyword"])
+	var given: String = str(hands[key]["name"])
 	drop(key)
-	if ctx != null:
-		ctx.commands.send_to_mume("group " + keyword)
+	if ctx == null or ctx.session.group == null:
+		return
+	var command: String = ctx.session.group.add_command(given)
+	if not command.is_empty():
+		ctx.commands.send_to_mume(command)
 
 func drop(key: String) -> void:
 	if hands.has(key):

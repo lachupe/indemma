@@ -5845,20 +5845,24 @@
   },
   {
    "id": "group.leader",
-   "sees": "who leads the player's group: MMapper's word of whom the player follows (MMapper.Char.Followers leader, the player where it says you), else a member's own GMCP leader flag; 0 while nobody is known to lead, never guessed from the list's order for anything that decides what may be sent",
+   "sees": "who leads the player's group (GroupState.leader_id): MMapper's groupLeader first (MUME's group sentences, FEAT.681), and where it says there is no group (a leave or disband) nobody leads at once, which counts as not known; else MMapper.Char.Followers leader; either names the player (you) or the member of that name; where neither names anybody of the group, a member's own GMCP leader flag; 0 while nobody is known to lead, and then nothing guesses one from the list's order: Assist names no leader (GroupState.leader_member is empty, so with nobody picked nothing is offered or sent) and the frames treat the group as led by nobody",
    "stage": "game runtime",
    "owner": "src/runtime/session/group_state.gd:leader_id",
    "record": "",
    "readers": [
     "src/runtime/hud/group_frames.gd",
     "src/runtime/session/group_state.gd",
-    "src/runtime/hud/minimap.gd"
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/session/group_view.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/follow_protect_smoke.gd",
-    "tests/group_manage_smoke.gd"
+    "tests/group_manage_smoke.gd",
+    "tests/badges_smoke.gd"
    ],
    "drawn_check": "tests/group_manage_smoke.gd leads_tagged (the leads tag stands on the card of the member MMapper names as leader and on no other card; none when the player leads or nobody is known to lead)",
    "ticket": "FEAT.482",
@@ -5866,19 +5870,35 @@
   },
   {
    "id": "group.commands",
-   "sees": "the group's own commands a frame menu offers and what each sends: on a player member, for the leader or while nobody is known to lead, Remove from group (`group <word> remove`) and Make leader (`group <word> transfer`); on the player's own frame, with company, Leave group (`group me`) unless the player leads and Disband group (`group <own word>`, asked first) for the leader or while unknown; and the 'group' button beside a player who raised a hand or started following, `group <keyword>` on the click; a name is its first run of letters (GroupState.command_word) and an entry is not offered where that word begins a word of another member's or follower's name; one command a click, checked again against the group as it stands just before it goes (GroupState.fresh_offer: same member, kind, leader and members, the Disband dialog's OK too), then a wait of five seconds or until the group's members or leader change (GroupState.revision); nothing sent without a click",
+   "sees": "every `group ...` command the client builds, all by GroupState and none elsewhere: the group's own commands a frame menu offers (GroupState.group_offers): on a player member, for the leader or while nobody is known to lead, Remove from group (`group <word> remove`) and Make leader (`group <word> transfer`); on the player's own frame, with company, Leave group (`group me`) unless the player leads and Disband group (`group <own word>`, asked first) for the leader or while unknown; a menu entry's word is the name's first run of letters (GroupState.command_word) and the entry is not offered where that word begins a word of another member's name (members only, creatures included); each menu entry, one command a click, is checked again against the group as it stands just before it goes (GroupState.fresh_offer: same member, kind, leader and members, the Disband dialog's OK too), then waits five seconds or until the group's members or leader change (GroupState.revision); the 'group' button beside a player who raised a hand or started following (GroupState.add_command): `group <word>`, the same first run of letters of the player's name, not offered where it begins a word of a member's or another follower's name, worked out again on the click (nothing sent where it no longer holds), the button gone on the click, with no five-second wait; the Group verb on a figure and grouping a creature follower from the order bar (GroupState.room_add_command): `group <room keyword>`, the room's own target word for that figure; nothing sent without a click",
    "stage": "game runtime",
    "owner": "src/runtime/session/group_state.gd:group_offers",
    "record": "",
    "readers": [
     "src/runtime/hud/group_frames.gd",
-    "src/runtime/hud/group_asks.gd"
+    "src/runtime/hud/group_asks.gd",
+    "src/runtime/hud/subject_verbs.gd",
+    "src/runtime/hud/order_bar.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "\"group (%s|me\")|\"group \" *\\+",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/group_state.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.482 (every group command built by GroupState)"
+    }
+   ],
    "guards": [
     "tests/group_manage_smoke.gd",
-    "tests/group_asks_smoke.gd"
+    "tests/group_asks_smoke.gd",
+    "tests/order_bar_smoke.gd",
+    "tests/thing_card_smoke.gd"
    ],
    "drawn_check": "tests/group_manage_smoke.gd (the menu's labels and what each click sends)",
    "ticket": "FEAT.482",

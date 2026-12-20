@@ -333,15 +333,8 @@ func has_company() -> bool:
 			return true
 	return false
 
-## The member who leads the group when that is not the player, or {}: what Assist names. leader_id() where it knows (what
-## MMapper says of whom the player follows, then MUME's `leader` flag); else the first of the group's list, since MUME
-## lists the leader first in `group` (GMCP's order is not verified). {} where that is the player.
 func leader_member() -> Dictionary:
 	var id: int = leader_id()
-	if id == 0:
-		for first: int in members:
-			id = first
-			break
 	if id == 0 or not members.has(id) or is_you(members[id]):
 		return {}
 	return members[id]
@@ -722,6 +715,7 @@ const REMOVE_COMMAND: String = "group %s remove"
 const TRANSFER_COMMAND: String = "group %s transfer"
 const LEAVE_COMMAND: String = "group me"
 const DISBAND_COMMAND: String = "group %s"
+const ADD_COMMAND: String = "group %s"
 var revision: int = 0
 var _stood: Array = []
 var _asked: Dictionary[String, Dictionary] = {}
@@ -774,12 +768,19 @@ func names_besides(id: int) -> PackedStringArray:
 			names.append(str(members[other].get("name", "")))
 	return names
 
-func follower_word(name: String) -> String:
+func add_word(name: String) -> String:
 	var others: PackedStringArray = names_besides(0)
 	for player: String in following.players:
 		if player != name:
 			others.append(player)
 	return unique_word(name, others)
+
+func add_command(name: String) -> String:
+	var word: String = add_word(name)
+	return ADD_COMMAND % word if not word.is_empty() else ""
+
+static func room_add_command(keyword: String) -> String:
+	return ADD_COMMAND % keyword if not keyword.is_empty() else ""
 
 func group_offers(id: int) -> Array[Dictionary]:
 	var offers: Array[Dictionary] = []

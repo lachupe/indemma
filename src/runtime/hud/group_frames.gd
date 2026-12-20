@@ -1264,10 +1264,12 @@ func figure_offers(occupant: int) -> Array[Dictionary]:
 	return followers.bond_offers(named, member, fought(occupant))
 
 func do_offer(offer: Dictionary) -> bool:
-	if offer.is_empty() or followers == null or not send.is_valid():
+	if offer.is_empty() or not send.is_valid():
 		return false
 	if str(offer.get("by", "")) == "group":
 		return group_offer(offer)
+	if followers == null:
+		return false
 	if followers.waiting(str(offer["kind"]), str(offer["name"])):
 		return false
 	var went: Variant = send.call(str(offer["command"]))
