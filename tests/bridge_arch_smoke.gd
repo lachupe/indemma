@@ -276,4 +276,14 @@ func high_span() -> void:
 			if not hit.is_empty():
 				var at: Vector3 = hit["position"]
 				check(absf(at.y - profile[clampi(i+16, 0, 32)]) < 0.02, "Road meets walk at %s" % point)
-	span.free()
+	var room := MapRoomView.new()
+	var props := Node3D.new()
+	props.name = "Props"
+	var bridge := Node3D.new()
+	bridge.name = "bridge"
+	root.add_child(room)
+	room.add_child(props)
+	props.add_child(bridge)
+	bridge.add_child(span)
+	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
+	room.free()
