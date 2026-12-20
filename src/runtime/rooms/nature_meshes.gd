@@ -54,6 +54,9 @@ static func from_scene(scene: PackedScene, entry: Dictionary, lod_scenes: Dictio
 	return FarTree.with_far(found) if found != null and FarTree.wanted(entry) else found
 
 const BUSH_LOD_ERROR: float = 0.012
+const BUSH_FORM: String = "bush_form"
+const BUSH_LEAF_PATCHES: Array[Vector2] = [Vector2(0.06, 0.008), Vector2(0.29, 0.009), Vector2(0.37, 0.008),
+	Vector2(0.45, 0.011), Vector2(0.66, 0.008), Vector2(0.74, 0.010), Vector2(0.82, 0.012)]
 
 static func making_entry(piece: String) -> Dictionary:
 	var entry: Dictionary = entry_of(piece)
@@ -65,16 +68,22 @@ static func making_entry(piece: String) -> Dictionary:
 
 const FAR: StringName = &"far_copy"
 static func bush_mesh(full: Mesh, entry: Dictionary, lod_scenes: Dictionary = {}) -> Mesh:
+	var form: Dictionary = entry.get(BUSH_FORM, {})
 	var material := full.surface_get_material(0) as StandardMaterial3D
-	if material != null and (entry.has("albedo") or entry.has("saturation") or entry.has("gain")):
+	if material != null and (entry.has("albedo") or entry.has("saturation") or entry.has("gain") or not form.is_empty()):
 		material = material.duplicate() as StandardMaterial3D
 		material.albedo_color *= Color(str(entry.get("albedo", "ffffff"))) * float(entry.get("gain", 1.0))
 		if entry.has("saturation"):
 			material.set_meta(Palette.SATURATION_META, float(entry["saturation"]))
+		if not form.is_empty():
+			material.roughness = 1.0
+			material.vertex_color_use_as_albedo = true
 	var lod_path: String = str(entry["lod"])
 	var far_path: String = lod_path.replace("_Lod.", "_Far.")
 	var reduced: Mesh = geometry_of_scene(lod_scenes.get(lod_path) as PackedScene) if lod_scenes.has(lod_path) else geometry_of(lod_path)
 	var far: Mesh = geometry_of_scene(lod_scenes.get(far_path) as PackedScene) if lod_scenes.has(far_path) else geometry_of(far_path)
+	if not form.is_empty():
+		return shaped_bush_mesh(full, reduced, far, entry, form, material)
 	var levels: Array[Mesh] = []
 	var base: Mesh = full
 	if reduced != null and (bool(entry.get("reduced", false)) or bool(entry.get("light", false))):
@@ -89,6 +98,266 @@ static func bush_mesh(full: Mesh, entry: Dictionary, lod_scenes: Dictionary = {}
 		GpuReadback.add_surface(alone, Mesh.PRIMITIVE_TRIANGLES, GpuReadback.arrays(far, 0))
 		alone.surface_set_material(0, material)
 		result.set_meta(FAR, alone)
+	return result
+
+static func shaped_bush_mesh(full: Mesh, reduced: Mesh, far: Mesh, entry: Dictionary, form: Dictionary,
+		material: StandardMaterial3D) -> ArrayMesh:
+	var frame: AABB = full.get_aabb()
+	var textured: bool = material != null and material.albedo_texture != null
+	var use_full: bool = reduced == null or not (bool(entry.get("reduced", false)) or bool(entry.get("light", false)))
+	var full_arrays: Array = []
+	if use_full:
+		full_arrays = shaped_bush_arrays(GpuReadback.arrays(full, 0), form, frame, textured)
+	var reduced_arrays: Array = []
+	var reduced_height: float = 0.0
+	if reduced != null:
+		reduced_height = reduced.get_aabb().size.y
+		reduced_arrays = shaped_bush_arrays(GpuReadback.arrays(reduced, 0), form, frame, false)
+	var far_arrays: Array = []
+	if far != null:
+		far_arrays = shaped_bush_arrays(GpuReadback.arrays(far, 0), form, frame, false)
+	var levels: Array = []
+	var base: Array = full_arrays
+	var step: int = 1
+	var height: float = frame.size.y
+	if not reduced_arrays.is_empty() and not use_full:
+		base = reduced_arrays
+		step = 2
+		height = reduced_height
+	elif not reduced_arrays.is_empty():
+		levels.append(reduced_arrays)
+	if not far_arrays.is_empty():
+		levels.append(far_arrays)
+	var result: ArrayMesh = with_lod_arrays(base, levels, material, step, height)
+	if not far_arrays.is_empty():
+		var alone := ArrayMesh.new()
+		GpuReadback.add_surface(alone, Mesh.PRIMITIVE_TRIANGLES, far_arrays)
+		alone.surface_set_material(0, material)
+		result.set_meta(FAR, alone)
+	return result
+
+static func shaped_bush_arrays(arrays: Array, form: Dictionary, frame: AABB, with_leaves: bool) -> Array:
+	var result: Array = arrays.duplicate(true)
+	result[Mesh.ARRAY_TEX_UV2] = null
+	var points: PackedVector3Array = result[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = result[Mesh.ARRAY_NORMAL] if result[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+	if normals.size() != points.size():
+		normals = filled(null, Mesh.ARRAY_NORMAL, points.size())
+	var tangents: PackedFloat32Array = result[Mesh.ARRAY_TANGENT] if result[Mesh.ARRAY_TANGENT] is PackedFloat32Array else PackedFloat32Array()
+	if tangents.size() != points.size() * 4:
+		tangents = filled(null, Mesh.ARRAY_TANGENT, points.size())
+	var uvs: PackedVector2Array = result[Mesh.ARRAY_TEX_UV] if result[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
+	if uvs.size() != points.size():
+		uvs = filled(null, Mesh.ARRAY_TEX_UV, points.size())
+	var colours := PackedColorArray()
+	colours.resize(points.size())
+	var order: PackedInt32Array = result[Mesh.ARRAY_INDEX] if result[Mesh.ARRAY_INDEX] is PackedInt32Array \
+		else PackedInt32Array(range(points.size()))
+	var base_y: float = frame.position.y
+	var height: float = maxf(frame.size.y, 0.0001)
+	var centre := Vector2(frame.position.x + frame.size.x * 0.5, frame.position.z + frame.size.z * 0.5)
+	var rx: float = maxf(frame.size.x * 0.5, 0.0001)
+	var rz: float = maxf(frame.size.z * 0.5, 0.0001)
+	var turn: float = float(form.get("turn", 0.0))
+	var lobes: int = maxi(int(form.get("lobes", 4)), 1)
+	var ridges: int = maxi(int(form.get("ridges", lobes + 2)), 2)
+	var swell: float = float(form.get("swell", 0.08))
+	var ripple: float = float(form.get("ripple", 0.03))
+	var lift: float = float(form.get("lift", 0.05))
+	var lean: float = float(form.get("lean", 0.04))
+	var side: float = float(form.get("side", 0.0))
+	var drift_dir := Vector2(cos(side), sin(side))
+	var core_count: int = points.size()
+	for i: int in range(core_count):
+		var p: Vector3 = points[i]
+		var rel := Vector2(p.x - centre.x, p.z - centre.y)
+		var u := Vector2(rel.x / rx, rel.y / rz)
+		var angle: float = atan2(u.y, u.x)
+		var raw_h: float = (p.y - base_y) / height
+		var h: float = clampf(raw_h, 0.0, 1.0)
+		var main: float = cos(float(lobes) * angle + turn)
+		var fine: float = cos(float(ridges) * angle + turn * 1.7 + 0.6)
+		var ground: float = smoothstep(0.05, 0.42, h)
+		var radial: float = 1.0 + (swell * main + ripple * fine) * ground
+		var crown: float = smoothstep(0.10, 0.82, h)
+		var vertical: float = 1.0 + lift * (0.55 + 0.45 * (0.65 * cos(float(lobes) * angle + turn + 0.9) + 0.35 * fine)) * crown
+		var drift := drift_dir * lean * smoothstep(0.08, 0.78, h) * (0.65 + 0.35 * main)
+		var moved: Vector2 = u * radial + drift
+		points[i] = Vector3(centre.x + moved.x * rx, base_y + raw_h * height * vertical, centre.y + moved.y * rz)
+		var n: Vector3 = normals[i]
+		var adjusted := Vector3(n.x / radial, n.y / maxf(vertical, 0.5), n.z / radial)
+		normals[i] = adjusted.normalized() if adjusted.length_squared() > 1e-12 else n.normalized()
+		var t := Vector3(tangents[i * 4] * radial, tangents[i * 4 + 1] * vertical, tangents[i * 4 + 2] * radial)
+		t -= normals[i] * t.dot(normals[i])
+		t = t.normalized() if t.length_squared() > 1e-12 else Vector3.RIGHT
+		tangents[i * 4] = t.x
+		tangents[i * 4 + 1] = t.y
+		tangents[i * 4 + 2] = t.z
+		colours[i] = bush_colour(h, angle, form)
+	result[Mesh.ARRAY_VERTEX] = points
+	result[Mesh.ARRAY_NORMAL] = normals
+	result[Mesh.ARRAY_TANGENT] = tangents
+	result[Mesh.ARRAY_TEX_UV] = uvs
+	result[Mesh.ARRAY_COLOR] = colours
+	result[Mesh.ARRAY_INDEX] = order
+	if with_leaves:
+		result = add_bush_sprays(result, form, frame, core_count)
+	return result
+
+static func bush_colour(h: float, angle: float, form: Dictionary) -> Color:
+	var turn: float = float(form.get("turn", 0.0))
+	var patch: float = 0.5 + 0.5 * sin(angle * 3.0 + turn * 1.3 + h * 5.5 + sin(angle * 2.0 - turn) * 0.8)
+	var shade: float = 0.88 + 0.12 * patch
+	var low := Color(0.68, 0.76, 0.64)
+	var high := Color(1.0, 0.95, 0.74)
+	var c: Color = low.lerp(high, smoothstep(0.04, 0.94, h))
+	return Color(c.r * shade, c.g * shade, c.b * shade, 1.0)
+
+static func bush_wave(value: float) -> float:
+	return fposmod(sin(value * 12.9898 + 4.1414) * 43758.5453, 1.0)
+
+static func add_bush_sprays(result: Array, form: Dictionary, frame: AABB, core_count: int) -> Array:
+	var points: PackedVector3Array = result[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = result[Mesh.ARRAY_NORMAL]
+	var tangents: PackedFloat32Array = result[Mesh.ARRAY_TANGENT]
+	var uvs: PackedVector2Array = result[Mesh.ARRAY_TEX_UV]
+	var colours: PackedColorArray = result[Mesh.ARRAY_COLOR]
+	var order: PackedInt32Array = result[Mesh.ARRAY_INDEX]
+	var base_y: float = frame.position.y
+	var height: float = maxf(frame.size.y, 0.0001)
+	var centre := Vector2(frame.position.x + frame.size.x * 0.5, frame.position.z + frame.size.z * 0.5)
+	var rx: float = maxf(frame.size.x * 0.5, 0.0001)
+	var rz: float = maxf(frame.size.z * 0.5, 0.0001)
+	var seed: int = int(form.get("seed", 1))
+	var turn: float = float(form.get("turn", 0.0))
+	var sprays: int = maxi(int(form.get("sprays", 0)), 0)
+	var per_spray: int = maxi(int(form.get("leaves", 0)), 0)
+	if sprays <= 0 or per_spray <= 0:
+		return result
+	var sectors: int = maxi((sprays + 1) / 2, 1)
+	var sector_dirs := PackedVector2Array()
+	var sector_targets := PackedFloat32Array()
+	sector_dirs.resize(sectors)
+	sector_targets.resize(sectors)
+	for sector: int in range(sectors):
+		var sector_angle: float = turn + TAU * (float(sector) + 0.5) / float(sectors)
+		sector_dirs[sector] = Vector2(cos(sector_angle), sin(sector_angle))
+		sector_targets[sector] = 0.45 + 0.13 * bush_wave(float(sector) * 1.3 + float(seed) * 2.0)
+	var best_upper := PackedFloat32Array()
+	var best_side := PackedFloat32Array()
+	best_upper.resize(sectors)
+	best_side.resize(sectors)
+	best_upper.fill(-INF)
+	best_side.fill(-INF)
+	var anchor_upper := PackedInt32Array()
+	var anchor_side := PackedInt32Array()
+	anchor_upper.resize(sectors)
+	anchor_side.resize(sectors)
+	anchor_upper.fill(-1)
+	anchor_side.fill(-1)
+	for i: int in range(core_count):
+		var p: Vector3 = points[i]
+		var rel := Vector2(p.x - centre.x, p.z - centre.y)
+		var u := Vector2(rel.x / rx, rel.y / rz)
+		var angle: float = atan2(u.y, u.x)
+		var sector: int = int(floor(fposmod(angle - turn, TAU) / TAU * float(sectors))) % sectors
+		var radius: float = maxf(u.length(), 0.0001)
+		var toward: float = (u / radius).dot(sector_dirs[sector])
+		var h: float = clampf((p.y - base_y) / height, 0.0, 1.0)
+		var upper_score: float = toward * 0.8 + radius * 0.35 + h * 1.4
+		if upper_score > best_upper[sector]:
+			best_upper[sector] = upper_score
+			anchor_upper[sector] = i
+		var side_score: float = toward * 1.1 + radius * 0.8 - absf(h - sector_targets[sector]) * 1.2
+		if side_score > best_side[sector]:
+			best_side[sector] = side_score
+			anchor_side[sector] = i
+	for s: int in range(sprays):
+		var upper: bool = s % 2 == 0
+		var az: float = turn + TAU * (float(s) + 0.35 * sin(float(s) * 1.7 + float(seed))) / float(maxi(sprays, 1))
+		var sector: int = (s / 2) % sectors
+		var anchor_index: int = anchor_upper[sector] if upper else anchor_side[sector]
+		if anchor_index < 0:
+			continue
+		var anchor: Vector3 = points[anchor_index]
+		for l: int in range(per_spray):
+			var key: int = s * 7 + l * 3 + seed
+			var a: float = bush_wave(float(key) * 1.37)
+			var b: float = bush_wave(float(key) * 2.11 + 9.0)
+			var c: float = bush_wave(float(key) * 3.17 + 21.0)
+			var spread: float = lerpf(-0.75, 0.75, a)
+			var yaw: float = az + spread * (0.95 if upper else 0.70)
+			var tilt: float = 0.50 + 0.65 * b if upper else 0.05 + 0.45 * b
+			var length: float = height * (lerpf(0.08, 0.125, c) * 1.05 if upper else lerpf(0.085, 0.13, c))
+			var dir := Vector3(cos(yaw) * cos(tilt), sin(tilt), sin(yaw) * cos(tilt)).normalized()
+			var root: Vector3 = anchor - dir * (height * 0.01)
+			var tip: Vector3 = root + dir * length
+			var width: float = length * lerpf(0.26, 0.38, b)
+			var side_axis := dir.cross(Vector3.UP).normalized()
+			var flat_normal := side_axis.cross(dir).normalized()
+			var roll: float = lerpf(-0.9, 0.9, bush_wave(float(key) * 4.71 + 17.0))
+			var side_vec: Vector3 = (side_axis * cos(roll) + flat_normal * sin(roll)).normalized()
+			var mid: Vector3 = root + dir * (length * 0.36)
+			var wing_left: Vector3 = mid - side_vec * (width * 0.5)
+			var wing_right: Vector3 = mid + side_vec * (width * 0.5)
+			var normal_raw: Vector3 = (wing_right - root).cross(tip - root) + (tip - root).cross(wing_left - root)
+			var face_normal: Vector3 = normal_raw.normalized() if normal_raw.length_squared() > 1e-16 else Vector3.UP
+			var tangent: Vector3 = dir - face_normal * dir.dot(face_normal)
+			tangent = tangent.normalized() if tangent.length_squared() > 1e-12 else Vector3.RIGHT
+			var patch_index: int = int(bush_wave(float(key) * 4.23 + 5.0) * float(BUSH_LEAF_PATCHES.size())) % BUSH_LEAF_PATCHES.size()
+			var patch: Vector2 = BUSH_LEAF_PATCHES[patch_index]
+			var u0: float = patch.x
+			var v0: float = patch.y
+			var uw: float = 0.05
+			var vh: float = 0.035
+			var uv_root := Vector2(u0 + uw * 0.5, v0 + vh)
+			var uv_right := Vector2(u0 + uw, v0 + vh * 0.55)
+			var uv_tip := Vector2(u0 + uw * 0.5, v0)
+			var uv_left := Vector2(u0, v0 + vh * 0.55)
+			var root_tone: float = lerpf(0.88, 0.98, bush_wave(float(key) * 7.73 + 11.0))
+			var tip_tone: float = lerpf(0.90, 1.0, bush_wave(float(key) * 6.31 + 3.0))
+			var root_colour := Color(0.66 * root_tone, 0.72 * root_tone, 0.58 * root_tone)
+			var tip_colour := Color(0.98 * tip_tone, 0.93 * tip_tone, 0.72 * tip_tone)
+			var mid_colour: Color = root_colour.lerp(tip_colour, 0.45)
+			var first: int = points.size()
+			for side_index: int in range(2):
+				var side_normal: Vector3 = face_normal if side_index == 0 else -face_normal
+				points.append(root)
+				points.append(wing_right)
+				points.append(tip)
+				points.append(wing_left)
+				normals.append(side_normal)
+				normals.append(side_normal)
+				normals.append(side_normal)
+				normals.append(side_normal)
+				uvs.append(uv_root)
+				uvs.append(uv_right)
+				uvs.append(uv_tip)
+				uvs.append(uv_left)
+				colours.append(root_colour)
+				colours.append(mid_colour)
+				colours.append(tip_colour)
+				colours.append(mid_colour)
+				for _vertex: int in range(4):
+					tangents.append_array([tangent.x, tangent.y, tangent.z, 1.0])
+			order.append(first)
+			order.append(first + 2)
+			order.append(first + 1)
+			order.append(first)
+			order.append(first + 3)
+			order.append(first + 2)
+			order.append(first + 4)
+			order.append(first + 5)
+			order.append(first + 6)
+			order.append(first + 4)
+			order.append(first + 6)
+			order.append(first + 7)
+	result[Mesh.ARRAY_VERTEX] = points
+	result[Mesh.ARRAY_NORMAL] = normals
+	result[Mesh.ARRAY_TANGENT] = tangents
+	result[Mesh.ARRAY_TEX_UV] = uvs
+	result[Mesh.ARRAY_COLOR] = colours
+	result[Mesh.ARRAY_INDEX] = order
 	return result
 
 static func geometry_of_scene(scene: PackedScene) -> Mesh:
@@ -108,6 +377,13 @@ const LOD_ATTRIBUTES: Array[int] = [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.A
 	Mesh.ARRAY_COLOR]
 static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, step: int = 1) -> ArrayMesh:
 	var whole: Array = GpuReadback.arrays(full, 0)
+	var parts: Array = []
+	for level: Mesh in levels:
+		parts.append(GpuReadback.arrays(level, 0))
+	return with_lod_arrays(whole, parts, material, step, full.get_aabb().size.y)
+
+static func with_lod_arrays(full: Array, levels: Array, material: Material, step: int = 1, height: float = 0.0) -> ArrayMesh:
+	var whole: Array = full.duplicate(true)
 	for kind: int in range(Mesh.ARRAY_MAX):
 		if not kind in LOD_ATTRIBUTES and kind != Mesh.ARRAY_INDEX:
 			whole[kind] = null
@@ -115,9 +391,15 @@ static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, step: 
 	if whole[Mesh.ARRAY_INDEX] == null:
 		whole[Mesh.ARRAY_INDEX] = PackedInt32Array(range(first))
 	var lods: Dictionary = {}
-	var key: float = full.get_aabb().size.y * BUSH_LOD_ERROR * step
-	for level: Mesh in levels:
-		var part: Array = GpuReadback.arrays(level, 0)
+	if height <= 0.0:
+		var points: PackedVector3Array = whole[Mesh.ARRAY_VERTEX]
+		if not points.is_empty():
+			var box := AABB(points[0], Vector3.ZERO)
+			for point: Vector3 in points:
+				box = box.expand(point)
+			height = box.size.y
+	var key: float = height * BUSH_LOD_ERROR * step
+	for part: Array in levels:
 		var offset: int = (whole[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 		var extra: int = (part[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 		for kind: int in LOD_ATTRIBUTES:
@@ -477,4 +759,3 @@ static func crown_of_model(whole: Mesh, piece: String) -> Mesh:
 	GpuReadback.add_surface(own, whole.surface_get_primitive_type(0), arrays)
 	own.surface_set_material(0, whole.surface_get_material(0))
 	return own
-

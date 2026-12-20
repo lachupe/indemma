@@ -184,6 +184,7 @@ func run() -> void:
 	check_grass(noise)
 	check_meadow(noise)
 	check_wheat(noise)
+	check_bushes()
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
@@ -1402,6 +1403,308 @@ func check_budget() -> void:
 	check(CoverClutterScript.within(5000, 100, 0.0, true, 0.7), "a counted piece is never left out by a budget")
 	var b: Dictionary = CoverClutterScript.budgets(DistanceDial.numbers(), "near")
 	check(int(b["grass"]) > 0 and int(b["clump"]) > 0 and float(b["fill_share"]) < 1.0, "the near tier's budgets come from the dial's file")
+
+func bush_entry(piece: String, light: bool) -> Dictionary:
+	var entry: Dictionary = NatureKit.entry_of(piece).duplicate(true)
+	entry["light"] = light
+	return entry
+
+func bush_order(arrays: Array, count: int) -> PackedInt32Array:
+	var order: Variant = arrays[Mesh.ARRAY_INDEX]
+	if order is PackedInt32Array:
+		return order as PackedInt32Array
+	return PackedInt32Array(range(count))
+
+func bush_bounds(points: PackedVector3Array, count: int) -> AABB:
+	var box := AABB(points[0], Vector3.ZERO)
+	for i: int in range(count):
+		box = box.expand(points[i])
+	return box
+
+func bush_ratio(part: float, whole: float) -> float:
+	return part / maxf(whole, 0.00001)
+
+func check_bushes() -> void:
+	if not NatureKit.available():
+		return
+	var roles: Array[String] = ["bush", "bush_small", "bush_c"]
+	var opted: Array[String] = []
+	for name: String in NatureKit.PIECES:
+		if (NatureKit.PIECES[name] as Dictionary).has(NatureMeshes.BUSH_FORM):
+			opted.append(name)
+	var opted_ok: bool = opted.size() == roles.size()
+	for piece: String in roles:
+		opted_ok = opted_ok and piece in opted
+	check(opted_ok, "only bush, bush_small and bush_c opt into bush shaping: %s" % [opted])
+	var lobe_shapes: Dictionary = {}
+	for piece: String in roles:
+		var entry: Dictionary = NatureKit.entry_of(piece)
+		var form: Dictionary = entry.get(NatureMeshes.BUSH_FORM, {})
+		check(not form.is_empty(), "%s opts into shaped bush geometry" % piece)
+		lobe_shapes[int(form.get("lobes", 0))] = true
+		var path: String = NatureKit.path_of(piece)
+		var scene: PackedScene = load(ModelTextures.resolve(path)) as PackedScene
+		var raw: Mesh = NatureMeshes.geometry_of(path)
+		var lod_path: String = str(entry.get("lod", ""))
+		var far_path: String = lod_path.replace("_Lod.", "_Far.")
+		var raw_reduced: Mesh = NatureMeshes.geometry_of(lod_path)
+		var raw_far: Mesh = NatureMeshes.geometry_of(far_path)
+		check(scene != null and raw != null and raw_reduced != null and raw_far != null, "%s has its source, reduced and far meshes" % piece)
+		if scene == null or raw == null or raw_reduced == null or raw_far == null:
+			continue
+		var made: Mesh = NatureMeshes.from_scene(scene, bush_entry(piece, false))
+		check(made != null and made.get_surface_count() == 1, "%s stays one shaped surface" % piece)
+		if made == null or made.get_surface_count() != 1:
+			continue
+		check(GpuReadback.kept(made, 0), "%s keeps its shaped arrays for cached readback" % piece)
+		var material := made.surface_get_material(0) as StandardMaterial3D
+		check(material != null and material.albedo_texture != null and material.vertex_color_use_as_albedo and material.roughness >= 0.9,
+			"%s keeps its foliage texture with matte shaded vertex colours" % piece)
+		if material != null:
+			var shaded: ShaderMaterial = Palette.shade(material, Palette.COUNTRY)
+			check(shaded != null and shaded.shader == Palette.SHADER, "%s still draws through Palette.shade" % piece)
+		var whole: Array = GpuReadback.arrays(made, 0)
+		var points: PackedVector3Array = whole[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = whole[Mesh.ARRAY_NORMAL]
+		var tangents: PackedFloat32Array = whole[Mesh.ARRAY_TANGENT]
+		var uvs: PackedVector2Array = whole[Mesh.ARRAY_TEX_UV]
+		var colours: PackedColorArray = whole[Mesh.ARRAY_COLOR]
+		var indices: PackedInt32Array = bush_order(whole, points.size())
+		check(colours.size() == points.size() and normals.size() == points.size() and tangents.size() == points.size() * 4
+			and uvs.size() == points.size(), "%s keeps all shaped vertex attributes aligned" % piece)
+		var uv2: Variant = whole[Mesh.ARRAY_TEX_UV2]
+		check(uv2 == null or (uv2 is PackedVector2Array and (uv2 as PackedVector2Array).size() == points.size()),
+			"%s keeps no stale UV2 on its shaped arrays" % piece)
+		var raw_arrays: Array = GpuReadback.arrays(raw, 0)
+		var raw_points: PackedVector3Array = raw_arrays[Mesh.ARRAY_VERTEX]
+		var raw_indices: PackedInt32Array = bush_order(raw_arrays, raw_points.size())
+		var raw_box: AABB = bush_bounds(raw_points, raw_points.size())
+		var raw_tris: int = raw_indices.size() / 3
+		var near_tris: int = indices.size() / 3
+		var added_tris: int = near_tris - raw_tris
+		check(added_tris > 0 and added_tris * 10 <= raw_tris, "%s adds a modest near-only leaf budget (%d of %d triangles)" % [piece, added_tris, raw_tris])
+		var near_vertices: int = 0
+		for index: int in indices:
+			near_vertices = maxi(near_vertices, index + 1)
+		var core_count: int = raw_points.size()
+		check(near_vertices > core_count and near_vertices <= points.size(), "%s keeps its new leaves in the near level" % piece)
+		var core_box: AABB = bush_bounds(points, core_count)
+		var near_box: AABB = bush_bounds(points, near_vertices)
+		var ratio_x: float = bush_ratio(near_box.size.x, raw_box.size.x)
+		var ratio_y: float = bush_ratio(near_box.size.y, raw_box.size.y)
+		var ratio_z: float = bush_ratio(near_box.size.z, raw_box.size.z)
+		check(ratio_x > 0.88 and ratio_x < 1.14 and ratio_y > 0.90 and ratio_y < 1.14 and ratio_z > 0.88 and ratio_z < 1.14,
+			"%s shaped bounds stay near its authored footprint (%.2f, %.2f, %.2f)" % [piece, ratio_x, ratio_y, ratio_z])
+		check(absf(near_box.position.y - raw_box.position.y) <= raw_box.size.y * 0.02, "%s stays rooted at its authored foot" % piece)
+		check(bush_ratio(core_box.size.x, raw_box.size.x) > 0.92 and bush_ratio(core_box.size.x, raw_box.size.x) < 1.08
+			and bush_ratio(core_box.size.z, raw_box.size.z) > 0.92 and bush_ratio(core_box.size.z, raw_box.size.z) < 1.08
+			and bush_ratio(core_box.size.y, raw_box.size.y) > 0.96 and bush_ratio(core_box.size.y, raw_box.size.y) < 1.08,
+			"%s core deformation keeps its approximate bounds" % piece)
+		var moved: int = 0
+		var most_moved: float = 0.0
+		for i: int in range(core_count):
+			var moved_by: float = points[i].distance_to(raw_points[i])
+			if moved_by > raw_box.size.y * 0.01:
+				moved += 1
+			most_moved = maxf(most_moved, moved_by)
+		check(moved > core_count / 2 and most_moved > raw_box.size.y * 0.03 and most_moved <= raw_box.size.y * 0.18,
+			"%s core gets a smooth normalized lobed deformation (%d moved, max %.3f)" % [piece, moved, most_moved])
+		var unit_normals: bool = true
+		for i: int in range(near_vertices):
+			unit_normals = unit_normals and absf(normals[i].length() - 1.0) < 0.01
+		check(unit_normals, "%s keeps unit normals after shaping" % piece)
+		var leaf_box := AABB(points[core_count], Vector3.ZERO)
+		var leaf_min_y: float = INF
+		var leaf_max_y: float = -INF
+		for i: int in range(core_count, near_vertices):
+			leaf_box = leaf_box.expand(points[i])
+			leaf_min_y = minf(leaf_min_y, points[i].y)
+			leaf_max_y = maxf(leaf_max_y, points[i].y)
+		check(leaf_max_y > core_box.end.y and leaf_min_y < core_box.end.y - core_box.size.y * 0.2,
+			"%s leaf sprays break the upper and side contours" % piece)
+		var side_break: bool = leaf_box.position.x < core_box.position.x - 1e-6 or leaf_box.end.x > core_box.end.x + 1e-6 \
+			or leaf_box.position.z < core_box.position.z - 1e-6 or leaf_box.end.z > core_box.end.z + 1e-6
+		check(side_break, "%s leaf sprays reach past a side contour" % piece)
+		var small_leaf: bool = true
+		var foliage_uv: bool = true
+		var leaf_winding: bool = true
+		for t: int in range(raw_indices.size(), indices.size(), 3):
+			var ia: int = indices[t]
+			var ib: int = indices[t + 1]
+			var ic: int = indices[t + 2]
+			var pa: Vector3 = points[ia]
+			var pb: Vector3 = points[ib]
+			var pc: Vector3 = points[ic]
+			var edge: float = maxf(pa.distance_to(pb), maxf(pb.distance_to(pc), pc.distance_to(pa)))
+			var area: float = (pb - pa).cross(pc - pa).length() * 0.5
+			small_leaf = small_leaf and edge <= core_box.size.y * 0.20 and area > 1e-8
+			var winding: Vector3 = (pc - pa).cross(pb - pa)
+			leaf_winding = leaf_winding and winding.length_squared() > 1e-12
+			var winding_normal: Vector3 = winding.normalized() if winding.length_squared() > 1e-12 else Vector3.ZERO
+			for vertex: int in [ia, ib, ic]:
+				var uv: Vector2 = uvs[vertex]
+				foliage_uv = foliage_uv and uv.x >= 0.05 and uv.x <= 0.88 and uv.y >= 0.0 and uv.y <= 0.06
+				leaf_winding = leaf_winding and winding_normal.dot(normals[vertex]) > 0.99
+		check(small_leaf and foliage_uv and leaf_winding,
+			"%s adds small clockwise-wound leaf sprays with foliage-atlas UVs and matching normals on both sides" % piece)
+		var base_sum: float = 0.0
+		var base_count: int = 0
+		var tip_sum: float = 0.0
+		var tip_count: int = 0
+		var low_luma: float = 2.0
+		var high_luma: float = -1.0
+		for i: int in range(core_count):
+			var h: float = bush_ratio(points[i].y - core_box.position.y, core_box.size.y)
+			var luma: float = colours[i].r * 0.2126 + colours[i].g * 0.7152 + colours[i].b * 0.0722
+			low_luma = minf(low_luma, luma)
+			high_luma = maxf(high_luma, luma)
+			if h < 0.25:
+				base_sum += luma
+				base_count += 1
+			elif h > 0.75:
+				tip_sum += luma
+				tip_count += 1
+		check(base_count > 0 and tip_count > 0 and base_sum / base_count < tip_sum / tip_count - 0.1 and high_luma - low_luma > 0.15,
+			"%s shades darker bases toward sunlit tips" % piece)
+		var leaf_root_sum: float = 0.0
+		var leaf_root_count: int = 0
+		var leaf_tip_sum: float = 0.0
+		var leaf_tip_count: int = 0
+		for i: int in range(core_count, near_vertices):
+			var slot: int = (i - core_count) % 4
+			var luma: float = colours[i].r * 0.2126 + colours[i].g * 0.7152 + colours[i].b * 0.0722
+			if slot == 0:
+				leaf_root_sum += luma
+				leaf_root_count += 1
+			elif slot == 2:
+				leaf_tip_sum += luma
+				leaf_tip_count += 1
+		check(leaf_root_count > 0 and leaf_tip_count > 0 and leaf_tip_sum / leaf_tip_count > leaf_root_sum / leaf_root_count + 0.1,
+			"%s leaf sprays grade dark roots to sunlit tips" % piece)
+		var whole_meta: Array = made.get_meta(GpuReadback.WHOLE, [])
+		var lods: Dictionary = whole_meta[0] if not whole_meta.is_empty() and whole_meta[0] is Dictionary else {}
+		var keys: Array = lods.keys()
+		keys.sort()
+		var first_key: float = raw_box.size.y * NatureMeshes.BUSH_LOD_ERROR
+		check(keys.size() == 2 and absf(float(keys[0]) - first_key) <= first_key * 0.01
+			and absf(float(keys[1]) - float(keys[0]) * 3.0) <= float(keys[0]) * 0.001,
+			"%s keeps its full-to-reduced-to-far LOD thresholds" % piece)
+		var reduced_arrays: Array = GpuReadback.arrays(raw_reduced, 0)
+		var reduced_points: PackedVector3Array = reduced_arrays[Mesh.ARRAY_VERTEX]
+		var reduced_indices: PackedInt32Array = bush_order(reduced_arrays, reduced_points.size())
+		var far_arrays: Array = GpuReadback.arrays(raw_far, 0)
+		var far_points: PackedVector3Array = far_arrays[Mesh.ARRAY_VERTEX]
+		var far_indices: PackedInt32Array = bush_order(far_arrays, far_points.size())
+		if keys.size() == 2:
+			var reduced_level: PackedInt32Array = lods[keys[0]]
+			var far_level: PackedInt32Array = lods[keys[1]]
+			check(reduced_level.size() == reduced_indices.size() and far_level.size() == far_indices.size(),
+				"%s reduced and far levels keep their authored detail, no leaf additions" % piece)
+			check(far_level.size() < reduced_level.size() and reduced_level.size() < indices.size(),
+				"%s LOD triangles shrink from near to reduced to far" % piece)
+			var level_indices_valid: bool = true
+			for index: int in reduced_level:
+				level_indices_valid = level_indices_valid and index >= 0 and index < points.size()
+			for index: int in far_level:
+				level_indices_valid = level_indices_valid and index >= 0 and index < points.size()
+			check(level_indices_valid, "%s LOD indices stay inside the shaped mesh" % piece)
+			var reduced_offset: int = near_vertices
+			var far_offset: int = reduced_offset + reduced_points.size()
+			check(points.size() == far_offset + far_points.size(), "%s keeps its elevated level vertex blocks" % piece)
+			if points.size() == far_offset + far_points.size():
+				var reduced_moved: int = 0
+				var far_moved: int = 0
+				for i: int in range(reduced_points.size()):
+					if points[reduced_offset + i].distance_to(reduced_points[i]) > raw_reduced.get_aabb().size.y * 0.002:
+						reduced_moved += 1
+				for i: int in range(far_points.size()):
+					if points[far_offset + i].distance_to(far_points[i]) > raw_far.get_aabb().size.y * 0.002:
+						far_moved += 1
+				check(reduced_moved > reduced_points.size() / 2 and far_moved > far_points.size() / 3,
+					"%s deforms reduced and far levels with the same normalized form" % piece)
+		var far_copy: Variant = made.get_meta(NatureMeshes.FAR, null)
+		check(far_copy is Mesh and (far_copy as Mesh).get_surface_count() == 1 and GpuReadback.kept(far_copy as Mesh, 0),
+			"%s keeps its shaped far copy" % piece)
+		if far_copy is Mesh:
+			var far_copy_arrays: Array = GpuReadback.arrays(far_copy as Mesh, 0)
+			var far_copy_points: PackedVector3Array = far_copy_arrays[Mesh.ARRAY_VERTEX]
+			var far_copy_indices: PackedInt32Array = bush_order(far_copy_arrays, far_copy_points.size())
+			check(far_copy_indices.size() == far_indices.size() and far_copy_points.size() == far_points.size(),
+				"%s far copy has no near leaf detail" % piece)
+			var far_box: AABB = bush_bounds(far_copy_points, far_copy_points.size())
+			var far_raw_box: AABB = raw_far.get_aabb()
+			check(bush_ratio(far_box.size.x, far_raw_box.size.x) > 0.85 and bush_ratio(far_box.size.x, far_raw_box.size.x) < 1.15
+				and bush_ratio(far_box.size.y, far_raw_box.size.y) > 0.85 and bush_ratio(far_box.size.y, far_raw_box.size.y) < 1.15
+				and bush_ratio(far_box.size.z, far_raw_box.size.z) > 0.85 and bush_ratio(far_box.size.z, far_raw_box.size.z) < 1.15,
+				"%s shaped far copy keeps its bounds" % piece)
+		var light: Mesh = NatureMeshes.from_scene(scene, bush_entry(piece, true))
+		check(light != null and light.get_surface_count() == 1 and GpuReadback.kept(light, 0), "%s keeps its cached light mesh" % piece)
+		if light != null and light.get_surface_count() == 1:
+			var light_arrays: Array = GpuReadback.arrays(light, 0)
+			var light_points: PackedVector3Array = light_arrays[Mesh.ARRAY_VERTEX]
+			var light_indices: PackedInt32Array = bush_order(light_arrays, light_points.size())
+			check(light_indices.size() == reduced_indices.size(), "%s light path keeps the reduced triangle count, no near leaves" % piece)
+			var light_meta: Array = light.get_meta(GpuReadback.WHOLE, [])
+			var light_lods: Dictionary = light_meta[0] if not light_meta.is_empty() and light_meta[0] is Dictionary else {}
+			var light_keys: Array = light_lods.keys()
+			light_keys.sort()
+			var light_key: float = raw_reduced.get_aabb().size.y * NatureMeshes.BUSH_LOD_ERROR * 2.0
+			check(light_keys.size() == 1 and absf(float(light_keys[0]) - light_key) <= light_key * 0.01,
+				"%s light path keeps its reduced-to-far threshold" % piece)
+			if light_keys.size() == 1:
+				var light_far: PackedInt32Array = light_lods[light_keys[0]]
+				check(light_far.size() == far_indices.size() and light_far.size() < light_indices.size(),
+					"%s light path keeps only its far level above the reduced base" % piece)
+			var light_far_meta: Variant = light.get_meta(NatureMeshes.FAR, null)
+			check(light_far_meta is Mesh and (light_far_meta as Mesh).get_surface_count() == 1 and GpuReadback.kept(light_far_meta as Mesh, 0),
+				"%s light path keeps its far copy" % piece)
+			var light_near_count: int = 0
+			for index: int in light_indices:
+				light_near_count = maxi(light_near_count, index + 1)
+			var light_box: AABB = bush_bounds(light_points, light_near_count)
+			var reduced_box: AABB = raw_reduced.get_aabb()
+			check(bush_ratio(light_box.size.x, reduced_box.size.x) > 0.88 and bush_ratio(light_box.size.x, reduced_box.size.x) < 1.14
+				and bush_ratio(light_box.size.y, reduced_box.size.y) > 0.88 and bush_ratio(light_box.size.y, reduced_box.size.y) < 1.14
+				and bush_ratio(light_box.size.z, reduced_box.size.z) > 0.88 and bush_ratio(light_box.size.z, reduced_box.size.z) < 1.14
+				and absf(light_box.position.y - reduced_box.position.y) <= reduced_box.size.y * 0.03,
+				"%s light base keeps its shaped reduced bounds and foot" % piece)
+		var cached: Mesh = NatureMeshes.mesh(piece)
+		check(cached != null and is_same(cached, NatureMeshes.mesh(piece)), "%s shaped mesh is made once and cached" % piece)
+		var repeat: Mesh = NatureMeshes.from_scene(scene, bush_entry(piece, false))
+		var repeat_arrays: Array = GpuReadback.arrays(repeat, 0) if repeat != null else []
+		check(repeat != null and repeat_arrays[Mesh.ARRAY_VERTEX] == points and repeat_arrays[Mesh.ARRAY_INDEX] == indices,
+			"%s shaped creation is deterministic" % piece)
+	check(lobe_shapes.size() == roles.size(), "the three bush roles have distinct multi-lobed forms")
+	var hedge_entry: Dictionary = NatureKit.entry_of("hedge_leaf_d").duplicate(true)
+	var hedge_path: String = NatureKit.path_of("hedge_leaf_d")
+	var hedge_scene: PackedScene = load(ModelTextures.resolve(hedge_path)) as PackedScene
+	var hedge: Mesh = NatureMeshes.from_scene(hedge_scene, hedge_entry)
+	var hedge_raw: Mesh = NatureMeshes.geometry_of(str(hedge_entry.get("lod", "")))
+	if hedge != null and hedge_raw != null:
+		var hedge_arrays: Array = GpuReadback.arrays(hedge, 0)
+		var hedge_raw_arrays: Array = GpuReadback.arrays(hedge_raw, 0)
+		var hedge_points: PackedVector3Array = hedge_arrays[Mesh.ARRAY_VERTEX]
+		var hedge_raw_points: PackedVector3Array = hedge_raw_arrays[Mesh.ARRAY_VERTEX]
+		var hedge_indices: PackedInt32Array = bush_order(hedge_arrays, hedge_points.size())
+		var hedge_raw_indices: PackedInt32Array = bush_order(hedge_raw_arrays, hedge_raw_points.size())
+		var unchanged: bool = hedge_points.size() >= hedge_raw_points.size() and hedge_indices == hedge_raw_indices
+		for i: int in range(mini(hedge_points.size(), hedge_raw_points.size())):
+			unchanged = unchanged and hedge_points[i].is_equal_approx(hedge_raw_points[i])
+		check(unchanged, "hedge_leaf_d shares a bush model without its shaping")
+	var uv2_arrays: Array = []
+	uv2_arrays.resize(Mesh.ARRAY_MAX)
+	uv2_arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(0.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0)])
+	uv2_arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP])
+	uv2_arrays[Mesh.ARRAY_TANGENT] = PackedFloat32Array([1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0])
+	uv2_arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.UP])
+	uv2_arrays[Mesh.ARRAY_TEX_UV2] = PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.UP])
+	uv2_arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2])
+	var shaped_uv2: Array = NatureMeshes.shaped_bush_arrays(uv2_arrays, {"lobes": 3, "turn": 0.4, "sprays": 0, "leaves": 0},
+		AABB(Vector3.ZERO, Vector3.ONE), false)
+	var carried_uv2: Variant = shaped_uv2[Mesh.ARRAY_TEX_UV2]
+	check(carried_uv2 == null or (carried_uv2 is PackedVector2Array
+		and (carried_uv2 as PackedVector2Array).size() == (shaped_uv2[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()),
+		"shaped bush drops or pads a present UV2 array")
 
 func check_tables_texture() -> void:
 	var image: Image = CoverCodecs.tables_image()
