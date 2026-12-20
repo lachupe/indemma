@@ -11,11 +11,11 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
-stage: "handed-over"
-branch: "fix/land-under-1220"
+stage: "in-progress"
+branch: "fix/land-tops-1220"
 worktree: "mume3d"
-stage_note: "Extends caa516ae6f (land-growth) with standing undergrowth and growth_hand.json, portable room keys. Check 112121 after bake alongside earlier tree checks. Height and terrain work still open."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-under-1220", "started": "2026-12-20T12:49:15Z"}
+stage_note: "Summit prominence on walked hills. Keep caa516ae6f and 71cd27cc6c growth branches queued."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-tops-1220", "started": "2026-12-20T12:55:49Z"}
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
