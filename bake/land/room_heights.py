@@ -597,7 +597,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         # beside a silent room the other is held: the silent room takes it.
         clamps[:] = [(a, b, limit) + held(a, b) for a, b, limit in limits]
         solver.clamp_steps(height, clamps, passes=CLAMP_PASSES)
-    no_lift = channel | set(raised_pair) | set(silent) | set(landform_field.canyon_rooms(land))
+    holds = {"channel": channel, "vertical exit": raised_pair, "silent": silent, "canyon": landform_field.canyon_rooms(land)}
+    no_lift = set().union(*holds.values())
     rims = landform_field.summit_rims(land, set(ids) & height.keys())
     before = {i: height[i] for i in rims}
     landform_field.stand_faces(height, land, ids, no_lift, clamp, rims=rims)
@@ -744,6 +745,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                        "rooms": len(ids), "md5": table.hexdigest(), "outside": {"rooms": count, "md5": outside.hexdigest()}}
     forms = {i: {"landform": form, "hill_lift": round(hill_lift.get(i, 0.0), 3)} for i, form in landform_field.side_forms(land).items() if i in height}
     for i, row in landform_field.summit_results(height, rims, before, no_lift).items():
+        if i in no_lift:
+            row["held_by"] = [kind for kind, members_held in holds.items() if i in members_held]
         forms[i]["summit_solve"] = row
     result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),

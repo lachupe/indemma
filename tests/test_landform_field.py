@@ -95,6 +95,38 @@ class HillRules(unittest.TestCase):
         cut = lf.summit_rims(land, {"1", "2"})
         self.assertEqual(lf.summit_results(before, cut, before, ())["1"]["why"], "no surrounding room in solve")
 
+    def test_readback_rechecks_the_highest_neighbour_after_floor_changes(self):
+        land = lf.Land([{"members": ["1"], "summits": ["1"]}],
+                       {"1": {"edges": {"e": {"edge": "walk", "to": [2]}, "w": {"edge": "smooth", "nb": 3}}}})
+        initial = {"1": 10.0, "2": 9.5, "3": 9.0}
+        solved = lf.summit_results(initial, lf.summit_rims(land, set(initial)), initial, ())
+        rooms = {i: {"core": [1, 2, 1, 2], "floor": v} for i, v in initial.items()}
+        rooms["1"]["summit_solve"] = solved["1"]
+        self.assertTrue(lf.summit_floors(land, rooms)["1"]["met"])
+        rooms["3"]["floor"] = 9.5041
+        row = lf.summit_floors(land, rooms)["1"]
+        self.assertEqual((row["why"], row["across"], row["short_by"]), ("short after solve", "3", 0.0041))
+        self.assertTrue(row["solve"]["met"])
+        rooms["1"]["summit_solve"] = {"met": False, "why": "capped", "across": "2"}
+        self.assertEqual(lf.summit_floors(land, rooms)["1"]["why"], "different limiting room")
+        del rooms["1"]["summit_solve"]
+        self.assertEqual(lf.summit_floors(land, rooms)["1"]["why"], "no solve record")
+
+    def test_perches_report_parent_floors_without_lifting_them_as_land(self):
+        from unittest.mock import Mock
+        from bake.verification.checks import verify_summit_floors
+        land = lf.from_docs({"hill": [{"members": [i], "summits": [i]} for i in [1, 2, 3, 4]],
+                             "perch": {"1": {"parent": 5, "kind": "deck"}, "2": {"parent": 5, "kind": "crown"}}}, {})
+        rooms = {i: {"core": [1, 2, 1, 2], "floor": v} for i, v in (("1", 8.25), ("2", 7.0), ("3", 4.0), ("5", 7.0))}
+        expect = Mock()
+        verify_summit_floors(land, {"rooms": rooms}, expect)
+        data = expect.note.call_args.kwargs
+        self.assertEqual(data["outside"], ["4"])
+        self.assertEqual(data["reasons"], {"down exit only": 1, "tree crown": 1, "no surrounding ground": 1})
+        self.assertEqual(data["unmet"]["1"]["floor_gap"], 1.25)
+        self.assertEqual(data["unmet"]["2"]["parent"], "5")
+        self.assertEqual(data["met"], 0)
+
     def test_the_way_out_climbs_where_a_face_lifts_the_hill(self):
         # The hill faces the plain west (no exit) and walks east: the clamp holds the hill, the room east climbs to it.
         rooms = world({1: ("A Grassy Plain", -1, 0, "FIELD"), 2: ("Top of a Small Hill", 0, 0, "HILLS"),
@@ -233,6 +265,21 @@ class ReadingDecides(unittest.TestCase):
 
 
 class WalksFirst(unittest.TestCase):
+    def test_the_room_solve_records_the_vertical_exit_that_holds_a_slope(self):
+        from bake.land.room_heights import room_heights
+        land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}],
+                       {"1": {"edges": {"e": {"edge": "smooth", "nb": 2}}}})
+        rooms = {i: {"name": "Slope", "server": "", "terrain": "MOUNTAINS", "x": int(i), "y": 0, "z": 0,
+                     "area": "", "exits": [(direction, [dest], [])], "desc": ""}
+                 for i, direction, dest in (("1", "up", "2"), ("2", "down", "1"))}
+        settings = {"prior_weight": 0.12, "step_max": lf.STEP_MAX, "rough_step_max": 4.6, "climb_max": 6.9,
+                    "terrain_lift": {}, "water_below": 0.6, "water_drop": 8.0}
+        _, _, _, solve = room_heights(rooms, settings, lambda x, y: 0.0, set(rooms), land=land)
+        top = solve["landform"]["1"]
+        self.assertEqual(top["hill_lift"], 0.0)
+        self.assertEqual(top["summit_solve"]["held_by"], ["vertical exit"])
+        self.assertEqual(top["summit_solve"]["why"], "held")
+
     def test_a_walk_between_two_lifted_hills_stays_within_its_step(self):
         """Two hills each held at a face's lift, three walks apart, asking more than three steps: the walks win, the face goes short."""
         from bake.land.room_heights import room_heights

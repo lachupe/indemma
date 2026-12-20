@@ -89,6 +89,7 @@ class Land(NamedTuple):
     canyons: list = []      # [{"members": [str], "floors": [str], "rooms": {str: member row}, ...}] (tools/land_trench.py)
     crests: list = []       # [{"line": [str], "rooms": {str: crest row}, ...}] (tools/land_crest.py; bake/planes/crest_planes.py lays them)
     saddles: list = []      # [{"top", "crossing" (str), "members" (the chain's room ids), "seat", "up", "down"}] (tools/land_crest.py saddles())
+    perches: dict | None = None
 
 
 def _ids(xs):
@@ -106,7 +107,8 @@ def from_docs(groups, rooms):
     crests = [dict(c, line=_ids(c.get("line", ())), rooms={str(k): v for k, v in (c.get("rooms") or {}).items()})
               for c in (groups or {}).get("crest") or () if c.get("line")]
     saddles = [dict(s, top=str(s["top"]), crossing=str(s["crossing"])) for s in (groups or {}).get("saddle") or ()]
-    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles)
+    perches = {str(k): v for k, v in ((groups or {}).get("perch") or {}).items()}
+    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles, perches)
 
 
 def load(world_dir):
@@ -157,23 +159,65 @@ def summit_rims(land, known):
     return rims
 
 
+def summit_measure(height, top, rim):
+    row = {"minimum": SUMMIT_MIN, "met": False}
+    if rim:
+        across = max(rim, key=lambda i: (height[i], i))
+        got = height[top] - height[across]
+        row.update(across=across, got=round(got, 6), met=got >= SUMMIT_MIN - 1e-9)
+        if not row["met"]:
+            row["short_by"] = round(SUMMIT_MIN - got, 6)
+    return row
+
+
 def summit_results(height, rims, before, skip):
     results = {}
     for top, rim in rims.items():
-        row = {"minimum": SUMMIT_MIN, "met": False}
-        if rim:
-            across = max(rim, key=lambda i: (height[i], i))
-            got = height[top] - height[across]
-            row.update(across=across, got=round(got, 3), met=got >= SUMMIT_MIN - 1e-9)
-            if not row["met"]:
-                if top in skip:
-                    row["why"] = "held"
-                elif height[across] + SUMMIT_MIN > before[top] + FACE_LIFT_MOST:
-                    row["why"] = "capped"
-                else:
-                    row["why"] = "adjusted after lift"
-        else:
+        row = summit_measure(height, top, rim)
+        if not rim:
             row["why"] = "no surrounding room in solve"
+        elif not row["met"]:
+            needed = height[row["across"]] + SUMMIT_MIN - before[top]
+            if top in skip:
+                row["why"] = "held"
+            elif needed > FACE_LIFT_MOST + 1e-9:
+                row.update(why="capped", beyond_cap=round(needed - FACE_LIFT_MOST, 6))
+            else:
+                row["why"] = "adjusted after lift"
+        results[top] = row
+    return results
+
+
+def summit_floors(land, rooms):
+    height = {i: row["floor"] for i, row in rooms.items() if row.get("core") and row.get("floor") is not None}
+    rims = summit_rims(land, set(height))
+    results = {}
+    for top in sorted({i for hill in land.hills for i in hill["summits"]}):
+        if top not in height:
+            results[top] = {"met": False, "why": "no ground floor"}
+            continue
+        row = summit_measure(height, top, rims[top])
+        solved = rooms[top].get("summit_solve")
+        if not rims[top]:
+            perch = (land.perches or {}).get(top, {})
+            kind = perch.get("kind")
+            row["why"] = {"crown": "tree crown", "deck": "down exit only"}.get(kind, "no surrounding ground")
+            if perch:
+                parent = str(perch["parent"])
+                row["parent"] = parent
+                if parent in height:
+                    row["floor_gap"] = round(height[top] - height[parent], 6)
+        elif not row["met"]:
+            if not solved:
+                row["why"] = "no solve record"
+            elif solved["met"]:
+                row["why"] = "short after solve"
+            elif solved.get("across") != row["across"]:
+                row["why"] = "different limiting room"
+            else:
+                row["why"] = solved["why"]
+        if solved:
+            row["solve"] = solved
         results[top] = row
     return results
 
