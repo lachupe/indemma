@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance track"
 verification: {"scenario": "Verify the opt-in flag and GPU data with scaling and cost measurements"}
 topic_plan: "self"
 fast_check: "launcher_run_smoke"
 deep_check: "GPU readings and fixed-scene Arch runs"
+implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
+stage: "in-progress"
+branch: "perf/gpu-passes-1220"
+worktree: "mume3d"
+assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/gpu-passes-1220", "started": "2026-12-20T20:31:36Z"}
 ---
 
 # PERF.162 — Opt-in GPU pass and hardware logging for sustained gameplay slowdowns
