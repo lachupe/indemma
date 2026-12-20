@@ -4,7 +4,7 @@ import numpy as np
 
 from bake.room_rules import wall_kits
 from bake.inputs import folk
-from bake.edges import door_look, kit_face, portal_look, way_opening
+from bake.edges import door_look, doors, kit_face, portal_look, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.side_records import geometry
@@ -101,11 +101,6 @@ def face_of(step, e, f, rid, door, size, scale):
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
             "covered": covered}
-
-
-def mume_door(step, faces):
-    exits = step.catalogue.exits_of
-    return any("DOOR" in exits(face["room"]).get(face["dir"], {}).get("flags", ()) for face in faces.values() if face["room"] in step.catalogue.rooms)
 
 
 def leaf_of(door, portal, size, scale, by, disagree):
@@ -261,7 +256,7 @@ def row(step, e):
     frame = frame_of(e, portal, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
-            "states": ["open", "closed"] if door and mume_door(step, faces) else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
+            "states": ["open", "closed"] if door and doors.mume_door(step, e) else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
     if disagree:
         made["disagree"] = disagree
     refuse(made)
