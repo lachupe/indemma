@@ -1,7 +1,7 @@
 ---
 id: "FIX.1254"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_godot_slot.py"
 deep_check: "none: slot scheduler rule"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "fc773f3c599c 2026-12-20"
+proven: "0d50f51fc25a 2026-12-20 test_godot_slot.py"
+proof_landing: "fc773f3c599c 2026-12-20"
+stage: "live"
 branch: "fix/1254-import-slot-behind-packages-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:05:41Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1254"
 ---
 
 # FIX.1254 — The user's own checkout import waits behind packages for an exclusive Godot slot and gives up
