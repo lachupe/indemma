@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Unchanged work backs off while new work wakes immediately with bounded context and existing safety constraints"}
+topic_plan: "self"
+fast_check: "Run dispatch and provider tests with fake adapters and clocks"
+deep_check: "Compare status output sizes and replay four hours without launching real agents"
 ---
 
 # PERF.160 — Reduce coordinator tokens spent on unchanged requests and running jobs
