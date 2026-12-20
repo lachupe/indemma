@@ -53,15 +53,35 @@ static func retaining_finish(baked: Dictionary, finishes: Dictionary, lower: Str
 		return retaining_lining(baked, finishes[lower])
 	return "stone" if finishes.has(higher) and full_wall(baked, false) else ""
 
-static func wall_face(arrays: Array, normal: Vector3, rise: float) -> Array:
+static func wall_face(arrays: Array, normal: Vector3, rise: float, face: float) -> Array:
 	var copy := arrays.duplicate()
 	var vertices: PackedVector3Array = (copy[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
 	var normals: PackedVector3Array = (copy[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
 	var toward := -normal if rise > 0.0 else normal
+	var tangent := Vector3(-toward.z, 0.0, toward.x)
+	var reach := Grid.SIZE * 0.5 - face
+	var crest: Dictionary[float, Vector3] = {}
 	for i: int in vertices.size():
 		var vertex := vertices[i]
-		vertices[i] = vertex + normal * (Grid.SIZE * 0.5 - normal.dot(vertex))
+		var at := vertex + normal * (Grid.SIZE * 0.5 - normal.dot(vertex))
+		var along := tangent.dot(at)
+		if not crest.has(along) or at.y > crest[along].y:
+			crest[along] = at
+		vertices[i] = at + toward * reach
 		normals[i] = toward
+	if reach > 0.0 and copy[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		var indices := (copy[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+		var keys := crest.keys()
+		keys.sort()
+		for i: int in range(1, keys.size()):
+			var a := crest[keys[i - 1]]
+			var b := crest[keys[i]]
+			var start := vertices.size()
+			for point: Vector3 in [a, b, b + toward * reach, a + toward * reach]:
+				vertices.append(point)
+				normals.append(Vector3.UP)
+			indices.append_array(PackedInt32Array([start, start + 2, start + 1, start, start + 3, start + 2]))
+		copy[Mesh.ARRAY_INDEX] = indices
 	copy[Mesh.ARRAY_VERTEX] = vertices
 	copy[Mesh.ARRAY_NORMAL] = normals
 	return copy
@@ -84,7 +104,8 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 		var lining := retaining_material(view, side, rows)
 		var arrays := rows.arrays
 		if lining != null:
-			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]))
+			var spans: Array = RoomBuild.side(view, side)["stretches"]
+			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]), float(spans[0]["face"]))
 		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		node.mesh = mesh
 		DrawReach.none(node)

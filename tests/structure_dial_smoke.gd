@@ -231,8 +231,8 @@ func house_wall_rule() -> void:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(1, 3.4, -7.91), Vector3(3, -0.25, -8.13)])
 	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP])
-	var flat := RoomFaces.wall_face(arrays, Vector3.FORWARD, 3.4)
-	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -8), Vector3(3, -0.25, -8)]), "Keep ground and crest heights on the shared boundary")
+	var flat := RoomFaces.wall_face(arrays, Vector3.FORWARD, 3.4, 7.5)
+	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -7.5), Vector3(3, -0.25, -7.5)]), "Keep ground and crest heights at the measured inside face")
 	check_eq(flat[Mesh.ARRAY_NORMAL][0], Vector3.BACK, "The retaining face looks downhill")
 	check(arrays[Mesh.ARRAY_NORMAL][0] == Vector3.UP, "Cached terrain stays unchanged")
 	spans[1]["from"] = 1.0
@@ -243,6 +243,10 @@ func house_wall_rule() -> void:
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "An opening is not a continuous retaining wall")
 	spans[1]["kind"] = "gate"
 	check(RoomFaces.full_wall(baked, true) and not RoomFaces.full_wall(baked, false), "A framed gate carries a beam without closing its opening")
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array()
+	var uphill := RoomFaces.wall_face(arrays, Vector3.FORWARD, -3.4, 7.5)
+	check_eq(uphill[Mesh.ARRAY_VERTEX][0].z, -8.5, "Opposite ownership still puts the face downhill")
+	check_eq(uphill[Mesh.ARRAY_INDEX].size(), 6, "The upper return joins the foundation to the slope")
 	var roof := MapRoof.new()
 	roof.fits_wall_top = true
 	var beam := MeshInstance3D.new()
