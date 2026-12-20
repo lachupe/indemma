@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "Ticket metadata uses landing in session backlogs and adrift rows while the live job remains independent"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_board"
 deep_check: "Compare status.py board with live Topics and run landing gate"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
+stage: "in-progress"
+branch: "fix/board-cli-landing-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/board-cli-landing-1220", "started": "2026-12-20T10:16:18Z"}
 ---
 
 # FIX.1307 — Use the landing label in the board CLI session backlogs and adrift tickets
