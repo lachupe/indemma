@@ -38,7 +38,7 @@ The user clarified that duplicate decisions about a building are the root cause.
 2. Resolve a real way from the side record. An entrance model can own a door only when the model actually draws it. The wall stage reserves and seats regular leaves. Pass the same opening to the kit for the jambs, threshold, hinge and moving pieces. A kit entrance must never be merged into static cladding.
 3. Read room ground and active instance terrain together. Share the bridge bed classification. Measure ground at the way and wall contact before accepting finishes or model details.
 4. Use the offline commands to close, attempt passage, open, cross, close from the opposite side, reopen and return. Check state, geometry and blocking. Keep the exterior model and room copy synchronized across frame changes. Use `tools/house_entry_probe.gd` with `--entry=ROOM:DIRECTION` after the map argument for an unlocked reciprocal door. The default sample includes two building types, a gate and a separate interior frame.
-5. Seat the roof before room streaming. The loaded layout validates the relative plot offsets, level, floor, frame and ownership. Each accepted storey supplies its rooms and finishes together. Each room and roof share one read-only set of wall measurements. Use terrain lift at the side midpoint for both.
+5. Seat the roof before room streaming. The loaded layout validates the relative plot offsets, level, floor, frame and ownership. Each accepted storey supplies its rooms and finishes together. Each room and roof share one read-only set of wall measurements. For a planned storey the common floor and authored height set all panels, partitions and roof bearings. Keep the terrain measurements for the foundation and retaining faces.
 6. Preserve the active area before the room discards its temporary facts. Both deferred dressing and prop choices reserve the measured swing of indoor plank leaves. Reject a miniature shell when the plan covers its visible storey in the active frame.
 7. Next verify irregular plots, partial model coverage, the southeast terrain and the outstanding model-owned passage. Check the Grand Hall after the way and side stages run together. Full integration and player acceptance remain pending.
 
@@ -53,6 +53,30 @@ The player will check Bree again. Keep each visual report open through that chec
 1. Work from the plot assignments. `python3 -m tools.house_lab.plan_audit` checks the current Bree export against rooms and ways. It cannot certify what the renderer draws.
 2. With the current map configured, run `source map.conf` then `./run.sh --headless --script tools/bree_houses_probe.gd -- --map="$MUME_MAP"`. Compare both way faces, one working hillside leaf, roof visibility on return and stepped headers at the Pony and stable. Review whole-room pictures separately.
 3. Next compare actual prop extents and ground against the inner wall and threshold, including the Dainty Home beside the Open Yard. Track the southeast, ditch, West Gate and bridges separately. No global ground offset.
+
+### Socket and wall ownership, 2026-12-20
+
+The user wants the special-object sequence for every planned building, inside and outside. Choose the plot with the way and approach first. Sample the footprint, level the terrain, measure the foundation, then build walls, door frames and roof on one datum. In an instance the layout fixes the plot. Preserve water, neighbouring rooms and the walking surface. ADRs 0146 and 0439 apply. A basement here means masonry under the floor. It does not create an extra playable room.
+
+The prototype consumes the side and way records, including which stretches close and the clear width and height. It replaces the old mesh transforms for accepted walls. Still retire the legacy dependency in the side producer only after proving the equivalent span, ownership, masking and discovery behaviour. Retain the old renderer for unconverted sites. Replay the original cameras and offline commands before asking for acceptance.
+
+Run `tools/bree_houses_probe.gd` with `--all-plans` to include every accepted member. Check actual transformed bays, foundation beds, door frames, flat floors and opposite thresholds. Verify the cooked world separately. A pass at one site cannot close a different report.
+
+### Stabilization referrals, 2026-12-20
+
+Keep the original tickets and acceptance tests. No blanket supersession. Track these groups together with the prototype.
+
+| Work | Cases to check |
+| --- | --- |
+| Wall ownership and finish | FIX.793 single course, FIX.768 doubled house, FIX.534 earlier follow-ups, MAPEDIT.1383 Log Preparation Site, MAPEDIT.1393 mixed kits. Include a dungeon control. |
+| Ways | FIX.794 single drawer, FIX.934 model leaf, FIX.1193 visible exit and miniature, FIX.896 Grand Hall arch, FIX.906 stretched plots, FIX.1195 frame centring, FIX.1211 undiscovered ways, FIX.1221 frame depth. Include a cave and a hidden passage. |
+| Roof | FIX.1194 scaled lids and MAPEDIT.1411 missing roof at 106590. Test full size, squeezed and cutaway. |
+| Sites and ground | FIX.962 Bree hollow, FIX.1070 frame hole, FIX.1289 dark hut cells, MAPEDIT.1384 Huge Garden, MAPEDIT.1390 Village Circle, MAPEDIT.1466 Ruined Cottage. Count fallback model feet under FIX.1293 before removing rock supports. |
+| Hand data | FIX.850 generated flags, FIX.1295 model placement receipts and FIX.1296 wall and door fields after FIX.1294 field table. |
+| City checks | FIX.790 Fornost border, FIX.564 Tharbad docks, FIX.1206 ceded wall spans, MAPEDIT.1452 Tharbad South Gate. Preserve the Fornost entrance. |
+| Held | FIX.545 Grey Havens wall, FIX.562 tower fronts, FIX.1234 dwarven junction, FIX.1235 shared dimensions. Resume family work only after stable mechanics across Bree, Fornost and Tharbad including walls, terrain, water and gates. |
+
+The three appearance studies are research only. Test pedestrian wear and dry ground contact before growth. Reserve every passage and leaf sweep before props. Compare roof textures, eaves, brace rhythm and night lighting. Select lining per room and face from the words and keep structural dimensions independent. The reading drafts are in the House Kit evidence folder.
 
 ### Player reports by location
 
