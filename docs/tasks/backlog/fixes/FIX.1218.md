@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "agy-ca70"
+owner: "Stabilize lead (agy-ca702afd)"
 verification: {"visual": "Troll doorway model is ~1.4m deep with centred origin so door leaf seats in its throat"}
 topic_plan: "self"
 fast_check: "Focused troll doorway depth/seat test"
 deep_check: "quick_gate --landing + visual check"
-implementers: ["agy-ca702afd"]
+implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
 stage: "handed-over"
-branch: "fix/1218-troll-doorway-depth-1219"
-stage_note: "rebased onto origin/main d00fcdb9de, data/store.json resolved, quick_gate --landing PASS"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T08:36:08Z", "name": "agy-ca70", "worktree": "mume3d-fix1218", "branch": "fix/1218-troll-doorway-depth-1219"}
+branch: "fix/1218-troll-doorway-depth-1219@f076c32f26"
 worktree: "mume3d-fix1218"
+stage_note: "rebased onto origin/main d00fcdb9de, quick_gate --landing PASS, fresh review PASS; queued for 13:00 bake"
+assignment: {"session": "agy-ca702afd", "name": "Stabilize lead (agy-ca702afd)", "machine": "archalpha", "worktree": "mume3d-fix1218", "branch": "fix/1218-troll-doorway-depth-1219@f076c32f26", "started": "2026-12-20T09:56:36Z"}
 ---
 
 # FIX.1218 — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)
