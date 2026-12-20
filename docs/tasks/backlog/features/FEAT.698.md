@@ -47,3 +47,7 @@ CoverPlan already places fine and tall grass. CoverClutter fades the normal gras
 ## Handoff / resume
 
 2026-12-20 · Planning only. DeepSeek implementation and independent review pending. Start with the shared comparison protocol.
+
+## Prototype progress 2026-12-20
+
+DeepSeek Flash via dsh produced the three drafts on e65df207ae. Fresh Codex code review caught mismatched coordinate space, a soil density jump, possible crop spill and weak controls. DeepSeek revised the ownership blend and the tests. The isolated candidate passed 7349 cover checks. Code review cleared the drafts. Matched profiling and in-game verification pending, including exposed grass outside the Shire. Evidence in <storage>/land698/{before,pretest2.log,review3.md}. No landing request.
