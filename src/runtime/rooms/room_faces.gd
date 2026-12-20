@@ -40,12 +40,31 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	var edge := view.room_build.edge_at(view.id, side)
 	if edge == null or edge.through:
 		return null
-	var lower: String = view.id if rise > 0 else (edge.b if edge.a == view.id else edge.a)
-	var finish: Dictionary = HouseKitCrown.wall_finishes().get(lower, {})
-	var lining := retaining_lining(baked, finish)
-	if lining.is_empty():
+	var far: String = edge.b if edge.a == view.id else edge.a
+	var lower := view.id if rise > 0.0 else far
+	var higher := far if rise > 0.0 else view.id
+	var kind := retaining_finish(baked, HouseKitCrown.wall_finishes(), lower, higher)
+	if kind.is_empty():
 		return null
-	return HouseKitCrown.material_for(lining, "", Palette.HOUSE_WALL) as ShaderMaterial
+	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+
+static func retaining_finish(baked: Dictionary, finishes: Dictionary, lower: String, higher: String) -> String:
+	if finishes.has(lower):
+		return retaining_lining(baked, finishes[lower])
+	return "stone" if finishes.has(higher) and full_wall(baked, false) else ""
+
+static func wall_face(arrays: Array, normal: Vector3, rise: float) -> Array:
+	var copy := arrays.duplicate()
+	var vertices: PackedVector3Array = (copy[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	var normals: PackedVector3Array = (copy[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
+	var toward := -normal if rise > 0.0 else normal
+	for i: int in vertices.size():
+		var vertex := vertices[i]
+		vertices[i] = vertex + normal * (Grid.SIZE * 0.5 - normal.dot(vertex))
+		normals[i] = toward
+	copy[Mesh.ARRAY_VERTEX] = vertices
+	copy[Mesh.ARRAY_NORMAL] = normals
+	return copy
 
 static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, rows: FaceRows) -> void:
 	if rows.nothing:
@@ -62,10 +81,13 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 		node.name = "Rock"
 		SightLand.mark(node)
 		var mesh := ArrayMesh.new()
-		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, rows.arrays)
+		var lining := retaining_material(view, side, rows)
+		var arrays := rows.arrays
+		if lining != null:
+			arrays = wall_face(arrays, view.normals[side], float(rows.metas[&"face_rise"]))
+		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		node.mesh = mesh
 		DrawReach.none(node)
-		var lining := retaining_material(view, side, rows)
 		node.material_override = lining if lining != null else view.face_material(rows.leaves, rows.toned)
 		holder.add_child(node)
 	if not rows.rocks.is_empty():

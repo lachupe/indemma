@@ -218,6 +218,16 @@ func house_wall_rule() -> void:
 	var finish: Dictionary = finishes["house"]
 	check_eq(RoomFaces.retaining_lining(baked, finish), "plaster", "An enclosed uphill side continues the room finish")
 	check_eq(RoomFaces.retaining_lining(baked, {}), "", "A bare hillside keeps its terrain")
+	check_eq(RoomFaces.retaining_finish(baked, finishes, "street", "house"), "stone", "Street sees the exposed foundation")
+	check_eq(RoomFaces.retaining_finish(baked, finishes, "house", "neighbour"), "plaster", "Downhill room keeps its inside finish")
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(1, 3.4, -7.91), Vector3(3, -0.25, -8.13)])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP])
+	var flat := RoomFaces.wall_face(arrays, Vector3.FORWARD, 3.4)
+	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -8), Vector3(3, -0.25, -8)]), "Keep ground and crest heights on the shared boundary")
+	check_eq(flat[Mesh.ARRAY_NORMAL][0], Vector3.BACK, "The retaining face looks downhill")
+	check(arrays[Mesh.ARRAY_NORMAL][0] == Vector3.UP, "Cached terrain stays unchanged")
 	spans[1]["from"] = 1.0
 	check_eq(RoomFaces.retaining_lining(baked, finish), "", "A partial wall cannot paint the whole bank")
 	check(not RoomFaces.full_wall(baked, true), "A beam cannot cross an unplanned opening")
