@@ -714,6 +714,13 @@ def story_dips(rooms, moved, limits, held, inequalities, rounds=4):
     return sum(1 for i in order if moved[i] != start[i])        # (a room is only ever raised)
 
 
+def statement_bounds(story, decks):
+    maxima = {row["id"]: row["by_at_most"] for row in story.get("statements") or () if row.get("by_at_most") is not None}
+    edges = [(x, y, by, sid) for x, y, by, sid in story["statement_edges"] if x not in decks]
+    return ([(x, y, by) for x, y, by, _ in edges] +
+            [(y, x, -float(maxima[sid])) for x, y, _, sid in edges if sid in maxima])
+
+
 def story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks, passes=200):
     """The hand's silent rooms (heights.silent, FEAT.122) after the story's solve, which none of them was in: each moves with the
     rooms round it (the mean of their moves over its exits' wires, as a spring keeps a difference), then within each walked step's
@@ -737,7 +744,7 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
         moved[i] = before[i] + change[i]
     floor = lambda j: moved[j] + sh.get(j, 0.0)
     bounds = [(u, l, e["need"]) for (u, l), e in story["needs"].items()]
-    bounds += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x not in decks]
+    bounds += statement_bounds(story, decks)
     bounds += [(x, y, by) for x, y, by, _ in story.get("water_fall_edges") or ()]
     rows = []
     for i in order:
@@ -806,10 +813,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     # a statement over a bridge or a deck is the keeper's (keep_statements(), after the settle stands the deck at its banks): the solve would lift
     # the deck and its banks with it, where the hand's way is to lower what stands under it (HS.9, the coordinator 2026-10-17)
     decks = story.get("settle_floors") or set()
-    inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
-    maxima = {row["id"]: row["by_at_most"] for row in story.get("statements") or () if row.get("by_at_most") is not None}
-    inequalities += [(y, x, -float(maxima[sid])) for x, y, _, sid in story["statement_edges"]
-                     if sid in maxima and x in base and y in base and x not in decks]
+    inequalities += [(x, y, by) for x, y, by in statement_bounds(story, decks) if x in base and y in base]
     water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/land/water_falls.py (rooms of water are held: the water stage keeps them)
     # a standing fall, hill face, canyon wall, sea cliff, hand drop; a hand face line (FIX.798 call C: side_hand.faces_across()) whatever the
     # first solve gave, its two rooms a hand statement's (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")

@@ -15,14 +15,14 @@ class HoldSteps(unittest.TestCase):
 
     def test_a_named_ascent_holds_both_ends_of_its_range(self):
         rooms = {i: dict(terrain="FIELD", x=int(i), y=0, z=0, exits=[]) for i in ("1", "2")}
-        for start in (-5.0, 12.0):
-            with self.subTest(start=start):
+        for start, silent in ((-5.0, {}), (12.0, {}), (12.0, {"1": "HQ.1"}), (12.0, {"2": "HQ.1"})):
+            with self.subTest(start=start, silent=silent):
                 heights = {"1": start, "2": 0.0}
                 tale = dict(land=set(rooms), links=[], needs={}, unions=[], statement_edges=[("1", "2", 1.0, "rise")],
                             statements=[dict(id="rise", kind="above", rooms=["1", "2"], by_at_least=1.0, by_at_most=2.4)])
-                story.story_enforce(tale, rooms, heights, {}, {}, {}, set(rooms), set())
+                story.story_enforce(tale, rooms, heights, {}, {"silent": silent}, {}, set(rooms), set())
                 self.assertGreaterEqual(heights["1"] - heights["2"], 1.0)
-                self.assertLessEqual(heights["1"] - heights["2"], 2.4)
+                self.assertLessEqual(heights["1"] - heights["2"], 2.4 + 1e-9)
 
     def test_step_over_its_limit_is_brought_within_it(self):
         moved = {"a": 10.0, "b": 5.1}
