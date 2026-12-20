@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance track"
 verification: {"scenario": "Select each Linux backend and check game command, startup stages and settled frames"}
 topic_plan: "self"
 fast_check: "launcher_graphics_smoke"
 deep_check: "launcher_run_smoke and matched Arch profiles"
+implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
+stage: "in-progress"
+branch: "feat/linux-display-1220"
+worktree: "mume3d"
+assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/linux-display-1220", "started": "2026-12-20T17:19:17Z"}
 ---
 
 # FEAT.702 — Linux game display driver choice in the launcher and matched XWayland and Wayland profiles
