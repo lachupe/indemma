@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Land improvement"
 verification: {"visual": "The lush meadow retains patch shapes across the fade without square lanes", "measurement": "Record matched frame times, memory and cover counts"}
 worker_size: "medium"
 topic_plan: "docs/plan/land-improvement-track.md"
 fast_check: "cover_plan_smoke and active_area_smoke, compare 2226 and 2043"
 deep_check: "Cross grass fade in both directions and compare near and normal preset costs"
+implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963", "Land improvement"]
+stage: "in-progress"
+branch: "feat/shire-meadow-698"
+worktree: "mume3d"
+stage_note: "2026-12-20 user agreed and said Ok, go on. DeepSeek V4.1 Flash with thinking implements via dsh, fresh Codex review, DeepSeek fixes, user looks before expanding."
+assignment: {"session": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "name": "Land improvement", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/shire-meadow-698", "started": "2026-12-20T16:46:01Z"}
 ---
 
 # FEAT.698 — Shire meadow — layered grass from the player's feet to the next slope
