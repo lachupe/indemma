@@ -12,9 +12,10 @@ fast_check: "tests/test_agent_skills.py tests/test_knowledge_push.py"
 deep_check: "none (tools and docs only, no bake)"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "463dedd3-6e37-4dea-8700-09130f7a0ea1", "Board and orga", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
 landed: "a192d224716b 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.665 (no pictures)"
-prove_by: "test_agent_skills.py,test_agent_types.py,test_doc_tool_paths.py,test_knowledge_push.py,test_session_brief.py,test_workspace_links.py"
+proven: "a192d224716b 2026-12-20 test_agent_skills.py,test_agent_types.py,test_doc_tool_paths.py,test_knowledge_push.py,test_session_brief.py,test_workspace_links.py"
+proof_landing: "a192d224716b 2026-12-20"
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.665"
 ---
 
 # FEAT.665 — Skills in folders by group, a knowledge push tool and knowledge skills
