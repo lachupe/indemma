@@ -1,5 +1,5 @@
 # 0412 — Skills and context load on demand; typed workers start small
-Status: accepted, revised in part by 0418
+Status: accepted, revised in part by 0418, 0442
 Date: 2026-12-17   Decided by: the user
 Tags: process, sessions, tooling   Tickets: FEAT.654
 
@@ -31,7 +31,7 @@ subagents (most calls since 2026-12-16) inherited all of it. Measured in FEAT.65
 Each model call re-reads the whole context; what every session and worker loads at the start is paid on every call.
 
 ## Consequences
-Codex still lists `.agents/skills` descriptions; it reads the same index. Refines ADR 0160 (fresh agents and models).
+Until ADR 0442, Codex lists `.agents/skills` descriptions; it reads the same index. Refines ADR 0160 (fresh agents and models).
 
 ## Sources
 FEAT.654; AGENTS.md; docs/agents/skills.md; docs/agents/worker-card.md; .claude/agents/; tools/context_pack.py;

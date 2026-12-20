@@ -12,36 +12,24 @@ verification: {}
 # FEAT.694 — Keep one Codex skill index and load individual skills on demand
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request from the user on 2026-12-20 in Board and orga: "Keep one Codex skill index and load individual skills on demand".
+After FEAT.665, tools/agent_types.py owns discovery links. Keep the shared grouped bodies and Claude shortcuts.
+ADR 0442 revises the Codex discovery part of ADR 0412. No runtime facts change.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Codex discovers just indemma-index in the client and through its workspace link. It points to the grouped catalogue.
+- Claude links still resolve to every skill. A moved or missing link is detected, old Codex links are removed on generation and real folders are preserved.
+- Adding another procedure requires no additional entry in the Codex startup list.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_agent_skills.py, tests/test_workspace_links.py, tests/test_agent_types.py. Run tools/agent_types.py --check and the landing gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+This session listed 41 Indemma names and paths without descriptions. The catalogue still describes each procedure.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-20 CET. Depends on FEAT.665 grouped skills.
