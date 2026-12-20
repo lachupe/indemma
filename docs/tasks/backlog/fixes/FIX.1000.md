@@ -1,17 +1,14 @@
 ---
 id: "FIX.1000"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Laptop stabilization"
-landed: "20dc97ea25f9 2026-12-20"
-stage: "handed-over"
-branch: "fix/1000-1314-rim-look-1220@8e5511ecf1"
-worktree: "mume3d-rimlook"
-stage_note: "rim reads as natural rock (double-darkening removed, uneven mass, 0.8 m ledges); tree climbs draw a trunk; arch gate PASS; shots rimlook-8e5511ecf1"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-rimlook", "branch": "fix/1000-1314-rim-look-1220@8e5511ecf1", "started": "2026-12-20T16:54:41Z"}
+owner: "unassigned"
+landed: "8e5511ecf13b 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
