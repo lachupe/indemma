@@ -1,21 +1,20 @@
 ---
 id: "FIX.1306"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Board and orga"
+owner: "unassigned"
 verification: {"test": "Distinct jobs and correct bake phase, map intake follows current stages"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_status_board tests.test_mapedit_inbox"
 deep_check: "Status page and landing gate, no map bake"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "handed-over"
-branch: "fix/board-bake-phase-1220"
-worktree: "mume3d"
-stage_note: "104 tests passed, including live preview step and map intake"
-assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/board-bake-phase-1220", "started": "2026-12-20T10:00:03Z"}
+landed: "c91fc899aeb0 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1306 (no pictures)"
+prove_by: "test_mapedit_inbox.py,test_status_board.py,test_status_page.py"
 ---
 
 # FIX.1306 — Show a bake once with its actual phase and keep map intake compatible with ticket stages
