@@ -1,6 +1,5 @@
 import datetime
 import json
-import os
 import subprocess
 import sys
 import tempfile
@@ -8,9 +7,11 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_dispatch
 import status_store
+from tests.status_support import patch_status_env
 
 
 class Dispatch(unittest.TestCase):
@@ -37,7 +38,7 @@ class Dispatch(unittest.TestCase):
         script.write_text('import sys, os\nfrom pathlib import Path\nPath(os.environ["CAPTURE"]).write_text(sys.stdin.read())\n')
         self.enable([sys.executable, str(script)])
         capture = self.folder / "prompt"
-        with mock.patch.dict(os.environ, {"CAPTURE": str(capture)}), mock.patch.object(status_store, "append"):
+        with patch_status_env(CAPTURE=str(capture)), mock.patch.object(status_store, "append"):
             result = status_dispatch.tick(self.root, [self.event], [], now=100)
             self.assertFalse(result["failed"])
             self.assertIn("ONE bounded run", capture.read_text())
@@ -58,7 +59,7 @@ class Dispatch(unittest.TestCase):
         with mock.patch.object(status_dispatch.shutil, "which", return_value="codex"):
             status_dispatch.configure("enable", {"adapter": "command", "command": json.dumps([sys.executable, str(script)]), "root": str(work)})
         capture = self.folder / "cwd"
-        with mock.patch.dict(os.environ, {"CAPTURE": str(capture)}), mock.patch.object(status_store, "append"), \
+        with patch_status_env(CAPTURE=str(capture)), mock.patch.object(status_store, "append"), \
                 mock.patch("builtins.print"):
             status_dispatch.tick(self.root, [self.event], [], now=100)
         self.assertEqual(capture.read_text(), str(work))

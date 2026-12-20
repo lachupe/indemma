@@ -626,7 +626,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             if kind == "pass" and (not files.get(ident) or not all(shown(f) for f in files[ident])):
                 changes.append(f"{ident}: pass REFUSED, missing or blank pictures")
                 continue
-        if kind == "fail" and (record.get("stage") in ("fixing", "gate", "package", "baking") or record.get("blocked_on") or record.get("hold")):
+        if kind == "fail" and (task_index.canonical_stage(record.get("stage")) in ("in-progress", "handed-over", "package", "baking") or record.get("blocked_on") or record.get("hold")):
             changes.append(f"{ident}: fail REFUSED, active work or hold")
             continue
         room_changes.note_verdict(ident, kind, day, changes_folder)
