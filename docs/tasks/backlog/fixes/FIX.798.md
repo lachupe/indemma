@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/land-summit-audit-1220"
 worktree: "mume3d"
-stage_note: "Investigating remaining 46 summit solve cases on top of c8961bc759. Preserve earlier queue and growth pair."
+stage_note: "Includes fix/land-tops-1220 c8961bc759. Added step 10 final summit readback and all 46 cases in docs/architecture/summit-lifts/README.md. Hold masks expose 81 additional shortfalls in a trial. Keep growth pair queued."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-summit-audit-1220", "started": "2026-12-20T14:53:16Z"}
 ---
 
