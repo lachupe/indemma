@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tripo finger curl"
+owner: "Player bodies: fingers stay open in game clips"
 verification: {"measurement": "tests/finger_curl_smoke.gd: every body with finger bones within 12 degrees of the library's finger bends in its hand; animation lab captures show fists in Idle, Walk and Punch_Cross"}
 topic_plan: "self"
 fast_check: "tests/finger_curl_smoke.gd --model=<a Tripo body>"
 deep_check: "tests/finger_curl_smoke.gd over every body; animation lab captures on the test machine"
-implementers: ["754a4724-25dd-4a82-a797-f9d1e4c29da5", "Tripo finger curl"]
-stage: "in-progress"
-branch: "fix/tripo-finger-curl-1220"
+implementers: ["754a4724-25dd-4a82-a797-f9d1e4c29da5", "Player bodies: fingers stay open in game clips", "Tripo finger curl"]
+stage: "handed-over"
+branch: "fix/tripo-finger-curl-1220@4f9d6fbd4a"
 worktree: "mume3d-fingers"
-assignment: {"session": "754a4724-25dd-4a82-a797-f9d1e4c29da5", "name": "Tripo finger curl", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fingers", "branch": "fix/tripo-finger-curl-1220", "started": "2026-12-20T19:44:35Z"}
+stage_note: "ready for coordinator: gate passed on 4f9d6fbd4a"
+assignment: {"session": "754a4724-25dd-4a82-a797-f9d1e4c29da5", "name": "Player bodies: fingers stay open in game clips", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fingers", "branch": "fix/tripo-finger-curl-1220@4f9d6fbd4a", "started": "2026-12-20T20:58:03Z"}
 ---
 
 # FIX.1317 — Tripo bodies' fingers sweep sideways instead of curling in the library's clips: hand roll not matched at rest
