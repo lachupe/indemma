@@ -10,6 +10,9 @@ verification: {"test": "preview_bake step 2p accepts its own preview folder"}
 topic_plan: "self"
 fast_check: "tests/test_preview_bake.py"
 deep_check: "none: preview_bake folder rule"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing preview_bake step 2p folder refusal"
 ---
 
 # FIX.1209 — preview_bake: step 2p refuses its own preview folder as outside its folder rule
