@@ -334,6 +334,21 @@ func house_wall_rule() -> void:
 	var panel := draw.wall_panel(wall)
 	var braced := draw.wall_panel(wall.merged({"piece":"wall_detail"}, true))
 	check(braced != panel and braced.get_aabb().is_equal_approx(panel.get_aabb()), "A braced bay uses the same measured wall envelope")
+	var brace_points: PackedVector3Array = GpuReadback.arrays(braced, 0)[Mesh.ARRAY_VERTEX]
+	for hand: float in [-1.0, 1.0]:
+		var bearing := PackedFloat32Array()
+		var shoulder := PackedFloat32Array()
+		for point: Vector3 in brace_points:
+			if not is_equal_approx(point.z, 0.99) or point.x * hand < 0:
+				continue
+			if is_equal_approx(point.y, 4.15 - 0.16):
+				bearing.append(point.x)
+			if is_equal_approx(absf(point.x), 0.08):
+				shoulder.append(point.y)
+		bearing.sort()
+		shoulder.sort()
+		check(bearing.size() >= 2 and bearing[-1] - bearing[0] > 0.2, "Brace bears flat against the underside of the rail")
+		check(shoulder.size() >= 2 and shoulder[-1] - shoulder[0] > 0.2, "Brace seats against the full post shoulder")
 	var box_pose := BatchPoses.from_rows(pose, 0)
 	for style: Array in [[], ["battens"], ["stud"], ["stud","mid_rail"], ["stud","mid_rail","brace"]]:
 		var variant_panel := draw.wall_panel(wall.merged({"framing":style}, true))

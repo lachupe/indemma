@@ -335,6 +335,35 @@ static func glazed_field(tool: SurfaceTool, field: Vector3, glass: Rect2, height
 	for fraction: float in [0.33, 0.67]:
 		bay_box(tool, bay, Rect2(glass.position.x, glass.position.y + fraction * glass.size.y - 0.035, glass.size.x, 0.07), 0.70, -1)
 
+static func knee_brace(tool: SurfaceTool, size: Vector3, beam: float, hand: float) -> void:
+	var shoulder := beam * 0.5
+	var top := size.y - beam
+	var reach := minf(0.90, minf(size.x * 0.5 - shoulder - beam, top - beam * 2.0))
+	var half_cut := beam * 0.68
+	if reach <= half_cut:
+		return
+	var corners: Array[Vector3] = [
+		Vector3(shoulder, top - reach - half_cut, 0),
+		Vector3(shoulder + reach + half_cut, top, 0),
+		Vector3(shoulder + reach - half_cut, top, 0),
+		Vector3(shoulder, top - reach + half_cut, 0)]
+	if hand < 0:
+		corners.reverse()
+		for i: int in corners.size():
+			corners[i].x *= -1.0
+	var depth := Vector3.BACK * size.z * 0.495
+	var a := corners[0]
+	var b := corners[1]
+	var c := corners[2]
+	var d := corners[3]
+	HouseKitCrown._emit_quad(tool, a + depth, b + depth, c + depth, d + depth, Vector3.BACK)
+	HouseKitCrown._emit_quad(tool, d - depth, c - depth, b - depth, a - depth, Vector3.FORWARD)
+	for i: int in corners.size():
+		var start := corners[i]
+		var end := corners[(i + 1) % corners.size()]
+		var normal := (end - start).cross(Vector3.BACK).normalized()
+		HouseKitCrown._emit_quad(tool, start - depth, end - depth, end + depth, start + depth, normal)
+
 func wall_panel(facts: Dictionary) -> Mesh:
 	var size := Vector3(float(facts["width"]), float(facts["height"]), 1.0 / float(facts["depth"]))
 	var framing: Array = facts.get("framing", ["stud", "brace"] if str(facts["piece"]) == "wall_detail" else [])
@@ -365,7 +394,7 @@ func wall_panel(facts: Dictionary) -> Mesh:
 				HouseKitCrown._append_box(tool, Vector3(0.11, field.y, size.z * 0.05), Transform3D(Basis.IDENTITY, at))
 		if glass.has_area():
 			framing = []
-		if "stud" in framing:
+		if "stud" in framing or "brace" in framing:
 			HouseKitCrown._append_box(tool, Vector3(beam, field.y, size.z), Transform3D(Basis.IDENTITY, Vector3.UP * size.y * 0.5))
 		if "mid_rail" in framing:
 			var width := (size.x - beam) * 0.5
@@ -374,9 +403,7 @@ func wall_panel(facts: Dictionary) -> Mesh:
 				HouseKitCrown._append_box(tool, Vector3(width, beam, size.z * 0.98), Transform3D(Basis.IDENTITY, middle))
 		if "brace" in framing:
 			for hand: float in [-1.0, 1.0]:
-				var centre := Vector3(hand * 0.48, size.y - beam - 0.48, 0.0)
-				var brace := Transform3D(Basis(Vector3.BACK, -hand * PI / 4.0), centre)
-				HouseKitCrown._append_box(tool, Vector3(beam * 0.75, 1.29, size.z * 0.98), brace)
+				knee_brace(tool, size, beam, hand)
 		_meshes[key] = GpuReadback.made(tool)
 	return _meshes[key]
 
