@@ -597,7 +597,10 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
         # beside a silent room the other is held: the silent room takes it.
         clamps[:] = [(a, b, limit) + held(a, b) for a, b, limit in limits]
         solver.clamp_steps(height, clamps, passes=CLAMP_PASSES)
-    landform_field.stand_faces(height, land, ids, channel | set(raised_pair) | set(silent) | set(landform_field.canyon_rooms(land)), clamp)     # (those rooms take no hill lift; a canyon member leaves its hill, C10)
+    no_lift = channel | set(raised_pair) | set(silent) | set(landform_field.canyon_rooms(land))
+    rims = landform_field.summit_rims(land, set(ids) & height.keys())
+    before = {i: height[i] for i in rims}
+    landform_field.stand_faces(height, land, ids, no_lift, clamp, rims=rims)
     # An exit is walkable before a face stands: a walk still over its limit (13917-13918) lets the hill members go; the face is counted short.
     if hill_lift and any(abs(height[b] - height[a]) > limit + 0.01 for a, b, limit, _ha, _hb in clamps):
         solver.clamp_steps(height, [(a, b, limit, ha and a not in hill_lift, hb and b not in hill_lift) for a, b, limit, ha, hb in clamps], passes=CLAMP_PASSES)
@@ -740,6 +743,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                                "outside: the same without the rooms of the surface areas solved from the knowledge layer",
                        "rooms": len(ids), "md5": table.hexdigest(), "outside": {"rooms": count, "md5": outside.hexdigest()}}
     forms = {i: {"landform": form, "hill_lift": round(hill_lift.get(i, 0.0), 3)} for i, form in landform_field.side_forms(land).items() if i in height}
+    for i, row in landform_field.summit_results(height, rims, before, no_lift).items():
+        forms[i]["summit_solve"] = row
     result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
