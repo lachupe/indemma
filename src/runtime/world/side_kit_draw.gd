@@ -540,6 +540,47 @@ static func add_course(holder: Node3D, label: String, boxes: Array[AABB], materi
 	course.set_meta("opaque_material", material)
 	holder.add_child(course)
 
+static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
+	var axis := normal.abs().max_axis_index()
+	var along := Vector3.UP.cross(normal).abs().max_axis_index()
+	var beyond := (run.get_center() - edge).dot(normal)
+	if beyond <= 0.0 or beyond > Grid.SIZE * 0.25 or run.position.y > edge.y or run.end.y < edge.y:
+		return AABB()
+	var low := maxf(run.position[along], edge[along] - Grid.SIZE * 0.5)
+	var high := minf(run.end[along], edge[along] + Grid.SIZE * 0.5)
+	if low >= high:
+		return AABB()
+	var start := edge
+	start[axis] += minf(0.0, beyond * normal[axis])
+	start[along] = low
+	start.y -= 0.32
+	var size := Vector3.UP * 0.31
+	size[axis] = beyond
+	size[along] = high - low
+	return AABB(start, size)
+
+static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array) -> AABB:
+	var layout := catalogue.layout
+	if tile.x == 0 or layout == null or edge.begins_with("ring:") or rows.is_empty():
+		return AABB()
+	var run := BatchPoses.from_rows(rows, 0) * mesh.get_aabb()
+	for at: int in range(12, rows.size(), 12):
+		run = run.merge(BatchPoses.from_rows(rows, at) * mesh.get_aabb())
+	for face: String in edge.split("|", false):
+		var id := face.get_slice(":", 0)
+		var side := Grid.SIDES.find(face.get_slice(":", 1))
+		if side < 0 or not layout.rooms.has(id) or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+			continue
+		if layout.rect_of(id).size != Vector2.ONE or layout.storey_of(id) != tile.y:
+			continue
+		var normal := RectIndex.side_normal(side)
+		var centre := RectIndex.room_transform(layout, id, layout.frame_of(id)).origin
+		centre -= Vector3(tile.z * SidePieces.TILE, tile.y * Grid.LEVEL_HEIGHT, -tile.w * SidePieces.TILE)
+		var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
+		if apron.has_volume():
+			return apron
+	return AABB()
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var finishes: Dictionary = BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
@@ -623,6 +664,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if shape == null:
 				continue
 			var rows: PackedFloat32Array = row[4]
+			if str(row[0]).ends_with("/Town_Wall_Stone_Module"):
+				var apron := pave_wall(catalogue, edge, tile, shape, rows)
+				if apron.has_volume():
+					bases.append(apron)
 			var count := rows.size() / 12
 			var multi := MultiMesh.new()
 			multi.transform_format = MultiMesh.TRANSFORM_3D

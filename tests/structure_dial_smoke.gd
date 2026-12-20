@@ -417,6 +417,14 @@ func roof_ownership_rule() -> void:
 	turf.free()
 
 func front_walks() -> void:
+	for normal: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var edge := normal * 8.0
+		var size := normal.abs() * 1.4 + Vector3.UP.cross(normal).abs() * 18.0 + Vector3.UP * 6
+		var wall := AABB(edge + normal * 2.2 + Vector3.UP * 2.75 - size * 0.5, size)
+		var slab := SideKitDraw.wall_apron(wall, edge, normal)
+		check(slab.has_volume() and slab.intersects(wall) and slab.end.y < 0.0, "Street paving reaches into the wall base")
+		check(slab.grow(0.02).has_point(edge), "The pavement meets the street edge")
+		check(not SideKitDraw.wall_apron(wall, edge, -normal).has_volume(), "The other side stays clear")
 	var face := {"dir": "west", "window": {"at": [-8, 2], "width": 2.0}}
 	var runs := StreetDressing.front_runs(face, Vector3.BACK)
 	check(runs.size() == 2 and runs[0].y < -3 and runs[1].x > -1, "The pavement leaves a clear path at an off-centre door")
