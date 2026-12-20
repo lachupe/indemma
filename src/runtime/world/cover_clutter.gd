@@ -472,9 +472,10 @@ func look_table() -> Dictionary:
 	return _looks
 
 func clump_made(arrays: Array, made_of: Array) -> ArrayMesh:
+	var spec: Dictionary = CoverPlan.CLUMPS[str(made_of[0])]
 	if arrays.is_empty():
-		arrays = CoverSettle.clump_arrays(CoverPlan.CLUMPS[str(made_of[0])], made_of[1], int(made_of[2]))
-	return CoverSettle.clump_wrap(arrays, material())
+		arrays = CoverSettle.clump_arrays(spec, made_of[1], int(made_of[2]))
+	return CoverSettle.clump_wrap(arrays, material(), CoverSettle.clump_lods(spec, arrays, int(made_of[2])))
 
 func model_mesh(name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:

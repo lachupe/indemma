@@ -258,7 +258,7 @@ CoverMix cover_read(vec2 xz) {
 				m.meadow += wc * grass_living;
 			}
 		}
-		float loam_keep = 1.0 - smoothstep(0.0, 0.5, grass_living);
+		float loam_keep = 1.0 - smoothstep(0.0, 0.36, grass_living);
 		float held = 0.0;
 		for (int e = 0; e < COVER_FIELD_ENTRIES; e++) {
 			float w = weights[e] * wc;

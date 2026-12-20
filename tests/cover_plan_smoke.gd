@@ -347,6 +347,7 @@ func check_grass(noise: Image) -> void:
 			check(mesh.get_aabb().end.y <= 1.06 and mesh.surface_get_array_index_len(0) >= 6, "%s variant %d: a small clump" % [clump, v])
 	for clump: String in ["fine_grass", "fine_tall"]:
 		check_lush_clump(clump)
+		check_lush_lods(clump)
 	var plain: Array = CoverSettle.clump_arrays(CoverPlan.CLUMPS["stalks"], Color.WHITE, 0)
 	check(plain[Mesh.ARRAY_TEX_UV] == null, "non-lush clumps keep the shared lighting untagged")
 
@@ -600,10 +601,17 @@ func check_lush_clump(piece: String) -> void:
 	var root_min: float = INF
 	var root_max: float = 0.0
 	var previous_verts: int = 1 << 30
+	var root_colours: Dictionary = {}
+	var rooted: int = 0
+	var darker_roots: int = 0
+	var leaning: float = 0.0
+	var lean_sum: float = 0.0
+	var under_counted: int = 0
 	for v: int in range(CoverPlan.VARIANTS.size()):
 		var arrays: Array = CoverSettle.clump_arrays(spec, Color(1, 1, 1), v)
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var raw_share: float = CoverPlan.VARIANTS[v]
 		var share: float = 0.82 + 0.18 * raw_share
@@ -661,6 +669,14 @@ func check_lush_clump(piece: String) -> void:
 			var mid_mid: Vector3 = (verts[at_b + 2] + verts[at_b + 3]) * 0.5
 			var stem_tip: Vector3 = verts[at_b + 4]
 			check(absf(root_mid.y) < 1e-5, "%s variant %d blade %d: roots at ground level" % [piece, v, b])
+			var root_colour: Color = colours[at_b]
+			var tip_colour: Color = colours[at_b + 4]
+			var root_luma: float = root_colour.r * 0.2126 + root_colour.g * 0.7152 + root_colour.b * 0.0722
+			var tip_luma: float = tip_colour.r * 0.2126 + tip_colour.g * 0.7152 + tip_colour.b * 0.0722
+			rooted += 1
+			if root_luma < tip_luma:
+				darker_roots += 1
+			root_colours[root_colour] = true
 			roots.append(Vector2(root_mid.x, root_mid.z))
 			tall_roots.append(Vector2(root_mid.x, root_mid.z))
 			check(stem_tip.y > root_mid.y + 0.05 and mid_mid.y > root_mid.y and mid_mid.y < stem_tip.y,
@@ -687,6 +703,18 @@ func check_lush_clump(piece: String) -> void:
 				"%s variant %d undergrowth %d is a simple slender tapered tuft" % [piece, v, u])
 			check(absf(root_u.y) < 1e-5 and tip_u.y > 0.0 and tip_u.y <= float(spec["under_high"]) + 1e-4,
 				"%s variant %d undergrowth %d roots at ground and stays short" % [piece, v, u])
+			var under_root: Color = colours[at_u]
+			var under_tip: Color = colours[at_u + 2]
+			var under_root_luma: float = under_root.r * 0.2126 + under_root.g * 0.7152 + under_root.b * 0.0722
+			var under_tip_luma: float = under_tip.r * 0.2126 + under_tip.g * 0.7152 + under_tip.b * 0.0722
+			rooted += 1
+			if under_root_luma < under_tip_luma:
+				darker_roots += 1
+			root_colours[under_root] = true
+			var lean: float = Vector2(tip_u.x - root_u.x, tip_u.z - root_u.z).length()
+			leaning = maxf(leaning, lean)
+			lean_sum += lean
+			under_counted += 1
 			roots.append(Vector2(root_u.x, root_u.z))
 			basal.append(Vector2(root_u.x, root_u.z))
 			widths += w_base
@@ -759,6 +787,100 @@ func check_lush_clump(piece: String) -> void:
 			base_width = widths
 		check(widths >= base_width * 0.72, "%s variant %d: reduced detail keeps its visible coverage" % [piece, v])
 	check(root_min >= root_max * 0.9, "%s: reduced variants keep the clump's root footprint (%.2f..%.2f)" % [piece, root_min, root_max])
+	check(root_colours.size() >= 6, "%s: root colours vary between blades (%d)" % [piece, root_colours.size()])
+	check(darker_roots * 5 >= rooted * 4, "%s: blades and tufts darken toward their bases (%d of %d)" % [piece, darker_roots, rooted])
+	check(leaning > 0.08 and lean_sum / float(maxi(under_counted, 1)) > 0.04,
+		"%s: low blades lean out from the clump (%.3f, mean %.3f)" % [piece, leaning, lean_sum / float(maxi(under_counted, 1))])
+
+func triangle_set(indices: PackedInt32Array) -> Dictionary:
+	var out: Dictionary = {}
+	for i: int in range(0, indices.size(), 3):
+		out[Vector3i(indices[i], indices[i + 1], indices[i + 2])] = true
+	return out
+
+func check_lush_lods(piece: String) -> void:
+	var spec: Dictionary = CoverPlan.CLUMPS[piece]
+	var radius: float = float(spec["radius"])
+	for v: int in range(CoverPlan.VARIANTS.size()):
+		var arrays: Array = CoverSettle.clump_arrays(spec, Color(1, 1, 1), v)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var full: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var lods: Dictionary = CoverSettle.clump_lods(spec, arrays, v)
+		check(not lods.is_empty(), "%s variant %d: lush clumps carry native index LODs" % [piece, v])
+		if lods.is_empty():
+			continue
+		var keys: Array = lods.keys()
+		keys.sort()
+		check(keys.size() == 2 and float(keys[0]) > 0.0 and float(keys[1]) > float(keys[0]) * 1.5,
+			"%s variant %d: two increasing LOD thresholds (%s)" % [piece, v, str(keys)])
+		var counts: Dictionary = CoverSettle.lush_counts(spec, v)
+		var tall_count: int = int(counts["tall"])
+		var seeded: int = int(counts["seeded"])
+		var under: int = int(counts["under"])
+		var under_from: int = tall_count * 5 + seeded * 4
+		var full_tris: Dictionary = triangle_set(full)
+		var middle_tris: Dictionary = triangle_set(lods[keys[0]])
+		var coarse_tris: Dictionary = triangle_set(lods[keys[1]])
+		var middle_nested: bool = true
+		for tri: Variant in middle_tris:
+			middle_nested = middle_nested and full_tris.has(tri)
+		var coarse_nested: bool = true
+		for tri: Variant in coarse_tris:
+			coarse_nested = coarse_nested and middle_tris.has(tri)
+		check(middle_nested, "%s variant %d: the middle LOD draws only full triangles" % [piece, v])
+		check(coarse_nested, "%s variant %d: the coarsest LOD draws only middle LOD triangles" % [piece, v])
+		check(coarse_tris.size() < middle_tris.size() and middle_tris.size() < full_tris.size(),
+			"%s variant %d: LOD triangles are strictly nested (%d < %d < %d)" % [piece, v, coarse_tris.size(), middle_tris.size(), full_tris.size()])
+		var previous: int = full.size()
+		for k: int in range(keys.size()):
+			var lod: PackedInt32Array = lods[keys[k]]
+			check(lod.size() < previous and lod.size() >= 3 and lod.size() % 3 == 0,
+				"%s variant %d LOD %d: fewer triangles than the level before (%d of %d)" % [piece, v, k, lod.size() / 3, previous / 3])
+			previous = lod.size()
+			var used: Dictionary = {}
+			var valid: bool = true
+			for index: int in lod:
+				valid = valid and index >= 0 and index < verts.size()
+				used[index] = true
+			check(valid, "%s variant %d LOD %d: every index reads the full mesh's vertices" % [piece, v, k])
+			for b: int in range(seeded):
+				var base: int = b * 9
+				var stem: bool = true
+				for vertex: int in range(base, base + 9):
+					stem = stem and used.has(vertex)
+				check(stem, "%s variant %d LOD %d preserves seed head %d with its stem" % [piece, v, k, b])
+			var tall_kept: int = 0
+			var tall_quarters: Array[int] = [0, 0, 0, 0]
+			for b: int in range(seeded, tall_count):
+				var base: int = seeded * 9 + (b - seeded) * 5
+				if used.has(base):
+					tall_kept += 1
+					var root_mid: Vector3 = (verts[base] + verts[base + 1]) * 0.5
+					tall_quarters[(1 if root_mid.x >= 0.0 else 0) + (2 if root_mid.z >= 0.0 else 0)] += 1
+			check(tall_kept > 0 and tall_kept < tall_count - seeded,
+				"%s variant %d LOD %d: a subset of curved blades stands (%d of %d)" % [piece, v, k, tall_kept, tall_count - seeded])
+			check(tall_quarters[0] > 0 and tall_quarters[1] > 0 and tall_quarters[2] > 0 and tall_quarters[3] > 0,
+				"%s variant %d LOD %d: kept blades spread around the clump (%s)" % [piece, v, k, tall_quarters])
+			var under_kept: int = 0
+			var under_quarters: Array[int] = [0, 0, 0, 0]
+			var under_reach: float = 0.0
+			for u: int in range(under):
+				var base: int = under_from + u * 3
+				if used.has(base):
+					under_kept += 1
+					var root_u: Vector3 = (verts[base] + verts[base + 1]) * 0.5
+					under_quarters[(1 if root_u.x >= 0.0 else 0) + (2 if root_u.z >= 0.0 else 0)] += 1
+					under_reach = maxf(under_reach, Vector2(root_u.x, root_u.z).length())
+			check(under_kept > 0 and under_kept < under,
+				"%s variant %d LOD %d: a subset of basal tufts stands (%d of %d)" % [piece, v, k, under_kept, under])
+			check(under_quarters[0] > 0 and under_quarters[1] > 0 and under_quarters[2] > 0 and under_quarters[3] > 0,
+				"%s variant %d LOD %d: kept bases spread around the clump (%s)" % [piece, v, k, under_quarters])
+			check(under_reach >= radius * 0.5, "%s variant %d LOD %d: kept bases reach the clump's edge (%.2f)" % [piece, v, k, under_reach])
+		check(previous * 2 <= full.size(), "%s variant %d: the finest LOD cuts index work at least in half (%d of %d)" % [piece, v, previous, full.size()])
+		var mesh: ArrayMesh = CoverSettle.clump_mesh(spec, Color.WHITE, null, v)
+		check(mesh.surface_get_array_index_len(0) == full.size() and mesh.surface_get_array_len(0) == verts.size(),
+			"%s variant %d: the full near mesh keeps every vertex and index" % [piece, v])
+		check(GpuReadback.kept(mesh, 0), "%s variant %d: the mesh keeps its arrays beside its LODs" % [piece, v])
 
 func check_budget() -> void:
 	check(CoverClutterScript.within(99, 100, 0.0, false, 0.7), "a near piece under the budget stands")
