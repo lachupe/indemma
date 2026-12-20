@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop performance and shader tracks"
 verification: {"scenario": "offline play shows the World menu and the three buttons; a new offline game runs a 2-minute day and changing weather; online play shows neither and MUME's sky stands"}
 topic_plan: "self"
 fast_check: "offline world smoke"
 deep_check: "user look in offline play"
+implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
+stage: "in-progress"
+branch: "feat/696-offline-world-1220"
+worktree: "mume3d-feat696"
+assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-feat696", "branch": "feat/696-offline-world-1220", "started": "2026-12-20T16:35:10Z"}
 ---
 
 # FEAT.696 — Offline play controls: weather, ground, time and darkness in the menu and by the zone icon; 2-minute day and slowly changing random weather by default
