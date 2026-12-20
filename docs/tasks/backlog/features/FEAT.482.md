@@ -7,8 +7,8 @@ area: "gameplay/group"
 renamed_from: []
 owner: "unassigned"
 landed: "4a88bf687272 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage: "live"
+stage_note: "Landed 9f36876955, 13 Godot smokes and 7 Python modules passed. A real-group session needs to exercise the follow button and member menu actions."
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
