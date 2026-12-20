@@ -194,6 +194,7 @@ Done or superseded map edits whose request rows are still open (wish-list clean-
 
 - FEAT.661 [open, P1] Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in eve | goals.md Bodies and mobs
 - FEAT.687 [open, P2] Remake the player bodies whose Tripo models came out faulty from low-resolution views (pb07 sealed lips and twisting face, pb29 slit eyes); needs a full-resolution picture source | goals.md Bodies and mobs
+- FIX.1311 [open, P1] Player bodies show a second face on the back of the head: side views went into Tripo's slots swapped; 24 bodies remade | goals.md Bodies and mobs
 - FEAT.110 [open, P2] Player bodies remade in Tripo Studio from the picked portraits | goals.md Bodies and mobs / Low-poly
 - FEAT.89 [parked, P3] Finger rigs for player bodies (trial parked)
 - FEAT.131 [open, P2] Body variants: cubs and orc/troll proportions on shared Tripo bodies
