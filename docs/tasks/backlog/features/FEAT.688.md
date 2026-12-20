@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Turnkey ChatGPT review wrapper, clipboard fix, three-dot diff, download/paste watcher and confirm-apply pass unit tests"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_chatgpt_review tests.test_ext_review"
+deep_check: "tools/quick_gate.sh --landing covering tool, convention, doc-path and audit tests"
 ---
 
 # FEAT.688 — Turnkey interactive ChatGPT review wrapper with pasteable prompt, working clipboard and download watcher
