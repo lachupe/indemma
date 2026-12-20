@@ -9,6 +9,10 @@ owner: "unassigned"
 stage: "fixing"
 branch: "fix/land-growth-1220"
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "machine": "archalpha", "started": "2026-12-20T09:30:59Z"}
+verification: {"visual": "Compare the named terrain, tree stands and paths against the room descriptions and hand work"}
+topic_plan: "self"
+fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
+deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
