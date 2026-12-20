@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "No terrain instance above ground by more than 0.001 or buried by more than 1.6", "scenario": "The terrain_smoke hill passes after a fresh load and a cache reload"}
+topic_plan: "self"
+fast_check: "Run terrain_smoke.check_relief and measure grass against DrawnGround.in_room"
+deep_check: "Compare fresh and cached dressing on the Eregion hill and check neighbouring joins"
 ---
 
 # FIX.1316 — Hill grass floats above the drawn ground in terrain_smoke after win1300-1220
