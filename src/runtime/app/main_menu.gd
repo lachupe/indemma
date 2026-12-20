@@ -144,6 +144,8 @@ func build_menu() -> void:
 	entries.add(&"developer.overlay.keep", "Developer/Overlay", "Keep room props", document.keep_room_props, 70)
 	entries.add(&"developer.overlay.report", "Developer/Overlay", "Props in this room…", document.show_props_report, 80)
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
+	if ports.ui.hud != null and ports.ui.ground_cover != null:
+		OfflineWorld.build(ports.ui.hud, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.ground_cover)
 	entries.add_separator("Developer", 300)
 	entries.add_check(&"developer.mobs", "Developer", "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 320, "#dev mobs")
 	entries.add_separator("Developer", 890)

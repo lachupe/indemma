@@ -89,7 +89,7 @@ class Assignment(unittest.TestCase):
         action = self.result()
         self.assertTrue(action["request"])
         self.save(action)
-        self.assertEqual(status_dispatch.signals(self.events, []), [action["id"]])
+        self.assertFalse(status_dispatch.signals(self.events, []))
         self.assertIsNone(self.result())
         self.events.append(dict(kind="message_state", of=action["id"], state="blocked", at=self.at(0)))
         self.assertFalse(status_dispatch.signals(self.events, []))
