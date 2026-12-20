@@ -124,6 +124,12 @@ fi
 source "$here/tools/lib/machine.sh"
 require_integrator land_package.sh
 say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
+source "$here/tools/lib/land_turns.sh"
+if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
+  land_turn_take pkg "$here" "${LAND_PACKAGE_QUEUED_AT:-}" || exit 5
+  trap land_turn_release EXIT
+  trap 'land_turn_release; exit 130' INT TERM
+fi
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
   source "$here/tools/lib/stale_tools.sh"
   git -C "$here" fetch -q origin || { echo "land_package.sh: fetch failed" >&2; exit 1; }
@@ -142,8 +148,21 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]] && (( ! resume && ! continuing )); then
   fi
 fi
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
+  said_wait=""
+  while true; do
+    if busy="$(cd "$here" && tools/godot_slot.sh --package-status 2>/dev/null)"; then
+      [[ "$said_wait" == "$busy" ]] || { echo "land_package.sh: $name waiting: $busy" >&2; said_wait="$busy"; }
+    elif blocker="$(land_turn_older land "$LAND_TURN_TICKET")"; then
+      [[ "$said_wait" == "land" ]] || { echo "land_package.sh: $name waiting for gate landing(s) queued before it ($blocker)" >&2; said_wait="land"; }
+    else
+      break
+    fi
+    sleep "${LAND_TURN_POLL:-2}"
+  done
+  trap - EXIT INT TERM
   cd "$here" && exec tools/package_locks.sh tools/godot_slot.sh "--package=$name" "$here/tools/land_package.sh" "${orig[@]}"
 fi
+land_turn_release
 
 mkdir -p "$log_dir"
 step() {
@@ -157,12 +176,26 @@ attempt() { sed -n "s/^$1 //p" "$attempt_file" 2>/dev/null | head -n 1; }
 home="$here"
 (( ! continuing )) || home="$(attempt home)"
 next_package() {
-  local queue="$storage/landing-queue.txt" line
+  local queue="$storage/landing-queue.txt" popped queued_at line stamp turn_dir i
   [[ -s "$queue" ]] || return 0
-  line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
+  if [[ -f "$home/tools/landing_queue.py" ]]; then
+    popped="$(cd "$home" && python3 tools/landing_queue.py "--queue=$queue" pop 2>/dev/null)" || return 0
+    [[ -n "$popped" ]] || return 0
+    queued_at="${popped%% *}"
+    line="${popped#* }"
+  else
+    queued_at="$(date +%s%N)"
+    line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
+  fi
   step "next package: $line"
+  stamp="$(land_turn_stamp "$queued_at")"
+  turn_dir="$(land_turns_dir "$home")"
   # shellcheck disable=SC2086
-  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD -u LAND_TURN_TICKET LAND_PACKAGE_QUEUED_AT="$queued_at" tools/land_package.sh $line 7>&- 8>&- > /dev/null 2>&1)
+  for (( i = 0; i < 40; i++ )); do
+    compgen -G "$turn_dir/${stamp}-pkg-*" > /dev/null && break
+    sleep 0.05
+  done
 }
 phase=start
 fail() {

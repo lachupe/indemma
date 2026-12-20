@@ -25,10 +25,12 @@ Exit 0; 2 for usage."""
 from __future__ import annotations
 
 import fcntl
+import json
 import os
 import shlex
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -73,17 +75,45 @@ def merge(into: dict, other: dict) -> None:
         into[key] += [word for word in other[key] if word not in into[key]]
 
 
+def entry_key(entry: dict) -> str:
+    return f"resume:{entry['name']}" if entry.get("resume") else entry["name"]
+
+
+def times_path(queue: Path) -> Path:
+    return queue.with_name(queue.name + ".times.json")
+
+
+def load_times(queue: Path) -> dict[str, int]:
+    path = times_path(queue)
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return {k: int(v) for k, v in data.items() if isinstance(k, str) and isinstance(v, int)}
+
+
+def save_times(queue: Path, entries: list[dict], times: dict[str, int]) -> None:
+    keep = {entry_key(entry) for entry in entries}
+    pruned = {k: v for k, v in times.items() if k in keep}
+    path = times_path(queue)
+    if pruned:
+        path.write_text(json.dumps(pruned, sort_keys=True) + "\n")
+    elif path.exists():
+        path.unlink()
+
+
 def package_running() -> bool:
     """Whether a landing package runs now (tools/godot_slot.sh --package-status exits 0 when one does)."""
     command = shlex.split(os.environ.get("LANDING_QUEUE_STATUS", "")) or [str(ROOT / "tools/godot_slot.sh"), "--package-status"]
     return subprocess.run(command, capture_output=True).returncode == 0
 
 
-def start(entry: dict) -> None:
+def start(entry: dict, queued_at: int | None = None) -> None:
     """tools/land_package.sh with the line's arguments, detached: it outlives this call and the shell that made it."""
     command = shlex.split(os.environ.get("LANDING_QUEUE_START", "")) or [str(ROOT / "tools/land_package.sh")]
+    env = {**os.environ, "LAND_PACKAGE_QUEUED_AT": str(queued_at)} if queued_at is not None else None
     subprocess.Popen([*command, *text(entry).split()], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+                     stderr=subprocess.DEVNULL, start_new_session=True, env=env)
     print(f"landing_queue: no package ran: started {entry['name']} (tools/land_package.sh {text(entry)})")
 
 
@@ -96,7 +126,7 @@ def main() -> int:
             args.remove(word)
     no_start = "--no-start" in args
     args = [word for word in args if word != "--no-start"]
-    if not args or args[0] not in ("add", "show", "absorb", "start", "resume"):
+    if not args or args[0] not in ("add", "show", "absorb", "start", "resume", "pop"):
         print(__doc__, file=sys.stderr)
         return 2
     queue = queue or default_queue()
@@ -105,15 +135,23 @@ def main() -> int:
         fcntl.flock(handle, fcntl.LOCK_EX)
         handle.seek(0)
         entries = [parse(line) for line in handle.read().splitlines() if line.split()]
+        times = load_times(queue)
         command, rest = args[0], args[1:]
         starting = None
+        starting_at = None
         if command == "start":
             if entries and not package_running():
                 starting = entries.pop(0)
+                starting_at = times.pop(entry_key(starting), time.time_ns())
             elif not entries:
                 print("landing_queue: the queue is empty")
             else:
                 print("landing_queue: a package runs; it starts the next line when it ends")
+        elif command == "pop":
+            if entries:
+                popped = entries.pop(0)
+                queued_at = times.pop(entry_key(popped), time.time_ns())
+                print(f"{queued_at} {text(popped)}")
         elif command == "show":
             for entry in entries:
                 print(text(entry))
@@ -127,10 +165,13 @@ def main() -> int:
                 print("landing_queue: resume NAME", file=sys.stderr)
                 return 2
             entries = [e for e in entries if not (e.get("resume") and e["name"] == rest[0])]
-            entries.insert(0, parse(f"--resume {rest[0]}"))
+            resumed = parse(f"--resume {rest[0]}")
+            entries.insert(0, resumed)
+            times[entry_key(resumed)] = time.time_ns()
             print(f"landing_queue: first in the queue: --resume {rest[0]}")
             if not no_start and not package_running():
                 starting = entries.pop(0)
+                starting_at = times.pop(entry_key(starting), time.time_ns())
         if command == "add":
             if len(rest) < 2:
                 print("landing_queue: add NAME BRANCH...", file=sys.stderr)
@@ -142,12 +183,15 @@ def main() -> int:
             target = None if new["alone"] else next((e for e in entries if not e["alone"]), None)
             if target is None:
                 entries.append(new)
+                times[entry_key(new)] = time.time_ns()
                 print(f"landing_queue: queued {text(new)}")
             else:
                 merge(target, new)
+                times.setdefault(entry_key(target), time.time_ns())
                 print(f"landing_queue: batched into the waiting package: {text(target)}")
             if not no_start and not package_running():
                 starting = entries.pop(0)
+                starting_at = times.pop(entry_key(starting), time.time_ns())
         elif command == "absorb":
             have = [word.split("=", 1)[1] for word in rest if word.startswith("--have=")]
             for entry in [e for e in entries if not e["alone"]]:
@@ -164,13 +208,14 @@ def main() -> int:
         handle.seek(0)
         handle.truncate()
         handle.write("".join(text(entry) + "\n" for entry in entries))
+        save_times(queue, entries, times)
     if command == "add" and queue == default_queue():
         status_store.append("queue", {"package": new["name"], "line": text(target or new), "branches": new["branches"]}, root=ROOT)
     if starting is not None and queue == default_queue():
         status_store.append("queue", {"package": starting["name"], "line": text(starting), "branches": starting["branches"],
                                       "started": "yes"}, root=ROOT)
     if starting is not None:
-        start(starting)
+        start(starting, starting_at)
     return 0
 
 
