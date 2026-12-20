@@ -22,17 +22,8 @@ const REED_MOST: int = 120
 const REED_BED_TALL: float = 1.6
 const REED_STALK: float = 0.05
 const BRUSH_KINDS: int = 4
-const BRUSH_WORDS: Dictionary = {
-	"thorny": ["thorn", "bramble", "briar", "brier", "thistle", "prickl", "nettle", "gorse", "furze"],
-	"dry": ["dry\\b", "dried", "wither", "parched", "brittle", "scorch", "dead (?:bush|brush|shrub)"],
-	"green": ["green\\b", "greener", "lush", "leaf", "herb", "sage\\b", "shade\\b", "shady", "blossom", "flower", "berr", "fern"],
-}
-const AMOUNT_WORDS: Dictionary = {
-	"dense": ["thick", "dense", "abundan", "impass", "impenetrable", "tangle", "choked", "overgrown"],
-	"sparse": ["sparse", "scattered", "patchy", "scraggly", "a few\\b", "here and there", "thins\\b", "thinly", "thin\\b"],
-}
-static var brush_patterns: Dictionary = word_patterns(BRUSH_WORDS)
-static var amount_patterns: Dictionary = word_patterns(AMOUNT_WORDS)
+const BRUSH_KEYS: Array = [["thorny", "terrain_placing.BRUSH_THORNY"], ["dry", "terrain_placing.BRUSH_DRY"], ["green", "terrain_placing.BRUSH_GREEN"]]
+const AMOUNT_KEYS: Array = [["dense", "terrain_placing.AMOUNT_DENSE"], ["sparse", "terrain_placing.AMOUNT_SPARSE"]]
 const BRUSH_PATCHES: Dictionary = {"dense": 5, "some": 3, "sparse": 2}
 
 static func variant_of(catalogue: MapCatalogue, id: String, terrain: String, patch: Dictionary) -> int:
@@ -256,23 +247,17 @@ static func dress_brush(groups: Dictionary[String, Array], site: DressingSite, r
 	if variant == 2:
 		scatter(groups, site, rng, rng.randi_range(4, 7), pool_or(NatureKit.pick("stones", rng, 3), NatureKit.UNDERGROWTH["stones"]), 0.5, true)
 
-static func word_patterns(lists: Dictionary) -> Dictionary:
-	var made: Dictionary = {}
-	for key: String in lists:
-		made[key] = RegEx.create_from_string("\\b(?:%s)" % "|".join(lists[key]))
-	return made
-
-static func first_named(patterns: Dictionary, words: String, otherwise: String) -> String:
-	for key: String in patterns:
-		if (patterns[key] as RegEx).search(words) != null:
-			return key
+static func first_named(named: Array, words: String, otherwise: String) -> String:
+	for entry: Array in named:
+		if WordLists.rx(entry[1]).search(words) != null:
+			return entry[0]
 	return otherwise
 
 static func brush_look(words: String) -> String:
-	return first_named(brush_patterns, words, "mixed")
+	return first_named(BRUSH_KEYS, words, "mixed")
 
 static func brush_amount(words: String) -> String:
-	return first_named(amount_patterns, words, "some")
+	return first_named(AMOUNT_KEYS, words, "some")
 
 static func brush_kinds(site: DressingSite) -> Array[String]:
 	var listed: Array[String] = []
