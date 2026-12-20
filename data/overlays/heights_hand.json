@@ -5505,6 +5505,50 @@
 			"author": "Codex",
 			"made": "2026-12-20",
 			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1012",
+			"kind": "above",
+			"rooms": ["118542", "118571"],
+			"by_at_least": 1.0,
+			"by_at_most": 4.6,
+			"reason": "FIX.798. Snow-covered Slope is high on the mountain. Treat the sheltered stretch beyond its smooth northern slope as the lower end of that snowy approach. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1013",
+			"kind": "above",
+			"rooms": ["118548", "118547"],
+			"by_at_least": 1.0,
+			"by_at_most": 4.6,
+			"reason": "FIX.798. The narrow pass above the valley continues east into a boulder-strewn pass among higher mountains. Keep the climb rough but passable. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1014",
+			"kind": "above",
+			"rooms": ["118547", "118570"],
+			"by_at_least": 1.0,
+			"by_at_most": 2.4,
+			"reason": "FIX.798. Mountains above a Valley opens south onto Thriving Valley Floor. The walk descends to the grass without a cliff at the edge of the field. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1015",
+			"kind": "above",
+			"rooms": ["118550", "118548"],
+			"by_at_least": 1.0,
+			"by_at_most": 4.6,
+			"reason": "FIX.798. Windswept Ridge describes a gradual descent to the south into the rugged pass, unlike its sheer northern drop. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
 		}
 	]
 }

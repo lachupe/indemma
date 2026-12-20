@@ -304,6 +304,8 @@ class WalksFirst(unittest.TestCase):
                      "area": "", "exits": [], "desc": ""}
                  for i, name, terrain, x in (("1", "Knoll", "HILLS", 0), ("2", "Wood", "FOREST", -1),
                                               ("3", "Ridge", "HILLS", 1))}
+        rooms["1"]["exits"] = [("west", ["2"], [])]
+        rooms["2"]["exits"] = [("east", ["1"], [])]
         settings = {"prior_weight": 0.12, "step_max": lf.STEP_MAX, "rough_step_max": 4.6, "climb_max": 6.9,
                     "terrain_lift": {}, "water_below": 0.6, "water_drop": 8.0}
         edges = [("3", "1", 4.6, "ridge"), ("1", "2", 1.0, "wood")]
