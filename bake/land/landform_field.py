@@ -67,6 +67,7 @@ ROOMS = "room_land.json.gz"
 # A closed side between a hill and different land stands at least a storey (grid.STEEP_MIN, bake.json heights.rough_step_max): twice
 # a walked step, head-high and over, so it reads closed with no wall on it.
 FACE_LEAST = STEEP_MIN
+SUMMIT_MIN = 0.5
 # The most a face lifts its member: two storeys. Beyond, the land across stands far over the hill on the terrain map (a disagreement of
 # the words and the map, the 2026-11-11 preview: 71 of 1,206 faces asked 10-49 m, towers); counted, left for the words-vs-map pass.
 FACE_LIFT_MOST = 2 * STEEP_MIN
@@ -88,6 +89,7 @@ class Land(NamedTuple):
     canyons: list = []      # [{"members": [str], "floors": [str], "rooms": {str: member row}, ...}] (tools/land_trench.py)
     crests: list = []       # [{"line": [str], "rooms": {str: crest row}, ...}] (tools/land_crest.py; bake/planes/crest_planes.py lays them)
     saddles: list = []      # [{"top", "crossing" (str), "members" (the chain's room ids), "seat", "up", "down"}] (tools/land_crest.py saddles())
+    perches: dict | None = None
 
 
 def _ids(xs):
@@ -105,7 +107,8 @@ def from_docs(groups, rooms):
     crests = [dict(c, line=_ids(c.get("line", ())), rooms={str(k): v for k, v in (c.get("rooms") or {}).items()})
               for c in (groups or {}).get("crest") or () if c.get("line")]
     saddles = [dict(s, top=str(s["top"]), crossing=str(s["crossing"])) for s in (groups or {}).get("saddle") or ()]
-    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles)
+    perches = {str(k): v for k, v in ((groups or {}).get("perch") or {}).items()}
+    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles, perches)
 
 
 def load(world_dir):
@@ -141,7 +144,85 @@ def _targets(e):
     return _ids([e["nb"]]) if e.get("nb") is not None else []
 
 
-def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_least=FACE_LEAST, lift_most=FACE_LIFT_MOST, solved=None):
+def summit_rims(land, known):
+    hills = hill_rooms(land)
+    rims = {}
+    for hill in land.hills:
+        tops = known.intersection(hill["summits"])
+        if not tops:
+            continue
+        rim = {j for i in hill["members"] if i in known
+               for edge in ((land.rows.get(i) or {}).get("edges") or {}).values()
+               for j in _targets(edge) if j in known and j not in hills}
+        for top in tops:
+            rims.setdefault(top, set()).update(rim)
+    return rims
+
+
+def summit_measure(height, top, rim):
+    row = {"minimum": SUMMIT_MIN, "met": False}
+    if rim:
+        across = max(rim, key=lambda i: (height[i], i))
+        got = height[top] - height[across]
+        row.update(across=across, got=round(got, 6), met=got >= SUMMIT_MIN - 1e-9)
+        if not row["met"]:
+            row["short_by"] = round(SUMMIT_MIN - got, 6)
+    return row
+
+
+def summit_results(height, rims, before, skip):
+    results = {}
+    for top, rim in rims.items():
+        row = summit_measure(height, top, rim)
+        if not rim:
+            row["why"] = "no surrounding room in solve"
+        elif not row["met"]:
+            needed = height[row["across"]] + SUMMIT_MIN - before[top]
+            if top in skip:
+                row["why"] = "held"
+            elif needed > FACE_LIFT_MOST + 1e-9:
+                row.update(why="capped", beyond_cap=round(needed - FACE_LIFT_MOST, 6))
+            else:
+                row["why"] = "adjusted after lift"
+        results[top] = row
+    return results
+
+
+def summit_floors(land, rooms):
+    height = {i: row["floor"] for i, row in rooms.items() if row.get("core") and row.get("floor") is not None}
+    rims = summit_rims(land, set(height))
+    results = {}
+    for top in sorted({i for hill in land.hills for i in hill["summits"]}):
+        if top not in height:
+            results[top] = {"met": False, "why": "no ground floor"}
+            continue
+        row = summit_measure(height, top, rims[top])
+        solved = rooms[top].get("summit_solve")
+        if not rims[top]:
+            perch = (land.perches or {}).get(top, {})
+            kind = perch.get("kind")
+            row["why"] = {"crown": "tree crown", "deck": "down exit only"}.get(kind, "no surrounding ground")
+            if perch:
+                parent = str(perch["parent"])
+                row["parent"] = parent
+                if parent in height:
+                    row["floor_gap"] = round(height[top] - height[parent], 6)
+        elif not row["met"]:
+            if not solved:
+                row["why"] = "no solve record"
+            elif solved["met"]:
+                row["why"] = "short after solve"
+            elif solved.get("across") != row["across"]:
+                row["why"] = "different limiting room"
+            else:
+                row["why"] = solved["why"]
+        if solved:
+            row["solve"] = solved
+        results[top] = row
+    return results
+
+
+def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_least=FACE_LEAST, lift_most=FACE_LIFT_MOST, solved=None, rims=None):
     """{room id: lift >= 0} that makes every hill follow the rules of the module text over `height` ({room id: height}). `members`: the
     rooms the solve stands (others are neither lifted nor read); `skip`: rooms that take no lift (the river channel). `solved`: the
     solve before any lift (default `height`), which FACE_LIFT_MOST and the inner steps are measured from: room_heights() calls this
@@ -150,6 +231,12 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
     skip = set(skip)
     solved = height if solved is None else solved
     h = {i: height[i] for i in known}
+    if rims is None:
+        rims = summit_rims(land, known)
+    for top, rim in rims.items():
+        if rim and top not in skip:
+            target = max(height[i] for i in rim) + SUMMIT_MIN
+            h[top] = max(h[top], min(target, solved.get(top, height[top]) + lift_most))
     bodies, every = [], hill_rooms(land)
     for hill in land.hills:
         body = [i for i in hill["members"] if i in known and i not in skip]
@@ -180,22 +267,23 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
                 need = h[b] - max(step_max, solved.get(b, height[b]) - solved.get(a, height[a]))
                 if h[a] < need - 1e-9:
                     h[a], moved = need, True
-            for a, b in top_pairs:                   # one hilltop: no step
-                if h[a] < h[b] - 1e-9:
-                    h[a], moved = h[b], True
+            for a, b in top_pairs:
+                need = min(h[b], solved.get(a, height[a]) + lift_most)
+                if h[a] < need - 1e-9:
+                    h[a], moved = need, True
         if not moved:
             break
     return {i: h[i] - height[i] for i in h if h[i] - height[i] > 1e-9}
 
 
-def stand_faces(height, land, members, skip, clamp, rounds=FACE_ROUNDS):
+def stand_faces(height, land, members, skip, clamp, rounds=FACE_ROUNDS, rims=None):
     """The hills lifted over `height` (in place) and held by the solve's clamps, `clamp(lifts)` (which holds the lifted rooms, then clamps
     the walks to their limits): the foot of a face climbs with the clamps where the room across walks up to the hill elsewhere (488 under
     489 Limestone Hills, its walk to 487), so the hills are lifted again over the land the clamps left, and clamped again, until every
     face stands or its hill stands FACE_LIFT_MOST over `height` as it came (counted: faces_short)."""
     solved = dict(height)
     for k in range(rounds + 1):
-        more = hill_lifts(height, land, members=members, skip=skip, solved=solved)
+        more = hill_lifts(height, land, members=members, skip=skip, solved=solved, rims=rims)
         if k and not more:
             return
         for i, amount in more.items():
