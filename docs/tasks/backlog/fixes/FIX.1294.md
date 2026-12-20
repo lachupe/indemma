@@ -5,17 +5,17 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "FIX.832: every hand row gets a receipt"
+owner: "fix-832-hand-receipts"
 verification: {"test": "tests/test_hand_field_answers.py and tests/test_hand_receipts_baked.py pass on the package bake"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
-implementers: ["271a8595-c646-4a59-a1d8-00c451cfea9f", "FIX.832: every hand row gets a receipt"]
+implementers: ["271a8595-c646-4a59-a1d8-00c451cfea9f", "FIX.832: every hand row gets a receipt", "fix-832-hand-receipts"]
 stage: "handed-over"
-branch: "claude/fix-832-hand-receipts-6ebbb9@95364cdfc9"
+branch: "claude/fix-832-hand-receipts-6ebbb9@f759dc83b3"
 worktree: "fix-832-hand-receipts-6ebbb9"
-stage_note: "gate passed, handover ok, PLEASE LAND sent; in the 13:00 package win1300-1220"
-assignment: {"session": "271a8595-c646-4a59-a1d8-00c451cfea9f", "name": "FIX.832: every hand row gets a receipt", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-832-hand-receipts-6ebbb9", "branch": "claude/fix-832-hand-receipts-6ebbb9@95364cdfc9", "started": "2026-12-20T09:32:23Z"}
+stage_note: "merged origin/main (FEAT.693 refresh); gate PASSED 740 s; needs the package bake"
+assignment: {"session": "271a8595-c646-4a59-a1d8-00c451cfea9f", "name": "fix-832-hand-receipts", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-832-hand-receipts-6ebbb9", "branch": "claude/fix-832-hand-receipts-6ebbb9@f759dc83b3", "started": "2026-12-20T10:07:42Z"}
 ---
 
 # FIX.1294 — Every hand room field names its answer: receipt, held check, words or the open ticket (FIX.832 child 1)
