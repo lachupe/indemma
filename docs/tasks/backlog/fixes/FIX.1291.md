@@ -10,6 +10,11 @@ verification: {"visual": "The same wall encloses each room before and after entr
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Exercise both normals and room order, an unowned neighbour, a partial wall and a cut wall in the lining fixture."
 deep_check: "Orbit the Small House, Pony and stable from both sides, enter, leave and return. Check bare arches, door targets, lintels and opacity."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
+stage: "fixing"
+branch: "feat/bree-3d-miniature-city-icon-1219"
+stage_note: "Prototype only, room 117690 rear retaining face and lining."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:16:35Z"}
 ---
 
 # FIX.1291 — Bree shared walls carry both room finishes across openings and cutaways
