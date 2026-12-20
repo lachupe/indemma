@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Bridge provenance check
 
 The House Kit proposal 5a16156244 fits a 5.02 m boardwalk with an east landing. Offline kit-boardtrip passed all 13 checks. Preview <storage>/kit-remains-shots/river.png. Preflight found the hand-chosen br1219_plank_rotten would be replaced. ADR 0332 choice requested before releasing.
+
+## Bridge replacement approved
+
+User decision, 2026-12-21 (ADR 0332): “Yes, replace the old Tharbad bridge with the new timber walk and east landing. Resume the bake and land everything. Keep the coordinator stopped.”
