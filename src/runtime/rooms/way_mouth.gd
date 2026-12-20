@@ -89,13 +89,21 @@ static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) ->
 	var out: Dictionary = anchor.duplicate()
 	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
 	out[SEED] = seed_of(view.id, direction)
-	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction)
+	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction, anchor)
 	out[DECK] = view.aloft
 	return out
 
-static func open_air(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+static func free_standing(anchor: Dictionary) -> bool:
+	if str(anchor.get("branch", "")) == "free":
+		return true
+	var support: Variant = anchor.get("support", {})
+	return support is Dictionary and str((support as Dictionary).get("kind", "")) == "none"
+
+static func open_air(catalogue: MapCatalogue, id: String, direction: String, anchor: Dictionary = {}) -> bool:
 	if catalogue == null or BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
 		return false
+	if free_standing(anchor):
+		return true
 	var far: String = KnownWays.far_end(catalogue, id, direction, DiscoveryPolicy.of(catalogue))
 	if far.is_empty():
 		return true
