@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Avoid argv length limit when reporting large store check failures in sync_checkout
+
+## 2026-12-20 — Show all store check failure reasons and keep the full log path when sync_checkout store pull fails
+
 ## 2026-12-20 — Fix preview_bake step 2p rejecting its own preview folder files as folder-rule violations.
 
 ## 2026-12-20 — Packages now yield to gate landings queued before them while still running before landings queued after them.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
 
 ## 2026-12-18 — A climb up under open sky is drawn as a rock face, never a rope or frame floating in the air; holes "in the ground" no longer make a hole up.
-
-## 2026-12-18 — The start window's Play online and Play offline wait until the world has finished loading
-
-## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
