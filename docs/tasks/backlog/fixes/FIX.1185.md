@@ -1,7 +1,7 @@
 ---
 id: "FIX.1185"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "tests/test_sync_checkout.py"
 deep_check: "none: CLI error reporting"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "0ca33f0a4fde 2026-12-20"
+stage: "shots"
 branch: "fix/1185-sync-checkout-error-tail-1220"
-stage_note: "quick_gate --landing PASS, fresh review R2 PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:15:04Z"}
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FIX.1185 (no pictures)"
+prove_by: "test_sync_checkout.py,test_sync_checkout_pull_reason.py"
 ---
 
 # FIX.1185 — sync_checkout shows only the last 8 lines of a failed store pull
