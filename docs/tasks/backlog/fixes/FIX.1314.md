@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A way up into a tree space (21382, 6109, 110881 and every other space the tree reading names) never draws the rock-mass rim: seen from below it reads as the tree (trunk, branches, platform per FIX.903 and FIX.1120).
+- Open-air climbs onto rock keep FIX.1000's rock rim, and stone and wood keep FIX.1252's material rule.
 
 ## Validation
 
