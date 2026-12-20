@@ -48,7 +48,7 @@ A worker pass is sufficient for handover only. For code, `--no-tests` requires a
 such as one from `tools/quick_gate.sh --landing`. It reads
 `<git common dir>/gate-results/<tip sha>.json` (which `quick_gate.sh` left for the branch tip) and refuses (exit 5, naming
 the wanted record) when there is none, when the gate did not pass or when it was made on a dirty tree; a diff of text only
-(`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. In both modes a gate red on tests alone, every one of them red in main's stored result too, passes and is named in the log, `ACCEPTED shared red: <test> (main <sha>)` (`tools/gate_results.py accept`, ADR 0285); a new red, a failed check other than the tests, or no stored result of main still stops it. Use `--wait=MIN`, `--queue-wait=MIN` or `--after-package=MIN` for waits.
+(`*.md`, `docs/`, symlinks such as the `.claude/skills` and `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. In both modes a gate red on tests alone, every one of them red in main's stored result too, passes and is named in the log, `ACCEPTED shared red: <test> (main <sha>)` (`tools/gate_results.py accept`, ADR 0285); a new red, a failed check other than the tests, or no stored result of main still stops it. Use `--wait=MIN`, `--queue-wait=MIN` or `--after-package=MIN` for waits.
 
 **Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
 tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again

@@ -149,7 +149,7 @@ def details(board, now, live):
             out.append(f'<div class="topic-group" id="{prefix}-group-{label.split()[0]}"><h3>{label} · {len(rows)}</h3>{axis}</div>')
             for t in sorted(rows, key=lambda x: x.get("priority") or "Z"):
                 ident = t["id"]
-                state = t.get("status", "unknown") if t["column"] in ("closed", "open") else t["column"]
+                state = t.get("status", "unknown") if t["column"] in ("closed", "open") else status_board.stage_label(t["column"])
                 seen = sorted(dates[ident])
                 span = f'{seen[0]} – {seen[-1]}' if len(seen) > 1 else str(seen[0]) if seen else ""
                 plan = " – ".join(t.get("schedule", ()))

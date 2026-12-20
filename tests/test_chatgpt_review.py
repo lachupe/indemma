@@ -156,7 +156,7 @@ class ChatGptReviewTests(unittest.TestCase):
         self.assertIsNone(chatgpt_review.scan_downloads("run1", [dl], now - 5))
         complete = dl / "review-run1.md"
         complete.write_text("<!-- INDEMMA-REVIEW-BEGIN:run1 -->\n{}\n<!-- INDEMMA-REVIEW-END:run1 -->\n", encoding="utf-8")
-        self.assertEqual(chatgpt_review.scan_downloads("run1", [dl], now - 5), complete)
+        self.assertEqual(chatgpt_review.scan_downloads("run1", [dl], now - 5), (str(complete), complete.read_text()))
 
         pasted = chatgpt_review.check_pasted_input(
             ["<!-- INDEMMA-REVIEW-BEGIN:run1 -->\n", "{}\n", "<!-- INDEMMA-REVIEW-END:run1 -->\n"],
@@ -283,9 +283,21 @@ class ChatGptReviewTests(unittest.TestCase):
         reversed_markers = dl / "reversed.md"
         reversed_markers.write_text("<!-- INDEMMA-REVIEW-END:run1 -->\n{}\n<!-- INDEMMA-REVIEW-BEGIN:run1 -->\n", encoding="utf-8")
         os.utime(reversed_markers, (now - 5, now - 5))
-        self.assertEqual(chatgpt_review.scan_downloads("run1", [dl], now - 60), valid)
+        self.assertEqual(chatgpt_review.scan_downloads("run1", [dl], now - 60), (str(valid), valid.read_text()))
         valid.unlink()
         self.assertIsNone(chatgpt_review.scan_downloads("run1", [dl], now - 60))
+
+    def test_download_keeps_validated_text_and_confirmation_input(self):
+        reader, writer = os.pipe()
+        with os.fdopen(reader, encoding="utf-8") as stream, os.fdopen(writer, "w") as reply:
+            result = ("download.md", "validated content")
+            with mock.patch.object(chatgpt_review, "scan_downloads", side_effect=[None, result]):
+                self.assertEqual(chatgpt_review.wait_for_review(
+                    "run", [], 0, poll_interval=0.01, timeout_s=1, stdin_stream=stream
+                ), result)
+            reply.write("yes\n")
+            reply.close()
+            self.assertEqual(stream.readline(), "yes\n")
 
     def test_wait_for_review_multiline_paste_via_pipe(self):
         empty = self.root / "empty"
@@ -302,12 +314,13 @@ class ChatGptReviewTests(unittest.TestCase):
             "<!-- INDEMMA-REVIEW-END:run-pipe -->\n"
         )
         try:
-            os.write(w_fd, payload.encode("utf-8"))
+            os.write(w_fd, (payload + "yes\n").encode("utf-8"))
             source, text = chatgpt_review.wait_for_review(
                 "run-pipe", [empty], time.time(), poll_interval=0.05, timeout_s=2.0, stdin_stream=r_file
             )
         finally:
             os.close(w_fd)
+        self.assertEqual(r_file.readline(), "yes\n")
         self.assertEqual(source, "pasted-stdin")
         self.assertIn("INDEMMA-REVIEW-END:run-pipe", text)
 

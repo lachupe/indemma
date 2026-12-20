@@ -5,10 +5,10 @@ from __future__ import annotations
 import argparse
 import contextlib
 import io
-import queue
+import os
 import re
 import sys
-import threading
+import select
 import time
 from pathlib import Path
 
@@ -295,7 +295,7 @@ def _is_valid_marked_payload(text: str, run_id: str) -> bool:
     return True
 
 
-def scan_downloads(run_id: str, download_dirs: list[Path], since_mtime: float) -> Path | None:
+def scan_downloads(run_id: str, download_dirs: list[Path], since_mtime: float) -> tuple[str, str] | None:
     candidates: list[tuple[float, Path]] = []
     for folder in download_dirs:
         if not folder.is_dir():
@@ -319,7 +319,7 @@ def scan_downloads(run_id: str, download_dirs: list[Path], since_mtime: float) -
         except OSError:
             continue
         if _is_valid_marked_payload(text, run_id):
-            return path
+            return str(path), text
     return None
 
 
@@ -353,26 +353,6 @@ def check_pasted_input(buffer_lines: list[str], run_id: str) -> tuple[str, str] 
     return None
 
 
-def _start_stdin_reader(stream) -> queue.Queue:
-    lines: queue.Queue = queue.Queue()
-
-    def reader() -> None:
-        try:
-            while True:
-                line = stream.readline()
-                if line == "":
-                    break
-                lines.put(line)
-        except (OSError, ValueError):
-            pass
-        finally:
-            lines.put(None)
-
-    thread = threading.Thread(target=reader, daemon=True)
-    thread.start()
-    return lines
-
-
 def wait_for_review(
     run_id: str,
     download_dirs: list[Path],
@@ -381,53 +361,54 @@ def wait_for_review(
     timeout_s: float = 0.0,
     stdin_stream=None,
 ) -> tuple[str, str]:
-    found = scan_downloads(run_id, download_dirs, started_at)
-    if found is not None:
-        return str(found), found.read_text(encoding="utf-8", errors="replace")
+    stream = sys.stdin if stdin_stream is None else stdin_stream
     buffer_lines: list[str] = []
-    line_queue = _start_stdin_reader(stdin_stream if stdin_stream is not None else sys.stdin)
-    stdin_open = True
-    deadline = (time.time() + timeout_s) if timeout_s > 0 else 0.0
+    pending = bytearray()
+    deadline = time.monotonic() + timeout_s if timeout_s > 0 else None
+    next_scan = 0.0
     try:
+        try:
+            fd = stream.fileno()
+        except (OSError, ValueError):
+            fd = None
         while True:
-            found = scan_downloads(run_id, download_dirs, started_at)
-            if found is not None:
-                return str(found), found.read_text(encoding="utf-8", errors="replace")
-            if deadline and time.time() >= deadline:
+            now = time.monotonic()
+            if now >= next_scan:
+                found = scan_downloads(run_id, download_dirs, started_at)
+                if found is not None:
+                    return found
+                next_scan = now + poll_interval
+            if deadline and now >= deadline:
                 raise TimeoutError(f"timed out waiting for review {run_id}")
-            if not stdin_open:
-                time.sleep(poll_interval)
+            wait_s = min(next_scan, deadline or next_scan) - now
+            if fd is None:
+                if isinstance(stream, io.StringIO) and not stream.closed:
+                    line = stream.readline()
+                    if line:
+                        buffer_lines.append(line)
+                        if parsed := check_pasted_input(buffer_lines, run_id):
+                            return parsed
+                        continue
+                time.sleep(wait_s)
                 continue
-            wait_s = poll_interval
-            if deadline:
-                wait_s = max(0.01, min(wait_s, deadline - time.time()))
-            batch: list = []
             try:
-                batch.append(line_queue.get(timeout=wait_s))
-                while True:
-                    try:
-                        batch.append(line_queue.get_nowait())
-                    except queue.Empty:
-                        break
-            except queue.Empty:
-                pass
-            for item in batch:
-                if item is None:
-                    stdin_open = False
-                    if buffer_lines:
-                        joined = "".join(buffer_lines)
-                        buffer_lines.clear()
-                        if _is_valid_marked_payload(joined, run_id):
-                            return "pasted-stdin", joined
-                        print(
-                            f"Ignoring invalid pasted input (missing valid payload for {run_id}); keep waiting...",
-                            file=sys.stderr,
-                        )
-                    break
-                buffer_lines.append(item)
-                parsed = check_pasted_input(buffer_lines, run_id)
-                if parsed is not None:
+                if not select.select([fd], [], [], wait_s)[0]:
+                    continue
+                char = os.read(fd, 1)
+            except (OSError, ValueError):
+                char = b""
+            if not char:
+                fd = None
+            pending.extend(char)
+            if char and char != b"\n":
+                continue
+            if pending:
+                buffer_lines.append(pending.decode("utf-8", errors="replace"))
+                pending.clear()
+                if parsed := check_pasted_input(buffer_lines, run_id):
                     return parsed
+            if not char and buffer_lines:
+                print(f"Ignoring invalid pasted input for {run_id}", file=sys.stderr)
     except KeyboardInterrupt as err:
         raise ValueError(f"stopped waiting; resume anytime with: python3 tools/chatgpt_review.py --resume={run_id}") from err
 
