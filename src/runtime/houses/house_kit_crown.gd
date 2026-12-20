@@ -52,6 +52,18 @@ static func wall_plans() -> Dictionary:
 	return doc.get("crowns", {})
 
 
+# Authored widths in metres at each end and the centre. An unspecified
+# end opens into the adjoining square. Only the surface treatment uses it.
+static func street_widths(room: String) -> Vector4:
+	var doc: Dictionary = JsonFile.fixed(PATH)
+	var profile := TypedRead.dict(TypedRead.dict(doc, "street_widths"), room)
+	if profile.is_empty():
+		return Vector4.ZERO
+	var east_west := TypedRead.text(profile, "axis") == "ew"
+	return Vector4(TypedRead.num(profile, "west" if east_west else "north"), TypedRead.num(profile, "centre"),
+		TypedRead.num(profile, "east" if east_west else "south"), 1.0 if east_west else 0.0)
+
+
 static func gate_model(edge: String) -> Dictionary:
 	var doc: Dictionary = JsonFile.fixed(PATH)
 	return TypedRead.dict(TypedRead.dict(doc, "gate_models"), edge)

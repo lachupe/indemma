@@ -53,10 +53,15 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	var centres := Vector4.ZERO
 	var widths := Vector4.ZERO
 	var found := false
+	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
 	for side: int in Grid.SIDES.size():
 		var neighbours := layout.beside(view.id, side)
 		var face := HouseDoor.entry_face(catalogue, view.id, Grid.SIDES[side])
 		var target := TypedRead.text(face, "far")
+		if street.y > 0.0:
+			var access := doorway(face, side, rect.size)
+			centres[side] = access.x
+			widths[side] = access.y
 		for id: String in neighbours:
 			if not owners.has(id) and (BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or not layout.terrain_of(id) in ["CITY", "INDOORS"]):
 				continue
@@ -65,13 +70,16 @@ static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 				continue
 			found = true
 			spans[side].append(span)
-			if id == target:
+			if id == target and street.y == 0.0:
 				var entry := doorway(face, side, rect.size)
 				centres[side] = entry.x
 				widths[side] = entry.y
-	if not found:
+	if not found and street.y == 0.0:
 		return {}
-	return {"house_fronts": RoadLines.span_vectors(spans), "entry_centres": centres, "entry_half_widths": widths, "has_frontage": true}
+	var params := {"house_fronts": RoadLines.span_vectors(spans), "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
+	if street.y > 0.0:
+		params["street_widths"] = street
+	return params
 
 static func ground_material(catalogue: MapCatalogue, key: String, params: Dictionary, yard: bool = false) -> Material:
 	if catalogue != null and key == GroundProducer.LAND:

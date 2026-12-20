@@ -467,6 +467,13 @@ func roof_ownership_rule() -> void:
 	turf.free()
 
 func front_walks() -> void:
+	var north := HouseKitCrown.street_widths("117077")
+	var centre_widths := HouseKitCrown.street_widths("117076")
+	var south := HouseKitCrown.street_widths("117075")
+	check(north.z == centre_widths.x and centre_widths.z == south.x, "The narrow street joins both neighbours without a width step")
+	check(is_equal_approx(north.y, 2.74) and is_equal_approx(south.y, 5.49), "Old East Road widens from three yards to six")
+	check(north.x == 0.0 and south.z == 0.0 and HouseKitCrown.street_widths("117074") == Vector4.ZERO,
+		"The square and wagon bend are clear")
 	for normal: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
 		var edge := normal * 8.0
 		var size := normal.abs() * 1.4 + Vector3.UP.cross(normal).abs() * 18.0 + Vector3.UP * 6

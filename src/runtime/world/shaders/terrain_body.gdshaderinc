@@ -51,6 +51,7 @@ uniform bool has_frontage = false;
 uniform vec4 house_fronts[4];
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
+uniform vec4 street_widths = vec4(0.0);
 #endif
 uniform vec4 wall_grime_sides = vec4(0.0);
 const int CULTURE_FLOOR_PICTURE = 1;
@@ -2218,6 +2219,29 @@ void fragment() {
 		float rock_bed = (terrain_type == 3 && culture_floor == 0 && floor_kind == 7) ? 1.0 : rocky;
 		float rock_weight = rock_bed * grain_share * (1.0 - road) * 0.92;
 		floor_picture(p, grain_dx, grain_dy, rock_sample, 2.4, rock_weight, albedo, floor_slope);
+	}
+#endif
+#ifdef LAND_FLOOR
+	// The worn carriageway opens into squares, while the sides collect
+	// trampled soil and moss. Preserve the existing tracks and side ways.
+	if (terrain_type == 3 && street_widths.y > 0.0) {
+		bool east_west = street_widths.w > 0.5;
+		float along_street = (east_west ? local_point.x : local_point.y) / 8.0;
+		float across_street = abs(east_west ? real.y : real.x);
+		float end_width = along_street < 0.0 ? street_widths.x : street_widths.z;
+		float opening = end_width > 0.0 ? 0.0 : smoothstep(0.0, 1.0, abs(along_street));
+		float width = mix(street_widths.y, end_width > 0.0 ? end_width : street_widths.y, abs(along_street));
+		float verge = across_street - 0.5 * width - opening * 3.0 + edge_wobble;
+		float spine = 1.0 - smoothstep(-0.15, 0.23 + pixel, verge);
+		int edge = east_west ? (real.y < 0.0 ? 1 : 3) : (real.x < 0.0 ? 0 : 2);
+		float gap = max(entry_half_widths[edge], 0.85 * (1.0 - wall_grime_sides[edge]));
+		float distance_along = abs((east_west ? real.x : real.y) - entry_centres[edge]);
+		float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, distance_along) : 1.0;
+		float fade = smoothstep(0.0, 0.8, (east_west ? room_scale.y : room_scale.x) * 8.0 - across_street);
+		float margin = (1.0 - spine) * (1.0 - road) * (1.0 - opening) * access * fade;
+		float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, noise(p * 0.39) + shoulder);
+		vec3 soil = mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth);
+		albedo *= mix(vec3(1.0), soil, margin);
 	}
 #endif
 	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {

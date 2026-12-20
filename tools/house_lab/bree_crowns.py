@@ -414,7 +414,14 @@ def build_crowns() -> dict:
     east_gate = "120214:west|120219:east"
     if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
-    return {"schema": "house-kit-crowns-1", "crowns": crowns,
+    # Old East Road is three yards wide at 117077 and six at 117075.
+    # Interpolate through 117076. Blend the ends into the square and wagon bend.
+    street_widths = {
+        "117077": {"axis": "ns", "centre": 2.74, "south": 3.42},
+        "117076": {"axis": "ns", "north": 3.42, "centre": 4.11, "south": 4.80},
+        "117075": {"axis": "ns", "north": 4.80, "centre": 5.49},
+    }
+    return {"schema": "house-kit-crowns-1", "crowns": crowns, "street_widths": street_widths,
             "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35}}}
 
 
