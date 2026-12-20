@@ -57,6 +57,34 @@ func check_dry_dike() -> void:
 			check(not band.has_point(axis * 7.0) and not band.has_point(axis * -7.0), "Both landings remain at approach height")
 			check(band.has_point(axis.orthogonal() * 7.0) and band.has_point(axis.orthogonal() * -7.0), "The channel continues either side of the deck")
 		check(is_equal_approx(cuts.back()["floor"], 0.6 - RoomFloor.DRY_BRIDGE_DROP), "Room and frame agree on dry channel depth")
+		var frame := {"wide":3, "deep":3, "west":-1, "north":1}
+		var heights := PackedFloat32Array()
+		heights.resize(24 * 24)
+		heights.fill(0.6)
+		var kinds := PackedByteArray()
+		kinds.resize(heights.size())
+		kinds.fill(FrameLand.OPEN)
+		var water := PackedByteArray()
+		water.resize(heights.size())
+		var corners := PackedFloat32Array()
+		corners.resize(25 * 25)
+		corners.fill(NAN)
+		FrameLand.under_floors(heights, frame, 8, Vector3i.ZERO, cuts)
+		FrameLand.join_banks(corners, heights, kinds, water, cuts[0]["banks"], frame, 8, Vector3i.ZERO)
+		var stride := 1 if axis == Vector2.RIGHT else 25
+		var middle := 12 * 25 + 12
+		check(is_equal_approx(corners[middle], heights[12 * 24 + 12]), "The shared bed stays at its measured depth")
+		for signum: int in [-1, 1]:
+			var landing := middle + signum * stride * 4
+			check(is_equal_approx(corners[landing], 0.6), "Slope meets its approach")
+			for n: int in 4:
+				var k := middle + signum * stride * n
+				check(corners[k] < corners[k + signum * stride], "Every bank segment rises continuously")
+			check(is_nan(corners[landing + signum * stride]), "Keep neighbouring terrain intact")
+		water[12 * 24 + 12] = 1
+		corners.fill(NAN)
+		FrameLand.join_banks(corners, heights, kinds, water, cuts[0]["banks"], frame, 8, Vector3i.ZERO)
+		check(is_nan(corners[middle]), "No bank cuts a water sheet")
 		holes[0].erase("dry_dike")
 		check_eq(FrameLand.floors_of(holes), holes, "Ordinary plots keep their floor")
 

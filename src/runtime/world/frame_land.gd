@@ -101,6 +101,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var band: int = edge_band(per, wide, deep)
 	var far: float = far_level(heights, kinds, wide, deep, band)
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
+	for cut_floor: Dictionary in floors:
+		if cut_floor.has("banks"):
+			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -183,6 +186,31 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
 	return {"ground": [verts, norms, cols], "water": water}
 
+static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
+		rect: Rect2, e: Dictionary, per: int, origin: Vector3i) -> void:
+	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
+	var first := Vector2i(((rect.position - start) * per / Grid.SIZE).round())
+	var last := Vector2i(((rect.end - start) * per / Grid.SIZE).round())
+	var wide := int(e["wide"]) * per
+	var deep := int(e["deep"]) * per
+	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
+		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
+			var edge := i == first.x or j == first.y or i == last.x or j == last.y
+			var sum := 0.0
+			var count := 0
+			var dry := true
+			for y: int in [j - 1, j]:
+				for x: int in [i - 1, i]:
+					var k := y * wide + x
+					if kinds[k] == ROCK or waters[k] != 0:
+						dry = false
+					if edge and x >= first.x and x < last.x and y >= first.y and y < last.y:
+						continue
+					sum += heights[k] + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kinds[k] == ROOM else 0.0)
+					count += 1
+			if dry and count > 0:
+				corners[j * (wide + 1) + i] = sum / count
+
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
 	for hole: Dictionary in holes:
@@ -195,7 +223,10 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			for band: int in range(1, 4):
 				var inset := axis * rect.size * (float(band) / 8.0)
 				var bed := floor - RoomFloor.DRY_BRIDGE_DROP * float(band) / 3.0
-				out.append({"rect": Rect2(rect.position + inset, rect.size - inset * 2.0), "floor": bed})
+				var cut := {"rect": Rect2(rect.position + inset, rect.size - inset * 2.0), "floor": bed}
+				if band == 1:
+					cut["banks"] = rect
+				out.append(cut)
 			continue
 		var relief: PackedFloat32Array = hole.get("relief", PackedFloat32Array())
 		if relief.size() >= ReliefMaths.LIFT_AT + 9:
