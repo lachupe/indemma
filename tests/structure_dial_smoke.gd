@@ -29,6 +29,7 @@ func run() -> void:
 	await follow_rule()
 	await khuzur_portal_rule()
 	house_wall_rule()
+	wall_tile_rule()
 	glazed_bays()
 	front_walks()
 	roof_ownership_rule()
@@ -216,6 +217,39 @@ func glazed_bays() -> void:
 		var channels: PackedVector2Array = GpuReadback.arrays(panel, 0)[Mesh.ARRAY_TEX_UV2]
 		check(channels.has(Vector2(-2,0)) and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
 	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
+
+func wall_tile_rule() -> void:
+	var floor_y := 2.25
+	var level := -1
+	var socket := Vector2(floor_y + level * Grid.LEVEL_HEIGHT, 4.15)
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var slide := Vector3.UP.cross(normal).abs() * Vector3(1, 0, -1) * SidePieces.TILE
+		var edge := "a:%s|b:%s" % [Grid.SIDES[side], Grid.SIDES[(side + 2) % 4]]
+		var window := {"at":[normal.x * Grid.SIZE * 0.5, -normal.z * Grid.SIZE * 0.5],"width":2.5,"height":3.4}
+		var way := {"drawer":WayObject.DRAWER, "faces":{"a":{"room":"a","window":window}}}
+		var spans := SideKitDraw.course_spans(way, "a")
+		var reference: Array[Transform3D] = []
+		var frame: Array[AABB] = []
+		for sockets: Dictionary in [{"a":socket}, {"a":socket,"b":socket}]:
+			var seats := SideKitDraw.wall_seats(edge, sockets, level)
+			for bed: float in [floor_y - 8.0, floor_y - 0.25]:
+				var actual: Array[Transform3D] = []
+				var bases: Array[AABB] = []
+				var headers: Array[AABB] = []
+				for line: Vector3 in [Vector3.ZERO, slide]:
+					for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, line, bed, bases):
+						actual.append(pose.translated(-line))
+					SideKitDraw.doorway(spans, seats[0], line, window, bed, bases, headers)
+				check_eq(actual.size(), 4, edge + " four bays across two tiles")
+				check_eq(headers.size(), 3, edge + " one door frame across two tiles")
+				check_eq(bases.size(), 5, edge + " one footing for each bay and the threshold")
+				for base: AABB in bases:
+					check(is_equal_approx(base.position.y, bed) and is_equal_approx(base.end.y, floor_y), edge + " only the foot extends downhill")
+				if reference.is_empty():
+					reference = actual
+					frame = headers
+				check(actual == reference and headers == frame, edge + " grade and adjacent room type cannot move either face or its doorway")
 
 func house_wall_rule() -> void:
 	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
