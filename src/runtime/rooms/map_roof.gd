@@ -194,7 +194,7 @@ const BANK_TIGHT: float = 0.8
 
 func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], eaves: Dictionary[Vector3i, Array],
 		anchor: Vector3i, look: Dictionary, catalogue: MapCatalogue) -> void:
-	var door_side: Array = entrance(catalogue, covered, present)
+	var door_side: Array = [] if TypedRead.flag(roof_facts, "wall_entrances") else entrance(catalogue, covered, present)
 	turf_front = door_side
 	var level: float = offset(covered[0] - anchor).y
 	var fronted: bool = not door_side.is_empty()
@@ -226,8 +226,13 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				banks.append(BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if not fronted:
-		add_mesh(Smial.hill_mesh(specs, Smial.exterior_edges(specs), level),
+		var edges := Smial.exterior_edges(specs)
+		add_mesh(Smial.hill_mesh(specs, edges, level),
 			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		if not turf_open.is_empty():
+			var trim := Smial.eaves_mesh(specs, edges, level)
+			if trim != null:
+				add_mesh(trim, HouseKitCrown.material_for("stone"), "Eaves")
 		turf_extent = AABB()
 		for spec: Dictionary in specs:
 			var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)

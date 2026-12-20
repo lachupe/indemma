@@ -238,3 +238,17 @@ func roof_ownership_rule() -> void:
 		check_eq(TypedRead.arr(TypedRead.dict(only_house[0], "roof"), "ways").size(), 1, "Yard exits do not become house entrances")
 	cluster["capped"] = [true, false, false]
 	check(BuildingIndex.planned_parts(cluster, owners).is_empty(), "A stacked building keeps its storeys together")
+
+	var turf := MapRoof.new()
+	turf.roof_facts = {"wall_entrances": true, "ways": [[cells[0], 0, "lane", true, "home"]]}
+	var covered: Array[Vector3i] = [cells[0]]
+	var present: Dictionary[Vector3i, bool] = {cells[0]: true}
+	var eaves: Dictionary[Vector3i, Array] = {}
+	turf.build_turf(covered, present, eaves, cells[0], {}, null)
+	check_eq(turf.turf_open.size(), 1, "The real gate stays open under the bank")
+	check(turf.turf_front.is_empty(), "A gate in the existing wall needs no second front")
+	check(turf.labels.has("Eaves") and turf.labels.has("Turf"), "Earth and stone cover the wall above the entrance")
+	check(not turf.labels.has("Door") and not turf.has_meta("turf_model"), "The roof brings no extra door")
+	turf.take_off(true)
+	check(not turf.visible, "Entering a hillside home leaves only the structural walls and door")
+	turf.free()

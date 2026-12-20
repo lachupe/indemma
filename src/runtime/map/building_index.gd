@@ -67,10 +67,10 @@ func register_hillside_home(room: String) -> void:
 		ways.append([cell, side, outside, not edge.door.is_empty(), room])
 	if ways.is_empty():
 		return
-	var roof := {"smial":true, "model_over":true, "ways":ways, "house":{}}
-	var house := {"rooms":[room], "front":front_of(roof, [cell])}
-	planned_clusters[room] = {"anchor":room, "rooms":[room], "cells":[cell], "capped":[false],
-			"ridge_x":true, "eaves":[[true, true, true, true]], "house":house, "roof":roof}
+	var roof := {"smial": true, "wall_entrances": true, "ways": ways, "house": {}}
+	var house := {"rooms": [room], "front": front_of(roof, [cell])}
+	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
+			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
 
 static func planned_parts(cluster: Dictionary, owners: Dictionary, outdoors: Array[String] = []) -> Array[Dictionary]:
