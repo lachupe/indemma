@@ -1455,7 +1455,7 @@
     "res://assets/wallkits/timber/wall-half-course.glb": ["wall",[-1.0,0.0,-0.5243],[2.0,4.15,0.4533],"57bce097dd6e99f5"],
     "res://assets/wallkits/timber/wall-half.glb": ["wall",[-1.0,0.0,-0.6],[2.0,4.15,0.6],"eccd4504f1cbad49"],
     "res://assets/wallkits/timber/wall.glb": ["wall",[-2.0,0.0,-0.6],[4.0,4.15,0.6],"9aa710bc57211902"],
-    "res://assets/wallkits/troll/gate.glb": ["wall",[-2.242,0.0,-2.7594],[4.484,4.4,2.7594],"e2851b64940b8cc0"],
+    "res://assets/wallkits/troll/gate.glb": ["wall",[-2.242,0.0,-0.7],[4.484,4.4,1.4],"3aab46f49ef002f6"],
     "res://assets/wallkits/troll/wall-gouged.glb": ["wall",[-2.0963,0.0,-0.5132],[4.1926,4.15,0.5132],"e458835360fb11d3"],
     "res://assets/wallkits/troll/wall-half.glb": ["wall",[-0.9377,0.0,-0.3313],[1.8754,4.15,0.3313],"3589cef9033f803f"],
     "res://assets/wallkits/troll/wall-sockets.glb": ["wall",[-2.0867,0.0,-0.7897],[4.1734,4.15,0.7897],"0426fe2c85ff5202"],
