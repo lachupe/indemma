@@ -10,6 +10,9 @@ verification: {"test": "Climb up to bridge with no drop beside deck is not turne
 topic_plan: "self"
 fast_check: "tests/test_way_encode.py"
 deep_check: "none: synthetic bridge way rule test"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing climb up to bridge with no drop"
 ---
 
 # FIX.1214 — A climb up to a bridge with no drop beside the deck is still turned into a flight of stairs on the bank
