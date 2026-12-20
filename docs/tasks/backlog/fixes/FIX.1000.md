@@ -5,12 +5,12 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "FIX.1000 + FIX.432: 10037 way up, 5532 exit look"
+owner: "Laptop stabilization"
 landed: "286a948e8225 2026-12-18"
-stage: "handed-over"
-branch: "fix/1000-432-way-looks-1219"
-stage_note: "Laptop stabilization round 2: rock-mass rim, gate running"
-assignment: {"session": "143d387f-a227-48df-868d-a866dbc015e9", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T11:14:57Z", "name": "FIX.1000 + FIX.432: 10037 way up, 5532 exit look", "branch": "fix/1000-432-way-looks-1219"}
+stage: "in-progress"
+branch: "fix/1000-432-way-looks-1219@c4f2ce71db"
+worktree: "mume3d-remerge"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge", "branch": "fix/1000-432-way-looks-1219@c4f2ce71db", "started": "2026-12-20T09:54:24Z"}
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
