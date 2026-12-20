@@ -122,7 +122,6 @@ CITE_EXEMPT = (
     ("tests/test_capture_review.py", "docs/menu-and-keys.md"),             # copied from data/ui/capture_wishlist.json
     ("tests/test_project_audit.py", "*"),
     ("tools/project_audit.py", "*"),                                       # this list
-    ("tests/test_quick_gate_cache.py", "docs/x.md"),
     ("tests/test_test_cache_inputs.py", "docs/task.md"),
     ("tests/test_records.py", "docs/adr/0001-x.md"),
 )
