@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Only directed user or session messages and coordinator calls trigger dispatch"}
+topic_plan: "self"
+fast_check: "Run dispatch and provider tests with fake adapters"
+deep_check: "Replay actual coordinator trigger references without spawning models"
 ---
 
 # PERF.161 — Wake the coordinator only for direct messages and its own calls
