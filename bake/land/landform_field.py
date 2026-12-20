@@ -240,7 +240,9 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
                         faces.append((i, j))
                     elif e.get("edge") in ("walk", "smooth") and j in inside:
                         joins.append((i, j))
-        top_pairs = [(a, b) for a, b in joins if land.rows[a].get("summit_sides", {}).get(b) == "level"]
+        top_pairs = sorted({tuple(sorted((a, b))) for a in body
+                            for b, relation in land.rows.get(a, {}).get("summit_sides", {}).items()
+                            if relation == "level" and b in inside})
         bodies.append((faces, joins, top_pairs))
     for _ in range(ROUNDS):
         moved = False
@@ -258,6 +260,8 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
                 if h[a] < need - 1e-9:
                     h[a], moved = need, True
             for a, b in top_pairs:
+                if h[a] > h[b]:
+                    a, b = b, a
                 need = min(h[b], solved.get(a, height[a]) + lift_most)
                 if h[a] < need - 1e-9:
                     h[a], moved = need, True

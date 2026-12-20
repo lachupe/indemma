@@ -191,6 +191,13 @@ class HillRules(unittest.TestCase):
         self.assertAlmostEqual(h["1"], h["2"])
         self.assertGreaterEqual(h["1"] - h["3"], lf.FACE_LEAST - 1e-9)
 
+    def test_a_level_summit_walk_can_be_one_way_in_either_direction(self):
+        rooms = world({1: ("Windy Hilltop", 0, 0, "HILLS"), 2: ("Windy Hilltop", 1, 0, "HILLS")}, [(1, "e", 2)])
+        rooms[2] = rooms[2]._replace(exs={})
+        for high, low in (("1", "2"), ("2", "1")):
+            _, h = lifted(rooms, {high: 1.0, low: 0.0})
+            self.assertEqual(h[high], h[low])
+
     def test_smooth_inside_one_hill(self):
         # A ridge of three: the west end faces the plain, the others follow within a step, never a face inside the hill.
         rooms = world({1: ("A Grassy Plain", -1, 0, "FIELD"), 2: ("Ridge Path", 0, 0, "HILLS"), 3: ("Ridge Path", 1, 0, "HILLS"),
