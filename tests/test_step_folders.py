@@ -826,6 +826,51 @@ class Runner(StepProject, unittest.TestCase):
             self.assertFalse(os.path.exists(one))
             self.assertTrue(os.path.exists(two))
 
+    def test_preview_work_folder_outside_repo_accepts_own_files_and_refuses_outside_writes(self):
+        enclosing = os.path.join(self.tmp, "preview-enclosing")
+        enclosing_work = os.path.join(enclosing, "steps")
+        os.makedirs(enclosing_work)
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(enclosing, "pieces.sqlite")}):
+            self.work = enclosing_work
+            own_a = os.path.join(self.work, "a")
+            ok_cmd = self.command("a", "echo one > %s/out/one.txt; echo scratch > %s/tmp/note.txt" % (own_a, own_a))
+            self.assertEqual(step_folders.run("a", self.work, ok_cmd), 0, self.log("a"))
+            self.assertTrue(os.path.isfile(os.path.join(own_a, step_folders.DONE)))
+            own_b = os.path.join(self.work, "b")
+            escape = os.path.join(enclosing, "escape.txt")
+            bad_cmd = self.command("b", "cat %s/in/one.txt > %s/out/two.txt; echo bad > %s" % (own_b, own_b, escape))
+            self.assertEqual(step_folders.run("b", self.work, bad_cmd), 1)
+            self.assertIn("broke its folder rule", self.log("b"))
+            self.assertIn(escape, self.log("b"))
+
+        preview = os.path.join(self.tmp, "preview-separate")
+        preview_work = os.path.join(preview, "steps")
+        store_dir = os.path.join(preview, "store")
+        logs_dir = os.path.join(preview, "logs")
+        for folder_path in (preview_work, store_dir, logs_dir):
+            os.makedirs(folder_path)
+        runner_log = os.path.join(logs_dir, "people.log")
+        with open(runner_log, "w") as handle:
+            handle.write("started\n")
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(store_dir, "pieces.sqlite")}):
+            self.work = preview_work
+            own_a = os.path.join(self.work, "a")
+            ok_cmd = self.command("a", "echo one > %s/out/one.txt; echo line >> %s" % (own_a, runner_log))
+            self.assertEqual(step_folders.run("a", self.work, ok_cmd), 0, self.log("a"))
+            self.assertTrue(os.path.isfile(os.path.join(own_a, step_folders.DONE)))
+            own_b = os.path.join(self.work, "b")
+            stray_store = os.path.join(store_dir, "stray.txt")
+            bad_store_cmd = self.command("b", "cat %s/in/one.txt > %s/out/two.txt; echo bad > %s" % (own_b, own_b, stray_store))
+            self.assertEqual(step_folders.run("b", self.work, bad_store_cmd), 1)
+            self.assertIn("broke its folder rule", self.log("b"))
+            self.assertIn(stray_store, self.log("b"))
+            os.remove(stray_store)
+            stray_work = os.path.join(preview_work, "stray-work.txt")
+            bad_work_cmd = self.command("b", "cat %s/in/one.txt > %s/out/two.txt; echo bad > %s" % (own_b, own_b, stray_work))
+            self.assertEqual(step_folders.run("b", self.work, bad_work_cmd), 1)
+            self.assertIn("broke its folder rule", self.log("b"))
+            self.assertIn(stray_work, self.log("b"))
+
 
 class TryAll(StepProject, unittest.TestCase):
     def setUp(self):
