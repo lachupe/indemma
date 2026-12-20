@@ -8075,6 +8075,28 @@
    "state": "settled"
   },
   {
+   "id": "miniature.trunk",
+   "sees": "a space shown as a miniature whose own name names one tree (a tree, trunk, stump, oak, pine, mallorn, an ent-home; not trees, a forest, a path, a garden, a place up in the branches), entered on a side, with no hand's model or icon, seen from outside as a tree trunk with its opening at the way; with the figure in one of its rooms the trunk is off and the rooms show (FIX.903, the user 2026-12-04: \"Trunk with its door\", \"Trunk fades when inside\"). A hand's model always wins",
+   "stage": "2 layout (the space's placement)",
+   "owner": "bake/layout_py/tree_trunk.py:stand",
+   "record": "the layout's space record `model` (the piece's res:// path), `model_height` (its entrance.tallest) and `model_by` \"tree trunk\": an installed piece of data/props/imported_pieces.json whose entrance.looks holds `trunk`, picked by the space's stored seed (model_pool.pool_pick()); the edge bake's front portal carries the same `model`",
+   "readers": [
+    "bake/layout_py/layout_placement.py",
+    "bake/layout_py/layout_land.py",
+    "bake/layout_py/space_doors.py",
+    "bake/edges/houses.py",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_tree_way_trunk_door.py"
+   ],
+   "drawn_check": "tests/space_shell_smoke.gd trunk_checks(): the first miniature standing in a trunk has its shell from the way's room, its front toward that room, and the shell off with the body inside",
+   "ticket": "FIX.903",
+   "state": "settled"
+  },
+  {
    "id": "overlay.merged",
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
