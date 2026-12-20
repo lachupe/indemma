@@ -124,8 +124,26 @@ def domes(w, rooms):
     return found
 
 
-def house_record(w, plan):
-    return door_models.house_record(w, plan)
+def house_front_of(plan):
+    front = plan.get("front", [])
+    if not front:
+        return {}
+    return {"room": str(front[4]), "dir": SIDES[int(front[1])], "to": str(front[2]), "door": bool(front[3])}
+
+
+def house_record(w, plan, ways):
+    rooms = plan["rooms"]
+    asked = house_front_of(plan)
+    choice = door_models.standing_for(w, rooms, asked)
+    if not choice["model"]:
+        return {}
+    front = choice["front"]
+    way = plan["front"]
+    if front != asked:
+        way = next((way for way in ways if way[4] == front["room"] and SIDES[way[1]] == front["dir"]), None)
+        if way is None:
+            return {}
+    return {"rooms": rooms, "model": choice["model"], "front": way}
 
 
 def roof_facts(w, rooms_of, rooms, cells, around):
@@ -137,8 +155,9 @@ def roof_facts(w, rooms_of, rooms, cells, around):
         if str(room) in w.catalogue.rooms and str(room) not in near:
             near.append(str(room))
     smial = bool(own) and presentation.is_smial(w, own)
-    house = house_record(w, house_plan(rooms_of, rooms, cells))
-    return {"ways": ways_out(rooms_of, rooms, cells, cells), "smial": smial,
+    ways = ways_out(rooms_of, rooms, cells, cells)
+    house = house_record(w, house_plan(rooms_of, rooms, cells), ways)
+    return {"ways": ways, "smial": smial,
             "elven_roof": presentation.nearest_named(w, near, lambda room: w.sky.stated(room, "elven_roof")),
             "culture_around": presentation.nearest_named(w, near, w.people.kit_culture),
             "house": house, "model_over": smial or bool(str(house.get("model", ""))),

@@ -800,12 +800,12 @@ static func house_look(region: String, said: String, building: bool = false, evi
 		return "elven_house"
 	return "cabin"
 
-static func in_place_model(icon: String, region: String, name: String, words: String, seed: String) -> String:
+static func in_place_model(icon: String, region: String, name: String, words: String, seed: String, storeys: int = 0) -> String:
 	var evidence: Dictionary = {"description": words, "in_place": true}
 	var look: String = entrance_model(icon, "", false, false, region, name, "", "", evidence)
 	if look.is_empty():
 		look = house_look(region, name.to_lower(), true, evidence)
-	var piece: String = pick_piece(look, seed)
+	var piece: String = pool_pick(fitting(pieces_of(look), storeys), seed)
 	return path_of_piece(piece) if not piece.is_empty() else ""
 
 static func pick_piece(look: String, seed: String) -> String:
@@ -1041,10 +1041,13 @@ static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 
 static func building_in_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String, said: Dictionary) -> String:
 	var rooms: Array[String] = Settlements.in_place_rooms(catalogue, overlay, room, str(said.get("with", "")))
+	var levels: Array[int] = []
 	var names: PackedStringArray = []
 	var words: PackedStringArray = []
 	for id: String in rooms:
+		if catalogue.layout != null:
+			levels.append(catalogue.layout.storey_of(id))
 		names.append(str(catalogue.field(id, "name", "")))
 		words.append(str(catalogue.field(id, "description", "")))
 	return in_place_model(str(said.get("icon", "")), Settlements.region_around(catalogue, overlay, rooms), " ".join(names), " ".join(words),
-		str(said.get("with", "")))
+		str(said.get("with", "")), 0 if levels.is_empty() else int(levels.max()) - int(levels.min()) + 1)

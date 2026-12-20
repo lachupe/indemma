@@ -6,6 +6,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import houses, kit_face  # noqa: E402
+from bake.layout_py import map_buildings
 from bake.layout_py.overlay_check import MODEL_BUILT  # noqa: E402
 from bake.room_rules.model_pool import godot_hash  # noqa: E402
 from bake.room_rules.side_records import door_models  # noqa: E402
@@ -134,6 +135,22 @@ class WhichModelStands(Made):
             picked.add(wanted)
         self.assertGreater(len(picked), 1)
 
+    def test_in_place_hash_only_sees_models_that_fit_the_storey_span(self):
+        tall = {"path": "res://made-up/mill_b.glb", "entrance": {"looks": ["mill"], "storeys": 2}}
+        with mock.patch.dict(POOL, {"mill_b": tall}):
+            for levels in ((0, 0), (3, 4)):
+                picked = set()
+                for seed in ("a", "b"):
+                    said = {"with": seed, "icon": "house"}
+                    step = town(3, hand={"1": {"house_in_place": said}, "2": {"house_in_place": said}}, names={"1": "The Mill"})
+                    for rid, level in zip(("1", "2"), levels):
+                        piece(step, rid)["cell"][2] = level
+                    picked.add(self.house(step, ("1", "2"))[0]["model"])
+                expected = {POOL["mill_a"]["path"]}
+                if levels[0] != levels[1]:
+                    expected.add(tall["path"])
+                self.assertEqual(picked, expected)
+
     def test_the_rooms_of_one_house_in_place_are_read_together(self):
         said = {"with": "the mill", "icon": "house"}
         step = town(3, hand={"1": {"house_in_place": said}, "2": {"house_in_place": said}}, names={"2": "The Mill Race"})
@@ -216,6 +233,28 @@ class AModelOffersADoorwayOnEveryExit(Made):
         front = {"room": "2", "dir": "east", "to": "3", "door": True}
         found = door_models.standing(self.house(ONE_DOOR, front), "2")
         self.assertEqual((found["model"], found["front"], found["by"]), (THROUGH, front, "family"))
+
+    def test_roof_and_edges_choose_the_same_short_through_model(self):
+        front = {"room": "2", "dir": "east", "to": "3", "door": True}
+        plan = {"rooms": ["2"], "front": [(0, 0, 0), 2, "3", True, "2"]}
+        tall = {"path": "res://made-up/cabin_d.glb", "entrance": {"looks": ["cabin"], "storeys": 2}}
+        with mock.patch.dict(POOL, {"cabin_d": tall}):
+            step = self.house(ONE_DOOR, front)
+            roof = map_buildings.house_record(step, plan, [plan["front"]])
+            self.assertEqual(roof["model"], THROUGH)
+            self.assertEqual(roof["front"], plan["front"])
+            self.assertEqual(door_models.standing(step, "2")["model"], THROUGH)
+            with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+                self.assertEqual(map_buildings.house_record(step, plan, [plan["front"]]), {})
+
+    def test_turned_roof_uses_the_exposed_cell_of_the_selected_exit(self):
+        plan = {"rooms": ["2"], "front": [(4, 0, 0), 2, "3", True, "2"]}
+        west = [(1, 0, 0), 0, "1", False, "2"]
+        step = town(2, hand={"2": {"house_model": ONE_DOOR}})
+        stood(step, ["2"], "2", map_buildings.house_front_of(plan))
+        roof = map_buildings.house_record(step, plan, [plan["front"], west])
+        self.assertEqual(roof["front"], west)
+        self.assertEqual(map_buildings.house_front_of(roof), door_models.standing(step, "2")["front"])
 
     def test_a_house_no_model_of_its_family_fits_is_built_of_its_kit(self):
         step = town(3, hand={"2": {"house_model": "res://made-up/mill_a.glb"}})

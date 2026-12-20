@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import os
 
-from bake.room_rules import model_doors, wall_kits
+from bake.room_rules import model_doors, model_pool, wall_kits
 from bake.shared.common import PROJECT
-from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import overlay, presentation as p, words
 from bake.shared import keyed_table
 
@@ -147,15 +146,14 @@ def pieces_of(look):
     return [name for name in keyed_table.holding(table, look, "entrance", "looks") if exists(str(table[name].get("path", "")))]
 
 
-def in_place_model(icon, region, name, said_words, seed):
+def in_place_model(icon, region, name, said_words, seed, storeys=0):
     evidence = {"description": said_words, "in_place": True}
     look = entrance_model(icon, "", False, False, region, name, "", evidence=evidence)
     if not look:
         look = house_look(region, name.lower(), True, evidence)
-    pool = sorted(pieces_of(look))
-    if not pool:
-        return ""
-    return str(pieces()[pool[godot_hash(seed) % len(pool)]].get("path", ""))
+    table = pieces()
+    piece = model_pool.pool_pick(model_pool.fitting(pieces_of(look), storeys, table), seed)
+    return str(table[piece].get("path", "")) if piece else ""
 
 
 def in_place_rooms(w, rid, building):
@@ -252,6 +250,11 @@ def hut_model(w, rooms):
     return ""
 
 
+def storey_span(w, rooms):
+    levels = [w.layout.storey_of(room) for room in rooms]
+    return max(levels) - min(levels) + 1 if levels else 0
+
+
 def building_model(w, rid):
     resolved = w.resolve(rid)
     path = str(resolved.get("house_model", ""))
@@ -262,7 +265,8 @@ def building_model(w, rid):
         rooms = in_place_rooms(w, rid, str(in_place.get("with", "")))
         names = " ".join(w.catalogue.field(r, "name") for r in rooms)
         said_words = " ".join(w.catalogue.field(r, "description") for r in rooms)
-        return in_place_model(str(in_place.get("icon", "")), p.region_around(w, rooms), names, said_words, str(in_place.get("with", "")))
+        return in_place_model(str(in_place.get("icon", "")), p.region_around(w, rooms), names, said_words,
+                              str(in_place.get("with", "")), storey_span(w, rooms))
     return hut_model(w, [rid])
 
 
@@ -291,7 +295,15 @@ def family(model):
     return sorted({str(table[name].get("path", "")) for look in looks for name in pieces_of(look)} - {model})
 
 
-def fit(model, front, ways, seed, kin):
+def fitting_paths(paths, storeys):
+    if storeys <= 0 or len(paths) < 2:
+        return paths
+    table = pieces()
+    records = {path: table[key] for key, path in keyed_table.column(table, "path").items() if path in paths}
+    return model_pool.fitting(paths, storeys, records)
+
+
+def fit(model, front, ways, seed, kin, storeys=0):
     sides = sorted({direction for _room, direction, _to in ways})
     if not sides or not front:
         return {"model": model, "front": front, "by": "asked"}
@@ -301,30 +313,32 @@ def fit(model, front, ways, seed, kin):
         fitting = [(candidate, faced) for candidate in pool for faced in fronts[:1] if offers(candidate, faced["dir"], sides)] or \
             [(candidate, faced) for candidate in pool for faced in fronts[1:] if offers(candidate, faced["dir"], sides)]
         if fitting:
-            candidate, faced = fitting[godot_hash(seed) % len(fitting)] if by == "family" else fitting[0]
+            if by == "family":
+                allowed = set(fitting_paths({path for path, _ in fitting}, storeys))
+                fitting = [pair for pair in fitting if pair[0] in allowed]
+            candidate, faced = fitting[model_pool.pool_pick(range(len(fitting)), seed)] if by == "family" else fitting[0]
             return {"model": candidate, "front": faced, "by": by if faced is fronts[0] else by + " turned"}
     return {"model": "", "front": front, "by": "no model offers a doorway on %s" % ", ".join(sides)}
 
 
 def standing(w, rid):
-    rooms = w.layout.house(rid) or [rid]
+    return standing_for(w, w.layout.house(rid) or [rid], w.layout.house_facing(rid))
+
+
+def standing_for(w, rooms, front):
     for room in rooms:
         model = building_model(w, room)
         if model:
-            front = w.layout.house_facing(rid)
             if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
                 return {"model": model, "front": front, "by": "hand"}
-            return fit(model, front, exit_ways(w, rooms), room, family(model))
+            choice = fit(model, front, exit_ways(w, rooms), room, family(model), storey_span(w, rooms))
+            if choice["front"] is not front:
+                turned = choice["front"]
+                entry = w.catalogue.exits_of(turned["room"]).get(turned["dir"], {})
+                turned["door"] = "DOOR" in entry.get("flags", ())
+            return choice
     return {"model": "", "front": {}, "by": ""}
 
 
 def standing_model(w, rid):
     return standing(w, rid)["model"]
-
-
-def house_record(w, plan):
-    for room in plan.get("rooms", []):
-        model = building_model(w, str(room))
-        if model:
-            return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
-    return {}
