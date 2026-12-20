@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fix-570-redhorn"
+stage: "handed-over"
+branch: "claude/fix-570-redhorn-af8dcf@16512f7ad8555bd2457b8233abfae3ec13b03080"
+worktree: "fix-570-redhorn-af8dcf"
+stage_note: "Gated (quick_gate PASSED, handover_check ok), PLEASE LAND sent; needs a bake. Fixed: the heap rules (found leaf, heap names, barrier gap). Not fixed: cliff slab is FIX.1095's rock door face; pale boulder look awaits FIX.568's design call."
+assignment: {"session": "06c08ddc-b958-40ea-b458-83df25f4564d", "name": "fix-570-redhorn", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-570-redhorn-af8dcf", "branch": "claude/fix-570-redhorn-af8dcf@16512f7ad8555bd2457b8233abfae3ec13b03080", "started": "2026-12-20T09:52:21Z"}
 ---
 
 # FIX.570 — Redhorn Pass 15257: dark wall slabs on the cliff face, the loose-rocks heap north tiny, white boulder ring
