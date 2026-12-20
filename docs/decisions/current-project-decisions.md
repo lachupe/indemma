@@ -63,6 +63,9 @@ by the user ("Skip the 4Gb, just make sure we always preload all models"): the m
 are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
 0316. Plan: [loading track](../plan/loading-track.md).
 
+[ADR 0445](../adr/0445-prepare-the-minimap-before-play.md) adds minimap preparation to the steps required
+before play. The starting view and the room data allowed by the character's map mode must be ready.
+
 ## Bake windows (2026-12-17)
 
 Bakes run in two daily windows, cut-offs 13:00 and 22:00 (ADR 0421): one package per window holds every gated bake branch

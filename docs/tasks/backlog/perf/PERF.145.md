@@ -36,6 +36,9 @@ Fact and owner: minimap.cell (src/runtime/hud/minimap_source.gd) for the grid; t
 
 ## Acceptance
 
+- Play waits for the starting minimap tiles and room data on every level permitted by the active discovery mode.
+- Changing profiles respects the new discovery state. Reveals refresh affected rooms without rebuilding the world.
+
 - After a relocation to 117089 and to 6321 the arrival's minimap tiles are complete within 3 frames of the view
   showing, and no frame spends more than 9 ms in `minimap`, measured by the mm_run.sh relocation runs, cold and warm.
 - Regression: tools/minimap_probe.gd pan and zoom no slower than main; minimap_smoke and minimap_lines_smoke pass.
@@ -49,6 +52,8 @@ after. Regression: tools/minimap_probe.gd `--registry --burst=4` (runner `<stora
 main and on the branch.
 
 ## Decisions and evidence
+
+2026-12-20, user, ADR 0445: “Do it. Preload the minimap and its data before we let the player in.”
 
 Numbers: `<storage>/loading-1216/minimap.md`.
 
