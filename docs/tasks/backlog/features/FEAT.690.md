@@ -52,6 +52,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local engine prototype. At 8947211855 the 18-visit probe passed 437 checks including shifted and overlapping plans, read-only wall measurements, measured roof seat, closed and open gate and return. The offline passage probe also tests stale model apertures and actual visible leaf geometry. Four remote or model openings remain outside the record audit.
 
+2026-12-20 local prototype. Use additional entries --entry=120219:north --entry=117652:east --entry=117699:south for the tower, shop and barracks. Open passages check movement both ways and return, empty leaf ownership, wall intervals and nearby individual meshes. All seven passed 435 checks at 66bf3f9443, alongside 437 scene checks and 46 architecture checks. Grand Hall is the outstanding model-owned crossing.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

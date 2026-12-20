@@ -48,6 +48,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 engine work, local prototype. d7e8fd98aa exposed the dry bed beneath the bridge. The room and active frame now share the bed classification. Test water, lava, existing terrain, bends and broken approaches separately. Review the rendered banks and southeast terrain before acceptance.
 
+2026-12-20 local prototype. e741d61b7f joins the sampled dry banks, preserving approaches and adjacent heights. The first pictures exposed black ground on slopes because the default colour was opaque. The wide frame fixture failed, then passed all 388 checks after b9a7e63ea1 restored soil sampling.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

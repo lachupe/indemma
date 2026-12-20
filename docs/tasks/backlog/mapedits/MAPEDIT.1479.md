@@ -134,6 +134,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. Matched wall and lining surfaces now share one panel. Inspect Small House from both sides with the updated timber frame.
 
+2026-12-20 local prototype. The Small House lining now reaches the floor. See storage/bree-slopes1/inside.png and door.png. The plaster still repeats and the door face is plain.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1479.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

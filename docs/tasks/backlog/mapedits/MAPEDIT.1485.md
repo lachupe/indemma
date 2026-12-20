@@ -132,6 +132,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. The loaded Pony visit checks roof visibility, fade and base on return. Compare matched exterior pictures after leaving.
 
+2026-12-20 local prototype. See storage/bree-joins1/pony.png and return.png from the same camera. The exterior returns opaque after leaving. Check other approaches in play.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1485.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

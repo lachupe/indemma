@@ -133,6 +133,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. The stable uses the recorded openings. The local visit checks both approaches and support across the previous 1.20 m head gap.
 
+2026-12-20 local prototype. The open stable arch is visible in storage/bree-joins1/stable.png. The cutaway still depends on camera direction.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1489.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

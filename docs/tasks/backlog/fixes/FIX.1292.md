@@ -50,6 +50,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local engine prototype. 3cdea11b40 removed the independent finish registry. One accepted plan now supplies roof, wall faces, lining, retaining treatment and yard adjacency. A displaced member rejects the whole plan and duplicate claims reject both candidates. 8947211855 seats the complete roof from shared wall records before any room streams in. The stable east and west supports need opposite terrain corrections of 0.30 m. The 18-visit check compares the calculated supports to loaded walls within 5 mm.
 
+2026-12-20 local prototype. 66bf3f9443 removes a second exterior owner from fully planned miniature storeys in the active frame. Before this change the guard tower shell blocked all 39 sampled passage lines on approach and return while navigation succeeded. See storage/house-arches3.log and house-seven.log. Retain the original miniature when travelling in other frames.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

@@ -136,6 +136,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. The frame terrain and retaining face shared a plane. 7bc9184e3a returns the wall to its measured face. Compare successive street views.
 
+2026-12-20 local prototype. The low street view shows a single stone base and no alternating earth patch in storage/bree-slopes1/flicker.png. A still cannot settle moving-camera flicker. Recheck in play.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1481.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

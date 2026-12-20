@@ -129,6 +129,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. The Pony has a real opening with no shut state. The entrance and upper wall stay separate. The loaded probe checks contact across the previous 1.65 m head gap.
 
+2026-12-20 local prototype. See storage/bree-joins1/pony.png and ponyroom.png. The entrance aligns with the way and remains open from each side.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1484.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
