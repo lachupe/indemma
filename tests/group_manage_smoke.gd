@@ -40,6 +40,13 @@ func entry(id: int, kind: String) -> Dictionary:
 			return one
 	return {}
 
+func leads_tagged() -> Array[int]:
+	var found: Array[int] = []
+	for id: int in column.tags.keys():
+		if GroupFrames.LEADS_TEXT in column.tags[id].text.split(" · "):
+			found.append(id)
+	return found
+
 func take(one: Dictionary) -> Array[String]:
 	sent.clear()
 	column.do_offer(one)
@@ -62,6 +69,8 @@ func run() -> void:
 
 	package({"leader": {"you": true}, "players": ["Gandalf", "Sam"]})
 	check(group.you_lead() and group.leader_id() == 1, "MMapper's leader.you: the player leads")
+	await settle()
+	check(leads_tagged().is_empty(), "the player leads: no other member's card carries the leads tag: %s" % [leads_tagged()])
 	check(column.open_menu(2, Vector2(40, 40)), "a member's menu opens")
 	check(labels() == ["Follow Gandalf", "Protect Gandalf", "Remove from group", "Make leader"],
 		"the leader is offered Remove and Make leader under the bond entries: %s" % [labels()])
@@ -96,6 +105,8 @@ func run() -> void:
 	the_group()
 	package({"following": "Gandalf", "leader": {"name": "Gandalf", "you": false}, "players": []})
 	check(not group.may_lead(), "following Gandalf, the player does not lead")
+	await settle()
+	check(leads_tagged() == [2], "Gandalf's card alone carries the leads tag when MMapper names him: %s" % [leads_tagged()])
 	check(of_kind(column.menu_entries(3)).is_empty(), "a member's menu has no leader entries then")
 	column.open_menu(0, Vector2(40, 40))
 	check(labels() == ["Leave group"], "the own menu offers Leave alone: %s" % [labels()])
@@ -105,6 +116,8 @@ func run() -> void:
 	package({"players": []})
 	group.receive("Group.Update", {"id": 2, "leader": false})
 	check(group.leader_id() == 0 and group.may_lead(), "with nobody known to lead the entries are offered; MUME refuses what cannot be done")
+	await settle()
+	check(leads_tagged().is_empty(), "with nobody known to lead no card carries the leads tag: %s" % [leads_tagged()])
 	check(of_kind(column.menu_entries(3)) == [GroupState.REMOVE, GroupState.TRANSFER], "Remove and Make leader: %s" % [of_kind(column.menu_entries(3))])
 
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 30, "name": "a mother eagle", "type": "npc"}])

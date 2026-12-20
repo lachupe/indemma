@@ -5825,7 +5825,7 @@
     "tests/follow_protect_smoke.gd",
     "tests/group_manage_smoke.gd"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/group_manage_smoke.gd leads_tagged (the leads tag stands on the card of the member MMapper names as leader and on no other card; none when the player leads or nobody is known to lead)",
    "ticket": "FEAT.482",
    "state": "open"
   },
