@@ -95,7 +95,13 @@ GroundPoint ground_point(vec2 xz, vec2 dx, vec2 dy, vec3 grass_palette, float wo
 		grass = g_short.rgb;
 		gh = g_short.a;
 		bump = gs_bump3(s_short);
-		grass_colour = grass_palette * grass * tint;
+		vec2 swath_xz = cover_abs(xz);
+		vec4 swath_zone = texture(noise_map, swath_xz / 173.0 + vec2(0.19, 0.61));
+		vec4 swath_spot = texture(noise_map, swath_xz / 41.0 + vec2(0.83, 0.27));
+		float grass_swath = swath_zone.a * 0.7 + swath_spot.b * 0.3;
+		vec3 grass_tint = mix(vec3(0.94, 1.01, 0.97), vec3(1.05, 1.02, 0.86), smoothstep(0.3, 0.7, grass_swath));
+		grass_tint *= mix(0.95, 1.04, near.a);
+		grass_colour = grass_palette * grass * grass_tint;
 		float worn_reach = spot.g * 0.7 + texture(noise_map, xz / 9.3 + vec2(0.41, 0.07)).b * 0.3 + slope * 0.6 - wet * 0.4;
 		float worn = smoothstep(0.66, 0.82, worn_reach) * 0.7 * (1.0 - afar * 0.5);
 		if (worn > 0.0) {

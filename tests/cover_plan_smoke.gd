@@ -152,10 +152,13 @@ func run() -> void:
 	for i: int in range(48):
 		paint.set_pixel(i, 12, Color(0, 0.05, 0.6, 0))
 	var water_p := Vector2(-4.0, -NORTH * 16.0 - 4.0)
-	check(CoverSettle.maps_refuse(water_p, WEST, NORTH, 6, classes, null, Vector2i.ZERO), "nothing stands on the classes' water")
+	check(CoverSettle.water_refuses(water_p, WEST, NORTH, 6, classes), "nothing stands on the classes' water")
 	var road_p := Vector2(20.0, (12.5 / 8.0 - NORTH - 0.5) * 16.0)
-	check(CoverSettle.maps_refuse(road_p, WEST, NORTH, 6, null, paint, Vector2i.ZERO), "nothing stands on a walked path")
-	check(not CoverSettle.maps_refuse(Vector2(20.0, -NORTH * 16.0 + 6.0), WEST, NORTH, 6, classes, paint, Vector2i.ZERO),
+	check(CoverSettle.path_distance(road_p, WEST, NORTH, paint, Vector2i.ZERO, "cover") < CoverSettle.PATH_CLEAR,
+		"nothing stands on a walked path")
+	var open_p := Vector2(20.0, -NORTH * 16.0 + 6.0)
+	check(not CoverSettle.water_refuses(open_p, WEST, NORTH, 6, classes)
+		and CoverSettle.path_distance(open_p, WEST, NORTH, paint, Vector2i.ZERO, "cover") >= CoverSettle.PATH_CLEAR,
 		"open ground takes pieces")
 
 	for clump: String in ["stalks", "stubble", "blades"]:
@@ -179,6 +182,7 @@ func run() -> void:
 	check_kinds()
 	check_clear(src)
 	check_grass(noise)
+	check_meadow(noise)
 	check_budget()
 	check_tables_texture()
 	print("Cover plan smoke: %d checks" % checks_run)
@@ -342,6 +346,186 @@ func check_grass(noise: Image) -> void:
 			var mesh: ArrayMesh = CoverSettle.clump_mesh(CoverPlan.CLUMPS[clump], Color(1, 1, 1), null, v)
 			check(mesh.get_aabb().end.y <= 1.06 and mesh.surface_get_array_index_len(0) >= 6, "%s variant %d: a small clump" % [clump, v])
 
+func check_meadow(noise: Image) -> void:
+	var cover := Image.create(4 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
+	for x: int in range(4):
+		for y: int in range(3):
+			put(cover, Vector2i(x, y), base("meadow", "meadow", 1.0, "growing", 0, 0))
+	put(cover, Vector2i(0, 2), base("heath", "heath", 1.0, "growing", 0, 0))
+	put(cover, Vector2i(1, 2), base("crop_other", "crop_other", 1.0, "growing", 0, 0))
+	put(cover, Vector2i(2, 2), base("turf", "turf", 1.0, "growing", 0, 0))
+	var src: CoverPlan.Source = source(cover, noise, "meadow")
+	var d: Dictionary = CoverPlan.DETAIL["normal"]
+	var dial: Dictionary = DistanceDial.numbers()
+	var tall: Array = []
+	var fine_heights: Array = []
+	var by_cell: Dictionary = {}
+	var patched_tints: Dictionary = {}
+	var ground: CoverPlan.Ground = CoverPlan.Ground.new(src)
+	var wrong_patched: int = 0
+	var wrong_unpatched: int = 0
+	var lush_total: int = 0
+	var lush_tall: int = 0
+	var warm_total: int = 0
+	var warm_tall: int = 0
+	var lush_heights: float = 0.0
+	var lush_fine: int = 0
+	var warm_heights: float = 0.0
+	var warm_fine: int = 0
+	var meadow_total: int = 0
+	for x: int in range(4):
+		for y: int in range(2):
+			var c := Vector2i(x, y)
+			var rows: Array = CoverPlan.plan_grass_cell(src, c, d, dial, [], ground)
+			var cell_tall: int = 0
+			for row: Array in rows:
+				meadow_total += 1
+				var p: Vector2 = row[1]
+				var swath: float = CoverPlan.swath_at(src, p)
+				var warm: bool = swath >= 0.58
+				var lush: bool = swath <= 0.42
+				if row[0] == "fine_tall":
+					cell_tall += 1
+					tall.append(float(row[3]))
+				if row[0] == "fine_grass" or row[0] == "fine_tall":
+					var tint: Color = row[4]
+					if CoverPlan.ground_meadow_share(ground.at(p)) > 0.0:
+						if tint != CoverPlan.MEADOW_COOL_TINT and tint != CoverPlan.MEADOW_WARM_TINT:
+							wrong_patched += 1
+						patched_tints[tint] = true
+					else:
+						if tint != Color(1, 1, 1):
+							wrong_unpatched += 1
+				if lush:
+					lush_total += 1
+					if row[0] == "fine_tall":
+						lush_tall += 1
+				if warm:
+					warm_total += 1
+					if row[0] == "fine_tall":
+						warm_tall += 1
+				if row[0] == "fine_grass":
+					fine_heights.append(float(row[3]))
+					if lush:
+						lush_heights += float(row[3])
+						lush_fine += 1
+					if warm:
+						warm_heights += float(row[3])
+						warm_fine += 1
+			by_cell[c] = cell_tall
+	check(meadow_total > 200, "a meadow stands a full carpet of fine grass (%d)" % meadow_total)
+	var classes: Dictionary = CoverPlan.cover_dial(dial)["classes"]
+	var grass_class: Dictionary = classes.get("cover_grass", {})
+	var count_far: float = float(grass_class.get("count_far", 1.0))
+	var expected: float = CoverPlan.GRASS_DENSITY * CoverPlan.SIZE * CoverPlan.SIZE / 100.0 * count_far * 8.0
+	check(meadow_total <= int(ceil(expected * 1.15)), "the meadow's fine grass stays within its density budget (%d)" % meadow_total)
+	check(tall.size() > 10, "uneven patches of taller seed heads rise above the meadow's undergrowth (%d)" % tall.size())
+	check(tall.size() * 2 < meadow_total, "taller tufts are a patch of the meadow, not its whole carpet (%d of %d)" % [tall.size(), meadow_total])
+	check(wrong_patched == 0, "every meadow-patched pose carries a meadow tint (%d wrong)" % wrong_patched)
+	check(wrong_unpatched == 0, "every unpatched pose keeps the white tint (%d wrong)" % wrong_unpatched)
+	var most: int = 0
+	var least: int = 1 << 30
+	for c: Vector2i in by_cell:
+		most = maxi(most, int(by_cell[c]))
+		least = mini(least, int(by_cell[c]))
+	check(most > 0 and least < most, "the taller tufts gather in uneven patches across the cells (%d..%d)" % [least, most])
+	check(lush_total > 20 and warm_total > 20, "the meadow samples both sides of the swath (%d lush, %d warm)" % [lush_total, warm_total])
+	var lush_rate: float = float(lush_tall) / maxf(float(lush_total), 1.0)
+	var warm_rate: float = float(warm_tall) / maxf(float(warm_total), 1.0)
+	check(lush_rate > warm_rate * 1.5, "taller tufts favour the lush swath (%.3f against %.3f)" % [lush_rate, warm_rate])
+	check(lush_fine > 0 and warm_fine > 0 and lush_heights / lush_fine > warm_heights / warm_fine * 1.15,
+		"shorter grass follows the warmer swath (%.2f against %.2f)" % [warm_heights / maxf(warm_fine, 1.0), lush_heights / maxf(lush_fine, 1.0)])
+	check(patched_tints.size() == 2 and patched_tints.has(CoverPlan.MEADOW_COOL_TINT) and patched_tints.has(CoverPlan.MEADOW_WARM_TINT),
+		"meadow-patched poses use only the two discrete tints (%d)" % patched_tints.size())
+	var low: float = INF
+	var high: float = 0.0
+	for height: float in fine_heights:
+		low = minf(low, height)
+		high = maxf(high, height)
+	check(low < 0.2, "short grass patches draw the fine blades lower (%.2f)" % low)
+	check(high <= 0.55 * CoverPlan.MEADOW_LUSH_GROW + 1e-4 and high > 0.25, "lush grass keeps its tall undergrowth (%.2f)" % high)
+	var tallest: float = 0.0
+	for height: float in tall:
+		tallest = maxf(tallest, height)
+	check(tallest > high, "a taller seed head stands above the fine undergrowth (%.2f against %.2f)" % [tallest, high])
+	var mean: float = float(meadow_total) / 8.0
+	var heath: Array = CoverPlan.plan_grass_cell(src, Vector2i(0, 2), d, dial)
+	check(float(heath.size()) < mean * 0.5, "sparse land keeps far fewer blades than the meadow's per-cell mean (%.0f against %.0f)" % [heath.size(), mean])
+	check(heath.all(func(row: Array) -> bool: return row[0] != "fine_tall"), "sparse land grows no meadow tall patch")
+	var turf: Array = CoverPlan.plan_grass_cell(src, Vector2i(2, 2), d, dial)
+	var turf_only: int = 0
+	var turf_blend: int = 0
+	for row: Array in turf:
+		var p: Vector2 = row[1]
+		var key := Vector2i(floori(p.x / CoverPlan.READ_STEP), floori(p.y / CoverPlan.READ_STEP))
+		var e: Dictionary = CoverPlan.summary(src, (Vector2(key) + Vector2(0.5, 0.5)) * CoverPlan.READ_STEP)
+		var w: Dictionary = e["w"]
+		var lush: float = 0.0
+		for name: String in CoverPlan.MEADOW_PATCH_KINDS:
+			lush += float(w.get(name, 0.0))
+		var turf_weight: float = float(w.get("turf", 0.0))
+		if turf_weight >= lush:
+			turf_only += 1
+			check(row[0] != "fine_tall", "turf-dominant ground keeps no meadow tall patch: %s at %s" % [row[0], p])
+			check(row[4] == Color(1, 1, 1), "turf-dominant ground keeps its unpatched tint at %s" % p)
+		else:
+			turf_blend += 1
+	check(turf_only > 0 and turf_only + turf_blend == turf.size(), "turf cell separates its own ground (%d) from meadow blend (%d)" % [turf_only, turf_blend])
+	var pure_cover := Image.create(3 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
+	for x: int in range(3):
+		for y: int in range(3):
+			put(pure_cover, Vector2i(x, y), base("turf", "turf", 1.0, "growing", 0, 0))
+	var pure_src: CoverPlan.Source = source(pure_cover, noise, "meadow_turf")
+	var pure_turf: Array = CoverPlan.plan_grass_cell(pure_src, Vector2i(1, 1), d, dial)
+	check(pure_turf.size() > 100, "pure turf stands its short grass (%d)" % pure_turf.size())
+	check(pure_turf.all(func(row: Array) -> bool: return row[0] != "fine_tall"), "pure turf keeps its short grass without meadow tall patch")
+	check(pure_turf.all(func(row: Array) -> bool: return row[4] == Color(1, 1, 1)), "pure turf keeps its unpatched tint")
+	var plough_cell := Vector2i(1, 2)
+	var plough: Array = CoverPlan.plan_grass_cell(src, plough_cell, d, dial)
+	var plough_middle: Vector2 = CoverPlan.cell_middle(src, plough_cell)
+	var plot := Rect2(plough_middle - Vector2(5, 5), Vector2(10, 10))
+	check(plough.filter(func(row: Array) -> bool: return plot.has_point(row[1])).is_empty(), "the plough's owned plot keeps no meadow growth")
+	var seam_a: Vector2 = Vector2(7.999, -NORTH * 16.0 + 4.0)
+	var seam_b: Vector2 = Vector2(8.001, -NORTH * 16.0 + 4.0)
+	check(absf(CoverPlan.swath_at(src, seam_a) - CoverPlan.swath_at(src, seam_b)) < 0.01,
+		"the meadow swath crosses a cell boundary unbroken")
+	var meadow_cell := Vector2i(2, 0)
+	var free: Array = CoverPlan.plan_grass_cell(src, meadow_cell, d, dial)
+	var middle: Vector2 = CoverPlan.cell_middle(src, meadow_cell)
+	var open: PiecePlacer.Clear = PiecePlacer.clear_of(RoomArea.plain(), middle)
+	check(CoverPlan.plan_grass_cell(src, meadow_cell, d, dial, [open]) == free, "an open way leaves the meadow's grass as it grows")
+	var doors: Array[Vector3] = [Vector3.ZERO]
+	var walled: PiecePlacer.Clear = PiecePlacer.clear_of(ActiveArea.inside(Rect2(-8.0, -8.0, 16.0, 16.0), doors), middle)
+	var cleared: Array = CoverPlan.plan_grass_cell(src, meadow_cell, d, dial, [walled])
+	check(cleared.size() < free.size(), "a walled room's door clears the meadow's grass (%d of %d)" % [cleared.size(), free.size()])
+	for row: Array in cleared:
+		var local := Vector3((row[1] as Vector2).x - middle.x, 0.0, (row[1] as Vector2).y - middle.y)
+		check(not walled.area.at_door(local), "no meadow grass at a walled room's door: %s at %s" % [row[0], row[1]])
+	var spec: Dictionary = CoverPlan.CLUMPS["fine_tall"]
+	var tip: Color = spec["tip"]
+	var foot: Color = spec["foot"]
+	check(int(spec.get("heads", 0)) > 0 and tip.r > foot.r and tip.r / maxf(tip.g, 1e-4) > foot.r / maxf(foot.g, 1e-4),
+		"tall meadow tips warm toward straw and carry seed heads")
+	var mesh: ArrayMesh = CoverSettle.clump_mesh(spec, Color.WHITE, null, 0)
+	var extra: int = int(spec.get("heads", 0)) * 6
+	check(extra > 0 and mesh.surface_get_array_index_len(0) == int(spec["blades"]) * 3 + extra,
+		"a tall meadow tuft carries its seed heads")
+	var p_way: Vector2 = Vector2(4.0, -NORTH * 16.0 + 4.0)
+	var unmarked: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	unmarked.fill(Color(0.0, 0.1, 0.2, 0.0))
+	var flagged: Image = unmarked.duplicate()
+	flagged.fill(Color(0.0, 0.4, 0.5, 0.0))
+	var marked: Image = unmarked.duplicate()
+	marked.fill(Color(0.0, 0.1, 0.7, 0.0))
+	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, null, Vector2i.ZERO, "grass") - 1.0) < 1e-4,
+		"grass stands on absent paint")
+	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, unmarked, Vector2i.ZERO, "grass") - 1.0) < 1e-4
+		and absf(CoverSettle.path_distance(p_way, WEST, NORTH, unmarked, Vector2i.ZERO, "cover") - 0.1) < 0.01,
+		"grass ignores an unmarked walk while other pieces read its distance")
+	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, flagged, Vector2i.ZERO, "grass") - 0.4) < 0.01,
+		"grass reads the distance of a flagged trail")
+	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, marked, Vector2i.ZERO, "grass") - 0.1) < 0.01,
+		"grass reads the distance of a marked road")
 func check_budget() -> void:
 	check(CoverClutterScript.within(99, 100, 0.0, false, 0.7), "a near piece under the budget stands")
 	check(not CoverClutterScript.within(100, 100, 0.0, false, 0.7), "a near piece at the budget is left out")

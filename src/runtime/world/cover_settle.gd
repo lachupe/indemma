@@ -5,6 +5,7 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const EAR_LENGTH: float = 0.16
 const EAR_WIDTH: float = 1.8
 const PATH_CLEAR: float = 0.32
+const PATH_MARKED: float = 0.45
 const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
@@ -79,22 +80,22 @@ func settle_row(row: Array) -> Array:
 	var height: float = row[3]
 	if piece == "marsh_blades" and not is_nan(layout.ground.water_near(p.x, p.y, WET_REACH)):
 		piece = "reed"
-	if layer == "grass" and piece != "fine_worn" and path_g(p, west, north, paint, paint_origin) < WORN_EDGE:
+	var distance: float = path_distance(p, west, north, paint, paint_origin, layer)
+	if layer == "grass" and piece != "fine_worn" and distance < WORN_EDGE:
 		if CoverPlan.hash_at(p, 91) > WORN_KEEP:
 			return []
 		piece = "fine_worn"
 		height = CoverPlan.height_of(piece, CoverPlan.hash_at(p, 92))
 	var on_way: bool = piece == "road_stone"
 	if on_way:
-		var g: float = path_g(p, west, north, paint, paint_origin)
-		if g < ROAD_STONE_CENTRE and CoverPlan.hash_at(p, 94) > ROAD_STONE_CENTRE_KEEP:
+		if distance < ROAD_STONE_CENTRE and CoverPlan.hash_at(p, 94) > ROAD_STONE_CENTRE_KEEP:
 			return []
-		if g >= ROAD_STONE_REACH or (g >= ROAD_STONE_VERGE and CoverPlan.hash_at(p, 93) > ROAD_STONE_VERGE_KEEP):
+		if distance >= ROAD_STONE_REACH or (distance >= ROAD_STONE_VERGE and CoverPlan.hash_at(p, 93) > ROAD_STONE_VERGE_KEEP):
 			return []
 	var look: Array = look_row(looks, piece, row[4], fposmod(float(row[2]) * 1.618, 1.0))
 	if look.is_empty():
 		return []
-	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR))
+	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance)
 	if is_nan(y):
 		return []
 	var start: float = float(row[5]) if row.size() > 5 else 0.0
@@ -105,7 +106,7 @@ func settle_row(row: Array) -> Array:
 	var custom := Color(start, float(row[6]), float(row[7]), 0.0) if dial_on and row.size() > 7 else Color(0, 0, 0, 0)
 	return [look[0], Transform3D(Basis(Vector3.UP, float(row[2])).scaled(Vector3.ONE * scale), at - base), custom, start, counted, look[4]]
 
-func ground_at(p: Vector2, path_clear: float) -> float:
+func ground_at(p: Vector2, path_clear: float, path_margin: float) -> float:
 	var cell_at: Vector2i = CoverPlan.cell_of(p)
 	if not _cells.has(cell_at):
 		_cells[cell_at] = open_cell(layout, claims, cell_at)
@@ -122,7 +123,7 @@ func ground_at(p: Vector2, path_clear: float) -> float:
 	var water: float = layout.ground.water_near(p.x, p.y, 0.5)
 	if not is_nan(water) and water > y - WATER_CLEAR:
 		return NAN
-	if maps_refuse(p, west, north, width, classes, paint, paint_origin, path_clear):
+	if water_refuses(p, west, north, width, classes) or path_margin < path_clear:
 		return NAN
 	return y
 
@@ -145,25 +146,27 @@ static func open_cell(layout: MapLayout, claims: Dictionary, cell: Vector2i) -> 
 			feet.append(Rect2(foot.position.x * Grid.SIZE, -foot.end.y * Grid.SIZE, foot.size.x * Grid.SIZE, foot.size.y * Grid.SIZE))
 	return [open, rooms, feet]
 
-static func maps_refuse(p: Vector2, west: int, north: int, width: int, classes: Image, paint: Image, paint_origin: Vector2i,
-		path_clear: float = PATH_CLEAR) -> bool:
-	if classes != null:
-		var per: float = float(classes.get_width()) / maxf(float(width), 1.0)
-		var u: int = clampi(floori((p.x / Grid.SIZE - west + 0.5) * per), 0, classes.get_width() - 1)
-		var v: int = clampi(floori((north + 0.5 + p.y / Grid.SIZE) * per), 0, classes.get_height() - 1)
-		if LandClasses.is_water(classes.get_pixel(u, v)):
-			return true
-	return path_g(p, west, north, paint, paint_origin) < path_clear
+static func water_refuses(p: Vector2, west: int, north: int, width: int, classes: Image) -> bool:
+	if classes == null:
+		return false
+	var per: float = float(classes.get_width()) / maxf(float(width), 1.0)
+	var u: int = clampi(floori((p.x / Grid.SIZE - west + 0.5) * per), 0, classes.get_width() - 1)
+	var v: int = clampi(floori((north + 0.5 + p.y / Grid.SIZE) * per), 0, classes.get_height() - 1)
+	return LandClasses.is_water(classes.get_pixel(u, v))
 
-static func path_g(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i) -> float:
+static func path_paint(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i) -> Color:
 	if paint == null:
-		return 1.0
+		return Color(1.0, 1.0, 0.0, 0.0)
 	var fine: float = WorldSurfaceScript.FINE_PER_CELL
 	var fx: int = floori((p.x / Grid.SIZE - (west - 0.5)) * fine) - paint_origin.x
 	var fy: int = floori(((north + 0.5) + p.y / Grid.SIZE) * fine) - paint_origin.y
 	if fx >= 0 and fy >= 0 and fx < paint.get_width() and fy < paint.get_height():
-		return paint.get_pixel(fx, fy).g
-	return 1.0
+		return paint.get_pixel(fx, fy)
+	return Color(1.0, 1.0, 0.0, 0.0)
+
+static func path_distance(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, layer: String) -> float:
+	var pixel: Color = path_paint(p, west, north, paint, paint_origin)
+	return 1.0 if layer == "grass" and pixel.b < PATH_MARKED else pixel.g
 
 static func look_table() -> Dictionary:
 	var table: Dictionary = {}

@@ -32,12 +32,13 @@ const CLUMPS: Dictionary = {
 	"short_blades": {"blades": 7, "spread": 0.6, "lean": 0.3, "foot": Color(0.28, 0.36, 0.17), "tip": Color(0.42, 0.48, 0.24)},
 	"heath": {"blades": 9, "spread": 0.8, "lean": 0.45, "foot": Color(0.24, 0.24, 0.14), "tip": Color(0.42, 0.30, 0.38), "round": true},
 	"marsh_blades": {"blades": 8, "spread": 0.3, "lean": 0.18, "foot": Color(0.26, 0.34, 0.18), "tip": Color(0.48, 0.52, 0.30)},
-	"fine_grass": {"blades": 28, "spread": 3.4, "lean": 0.38, "width": 0.09, "low": 0.35, "lean_vary": 0.2, "hue": 0.22,
-		"foot": Color(0.26, 0.33, 0.15), "tip": Color(0.52, 0.58, 0.30), "dry": 0.12, "dry_foot": Color(0.42, 0.40, 0.24),
-		"dry_tip": Color(0.74, 0.66, 0.42)},
-	"fine_tall": {"blades": 22, "spread": 2.0, "lean": 0.3, "width": 0.07, "low": 0.45, "lean_vary": 0.25, "hue": 0.2,
-		"foot": Color(0.27, 0.34, 0.15), "tip": Color(0.58, 0.60, 0.30), "dry": 0.15, "dry_foot": Color(0.44, 0.42, 0.24),
-		"dry_tip": Color(0.78, 0.70, 0.46)},
+	"fine_grass": {"blades": 28, "spread": 4.2, "lean": 0.45, "width": 0.08, "low": 0.24, "lean_vary": 0.36, "hue": 0.28,
+		"foot": Color(0.22, 0.31, 0.13), "tip": Color(0.58, 0.60, 0.30), "dry": 0.16, "dry_foot": Color(0.40, 0.38, 0.21),
+		"dry_tip": Color(0.82, 0.72, 0.42)},
+	"fine_tall": {"blades": 22, "spread": 2.4, "lean": 0.35, "width": 0.065, "low": 0.4, "lean_vary": 0.34, "hue": 0.24,
+		"foot": Color(0.24, 0.33, 0.13), "tip": Color(0.66, 0.63, 0.32), "dry": 0.18, "dry_foot": Color(0.44, 0.40, 0.22),
+		"dry_tip": Color(0.86, 0.75, 0.44), "heads": 4, "head_r": 0.09,
+		"head_colours": [Color(0.94, 0.83, 0.48), Color(0.84, 0.72, 0.38), Color(0.97, 0.88, 0.58)]},
 	"fine_dry": {"blades": 24, "spread": 3.4, "lean": 0.42, "width": 0.09, "low": 0.35, "lean_vary": 0.2, "hue": 0.18,
 		"foot": Color(0.36, 0.38, 0.20), "tip": Color(0.62, 0.58, 0.32), "dry": 0.55, "dry_foot": Color(0.48, 0.44, 0.26),
 		"dry_tip": Color(0.80, 0.71, 0.46)},
@@ -79,6 +80,17 @@ const GRASS: Dictionary = {
 }
 const LAND_GRASS: float = 0.7
 const TALL_DENSITY: float = 80.0
+const MEADOW_PATCH_KINDS: Array[String] = ["meadow", "grass", "pasture"]
+const MEADOW_TALL_SHARE: float = 0.3
+const MEADOW_SHORT_SHRINK: float = 0.62
+const MEADOW_LUSH_GROW: float = 1.1
+const SWATH_ZONE_SCALE: float = 173.0
+const SWATH_ZONE_OFFSET: Vector2 = Vector2(0.19, 0.61)
+const SWATH_SPOT_SCALE: float = 41.0
+const SWATH_SPOT_OFFSET: Vector2 = Vector2(0.83, 0.27)
+const SWATH_SMOOTH: Vector2 = Vector2(0.3, 0.7)
+const MEADOW_COOL_TINT: Color = Color(0.95, 1.02, 0.98)
+const MEADOW_WARM_TINT: Color = Color(1.09, 1.02, 0.86)
 const DRY_KINDS: Array[String] = ["dry_grass", "dunes"]
 const WORN_KINDS: Array[String] = ["bare_earth", "loam", "clay", "chalk", "fallow"]
 const GRASS_ACCENT_MASK: float = 0.4
@@ -624,6 +636,32 @@ static func grass_piece(src: Source, e: Dictionary, p: Vector2) -> String:
 		return "fine_dry"
 	return "fine_worn" if v < dry + worn else "fine_grass"
 
+static func ground_meadow_share(e: Dictionary) -> float:
+	if float(e["field"]) > 0.5:
+		return 0.0
+	var total: float = 0.0
+	var lush: float = 0.0
+	var turf: float = 0.0
+	var w: Dictionary = e["w"]
+	var states: Dictionary = e["state"]
+	for name: String in w:
+		if CoverCodecs.STATES[int(states.get(name, 0))] == "withered":
+			continue
+		var part: float = float(w[name])
+		total += part
+		if name in MEADOW_PATCH_KINDS:
+			lush += part
+		elif name == "turf":
+			turf += part
+	if total <= 0.0 or lush <= turf:
+		return 0.0
+	return smoothstep(0.25, 0.5, lush / total)
+
+static func swath_at(src: Source, p: Vector2) -> float:
+	var zone: Color = src.sample(p / SWATH_ZONE_SCALE + SWATH_ZONE_OFFSET)
+	var spot: Color = src.sample(p / SWATH_SPOT_SCALE + SWATH_SPOT_OFFSET)
+	return zone.a * 0.7 + spot.b * 0.3
+
 static func plan_grass_cell(src: Source, c: Vector2i, detail: Dictionary, dial: Dictionary = {}, clear: Array = [],
 		ground: Ground = null) -> Array:
 	var out: Array = []
@@ -637,12 +675,26 @@ static func plan_grass_cell(src: Source, c: Vector2i, detail: Dictionary, dial: 
 	var whole: Dictionary = PiecePlacer.amount(PiecePlacer.WHOLE)
 	for pose: Array in PiecePlacer.place(area, [], row_of("fine_grass", sqrt(100.0 / GRASS_DENSITY) * lds, share, dial), whole, 70):
 		var p: Vector2 = pose[0]
-		var e: Dictionary = ground.at(p)
-		var piece: String = grass_piece(src, e, p)
 		if not PiecePlacer.clear_grows(clear, p):
 			continue
-		var tall: float = height_of(piece, PiecePlacer.h(p, 73))
+		var e: Dictionary = ground.at(p)
+		var piece: String = grass_piece(src, e, p)
+		var warm: float = 0.0
+		var lush: float = 0.0
+		var patched: bool = false
 		var tint := Color(1, 1, 1)
+		if piece == "fine_grass":
+			var meadow: float = ground_meadow_share(e)
+			if meadow > 0.0:
+				warm = smoothstep(SWATH_SMOOTH.x, SWATH_SMOOTH.y, swath_at(src, p))
+				lush = 1.0 - warm
+				if hash_at(p, 63) < lush * meadow * MEADOW_TALL_SHARE:
+					piece = "fine_tall"
+				tint = MEADOW_WARM_TINT if warm >= 0.5 else MEADOW_COOL_TINT
+				patched = true
+		var tall: float = height_of(piece, PiecePlacer.h(p, 73))
+		if patched and piece != "fine_tall":
+			tall *= lerpf(1.0, MEADOW_SHORT_SHRINK, warm) * lerpf(1.0, MEADOW_LUSH_GROW, lush)
 		for name: String in (e["state"] as Dictionary):
 			if CoverCodecs.STATES[int(e["state"][name])] == "withered":
 				tint = Color(1.08, 0.98, 0.78)
