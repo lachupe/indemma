@@ -155,6 +155,31 @@ static var player_tree: PackedStringArray = [
 	"HUD › Communications",
 	"HUD › Track, locate & scout",
 	"HUD › Report a map problem…",
+	"World › Time of day › Dawn",
+	"World › Time of day › Morning",
+	"World › Time of day › Noon",
+	"World › Time of day › Dusk",
+	"World › Time of day › Night",
+	"World › Day length › 2 minutes",
+	"World › Day length › 10 minutes",
+	"World › Day length › As in MUME",
+	"World › Weather › Clear",
+	"World › Weather › Cloudy",
+	"World › Weather › Rain",
+	"World › Weather › Storm",
+	"World › Weather › Snow",
+	"World › Weather › Blizzard",
+	"World › Fog › No fog",
+	"World › Fog › Light fog",
+	"World › Fog › Dense fog",
+	"World › Ground › Dry",
+	"World › Ground › Wet",
+	"World › Ground › Some snow",
+	"World › Ground › Deep snow",
+	"World › Ground › Frost",
+	"World › Ground › Frozen water",
+	"World › The Darkness",
+	"World › Changing weather",
 ]
 
 const DEVELOPER_TREE: PackedStringArray = [
@@ -446,7 +471,7 @@ func tree_checks(registry: MenuRegistry) -> void:
 		check(line in DEVELOPER_TREE, "not in the document: %s" % line)
 	for line: String in DEVELOPER_TREE:
 		check(line in developer, "missing from the Developer submenu: %s" % line)
-	check(str(registry.menus()) == str(["Game", "Settings", "Minimap", "Character", "HUD", "Developer"]), "the places: %s" % [registry.menus()])
+	check(str(registry.menus()) == str(["Game", "Settings", "Minimap", "Character", "HUD", "World", "Developer"]), "the places: %s" % [registry.menus()])
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
