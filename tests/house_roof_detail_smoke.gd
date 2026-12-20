@@ -1,3 +1,4 @@
+# tier: fast
 extends "res://tests/test_support.gd"
 
 

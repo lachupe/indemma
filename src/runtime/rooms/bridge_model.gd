@@ -6,11 +6,8 @@ const BOARDWALK := "mud_boardwalk"
 const Boardwalk = preload("res://src/runtime/rooms/mud_boardwalk.gd")
 const HIGH := "high_masonry_span"
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
-const WALK_ALONG: float = 0.08
-const WALK_ACROSS: float = 0.25
 const SINK: float = 0.03
 const WALK: String = "walk"
-const WALK_META: StringName = &"bridge_walk_top"
 const CORNER_PIECES: Array[String] = ["ks2_dwarven_causeway_corner"]
 const FIT_ARCH: String = "arch_span"
 const PROFILE: StringName = &"bridge_road_profile"
@@ -118,29 +115,6 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 	deck.add_child(drawn)
 	deck.set_meta(ObjectBridges.WIDTH_META, WayShape.deck_width())
 	return deck
-
-static func walk_top(piece: String, mesh: Mesh) -> float:
-	if mesh.has_meta(WALK_META):
-		return float(mesh.get_meta(WALK_META))
-	var box: AABB = mesh.get_aabb()
-	var middle: Vector3 = box.get_center()
-	var along_z: bool = box.size.z > box.size.x
-	var long: float = box.size.z if along_z else box.size.x
-	var wide: float = box.size.x if along_z else box.size.z
-	var top: float = -INF
-	for surface: int in range(mesh.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(mesh, surface)
-		if arrays.is_empty() or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-			continue
-		for vertex: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-			var a: float = absf((vertex.z if along_z else vertex.x) - (middle.z if along_z else middle.x))
-			var c: float = absf((vertex.x if along_z else vertex.z) - (middle.x if along_z else middle.z))
-			if a <= long * WALK_ALONG and c <= wide * WALK_ACROSS:
-				top = maxf(top, vertex.y)
-	if top == -INF:
-		top = box.end.y
-	mesh.set_meta(WALK_META, top)
-	return top
 
 static func road_profile(mesh: Mesh) -> PackedFloat32Array:
 	if mesh.has_meta(PROFILE):

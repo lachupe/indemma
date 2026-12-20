@@ -795,3 +795,6 @@ lazy_hud_windows_smoke fast
 offline_world_smoke fast
 run_report_smoke fast
 transcript_key_smoke fast
+frame_shore_smoke fast
+house_furniture_smoke fast
+house_roof_detail_smoke fast
