@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "native_bands_smoke"
 deep_check: "meshy_looks_smoke"
 implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/ruin-band-native-1220"
 worktree: "mume3d-ruinnative-1220"
-stage_note: "PLEASE LAND @ b9d550d803; gate 8/8, handover_check ok; contains FEAT.682 7b9df0e9a1"
+stage_note: "package win2200-1220"
 assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "name": "Models generator procedural model replacement", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-ruinnative-1220", "branch": "fix/ruin-band-native-1220", "started": "2026-12-20T20:11:13Z"}
 ---
 
