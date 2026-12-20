@@ -10,6 +10,11 @@ verification: {"visual": "Level floors have continuous support to local soil, st
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure transformed footprint corners, wall runs, doorway and deck ends on flat and sloping fixtures."
 deep_check: "Prove Bree first. After approval check Tharbad mansion, both bridges and south gate including shadows, side exits and arrows."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
+stage: "fixing"
+branch: "feat/bree-3d-miniature-city-icon-1219"
+stage_note: "Measure outdoor ground material and upper wall supports on the Bree prototype."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z"}
 ---
 
 # FIX.1293 — Seat houses and special structures on measured supports and connect ways
