@@ -128,6 +128,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype, pending review. 534bb18efc and bd22b8f1fc add soil and grass variation and join shallow dry rises. See <storage>/bree-slope1/1491.png and south.png. Distant steep terraces remain visible. Review again before accepting.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1491.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

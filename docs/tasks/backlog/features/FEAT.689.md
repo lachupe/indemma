@@ -50,6 +50,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. e741d61b7f joins the sampled dry banks, preserving approaches and adjacent heights. The first pictures exposed black ground on slopes because the default colour was opaque. The wide frame fixture failed, then passed all 388 checks after b9a7e63ea1 restored soil sampling.
 
+2026-12-20 local prototype, pending review. 534bb18efc, 6b22a2bf05, bd22b8f1fc. Room and terrain textures now share the installed ground array in planned frames. Surface rank is applied once to sampled ground. Short steps and one-ended slope joins now have faces. Shallow dry slopes use common corners outside occupied plots. 431 terrain fixture checks and 438 scene checks passed. The instance floor sweep at 6b22a2bf05 saw no buried floors among 5,244 rooms in 217 frames. Compare the road and southern approach under <storage>/bree-soil1 and <storage>/bree-slope1. Steep terraces and broad streets remain visible.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

@@ -130,6 +130,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype, pending review. 119462 is flagged as a home. See <storage>/bree-slope1/1487.png for the dark interior and 1488.png for the hillside exterior. The west door works from both sides in the offline test. Legend home appearance still needs acceptance.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1487.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

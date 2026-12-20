@@ -133,6 +133,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype, pending review. The reported camera in <storage>/bree-slope1/1483.png shows the soil and sparse growth with a clear entrance. The shaded wall appears very dark. Review the street transition separately.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1483.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

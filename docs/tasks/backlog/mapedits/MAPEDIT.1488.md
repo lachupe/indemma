@@ -137,6 +137,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype evidence. The hillside home now uses its actual way under one covering. The offline test passed open, cross, close, blocked return, reopen and return through 117710 east.
 
+2026-12-20 local prototype, pending review. Verified both 117710 west and east through close, blocked travel, open, cross and return. Both houses cover their working doors before and after the visit in <storage>/bree-slope1/1488.png and return.png. Foreground roof fading still obscures part of the view.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1488.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -52,6 +52,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype. 413cc564dd keeps the active area before the room drops its side facts. A real offline check originally found no way in the indoor furniture area even though travel worked. Reserve indoor plank swing depth by leaf count. Seven round trips at 66bf3f9443 pass 435 checks, including 33 sampled swing poses against the available prop bounds. See storage/house-seven.log. Room and model meshes use separate tests. Draw-only terrain and instanced meshes still need image review.
 
+2026-12-20 local prototype, pending review. 1b17b8ce82 shares the exit flag between leaf selection and allowed states. Four arch readings and three hedge gaps in the installed map currently suppress closable leaves. Six synthetic cases reproduced that conflict. d105efdcd4 seats paired openings on shared fractional frontages. Replaying the inn plots removed the 5.32 m discrepancy. The two Hummock Lane doors and inn passed 258 offline checks on the existing data. The remote courtyard route failed ten physical checks, logged at <storage>/house-lane.log. Regenerate and recheck both fixes before acceptance. Keep the courtyard layout issue separate.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).

@@ -132,6 +132,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype Checked storage/bree-storey1/dike.png, north.png and south.png at f3a577b0b0. Under the deck the bed is visible with sloped banks and soil. Both approaches meet the deck. This is a local crossing, with an angular bank and abrupt edges still visible in the landscape. The complete dike is outstanding.
 
+2026-12-20 local prototype, pending review. Measured bridge deck 0.60 m, dry bed −3.92 m. The reported camera shows sloping banks at <storage>/bree-slope1/1493.png. The new shared step faces remove the triangular gap beside the fence seen in <storage>/bree-soil1/dike.png. The side view is still obscured by foreground roofs.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1493.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

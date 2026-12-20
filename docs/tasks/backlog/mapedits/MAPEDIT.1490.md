@@ -129,6 +129,8 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
+2026-12-20 local prototype, pending review. The installed street uses a 16 m cell between unit plots. The lab narrow fixture is 2.3 m. The trade reach calls for about 2.7 m widening to about 5.5 m at this bend. See <storage>/bree-soil1/street.png. No walls moved. A change must reserve the lane and move entrances, walls, floors and upper supports together.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1490.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

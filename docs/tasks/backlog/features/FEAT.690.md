@@ -56,6 +56,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 
 2026-12-20 local prototype f3a577b0b0 adds a visible wall assertion for walled open passages. Seven offline trips passed 441 checks and 18 scene visits passed 437. Architecture passed 46. See storage/house-storey.log, bree-storeycheck.log and house-storey-architecture.log. The final eight pictures in storage/bree-storey1 were inspected.
 
+2026-12-20 local prototype, pending review. e96c8450d3 adds the doors of approaches and uses the actual plot centre and dimensions. On installed data 65 ways include nine approach doors. There are three failures across two ways and six unmeasured model or remote ways. The fractional inn frontage disagrees by 5.32 m. The courtyard door lacks a leaf and its opposing centres differ by 48 m east and 16 m north. Repeat after data regeneration.
+
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
