@@ -1,7 +1,7 @@
 ---
 id: "FIX.1226"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,12 @@ topic_plan: "self"
 fast_check: "tests/test_land_queue.py"
 deep_check: "none: landing scheduler rule"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "4e7fba48855c 2026-12-20"
+proven: "9f2a4f675b50 2026-12-20 test_land_queue.py"
+proof_landing: "4e7fba48855c 2026-12-20"
+stage: "live"
 branch: "fix/1226-gate-landings-starve-packages-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE (lands alone R3)"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:10:26Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1226"
 ---
 
 # FIX.1226 — Gate landings starve behind back-to-back packages
