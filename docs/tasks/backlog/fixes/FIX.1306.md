@@ -12,7 +12,7 @@ fast_check: "python3 -m unittest tests.test_status_board tests.test_mapedit_inbo
 deep_check: "Status page and landing gate, no map bake"
 landed: "c91fc899aeb0 2026-12-20"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/preview-stages-1220"
 worktree: "mume3d"
 assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/preview-stages-1220", "started": "2026-12-20T10:08:46Z"}
