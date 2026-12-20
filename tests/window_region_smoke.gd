@@ -67,6 +67,7 @@ func run() -> void:
 		check(room.has_area(), "the room panel shows at %s" % screen)
 		var hp: Rect2 = hud.frame.get_global_rect()
 		check(hud.frame.is_visible_in_tree() and hp.has_area(), "the player's frame shows at %s" % screen)
+		var top_bar: Rect2 = hud.menu_back.get_global_rect() if hud.menu_back.is_visible_in_tree() else Rect2()
 		var on_screen := Rect2(Vector2.ZERO, Vector2(screen))
 		for window: Control in made:
 			if window.get_parent() != null:
@@ -77,6 +78,8 @@ func run() -> void:
 			await settle(2)
 			var rect: Rect2 = window.get_global_rect()
 			check(not rect.intersects(hp), "%s at %s stands clear of the player's frame: %s and %s" % [window.name, screen, rect, hp])
+			check(not top_bar.has_area() or not rect.intersects(top_bar),
+				"%s at %s stands clear of the top bar: %s and %s" % [window.name, screen, rect, top_bar])
 			check(on_screen.encloses(rect),
 				"%s at %s stands on the screen: %s (wants %s, region %s)" % [window.name, screen, rect,
 				window.get_combined_minimum_size(), hud.windows.region(window.get_combined_minimum_size())])

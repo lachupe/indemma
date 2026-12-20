@@ -271,7 +271,7 @@ def _ended(pid):
     try:
         with open("/proc/%d/stat" % pid) as handle:
             return handle.read().rpartition(")")[2].split()[0] == "Z"
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):
         return True
 
 
@@ -374,6 +374,10 @@ class StoppedRun(unittest.TestCase):
                 except BlockingIOError:
                     self.assertLess(time.monotonic(), deadline, "the step never ended")
                     time.sleep(0.05)
+            end_deadline = time.monotonic() + 5
+            while not _ended(step):
+                self.assertLess(time.monotonic(), end_deadline, "the step did not finish exiting after releasing the lock")
+                time.sleep(0.01)
             self.assertTrue(_ended(step))
         self.kept_every_key()
 
