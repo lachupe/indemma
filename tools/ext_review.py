@@ -262,7 +262,19 @@ def build_output_contract(run_id: str, mode: str, template_obj: dict) -> list[st
     return lines
 
 
+def review_directory(root: Path, out_dir: Path, run_id: str) -> Path:
+    directory = out_dir / run_id
+    docs = root / "docs"
+    if directory.absolute().is_relative_to(docs.absolute()) or directory.resolve().is_relative_to(docs.resolve()):
+        raise ValueError("review output cannot be under docs")
+    for name in ("bundle.md", "manifest.json", "ingested.md", "result.json"):
+        if (directory / name).is_symlink():
+            raise ValueError(f"refusing linked review output: {name}")
+    return directory
+
+
 def write_bundle(
+    root: Path,
     out_dir: Path,
     run_id: str,
     mode: str,
@@ -271,7 +283,7 @@ def write_bundle(
     manifest: dict,
     copy_clip: bool,
 ) -> dict:
-    run_dir = out_dir / run_id
+    run_dir = review_directory(root, out_dir, run_id)
     run_dir.mkdir(parents=True, exist_ok=True)
     bundle_path = run_dir / "bundle.md"
     manifest_path = run_dir / "manifest.json"
@@ -393,7 +405,7 @@ def pack_ticket(root: Path, args: argparse.Namespace) -> dict:
     if mode == "ticket":
         manifest["prepared"] = prepared
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, mode, ids, "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, mode, ids, "\n".join(lines), manifest, args.copy)
 
 
 def pack_diff(root: Path, args: argparse.Namespace) -> dict:
@@ -446,7 +458,7 @@ def pack_diff(root: Path, args: argparse.Namespace) -> dict:
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, [label])))
     manifest = {"code_sha": head_sha, "base_sha": base_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, "advisory", [label], "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, "advisory", [label], "\n".join(lines), manifest, args.copy)
 
 
 def tail_lines(path: Path, count: int) -> str:
@@ -536,7 +548,7 @@ def pack_logs(root: Path, args: argparse.Namespace) -> dict:
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, targets)))
     manifest = {"code_sha": code_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
 
 
 def select_adrs(index_text: str, words: list[str], max_adrs: int) -> list[tuple[str, str, str]]:
@@ -608,7 +620,7 @@ def pack_adr_audit(root: Path, args: argparse.Namespace) -> dict:
     lines.extend(build_output_contract(run_id, "advisory", advisory_template(run_id, targets)))
     manifest = {"code_sha": code_sha, "ledger_sha": ledger_sha, "repo_url": repo_url}
     out_dir = Path(args.out) if args.out else default_out_dir()
-    return write_bundle(out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
+    return write_bundle(root, out_dir, run_id, "advisory", targets, "\n".join(lines), manifest, args.copy)
 
 
 def extract_marked_payload(text: str, expected_run: str | None = None) -> tuple[str, object]:
@@ -634,6 +646,8 @@ def extract_marked_payload(text: str, expected_run: str | None = None) -> tuple[
         payload = json.loads(raw_json)
     except json.JSONDecodeError as err:
         raise ValueError(f"invalid JSON inside markers for run {run_id}: {err}") from err
+    if isinstance(payload, dict) and payload.get("run_id", run_id) != run_id:
+        raise ValueError("payload run_id does not match the review markers")
     return run_id, payload
 
 
@@ -763,9 +777,11 @@ def cmd_ingest(root: Path, args: argparse.Namespace) -> int:
 
     raw_text = source.read_text(encoding="utf-8", errors="replace")
     run_id, payload = extract_marked_payload(raw_text, args.run)
-    run_dir = out_dir / run_id
+    run_dir = review_directory(root, out_dir, run_id)
     manifest_path = run_dir / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    if manifest.get("run_id", run_id) != run_id:
+        raise ValueError("manifest run_id does not match the review markers")
     mode = manifest.get("mode", "advisory")
 
     if mode == "ticket":
