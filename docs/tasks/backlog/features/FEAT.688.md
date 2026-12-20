@@ -5,16 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "d2ec6d74"
+owner: "Board and orga"
 verification: {"test": "Turnkey ChatGPT review wrapper, clipboard fix, three-dot diff, download/paste watcher and confirm-apply pass unit tests"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_chatgpt_review tests.test_ext_review"
 deep_check: "tools/quick_gate.sh --landing covering tool, convention, doc-path and audit tests"
-implementers: ["d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
-stage: "handed-over"
-branch: "feat/chatgpt-review-turnkey-1220"
-assignment: {"session": "d2ec6d74-4c43-445e-aa12-aaa7b5768832", "machine": "archalpha", "started": "2026-12-20T00:03:08Z", "name": "d2ec6d74", "worktree": "mume3d-chatgpt-review", "branch": "feat/chatgpt-review-turnkey-1220"}
-worktree: "mume3d-chatgpt-review"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga", "d2ec6d74-4c43-445e-aa12-aaa7b5768832"]
+stage: "in-progress"
+branch: "fix/685-review-validation-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/685-review-validation-1220", "started": "2026-12-20T09:44:32Z"}
 ---
 
 # FEAT.688 — Turnkey interactive ChatGPT review wrapper with pasteable prompt, working clipboard and download watcher
