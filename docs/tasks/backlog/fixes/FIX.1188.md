@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "Board tests pass when run inside a live agent session with INDEMMA_* env vars set"}
+topic_plan: "self"
+fast_check: "tests/test_status_board.py"
+deep_check: "none: test env isolation"
 ---
 
 # FIX.1188 — Board tests fail when run inside a live agent session: the session's INDEMMA_* variables leak into the status tests
