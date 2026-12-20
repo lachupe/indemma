@@ -274,6 +274,9 @@ class Cut(unittest.TestCase):
             box = ways.hole_box(anchor, r)
             stones = formations.rim_stones(StoreyField(p, 0), r)
             self.assertTrue(stones, "a hole has stones on its rim")
+            cx, cy = r.centre
+            p.floor_models = [(r.id, (cx - 9, cy - 9, cx + 9, cy + 9))]
+            self.assertEqual(formations.rim_stones(StoreyField(p, 0), r), [])
             mx, my = middle(box)
             ax, ay = way_records.arrow_spot(anchor, r.way_frame)
             mouth = np.arctan2(ay - my, ax - mx)
