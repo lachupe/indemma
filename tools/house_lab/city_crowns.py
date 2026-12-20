@@ -556,13 +556,21 @@ def build_tharbad_crowns() -> dict:
 
 
 def ring_houses() -> dict:
-    fixture, origin = _build_fixture("quay_house", "Old Tower Street quay house", [(0, 0)], 1,
-                                     "x", "gable", "shingle", 38, door_side="", old=True)
-    house = _extract_crown(fixture, origin, [], stone_colour="86827a", roof_colour="443c35", shutter_colour="45554d")
-    house["placements"] = [p for p in house["placements"] if p["part"] != "plinth"]
-    for p in house["placements"]:
-        p["origin"][1] = round(p["origin"][1] + float(P.LEVEL), 4)
-    return {fixture.key: house}
+    designs = {}
+    for key, name, floors, axis, pitch, old, stone, roof, shutter in (
+        ("quay_house", "Old Tower Street quay house", 1, "x", 38, True, "86827a", "443c35", "45554d"),
+        ("market_house", "Main Street near the southern gate", 2, "x", 39, True, "958772", "504239", "644435"),
+        ("alley_house", "Sharp Knife Alley", 1, "z", 38, True, "716b62", "423e39", "484335"),
+        ("painted_house", "Main Street at the bend", 2, "z", 44, False, "c1b399", "60463c", "3d5652"),
+    ):
+        fixture, origin = _build_fixture(key, name, [(0, 0)], floors, axis, "gable", "shingle", pitch,
+                                         door_side="", old=old)
+        house = _extract_crown(fixture, origin, [], stone_colour=stone, roof_colour=roof, shutter_colour=shutter)
+        house["placements"] = [p for p in house["placements"] if p["part"] != "plinth"]
+        for p in house["placements"]:
+            p["origin"][1] = round(p["origin"][1] + float(P.LEVEL), 4)
+        designs[key] = house
+    return designs
 
 
 def write_ring_houses() -> None:

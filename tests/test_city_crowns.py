@@ -50,6 +50,19 @@ class CityCrownsTest(unittest.TestCase):
                 self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)
                 self.assertFalse(any("door" in part for part in parts))
 
+    def test_requested_street_plots_have_sealed_fronts(self) -> None:
+        from tools.house_lab import city_crowns
+        with open(os.path.join(ROOT, "data", "house_kit", "street_plots.json"), encoding="utf-8") as handle:
+            plots = json.load(handle)
+        designs = city_crowns.ring_houses()
+        for key in ("mume:12905908", "mume:3061762", "mume:7826068"):
+            self.assertEqual(plots[key]["side"], "north")
+            house = designs[plots[key]["design"]]
+            self.assertFalse(house["rooms"])
+            parts = {p["part"] for p in house["placements"]}
+            self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)
+            self.assertFalse(any("door" in part for part in parts))
+
     def test_fornost_crowns_valid(self) -> None:
         doc = self._check_city(FORNOST_PATH, 13, ("3914", "3888", "3858", "3929"))
         crowns = doc["crowns"]

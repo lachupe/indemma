@@ -5,7 +5,8 @@ extends RefCounted
 ## cave kits. Moved out of MapRoomView as a group (the optimisation plan's R2); each function takes the room it builds in
 ## as `view`, which keeps the state; callers call it here (no forwarders).
 
-## What a settlement leaves standing in a room. No buildings along a street: the pack's cottages and the houses made for
+## No random house fronts along streets. Only explicitly requested, surveyed plots are built.
+## Previously, the pack's cottages and the houses made for
 ## our rooms stood against a street's sides as fronts, and in a town they looked silly whichever model (the user,
 ## 2026-11-07: "Please remove them from all cities. They may be placed outside in the outdoor map"; FEAT.116). A house
 ## beside a room of the open land stays (the readings' frontage props, MapProps).
@@ -17,6 +18,8 @@ static func build_town(view: MapRoomView) -> void:
 	if catalogue != null and BakedRooms.flag(catalogue, view.id, "natural_city"):
 		return
 	StreetDressing.build(view, catalogue)
+	if catalogue != null and view.terrain == "CITY":
+		street_plot(view, catalogue)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()
 	# A city room under a roof -- a dwarves' delving, a shop -- is furnished, not a street.
@@ -82,3 +85,41 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 static func town_material(view: MapRoomView) -> ShaderMaterial:
 	return Palette.shade(TownKit.source_material(), view.kit_tint.lerp(Color.WHITE, 0.55),
 		maxf(view.kit_saturation, 0.55), 0.03)
+
+# Only sealed scenery, never a playable building or a substitute for one.
+static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
+	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
+	if plot.is_empty():
+		return
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var direction := TypedRead.text(plot, "side")
+	var side := Grid.SIDES.find(direction)
+	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing._street(catalogue, view.id):
+		return
+	var lot := layout.rect_of(view.id)
+	if lot.size != Vector2.ONE or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+		return
+	var normal := RectIndex.side_normal(side)
+	lot.position += Vector2(normal.x, -normal.z)
+	var level := layout.storey_of(view.id)
+	for floor_index: int in range(level - 1, level + 3):
+		if not layout.is_free(lot, frame, floor_index):
+			return
+	var land := FrameLandFile.of(catalogue)
+	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
+	var bottom := floor_y
+	var per := TypedRead.int_of(land.header, "per", 8)
+	for y: int in per:
+		for x: int in per:
+			var sample := lot.position + Vector2(x + 0.5, y + 0.5) / float(per)
+			var ground := land.bed_at(frame, sample)
+			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
+				return
+			bottom = minf(bottom, ground)
+	var centre := normal * Grid.SIZE
+	var size := Vector3(Grid.SIZE * 0.86, floor_y - bottom + 0.35, Grid.SIZE * 0.86)
+	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
+	SideKitDraw.add_course(view, "PlotBase", [base], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id)
