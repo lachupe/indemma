@@ -52,8 +52,13 @@ started before that change stay in the service's group until they end.
 
 The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
 `tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
-launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five
-minutes. Each run has at most 20 minutes, reports on the board, leaves durable jobs running and exits. The run lock
+waking the model on new coordinator messages, queue additions, observed job endings and local bake cutoffs.
+Acknowledgements and job starts alone do not trigger immediate runs. Unchanged pending signals get an hourly
+check. A run is bounded to 20 minutes and leaves long jobs detached. See ADR 0444.
+Use `tools/status.py workers status --brief`, `coordinator status --brief` and `service status --brief`
+for compact checks. Omit the flag for the full state. The coordinator reports the selected model and wake reason.
+The Claude accounts use Haiku for hourly checks and Sonnet for new work. Claude and Codex use low reasoning
+effort for coordination. Provider preferences, worker models and review requirements are unchanged. The run lock
 prevents overlap. A failed/interrupted invocation is visible on the overview; inspect its journal and use
 `coordinator retry` after fixing the cause. New work can also trigger another run. CLI credentials/model configuration
 belong to the installed harness; service health alone does not prove that adapter works.

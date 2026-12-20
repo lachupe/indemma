@@ -22,7 +22,8 @@ from status_service import IDENTITY_KEYS
 LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
 MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-4-neon-medium"}
 COORDINATOR_MODELS = {"codex": "gpt-6.2-sol", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-helium-medium"}
-TIERS = {"standard": MODELS, "coordinator": COORDINATOR_MODELS}
+TIERS = {"standard": MODELS, "coordinator": COORDINATOR_MODELS,
+         "check": {**COORDINATOR_MODELS, "claude": "haiku", "prclaude": "haiku"}}
 ROLES = ("workers", "coordinator")
 INTERVAL = 600
 
@@ -264,7 +265,7 @@ def alternate_command(provider, selected_model, prompt, coordinator=False):
         raise ValueError("Unsupported profile")
     base = ["claude", "-p", "--model", selected_model]
     if coordinator:
-        return base + ["--effort", "medium", "--permission-mode", "auto", "--output-format", "text"], prompt
+        return base + ["--effort", "low", "--permission-mode", "auto", "--output-format", "text"], prompt
     return base + ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose",
                    "--tools", "Bash,Read,Glob,Grep,Edit,Write", "--strict-mcp-config", "--disallowedTools=mcp__*"], prompt
 
