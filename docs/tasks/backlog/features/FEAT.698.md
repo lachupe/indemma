@@ -16,36 +16,28 @@ deep_check: "Cross grass fade in both directions and compare near and normal pre
 # FEAT.698 — Shire meadow — layered grass from the player's feet to the next slope
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-20, “Refine this, add additional track for Land improvement” and “You refine, deepseek implements.” See the [Shire reference views and shared acceptance](../../../plan/land-improvement-track.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Start here. Capture the three baseline views before changing cover. Work on low and tall grass distribution and the underlying ground colour together. Leave crop placement and terrain heights alone.
+
+Depends on: none
+Fact and owner: dressing.player_area in ActiveArea.grows and dial.budget in DistanceDial.budget (ADRs 0065 and 0431).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 2226 short blades and taller seed heads form uneven patches over visible soil. Pull back through the fade and retain the same green and dry patches.
+- Open ways at 2043 show no square lanes. Keep the walled door fixture clear and the plough free of meadow growth.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 2226 2043 2229
+
+cover_plan_smoke and active_area_smoke. Compare identical near and normal travel runs for frame time, memory, instance count and settling.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+CoverPlan already places fine and tall grass. CoverClutter fades the normal grass layer from 30 to 40 units. Inspect the transition before changing density.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 · Planning only. DeepSeek implementation and independent review pending. Start with the shared comparison protocol.

@@ -15,6 +15,8 @@ and [visuals](visuals-track.md) for the corresponding designs.
 
 Goal 9 follows the [House kit prototype roadmap](house-kit-track.md#prototype-roadmap). Bree structural fixes come first. Expansion waits for the user’s recheck.
 
+Goal 12 follows [Land improvement](land-improvement-track.md) from a Shire meadow to the surrounding valley.
+
 ## Next
 
 - Bugfixes with their connected map edits, then the map-edit batches (the user's order, 2026-11-25).
@@ -23,6 +25,6 @@ Goal 9 follows the [House kit prototype roadmap](house-kit-track.md#prototype-ro
 
 ## Later
 
-- Land cover: ground detail, roads mixed with land, culture floors, whole-field plants (the user, 11-04 and 11-15).
+- Land cover beyond the [Shire prototype](land-improvement-track.md) includes culture floors and wider regional planting (the user, 11-04 and 11-15).
 - Lighting overhaul (FEAT.117).
 - Room database and room book (FEAT.267, low: "little gain for the bake").

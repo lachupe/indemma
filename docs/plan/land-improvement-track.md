@@ -30,6 +30,11 @@ These are comparison sites chosen from the map seed. Confirm actual sightlines a
 
 ## Boundaries and sequence
 
+1. [Meadow (FEAT.698)](../tasks/backlog/features/FEAT.698.md)
+2. [Relief and road (FEAT.699)](../tasks/backlog/features/FEAT.699.md)
+3. [Farmland (FEAT.700)](../tasks/backlog/features/FEAT.700.md)
+4. [Valley (FEAT.701)](../tasks/backlog/features/FEAT.701.md)
+
 Start with the meadow and its transition into ground texture. Then check relief and road contact, field and vegetation grouping, and finally the full moving view with lighting and distance. Keep each change independently reviewable. DeepSeek implements in isolation. Codex refines and coordinates evidence. Agree model and code review with the user before the first run.
 
 Use the existing ground and cover owners in [ground and ways](../current/ground-and-ways.md), CoverPlan, CoverClutter and ActiveArea. Respect ADRs 0017, 0065, 0067, 0069, 0211, 0373, 0377 and 0431. The [visuals track](visuals-track.md) retains global lighting (FEAT.625) and atlas treatment (FEAT.626). The [terrain improvements umbrella](../tasks/backlog/features/FEAT.354.md) retains general hill and water work. Keep city floors, new buildings, global scale changes and unrelated map corrections out of this prototype.

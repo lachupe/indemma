@@ -16,36 +16,28 @@ deep_check: "Traverse both sides, rotate and compare ground hits with atlas off 
 # FEAT.699 — Shire hill and road — continuous slopes and grounded verges
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-20, “Refine this, add additional track for Land improvement” and “You refine, deepseek implements.” See the [Shire reference views and shared acceptance](../../../plan/land-improvement-track.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+After the meadow comparison, follow the road around the crest. Resolve observed steps at the shared surface or road seating owner. Keep held heights and existing roads.
+
+Depends on: FEAT.698 (Meadow)
+Fact and owner: ground.drawn_relief in ReliefHeight.drawn_height and way.ground in bake/ways/seat_queue.py (ADRs 0017 and 0377).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Rotate across 2232. The hill rises smoothly above the farms and the gravel bends with it. Verges blend into grass without burying the road.
+- Traverse and pick both flanks. Ground, feet and road agree at the crest and joins with atlas off and on.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 2232 2233 2234
+
+land_bake_held_smoke and path_land_smoke. Compare the same crest from opposite sides and check the orchard footing below.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The seed describes a hill above fields with a road on the west and north. Confirm actual relief before proposing a bake change.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 · Planning only. DeepSeek implementation and independent review pending. Start with the shared comparison protocol.

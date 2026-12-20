@@ -16,36 +16,28 @@ deep_check: "Replay all three views with atlas and renderer fallbacks and measur
 # FEAT.701 — Shire valley — daylight, distance transitions and travel cost
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-20, “Refine this, add additional track for Land improvement” and “You refine, deepseek implements.” See the [Shire reference views and shared acceptance](../../../plan/land-improvement-track.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Integrate the preceding three outcomes. Tune the rural transition from near detail to distant colour using the existing camera and lighting. Keep global graphics work on its present track.
+
+Depends on: FEAT.700 (Farmland)
+Fact and owner: camera.atlas_amount in CameraController.atlas_amount and land.far_texels in bake/far/far_levels.py (ADRs 0069, 0373 and 0377).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Replay the three saved views in daylight and overcast. Keep the ridge, road, orchard and grain legible while pulling back and rotating without a colour jump.
+- Compare atlas off and auto. Retain relief, occlusion, discovery and picking. Report renderer differences and performance changes before user review.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 2226 2232 2234 2043
+
+landscape_view_rules_smoke and lighting_smoke. Run the matched travel comparison from the plan on Forward+, Mobile and Compatibility.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Use the first ticket’s baseline. Record the result for each reference separately and show the user the full comparison before expansion.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 · Planning only. DeepSeek implementation and independent review pending. Start with the shared comparison protocol.

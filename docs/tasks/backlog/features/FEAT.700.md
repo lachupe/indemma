@@ -16,36 +16,28 @@ deep_check: "Compare oblique and overhead views across adjoining crops, orchard 
 # FEAT.700 — Shire farmland — connected wheat, field margins and orchard groups
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-20, “Refine this, add additional track for Land improvement” and “You refine, deepseek implements.” See the [Shire reference views and shared acceptance](../../../plan/land-improvement-track.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Use the reviewed slope and road views. Group wheat visually across adjacent plots. Place edge growth and tree groups only where supported by readings. Keep plot ownership and access rules.
+
+Depends on: FEAT.699 (Relief and road)
+Fact and owner: cover.edge_pull in bake/surface/cover_field.py and prop.amount_dial in PiecePlacer.thinning (ADRs 0067 and 0211).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The three grain plots read as one stretch of wheat with clear headlands, varied stalk tips and coherent colour from the lane and above.
+- The plough stays unsown and the wasteland sparse. Orchard trees stand in groups without blocking exits. Reload and verify stable positions.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 2230 2234 2239 2229 2233 2240
+
+cover_plan_smoke and cover_cells_smoke. Cross the crop margin both ways and compare the elevated view with the close view.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The seed explicitly continues wheat east and west at 2234. The recently worked field south of it is a different crop. Preserve that distinction.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 · Planning only. DeepSeek implementation and independent review pending. Start with the shared comparison protocol.
