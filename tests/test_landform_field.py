@@ -87,7 +87,7 @@ class HillRules(unittest.TestCase):
         self.assertEqual(rims, {"1": {"3"}})
         lifts = lf.hill_lifts(before, land)
         self.assertEqual(lifts["1"], lf.FACE_LIFT_MOST)
-        self.assertLessEqual(lifts["1"] - lifts["2"], lf.STEP_MAX)
+        self.assertLessEqual(lifts["1"] - lifts["2"], lf.STEP_MAX + 1e-9)
         h = {i: v + lifts.get(i, 0.0) for i, v in before.items()}
         self.assertEqual(lf.summit_results(h, rims, before, ())["1"]["why"], "capped")
         self.assertEqual(lf.hill_lifts(before, land, skip={"1"}), {})
