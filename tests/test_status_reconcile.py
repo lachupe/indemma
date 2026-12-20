@@ -1,5 +1,4 @@
 import datetime
-import os
 import shutil
 import subprocess
 import sys
@@ -9,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 import records
 import status_board
@@ -20,7 +19,7 @@ import status_service
 import status_store as store
 import status_workers
 import task_index
-from tests.status_support import copy_status_tools
+from tests.status_support import copy_status_tools, patch_status_env
 from tests.records_support import ledger_checkout
 from tests.test_accept import write_record
 
@@ -190,10 +189,11 @@ class Service(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         home = Path(temp.name)
         self.state = home / "store"
-        env = patch.dict(os.environ, HOME=temp.name, INDEMMA_STATUS_REPO=str(self.state),
-                         INDEMMA_MACHINE="test", INDEMMA_SESSION_ID="builder",
-                         GIT_AUTHOR_NAME="test", GIT_COMMITTER_NAME="test",
-                         GIT_AUTHOR_EMAIL="test@example.com", GIT_COMMITTER_EMAIL="test@example.com")
+        self.base_env = dict(HOME=temp.name, INDEMMA_STATUS_REPO=str(self.state),
+                             INDEMMA_MACHINE="test", INDEMMA_SESSION_ID="builder",
+                             GIT_AUTHOR_NAME="test", GIT_COMMITTER_NAME="test",
+                             GIT_AUTHOR_EMAIL="test@example.com", GIT_COMMITTER_EMAIL="test@example.com")
+        env = self.env()
         env.start()
         self.addCleanup(env.stop)
         self.state.mkdir()
@@ -206,6 +206,9 @@ class Service(unittest.TestCase):
             shutil.copy(ROOT / "tools" / tool, self.root / "tools")
         (self.root / ".git/info/exclude").write_text("tools/\n")
         self.commit()
+
+    def env(self, **more):
+        return patch_status_env(self.base_env, **more)
 
     def git(self, folder, *args):
         return subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, check=True).stdout.strip()
@@ -249,7 +252,7 @@ class Service(unittest.TestCase):
         self.path.write_text(self.path.read_text() + "\nChanged requirement\n")
         self.commit()
         self.stage("fixing")
-        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="oldreader"):
+        with patch.object(self, "root", other), self.env(INDEMMA_SESSION_ID="oldreader"):
             self.stage("gate")
         self.assert_assigned("oldreader")
         self.assertIn("Changed requirement", (other / "docs/tasks/backlog/fixes/FIX.1.md").read_text())
@@ -257,14 +260,14 @@ class Service(unittest.TestCase):
     def test_previous_worker_cannot_gate_or_release_a_handover(self):
         other = self.second_checkout()
         self.stage("fixing")
-        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
+        with patch.object(self, "root", other), self.env(INDEMMA_SESSION_ID="newreader"):
             self.stage("fixing")
         self.assert_assigned("newreader")
         self.assertEqual(self.stage("gate", check=False), 1)
         self.assert_assigned("newreader")
         self.assertEqual(self.stage("none", check=False), 1)
         self.assert_assigned("newreader")
-        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
+        with patch.object(self, "root", other), self.env(INDEMMA_SESSION_ID="newreader"):
             self.stage("none")
         board = status_workers.board_at(self.root)
         self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
@@ -283,7 +286,7 @@ class Service(unittest.TestCase):
         self.stage("fixing")
         self.commit()
         other = self.second_checkout()
-        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
+        with patch.object(self, "root", other), self.env(INDEMMA_SESSION_ID="newreader"):
             self.stage("fixing")
             self.assert_assigned("newreader")
             self.stage("none")
@@ -297,7 +300,7 @@ class Service(unittest.TestCase):
         self.assertNotIn("stage", row)
         self.assertFalse(status_dispatch.signals(board["events"], []))
         self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": row}, board["events"]))
-        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="nextreader"):
+        with patch.object(self, "root", other), self.env(INDEMMA_SESSION_ID="nextreader"):
             self.stage("fixing")
         self.assert_assigned("nextreader")
 
