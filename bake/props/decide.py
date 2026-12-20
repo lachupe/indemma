@@ -437,6 +437,8 @@ def hand_rooms(entries):
                 if entry.get(field):
                     seen[field] = name
             seen['suppress'].update(str(s) for s in entry.get('suppress') or [])
+            if any(kind_of(line.get('prop')) == 'hanging_roots' for line in entry.get('hand') or []):
+                seen['suppress'].add('hanging_roots')
             if entry.get('environment') == 'interior' or entry.get('sky') in ('roofed', 'underground'):
                 seen['roofed'] = name
     return out
@@ -510,6 +512,15 @@ def names_kind(kind, aliases=None):
 def named(kind, near, aliases=None):
     """Whether the words `near` (norm()ed) name the kind, at a word's start."""
     return re.search(r'\b(?:%s)' % names_kind(kind, aliases), near) is not None
+
+
+ROOT_ROOF = re.compile(r'\b(?:ceilings?|roof|overhead|dangl\w*|hang(?:s|ing)?)\b', re.I)
+ROOT_FLOOR = re.compile(r'\b(?:floor|ground|underfoot|fallen|lying|soil)\b', re.I)
+
+
+def ceiling_roots(p):
+    text = ' '.join(str(p.get(key, '')) for key in ('what', 'where', 'e'))
+    return bool(ROOT_ROOF.search(text) and not ROOT_FLOOR.search(text))
 
 
 def item_name(kind, look, suffix):
@@ -733,6 +744,13 @@ class Baker:
                 self.huts['skipped'].append({'key': ctx['key'], 'name': room.get('name', ''), 'kind': kind, 'quote': quote,
                                              'reason': hut['skip']})
                 return
+        if kind == 'roots' and room.get('terrain') in CAVE_TERRAIN and ctx['roofed'] and ceiling_roots(p):
+            if 'roots' in seen.get('suppress', ()):
+                decide('hand')
+                return
+            kind = 'hanging_roots'
+            r.kinds[at] = kind
+            spec = self.kinds[kind]
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
             decide('hand')
             return

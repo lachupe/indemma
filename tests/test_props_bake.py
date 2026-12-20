@@ -86,6 +86,17 @@ class Precedence(unittest.TestCase):
         self.assertTrue(any('archway-desc' in a for a in item['also']), 'the words\' record rides on the reading\'s item')
         self.assertIn('natural archway', item['evidence'])
 
+    def test_hanging_roots_use_the_reading_and_keep_hand_items(self):
+        def roots(where, terrain='TUNNEL', hand=None):
+            return names(bake(props=[prop('roots', 'roots', where=where)], desc='Twisted roots', terrain=terrain, hand=hand)[0])
+        self.assertEqual(roots('ceiling and walls'), ['hanging_roots'])
+        self.assertEqual(roots('dangling overhead', 'CAVERN'), ['hanging_roots'])
+        self.assertEqual(roots('floor and ceiling'), ['roots'])
+        self.assertEqual(roots('overhead', 'FIELD'), ['roots'])
+        self.assertEqual(roots('ceiling', hand={'mume:1': {'suppress': {'roots'}}}), [])
+        hand = pb.hand_rooms({'data/overlays/readings.json#rooms#mume:1': {'hand': [{'prop': 'hanging_roots'}]}})
+        self.assertEqual(roots('ceiling', hand=hand), [])
+
     def test_one_item_a_kind_from_the_reading(self):
         entry, report, _ = bake(props=[prop('flowers', 'Pale flowers grow here'), prop('flower', 'Pale flowers')])
         self.assertEqual(names(entry), ['flowers'])
@@ -633,6 +644,12 @@ class Reread(unittest.TestCase):
     def test_unanswered_keeps_the_guard(self):
         entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE)
         self.assertEqual((names(entry), self.outcomes(report)), ([], {'decided:unverified': 1}))
+
+    def test_roots_identified_by_reread_hang_from_the_ceiling(self):
+        quote = 'Tangled roots dangle from the ceiling'
+        entry, _, _ = bake(props=[prop('vine', quote)], desc=quote, terrain='TUNNEL',
+                           rr7_items={'p0': self.said('roots')})
+        self.assertEqual(names(entry), ['hanging_roots'])
 
     def test_verdict_right_draws_with_the_rereads_kind(self):
         entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE,
