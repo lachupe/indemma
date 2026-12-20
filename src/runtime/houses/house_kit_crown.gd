@@ -127,6 +127,12 @@ static func _layer_index_of(spec: Dictionary, layer_name: String) -> int:
 	return -1
 
 
+static func material_layer(kind: String) -> int:
+	var spec := _spec_doc()
+	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
+	return _layer_index_of(spec, TypedRead.text(entry, "layer"))
+
+
 static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
 	var spec: Dictionary = _spec_doc()
 	var table_v: Variant = spec.get("materials")

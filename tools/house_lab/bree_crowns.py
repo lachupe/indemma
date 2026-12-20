@@ -415,7 +415,8 @@ def build_crowns() -> dict:
     if ed["sides"]["rows"][east_gate]["leaf"]["kind"] != "iron_gate":
         raise ValueError(f"{east_gate}: expected the paired iron gate")
     return {"schema": "house-kit-crowns-1", "crowns": crowns,
-            "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35}}}
+            "gate_models": {east_gate: {"bars": 5}, "11507:south|11602:north": {"arch_radius": 1.35},
+                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7}}}
 
 
 def main() -> None:

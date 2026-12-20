@@ -99,6 +99,22 @@ func bake_sides(id: String) -> Array[Dictionary]:
 	var sides: Array[Dictionary] = kept
 	return sides
 
+static func located_spans(spans: Array, face: Dictionary) -> Array:
+	if face.is_empty() or spans.size() != 3 or spans[1]["kind"] not in ["gate", "gap"]:
+		return spans
+	var opening := WayObject.window_transform(face)
+	var along := -opening.origin.dot(opening.basis.x)
+	var lo := float(spans[1]["from"])
+	var hi := float(spans[1]["to"])
+	if not is_zero_approx(lo + hi) or is_zero_approx(along) or lo + along < float(spans[0]["from"]) or hi + along > float(spans[2]["to"]):
+		return spans
+	var moved := spans.duplicate(true)
+	moved[0]["to"] = lo + along
+	moved[1]["from"] = lo + along
+	moved[1]["to"] = hi + along
+	moved[2]["from"] = hi + along
+	return moved
+
 func read_sides(id: String) -> Array[Dictionary]:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
@@ -118,6 +134,8 @@ func read_sides(id: String) -> Array[Dictionary]:
 		if not course.is_empty():
 			found.back()["walled"] = true
 			found.back()["stretches"] = course["spans"]
+		elif found.back()["stretches"].size() == 3:
+			found.back()["stretches"] = located_spans(found.back()["stretches"], HouseDoor.entry_face(catalogue, id, Grid.SIDES[side]))
 		if socket.y > 0.0 and found.back()["walled"] and not found.back()["outside_model"]:
 			found.back()["storey_top"] = socket.y
 	return found

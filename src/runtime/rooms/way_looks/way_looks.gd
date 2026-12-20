@@ -117,6 +117,16 @@ const STONY: Array[String] = ["stone", "marble", "granite"]
 ## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size) at the opening's `depth` through the wall. False where the model is not installed.
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
+	if leaf == "portcullis" and model.has("lift_frame"):
+		var gate := MeshInstance3D.new()
+		gate.name = "LeafPiece"
+		gate.mesh = HouseKitCrown.ironwork(Vector3(size.x, size.y, 0.09), maxi(2, int(model.get("bars", 7))))
+		holder.add_child(gate)
+		WayLid.hang_leaf(view, gate, turn, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
+		var door := Door.of(gate)
+		door.slide = Vector3.UP * (size.y + 0.05)
+		door.fixed = true
+		return true
 	var kit: String = str(model.get("kit", ""))
 	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
 	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)

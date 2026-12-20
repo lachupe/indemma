@@ -146,11 +146,22 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 				% [str(row_in.get("key", "")), why])
 		return null
 	var way := WayObject.new()
-	way.row = row_in
+	way.row = portal_gate(row_in, f)
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
 	way.transform = window_transform(faces[f], tall)
 	return way
+
+static func portal_gate(source: Dictionary, f: String) -> Dictionary:
+	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
+		return source
+	var model := HouseKitCrown.gate_model(TypedRead.text(source, "key"))
+	var frame := TypedRead.text(model, "lift_frame")
+	if frame.is_empty() or TypedRead.dict(TypedRead.dict(source, "faces"), f).get("frame") != frame:
+		return source
+	var local := source.duplicate(true)
+	local["leaf"].merge({"kind":"portcullis", "hinge":f, "material":"iron", "model":model, "opening":source["opening"]}, true)
+	return local
 
 static func refusal(row_in: Dictionary, f: String = "") -> String:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -931,7 +942,15 @@ func leaf_node() -> Node3D:
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row) if not hinge_of(row).is_empty() else face)
 	var board: Vector3 = board_of(row, face, _catalogue)
-	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
+	var lift := TypedRead.dict(leaf, "model").has("lift_frame")
+	if lift:
+		var wall := RoomBuild.side(room_view(), Grid.SIDES.find(direction()))
+		for span: Dictionary in TypedRead.arr(wall, "stretches"):
+			if span["kind"] == "gap":
+				board.x = float(span["to"]) - float(span["from"])
+				board.y = TypedRead.num(span, "top", board.y)
+				break
+	var middle := Vector3(0.0, board.y * 0.5, 0.0 if lift else size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()

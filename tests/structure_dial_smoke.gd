@@ -72,7 +72,18 @@ func follows_rule(dial: Dictionary) -> void:
 	check(same, "at every t a building is drawn at a tree's factor")
 
 func door_rule() -> void:
-	# a model 6 wide, 5 tall, 4 deep, its door on its -Z face, stood turned and scaled down to its row
+	var portal := {"kind":"portal", "drawer":WayObject.DRAWER, "key":"3373:north|3855:south", "states":["closed","open"],
+			"faces":{"a":{"frame":"world"}, "b":{"frame":"space:fornost-erain"}}, "leaf":{"kind":"none"}, "opening":{"width":1.1}}
+	var inner := WayObject.portal_gate(portal, "b")
+	check(WayObject.hangs_leaf(inner, "b") and not WayObject.hangs_leaf(WayObject.portal_gate(portal, "a"), "a"), "Only the playable side receives a portcullis")
+	var holder := Node3D.new()
+	check(WayLooks.hang_model(null, inner["leaf"]["model"], holder, Transform3D.IDENTITY, true, Vector2(1.1, 2.6), "portcullis", "iron", 1.1), "Portcullis hung")
+	var grille := holder.get_child(0) as MeshInstance3D
+	var lift := Door.of(grille)
+	var shut := lift.transform_at(0.0) * grille.get_aabb()
+	var raised := lift.transform_at(lift.open_angle) * grille.get_aabb()
+	check(shut.has_point(Vector3.UP) and raised.position.y > 2.6 and is_equal_approx(raised.get_center().x, shut.get_center().x), "Gate rises clear of the sill without swinging")
+	holder.free()
 	var box := AABB(Vector3(-3.0, 0.0, -2.0), Vector3(6.0, 5.0, 4.0))
 	var door := Vector3(box.get_center().x, box.position.y, box.position.z)
 	var stood := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3.ONE * 0.8), Vector3(12.0, 3.0, -5.0))
@@ -258,7 +269,41 @@ func wall_tile_rule() -> void:
 					frame = headers
 				check(actual == reference and headers == frame, edge + " grade and adjacent room type cannot move either face or its doorway")
 
+func board_rule() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	preload("res://src/runtime/rooms/room_ceiling.gd").build_timber(tool, {"edge":4.15, "hole":Rect2(), "variant":1})
+	var data := GpuReadback.arrays(GpuReadback.made(tool), 0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var grain: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+	var boards := 0
+	var supported := true
+	for i: int in points.size():
+		if grain[i].x < 0.5:
+			continue
+		boards += 1
+		var x := absf(points[i].x)
+		if minf(absf(x - 2.0), minf(absf(x - 6.0), absf(x - 8.0))) > 0.01:
+			supported = false
+	check(boards > 0 and supported, "Ceiling board ends rest on beams or walls")
+
 func house_wall_rule() -> void:
+	board_rule()
+	var shape := [{"kind":"wall", "from":-8, "to":-2}, {"kind":"gate", "from":-2, "to":2}, {"kind":"wall", "from":2, "to":8}]
+	for sign_x: int in [-1, 1]:
+		var moved := RoomBuild.located_spans(shape, {"dir":"east", "window":{"at":[8, 4 * sign_x]}})
+		check(moved[1]["from"] == -2 - sign_x * 4 and moved[2]["from"] == 2 - sign_x * 4 and shape[1]["from"] == -2, "An offset arch leaves the shared centred shape intact")
+		for sign_z: int in [-1, 1]:
+			var outward := Vector3(sign_x, 0, sign_z)
+			for timber: bool in [true, false]:
+				var blocks: Array[AABB] = []
+				var posts: Array[AABB] = []
+				SideKitDraw.corner_blocks(Vector3.ZERO, outward, 3.0, 1.4, timber, blocks, posts)
+				var solids := blocks + posts
+				for y: float in [-1.39, -0.02, 0.1, 1.5, 2.98]:
+					var point := outward * 0.49 + Vector3.UP * y
+					check(solids.any(func(box: AABB) -> bool: return box.has_point(point)), "Corner closes the outer quarter down to grade")
+				check(posts.is_empty() != timber and not solids.any(func(box: AABB) -> bool: return box.has_point(-outward * 0.5 + Vector3.UP)), "Corner keeps the inside lining clear")
 	var fence := Node3D.new()
 	SideKitDraw.yard_fence(fence, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0)
 	var limits := MapProps.extent_of(fence)

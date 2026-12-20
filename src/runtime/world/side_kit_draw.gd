@@ -488,6 +488,69 @@ static func panel_runs(spans: Array, seats: Array[Vector3], line: Vector3, bed: 
 					bases.append(AABB(at - Vector3.UP * depth * 0.5 - size * 0.5, size))
 	return poses
 
+static func corner_blocks(joint: Vector3, outward: Vector3, height: float, drop: float, timber: bool,
+		bases: Array[AABB], posts: Array[AABB]) -> void:
+	var corner := joint + outward * 0.16
+	var stone := drop if timber else drop + height
+	var courses := clampi(roundi(stone / 0.39), 1, 64)
+	var rise := stone / courses
+	if stone > 0.0:
+		bases.append(AABB(corner - Vector3(0.36, drop, 0.36), Vector3(0.72, stone, 0.72)))
+		for i: int in courses:
+			var size := Vector3(0.90, rise * 0.97, 0.78) if i % 2 == 0 else Vector3(0.78, rise * 0.97, 0.90)
+			var at := corner + Vector3.UP * ((i + 0.5) * rise - drop)
+			bases.append(AABB(at - size * 0.5, size))
+	if timber:
+		for section: Vector2 in [Vector2(0.80, 0.72), Vector2(0.72, 0.80)]:
+			var size := Vector3(section.x, height * 0.98, section.y)
+			posts.append(AABB(corner + Vector3.UP * height * 0.01 - Vector3(section.x, 0, section.y) * 0.5, size))
+		var collar := minf(0.18, height * 0.2)
+		for y: float in [0.0, height - collar]:
+			posts.append(AABB(corner + Vector3(-0.44, y, -0.44), Vector3(0.88, collar, 0.88)))
+
+static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: int, seat: float) -> float:
+	var beds := BuildingIndex.resolved(catalogue, "beds")
+	var layout := catalogue.layout
+	var bed := seat
+	for room: String in rooms:
+		if layout.rooms.has(room):
+			var foot := float(beds[room]) if beds.has(room) else SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
+			bed = minf(bed, foot - level * Grid.LEVEL_HEIGHT)
+	return bed
+
+static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, id: String,
+		seat: Vector3, line: Vector3, spans: Array, bed: float, level: int, bases: Array[AABB], finish: Dictionary) -> void:
+	var side := int(seat.z)
+	var next := (side + 3) % 4
+	var edge := pieces.key_of(BakedEdges.of(catalogue), id, next)
+	if edge.is_empty() or not pieces.covered_rooms(catalogue, edge).is_empty():
+		return
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
+	var neighbours := PackedStringArray()
+	for face: String in edge.split("|", false):
+		var other := face.get_slice(":", 0)
+		if other != id and sockets.has(other):
+			return
+		neighbours.append(other)
+	var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
+	var adjacent := pieces.wall_spans(pieces.wall_layout(edge)) if course.is_empty() else TypedRead.arr(course, "spans")
+	var half := Grid.SIZE * 0.5
+	if not RoomBuild.wall_run({"walled": true, "stretches": spans}, half - 0.7, half) or \
+			not RoomBuild.wall_run({"walled": true, "stretches": adjacent}, -half, -half + 0.7):
+		return
+	var corner := line + RectIndex.side_normal(next) * half
+	corner.y = seat.x
+	var sample := corner - RectIndex.side_normal(next) * 0.3
+	var along := sample.x if next % 2 == 0 else -sample.z
+	if along < 0.0 or along >= SidePieces.TILE:
+		return
+	bed = wall_bed(catalogue, neighbours, level, bed)
+	var posts: Array[AABB] = []
+	var timber := TypedRead.text(finish, "material") not in ["stone", "brick", "rubble"]
+	corner_blocks(corner, RectIndex.side_normal(side) + RectIndex.side_normal(next), seat.y, maxf(0.0, seat.x - bed), timber, bases, posts)
+	if not posts.is_empty():
+		HouseKitCrown.add_course(holder, "CornerPost", posts, HouseKitCrown.material_for("timber", TypedRead.text(finish, "frame_colour")))
+
 static func bay_glass(pose: Transform3D, line: Vector3, windows: Array, spans: Array) -> Rect2:
 	var width := pose.basis.x.length()
 	var height := pose.basis.y.length()
@@ -719,13 +782,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		if not seats.is_empty() and not course.is_empty():
 			spans = TypedRead.arr(course, "spans")
 		if not spans.is_empty():
-			var bed := seats[0].x
-			var beds := BuildingIndex.resolved(catalogue, "beds")
-			for id: String in edge_rooms:
-				var layout := catalogue.layout
-				if layout.rooms.has(id):
-					var foot := float(beds[id]) if beds.has(id) else SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
-					bed = minf(bed, foot - tile.y * Grid.LEVEL_HEIGHT)
+			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
 			var faces := TypedRead.dict(way, "faces")
 			for face: Dictionary in faces.values():
@@ -734,13 +791,17 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					break
 			var framing: Array = []
 			var windows: Array = []
+			var owner := ""
 			var owners := 0
 			for id: String in edge_rooms:
 				if finishes.has(id):
 					owners += 1
 					if owners == 1:
+						owner = id
 						framing = TypedRead.arr(TypedRead.dict(finishes, id), "framing")
 						windows = TypedRead.arr(TypedRead.dict(TypedRead.dict(finishes, id), "windows"), int(seats[0].z))
+			if owners == 1 and seats.size() == 1:
+				join_corner(holder, pieces, catalogue, owner, seats[0], boundary, spans, bed, tile.y, bases, TypedRead.dict(finishes, owner))
 			if owners == 1 and finish.get_shader_parameter("plank_siding") == true and framing.is_empty():
 				framing = ["battens"]
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [])

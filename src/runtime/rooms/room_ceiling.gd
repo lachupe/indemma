@@ -30,7 +30,8 @@ const FACE_OVER: float = 0.35
 const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
 
-const BOARD := Color(0.37, 0.30, 0.23)
+const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
+const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
 const GAP := Color(0.10, 0.08, 0.06)
 const PLAIN_ROCK := Color(0.30, 0.30, 0.31)
@@ -899,6 +900,10 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	var kind: String = str(plan["kind"])
 	if bool(plan.get("unseen", false)):
 		return CaveLight.lost_ceiling() if (plan["hole"] as Rect2).has_area() else CaveLight.lost_toned()
+	if kind == TIMBER:
+		var layer := HouseKitCrown.material_layer("timber")
+		if layer >= 0:
+			return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain":HouseKitCrown.ALBEDO_ATLAS, "layer":float(layer), "tint":view.kit_tint.lerp(Color.WHITE, 0.6)})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
@@ -1599,14 +1604,14 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 	var half: float = Grid.SIZE / 2.0
 	var edge: float = float(plan["edge"])
 	var seed: int = int(plan["variant"]) * 6007 + 11
-	var width: float = 0.8
-	var length: float = 2.0
-	var gap: float = 0.025
-	var planks: int = int(Grid.SIZE / width)
+	var planks := 50
+	var width := float(Grid.SIZE) / planks
+	var length := 8.0
+	var gap := 0.006
 	for p: int in range(planks):
 		var z0: float = -half + p * width
 		var z1: float = z0 + width
-		var stagger: float = float(posmod(p * 7 + int(plan["variant"]) * 3, 4)) * length / 4.0
+		var stagger := 2.0 + 4.0 * posmod(p + int(plan["variant"]), 2)
 		var x: float = -half - stagger
 		var index: int = 0
 		while x < half:
@@ -1620,7 +1625,7 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 				strip(surface, piece, z0, edge + 0.03, z1, edge + 0.03, GAP, Vector2.ZERO)
 			var shade: float = 0.82 + 0.26 * (lattice(seed, p, index) * 0.5 + 0.5)
 			for piece: Rect2 in outside_of(x0 + gap, x1 - gap, z0 + gap, z1 - gap, hole):
-				strip(surface, piece, z0, edge, z1, edge, BOARD * shade, Vector2.ZERO)
+				strip(surface, piece, z0, edge, z1, edge, BOARD * shade, Vector2.RIGHT)
 	var beam_width: float = 0.42
 	var beam_depth: float = 0.48
 	for beam: int in range(4):
