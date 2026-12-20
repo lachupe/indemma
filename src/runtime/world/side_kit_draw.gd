@@ -463,7 +463,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var boundary := wall_line(edge, sockets, catalogue.layout, tile) if not seats.is_empty() else Vector3.ZERO
 		var bases: Array[AABB] = []
 		var headers: Array[AABB] = []
+		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
 		var spans := pieces.wall_spans(pieces.wall_layout(edge)) if not seats.is_empty() else []
+		if not seats.is_empty() and not course.is_empty():
+			spans = TypedRead.arr(course, "spans")
 		if not spans.is_empty():
 			var bed := seats[0].x
 			var beds := BuildingIndex.resolved(catalogue, "beds")
@@ -472,7 +475,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if layout.rooms.has(id):
 					var foot := float(beds[id]) if beds.has(id) else SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
 					bed = minf(bed, foot - tile.y * Grid.LEVEL_HEIGHT)
-			var way := TypedRead.dict(WayRecords.sides(catalogue), edge)
+			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
 			var faces := TypedRead.dict(way, "faces")
 			for face: Dictionary in faces.values():
 				if sockets.has(TypedRead.text(face, "room")):

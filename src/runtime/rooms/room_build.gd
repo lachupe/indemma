@@ -114,7 +114,11 @@ func read_sides(id: String) -> Array[Dictionary]:
 			"top": pieces.wall_top(wall, floor) if pieces != null else 0.0, "foot": pieces.wall_foot(wall, floor) if pieces != null else INF,
 			"stretches": pieces.wall_spans(wall) if pieces != null else [],
 			"outside_model": pieces != null and not pieces.covered_rooms(catalogue, key).is_empty()})
-		if socket.y > 0.0 and not wall.is_empty() and not found.back()["outside_model"]:
+		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), key)
+		if not course.is_empty():
+			found.back()["walled"] = true
+			found.back()["stretches"] = course["spans"]
+		if socket.y > 0.0 and found.back()["walled"] and not found.back()["outside_model"]:
 			found.back()["storey_top"] = socket.y
 	return found
 

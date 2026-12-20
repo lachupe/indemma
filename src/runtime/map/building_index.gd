@@ -51,11 +51,49 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}) -> void:
 	if map_data != null:
 		map_data.derived_drop(PLANS)
 		var plans_in_use := resolve(candidates)
+		plans_in_use["courses"] = planned_courses(TypedRead.dict(plans_in_use, "sockets"))
 		map_data.derived_set(PLANS, &"current", plans_in_use)
 		if map_data.layout != null:
 			map_data.layout.ground.building_sockets = plans_in_use["sockets"]
 			map_data.layout.ground.building_approaches = {}
 			map_data.layout.ground.building_approaches = approaches(TypedRead.dict(plans_in_use, "sockets"))
+
+func planned_courses(sockets: Dictionary) -> Dictionary:
+	var result := {}
+	if sockets.is_empty():
+		return result
+	var edges := BakedEdges.of(catalogue)
+	if edges == null or not edges.loaded():
+		return result
+	var pieces := SidePieces.of(edges)
+	for id: String in sockets:
+		for side: int in Grid.SIDES.size():
+			var key := pieces.key_of(edges, id, side)
+			if not pieces.draws(key) or pieces.held.has(key) or not pieces.wall_layout(key).is_empty() or not pieces.covered_rooms(catalogue, key).is_empty():
+				continue
+			var way := WayRecords.side_row(catalogue, id, Grid.SIDES[side])
+			var spans := course_spans(way, id)
+			if not spans.is_empty():
+				result[key] = {"spans": spans, "way": way}
+	return result
+
+static func course_spans(way: Dictionary, id: String) -> Array:
+	var half := Grid.SIZE * 0.5
+	var face := half - 0.5
+	if way.is_empty():
+		return [{"from":-half, "to":half, "kind":"wall", "face":face}]
+	for side: Dictionary in TypedRead.dict(way, "faces").values():
+		if TypedRead.text(side, "room") != id or TypedRead.flag(side, "secret") or TypedRead.text(way, "drawer") != WayObject.DRAWER:
+			continue
+		var window := TypedRead.dict(side, "window")
+		var at := TypedRead.arr(window, "at")
+		var width := TypedRead.num(window, "width", 0.0)
+		if at.size() != 2 or width <= 0.0 or width >= half or minf(absf(TypedRead.num_of(at[0])), absf(TypedRead.num_of(at[1]))) > 0.01:
+			return []
+		var gap := maxf(2.0, width * 0.5 + 0.2)
+		return [{"from":-half, "to":-gap, "kind":"wall", "face":face}, {"from":-gap, "to":gap, "kind":"gate", "face":face},
+			{"from":gap, "to":half, "kind":"wall", "face":face}]
+	return []
 
 func approaches(sockets: Dictionary) -> Dictionary:
 	var layout := catalogue.layout
