@@ -53,10 +53,10 @@ static func wall_plans() -> Dictionary:
 
 
 # Authored widths in metres at each end and the centre. An unspecified
-# end opens into the adjoining square. Only the surface treatment uses it.
+# end opens into the adjoining square. The floor and both curbs share this profile.
 static func street_widths(room: String) -> Vector4:
-	var doc: Dictionary = JsonFile.fixed(PATH)
-	var profile := TypedRead.dict(TypedRead.dict(doc, "street_widths"), room)
+	var doc: Dictionary = JsonFile.fixed("res://data/house_kit/street_widths.json")
+	var profile := TypedRead.dict(doc, room)
 	if profile.is_empty():
 		return Vector4.ZERO
 	var east_west := TypedRead.text(profile, "axis") == "ew"

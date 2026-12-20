@@ -467,6 +467,11 @@ func roof_ownership_rule() -> void:
 	turf.free()
 
 func front_walks() -> void:
+	for room: String in ["117620", "117629", "117666", "3918", "3921", "11552"]:
+		var lane := HouseKitCrown.street_widths(room)
+		check(lane.y >= 1.5 and lane.y <= 3.2, "A narrow lane in " + room)
+		check(is_equal_approx(2 * StreetDressing.lane_edge(lane, 0), lane.y), "The two raised curbs fit " + room)
+	check(HouseKitCrown.street_widths("117621").z == HouseKitCrown.street_widths("117620").x, "Brick alley narrows east")
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")
 	var south := HouseKitCrown.street_widths("117075")

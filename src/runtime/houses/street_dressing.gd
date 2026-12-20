@@ -23,9 +23,25 @@ static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 	_triangle(tool, a, b, c, out)
 	_triangle(tool, a, c, d, out)
 
+# Return to the ordinary curb at a square. Matching street ends use the
+# same width from either room. Keep the centre line free at the tightest point.
+static func lane_edge(profile: Vector4, along: float) -> float:
+	var end := profile.x if along < 0 else profile.z
+	var t := clampf(absf(along) / HALF, 0.0, 1.0)
+	if end > 0.0:
+		return lerpf(profile.y, end, t) * 0.5
+	return lerpf(profile.y * 0.5, HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5, smoothstep(0.0, 1.0, t))
+
 static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
 	var lip := at + inward * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
 	var toe := at + inward * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
+	var lane := HouseKitCrown.street_widths(view.id)
+	if lane.y > 0.0:
+		var across := 2 if lane.w > 0.5 else 0
+		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
+			var edge := lane_edge(lane, at[2 - across])
+			toe[across] = signf(at[across]) * edge
+			lip[across] = signf(at[across]) * (edge + CURB_WIDTH)
 	at.y = DrawnGround.in_room(view, at)
 	lip.y = DrawnGround.in_room(view, lip)
 	toe.y = DrawnGround.in_room(view, toe)
@@ -51,6 +67,10 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 		start_dir: Vector3, end_dir: Vector3) -> void:
 	var length := start.distance_to(finish)
 	var blocks := maxi(1, roundi(length / 1.45))
+	# A complete run needs a vertex at its narrowest point, even when
+	# the nominal slab length would leave one slab across the middle.
+	if is_equal_approx(length, Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
+		blocks += blocks % 2
 	var previous := section(view, start, start_dir, true)
 	var loose := surface_of(view) in ["earth", "sand"]
 	var seed := (view.id + str(start)).hash()
@@ -147,7 +167,15 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	curb_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var any := false
 	var runs: Array[Array] = []
+	var lane := HouseKitCrown.street_widths(view.id)
 	for side: int in range(4):
+		if lane.y > 0.0 and side % 2 == int(lane.w):
+			# The forecourt must stop on both sides of a junction, even if
+			# the opening leads outside rather than into a shop.
+			var face := HouseDoor.entry_face(catalogue, view.id, Grid.SIDES[side])
+			if not face.is_empty() and not TypedRead.flag(face, "secret"):
+				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
+				continue
 		runs.append(_runs(catalogue, view.id, side))
 	for side: int in range(4):
 		var n: Vector3 = view.normals[side]
