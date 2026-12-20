@@ -10,6 +10,11 @@ verification: {"test": "A repeatable local report identifies building, room, sid
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Inject one broken sample per rule plus valid split, open and elevated controls."
 deep_check: "Run against the existing Bree export and compare findings with whole-room captures at the same camera. Flag unmeasured geometry separately."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
+stage: "fixing"
+branch: "feat/bree-3d-miniature-city-icon-1219"
+stage_note: "Start with the plan and doorway audit on current Bree data, local only."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:32:05Z"}
 ---
 
 # FEAT.690 — Audit generated house geometry and transitions before city review
