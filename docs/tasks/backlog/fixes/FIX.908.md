@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "wide5/cities"
 ---
 
 # FIX.908 — Tharbad's river in its instance: one body through the water gates, no hole under the bridge, banks, a wandering course (frame land R1-R5)

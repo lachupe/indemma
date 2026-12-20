@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "92afcfbd3324 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.769 (no pictures)"
 prove_by: "test_release_closure.py,test_release_set.py,test_store_check.py,test_store_pack_push.py"
 ---
 

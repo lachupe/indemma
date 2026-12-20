@@ -6,8 +6,6 @@ priority: "P1"
 area: "tests/side-draw"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 proven: "272b8c6a953d 2026-12-02 side_draw_smoke"
 ---
 

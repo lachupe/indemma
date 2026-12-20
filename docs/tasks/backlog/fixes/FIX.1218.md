@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "agy-ca70"
 verification: {"visual": "Troll doorway model is ~1.4m deep with centred origin so door leaf seats in its throat"}
 topic_plan: "self"
 fast_check: "Focused troll doorway depth/seat test"
@@ -14,7 +14,8 @@ implementers: ["agy-ca702afd"]
 stage: "gate"
 branch: "fix/1218-troll-doorway-depth-1219"
 stage_note: "rebased onto origin/main d00fcdb9de, data/store.json resolved, quick_gate --landing PASS"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T08:36:08Z"}
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T08:36:08Z", "name": "agy-ca70", "worktree": "mume3d-fix1218", "branch": "fix/1218-troll-doorway-depth-1219"}
+worktree: "mume3d-fix1218"
 ---
 
 # FIX.1218 — The troll doorway model is 2.76 deep with its origin on its back face, so no leaf can be seated in its throat (its brief: 1.4 m deep)

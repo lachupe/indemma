@@ -5,10 +5,11 @@ status: "open"
 priority: "P2"
 area: "gameplay/group"
 renamed_from: []
-owner: "unassigned"
-stage: "baking"
+owner: "Laptop stabilization"
+stage: "gate"
 branch: "claude/feat-482-42-group-59cef5@938e2f150e"
-stage_note: "package nobake1219zi"
+stage_note: "unmerged; waiting in board queue (cleared stale package nobake1219zi)"
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "branch": "claude/feat-482-42-group-59cef5@938e2f150e", "started": "2026-12-19T22:00:00Z"}
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
@@ -121,3 +122,7 @@ Implemented: follow button, Remove / Make leader / Leave / Disband entries
 Validation: group_asks_smoke and follow_protect_smoke passed on the test machine; group_manage_smoke see the gate
 Next action: coordinator lands; then the user's live look with a real group
 Blockers / unverified: the look in play; MUME's exact answers to remove, leave and disband (not in the logs)
+
+## Audit 2026-12-20
+
+Moved from stale `baking` (`nobake1219zi`, no package running) to `gate`.

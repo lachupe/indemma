@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "abe0b505067e129cded67086aef1703a"
 requested_at: "2026-11-20T00:17:54Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1114 — a bit too many storys in that building east here

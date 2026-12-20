@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4c556d1d9cd0948e391e19b7cd47d83f"
 requested_at: "2026-11-20T00:21:50Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1120 — archway west needs walls or shall be gone

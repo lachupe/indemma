@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c7dcc51346310a04ab74f6370ef03dd2"
 requested_at: "2026-11-20T00:28:39Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1123 — rocks lie to the east and seem like they block the exit

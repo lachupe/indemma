@@ -7,8 +7,6 @@ area: "fix"
 legacy_id: "FIX.314"
 owner: "unassigned"
 landed: "141aade6be2e 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.314 (no pictures)"
 prove_by: "closer_sight_smoke"
 ---
 

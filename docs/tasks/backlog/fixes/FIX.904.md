@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2c7f3677f828 2026-12-04"
-stage: "fixing"
-stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.904 — A mouth under a bridge or behind water: a dark opening in the abutment (the user: "Dark opening in the abutment")

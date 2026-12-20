@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "817f90391f8d7df0bbdfe1a70c330e78"
 requested_at: "2026-11-13T21:27:50Z"
+landed: "5c5d872761 2026-12-03"
+stage: "shots"
 ---
 
 # MAPEDIT.690 — south here is NOT AN EXIT. looks very sloppy and easylly walkable
@@ -138,3 +140,7 @@ Room 5245 An Abandoned Path in the Broken Hills, south side: a hand face line fo
 ## Question for the user
 
 Landed and never pictured: is it right when you look at room 5245 in the game? (The user, 2026-12-16: "put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it".)
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `5c5d872761` (5245 south hand face line in `sides_hand.json`) and staged `shots` for picture verification.

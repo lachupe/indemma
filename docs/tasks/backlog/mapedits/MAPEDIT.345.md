@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.375"
+owner: "unassigned"
 request_id: "09c3ac09abc935c68797908c8a1075fd"
 requested_at: "2026-11-07T00:19:23Z"
+covered_by: "FIX.375"
 ---
 
 # MAPEDIT.345 — exits S and N look open and approachable. Why?
@@ -88,3 +89,7 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.375 (open); stays open 
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o345): north is a dry-stone block line with thicket (40 pieces); south 117097:south|117594:north a fence with thicket (22 pieces) with gaps. For the user's look. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

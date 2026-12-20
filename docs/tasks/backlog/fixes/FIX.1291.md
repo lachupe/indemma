@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit"
 verification: {"visual": "The same wall encloses each room before and after entry. Its inner lining uses the intended material at consistent scale. A real opening keeps its reveal, clear passage and single leaf where applicable."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Exercise both normals and room order, an unowned neighbour, a partial wall and a cut wall in the lining fixture."
@@ -14,7 +14,8 @@ implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
 stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Prototype only, room 117690 rear retaining face and lining."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:16:35Z"}
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:16:35Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
+worktree: "mume3d-fornost-tharbad"
 ---
 
 # FIX.1291 — Bree shared walls carry both room finishes across openings and cutaways

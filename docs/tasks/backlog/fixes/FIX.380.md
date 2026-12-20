@@ -6,6 +6,8 @@ priority: "P1"
 area: "layout"
 renamed_from: []
 owner: "unassigned"
+landed: "6e81028e0f 2026-12-17"
+stage: "shots"
 ---
 
 # FIX.380 — Down/up exits default to miniatures: make instance the auto default for vertical spaces, miniature only when rooms fit in place at full size
@@ -114,3 +116,7 @@ since bake1217h (merge 6e81028e0f: 06187e7b81, f63d22710e, d580f45ea6) and in ev
 an arrow into the instance. Still open in this record, the user's place by place: full-size miniatures, too-small ones (Fornost,
 Hobbiton), storey rendering inside instances; the coordinator's arrow census after the bake.
 Capture rooms: 102652, 18762
+
+## Audit 2026-12-20
+
+Recorded verified merge ancestor `6e81028e0f` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.

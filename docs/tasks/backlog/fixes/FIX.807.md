@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fe40a011620a 2026-12-04"
-stage: "fixing"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.807 — A deck over water: the bake asks the room's reading, not a name regex

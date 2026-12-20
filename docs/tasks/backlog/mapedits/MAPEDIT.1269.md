@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "897aef9df7e4083d4bf690401f3956d5"
 requested_at: "2026-11-28T00:38:45Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1269 — this frozen pool needs a way better texture or model

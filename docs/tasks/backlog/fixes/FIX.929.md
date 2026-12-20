@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "wide6/caves"
 ---
 
 # FIX.929 — A space's front that is only its way out draws nothing outside (7268 N, the Lonely Hill)

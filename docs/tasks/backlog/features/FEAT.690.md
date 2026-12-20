@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit"
 verification: {"test": "A repeatable local report identifies building, room, side and measured discrepancy for missing or duplicate wall spans, obstructed openings, unsupported bases, detached roofs and return-state changes."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Inject one broken sample per rule plus valid split, open and elevated controls."
@@ -14,7 +14,8 @@ implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
 stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Start with the plan and doorway audit on current Bree data, local only."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:32:05Z"}
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:32:05Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
+worktree: "mume3d-fornost-tharbad"
 ---
 
 # FEAT.690 — Audit generated house geometry and transitions before city review

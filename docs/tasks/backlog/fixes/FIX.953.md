@@ -6,6 +6,8 @@ priority: "P2"
 area: "houses/models"
 renamed_from: []
 owner: "unassigned"
+landed: "a233975447 2026-12-06"
+stage: "shots"
 ---
 
 # FIX.953 — Legend home 110118 (Chamber of Lightning) drawn as a bare brown box behind 105224's north arch
@@ -60,3 +62,7 @@ Pictures wanted on today's main: 105224:orbit:0:0.4:14 and 105224:eyes:0 (north 
 Verification. No fix of its own: 110118 now carries the kit elven_house and a233975447 and the edges slice 4e changed its drawer;
 bakes have run since (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)). A picture decides whether it is still real. Look at: 105224 orbit and eyes facing north, the building behind
 the north arch is no bare brown box. No `landed:`: capture by id.
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `a233975447` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.

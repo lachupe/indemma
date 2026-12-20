@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 landed: "159a7eb9311a 2026-12-10"
 asked_user: "2026-12-16 159a7eb9311a 3e93f54591c494c8 the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
-branch: "feat/fx-521"
 ---
 
 # FEAT.521 — The rest of the spell effects that already arrive (client only)

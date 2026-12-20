@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "agy-ca70"
 verification: {"test": "Clicking a player does not leak examine output into the transcript"}
 topic_plan: "self"
 fast_check: "Focused GDScript transcript/examine suppression smoke test"
@@ -14,7 +14,7 @@ implementers: ["agy-ca702afd"]
 stage: "gate"
 branch: "indemma-libs:fix/1265-quiet-entity-neutral-1219@e4563f99dc5728485a20fe637f30de880dc54e31"
 stage_note: "indemma-libs ctest 32/32 PASS; follow-up mume3d test after libs merge"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:56:22Z"}
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-18T23:56:22Z", "name": "agy-ca70", "branch": "indemma-libs:fix/1265-quiet-entity-neutral-1219@e4563f99dc5728485a20fe637f30de880dc54e31"}
 ---
 
 # FIX.1265 — Transcript shows examine output when clicking on a player

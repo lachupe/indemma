@@ -1,7 +1,7 @@
 ---
 id: "FEAT.155"
 kind: "feature"
-status: "needs-verification"
+status: "needs-decision"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.155"
@@ -87,3 +87,7 @@ space's edge open, no hedge or rock nobody named round them (245 sides, 194 room
 ## Question for the user
 
 - On main since the history import: an instance's open-ground room keeps its ways out at the space's edge open, with no hedge or rock nobody named round them. Is it right in the Old Forest (3185, 3188, 3192) and the hills room 3239?
+
+## Audit 2026-12-20
+
+Moved from `needs-verification` to `needs-decision`: `blocked_on: user` with open question under `## Question for the user`.

@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5d978f221a22 2026-12-04"
-stage: "fixing"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.902 — Random exits: fog at the exit (the user: "open side, arrow and random exit fog for randoms")

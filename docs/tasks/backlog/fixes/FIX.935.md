@@ -7,9 +7,6 @@ area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "41cb230cd3 2026-12-19"
-stage: "shots"
-branch: "fix/935-squashed-house-1217@41cb230cd3"
-stage_note: "slice landed 2026-12-19 (41cb230cd3, bake1219-1300); root stays open"
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
@@ -124,3 +121,7 @@ Still real and wider than the five of 2026-12-05. On main 708a8646f0 (one headle
   starts from the window ray of one `stopped by space` way (e.g. 118073:west|118154:east, a field space and a world house) and names the
   placement (LocalSpaceRoot's drawn bounds at a way out of the space).
 - Size: one fresh worker for the placement rule plus a rule test; needs a bake and pictures of two of the ways after.
+
+## Audit 2026-12-20
+
+Cleared contradictory `stage: shots` (kept `landed:` history): slice landed, remaining root scope is still open and unimplemented.

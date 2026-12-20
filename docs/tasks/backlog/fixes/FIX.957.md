@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "f14cde95f6 2026-12-18"
+stage: "shots"
 ---
 
 # FIX.957 — Open sides of model-building rooms whose kit pieces stand on another floor (storeys, cellars, towers)
@@ -100,3 +102,7 @@ Look at: 6169, 14411 and 17768 eyes view, each storey's kit closed on its own fl
 14411, 17767-17769. Left open in this record: the frame rooms 9175, 14410, 18761 south and 18548 east have another cause, not touched;
 a pass on the world rooms does not close them.
 Capture rooms: 6169, 14411, 17768
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `f14cde95f6` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.

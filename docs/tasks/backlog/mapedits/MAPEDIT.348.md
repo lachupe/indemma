@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.377"
+owner: "unassigned"
 request_id: "627882fcdb1414962cd134ef2110cf24"
 requested_at: "2026-11-07T00:24:16Z"
+covered_by: "FIX.377"
 ---
 
 # MAPEDIT.348 — the ledge up, the zigzag is broken. It goes like back and forth for one level and there there is a d
@@ -90,3 +91,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open: block B10 (ways up and down, docs/tasks/blocks/BLOCKS.md) via FIX.377 (open, Epic FEAT.272), for the Caves session. Bottom of a Goat Trail 110245 has ways north, south, west and up; the zigzag ledge is the way up's drawing, a rule, not a hand line.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.377` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop stabilization"
 verification: {"visual": "120520 shows no black triangles on the rock", "scenario": "the rock mesh rule check passes: every mesh of the drawer is closed and faces outward"}
 topic_plan: "self"
 fast_check: "rock meshes closed check"
@@ -14,7 +14,7 @@ implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-
 stage: "gate"
 branch: "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"
 stage_note: "re-merged with main 12-20; quick_gate PASS, needs bake"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:00Z"}
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:00Z", "name": "Laptop stabilization", "branch": "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"}
 ---
 
 # FIX.1205 — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock

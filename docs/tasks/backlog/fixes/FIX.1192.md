@@ -7,6 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "9983a0f6f3 2026-12-16"
+stage: "shots"
 ---
 
 # FIX.1192 — A way up or down is never a plain slab, block or plank: a hole with its opening, a ladder, a stair or a hatch lying on the room's ground, one arrow per way
@@ -101,3 +103,7 @@ No independent review on file. Look at: 117087 (no upright board beside the cott
 Not done here: the release-world census test of acceptance line 1 (tests/test_way_pieces.py does not exist), the hatches on uneven land
 (FIX.1092), and 5615's way down as a dark opening (second intake): a picture of 5615 will show it still lit.
 Capture rooms: 117087, 104838, 102652, 5615
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `9983a0f6f3` (`8ef1ceedc7..9983a0f6f3`, on `origin/main` in `bake1218b`) and staged `shots` for picture verification.

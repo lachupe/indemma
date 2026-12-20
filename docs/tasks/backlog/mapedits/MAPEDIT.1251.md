@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "82624f475b260ee246d5564f1a67db38"
 requested_at: "2026-11-27T23:25:30Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1251 — in dungeons when looking far, the remove objects are enlightnerd. as if there would be sun coming in

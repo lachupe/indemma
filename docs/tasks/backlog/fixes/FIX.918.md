@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "19e26ff0c8d7 2026-12-11"
-stage: "shots"
-branch: "fix/918-profile-fits"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.918 — Profile editor: sections still need scrolling on the user's Windows screen; the form must fit any window down to the minimum size

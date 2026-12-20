@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
-stage: "fixing"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.703 — Houses: miniature houses near 118170 (Staddle, Combe, Village Trail) stand on pale-green square turf aprons - FIX.668's no-plate rule covers world-land houses only

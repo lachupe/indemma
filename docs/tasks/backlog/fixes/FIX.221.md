@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.221"
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-22: MMapper headerKeyword() and ownContainerHeadersTest are on db/frontend-protocol-impl; the client's tab title is 'Sable pouch' (inventory_window.gd:680-684)."
 verified_before: "2026-12-02"
 ---
 

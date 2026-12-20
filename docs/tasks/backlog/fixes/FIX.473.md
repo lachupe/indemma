@@ -5,11 +5,12 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "OFFLINE Stabilization"
 stage: "gate"
 branch: "indemma-libs:fix/473-needs-not-affects-1217@5464e68"
 stage_note: "queued by the coordinator 2026-12-18: libs main fast-forwards after Indemma main is green; then the client need filter closes it"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T10:15:57Z"}
+assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T10:15:57Z", "name": "OFFLINE Stabilization", "worktree": "mume3d-b7-473-libs", "branch": "indemma-libs:fix/473-needs-not-affects-1217@5464e68"}
+worktree: "mume3d-b7-473-libs"
 ---
 
 # FIX.473 — MMapper carries hunger and thirst in the effects list beside MMapper.Char.Needs: drop them there

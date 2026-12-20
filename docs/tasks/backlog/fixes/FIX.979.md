@@ -1,7 +1,7 @@
 ---
 id: "FIX.979"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -60,3 +60,7 @@ Capture rooms: 10991, 10995
 ## Current work 2026-12-15
 
 The earlier entry filed the open gap for investigation. Compare 10991 and 10995 with the secret found and unfound before choosing a repair.
+
+## Audit 2026-12-20
+
+Returned from `needs-verification` to `open`: open gap for investigation; no fix commit yet.

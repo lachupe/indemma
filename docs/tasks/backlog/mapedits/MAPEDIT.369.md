@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.375"
+owner: "unassigned"
 request_id: "25923bc696860e30d0ee0a885a359f92"
 requested_at: "2026-11-07T00:45:14Z"
+covered_by: "FIX.375"
 ---
 
 # MAPEDIT.369 — south seems walkable
@@ -88,3 +89,7 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.375 (open); stays open 
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Block B4 (open-land sides with no exit that look walkable; FIX.375 and this ticket are listed under B4 in docs/tasks/blocks/BLOCKS.md). 120799 south (to 121469) is closed, no exit, in edges.json. A side rule, not a hand edit: left for the Caves session.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

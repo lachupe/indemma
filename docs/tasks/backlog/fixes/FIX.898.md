@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/898-hidden-present"
 ---
 
 # FIX.898 — A hidden or covered game window must not block on present (1 fps for 24 min, 12-04)

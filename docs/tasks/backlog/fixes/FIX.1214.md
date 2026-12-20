@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "agy-ca70"
 verification: {"test": "Climb up to bridge with no drop beside deck is not turned into bank stairs"}
 topic_plan: "self"
 fast_check: "tests/test_way_encode.py"
@@ -14,7 +14,8 @@ implementers: ["agy-ca702afd"]
 stage: "gate"
 branch: "fix/1214-bridge-climb-no-drop-1220"
 stage_note: "quick_gate --landing PASS, fresh review PASS; queued for 13:00 bake"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:20:03Z"}
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:20:03Z", "name": "agy-ca70", "worktree": "mume3d-fix1214", "branch": "fix/1214-bridge-climb-no-drop-1220"}
+worktree: "mume3d-fix1214"
 ---
 
 # FIX.1214 — A climb up to a bridge with no drop beside the deck is still turned into a flight of stairs on the bank

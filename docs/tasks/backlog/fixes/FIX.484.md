@@ -6,9 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/484-hut-culture-1217@e51bb5e6fe"
-stage_note: "people fix gated (Refs, needs a bake); the model rule remainder stays open after it lands"
 ---
 
 # FIX.484 — Instance culture mannish picks a town house for mud huts (12864) and the Dunlending encampment package (12856, 12855, 12836)
@@ -91,3 +88,7 @@ for peoples without one; fold the three entrance_model() copies into one while t
 (Dunland ruined huts become Dunland round houses): ask the user or Fable. Then check 12864 east on the whole room.
 The rest of the 2026-11-13 scope holds: west stone dwelling 12853 is the user's MAPEDIT.944 (icon hut, no slab); the camp's huts
 space:dunlending-hut (13228, 13229) stand Dunland_Round_House; MAPEDIT.572, 573 and 574 are done.
+
+## Audit 2026-12-20
+
+Stale stage `gate` cleared: people fix `e51bb5e6fe` landed 2026-12-17; model rule remainder stays open.

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "87dcaa9205b39b121b12d15b58479741"
 requested_at: "2026-11-22T13:10:41Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1155 — the desc states, that most trees were cut or ripped out here

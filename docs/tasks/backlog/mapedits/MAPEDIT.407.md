@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.375"
+owner: "unassigned"
 request_id: "4748abf661c4981f551af8540e78a0da"
 requested_at: "2026-11-07T01:12:50Z"
+covered_by: "FIX.375"
 ---
 
 # MAPEDIT.407 — no exits south !
@@ -122,3 +123,7 @@ Pictures:
 - <storage>/tmp/shots-4b17-b2/MAPEDIT.407/11426-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back to the open pool.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

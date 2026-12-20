@@ -6,8 +6,6 @@ priority: "P2"
 area: "MMapper"
 legacy_id: "FIX.219"
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-22: MMapper db/frontend-protocol-impl carries the join of wrapped lines (e5c546f6) with infoWrappedTest (TestCharLines.cpp:410) holding the user's two lines."
 verified_before: "2026-12-02"
 ---
 

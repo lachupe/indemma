@@ -1,14 +1,14 @@
 ---
 id: "FIX.974"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/974-shell-plane-storeys-1217"
-assignment: {"session": "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e", "machine": "archalpha", "started": "2026-12-17T17:39:29Z"}
+stage: "shots"
+landed: "e7da7a711f 2026-12-17"
+stage_note: "landed in bake1218all (90e29f44c7 / e7da7a711f); capture 37221, 38115, 41092"
 ---
 
 # FIX.974 — The cave shell's plane of who owns the rock is storey-blind: kept rooms of other storeys claim a shell room's edge (37221, 34322, 41092)
@@ -118,3 +118,7 @@ over or under. Dry run on today's world: 54 of 591 shell frames change land kind
 room over a cave a storey down keeps its land (test_frame_land); a kept room on another storey never keeps the rock, for
 surround_gives_way and closing_sides (test_cave_owner_census). Facts rows frame.land_rock and frame.shell_rock updated, owner
 frame_land.py:storey_rock. Still needs a bake and pictures.
+
+## Audit 2026-12-20
+
+Moved from stale `gate` to `needs-verification` / `shots`: `e7da7a711f` (merge `90e29f44c7`) is on `origin/main`.

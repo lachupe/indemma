@@ -6,9 +6,6 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "main@8aab442da"
-stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 proven: "2ee3a12a30ec 2026-12-02 test_place_by_hand.py"
 ---
 

@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "beac4fdbf781 2026-12-04"
-stage: "fixing"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.460 — Mounted room objects (a board mounted here, a fireplace) are drawn where the words put them, not as rows in the ground's heap

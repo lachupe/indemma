@@ -7,8 +7,6 @@ area: "runtime"
 renamed_from: []
 owner: "unassigned"
 landed: "46d28616f76b 2026-12-04"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: yes: past the rooms at 104303 the river valley (the dark water running north-east) has green and olive banks, with no pale white mottled sand band along it (104"
 ---
 
 # FIX.368 — Inland low ground drawn as shore sand: the white dried-river band in valleys far from the sea

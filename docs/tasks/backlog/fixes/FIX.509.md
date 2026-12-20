@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/walk-depth-rest"
 ---
 
 # FIX.509 — Walked rooms still deeper than wading depth after FIX.497

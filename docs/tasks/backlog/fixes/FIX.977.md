@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "5810bab2ce 2026-12-17"
+stage: "shots"
 ---
 
 # FIX.977 — A front stair at a face: the plate should reach the face, the stair does not leave it
@@ -131,3 +133,7 @@ Verification, not closed. The fix (a front stair at a face: the core reaches it,
 Look at: the front stairs of 111584, 120813 and 9610 stand on their room's plate with its footing margin, no stair off the plate.
 14417 is FIX.1232.
 Capture rooms: 111584, 120813, 9610
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `5810bab2ce` (ADR 0424, on `origin/main` in `bake1218b`) and staged `shots` for picture verification.

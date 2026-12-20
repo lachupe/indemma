@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.375"
+owner: "unassigned"
 request_id: "1f7f5ac7bc34aa160c7a7aebed2c2e89"
 requested_at: "2026-11-07T01:12:47Z"
+covered_by: "FIX.375"
 ---
 
 # MAPEDIT.406 — no exits south !
@@ -94,3 +95,7 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Block B4 (open-land sides with no exit that look walkable; FIX.375, listed under B4 in docs/tasks/blocks/BLOCKS.md). 11425 south is closed, no exit, in edges.json. A side rule, not a hand edit: left for the Caves session.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

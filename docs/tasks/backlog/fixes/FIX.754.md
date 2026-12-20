@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b5d85a693a3c 2026-12-04"
-stage: "fixing"
-branch: "fix/lane7-props-drawing"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.754 — Scattered bones, skulls and armour drawn as props do not change with zoom (the amount rule rises only for cover kinds on the dial)

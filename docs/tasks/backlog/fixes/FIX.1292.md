@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit"
 verification: {"visual": "Each occupied stretch has one owner. Preserve hand grouping, special homes, open yards, irregular plots and every true way. No isolated door or roof over a yard."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare plan membership and way spans on a half plot, shared row, independent neighbours and an explicit one_roof."
@@ -14,7 +14,8 @@ implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
 stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Local Bree prototype. Validate room membership and real ways first."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:27:35Z"}
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:27:35Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
+worktree: "mume3d-fornost-tharbad"
 ---
 
 # FIX.1292 — Resolve house footprints, openings and roofs from one plan including partial plots

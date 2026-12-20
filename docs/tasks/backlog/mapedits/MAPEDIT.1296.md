@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "33b862eab660ffb3277aab5f8798ae35"
 requested_at: "2026-11-28T11:25:41Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1296 — this ladder down, could it be attached on the side of the bridge? WE should do this for all bridges 

@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.375"
+owner: "unassigned"
 request_id: "995abea4288de8592d0f85cc6852fb59"
 requested_at: "2026-11-07T00:26:54Z"
+covered_by: "FIX.375"
 ---
 
 # MAPEDIT.349 — exit north here lookquite approachable
@@ -92,3 +93,7 @@ Look 2026-11-22 (o349): north is a dark rock line with gaps; relief question. Fo
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open: block B4 (open-land sides with no exit that look walkable) via FIX.375, for the Caves session. Rolling Hillocks 120267 has ways south and west only (map 2026-11-25): north has no exit and should read closed.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

@@ -6,8 +6,6 @@ priority: "P2"
 area: "props/tests"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.331 — Four map smokes still expect the word-made props after FEAT.126 stage 3 (stairs, room_mobs, lamp_spacing, redhorn_pass)

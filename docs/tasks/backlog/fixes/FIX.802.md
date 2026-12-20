@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/repro-builds-802"
 ---
 
 # FIX.802 — Release builds are not reproducible: rebuilt DLLs and unchanged packs (murals, emaceart) change bytes, so every update re-downloads them

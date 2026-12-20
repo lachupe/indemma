@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.246"
+owner: "unassigned"
 request_id: "acf54fb71dda4a529f4ab0d1299ff2eb"
 requested_at: "2026-10-31T13:40:46Z"
 ---
@@ -83,3 +83,7 @@ Routed to the water track (BAKE.5, FIX.246): the pit and the square water corner
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.246 (open); stays open until that fix lands.
 
 Audit 2026-12-17: still open because its routed fix FIX.246 is itself superseded (2026-12-11, by FEAT.272); the pit and square water corner at #900 have no picture on record since.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.246` (status `superseded`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

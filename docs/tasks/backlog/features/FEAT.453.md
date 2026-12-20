@@ -5,7 +5,7 @@ status: "open"
 priority: "P0"
 area: "caves"
 renamed_from: []
-owner: "unassigned"
+owner: "Pick up the unfinished tasks topic."
 verification: {"visual": "Check rock and earth transitions, named cave dressing, clear paths and preserved hand placements"}
 topic_plan: "self"
 fast_check: "Run tests/test_cave_shell.py for formation choice, clearance and excluded cave forms"
@@ -13,7 +13,8 @@ deep_check: "Check the baked mixed hollow and named ceiling and floor formations
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0"]
 stage: "gate"
 branch: "feat/cave-dressing-1220"
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "machine": "archalpha", "started": "2026-12-20T09:12:42Z"}
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "machine": "archalpha", "started": "2026-12-20T09:12:42Z", "name": "Pick up the unfinished tasks topic.", "worktree": "mume3d", "branch": "feat/cave-dressing-1220"}
+worktree: "mume3d"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest

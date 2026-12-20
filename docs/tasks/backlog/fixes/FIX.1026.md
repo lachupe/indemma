@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1107ec1eb9eb 2026-12-11"
-stage: "shots"
-branch: "fix/1026-codex"
-stage_note: "landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1026 (no pictures)"
 prove_by: "room_dossier_smoke,test_tiers_declared.py"
 ---
 

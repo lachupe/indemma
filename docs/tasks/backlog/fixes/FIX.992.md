@@ -10,6 +10,8 @@ verification: {"scenario": "Reproduce the recorded probe on current main and see
 topic_plan: "self"
 fast_check: "the recorded probe or named smoke"
 deep_check: "the recorded tour or picture check"
+landed: "d74f55ee1f 2026-12-07"
+stage: "live"
 ---
 
 # FIX.992 — Normal streaming omits named scope work from the shared frame budget
@@ -69,3 +71,7 @@ work kept; later ordinary work sees no time once the cap is spent). Fixed by cod
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Notes from branch docs/render-proof-1207 copied 2026-12-16; branch deleted. This ticket had no trace on main (the branch carried the record). Not re-verified against current main: src/runtime/world/map_window.gd still has `charge_split()` and src/runtime/core/frame_budget.gd is there, so re-run the headless production-API probe (study section 2) before changing code. The study docs are now docs/perf/rendering-proof-2026-12-07.md and docs/perf/land-shader-map-2026-12-08.md; the PERF.14/33/50 additions came with them.
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `d74f55ee1f` (`9d39246a4f`, frame budget accounting) and staged `live` for test proof/review.

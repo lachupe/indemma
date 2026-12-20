@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ff9454c51db5 2026-12-03"
-stage: "fixing"
-branch: "fix/cave-lamp-116785"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.786 — props_smoke red on main: a lamp hung in a cave room read against the flat grid, not the shell's floor it stands on (116785)

@@ -6,7 +6,6 @@ priority: "P1"
 area: "hud/input"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
 ---
 
 # FIX.695 — A door click sets $door once, then no more (the user's try, 2026-11-29)

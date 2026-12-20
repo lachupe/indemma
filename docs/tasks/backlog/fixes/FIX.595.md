@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "fix/595-portals@2fa5e46c1"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.595 — Verifier red: Portal and entrance models: three portals with no model, the tent floats 1.0, a cave front's empty frame, mouths with no pocket, smials not found

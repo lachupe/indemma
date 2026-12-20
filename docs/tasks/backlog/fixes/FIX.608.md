@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "fix/reds-a@2bcd7fbde"
-stage_note: "verified by shots 2026-11-25: the saddle finder fix is a rule-tested code fix (rider_combat_smoke); no room look"
 verified_before: "2026-12-02"
 ---
 

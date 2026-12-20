@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.234"
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-22: Code on main: ItemTooltip.for_item() (item_tooltip.gd:43) is the one item card, used at all 10 hover sites."
 verified_before: "2026-12-02"
 ---
 

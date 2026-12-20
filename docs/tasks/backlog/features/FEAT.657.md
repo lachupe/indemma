@@ -12,8 +12,6 @@ fast_check: "python3 -m pytest tests/test_cave_shell_trunk.py"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["c67ccd5f-3872-563f-9b98-3787ef7966cf"]
 landed: "fb64f151d5 2026-12-18"
-stage: "shots"
-stage_note: "slice landed 2026-12-18 (fb64f151d5, feat/tree-hollows-1217b); stale feat/tree-hollows-1217 cleared"
 ---
 
 # FEAT.657 — Rooms inside a tree trunk are round wooden hollows of the cave shell, along their trunk: a lying trunk a tube, a standing trunk a shaft
@@ -113,3 +111,7 @@ Blockers / unverified: shell membership needs the outside drawn first; branch fe
 - Unverified: nothing drawn; no bake. The reading is a word rule: 113982 (a fallen hollow tree seen from outside) and 105144
   (a hideout up a trunk) are not trunk hollows by it; 121459/121460 lie (joined by a level exit only) though the census called
   them standing.
+
+## Audit 2026-12-20
+
+Cleared contradictory `stage: shots` (kept `landed:` history): slice landed, remaining root scope is still open and unimplemented.

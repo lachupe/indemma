@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9ded4304fd67 2026-12-17"
-stage: "user"
-branch: "fix/813-pit-platform-1217"
-stage_note: "verified by shots 2026-12-19: yes: 752 (752-close, 752-overview, both play views) is drawn as a railed plank platform across the pit with a lava sheet under it to the north and south and an"
 ---
 
 # FIX.813 — Platform over the Fiery Pit (752) is not drawn as a platform over lava: no deck, no lava sheet under it, no glow

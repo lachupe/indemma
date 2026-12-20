@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.376"
+owner: "unassigned"
 request_id: "98087969ea9e064a0f2617a26b57adba"
 requested_at: "2026-11-07T00:41:41Z"
 ---
@@ -92,3 +92,7 @@ Block B7 (ground: rooms named as hills on flat land; FIX.376 is listed under B7 
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.376` (status `superseded`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

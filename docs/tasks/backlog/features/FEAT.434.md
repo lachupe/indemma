@@ -8,7 +8,6 @@ renamed_from: []
 owner: "unassigned"
 landed: "82d26018587e 2026-12-13"
 asked_user: "2026-12-16 82d26018587e 50d34be3d19c00fb the user decided 2026-12-16: \"Yes, do as you said, close and put stuff on acceptance tab.\" (features and the board fixes to the acceptance page)"
-stage: "user"
 ---
 
 # FEAT.434 — Inventory and character sheet laid out by task (dialogs review page 4)

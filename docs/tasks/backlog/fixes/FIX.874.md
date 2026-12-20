@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4b4316f8f65c 2026-12-04"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: yes: 3926-close.png. 3926 is the middle yard of the Crown of Arnor Inn, with ways north and east and no doors. Its Innkeeper stands against the west wall beside"
 ---
 
 # FIX.874 — A keeper's last fallback spot skips the floor rule and may stand in a doorway (RoomLayout.keeper_spot, after FIX.806)

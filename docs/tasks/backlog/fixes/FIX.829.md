@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c06568b7c648 2026-12-11"
-stage: "shots"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.829 — Items lying in a room (loot, a corpse's contents) float above the ground

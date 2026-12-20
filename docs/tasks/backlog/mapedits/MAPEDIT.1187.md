@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "77ffd837f579f31b0ea8f166ed1ad9af"
 requested_at: "2026-11-25T22:35:20Z"
-stage: "fixing"
-branch: "mapedit/land-300-1201"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1187 — and west exit hier may as well be covered by the chapel side. Chapel should be on a hill! similar to

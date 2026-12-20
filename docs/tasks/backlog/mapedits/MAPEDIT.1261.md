@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e065f6f37416b6b1e08d8a6bff9b06a9"
 requested_at: "2026-11-28T00:27:12Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1261 — opening or tearing in cave lid - by design?

@@ -1,7 +1,7 @@
 ---
 id: "FIX.955"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -48,3 +48,7 @@ Blockers / unverified: none
 Room: unknown, ask the ticket's owner (the earthquake wave is seen in a close picture from fx_capture.gd).
 Next action: fx_capture earthquake-wave and earthquake-late on the three renderers; if the dot shows, hide grit, caster and smoke in turn
 Blockers / unverified: needs pictures; nothing in code proves it either way
+
+## Audit 2026-12-20
+
+Returned from `needs-verification` to `open`: nothing implemented yet; earthquake dot needs reproduction in `fx_capture`.

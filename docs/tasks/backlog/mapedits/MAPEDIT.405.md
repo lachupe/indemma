@@ -5,9 +5,10 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.379"
+owner: "unassigned"
 request_id: "2ff19b5f1b4bb7ec6b297712c26298c5"
 requested_at: "2026-11-07T01:12:21Z"
+covered_by: "FIX.379"
 ---
 
 # MAPEDIT.405 — this and eastern rooms are somehow up / down. I guess this is a bridge and below the bridge relastio
@@ -90,3 +91,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Cause found, not coded here (a rule of the height story, too big for this batch): the water's level holds the dam's floors, so the down exit 11251 -> 11252 is unmet (heights.json `unmet`: need 3.6, got 0.0, why `water`; 11251 and 11252 both 0.35, the pool 11250 at -3.6). 11 such `water` rows map-wide (bake/story.py story_finish(): rooms held by the water solve win over up/down exits). Recorded on FIX.379; stays open for that rule.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.379` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

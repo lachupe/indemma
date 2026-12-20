@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "530540787089 2026-12-17"
-stage: "user"
-branch: "fix/673-coast-stands-back-1217"
-stage_note: "verified by shots 2026-12-19: yes: no sea shows inside the dry rooms. 1122 Harlond East Gate (1122-close, 1122-play-east) is dry sand and rock with the water held west behind its shore; 1365"
 ---
 
 # FIX.673 — Sea texels of the coast classes show as water through dry rooms (1122 Harlond East Gate, 1365)

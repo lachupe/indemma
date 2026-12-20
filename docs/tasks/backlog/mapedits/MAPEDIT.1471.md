@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop stabilization"
 request_id: "e3226f29ee0ab6f57ba619a2231fa277"
 requested_at: "2026-12-17T21:12:47Z"
 verification: {"visual": "Verify requested layout/visual fix in reported room after bake"}
@@ -16,7 +16,7 @@ implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-
 stage: "gate"
 branch: "claude/mapedit-1471-1470-1465-973457@659ce5503f"
 stage_note: "re-merged with main 12-20; quick_gate PASS, needs bake"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:17Z"}
+assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:17Z", "name": "Laptop stabilization", "branch": "claude/mapedit-1471-1470-1465-973457@659ce5503f"}
 ---
 
 # MAPEDIT.1471 — ground is still broken. And also there is just one house to the west. But there are two rooms and ac

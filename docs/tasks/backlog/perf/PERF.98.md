@@ -7,9 +7,6 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "ef6a52ec7bab 2026-12-16"
-stage: "shots"
-branch: "records/landed-trailers-1216"
-stage_note: "landed 2026-12-16; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # PERF.98 — House, entrance and landmark models load and draw first: they are seen from afar

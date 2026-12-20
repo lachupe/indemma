@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.246"
+owner: "unassigned"
 request_id: "aa59d78bb6f54fbeb709a06690193696"
 requested_at: "2026-10-31T13:41:35Z"
 ---
@@ -113,3 +113,7 @@ Part 1 (pits) routed to the water track (BAKE.5). Part 2 (boulders on the road) 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.246/FEAT.169; stays open until that fix lands.
 
 Audit 2026-12-17: still open because its routed fix FIX.246 is superseded (by FEAT.272) and part 2 (boulders on the road) is FEAT.169, still open.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.246` (status `superseded`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "fix/501-hand-lines@7e2810a31"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.501 — hand_edits_hold_smoke red on main: clash 110704/110713 at 51,-87; hand positions lost for 48/18059 and 104816

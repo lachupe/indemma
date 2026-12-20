@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.374"
+owner: "unassigned"
 request_id: "d5fb7640b8e1c9f9d6df30da942aace0"
 requested_at: "2026-11-07T00:57:37Z"
 ---
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Triage 2026-11-07: a bug, not a hand fix: FIX.374.
 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.374 (open); stays open until that fix lands.
+
+## Audit 2026-12-20
+
+Moved misfiled `owner: FIX.374` (status `done`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.

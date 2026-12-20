@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f0131961e051011bfa6686939a353aa4"
 requested_at: "2026-11-27T23:13:42Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1250 — east is broken. No wall, ground missing

@@ -5,15 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "agy-463d"
 verification: {"scenario": "Wall murals hang one real picture per wall bay at proper aspect ratio without tiling or covering doors/windows"}
 topic_plan: "self"
 fast_check: "tests/murals_smoke.gd tests/test_lab_town.py"
 deep_check: "tools/quick_gate.sh --landing + post-bake visual check of mural rooms"
 implementers: ["463dedd3-6e37-4dea-8700-09130f7a0ea1"]
-stage: "gate"
+stage: "fixing"
 branch: "feat/lab-mural-pictures-1217"
-assignment: {"session": "463dedd3-6e37-4dea-8700-09130f7a0ea1", "machine": "archalpha", "started": "2026-12-19T12:34:36Z"}
+assignment: {"session": "463dedd3-6e37-4dea-8700-09130f7a0ea1", "machine": "archalpha", "started": "2026-12-19T12:34:36Z", "name": "agy-463d", "worktree": "mume3d-murals", "branch": "feat/lab-mural-pictures-1217"}
+stage_note: "needs store push (art_picture_unread) and Fixes: FIX.1231 trailer before handover"
+worktree: "mume3d-murals"
 ---
 
 # FIX.1231 — Wall art repeats one picture along a whole wall, and small art is one metre
@@ -65,3 +67,7 @@ in the store on the test machine; the branch does not touch data/store.json. Nee
 pictures pushes them to the store (tools/store.sh push, then data/store.json via store.sh record on this branch), or
 the data names only pictures already in the store. Also red there: test_fact_owners (run tools/facts.py table --write)
 and architecture_smoke (not read yet).
+
+## Audit 2026-12-20
+
+Moved from `gate` to `fixing`: branch `feat/lab-mural-pictures-1217` currently lacks a `Fixes: FIX.1231` trailer and has a red gate (`art_picture_unread`).

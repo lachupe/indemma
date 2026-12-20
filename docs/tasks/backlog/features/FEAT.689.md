@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit"
 verification: {"visual": "Ground meets plot edges and outdoor ways continuously with deliberate banks, ditch and road transitions. Preserve indoor floors and the world beyond the instance."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Sample both sides of adjacent street and yard edges under the instance transform, including a slope and a real drop."
@@ -14,7 +14,8 @@ implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
 stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Measure outdoor ground material and upper wall supports on the Bree prototype."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z"}
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
+worktree: "mume3d-fornost-tharbad"
 ---
 
 # FEAT.689 — Join outdoor instance ground across streets, plots and yards

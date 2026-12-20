@@ -7,9 +7,6 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "c9538ed978ea 2026-12-18"
-stage: "shots"
-branch: "feat/player-sounds-1217"
-stage_note: "landed 2026-12-18; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FEAT.544 — Player sounds and music: a sounds folder that overrides catalogue sounds by name and adds the player's own

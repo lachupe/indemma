@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c00f6d05a42775786f34625723d70d7f"
 requested_at: "2026-11-20T15:00:36Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1150 — hidden cellar has no walls. miniature issue?

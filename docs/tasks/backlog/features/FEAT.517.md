@@ -6,9 +6,6 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/517-mask-needles-1216"
-assignment: {"session": "01ab0d71-576f-5153-9bbd-647eddb114b5", "machine": "archalpha", "started": "2026-12-16T08:37:01Z"}
 ---
 
 # FEAT.517 — Piece store ownership, parity and the change log per kind
@@ -96,3 +93,7 @@ which make 1 pit and 6 needles on the old code; contract with tests/land_mask_ra
 user's 2026-12-05 "Fill under a room is the correct thing to take". The shipped land on 16 Dec held 1064 needles and 288 pits (reach 1,
 rise 1 unit). Needs the next land bake; the planes, hand, door and side stages' raw writes stay in the ratchet.
 Follow-ups filed: FIX.1180 (piece keys must include the producing code: the landing bake of this slice must not read old surface and water pieces), FEAT.643 (the ratchet's raw writes onto land_mask.write(), ratchet deleted).
+
+## Audit 2026-12-20
+
+Stale stage `gate` and deleted branch `feat/517-mask-needles-1216` cleared: slice `508bbc4cb4` landed 2026-12-16 with follow-ups FIX.1180 and FEAT.643 filed; remaining FEAT.517 scope stays open.

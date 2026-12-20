@@ -14,6 +14,8 @@ implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71"]
 stage: "package"
 branch: "perf/laptop-budget-1220@50907bb7d3"
 stage_note: "Landing gate 5/5 Godot and 13 Python modules passed. Replacement request b9dbc175d5c8 needs 8t bake."
+worktree: "mume3d"
+assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "agy-perf-1219", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/laptop-budget-1220@50907bb7d3", "started": "2026-12-20T08:00:00Z"}
 ---
 
 # PERF.156 — Laptop polygon and overdraw budget: coarser land mesh, low model textures, tighter near cover/grass caps and LOD reach

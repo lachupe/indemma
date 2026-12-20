@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "8d093aa866 2026-12-08"
+stage: "live"
 ---
 
 # FIX.996 — macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile), MacBook Pro Radeon Pro 5300M
@@ -134,3 +136,7 @@ FIX.1002.
 ## Current work 2026-12-15
 
 The bounded drawing change merged in `34e6e92917` and warm-up work followed in `8d093aa866`. The Intel Mac startup, adapter and fallback checks above still need the target hardware.
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `8d093aa866` (`34e6e92917`, bounded drawing/warm-up) and staged `live` pending Intel Mac hardware checks 1-4.

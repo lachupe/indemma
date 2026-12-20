@@ -11,9 +11,9 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/warm_pick_smoke.gd and tests/lighting_smoke.gd: off choice left out at start, a switch held at the old look until FeatureWarm is through"
 deep_check: "On screen, switch water, clouds and atmosphere in play and read the long-frame log: no pipeline compiled at a draw"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "gate"
-branch: "perf/133-rows-apply-1217"
-assignment: {"session": "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485", "machine": "archalpha", "started": "2026-12-18T03:41:28Z"}
+stage: "live"
+landed: "53e9a60b43 2026-12-18"
+stage_note: "landed in 53e9a60b43; awaiting on-screen Forward+/Mobile proof tour (review F6)"
 ---
 
 # PERF.133 — Graphics rows that swap shaders (water, clouds, atmosphere, land) compile the chosen look at start and another before it shows on Apply
@@ -88,3 +88,7 @@ Next action: the load test (PERF.18 hand-over 2026-12-18); on screen: switch wat
 Track: Shaders, docs/plan/shader-track.md (2026-12-17)
 Blockers / unverified: no on-screen proof that the hidden pieces compile every pipeline (headless compiles nothing);
 the proof tour is a separate step (deep check on Forward+ and Mobile).
+
+## Audit 2026-12-20
+
+Cleared deleted branch `perf/133-rows-apply-1217` and stale `gate`: `53e9a60b43` is on `origin/main`; moved to `live` for on-screen proof tour.

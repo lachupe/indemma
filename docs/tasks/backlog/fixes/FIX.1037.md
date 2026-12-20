@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0eaa78a4dbc0 2026-12-10"
-stage: "shots"
-branch: "fix/1037-slot-queue"
-stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1037 (no pictures)"
 prove_by: "door_ways_down_smoke"
 ---
 

@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House Kit"
 verification: {"visual": "Level floors have continuous support to local soil, steps reach real thresholds and both ends of a bridge meet their approaches. Preserve water clearance and elevated spans."}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure transformed footprint corners, wall runs, doorway and deck ends on flat and sloping fixtures."
@@ -14,7 +14,8 @@ implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
 stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Measure outdoor ground material and upper wall supports on the Bree prototype."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z"}
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
+worktree: "mume3d-fornost-tharbad"
 ---
 
 # FIX.1293 — Seat houses and special structures on measured supports and connect ways

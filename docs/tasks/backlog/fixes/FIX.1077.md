@@ -7,8 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d290aa14d95e 2026-12-11"
-stage: "shots"
-stage_note: "landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1077 — Giving an item to a mob does nothing visible (maybe the mob gives it straight back)

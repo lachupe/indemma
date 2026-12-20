@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified 2026-12-02: keeper_card_smoke passes on main (164 checks), fix/busy-before-gate landed (UI Fixes)"
 proven: "2ee3a12a30ec 2026-12-02 auto_gate_smoke,keeper_card_smoke,trade_windows_smoke"
 ---
 

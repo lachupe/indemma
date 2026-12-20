@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "fix/readings-light-fresh"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.755 — readings_light.json has no freshness guard: its tints went stale against the region palettes (126 rooms)

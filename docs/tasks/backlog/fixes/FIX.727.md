@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.727 — Two doors into a roofed place with no wall and no doorway piece on their side: 17396 E, 9083 N (entrance_report, on main)

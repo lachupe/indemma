@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "tools/quick_gate.sh stairs_smoke on the test machine"
 deep_check: "a picture of 113385 down its stair"
 implementers: ["2f38e15c-1f93-4e48-81cd-b178ea3db05b"]
+landed: "db056fd043 2026-12-19"
+stage: "live"
 ---
 
 # FIX.1287 — stairs_smoke red on main: room 113385's winding stair down runs into the prop stone_blocks and looks into the void
@@ -54,3 +56,7 @@ Implemented: nothing here; stairs_smoke proved green on main's world
 Validation: tools/quick_gate.sh stairs_smoke PASSED (laptop, 2026-12-19)
 Next action: none; a picture of 113385 is optional
 Blockers / unverified: the picture
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `db056fd043` (`stone_blocks` footprint 3.0) and staged `live` for test proof/review.

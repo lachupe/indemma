@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "d2d40f61e2 2026-12-17"
+stage: "shots"
 ---
 
 # FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
@@ -114,3 +116,7 @@ of found_leaf rock on sides with a built face is 0. Not this ticket: buildings_s
 the lid).
 Capture rooms: 18534, 18525
 Capture set-up: #discovery found
+
+## Audit 2026-12-20
+
+Recorded verified ancestor `d2d40f61e2` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.

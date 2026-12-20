@@ -7,9 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6062bac68dcc 2026-12-04"
-stage: "fixing"
-branch: "fix/exit-census-833c"
-stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)
