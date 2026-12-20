@@ -188,13 +188,10 @@ func set_growth(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	if layout.ground.land.surface != null and terrain in TerrainPlacing.BORDER_TERRAINS and not tree_raised and not BakedRooms.indoor(catalogue, id):
 		var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
-		var growth: Variant = cover.get("growth", {}).get(id, {})
-		if growth is Dictionary:
-			stand = str(growth.get("stand", ""))
-			under = str(growth.get("under", ""))
-			bare = bool(growth.get("bare", false))
-		else:
-			stand = str(growth)
+		var growth: Dictionary = cover.get("growth", {}).get(id, {})
+		stand = str(growth.get("stand", ""))
+		under = str(growth.get("under", ""))
+		bare = bool(growth.get("bare", false))
 	var allow_canopy: bool = not tree_raised and stand in ["", "deep"]
 	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 and terrain in TerrainPlacing.DEEP_TERRAINS
 	canopy_tier = BakedRooms.canopy(catalogue, id) if allow_canopy and not deep else Canopy.NONE

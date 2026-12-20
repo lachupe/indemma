@@ -173,6 +173,13 @@ func check_forests(views: Dictionary[String, MapRoomView]) -> void:
 		print("forest %s: asked %d, stood %d, ways %d" % [id, asked, stood, RoomArea.of(view).ways.size()])
 		check(asked > 0 and stood * 5 >= asked * 4, "forest %s carries four fifths of what it asks: %d of %d" % [id, stood, asked])
 
+func tree_count(plan: DressingPlan, light: bool) -> int:
+	var total := 0
+	for row: DressingRows in plan.rows:
+		if NatureKit.is_tree(row.kind, light):
+			total += row.size()
+	return total
+
 func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -> void:
 	var land: GroundLand = map.layout.ground.land
 	var original := land.surface
@@ -182,17 +189,21 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	site.patch = {"canopy": 1.0}
 	land.surface = surface
 	for kind: String in ["none", "scattered", "deep"]:
-		surface.surface_info = {"cover": {"growth": {view.id: kind}}}
+		surface.surface_info = {"cover": {"growth": {view.id: {"stand": kind}}}}
 		site.set_growth(map)
 		var laid := DressingSite.laid_of(map, view.id, site.patch, false)
 		check(site.stand == kind and laid.stand == kind and site.deep == laid.deep, "live and cached stands agree for " + kind)
 		check(site.deep == (kind == "deep"), "a regional canopy respects " + kind)
 		check(site.has_stand() == (kind != "none"), "explicit absence controls a forest stand")
-		if kind == "scattered":
-			site.place()
+		var trees := tree_count(site.place()["own"], site.light)
+		if kind == "none":
+			check(trees == 0, "no trees in the entire forest plan when the stand is absent")
+		elif kind == "deep":
+			check(trees > 0, "a deep forest actually places trees")
+		else:
 			var span: Array = ForestStand.numbers()["kinds"]["scattered"]["trees"]
 			check(site.asked >= int(span[0]) and site.asked <= int(span[1]) and site.stood > 0, "a scattered stand stays sparse")
-			check(site.counted.size() == site.stood, "the distance dial cannot multiply scattered trees")
+			check(trees == site.stood and trees == site.counted.size(), "the distance dial cannot multiply scattered trees")
 	site.terrain = "MOUNTAINS"
 	site.set_growth(map)
 	var plan: DressingPlan = site.place()["own"]
@@ -200,7 +211,7 @@ func check_growth(views: Dictionary[String, MapRoomView], overlay: MapOverlay) -
 	for kind: String in plan.settled:
 		if NatureKit.is_rock(kind, site.light) and not (plan.settled[kind] as Array).is_empty():
 			has_rock = true
-	check(site.stood > 0 and has_rock, "a forested mountain keeps rocks alongside trees")
+	check(tree_count(plan, site.light) > 0 and has_rock, "a forested mountain keeps rocks alongside trees")
 	for amount: String in ["whole", "none"]:
 		var profile := {"stand": "none", "under": amount, "bare": amount == "none"}
 		surface.surface_info = {"cover": {"growth": {view.id: profile}}}

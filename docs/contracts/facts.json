@@ -4843,7 +4843,7 @@
    "sees": "tree density and standing undergrowth on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
    "stage": "7c cover",
    "owner": "bake/surface/cover_stage.py:growth_of",
-   "record": "cover.json rooms[].growth, projected to world.json surface.cover.growth for the game",
+   "record": "cover.json rooms[].growth and local_growth outside the raster, projected to world.json surface.cover.growth for the game",
    "readers": [
     "src/shared/rooms/dressing_site.gd:set_growth",
     "src/shared/rooms/forest_stand.gd:plant",
