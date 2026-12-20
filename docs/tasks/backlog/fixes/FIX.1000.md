@@ -1,17 +1,14 @@
 ---
 id: "FIX.1000"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Laptop stabilization"
-landed: "286a948e8225 2026-12-18"
-stage: "baking"
-branch: "fix/1000-432-way-looks-1219@20dc97ea25"
-worktree: "mume3d-fix1000r"
-stage_note: "package nobake1220-2"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix1000r", "branch": "fix/1000-432-way-looks-1219@20dc97ea25", "started": "2026-12-20T14:59:45Z"}
+owner: "unassigned"
+landed: "20dc97ea25f9 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
