@@ -52,9 +52,10 @@ the wanted record) when there is none, when the gate did not pass or when it was
 
 **Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
 tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again
-once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead, for MIN minutes from its start: a
-package that starts as another ends, or while it waits in the queue, keeps it waiting (it leaves the queue to that package and takes
-its place again), and only the end of its own wait time stops it (exit 2; FIX.1074). Client and other tool branches
+once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead, for MIN minutes from its start
+(leaving the queue to a live package or a package queued ahead of it and taking its place again), and only the end of its own wait
+time stops it (exit 2; FIX.1074). A package never starts while gate landings queued before it are waiting (`tools/lib/land_turns.sh`,
+FIX.1226); packages still go before gate landings queued after them. Client and other tool branches
 ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
 `--session X` is refused with exit 5 and says so.
 

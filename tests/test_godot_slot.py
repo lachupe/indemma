@@ -82,8 +82,8 @@ class GodotSlot(unittest.TestCase):
         (z / "temp").write_text(f"{millidegrees}\n")
 
     def start(self, *command, **env):
-        """The helper, in the background."""
-        process = subprocess.Popen([HELPER, *command], env={**self.env, **env}, stdout=subprocess.PIPE,
+        cwd = env.pop("cwd", str(self.root))
+        process = subprocess.Popen([HELPER, *command], cwd=cwd, env={**self.env, **env}, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, text=True)
         self.started.append(process)
         return process
@@ -825,6 +825,80 @@ class GodotSlot(unittest.TestCase):
         light = self.marked("light", 0.0, GODOT_SLOT_WAIT="2")
         self.finish(light, within=15)
         self.assertEqual(light.returncode, 75, "a limit of 2 keeps both slots for the package")
+        package.kill()
+
+    def test_user_checkout_exclusive_runs_at_package_step_boundary(self):
+        self.limit(4)
+        package = self.package_up()
+        pkg_env = {"GODOT_SLOT_PACKAGE": str(package.pid)}
+        pkg1 = self.marked("pkg1", 1.2, **pkg_env)
+        self.until_logged("pkg1", "start")
+        pkg2 = self.marked("pkg2", 0.2, "--exclusive", **pkg_env)
+        deadline = time.time() + 10
+        while not list((self.slots / "queue").glob(f"p*{pkg2.pid:08d}")):
+            self.assertLess(time.time(), deadline, "pkg2 never queued")
+            time.sleep(0.02)
+        pkg3 = self.marked("pkg3", 0.2, "--exclusive", **pkg_env)
+        deadline = time.time() + 10
+        while not list((self.slots / "queue").glob(f"p*{pkg3.pid:08d}")):
+            self.assertLess(time.time(), deadline, "pkg3 never queued")
+            time.sleep(0.02)
+        user_import = self.marked("user_import", 0.2, "--exclusive", cwd=str(self.board))
+        self.finish(pkg1, user_import, pkg2, pkg3, within=20)
+        self.assertEqual(user_import.returncode, 0, user_import.stderr.read())
+        self.assertEqual(pkg2.returncode, 0, pkg2.stderr.read())
+        self.assertEqual(pkg3.returncode, 0, pkg3.stderr.read())
+        self.assertIsNone(package.poll(), "the package is still live when the user import finishes")
+        e = self.events()
+        self.assertGreaterEqual(e[("user_import", "start")], e[("pkg1", "end")] - 0.05)
+        self.assertGreaterEqual(e[("pkg2", "start")], e[("user_import", "end")] - 0.05)
+        self.assertGreaterEqual(e[("pkg3", "start")], e[("pkg2", "end")] - 0.05)
+        package.kill()
+
+    def test_worker_worktree_exclusive_still_waits_behind_package(self):
+        subprocess.run(["git", "-C", str(self.board), "config", "user.email", "test@example.com"], check=True)
+        subprocess.run(["git", "-C", str(self.board), "config", "user.name", "Test"], check=True)
+        (self.board / "f").write_text("x\n")
+        subprocess.run(["git", "-C", str(self.board), "add", "f"], check=True)
+        subprocess.run(["git", "-C", str(self.board), "commit", "-q", "-m", "init"], check=True)
+        wt = self.root / "wt"
+        subprocess.run(["git", "-C", str(self.board), "worktree", "add", "-q", "-b", "w", str(wt)], check=True)
+        self.limit(4)
+        package = self.package_up()
+        worker_import = self.marked("worker_import", 0.0, "--exclusive", cwd=str(wt), GODOT_SLOT_WAIT="2")
+        self.finish(worker_import, within=15)
+        self.assertEqual(worker_import.returncode, 75, "a worker worktree --exclusive job waits for the package's end")
+        user_import = self.marked("user_import", 0.0, "--exclusive", cwd=str(self.board), GODOT_SLOT_WAIT="5")
+        self.finish(user_import, within=15)
+        self.assertEqual(user_import.returncode, 0, user_import.stderr.read())
+        self.assertIsNone(package.poll())
+        package.kill()
+
+    def test_user_checkout_exclusive_drains_light_jobs_and_respects_memory_gate(self):
+        self.limit(4)
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   1048576 kB\n")
+        package = self.package_up()
+        light1 = self.marked("light1", 1.0)
+        self.until_logged("light1", "start")
+        user_import = self.marked("user_import", 0.2, "--exclusive", cwd=str(self.board),
+                                  GODOT_SLOT_MEM_GB="4", GODOT_SLOT_MEMINFO=str(meminfo))
+        deadline = time.time() + 10
+        while not list((self.slots / "queue").glob(f"u*{user_import.pid:08d}")):
+            self.assertLess(time.time(), deadline, "user_import never queued")
+            time.sleep(0.02)
+        light2 = self.marked("light2", 0.0)
+        self.finish(light1, within=15)
+        time.sleep(0.5)
+        self.assertIsNone(user_import.poll(), "user_import waits while MemAvailable is under GODOT_SLOT_MEM_GB")
+        self.assertIsNone(light2.poll(), "light2 waits behind the queued user_import")
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   16777216 kB\n")
+        self.finish(user_import, light2, within=15)
+        self.assertEqual(user_import.returncode, 0, user_import.stderr.read())
+        self.assertEqual(light2.returncode, 0, light2.stderr.read())
+        e = self.events()
+        self.assertGreaterEqual(e[("user_import", "start")], e[("light1", "end")] - 0.05)
+        self.assertGreaterEqual(e[("light2", "start")], e[("user_import", "end")] - 0.05)
         package.kill()
 
     def test_beside_a_package_a_light_job_yields_to_the_packages_waiter(self):

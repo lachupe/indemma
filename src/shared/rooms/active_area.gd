@@ -43,9 +43,9 @@ const ROAD_STEP: float = 0.25
 const ON_ROAD: float = 0.2
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
-static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
+static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides: Array[Dictionary],
 		interior: bool) -> ActiveArea:
-	var doors: Array[Vector3] = doors_of(sides_known)
+	var doors: Array[Vector3] = doors_of(sides)
 	if not play_zone.is_empty():
 		return zoned(PlayZone.outline_of(play_zone), PlayZone.stand_of(play_zone), PlayZone.scale_in(play_zone), doors)
 	if interior:
@@ -53,13 +53,13 @@ static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dict
 		return inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)
 	return outdoor(stand_of(anchors, road_lines), doors)
 
-static func doors_of(sides_known: Array[Dictionary]) -> Array[Vector3]:
+static func doors_of(sides: Array[Dictionary]) -> Array[Vector3]:
 	var doors: Array[Vector3] = []
 	var half: float = Grid.SIZE * 0.5
-	if sides_known.size() != 4:
+	if sides.size() != 4:
 		return doors
 	for side: int in range(4):
-		var facts: Dictionary = sides_known[side]
+		var facts: Dictionary = sides[side]
 		if (facts.get("targets", []) as Array).is_empty():
 			continue
 		var toward: Vector3 = facts.get("toward", Vector3.ZERO)
@@ -153,6 +153,9 @@ func allows(point: Vector3, radius: float, height: float, trunk: float = -1.0) -
 	if not on_way(point, trunk if tree else radius) and not on_area(point, radius * 0.5 if tree else radius):
 		return true
 	return not tree and height <= LOW and low_kept(point)
+
+func grows(point: Vector3) -> bool:
+	return not at_door(point)
 
 func at_door(point: Vector3, radius: float = 0.0) -> bool:
 	if not indoor:

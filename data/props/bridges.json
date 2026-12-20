@@ -386,7 +386,9 @@
    "features": [],
    "said": "Your steps on the trunk are cautious, even though its firmly placed.",
    "today": "bridge:log@north",
-   "note": "a single trunk from the forest north"
+   "note": "a single trunk from the forest north",
+   "model": "br1219_fallen_trunk",
+   "model_origin": "the room's words: one great fallen trunk across the water (MAPEDIT.1168, the user: \"this bridge needs a better model\"; bridge batch 2026-12-19)"
   },
   "mume:5919802": {
    "map_id": 1196,
@@ -583,7 +585,9 @@
    ],
    "said": "Since the river flows at the bottom of a sizeable ravine, an impressive bridge spans the sides in a single arch of twenty yards.",
    "today": "bridge:stone@east",
-   "note": "the East Road's bridge over the Nen-i-Sul"
+   "note": "the East Road's bridge over the Nen-i-Sul",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:14269026": {
    "map_id": 5110,
@@ -602,7 +606,9 @@
    ],
    "said": "Exaggerating this, the hewn passage within the fissure crosses from the northern side of the fissure to the south by means a slightly arched bridge.",
    "today": "bridge:stone@north",
-   "note": "a hewn passage crossing a fissure by a slightly arched bridge"
+   "note": "a hewn passage crossing a fissure by a slightly arched bridge",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:15642136": {
    "map_id": 5549,
@@ -622,9 +628,9 @@
    "said": "A big and sturdy structure, this is the last bridge, before Tharbad, crossing the river Mitheithel which flows from its sources in the Ettenmoors.",
    "today": "bridge:stone@east",
    "model": "opening_last_bridge",
-   "model_scale": 0.85,
+   "model_scale": 0.81,
    "model_yaw": 5.0,
-   "model_fit": "MAPEDIT.1147 (the user, 2026-11-22: \"The bridge model is really cool! it should be possible to place it\"; then \"Scale it slightly, to be not so long, twist a bit and raise the land to meet the bridge\", \"No, only one bank, the east one is lower\", \"the bridge should not end right at the land border, it can still go a bit deeper into the landing rooms\"; this overrides, for this bridge, the Fable decision of FIX.600 that a model failing the room below is swapped, never the room moved): the model back, at 0.85 of its installed 27.3 m (23.2 m: its ends 3.6 m into 5548 and 5550 past the 16 m cell) and turned 5 degrees off the crossing; the east bank 5550 level with the deck (HS.696) and Under the Last Bridge 5774 set down to 4.4 under the walk (HS.697), so the middle arch's underside is 2.64 over its water at the room's middle (bridge_deck_crowd_smoke CLEARANCE 2.5, measured offline on the model's triangles). Undo: drop model_scale and model_yaw (and HS.696, HS.697, then bake)",
+   "model_fit": "MAPEDIT.1147 (the user, 2026-11-22: \"The bridge model is really cool! it should be possible to place it\"; then \"Scale it slightly, to be not so long, twist a bit and raise the land to meet the bridge\", \"No, only one bank, the east one is lower\", \"the bridge should not end right at the land border, it can still go a bit deeper into the landing rooms\"; this overrides, for this bridge, the Fable decision of FIX.600 that a model failing the room below is swapped, never the room moved): the model back, at 0.81 of its installed 27.3 m (22.1 m: its ends 3.05 m into 5548 and 5550 past the 16 m cell, refit from 0.85 for FEAT.672 roadway centering so 5774 keeps >= 2.55 m clearance) and turned 5 degrees off the crossing; the east bank 5550 level with the deck (HS.696) and Under the Last Bridge 5774 set down to 4.4 under the walk (HS.697), so the middle arch's underside clears 2.5 m over its water at the room's middle (bridge_deck_crowd_smoke CLEARANCE 2.5, measured offline on the model's triangles). Undo: drop model_scale and model_yaw (and HS.696, HS.697, then bake)",
    "model_origin": "the room's words (FEAT.67 openings render, 2026-11-05, stood by a hand line; drawn as the deck's look since FIX.491, decided by Fable, 2026-11-14)",
    "note": "the Last Bridge over the Mitheithel"
   },
@@ -660,7 +666,9 @@
    ],
    "said": "This bridge is considerably high above the River Bruinen which lies below.",
    "today": "bridge:stone@north",
-   "note": "high stone arch over the Bruinen"
+   "note": "high stone arch over the Bruinen",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:8528160": {
    "map_id": 7176,
@@ -782,7 +790,9 @@
    ],
    "said": "A rickety wooden bridge crosses the river here.",
    "today": "bridge@north",
-   "note": "rickety, no rail, much rot"
+   "note": "rickety, no rail, much rot",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:14169340": {
    "map_id": 11312,
@@ -922,7 +932,9 @@
    ],
    "said": "You find yourself on a small bridge of rotten planks crossing a muddy street section.",
    "today": "bridge@north",
-   "note": "rotten planks across a muddy street"
+   "note": "rotten planks across a muddy street",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:1529262": {
    "map_id": 11530,
@@ -940,7 +952,9 @@
    ],
    "said": "You are walking on a large and strong stone bridge.",
    "today": "bridge:stone@north",
-   "note": "Tharbad's stone bridge over the Greyflood"
+   "note": "Tharbad's stone bridge over the Greyflood",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:15428556": {
    "map_id": 11603,
@@ -1087,7 +1101,9 @@
    ],
    "said": "The bridge looks very old and sturdy.",
    "today": "bridge@north",
-   "note": "Road of the Smiths: no material named; stone as its sibling 12156"
+   "note": "Road of the Smiths: no material named; stone as its sibling 12156",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:5651772": {
    "map_id": 12156,
@@ -1104,7 +1120,9 @@
    ],
    "said": "A sturdy stone bridge makes crossing the stream comfortable.",
    "today": "bridge:stone@east",
-   "note": "Road of the Smiths"
+   "note": "Road of the Smiths",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:6180989": {
    "map_id": 12637,
@@ -1121,7 +1139,9 @@
    ],
    "said": "This bridge is extremely old, and has been partially destroyed both by the rigours of time, and by the deleterious ways of the armies of Sauron.",
    "today": "bridge:stone@east",
-   "note": "The Crumbled Bridge before Ost-in-Edhil"
+   "note": "The Crumbled Bridge before Ost-in-Edhil",
+   "model": "br1219_ruined_stone",
+   "model_origin": "the room's words: a ruined stone span, holes and broken parapets, still crossed (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:13652084": {
    "map_id": 12833,
@@ -1157,7 +1177,9 @@
    ],
    "said": "With the wall below destroyed, this narrow rampart is more of a badly decayed bridge than a sturdy passageway of this ancient city.",
    "today": "bridge:stone@east",
-   "note": "Narrow Remains of a Rampart: a wall top become a decayed bridge"
+   "note": "Narrow Remains of a Rampart: a wall top become a decayed bridge",
+   "model": "br1219_ruined_stone",
+   "model_origin": "the room's words: a ruined stone span, holes and broken parapets, still crossed (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:1317406": {
    "map_id": 13293,
@@ -1175,7 +1197,9 @@
    ],
    "said": "Perhaps this was once a beautiful, low-arched granite causeway which spanned the northern edge of the harbour down below.",
    "today": "bridge:stone@east",
-   "note": "A Skewed Stone Causeway, once low-arched"
+   "note": "A Skewed Stone Causeway, once low-arched",
+   "model": "br1219_ruined_stone",
+   "model_origin": "the room's words: a ruined stone span, holes and broken parapets, still crossed (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:3275877": {
    "map_id": 13361,
@@ -1246,7 +1270,9 @@
    ],
    "said": "You are upon a narrow icy bridge, near the mountain's boundary with the plains, which extends across an enormous chasm.",
    "today": "bridge@north",
-   "note": "narrow icy bridge over an enormous chasm; material not named"
+   "note": "narrow icy bridge over an enormous chasm; material not named",
+   "model": "br1219_narrow_weathered_stone",
+   "model_origin": "the room's words: a narrow stone bridge without rail or kerb (FIX.495, the user: \"we need a better model for the bridge\"; bridge batch 2026-12-19)"
   },
   "mume:7277950": {
    "map_id": 13767,
@@ -1280,7 +1306,9 @@
     "ruined farm round it"
    ],
    "said": "A stone bridge that once linked the two parcels of land still stands even now, long after the farm has fallen into disuse.",
-   "today": "bridge:stone@east"
+   "today": "bridge:stone@east",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:12912629": {
    "map_id": 14323,
@@ -1332,7 +1360,9 @@
     "moss"
    ],
    "said": "The bridge is made of stone, and is well crafted.",
-   "today": "bridge:stone@east"
+   "today": "bridge:stone@east",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:13219284": {
    "map_id": 15265,
@@ -1350,7 +1380,9 @@
    ],
    "said": "Wise travelers would only cross this bridge in the few months of summer, when it is not iced over and covered with snow.",
    "today": "bridge@east",
-   "note": "Bridge in the Pass: its banks say a sturdy stone bridge, a heavy bridge"
+   "note": "Bridge in the Pass: its banks say a sturdy stone bridge, a heavy bridge",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:15102334": {
    "map_id": 15549,
@@ -1368,7 +1400,9 @@
    ],
    "said": "This old stone bridge stretches across a yawning crevice, from which the rumbling sound of fast flowing water can be heard.",
    "today": "bridge:stone@north",
-   "note": "An Old Stone Bridge, smooth and finely chiselled"
+   "note": "An Old Stone Bridge, smooth and finely chiselled",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:8327296": {
    "map_id": 17209,
@@ -1420,7 +1454,9 @@
    ],
    "said": "A dilapidated wooden foot bridge spans a shallow place along the stream's course.",
    "today": "bridge",
-   "note": "A Dilapidated Stream Crossing"
+   "note": "A Dilapidated Stream Crossing",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:283324": {
    "map_id": 21229,
@@ -1438,7 +1474,9 @@
    ],
    "said": "An ancient oak tree, well over two yards in girth lies here, spanning the two banks of the River Limlight, whilst the river itself flows furiously some three yards below.",
    "today": "bridge:log@north",
-   "note": "A Fallen Tree Bridges the River"
+   "note": "A Fallen Tree Bridges the River",
+   "model": "br1219_fallen_trunk",
+   "model_origin": "the room's words: one great fallen trunk across the water (MAPEDIT.1168, the user: \"this bridge needs a better model\"; bridge batch 2026-12-19)"
   },
   "mume:1592969": {
    "map_id": 21517,
@@ -1473,7 +1511,9 @@
    ],
    "said": "This bridge is but a narrow arc of weather-beaten stones spanning a lively brook, which splashes and gurgles over speckled grey stones.",
    "today": "bridge:stone@north",
-   "note": "On a Small Stone Bridge"
+   "note": "On a Small Stone Bridge",
+   "model": "br1219_narrow_weathered_stone",
+   "model_origin": "the room's words: a narrow stone bridge without rail or kerb (FIX.495, the user: \"we need a better model for the bridge\"; bridge batch 2026-12-19)"
   },
   "mume:14957705": {
    "map_id": 21924,
@@ -1511,7 +1551,9 @@
    ],
    "said": "This beautifully crafted bridge stretches across the deep, shadowed fosse in a graceful arch.",
    "today": "bridge",
-   "note": "Arched Bridge at the gates of Caras Galadhon"
+   "note": "Arched Bridge at the gates of Caras Galadhon",
+   "model": "br1219_elven_ornate",
+   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:5066816": {
    "map_id": 21966,
@@ -1529,7 +1571,9 @@
    ],
    "said": "A narrow, gracefully arched bridge leads across the sparkling fountain stream connecting the garden of Galadriel with the valley that is home to the Mirror.",
    "today": "bridge:marble@east",
-   "note": "A Graceful Bridge"
+   "note": "A Graceful Bridge",
+   "model": "br1219_elven_ornate",
+   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:854190": {
    "map_id": 22031,
@@ -1585,7 +1629,9 @@
    ],
    "said": "One of the largest bridges in Moria crossed Durin's Chimney here, but it fell into ruin long ago and now only a small portion of it can be seen on the eastern edge of the chimney.",
    "today": "bridge@east",
-   "note": "Durin's Chimney"
+   "note": "Durin's Chimney",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:11013865": {
    "map_id": 34315,
@@ -1602,7 +1648,9 @@
    ],
    "said": "This spindly bridge - obviously not of Dwarven make - spans the wide shaft of Durin's Chimney.",
    "today": "bridge@east",
-   "note": "Durin's Chimney"
+   "note": "Durin's Chimney",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:8955762": {
    "map_id": 34325,
@@ -1789,7 +1837,9 @@
    ],
    "said": "The slender column in the centre of Durin's Chimney is connected to the east side of the chasm by a makeshift bridge of old wooden planks.",
    "today": "bridge@east",
-   "note": "Durin's Chimney"
+   "note": "Durin's Chimney",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:6868746": {
    "map_id": 37521,
@@ -1807,7 +1857,9 @@
    ],
    "said": "The truncated remains of a mighty stone bridge precariously cling to the western edge of this chasm.",
    "today": "bridge@east",
-   "note": "Durin's Chimney"
+   "note": "Durin's Chimney",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:152277": {
    "map_id": 37565,
@@ -1982,7 +2034,9 @@
    ],
    "said": "This massive bridge made of grey stone blocks gracefully arches over the swift river in order to provide a safe crossing for travellers in these lands.",
    "today": "bridge:stone@east",
-   "note": "A Slender Bridge over the Stream: massive, no parapets"
+   "note": "A Slender Bridge over the Stream: massive, no parapets",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:9975616": {
    "map_id": 96263,
@@ -2070,7 +2124,9 @@
    ],
    "said": "Half-rotten rickety planks hammered haphazardly together are standing on the tall black beams, rising high over the foetid water.",
    "today": "bridge@east",
-   "note": "Black Stream Crossing: rotten planks on a high trestle"
+   "note": "Black Stream Crossing: rotten planks on a high trestle",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:9703976": {
    "map_id": 104258,
@@ -2157,7 +2213,9 @@
    ],
    "said": "This high bridge is very narrow and seems fragile although neither your feet nor the winds seem to be able to shake it in the slightest way.",
    "today": "bridge:marble@east",
-   "note": "A High, White Bridge"
+   "note": "A High, White Bridge",
+   "model": "br1219_elven_ornate",
+   "model_origin": "the room's words: a graceful arched elven bridge, carved, silver inlay (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:243347": {
    "map_id": 105229,
@@ -2194,7 +2252,9 @@
    ],
    "said": "This platform is a gangway between two huge tree-trunks, and the air here seems fresh compared to the stinking holes east and south of here.",
    "today": "bridge@east",
-   "note": "Precarious Passage"
+   "note": "Precarious Passage",
+   "model": "br1219_web",
+   "model_origin": "the room's words: a walkway of spider silk between two trunks (FEAT.124; bridge batch 2026-12-19, redrawn on the user's \"webs are usually more strangled, in tension\")"
   },
   "mume:4239968": {
    "map_id": 107120,
@@ -2229,7 +2289,9 @@
    ],
    "said": "Threads of sticky, thick spider web have been spun from the upper canopy of the forest to form a swinging bridge two yards wide which spans across the open air, stretching between the branches of two huge oaks.",
    "today": "bridge:rope@north",
-   "note": "An Arching Web Bridge, Mirkwood"
+   "note": "An Arching Web Bridge, Mirkwood",
+   "model": "br1219_web",
+   "model_origin": "the room's words: a walkway of spider silk between two trunks (FEAT.124; bridge batch 2026-12-19, redrawn on the user's \"webs are usually more strangled, in tension\")"
   },
   "mume:4822718": {
    "map_id": 108046,
@@ -2264,7 +2326,9 @@
    ],
    "said": "This bridge is wrought from finely-cut stone, its parts fitted with remarkable exactness.",
    "today": "bridge:stone@east",
-   "note": "Narrow Stone Bridge"
+   "note": "Narrow Stone Bridge",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:15871453": {
    "map_id": 111186,
@@ -2352,7 +2416,9 @@
    ],
    "said": "The road narrows considerably as it passes over an undersized bridge.",
    "today": "bridge@east",
-   "note": "Decaying Bridge over a Gully"
+   "note": "Decaying Bridge over a Gully",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:7830436": {
    "map_id": 113480,
@@ -2439,7 +2505,9 @@
    ],
    "said": "This small bridge is built of the same ancient rock as the outer gate fixtures.",
    "today": "bridge:stone@east",
-   "note": "Stone Bridge"
+   "note": "Stone Bridge",
+   "model": "br1219_narrow_weathered_stone",
+   "model_origin": "the room's words: a narrow stone bridge without rail or kerb (FIX.495, the user: \"we need a better model for the bridge\"; bridge batch 2026-12-19)"
   },
   "mume:14697314": {
    "map_id": 116112,
@@ -2456,7 +2524,9 @@
    ],
    "said": "At first glance, this small bridge appears quite sturdy, but its pine boards creak and wobble as soon as anyone sets foot upon them, threatening to tip the unwary into the small stream, which flows lazily from east to we",
    "today": "bridge@north",
-   "note": "Flimsy Bridge"
+   "note": "Flimsy Bridge",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:15153584": {
    "map_id": 116166,
@@ -2474,7 +2544,9 @@
    ],
    "said": "This enormous felled tree now spans the Nen Kalthar where the old rock crossing that linked the path from the forest to the Road to Tharbad used to be.",
    "today": "bridge:log@east",
-   "note": "On the Mighty Tree Bridge"
+   "note": "On the Mighty Tree Bridge",
+   "model": "br1219_fallen_trunk",
+   "model_origin": "the room's words: one great fallen trunk across the water (MAPEDIT.1168, the user: \"this bridge needs a better model\"; bridge batch 2026-12-19)"
   },
   "mume:1118513": {
    "map_id": 116180,
@@ -2491,7 +2563,9 @@
    ],
    "said": "This bridge is located at a spot were the Nen Kalthar is rather narrow.",
    "today": "bridge:stone@north",
-   "note": "On a Small Stone Bridge"
+   "note": "On a Small Stone Bridge",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:12233210": {
    "map_id": 116798,
@@ -2508,7 +2582,9 @@
    ],
    "said": "This old and worn stone bridge spans a narrow yet deep ravine.",
    "today": "bridge:stone@north",
-   "note": "Old Stone Bridge"
+   "note": "Old Stone Bridge",
+   "model": "br1219_stone_arch",
+   "model_origin": "the room's words: a stone bridge on an arch (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:5470287": {
    "map_id": 116820,
@@ -2557,7 +2633,9 @@
    ],
    "said": "This small, wooden bridge seems very old.",
    "today": "bridge@east",
-   "note": "On a Creaking Bridge"
+   "note": "On a Creaking Bridge",
+   "model": "br1219_plank_rotten",
+   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
   },
   "mume:14628007": {
    "map_id": 116934,
@@ -2697,7 +2775,9 @@
    ],
    "said": "The bridge spans a deep, rocky ravine.",
    "today": "bridge:stone@north",
-   "note": "Weathered Narrow Bridge"
+   "note": "Weathered Narrow Bridge",
+   "model": "br1219_narrow_weathered_stone",
+   "model_origin": "the room's words: a narrow stone bridge without rail or kerb (FIX.495, the user: \"we need a better model for the bridge\"; bridge batch 2026-12-19)"
   },
   "mume:1445277": {
    "map_id": 118835,
@@ -2803,7 +2883,9 @@
    ],
    "said": "Even the bravest of souls might find themselves lost within the maze of brush, their progress slowed to a crawl by the tangled web before them.",
    "today": "bridge:stone@east",
-   "note": "Old Thickets"
+   "note": "Old Thickets",
+   "model": "br1219_narrow_weathered_stone",
+   "model_origin": "the room's words: a narrow stone bridge without rail or kerb (FIX.495, the user: \"we need a better model for the bridge\"; bridge batch 2026-12-19)"
   },
   "mume:8127113": {
    "map_id": 122083,

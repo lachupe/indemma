@@ -491,7 +491,7 @@ func escape_order(console: ConsolePanel) -> void:
 	await send(KEY_ESCAPE, 0)
 	check(app.camera_controller.look.looking, "Escape again takes the pointer back")
 	# FIX.677: an open dialog frees the pointer while it is up, and the eyes take it back when it closes.
-	app.main_menu.settings.open(SettingsWindow.INTERFACE)
+	app.main_menu.open_settings(SettingsWindow.INTERFACE)
 	await settle(2)
 	check(not app.camera_controller.look.looking and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless" and not app.camera_controller.look.looking,
 		"an open dialog (Settings) frees the pointer in first person")

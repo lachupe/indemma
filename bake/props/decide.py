@@ -46,7 +46,7 @@ from bake.props import registry as pr
 from bake.props.drawn import drawn_building
 from bake.props import contents as pc
 from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
-from bake.props.looks import corpse_look, y13_look  # noqa: F401
+from bake.props.looks import corpse_look, wagon_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, ON_WATER, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
 from bake.shared import count_bands
@@ -150,7 +150,7 @@ NAMES = {
              r'fennel|tarragon|lovage|aromatic|fragran',
     'hedge': r'hedge',
     'palisade': r'palisade|stockade|stakes?\b|fenc|wooden wall|barricade',
-    'wagon': r'wagon|waggon|carts?\b|carriage|wain',
+    'wagon': r'wagon|waggon|carts?\b|carriage|wain|coach',
     'bracken': r'bracken|ferns?\b',
     'stall': r'stalls?\b|booths?\b|stands?\b|market|counter|wares',
     'crystals': r'crystal|gems?\b|gemstone|quartz|mineral|glitter|sparkl|glint',
@@ -165,7 +165,7 @@ NAMES = {
     'barrel': r'barrels?\b|casks?\b|kegs?\b|vats?\b|tuns?\b|hogshead',
     'target': r'targets?\b|butts?\b|archery|bullseye',
     'bread_oven': r'ovens?\b|bake|bakin|kiln',
-    'cart': r'carts?\b|wagon|wheelbarrow|barrow',
+    'cart': r'carts?\b|wagon|waggon|carriage|wain|coach|wheelbarrow|barrow',
     'trough': r'trough|manger',
     'millstone': r'millstone|grindstone|quern|mill',
     'fish_rack': r'racks?\b|fish|drying|nets?\b',
@@ -447,6 +447,8 @@ def kind_of(name):
 
 
 UNDER_A_ROOF_NOT = {'tree', 'boat_afloat'}
+CAVE_TERRAIN = {'CAVERN', 'TUNNEL'}
+CAVE_ONLY = {'crystals'}
 SKY_REFUSED = 'placement', 'not under its sky'
 SKY_REPORT = 'left out under a sky they do not stand under, by kind'
 
@@ -735,7 +737,7 @@ class Baker:
             decide('hand')
             return
         fields = item_fields(p)
-        if not self.placement_allowed(ctx, kind, fields.get('size'), record=at):
+        if not self.placement_allowed(ctx, kind, record=at):
             return
         doorway = builder == 'opening'
         if doorway:
@@ -929,12 +931,13 @@ class Baker:
         for it in away + counted_items[self.max_props:]:
             self.drop(r, it, ('placement', 'not in its regions') if it in away else ('over_limit', 'over max_props'))
 
-    def placement_allowed(self, ctx, kind, size=None, record=None):
+    def placement_allowed(self, ctx, kind, record=None):
         roofed = ctx['roofed']
-        if (roofed and kind in UNDER_A_ROOF_NOT) or (not roofed and kind == 'crystals' and size == 'small'):
+        terrain = ctx['room'].get('terrain')
+        if (roofed and kind in UNDER_A_ROOF_NOT) or (kind in CAVE_ONLY and (not roofed or terrain not in CAVE_TERRAIN)):
             self.sky_dropped[kind] += 1
             why = SKY_REFUSED
-        elif ctx['room'].get('terrain') in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):
+        elif terrain in UNDER_WATER_TERRAIN and (kind in self.on_land or kind == 'boat_afloat'):
             self.water_guard[WATER_GUARD[0]][kind] += 1
             why = 'placement', WATER_GUARD[0]
         else:

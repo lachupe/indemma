@@ -114,11 +114,10 @@ var top_status := HBoxContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
-var skill_intel: Control = null
+var skill_intel: SkillIntelWindow = null
 var track_pill: Control = null
+var window_rects: Dictionary = {}
 var unread_banner: Control = null
-var intel_offset: Vector2 = Vector2.ZERO
-var intel_custom_pos: bool = false
 
 func line_sent(text: String) -> void:
 	var change: Array[String] = CharModes.change_of(text)
@@ -494,11 +493,12 @@ func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
-		"view": kept_view, "intel_offset": [intel_offset.x, intel_offset.y], "intel_custom_pos": intel_custom_pos}
+		"view": kept_view,
+		"windows": WindowFrame.to_settings(window_rects)}
 
 func restore_settings(kept: Dictionary) -> void:
 	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
-	room_width_share = clampf(TypedRead.num(kept, "room_width", 0.0), 0.0, 0.45)
+	room_width_share = clampf(TypedRead.num(kept, "room_width", 0.0), 0.0, 1.0)
 	log_width_share = clampf(TypedRead.num(kept, "log_width", 0.0), 0.0, 0.45)
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
@@ -509,14 +509,8 @@ func restore_settings(kept: Dictionary) -> void:
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	set_quick_actions_shown(TypedRead.flag(kept, "quick_strip", false))
 	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
-	var raw_offset: Variant = kept.get("intel_offset", [0.0, 0.0])
-	if raw_offset is Array and (raw_offset as Array).size() >= 2:
-		intel_offset = Vector2(float((raw_offset as Array)[0]), float((raw_offset as Array)[1]))
-	else:
-		intel_offset = Vector2.ZERO
-	intel_custom_pos = TypedRead.flag(kept, "intel_custom_pos", false)
-	if skill_intel != null and skill_intel.has_method("apply_saved_offset"):
-		skill_intel.call("apply_saved_offset", intel_offset, intel_custom_pos)
+	window_rects = WindowFrame.from_settings(kept.get("windows", {}))
+	windows.place_all()
 	var view: String = TypedRead.text(kept, "view", "world")
 	set_view_mode(view if view in VIEWS else "world")
 
@@ -603,6 +597,7 @@ enum Mount {
 	POPUP,
 	MODAL,
 	OVERLAY,
+	BACKGROUND,
 	LEFT,
 	SIDE,
 	SKILL,
@@ -626,6 +621,8 @@ func mount(panel: Node, kind: Mount, dismiss: Callable = Callable()) -> void:
 					add_popup(control, true)
 				Mount.OVERLAY:
 					add_overlay(control)
+				Mount.BACKGROUND:
+					log_layer.add_child(control)
 				Mount.LEFT:
 					add_left_panel(control)
 				Mount.SIDE:
@@ -777,6 +774,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		if not is_inside_tree():
 			return
 		size = get_viewport().get_visible_rect().size
+	FrameBudget.begin(&"hud.layout")
 	screen = size
 	var margin: float = MARGIN
 	top_status.size = Vector2(top_status.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
@@ -845,7 +843,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	frame.visible = free_left
 	var over: Rect2 = frame.get_rect().intersection(info.get_rect())
 	info.set_cover(Rect2(over.position - info.position, over.size) if free_left and over.has_area() else Rect2())
-	var log_width: float = window_width(log_width_share, LOG_SHARE)
+	var log_width: float = window_width(log_width_share, LOG_SHARE, screen.x * 0.45)
 	if console != null and console.expanded:
 		log_width = reader_width(size, log_width)
 	if console != null:
@@ -939,9 +937,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
+	FrameBudget.end(&"hud.layout")
 
 func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
-	var screen_rect := Rect2(Vector2.ZERO, screen)
 	var top_bar_end: float = top_status.get_rect().end.y + EDGE_PAD
 	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
 	if is_instance_valid(comms_drawer) and comms_drawer.visible:
@@ -964,19 +962,11 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		track_pill.position = Vector2(roundf(pill_x), roundf(pill_bottom - pill_h))
 		track_pill.size = Vector2(roundf(pill_w), roundf(pill_h))
 		pill_bottom = track_pill.position.y - MARGIN
-	if is_instance_valid(skill_intel) and skill_intel.visible:
-		var avail_w: float = maxf(corner_left - log_right - MARGIN * 2.0, 360.0)
-		WindowPlace.apply_class(skill_intel, Vector2(minf(avail_w, 580.0), 300.0))
-		WindowPlace.fit_content(skill_intel, 260.0)
-		var wanted: Vector2 = skill_intel.call("preferred_hud_size", avail_w) if skill_intel.has_method("preferred_hud_size") else Vector2(minf(avail_w, 540.0), 250.0)
-		var def_x: float = clampf(screen.x * 0.5 - wanted.x * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - wanted.x))
-		var def_y: float = maxf(top_bar_end, pill_bottom - wanted.y)
-		var def_rect := Rect2(Vector2(roundf(def_x), roundf(def_y)), wanted.round())
-		if skill_intel.has_method("place_at_default"):
-			skill_intel.call("place_at_default", def_rect, screen_rect)
-		else:
-			skill_intel.position = def_rect.position
-			skill_intel.size = def_rect.size
+	if is_instance_valid(skill_intel):
+		skill_intel.set_covered(transcript_mode())
+		if skill_intel.visible and console != null:
+			var log_rect := Rect2(console.position, console.size)
+			skill_intel.place_at_default(SkillIntelWindow.default_rect(log_rect, log_right, corner_left, pill_bottom, MARGIN))
 	if is_instance_valid(unread_banner) and unread_banner.visible:
 		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else screen.x - EDGE_PAD
 		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)
@@ -1205,14 +1195,25 @@ func reader_width(size: Vector2, resting: float) -> float:
 func frame_left() -> float:
 	return EDGE_PAD
 
-func window_width(share: float, default_share: float) -> float:
+func window_width(share: float, default_share: float, widest: float) -> float:
 	var wanted: float = clampf(screen.x * default_share, LOG_MIN, LOG_MAX) if share <= 0.0 else screen.x * share
-	return clampf(wanted, minf(LOG_MIN, screen.x * 0.4), screen.x * 0.45)
+	var least: float = minf(LOG_MIN, screen.x * 0.4)
+	return clampf(wanted, least, maxf(least, widest))
 
 func room_card_width() -> float:
 	if room_width_share > 0.0:
-		return window_width(room_width_share, ROOM_SHARE)
-	return clampf(info.prose_card_width(), minf(ROOM_MIN, screen.x * 0.45), window_width(0.0, LOG_SHARE))
+		return window_width(room_width_share, ROOM_SHARE, room_widest())
+	return clampf(info.prose_card_width(), minf(ROOM_MIN, screen.x * 0.45), window_width(0.0, LOG_SHARE, screen.x * 0.45))
+
+func room_widest() -> float:
+	var right: float = screen.x - EDGE_PAD
+	if minimap.visible and not map_large:
+		right = minf(right, screen.x - minimap.wanted_width(screen.y))
+	var edge: float = screen.x - EDGE_PAD
+	for panel: Control in side:
+		if panel.visible:
+			edge -= panel.get_combined_minimum_size().x + MARGIN
+	return minf(right, edge) - REGION_GAP - info.position.x
 
 func place_resize_grips(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, shown: bool) -> void:
 	for handle: DockGrip in handles:
@@ -1229,7 +1230,7 @@ func place_resize_grips(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, 
 
 func resize_room(point: Vector2, axes: Vector2) -> void:
 	if axes.x != 0:
-		room_width_share = window_width(maxf(point.x, 1.0) / screen.x, ROOM_SHARE) / screen.x
+		room_width_share = window_width(maxf(point.x, 1.0) / screen.x, ROOM_SHARE, room_widest()) / screen.x
 	if axes.y != 0:
 		if info.autoresize:
 			info.set_autoresize(false)
@@ -1239,7 +1240,7 @@ func resize_room(point: Vector2, axes: Vector2) -> void:
 
 func resize_log(point: Vector2, axes: Vector2) -> void:
 	if axes.x != 0:
-		log_width_share = window_width(maxf(point.x, 1.0) / screen.x, LOG_SHARE) / screen.x
+		log_width_share = window_width(maxf(point.x, 1.0) / screen.x, LOG_SHARE, screen.x * 0.45) / screen.x
 	if console != null and console.expanded:
 		console.set_expanded(false)
 	if axes.y != 0:

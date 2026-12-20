@@ -60,6 +60,7 @@ Asking for, making, fixing, rigging and cataloguing models.
 - indemma-request-model — the model request list: is it wanted or built, add a row.
 - indemma-create-models — a new model from wish to kept file (Meshy, picture batch).
 - indemma-picture-batches — write, render and judge a picture batch for models.
+- indemma-body-pictures — four Tripo multi-view pictures of a player body: A-pose, five open fingers, measured proportions.
 - indemma-fix-models — the allowed edits on a generated model; triangle caps.
 - indemma-import-meshy-kit — split a Meshy kit GLB into props.
 - indemma-tripo-bodies — Tripo downloads in as creature bodies; pin them on mobs.

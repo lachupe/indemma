@@ -42,7 +42,7 @@ def open_kit(kit):
 
 
 def family_of(w, rid, patch):
-    return str(patch.get("masonry", look.default_family(w.catalogue.field(rid, "terrain", "FIELD"))))
+    return str(patch.get("masonry", look.default_family(w.catalogue.field(rid, "terrain", "FIELD"), w.sky.look_sky(rid))))
 
 
 def group_of(w, rid):

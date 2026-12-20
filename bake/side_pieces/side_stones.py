@@ -109,16 +109,19 @@ def plan_sections(sp, rng, u0, u1, ruin):
     return secs
 
 
-def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core"):
+def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None):
     """A dry-stone wall over [u0, u1] (FIX.396): its base course of stones (WALL_TALL overall with the courses stack_walls() puts over them; the base
     shuts the line alone: T0). A ruin wall is the same in stretches (plan_sections, FIX.439: one long standing stretch of RUIN_TALL, stubs with a rubble
     heap among them, heaps beside standing stretches), the stretches 1.8-5 units; a standing stretch outside the long one may lose a base stone (a gap
-    under 0.9), and stones lie fallen on the ground beside the run."""
+    under 0.9), and stones lie fallen on the ground beside the run. `tall`: the wall's top where it must meet a wall beside it (a cover across a
+    doorway, FIX.1199), held for the whole run; else drawn from the kind's range."""
     ruin = kind == "ruined_wall"
     col = sp.SPEC[kind][6]
     out = []
     lo, hi = sp.RUIN_TALL if ruin else sp.WALL_TALL
-    tall = rng.uniform(lo, hi)
+    held = tall is not None
+    tall = float(tall) if held else rng.uniform(lo, hi)
+    hi = max(hi, tall)
     secs = plan_sections(sp, rng, u0, u1, ruin)
     stand = max((s for s in secs if s[0] == "wall"), key=lambda s: s[2] - s[1], default=None)
     for mode, u, end in secs:
@@ -153,7 +156,7 @@ def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core"):
                     v = max(g.lo + 0.3, min(g.hi - 0.3, sp.line(g, kind, uc) + rng.choice((-1.0, 1.0)) * rng.uniform(0.45, 0.95)))
                     p = stone_at(sp, g, rng, kind, "small", uc, ww, v, rng.uniform(0.14, 0.26), col, 3.0)
                     out.append(p)
-        if rng.random() < 0.35:
+        if rng.random() < 0.35 and not held:
             tall = max(lo, min(hi, tall + rng.uniform(-0.08, 0.08)))
     return out
 

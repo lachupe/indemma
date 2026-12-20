@@ -1,0 +1,16 @@
+# Fixed quick gate test list (tools/quick_gate.sh; target <= 60 s).
+# Format: NAME [scopes]  (scopes: any, gd, data, overlay, props, assets, py, bake, workflows, rules, overlay_merge)
+# Edited tests (tests/*_smoke.gd fast tier, tests/test_*.py without # reads: world / # runs: godot) and --add-test also run.
+
+scripts_compile_smoke     gd
+overlay_source_smoke      gd,overlay
+prop_footprint_smoke      props
+
+test_adr_index.py         any
+test_file_sizes.py        any
+test_uid_check.py         gd
+test_facts_merge.py       data
+test_props_registry.py    props
+test_gate_syntax.py       py
+test_tools_conventions.py py
+test_write_guard.py       py

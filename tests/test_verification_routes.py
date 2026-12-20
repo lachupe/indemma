@@ -55,6 +55,23 @@ class Verification(unittest.TestCase):
         with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": who}):
             return ticket_review.apply(self.root, {i: self.get(i) for i in results}, results, "Codex")
 
+    def test_a_shared_plan_behind_a_linked_docs_folder_is_accepted(self):
+        records = self.root / ".records" / "docs" / "plan"
+        records.mkdir(parents=True)
+        self.topic.rename(records / "test.md")
+        self.topic.parent.rmdir()
+        self.topic.parent.symlink_to(Path("..") / ".records" / "docs" / "plan")
+        self.plan({"test": "the step runs once"})
+        self.assertIn("topic-1", routes.requirements(self.root, self.get(), (self.root / self.get()["path"]).read_text()))
+
+    def test_a_plan_outside_docs_is_refused(self):
+        outside = self.root / "plan.md"
+        outside.write_text(self.topic.read_text())
+        self.plan({"test": "the step runs once"})
+        task_index.set_field(self.root, self.get(), "topic_plan", str(Path("docs") / ".." / "plan.md"))
+        with self.assertRaises(ValueError):
+            routes.requirements(self.root, self.get(), (self.root / self.get()["path"]).read_text())
+
     def test_refinement_without_a_real_check_cannot_enter_work(self):
         path = self.plan({})
         with self.assertRaisesRegex(ValueError, "method"):
@@ -297,3 +314,14 @@ class Verification(unittest.TestCase):
         self.assertEqual(self.get()["stage"], "live")
         self.assertEqual(self.get("FIX.2")["stage"], "shots")
         self.assertEqual(verify_tickets.next_landing(self.root)[1], ["FIX.2"])
+
+    def test_external_reviewer_prefix_enforced(self):
+        self.plan({"test": "check step"})
+        row = self.land()
+        task_index.close_proven(self.root, row, "abcdef123456 2026-12-15 test_step.py")
+        batch = {"FIX.1": self.result()}
+        with self.assertRaisesRegex(ValueError, "external:"):
+            ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="other-session")
+        ticket_review.apply(self.root, {"FIX.1": self.get()}, batch, "chatgpt-instant", reviewer="external:chatgpt-instant")
+        self.assertEqual(self.get()["review"]["reviewer"], "external:chatgpt-instant")
+        self.assertTrue(routes.reviewed(self.root, self.get()))

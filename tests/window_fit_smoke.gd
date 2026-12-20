@@ -17,7 +17,7 @@ const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
 #   ./run.sh --headless --script tests/window_fit_smoke.gd
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
-## The room panel's width shares: the standard one, and the widest (Hud.window_width(): 45 % of the viewport).
+## The room panel's width shares: the standard one, and a wide one (45 % of the viewport).
 const ROOM_SHARES: Array[float] = [Hud.ROOM_SHARE, 0.45]
 ## The UI scales tried on the larger screen (ADR 0225).
 const SCALES: Array[StringName] = [&"100", &"150"]
@@ -111,8 +111,7 @@ func measure(hud: Hud, window: Control, label: String) -> void:
 	var rect: Rect2 = window.get_global_rect()
 	var on_screen := Rect2(Vector2.ZERO, hud.screen)
 	var left: float = hud.window_left()
-	var tall: float = hud.screen.y if window.has_meta(WindowPlace.FULL_HEIGHT) else hud.window_floor()
-	var area := Rect2(left, 0.0, hud.screen.x - left, tall)
+	var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
 	var hp: Rect2 = hud.frame.get_global_rect() if hud.frame.is_visible_in_tree() else Rect2()
 	var primaries: Array[String] = []
 	for found: Node in window.find_children("*", "Button", true, false):

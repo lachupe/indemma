@@ -29,7 +29,8 @@
 	"otherwise": "slope",
 	"materials": {
 		"wood": "\\b(?:wooden|wood|timber|timbered|planks?|oak|oaken|pine|beams?)\\b",
-		"stone": "\\b(?:stone|stones|rock|rocky|marble|granite|hewn|carved|masonry|brick|flagstones?)\\b",
+		"stone": "\\b(?:stone|stones|marble|granite|hewn|carved|masonry|brick|flagstones?)\\b",
+		"rock": "\\b(?:rock|rocky)\\b",
 		"iron": "\\b(?:iron|metal|steel)\\b"
 	}
 }

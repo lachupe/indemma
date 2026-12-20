@@ -5,15 +5,15 @@ a wall. The pilot's hand list (`tone`) wins. Tones are multiplied over the place
 from __future__ import annotations
 
 import re
+from collections import Counter, deque
 from dataclasses import dataclass
 
 import numpy as np
 
-# Multipliers of the rock's colour, in linear light: the vertex colour the palette shader takes as its instance tint.
 TONES = {"": (1.0, 1.0, 1.0), "soot": (0.62, 0.59, 0.58), "damp": (0.80, 0.87, 0.92), "rust": (1.14, 0.90, 0.76), "pale": (1.22, 1.19, 1.13)}
 WORDS = (("soot", r"\b(soot\w*|blackened|charred|scorch\w*|smoke-stained)\b"),
          ("damp", r"\b(damp\w*|wet|slim\w*|dripping|moss\w*|glisten\w*)\b"),
-         ("rust", r"\b(rust\w*|ochre|reddish)\b"),
+         ("rust", r"\b(rust(?:y|ed|ing|-red|-colou?red)?|ochre|reddish)\b"),
          ("pale", r"\b(limestone|chalk\w*|pale|marble|quartz)\b"))
 ROCK = re.compile(r"\b(walls?|ceiling|roof|rocks?|stones?|floor|cavern|cave|tunnel)\b")
 
@@ -27,25 +27,22 @@ def of_text(text):
     return ""
 
 
-# B9 (the user, 2026-11-30: "use, implement" the CC0 picks Ice001 and Rock050): the stone a shell's rock is drawn in, by frame. "ice": its rooms'
-# words make their walls ice (119319 Narrow Crevasse, "icy walls"; its neighbour, "a wide cleft in glacial ice"); "hewn": its rooms are cut by
-# hand (rooms.py finish "rough" or "finished": a mine, a delved hall). "" is the land's own rock. The game draws each with its own grain
-# (RockMass.STONE_MAPS, assets/mountain/README.md); an ice frame's rock also takes ICE_ROCK for its colour, the grain alone being light
-# and dark about the vertex colour.
 STONES = ("", "ice", "hewn")
-ICE_ROCK = "9fb1b8"         # a muted blue-grey, the colour of old glacier ice in shadow (the pilot's `rock` for a frame wins)
-ICE_HOLDERS = re.compile(r"\b(walls?|ceiling|roof|rocks?|stones?|cavern|cave|tunnel|cleft|crevasse|chasm|passage|glaciers?|sides|halls?)\b")
-# Ice as a thing (never "ice-cold"), or icy / frozen right before what holds the room: "icy walls", "glacial ice", "walls ... a thin layer of ice";
-# not "an icy pool", "an icy breeze", "a frozen teardrop", "resembling a frozen waterfall" (A Dank Grotto, Abandoned Cavern, Natural Cavern).
+ICE_ROCK = "9fb1b8"
+ICE_HOLDERS = re.compile(r"\b(walls?|ceiling|roof|rocks?|stones?|cavern|cave|tunnel|cleft|crevasse|chasm|passage|cracks?|sides|halls?)\b")
 ICE_NOUN = re.compile(r"(?<![-\w])ice(?![-\w])|\bglaci(?:er|ers|al)\b")
 ICE_BEFORE = re.compile(r"\b(?:icy|frozen|ice-covered|ice-coated|ice-bound)\s+(?:walls?|ceiling|roof|rocks?|stones?|sides|cleft|crevasse|cavern|cave|tunnel|halls?|passage)\b")
+ICE_NOT = re.compile(
+    r"\b(?:almost expecting|without|no|never|not)\b[^.;]{0,30}?\bice\b"
+    r"|\b(?:the floor(?:\s+of\s+the\s+\w+)?|(?:the|this(?:\s+\w+){0,2})\s+path|(?:a|the)(?:\s+\w+)?\s+crack|mounds? of|piles? of|stalactites? of|some of the)\b[^.;]{0,60}?\bice\b"
+    r"|\b(?:shattered|cracked|split|broken|melted)\b[^.;]{0,20}?\bice\b"
+    r"|\bice\b[^.;]{0,20}?\b(?:melted|melts|has melted)\b"
+)
 HEWN_FINISHES = ("rough", "finished")
 
 
 def stone_of_text(text):
-    """"ice" where a sentence of a room's text names ice as a thing beside its walls or hollow (ICE_NOUN, ICE_HOLDERS) or calls them icy or
-    frozen (ICE_BEFORE), else ""."""
-    sentences = re.split(r"[.!?]+", " ".join((text or "").lower().split()))
+    sentences = [ICE_NOT.sub(" ", s) for s in re.split(r"[.!?]+", " ".join((text or "").lower().split()))]
     return "ice" if any(ICE_BEFORE.search(s) or ICE_NOUN.search(s) and ICE_HOLDERS.search(s) for s in sentences) else ""
 
 
@@ -92,10 +89,11 @@ STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim
                           r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
 CRYSTAL = re.compile(r"\b(?:crystal(?:s|line)?|quartz\w*|amethysts?|geodes?)\b")
 CRYSTAL_NOT = re.compile(r"\b(?:crystal|quartz)\w*[ -](?:lamps?|chandeliers?|balls?|orbs?|globes?|spheres?|goblets?|glass\w*|vases?|bottles?|"
-                         r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?)\b"
+                         r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?|ice)\b"
+                         r"|\bice[ -]crystals?\b"
                          r"|\b(?:crystal|quartz)\w*[ -](?:shards?|boulders?|fountains?|stones?)\b|\bcrystals? of (?:ice|frost|frozen)\b"
                          r"|\b(?:piles?|heaps?|fountains?|statues?|altars?|boulders?)\b[^.;,]{0,25}?\b(?:crystal|quartz)\w*"
-                         r"|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
+                         r"|(?<!-)\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
 # Dirt on a floor (dirt_of()): the plain cave's, more in a lair or a hold of big folk, less in a hall cut and kept, none on ice.
 DIRT = 0.35
 DIRT_LAIR = 0.3
@@ -139,9 +137,9 @@ EARTH_HOLDERS = r"(?:walls?|ceiling|roof|sides|tunnel|passage|burrow|hole|den|ca
 EARTH_NEAR = (re.compile(rf"\b{EARTH_HOLDERS}\b[^.;]{{0,40}}?\b(?:of|in|from|through|into)\b[^.;]{{0,18}}?\b{EARTH}\b"),
               re.compile(rf"\b{EARTH}\b(?:[ ,-]+\w+){{0,2}}?[ ,-]+{EARTH_HOLDERS}\b"),
               re.compile(rf"\b(?:dug|burrowed|tunnell?ed|carved|hollowed|scooped|excavated|delved)\b[^.;]{{0,30}}?\b(?:earth|soil|clay|dirt|mud)\b"))
-EARTH_NOT = re.compile(rf"\b(?:as \w+ as|like|resembl\w+|piles? of|heaps? of|mounds? of|choked (?:with|by))\b[^.;]{{0,25}}?\b{EARTH}\b"
+EARTH_NOT = re.compile(rf"\b(?:as \w+ as|like|resembl\w+|piles? of|heaps? of|mounds? of|mass(?:es)? of|clumps? of|clods? of|patches? of|choked (?:with|by))\b[^.;]{{0,25}}?\b{EARTH}\b"
                        r"|\bmiddle-earth\b|\bon earth\b|\bthe earth (?:shakes|trembles|rumbles)"
-                       r"|\b(?:beneath|under|below|deep in(?:to)?|down into) the (?:earth|ground|soil)\b")     # underground, not of earth (121493)
+                       r"|\b(?:beneath|under|below|deep in(?:to)?|down into) the (?:earth|ground|soil)\b")
 EARTH_WALLS = re.compile(r"\b(?:walls?|ceiling|roof|sides|tunnel|passage|burrow|hole|den|cave|cavern|chamber|lair|warren|dug|burrowed|tunnell?ed|"
                          r"carved|hollowed|scooped|excavated|delved)\b")
 MUD = re.compile(r"\b(?:clay|mud\w*|silt|wet|damp|dripping|ooz\w*|sodden|slimy)\b")
@@ -171,27 +169,31 @@ ROCK_THINGS = (r"(?:altars?|tables?|thrones?|dais|pillars?|columns?|coffins?|sar
                r"intrusions?|dust|bridges?|benches?|basins?|fountains?|veins?|flecks?|streaks?|bands?|patches|tablets?|layers?|shards?|"
                r"slivers?|scraps?|fragments?|pieces?|spears?|marks?|drawings?|writings?|script|glyphs?|scrawl\w*|arrowheads?|mirrors?|"
                r"scaffolding|bubbles?|rivers?|wedges?|flagstones?)")
-ROCK_NOT = re.compile(rf"\b{ROCK_THINGS}\b(?: of| from)?[^.;,]{{0,25}}?\b{ROCK_NAMES}\w*"
+ROCK_NOT = re.compile(rf"(?<!natural )(?<!shift in )\b{ROCK_THINGS}\b(?: of| from)?(?:(?!(?:native|surrounding)\b)[^.;,]){{0,25}}?\b{ROCK_NAMES}\w*"
                       rf"|\b{ROCK_NAMES}\w*(?:[ ,-]+(?!(?:with|and|or|of|in)\b)\w+){{0,1}}[ ,-]+{ROCK_THINGS}\b(?! (?:making up|that form|which form|form|of the) )"
                       rf"|\b{ROCK_NAMES}-(?:like|smooth|white|hard|grey|gray|blue|black|coloured|colored|lined|veined|streaked|inlaid|tipped)\b"
                       rf"|\b{ROCK_NAMES} (?:grey|gray|blue|coloured|colored)\b"
                       r"|\b(?:writ\w*|drawn|scrawl\w*|marked|chalked)\b[^.;,]{0,30}?\bchalk\w*"
-                      r"|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
+                      r"|(?<!-)\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")
 ROCK_OTHER = r"(?:flint|quartz\w*|gneiss|schist|dolomite|porphyry|mica)"
 ROCK_ANY = re.compile(r"\b(?:(" + "|".join(ROCKS) + rf")(?:ic|y)?|{ROCK_OTHER})\b")
 ROCK_WORD = rf"{ROCK_NAMES}(?:ic|y)?"
-ROCK_HOLLOW = (r"(?:walls?|ceilings?|roofs?|floors?|sides|tunnels?|passage\w*|halls?|hallways?|corridors?|caverns?|caves?|chambers?|alley|"
-               r"bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|"
-               r"shafts?|galler(?:y|ies)|workshops?|holes?|hollows?)")
+ROCK_HOLLOW = (r"(?:walls?|rockwalls?|ceilings?|roofs?|floors?|(?<!under the )ground|underfoot|sides|tunnels?|passage\w*|halls?|hallways?|"
+               r"corridors?|caverns?|caves?|chambers?|alley|bedrock|rocks?|room|mountainside|cliffs?|outcrops?|alcoves?|niches?|nooks?|"
+               r"pits?|grottos?|vaults?|crypts?|tombs?|stairwells?|shafts?|galler(?:y|ies)|workshops?|holes?|hollows?|ledges?|chutes?|"
+               r"natural stairs?)")
 ROCK_MAKING = (r"(?:lined|carved|cut|hewn|dug|constructed|built|excavated|delved|bored|chisell?ed|moulded|molded|etched|made|formed|worn|"
-               r"composed|walled)")
-ROCK_MADE = re.compile(rf"\b{ROCK_MAKING}\b[^.;,]{{0,30}}?\b(?:of|in|into|from|through|is|are|was|were|with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b")
+               r"composed|walled|dissolv\w*)")
+ROCK_MADE = re.compile(rf"\b{ROCK_MAKING}\b[^.;,]{{0,30}}?\b(?:of|in|into|from|through|is|are|was|were|with|the)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b")
 ROCK_NEAR = (re.compile(rf"\b{ROCK_HOLLOW}\b[^.;,]{{0,30}}?"
-                        rf"\b(?:of|in|into|from|through|is|are|was|were|(?:covered|lined|faced|paved|clad|made) with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b"),
+                        rf"\b(?:of|in|into|from|through|is|are|was|were|(?:seems?|appears?) to be|(?:covered|lined|faced|paved|clad|made) with)\b[^.;]{{0,24}}?\b{ROCK_WORD}\b"),
+             re.compile(rf"\bthe (?:surrounding )?rock(?:,\s+(?:a|an)|\s+(?:is|seems? to be|appears? to be))\b[^.;]{{0,40}}?\b{ROCK_WORD}\b"),
+             re.compile(rf"\b(?:surrounding|native|bare)\b(?:\s+[\w-]+){{0,2}}\s+{ROCK_WORD}\b"),
              re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+){{0,2}}?[ -]{ROCK_HOLLOW}\b"),
              re.compile(rf"\b{ROCK_WORD}(?:[ -]\w+)?[ -](?:blocks?|slabs?|stones?)\b (?:of|that form|which form|making up|form)(?: the)? "
                         rf"{ROCK_HOLLOW}\b"),
              re.compile(rf"\b{ROCK_WORD} of (?:the|this|its)(?: \w+){{0,2}} {ROCK_HOLLOW}\b"),
+             re.compile(rf"\b{ROCK_WORD}\b[^.;,]{{0,20}}?\b(?:cover\w*|form\w*|compos\w*|mak\w* up)\b[^.;]{{0,35}}?\b{ROCK_HOLLOW}\b"),
              re.compile(rf"\bthe (?:[\w-]+,? ){{0,3}}?{ROCK_WORD} (?:is|are|was|were|has been|have been)\b"))
 ROCK_LIKENESS = re.compile(r"\b(?:texture|colou?r|hue|shade|sheen|look) of\b[^.;,]{0,12}?")
 ROCK_HOLLOW_ANY = re.compile(rf"\b{ROCK_HOLLOW}\b")
@@ -219,15 +221,71 @@ def rock_of_text(name, desc):
     return ""
 
 
+def rocks_of_frame(rooms, edges):
+    adj = {}
+    for edge in edges:
+        a, b = edge.get("a"), edge.get("b")
+        if not (edge.get("exit_a") or edge.get("exit_b")) or edge.get("kind") == "closed":
+            continue
+        if a in rooms and b in rooms:
+            adj.setdefault(a, set()).add(b)
+            adj.setdefault(b, set()).add(a)
+
+    def barrier(room):
+        return bool(getattr(room, "tree", ("", ""))[0] or room.stone == "ice" or getattr(room, "ground", ("", ""))[0])
+
+    out = {k: r.rock for k, r in rooms.items() if r.shell}
+    seen = set()
+    for start in sorted(out):
+        if start in seen or barrier(rooms[start]):
+            continue
+        comp = []
+        queue = deque([start])
+        seen.add(start)
+        while queue:
+            u = queue.popleft()
+            comp.append(u)
+            for v in adj.get(u, ()):
+                if v not in seen and v in out and not barrier(rooms[v]):
+                    seen.add(v)
+                    queue.append(v)
+        named = [k for k in comp if out[k]]
+        if not named:
+            continue
+        counts = Counter(out[k] for k in named)
+        dist = {k: 0 for k in named}
+        choice = {k: out[k] for k in named}
+        queue = deque(sorted(named))
+        while queue:
+            u = queue.popleft()
+            d = dist[u] + 1
+            rk = choice[u]
+            for v in sorted(adj.get(u, ())):
+                if v not in out or barrier(rooms[v]):
+                    continue
+                if v not in dist:
+                    dist[v] = d
+                    choice[v] = rk
+                    queue.append(v)
+                elif dist[v] == d and choice[v] != rk:
+                    if (counts[rk], choice[v]) > (counts[choice[v]], rk):
+                        choice[v] = rk
+        for k in comp:
+            out[k] = choice[k]
+    return out
+
+
 WEARS = ("collapsed", "water-worn")
 WEAR_HOLLOW = (r"(?:walls?|ceilings?|roofs?|sides|tunnels?|passage\w*|halls?|corridors?|caverns?|caves?|chambers?|grottos?|rocks?|stone|"
                r"bedrock|shafts?|crevices?|fissures?|hollows?|domes?|tubes?|channels?|earth)")
-COLLAPSE = r"(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|fallen (?:in|down|away)\b)"
+COLLAPSE = r"(?:collaps\w*|cave-ins?|caved[ -]in|crumbl(?:e[ds]?|ing)\b|fallen (?:in|down|away)\b)"
 WATER = r"(?:water|streams?|rivers?|currents?|torrents?|floods?|rain\w*|dripping|erosion)"
 WEAR_NOT = re.compile(r"\b(?:no|nor|not|never|without|little|from|against|prevent\w*|keep\w*|protect\w*|support\w*|ready to|about to|"
                       r"threaten\w*|set to|danger of|risk of|might|may|could|would|should|fear\w*)\b[^.;,]{0,40}?"
                       r"\b(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|eroded|erosion)\b"
                       r"|\b(?:collaps\w*|cave-ins?)\b[^.;,]{0,20}?\b(?:does not|do not|is not|unlikely|can ?not)\b"
+                      r"|\bcrumbl\w*[^.;,]{0,25}\b(?:prevent\w*|mak\w*)\b[^.;,]{0,25}\bclimb\w*"
+                      r"|[^.;]*\bthis (?:section|part|passage|tunnel)\b[^.;,]{0,20}?\b(?:looks?|is|seems?|appears?)\b[^.;,]{0,15}?\b(?:solid|sturdy)\b[^.;]*"
                       r"|\b(?:stalact\w*|stalagm\w*|formations?|patterns?|basins?|fragments?|grooves?)\b[^.;,]{0,40}?"
                       r"\b(?:formed|eroded|brought|carved|worn)\b[^.;]{0,40}")
 WEAR_NAMES = (("collapsed", re.compile(r"\b(?:collaps\w*|cave-ins?|caved[ -]in|crumbl\w*|rubble\w*|rock-?falls?)")),

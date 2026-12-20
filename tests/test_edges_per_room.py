@@ -10,7 +10,7 @@ import edges_per_room as tool  # noqa: E402
 from bake.edges import edge_pieces
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import per_room, queued, records, transform_edges  # noqa: E402
-from bake.shared import code_ran, piece_runner  # noqa: E402
+from bake.shared import code_ran, piece_runner, pool_size  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
@@ -621,7 +621,7 @@ class TheUnits(unittest.TestCase):
         for rid in rooms:
             self.assertLessEqual(on_room(only, rid), only.records, "room %s is checked and a record of it was not decided" % rid)
 
-    @mock.patch.dict(os.environ, {piece_runner.ENV: "1"})
+    @mock.patch.dict(os.environ, {pool_size.ENV: "1"})
     def test_a_record_is_decided_once_a_run(self):
         step = tool.step_of(inputs_of(street(6)))
         asked = []
@@ -728,22 +728,22 @@ class TheNewReads(AnEdit):
         spec = bent_doors()
         made = []
         for workers in ("1", "3"):
-            with mock.patch.dict(os.environ, {piece_runner.ENV: workers}):
+            with mock.patch.dict(os.environ, {pool_size.ENV: workers}):
                 made.append(per_room.run(tool.step_of(inputs_of(spec))))
         self.assertEqual(made[0].pieces, made[1].pieces)
         self.assertEqual(made[0].counts(), made[1].counts())
 
     @mock.patch.dict(os.environ, {"BAKE_JOBS": "2"})
     def test_default_pool_configuration_adds_no_surface_code_to_edges(self):
-        os.environ.pop(piece_runner.ENV, None)
+        os.environ.pop(pool_size.ENV, None)
         with code_ran.Run("edges", spooled=False, callers=False) as record:
-            self.assertEqual(piece_runner.jobs(), 2)
+            self.assertEqual(pool_size.jobs(), 2)
             held = record.code()
-        self.assertIn("bake/shared/piece_runner.py", held)
+        self.assertNotIn("bake/shared/pool_size.py", held)
         self.assertNotIn("bake/shared/ctx.py", held)
         self.assertNotIn("bake/shared/surface_recipe.py", held)
 
-    @mock.patch.dict(os.environ, {piece_runner.ENV: "1"})
+    @mock.patch.dict(os.environ, {pool_size.ENV: "1"})
     def test_a_warm_computation_does_not_report_the_previous_pool(self):
         inputs = inputs_of(street(3, 1))
         with mock.patch.object(Catalogue, "read", return_value=tool.step_of(inputs).catalogue), \
@@ -767,7 +767,7 @@ class TheNewReads(AnEdit):
         asked = []
         look = boundary.door_look
         runs = []
-        with mock.patch.dict(os.environ, {piece_runner.ENV: "1"}), \
+        with mock.patch.dict(os.environ, {pool_size.ENV: "1"}), \
                 mock.patch.object(boundary, "door_look", lambda w, rid, side, named=None: (asked.append((len(runs), rid, side) if named is None else None),
                                                                                            look(w, rid, side, named))[1]):
             for _ in range(2):

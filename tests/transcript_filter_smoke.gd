@@ -29,6 +29,7 @@ var quiet: Array = []
 const ESC: String = "\u001b"
 const OLD: Dictionary = {"game": "playing", "upstream": "connected", "role": "driving"}
 const NEW: Dictionary = {"game": "playing", "upstream": "connected", "role": "driving", "quiet": 1, "hidden": 1}
+const STAT_KNOWN: Dictionary = {"game": "playing", "upstream": "connected", "role": "driving", "quiet": 1, "hidden": 2}
 const ROAD: Dictionary = {"id": 100, "name": "Old East Road",
 	"desc": "The road runs east between low hedges.\nTall elms line it on either side.\n"}
 const BRIDGE: Dictionary = {"id": 101, "name": "A Stone Bridge",
@@ -83,11 +84,14 @@ func run() -> void:
 	the_filter()
 	nothing_said()
 	the_one_line()
+	the_stat_key()
 	for node: Node in [link, reads, filter, console]:
 		node.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: the room's description is left out of Main by MMapper's filter alone, without a word; only a quiet read that was refused or failed is said, in Info")
+		print("PASS: the room's description is left out of Main by MMapper's filter alone, without a word; only a quiet read",
+			" that was refused or failed is said, in Info; the stat key goes where MMapper knows it, and an MMapper that does",
+			" not is said once")
 	end_test(1 if failed else 0)
 
 func the_filter() -> void:
@@ -168,3 +172,43 @@ func the_one_line() -> void:
 	id = str((quiet[-1] as Dictionary).get("id", ""))
 	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": id, "text": LevelRequest.REQUEST, "status": "failed", "reason": "timeout", "lines": [], "paged": false, "complete": false}]])
 	check(info_lines().size() == 2 and info_lines()[1] == "level and experience: not read (no reply from MUME)", "a failed level read: %s" % [info_lines()])
+
+func reconnect(state: Dictionary) -> void:
+	link.link_state_changed.emit("disconnected")
+	filters.clear()
+	link.link_state_changed.emit("connected")
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, state]])
+
+func the_stat_key() -> void:
+	filter.set_descriptions_shown(false)
+	filter.set_stat_shown(true)
+	check(filter.show_stat, "stat is shown as shipped")
+	reconnect(STAT_KNOWN)
+	check(filters == [{"roomDescriptions": true, "stat": false}], "`hidden` 2: the filter carries the stat key: %s" % [filters])
+	filter.set_stat_shown(false)
+	check(filters.size() == 2 and filters[1] == {"roomDescriptions": true, "stat": true}, "unticking stat asks MMapper to leave it out: %s" % [filters])
+	filter.set_stat_shown(true)
+	check(filters.size() == 3 and filters[2] == {"roomDescriptions": true, "stat": false}, "ticking it again brings it back")
+	filter.set_descriptions_shown(true)
+	reconnect(STAT_KNOWN)
+	check(filters.is_empty(), "both shown: nothing is asked at attach, the stream stays whole")
+	filter.set_stat_shown(false)
+	reconnect(STAT_KNOWN)
+	check(filters == [{"roomDescriptions": false, "stat": true}], "stat off alone is asked at attach: %s" % [filters])
+	var said: int = info_lines().size()
+	check(not info_lines().has(TranscriptFilter.STAT_KEPT_LINE), "an MMapper that knows the key: nothing said")
+	filter.set_descriptions_shown(false)
+	reconnect(NEW)
+	check(filters == [{"roomDescriptions": true}], "`hidden` 1: the stat key is not sent: %s" % [filters])
+	check(info_lines().size() == said + 1 and info_lines()[-1] == TranscriptFilter.STAT_KEPT_LINE,
+		"and the box off is said once in Info, not left to do nothing: %s" % [info_lines()])
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, NEW]])
+	filter.set_stat_shown(true)
+	filter.set_stat_shown(false)
+	check(info_lines().size() == said + 1, "once a connection")
+	reconnect(NEW)
+	check(info_lines().size() == said + 2, "and again after a reconnect")
+	filter.set_stat_shown(true)
+	reconnect(NEW)
+	check(info_lines().size() == said + 2, "with the box ticked nothing is said")
+	link.link_state_changed.emit("disconnected")

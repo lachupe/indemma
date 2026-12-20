@@ -240,6 +240,20 @@ func fields() -> void:
 	check(state.followed == "Grayelf" and group.leader_id() == M_SAM, "a leader who is nobody of the group leaves the group's flag")
 	say("Group.Update", {"id": M_SAM, "leader": false})
 	check(group.leader_id() == 0, "and nobody without it")
+	package({"following": "Sam", "leader": {"name": "Sam", "you": false}, "players": [],
+		"groupLeader": {"grouped": true, "name": "Gandalf", "you": false}})
+	check(state.group_leader.get("name") == "Gandalf" and group.leader_id() == M_GANDALF,
+		"MUME's group sentence names the leader, ahead of whom the player follows (FEAT.681): %d" % group.leader_id())
+	package({"following": "Sam", "leader": {"name": "Sam", "you": false}, "players": [],
+		"groupLeader": {"grouped": true, "you": true}})
+	check(group.leader_id() == YOU, "leadership transferred to the player: the player leads")
+	package({"following": "Sam", "leader": {"name": "Sam", "you": false}, "players": [],
+		"groupLeader": {"grouped": false, "you": false}})
+	say("Group.Update", {"id": M_SAM, "leader": true})
+	check(group.leader_id() == 0, "after a disband or leave nobody leads, whatever the follow bond or the group's flag")
+	say("Group.Update", {"id": M_SAM, "leader": false})
+	package({"players": []})
+	check(state.group_leader.is_empty() and group.leader_id() == 0, "a package without groupLeader says nothing of it")
 	check(sent.is_empty(), "nothing was sent by any of that: %s" % [sent])
 
 # -- The minimap ----------------------------------------------------------------------------------

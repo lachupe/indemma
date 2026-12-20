@@ -76,7 +76,7 @@ func run() -> void:
 	var all_grips: Array[DockGrip] = [hud.grip]
 	all_grips.append_array(hud.room_grips)
 	all_grips.append_array(hud.log_grips)
-	all_grips.append_array(details.grips)
+	all_grips.append_array(WindowFrame.grips_of(details))
 	await pointer(Vector2(1200, 700))
 	for grip: DockGrip in all_grips:
 		check(grip.visible and not grip.lit(), "an untouched %s handle has no decoration but keeps its hit area" % grip.axes)
@@ -84,30 +84,30 @@ func run() -> void:
 	# when the cursor leaves the moving window, and release persists the new size.
 	# The aim is a point inside the grip and the viewport: at the card's prose
 	# width the window is wider (FEAT.27), so its corner can sit on the screen's edge.
-	var corner: DockGrip = details.grips.back()
+	var corner: DockGrip = WindowFrame.grips_of(details).back()
 	var start: Vector2 = corner.get_global_rect().position + Vector2(6.0, 6.0)
 	await pointer(start)
 	check(corner.hovered and corner.lit(), "entering the invisible Details corner reveals its decoration")
 	await button(start, true)
 	await pointer(start + Vector2(35, 25), true)
-	check(corner.dragging and corner.lit() and details.chosen_size != Vector2.ZERO,
+	check(corner.dragging and corner.lit() and WindowFrame.kept(details),
 		"a captured corner drag stays lit and changes the remembered Details size")
 	await button(start + Vector2(35, 25), false)
 	await pointer(Vector2(1200, 700))
 	check(not corner.dragging and not corner.lit(), "release followed by leaving hides the corner again")
-	var remembered: Vector2 = details.chosen_size
+	var remembered: Vector2 = WindowFrame.rect_of(details).size
 	await pointer(corner.get_global_rect().get_center())
 	hud.info.hide()
 	await settle()
 	var hidden_cleanly: bool = not details.is_visible_in_tree() and not hud.info.details_host.visible
-	for grip: DockGrip in details.grips:
+	for grip: DockGrip in WindowFrame.grips_of(details):
 		hidden_cleanly = hidden_cleanly and not grip.is_visible_in_tree() and not grip.lit() and not grip.dragging
 	check(hidden_cleanly, "hiding the room card hides its Details window and resets every Details grip")
 	await pointer(Vector2(1200, 700))
 	hud.info.show()
 	await settle()
 	check(details.is_visible_in_tree() and hud.info.details_host.visible
-		and details.chosen_size.is_equal_approx(remembered) and details.size.is_equal_approx(remembered),
+		and WindowFrame.rect_of(details).size.is_equal_approx(remembered) and details.size.is_equal_approx(remembered),
 		"showing the room card restores its open Details window at the remembered resize")
 	# A hidden handle must forget the hover/drag state, rather than flashing on
 	# the next open. This fixture isolates hide-during-capture from window layout.
@@ -129,7 +129,7 @@ func run() -> void:
 	isolated.queue_free()
 	details.global_position = Vector2(100, console.position.y - 70)
 	details.size = Vector2(600, 300)
-	details.place_grips()
+	WindowFrame.place_grips(details)
 	await settle()
 	var counts: Array[int] = [0, 0, 0]
 	var underneath: Button = probe(hud.base, details.global_position + Vector2(30, 95), counts, 0)

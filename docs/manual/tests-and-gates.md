@@ -21,24 +21,22 @@ Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs
 
 ## quick_gate.sh (the worker's one gate)
 
-Aim for one minute of feedback on the worker branch (ADR 0378). The gate waits for all selected checks.
-A clean pass is feedback while working. Before PLEASE LAND run `tools/quick_gate.sh --landing` once on the tip (ADR 0409); the landing gate repeats it on the merge.
+Aim for one minute of feedback on the worker branch. The gate uses explicit fixed test lists (`tools/gate_lists.py`)
+instead of a transitive Python dependency graph:
+- **Quick** (`tests/quick_tests.txt`): worker feedback while iterating (`tools/quick_gate.sh`, target <= 60 s).
+- **Land** (`tests/land_tests.txt`, plus `tests/quick_tests.txt`): hand-over and landing gate (`tools/quick_gate.sh --landing`, `tools/land.sh --gate`, target ~1-3 min).
+- **Full / map** (`tests/tiers.txt` + `python_unittests`): background verifier (`tools/verifier.sh`, overnight or when requested, ADR 0025).
+
+Before PLEASE LAND run `tools/quick_gate.sh --landing` once on the tip; the landing gate repeats it on the merge.
 
 | Where | Python | Godot |
 |---|---|---|
-| Worker | Edited short tests, direct imports, exact file references and literal guards | Compile scripts on GDScript or project edits, check overlay sources on those or overlay JSON edits, run changed fast smokes except architecture, and check edge footprints on prop rule edits |
-| Landing | Expand imports, folder references, scans and wildcard guards. Include affected integration suites, slot users and world readers | Add architecture and overlay checks on script, project or data/test JSON changes, changed map smokes, prop placement on rule edits and the package's requested tests |
-| Full verifier | Regular Python suite including distant readers of prop transforms | Broad fast and map coverage. Nightly, live, capture and parked tiers have separate entry points |
+| Quick (`tests/quick_tests.txt`) | Scoped entries from `tests/quick_tests.txt` plus edited short `tests/test_*.py` (modules marked `# reads: world` or `# runs: godot` wait for landing) | Scoped entries from `tests/quick_tests.txt` (`scripts_compile_smoke`, `overlay_source_smoke`, `prop_footprint_smoke`), changed fast smokes except `architecture_smoke`, and `--add-test` |
+| Land (`tests/land_tests.txt`) | Quick list plus scoped entries from `tests/land_tests.txt` and all edited `tests/test_*.py` (`# reads: world` waits for `GATE_PHASE=after` when baking) | Quick list plus scoped entries from `tests/land_tests.txt` (`architecture_smoke`, `overlay_source_smoke`, `warm_kinds_smoke`, `props_smoke`, `found_fresh_smoke`, `overlay_compiled_smoke`), changed fast/map smokes, and `--add-test` |
+| Full verifier | Regular Python suite (`python_unittests`) | Broad fast and map coverage (`tests/tiers.txt`). Nightly, live, capture and parked tiers have separate entry points |
 
 The worker also checks JSON, Python and shell syntax, lint and script UIDs. It runs Python alongside Godot.
-Modules marked `# reads: world` or `# runs: godot` and the expensive suites in `tests/landing_python.txt`
-wait for landing when selected. The landing can reuse preflight passes on the same clean tree.
-
-A change confined to numeric `yaw`, `width`, `height`, `dx`, `dy` or `dz` fields of pieces in
-`data/props/rules.json` keeps direct readers and their immediate tests, scans and guards at landing.
-Modules outside the regular verifier suite keep transitive selection. Structural changes, an unknown baseline
-and other files in the same diff retain normal expansion. `prop_footprint_smoke` checks the real models
-without loading the map. The landing adds `props_smoke` against the world.
+Validate list syntax, scopes, duplicates, headers and tiers with `python3 tools/gate_lists.py --check`.
 
 `PY_TEST_TIMEOUT` gives each Python module 300 seconds by default. Modules marked `# runs: godot` use
 `tools.python_test_timeout.run_godot()` for synchronous commands that acquire a slot through `tools/godot_slot.sh`.
@@ -46,10 +44,10 @@ The Python timer pauses for those calls. The slot separately limits queue wait a
 `PY_TEST_TIMEOUT` as the default `GODOT_SLOT_TIMEOUT` for those modules.
 
 ```
-tools/quick_gate.sh                          # what the branch changed against origin/main
-tools/quick_gate.sh --landing                  # reproduce broader selection without baking
-tools/quick_gate.sh --add-test=clashes_smoke    # normal gate plus this smoke
-tools/quick_gate.sh editor_smoke clashes_smoke   # partial, only these smokes plus file checks
+tools/quick_gate.sh                          # quick fixed list (tests/quick_tests.txt) against origin/main
+tools/quick_gate.sh --landing                # land fixed list (tests/land_tests.txt) without baking
+tools/quick_gate.sh --add-test=clashes_smoke # normal gate plus this smoke
+tools/quick_gate.sh editor_smoke clashes_smoke # partial, only these smokes plus file checks
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
 tools/quick_gate.sh --auto                   # the picked tests; a bake change says "needs a bake (the package bakes)", no trial bake; workers gate plain (ADR 0140)
 ```
@@ -119,8 +117,9 @@ write data/world (steps unlink their own files before writing); a capture is off
 tools/pick_tests.py --covers=src/runtime/features/edit/geometry_ops.gd
 tools/pick_tests.py --explain          # broader smoke suggestions for the branch
 tools/pick_tests.py --always           # fixed landing pair for scripts, project or JSON
-tools/pick_tests.py --python-modules --explain --files=data/props/rules.json
-tools/pick_tests.py --python-modules --landing --base=origin/main --explain --files=data/props/rules.json
+tools/gate_lists.py --mode=quick --kind=python --files=data/props/rules.json
+tools/gate_lists.py --mode=land --kind=python --files=data/props/rules.json
+tools/gate_lists.py --check            # validate tests/quick_tests.txt and tests/land_tests.txt
 ```
 
 **See**: `# src/runtime/features/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the

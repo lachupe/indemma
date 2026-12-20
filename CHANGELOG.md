@@ -6,6 +6,194 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Isolate status board tests from live INDEMMA_* session environment variables via a shared clean-environment helper.
+
+## 2026-12-20 — Avoid argv length limit when reporting large store check failures in sync_checkout
+
+## 2026-12-20 — Show all store check failure reasons and keep the full log path when sync_checkout store pull fails
+
+## 2026-12-20 — Fix preview_bake step 2p rejecting its own preview folder files as folder-rule violations.
+
+## 2026-12-20 — Packages now yield to gate landings queued before them while still running before landings queued after them.
+
+## 2026-12-20 — Let the user's own checkout import run at the next package step boundary instead of starving behind packages.
+
+## 2026-12-20 — Off-screen GPU runs no longer clash with the user's desktop X display
+
+## 2026-12-20 — Fix lock-vs-reap race in StoppedRun test_dirty regression test
+
+## 2026-12-20 — Global Reader now stays inside the free HUD region below the top bar and above the bottom action/stats bars while filling its vertical height.
+
+## 2026-12-20 — Update props_smoke for merged PropPrefabs meshes and restore bridge under-clearance for rooms 5549, 12156, and 12637.
+
+## 2026-12-20 — Multi-storey winding stairwell columns keep an open collar instead of capping the round shaft.
+
+## 2026-12-20 — The orc outpost tower east of Smelly Plains (9096) now stands as a full-room stone watchtower with a normal entrance instead of a small hut with a rough stone gate slab.
+
+## 2026-12-20 — Remove the extra cliff layer at Among the Ruins (5705) and lay the temple footprint to its north at the same hill height
+
+## 2026-12-20 — Outdoor rocks, boulders, pebbles, grass tufts, wooden chests, mine timbering, pickaxes, and six fallback weapon classes now use Indemma's own models instead of Kenney and Quaternius kit assets.
+
+## 2026-12-20 — Coach reading props are no longer dropped as unverified before deduplicating with frozen contents.
+
+## 2026-12-20 — People on a bridge drawn by a model stand on its roadway, between its parapets and on the level of its arch, and a crowd too big for a small floor stands closer and then shrinks together, the player too, down to three quarters of its size.
+
+## 2026-12-20 — Stacked fortress towers draw as a tower entrance instead of a freestanding gate arch.
+
+## 2026-12-20 — Wrecked and unhitched wagons now appear as carts without a standing horse in front of them.
+
+## 2026-12-20 — Chasm trail ledges stay open to the chasm along the whole side instead of closing behind rock walls with rare windows.
+
+## 2026-12-20 — The farmhouse at In a Farm now stands at full size, and the Tharbad stable is squeezed south onto Black Moon Street instead of floating over the Greyflood.
+
+## 2026-12-20 — Down exits into winding stairwells now render with a round floor opening, cylindrical shaft, and curved rim matching the spiral stairwell below.
+
+## 2026-12-20 — A model's catalogue edit no longer makes the world bake and its follow-up step bake again unless they read that model.
+
+## 2026-12-20 — Roofed rooms whose raw map terrain is cavern or tunnel (such as the kitchen and sleeping quarters of the hunter's hut) are now drawn as built rooms matching their building instead of rock caves.
+
+## 2026-12-20 — Tree canopies of elevated platform rooms no longer hang over the ground rooms below them.
+
+## 2026-12-20 — Outside Lórien, a lone room up a tree, such as the one over the long grass by Sandy Ground, is now one tree with a platform in its branches from outside instead of a flat leafy platform floating in the air; climbing up shows the platform.
+
+## 2026-12-20 — Model loading: the town hall model now loads in test worktrees instead of its stand-in shape, and the asset list's stair and building pickers are checked against the game's own rules.
+
+## 2026-12-20 — Hobbiton's Small Street hobbit holes and pet store now open as three clean interior instances, and Moria's Chamber of Mazarbul is restored to normal room size.
+
+## 2026-12-20 — Props and room dressing no longer stand in unfound secret doorways or shift when a secret exit is found.
+
+## 2026-12-20 — Cave rock, collapse and crystal detection now matches surrounding, native and floor rock wording, skips crumbly and sturdy-section false collapses, and handles glass-like crystals and crystal ice.
+
+## 2026-12-20 — Fixed land_package.sh aborting merges when git rerere.autoupdate is enabled.
+
+## 2026-12-20 — Fixed a crash in tools/status.py board when a landed event uses sha instead of landed.
+
+## 2026-12-20 — The picture you can add to a map request now shows your whole screen as you saw it, windows, chat and log text included, so reports about the HUD show the problem.
+
+## 2026-12-20 — Added tools/ext_review.py to pack review bundles with pinned GitHub links for third-party reviewers and ingest marked review downloads into advisory reports or user-confirmed ticket reviews.
+
+## 2026-12-20 — Added tests covering untrailed errors, non-conflict merge failures, and full remote ref normalization in tools/land_package.sh.
+
+## 2026-12-20 — tools/land_package.sh now strips leading origin/ prefixes from branch names and fails fast before baking if a requested branch does not exist, errors during merge/trailer checks, or conflicts on --resume.
+
+## 2026-12-20 — Distant ground past a harbour or coastal instance now keeps land where the border is land instead of turning the whole side into open sea.
+
+## 2026-12-20 — Model far levels and nature, town, and cave kit meshes now build on a worker during Loading instead of on the main thread during play.
+
+## 2026-12-20 — The bake recipe and import contract tests run in about half the time and no longer hit the test time limit.
+
+## 2026-12-20 — A ninth player body is remade: the hardened elf defensive warrior.
+
+## 2026-12-20 — Settings > Log and Transcript has "Stat in the transcript": untick it to leave a typed stat reply out of the transcript (the character sheet has it); kept per character.
+
+## 2026-12-20 — Room Info can now be dragged as wide as the free space beside the minimap instead of stopping at 45% of the screen; its default width is unchanged.
+
+## 2026-12-20 — Game windows can now be moved by their title and resized from their right edge, bottom edge or corner, and they open where you left them the next time you start; double-click a window's free background to put it back.
+
+## 2026-12-20 — Eight more player bodies are remade with proper proportions and full hands: a thief, two warrior-mages, two Black Numenorean mages, two dwarf women and a zaugurz woman.
+
+## 2026-12-20 — A finished board worker run frees its ticket for queueing again, and a board store that fails at the end of a run no longer leaves the run stuck as running.
+
+## 2026-12-20 — Keep stone roof decks aligned with their parapets on stepped multi-storey stone buildings.
+
+## 2026-12-20 — Faster startup by building rarely opened HUD windows only when first opened
+
+## 2026-12-20 — A board worker run that ended without changes, or was marked reviewed, no longer keeps its ticket assigned, so the ticket can be queued again.
+
+## 2026-12-20 — The group's leader is now known from MUME's own group sentences, and the haste, second wind, heightened senses and dark aura after-effects show as effects of their own when the first one ends.
+
+## 2026-12-20 — Stone-roofed temples, towers, and fortresses now display stone parapet roofs with their domes instead of normal village house roofs.
+
+## 2026-12-20 — All start-up performance preparation options are now enabled by default and can be toggled under Performance options in the launcher's Graphics settings
+
+## 2026-12-20 — Replace dynamic Python gate picker with fixed quick (tests/quick_tests.txt) and land (tests/land_tests.txt) test lists
+
+## 2026-12-19 — The status board's event logs no longer collect git conflict markers, and a damaged line no longer stops the waiter.
+
+## 2026-12-19 — Track, locate and scout replies now go to their own window beside the Log instead of filling the Log; it stays under tells and other pop-ups. Board and news texts are left out of the transcript by default, and the transcript settings are kept per character.
+
+## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
+
+## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
+
+## 2026-12-19 — The Communications window's channels are now on/off chips: show several at once, All brings every channel back, the choice is kept per character, and each chip is a #comms command you can bind to a key.
+
+## 2026-12-19 — In the Communications window a click on a name now shows your own tells to that player too, and the tales and songs switches send MUME's listen commands.
+
+## 2026-12-19 — Ticket stage moves no longer fail for tickets that name a shared plan under docs/plan.
+
+## 2026-12-19 — The status board marks each handed-over branch needs bake, full bake (maybe), docs only or runtime code only, and lists the ones that need a bake apart with their bake window.
+
+## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
+
+## 2026-12-19 — Coordinator runs now use cheaper models on medium effort (Sonnet for Claude, Gemini Helium for Antigravity, GPT-6.2-Sol for Codex).
+
+## 2026-12-19 — Interrupted record syncs that left unpublished edits aside are now reported by every status command, and a test keeps the hidden LET ME IN button hidden.
+
+## 2026-12-19 — After map requests or finds could not be sent, the log now says how many went once the project answers again.
+
+## 2026-12-19 — Down ways drawn as a floor opening now say where the traveller arrives, and the yard-gate door check measures a yard face against its own gate.
+
+## 2026-12-19 — Front stairs in realised spaces no longer lean against neighbouring rooms of their own space as if they were another frame's exterior front.
+
+## 2026-12-19 — A kit gate or blind arch now stands only when wall modules stand on both its sides, removing lone doorway arches on narrow stretches.
+
+## 2026-12-19 — Low rock borders such as Rocky Crag's eastern edge now place properly between open city tiles instead of being left unlaid.
+
+## 2026-12-19 — Stone arch, narrow stone, ruined, rotten plank, fallen trunk, elven and spider-web bridges now have real models instead of plain built decks, and cobwebs are thick hanging webs instead of a see-through square.
+
+## 2026-12-19 — The grass of open fields no longer stands in square blocks: tall grass grows across the whole field.
+
+## 2026-12-19 — A secret door in a dry-stone wall or hedge is now closed, until found, by the same wall continued across the doorway, instead of a row of pale upright panels.
+
+## 2026-12-19 — Replace remaining Kenney and Quaternius prop references with existing own models for tents, carts, crates, coffins, altars, urns, pots, columns, banners, and workshop/ruin props
+
+## 2026-12-19 — Slopes in Ost-in-Edhil's narrow temple rooms no longer reach into the next room.
+
+## 2026-12-19 — A trapdoor at the top of a house's stairs no longer hangs over the walls as a plank when you are inside, and the lid of a ruin's way down now lies over the ruin's own opening instead of at its edge.
+
+## 2026-12-19 — Down exits whose ladder or stairs are drawn in the room below now show an opening in the upper room's floor.
+
+## 2026-12-19 — An archway over an open indoor way out now lays its wall and kit arch on both sides of the opening instead of standing nowhere.
+
+## 2026-12-19 — Connected cave shell passages now keep one consistent rock material until room descriptions name a different one.
+
+## 2026-12-19 — Bridge ladders now reach down to the low bank or water clear of rock, align their rungs with the bridge edge, and land climbers on the deck instead of floating beside it.
+
+## 2026-12-19 — A climb face and its shaft rim now match the stone, rock, or timber material named by the room and way instead of always drawing as rough rock.
+
+## 2026-12-19 — Deathtrap exits on open land no longer draw floating stone slabs or ladders across open land; only the warning marker and skull post appear.
+
+## 2026-12-19 — Walkable openings beside steep hills no longer inherit green earth mounds across the way.
+
+## 2026-12-19 — Mixed yard/indoor doors keep the indoor face's own leaf when the outdoor yard face uses a field gate.
+
+## 2026-12-19 — Trees and coarse forest borders no longer grow inside moved rooms like Animal Pen
+
+## 2026-12-19 — Door leaves now match and sit in the opening they close, including cave mouths, boulder doors, and low field walls.
+
+## 2026-12-19 — Doors inside buildings and fortresses entered through an exterior model now show their door leaf in the doorway instead of standing empty.
+
+## 2026-12-19 — Cave rock corners where a cave shell room touches another room on the same level no longer show a stray step of surround rock.
+
+## 2026-12-19 — Move the underwater room below On the Shore of a Lake into its own instance and add the missing small lake beside the shore
+
+## 2026-12-19 — Lower Dum Khazdul room 97310 to match the surrounding level section.
+
+## 2026-12-19 — Multi-room miniatures whose shell model only covers part of their footprint now keep their outer walls visible from the street on the uncovered sides, closing the gap north of Old East Road and south of Sharp Bend in the Cobble Street in Bree.
+
+## 2026-12-19 — Cave crystal clusters no longer appear on the floor of built halls, cities, roads, or indoor rooms such as Felak Barazinkheled.
+
+## 2026-12-19 — Fix the cave shell no longer swallowing timber- or tent-walled indoor rooms such as Bree's East Gate guardhouse and blocking its north door.
+
+## 2026-12-19 — A named house model now fits inside its drawn room.
+
+## 2026-12-19 — Oversized named house models shrink evenly to stay inside their room instead of poking out past the doorway.
+
+## 2026-12-19 — Named house models keep their proportions under a lid drawn smaller than its cell
+
+## 2026-12-19 — Agents have a new skill for drawing player body pictures for Tripo (proportions and five open fingers checked before any credit) and the steps for making bodies through the Tripo Studio MCP.
+
 ## 2026-12-19 — Mountain, cavern, and carved-rock room floors now render with crisp fractured rock plates, grain, and surface relief instead of a washed-out blur, including on the Laptop preset.
 
 ## 2026-12-19 — Entering the world for the first time no longer freezes while building the ground mask or loading culture floor textures
@@ -109,191 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — Archways no longer stand on their own: a way's arch needs wall on both sides, and the free-standing arches in the Mystical Ring, the temple hallway and the Rivendell vale are gone.
 
 ## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
-
-## 2026-12-18 — A climb up under open sky is drawn as a rock face, never a rope or frame floating in the air; holes "in the ground" no longer make a hole up.
-
-## 2026-12-18 — The start window's Play online and Play offline wait until the world has finished loading
-
-## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
-
-## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
-
-## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
-
-## 2026-12-18 — The exclusive slot test no longer fails under load.
-
-## 2026-12-18 — The hand-over skill says how to publish the tickets a branch worked on now they live on the ledger branch.
-
-## 2026-12-18 — Your own sounds and music: put files named after a sound id in your sounds folder (Settings > Sound > Open my sounds folder); #audio {reload} reads it again.
-
-## 2026-12-18 — The roof size test checks that each roof sits on its walls, as the game now builds it.
-
-## 2026-12-18 — Walls of rooms drawn above their land no longer block the land's passages beside them.
-
-## 2026-12-18 — the side drawing test follows the bake-chosen side models
-
-## 2026-12-18 — Small rooms drawn a storey over their land now stand their sides on the land.
-
-## 2026-12-18 — Rooms drawn a storey off their land at storey 0 stand on the land under them instead of hanging over it.
-
-## 2026-12-18 — Tower floors and other rooms drawn above the land keep their walls reaching down to the ground instead of hanging in the air.
-
-## 2026-12-18 — The side pieces read the off-land rooms from the side plan instead of working them out again.
-
-## 2026-12-18 — The side pieces split the ways exactly as the side plan did, so a change to which rooms stand off the land can no longer leave a way without a record.
-
-## 2026-12-18 — A Graphics row's choice stays shown at its old look while its shaders compile, with no shared state of its own.
-
-## 2026-12-18 — Creeks and shallows whose words name gravel or sand show that bed through the water.
-
-## 2026-12-18 — Gravel, pebble and shingle floors are drawn as gravel, no longer as rock or sand.
-
-## 2026-12-18 — A secret door found in a house wall shows the house's own door, not a rock face, from either side.
-
-## 2026-12-18 — Flat ground beside a cliff now runs out to the foot of the stair that climbs it.
-
-## 2026-12-18 — the ground over a cave no longer turns to shell rock under a room a storey above it
-
-## 2026-12-18 — A hobbit hole outside the Shire, such as the dim hobbit hole and Bree's hillside homes, is built with the Shire's hobbit look.
-
-## 2026-12-18 — Cave rock in many-storey caves such as Moria now belongs to the right storey, so there are no more holes or stray ground at a cave's walls.
-
-## 2026-12-18 — side fences now follow their place: hobbit farms, elven gardens, ruined yards and plain roads each draw their own fence models
-
-## 2026-12-18 — The bake no longer reports high river banks as rivers flowing uphill
-
-## 2026-12-18 — A cold start compiles every shader it draws before you enter; LET ME IN lets you in early while the rest compile.
-
-## 2026-12-18 — River banks are no longer cut down to the river in the height solve
-
-## 2026-12-18 — The river's downhill guarantee now covers only the channel, not banks or bridge decks
-
-## 2026-12-18 — Rooms inside tree trunks are now read as lying or standing trunks with their axis (nothing drawn yet).
-
-## 2026-12-18 — A Minimum start compiles fewer shaders before the first view.
-
-## 2026-12-18 — The fact registry refuses a forbidden-copy pattern that can never match anything
-
-## 2026-12-18 — The shader warm-up now compiles every shader file the game draws before the world is shown, including lava, mist, ice, exit lines and terrain rings.
-
-## 2026-12-18 — Rooms drawn a storey above or below the land (cellars, tower floors) get their walls on their own floor instead of on the ground
-
-## 2026-12-18 — The shader warm-up no longer keeps a per-machine list; the shipped list drops walk kinds unseen in three walks.
-
-## 2026-12-18 — Caves of limestone, chalk, sandstone, slate and obsidian now look their own, crystal glints in crystal caves, and tunnels worn by water or fallen in take their own shapes.
-
-## 2026-12-18 — House lab town houses draw their own roof ends and some are mono-pitched; gable steps get a soffit.
-
-## 2026-12-18 — House lab roofs can be hipped or half-hipped at free ends.
-
-## 2026-12-18 — Bree house gables now step out over the top storey on joists and brackets.
-
-## 2026-12-18 — House lab: Bree houses turn their gables to the street and their upper storeys step out over it.
-
-## 2026-12-18 — The mouse pointer no longer costs time every frame looking up the room under it while nothing is hovered.
-
-## 2026-12-18 — Ticket records can ask for exact eye, orbit, side, outside and way views in their screenshot checks.
-
-## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
-
-## 2026-12-18 — Ticket pictures can show a room's secret exits found or unfound.
-
-## 2026-12-18 — the asset list no longer counts stairs and slopes the game picks by their row as unused
-
-## 2026-12-18 — asset list counts pieces named only by catalogues as unused
-
-## 2026-12-18 — Birds and insects now fall quiet in rain and follow the seasons, each occasional sound can be switched off in Settings > Sound, more inns and shops sound like one, found from the game's own room flags, kicks thud instead of biting, and hiding and tracking make their own soft sounds.
-
-## 2026-12-18 — The first frame after loading and the first zoom out to the whole map no longer stall while place names and the Zone map are worked out.
-
-## 2026-12-17 — MMapper's tests no longer read or write the user's own MMapper settings
-
-## 2026-12-17 — House kit lab: colonnades with matching pilasters, and murals laid one per wall bay with a centrepiece facing the entrance.
-
-## 2026-12-17 — Model finishing defaults to smooth shading and 1024 px textures
-
-## 2026-12-17 — House lab: every house a little different, or exactly as asked
-
-## 2026-12-17 — House lab: castle keep and curtain wall with battlements, towers and a columned undercroft
-
-## 2026-12-17 — The Lhun coast north of the Grey Havens is a shore again: no sea shows through the rooms along it.
-
-## 2026-12-17 — The Platform over the Fiery Pit is a frail deck over the glowing lava pit
-
-## 2026-12-17 — Skills load on demand by group; typed workers with context packs.
-
-## 2026-12-17 — Releases now ship precompiled shaders for the Mobile renderer too, so weaker machines start faster.
-
-## 2026-12-17 — Board messages go to one session; broadcasts need --alert.
-
-## 2026-12-17 — House lab: high and wide dwarven halls with round, fluted and stone-tree columns
-
-## 2026-12-17 — Elven towers in Valinor and the elven lands draw the new elven tower model
-
-## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
-
-## 2026-12-17 — Gates and archways in built walls no longer stand proud of the wall at their jambs.
-
-## 2026-12-17 — Doors in carved doorways (dwarven halls and others) now close inside the doorway instead of standing just in front of it.
-
-## 2026-12-17 — The Minimum graphics preset now compiles its shaders at the start, so play no longer freezes while they compile.
-
-## 2026-12-17 — Bodies of mobs are read only by the loading step, and any model read after Play is reported.
-
-## 2026-12-17 — Caras Galadhon's wall walks carry their green turf crest instead of a grey stone kerb.
-
-## 2026-12-17 — Ladders and climbs the room text names are drawn as ladders and climbs, standing free where nothing holds them.
-
-## 2026-12-17 — Cave ways on open flat land now sit in a rounded natural hill instead of a small rock; the small rock, where it stays, is bigger.
-
-## 2026-12-17 — A bake step with forked workers no longer fails when it reads a code record a worker is still writing.
-
-## 2026-12-17 — Inside walls of a miniature under a building model (the Bree gate tower, the decaying tower) no longer show from the street; they appear when you walk in.
-
-## 2026-12-17 — The walls inside the Prancing Pony and the Bree gate tower no longer stand round the building from the street; they show once you walk in.
-
-## 2026-12-17 — The kit-folder ratchet no longer counts the generated list of placed models.
-
-## 2026-12-17 — Rooms of an inn or house that say nothing of their floor now share the floor their building states, so the Prancing Pony's rooms no longer differ.
-
-## 2026-12-17 — Caves whose words name granite, marble or basalt draw in that stone; basalt caves stand in hexagonal columns.
-
-## 2026-12-17 — The status board's landing rows say what each job does, for which ticket, by whom and how long; ticket ids open a ticket page.
-
-## 2026-12-17 — A house's roof now sits on its walls, with no gap or board band, also over a house with a way up.
-
-## 2026-12-16 — Every model is loaded before you enter the world, so walls and models no longer appear late.
-
-## 2026-12-16 — Walls and models now load with the room on a cold start; every placed model is preloaded at start and kept.
-
-## 2026-12-16 — The cave shell's kept tasks now read back in any worktree with the same files, instead of rebuilding them in every new package or preview folder.
-
-## 2026-12-16 — An opened door now swings open on its hinge instead of disappearing.
-
-## 2026-12-16 — The minimap probe starts by a room's server key; main's room-key test is green again.
-
-## 2026-12-16 — ADR 0405 records that board-started Claude workers run with a shell.
-
-## 2026-12-16 — The Loading topic is planned: models and rooms caches of 4-8 GB, preload every placed model at start
-
-## 2026-12-16 — Removed the half-timbered facade layer that was drawn onto town walls across the map (a second wall over the real one).
-
-## 2026-12-16 — The bake binds hand-set sea, open-water and play-zone rooms by their stable room keys, so they hold on every map of the same lineage.
-
-## 2026-12-16 — The cave mouth north of Perilous Path stands on its path with a foot of rock instead of floating over the valley.
-
-## 2026-12-16 — A hand side line on a land room's face crossed by a way from a local space (12379 north) is laid; the way is drawn as its marker.
-
-## 2026-12-16 — Rivers no longer run uphill where a re-solved area or a canyon raised a room downstream, and the bake's floor check lists any river room a later step raised above the room upstream.
-
-## 2026-12-16 — The Prancing Pony's five rooms stand in Bree at full size; the inn model and its miniature are gone.
-
-## 2026-12-16 — Four rooms near Bywater and the hidden trail stand where the later hand edits put them.
-
-## 2026-12-16 — Board updates no longer wait for a bake; jobs survive a board restart.
-
-## 2026-12-16 — The bake no longer fails when it moves portals or builds the room-facts fixture; both read the doors of the whole map.
-
-## 2026-12-16 — The Ruined Bridge on the Great Causeway is drawn by the same dwarven span model as the rest of the causeway again.
-
-## 2026-12-16 — A door flagged on only one face of a two-way passage is no longer drawn as a door, and 14 sides of the map were corrected.

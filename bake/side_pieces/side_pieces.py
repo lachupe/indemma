@@ -358,9 +358,9 @@ def dress(g, rng, kind, core, role="small"):
     return out
 
 
-def lay_stone_wall(g, rng, kind, u0, u1, role="core"):
-    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py)."""
-    return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role)
+def lay_stone_wall(g, rng, kind, u0, u1, role="core", tall=None):
+    """A dry-stone or ruin wall's base course over [u0, u1] (FIX.396: bake/side_pieces/side_stones.py); `tall` its top where it must meet one."""
+    return ss.lay_stone_wall(sys.modules[__name__], g, rng, kind, u0, u1, role, tall)
 
 
 def stack_walls(g, ps):
@@ -970,7 +970,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
                 model_taken = sm.model_spans(model_boxes, e, g0)
                 covered = hold_proofs.holds_cover(model_taken, g0.L)
                 reach = {(r, d): covered for r, d in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))) if r}
-        if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached):
+        if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached, open_world=bool(world.get("open_world"))):
             unseen = sm.model_unseen(world, e, over, rec)
             if not unseen or not sk.kitted(e, unseen):
                 held[key] = "model"
@@ -979,7 +979,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
             rec = sides[key] = sk.inside_record(world, e, rec)
             inside[key] = sorted(r for r in sm.rooms_of(e) if r in over)
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
-        elif key in unreached and model_taken:
+        elif key in unreached and model_taken and not sm.inside_kit(rec):
             taken[key] = model_taken
         spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST) if e and not rec.get("same_as") else None
         if spans is not None:
@@ -1071,6 +1071,8 @@ def candidates(c, key, given=()):
             laid = off_given(laid, yielded, sk.tiled_roles(rec) if small[1] == sk.KIT else ()); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
+            if small[1] == sk.KIT and (rec.get("entrance") or {}).get("frame") == "kit_doorway" and not any(p.role in ("kit_door", "kit_mouth") for p in laid):
+                counts["frames_unstood"] += 1
             out["unframed"] = bool(counts["frames_unstood"])
             break
         if rec.get("blocker") == sk.KIT:
@@ -1084,6 +1086,8 @@ def candidates(c, key, given=()):
             if not stood and "entrance" in rec and key in by_key and not retried and leaf_way(world, by_key[key]):
                 retried = True; out["rec"] = kit_way_course(rec, by_key[key].get("door")); counts["kit_leaf_ways_coursed"] += 1
                 continue
+            if (rec.get("entrance") or {}).get("frame") == "kit_doorway" and not any(p.role in ("kit_door", "kit_mouth") for p in out["stones"]):
+                out["unframed"] = True; counts["frames_unstood"] += 1
             break
         rng = random.Random(seed_of(key, "pieces"))
         land_closed = fine_land = land_part = False
@@ -1119,8 +1123,9 @@ def candidates(c, key, given=()):
                 rec = out["rec"] = st.yard(rec)
                 counts["plot_yards"] += 1 if rec.get("yard") else 0
             if rec["blocker"] == cn.CANOPY:
-                at = cn.platform_of(world, sc.faces_of(world, by_key[key]))
-                rec = dict(rec, platform=round(at[1], 3)) if at else rec
+                faces = sc.faces_of(world, by_key[key])
+                at = cn.platform_of(world, faces)
+                rec = dict(rec, platform=round(at[1], 3), tree=cn.tree_of(world, faces)) if at else rec
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
                 (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key]), land_closed) if rec.get("by") == "town_edge" and rec["blocker"] == "hedgerow" else \
                 (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)
@@ -1756,7 +1761,7 @@ def flanks_of(keys, owners, recs, home):
     return None, False
 
 
-def cover_of(face, f, wall, family, rec, shell_rooms, key=""):
+def cover_of(face, f, wall, family, rec, shell_rooms, key="", top=None):
     if not face.get("covered"):
         return None
     if str(face.get("room", "")) in shell_rooms:
@@ -1767,10 +1772,38 @@ def cover_of(face, f, wall, family, rec, shell_rooms, key=""):
         reach = sk.reach_of(rec, key, f) if rec.get("doorway") else None
         return {"of": "kit", "family": family or "worked", "kit": kit,
                 "reach": reach if reach is not None else [round(way_records.depth_of(wall, family) / 2.0, 3)] * 2}
-    spec = SPEC.get(wall.split(":", 1)[1]) if wall.startswith("course:") else None
+    kind = wall.split(":", 1)[1] if wall.startswith("course:") else ""
+    spec = SPEC.get(kind)
     if spec:
-        return {"of": "course", "kind": wall.split(":", 1)[1], "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6]}
+        width = float((face.get("window") or {}).get("width", 0.0))
+        return {"of": "course", "kind": kind, "mesh": spec[0], "piece": float(spec[1]), "colour": "%06x" % spec[6],
+                "stones": course_stones(kind, width, top, key or str(face.get("room", "")), f)}
     return {"of": "leaf"}
+
+
+COVER_ROLES = ("core", "hero", "cover")
+
+
+def course_stones(kind, width, top, key, f):
+    """FIX.1199: the pieces that continue course `kind` across a window `width` wide, laid by the course's own laying (lay_course(), a
+    dry-stone wall's lay_stone_wall() and stack_walls() to `top`, the course's height beside the window) on a straight side through the window,
+    so the cover is the same stones, sizes and tints as the course it closes. Rows [mesh, variant, x, z, y, w, h, yaw, rgb] in the window's
+    frame: x along the side from its middle, z up from its floor, y across; w the footprint diameter, as the side tiles carry them."""
+    from bake.side_pieces import side_variants
+    if width <= 0.3:
+        return []
+    half = width / 2.0
+    g = Geo("%s#cover:%s" % (key, f), (-half, 0.0), (half, 0.0), (0.0, 1.0), -ENCLOSURE_BAND / 2.0, ENCLOSURE_BAND / 2.0,
+            sc.run_course(key, 1, ENCLOSURE_BAND))
+    rng = random.Random(seed_of(g.key))
+    tall = top if top and top > 0.0 else None
+    if kind in WALL_BOX_KINDS:
+        ps = stack_walls(g, lay_stone_wall(g, rng, kind, 0.0, width, tall=tall))
+    else:
+        ps = lay_course(g, rng, kind, 0.0, width)
+    ps = [p for p in ps if p.role in COVER_ROLES and p.h > 0.0]
+    return [[p.mesh, int(side_variants.choose(p.mesh, p.kind, key, p.x, p.y, False)[0]), round(p.x, 3), round(p.z, 3),
+             round(p.y, 3), round(2.0 * p.wr, 3), round(p.h, 3), round(p.yaw - g.dir, 4), "%06x" % int(p.tint)] for p in ps]
 
 
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset()):
@@ -1844,17 +1877,22 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 rec = recs.get(own[hinge] or "") or {}
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
-        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f]),
-                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "")} for f in faces},
-                        "hinge": hinge}
+        flanked, framed = {}, False
         if leaf_row(row):
             for f, face in faces.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
                 keys = [key, fk] if not key.endswith("|") else [key]
                 flanks, own_frame = flanks_of(keys, [over[k] for k in keys if over.get(k) and over[k] != k], recs, home)
                 if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
-                    answers[key]["faces"][f]["flanks"] = flanks
-                    answers[key]["framed"] = bool(answers[key].get("framed")) or own_frame
+                    flanked[f] = flanks
+                    framed = framed or own_frame
+        answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f]),
+                                      "cover": cover_of(faces[f], f, walls[f], fams[f], recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
+                                                        max(flanked[f]) if flanked.get(f) else None)} for f in faces},
+                        "hinge": hinge}
+        for f, flanks in flanked.items():
+            answers[key]["faces"][f]["flanks"] = flanks
+            answers[key]["framed"] = framed
         for f in faces:
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:

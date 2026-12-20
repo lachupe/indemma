@@ -143,9 +143,12 @@ static func of_ways(vertical_exits: Array[String], anchors: Dictionary) -> Array
 		if anchor.has("ground_route"):
 			kept.append_array(RoomSpots.route_kept(anchor))
 			continue
-		if not anchor.has("way") or WayShape.arrow_only(anchor):
-			continue
-		kept.append(WayShape.stairwell_rect(direction, anchor))
+		if WayShape.drawn_room_end(anchor):
+			kept.append(WayShape.stairwell_rect(direction, anchor))
+		elif direction == "down" and WayShape.has_down_opening(anchor):
+			var cut: Rect2 = RoomSpots.hole_rect(anchor)
+			if cut.has_area():
+				kept.append(cut)
 	return kept
 
 const GROWN: StringName = &"grown_models"

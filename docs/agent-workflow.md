@@ -65,6 +65,9 @@ Rules for every row:
 - A design call that would stop a ticket goes to a Fable adviser (model `fable`); its answer stands, recorded in the
   ticket as "decided by Fable, DATE", and the user may overturn it. Model choice is no requirement; an unavailable
   adviser never blocks.
+- Optional third-party reviews (e.g. ChatGPT Instant) go through `tools/ext_review.py` (ADR 0437,
+  [external-review.md](manual/external-review.md)): ask the user first before packing or relying on one, never block
+  when the user is away, and require explicit `--apply` confirmation before recording a formal `external:<name>` review.
 
 ## Roles
 

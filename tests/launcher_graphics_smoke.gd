@@ -24,6 +24,7 @@ func run() -> void:
 	check_a_preset_keeps_its_other_rows()
 	check_the_weak_presets_lower_the_room_cache()
 	check_auto_takes_the_rows_away()
+	check_performance_switches()
 	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	print("launcher_graphics_smoke: %d checks, %s" % [checks_run, "done"])
 	end_test(0)
@@ -233,3 +234,24 @@ func check_auto_takes_the_rows_away() -> void:
 	auto.choose_preset("auto")
 	auto.apply()
 	check(not FileAccess.file_exists(cfg), "Auto takes every row and mark away: the game decides again")
+
+
+func check_performance_switches() -> void:
+	reset()
+	var panel: LauncherGraphics = state(OTHER)
+	for entry: Dictionary in PerformanceSwitches.SWITCHES:
+		var key: String = str(entry["key"])
+		check(panel.performance.get(key, false), "launcher performance switch %s defaults to on" % key)
+	panel.choose_performance(PerformanceSwitches.PREPARE_WORLD, false)
+	panel.choose_performance(PerformanceSwitches.PREPARE_PROPS, false)
+	check(panel.apply().is_empty(), "performance switches write without error")
+	ran_clean()
+	var again: LauncherGraphics = state(OTHER)
+	check(not again.performance[PerformanceSwitches.PREPARE_WORLD] and not again.performance[PerformanceSwitches.PREPARE_PROPS],
+		"disabled performance switches persist and read back in the launcher")
+	check(again.performance[PerformanceSwitches.PREPARE_COVER], "untouched performance switches stay on")
+	again.choose_preset("auto")
+	again.choose_performance(PerformanceSwitches.PREPARE_WORLD, true)
+	again.choose_performance(PerformanceSwitches.PREPARE_PROPS, true)
+	again.apply()
+	check(not FileAccess.file_exists(cfg), "restoring default performance switches under Auto leaves no override file")

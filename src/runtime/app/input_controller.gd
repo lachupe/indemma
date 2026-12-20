@@ -289,12 +289,24 @@ func window(args: String) -> String:
 					feature.call("toggle")
 		"news", "reader", "comms", "intel":
 			var method_name: String = {"news": "toggle_news", "reader": "toggle_reader", "comms": "toggle_comms", "intel": "toggle_intel"}.get(which, "")
-			for feature: Node in ports.ui.features:
-				var script: Script = feature.get_script()
-				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method(method_name):
-					feature.call(method_name)
+			var dialogs: Node = text_dialogs()
+			if dialogs != null and dialogs.has_method(method_name):
+				dialogs.call(method_name)
 		_: return "map, inventory, sheet, skills, news, reader, comms, intel, keys, keymap, settings, group, grid or line"
 	return ""
+
+func text_dialogs() -> Node:
+	for feature: Node in ports.ui.features:
+		var script: Script = feature.get_script()
+		if script != null and script.resource_path.get_file() == "text_dialogs.gd":
+			return feature
+	return null
+
+func comms(args: String) -> String:
+	var dialogs: Node = text_dialogs()
+	if dialogs == null or not dialogs.has_method("comms_command"):
+		return "no Communications window"
+	return str(dialogs.call("comms_command", args))
 
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.
 func developer_window(args: String) -> String:

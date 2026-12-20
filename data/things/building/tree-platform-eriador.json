@@ -1,0 +1,22 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [
+  {
+   "by": "FIX.1120 worker (Laptop stabilization)",
+   "text": "A lone room up a tree drawn from outside as one old broad Eriador tree with a plain plank platform in its lower crown, no house, muted; first 1379 Up in a Tree over 1378 (the Road to Grey Havens). Row in docs/model-requests.md. houses_treehouse looked at off screen 2026-12-19 and does not fit: a cabin with a door on its platform, bright cartoon leaves.",
+   "when": "2026-12-19"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:tree-platform-eriador",
+ "jobs": [],
+ "models": [],
+ "pictures": [],
+ "prompts": [],
+ "status": "briefed",
+ "subject": {
+  "db": "hand"
+ }
+}

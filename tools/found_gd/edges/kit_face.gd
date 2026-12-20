@@ -6,7 +6,7 @@ const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const PARAPET_LOW: float = 1.6
 const CREST_LOW: float = 1.2
 
-static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, narrowed: bool = false) -> Dictionary:
+static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, narrowed: bool = false, walled_arch: bool = false) -> Dictionary:
 	if id.is_empty() or side < 0 or side >= Grid.SIDES.size() or not catalogue.rooms.has(id):
 		return {}
 	var layout: MapLayout = catalogue.layout
@@ -20,7 +20,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 			return {}
 	var said: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
 	var kind: String = str(said.get("kind", "none"))
-	if kind == "none" and not narrowed:
+	if kind == "none" and not narrowed and not walled_arch:
 		return {}
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var terrain: String = str(catalogue.field(id, "terrain", "FIELD"))
@@ -30,8 +30,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var cause: String = "cave"
 	var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side, beside)
 	if family.is_empty() or not WallKits.available(family):
-		family = str(patch.get("masonry", CaveRule.default_family(terrain)))
-		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id)) or not WallKits.available(family):
+		family = str(patch.get("masonry", CaveRule.default_family(terrain, SkyRule.on(catalogue, overlay).look_sky(id))))
+		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id) or walled_arch and (built or MapPresentation.is_indoor(catalogue, overlay, id))) or not WallKits.available(family):
 			return {}
 		cause = "building" if built else "stone"
 	var wears: Dictionary = room_kit(catalogue, overlay, id, patch, family)
@@ -109,8 +109,9 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	if catalogue.rooms.has(ids[0]) and catalogue.rooms.has(ids[1]) and ElevationRead.eased_between(catalogue.layout, ids[0], ids[1]) \
 			and str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["eased"] = true
+	var walled_arch: bool = arch_way(record)
 	for face: String in ["a", "b"]:
-		var facts: Dictionary = of(catalogue, overlay, str(record.get(face, "")), Grid.SIDES.find(str(record.get("dir_" + face, ""))), narrowing)
+		var facts: Dictionary = of(catalogue, overlay, str(record.get(face, "")), Grid.SIDES.find(str(record.get("dir_" + face, ""))), narrowing, walled_arch)
 		if not facts.is_empty():
 			record["kit_" + face] = facts
 	var a: Dictionary = record.get("kit_a", {})
@@ -196,21 +197,22 @@ static func doorway(record: Dictionary) -> Dictionary:
 	var arch: Dictionary = way_piece(record, family, "gate")
 	var open_arch: Dictionary = way_piece(record, family, "gate_open")
 	var piece: String = ""
-	if door.is_empty() and doorway_prop_stands(record):
+	if door.is_empty() and client_arch(record):
 		pass
 	elif mouth:
 		piece = mouth_piece(family)
 	elif not door.is_empty() and not wall:
 		piece = "gate"
 	elif bool(open_arch["own"]):
-		if str((record.get("arch", {}) as Dictionary).get("kind", "")) == "elven_open":
+		if str((record.get("arch", {}) as Dictionary).get("kind", "")) == "elven_open" or doorway_prop_stands(record):
 			piece = "gate_open"
 	elif door.is_empty() and not str(arch["file"]).is_empty():
 		var kind: String = str(record.get("kind", ""))
 		var stone: bool = false
 		for closure: String in ["closure_a", "closure_b"]:
 			stone = stone or str((record.get(closure, {}) as Dictionary).get("kind", "")) == "stone"
-		if bool(arch["own"]) and kind in [EdgeWay.OPENING, EdgeWay.DRAWN, EdgeWay.OPEN] or kind == EdgeWay.OPEN and stone:
+		if bool(arch["own"]) and kind in [EdgeWay.OPENING, EdgeWay.DRAWN, EdgeWay.OPEN] or kind == EdgeWay.OPEN and stone \
+				or doorway_prop_stands(record) and kind in [EdgeWay.OPENING, EdgeWay.DRAWN, EdgeWay.OPEN]:
 			piece = "gate"
 	if piece.is_empty():
 		var whose: String = str(arch["kit"]) if not str(arch["kit"]).is_empty() else str(record.get("side_kit", ""))
@@ -239,9 +241,23 @@ static func doorway_problems(records: Array) -> PackedStringArray:
 				% [str((record as Dictionary).get("key", "")), str((doorway as Dictionary)["file"])])
 	return found
 
+const CLIENT_ARCHES: PackedStringArray = ["ruin", "timber", "growth"]
+
 static func doorway_prop_stands(record: Dictionary) -> bool:
 	var prop: Dictionary = record.get("doorway_prop", {}) if record.get("doorway_prop") is Dictionary else {}
 	return not prop.is_empty() and not bool(prop.get("dropped", false))
+
+static func client_arch(record: Dictionary) -> bool:
+	var arch: Dictionary = record.get("arch", {}) if record.get("arch") is Dictionary else {}
+	if str(arch.get("kind", "")) in CLIENT_ARCHES or bool(arch.get("bars", false)):
+		return true
+	var prop: Dictionary = record.get("doorway_prop", {}) if record.get("doorway_prop") is Dictionary else {}
+	return str(prop.get("kind", "")) == "portcullis" and not bool(prop.get("dropped", false))
+
+static func arch_way(record: Dictionary) -> bool:
+	var arch: Dictionary = record.get("arch", {}) if record.get("arch") is Dictionary else {}
+	return str(record.get("kind", "")) in [EdgeWay.OPENING, EdgeWay.OPEN, EdgeWay.DRAWN] \
+		and str(record.get("passage", "")) != "water" and (doorway_prop_stands(record) or not arch.is_empty())
 
 static func look_says(faces: Array) -> bool:
 	var looked: bool = false
