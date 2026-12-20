@@ -455,3 +455,7 @@ fix/land-summit-audit-1220 543885b76a includes c8961bc759, pushed, landing reque
 ## 2026-12-20 Local summit classification
 
 ADR 0443 implemented at 18b16b4c2e including 543885b76a and c8961bc759. Independent ADR 0212 reviewer LAND after the one-way walk correction. Landing gate passed 32 modules and the targeted run passed 88 tests. Reading the original 46 retains 26 including the frozen summit basin 118735 and the higher peak 118734 east of it. See docs/architecture/summit-lifts/README.md. Recheck step 10 final floors and pictures after package bake.
+
+## 2026-12-20 Local trial
+
+Local comparison rerun with the drawn layout and one isolated hill_lifts call on existing core floors at 18b16b4c2e. 649 of 668 met, 16 lacking a lower comparison, 3 capped. Of the original 46, 20 excluded, 23 met, 9606 and 119097 lacked a lower contact and 16327 hit the cap. The frozen lake 118735 stood at 83.11 m, Howling Mountain 118734 at 86.36 m. These are trial heights pending the package solve.
