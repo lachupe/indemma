@@ -1164,15 +1164,14 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 	var rock: bool = way_kind == "climb" or WayMouth.rock_faced(way_kind, "up", stairwell)
 	var reach := Vector2(size.x + 1.4, size.y + 1.4)
 	var wooden: bool = not rock or face_stuff == "wood"
-	if rock and not wooden:
-		var mass := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		mass.rock_mass(Rect2(-reach / 2.0, reach), WAY_UP - 0.025, face_stuff)
-		var stuff: String = WayMaterial.STONE if face_stuff == "stone" else WayMaterial.ROCK
-		add_piece(mass.plain_mesh(), Transform3D(), WayMaterial.plain(look.get("tint", Palette.COUNTRY) as Color, stuff), "RockFace")
-		return
 	var rim_colour: Color = LANDING_WOOD if wooden else (KERB_STONE if face_stuff == "stone" else KERB_ROCK)
 	var detail: int = Palette.DETAIL_TIMBER if wooden else Palette.DETAIL_ROCK
 	var material: ShaderMaterial = Palette.shade(null, tint * rim_colour, 1.0, 0.0, detail)
+	if rock and not wooden:
+		var mass := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		mass.rock_mass(Rect2(-reach / 2.0, reach), WAY_UP - 0.025, face_stuff)
+		add_piece(mass.plain_mesh(), Transform3D(), material, "RockFace")
+		return
 	var landing := ShapeLibrary.make_box(Vector3(reach.x, 0.35, reach.y))
 	add_piece(landing, Transform3D(Basis(), Vector3(0.0, WAY_UP - 0.2, 0.0)), material, "Landing")
 	if rock:
