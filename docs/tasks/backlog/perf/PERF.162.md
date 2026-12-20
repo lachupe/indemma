@@ -40,3 +40,7 @@ Use existing engine timestamps and a nonblocking monitoring process. Preserve th
 ## Handoff / resume
 
 Arch performance track, implementation pending.
+
+## Scene evidence 2026-12-20
+
+The user answered “No, i dont” when asked about room or screenshot. Use Goblin-town Great Hall 9243 as a proxy with fixed camera. The last logged area was Goblin-town, and no exact view was saved.
