@@ -167,3 +167,18 @@ The print gap is FIX.1313 (also linked from FIX.791). The coordinator is capturi
 ## Note 2026-12-20
 
 Tree spaces 21382, 6109, 110881 also take the rock-mass rim since this landing; filed as FIX.1314 (Laptop stabilization, 2026-12-20).
+
+## Verification 2026-12-20: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> The five views show the northeast way to 10353 grounded as one rock, with the floating timber gone. The up and close views show a dark, flat-topped block. Small holds are visible along its edge in close-up, but the up and normal play views do not show a legible route up a steep rock face. The irregular southwest boulder is separate dressing.
+
+Look at: Room 10037, eye height facing the northeast handhold face of the way to 10353, with the approach and top in frame.
+
+Pictures:
+- <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-play-north.png
+- <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-play-south.png
+- <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-up.png
+- <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-overview.png
+- <storage>/ticket-shots/coordinator-fix1000-25fad6c085/FIX.1000/10037-close.png
