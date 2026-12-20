@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-20
+checked: 2026-12-21
 ---
 # House kit track: Bree's streets from the rooms' words
 
@@ -145,9 +145,14 @@ reference for Bree rows).
 | [FIX.1235](../tasks/backlog/fixes/FIX.1235.md) | wall depth and post projection in one place | open |
 | [FEAT.652](../tasks/backlog/features/FEAT.652.md) | castle, tower and elven kits on the kit's mechanics | open, after FEAT.633 |
 
-Related tickets that stay in their own goals: FIX.797 (the model chooser; goal 2, Houses and Landmarks), FEAT.399 (its
-building pieces wait for this kit; goal 2, Low-poly models), FEAT.634 (paving scale; goal 8) and FEAT.200 (settlements
-as icons).
+### Houses
+
+On 2026-12-21 the user moved the Houses topic here — “Remove houses from this track, it is its own track.”
+House Kit owns close-up building fit, storey height, door scale and model selection. The former Houses tickets are complete.
+FIX.797 covers the shared model chooser, FEAT.271 covers outdoor models on prepared sockets and FEAT.455 retains the fixed 4.3 m storey.
+The settlement use of the shared chooser remains linked from Landmarks and special places.
+
+Related work includes FEAT.399 (old building pieces, Media), FEAT.634 (paving scale, Improving visuals) and FEAT.200 (settlement icons, Landmarks and special places).
 
 ## Order
 
