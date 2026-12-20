@@ -86,7 +86,7 @@ const FLOWER_SHARE: float = 0.45
 const CLOVER_SHARE: float = 0.7
 const READ_STEP: float = 2.0
 const DETAIL: Dictionary = {
-	"near": {"reach": 56.0, "tuft_reach": 40.0, "share": 0.6, "grass_reach": 30.0, "grass_share": 0.8},
+	"near": {"reach": 44.0, "tuft_reach": 30.0, "share": 0.45, "grass_reach": 22.0, "grass_share": 0.55},
 	"normal": {"reach": 72.0, "tuft_reach": 56.0, "share": 1.0, "grass_reach": 40.0, "grass_share": 1.0},
 	"far": {"reach": 80.0, "tuft_reach": 64.0, "share": 1.0, "grass_reach": 48.0, "grass_share": 1.0},
 }
