@@ -223,3 +223,7 @@ ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket 
 each is kept at <keep>/finds/request-pictures/<request id>.webp.
 
 - REQ-26, request 36838477a2b1881adddc02c79cf4bbca, 2026-12-01 21:16, room Tunnel around a Huge, Gnarled Trunk (107037): "No, no, no - all this tunnels are huge gnarled TRUNKS. Not rock. This whole place is above ground in the air in tops of the trees. If you do a tunnel, then do it rood trunk like."; picture <keep>/finds/request-pictures/36838477a2b1881adddc02c79cf4bbca.webp.
+
+## 2026-12-20 Ceiling roots
+
+feat/cave-roots-1220 de3a9d6751 pushed, coordinator 63874f367909. Verified roof readings hang the existing root mesh at the local ceiling. Exact hand lines win. 149 Python checks, 6512 fixture checks, final gate 5 Godot and 32 Python modules. Verify 117382, 117773 and hand roots in 6883 after props bake. Earlier formation and fungus checks still due.
