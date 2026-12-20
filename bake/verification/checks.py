@@ -485,6 +485,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
+    run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
@@ -835,6 +836,20 @@ def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
         else:
             broken.append("%s %s-%s %.2f, %s %.2f" % (kind, upper, lower, got, "within" if kind == "kept_step" else "wants", float(need)))
     return {kind: (held, broken) for kind, (held, broken) in sorted(out.items())}
+
+
+def verify_summit_floors(land, heights, expect):
+    rows = landform_field.summit_floors(land, heights["rooms"])
+    outside = [i for i, row in rows.items() if row.get("why") == "no ground floor"]
+    unmet = {i: row for i, row in rows.items() if not row["met"] and row["why"] != "no ground floor"}
+    counts = {}
+    for row in unmet.values():
+        why = row["why"]
+        counts[why] = counts.get(why, 0) + 1
+    total = len(rows) - len(outside)
+    met = total - len(unmet)
+    expect.note("summit_floors", f"summit floors: {met} of {total} met, remaining by reason {counts}, {len(outside)} outside ground",
+                met=met, reasons=counts, unmet=unmet, outside=outside)
 
 
 def verify_guarantees(folder, expect):

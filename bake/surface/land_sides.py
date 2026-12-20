@@ -6,7 +6,7 @@ sides: {letter: {"src": "lc"|"sd-2"|"rr-6", "v": value}} - the first source that
   rr-6  the room's `rises` mark for the side and a `blocked` feature row, when either is there
 A row also carries the room's land shape `form` and rock `rock` with their source (land_world.form_row(), rock_row(); FEAT.289).
 """
-from bake.surface import land_edges
+from bake.surface import land_edges, land_heights, land_hills
 from bake.surface import land_world
 from bake.surface.land_world import LETTER_OF, form_row, rock_row
 
@@ -41,6 +41,23 @@ def merge(room):
     return dict(sorted(out.items()))
 
 
+def summit_sides(rooms, layout, hills):
+    tops = {i for hill in hills for i in hill['summits']}
+    climbs = {(a, b) if gap > 0 else (b, a)
+              for a, b, kind, gap in land_heights.edges(rooms) if kind == 'soft' and gap}
+    for i in sorted(tops):
+        sides = {}
+        for letter in land_world.HORIZONTAL:
+            for j in layout.beside(i, letter):
+                if j == i or j not in rooms or not land_hills.summit_ground(rooms[j]) or (i, j) in climbs:
+                    continue
+                if j not in tops or (j, i) in climbs:
+                    sides[str(j)] = 'below'
+                elif j in rooms[i].exs.get(letter, ()):
+                    sides[str(j)] = 'level'
+        yield i, sides
+
+
 def room_rows(rooms, doc, layout=None):
     """{id: {"h_rel", "objects", "roles", "name_facts", "form", "rock", "sides", "edges"}} for every room (edges: see land_edges, the
     neighbours where `layout` draws the rooms: land_world.read_drawn(); by default the rooms' own cells)."""
@@ -57,6 +74,8 @@ def room_rows(rooms, doc, layout=None):
             put(i, 'hill', n, 'summit' if i in h['summits'] else 'ridge' if i in h['ridge'] else 'member')
         for f in h['flanks']:
             put(f['room'], 'hill', n, 'flank_' + f['side'])
+    for i, sides in summit_sides(rooms, layout, doc['hill']):
+        objects[i]['summit_sides'] = sides
     for n, f in enumerate(doc['fall']):
         for i in f['rooms']:
             put(i, 'fall', n, 'top' if i == f['top'] else 'bottom' if i == f['bottom'] else 'alone')

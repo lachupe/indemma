@@ -96,7 +96,7 @@ class Hints(unittest.TestCase):
 
     def test_tops_and_crests_by_form(self):
         rooms = {1: room(1, 'ridge', exs={'e': (2,)}), 2: room(2, 'ridge', exs={'w': (1,), 'e': (3,)}), 3: room(3, 'hilltop', exs={'w': (2,)})}
-        self.assertEqual(land_hills.summits_of(rooms, [1, 2, 3], {}, {}), [3])
+        self.assertEqual(land_hills.summits_of(rooms, [1, 2, 3], {}), [3])
         self.assertEqual(land_hills.ridge_line(rooms, [1, 2, 3], {}), [1, 2, 3])
 
     def test_a_trench_floor_is_a_canyon_member_its_rim_is_not(self):

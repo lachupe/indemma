@@ -121,6 +121,21 @@ class Hills(unittest.TestCase):
         touching = world({1: ('Hill', 'plain', [], None), 2: ('Hill', 'plain', [], None)}, [(1, 'e', 2)])
         self.assertEqual(len(land_compile.compile_world(touching)['hill']), 1)
 
+    def test_a_hill_can_have_no_summit(self):
+        rooms = world({1: ('Before the Peak', 'hillside', [], None), 2: ('Windy Ridge', 'ridge', [], None),
+                       3: ('Hilltop Hut', 'hilltop', [], None), 4: ('Hilltop Tree', 'hilltop', [], None)},
+                      [(1, 'e', 2), (2, 'e', 3), (3, 'e', 4)])
+        rooms[3] = rooms[3]._replace(sky='roofed')
+        rooms[4].reading['verdicts']['up_a_tree'][0] = True
+        self.assertEqual(land_compile.compile_world(rooms)['hill'][0]['summits'], [])
+
+    def test_implied_high_ground_needs_support_from_the_name(self):
+        rooms = world({1: ('High Moor', 'hilltop', [], None), 2: ('Small Peak', 'hilltop', [], None),
+                       3: ('Below the Peak', 'unknown', [], None)}, [(1, 'e', 2), (2, 'e', 3)])
+        for i in (1, 2):
+            rooms[i].land['form'][1] = 0.4
+        self.assertEqual(land_compile.compile_world(rooms)['hill'][0]['summits'], [2])
+
     def test_summit_with_a_flank_and_no_exit_there(self):
         rooms = world({1: ('Small Hill', 'hilltop', [['west', '-', 's', 'look down']], None), 2: ('Trail', 'plain', [], None)},
                       [(1, 's', 2)])
