@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Let the user's own checkout import run at the next package step boundary instead of starving behind packages.
+
 ## 2026-12-20 — Off-screen GPU runs no longer clash with the user's desktop X display
 
 ## 2026-12-20 — Fix lock-vs-reap race in StoppedRun test_dirty regression test
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
 
 ## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
-
-## 2026-12-18 — The exclusive slot test no longer fails under load.
