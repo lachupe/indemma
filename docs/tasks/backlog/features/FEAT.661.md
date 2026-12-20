@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Tripo player model regeneration"
 verification: {"judgement": "walk, cast and punch lab captures play facing forward with no twist and the head turns clean"}
 topic_plan: "self"
 fast_check: "tools/blender/facing.py at install"
 deep_check: "animation lab captures on the test machine"
+implementers: ["Tripo player model regeneration", "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35"]
+stage: "handed-over"
+branch: "feat/player-bodies-3-1220@fc6dfb3681"
+worktree: "mume3d"
+stage_note: "batch 12 queued with the coordinator"
+assignment: {"session": "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35", "name": "Tripo player model regeneration", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "feat/player-bodies-3-1220@fc6dfb3681", "started": "2026-12-20T09:50:51Z"}
 ---
 
 # FEAT.661 — Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in every rig, enough polygons, 4K masters
