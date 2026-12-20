@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "fix-1089-unbaked-maps"
 landed: "6b3ed9c50125 2026-12-11"
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-1089-unbaked-maps-4ba31e@58771924cb"
 worktree: "fix-1089-unbaked-maps-4ba31e"
-stage_note: "Guard on: reading a never-baked map fails the test; 29 game readers on tests/unbaked_reads_ratchet.json (only falls); bake-rule tests declare BakedFixture.bake_input. Gate on arch 22/22 passed, handover_check ok. Follow-up: move the ratchet's tests to bake_made_up/open_baked_map in batches. Slot memory: FIX.1310."
+stage_note: "package win1300-1220"
 assignment: {"session": "e17057b5-bfdc-416f-af59-5e8bcbda5a26", "name": "fix-1089-unbaked-maps", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1089-unbaked-maps-4ba31e", "branch": "claude/fix-1089-unbaked-maps-4ba31e@58771924cb", "started": "2026-12-20T11:39:41Z"}
 ---
 

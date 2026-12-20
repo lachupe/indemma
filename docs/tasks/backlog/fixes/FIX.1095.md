@@ -12,10 +12,10 @@ fast_check: "Run rock_door_size_smoke for doorway bounds and pictured West-gate 
 deep_check: "Run way_object_smoke and inspect whole-room east-facing views in 12353 and 14967 with found doors visible."
 landed: "9ca51ad1bf29 2026-12-15"
 implementers: ["11ad90ad-9e7e-4fca-8298-1fbc118a3cd9", "1fad1507-6854-5983-b851-e93746d39bdd", "coordinator-1417f3c6c2d2", "fix-1095-rock-door", "local_fix-1095"]
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-1095-rock-door-d261e0@0ccc27a0e7"
 worktree: "fix-1095-rock-door-d261e0"
-stage_note: "Root cause of the 12-15 refusal (\"still too high and covers the entrance\"): 12353 east is the way in behind the Glanduin falls; WayObject drew the found rock door (since FIX.1020 on 12-18 a plank door in a mannish gate) over the waterfall's dark opening, against MAPEDIT.25 \"dark opening behind the waterfall, nothing else\". The edge step's way row now marks a face behind its room's waterfall opening (falls, mouth_water.opening_behind()) and WayObject.draws_face() draws nothing there; 12353 east and 16444 west. Tests: test_edges_sides TheWayBehindAWaterfall, way_object_smoke check_behind_falls. Needs the bake. Pictures after the bake: 12353 east (only the waterfall and its opening), 16444 west, 14967 east unchanged."
+stage_note: "package win1300-1220"
 assignment: {"session": "11ad90ad-9e7e-4fca-8298-1fbc118a3cd9", "name": "fix-1095-rock-door", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1095-rock-door-d261e0", "branch": "claude/fix-1095-rock-door-d261e0@0ccc27a0e7", "started": "2026-12-20T10:07:37Z"}
 ---
 

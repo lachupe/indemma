@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_way_encode.py"
 deep_check: "none: synthetic bridge way rule test"
 implementers: ["Stabilize lead (agy-ca702afd)", "agy-ca702afd"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1214-bridge-climb-no-drop-1220@9055b80f97"
 worktree: "mume3d-fix1214"
-stage_note: "quick_gate --landing PASS, fresh review PASS; queued for 13:00 bake"
+stage_note: "package win1300-1220"
 assignment: {"session": "agy-ca702afd", "name": "Stabilize lead (agy-ca702afd)", "machine": "archalpha", "worktree": "mume3d-fix1214", "branch": "fix/1214-bridge-climb-no-drop-1220@9055b80f97", "started": "2026-12-20T09:56:32Z"}
 ---
 

@@ -13,10 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "873b9f1d-310f-45ef-867d-815f00dfdacd", "Laptop stabilization", "agy-ca702afd"]
-stage: "handed-over"
+stage: "baking"
 branch: "claude/mapedit-1471-1470-1465-973457@659ce5503f"
 worktree: "mume3d-remerge1471"
-stage_note: "PLEASE LAND sent 12-20; coordinator adds it to win1300-1220 (bake)"
+stage_note: "package win1300-1220"
 assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge1471", "branch": "claude/mapedit-1471-1470-1465-973457@659ce5503f", "started": "2026-12-20T09:47:32Z"}
 ---
 

@@ -12,9 +12,10 @@ fast_check: "back-of-head render in the body check"
 deep_check: "animation lab captures on the test machine"
 landed: "d6219748430c 2026-12-20"
 implementers: ["Tripo player model regeneration", "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/body-fingers-1220"
 worktree: "mume3d"
+stage_note: "package win1300-1220"
 assignment: {"session": "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35", "name": "Tripo player model regeneration", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "fix/body-fingers-1220", "started": "2026-12-20T16:26:11Z"}
 ---
 

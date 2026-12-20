@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake"
 implementers: ["2691da9c-74d4-4681-98fd-2d00a39d7eb3", "fix-1008-wtf-pack"]
-stage: "handed-over"
+stage: "baking"
 branch: "claude/fix-1008-wtf-pack-439b8f@25a9a192a484e2d05e2276983481cfd4dbbaf92e"
 worktree: "fix-1008-wtf-pack-439b8f"
-stage_note: "Round 2 (FIX.1008 pack): a room's words describe only the ways it has an exit for; quick_gate PASSED, coordinator queued for win1300-1220."
+stage_note: "package win1300-1220"
 assignment: {"session": "2691da9c-74d4-4681-98fd-2d00a39d7eb3", "name": "fix-1008-wtf-pack", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "fix-1008-wtf-pack-439b8f", "branch": "claude/fix-1008-wtf-pack-439b8f@25a9a192a484e2d05e2276983481cfd4dbbaf92e", "started": "2026-12-20T09:55:38Z"}
 ---
 
