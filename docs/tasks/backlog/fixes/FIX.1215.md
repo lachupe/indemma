@@ -21,10 +21,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A free-standing climb up outdoors is not drawn as a rope hanging from empty ceiling height.
+- Indoor/underground climbs keep their existing behavior.
 
 ## Validation
+
+- `tests/way_mouth_smoke.gd`
 
 <Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
 Name the actual checks for this ticket and any required visual or live follow-up.
