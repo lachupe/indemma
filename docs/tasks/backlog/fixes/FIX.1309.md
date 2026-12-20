@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "The documentation-only fixture selects no tests and both citation audits pass"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_gate_lists tests.test_project_audit"
 deep_check: "Landing gate and rerun wrapper proof"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
+stage: "in-progress"
+branch: "fix/gate-citations-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/gate-citations-1220", "started": "2026-12-20T10:52:10Z"}
 ---
 
 # FIX.1309 — Repair stale gate fixture citations that block the project audit on main
