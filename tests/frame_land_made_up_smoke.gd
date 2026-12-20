@@ -88,7 +88,54 @@ func check_dry_dike() -> void:
 		holes[0].erase("dry_dike")
 		check_eq(FrameLand.floors_of(holes), holes, "Ordinary plots keep their floor")
 
+func check_step_seam() -> void:
+	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+		for shared: int in 4:
+			var verts := PackedVector3Array()
+			var norms := PackedVector3Array()
+			var cols := PackedColorArray()
+			FrameLand.step_face(verts, norms, cols, Vector3.ZERO, axis, 2.0, 0.4 if shared & 1 else NAN,
+				1.2 if shared & 2 else NAN, axis.cross(Vector3.UP), Color.WHITE)
+			check_eq(verts.size(), [12, 6, 6, 0][shared], "Each unjoined end needs one double-sided triangle")
+			check_eq(norms.size(), verts.size(), "Every seam vertex has a normal")
+			check_eq(cols.size(), verts.size(), "Every seam vertex has a colour")
+			if shared in [1, 2]:
+				var foot := axis if shared == 1 else Vector3.ZERO
+				var tip := Vector3.UP * 0.4 if shared == 1 else axis + Vector3.UP * 1.2
+				for start: int in [0, 3]:
+					var triangle := verts.slice(start, start + 3)
+					check(triangle.has(foot) and triangle.has(foot + Vector3.UP * 2.0) and triangle.has(tip), "The step closes exactly at the shared corner")
+
+func check_plot_datum() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up()), "Read a room and adjacent open land")
+	land.body[16 + 2] = FrameLand.ROOM
+	land.body.encode_s16(2 * 3, 303)
+	var expected := 3.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var floors := [{"floor": 3.0, "rect": Rect2(8, -8, 8, 8)}]
+	var drawn := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 1, floors)
+	check(is_equal_approx(drawn[2], expected), "A plotted floor uses the rank offset once")
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 1, floors)["ground"]
+	var joined := false
+	var dry := false
+	var wet := false
+	for i: int in ground[0].size():
+		var vertex: Vector3 = ground[0][i]
+		var normal: Vector3 = ground[1][i]
+		var colour: Color = ground[2][i]
+		if normal == Vector3.UP:
+			if is_equal_approx(vertex.y, -1.5):
+				wet = colour.a < 0.9
+			if is_equal_approx(vertex.y, expected):
+				dry = colour.a >= 0.9
+		elif absf(normal.x) > 0.9 and is_equal_approx(vertex.x, 16.0) and is_equal_approx(vertex.y, expected):
+			joined = true
+	check(dry and wet, "Only the dry surface takes the soil texture")
+	check(joined, "A centimetre step meets the actual drawn floor")
+
 func run() -> void:
+	check_plot_datum()
+	check_step_seam()
 	check_dry_dike()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)

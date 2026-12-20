@@ -11,8 +11,6 @@ const OPEN: int = FrameLandFile.OPEN
 const ROOM: int = FrameLandFile.ROOM
 const ROCK: int = FrameLandFile.ROCK
 const WATER: int = FrameLandFile.WATER
-## A step between neighbouring points smaller than this draws no face.
-const STEP_MIN: float = 0.05
 ## The bed's colour against the land's.
 const BED_SHADE: float = 0.55
 ## The frame's edge (FEAT.261, step 7 of the instance land study): the land no longer goes on past its border as a skirt (each border point
@@ -122,7 +120,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				var top: int = j * (wide + 1) + i
 				var low: int = top + wide + 1
 				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
-					Vector3(xa, corners[low], z1), h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0), bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise)
+					Vector3(xa, corners[low], z1), h, bed if w != 0 else Color.TRANSPARENT, grounds, origin, noise)
 				if w != 0 and sheet_shown(e, w, shown, cut + lift):
 					sheet_quad(sheets, w, water_level(e, w) - lift, xa, xb, z0, z1)
 				i += 1
@@ -133,7 +131,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
 			var x1: float = window_x(e, per, origin, run)
-			var y: float = h + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kind == ROOM else 0.0)
+			var y: float = h
 			if w != 0:
 				quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP, bed)
 			else:
@@ -141,33 +139,33 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
 				sheet_quad(sheets, w, water_level(e, w) - lift, x0, x1, z0, z1)
 			i = run
-	# Faces: a step to the east or south neighbour, the higher point's family, from the lower point's height up to the higher's.
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
-			if kinds[k] == ROCK or kinds[k + 1] == ROCK or edge_tapered(corners, j * (wide + 1) + i + 1, (j + 1) * (wide + 1) + i + 1):
+			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
 				continue
 			var step: float = heights[k] - heights[k + 1]
-			if absf(step) < STEP_MIN:
+			if is_zero_approx(step):
 				continue
 			var x: float = window_x(e, per, origin, i + 1)
 			var za: float = window_z(e, per, origin, j)
 			var zb: float = window_z(e, per, origin, j + 1)
 			var lo: float = minf(heights[k], heights[k + 1])
 			var hi: float = maxf(heights[k], heights[k + 1])
-			face(verts, norms, cols, Vector3(x, lo, za), Vector3(x, lo, zb), Vector3(x, hi, zb), Vector3(x, hi, za),
+			var first := j * (wide + 1) + i + 1
+			step_face(verts, norms, cols, Vector3(x, lo, za), Vector3(x, lo, zb), hi, corners[first], corners[first + wide + 1],
 				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k))
 	for j: int in range(deep - 1):
 		var i: int = 0
 		while i < wide:
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
-			if kinds[k] == ROCK or kinds[k + wide] == ROCK or absf(step) < STEP_MIN \
-					or edge_tapered(corners, (j + 1) * (wide + 1) + i, (j + 1) * (wide + 1) + i + 1):
+			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step):
 				i += 1
 				continue
 			var run: int = i + 1
-			while run < wide and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
+			var first := (j + 1) * (wide + 1) + i
+			while run < wide and not edge_tapered(corners, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide]:
@@ -177,7 +175,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var xb: float = window_x(e, per, origin, run)
 			var lo: float = minf(heights[k], heights[k + wide])
 			var hi: float = maxf(heights[k], heights[k + wide])
-			face(verts, norms, cols, Vector3(xa, lo, z), Vector3(xb, lo, z), Vector3(xb, hi, z), Vector3(xa, hi, z),
+			step_face(verts, norms, cols, Vector3(xa, lo, z), Vector3(xb, lo, z), hi, corners[first], corners[first + run - i],
 				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k))
 			i = run
 	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift)
@@ -206,7 +204,7 @@ static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array,
 						dry = false
 					if edge and x >= first.x and x < last.x and y >= first.y and y < last.y:
 						continue
-					sum += heights[k] + (SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) if kinds[k] == ROOM else 0.0)
+					sum += heights[k]
 					count += 1
 			if dry and count > 0:
 				corners[j * (wide + 1) + i] = sum / count
@@ -253,10 +251,14 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	heights.resize(count)
 	var cut: float = cut_level(header, shown) - lift
 	var storeys: int = at + 5 * count
+	var kinds := at + 2 * count
+	var room_offset := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 	for k: int in range(count):
 		heights[k] = float(body.decode_s16(at + 2 * k)) / 100.0 - lift
 		if body.decode_s8(storeys + k) > shown:
 			heights[k] = minf(heights[k], cut)
+		if body[kinds + k] == ROOM:
+			heights[k] += room_offset
 	under_floors(heights, e, per, origin, floors)
 	return heights
 
@@ -350,7 +352,6 @@ static func tapered(corners: PackedFloat32Array, wide: int, j: int, i: int) -> b
 	var low: int = top + wide + 1
 	return not (is_nan(corners[top]) and is_nan(corners[top + 1]) and is_nan(corners[low]) and is_nan(corners[low + 1]))
 
-## Whether the edge between two corners `a` and `b` is the taper's (either corner laid by it): no face stands there, the slopes meet.
 static func edge_tapered(corners: PackedFloat32Array, a: int, b: int) -> bool:
 	return not (is_nan(corners[a]) and is_nan(corners[b]))
 
@@ -486,10 +487,23 @@ static func quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: Pac
 		cols.append(colour)
 
 ## A face seen from both sides (a, b, c, d one way round), lit by its outward normal.
-static func face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
-		normal: Vector3, colour: Color) -> void:
-	quad(verts, norms, cols, a, b, c, d, normal, colour)
-	quad(verts, norms, cols, a, d, c, b, normal, colour)
+static func step_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3,
+		hi: float, left: float, right: float, normal: Vector3, colour: Color) -> void:
+	if not is_nan(left) and not is_nan(right):
+		return
+	if is_nan(left) and is_nan(right):
+		var c := Vector3(b.x, hi, b.z)
+		var d := Vector3(a.x, hi, a.z)
+		quad(verts, norms, cols, a, b, c, d, normal, colour)
+		quad(verts, norms, cols, a, d, c, b, normal, colour)
+		return
+	var foot := a if is_nan(left) else b
+	var head := Vector3(foot.x, hi, foot.z)
+	var tip := Vector3(b.x, right, b.z) if is_nan(left) else Vector3(a.x, left, a.z)
+	verts.append_array(PackedVector3Array([foot, head, tip, foot, tip, head]))
+	for k: int in 6:
+		norms.append(normal)
+		cols.append(colour)
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
