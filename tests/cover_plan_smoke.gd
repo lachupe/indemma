@@ -504,12 +504,33 @@ func check_meadow(noise: Image) -> void:
 	var spec: Dictionary = CoverPlan.CLUMPS["fine_tall"]
 	var tip: Color = spec["tip"]
 	var foot: Color = spec["foot"]
-	check(int(spec.get("heads", 0)) > 0 and tip.r > foot.r and tip.r / maxf(tip.g, 1e-4) > foot.r / maxf(foot.g, 1e-4),
-		"tall meadow tips warm toward straw and carry seed heads")
-	var mesh: ArrayMesh = CoverSettle.clump_mesh(spec, Color.WHITE, null, 0)
-	var extra: int = int(spec.get("heads", 0)) * 6
-	check(extra > 0 and mesh.surface_get_array_index_len(0) == int(spec["blades"]) * 3 + extra,
-		"a tall meadow tuft carries its seed heads")
+	var seeded: int = int(spec.get("seed_heads", 0))
+	check(seeded > 0 and not spec.has("heads") and tip.r > foot.r and tip.r / maxf(tip.g, 1e-4) > foot.r / maxf(foot.g, 1e-4),
+		"tall meadow tips warm toward straw and carry tapered seed heads")
+	var arrays: Array = CoverSettle.clump_arrays(spec, Color.WHITE, 0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	check(indices.size() == int(spec["blades"]) * 3 + seeded * 6, "each seed head keeps its two triangles")
+	var up_facing: bool = true
+	for normal: Vector3 in normals:
+		up_facing = up_facing and normal.y > 0.5
+	check(up_facing, "meadow blades and seed heads face upward")
+	for h: int in range(seeded):
+		var head_at: int = h * 7
+		var stem_top: Vector3 = verts[head_at + 2]
+		var ear_low: Vector3 = verts[head_at + 3]
+		var left: Vector3 = verts[head_at + 4]
+		var right: Vector3 = verts[head_at + 5]
+		var head_top: Vector3 = verts[head_at + 6]
+		check((ear_low - stem_top).length() < 1e-5, "seed head %d shares its stem junction" % h)
+		check(head_top.y > stem_top.y and left.y > stem_top.y and right.y > stem_top.y,
+			"seed head %d extends up from the junction" % h)
+		check(ear_low.y < head_top.y and left.y < head_top.y and right.y < head_top.y, "seed head %d lies along the upper stem" % h)
+		check((left - right).length() > 0.001 and ear_low.distance_to(head_top) > (left - right).length(),
+			"seed head %d is an elongated tapered ear" % h)
+		check(colours[head_at + 6].r > colours[head_at + 6].b, "seed head %d is warm straw" % h)
 	var p_way: Vector2 = Vector2(4.0, -NORTH * 16.0 + 4.0)
 	var unmarked: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	unmarked.fill(Color(0.0, 0.1, 0.2, 0.0))

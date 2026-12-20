@@ -240,6 +240,10 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	var buf: Array = [[], [], [], []]
 	var heads: int = int(spec.get("heads", 0))
 	var head_colours: Array = spec.get("head_colours", [Color.WHITE])
+	var seed_heads: int = int(spec.get("seed_heads", 0))
+	var seed_colours: Array = spec.get("seed_colours", [Color.WHITE])
+	var seed_len: float = float(spec.get("seed_len", EAR_LENGTH))
+	var soft: bool = bool(spec.get("up_normal", false))
 	for b: int in range(blades):
 		var angle: float = (b + ValueHash.cell(b, blades + salt, 61) * 0.6) * TAU / blades
 		var out := Vector3(cos(angle), 0.0, sin(angle))
@@ -249,9 +253,14 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 		var tall: float = lerpf(low, 1.0, ValueHash.cell(b, blades + salt, 63)) * (0.6 if round_ else 1.0)
 		var bend: float = lean * (lerpf(float(spec["lean_vary"]), 1.0, ValueHash.cell(b, blades + salt, 64)) if fine else 1.0)
 		var top: Vector3 = from + out * bend * (1.2 if round_ else 1.0) + Vector3.UP * tall
-		var wide: float = float(spec["width"]) if fine else (0.32 if round_ else float(spec.get("width", 0.07))) * maxf(spread, 0.3)
+		var wide: float = float(spec["width"]) * lerpf(0.65, 1.25, ValueHash.cell(b, blades + salt, 68)) if fine and soft \
+			else (float(spec["width"]) if fine else (0.32 if round_ else float(spec.get("width", 0.07))) * maxf(spread, 0.3))
 		var narrow: float = wide * (0.7 if round_ else (0.6 if has_ear else (0.08 if fine else 0.15)))
 		var n: Vector3 = (top - from).cross(side).normalized()
+		if soft:
+			n = (n * 0.25 + Vector3.UP * 0.75).normalized()
+		var seeded: bool = b < roundi(seed_heads * share + 0.49)
+		var blade_top: Vector3 = top - (top - from) * seed_len if seeded else top
 		var c_foot: Color = foot
 		var c_tip: Color = tip
 		if fine:
@@ -264,25 +273,20 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 			c_foot = Color(c_foot.r * lift * (1.0 + warm), c_foot.g * lift, c_foot.b * lift * (1.0 - warm))
 			c_tip = Color(c_tip.r * lift * (1.0 + warm), c_tip.g * lift, c_tip.b * lift * (1.0 - warm))
 		if fine:
-			_blade(buf, from - side * wide, from + side * wide, top, n, c_foot, c_tip)
+			_blade(buf, from - side * wide, from + side * wide, blade_top, n, c_foot, c_tip)
 		else:
 			_quad(buf, from - side * wide, from + side * wide, top - side * narrow, top + side * narrow, n, c_foot, c_tip)
 		if has_ear:
-			var run: Vector3 = top - from
-			var low_at: Vector3 = top - run * EAR_LENGTH
-			var belly: Vector3 = top - run * (EAR_LENGTH * 0.66)
-			var w: float = wide * EAR_WIDTH
-			var at: int = (buf[0] as Array).size()
-			(buf[0] as Array).append_array([low_at, belly - side * w, belly + side * w, top])
-			(buf[1] as Array).append_array([n, n, n, n])
-			(buf[2] as Array).append_array([ear * 0.85, ear, ear, ear * 1.08])
-			(buf[3] as Array).append_array([at, at + 1, at + 2, at + 1, at + 3, at + 2])
+			_ear(buf, from, top, side, wide * EAR_WIDTH, n, ear)
 		if b < roundi(heads * share + 0.49):
 			var colour: Color = (head_colours[posmod(b + variant, head_colours.size())] as Color) * tint
 			var r: float = float(spec.get("head_r", 0.05))
 			var up := Vector3.UP
 			_quad(buf, top - side * r - out * r * 0.5 + up * 0.01, top + side * r - out * r * 0.5 + up * 0.01,
 				top - side * r + out * r + up * 0.03, top + side * r + out * r + up * 0.03, (out * 0.3 + up).normalized(), colour, colour)
+		if seeded:
+			var seed_colour: Color = (seed_colours[posmod(b + variant, seed_colours.size())] as Color) * tint
+			_ear(buf, from, top, side, float(spec.get("seed_r", 0.06)), n, seed_colour, seed_len)
 	for l: int in range(roundi(int(spec.get("leaves", 0)) * share + 0.49)):
 		var angle: float = ValueHash.cell(l, variant, 68) * TAU
 		var at_l: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * spread * 0.4 * ValueHash.cell(l, variant, 69) + Vector3.UP * lerpf(0.4, 0.9, ValueHash.cell(l, variant, 70))
@@ -301,6 +305,16 @@ static func clump_arrays(spec: Dictionary, tint: Color, variant: int = 0) -> Arr
 	arrays[Mesh.ARRAY_COLOR] = PackedColorArray(buf[2])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
 	return arrays
+
+static func _ear(buf: Array, from: Vector3, top: Vector3, side: Vector3, w: float, n: Vector3, ear: Color, length: float = EAR_LENGTH) -> void:
+	var run: Vector3 = top - from
+	var low_at: Vector3 = top - run * length
+	var belly: Vector3 = top - run * (length * 0.66)
+	var at: int = (buf[0] as Array).size()
+	(buf[0] as Array).append_array([low_at, belly - side * w, belly + side * w, top])
+	(buf[1] as Array).append_array([n, n, n, n])
+	(buf[2] as Array).append_array([ear * 0.85, ear, ear, ear * 1.08])
+	(buf[3] as Array).append_array([at, at + 1, at + 2, at + 1, at + 3, at + 2])
 
 static func _quad(buf: Array, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, ca: Color, cc: Color) -> void:
 	var at: int = (buf[0] as Array).size()
