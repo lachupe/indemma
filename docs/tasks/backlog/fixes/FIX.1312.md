@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Laptop performance and shader tracks"
 verification: {"scenario": "in the real HUD a Ctrl+T=#cycle view press and Ctrl release goes world to transcript and back; Ctrl+L the same; the chip and the menu leave Transcript mode"}
 topic_plan: "self"
 fast_check: "transcript key smoke"
 deep_check: "user play check"
+implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
+stage: "in-progress"
+branch: "fix/1312-transcript-key-1220"
+worktree: "mume3d-fix1312"
+assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix1312", "branch": "fix/1312-transcript-key-1220", "started": "2026-12-20T13:20:47Z"}
 ---
 
 # FIX.1312 — Transcript view stuck: Ctrl+T (#cycle view, the user's own key) opened the transcript and could not switch back
