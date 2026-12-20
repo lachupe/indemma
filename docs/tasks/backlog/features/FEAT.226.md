@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "bake/land"
 renamed_from: []
-owner: "Caves track session"
+owner: "Caves"
+stage: "in-progress"
+branch: "feat/hill-faces-226"
+worktree: "mume3d"
+stage_note: "Preserve closed hill faces through smoothing. Freeze in effect."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/hill-faces-226", "started": "2026-12-20T21:05:17Z"}
 ---
 
 # FEAT.226 — Landform field: hills, perches and cave-mouth humps from compiled objects
