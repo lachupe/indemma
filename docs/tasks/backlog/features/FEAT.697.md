@@ -31,3 +31,7 @@ User on 2026-12-20 asked “Can we also measure, how much tokens do the coordina
 ## Validation
 
 tests/test_status_usage.py and tests/test_status_page.py cover attribution, deduplication, navigation and missing data. Compare a local served page with coordinator log totals.
+
+## Independent pre-landing review 2026-12-20
+
+Fresh Codex indemma-reviewer review697 sent verdict LAND directly to coordinator in message 1d6990192c4f for 9ab220e365. Reviewer verified the correction for missing usage, all 56 tests, and CLI totals against landed events. Formal completion review follows landing.
