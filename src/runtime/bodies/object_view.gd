@@ -825,7 +825,7 @@ func build_water_mosaic() -> void:
 				index = 3 if radius >= 13.5 and radius < 14.5 else 2
 			elif stripe == 0:
 				index = 2
-			var centre := Vector3(col * 0.096, FloorClear.CLEAR + FloorClear.MARGIN, row * 0.096)
+			var centre := Vector3(col * 0.096, ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN, row * 0.096)
 			var layer := layers[index]
 			for point: Vector3 in [centre - x_step - z_step, centre + x_step - z_step, centre + x_step + z_step,
 					centre - x_step - z_step, centre + x_step + z_step, centre - x_step + z_step]:
