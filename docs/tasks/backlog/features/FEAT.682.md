@@ -10,11 +10,12 @@ verification: {"visual": "the capture rooms show the models, no boxes, cones or 
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "spider_comfort_smoke"
-implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7"]
+implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
 stage: "handed-over"
 branch: "models/ruins-props-1219"
-assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-19T22:09:22Z", "name": "Models generator procedural model replacement", "worktree": "wt-ruins-1219", "branch": "models/ruins-props-1219"}
-worktree: "wt-ruins-1219"
+worktree: "mume3d-ruins-1219"
+stage_note: "PLEASE LAND sent @ 7b9df0e9a1; gate passed, handover_check ok"
+assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "name": "Models generator procedural model replacement", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-ruins-1219", "branch": "models/ruins-props-1219", "started": "2026-12-19T22:09:22Z"}
 ---
 
 # FEAT.682 — Procedural pieces replaced by models: stone blocks, crystals, beehives, nests, cocoons, rubble, corpses, ruined walls, burned farmhouse ruin
