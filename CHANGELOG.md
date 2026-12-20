@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The coordinator checks unchanged work hourly, uses shorter reports and responds to new requests and job completion.
+
 ## 2026-12-20 — The status board shows daily token usage by provider, coordinator run and review.
 
 ## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Default keybindings now put doors on F5-F8 and Ctrl/Alt/Shift+Numpad, hit target on F1, and class combat bindings on F2-F4
 
 ## 2026-12-19 — Doors on house and smial models and shared two-room doors now keep one consistent open/shut state across room transitions and late model builds instead of appearing or vanishing with the viewer's room.
-
-## 2026-12-19 — Procedural props and bridges can now be prepared ahead of time as shared prefabs, and fire glows, lamp glows, and room windows share their meshes.
