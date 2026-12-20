@@ -96,6 +96,9 @@ func run() -> void:
 	for id: String in ["1", "2", "4", "5", "6", "7"]:
 		DiscoveryPolicy.of(map).visit(id)
 	minimap.invalidate()
+	var worker_map := map.sibling()
+	DiscoveryPolicy.of(map).copy_map_knowledge(map, worker_map)
+	check(is_same(WayRecords.of(worker_map), WayRecords.of(map)), "the worker reuses the loaded way records")
 	minimap.prepare_map()
 	await await_until(func() -> bool: return not minimap.preparing(), 10.0, "preparing discovered rooms")
 	var prepared: Dictionary = minimap.get("_cells")

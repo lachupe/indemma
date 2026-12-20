@@ -46,7 +46,7 @@ func copy_map_knowledge(map: MapCatalogue, copy: MapCatalogue) -> void:
 		policy.visited = visited.duplicate()
 		policy.secrets = secrets.duplicate(true)
 		copy.set_meta(BakedEdges.HELD, BakedEdges.of(map))
-		WayRecords.hold(copy, WayRecords.of(map))
+		copy.set_meta(&"way_records", WayRecords.of(map))
 
 func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
 	enabled = on
