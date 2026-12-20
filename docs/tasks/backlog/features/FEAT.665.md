@@ -1,21 +1,20 @@
 ---
 id: "FEAT.665"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Board and orga"
+owner: "unassigned"
 verification: {"test": "tests/test_agent_skills.py and tests/test_knowledge_push.py pass: every skill linked from both paths with no stale link, and the knowledge push fast-forwards only"}
 topic_plan: "self"
 fast_check: "tests/test_agent_skills.py tests/test_knowledge_push.py"
 deep_check: "none (tools and docs only, no bake)"
-landed: "8ca66573fafb 2026-12-20"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "463dedd3-6e37-4dea-8700-09130f7a0ea1", "Board and orga", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "handed-over"
-branch: "fix/665-pinned-knowledge-1220"
-worktree: "mume3d"
-assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/665-pinned-knowledge-1220", "started": "2026-12-20T10:32:43Z"}
+landed: "a192d224716b 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.665 (no pictures)"
+prove_by: "test_agent_skills.py,test_agent_types.py,test_doc_tool_paths.py,test_knowledge_push.py,test_session_brief.py,test_workspace_links.py"
 ---
 
 # FEAT.665 — Skills in folders by group, a knowledge push tool and knowledge skills
