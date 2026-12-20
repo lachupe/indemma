@@ -513,6 +513,16 @@ class Drawn(unittest.TestCase):
         for expected in ("Stabilize", "1 of 3 closed", "FIX.2</a></span> two", "stage <b>handed-over</b>", "FEAT.3</a></span> three"):
             self.assertIn(expected, text)
 
+    def test_pending_landing_never_claims_a_live_bake(self):
+        goals = "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FIX.2 | Caves |\n"
+        records = [{"id": "FIX.2", "kind": "fix", "status": "open", "stage": "baking", "priority": "P1",
+                    "owner": "Caves", "title": "FIX.2 — one"}]
+        text = status_page.page({**board(), "records": records, "goals": goals}, NOW)
+        self.assertIn("· landing</span>", text)
+        self.assertNotIn("· baking</span>", text)
+        self.assertNotIn("baking · Caves", text)
+        self.assertNotIn("package, baking", text)
+
     def test_tickets_tab_separates_in_progress_and_handed_over_with_metadata(self):
         records = [{"id": "FIX.1", "kind": "fix", "status": "open", "stage": "in-progress", "priority": "P1",
                     "owner": "Caves", "worktree": "wt-caves", "branch": "fix/1", "title": "FIX.1 — one",

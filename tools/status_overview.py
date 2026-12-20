@@ -139,7 +139,7 @@ def topic_card(board, row, now, scope, group, signals, live):
             for t in sorted(items, key=lambda x: x.get("priority") or "Z"):
                 out.append(f'<div class="ticket-brief"><a href="#{key("focus", name)}-{e(t["id"])}">'
                            f'{e(t.get("priority") or "—")} · {e(t["id"])}</a> {e(status_board.ticket_title(t))} '
-                           f'<span class="dim">· {e(t["column"])}</span></div>')
+                           f'<span class="dim">· {e(status_board.stage_label(t["column"]))}</span></div>')
             out.append('</details>')
     out.append(report_history(row, now, scope))
     return "".join(out) + '</article>'
