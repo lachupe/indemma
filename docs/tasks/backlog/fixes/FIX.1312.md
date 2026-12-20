@@ -12,36 +12,30 @@ verification: {}
 # FIX.1312 — Transcript view stuck: Ctrl+T (#cycle view, the user's own key) opened the transcript and could not switch back
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-20, about the laptop run of 11:25-12:09 (log indemma-2026-12-20-112529-1446487.log in the
+game's user logs): "i actually logged into the game! I tried using transcript with Ctrl+T, and it got stuck in
+transcript, i couldnt switch back to log. Then i moved a few rooms and the game was stuck".
+Outcome: the key that opens Transcript mode always brings the view back, and the user can always leave Transcript mode.
+Known:
+- Ctrl+T is the user's own binding: config/core.txt line 167, "# Added in the editor", `#bind global:Ctrl+T=#cycle
+  view` (the shipped keys bind Ctrl+T to `#prompt ... target` and Ctrl+L to `#cycle view`, FEAT.670).
+- `#cycle view` is KeyCycles: the press opens a session, Ctrl's release commits it (`#mode transcript`, then back to the
+  partner). tests/key_cycles_smoke.gd covers that sequence with a stand-in owner and passes, so the fault is in the
+  real game's path: the HUD's view owner (hud.gd attach()), the contexts in Transcript mode (command_runner
+  input_contexts(): LINE and TEXT come first when the console field has the focus) or the commit's `#mode` there.
+- From 12:07:59 to 12:08:38 the game drew frames of 2 to 7.7 s (input to send p95 2.2 s, output p95 3.9 s): taps
+  given then reached the game seconds late, and a tap given while Ctrl was still held steps instead of toggling.
+- The game was then stopped by the watchdog in features.container_view (PERF.157).
+- The log records no view change, so the sequence cannot be read back.
+Depends on: none (PERF.157 is the freeze after it).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In the real HUD (a smoke on Hud with the console attached and the focus in its field as Transcript mode leaves it):
+  a global `Ctrl+T=#cycle view` press and Ctrl release goes world -> transcript and the same again goes back; the same
+  for the shipped Ctrl+L; the Transcript chip and the menu's Transcript mode check leave it.
+- `#mode` and the view switches log one line (from, to, by what), so a run's log shows the sequence.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+A smoke in the real HUD as above; a play check by the user.

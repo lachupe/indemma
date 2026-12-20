@@ -12,36 +12,22 @@ verification: {}
 # PERF.159 — Shader warm-up at start floods the log with ~125k render errors (mip 5 out of bounds, null framebuffer)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while reading the user's laptop run of 2026-12-20 11:25 (the user: "check if C++ libs report something
+or if the game crash was obvious").
+Outcome: the start-up shader warm-up draws without engine errors.
+Evidence: godot.log of that run holds about 125,000 engine errors, all from 11:25:34 to 11:30:35 (the warm-up, before
+login): 27836 `Condition "!draw_list.active"`, 13918 each of `Parameter "framebuffer" is null`, `Index p_mipmap = 5 is out
+of bounds (named_texture.format.mipmaps = 5)` and `Condition "rid.is_null()"`, 6959 each of a pipeline/uniform-set/
+attachment group (`Mismatch fragment shader output mask (1) and framebuffer color output mask (0)`, `All attachments
+unused`). They point at a downsampled pass (glow or a mip chain) drawn at a mip level the small hidden warm-up view does
+not have. Printing them also costs time: the warm-up took 302.9 s for 320 pipelines that run.
+Not the cause of the 12:09 stop (PERF.157) and no C++ library (mumecore, band_body) logged anything.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A warm-up run (laptop or test machine, Mobile) logs no engine ERROR line.
+- The warm-up's time a pipeline is reported before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+perf_tour or the warm-up probe on the test machine: count of ERROR lines in godot.log, warm-up set_ms.
