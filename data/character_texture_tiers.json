@@ -895,6 +895,13 @@
 			"source": "tripo-studio/player-bodies/pb09/pb09.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.800 --arms 1.253 first"
 		},
+		"res://assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb07/pb07-numenorean-mage-scout-male-02-mcp-front.glb",
+			"finish": "--smooth"
+		},
 		"res://assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
@@ -1153,6 +1160,13 @@
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Scout_Male_Tripo.glb",
 			"source": "tripo-studio/player-bodies/pb23/pb23-20261025-101515.glb",
 			"finish": "--smooth; body_proportions.py --legs 0.852 --arms 1.237 first"
+		},
+		"res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb": {
+			"class": "player",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
+			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
+			"source": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-front.glb",
+			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb": {
 			"class": "player",

@@ -348,6 +348,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb07/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb07/pb07-numenorean-mage-scout-male-02-mcp-front.zip",
+     "at": "2026-12-20 10:45",
+     "size": 2224773,
+     "installed": "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 24983,
+     "turn": -90.0
     }
    ]
   },
@@ -1436,6 +1445,15 @@
       "at": "2026-10-25",
       "undo": "tripo-studio/player-bodies/pb29/before-stretch"
      }
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-front.zip",
+     "at": "2026-12-20 10:45",
+     "size": 2401423,
+     "installed": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 25391,
+     "turn": -90.0
     }
    ]
   },

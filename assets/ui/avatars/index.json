@@ -107,7 +107,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/numenorean/mage-scout/male-02.png",
-      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb"
     },
     {
       "schema": 1,
@@ -251,7 +251,7 @@
       "variation": 2,
       "style": "",
       "image": "assets/ui/avatars/orc/shaman/female-02.png",
-      "body": "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb"
+      "body": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb"
     },
     {
       "schema": 1,

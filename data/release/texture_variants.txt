@@ -32,6 +32,10 @@ characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo_Im
 characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo_Image_0.jpg.import
 characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb
 characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo_Image_0.jpg
+characters/high/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb
+characters/high/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb.import
+characters/high/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo_Image_0.jpg
+characters/high/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo_Image_0.jpg.import
 characters/high/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb
 characters/high/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb.import
 characters/high/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo_Image_0.jpg
@@ -122,6 +126,10 @@ characters/high/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo_Image_0
 characters/high/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo_Image_0.jpg.import
 characters/high/creatures/tripo/players/Orc_Scout_Male_Tripo.glb
 characters/high/creatures/tripo/players/Orc_Scout_Male_Tripo_Image_0.jpg
+characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb
+characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb.import
+characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg
+characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg.import
 characters/high/creatures/tripo/players/Orc_Thief_Male_Tripo.glb
 characters/high/creatures/tripo/players/Orc_Thief_Male_Tripo_Image_0.jpg
 characters/high/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb
@@ -486,6 +494,10 @@ characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo_
 characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo_Image_0.jpg.import
 characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb
 characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo_Image_0.jpg
+characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb
+characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb.import
+characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo_Image_0.jpg
+characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo_Image_0.jpg.import
 characters/medium/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb
 characters/medium/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb.import
 characters/medium/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo_Image_0.jpg
@@ -576,6 +588,10 @@ characters/medium/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo_Image
 characters/medium/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo_Image_0.jpg.import
 characters/medium/creatures/tripo/players/Orc_Scout_Male_Tripo.glb
 characters/medium/creatures/tripo/players/Orc_Scout_Male_Tripo_Image_0.jpg
+characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb
+characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb.import
+characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg
+characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo_Image_0.jpg.import
 characters/medium/creatures/tripo/players/Orc_Thief_Male_Tripo.glb
 characters/medium/creatures/tripo/players/Orc_Thief_Male_Tripo_Image_0.jpg
 characters/medium/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb
