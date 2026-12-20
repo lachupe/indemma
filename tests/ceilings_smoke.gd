@@ -788,6 +788,13 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 				if thing != null:
 					things[thing] = box if not things.has(thing) else (things[thing] as AABB).merge(box)
 					continue
+				var arch := piece.get_parent() as MeshInstance3D
+				if arch != null and arch.has_meta("arch_choice") and bool(arch.get_meta("arch_choice").get("bars", false)):
+					var support := RoomCeiling.box_in(arch, view)
+					check(support.intersects(box), "%s raised gate meets its arch" % id)
+					var shut := box.position.y - box.size.y * RoomArches.BARS_RAISED
+					check(absf(shut - support.position.y) <= 0.05, "%s lowered bars meet the arch foot" % id)
+					box.position = Vector3(box.position.x, shut, box.position.z)
 				if box.position.y > DrawnGround.in_room(view, box.get_center()) + 0.05:
 					found["floating"] += 1
 					if (found["floating_at"] as Array).size() < 4:

@@ -83,11 +83,25 @@ func street(room: String) -> void:
 				if not mesh.is_visible_in_tree() or mesh.mesh == null:
 					continue
 				var local := mesh.global_transform.affine_inverse() * view.global_transform
-				var hit := GpuReadback.triangles(mesh.mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))
-				if not hit.is_empty():
-					distance = minf(distance, start.distance_to(local.affine_inverse() * (hit["position"] as Vector3)))
+				distance = minf(distance, frontage_distance(mesh.mesh, local, start, normal))
+			for panes: MultiMeshInstance3D in group.find_children("*", "MultiMeshInstance3D", true, false):
+				if not panes.is_visible_in_tree() or panes.multimesh == null or panes.multimesh.mesh == null:
+					continue
+				var batch := panes.multimesh
+				var into := panes.global_transform.affine_inverse() * view.global_transform
+				for index: int in batch.instance_count:
+					if batch.visible_instance_count >= 0 and index >= batch.visible_instance_count:
+						break
+					var local := batch.get_instance_transform(index).affine_inverse() * into
+					distance = minf(distance, frontage_distance(batch.mesh, local, start, normal))
 			print(room, " ", direction, " at ", along, " wall from centre ", distance)
 			check(distance >= StreetDressing.lane_edge(profile, along) and distance < 3.0, room + " alley wall outside its strip " + direction)
+
+func frontage_distance(mesh: Mesh, local: Transform3D, start: Vector3, normal: Vector3) -> float:
+	var hit := GpuReadback.triangles(mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))
+	if hit.is_empty():
+		return INF
+	return start.distance_to(local.affine_inverse() * (hit["position"] as Vector3))
 
 func exercise(room: String, direction: String) -> void:
 	if direction == "street":
@@ -297,8 +311,6 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	check(hits == 0 if opened else hits > 0, label + " physical passage disagrees, hits %d" % hits)
 	print(label, " passage hits ", hits, " owners ", owners, " leaves ", leaves.size())
 
-# Compare the hung leaf against the wall drawer's opening, independently of the
-# way window. A misplaced window and its leaf can pass a passage test together.
 func check_gate_fit(way: WayObject, view: MapRoomView, hung: Array[MeshInstance3D], label: String) -> void:
 	var edges := BakedEdges.of(app.catalogue)
 	var pieces := SidePieces.of(edges)
