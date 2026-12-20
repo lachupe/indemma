@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "One Codex index, all Claude links and no stale paths"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_agent_skills tests.test_workspace_links"
 deep_check: "tools/agent_types.py --check and landing gate, no runtime changes"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
+stage: "in-progress"
+branch: "feat/694-codex-index-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/694-codex-index-1220", "started": "2026-12-20T09:48:53Z"}
 ---
 
 # FEAT.694 — Keep one Codex skill index and load individual skills on demand
