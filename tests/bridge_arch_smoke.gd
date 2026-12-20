@@ -22,6 +22,7 @@ func run() -> void:
 	arch_checks()
 	imported_profile()
 	high_span()
+	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -287,3 +288,21 @@ func high_span() -> void:
 	bridge.add_child(span)
 	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
 	room.free()
+
+func mud_crossing() -> void:
+	var slot := {}
+	var look := PropLooks.catalogue_look("mume:1395213", "plank_ruined", slot)
+	check(look == BridgeModel.LOOK + BridgeModel.BOARDWALK and BridgeModel.stands(look, slot), "Small Bridge has a built deck")
+	var holder := Node3D.new()
+	var deck := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1, "landings": [Vector2(-4, 8)]})
+	holder.add_child(deck)
+	var walk := (deck.get_node("BridgeModel") as MeshInstance3D).get_aabb()
+	check(walk.position.x < -8 and walk.end.x > 8, "planks reach both banks")
+	check(walk.end.z > 8 and walk.position.z > -3, "walk reaches the east quay only")
+	check(TypedRead.num_of(holder.get_meta(ObjectBridges.WIDTH_META)) > 4.9, "wider usable walk")
+	check((deck.get_node("Piles") as MeshInstance3D).get_aabb().position.y < -6.1, "piles reach bed")
+	var mesh := (deck.get_node("BridgeModel") as MeshInstance3D).mesh
+	for p: Vector3 in mesh.get_faces():
+		if p.z > 3.0:
+			check(absf(p.x + 4.0) < 1.21, "alley joins off centre")
+	holder.free()

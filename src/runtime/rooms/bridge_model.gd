@@ -19,6 +19,8 @@ extends RefCounted
 
 ## The look a model's deck has: this, then the piece's name (ObjectBridges.build_bridge() builds it as stone where no model stands).
 const LOOK: String = "model:"
+const BOARDWALK := "mud_boardwalk"
+const Boardwalk = preload("res://src/runtime/rooms/mud_boardwalk.gd")
 const HIGH := "high_masonry_span"
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
 ## Of the model's length and width, the part about its middle whose highest point is the roadway's top.
@@ -64,7 +66,7 @@ static func stands(appearance: String, slot: Dictionary) -> bool:
 	if (turn != 0) != (piece in CORNER_PIECES):
 		return false
 	if not piece.is_empty():
-		return piece == HIGH or NatureMeshes.mesh(piece) != null
+		return piece in [HIGH, BOARDWALK] or NatureMeshes.mesh(piece) != null
 	return appearance == "rope" and (slot.get("openings", []) as Array).is_empty() and NatureMeshes.mesh(RopeBridgeModel.PIECE) != null
 
 ## The model stood as the deck of `appearance` (stands()) under `holder`, whose people stand on its width; `fit` its room's
@@ -73,18 +75,22 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 	if piece_of(appearance).is_empty():
 		return RopeBridgeModel.make()
 	var deck: Node3D = make_corner(piece_of(appearance), turn) if piece_of(appearance) in CORNER_PIECES \
-			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)))
+			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "landings"))
 	holder.set_meta(ObjectBridges.WIDTH_META, deck.get_meta(ObjectBridges.WIDTH_META))
 	return deck
 
 ## The model of `piece` stood as a deck in a holder of its own, null where it is not installed: `grown` times its installed
 ## size, turned `yaw` (radians) off the crossing about its middle. Its width walked is left on the returned node
 ## (ObjectBridges.WIDTH_META), which MapProps.place() carries to the holder.
-static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0) -> Node3D:
-	if piece == HIGH:
+static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0, landings: Array = []) -> Node3D:
+	if piece in [HIGH, BOARDWALK]:
 		var span := Node3D.new()
 		span.name = NODE
-		HighBridge.build(span, maxf(Grid.LEVEL_HEIGHT, bed_drop) + BridgeAbutment.FOOT)
+		var drop := maxf(Grid.LEVEL_HEIGHT, bed_drop) + BridgeAbutment.FOOT
+		if piece == BOARDWALK:
+			Boardwalk.build(span, drop, landings)
+		else:
+			HighBridge.build(span, drop)
 		return span
 	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:

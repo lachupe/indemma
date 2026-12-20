@@ -933,8 +933,9 @@
    "said": "You find yourself on a small bridge of rotten planks crossing a muddy street section.",
    "today": "bridge@north",
    "note": "rotten planks across a muddy street",
-   "model": "br1219_plank_rotten",
-   "model_origin": "the room's words: a rotten, rickety or makeshift plank bridge (FEAT.124; bridge batch 2026-12-19)"
+   "built_model": "mud_boardwalk",
+   "model_swapped_out": "br1219_plank_rotten",
+   "model_origin": "Weathered plank crossing with a landing at the actual alley opening"
   },
   "mume:1529262": {
    "map_id": 11530,

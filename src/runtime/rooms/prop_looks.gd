@@ -131,13 +131,15 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 	var look: String = said if not said.is_empty() else banks_look(catalogue, id)
 	if kind == "bridge":
 		look = catalogue_look(key, look, slot)
-		if look == BridgeModel.LOOK + BridgeModel.HIGH:
+		if BridgeModel.piece_of(look) in [BridgeModel.HIGH, BridgeModel.BOARDWALK]:
+			var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
+			if BridgeModel.piece_of(look) == BridgeModel.BOARDWALK:
+				fit["landings"] = BridgeModel.Boardwalk.landings(catalogue, id, TypedRead.num(slot, "yaw"))
 			var layout := catalogue.layout
 			var space := layout.frame_of(id)
 			var land := FrameLandFile.of(catalogue)
 			var bed := land.bed_at(space, layout.rect_of(id).get_center())
 			if is_finite(bed):
-				var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
 				fit["bed_drop"] = SpaceRead.floor_in_frame(layout, id, space) - bed
 	if natural_bridge(catalogue, id):
 		look = "natural_turf" if BakedRooms.word(catalogue, id, "text").containsn("grass") else "natural"
