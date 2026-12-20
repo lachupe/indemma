@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status
 import status_board
 import status_dispatch
@@ -15,6 +16,7 @@ import status_providers as providers
 import status_store
 import status_worker_run
 import status_workers
+from tests.status_support import patch_status_env
 
 
 class Providers(unittest.TestCase):
@@ -22,7 +24,7 @@ class Providers(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        env = patch.dict(os.environ, HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
+        env = patch_status_env(HOME=tmp.name, INDEMMA_STATUS_REPO=tmp.name)
         env.start()
         self.addCleanup(env.stop)
         self.now = datetime.datetime.fromisoformat("2026-12-15T17:00:00+00:00").timestamp()

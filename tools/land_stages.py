@@ -59,6 +59,8 @@ def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict
 def before(current: str, stage: str) -> bool:
     """True when a record at stage `current` (empty: none) has not reached `stage` yet in the pipeline's order."""
     order = list(task_index.STAGES)
+    current = task_index.canonical_stage(current) or ""
+    stage = task_index.canonical_stage(stage) or ""
     return not current or current not in order or order.index(current) < order.index(stage)
 
 
@@ -362,7 +364,7 @@ def unknown(root: Path, base: str, head: str = "HEAD") -> list[str]:
     return sorted(i for i in fixes(root, base, head) if i not in known)
 
 
-CLAIMING_STAGES = ("gate", "package", "baking")
+CLAIMING_STAGES = ("handed-over", "gate", "package", "baking")
 UNTRAILED = 3
 
 
@@ -374,7 +376,7 @@ def _commit(root: Path, rev: str) -> str:
 
 def untrailed(root: Path, base: str, head: str = "HEAD", branch: str = "", remote: str = "origin") -> list[str]:
     """FIX.1189: the active tickets handed over on this landing that it would not land. A record claims the landing when its
-    stage is gate, package or baking and its `branch:` (`name` or `name@sha`) is the branch, its sha is one of base..head, or
+    stage is handed-over (or legacy gate), package or baking and its `branch:` (`name` or `name@sha`) is the branch, its sha is one of base..head, or
     the remote's copy of that name has its tip in base..head (land.sh --sha, a package merge). Such a ticket must be named by a
     `Fixes:` or `Root:` trailer of base..head, else the landing leaves it at its stage with nothing said."""
     named = set(fixes(root, base, head)) | set(fixes(root, base, head, key="Root"))

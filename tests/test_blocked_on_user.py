@@ -50,7 +50,7 @@ class Blocked(unittest.TestCase):
         task_index.unblock(self.root, self.row())
         self.assertNotIn("blocked_on", self.row())
         task_index.set_stage(self.root, self.row(), "fixing")
-        self.assertEqual(self.row()["stage"], "fixing")
+        self.assertEqual(self.row()["stage"], "in-progress")
 
     def test_supersede_closes_as_superseded_never_done(self):
         task_index.set_stage(self.root, self.row(), "fixing")

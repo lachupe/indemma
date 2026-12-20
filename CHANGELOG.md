@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Separate in-progress and handed-over ticket stages on tickets and the status board, require session name/worktree/branch and owner on pickup, and route all ticket updates through scripts.
+
+## 2026-12-20 — Free-standing climbs up in outdoor rooms now draw as rock faces instead of ropes hanging from empty air.
+
+## 2026-12-20 — Isolate status board tests from live INDEMMA_* session environment variables via a shared clean-environment helper.
+
+## 2026-12-20 — Avoid argv length limit when reporting large store check failures in sync_checkout
+
+## 2026-12-20 — Show all store check failure reasons and keep the full log path when sync_checkout store pull fails
+
+## 2026-12-20 — Fix preview_bake step 2p rejecting its own preview folder files as folder-rule violations.
+
+## 2026-12-20 — Packages now yield to gate landings queued before them while still running before landings queued after them.
+
+## 2026-12-20 — Let the user's own checkout import run at the next package step boundary instead of starving behind packages.
+
+## 2026-12-20 — Off-screen GPU runs no longer clash with the user's desktop X display
+
+## 2026-12-20 — Fix lock-vs-reap race in StoppedRun test_dirty regression test
+
+## 2026-12-20 — Global Reader now stays inside the free HUD region below the top bar and above the bottom action/stats bars while filling its vertical height.
+
 ## 2026-12-20 — Update props_smoke for merged PropPrefabs meshes and restore bridge under-clearance for rooms 5549, 12156, and 12637.
 
 ## 2026-12-20 — Multi-storey winding stairwell columns keep an open collar instead of capping the round shaft.
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-18 — In a town drawn on its own land, the ground no longer opens under a house whose floor is hidden by its model.
 
 ## 2026-12-18 — Archways drawn by the client now stand only where the bake finds wall on both sides of them.
-
-## 2026-12-18 — Archways no longer stand on their own: a way's arch needs wall on both sides, and the free-standing arches in the Mystical Ring, the temple hallway and the Rivendell vale are gone.
-
-## 2026-12-18 — A lone archway no longer stands free in a room; an arch is drawn only in a wall with a way through it.
-
-## 2026-12-18 — A climb up under open sky is drawn as a rock face, never a rope or frame floating in the air; holes "in the ground" no longer make a hole up.
-
-## 2026-12-18 — The start window's Play online and Play offline wait until the world has finished loading
-
-## 2026-12-18 — Test probes stop at once, naming the broken file, when the game's scripts do not compile.
-
-## 2026-12-18 — At start-up a tooltip no longer names things in the scene hidden behind the start screen.
-
-## 2026-12-18 — Sounds, zone music and guide pictures load during Loading instead of on first use.
-
-## 2026-12-18 — The exclusive slot test no longer fails under load.
-
-## 2026-12-18 — The hand-over skill says how to publish the tickets a branch worked on now they live on the ledger branch.
-
-## 2026-12-18 — Your own sounds and music: put files named after a sound id in your sounds folder (Settings > Sound > Open my sounds folder); #audio {reload} reads it again.
-
-## 2026-12-18 — The roof size test checks that each roof sits on its walls, as the game now builds it.
