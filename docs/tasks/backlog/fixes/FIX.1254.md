@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "User sync_checkout import runs at package step boundary without starving"}
+topic_plan: "self"
+fast_check: "tests/test_godot_slot.py"
+deep_check: "none: slot scheduler rule"
 ---
 
 # FIX.1254 — The user's own checkout import waits behind packages for an exclusive Godot slot and gives up
