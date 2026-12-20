@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "warm kinds census test"
 deep_check: "laptop tour through the screenshots session"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
-stage: "in-progress"
-branch: "perf/157-container-view-1220"
+stage: "handed-over"
+branch: "perf/157-container-view-1220@c3c408c30e"
 worktree: "mume3d-perf157"
-assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf157", "branch": "perf/157-container-view-1220", "started": "2026-12-20T11:19:18Z"}
+stage_note: "gate --landing on the test machine; laptop measurement after landing"
+assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf157", "branch": "perf/157-container-view-1220@c3c408c30e", "started": "2026-12-20T11:33:52Z"}
 ---
 
 # PERF.157 — Room contents view: a 30 s main-thread wait stopped the game; its fade-ring materials miss shader warm-up
