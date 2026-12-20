@@ -13,6 +13,8 @@ links its plan or ticket; the current goals are in [goals.md](goals.md).
 Run `tools/status.py brief` for the order. See [room builds](room-build-track.md), [bake](bake-track.md)
 and [visuals](visuals-track.md) for the corresponding designs.
 
+Goal 9 follows the [House kit prototype roadmap](house-kit-track.md#prototype-roadmap). Bree structural fixes come first. Expansion waits for the user’s recheck.
+
 ## Next
 
 - Bugfixes with their connected map edits, then the map-edit batches (the user's order, 2026-11-25).

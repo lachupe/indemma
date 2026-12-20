@@ -15,36 +15,30 @@ deep_check: "After approval verify each family across distance, entry, reload an
 # FEAT.692 — Retire legacy house walls by verified building coverage
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+House Kit chat, 2026-12-20. “Make a proper plan, create the tickets and start working on the root causes in Bree.”
+Retire legacy house walls by verified building coverage. See [goal 9 and its verification order](../../../plan/house-kit-track.md#prototype-roadmap).
+Depends on FEAT.690, FEAT.691 and user review. Cases include MAPEDIT.1453 and FIX.793.
+Capture rooms: 117690, 117078, 117710
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: side.stretch_owner in bake/side_pieces/side_stretches.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each migrated house uses a single complete renderer. Retire old house dispatch only at zero uncovered house spans, retaining unrelated cave, fortification and bespoke uses.
+- Preserve other cities and the Fornost entrance. No rollout or release from this work.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check — Compare the old house inventory with plan ownership, detecting missing, duplicated and unsupported plots.
+
+Deep check — After approval verify each family across distance, entry, reload and cutaway. Check non-house consumers and prevent legacy house calls recurring.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[ADR 0439](../../../adr/0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) applies.
+The prototype at 204b121891 separates roofs and restores ground openings. It still shows coarse rear surfaces and uncovered special plots.
+Each linked player report needs separate evidence. A passing fixture alone leaves visual acceptance pending.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.

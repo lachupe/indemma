@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-18
+checked: 2026-12-20
 ---
 # House kit track: Bree's streets from the rooms' words
 
@@ -12,6 +12,30 @@ the bree look first."
 The POC is the house lab (`tools/house_lab/`, ticket [FEAT.633](../tasks/backlog/features/FEAT.633.md)). Its procedural
 houses are built from fixtures by rule: every choice is offered only where it fits, drawn once, and guarded by a check
 that cannot be reached. The Pony block in the game comes after the lab prototype.
+
+## Prototype roadmap
+
+The user approved one track on 2026-12-20. “Try to push on this - try to avoid long bakes, long test runs etc.”
+[ADR 0439](../adr/0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) applies.
+The older lab sequence below records the design history. This sequence governs the playable prototype.
+
+| Order | Work and evidence required to advance |
+|---|---|
+| 1 | [FIX.1291](../tasks/backlog/fixes/FIX.1291.md) Trace the Small House rear wall through the final scene. Separate soil, lining and upper neighbour. Exercise both faces and the Pony and stable arches. |
+| 2 | [FIX.1292](../tasks/backlog/fixes/FIX.1292.md) Match each computed plot to its actual walls, ways and roof. Include Hummock Lane, special homes, open yards, half plots and explicit joined rooms. |
+| 3 | [FEAT.689](../tasks/backlog/features/FEAT.689.md) Join outdoor instance surfaces. Start at the Bree yard and street, then measure gate and ditch transitions. |
+| 4 | [FIX.1293](../tasks/backlog/fixes/FIX.1293.md) Seat foundations, approaches and special structures against those measurements. Recheck West Gate. |
+| Throughout | [FEAT.690](../tasks/backlog/features/FEAT.690.md) Turn each measured failure into a repeatable local inspection with positive and negative controls. Check changed fixtures first against the existing bake. Reserve broad tests and matched captures for milestones. |
+| User checkpoint | Show Bree exterior, entry, interior, exit and return at the same camera. Include remaining failures. Keep all game changes local until the user checks again. |
+| After clearance | Validate bridges, gates and defensive walls in Tharbad. Check half plots and real openings inside Fornost while preserving its exterior. Finish room-specific linings, exterior wear, timber detail and consistent variation with FIX.1231, FIX.1234 and FIX.1235. |
+| Later | [FEAT.691](../tasks/backlog/features/FEAT.691.md) Fit one miniature per existing socket. Rivendell needs separate terrain proof. [FEAT.692](../tasks/backlog/features/FEAT.692.md) Replace whole buildings and retire the old house path only after the coverage audit. Keep FEAT.652 and further cultures paused. |
+
+### Player reports by location
+
+- Bree MAPEDIT.1477–1494 cover the duplicate miniature, buried houses, interior walls, street flicker, furnishings, ground, entrances, return behaviour, special homes and gate approaches.
+- Fornost MAPEDIT.1495–1503 cover routes, roofs, missing half-plot walls, timber overlap, door alignment and pavement.
+- Tharbad MAPEDIT.1504–1516 cover exposed interiors, roads, gate, shadows, missing frontage, mansion support, bridges, arrows and defensive wall alignment.
+- Keep each original camera and acceptance outcome. A shared repair can address several reports. No report closes by association.
 
 ## Start here
 
@@ -84,6 +108,10 @@ Dunland huts and hobbit smials: the kit builds only their insides, later (the us
 
 
 ## Topic acceptance
+
+- Inspect the final placed building across entry, cutaway, exit and return. Every occupied wall interval has one owner. The visible faces keep their own scale and materials. A retaining face cannot cover the inhabited side.
+- Terrain supports the full footprint and meets thresholds in the active instance. Bridge ends meet their roads while the span stays clear. Check real slopes and intentional level changes.
+- Preserve the Fornost entrance, existing routes, non-house structures and all unproved miniature sites. Keep the original representation until a whole replacement fits.
 
 On 2026-12-20 the user put the rollout on hold during Bree testing. “Do not push out into the wild yet.
 Research, refine, get ready.” “But first we will have to fix the bugs”. Coordinator confirmation 4704bfdf0eed covers

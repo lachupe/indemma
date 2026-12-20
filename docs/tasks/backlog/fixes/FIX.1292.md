@@ -15,36 +15,30 @@ deep_check: "Walk Hummock Lane and the Pony block through reload and compare vis
 # FIX.1292 — Resolve house footprints, openings and roofs from one plan including partial plots
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+House Kit chat, 2026-12-20. “Make a proper plan, create the tickets and start working on the root causes in Bree.”
+Resolve house footprints, openings and roofs from one plan including partial plots. See [goal 9 and its verification order](../../../plan/house-kit-track.md#prototype-roadmap).
+Depends on FIX.1291. Cases include MAPEDIT.1482, 1486–1488 and 1496–1503.
+Capture rooms: 117690, 117710, 119462
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: building.one_house in bake/planes/building_fronts.py.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each occupied stretch has one owner. Preserve hand grouping, special homes, open yards, irregular plots and every true way. No isolated door or roof over a yard.
+- Preserve other cities and the Fornost entrance. No rollout or release from this work.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast check — Compare plan membership and way spans on a half plot, shared row, independent neighbours and an explicit one_roof.
+
+Deep check — Walk Hummock Lane and the Pony block through reload and compare visible walls and cutaways to the exported plan.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+[ADR 0439](../../../adr/0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) applies.
+The prototype at 204b121891 separates roofs and restores ground openings. It still shows coarse rear surfaces and uncovered special plots.
+Each linked player report needs separate evidence. A passing fixture alone leaves visual acceptance pending.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
