@@ -6,6 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "claude/fix-791-pipeline-90489c@4c0b06f6e3"
+stage_note: "slice: unchanged Fixes: tickets held at the feed; ticket stays open (next slices in record)"
+assignment: {"session": "d088f42e-c785-410b-b3c2-8a33835d9510", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T08:56:10Z"}
 ---
 
 # FIX.791 — Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it (root cause, 2026-12-02)
