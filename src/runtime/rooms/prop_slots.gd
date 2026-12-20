@@ -252,6 +252,24 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 	return true
 
+static func wall_clearance(point: Vector3, normal: Vector3, spans: Array, radius: float) -> Vector3:
+	var along := point.dot(Vector3(-normal.z, 0.0, normal.x))
+	var reach := point.dot(normal)
+	var limit := reach
+	for span: Dictionary in spans:
+		if float(span["from"]) >= along + radius or float(span["to"]) <= along - radius:
+			continue
+		if span["kind"] == "wall":
+			limit = minf(limit, float(span["face"]) - radius)
+	return point + normal * (limit - reach)
+
+static func furniture_position(room: MapRoomView, slot: Dictionary, radius: float) -> Vector3:
+	var side := int(slot.get("side", -1))
+	var point: Vector3 = slot["position"]
+	if room == null or side < 0 or side >= room.normals.size() or not HouseKitCrown.wall_finishes().has(room.id):
+		return point
+	return wall_clearance(point, room.normals[side], RoomBuild.side(room, side).get("stretches", []), radius)
+
 static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, place: String,
 		radius: float, taken: Array[Vector3], saved: Dictionary) -> bool:
 	if saved.get("place", "") != place or float(saved["radius"]) != radius or saved["length"] != spec.get("length") \
@@ -270,6 +288,8 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 		for material: String in room.cave_sides:
 			if not material.is_empty():
 				return false
+		if not hangs(spec) and not furniture_position(room, slot, radius).is_equal_approx(slot["position"]):
+			return false
 		if way_through(room, int(slot["side"])) or (hangs(spec) and not clear_of_opening(room, sides, slot, radius)):
 			return false
 	if saved.has("area") and saved["area"] != area_key(RoomArea.dressing_of(room)):
@@ -314,6 +334,8 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var hung: bool = hangs(spec)
 	var deck: Dictionary = span_slot(room) if room != null and room.bridge and room.deck_front.is_empty() else {}
 	for candidate: Dictionary in candidates:
+		if place == "wall" and not hung:
+			candidate["position"] = furniture_position(room, candidate, radius)
 		if hung and not clear_of_opening(room, sides, candidate, radius):
 			continue
 		if not deck.is_empty() and not on_deck(room, deck, candidate, radius):

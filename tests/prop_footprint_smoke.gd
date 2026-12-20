@@ -3,6 +3,13 @@ extends "res://tests/test_support.gd"
 
 
 func run() -> void:
+	var spans := [{"kind":"wall", "from":-8.0, "to":8.0, "face":7.5}]
+	for normal: Vector3 in ActiveArea.SIDE_NORMALS:
+		var point := normal * 7.25
+		var fitted := PropSlots.wall_clearance(point, normal, spans, 1.1)
+		check(is_equal_approx(fitted.dot(normal) + 1.1, 7.5), "The bed footprint ends at the lining")
+		check_eq(PropSlots.wall_clearance(fitted, normal, spans, 1.1), fitted, "An already fitted pose is stable")
+		check_eq(PropSlots.wall_clearance(point, normal, [], 1.1), point, "Open plots keep their placement")
 	var checked := 0
 	for kind: String in PropNames.kinds():
 		var spec: Dictionary = PropNames.kinds()[kind]
