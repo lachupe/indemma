@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "transcript key smoke"
 deep_check: "user play check"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
-stage: "in-progress"
-branch: "fix/1312-transcript-key-1220"
+stage: "handed-over"
+branch: "fix/1312-transcript-key-1220@368b1e341b"
 worktree: "mume3d-fix1312"
-assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix1312", "branch": "fix/1312-transcript-key-1220", "started": "2026-12-20T13:20:47Z"}
+stage_note: "gate --landing passed on the test machine"
+assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix1312", "branch": "fix/1312-transcript-key-1220@368b1e341b", "started": "2026-12-20T14:05:05Z"}
 ---
 
 # FIX.1312 — Transcript view stuck: Ctrl+T (#cycle view, the user's own key) opened the transcript and could not switch back
