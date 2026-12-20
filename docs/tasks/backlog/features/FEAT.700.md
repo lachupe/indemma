@@ -54,3 +54,7 @@ The user asked “Then go on with another type - crops, bushes etc.” after the
 ## Wheat clearance decision
 
 The user answered “Up to the knee is ok.” on 2026-12-20 when asked about wheat on open walking areas and exits. In the prototype use knee-high wheat there and full growth elsewhere. Keep real marked roads, walled doors and strict margins clear. Other vegetation keeps ADR 0431.
+
+## Standing wheat prototype pending runtime verification
+
+DeepSeek V4.1 Flash implemented fd5bcb867a on feat/shire-meadow-698 after meadow e4ab3a0424. ADR 0447 permits knee-high grain on open walks. Sheaves preserve horizontal footprint when shortened. Marked routes sample existing paint and ways, and distant leaves follow parent stalks. Independent static review cleared route, overhang, attachment and worn-height issues. Pre-wheat six views in <storage>/land698/third/before show bare crosses. No post-change tests or captures under the user gate freeze of 2026-12-20. After clearance run cover_plan_smoke, cover_cells_smoke and active_area_smoke, then exclusive third/crops.sh, compare marked edges and adjoining plots with before and repeat matched route costs. The last active-area job used wheat groundwork and passed 3253 checks with known unbaked fixture diagnostics before final path revisions. No orchard grouping, terrain reshaping or landing.
