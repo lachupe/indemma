@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "a laptop run with containers and a corpse logs no features.container_view long frame and no 'drawn but not held' line"}
+topic_plan: "self"
+fast_check: "warm kinds census test"
+deep_check: "laptop tour through the screenshots session"
 ---
 
 # PERF.157 — Room contents view: a 30 s main-thread wait stopped the game; its fade-ring materials miss shader warm-up
