@@ -107,7 +107,7 @@ RECHECK = 3600
 
 def next_window(moment):
     when = landing_kind.window(datetime.datetime.fromtimestamp(moment))["at"]
-    return datetime.datetime.fromisoformat(when).timestamp()
+    return datetime.datetime.fromisoformat(when).replace(tzinfo=None).timestamp()
 
 
 def last_outcome(events):
@@ -123,7 +123,7 @@ def wake(state, inputs, moment, outcome=""):
     old, current = set(state.get("signals", [])), set(inputs)
     new = sorted(item for item in current - old if not item.startswith(RUNNING))
     ended = sorted(item for item in old - current if item.startswith(RUNNING))
-    if outcome and outcome != state.get("outcome", outcome) and not any(i.startswith(RUNNING) for i in current):
+    if outcome and outcome != state.get("outcome", outcome):
         ended.append(outcome)
     due = state.get("window", float("inf")) <= moment
     if new or ended:

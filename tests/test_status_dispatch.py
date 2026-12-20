@@ -1,5 +1,7 @@
 import datetime
 import json
+import os
+import time
 import subprocess
 import sys
 import tempfile
@@ -167,3 +169,24 @@ class Dispatch(unittest.TestCase):
             status_dispatch.tick(self.root, [landed], [], now=160)
             self.assertEqual(run.call_count, 1)
             self.assertIn("abc", run.return_value.communicate.call_args.args[0])
+
+    def test_outcome_still_wakes_during_unrelated_job(self):
+        for result in (dict(kind="landed", landed="abc"), dict(kind="package", package="one", step="FAILED: facts")):
+            event = dict(result, session="coordinator-test", at=self.event["at"])
+            inputs = ["job:arch:other"]
+            state = dict(signals=inputs, outcome="", next_check=999)
+            outcome = status_dispatch.last_outcome([event])
+            self.assertEqual(status_dispatch.wake(state, inputs, 100, outcome)[0], "change")
+            state["outcome"] = outcome
+            self.assertFalse(status_dispatch.wake(state, inputs, 130, outcome)[0])
+
+    @unittest.skipUnless(hasattr(time, "tzset"), "local timezone switching unavailable")
+    def test_next_cutoff_keeps_local_clock_across_both_dst_transitions(self):
+        try:
+            with mock.patch.dict(os.environ, TZ="Europe/Berlin"):
+                time.tzset()
+                for evening in (datetime.datetime(2027, 3, 27, 22), datetime.datetime(2027, 10, 30, 22)):
+                    next_day = evening + datetime.timedelta(hours=15)
+                    self.assertEqual(status_dispatch.next_window(evening.timestamp()), next_day.timestamp())
+        finally:
+            time.tzset()
