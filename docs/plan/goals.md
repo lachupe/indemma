@@ -72,7 +72,7 @@ Follow each ticket for current work and the board for pending answers.
 
 | Topic | Tickets |
 |---|---|
-| Session workflow | FIX.1155, FEAT.621, FEAT.627, FEAT.685 |
+| Session workflow | FIX.1155, FEAT.621, FEAT.627, FEAT.685, FEAT.688 |
 | Test fixtures | FIX.1089 |
 | Fast-loop tests | FIX.1170, PERF.120, FEAT.591 (proposal), PERF.80, PERF.58, PERF.59 |
 | Agent efficiency | FEAT.622 |
