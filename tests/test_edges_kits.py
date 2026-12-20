@@ -103,6 +103,38 @@ class OneWallASide(MadeUpKits):
         got = self.worn(side(), faces)
         self.assertEqual((got["owned_by"]["by"], got["kit_a"]["kit"], got["kit_a"]["inner"]), ("cave", "hall", True))
 
+    def test_a_plain_group_finish_does_not_erase_a_tunnels_own_wall_evidence(self):
+        step = world({**OPEN_PAIR, "3": {}}, PAIR, terrain="INDOORS", said={"1": "Cold earthen walls."})
+        patches = {"1": {"masonry": "natural", "materials": {"walls": "earth", "how": {"walls": "desc"}}},
+                   "2": {"masonry": "worked"}, "3": {"masonry": "natural"}}
+        with mock.patch.object(step, "resolve", side_effect=patches.get), mock.patch.object(kit_face, "available", return_value=True), \
+                mock.patch.object(kit_face.room_wear, "chosen", return_value="3"), \
+                mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
+            tunnel = kit_face.room_face(step, "1", 2, False)
+        well = face(kit="hall", **stands(walled=True, says=True))
+        record = side()
+        kit_face.one_wall(record, tunnel, well)
+        self.assertEqual(record["owned_by"]["room"], "2")
+        self.assertTrue(tunnel["inner"])
+        self.assertEqual(tunnel["family"], "natural")
+
+    def test_an_explicit_uncut_inside_keeps_rock_on_a_worked_shared_wall(self):
+        for walls, source, description, keep in (("earth", "desc", "Cold earthen walls.", True),
+                                                  ("living_rock", "stated", "Bare rock.", True),
+                                                  ("earth", "building", "A passage.", False),
+                                                  ("earth", "desc", "A carved passage.", False),
+                                                  ("rough_stone", "desc", "A passage.", False)):
+            with self.subTest(walls=walls, source=source, description=description):
+                patch = {"masonry": "natural", "materials": {"walls": walls, "how": {"walls": source}}}
+                uncut = kit_face.uncut_inside(patch, description)
+                faces = {"1": face(family="natural", **stands(walled=True, uncut=uncut)),
+                         "2": face(kit="hall", **stands(walled=True, says=True))}
+                got = self.worn(side(), faces)
+                self.assertEqual(got["owned_by"], {"room": "2", "by": "stated"})
+                self.assertEqual(got["kit_a"]["family"], "natural" if keep else "worked")
+                self.assertEqual(got["kit_a"].get("inner", False), keep)
+                self.assertEqual(got["kit_b"]["kit"], "hall")
+
     def test_the_posts_and_the_arch_on_the_line_are_the_owners_not_the_inner_surfaces(self):
         faces = {"1": face(family="natural", kit="delve", **stands(walled=True, says=True, first=(7, "7"))),
                  "2": face(kit="hall", **stands(walled=True, says=True, first=(3, "3")))}
