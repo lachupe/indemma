@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const Furniture = preload("res://src/runtime/houses/house_furniture.gd")
 
 func run() -> void:
+	writing_tables()
 	check(not Furniture.excess_hay({"amount_copy": 2}, 2), "A third loose pile fits")
 	check(Furniture.excess_hay({"amount_copy": 3}, 3), "Limit extra strewn hay")
 	check(not Furniture.excess_hay({"amount_copy": 3, "counted": true}, 3), "Respect an explicit count")
@@ -60,3 +61,16 @@ func run() -> void:
 	check(box.size.x <= 2.601 and box.size.z <= 2.501 and box.size.y > 0.9, "Tables and benches fit their grouped footprint")
 	holder.free()
 	end_test()
+
+func writing_tables() -> void:
+	var bench: Dictionary = PropNames.kinds()["workbench"]
+	var looks: Dictionary = bench["appearances"]
+	var facets: Dictionary = bench["facets"]
+	var reading := "Most of the people in the room are sitting at special writing-tables, copying the works of long dead masters."
+	var look := PropLooks.faceted(facets, looks, "", reading, "numenorean", "")
+	check(look == "copying", "Scholars have sloping desks with papers and stools")
+	check(PropLooks.faceted(facets, looks, "", "A writing table.", "", "") == look, "Spaced singular uses the same desk")
+	check(PropLooks.faceted(facets, looks, "", "A workbench for copying keys.", "", "") == "", "Keep the smith's tools")
+	check(PropLooks.faceted(facets, looks, "", "A stone workbench.", "dwarven", "") == "dwarven", "Keep culture-specific benches")
+	var pieces: Array = TypedRead.arr(TypedRead.dict(looks, look), "pieces")
+	check(pieces.size() == 1 and pieces[0]["piece"] == "bmh_drafting_desk", "Replace the bench without adding another prop")

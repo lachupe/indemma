@@ -2768,7 +2768,22 @@
 					"widest": 1.6
 				}
 			],
+			"facets": {
+				"_comment": "Writing Room 3916 calls its workbenches special writing-tables. Reuse the inclined desk with papers and a stool within the existing wall slot.",
+				"near": "\\bwriting[- ]tables?\\b",
+				"who": [["copying", "\\bwriting[- ]tables?\\b"]],
+				"cultures": {"dwarven": "dwarven"}
+			},
 			"appearances": {
+				"copying": {
+					"pieces": [
+						{
+							"piece": "bmh_drafting_desk",
+							"height": 1.05,
+							"widest": 1.6
+						}
+					]
+				},
 				"dwarven": {
 					"_comment": "By hand (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the dwarven oak bench on stone legs.",
 					"pieces": [
