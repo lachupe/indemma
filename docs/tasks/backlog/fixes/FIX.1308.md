@@ -15,36 +15,17 @@ deep_check: "Verify FEAT.663 range and landing gate, no map change"
 # FIX.1308 — Recognize verified generated Codex worker forms in tool-only landings
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Board and orga on 2026-12-20, user “Fix the board please”. FEAT.663 landed as a tools change with generated agent TOML files. Its test evidence could not be collected because those files were treated as game changes. Keep ADR 0222 and ADR 0412. The owner of eligibility is tools/land_stages.py test_only. Keep generated content owned by tools/agent_types.py outputs.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Allow generated Codex agent forms only when the committed files match generator output and the ticket names the generator tests.
+- Reject additional unrelated configuration or altered TOML, and retain the existing tests and tools requirement. Keep independent review.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Run tests/test_tied_feed.py and tests/test_agent_types.py. Check the original worker-size landing and run the landing gate.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Use the existing verification pipeline for the worker-size landing after the fix lands.
