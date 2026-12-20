@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Board and orga"
 verification: {"test": "Ticket size selects matching worker form and launch flags, default small"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_agent_types tests.test_task_index"
 deep_check: "Check generated forms and landing gate, no runtime changes"
+implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
+stage: "in-progress"
+branch: "feat/663-worker-sizes-1220"
+worktree: "mume3d"
+assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/663-worker-sizes-1220", "started": "2026-12-20T09:53:32Z"}
 ---
 
 # FEAT.663 — Three worker sizes (120k, 250k, 400k): the ticket estimates its size, the dispatcher and context pack pick the worker
