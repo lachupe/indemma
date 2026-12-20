@@ -70,6 +70,31 @@ class HillRules(unittest.TestCase):
         self.assertEqual(lf.edge(land, 1, "e")["edge"], "walk")
         self.assertLessEqual(abs(h["1"] - h["2"]), lf.STEP_MAX)
 
+    def test_a_walked_summit_rises_without_becoming_a_cliff(self):
+        rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD")}, [(1, "e", 2)])
+        before = {"1": 28.8, "2": 29.2}
+        land, h = lifted(rooms, before)
+        self.assertAlmostEqual(h["1"] - h["2"], lf.SUMMIT_MIN)
+        self.assertEqual(lf.face_pairs(land), [])
+        self.assertEqual(lf.hill_lifts(h, land, solved=before), {})
+        self.assertTrue(lf.summit_results(h, lf.summit_rims(land, set(h)), before, ())["1"]["met"])
+
+    def test_the_summit_sees_the_plain_beyond_the_flank_and_respects_the_cap(self):
+        land = lf.Land([{"members": ["1", "2"], "summits": ["1"], "ridge": []}],
+                       {"2": {"edges": {"w": {"edge": "walk", "to": [1]}, "e": {"edge": "smooth", "nb": 3}}}})
+        before = {"1": 0.0, "2": 0.0, "3": 50.0}
+        rims = lf.summit_rims(land, set(before))
+        self.assertEqual(rims, {"1": {"3"}})
+        lifts = lf.hill_lifts(before, land)
+        self.assertEqual(lifts["1"], lf.FACE_LIFT_MOST)
+        self.assertLessEqual(lifts["1"] - lifts["2"], lf.STEP_MAX + 1e-9)
+        h = {i: v + lifts.get(i, 0.0) for i, v in before.items()}
+        self.assertEqual(lf.summit_results(h, rims, before, ())["1"]["why"], "capped")
+        self.assertEqual(lf.hill_lifts(before, land, skip={"1"}), {})
+        self.assertEqual(lf.summit_results(before, rims, before, {"1"})["1"]["why"], "held")
+        cut = lf.summit_rims(land, {"1", "2"})
+        self.assertEqual(lf.summit_results(before, cut, before, ())["1"]["why"], "no surrounding room in solve")
+
     def test_the_way_out_climbs_where_a_face_lifts_the_hill(self):
         # The hill faces the plain west (no exit) and walks east: the clamp holds the hill, the room east climbs to it.
         rooms = world({1: ("A Grassy Plain", -1, 0, "FIELD"), 2: ("Top of a Small Hill", 0, 0, "HILLS"),
@@ -158,6 +183,15 @@ class HillRules(unittest.TestCase):
         self.assertTrue(all(v > 0 for v in lifts.values()))
         self.assertEqual(lf.hill_lifts({"1": 0.0, "2": 0.0}, land, skip={"1"}), {})
 
+    def test_joined_summits_do_not_bypass_the_lift_cap(self):
+        land = lf.Land([{"members": ["1", "2"], "summits": ["1", "2"], "ridge": []}],
+                       {"1": {"edges": {"e": {"edge": "walk", "to": [2]}}},
+                        "2": {"edges": {"w": {"edge": "walk", "to": [1]}, "n": {"edge": "smooth", "nb": 3}}}})
+        h = {"1": 0.0, "2": 1.0, "3": lf.FACE_LIFT_MOST + 1.0}
+        lifts = lf.hill_lifts(h, land)
+        self.assertAlmostEqual(lifts["1"], lf.FACE_LIFT_MOST)
+        self.assertAlmostEqual(lifts["2"], lf.FACE_LIFT_MOST)
+
     def test_two_hills_never_chase_each_other(self):
         land = lf.Land([{"members": ["1"], "summits": ["1"], "ridge": []}, {"members": ["2"], "summits": ["2"], "ridge": []}],
                        {"1": {"edges": {"e": {"edge": "face", "nb": 2}}}, "2": {"edges": {"w": {"edge": "face", "nb": 1}}}})
@@ -215,7 +249,11 @@ class WalksFirst(unittest.TestCase):
         ground = {(0, 1): 6.0, (3, 0): -8.0, (3, 1): -8.0}
         settings = {"prior_weight": 0.12, "step_max": lf.STEP_MAX, "rough_step_max": 4.6, "climb_max": 6.9, "terrain_lift": {},
                     "water_below": 0.6, "water_drop": 8.0}
-        h, _, report, _ = room_heights(rooms, settings, lambda x, y: ground.get((x, y), 0.0), set(rooms), land=land_of(world(cells, ways)))
+        h, _, report, solve = room_heights(rooms, settings, lambda x, y: ground.get((x, y), 0.0), set(rooms), land=land_of(world(cells, ways)))
+        for i in ("1", "4"):
+            row = solve["landform"][i]["summit_solve"]
+            self.assertTrue(row["met"] or row["why"])
+            self.assertAlmostEqual(row["got"], h[i] - h[row["across"]], places=3)
         self.assertEqual(report["steps"]["over_limit"], 0)
         for a, _letter, b in ways:
             self.assertLessEqual(abs(h[str(a)] - h[str(b)]), lf.STEP_MAX + 0.01)
