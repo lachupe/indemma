@@ -1,7 +1,7 @@
 ---
 id: "FIX.1306"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,7 @@ implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
 landed: "aac61c8524be 2026-12-20"
 proven: "aac61c8524be 2026-12-20 test_mapedit_inbox.py,test_status_board.py,test_status_page.py"
 proof_landing: "aac61c8524be 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1306"
+review: {"reviewer": "01a292eb-c562-76a2-b361-5d0643a296a7", "model": "GPT-6", "day": "2026-12-20", "scope": "44011d5ef04d49aa7f50415a26d3d0f6c7893ff35b6e32a4fdb9a449ace1fe44", "topic": {}, "checks": {"ticket-1": ["pass", "At aac61c8524 jobs_here() returned one launcher with default arguments using real parent/child PIDs, and one live bree-fit-1220 Preparing preview with preview_job attached. tests/test_status_board.py:352 retains preview-other and renders step 8c side tiles."], "ticket-2": ["pass", "Replayed preview_bake.sh markers through jobs_here and activity. Capture showed Taking screenshots, smoke and world_verify showed Testing, and map tests remained Testing after done. Standalone --no-bake capture reports Running. tests/test_status_board.py checks preflight, negative gate markers and active step 8c."], "ticket-3": ["pass", "tools/mapedit_inbox.py:145 canonicalizes the input stage per ADR 0441. In tests/test_mapedit_inbox.py:68-87 pickup via fixing becomes in-progress, 29 follows 28 and supersedes it, while room 9 stays open and in-progress."], "fast_check": ["pass", "Matching aac61c8524be proof in FIX.1306 records successful tests.test_status_board and tests.test_mapedit_inbox."], "deep_check": ["pass", "FIX.1306 proof includes test_status_page.py at aac61c8524be, landed on main under 90b2ea087e. No bake or deployment scripts changed."], "test": ["pass", "tests/test_status_board.py:352-394 now exercises default arguments, unrelated previews and actual capture and verification markers. tests/test_status_page.py:516 covers landing labels without a job, and test_mapedit_inbox.py protects same-room lineage."], "regression": ["pass", "Reviewed d470722cd7 and aac61c8524 against the earlier findings. Command token matching handles missing arguments, ancestry keeps independent jobs separate, and capture and checks precede the generic bracket parser. Replayed all previous failures successfully. Shared landing label leaves stage keys and job controls intact."]}}
 ---
 
 # FIX.1306 — Show a bake once with its actual phase and keep map intake compatible with ticket stages
@@ -51,3 +50,13 @@ Updated 2026-12-20 CET. Tools only.
 - deep_check pass · FIX.1306 proof includes test_status_page.py at c91fc899aeb0, landed on main under 8d00e23a14. No bake or deployment scripts changed.
 - test fail · tests/test_status_board.py:352-381 exercises --stale and the release step 8c, but misses default arguments and real preview capture and verification log markers. Add these cases alongside the passing map intake test.
 - regression fail · The generic bracket match at tools/status.py:326 also reports Baking for [smoke] and [world_verify] emitted at tools/preview_bake.sh:341,373. A done line then reports Finishing throughout the map tests at line 381. Exercise actual preview log sequences in tests/test_status_board.py.
+
+## Independent review 2026-12-20 · aac61c8524be 2026-12-20 · GPT-6 · 01a292eb-c562-76a2-b361-5d0643a296a7
+
+- ticket-1 pass · At aac61c8524 jobs_here() returned one launcher with default arguments using real parent/child PIDs, and one live bree-fit-1220 Preparing preview with preview_job attached. tests/test_status_board.py:352 retains preview-other and renders step 8c side tiles.
+- ticket-2 pass · Replayed preview_bake.sh markers through jobs_here and activity. Capture showed Taking screenshots, smoke and world_verify showed Testing, and map tests remained Testing after done. Standalone --no-bake capture reports Running. tests/test_status_board.py checks preflight, negative gate markers and active step 8c.
+- ticket-3 pass · tools/mapedit_inbox.py:145 canonicalizes the input stage per ADR 0441. In tests/test_mapedit_inbox.py:68-87 pickup via fixing becomes in-progress, 29 follows 28 and supersedes it, while room 9 stays open and in-progress.
+- fast_check pass · Matching aac61c8524be proof in FIX.1306 records successful tests.test_status_board and tests.test_mapedit_inbox.
+- deep_check pass · FIX.1306 proof includes test_status_page.py at aac61c8524be, landed on main under 90b2ea087e. No bake or deployment scripts changed.
+- test pass · tests/test_status_board.py:352-394 now exercises default arguments, unrelated previews and actual capture and verification markers. tests/test_status_page.py:516 covers landing labels without a job, and test_mapedit_inbox.py protects same-room lineage.
+- regression pass · Reviewed d470722cd7 and aac61c8524 against the earlier findings. Command token matching handles missing arguments, ancestry keeps independent jobs separate, and capture and checks precede the generic bracket parser. Replayed all previous failures successfully. Shared landing label leaves stage keys and job controls intact.
