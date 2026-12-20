@@ -49,3 +49,11 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
+
+### First local repair, 2026-12-20
+
+Prototype 801140e38c. All 49 plans specified plaster inside. Exterior material had been reused on 60 room interiors, 31 of which differ. The refreshed export changes only the lining field. Mixed ground linings in one future design require per-room mapping before export.
+
+At 117690 north, the neighbour ground is 3.4 m higher. The existing face reaches from −0.25 to 3.4 m above the room floor. Four 4 m wall spans close the side. The loaded frame now shows one bank with the planned plaster layer. It keeps its original geometry. A possible recess where it meets the upper wall still requires a matched visual comparison.
+
+Focused checks passed in tests/test_bree_crowns.py (4), structure_dial_smoke (94), side_kit_lining_smoke (24), doorway_openings_smoke (174), and the loaded Small House probe (3). See storage/house-face.log and storage/house-pos.log. No bake or broad test run. Keep open. Check the original camera, return visit, partial walls, the Pony and stable before visual acceptance.
