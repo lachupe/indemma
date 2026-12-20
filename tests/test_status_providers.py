@@ -138,7 +138,7 @@ class Providers(unittest.TestCase):
         self.assertEqual(agy_argv[agy_argv.index("--model") + 1], "gemini-helium-medium")
         self.assertEqual(agy_argv[agy_argv.index("--effort") + 1], "medium")
 
-    def test_small_arch_hourly_check_and_action_use_different_models(self):
+    def test_small_arch_skips_old_timer_and_runs_on_direct_message(self):
         home = status_dispatch.folder()
         home.mkdir(parents=True)
         status_dispatch.save(home / "config.json", dict(enabled=True, adapter="codex"))
@@ -149,7 +149,7 @@ class Providers(unittest.TestCase):
         with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
             run.return_value.returncode = 0
             result = status_dispatch.tick(self.root, [event], [], self.now)
-            self.assertEqual((result["provider"], result["model"]), ("prclaude", "haiku"))
+            run.assert_not_called()
             result = status_dispatch.tick(self.root, [event, dict(event, id="new")], [], self.now + 1)
             self.assertEqual((result["provider"], result["model"]), ("prclaude", "sonnet"))
 
