@@ -1,0 +1,309 @@
+class_name StreetDressing
+extends RefCounted
+
+const SIDEWALK_WIDTH: float = 1.65
+const SIDEWALK_HEIGHT: float = 0.14
+const CURB_WIDTH: float = 0.28
+const CURB_HEIGHT: float = 0.18
+const HALF := Grid.SIZE * 0.5
+const DROP_LENGTH := 0.85
+const RUN_MIN := SIDEWALK_WIDTH + CURB_WIDTH * 0.5 + DROP_LENGTH
+
+static func _triangle(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, out: Vector3) -> void:
+	var normal := (c - a).cross(b - a).normalized()
+	if normal.is_zero_approx():
+		return
+	var flip := normal.dot(out) < 0
+	tool.set_normal(-normal if flip else normal)
+	tool.add_vertex(a)
+	tool.add_vertex(c if flip else b)
+	tool.add_vertex(b if flip else c)
+
+static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, out: Vector3) -> void:
+	_triangle(tool, a, b, c, out)
+	_triangle(tool, a, c, d, out)
+
+# Return to the ordinary curb at a square. Matching street ends use the
+# same width from either room. Keep the centre line free at the tightest point.
+static func lane_edge(profile: Vector4, along: float) -> float:
+	var end := profile.x if along < 0 else profile.z
+	var t := clampf(absf(along) / HALF, 0.0, 1.0)
+	if end > 0.0:
+		return lerpf(profile.y, end, t) * 0.5
+	return lerpf(profile.y * 0.5, HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5, smoothstep(0.0, 1.0, t))
+
+static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: bool) -> PackedVector3Array:
+	var lip := at + inward * (SIDEWALK_WIDTH - CURB_WIDTH * 0.5)
+	var toe := at + inward * (SIDEWALK_WIDTH + CURB_WIDTH * 0.5)
+	var lane := HouseKitCrown.street_widths(view.id)
+	if lane.y > 0.0:
+		var across := 2 if lane.w > 0.5 else 0
+		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
+			var edge := lane_edge(lane, at[2 - across])
+			toe[across] = signf(at[across]) * edge
+			lip[across] = signf(at[across]) * (edge + CURB_WIDTH)
+	at.y = DrawnGround.in_room(view, at)
+	lip.y = DrawnGround.in_room(view, lip)
+	toe.y = DrawnGround.in_room(view, toe)
+	# Loose road edges wear down towards the wheel tracks without a stone lip.
+	if raised and surface_of(view) in ["earth", "sand"]:
+		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
+	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
+	var curb := Vector3.UP * (CURB_HEIGHT if raised else 0.0)
+	return PackedVector3Array([at, at + slab, lip + slab, lip + curb, toe + curb, toe])
+
+static func strip(walk: SurfaceTool, curb: SurfaceTool, a: PackedVector3Array, b: PackedVector3Array, tone: float = 1.0) -> void:
+	walk.set_color(Color(tone, tone, tone, 1))
+	curb.set_color(Color(tone, tone, tone, 1))
+	var across := a[5] - a[0] + b[5] - b[0]
+	across.y = 0.0
+	_quad(walk, a[0], b[0], b[1], a[1], -across)
+	_quad(walk, a[1], b[1], b[2], a[2], Vector3.UP)
+	_quad(curb, a[2], b[2], b[3], a[3], -across)
+	_quad(curb, a[3], b[3], b[4], a[4], Vector3.UP)
+	_quad(curb, a[4], b[4], b[5], a[5], across)
+
+static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, start: Vector3, finish: Vector3,
+		start_dir: Vector3, end_dir: Vector3) -> void:
+	var length := start.distance_to(finish)
+	var blocks := maxi(1, roundi(length / 1.45))
+	# A complete run needs a vertex at its narrowest point, even when
+	# the nominal slab length would leave one slab across the middle.
+	if is_equal_approx(length, Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
+		blocks += blocks % 2
+	var previous := section(view, start, start_dir, true)
+	var loose := surface_of(view) in ["earth", "sand"]
+	var seed := (view.id + str(start)).hash()
+	for i: int in range(blocks):
+		var tone := 0.81 + 0.19 * float(hash(seed + i) & 255) / 255.0
+		var last := i == blocks - 1
+		var cut := float(i + 1) / blocks
+		var stop := cut if last or loose else cut - 0.023 / length
+		var edge := section(view, start.lerp(finish, stop), start_dir.lerp(end_dir, stop), true)
+		strip(walk, curb, previous, edge, 1.0 if loose else tone)
+		if loose:
+			previous = edge
+		elif not last:
+			var joint := section(view, start.lerp(finish, cut), start_dir.lerp(end_dir, cut), true)
+			for index: int in range(1, 5):
+				joint[index].y -= 0.014
+			strip(walk, curb, edge, joint, 0.48)
+			var next := cut + 0.023 / length
+			previous = section(view, start.lerp(finish, next), start_dir.lerp(end_dir, next), true)
+			strip(walk, curb, joint, previous, 0.65)
+
+
+static func front_runs(face: Dictionary, tangent: Vector3) -> Array[Vector2]:
+	var half := Grid.SIZE * 0.5
+	if face.is_empty():
+		return [Vector2(-half, half)]
+	var middle := WayObject.window_transform(face).origin.dot(tangent)
+	var clearance := TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 + CURB_WIDTH
+	var runs: Array[Vector2] = []
+	if middle - clearance > -half + RUN_MIN:
+		runs.append(Vector2(-half, middle - clearance))
+	if middle + clearance < half - RUN_MIN:
+		runs.append(Vector2(middle + clearance, half))
+	return runs
+
+
+static func _runs(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector2]:
+	var direction := Grid.SIDES[side]
+	var face := {}
+	if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+		face = HouseDoor.entry_face(catalogue, id, direction)
+		var far := TypedRead.text(face, "far")
+		if far.is_empty() or BakedRooms.sky(catalogue, far) != BakedRooms.ROOFED:
+			return []
+		if catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id):
+			return []
+	return front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK)
+
+static func is_street(catalogue: MapCatalogue, id: String) -> bool:
+	return catalogue.layout.terrain_of(id) == "CITY" and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
+		and not catalogue.layout.is_bridge(id) and not BakedRooms.flag(catalogue, id, "natural_city") \
+		and PropLooks.bridge_room(OverlayKeys.stable_key(catalogue, id)).get("kind") != "embankment"
+
+static func reaches(runs: Array, end: int) -> bool:
+	for run: Vector2 in runs:
+		if (run.x == -HALF if end < 2 else run.y == HALF):
+			return true
+	return false
+
+static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: int) -> bool:
+	var targets := ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[across])
+	for other: String in catalogue.layout.beside(id, across):
+		if other in targets and is_street(catalogue, other) and reaches(_runs(catalogue, other, along), (across + 2) % 4):
+			return true
+	return false
+
+# The shell and its street edge read the same resolved floor. A room's
+# floor takes precedence over the street inherited from its area.
+static func surface_of(view: MapRoomView) -> String:
+	if view.shell_facts == null:
+		return ""
+	var look := view.shell_facts.floor
+	var floor := TypedRead.text(look, RoomMaterials.FLOOR)
+	return TypedRead.text(look, RoomMaterials.STREET) if floor.is_empty() else floor
+
+static func edge_material(surface: String, curb: bool) -> Material:
+	match surface:
+		"gravel":
+			return HouseKitCrown.material_for("stone", "d7d0bc") if curb else HouseKitCrown.material_for("earth", "c4bcaa")
+		"earth":
+			return HouseKitCrown.material_for("earth", "80674b" if curb else "917859")
+		"sand":
+			return HouseKitCrown.material_for("earth", "b3a17d" if curb else "c7b690")
+		"planks":
+			return HouseKitCrown.material_for("timber", "705339") if curb else HouseKitCrown.material_for("boards", "886a49")
+	return HouseKitCrown.material_for("stone", "747068") if curb else HouseKitCrown.material_for("rubble", "8a857b")
+
+const FENCES := "res://data/house_kit/street_fences.json"
+
+# Both the side renderer and the prop pass must accept the same boundary.
+static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> int:
+	var layout := catalogue.layout
+	var centre := Vector3.INF
+	var found := -1
+	var faces := edge.split("|", false)
+	if faces.size() != 2:
+		return -1
+	for face: String in faces:
+		var id := face.get_slice(":", 0)
+		var direction := face.get_slice(":", 1)
+		var side := Grid.SIDES.find(direction)
+		if side < 0 or not layout.rooms.has(id) or layout.rect_of(id).size != Vector2.ONE or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+			return -1
+		if not ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+			return -1
+		var at := RectIndex.units(layout.cell_of(id)) + RectIndex.side_normal(side) * HALF
+		at.y = 0.0
+		if centre.is_finite() and not centre.is_equal_approx(at):
+			return -1
+		centre = at
+		if id == room:
+			found = side
+	return found
+
+static func replaces_fence(catalogue: MapCatalogue, room: String, at: Vector3) -> bool:
+	for edge: String in JsonFile.fixed(FENCES):
+		var side := fence_side(catalogue, edge, room)
+		if side >= 0 and at.dot(RectIndex.side_normal(side)) >= HALF - SIDEWALK_WIDTH - CURB_WIDTH:
+			return true
+	return false
+
+static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
+	var runs: Array[Array] = []
+	var lane := HouseKitCrown.street_widths(id)
+	for side: int in range(4):
+		if lane.y > 0.0 and side % 2 == int(lane.w):
+			# The forecourt must stop on both sides of a junction, even if
+			# the opening leads outside rather than into a shop.
+			var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
+			if not face.is_empty() and not TypedRead.flag(face, "secret"):
+				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
+				continue
+		runs.append(_runs(catalogue, id, side))
+	return runs
+
+# Reserve the post's whole foot on the flat part of the walk. Avoid
+# ramps, corner mitres and the central path to each doorway.
+static func lamp_sites(run: Vector2, radius: float) -> Array[float]:
+	var low := maxf(-HALF + RUN_MIN, run.x + DROP_LENGTH + radius)
+	var high := minf(HALF - RUN_MIN, run.y - DROP_LENGTH - radius)
+	var sites: Array[float] = []
+	if low > high or 2.0 * radius > SIDEWALK_WIDTH - CURB_WIDTH * 0.5:
+		return sites
+	for along: float in [low, high, (low + high) * 0.5]:
+		if not sites.has(along):
+			sites.append(along)
+	return sites
+
+static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
+	var runs := pavement_runs(id, catalogue)
+	var lane := HouseKitCrown.street_widths(id)
+	var radius := TypedRead.num(spec, "footprint")
+	var target: Vector3 = preferred.get("position", Vector3.ZERO)
+	var nearest := INF
+	var result := {}
+	var level := 0.06 if view != null and surface_of(view) in ["earth", "sand"] else SIDEWALK_HEIGHT
+	for side: int in range(4):
+		var normal: Vector3 = RectIndex.side_normal(side)
+		var tangent: Vector3 = RectIndex.side_normal(3 - side % 2)
+		for run: Vector2 in runs[side]:
+			for along: float in lamp_sites(run, radius):
+				var edge := HALF - SIDEWALK_WIDTH - CURB_WIDTH * 0.5
+				if lane.y > 0.0 and side % 2 == int(lane.w):
+					edge = maxf(lane_edge(lane, along - radius), lane_edge(lane, along + radius))
+				var reach := maxf(HALF - 1.1, edge + CURB_WIDTH + radius + 0.08)
+				if reach + radius > HALF - 0.5:
+					continue
+				var at := normal * reach + tangent * along + Vector3.UP * level
+				var distance := target.distance_squared_to(at)
+				var slot := {"position": at, "yaw": PropSlots.facing(-normal), "side": side}
+				if distance >= nearest or not PropSlots.unoccupied(at, radius, taken):
+					continue
+				if view == null or PropSlots.usable(view, slot, spec, taken):
+					result = slot
+					nearest = distance
+	return result
+
+static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	if view == null or catalogue == null or view.bridge or not is_street(catalogue, view.id):
+		return
+	var walk_st := SurfaceTool.new()
+	walk_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var curb_st := SurfaceTool.new()
+	curb_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	var runs := pavement_runs(view.id, catalogue)
+	for side: int in range(4):
+		var n: Vector3 = view.normals[side]
+		var first := 1 - side % 2
+		var last := first + 2
+		var t: Vector3 = view.normals[last]
+		for run: Vector2 in runs[side]:
+			var start := n * HALF + t * run.x
+			var finish := n * HALF + t * run.y
+			var start_dir := t - n if run.x == -HALF and reaches(runs[first], side) else -n
+			var end_dir := -t - n if run.y == HALF and reaches(runs[last], side) else -n
+			if run.x > -HALF:
+				strip(walk_st, curb_st, section(view, start, -n, false), section(view, start + t * DROP_LENGTH, -n, true))
+				start += t * DROP_LENGTH
+			if run.y < HALF:
+				strip(walk_st, curb_st, section(view, finish - t * DROP_LENGTH, -n, true), section(view, finish, -n, false))
+				finish -= t * DROP_LENGTH
+			laid_run(view, walk_st, curb_st, start, finish, start_dir, end_dir)
+			any = true
+		var adjacent := (side + 1) % 4
+		if not runs[side].is_empty() or not runs[adjacent].is_empty():
+			continue
+		if _incoming(catalogue, view.id, side, adjacent) and _incoming(catalogue, view.id, adjacent, side):
+			var other: Vector3 = view.normals[adjacent]
+			var corner := (n + other) * HALF
+			strip(walk_st, curb_st, section(view, corner, -n, true), section(view, corner, -other, true))
+			any = true
+	if not any:
+		return
+	var holder := Node3D.new()
+	holder.name = "StreetDressing"
+	view.add_child(holder)
+	var surface := surface_of(view)
+	var walk_mesh: ArrayMesh = GpuReadback.made(walk_st)
+	if walk_mesh.get_surface_count() > 0:
+		var walk := MeshInstance3D.new()
+		walk.name = "Sidewalks"
+		walk.mesh = walk_mesh
+		walk.material_override = edge_material(surface, false)
+		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		walk.set_meta(StandClear.WALKABLE, true)
+		holder.add_child(walk)
+	var curb_mesh: ArrayMesh = GpuReadback.made(curb_st)
+	if curb_mesh.get_surface_count() > 0:
+		var curb := MeshInstance3D.new()
+		curb.name = "Curbs"
+		curb.mesh = curb_mesh
+		curb.material_override = edge_material(surface, true)
+		curb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		curb.set_meta(StandClear.WALKABLE, true)
+		holder.add_child(curb)

@@ -59,6 +59,8 @@ func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.TIMBER, false) == RoomCeiling.VAULT,
 		"while a building merely of wood there does not (its roof is not said)")
 	check(RoomCeiling.kind_of(SkyRule.ROOFED, "natural", "natural", RoomCeiling.TIMBER, true) == RoomCeiling.ROCK, "A natural cave under a roof has rock over it (FIX.482)")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.VAULT, false, true) == RoomCeiling.TIMBER, "A framed house can have stone walls and boards overhead")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.VAULT, true, true) == RoomCeiling.VAULT, "An explicit vault survives the frame")
 	check(RoomCeiling.kind_of(SkyRule.OPEN, "worked", "") == "", "The open sky has no ceiling")
 	check(RoomCeiling.roof_of({"roof": "stone", "how": {"roof": "desc"}}) == [RoomCeiling.VAULT, true]
 		and RoomCeiling.roof_of({"roof": "timber", "how": {"roof": "building"}}) == [RoomCeiling.TIMBER, false]
@@ -250,7 +252,7 @@ func run() -> void:
 					if masonry == "natural":
 						wanted = [RoomCeiling.ROCK, RoomCeiling.CUT]
 					elif masonry == "worked" or str(roof[0]) == RoomCeiling.VAULT:
-						wanted = [RoomCeiling.VAULT]
+						wanted = [RoomCeiling.TIMBER] if RoomCeiling.timber_frame(world, visuals, id) else [RoomCeiling.VAULT]
 					if not kind in wanted:
 						strays.append("%s %s masonry '%s' roof '%s'" % [id, kind, masonry, roof[0]])
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
@@ -260,7 +262,7 @@ func run() -> void:
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
-		check(strays.is_empty(), "A silent roof takes its building's masonry: stone vaults, natural rock, timber otherwise: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
+		check(strays.is_empty(), "Timber frames have boards under an unspecified roof and masonry vaults retain stone: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:
 			var from: String = pair[0]
 			if not world.rooms.has(from) or not world.rooms.has(str(pair[2])):

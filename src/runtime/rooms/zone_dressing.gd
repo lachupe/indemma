@@ -54,7 +54,7 @@ static func lay(view: MapRoomView) -> void:
 			if holder == null or frame(holder):
 				continue
 			var pose: Transform3D = props.transform * holder.transform
-			pose = in_place(pose, s, ground) if on_wall(holder) else drawn(pose, s, stand, ground)
+			pose = prop_pose(holder, pose, s, stand, ground)
 			holder.transform = props.transform.affine_inverse() * pose
 			holder.set_meta(META, s)
 	var faces: Array = view.get_meta(DialRanks.FIXED, [])
@@ -112,6 +112,11 @@ static func at_face(faces: Array, at: Vector3) -> bool:
 		if Vector2(there.x - at.x, there.z - at.z).length() < FACE_NEAR:
 			return true
 	return false
+
+static func prop_pose(holder: Node3D, pose: Transform3D, s: float, stand: Vector3, ground: Callable) -> Transform3D:
+	if s >= 1.0 or frame(holder):
+		return pose
+	return in_place(pose, s, ground) if on_wall(holder) else drawn(pose, s, stand, ground)
 
 ## A pose of the full-size room drawn through the zone's transform: across the ground `s` of the way from the stand point, `s` its
 ## size, its height over the floor `s` of what it was, on the floor where it now stands.

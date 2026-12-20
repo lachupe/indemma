@@ -10684,6 +10684,18 @@
 			"rule": "displaced",
 			"seed": "mume:5449420"
 		},
+		"space:bree-taphouse": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1486 (the user: \"In this situation add a house to the north. Make the house an instance.\") Enter the Small Courtyard north from Cobblestone Avenue, with the Taphouse to its west. Leave Mahadewi's Garden and the study in their own space. (the user, 2026-12-20) (tools/place_by_hand.py, bree-taphouse)",
+			"family": "house",
+			"front": "mume:8339377 north",
+			"icon": "house",
+			"name": "The Taphouse",
+			"number": 1835,
+			"origin": "hand",
+			"parent": "space:bree",
+			"rooms": ["mm:117717", "mm:117718"]
+		},
 		"space:broken-windmill": {
 			"display": "instance",
 			"evidence": "MAPEDIT.522 (the user, 2026-11-07: \"the mill is still in the SW corner of the room, and erast is till just a buildinmg\"): Broken Windmill (the two rooms east of Overgrown Cart Path 120664) is an instance again, with the windmill model, nested in the village instance; MAPEDIT.361 had put its rooms into the village as plain rooms. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
@@ -10868,6 +10880,18 @@
 			"evidence": "MAPEDIT.550 (\"this does not need to be a subinstance, all 3 rooms\"; the user, 2026-11-09, at the Chieftain's Quarters 13233): the rules' house of the Chieftain's Quarters 13233, the Storage Hut 13234 and the Private Corral 13235 is turned down, so the three rooms are rooms of the village instance space:dunlending-hut itself; this replaces the hand entry of FEAT.202 that drew it as an instance of its own with the Dunland_Chiefs_Hall model. Undo: drop this entry and put back FEAT.202's (display instance, model res://assets/props/meshy-next/Dunland_Chiefs_Hall.glb, model_height 5.0) (spec hand-20261110-dunland-b3) (the user, 2026-11-09 (mapedit requests 549, 550, 551; batch B3 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-dunland-b3)",
 			"origin": "hand",
 			"state": "rejected"
+		},
+		"space:city-barracks": {
+			"display": "miniature",
+			"evidence": "FIX.1292. The source places the barracks straight north of the Training Grounds, the chief's office north again and the coach west. Fit their occupied cells to the entrance. Fitting the enclosing rectangle instead moved the whole group one street east and put a rock across the entrance. (House Kit, 2026-12-20) (tools/place_by_hand.py, bree-barracks)",
+			"family": "house",
+			"front": "mume:6331864 north",
+			"icon": "house",
+			"name": "City Barracks",
+			"origin": "hand",
+			"parent": "space:bree",
+			"portals": {"mume:6331864 north": {"own": true}},
+			"rooms": ["mume:8603761", "mume:15432210", "mume:14108423"]
 		},
 		"space:cleric-guild": {
 			"display": "miniature",

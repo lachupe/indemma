@@ -153,6 +153,8 @@ func run() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	map.set_meta(BakedEdges.HELD, BakedEdges.new())
+	map.set_meta(&"way_records", WayRecords.new())
 	app.window.configure(map, overlay, "t-N1")
 	await go("t-N1")
 	var window: MapWindow = app.window
@@ -160,6 +162,24 @@ func run() -> void:
 		"The street, the pond and the cellar are drawn up to their own storeys")
 	check(window.key_storey("t-R1") == window.key_storey("t-N1") and window.floor_storey("t-R1") == river,
 		"The river's storey is kept under the streets' key (%d) and drawn down to its own (%d)" % [window.key_storey("t-R1"), window.floor_storey("t-R1")])
+
+	var original := FrameLandFile.of(map)
+	var land := FrameLandFile.new()
+	land.loaded = true
+	land.header = {"frames": {str(town): {}}}
+	map.set_meta(FrameLandFile.HELD, land)
+	var storeys: Dictionary = layout.storeys[str(town)]
+	var original_street: Dictionary = storeys.get(str(street), {})
+	storeys[str(street)] = {"b": river}
+	check(window.floor_storey("t-N1") == river, "The fixture draws down to the river under the town")
+	check(window.surround_storey("t-N1") == street and window.surround_storey("t-B") == street,
+		"The street and bridge retain the land up to the visible banks")
+	for id: String in with_banks:
+		check(window.surround_storey(id) == street, "From open river water the town retains the same height")
+	check(window.surround_storey("t-C") == river and window.surround_storey("t-P") == river,
+		"The cellar and isolated pond keep their lower cut")
+	storeys[str(street)] = original_street
+	map.set_meta(FrameLandFile.HELD, original)
 
 	for id: String in waters:
 		var held: Array[String] = window.window_rooms(id, float(window.reach_for(id) * Grid.SIZE))

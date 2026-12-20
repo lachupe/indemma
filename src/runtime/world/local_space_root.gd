@@ -141,7 +141,8 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		var delving: bool = RectIndex.delving(record)
 		if not natural and not delving:
 			build_masses()
-		build_shell()
+		if not covered_by_plan(outer):
+			build_shell()
 		PalisadeRing.stand(self, map, id)
 		if (natural or delving or under_rock()) and shell == null and not cap_refused():
 			build_cap()
@@ -774,6 +775,15 @@ const UNDER_SHELL: String = "UnderShell"
 static func shelled(space_record: Dictionary, shown_as: String) -> bool:
 	var path: String = str(space_record.get("model", ""))
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
+
+func covered_by_plan(outer: StringName) -> bool:
+	if wanted.is_empty() or natural:
+		return false
+	var fronts := BuildingIndex.resolved(catalogue, "fronts")
+	for room: String in wanted:
+		if fronts.get(room) != outer:
+			return false
+	return true
 
 func build_shell() -> void:
 	if not shelled(record, display):

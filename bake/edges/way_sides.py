@@ -4,7 +4,7 @@ import numpy as np
 
 from bake.room_rules import wall_kits
 from bake.inputs import folk
-from bake.edges import door_look, kit_face, portal_look, way_opening
+from bake.edges import door_look, doors, kit_face, portal_look, way_opening
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
 from bake.room_rules.side_records import geometry
@@ -112,11 +112,6 @@ def behind_falls(step, rid, direction):
     return isinstance(entry, dict) and mouth_water.opening_behind(entry.get("waterfall"), direction)
 
 
-def mume_door(step, faces):
-    exits = step.catalogue.exits_of
-    return any("DOOR" in exits(face["room"]).get(face["dir"], {}).get("flags", ()) for face in faces.values() if face["room"] in step.catalogue.rooms)
-
-
 def leaf_of(door, portal, size, scale, by, disagree):
     if not door:
         by["leaf"] = "no door in MUME's exit"
@@ -222,7 +217,7 @@ def frame_of(e, portal, by, disagree):
 
 
 def drawer_of(step, e, portal):
-    model = str(portal.get("entrance_model", ""))
+    model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
     if model:
@@ -246,6 +241,31 @@ def window_by(e, door, kind, opening):
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
     return cut + "; at: RectIndex.door_local(); its depth the side stage's (face.wall)"
+
+
+def shared_frontage(step, faces):
+    if len(faces) != 2:
+        return False
+    a, b = faces["a"], faces["b"]
+    side = SIDES.index(a["dir"])
+    if SIDES[(side + 2) % 4] != b["dir"] or a["frame"] != b["frame"]:
+        return False
+    rooms = a["room"], b["room"]
+    layout = step.layout
+    if not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
+        return False
+    rects = [geometry.piece_rect(layout, r) for r in rooms]
+    axis = 1 - side % 2
+    spans = [float(rect[2 + axis]) for rect in rects]
+    if min(spans) >= 1.0 or not geometry.stands_across(*rects, side) or not geometry.stands_across(*reversed(rects), (side + 2) % 4):
+        return False
+    low, high = geometry.overlap_along(*rects, side)
+    if (high - low) * geometry.GRID_SIZE < max(face["window"]["width"] for face in (a, b)):
+        return False
+    middle = (float(low) + float(high)) / 2
+    for face, rect, span in zip((a, b), rects, spans):
+        face["window"]["at"][axis] = snapped(((middle - float(rect[axis])) / span - 0.5) * float(geometry.GRID_SIZE))
+    return True
 
 
 def row(step, e):
@@ -272,8 +292,11 @@ def row(step, e):
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal)
+    shuts = bool(door) and doors.mume_door(step, e)
+    if shuts and not portal and drawer == "way_object" and shared_frontage(step, faces):
+        by["window"] += "; paired centres on the shared fractional frontage"
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
-            "states": ["open", "closed"] if door and mume_door(step, faces) else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
+            "states": ["open", "closed"] if shuts else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
     if disagree:
         made["disagree"] = disagree
     refuse(made)

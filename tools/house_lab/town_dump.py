@@ -3,7 +3,7 @@ from __future__ import annotations
 from tools.house_lab import far, plan, scale, town
 
 SCHEMA = "house-lab-town-1"
-KEEP = ("key", "shape", "size", "apex", "role", "material", "group", "origin", "yaw", "pitch", "roll", "colour", "points", "faces")
+KEEP = ("key", "part", "shape", "size", "apex", "role", "material", "group", "origin", "yaw", "pitch", "roll", "colour", "points", "faces")
 
 
 def _place(p: dict) -> dict:
@@ -24,7 +24,8 @@ def _house(t: town.Town, h: town.House) -> dict:
         "door_foot": list(scale.door_foot(doc)),
         "placements": [_place(p) for p in doc["placements"]],
         "far": [_place(p) for p in far.far_of(fixture, doc)["placements"]],
-        "inputs": {"tint": doc["inputs"]["tint"], "roof_pitch": doc["inputs"]["roof_pitch"]},
+        "inputs": {"tint": doc["inputs"]["tint"], "roof_pitch": doc["inputs"]["roof_pitch"],
+                   "family": doc["inputs"]["family"], "old": doc["inputs"]["old"]},
         "variation": {"seed": h.variation.seed, "amount": h.variation.amount},
         "markers": [{"key": m["key"], "kind": m["kind"], "at": m["at"], **({"yaw": m["yaw"]} if "yaw" in m else {})}
                     for m in doc["markers"]],

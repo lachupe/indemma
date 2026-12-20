@@ -1,6 +1,7 @@
 class_name PropSlots
 extends "res://src/shared/rooms/prop_plan.gd"
 
+const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -80,6 +81,16 @@ static func spaced_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay
 		slot = find_slot(room, sides, spec, taken, rng, side, toward)
 	return slot
 
+# The neighbouring room predicts the same pavement sites without building its view.
+static func street_lamp_slot(id: String, catalogue: MapCatalogue, overlay: MapOverlay, room: MapRoomView, spec: Dictionary,
+		taken: Array[Vector3], preferred: Dictionary, memo: Dictionary) -> Dictionary:
+	var apart := spaced_from(id, catalogue, overlay, "lamp", spec, memo)
+	if not apart.is_empty():
+		var spaced := StreetDressing.post_slot(id, room, catalogue, spec, taken + apart, preferred)
+		if not spaced.is_empty():
+			return spaced
+	return StreetDressing.post_slot(id, room, catalogue, spec, taken, preferred)
+
 static func spaced_from(id: String, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, spec: Dictionary,
 		memo: Dictionary) -> Array[Vector3]:
 	var result: Array[Vector3] = []
@@ -142,6 +153,8 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			rng.seed = slot_seed(key, item)
 			var slot: Dictionary = spaced_slot(id, catalogue, overlay, null, sides, kind, spec, taken, rng, slot_seed(key, item),
 				-1, toward, memo)
+			if kind == "lamp" and spec.get("place") == "approach" and StreetDressing.is_street(catalogue, id):
+				slot = street_lamp_slot(id, catalogue, overlay, null, spec, taken, slot, memo)
 			if slot.is_empty():
 				continue
 			var point: Vector3 = slot["position"]
@@ -174,6 +187,10 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 			if radius < GROUND_COVER:
 				continue
 			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	var houses := room.get_node_or_null("AlleyHouses")
+	if houses != null:
+		for plot: Rect2 in houses.get_meta("plots", []):
+			result.append_array(rect_footprints(plot))
 	for group_name: String in ["Frontage", "TownProps"]:
 		if not room.has_node(group_name):
 			continue
@@ -183,6 +200,9 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 				continue
 			var box: AABB = standing.transform * standing.mesh.get_aabb()
 			result.append_array(rect_footprints(Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))))
+	var furniture := room.get_node_or_null("HouseFurniture") as HouseFurniture.Layout
+	if furniture != null:
+		result.append_array(furniture.footprints)
 	result.append_array(RoomCliffs.cliff_taken(room))
 	return result
 
@@ -252,6 +272,27 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 	return true
 
+static func wall_clearance(point: Vector3, normal: Vector3, spans: Array, radius: float) -> Vector3:
+	var along := point.dot(Vector3(-normal.z, 0.0, normal.x))
+	var reach := point.dot(normal)
+	var limit := reach
+	for span: Dictionary in spans:
+		if float(span["from"]) >= along + radius or float(span["to"]) <= along - radius:
+			continue
+		if span["kind"] == "wall":
+			limit = minf(limit, float(span["face"]) - radius)
+	return point + normal * (limit - reach)
+
+static func furniture_position(room: MapRoomView, slot: Dictionary, radius: float) -> Vector3:
+	var side := int(slot.get("side", -1))
+	var point: Vector3 = slot["position"]
+	if room == null or side < 0 or side >= room.normals.size() or room.cave or room.normals != ActiveArea.SIDE_NORMALS:
+		return point
+	var facts := RoomBuild.side(room, side)
+	if not TypedRead.flag(facts, "walled") or TypedRead.flag(facts, "outside_model"):
+		return point
+	return wall_clearance(point, room.normals[side], TypedRead.arr(facts, "stretches"), radius)
+
 static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, place: String,
 		radius: float, taken: Array[Vector3], saved: Dictionary) -> bool:
 	if saved.get("place", "") != place or float(saved["radius"]) != radius or saved["length"] != spec.get("length") \
@@ -270,7 +311,9 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 		for material: String in room.cave_sides:
 			if not material.is_empty():
 				return false
-		if way_through(room, int(slot["side"])) or (hangs(spec) and not clear_of_opening(room, sides, slot, radius)):
+		if not hangs(spec) and not furniture_position(room, slot, radius).is_equal_approx(slot["position"]):
+			return false
+		if way_through(room, int(slot["side"])) or not clear_of_opening(room, sides, slot, radius):
 			return false
 	if saved.has("area") and saved["area"] != area_key(RoomArea.dressing_of(room)):
 		return false
@@ -314,7 +357,9 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 	var hung: bool = hangs(spec)
 	var deck: Dictionary = span_slot(room) if room != null and room.bridge and room.deck_front.is_empty() else {}
 	for candidate: Dictionary in candidates:
-		if hung and not clear_of_opening(room, sides, candidate, radius):
+		if place == "wall" and not hung:
+			candidate["position"] = furniture_position(room, candidate, radius)
+		if (hung or place == "wall") and not clear_of_opening(room, sides, candidate, radius):
 			continue
 		if not deck.is_empty() and not on_deck(room, deck, candidate, radius):
 			continue
@@ -364,10 +409,16 @@ static func hang_top(wanted: float) -> float:
 
 static func clear_of_opening(room: MapRoomView, sides: Array[Dictionary], slot: Dictionary, radius: float) -> bool:
 	var side: int = int(slot.get("side", -1))
-	if side < 0 or side >= sides.size() or not bool(sides[side]["opening"]):
+	if side < 0:
 		return true
 	var normal: Vector3 = room.normals[side] if room != null and side < room.normals.size() else Vector3.ZERO
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var facts := RoomBuild.side(room, side)
+	if TypedRead.flag(facts, "walled") and not TypedRead.flag(facts, "outside_model") and not TypedRead.arr(facts, "stretches").is_empty():
+		var along := (slot["position"] as Vector3).dot(tangent)
+		return RoomBuild.wall_run(facts, along - radius, along + radius)
+	if side >= sides.size() or not bool(sides[side]["opening"]):
+		return true
 	var wide: bool = room != null and side < room.wide_sides.size() and room.wide_sides[side]
 	return absf((slot["position"] as Vector3).dot(tangent)) - radius >= (WIDE_OPENING_HALF if wide else OPENING_HALF)
 

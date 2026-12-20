@@ -1,6 +1,7 @@
 class_name MapProps
 extends RefCounted
 
+const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
@@ -41,7 +42,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
 	FrameBudget.end(&"props.items")
-	if items.is_empty() and exact.is_empty():
+	var furnishing := HouseFurniture.purpose(room, catalogue)
+	var stable := furnishing == "stable"
+	if items.is_empty() and exact.is_empty() and furnishing not in ["dining", "stable"]:
 		return records
 	var taken: Array[Vector3] = PropSlots.occupied(room)
 	var firm: Array[Vector3] = PropSlots.occupied(room, false)
@@ -108,11 +111,23 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
+	var hay_piles := 0
 	for index: int in order:
+		if not spares.is_empty() and index == spares[0] and not furnishing.is_empty():
+			var before := taken.size()
+			HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+			firm.append_array(taken.slice(before))
+			furnishing = ""
 		var item: Dictionary = items[index]
 		var name: String = item["prop"]
 		var seeded: bool = item["origin"] == "seeded"
 		var kind: String = name if seeded else PropNames.kind_of(name)
+		if stable and kind == "hay" and HouseFurniture.excess_hay(item, hay_piles):
+			fates[str(item["id"])] = "the stable already has enough loose hay"
+			continue
+		if kind == "stall" and stable and item["origin"] != "hand" and not bool(item.get("by_hand", false)):
+			fates[str(item["id"])] = "animal stalls are built from the stable wall bays"
+			continue
 		if not seeded and PropNames.side_owned(name):
 			fates[str(item["id"])] = "a side's own arch or portcullis, not a prop"
 			continue
@@ -194,6 +209,17 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		if on_host.is_empty():
 			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item))
+		if kind == "fence" and not slot.is_empty() and not bool(item.get("by_hand", false)) and item["origin"] != "hand" \
+				and StreetDressing.replaces_fence(catalogue, room.id, slot["position"]):
+			FrameBudget.end(&"props.slot")
+			fates[str(item["id"])] = "the street boundary already draws this fence"
+			continue
+		if kind in ["lamp", "signpost"] and place_kind == "approach" and on_host.is_empty() and not bool(item.get("by_hand", false)) \
+				and StreetDressing.is_street(catalogue, room.id):
+			if kind == "lamp":
+				slot = PropSlots.street_lamp_slot(room.id, catalogue, overlay, room, spec, taken, slot, spaced_memo)
+			else:
+				slot = StreetDressing.post_slot(room.id, room, catalogue, spec, taken, slot)
 		if not slot.is_empty() and ((room.bridge and room.deck_front.is_empty() and place_kind != "span" and not bool(item.get("by_hand", false)) \
 				and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)))) or (bool(spec.get("closed_only", false)) \
 				and (SidePieces.in_interface(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):
@@ -248,6 +274,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			reach_ceiling(holder, room, catalogue, overlay)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
+		if stable and kind == "hay":
+			hay_piles += 1
 		holder.name = kind
 		holder.set_meta("name", name)
 		if on_host.is_empty() and not hosts.has(name):
@@ -274,6 +302,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
+	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
 	group.set_meta("records", records)
 	group.set_meta("unplaced", unplaced)
@@ -508,7 +537,9 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			if round >= by_side[side].size() or stood >= most:
 				continue
 			var slot: Dictionary = by_side[side][round]
-			if (hung and not PropSlots.clear_of_opening(room, [], slot, radius)) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
+			if not hung and spec.get("place") == "wall":
+				slot["position"] = PropSlots.furniture_position(room, slot, radius)
+			if not PropSlots.clear_of_opening(room, [], slot, radius) or PropSlots.way_through(room, side) or PropSlots.in_stairwell(room, slot["position"], radius) \
 					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
 				continue
 			var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)

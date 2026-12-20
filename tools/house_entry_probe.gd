@@ -1,0 +1,379 @@
+extends "res://tools/lib/tool_base.gd"
+
+var app: MapExplorer
+var instances: Dictionary[String, String] = {}
+
+func run() -> void:
+	var path := real_map_path()
+	if path.is_empty():
+		return
+	var entries: Array[String] = []
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--streets":
+			var profiles: Dictionary = JsonFile.fixed(HouseKitCrown.STREETS_PATH)
+			for id: String in profiles:
+				entries.append(id + ":street")
+		if arg.begins_with("--instance="):
+			var pair := arg.trim_prefix("--instance=").split(",", false, 1)
+			entries.append(pair[0])
+			instances[pair[0]] = pair[1]
+		if arg.begins_with("--entry="):
+			entries.append(arg.trim_prefix("--entry="))
+	if entries.is_empty():
+		entries.assign(["102536:north", "117093:north", "117710:east", "120219:east", "15104:south"])
+	var offline := OfflineLink.new()
+	offline.attached = false
+	offline.driving = false
+	offline.open_state = ""
+	app = _World.open_world(self, "house_entry_probe")
+	if app == null:
+		return
+	app.auto_load = false
+	app.persist_settings = false
+	app.link.free()
+	app.link = offline
+	root.add_child(app)
+	current_scene = app
+	app.initial_reference = "local:" + entries[0].get_slice(":", 0)
+	app.startup_watch.begin_load(path, _World.OVERLAY)
+	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
+		return
+	app.navigator.doors_block = true
+	if app.navigator.free_travel():
+		for entry: String in entries:
+			await exercise(entry.get_slice(":", 0), entry.get_slice(":", 1))
+	else:
+		check(false, "Need offline free travel")
+	check(offline.sent.is_empty(), "Commands must stay offline")
+	print("House entries ", entries.size(), ", checks ", checks_run, ", failures ", _failures.size())
+	app.queue_free()
+	await settle()
+	end_test()
+
+func street(room: String) -> void:
+	app.navigator.request_room(room, true)
+	await settle(4)
+	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, room):
+		return
+	var view := app.window.view_of(room)
+	var profile := HouseKitCrown.street_widths(room)
+	var across := 2 if profile.w > 0.5 else 0
+	var minimum := INF
+	for name_part: String in ["Curbs", "Sidewalks"]:
+		var mesh := view.get_node_or_null("StreetDressing/" + name_part) as MeshInstance3D
+		if mesh == null or mesh.mesh == null:
+			continue
+		var points: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
+			minimum = minf(minimum, absf(point[across]))
+	var expected := minf(profile.y, minf(profile.x if profile.x > 0 else INF, profile.z if profile.z > 0 else INF))
+	print(room, " narrowest paving gap ", minimum * 2.0, " planned ", expected)
+	check(absf(minimum * 2.0 - expected) < 0.05, room + " paving misses its narrowest width")
+	var fronts := TypedRead.dict(HouseKitCrown.street_profile(room), "fronts")
+	for direction: String in fronts:
+		var normal := RectIndex.side_normal(Grid.SIDES.find(direction))
+		var group := view.get_node_or_null("AlleyHouses/" + direction + "/RingHouse/HouseKitCrown")
+		check(group != null, room + " missing surveyed frontage " + direction)
+		if group == null:
+			continue
+		for along: float in [-3.0, 0.0, 3.0]:
+			var start := Vector3.UP.cross(normal) * along
+			start.y = DrawnGround.in_room(view, start) + 1.4
+			var distance := INF
+			for mesh: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
+				if not mesh.is_visible_in_tree() or mesh.mesh == null:
+					continue
+				var local := mesh.global_transform.affine_inverse() * view.global_transform
+				var hit := GpuReadback.triangles(mesh.mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))
+				if not hit.is_empty():
+					distance = minf(distance, start.distance_to(local.affine_inverse() * (hit["position"] as Vector3)))
+			print(room, " ", direction, " at ", along, " wall from centre ", distance)
+			check(distance >= StreetDressing.lane_edge(profile, along) and distance < 3.0, room + " alley wall outside its strip " + direction)
+
+func exercise(room: String, direction: String) -> void:
+	if direction == "street":
+		await street(room)
+		return
+	var row := WayRecords.side_row(app.catalogue, room, direction)
+	var face := HouseDoor.entry_face(app.catalogue, room, direction)
+	var far := TypedRead.text(face, "far")
+	var back := BakedRooms.opposite(direction)
+	var label := room + ":" + direction
+	if far.is_empty() or WayRecords.side_row(app.catalogue, far, back) != row:
+		check(false, label + " needs a reciprocal way")
+		return
+	var space := WayObject.model_space(row)
+	var layout := app.catalogue.layout
+	print(label, " to ", far, " frame ", layout.frame_of(room), " -> ", layout.frame_of(far), " drawer ", row.get("drawer"), " leaf ", TypedRead.dict(row, "leaf").get("kind"))
+	if instances.has(label):
+		check(str(layout.frame_of(far)) == instances[label] and layout.frame_of(far) != layout.frame_of(room), label + " missing instance")
+		check(WayRecords.shuts(row), label + " lost door commands")
+	var plan := HouseKitCrown.portal_plan(space)
+	if plan.has("way"):
+		check(HouseKitCrown.portal_fits(plan, row, space, app.catalogue), label + " model cannot adopt the live way")
+		var changed := row.duplicate(true)
+		changed["states"] = ["open"]
+		check(not HouseKitCrown.portal_fits(plan, changed, space, app.catalogue), label + " open arch kept a door")
+		changed = row.duplicate(true)
+		changed["leaf"]["size"][0] = 0.9
+		check(not HouseKitCrown.portal_fits(plan, changed, space, app.catalogue), label + " moved jambs kept a stale door")
+	app.navigator.request_room(room, true)
+	await settle(4)
+	if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60, label):
+		return
+	if instances.has(label):
+		var building: LocalSpaceRoot = app.window.local_spaces.space_roots.get(StringName(instances[label]))
+		check(building != null and building.outside_room() == room and building.icon != null and building.icon.is_visible_in_tree(),
+			label + " missing visible entrance on the street")
+	if not WayRecords.shuts(row):
+		check(TypedRead.arr(row, "states") == ["open"], label + " expected an open arch")
+		verify_arch(row, room, direction)
+		await command(direction, far)
+		verify_arch(row, far, back)
+		await command(back, room)
+		verify_arch(row, room, direction)
+		return
+	if app.session_controller.offline_doors.door_at(room, direction).get("locked", false):
+		check(false, label + " is locked")
+		return
+	for leg: Array in [[room, direction, far], [far, back, room]]:
+		var here: String = leg[0]
+		var out: String = leg[1]
+		var to: String = leg[2]
+		await command("close " + out, here)
+		await verify_door(row, here, out, false)
+		await command(out, here)
+		await command("open " + out, here)
+		await verify_door(row, here, out, true)
+		await command(out, to)
+		if app.body_view.body_room != to:
+			return
+		await verify_door(row, to, BakedRooms.opposite(out), true)
+	await command("close " + direction, room)
+	await verify_door(row, room, direction, false)
+
+func walled_outside(sill: Transform3D, width: float) -> bool:
+	var left := false
+	var right := false
+	for mesh: MeshInstance3D in app.window.find_children("*", "MeshInstance3D", true, false):
+		if mesh.get_parent().name != &"HouseKitCrown" or not mesh.is_visible_in_tree() or mesh.mesh == null:
+			continue
+		var local := mesh.global_transform.affine_inverse() * sill
+		var x := width * 0.5 + 1.0
+		if not mesh.get_aabb().intersects(local * AABB(Vector3(-x, 1, -2), Vector3(2 * x, 1, 4))):
+			continue
+		var triangles := GpuReadback.triangles(mesh.mesh)
+		left = left or not triangles.intersect_segment(local * Vector3(-x, 1.5, -2), local * Vector3(-x, 1.5, 2)).is_empty()
+		right = right or not triangles.intersect_segment(local * Vector3(x, 1.5, -2), local * Vector3(x, 1.5, 2)).is_empty()
+		if left and right:
+			return true
+	return false
+
+func verify_arch(row: Dictionary, room: String, direction: String) -> void:
+	var view := app.window.view_of(room)
+	var label := room + ":" + direction
+	check(view != null, label + " missing room")
+	if view == null:
+		return
+	check(HouseDoor.leaves_of(view, direction).is_empty(), label + " model door blocks arch")
+	var count := 0
+	var floor_at_arch := NAN
+	for way: WayObject in WayObject.of_view(view):
+		if way.row["key"] != row["key"]:
+			continue
+		count += 1
+		check(way.get_node_or_null(WayObject.LEAF_NODE) == null, label + " room door blocks arch")
+		var at := view.to_local(way.global_position)
+		floor_at_arch = at.y
+		check(absf(DrawnGround.in_room(view, at) - at.y) < 0.04, label + " arch misses floor")
+	var expected := 0
+	var faces := TypedRead.dict(row, "faces")
+	for key: String in faces:
+		if TypedRead.dict(faces, key).get("room") == room and WayObject.draws_face(row, key):
+			expected += 1
+	check(count == expected, label + " expected %d way objects, got %d" % [expected, count])
+	var side := Grid.SIDES.find(direction)
+	var wall := RoomBuild.side(view, side)
+	var pieces := SidePieces.of(BakedEdges.of(app.catalogue))
+	var wall_key := pieces.key_of(BakedEdges.of(app.catalogue), room, side)
+	var face_row := HouseDoor.entry_face(app.catalogue, room, direction)
+	var opening := WayObject.window_transform(face_row)
+	if not is_finite(floor_at_arch):
+		floor_at_arch = DrawnGround.in_room(view, opening.origin)
+	var sill := view.global_transform * opening.translated(Vector3.UP * floor_at_arch)
+	var far := TypedRead.text(face_row, "far")
+	if HouseKitCrown.owns_room(far) and not HouseKitCrown.owns_room(room):
+		var width := TypedRead.num(TypedRead.dict(face_row, "window"), "width")
+		check(walled_outside(sill, width), label + " missing visible exterior beside the opening")
+	elif TypedRead.flag(wall, "walled"):
+		var holder_name := SideKitDraw.EDGE_PREFIX + wall_key.replace(":", "_").replace("|", "__")
+		var holders := app.window.find_children(holder_name, "Node3D", true, false)
+		check(holders.any(func(holder: Node) -> bool: return (holder as Node3D).is_visible_in_tree() and holder.get_child_count() > 0),
+				label + " missing visible walls around the opening")
+	var normal := RectIndex.side_normal(side)
+	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
+	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes arch")
+	print(label, " arch floor ", sill.origin, " above room datum ", floor_at_arch)
+	var corridor := sill * AABB(Vector3(-0.3, 0.55, -2), Vector3(0.6, 1.1, 4))
+	var space := StringName(WayObject.model_space(row))
+	var building: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space)
+	if building != null and building.covered_by_plan(app.window.active_frame):
+		check(building.shell == null and not building.roofs.is_empty(), label + " miniature replaced a playable building")
+	var tested := 0
+	for piece: MeshInstance3D in app.window.find_children("*", "MeshInstance3D", true, false):
+		if piece.mesh == null or not piece.is_visible_in_tree() or not corridor.intersects(piece.global_transform * piece.get_aabb()):
+			continue
+		if is_zero_approx(piece.global_transform.basis.determinant()):
+			continue
+		if GpuReadback.is_shown(piece.mesh):
+			print(label, " draw-only mesh ", piece.get_path())
+			continue
+		tested += 1
+		var hits := passage_hits(sill, [piece])
+		check(hits == 0, label + " obstruction " + str(piece.get_path()) + " hits " + str(hits))
+	print(label, " arch objects ", count, " nearby meshes ", tested, " wall spans ", TypedRead.arr(wall, "stretches").size())
+
+func command(text: String, expected: String) -> void:
+	app.session_controller.run_line(text)
+	await settle(3)
+	check(app.body_view.body_room == expected, "%s expected %s got %s" % [text, expected, app.body_view.body_room])
+	if app.body_view.body_room == expected:
+		await await_until(func() -> bool: return app.window.current == expected and app.window.drawn_whole(), 60, text)
+
+func verify_door(row: Dictionary, room: String, direction: String, opened: bool) -> void:
+	var view := app.window.view_of(room)
+	var label := "%s:%s open=%s" % [room, direction, opened]
+	var doors := app.session_controller.door_state()
+	check(doors.is_open(doors.room, direction) == opened, label + " incorrect door state")
+	var leaves: Array[MeshInstance3D] = []
+	var owners := 0
+	var sill := view.global_transform * WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
+	var frame := app.catalogue.layout.frame_of(room)
+	check(frame == app.window.active_frame, label + " wrong active frame")
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var id := TypedRead.text(face, "room")
+		var other := app.window.view_of(id)
+		if other == null or app.catalogue.layout.frame_of(id) != frame:
+			continue
+		for way: WayObject in WayObject.of_view(other):
+			if way.row["key"] != row["key"]:
+				continue
+			var offset := way.global_position - sill.origin
+			check(Vector2(offset.x, offset.z).length() < 0.03, label + " opposing sill offset on " + id + " " + str(offset))
+			var local := other.to_local(way.global_position)
+			var ground := DrawnGround.in_room(other, local)
+			check(absf(ground - local.y) < 0.04, label + " sill misses floor on " + id)
+			var node := way.get_node_or_null(WayObject.LEAF_NODE)
+			if node == null:
+				continue
+			sill = way.global_transform
+			owners += 1
+			var hung := WayObject.hung_leaves(node)
+			if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "kit":
+				check_gate_fit(way, other, hung, label)
+			leaves.append_array(hung)
+			for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
+				check(shape.disabled == opened, label + " collision disagrees")
+	var model := WayLid.door_leaves(view, direction).filter(func(node: Node) -> bool:
+		return (node as Node3D).is_visible_in_tree())
+	if not model.is_empty():
+		owners += 1
+		for node: Node in model:
+			leaves.append(node as MeshInstance3D)
+	check(owners == 1 and not leaves.is_empty(), label + " expected one working door, got %d owners, %d leaves" % [owners, leaves.size()])
+	var shape := TypedRead.dict(row, "leaf")
+	if shape.get("kind") == "plank":
+		var width := float(TypedRead.arr(shape, "size")[0])
+		check(leaves.size() == DoorwayOpenings.leaves("plank", width), label + " plank count differs across the way")
+	for leaf: MeshInstance3D in leaves:
+		var door := Door.of(leaf)
+		var target := door.open_angle if opened else 0.0
+		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
+		check(reached, label + " leaf did not reach its target")
+		if door.lift_holder != null:
+			check(door.lift_holder.visible != opened, label + " raised grille must retract inside the frame")
+	if opened:
+		check_swing(row, frame, leaves, label)
+	var hits := passage_hits(sill, leaves)
+	check(hits == 0 if opened else hits > 0, label + " physical passage disagrees, hits %d" % hits)
+	print(label, " passage hits ", hits, " owners ", owners, " leaves ", leaves.size())
+
+# Compare the hung leaf against the wall drawer's opening, independently of the
+# way window. A misplaced window and its leaf can pass a passage test together.
+func check_gate_fit(way: WayObject, view: MapRoomView, hung: Array[MeshInstance3D], label: String) -> void:
+	var edges := BakedEdges.of(app.catalogue)
+	var pieces := SidePieces.of(edges)
+	var key := TypedRead.text(way.row, "key")
+	var seat := TypedRead.arr(pieces.entrances, key)
+	if seat.size() < 5 or not str(seat[3]).begins_with("kit:"):
+		return
+	var side := Grid.SIDES.find(way.direction())
+	var along := pieces.entrance_of(edges, view.id, side).x
+	var axis := Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
+	var local := view.to_local(way.global_position)
+	var scale := (view.global_basis * axis).length()
+	check(absf(local.dot(axis) * scale - along) < 0.03, label + " window misses the kit frame")
+	var opening: Array = TypedRead.arr(seat[4] as Dictionary, "opening")
+	if opening.is_empty():
+		return
+	for leaf: MeshInstance3D in hung:
+		var door := Door.of(leaf)
+		var parent := leaf.get_parent_node_3d()
+		var pin := parent.global_transform * (door.frame * door.hinge)
+		var offset := view.to_local(pin).dot(axis) * scale - along
+		check(absf(absf(offset) - float(opening[0]) * 0.5) < 0.03,
+				label + " hinge misses jamb by %.3f" % (absf(offset) - float(opening[0]) * 0.5))
+
+func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
+	var hits := 0
+	for leaf: MeshInstance3D in leaves:
+		var local := leaf.global_transform.affine_inverse() * sill
+		var triangles := GpuReadback.triangles(leaf.mesh)
+		for y: float in [0.55, 1.15, 1.65]:
+			for step: int in range(-6, 7):
+				var x := 0.05 * step
+				if not triangles.intersect_segment(local * Vector3(x, y, -2.0), local * Vector3(x, y, 2.0)).is_empty():
+					hits += 1
+	return hits
+
+func check_swing(row: Dictionary, frame: StringName, leaves: Array[MeshInstance3D], label: String) -> void:
+	var count := 0
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		var id := TypedRead.text(face, "room")
+		var room := app.window.view_of(id)
+		if room == null or app.catalogue.layout.frame_of(id) != frame:
+			continue
+		var area := RoomArea.dressing_of(room)
+		if area.indoor and TypedRead.text(TypedRead.dict(row, "leaf"), "kind") == "plank":
+			var centre := WayObject.window_transform(face).origin
+			check(not area.clears_swing(centre, 0.1), label + " indoor furniture ignores the working door in " + id)
+		var furniture := room.get_node_or_null("HouseFurniture")
+		if furniture != null:
+			for mesh: MeshInstance3D in furniture.find_children("*", "MeshInstance3D", true, false):
+				count += 1
+				for leaf: MeshInstance3D in leaves:
+					check(swing_clear(leaf, mesh, mesh.get_aabb()), "%s swept %s in %s" % [label, mesh.get_parent().name, id])
+		var props := room.get_node_or_null("Props")
+		if props == null:
+			continue
+		for node: Node in props.get_children():
+			var prop := node as Node3D
+			if prop == null or not prop.has_meta("extent"):
+				continue
+			var box: AABB = prop.get_meta("extent")
+			if not box.has_volume():
+				continue
+			count += 1
+			for leaf: MeshInstance3D in leaves:
+				check(swing_clear(leaf, prop, box), "%s swept %s in %s" % [label, prop.name, id])
+	print(label, " checked swing against ", count, " prop bounds")
+
+func swing_clear(leaf: MeshInstance3D, prop: Node3D, box: AABB) -> bool:
+	var door := Door.of(leaf)
+	var relative := prop.global_transform.affine_inverse() * leaf.get_parent_node_3d().global_transform
+	var panel := leaf.get_aabb()
+	for step: int in 33:
+		var pose := relative * door.transform_at(door.open_angle * step / 32.0)
+		if box.intersects(pose * panel) and panel.intersects(pose.affine_inverse() * box):
+			return false
+	return true

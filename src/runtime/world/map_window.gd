@@ -206,7 +206,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	catalogue = map_data
 	overlay = visual_data
 	exit_lines.use_map(map_data, visual_data)
-	buildings.configure(map_data)
+	buildings.configure(map_data, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
 	origin = catalogue.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
@@ -1385,9 +1385,14 @@ func surround_storey(id: String) -> int:
 	var frame: StringName = catalogue.layout.frame_of(id)
 	if StoreyRead.below_shown(catalogue.layout, frame):
 		return catalogue.layout.storey_of(id)
-	var base: int = floor_storey(id)
-	if FrameLandFile.has(catalogue, frame) and base == catalogue.layout.storey_of(id):
+	var base := floor_storey(id)
+	if not FrameLandFile.has(catalogue, frame):
+		return base
+	var own := catalogue.layout.storey_of(id)
+	if base == own:
 		return shown_storey(id)
+	while base < own and not StoreyRead.bank_rooms(catalogue.layout, frame, base).is_empty():
+		base += 1
 	return base
 
 func reach_for(id: String) -> int:
@@ -1676,7 +1681,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		remove_child(mass)
 		mass.queue_free()
 	masses.clear()
-	buildings.configure(catalogue)
+	buildings.configure(catalogue, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
 	surround.key = ""
 	aim_far()
 	_spaces_at_once = true
