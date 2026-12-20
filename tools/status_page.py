@@ -21,6 +21,7 @@ import status_accept
 import status_board
 import status_work
 import status_worker_ui
+import status_usage
 import status_reports
 import status_workers
 import status_topic
@@ -1356,6 +1357,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     for name, label in TABS:
         badge = f' <span class="count">{counts[name]}</span>' if counts.get(name) else ""
         out.append(f'<a role="tab" href="#{name}" data-tab="{name}">{e(label)}{badge}</a>')
+    if token:
+        out.append('<a href="/usage">Token usage</a>')
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
@@ -1601,6 +1604,17 @@ def handler(source: Source) -> type:
 
         def do_GET(self):
             path, _, query = self.path.partition("?")
+            if path == "/usage" and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                try:
+                    day = datetime.date.fromisoformat(query.removeprefix("day=")) if query else datetime.date.today()
+                except ValueError:
+                    self.send_error(400)
+                    return
+                self.reply(200, status_usage.page(day, STYLE).encode())
+                return
             if path == "/efficiency" and source.token:
                 if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
                     self.send_error(403)
