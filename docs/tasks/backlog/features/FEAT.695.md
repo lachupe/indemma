@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Settings sends only confirmed current run reports with timings and system settings"}
+topic_plan: "self"
+fast_check: "run_report_smoke: isolate runs, bound samples and payload, exclude private data"
+deep_check: "Exercise the settings action, cancellation, offline queue and Worker validation"
 ---
 
 # FEAT.695 — Let testers send a performance report about this run from the client
