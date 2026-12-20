@@ -227,7 +227,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 			leaves.append_array(hung)
 			for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
 				check(shape.disabled == opened, label + " collision disagrees")
-	var model := HouseDoor.leaves_of(view, direction).filter(func(node: Node) -> bool:
+	var model := WayLid.door_leaves(view, direction).filter(func(node: Node) -> bool:
 		return (node as Node3D).is_visible_in_tree())
 	if not model.is_empty():
 		owners += 1
