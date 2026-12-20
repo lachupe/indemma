@@ -1,21 +1,20 @@
 ---
 id: "FEAT.694"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Board and orga"
+owner: "unassigned"
 verification: {"test": "One Codex index, all Claude links and no stale paths"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_agent_skills tests.test_workspace_links"
 deep_check: "tools/agent_types.py --check and landing gate, no runtime changes"
 implementers: ["01a292c6-c934-7aa3-b948-b9415db90fe7", "Board and orga"]
-stage: "handed-over"
-branch: "feat/694-codex-index-1220"
-worktree: "mume3d"
-stage_note: "One Codex index, Claude links preserved, 33 focused tests passed"
-assignment: {"session": "01a292c6-c934-7aa3-b948-b9415db90fe7", "name": "Board and orga", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/694-codex-index-1220", "started": "2026-12-20T09:48:53Z"}
+landed: "8e384e1dd880 2026-12-20"
+stage: "shots"
+stage_note: "landed 2026-12-20, test-only: python3 tools/verify_tickets.py prove FEAT.694 (no pictures)"
+prove_by: "test_agent_skills.py,test_agent_types.py,test_workspace_links.py"
 ---
 
 # FEAT.694 — Keep one Codex skill index and load individual skills on demand
