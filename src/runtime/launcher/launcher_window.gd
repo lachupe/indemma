@@ -26,6 +26,7 @@ const TEXT_DIM := Color8(176, 165, 145)
 const DOT_GOOD := Color8(134, 176, 114)
 const DOT_WARN := Color8(216, 164, 82)
 const DOT_BAD := Color8(211, 107, 82)
+const DISK_FILL := DOT_GOOD
 
 const TOOL_ROLLBACK: int = 1
 const TOOL_CHECK: int = 2
@@ -38,6 +39,9 @@ var status: Label = null
 var status_dot: Label = null
 var logo: LogoScreen = null
 var bar: ProgressBar = null
+var disk_bar: ProgressBar = null
+var download_value: Label = null
+var disk_value: Label = null
 var details: Label = null
 var details_panel: PanelContainer = null
 var summary_label: Label = null
@@ -163,9 +167,13 @@ func show_step() -> void:
 	var text_now: String = step_text()
 	status.text = text_now
 	status_dot.add_theme_color_override("font_color", _status_colour())
-	var frac: float = progress()
-	logo.set_progress(frac)
-	bar.value = frac
+	var download_frac: float = progress()
+	var disk_frac: float = disk_progress()
+	logo.set_progress(download_frac)
+	bar.value = download_frac
+	disk_bar.value = disk_frac
+	download_value.text = _download_readout()
+	disk_value.text = _disk_readout()
 	var lines: PackedStringArray = run.installer.said.slice(-LOG_LINES)
 	var is_error: bool = run.step in [LauncherRun.Step.FAILED, LauncherRun.Step.RETRYING]
 	details.text = run.problem if is_error else "\n".join(lines)
@@ -260,6 +268,49 @@ func progress() -> float:
 		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
 			return 1.0
 	return 0.0
+
+
+func disk_progress() -> float:
+	match run.step:
+		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
+			if run.disk_bytes_total <= 0:
+				return 0.0
+			return float(run.disk_bytes_done()) / float(run.disk_bytes_total)
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+			return 1.0
+	return 0.0
+
+
+func _download_readout() -> String:
+	match run.step:
+		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
+			if run.bytes_total > 0:
+				return "%s / %s" % [String.humanize_size(run.bytes_done()), String.humanize_size(run.bytes_total)]
+			return ""
+		LauncherRun.Step.AVAILABLE:
+			return String.humanize_size(run.available_bytes) if run.available_bytes > 0 else ""
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+			if run.bytes_total > 0:
+				return "%s / %s" % [String.humanize_size(run.bytes_total), String.humanize_size(run.bytes_total)]
+			return "100%"
+	if run.bytes_total > 0 and run.bytes_done() > 0:
+		return "%s / %s" % [String.humanize_size(run.bytes_done()), String.humanize_size(run.bytes_total)]
+	return "—"
+
+
+func _disk_readout() -> String:
+	match run.step:
+		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
+			if run.disk_bytes_total > 0:
+				return "%s / %s" % [String.humanize_size(run.disk_bytes_done()), String.humanize_size(run.disk_bytes_total)]
+			return ""
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+			if run.disk_bytes_total > 0:
+				return "%s / %s" % [String.humanize_size(run.disk_bytes_total), String.humanize_size(run.disk_bytes_total)]
+			return "100%"
+	if run.disk_bytes_total > 0 and run.disk_bytes_done() > 0:
+		return "%s / %s" % [String.humanize_size(run.disk_bytes_done()), String.humanize_size(run.disk_bytes_total)]
+	return "—"
 
 
 func step_text() -> String:
@@ -525,13 +576,17 @@ func _build() -> void:
 	bottom_col.add_theme_constant_override("separation", 6)
 	root_col.add_child(bottom_col)
 
-	bar = ProgressBar.new()
-	bar.show_percentage = false
-	bar.max_value = 1.0
-	bar.custom_minimum_size = Vector2(0, 6)
-	bar.add_theme_stylebox_override("background", _box(LogoScreen.TRACK, Color(0, 0, 0, 0), 0, 0, 3))
-	bar.add_theme_stylebox_override("fill", _box(LogoScreen.ACCENT, Color(0, 0, 0, 0), 0, 0, 3))
-	bottom_col.add_child(bar)
+	var bars_col := VBoxContainer.new()
+	bars_col.add_theme_constant_override("separation", 4)
+	bottom_col.add_child(bars_col)
+
+	var download_row: Array = _build_progress_row(bars_col, "Download", LogoScreen.ACCENT)
+	bar = download_row[0]
+	download_value = download_row[1]
+
+	var disk_row: Array = _build_progress_row(bars_col, "Disk", DISK_FILL)
+	disk_bar = disk_row[0]
+	disk_value = disk_row[1]
 
 	var bottom_row := HBoxContainer.new()
 	bottom_row.add_theme_constant_override("separation", 10)
@@ -567,6 +622,38 @@ func _build() -> void:
 
 	_build_reset_dialog()
 	_build_graphics_dialog()
+
+
+static func _build_progress_row(parent: Container, label_text: String, fill_colour: Color) -> Array:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	var caption := Label.new()
+	caption.text = label_text
+	caption.custom_minimum_size = Vector2(72, 0)
+	caption.add_theme_font_size_override("font_size", 11)
+	caption.add_theme_color_override("font_color", TEXT_DIM)
+	row.add_child(caption)
+
+	var meter := ProgressBar.new()
+	meter.show_percentage = false
+	meter.max_value = 1.0
+	meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	meter.custom_minimum_size = Vector2(0, 6)
+	meter.add_theme_stylebox_override("background", _box(LogoScreen.TRACK, Color(0, 0, 0, 0), 0, 0, 3))
+	meter.add_theme_stylebox_override("fill", _box(fill_colour, Color(0, 0, 0, 0), 0, 0, 3))
+	row.add_child(meter)
+
+	var readout := Label.new()
+	readout.custom_minimum_size = Vector2(150, 0)
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	readout.add_theme_font_size_override("font_size", 11)
+	readout.add_theme_color_override("font_color", TEXT_DIM)
+	row.add_child(readout)
+
+	return [meter, readout]
 
 
 static func _box(bg: Color, border: Color, border_width: int, pad: int, radius: int = 4) -> StyleBoxFlat:
