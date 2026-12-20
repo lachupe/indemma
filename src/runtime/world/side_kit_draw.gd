@@ -695,18 +695,32 @@ static func ring_house(holder: Node3D, design: String, edge: String, catalogue: 
 	HouseKitCrown.stand_house(holder, design, centre, edge)
 
 
+static func ring_foot(apron: AABB, gate: bool, bottom: float, height: float) -> AABB:
+	var top := apron.end.y
+	apron.position.y = minf(bottom, apron.position.y)
+	apron.size.y = top - apron.position.y
+	if not gate:
+		apron.size.y += height
+	return apron
+
 static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
-		holder: Node3D, design: String) -> AABB:
+		holder: Node3D, design: String, ring: Array) -> AABB:
 	var layout := catalogue.layout
-	if tile.x == 0 or layout == null or SidePieces.is_ring(edge) or rows.is_empty():
+	if tile.x == 0 or layout == null or rows.is_empty() or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
 	var run := BatchPoses.from_rows(rows, 0) * mesh.get_aabb()
 	for at: int in range(12, rows.size(), 12):
 		run = run.merge(BatchPoses.from_rows(rows, at) * mesh.get_aabb())
-	for face: String in edge.split("|", false):
+	var boundary := edge if ring.is_empty() else str(ring[0])
+	for face: String in boundary.split("|", false):
 		var id := face.get_slice(":", 0)
 		var side := Grid.SIDES.find(face.get_slice(":", 1))
-		if side < 0 or not layout.rooms.has(id) or BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
+		if side < 0 or not layout.rooms.has(id):
+			continue
+		if not ring.is_empty():
+			if str(layout.frame_of(id)) != str(ring[2]):
+				continue
+		elif BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			continue
 		if layout.rect_of(id).size != Vector2.ONE or layout.storey_of(id) != tile.y:
 			continue
@@ -719,7 +733,10 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			return AABB()
 		var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
 		if apron.has_volume():
-			return apron
+			if ring.is_empty():
+				return apron
+			var height := 0.48 if BakedRooms.sky(catalogue, id) == BakedRooms.OPEN else Grid.LEVEL_HEIGHT - 0.5
+			return ring_foot(apron, bool(ring[1]), run.position.y, minf(height, run.end.y - centre.y))
 	return AABB()
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
@@ -851,7 +868,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				continue
 			var rows: PackedFloat32Array = row[4]
 			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
-				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder, TypedRead.text(pieces.ring_houses, edge))
+				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder,
+						TypedRead.text(pieces.ring_houses, edge), TypedRead.arr(pieces.ring_faces, edge))
 				if apron.has_volume():
 					bases.append(apron)
 			var count := rows.size() / 12

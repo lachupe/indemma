@@ -569,6 +569,20 @@ func front_walks() -> void:
 		check(slab.has_volume() and slab.intersects(wall) and slab.end.y < 0.0, "Street paving reaches into the wall base")
 		check(slab.grow(0.02).has_point(edge), "The pavement meets the street edge")
 		check(not SideKitDraw.wall_apron(wall, edge, -normal).has_volume(), "The other side stays clear")
+		var foot := SideKitDraw.ring_foot(slab, false, -1.2, 0.48)
+		check(foot.intersects(wall) and foot.position.y < -1.19 and foot.end.y > 0.4, "City wall footing closes the drop")
+		check(foot.has_point(edge + normal * 0.1) and not foot.has_point(edge - normal * 0.1), "Foot stays outside the room")
+		var backing := SideKitDraw.ring_foot(slab, false, -1.2, 4.1)
+		check(backing.has_point(edge + normal * 0.1 + Vector3.UP * 4.0), "Roofed rooms join the rampart up to the eaves")
+		var threshold := SideKitDraw.ring_foot(slab, true, -1.2, 4.1)
+		check(threshold.end.y <= 0.0 and threshold.grow(0.02).has_point(edge), "A gate has a flush threshold")
+	var flanks := SidePieces.ring_boundaries({
+		"5:south|": ["stone", "", 1, 1, "space:town", "ring:town/4#5.0"],
+		"6:east|": ["stone", "", 0, 1, "space:town", ""],
+		"7:west|": ["stone", "shore", 0, 0, "space:town", ""],
+		"8:north|": ["hedge", "", 0, 1, "space:town", ""]})
+	check(flanks.size() == 2 and flanks.has("6:east|"), "Only built stone runs take a wall foot")
+	check(flanks.get("ring:town/4#5.0") == ["5:south|", true, "space:town"], "Gate uses its original room despite a separate drawing key")
 	var face := {"dir": "west", "window": {"at": [-8, 2], "width": 2.0}}
 	var runs := StreetDressing.front_runs(face, Vector3.BACK)
 	check(runs.size() == 2 and runs[0].y < -3 and runs[1].x > -1, "The pavement leaves a clear path at an off-centre door")

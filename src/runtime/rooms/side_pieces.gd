@@ -39,6 +39,7 @@ var room_b: PackedStringArray = []
 var _lit: PackedByteArray = PackedByteArray()
 var entrances: Dictionary = {}
 var ring_houses: Dictionary = {}
+var ring_faces: Dictionary = {}
 var tower_ways: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
@@ -296,6 +297,16 @@ func kit_way(ways: BakedEdges, id: String, side: int) -> String:
 	var name: String = str(row[3]) if row.size() > 3 else ""
 	return name.trim_prefix("kit:") if not name.is_empty() else "-"
 
+static func ring_boundaries(ring: Dictionary) -> Dictionary:
+	var faces := {}
+	for edge: String in ring:
+		var record := TypedRead.arr(ring, edge)
+		if record.size() < 6 or record[0] != "stone" or not str(record[1]).is_empty() or not bool(record[3]):
+			continue
+		var flank := str(record[5])
+		faces[edge if flank.is_empty() else flank] = [edge, bool(record[2]), str(record[4])]
+	return faces
+
 func read(path: String) -> bool:
 	var began: int = Time.get_ticks_msec()
 	loaded = false
@@ -354,6 +365,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		return false
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
 	ring_houses = TypedRead.dict(header, "ring_houses")
+	ring_faces = ring_boundaries(TypedRead.dict(header, "ring"))
 	tower_ways.clear()
 	for key: Variant in header.get("tower_ways", []):
 		tower_ways[str(key)] = true
