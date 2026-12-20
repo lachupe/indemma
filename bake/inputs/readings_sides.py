@@ -149,7 +149,7 @@ NOT_WOODEN_GATE = re.compile(r'iron|metal|steel|stone|marble|granite|rust\w*|por
 FENCE_GATE = re.compile(r'\b(?:fence\w*|palings?|corral|stakes?|posts?|rails?|paddock|pen)\b', re.I)
 NAMED_GATE = re.compile(r'\bGates?\b|\bpaved\b')
 HEDGE_GATE = re.compile(r'\bhedge\w*|\bbush\w*|\bthicket', re.I)
-TOWN_TERRAIN = ('CITY', 'INDOORS')
+TOWN_TERRAIN = vocab.terrain("town")
 NOT_OPEN = vocab.terrain("built_or_dug") + vocab.terrain("water")
 
 

@@ -354,7 +354,7 @@ func find_caves(in_house: PackedByteArray) -> Array[Dictionary]:
 					continue
 				if sky(t) == SKY_OPEN and not sunless_under_rock(t):
 					openings[u] = true
-				if _terrain[t] in TOWN_TERRAIN and sky(t) != SKY_ROCK:
+				if Vocab.has_terrain("town", _terrain[t]) and sky(t) != SKY_ROCK:
 					city[t] = true
 			for k: int in range(_in_start[u], _in_start[u + 1]):
 				var s: int = _out_from[_in_exit[k]]

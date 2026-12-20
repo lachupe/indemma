@@ -147,7 +147,8 @@ func run() -> void:
 	run_ground_colours()
 	run_old_copies()
 	run_hashes()
-	for kind: String in ["enclosed", "built_or_dug", "walled", "indoor", "water", "water_and_under", "open_water", "water_deep_and_under", "natural", "closed_to_open_door", "rock_look", "surround_skipped"]:
+	for kind: String in ["enclosed", "built_or_dug", "walled", "indoor", "town",
+			"water", "water_and_under", "open_water", "water_deep_and_under", "natural", "closed_to_open_door", "rock_look", "surround_skipped"]:
 		var want: Array = file_array("terrain_kinds", kind)
 		checks_run += 1
 		if want.is_empty():

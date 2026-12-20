@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from bake.shared import vocab
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import words
 from bake.room_rules.room_facts.catalogue import OFFSETS
@@ -12,7 +13,7 @@ STYLED_KINDS = ("rock", "hedge")
 PLACE_OF = {"CITY": "town", "MOUNTAINS": "mountains", "HILLS": "hills", "FOREST": "forest", "FIELD": "field", "BRUSH": "field",
             "ROAD": "field", "SHALLOW": "swamp", "WATER": "water", "RAPIDS": "water"}
 SIDE_WORDS = ("room_borders.SIDE_WEST", "room_borders.SIDE_NORTH", "room_borders.SIDE_EAST", "room_borders.SIDE_SOUTH")
-BUILT_TERRAIN = ("CITY", "INDOORS")
+BUILT_TERRAIN = vocab.terrain("town")
 
 
 def border_place_of(terrain):

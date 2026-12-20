@@ -68,7 +68,7 @@ WORDS = {
     'dunlending': re.compile(r'\bdunlend|\bdunland'),
     'numenorean': re.compile(r'\bnumenor|\bdunedain\b|\barnor|\bcardolan|\barthedain|\brhudaur|\bgondor'),
 }
-BUILT_TERRAINS = ('CITY', 'INDOORS')
+BUILT_TERRAINS = vocab.terrain("town")
 WILD_TERRAINS = ('FIELD', 'BRUSH', 'FOREST', 'HILLS', 'MOUNTAINS', 'WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER', 'CAVERN', 'TUNNEL')
 NOT_STONE = ('timber', 'earth', 'hide', 'wattle', 'living_wood', 'living_rock', 'hewn_rock')
 ROOFED_SKIES = ('roofed',)

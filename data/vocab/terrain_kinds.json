@@ -102,6 +102,10 @@
 		"CAVERN",
 		"INDOORS"
 	],
+	"town": [
+		"CITY",
+		"INDOORS"
+	],
 	"walled": [
 		"INDOORS",
 		"TUNNEL",

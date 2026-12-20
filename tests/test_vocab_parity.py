@@ -33,13 +33,14 @@ class TerrainKinds(unittest.TestCase):
     def test_files_are_well_formed(self):
         kinds = raw("terrain_kinds")
         for kind in ("enclosed", "built_or_dug", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped",
-                     "walled", "pivot_barred", "indoor", "every"):
+                     "town", "walled", "pivot_barred", "indoor", "every"):
             self.assertTrue(kinds[kind], kind)
             self.assertEqual(len(set(kinds[kind])), len(kinds[kind]), kind + " lists a name twice")
             self.assertEqual(vocab.terrain(kind), tuple(kinds[kind]))
 
     def test_terrain_classes_across_ground_walls_and_caves(self):
         from bake.cave_shell import rooms
+        from bake.inputs import readings_sides
         from bake.land import settle
         from bake.layout_py import ground_choice, map_layout
         from bake.room_rules.room_facts import look
@@ -48,6 +49,7 @@ class TerrainKinds(unittest.TestCase):
 
         indoor = {"INDOORS", "TUNNEL", "CAVERN"}
         classes = {
+            "town": ({"CITY", "INDOORS"}, (readings_sides.TOWN_TERRAIN,)),
             "indoor": (indoor, (rooms.CAVE_TERRAINS,)),
             "walled": (indoor | {"CITY"}, (look.WALLED, hold_proofs.BUILT_TERRAIN)),
             "enclosed": (indoor | {"UNDERWATER"}, (ground_choice.PLATE_TERRAINS, surface_plates.PLATE_TERRAINS)),

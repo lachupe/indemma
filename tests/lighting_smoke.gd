@@ -485,7 +485,7 @@ func world_sky_checks(world: MapCatalogue, overlay: MapOverlay) -> void:
 			if sky != stated:
 				contradicted.append(id)
 			continue
-		if rule.sunlit(id) or rule.deathtrap(id) or not rule.terrain(id) in SkyRule.TOWN_TERRAIN:
+		if rule.sunlit(id) or rule.deathtrap(id) or not Vocab.has_terrain("town", rule.terrain(id)):
 			continue
 		if sky != BakedRooms.UNDERGROUND and rule.enclosed_by_rock(id):
 			enclosed.append(id)
