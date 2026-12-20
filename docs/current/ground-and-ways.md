@@ -230,8 +230,10 @@ profile between them every `SAMPLE` (0.5) and chooses the piece (`choose()`):
 
 1. a hand's kind (`HAND_PIECES`): `chosen_by` "hand";
 2. the rooms' words where there is a face: `LADDER_WORDS` make a ladder, `LEDGE_WORDS` a ledge; "words";
-3. the profile: a face steeper than `SHEER_GRADE`, or rooms narrower than `LEDGE_ROOM`, takes a ladder; a steep face
-   with room takes a ledge; no face: a path up to `PATH_GRADE`, steps above it; "profile".
+3. the profile: a face taller than a ladder climbs (`ladder_most()`, `ladder_most_storeys` in `data/props/way_shapes.json`,
+   about 8 units) takes a ledge, the switchback cut up it, never one tall ladder (FIX.371); else a face steeper than
+   `SHEER_GRADE`, or rooms narrower than `LEDGE_ROOM`, takes a ladder; a steep face with room takes a ledge; no face: a path
+   up to `PATH_GRADE`, steps above it; "profile". A ledge whose notch the shipped land lost is still drawn as a ladder.
 
 Off the land a step at the middle takes steps up to `STAIR_MOST`, a ladder where the words say so, else nothing (the
 room's own way). A deck's edge down to the room under it is a `rope`; a hand's stair model (`way_models`) is laid as a

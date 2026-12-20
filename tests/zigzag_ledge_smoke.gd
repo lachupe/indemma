@@ -50,6 +50,10 @@ func hand_ledge() -> void:
 		"the overlay takes a hand's ledge, walked, a slope in its own room")
 	var way: Dictionary = sheer_way(7.0, true)
 	check(GroundWays.choose(way, "") == "ladder", "a sheer cut with no hand: a ladder (%s)" % way["chosen_by"])
+	way = sheer_way(WayShape.ladder_most() + 1.0, true)
+	check(GroundWays.choose(way, "") == "ledge", "a sheer cut taller than a ladder climbs, no hand: a ledge (%s)" % way["chosen_by"])
+	way = sheer_way(WayShape.ladder_most() + 1.0, true)
+	check(GroundWays.choose(way, "", "a ladder of rungs") == "ladder", "a tall cut whose words name a ladder: a ladder (%s)" % way["chosen_by"])
 	way = sheer_way(7.0, true)
 	check(GroundWays.choose(way, "ledge", "", false) == "ledge" and way["chosen_by"] == "hand" and (way["face"] as Array).size() == 2,
 		"a hand's ledge up a sheer cut between narrow rooms: a ledge, chosen by the hand, its face found: %s" % [way["face"]])

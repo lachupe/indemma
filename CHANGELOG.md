@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — A cliff taller than a ladder between two rooms is climbed by a switchback ledge cut into the face, not one tall ladder.
+
+## 2026-12-20 — A rockfall door (loose rocks, a rock pile, a rockslide) now stays a heap of rocks once found instead of shrinking to one boulder, more rock-pile names draw as heaps, and the bank's rocks run up to it on both sides.
+
+## 2026-12-20 — A way into a single tree drawn as a small place, such as Inside a Fallen Tree or A Lonely Mallorn Tree, now shows a tree trunk with its opening at the way; walking in, the trunk comes off and the rooms inside show.
+
+## 2026-12-20 — The Laptop preset uses lighter terrain, lower model textures and less distant grass and switches to simpler distant models sooner.
+
 ## 2026-12-20 — External reviews reject self-review, mismatched run IDs and output inside project documentation.
 
 ## 2026-12-20 — Added tools/chatgpt_review.py for one-command copy-paste external reviews with working wl-copy/OSC 52 clipboard copy, merge-base diffs, and automatic Downloads/paste ingestion.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Clicking a mob now opens only one window instead of both the small card and the large examine dialog, and the examine dialog's right-side stats table no longer wraps labels vertically.
 
 ## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
-
-## 2026-12-19 — Lower-right effect notifications now recognize effects and heals cast on you, including the first spell before running stat, refreshes of previously unseen effects, and re-applied spells.
-
-## 2026-12-19 — Group members with numeric labels now show their real name and stats instead of appearing as 'someone' with empty stats.
-
-## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
-
-## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
