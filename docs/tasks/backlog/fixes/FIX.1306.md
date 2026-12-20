@@ -12,36 +12,23 @@ verification: {}
 # FIX.1306 — Show a bake once with its actual phase and keep map intake compatible with ticket stages
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User, 2026-12-20 in Board and orga: "Why are there two bakings running at the same time, according to the boarD?" "And which state is the bake in?" "Fix the board please".
+Report the actual activity of preview and landing jobs. Keep ticket stage compatibility after ADR 0441 so map intake and the board release preflight work. Preserve ADR 0398 deployment and existing job controls.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A preview and its launcher appear once with phase information. Keep separate previews separate.
+- A landing in preflight, checks without a bake, or a screenshot job referencing preview output must not say Baking. An active release shows its step when reported.
+- A new request in the same room follows the existing in-progress ticket, including an older fixing alias. Other rooms stay untouched.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_status_board.py, tests/test_status_page.py, tests/test_mapedit_inbox.py. Check the rendered job row and real job formats.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The Bree preview produced two job records. The package phase classifier matched the word bake in negative messages. On main the map intake test failed with a missing follows field because pickup stores in-progress now.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-20 CET. Tools only.
