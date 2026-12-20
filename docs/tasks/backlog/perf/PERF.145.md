@@ -65,3 +65,7 @@ Implemented: none
 Validation: none
 Next action: choose between cheaper looks and a relocation hold.
 Blockers / unverified: none
+
+## Startup requirement 2026-12-20
+
+User: “Do this at startup as well. Before login in”. Prepare on startup behind the login window. Check that the normal password form and Play both wait, including a change of profile during preparation.
