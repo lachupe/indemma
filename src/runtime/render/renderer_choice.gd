@@ -106,7 +106,6 @@ static func default_fps(adapter: int) -> int:
 		return INTEGRATED_FPS
 	return 0
 
-## The cap the file at `path` names, -1 where it names none.
 static func vsync_in(path: String = CFG) -> bool:
 	var mode: Variant = _open(path).get_value("display", VSYNC_KEY, DisplayServer.VSYNC_ENABLED)
 	return not (mode is int and mode == DisplayServer.VSYNC_DISABLED)
