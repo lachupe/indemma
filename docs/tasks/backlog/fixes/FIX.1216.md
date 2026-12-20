@@ -11,8 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_dirty.py run 50 times"
 deep_check: "none: test-only"
 implementers: ["agy-ca702afd"]
-stage: "fixing"
-stage_note: "agy-ca702afd fixing test_dirty StoppedRun race"
+stage: "gate"
+branch: "fix/1216-test-dirty-stopped-run-race-1220"
+stage_note: "quick_gate --landing PASS, 200/200 parallel PASS, fresh review PASS; NO BAKE"
+assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:04:44Z"}
 ---
 
 # FIX.1216 — test_dirty StoppedRun checks that a killed runner ended right after taking its lock, which can be before the process shows as ended
