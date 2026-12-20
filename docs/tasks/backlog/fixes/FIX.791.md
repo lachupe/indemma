@@ -332,3 +332,21 @@ room proof and step 4's filing-day fingerprint, both needing a branch's baked wo
 at landing by land_package.sh's before/after prints (`changed`, room_changes.py judge; apply refuses an unchanged room);
 step 9e is FIX.737's. Proposed for the coordinator: record steps 1 and 4 as covered by the package `changed` check and close
 FIX.791 once FIX.737 lands.
+
+State 2026-12-20 (laptop stabilization, branch claude/fix-791-pipeline-90489c, commit 4c0b06f6e3). Checked against main
+d00fcdb9de: steps 2, 3, 5, 6, 7, 8, 9a-9d and 10 are on main as the 12-17 note says; FIX.788 and FIX.789 are done. The
+"649 exits" room-picker misread of 12-04 is gone (verify_tickets.rooms_of on FIX.833 returns no room).
+This slice: the landing side of steps 1 and 5. land.sh's move() staged every `Fixes:` ticket at shots and queued it for
+pictures BEFORE the package printed its rooms; room_changes judge then wrote `changed: false`, but only the tied feed acted
+on it, so an unchanged `Fixes:` ticket waited in the picture queue for a pass apply must refuse. `land_stages.py feed` now
+runs hold_unchanged() on the feed's fixes: such a ticket goes back to the pool with `## Verification DAY: failed` (as an
+unheld height statement does); a record at user, a test-only one (prove_by) or a closed one is left. steps.log "feed:
+held". Test: tests/test_tied_feed.py UnchangedFixes.
+Left (next slices):
+1. Step 1's hand-over refusal before landing (handover_check refusing `Fixes: MAPEDIT.n` with none of n's rooms changed):
+   needs the branch's baked world, which workers cannot make. With this slice the landing catches it in the same package
+   and reopens the ticket with the reason; proposal for the coordinator: record step 1 as covered by the package print.
+2. Step 4's filing-day fingerprint for the old unstaged tickets: covered the same way once each lands again through a
+   package with a `Fixes:` trailer; proposal: record as covered.
+3. Step 9e (count bands warn, rules fail): a band policy change; bands widen only by the user's word, so it is FIX.737's
+   (P2), not a code slice here. Close FIX.791 when the coordinator accepts 1 and 2 and FIX.737 carries 9e.
