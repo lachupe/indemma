@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Pick up the unfinished tasks topic."
+owner: "Caves"
 verification: {"visual": "Compare the named terrain, tree stands and paths against the room descriptions and hand work"}
 topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
-worktree: "mume3d"
-implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0"]
+implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
 stage: "handed-over"
 branch: "fix/land-growth-1220"
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "machine": "archalpha", "started": "2026-12-20T09:30:59Z"}
+worktree: "mume3d"
+stage_note: "Board and orga restored the Caves assignment name from the session listing and verified the existing worktree. Original owner, branch and handover unchanged."
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/land-growth-1220", "started": "2026-12-20T09:30:59Z"}
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
