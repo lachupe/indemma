@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Switch VSync independently and match retained samples to their launch and shader evidence"}
+topic_plan: "self"
+fast_check: "Graphics and launcher settings round trip, frame history and shader cache smokes"
+deep_check: "Compare same view before and after restart with cap off and VSync toggled on a graphical device"
 ---
 
 # PERF.158 — VSync independent of the frame cap and persistent renderer diagnostics across restarts
