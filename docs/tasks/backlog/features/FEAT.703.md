@@ -12,36 +12,30 @@ verification: {}
 # FEAT.703 — Weather exterior wall feet and blend adjoining soil and paving at actual house frontages
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-20
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+I'd say work together with House Kit and Improve landscape sessions. Align on what and how we do. 
+
+And work on 1 and 3.
+
+Use deepseek worker as much as you can
+
+The numbered priorities are architectural materials and weathering, and continuous terrain blending and object grounding. First combined trial on the House Kit prototype. ADR 0439 keeps this local. FEAT.633 and FEAT.689 supply geometry, supports and openings. Use room.static_geometry (RoomSink.add), with RoomAttach.frontage and the wall finish as inputs. No new placement or land facts.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Weather exterior finishes near their base with irregular patches and a corresponding roughness response. No new stains on interior linings, glass or party walls.
+- At an occupied frontage blend soil and paving into the foot. Preserve public threshold wear and a continuous margin beside it. Leave gaps between buildings clear. A missing exit by itself produces no dirt stripe. Hidden openings give no outward cue.
+- Keep doors, walking surfaces, storeys, water, snow, fades and natural cover intact. Use existing samplers. Preserve the outside Fornost entrance.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Compare daylight street, close threshold and cutaway against the same House Kit preview, then wet and oblique views. Run room_materials_smoke and an actual render. Check a partial frontage, clear side and secret opening.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+House Kit approved 8ca39e838a as the local base and retains geometry. Land improvement owns natural cover, slopes, fields and route shaping. Board replies d4bed09e2217 and 4da1f6717daf. Wait for win1300-final before pictures.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Local trial only, no landing before user inspection.

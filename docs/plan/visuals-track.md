@@ -16,6 +16,8 @@ The first six changes have landed and await visual acceptance. Continue with the
 - Follow a natural bank from above and at a low angle. The land silhouette and waterline agree through bends and under bridges. Painted edges over square geometry fail.
 - Straight built quays, retaining walls and paving retain their alignment. Floors, exits, bridge clearance, water levels at crossings and room selection remain usable from both storeys.
 
+- At a building, weather the exterior finish and ground from the placed frontage and public openings. Missing exits alone must leave no marks. Preserve room-facing finishes and hidden entrances. [House Kit](house-kit-track.md) supplies walls, supports and joins. [Land improvement](land-improvement-track.md) owns natural cover, fields, slopes and route shaping. [FEAT.703](../tasks/backlog/features/FEAT.703.md) tests this boundary on the local prototype under ADR 0439.
+
 ## City ground and water
 
 The user assigned this work to graphics on 2026-12-15. Start with [ground and relief](../tasks/backlog/features/FEAT.259.md), then [riverbanks and water](../tasks/backlog/features/FEAT.260.md). Agree on the shared bank edge before building either mesh. Test the general rules on both cities. Do not hide defects with buildings, fog, vegetation or a shorter draw distance.
