@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "sync_checkout shows full actionable error context on failed store pull"}
+topic_plan: "self"
+fast_check: "tests/test_sync_checkout.py"
+deep_check: "none: CLI error reporting"
 ---
 
 # FIX.1185 — sync_checkout shows only the last 8 lines of a failed store pull
