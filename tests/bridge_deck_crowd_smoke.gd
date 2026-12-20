@@ -17,7 +17,7 @@ const Probe = preload("res://tools/figures_ground_probe.gd")
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence
 ## (planks under a roof), and On the Castle's Drawbridge.
 ## And Bridge over a Pool of Darkness (118677, MAPEDIT.146), which turns a corner (an L).
-const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677"]
+const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229"]
 ## The group's players and a follower, besides Probe.CROWD's mobs.
 const PLAYERS: Array[int] = [61, 62]
 const FOLLOWER: int = 63

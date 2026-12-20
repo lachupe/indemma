@@ -78,6 +78,8 @@ def fill(self, ctx, read, kind_of, item_name):
         kind, look = drawn[0], ''
         if kind in ('corpse', 'bones'):
             kind, look = sys.modules[type(self).__module__].corpse_look(kind, {'kind': noun, 'what': line}, ctx['key'])
+        elif kind in ('wagon', 'cart'):
+            kind, look = sys.modules[type(self).__module__].wagon_look(kind, {'kind': noun, 'what': line})
         if kind in have or kind in seen.get('suppress', ()) or kind in sys.modules[type(self).__module__].FRONTAGE_KINDS + ('bridge',):
             continue
         if not self.placement_allowed(ctx, kind):

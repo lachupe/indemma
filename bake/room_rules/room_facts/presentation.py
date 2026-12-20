@@ -325,7 +325,7 @@ def walled_building(w, rid):
 def stated_kind(w, rid):
     t = terrain(w, rid, "FIELD")
     if is_indoor(w, rid):
-        return "rock" if t in ("TUNNEL", "CAVERN") else "stone"
+        return "rock" if t in ("TUNNEL", "CAVERN") and w.sky.look_sky(rid) != "roofed" else "stone"
     return "stone" if t in ("CITY", "INDOORS") else "rock" if t in ROCK_LOOK else "hedge"
 
 
@@ -353,7 +353,7 @@ def climb_side(w, rid, side):
 
 
 def in_rock(w, rid):
-    if look.cave(terrain(w, rid)):
+    if look.cave(terrain(w, rid)) and w.sky.look_sky(rid) != "roofed":
         return True
     entry = w.overlay.rooms().get(rid)
     return isinstance(entry, dict) and (str(entry.get("masonry", "")) in ("natural", "hewn") or terrain(w, rid) == "INDOORS"
@@ -648,6 +648,20 @@ def gnarled(w, rid):
 
 def one_tree(w, rid):
     return words.rx("ground_canopy.ONE_TREE_NAME").search(words.room_words(w.catalogue, rid)["name"]) is not None
+
+
+def tree_model(w, rid):
+    from bake.room_rules import aloft_tree
+    aloft = aloft_tree.found_aloft()
+    if rid not in aloft:
+        return ""
+    return aloft_tree.tree_model(rid, aloft, lambda r: w.layout.cell_of(r) if w.layout.frame_of(r) == w.layout.WORLD else None,
+                                 lambda r: w.catalogue.field(r, "area"))
+
+
+def tree_platform(w, rid):
+    from bake.room_rules import aloft_tree
+    return aloft_tree.platform_of(tree_model(w, rid))
 
 
 def is_bridge(w, rid):

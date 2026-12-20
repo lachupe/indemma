@@ -1111,16 +1111,16 @@ func check_climbed_tree() -> void:
 
 func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
 	var tree := view.get_node_or_null("Tree") as MeshInstance3D
-	var crown := view.get_node_or_null("TreeCrown") as MultiMeshInstance3D
-	check(tree != null and crown != null and crown.multimesh.instance_count >= 10, "%s: a tree round it and a crown over it" % label)
-	if tree == null or crown == null:
+	if view.has_node(RoomTrees.MODEL_NODE):
+		check(tree == null, "%s: drawn as its tree model, no wood of its own" % label)
+		return
+	check(tree != null and not view.has_node("TreeCrown") and not view.has_node("TreeLeaves"),
+		"%s: a tree round it and no crown of the room's own (the side canopy is the crown)" % label)
+	if tree == null:
 		return
 	var box: AABB = tree.mesh.get_aabb()
 	check(box.position.y <= -drop - 0.2 and box.end.y >= MapRoomView.TREE_CROWN,
 		"%s: its wood reaches from the ground %.1f under the deck into the crown: %.1f to %.1f" % [label, drop, box.position.y, box.end.y])
-	var material := crown.multimesh.mesh.surface_get_material(0) as ShaderMaterial
-	check(material != null and material.shader == Palette.CANOPY_SHADER and crown.get_meta("overhead", false),
-		"%s: its crown opens when the camera looks down" % label)
 	var in_way: int = 0
 	for point: Vector3 in tree.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		in_way += 1 if RoomExits.in_stairwell(view, point, 0.0) else 0

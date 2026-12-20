@@ -26,7 +26,7 @@ from bake.shared import code_ran  # noqa: E402
 
 KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
-IN_WORK = ("fixing", "gate")
+IN_WORK = task_index.WORK_STAGES
 SILENT_HOURS = 24
 READY_HOURS = 2
 ADRIFT_DAYS = 3
@@ -313,7 +313,14 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
 def column(row: dict) -> str:
     if row["status"] in task_index.FINAL:
         return "closed"
-    return row.get("stage") if row.get("stage") in task_index.STAGES else "open"
+    stage = task_index.canonical_stage(row.get("stage"))
+    return stage if stage in task_index.STAGES else "open"
+
+
+def in_stage(records: list[dict], stages: tuple[str, ...]) -> list[dict]:
+    found = [{**row, "column": column(row)} for row in records
+             if row["status"] not in task_index.FINAL and column(row) in stages]
+    return sorted(found, key=ranked)
 
 
 def in_flight(row: dict) -> bool:
@@ -398,8 +405,8 @@ def recent_landings(events: list[dict], shown: int) -> list[dict]:
     found = {}
     for event in events:
         if event["kind"] == "landed":
-            commit = event["landed"]
-            if commit not in found:
+            commit = event.get("landed") or event.get("sha")
+            if commit and commit not in found:
                 found[commit] = event
         elif event["kind"] == "package" and event.get("step", "").startswith("LANDED "):
             step, _, dropped = event["step"].partition("; dropped: ")
@@ -985,7 +992,7 @@ def tickets_adrift(records: list[dict], branches: list[dict], found: dict[str, d
     by_name = {b["name"]: b for b in branches}
     adrift = []
     for row in records:
-        if row["status"] in task_index.FINAL or row.get("stage") not in IN_WORK:
+        if row["status"] in task_index.FINAL or task_index.canonical_stage(row.get("stage")) not in IN_WORK:
             continue
         name = (row.get("branch") or "").split("@")[0]
         if not name:
@@ -1100,14 +1107,27 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
             out.extend(f"      {question}" for question in row.get("asked", []))
         if len(found) > rows:
             out.append(f"    and {len(found) - rows} more")
-    out.append("\n== tickets (package = gated, user = awaiting acceptance, closed = done or superseded)")
+    out.append("\n== tickets (in-progress = picked up, handed-over = ready to land, package = queued, user = awaiting acceptance, closed = done or superseded)")
     columns = ["open", "aside", *COLUMNS[1:]]
-    out.append(f"  {'':10}" + "".join(f"{c:>8}" for c in columns))
+    widths = [max(8, len(c) + 1) for c in columns]
+    out.append(f"  {'':10}" + "".join(f"{c:>{w}}" for c, w in zip(columns, widths)))
     aside = set_aside(board["records"])
     for kind, row in counts(board["records"]).items():
         row["aside"] = aside[kind]
         row["open"] -= row["aside"]
-        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>8}" for c in columns))
+        out.append(f"  {KINDS[kind]:10}" + "".join(f"{row[c]:>{w}}" for c, w in zip(columns, widths)))
+    for label, stages in (("in progress", ("in-progress",)), ("handed over", ("handed-over",))):
+        members = in_stage(board["records"], stages)
+        if members:
+            out.append(f"  {label}: {len(members)}")
+            for row in members[:rows]:
+                assign = row.get("assignment") or {}
+                who = status_store.clean_name(row.get("owner") or assign.get("name") or assign.get("session") or "unassigned")
+                wt = row.get("worktree") or assign.get("worktree") or "-"
+                br = row.get("branch") or "-"
+                out.append(f"    {row['id']} {row.get('priority', '')} · {who} · {wt} · {br} · {brief(ticket_title(row), 50)}")
+            if len(members) > rows:
+                out.append(f"    and {len(members) - rows} more")
     out.append("\n== machines")
     for snapshot in board["machines"]:
         seen = relative(status_store.moment(snapshot["at"]), now)

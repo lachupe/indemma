@@ -16,6 +16,7 @@ that the section is what the layers give now.
 
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
+import copy
 import json
 import os
 import sys
@@ -124,6 +125,16 @@ class BakeFromFound(unittest.TestCase):
             self.assertIn("bake-input", str(raised.exception))
             spaces, _positions, _rects = world_bake.client_spaces(self.map, None, ROOMS, found_path=path, allow_stale=True)
             self.assertEqual(len(spaces), 2)
+
+    def test_non_front_portal_stands_sets_ground_room(self):
+        bake = copy.deepcopy(ANSWER)
+        bake["spaces"]["tower:mume:11"]["portals"][1]["stands"] = "room"
+        path = found_file(self.dir.name, self.map, bake=bake)
+        spaces, _positions, _rects = world_bake.client_spaces(self.map, None, ROOMS, found_path=path)
+        tower = spaces["tower:mume:11"]
+        self.assertFalse(tower["stands_front"])
+        self.assertEqual(tower["ground_room"], "15")
+        self.assertNotIn("ground_room", spaces["village:hobbiton"])
 
 
 class ShippedFound(unittest.TestCase):

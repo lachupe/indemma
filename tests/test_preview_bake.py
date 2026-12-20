@@ -67,7 +67,16 @@ class PreviewBake(unittest.TestCase):
         store_lines = [line for line in said.splitlines() if "python3 -m bake." in line and "coarse_bodies" not in line]
         self.assertEqual(len(store_lines), 9, said)
         for line in store_lines:
-            self.assertIn(f"{out}/pieces.sqlite", line)
+            self.assertIn(f"{out}/store/pieces.sqlite", line)
+            self.assertNotIn(f"{out}/pieces.sqlite", line)
+
+    def test_preview_store_directory_is_disjoint_from_steps_and_logs(self):
+        out = self.tmp / "preview-out"
+        code, said = self.run_tool("--steps=edges,sides", f"--out={out}", "--dry-run")
+        self.assertEqual(code, 0, said)
+        self.assertIn(f"MUME_BAKE_STORE={out}/store/pieces.sqlite", said)
+        self.assertIn(f"--work={out}/steps", said)
+        self.assertNotIn(f"{out}/pieces.sqlite", said)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):
         out = self.tmp / "out"

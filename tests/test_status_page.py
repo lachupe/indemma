@@ -508,9 +508,23 @@ class Drawn(unittest.TestCase):
                    {"id": "FEAT.3", "kind": "feature", "status": "open", "priority": "P2", "title": "FEAT.3 — three"}]
         found = status_board.tracks(goals, records)
         self.assertEqual([(t["level"], t["name"], t["who"]) for t in found], [("goal", "Stabilize", "Cities"), ("topic", "Caves", "Caves")])
-        self.assertEqual([(t["id"], t["column"]) for t in found[0]["tickets"]], [("FIX.1", "closed"), ("FIX.2", "gate"), ("FIX.9", "unknown")])
+        self.assertEqual([(t["id"], t["column"]) for t in found[0]["tickets"]], [("FIX.1", "closed"), ("FIX.2", "handed-over"), ("FIX.9", "unknown")])
         text = status_page.page({**board(), "records": records, "goals": goals}, NOW)
-        for expected in ("Stabilize", "1 of 3 closed", "FIX.2</a></span> two", "stage <b>gate</b>", "FEAT.3</a></span> three"):
+        for expected in ("Stabilize", "1 of 3 closed", "FIX.2</a></span> two", "stage <b>handed-over</b>", "FEAT.3</a></span> three"):
+            self.assertIn(expected, text)
+
+    def test_tickets_tab_separates_in_progress_and_handed_over_with_metadata(self):
+        records = [{"id": "FIX.1", "kind": "fix", "status": "open", "stage": "in-progress", "priority": "P1",
+                    "owner": "Caves", "worktree": "wt-caves", "branch": "fix/1", "title": "FIX.1 — one",
+                    "assignment": {"session": "s1", "name": "Caves", "worktree": "wt-caves"}},
+                   {"id": "FIX.2", "kind": "fix", "status": "open", "stage": "handed-over", "priority": "P0",
+                    "owner": "Doors", "worktree": "wt-doors", "branch": "fix/2@abc", "title": "FIX.2 — two",
+                    "stage_note": "ready to land",
+                    "assignment": {"session": "s2", "name": "Doors", "worktree": "wt-doors"}}]
+        text = status_page.page({**board(), "records": records}, NOW)
+        for expected in ('href="#tickets-in-progress"', 'href="#tickets-handed-over"',
+                         "In progress (1)", "Handed over (1)", "wt-caves", "fix/1",
+                         "wt-doors", "fix/2@abc", "ready to land", "Caves", "Doors"):
             self.assertIn(expected, text)
 
     def test_landings_fold_by_package_with_the_tickets_the_landing_named(self):
@@ -640,10 +654,13 @@ class WorkLines(unittest.TestCase):
         self.assertTrue(answered and b"FIX.9" in answered[0])
 
     def test_the_ticket_page_shows_the_record_and_its_board_history(self):
-        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "title": "FIX.9 — doors", "path": "docs/tasks/backlog/fixes/FIX.9.md"}]
-        events = [{"at": "2026-12-09T10:00:00Z", "kind": "stage", "ticket": "FIX.9", "stage": "gate", "name": "Caves"}]
+        records = [{"id": "FIX.9", "priority": "P1", "status": "open", "stage": "handed-over",
+                    "owner": "Caves", "worktree": "wt-caves", "branch": "fix/9", "stage_note": "gated",
+                    "assignment": {"session": "s9", "name": "Caves", "worktree": "wt-caves"},
+                    "title": "FIX.9 — doors", "path": "docs/tasks/backlog/fixes/FIX.9.md"}]
+        events = [{"at": "2026-12-09T10:00:00Z", "kind": "stage", "ticket": "FIX.9", "stage": "handed-over", "name": "Caves"}]
         page = status_page.ticket_page({"records": records, "events": events}, "FIX.9", lambda row: "# FIX.9 <body>").decode()
-        for expected in ("FIX.9 — doors", "P1", "gate", "Caves", "# FIX.9 &lt;body&gt;"):
+        for expected in ("FIX.9 — doors", "P1", "handed-over", "Assigned", "Caves", "wt-caves", "fix/9", "gated", "# FIX.9 &lt;body&gt;"):
             self.assertIn(expected, page)
         self.assertIsNone(status_page.ticket_page({"records": records, "events": []}, "FIX.10"))
 

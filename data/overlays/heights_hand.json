@@ -2625,6 +2625,32 @@
 			"made": "2026-11-22"
 		},
 		{
+			"id": "HS.991",
+			"kind": "above",
+			"rooms": [
+				"12156",
+				"12533"
+			],
+			"by_at_least": 4.0,
+			"storey": false,
+			"reason": "Bridge over a Small Stream 12156 carries its stone arch model br1219_stone_arch (ADR 0332 keeps the model); Under the Bridge 12533 needs at least 4.0 m under 12156's walk so the arch underside clears 2.5 m (CLEARANCE in tests/bridge_deck_crowd_smoke.gd; arch hangs 1.18 m below walk within FIGURE_HALF of 12533's middle, leaving 1.87 m at the prior ~3.05 m drop). Undo: drop this statement and bake again.",
+			"author": "coordinator",
+			"made": "2026-12-20"
+		},
+		{
+			"id": "HS.992",
+			"kind": "above",
+			"rooms": [
+				"12637",
+				"12826"
+			],
+			"by_at_least": 3.5,
+			"storey": false,
+			"reason": "The Crumbled Bridge 12637 carries its ruined stone model br1219_ruined_stone (ADR 0332 keeps the model); Under the Bridge 12826 needs at least 3.5 m under 12637's walk so the arch underside clears 2.5 m (CLEARANCE in tests/bridge_deck_crowd_smoke.gd; arch hangs ~0.65 m below walk within FIGURE_HALF of 12826's middle, leaving 2.20 m at the prior ~2.85 m drop). Undo: drop this statement and bake again.",
+			"author": "coordinator",
+			"made": "2026-12-20"
+		},
+		{
 			"id": "HS.703",
 			"kind": "share",
 			"rooms": [
@@ -5289,16 +5315,6 @@
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
-		},
-		{
-			"id": "HS.990",
-			"kind": "at",
-			"rooms": ["5705"],
-			"height": 11.5,
-			"reason": "MAPEDIT.1186 (the user, 2026-12-11: \"the temple is sitting in a valley and the hills around are at least too high. I think they are actuall the hills the temple stands on\"; \"the temple is in teh valley\"): Among the Ruins, the temple's ground room, 8.4 to 11.5, the ridge's level east and north of it (land 11-12). Undo: drop this statement.",
-			"author": "the user",
-			"made": "2026-12-11",
-			"request": "MAPEDIT.1186"
 		}
 	]
 }

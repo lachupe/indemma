@@ -100,6 +100,17 @@ func floor_rect(id: String) -> Rect2:
 	var on_deck: Rect2 = cell.intersection(Rect2(low, high - low))
 	return on_deck if on_deck.has_area() else cell
 
+const ITEMS_IN: float = 0.4
+
+func hold_on_floor(id: String, at: Vector3) -> Vector3:
+	var rect: Rect2 = floor_rect(id)
+	if not rect.has_area():
+		return at
+	var inset: float = ITEMS_IN * PlayScale.figure(ports.map.window(), id)
+	var middle: Vector2 = rect.get_center()
+	var half: Vector2 = (rect.size * 0.5 - Vector2.ONE * inset).max(Vector2.ZERO)
+	return Vector3(clampf(at.x, middle.x - half.x, middle.x + half.x), at.y, clampf(at.z, middle.y - half.y, middle.y + half.y))
+
 func crowd_look() -> Vector3:
 	if ports.body.first_person() and not ports.body_view.peeking:
 		return camera_controller.fps_forward()
@@ -1068,20 +1079,25 @@ var _door_tweens: Dictionary[int, Tween] = {}
 func fit_to_room(delta: float) -> void:
 	if ports.map.catalogue() == null or ports.map.loading():
 		return
-	fit_figure(ports.body.actor, ports.body_view.body_room)
+	var occupants: RoomOccupants = ports.session.occupants
+	var crowd: float = 1.0
+	if occupants != null:
+		occupants.ease_crowd(delta)
+		crowd = occupants.crowd_shown
+	fit_figure(ports.body.actor, ports.body_view.body_room, crowd)
 	if ports.body_view.peeking:
 		fit_figure(ports.body.ghost, ports.body_view.current)
 	else:
 		drop_door(ports.body.ghost.get_instance_id())
 		stand_at_size(ports.body.ghost, ports.body.actor.scale.x)
 	var followed: EntityView = ports.body.ghost if ports.body_view.peeking else ports.body.actor
-	room_scale = eased(room_scale, followed.scale.x, delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if ports.body_view.peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
+	room_scale = eased(room_scale, followed.scale.x / (1.0 if ports.body_view.peeking else crowd), delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if ports.body_view.peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
 	ports.body.rig.room_scale = room_scale
 
-func fit_figure(figure: EntityView, id: String) -> void:
+func fit_figure(figure: EntityView, id: String, crowd: float = 1.0) -> void:
 	if _door_sizes.has(figure.get_instance_id()):
 		return
-	stand_at_size(figure, PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().rooms.has(id) else 1.0)
+	stand_at_size(figure, (PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().rooms.has(id) else 1.0) * crowd)
 
 func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 	var key: int = figure.get_instance_id()

@@ -56,8 +56,8 @@ def cave(terrain):
     return terrain in ("TUNNEL", "CAVERN")
 
 
-def default_family(terrain):
-    return "natural" if cave(terrain) else "worked"
+def default_family(terrain, sky=""):
+    return "natural" if cave(terrain) and sky != "roofed" else "worked"
 
 
 def kit_base(kit):
@@ -402,7 +402,8 @@ def resolve(catalogue, overlay, people, floors, rid):
         result["culture"] = builders
     said = result.get("materials")
     kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
-                  str(result.get("masonry", default_family(terrain))), roofed(terrain, result), wall_look(said),
+                  str(result.get("masonry", default_family(terrain, str(result.get("look_sky", result.get("sky", "")))))),
+                  roofed(terrain, result), wall_look(said),
                   str(said.get("walls", "")) if isinstance(said, dict) else "")
     if cut_kit:
         kit = cut_kit
