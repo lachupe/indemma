@@ -28,7 +28,8 @@ Useful shortcuts:
 - `python3 tools/chatgpt_review.py --adr` — audit `AGENTS.md`, standing decisions, and recent ADRs.
 - `python3 tools/chatgpt_review.py --logs` — inspect the latest failure logs.
 - `python3 tools/chatgpt_review.py --prompt-only` — copy and print only the pasteable prompt without waiting.
-- `python3 tools/chatgpt_review.py --resume=RUN_ID` — resume watching/ingesting an earlier run.
+- `python3 tools/chatgpt_review.py --no-wait` — print the prompt, file locations and resume command, then exit.
+- `python3 tools/chatgpt_review.py --resume=<run_id>` — replace `<run_id>` with the printed ID to watch for a download or paste the reply. Formal reviews still require confirmation before applying.
 
 ## Lower-level commands (`tools/ext_review.py`)
 

@@ -421,11 +421,10 @@ def finish_ingest(
     raw_text: str,
     model: str,
     reviewer: str,
-    auto_apply: bool,
     input_fn=input,
 ) -> int:
     def confirm():
-        return auto_apply or input_fn(f"Apply this review to ledger as {reviewer}? [y/N]: ").strip().lower() in ("y", "yes")
+        return input_fn(f"Apply this review to ledger as {reviewer}? [y/N]: ").strip().lower() in ("y", "yes")
 
     return ext_review.ingest_review(root, out_dir, run_id, source_label, raw_text, model, reviewer, confirm=confirm)
 
@@ -519,7 +518,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--reviewer", default="external:chatgpt-instant")
     parser.add_argument("--max-diff-kb", type=int, default=80)
     parser.add_argument("--inline-kb", type=int, default=10)
-    parser.add_argument("--yes", action="store_true")
     return parser
 
 
@@ -532,7 +530,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, input_fn=input) -> in
         if args.resume:
             run_id = args.resume
             source_label, raw_text = wait_for_review(run_id, download_dirs, 0.0)
-            return finish_ingest(root, out_dir, run_id, source_label, raw_text, args.model, args.reviewer, args.yes, input_fn)
+            return finish_ingest(root, out_dir, run_id, source_label, raw_text, args.model, args.reviewer, input_fn)
         selection = _selection_from_args(args) or choose_target(root, input_fn)
         started_at = time.time() - 2.0
         manifest = _pack_selection(root, selection, args, out_dir)
@@ -558,7 +556,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT, input_fn=input) -> in
         watched = ", ".join(str(d) for d in download_dirs) or "(none)"
         print(f"Waiting for review-{run_id}.md in {watched} (or paste the reply / file path here, Ctrl+C to stop)...")
         source_label, raw_text = wait_for_review(run_id, download_dirs, started_at)
-        return finish_ingest(root, out_dir, run_id, source_label, raw_text, args.model, args.reviewer, args.yes, input_fn)
+        return finish_ingest(root, out_dir, run_id, source_label, raw_text, args.model, args.reviewer, input_fn)
     except (ValueError, KeyError, OSError, TimeoutError) as err:
         print(f"chatgpt_review: {err}", file=sys.stderr)
         return 1

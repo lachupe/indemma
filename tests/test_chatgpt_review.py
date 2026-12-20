@@ -169,6 +169,11 @@ class ChatGptReviewTests(unittest.TestCase):
         self.assertEqual(by_path[0], str(complete))
         self.assertIn("INDEMMA-REVIEW-BEGIN:run1", by_path[1])
 
+    def test_cli_rejects_confirmation_bypass(self):
+        with mock.patch("sys.stderr", new_callable=io.StringIO), self.assertRaises(SystemExit) as failed:
+            chatgpt_review.build_parser().parse_args(["--resume=run1", "--yes"])
+        self.assertEqual(failed.exception.code, 2)
+
     def test_finish_ingest_formal_confirm_and_advisory(self):
         self.make_ticket({"test": "check step"}, ident="FIX.1")
         out_dir = self.root / "reports" / "ext-review"
@@ -183,15 +188,15 @@ class ChatGptReviewTests(unittest.TestCase):
         raw = f"<!-- INDEMMA-REVIEW-BEGIN:{run_id} -->\n{json.dumps(payload)}\n<!-- INDEMMA-REVIEW-END:{run_id} -->\n"
 
         with mock.patch("sys.stdout", new_callable=io.StringIO):
-            rc_no = chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", False, input_fn=lambda _: "n")
+            rc_no = chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", input_fn=lambda _: "n")
         self.assertEqual(rc_no, 0)
         self.assertEqual(self.get("FIX.1")["status"], "needs-verification")
 
         with mock.patch("sys.stdout", new_callable=io.StringIO):
             with self.assertRaisesRegex(ValueError, "implementer"):
-                chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", True)
+                chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", input_fn=lambda _: "y")
             os.environ["INDEMMA_SESSION_ID"] = "independent"
-            rc_yes = chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", False, input_fn=lambda _: "y")
+            rc_yes = chatgpt_review.finish_ingest(self.root, out_dir, run_id, "dl", raw, "chatgpt-instant", "external:chatgpt-instant", input_fn=lambda _: "y")
         self.assertEqual(rc_yes, 0)
         self.assertEqual(self.get("FIX.1")["status"], "done")
         self.assertTrue(routes.reviewed(self.root, self.get("FIX.1")))
@@ -200,7 +205,7 @@ class ChatGptReviewTests(unittest.TestCase):
         prompt_called = []
         with mock.patch("sys.stdout", new_callable=io.StringIO):
             rc_adv = chatgpt_review.finish_ingest(
-                self.root, out_dir, "adv-1", "dl", adv_raw, "chatgpt-instant", "external:chatgpt-instant", False,
+                self.root, out_dir, "adv-1", "dl", adv_raw, "chatgpt-instant", "external:chatgpt-instant",
                 input_fn=lambda _: prompt_called.append(1) or "y",
             )
         self.assertEqual(rc_adv, 0)
@@ -250,6 +255,14 @@ class ChatGptReviewTests(unittest.TestCase):
             rc_res = chatgpt_review.main(["--resume", run_id, "--from", str(dl), "--out", str(out_dir)], root=repo)
         self.assertEqual(rc_res, 0)
         self.assertIn("looks clean", res_out.getvalue())
+
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as printed, mock.patch.object(
+            ext_review, "copy_to_clipboard", return_value="wl-copy"
+        ), mock.patch.object(chatgpt_review, "wait_for_review") as wait:
+            rc = chatgpt_review.main(["--diff", f"{base}..HEAD", "--no-wait", "--out", str(out_dir)], root=repo)
+            self.assertEqual(rc, 0)
+            wait.assert_not_called()
+            self.assertIn("--resume=", printed.getvalue())
 
         menu_out = io.StringIO()
         with mock.patch("sys.stdout", menu_out):
