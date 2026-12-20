@@ -45,3 +45,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-20 (Laptop stabilization, from the FIX.1000 UNCHANGED investigation)
+- FIX.1000 (landed 25fad6c085) makes the shaft rim of a way up under open sky one massive rock whose top is the landing
+  (`PortalIcon.build_shaft_rim`, `Mesher.rock_mass`). A probe of every LocalSpaceRoot entered upward (arch
+  `<storage>/fix1000-unchanged/`) found 7 changed spaces, among them three tree spaces: 21382 "on the branches of the tree",
+  6109 "top of a webbed tree", 110881 "upon the branches of fir trees". A climb into tree branches should read as the
+  tree (trunk, branches, a platform: FIX.903 "Trunk with its door", FIX.1120 tree platform), not a rock mass.
+- Root cause to check: `WayMouth.rock_faced` / the open-air rule decides rock for any up way under open sky without asking
+  whether the far space is a tree; the tree reading (TreeSpecies, the tree-platform model) is not consulted.
+- Acceptance: a way up into a tree space never draws the rock-mass rim; rule test over the tree spaces' kinds, pictures of
+  the three spaces from below.
