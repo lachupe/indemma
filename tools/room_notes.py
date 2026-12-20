@@ -300,6 +300,14 @@ def room_entry(record):
             got = [r for r in got if not any(r['stems'] and len(r['stems'] & s['stems']) * 2 >= len(r['stems']) for s in shown)]
         if got:
             found[line] = [r['text'] for r in got]
+    if record.get('fallbacks'):
+        labels = []
+        for item in record['fallbacks']:
+            name = clean(item['drawn'])
+            label = fit('%s %s' % (name, item['direction']))
+            reason = 'fallback, storey mismatch' if item['kind'] == 'storeys' else 'fallback for ' + item['wanted']
+            labels.append('%s (%s)' % (label, reason))
+        found['d'] = labels + found.get('d', [])
     return found
 
 
@@ -314,6 +322,8 @@ def make(records_dir, out_path):
         for line in gzip.decompress(raw).decode('utf-8').splitlines():
             if line.strip():
                 record = json.loads(line)
+                if 'fallbacks' not in record:
+                    raise ValueError('rebuild room records before generating notes with model fallbacks')
                 entry = room_entry(record)
                 if entry:
                     rooms[record['key']] = entry
