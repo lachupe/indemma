@@ -1,21 +1,19 @@
 ---
 id: "PERF.157"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Laptop performance and shader tracks"
+owner: "unassigned"
 verification: {"measurement": "a laptop run with containers and a corpse logs no features.container_view long frame and no 'drawn but not held' line"}
 topic_plan: "self"
 fast_check: "warm kinds census test"
 deep_check: "laptop tour through the screenshots session"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
-stage: "handed-over"
-branch: "perf/157-container-view-1220@cfda31f5dc"
-worktree: "mume3d-perf157"
-stage_note: "review evidence in containers_smoke; main merged; gate passed"
-assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-perf157", "branch": "perf/157-container-view-1220@cfda31f5dc", "started": "2026-12-20T16:49:32Z"}
+landed: "4adea6f1db3d 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 measurement \u00b7 a laptop run with containers and a corpse logs no features.container_view long frame and no 'drawn but not held' line"
 ---
 
 # PERF.157 — Room contents view: a 30 s main-thread wait stopped the game; its fade-ring materials miss shader warm-up
