@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"judgement": "walk, cast and punch lab captures play facing forward with no twist and the head turns clean"}
+topic_plan: "self"
+fast_check: "tools/blender/facing.py at install"
+deep_check: "animation lab captures on the test machine"
 ---
 
 # FEAT.661 — Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in every rig, enough polygons, 4K masters
