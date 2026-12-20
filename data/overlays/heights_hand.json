@@ -5315,6 +5315,36 @@
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.993",
+			"kind": "above",
+			"rooms": ["16327", "16326"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Lofty Zenith is the apex of the western mountain. Verdant Mesa immediately north is flat ground between a summit and a drop, with its own climb west to Mountain Summit. Keep a metre of relief over the mesa so the crest clears the local summit minimum (ADR 0443) after rounding, without ordering the two peaks. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.994",
+			"kind": "above",
+			"rooms": ["16327", "16328"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The south climb leaves the apex for Sheltered Basin, shaded by the surrounding mountains except at noon. Keep the basin below the summit by the climb the terrain reading asks for. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.995",
+			"kind": "above",
+			"rooms": ["16327", "16392"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The east climb from the apex leads into the flowered Sheltered Basin. The summit looks across to lower peaks in the east. Keep this end of the basin below Zenith by the same climb as the south approach. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
 		}
 	]
 }
