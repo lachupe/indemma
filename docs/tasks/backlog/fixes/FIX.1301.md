@@ -12,28 +12,24 @@ verification: {}
 # FIX.1301 — The Godot layout answers the elevation lines of rooms in spaces: found.gd's hand section merged into the receipt book (FIX.832 child 8)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: FIX.832 (P0, Fable H2 2026-12-03): "every hand row (file, id or room key, field) ends each bake with exactly one receipt: taken | moved (why) | waiting (the frame it names) | dropped (the user's words); never absent, never ignored". Split from FIX.832 on 2026-12-20 (its 2026-12-17 state note: "a worker should take one field family per branch").
+Outcome: the 594 `waiting` elevation lines of rooms in spaces (story_clues(): the layout's frame lifts them) get their final answer from the Godot layout (found.gd's `hand` section of its record, merged into the book by bake/inputs/hand_receipts.py), so `waiting` names a frame that then answers.
+Depends on: none (FIX.1294 helps).
+Constraints: ADR 0216 (a hand-chosen model is never dropped by a rule); Fable's plan in FIX.832 (one writer: bake/inputs/hand_receipts.py note(); every reader of a hand row calls note() where it uses the row; never `ignored`).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: hand.receipt, owner bake/inputs/hand_receipts.py:note (docs/contracts/facts.json).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After the bake no elevation receipt is `waiting` for the layout's frame.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_hand_receipts_baked.py; a found.gd unit smoke of the hand section.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Parent: FIX.832. Split 2026-12-20 by the FIX.832 session.
 
 ## Handoff / resume
 

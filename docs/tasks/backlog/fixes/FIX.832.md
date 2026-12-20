@@ -104,3 +104,17 @@ Not done (the acceptance's (2) and (3) fail today):
 - tests/hand_edits_hold_smoke.gd does not read the receipts (acceptance 3).
 Each of these is a slice of its own (one reader each calls note()); a worker should take one field family per branch.
 Pictures: none (no visible change).
+
+## Children (split 2026-12-20, one problem each)
+
+FIX.832 closes when all of these are done; each child takes one field family per branch.
+- FIX.1294 (P0): every hand room field names its answer (receipt, held, words, open ticket); new fields cannot go unanswered; the open count ratchets down.
+- FIX.1295 (P0, House Kit): house models moved and receipted (slice b, ADR 0216).
+- FIX.1296 (P1, House Kit): door and wall look fields.
+- FIX.1297 (P1): way fields.
+- FIX.1298 (P2): sky, light, look and ceiling fields.
+- FIX.1299 (P2): land, water and plant fields.
+- FIX.1300 (P2): prop and place fields.
+- FIX.1301 (P1): the Godot layout answers the elevation lines of rooms in spaces.
+- FIX.1302 (P2): the other hand layers' rows and the space lines.
+- FIX.1303 (P2): hand_edits_hold_smoke reads the receipts (acceptance 3).
