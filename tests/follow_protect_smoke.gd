@@ -299,8 +299,8 @@ func clicks() -> void:
 	for index: int in range(frames.menu.item_count):
 		if frames.menu.get_item_id(index) >= GroupFrames.MENU_BOND:
 			labels.append(frames.menu.get_item_text(index))
-	check(labels == ["Follow Sam", "Protect Sam"] and not frames.menu.is_item_disabled(frames.menu.get_item_index(GroupFrames.MENU_BOND)),
-		"with Follow Sam and Protect Sam under the shown-as choices: %s" % [labels])
+	check(labels == ["Follow Sam", "Protect Sam", "Remove from group", "Make leader"] and not frames.menu.is_item_disabled(frames.menu.get_item_index(GroupFrames.MENU_BOND)),
+		"with Follow Sam and Protect Sam under the shown-as choices, then the group's own: %s" % [labels])
 	check(sent.is_empty(), "opening it sends nothing")
 	frames.menu.id_pressed.emit(GroupFrames.MENU_BOND)
 	check(sent == ["follow sam"], "a click on Follow Sam sends exactly `follow sam`: %s" % [sent])

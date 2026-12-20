@@ -22,6 +22,18 @@ const EXIT_HALF: float = 5.6
 ## 15257, MAPEDIT.11: "where are the rocks?? They are like knee high and then there is none left and right of it"; package 18's
 ## screen of the same rock fills the gap).
 const HIDDEN_HALF: float = 2.0
+const BANK_LEAVES: Array[String] = ["heap", "boulder"]
+
+static func in_bank(secret: bool, leaf: String) -> bool:
+	return secret or leaf in BANK_LEAVES
+
+static func door_in_bank(view: MapRoomView, side: int) -> bool:
+	if side >= view.door_entries.size():
+		return false
+	var leaf: String = ""
+	if view.room_build != null:
+		leaf = str(BakedEdges.door_on(view.room_build.catalogue, view.id, side).get("leaf", ""))
+	return in_bank(bool(view.door_entries[side].get("secret", false)), leaf)
 ## How much taller the rocks flanking an exit stand (the opening reads as a pass between rock).
 const FLANK: float = 1.15
 ## The least half width of an exit's gap no rock reaches into (the clarity rule's exit gap, 2.6 to 3.2 wide).

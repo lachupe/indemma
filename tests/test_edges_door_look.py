@@ -61,6 +61,12 @@ class TheLeafOfASideDoor(unittest.TestCase):
     def test_furniture_with_no_known_word_is_a_crate(self):
         self.assertEqual(door_look.furniture_of("thing")["piece"], "crate")
 
+    def test_a_name_of_loose_or_piled_rock_is_a_heap(self):
+        for named in ("looserocks", "looserock", "loosestone", "rockpile", "stonepile", "pebbles", "crumbledrock", "rockfall", "scree", "rubble"):
+            self.assertEqual(leaf(facts({"look": "rock", "family": "rock", "named": named, "names": [named, ""]}, side_kind="rock")), "heap", named)
+        for named in ("rock", "boulder", "crack", "rockface", "hugeboulder"):
+            self.assertEqual(leaf(facts({"look": "rock", "family": "rock", "named": named, "names": [named, ""]}, side_kind="rock")), "boulder", named)
+
     def test_rock_out_of_doors_is_a_boulder_and_a_heap_by_its_name(self):
         self.assertEqual(leaf(facts({"look": "rock", "family": "rock", "named": "boulder"}, side_kind="rock")), "boulder")
         self.assertEqual(leaf(facts({"look": "rock", "family": "rock", "named": "rocks", "names": ["rocks", ""]}, side_kind="rock")), "heap")
@@ -142,9 +148,15 @@ class WhatASecretShows(unittest.TestCase):
         look = door_look.of(facts({"secret": True, "family": "growth", "look": "growth", "growth": {"style": "thicket"}}))
         self.assertEqual((look["found_leaf"], look["found_material"]), ("branches", "growth"))
 
-    def test_a_secret_in_rock_is_found_as_a_boulder(self):
-        look = door_look.of(facts({"secret": True, "family": "rock", "look": "rock", "cover": "rocks"}, side_kind="rock"))
-        self.assertEqual((look["found_leaf"], look["cover"]), ("boulder", "rocks"))
+    def test_a_secret_behind_a_rock_cover_is_found_as_a_boulder(self):
+        look = door_look.of(facts({"secret": True, "cover": "rocks"}, side_kind="rock"))
+        self.assertEqual((look["leaf"], look["found_leaf"], look["cover"]), ("plank", "boulder", "rocks"))
+
+    def test_a_secret_whose_leaf_is_the_banks_rock_stays_itself_once_found(self):
+        for named, shut in (("", "boulder"), ("looserocks", "heap"), ("rockslide", "heap")):
+            look = door_look.of(facts({"secret": True, "family": "rock", "look": "rock", "cover": "rocks", "named": named,
+                                       "names": [named, ""]}, side_kind="rock"))
+            self.assertEqual((look["leaf"], look["found_leaf"], look["cover"]), (shut, "", "rocks"), named)
 
     def test_a_secret_in_a_built_wall_shows_its_own_leaf(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="stone", kit=KIT, built_kit=KIT))["found_leaf"], "")

@@ -459,7 +459,7 @@ func riding() -> void:
 
 func the_buffer() -> void:
 	say("Group.Set", [
-		{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100},
+		{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true},
 		{"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100},
 		{"id": 3, "name": "Sam", "type": "ally", "mapid": 100, "hp": 60, "maxhp": 90},
 		{"id": 4, "name": "Merry", "type": "ally", "mapid": 200, "hp": 60, "maxhp": 90},
@@ -601,7 +601,12 @@ func the_assist() -> void:
 	bar.press_assist()
 	check(assist_words(bar) == "Assist" and assist_off(bar) and since(mark).is_empty(), "a leader in another room is nobody to name")
 	say("Group.Update", {"id": 2, "mapid": 100})
-	say("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 3, "name": "Sam", "type": "ally"}])
+	say("Group.Set", [{"id": 3, "name": "Sam", "type": "ally"}, {"id": 1, "name": "Tester", "type": "you"}])
+	bar.press_assist()
+	bar.request_assist("")
+	check(assist_words(bar) == "Assist" and assist_off(bar) and since(mark).is_empty(),
+		"nobody known to lead: plain Assist, disabled, never the first of the list and never a bare assist: %s" % [since(mark)])
+	say("Group.Set", [{"id": 1, "name": "Tester", "type": "you", "leader": true}, {"id": 3, "name": "Sam", "type": "ally"}])
 	bar.press_assist()
 	bar.request_assist("")
 	check(assist_words(bar) == "Assist" and assist_off(bar) and since(mark).is_empty(),

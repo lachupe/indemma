@@ -366,6 +366,8 @@ var _chars: RoomChars
 var menu := PopupMenu.new()
 var menu_for: int = 0
 var menu_names: PackedStringArray = []
+var confirm := ConfirmationDialog.new()
+var confirming: Dictionary = {}
 var _ridden: Dictionary[int, bool] = {}
 
 func _init() -> void:
@@ -378,6 +380,12 @@ func _init() -> void:
 	menu.name = "GroupMenu"
 	add_child(menu)
 	menu.id_pressed.connect(on_menu)
+	confirm.name = "GroupConfirm"
+	confirm.dialog_text = "Disband the group?"
+	confirm.ok_button_text = "Disband"
+	confirm.confirmed.connect(on_confirmed)
+	confirm.canceled.connect(on_confirm_canceled)
+	add_child(confirm)
 	view.changed.connect(refresh)
 	hide_timer.name = "HideTimer"
 	hide_timer.one_shot = true
@@ -398,6 +406,7 @@ func watch(group: GroupState, router: PackageRouter = null) -> void:
 		refresh())
 	group.group_reset.connect(refresh)
 	group.departure_changed.connect(func(_id: int) -> void: refresh())
+	group.stands_changed.connect(on_stands_changed)
 	if router != null:
 		router.on_position(func(payload: Dictionary) -> void:
 			set_player_room(maxi(MumeLink.server_id(payload), 0)))
@@ -1230,6 +1239,19 @@ func member_offers(id: int) -> Array[Dictionary]:
 		return none
 	return followers.bond_offers(str(member.get("name", "")), true, fought(occupant_of(id)))
 
+func menu_entries(id: int) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = member_offers(id)
+	if state != null:
+		entries.append_array(state.group_offers(id))
+	return entries
+
+func own_id() -> int:
+	if state != null:
+		for id: int in state.members:
+			if GroupState.is_you(state.members[id]):
+				return id
+	return 0
+
 func figure_offers(occupant: int) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	if followers == null or targets == null or targets.chars == null or not targets.chars.occupants.has(occupant):
@@ -1242,7 +1264,11 @@ func figure_offers(occupant: int) -> Array[Dictionary]:
 	return followers.bond_offers(named, member, fought(occupant))
 
 func do_offer(offer: Dictionary) -> bool:
-	if offer.is_empty() or followers == null or not send.is_valid():
+	if offer.is_empty() or not send.is_valid():
+		return false
+	if str(offer.get("by", "")) == "group":
+		return group_offer(offer)
+	if followers == null:
 		return false
 	if followers.waiting(str(offer["kind"]), str(offer["name"])):
 		return false
@@ -1252,11 +1278,63 @@ func do_offer(offer: Dictionary) -> bool:
 	followers.asked(str(offer["kind"]), str(offer["name"]))
 	return true
 
+func group_offer(offer: Dictionary) -> bool:
+	var current: Dictionary = state.fresh_offer(offer)
+	if current.is_empty():
+		drop_group_asks()
+		return false
+	if state.group_waiting(str(current["kind"]), str(current["name"])):
+		return false
+	if bool(current.get("confirm", false)):
+		confirming = current
+		confirm.popup_centered()
+		return true
+	return send_group(current)
+
+func on_confirmed() -> void:
+	var offer: Dictionary = confirming
+	confirming = {}
+	if not offer.is_empty():
+		send_group(offer)
+
+func on_stands_changed() -> void:
+	if not confirming.is_empty():
+		confirming = {}
+		confirm.hide()
+
+func on_confirm_canceled() -> void:
+	confirming = {}
+
+func drop_group_asks() -> void:
+	confirming = {}
+	confirm.hide()
+	menu.hide()
+
+func send_group(offer: Dictionary) -> bool:
+	var current: Dictionary = state.fresh_offer(offer)
+	if current.is_empty():
+		drop_group_asks()
+		return false
+	if state.group_waiting(str(current["kind"]), str(current["name"])):
+		return false
+	var went: Variant = send.call(str(current["command"]))
+	if went != null and not bool(went):
+		return false
+	state.group_asked(str(current["kind"]), str(current["name"]))
+	return true
+
+func add_offers() -> void:
+	if not menu_offers.is_empty():
+		menu.add_separator()
+	for index: int in range(menu_offers.size()):
+		menu.add_item(str(menu_offers[index]["label"]), MENU_BOND + index)
+		menu.set_item_disabled(menu.get_item_index(MENU_BOND + index), bool(menu_offers[index]["waiting"]))
+
 func open_menu(id: int, at: Vector2) -> bool:
 	menu.clear()
 	menu_for = id
 	menu_names = []
-	menu_offers = member_offers(id)
+	menu_offers = menu_entries(id)
 	if id != 0:
 		var member: Dictionary = (state.member_of(id) if state != null else {})
 		if member.is_empty():
@@ -1272,11 +1350,7 @@ func open_menu(id: int, at: Vector2) -> bool:
 				var choice: StringName = GroupView.CHOICES[index]
 				menu.add_radio_check_item(CHOICE_WORDS[choice], MENU_SHOWN + index)
 				menu.set_item_checked(menu.get_item_index(MENU_SHOWN + index), choice == current)
-		if not menu_offers.is_empty():
-			menu.add_separator()
-		for index: int in range(menu_offers.size()):
-			menu.add_item(str(menu_offers[index]["label"]), MENU_BOND + index)
-			menu.set_item_disabled(menu.get_item_index(MENU_BOND + index), bool(menu_offers[index]["waiting"]))
+		add_offers()
 	else:
 		menu.add_item("Group…", MENU_WINDOW)
 		var list: Array[Dictionary] = view.players()
@@ -1287,6 +1361,8 @@ func open_menu(id: int, at: Vector2) -> bool:
 			menu_names.append(name_of(member))
 			menu.add_check_item(name_of(member), MENU_TOGGLE + index)
 			menu.set_item_checked(menu.get_item_index(MENU_TOGGLE + index), view.is_group_shown(int(member["id"])))
+		menu_offers = menu_entries(own_id()) if own_id() != 0 else menu_offers
+		add_offers()
 	WindowPlace.menu_at(menu, at)
 	return true
 

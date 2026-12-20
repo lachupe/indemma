@@ -623,6 +623,11 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 		if ledge_said:
 			way["chosen_by"] = "words"
 			return "ledge"
+		var tallest: float = 0.0
+		for one: Array in way["faces"]:
+			tallest = maxf(tallest, absf(section[int(one[1])].y - section[int(one[0])].y))
+		if wide and tallest > WayShape.ladder_most():
+			return "ledge"
 		var sheer: bool = false
 		for one: Array in way["faces"]:
 			var first: int = int(one[0])

@@ -6,6 +6,36 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — The status board shows daily token usage by provider, coordinator run and review.
+
+## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
+
+## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
+
+## 2026-12-20 — Group management: a group button on a player who starts following you, and Remove, Make leader, Leave and Disband in the group's own menu.
+
+## 2026-12-20 — A player who starts following you gets a small "group" button beside them, and the group frames' menu can now remove a member, make someone leader, leave the group or disband it (asked first).
+
+## 2026-12-20 — VSync can be changed independently of the frame limit in the launcher and in game. Performance logs retain settings and timing history across restarts.
+
+## 2026-12-20 — A climb up a rock in the open (such as the blue rock at 10037) is now one massive rock with holds on its face and the landing on top, not a thin column under a slab hanging in the air.
+
+## 2026-12-20 — The player bodies no longer have a second face on the back of the head: 24 bodies are remade with their side views the right way round.
+
+## 2026-12-20 — The last two remade player bodies are in: the Black Numenorean mage-scout and the orc shaman woman.
+
+## 2026-12-20 — Eleven more player bodies are remade with proper proportions and full hands: a Black Numenorean scout, the elf scout, five uruk-hai and orcs, an orc shaman woman and three trolls.
+
+## 2026-12-20 — A landed fix whose rooms did not change goes straight back to the open tickets instead of waiting for pictures.
+
+## 2026-12-20 — A cliff taller than a ladder between two rooms is climbed by a switchback ledge cut into the face, not one tall ladder.
+
+## 2026-12-20 — A rockfall door (loose rocks, a rock pile, a rockslide) now stays a heap of rocks once found instead of shrinking to one boulder, more rock-pile names draw as heaps, and the bank's rocks run up to it on both sides.
+
+## 2026-12-20 — A way into a single tree drawn as a small place, such as Inside a Fallen Tree or A Lonely Mallorn Tree, now shows a tree trunk with its opening at the way; walking in, the trunk comes off and the rooms inside show.
+
+## 2026-12-20 — The Laptop preset uses lighter terrain, lower model textures and less distant grass and switches to simpler distant models sooner.
+
 ## 2026-12-20 — External reviews reject self-review, mismatched run IDs and output inside project documentation.
 
 ## 2026-12-20 — Added tools/chatgpt_review.py for one-command copy-paste external reviews with working wl-copy/OSC 52 clipboard copy, merge-base diffs, and automatic Downloads/paste ingestion.
@@ -267,33 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Doors on house and smial models and shared two-room doors now keep one consistent open/shut state across room transitions and late model builds instead of appearing or vanishing with the viewer's room.
 
 ## 2026-12-19 — Procedural props and bridges can now be prepared ahead of time as shared prefabs, and fire glows, lamp glows, and room windows share their meshes.
-
-## 2026-12-19 — Highlight the current step and show inline short descriptions and hints in the startup details window
-
-## 2026-12-19 — Fixed down exits in outdoor terrain tearing a gap into the ground around the opening
-
-## 2026-12-19 — Fixed the dark translucent polygon sheet covering the ground inside Barazinbar (and Zirakzigil) when entering the carved mountains.
-
-## 2026-12-19 — Keep showing release notes in the launcher after restarting or opening offline
-
-## 2026-12-19 — Fix first-read one-shot playback, shared default music across zones, live OWN_BUS re-routing, and worker read teardown on SoundEngine free
-
-## 2026-12-19 — Added a Group action to player and mob menus.
-
-## 2026-12-19 — Going down ladders and cliff steps now walks smoothly across flat ground and plays a smooth looping climb-down animation on the steep face instead of a reversed ledge-vault loop.
-
-## 2026-12-19 — Sun shadows under Enhanced atmosphere are now smooth and solid on mobs, characters, and street props instead of stippled with dots.
-
-## 2026-12-19 — Your own group tells now appear in the Log, and both incoming and outgoing group tells land in the Communications Group tab.
-
-## 2026-12-19 — Clicking a mob now opens only one window instead of both the small card and the large examine dialog, and the examine dialog's right-side stats table no longer wraps labels vertically.
-
-## 2026-12-19 — Global Reader now spans the full screen height with top and bottom margins and automatically loads unread/recent board posts or the default help entry when opened.
-
-## 2026-12-19 — Lower-right effect notifications now recognize effects and heals cast on you, including the first spell before running stat, refreshes of previously unseen effects, and re-applied spells.
-
-## 2026-12-19 — Group members with numeric labels now show their real name and stats instead of appearing as 'someone' with empty stats.
-
-## 2026-12-19 — Place ambience now requires matching room words for guild and ferry flags, skips neighbour references in room names, and guards room_sounds.json.gz against stale map flags.
-
-## 2026-12-18 — Two new start-up switches in the [performance] section, both off by default: prepare_pieces makes wall pieces, cave formations and door pieces while the loading screen stands, and prepare_cover lays the ground cover on worker threads.
