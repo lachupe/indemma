@@ -131,6 +131,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20 local prototype. See storage/bree-joins1/pony.png and ponyroom.png. The entrance aligns with the way and remains open from each side.
 
+2026-12-20, regenerated prototype only. From 117078 north the entrance into 117079 is an open passage. Command crossing and return passed. See storage/bree-fit1/pony.png and inside.png. The approach could use a stronger sign and threshold treatment.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1484.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

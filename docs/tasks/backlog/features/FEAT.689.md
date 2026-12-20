@@ -11,7 +11,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Sample both sides of adjacent street and yard edges under the instance transform, including a slope and a real drop."
 deep_check: "Inspect the Bree gate approach, dike and yard at near and far range and after re-entry. Compare a world control."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
-stage: "in-progress"
+stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Measure outdoor ground material and upper wall supports on the Bree prototype."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:38:56Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
@@ -54,6 +54,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 2026-12-20 local prototype, pending review. 534bb18efc, 6b22a2bf05, bd22b8f1fc. Room and terrain textures now share the installed ground array in planned frames. Surface rank is applied once to sampled ground. Short steps and one-ended slope joins now have faces. Shallow dry slopes use common corners outside occupied plots. 431 terrain fixture checks and 438 scene checks passed. The instance floor sweep at 6b22a2bf05 saw no buried floors among 5,244 rooms in 217 frames. Compare the road and southern approach under <storage>/bree-soil1 and <storage>/bree-slope1. Steep terraces and broad streets remain visible.
 
 2026-12-20, local prototype a7ed1c322c. A planned storey now grades the dry instance site under the actual footprint and eases onto surrounding soil. Reserved rock, water and neighbouring plots have independent checks. The room surface and its approach use the same height as the door. Frame land fixture passed 437 checks.
+
+2026-12-20, regenerated prototype only. Instance floor smoke found 0 rooms incorrectly covered in 5242 rooms across 217 frames. This does not certify street joins, cutaways or far land. Follow the shared ground boundaries in FEAT.257, FEAT.259 and FEAT.260 on the graphics track.
 
 ## Handoff / resume
 

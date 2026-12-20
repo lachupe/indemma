@@ -139,6 +139,8 @@ Outcome / batch / undo / visual acceptance: pending.
 
 2026-12-20, local prototype a7ed1c322c. Local 1b931fc04e moves the Small Courtyard and Taphouse into space:bree-taphouse. The placement check reports the two crossing directions and the pre-existing Sanctum crossing because the checker cannot join different frames. Verify in the regenerated game before acceptance.
 
+2026-12-20, regenerated prototype only. The second trial shows a separate working entrance from 117712 into 117717 and an open passage to 117718. Closed blocks movement and open allows crossing both directions. See storage/bree-fit1/front.png, court.png and tap.png. The small frontage and sparse surroundings need visual review.
+
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1486.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -11,7 +11,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Inject one broken sample per rule plus valid split, open and elevated controls."
 deep_check: "Run against the existing Bree export and compare findings with whole-room captures at the same camera. Flag unmeasured geometry separately."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
-stage: "in-progress"
+stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Start with the plan and doorway audit on current Bree data, local only."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:32:05Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
@@ -60,6 +60,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 2026-12-20 local prototype, pending review. e96c8450d3 adds the doors of approaches and uses the actual plot centre and dimensions. On installed data 65 ways include nine approach doors. There are three failures across two ways and six unmeasured model or remote ways. The fractional inn frontage disagrees by 5.32 m. The courtyard door lacks a leaf and its opposing centres differ by 48 m east and 16 m north. Repeat after data regeneration.
 
 2026-12-20, local prototype a7ed1c322c. The optional --all-plans sweep in tools/bree_houses_probe.gd visits every accepted room. Installed world passed 2884 checks across 74 visits after new panel, bed, frame and floor checks. Cooked courtyard and visual review remain separate.
+
+2026-12-20, regenerated prototype only. Second bake bree-fit-1220 passed. Static audit on that folder found zero centre issues across 65 ways. The final client visited 74 views including every plan room, 2905 checks clean. The previous world failed by 16 m at 117670 north. See the prototype checkpoint in the track.
 
 ## Handoff / resume
 

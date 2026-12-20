@@ -11,7 +11,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare plan membership and way spans on a half plot, shared row, independent neighbours and an explicit one_roof."
 deep_check: "Walk Hummock Lane and the Pony block through reload and compare visible walls and cutaways to the exported plan."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
-stage: "in-progress"
+stage: "fixing"
 branch: "feat/bree-3d-miniature-city-icon-1219"
 stage_note: "Local Bree prototype. Validate room membership and real ways first."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "started": "2026-12-20T00:27:35Z", "name": "House Kit", "worktree": "mume3d-fornost-tharbad", "branch": "feat/bree-3d-miniature-city-icon-1219"}
@@ -56,6 +56,8 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 2026-12-20 local prototype f3a577b0b0. Removing the miniature alone left an upper floor suspended. The wall mask still expected a model over seven rooms. Resolve the visible four-room storey once for the shell, sides, supports and leaves. Checked storage/bree-storey1/tower.png, inside.png and return.png. The ground floor supports the upper, the arch remains open and the same outside wall returns. The new shape is a broad house. It needs a more convincing tower design. The barracks frontage and banks remain visually incomplete.
 
 2026-12-20, local prototype a7ed1c322c. Frame and jambs for a planned wall now derive from the way window and floor. Existing discovery and command handlers retain the leaf. The all-room sweep caught a 0.30 m mismatch beside a miniature. The approach now retains relief there.
+
+2026-12-20, regenerated prototype only. 5347dc1027 used the existing own-cell fit on the three barracks rooms. The solver previously put the entrance in the wrong half of the enclosing box. Placement guard returned zero disconnected exits. In the second preview, 14 offline trips passed 1103 checks including the Training Grounds and nested courtyard. Preserve the final in-game review.
 
 ## Handoff / resume
 

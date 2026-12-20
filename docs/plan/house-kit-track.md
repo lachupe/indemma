@@ -68,6 +68,14 @@ Run `tools/bree_houses_probe.gd` with `--all-plans` to include every accepted me
 
 Keep the [graphics track’s city ground and water work](visuals-track.md#city-ground-and-water) as the owner of the terrain between plots. [FEAT.689](../tasks/backlog/features/FEAT.689.md) owns the contact with planned floors, foundations and approaches. Use the same sampled edge for the exposed ground and the support. Do not cover gaps with props. Repeat [FEAT.259](../tasks/backlog/features/FEAT.259.md) at Tharbad 11530 and Ost-in-Edhil 13246 and 13303. Check [FEAT.260](../tasks/backlog/features/FEAT.260.md) at 11595 and 13375 before judging water gates. Keep FIX.908 as a Tharbad bridge regression. The Pony is a house check only.
 
+### Prototype checkpoint, 12:01 CET
+
+The current scratch preview is `preview-mume3d-fornost-tharbad-barracks` under storage/tmp, job bree-fit-1220. The earlier preview has an obstruction at the Training Grounds. Use the newer folder with MUME_WORLD_FINE. The house plan audit finds 45 plans, 56 rooms, 65 ways, 67 exit faces and no mismatched openings. The guard tower and the frame crossing require the command tests. Screens in storage/bree-fit1 were made at c2274ff553. The subsequent 46d9300a9b moves the site survey out of the map layer for the architecture check.
+
+The first bake exposed a 16 m error from fitting a rectangular box to the barracks group. The existing occupied-cell fit at its portal now anchors the L-shaped group. The Grand Hall used a low outdoor course across the opening. It now receives full-height support with its gate. Retain the old arrangement of ceded stretches and discovery-dependent covers until tested separately.
+
+Open visual follow-ups include the exposed high bank in the Pony cutaway, simple courtyard frontage and backdrop, rectangular frames above rounded leaves, repeated bracing and plaster, the missing street wear at the plot boundary and sparse furniture. No user acceptance or rollout yet.
+
 ### Stabilization referrals, 2026-12-20
 
 Keep the original tickets and acceptance tests. No blanket supersession. Track these groups together with the prototype.

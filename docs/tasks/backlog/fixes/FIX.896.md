@@ -36,6 +36,8 @@ A headless probe of 117667's view: no gate piece under its north side; town_side
 
 Coordinator relay from Cities, 2026-12-04. Caves read the records; filed for round 3 (not in wide2/caves: the drawing owner is not yet named).
 
+2026-12-20, regenerated prototype only. First trial showed a working leaf in a low wall with a gap to the upper storey. c2274ff553 replaces this course from the plan and the recorded door window. Compare storage/bree-tap1/hall.png to storage/bree-fit1/hall.png and hallback.png. Closed and open commands worked both ways. Check the arch outline against its rectangular lintel.
+
 ## Handoff / resume
 
 Updated: 2026-12-04 (Europe)
