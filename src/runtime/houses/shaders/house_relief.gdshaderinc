@@ -35,6 +35,11 @@ uniform float frame_paint = 0.0;
 uniform vec3 frame_tint : source_color = vec3(1.0);
 #endif
 
+#ifndef HOUSE_WALL
+#include "res://src/runtime/world/shaders/frontage_wear.gdshaderinc"
+uniform vec2 room_scale = vec2(1.0);
+#endif
+
 uniform bool roof_courses = false;
 varying vec3 course_position;
 varying vec3 world_position;
@@ -168,6 +173,7 @@ void fragment() {
 	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
 	vec3 base = mix(a.rgb, vec3(grain), paint);
 	vec3 colour = base * pigment * patch_tone * (0.84 + 0.28 * macro) * (0.93 + 0.14 * micro) * (1.0 + house_shade * 1.6);
+	float weather_rough = 0.0;
 #ifdef HOUSE_WALL
 	float along = world_position.x + world_position.z;
 	float blur = max(fwidth(along), 0.002);
@@ -182,18 +188,51 @@ void fragment() {
 		float groove = 1.0 - smoothstep(0.0, 0.028 + blur, abs(below - 0.12));
 		colour *= mix(cap, panel, smoothstep(0.10, 0.13, below)) * (1.0 - 0.65 * groove * 0.028 / (0.028 + blur));
 	}
-	if (exterior && facing > 0.5) {
+	if (exterior && facing > 0.5 && UV2.x > -1.5 && !(frame_layer >= 0.0 && (UV2.x < -0.5 || boards))) {
 		float rain = hs_noise(world_position.xz * 2.4 + vec2(0.0, 7.0));
-		// Follow the sampled plank relief so worn paint and shadow stay
-		// registered with the timber, including at oblique viewing angles.
-		if (plank_siding && UV2.x >= -0.5 && !boards) {
-			float seam = 1.0 - smoothstep(0.12, 0.54, a.a);
+		bool siding = plank_siding && UV2.x >= -0.5 && !boards;
+		float seam = 1.0 - smoothstep(siding ? 0.12 : 0.18, siding ? 0.54 : 0.62, a.a);
+		float stain_break = hs_noise(vec2(along * 4.8 + 3.1, panel_height * 1.7 + 5.3));
+		float blotch = hs_noise(vec2(along * 1.9 + 7.4, panel_height * 0.9 + 2.6));
+		float runoff_field = hs_noise(vec2(along * 6.2 + 1.3, panel_height * 0.24 + 8.1));
+		float splash_field = hs_noise(vec2(along * 18.0 + 4.2, panel_height * 12.0 + 3.7));
+		float capillary;
+		float splash;
+		float runoff;
+		if (siding) {
 			float wear = smoothstep(0.53, 0.83, rain * 0.45 + micro * 0.55);
 			colour = mix(colour, a.rgb * vec3(0.68, 0.53, 0.38), wear * paint * 0.45);
 			colour *= (1.0 - seam * 0.56) * (0.78 + 0.44 * rain);
+			float wick = 0.20 + 0.42 * rain + 0.75 * seam + 0.50 * (blotch - 0.5);
+			capillary = smoothstep(0.02, 0.20, wick + (stain_break - 0.5) * 0.24 - panel_height);
+			splash = (1.0 - smoothstep(0.02, 0.26 + 0.14 * rain, panel_height)) * smoothstep(0.50, 0.78, splash_field + seam * 0.35);
+			runoff = smoothstep(0.57, 0.84, runoff_field) * (0.45 + 0.55 * smoothstep(0.0, 1.1, panel_height)) * (0.55 + 0.45 * seam);
+			colour *= mix(vec3(1.0), vec3(0.76, 0.82, 0.76), capillary * 0.62);
+			colour *= 1.0 - splash * 0.14 - runoff * 0.08;
+			weather_rough += wear * paint * 0.12 - capillary * 0.09 + splash * 0.12 + runoff * 0.07;
+		} else {
+			float reach = 0.16 + 0.44 * rain + 0.48 * seam + 0.55 * (blotch - 0.5);
+			capillary = smoothstep(0.0, 0.24, reach + (stain_break - 0.5) * 0.32 - panel_height)
+				* smoothstep(0.32, 0.68, blotch * 0.65 + seam * 0.5 + rain * 0.15);
+			splash = (1.0 - smoothstep(0.02, 0.28 + 0.17 * rain + 0.12 * seam, panel_height)) * smoothstep(0.46, 0.76, splash_field + seam * 0.28);
+			runoff = smoothstep(0.52, 0.83, runoff_field * 0.7 + stain_break * 0.3) * (0.5 + 0.5 * smoothstep(0.0, 0.9, panel_height)) * (0.6 + 0.4 * seam);
+			colour *= mix(vec3(1.0), vec3(0.74, 0.79, 0.72), capillary * 0.55);
+			colour = mix(colour, colour * 0.88 + vec3(0.024, 0.020, 0.014), splash * 0.55);
+			colour *= mix(vec3(1.0), vec3(0.82, 0.80, 0.74), runoff * 0.34);
+			weather_rough += -capillary * 0.10 + splash * 0.18 + runoff * 0.12 + paint * capillary * 0.05;
 		}
-		float damp = 1.0 - smoothstep(0.04, 0.34 + 0.46 * rain, panel_height);
-		colour *= mix(vec3(1.0), vec3(0.66, 0.72, 0.58), damp * (0.55 + 0.45 * micro));
+	}
+#else
+	if (has_frontage) {
+		vec2 point = course_position.xz * room_scale;
+		float pixel = length(fwidth(point));
+		float variation = (hs_noise(world_position.xz * 0.72) - 0.5) * 0.56 + (micro - 0.5) * 0.21;
+		vec2 wear = frontage_wear(point, room_scale, variation, pixel);
+		float contact = wear.x * (1.0 - wear.y) * (0.50 + 0.50 * micro);
+		float silt = contact * (1.0 - smoothstep(0.18, 0.67, a.a));
+		colour *= mix(vec3(1.0), vec3(0.69, 0.74, 0.62), contact);
+		colour = mix(colour, vec3(0.16, 0.12, 0.075), silt * 0.34);
+		weather_rough = silt * 0.11 - wear.y * 0.08;
 	}
 #endif
 	if (pitch) {
@@ -217,14 +256,12 @@ void fragment() {
 	ALBEDO = colour * COLOR.rgb;
 	AO = m.b * cavity;
 	AO_LIGHT_AFFECT = 0.78;
-	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08, 0.0, 1.0);
+	ROUGHNESS = clamp(mix(m.a, roughness, 0.18) + age * 0.08 + (1.0 - macro) * 0.06 + (0.5 - micro) * 0.08 + weather_rough, 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 #ifdef HOUSE_WALL
 	if (UV2.x < -1.5) {
 		float outside = step(0.5, dot(n, outer_normal));
 		float reflection = pow(1.0 - ndv, 3.0);
-		// Six panes share the wall material. Their channel stores the row
-		// and column, so the sky brightens higher panes across bay seams.
 		float pane = round(max(0.0, -UV2.x - 2.0) * 8.0);
 		float sky = 0.62 + 0.32 * floor(pane * 0.5) + 0.09 * mod(pane, 2.0);
 		vec3 daylight = vec3(0.34, 0.46, 0.56) * (1.0 - night_glow) * sky;

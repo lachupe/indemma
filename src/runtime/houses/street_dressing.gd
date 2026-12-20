@@ -23,8 +23,6 @@ static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 	_triangle(tool, a, b, c, out)
 	_triangle(tool, a, c, d, out)
 
-# Return to the ordinary curb at a square. Matching street ends use the
-# same width from either room. Keep the centre line free at the tightest point.
 static func lane_edge(profile: Vector4, along: float) -> float:
 	var end := profile.x if along < 0 else profile.z
 	var t := clampf(absf(along) / HALF, 0.0, 1.0)
@@ -45,7 +43,6 @@ static func section(view: MapRoomView, at: Vector3, inward: Vector3, raised: boo
 	at.y = DrawnGround.in_room(view, at)
 	lip.y = DrawnGround.in_room(view, lip)
 	toe.y = DrawnGround.in_room(view, toe)
-	# Loose road edges wear down towards the wheel tracks without a stone lip.
 	if raised and surface_of(view) in ["earth", "sand"]:
 		return PackedVector3Array([at, at + Vector3.UP * 0.075, lip + Vector3.UP * 0.05, lip + Vector3.UP * 0.05, toe, toe])
 	var slab := Vector3.UP * (SIDEWALK_HEIGHT if raised else 0.0)
@@ -67,8 +64,6 @@ static func laid_run(view: MapRoomView, walk: SurfaceTool, curb: SurfaceTool, st
 		start_dir: Vector3, end_dir: Vector3) -> void:
 	var length := start.distance_to(finish)
 	var blocks := maxi(1, roundi(length / 1.45))
-	# A complete run needs a vertex at its narrowest point, even when
-	# the nominal slab length would leave one slab across the middle.
 	if is_equal_approx(length, Grid.SIZE) and HouseKitCrown.street_widths(view.id).y > 0.0:
 		blocks += blocks % 2
 	var previous := section(view, start, start_dir, true)
@@ -137,8 +132,6 @@ static func _incoming(catalogue: MapCatalogue, id: String, across: int, along: i
 			return true
 	return false
 
-# The shell and its street edge read the same resolved floor. A room's
-# floor takes precedence over the street inherited from its area.
 static func surface_of(view: MapRoomView) -> String:
 	if view.shell_facts == null:
 		return ""
@@ -160,7 +153,6 @@ static func edge_material(surface: String, curb: bool) -> Material:
 
 const FENCES := "res://data/house_kit/street_fences.json"
 
-# Both the side renderer and the prop pass must accept the same boundary.
 static func fence_side(catalogue: MapCatalogue, edge: String, room: String) -> int:
 	var layout := catalogue.layout
 	var centre := Vector3.INF
@@ -197,8 +189,6 @@ static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
 	var lane := HouseKitCrown.street_widths(id)
 	for side: int in range(4):
 		if lane.y > 0.0 and side % 2 == int(lane.w):
-			# The forecourt must stop on both sides of a junction, even if
-			# the opening leads outside rather than into a shop.
 			var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side])
 			if not face.is_empty() and not TypedRead.flag(face, "secret"):
 				runs.append(front_runs(face, Vector3.RIGHT if side % 2 else Vector3.BACK))
@@ -206,8 +196,6 @@ static func pavement_runs(id: String, catalogue: MapCatalogue) -> Array[Array]:
 		runs.append(_runs(catalogue, id, side))
 	return runs
 
-# Reserve the post's whole foot on the flat part of the walk. Avoid
-# ramps, corner mitres and the central path to each doorway.
 static func lamp_sites(run: Vector2, radius: float) -> Array[float]:
 	var low := maxf(-HALF + RUN_MIN, run.x + DROP_LENGTH + radius)
 	var high := minf(HALF - RUN_MIN, run.y - DROP_LENGTH - radius)
@@ -247,6 +235,19 @@ static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, sp
 					result = slot
 					nearest = distance
 	return result
+
+static func sidewalk_material(surface: String, view: MapRoomView) -> Material:
+	var material := edge_material(surface, false)
+	var floor_node := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+	if floor_node == null or not material is ShaderMaterial:
+		return material
+	var floor_material := floor_node.material_override as ShaderMaterial
+	if floor_material == null or floor_material.get_shader_parameter("has_frontage") != true:
+		return material
+	var walk := material as ShaderMaterial
+	for key: String in ["house_fronts", "entry_centres", "entry_half_widths", "room_scale", "has_frontage"]:
+		walk.set_shader_parameter(key, floor_material.get_shader_parameter(key))
+	return walk
 
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or view.bridge or not is_street(catalogue, view.id):
@@ -294,7 +295,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var walk := MeshInstance3D.new()
 		walk.name = "Sidewalks"
 		walk.mesh = walk_mesh
-		walk.material_override = edge_material(surface, false)
+		walk.material_override = sidewalk_material(surface, view)
 		walk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		walk.set_meta(StandClear.WALKABLE, true)
 		holder.add_child(walk)

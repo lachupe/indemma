@@ -47,10 +47,7 @@ uniform sampler2D culture_floor_picture : filter_linear_mipmap, repeat_enable, h
 // none): the grand floor lays a border course of one slab along each (dwarven_grand()). All zero: no border, the field only.
 uniform vec4 floor_walls = vec4(0.0);
 #ifdef LAND_FLOOR
-uniform bool has_frontage = false;
-uniform vec4 house_fronts[4];
-uniform vec4 entry_centres = vec4(0.0);
-uniform vec4 entry_half_widths = vec4(0.0);
+#include "res://src/runtime/world/shaders/frontage_wear.gdshaderinc"
 uniform vec4 street_widths = vec4(0.0);
 #endif
 uniform vec4 wall_grime_sides = vec4(0.0);
@@ -1516,37 +1513,6 @@ void floor_picture(vec2 at, vec2 dx, vec2 dy, vec4 picture, float tile, float am
 }
 #endif
 
-#ifdef LAND_FLOOR
-vec2 frontage_wear(vec2 point, vec2 at, float pixel) {
-	vec2 extent = 8.0 * room_scale;
-	vec4 depths = vec4(extent + point, extent - point);
-	float margin = 0.0;
-	float steps = 0.0;
-	float variation = (road_noise(at * 0.72) - 0.5) * 0.56 + (noise(at * 4.1) - 0.5) * 0.21;
-	for (int side = 0; side < 4; side++) {
-		vec4 runs = house_fronts[side];
-		float depth = depths[side];
-		if (runs.y <= runs.x || depth > 5.5) {
-			continue;
-		}
-		float along = side % 2 == 0 ? point.y : point.x;
-		float outside = min(max(runs.x - along, along - runs.y), max(runs.z - along, along - runs.w));
-		float width = entry_half_widths[side];
-		float reach = 1.0 - smoothstep(-0.3, 0.0, outside);
-		float edge = 1.0 - smoothstep(0.05, 0.95, depth + variation);
-		if (width > 0.0) {
-			float across = abs(along - entry_centres[side]) + variation;
-			float fan = width + 0.27 * depth;
-			steps = max(steps, reach * (1.0 - smoothstep(fan * 0.48, fan + 0.38, across)) *
-				(1.0 - smoothstep(0.65, 5.1, depth + variation)));
-			edge *= smoothstep(width, width + 0.48, across);
-		}
-		margin = max(margin, reach * edge);
-	}
-	return vec2(margin, steps) * (1.0 - smoothstep(0.10, 0.28, pixel));
-}
-#endif
-
 void fragment() {
 	// In room units from the room's middle, whatever it is stretched over.
 	vec2 real = local_point * room_scale;
@@ -2244,23 +2210,6 @@ void fragment() {
 		albedo *= mix(vec3(1.0), soil, margin);
 	}
 #endif
-	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {
-		vec2 wall_extent = 8.0 * room_scale;
-		vec4 from_wall = vec4(real.x + wall_extent.x, real.y + wall_extent.y, wall_extent.x - real.x, wall_extent.y - real.y);
-		float grime_wobble = (noise(p * 0.72 + vec2(3.1, 8.7)) - 0.5) * 0.45;
-		float nearest_wall = 100.0;
-		for (int side = 0; side < 4; side++) {
-			if (body_pick4(wall_grime_sides, side) > 0.5) {
-				nearest_wall = min(nearest_wall, body_pick4(from_wall, side));
-			}
-		}
-		float wall_grime = 1.0 - smoothstep(0.05, 1.35, nearest_wall + grime_wobble);
-		float silt = wall_grime * (0.32 + 0.4 * shoulder) * weights.z * (1.0 - smoothstep(0.18, 0.67, stone_height));
-		albedo = mix(albedo, vec3(0.32, 0.265, 0.19), silt);
-		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
-	}
-	// How much of this point is the open surface of water: glossy, holding no puddles, and snowed
-	// on only once frozen hard.
 	float open_water = water_cover * (1.0 - road);
 	float roughness = mix(0.95, mix(mix(0.42, 0.32, calm), 0.62, foam), open_water);
 	float specular = mix(0.18, 0.28, open_water);
@@ -2276,15 +2225,22 @@ void fragment() {
 	specular = mix(specular, 0.34, crowns);
 #ifdef LAND_FLOOR
 	if (has_frontage && pixel < 0.28) {
-		vec2 wear = frontage_wear(real, p, pixel) * (1.0 - water_cover) * (1.0 - road_water);
+		float dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - cover.x) * (1.0 - cover.y);
+		float variation = (road_noise(p * 0.72) - 0.5) * 0.56 + (noise(p * 4.1) - 0.5) * 0.21;
+		vec2 wear = frontage_wear(real, room_scale, variation, pixel) * dry;
 		float paved = weights.z;
-		float compact = wear.y * (1.0 - paved) * (1.0 - rocky);
-		float dust = wear.x * (1.0 - wear.y);
-		float grain = noise(p * 9.0);
-		albedo *= 1.0 - dust * (0.32 + grain * 0.18);
-		albedo = mix(albedo, vec3(0.39, 0.32, 0.22) * (0.75 + grain * 0.5), compact * 0.73);
+		float earth = (1.0 - paved) * (1.0 - rocky);
+		float grain = mix(0.5, noise(p * 9.0), 1.0 - smoothstep(0.06, 0.20, pixel));
+		float trample = wear.y * earth;
+		float contact = wear.x * earth * (1.0 - wear.y * 0.7);
+		albedo = mix(albedo, vec3(0.41, 0.34, 0.25) * (0.82 + grain * 0.36), trample * 0.38);
+		albedo = mix(albedo, vec3(0.40, 0.33, 0.24) * (0.84 + grain * 0.32), contact * (0.16 + 0.12 * grain));
+		float joint = 1.0 - smoothstep(0.18, 0.67, stone_height);
+		float silt = wear.x * paved * joint * (0.24 + 0.18 * shoulder) * (0.85 + 0.30 * grain);
+		albedo = mix(albedo, vec3(0.35, 0.30, 0.22) * (0.86 + grain * 0.28), silt);
 		albedo *= 1.0 + wear.y * paved * (0.10 + grain * 0.08);
 		roughness = mix(roughness, 0.40, wear.y * polish * 0.7);
+		roughness = clamp(roughness + (silt + contact * 0.5) * 0.12, 0.0, 1.0);
 	}
 #endif
 	float wet = cover.w * (1.0 - open_water);
