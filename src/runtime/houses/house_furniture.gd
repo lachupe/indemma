@@ -18,7 +18,7 @@ const STALL_DEPTH := 3.65
 const SPACING := 0.55
 
 static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
-	if room.sky != BakedRooms.ROOFED or room.miniature or room.bridge or not room.play_zone.is_empty():
+	if room.sky != BakedRooms.ROOFED or room.miniature or room.bridge or PlayZone.dressing_in(room.play_zone) == PlayZone.BARE:
 		return ""
 	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(room.id):
 		return ""
@@ -35,6 +35,10 @@ static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 		return "dining"
 	return "house"
 
+static func excess_hay(item: Dictionary, piles: int) -> bool:
+	return piles >= 3 and PropAmounts.spare(item) and not item.has("at") and not TypedRead.flag(item, "by_hand")
+
+
 static func reserve_entry(area: ActiveArea, window: Dictionary, side: int) -> void:
 	var at := TypedRead.arr(window, "at")
 	if at.size() != 2:
@@ -47,9 +51,10 @@ static func reserve_entry(area: ActiveArea, window: Dictionary, side: int) -> vo
 		area.ways_to([centre + tangent * width * (float(step) / count - 0.5)])
 
 static func routes(room: MapRoomView, catalogue: MapCatalogue) -> ActiveArea:
-	var source := RoomArea.dressing_of(room)
+	var source := RoomArea.of(room)
 	var area := ActiveArea.new()
 	area.stand = source.stand
+	area.zone = source.zone
 	area.ways.assign(source.ways)
 	area.swings.assign(source.swings)
 	if WayRecords.ours(catalogue):
@@ -59,6 +64,14 @@ static func routes(room: MapRoomView, catalogue: MapCatalogue) -> ActiveArea:
 			for face: Dictionary in TypedRead.dict(row, "faces").values():
 				if face.get("room") == room.id and face.get("dir") == Grid.SIDES[side]:
 					reserve_entry(area, TypedRead.dict(face, "window"), side)
+	var scale := PlayZone.scale_in(room.play_zone)
+	if not area.zone.is_empty() and scale < 1.0:
+		area.play_scale = scale
+		var expanded := area.laid()
+		var centre := Vector2(area.stand.x, area.stand.z)
+		for sweep: Rect2 in area.swings:
+			expanded.swings.append(Rect2(centre + (sweep.position - centre) / scale, sweep.size / scale))
+		return expanded
 	return area
 
 static func samples(rect: Rect2) -> Array[Vector3]:
@@ -91,13 +104,21 @@ static func within_walls(room: MapRoomView, rect: Rect2) -> bool:
 static func free_area(rect: Rect2, area: ActiveArea, taken: Array[Vector3], room: MapRoomView = null) -> bool:
 	if not Rect2(-WALL_LIMIT, -WALL_LIMIT, WALL_LIMIT * 2, WALL_LIMIT * 2).encloses(rect):
 		return false
-	if room != null and not within_walls(room, rect):
-		return false
+	var scale := PlayZone.scale_in(room.play_zone) if room != null else 1.0
+	var drawn := rect
+	if room != null:
+		if scale < 1.0:
+			drawn = Rect2(Vector2(area.stand.x, area.stand.z).lerp(rect.position, scale), rect.size * scale)
+		if not within_walls(room, drawn):
+			return false
 	for spot: Vector3 in samples(rect):
 		var point := Vector3(spot.x, 0, spot.y)
+		if not area.zone.is_empty() and area.on_area(point, spot.z):
+			return false
 		if point.distance_to(area.stand) < 1.2 * area.play_scale + spot.z or area.on_way(point, spot.z) or not area.clears_swing(point, spot.z):
 			return false
-		if PropSlots.in_stairwell(room, point, spot.z) or not PropSlots.unoccupied(point, spot.z, taken):
+		var final_point := area.stand.lerp(point, scale)
+		if PropSlots.in_stairwell(room, final_point, spot.z * scale) or not PropSlots.unoccupied(point, spot.z, taken):
 			return false
 	return true
 
@@ -163,7 +184,11 @@ static func mantel(hearth: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var box: AABB = hearth.get_meta("extent", AABB())
 	if box.size.x < 0.8 or box.size.z < 0.2:
 		return
-	var rise := (Ceiling.height_over(room, catalogue, overlay, hearth.position) - hearth.position.y) / hearth.scale.y - box.end.y
+	var pose := hearth.transform
+	var scale := PlayZone.scale_in(room.play_zone)
+	if scale < 1.0:
+		pose = ZoneDressing.prop_pose(hearth, pose, scale, PlayZone.stand_of(room.play_zone), Placement.view_ground(room))
+	var rise := (Ceiling.height_over(room, catalogue, overlay, pose.origin) - pose.origin.y) / pose.basis.y.length() - box.end.y
 	if rise < 0.8:
 		return
 	var centre := box.get_center()
@@ -185,6 +210,8 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 	var taken: Array[Vector3] = occupied.duplicate()
 	var tables: Array[AABB] = []
 	var seated := false
+	var scale := PlayZone.scale_in(room.play_zone)
+	var stand := PlayZone.stand_of(room.play_zone)
 	for child: Node in props.get_children():
 		var prop := child as Node3D
 		if prop == null:
@@ -193,7 +220,11 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 		if kind == "hearth":
 			mantel(prop, room, catalogue, overlay)
 		var extent: AABB = prop.get_meta("extent", AABB())
-		var bounds := prop.transform * extent
+		var layout_pose := prop.transform
+		if scale < 1.0 and (ZoneDressing.frame(prop) or ZoneDressing.on_wall(prop)):
+			var seated_pose := ZoneDressing.prop_pose(prop, layout_pose, scale, stand, Placement.view_ground(room))
+			layout_pose = Transform3D(seated_pose.basis * (1.0 / scale), stand + (seated_pose.origin - stand) / scale)
+		var bounds := layout_pose * extent
 		if bounds.size.y > 0 and bounds.position.y < STALL_HEIGHT:
 			taken.append_array(PropSlots.rect_footprints(Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z)))
 		if kind == "table" and bounds.has_volume():
@@ -223,7 +254,9 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 		for side: float in [-1, 1]:
 			for index: int in range(-bays, bays + 1):
 				var at := across * side * (WALL_LIMIT - 0.035 - inset) + along * spacing * index
-				if inset * 2 + 1.2 * area.play_scale < WALL_LIMIT and Ceiling.height_over(room, catalogue, overlay, at) >= STALL_HEIGHT:
+				var foot := area.stand.lerp(at, scale)
+				var height := Ceiling.height_over(room, catalogue, overlay, foot) - DrawnGround.in_room(room, foot)
+				if inset * 2 + 1.2 * area.play_scale < WALL_LIMIT and height >= STALL_HEIGHT * scale:
 					try_group(room, furniture, area, taken, spots, "StallDivider", at, across.z != 0.0, Vector2(STALL_DEPTH, 0.22))
 	else:
 		if not seated:
@@ -242,12 +275,39 @@ static func build(room: MapRoomView, props: Node3D, use: String, occupied: Array
 					if tables.size() + furniture.find_children("TableSet*", "", false, false).size() >= 3:
 						break
 					try_group(room, furniture, area, taken, spots, "TableSet", Vector3(x * 3.9, 0, z * 3.9), x == z, Vector2(2.6, 2.5))
+			if not area.zone.is_empty():
+				var remaining := 3 - tables.size() - furniture.find_children("TableSet*", "", false, false).size()
+				for at: Vector3 in alcoves(area) if remaining > 0 else []:
+					if remaining <= 0:
+						break
+					for turned: bool in [false, true]:
+						if try_group(room, furniture, area, taken, spots, "TableSet", at, turned, Vector2(2.6, 2.5)):
+							remaining -= 1
+							break
 	if spots.is_empty():
 		room.remove_child(furniture)
 		furniture.free()
 	else:
-		furniture.footprints = spots
+		if scale < 1.0:
+			var ground := Placement.view_ground(room)
+			for group: Node3D in furniture.get_children():
+				group.transform = ZoneDressing.drawn(group.transform, scale, area.stand, ground)
+			var centre := Vector2(area.stand.x, area.stand.z)
+			for spot: Vector3 in spots:
+				var p := centre.lerp(Vector2(spot.x, spot.y), scale)
+				furniture.footprints.append(Vector3(p.x, p.y, spot.z * scale))
+		else:
+			furniture.footprints = spots
 		occupied.append_array(spots)
+
+static func alcoves(area: ActiveArea) -> Array[Vector3]:
+	var centres: Array[Vector3] = []
+	for x: int in range(-5, 6):
+		for z: int in range(-5, 6):
+			var at := Vector3(x, 0, z)
+			if not area.on_area(at, 1.0) and not area.on_way(at, 1.0):
+				centres.append(at)
+	return centres
 
 static func try_group(room: MapRoomView, furniture: Layout, area: ActiveArea, taken: Array[Vector3], spots: Array[Vector3],
 		label: String, at: Vector3, turned: bool, size: Vector2) -> bool:

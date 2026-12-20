@@ -4,6 +4,21 @@ extends "res://tests/test_support.gd"
 const Furniture = preload("res://src/runtime/houses/house_furniture.gd")
 
 func run() -> void:
+	check(not Furniture.excess_hay({"amount_copy": 2}, 2), "A third loose pile fits")
+	check(Furniture.excess_hay({"amount_copy": 3}, 3), "Limit extra strewn hay")
+	check(not Furniture.excess_hay({"amount_copy": 3, "counted": true}, 3), "Respect an explicit count")
+	check(not Furniture.excess_hay({"amount_copy": 3, "at": [2, 4]}, 3), "Keep positioned hay")
+	var outline := PackedVector2Array([Vector2(-1, -6), Vector2(1, -6), Vector2(1, 2),
+		Vector2(6, 2), Vector2(6, 3), Vector2(-1, 3)])
+	var custom := ActiveArea.zoned(outline, Vector3.ZERO, 1, [])
+	check(not Furniture.free_area(Rect2(3, 1, 2, 4), custom, []), "Thin bends inside a footprint stay clear")
+	check(Furniture.free_area(Rect2(3, -5, 2, 3), custom, []), "Use the alcove beside a bend")
+	check(not Furniture.alcoves(custom).is_empty(), "Search away from fixed corner positions")
+	var bare := MapRoomView.new()
+	bare.sky = BakedRooms.ROOFED
+	bare.play_zone = {"dressing": PlayZone.BARE}
+	check(Furniture.purpose(bare, null).is_empty(), "Model-only zones remain bare")
+	bare.free()
 	var layout := Furniture.Layout.new()
 	layout.metres = Vector2(0.5, 1)
 	for turned: bool in [true, false]:

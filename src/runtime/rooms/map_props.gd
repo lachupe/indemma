@@ -111,6 +111,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var cleared_for_art: Array[String] = []
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
+	var hay_piles := 0
 	for index: int in order:
 		if not spares.is_empty() and index == spares[0] and not furnishing.is_empty():
 			var before := taken.size()
@@ -121,6 +122,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var name: String = item["prop"]
 		var seeded: bool = item["origin"] == "seeded"
 		var kind: String = name if seeded else PropNames.kind_of(name)
+		if stable and kind == "hay" and HouseFurniture.excess_hay(item, hay_piles):
+			fates[str(item["id"])] = "the stable already has enough loose hay"
+			continue
 		if kind == "stall" and stable and item["origin"] != "hand" and not bool(item.get("by_hand", false)):
 			fates[str(item["id"])] = "animal stalls are built from the stable wall bays"
 			continue
@@ -259,6 +263,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			reach_ceiling(holder, room, catalogue, overlay)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
+		if stable and kind == "hay":
+			hay_piles += 1
 		holder.name = kind
 		holder.set_meta("name", name)
 		if on_host.is_empty() and not hosts.has(name):
