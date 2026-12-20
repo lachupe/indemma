@@ -185,6 +185,15 @@ class Sessions(unittest.TestCase):
         for folder in ("/srv/x/plat", "/srv/x", "/srv/x/mumble", "/srv/game"):
             self.assertFalse(status_store.ours(folder), folder)
 
+    def test_cli_backlog_separates_landing_stage_from_job_activity(self):
+        records = [record("FIX.5", stage="baking"), record("FIX.6", stage="handed-over")]
+        data = self.board([{"id": "s1", "name": "Caves"}], records)
+        text = "\n".join(status_board.session_lines(status_board.sessions_of(data, NOW)[0]))
+        self.assertIn(" landing: ", text)
+        self.assertNotIn(" baking: ", text)
+        self.assertIn(" handed-over: ", text)
+        self.assertFalse(any(row["id"] == "FIX.5" for row in status_board.lost(data, NOW)["tickets adrift"]))
+
     def test_the_backlog_shows_three_and_counts_the_rest(self):
         one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], self.records(5)), NOW)[0]
         self.assertEqual([t["priority"] for t in one["backlog"]], sorted(t["priority"] for t in one["backlog"]))
