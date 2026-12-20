@@ -243,6 +243,8 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 		var target := door.open_angle if opened else 0.0
 		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
 		check(reached, label + " leaf did not reach its target")
+		if door.lift_holder != null:
+			check(door.lift_holder.visible != opened, label + " raised grille must retract inside the frame")
 	if opened:
 		check_swing(row, frame, leaves, label)
 	var hits := passage_hits(sill, leaves)

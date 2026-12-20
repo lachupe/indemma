@@ -125,6 +125,7 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		WayLid.hang_leaf(view, gate, turn, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
 		var door := Door.of(gate)
 		door.slide = Vector3.UP * (size.y + 0.05)
+		door.lift_holder = holder
 		door.fixed = true
 		return true
 	var kit: String = str(model.get("kit", ""))
