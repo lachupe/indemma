@@ -39,3 +39,7 @@ ADR 0446 revises ADR 0444. Six of seventeen runs from 17:58 through 19:25 CET ha
 ## Handoff / resume
 
 Implement and replay the recorded triggers.
+
+## Note 2026-12-20
+
+68 focused tests passed. Replayed 17 recorded trigger sets, retaining 10 direct-message runs and one coordinator job completion, deferring six reminder-only runs.
