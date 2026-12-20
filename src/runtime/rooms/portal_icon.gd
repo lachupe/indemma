@@ -17,6 +17,7 @@ const DARK_ROOF := Color(0.24, 0.22, 0.26)
 const HUT_WOOD := Color(0.62, 0.52, 0.40)
 const THATCH := Color(0.70, 0.60, 0.42)
 const KERB_STONE := Color(0.64, 0.62, 0.58)
+const KERB_ROCK := Color(0.46, 0.44, 0.42)
 const LANDING_WOOD := Color(0.45, 0.37, 0.28)
 const WAYMARK: String = "waymark"
 const WAYMARK_HEIGHT: float = 2.2
