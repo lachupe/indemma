@@ -10,6 +10,9 @@ verification: {"test": "Packages yield to gate landings queued before them"}
 topic_plan: "self"
 fast_check: "tests/test_land_queue.py"
 deep_check: "none: landing scheduler rule"
+implementers: ["agy-ca702afd"]
+stage: "fixing"
+stage_note: "agy-ca702afd fixing gate landings starving behind packages"
 ---
 
 # FIX.1226 — Gate landings starve behind back-to-back packages
