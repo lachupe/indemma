@@ -1,21 +1,19 @@
 ---
 id: "FEAT.702"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Performance track"
+owner: "unassigned"
 verification: {"scenario": "Select each Linux backend and check game command, startup stages and settled frames"}
 topic_plan: "self"
 fast_check: "launcher_graphics_smoke"
 deep_check: "launcher_run_smoke and matched Arch profiles"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
-stage: "handed-over"
-branch: "feat/linux-display-1220"
-worktree: "mume3d"
-stage_note: "918fd30b08 launcher and telemetry gated 5/5 + 7 Python modules. Arch comparison queued after win1300-1220. Keep open for results and independent review."
-assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/linux-display-1220", "started": "2026-12-20T17:19:17Z"}
+landed: "918fd30b08ee 2026-12-20"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Select each Linux backend and check game command, startup stages and settled frames"
 ---
 
 # FEAT.702 — Linux game display driver choice in the launcher and matched XWayland and Wayland profiles
