@@ -1254,8 +1254,23 @@ func check_cauldron_placement() -> void:
 	check(extent.size.x <= radius * 2.0 + 0.05 and extent.size.z <= radius * 2.0 + 0.05 and extent.size.y > 0.6 and extent.size.y < 1.0,
 		"The cauldron and its fire fit their footprint: %s" % str(extent.size))
 	check(not holder.find_children("*", "FireView", true, false).is_empty(), "A fire burns under the cauldron")
-	var pots: int = holder.find_children("*", "MeshInstance3D", true, false).size()
-	check(pots > 12, "The cauldron's pot stands over the fire: %d meshes" % pots)
+	var pot_triangles: int = 0
+	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		if child.get_parent() is FireView:
+			continue
+		var drawn := child as MeshInstance3D
+		if drawn.mesh == null:
+			continue
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			var arrays: Array = GpuReadback.arrays(drawn.mesh, surface)
+			if arrays.is_empty() or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				continue
+			var indices: Variant = arrays[Mesh.ARRAY_INDEX]
+			if indices is PackedInt32Array and not (indices as PackedInt32Array).is_empty():
+				pot_triangles += (indices as PackedInt32Array).size() / 3
+			else:
+				pot_triangles += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+	check(pot_triangles > 100, "The cauldron's pot stands over the fire: %d triangles" % pot_triangles)
 
 func check_relief_placement() -> void:
 	if not app.window.views.has("84") or not app.window.views["84"].has_node("Props"):
@@ -1290,8 +1305,7 @@ func check_cocoon_placement() -> void:
 	var lowest: float = INF
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		if drawn.mesh is SphereMesh:
-			lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
+		lowest = minf(lowest, (NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()).position.y)
 	check(lowest > 1.0 and lowest < 2.0, "The lowest cocoon hangs clear of the floor: %.2f" % lowest)
 	check(extent.end.y > 2.8 and extent.end.y < 3.3, "The web the cocoons hang from is overhead: %.2f" % extent.end.y)
 	check(extent.size.x <= float(spec["footprint"]) * 2.0 + 0.1 and extent.size.z <= float(spec["footprint"]) * 2.0 + 0.1,
@@ -2015,17 +2029,41 @@ func check_drawbridge_placement() -> void:
 	var highest: float = 0.0
 	var tall_inside: Array[String] = []
 	var plank_top: float = -INF
+	var walk_min_z: float = INF
+	var walk_max_z: float = -INF
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
-		var box: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
-		highest = maxf(highest, box.end.y)
-		var over_walk: bool = box.position.z < inner and box.end.z > -inner
-		if over_walk and box.end.y > 0.05:
-			tall_inside.append("%s up to %.2f" % [str(box.position), box.end.y])
-		if over_walk and box.size.z > WayShape.deck_width() - 0.1:
-			plank_top = maxf(plank_top, box.end.y)
+		if drawn.mesh == null:
+			continue
+		var xform: Transform3D = NatureMeshes.relative_transform(drawn, holder)
+		var boxes: Array[AABB] = []
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			var arrays: Array = GpuReadback.arrays(drawn.mesh, surface)
+			if arrays.is_empty() or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				boxes.append(xform * drawn.get_aabb())
+				continue
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+			var count: int = indices.size() if not indices.is_empty() else vertices.size()
+			for i: int in range(0, count - 2, 3):
+				var p0: Vector3 = xform * vertices[indices[i] if not indices.is_empty() else i]
+				var p1: Vector3 = xform * vertices[indices[i + 1] if not indices.is_empty() else i + 1]
+				var p2: Vector3 = xform * vertices[indices[i + 2] if not indices.is_empty() else i + 2]
+				var lo := Vector3(minf(p0.x, minf(p1.x, p2.x)), minf(p0.y, minf(p1.y, p2.y)), minf(p0.z, minf(p1.z, p2.z)))
+				var hi := Vector3(maxf(p0.x, maxf(p1.x, p2.x)), maxf(p0.y, maxf(p1.y, p2.y)), maxf(p0.z, maxf(p1.z, p2.z)))
+				boxes.append(AABB(lo, hi - lo))
+		for box: AABB in boxes:
+			highest = maxf(highest, box.end.y)
+			var over_walk: bool = box.position.z < inner and box.end.z > -inner
+			if over_walk and box.end.y > 0.05:
+				if tall_inside.size() < 8:
+					tall_inside.append("%s up to %.2f" % [str(box.position), box.end.y])
+			if over_walk and box.end.y <= 0.05:
+				plank_top = maxf(plank_top, box.end.y)
+				walk_min_z = minf(walk_min_z, box.position.z)
+				walk_max_z = maxf(walk_max_z, box.end.z)
 	check(tall_inside.is_empty(), "Nothing of the drawbridge stands over its walk: %s" % str(tall_inside))
-	check(absf(plank_top) < 0.06, "The drawbridge is walked at the floor's level: its planks' top at %.3f" % plank_top)
+	check(walk_max_z - walk_min_z > WayShape.deck_width() - 0.1 and absf(plank_top) < 0.06, "The drawbridge is walked at the floor's level: its planks' top at %.3f (span %.2f)" % [plank_top, walk_max_z - walk_min_z])
 	check(highest > 4.0 and highest < 4.6, "Its chains run up to pulleys on its piers: %.2f" % highest)
 
 func prop_in(id: String, kind: String) -> Node3D:
