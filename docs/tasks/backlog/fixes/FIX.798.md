@@ -487,3 +487,7 @@ Wider check of c450dbf57a against a paired regional control. All 18 direct Cragg
 ## 2026-12-20 Engine preservation of terrain relief
 
 User direction 2026-12-20 “We need to solve the root cause - issue in the engine itself.” and “Land your work and continue with something that makes more sense”. Keep c450dbf57a queued. Address classes of failures in the engine, no more individual grade edits. Of 668 measured tops the prior bake reported 159 short after solve and 18 capped. The story pass retained hill faces but discarded established summit rims. A trial adding weighted inequalities recovered 41, 24 and 47 in three overlapping regional replays but introduced 6, 4 and 3 over-limit steps. Rejected. Branch fix/terrain-keep-relief-1220 8cf0431125 instead keeps independent standing tops within their original cap and one correction of the base. Excludes both sides of level walks including one-way links. Honors shifts, fixed rooms, ordered bounds and walk limits. Replays compared with c450dbf57a recovered 15, 10 and 23 in 3,-1 4,-1 2,-1 respectively with zero lost tops, zero new or worsened over-limit walks and unchanged short counts. Windows overlap, do not add them. 54 focused tests passed. Verify the step 10 final-floor census and paths in the package. Changes no hand data.
+
+## Landed general summit rules
+
+Summit rules through 18b16b4c2e landed in f2aef37242. Later relief and growth changes are separate.
