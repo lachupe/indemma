@@ -303,6 +303,20 @@
    "priority": "P3"
   },
   {
+   "id": "tree_way_landing",
+   "stands_in_for": "a tree whose fork supports the landing of a way up",
+   "owners": [
+    "src/runtime/rooms/portal_icon.gd::build_tree_rim"
+   ],
+   "shows": "tree approaches to elevated places",
+   "count_in_map": null,
+   "tickets": [
+    "FIX.1000"
+   ],
+   "meshy_brief": "a forked trunk with rough bark and spreading boughs supporting a timber deck, with a clear path onto the landing",
+   "priority": "P3"
+  },
+  {
    "id": "watch_platform",
    "stands_in_for": "the timber outlook platform and its roof",
    "owners": [
