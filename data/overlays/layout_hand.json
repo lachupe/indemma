@@ -10860,6 +10860,18 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
+		"space:city-barracks": {
+			"display": "miniature",
+			"evidence": "FIX.1292. The source places the barracks straight north of the Training Grounds, the chief's office north again and the coach west. Fit their occupied cells to the entrance. Fitting the enclosing rectangle instead moved the whole group one street east and put a rock across the entrance. (House Kit, 2026-12-20) (tools/place_by_hand.py, bree-barracks)",
+			"family": "house",
+			"front": "mume:6331864 north",
+			"icon": "house",
+			"name": "City Barracks",
+			"origin": "hand",
+			"parent": "space:bree",
+			"portals": {"mume:6331864 north": {"own": true}},
+			"rooms": ["mume:8603761", "mume:15432210", "mume:14108423"]
+		},
 		"space:cleric-guild": {
 			"display": "miniature",
 			"evidence": "FIX.52 V: the Cleric Guild (8047, 396,-14) with the Narrow Corridor up from it (MMapper: 395,-17) and the two rooms beyond, straight over the guild at full size in its own cells, the upper rooms lifted a storey as the Fishnet Reception (1768) over its inn; the Dome-shaped Passage and its two rooms south of the guild (MMapper: 396,-18) moved three cells north, against it (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)",

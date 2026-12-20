@@ -1,0 +1,19 @@
+{
+  "name": "bree-barracks",
+  "who": "House Kit, 2026-12-20",
+  "rooms": [],
+  "spaces": {
+    "space:city-barracks": {
+      "name": "City Barracks",
+      "parent": "space:bree",
+      "family": "house",
+      "icon": "house",
+      "display": "miniature",
+      "front": "map:117670 north",
+      "rooms": ["map:117699", "map:117700", "map:123191"],
+      "portals": {"map:117670 north": {"own": true}},
+      "evidence": "FIX.1292. The source places the barracks straight north of the Training Grounds, the chief's office north again and the coach west. Fit their occupied cells to the entrance. Fitting the enclosing rectangle instead moved the whole group one street east and put a rock across the entrance."
+    }
+  },
+  "watch": [117670,117699,117700,123191,117701,117702,117669,117698]
+}
