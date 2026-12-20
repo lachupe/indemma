@@ -4,7 +4,7 @@
 	"regions": {},
 	"rooms": {
 		"mume:1130790": {
-			"add": [{"prop": "archway@north", "origin": "hand", "material": "bronze", "size": "massive", "where": "north, at the entrance to Bronze Hall", "evidence": "hand: Yavanna's Avenue names a gigantic brass portal. Bronze Hall describes wide bronze portals to the south and east."}],
+			"add": [{"prop": "archway@north", "origin": "hand", "where": "north, at the entrance to Bronze Hall", "evidence": "hand: Yavanna's Avenue names a gigantic brass portal. Bronze Hall describes wide bronze portals to the south and east."}],
 			"curated": true,
 			"note": "FEAT.633 (2026-12-20). The passage is permanently open in both directions. The reading put a raised grille in the middle of the opening despite identifying a brass portal."
 		},
