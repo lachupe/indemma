@@ -1,7 +1,7 @@
 ---
 id: "FIX.1209"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/test_preview_bake.py"
 deep_check: "none: preview_bake folder rule"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "25f7d396fdf5 2026-12-20"
+stage: "live"
 branch: "fix/1209-preview-bake-2p-folder-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; bake data/world: fresh"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:14:17Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1209 — preview_bake: step 2p refuses its own preview folder as outside its folder rule
