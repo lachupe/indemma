@@ -77,6 +77,7 @@ One invocation holds landing authority at a time. Registration is observation, n
 board; acknowledgements mean read, explicit action requests require completion. A topic opens across the board with ticket
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
+[ADR 0444](../adr/0444-coordinator-wakes-on-changes-and-backs-off-on-unchanged-work.md) limits unchanged coordinator checks to hourly. New work, job endings and bake cutoffs wake the service promptly. Use brief status views and low effort on Claude and Codex.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
 [ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
 [ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.

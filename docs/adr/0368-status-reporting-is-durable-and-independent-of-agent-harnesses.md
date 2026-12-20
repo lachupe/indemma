@@ -1,5 +1,5 @@
 # 0368 — Durable status and short-lived coordinator runs
-Status: accepted, revised in part by 0389
+Status: accepted, revised in part by 0389, 0444
 Date: 2026-12-15   Decided by: the user (target), Codex (implementation)
 Tags: process, sessions, tooling   Tickets: FEAT.620
 
@@ -79,3 +79,7 @@ contract from ADR 0366. `status_messages.Messages` folds request resolution. `st
 service; `status_dispatch.tick` alone launches coordinator invocations under a local integrator lock. Page and CLI
 read these owners. Harness adapters read metadata only. No gameplay, bake stage or mirrored decision was added.
 The contract tests cover state ageing, real command dispatch, exclusivity, failure stops and service process identity.
+
+## Follow-up cadence
+
+ADR 0444 revises when the service launches a model for unchanged work.
