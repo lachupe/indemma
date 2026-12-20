@@ -260,6 +260,13 @@ func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 		return _materials[key]
 	return null
 
+func piece_finish(finish: ShaderMaterial, mesh_name: String) -> ShaderMaterial:
+	if finish == null or mesh_name.trim_suffix(":m").get_file() != "gate":
+		return finish
+	if not _materials.has("house|gate"):
+		_materials["house|gate"] = HouseKitCrown.material_for("timber", "", Palette.HOUSE_WALL) as ShaderMaterial
+	return _materials["house|gate"]
+
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 	var finishes: Dictionary = HouseKitCrown.wall_finishes()
 	var by_edge: Dictionary = prepared["groups"]
@@ -306,7 +313,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary) -> Vector2i:
 			layer.name = "Side_" + str(row[0]).replace(":", "_").replace("/", "_")
 			layer.multimesh = multi
 			DrawReach.far(layer, float(row[5]), row[6])
-			var material: ShaderMaterial = finish if finish != null else material_of(shape, str(row[0]), row[1], int(row[2]), facts)
+			var material := piece_finish(finish, str(row[0]))
+			if material == null:
+				material = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
 			DrawReach.cast(layer)

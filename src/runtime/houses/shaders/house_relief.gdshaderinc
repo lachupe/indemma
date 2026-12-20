@@ -107,7 +107,11 @@ void fragment() {
 	vec3 bent = normalize(bx * w.x + by * w.y + bz * w.z);
 	float macro = hs_macro(world_position);
 	float micro = hs_micro(world_position);
+#ifdef HOUSE_WALL
+	float patch_tone = 0.94 + 0.12 * hs_noise(vec2((world_position.x + world_position.z) / 6.0, world_position.y / 3.0));
+#else
 	float patch_tone = 0.94 + 0.12 * hs_noise(vec2(floor(world_position.x / 6.0) + floor(world_position.z / 6.0), floor(world_position.y / 3.0)));
+#endif
 	float age = clamp(house_age, 0.0, 1.0);
 	float grain = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
 	vec3 base = mix(a.rgb, vec3(grain), paint);

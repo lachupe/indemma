@@ -172,6 +172,11 @@ func house_wall_rule() -> void:
 	check(street != null, "A house finish applies to the actual edge even when the street owns it")
 	if street != null:
 		var plaster := HouseKitCrown.material_for("plaster") as ShaderMaterial
+		var frame := draw.piece_finish(street, "kit:wallkits/timber/gate")
+		check(frame != null and frame != street and Palette.cuts(frame) and Palette.fades(frame), "Timber frames follow the wall cut and fade")
+		check_eq(draw.piece_finish(street, "kit:look/earth/gate:m"), frame, "Mirrored gate keeps the same reveal")
+		check_eq(draw.piece_finish(street, "kit:look/earth/wall"), street, "Gate material leaves the actual lining intact")
+		check(draw.piece_finish(null, "kit:wallkits/timber/gate") == null, "Unplanned gates keep their own materials")
 		var plank := HouseKitCrown.material_for("plank") as ShaderMaterial
 		check_eq(street.get_shader_parameter("layer"), plaster.get_shader_parameter("layer"), "The room keeps its planned plaster")
 		check_eq(street.get_shader_parameter("outer_layer"), plank.get_shader_parameter("layer"), "Exterior boards stay outside")
