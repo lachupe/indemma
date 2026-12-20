@@ -81,3 +81,7 @@ ground_kinds and the three room_facts files joined it (the bake split moved file
 design call recorded in the ticket. No fix branch in this batch: the next slice is the terrain.class row with its owner in
 src/shared/map (SkyRule itself lives in tools/found_gd/rooms/sky_rule.gd), its Python mirror and parity fixture, then the C copies moved one group at a time (walled,
 built-or-dug, plate), each with a package bake.
+
+## 2026-12-20 Terrain classes
+
+Pushed fix/terrain-class-811 @ 443c74ff2736843055e92fb6887b28032e380788. Shared vocabulary for town, plate, walls, built or dug and cave eligibility. Preserves existing decisions. 106 tests passed, facts check clean (452 rows), independent LAND on final revision. terrain811gate covers earlier code only. Final gate held under board freeze 7c6cc152a5c0. Resume after clearance before landing.
