@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Grass footing"
 verification: {"measurement": "No terrain instance above ground by more than 0.001 or buried by more than 1.6", "scenario": "The terrain_smoke hill passes after a fresh load and a cache reload"}
 topic_plan: "self"
 fast_check: "Run terrain_smoke.check_relief and measure grass against DrawnGround.in_room"
 deep_check: "Compare fresh and cached dressing on the Eregion hill and check neighbouring joins"
+implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Grass footing"]
+stage: "in-progress"
+branch: "fix/1316-packed-footing"
+worktree: "mume3d"
+stage_note: "Runtime repair separate from the verified world. Check the packed positions against the same ground used by live dressing."
+assignment: {"session": "01a29441-bbf4-7c72-bbb1-c6cbe8893473", "name": "Grass footing", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1316-packed-footing", "started": "2026-12-20T20:12:03Z"}
 ---
 
 # FIX.1316 — Hill grass floats above the drawn ground in terrain_smoke after win1300-1220
