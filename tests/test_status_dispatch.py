@@ -104,3 +104,66 @@ class Dispatch(unittest.TestCase):
         resolved = {"kind": "message_state", "at": event["at"], "of": event["id"], "state": "done"}
         self.assertNotIn("request", status_dispatch.signals([event, ack, resolved], []))
         self.assertNotIn("request", status_dispatch.signals([event, resolved], []))
+
+    def test_idle_four_hours_check_hourly_then_wake_for_incoming_work(self):
+        self.enable(["adapter"])
+        start = datetime.datetime(2026, 12, 20, 5).timestamp()
+        events = [dict(self.event, id=str(n), request=True) for n in range(42)]
+        with mock.patch.object(subprocess, "Popen") as run, mock.patch.object(status_store, "append"):
+            run.return_value.returncode = 0
+            for second in range(0, 4 * 3600, 30):
+                status_dispatch.tick(self.root, events, [], now=start + second)
+            self.assertEqual(run.call_count, 4)
+            status_dispatch.tick(self.root, events + [self.event], [], now=start + second + 1)
+            self.assertEqual(run.call_count, 5)
+            prompt = run.return_value.communicate.call_args.args[0]
+            self.assertIn("request", prompt)
+
+    def test_ack_and_job_start_are_quiet_but_last_job_ending_wakes_once(self):
+        self.enable(["adapter"])
+        job = dict(session="coordinator-first", name="land-branch")
+        machine = dict(machine="arch", jobs=[job], at=status_store.stamp())
+        with mock.patch.object(subprocess, "Popen") as run, mock.patch.object(status_store, "append"):
+            run.return_value.returncode = 0
+            status_dispatch.tick(self.root, [self.event], [], now=100)
+            status_dispatch.tick(self.root, [], [machine], now=130)
+            status_dispatch.tick(self.root, [], [machine], now=460)
+            self.assertEqual(run.call_count, 1)
+            status_dispatch.tick(self.root, [], [], now=490)
+            self.assertEqual(run.call_count, 2)
+            self.assertIn("land-branch", run.return_value.communicate.call_args.args[0])
+            status_dispatch.tick(self.root, [], [], now=520)
+            self.assertEqual(run.call_count, 2)
+
+    def test_cutoffs_wake_on_time_even_when_no_new_message(self):
+        for hour in (13, 22):
+            cut = datetime.datetime(2026, 12, 20, hour).timestamp()
+            self.assertEqual(status_dispatch.next_window(cut - 60), cut)
+            state = dict(signals=["old"], next_check=cut + 3000, window=cut)
+            self.assertFalse(status_dispatch.wake(state, ["old"], cut - 1)[0])
+            self.assertEqual(status_dispatch.wake(state, [], cut)[0], "bake cutoff")
+            self.assertEqual(status_dispatch.wake(state, ["new"], cut)[0], "bake cutoff")
+            self.assertFalse(status_dispatch.wake(dict(state, failed=True), ["old"], cut)[0])
+            self.assertEqual(status_dispatch.wake(dict(next_check=0), [], cut)[0], "retry")
+
+    def test_short_prompt_and_status_preserve_full_journal(self):
+        inputs = [str(n) * 1000 for n in range(80)]
+        state = dict(summary="a" * 10000, signals=inputs, provider="codex")
+        text = status_dispatch.prompt(self.root, inputs, state, focus=["priority"])
+        self.assertIn("priority", text)
+        self.assertNotIn("a" * 501, text)
+        self.assertLess(len(status_dispatch.prompt(self.root, inputs, state)), 5000)
+        self.assertEqual(status_dispatch.brief(state), dict(signal_count=80, provider="codex"))
+        self.assertEqual(len(state["signals"]), 80)
+
+    def test_short_landing_between_polls_wakes_once(self):
+        self.enable(["adapter"])
+        landed = dict(kind="landed", session="coordinator-test", at=self.event["at"], landed="abc")
+        with mock.patch.object(subprocess, "Popen") as run, mock.patch.object(status_store, "append"):
+            run.return_value.returncode = 0
+            status_dispatch.tick(self.root, [], [], now=100)
+            run.assert_not_called()
+            status_dispatch.tick(self.root, [landed], [], now=130)
+            status_dispatch.tick(self.root, [landed], [], now=160)
+            self.assertEqual(run.call_count, 1)
+            self.assertIn("abc", run.return_value.communicate.call_args.args[0])
