@@ -1,7 +1,7 @@
 ---
 id: "FIX.1290"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests/window_region_smoke.gd"
 deep_check: "none: pure layout smoke test"
 implementers: ["agy-ca702afd"]
-stage: "gate"
+landed: "696b6804f7ef 2026-12-20"
+stage: "live"
 branch: "fix/1290-window-region-global-reader-1220"
-stage_note: "quick_gate --landing PASS, fresh review PASS; NO BAKE"
-assignment: {"session": "agy-ca702afd", "machine": "archalpha", "started": "2026-12-20T09:03:37Z"}
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1290 — window_region_smoke red on main: the Global Reader stands over the top bar at 1280x800
