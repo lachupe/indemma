@@ -71,3 +71,7 @@ Implemented: hand roll and finger lines matched at rest in match_rest(); rule te
 Validation: see Validation.
 Next action: coordinator lands; FEAT.661 review re-checks "closed fingers in the idle".
 Blockers / unverified: weapon grips were not captured (they read the hand frame from the rest knuckles, so they follow).
+
+## Open after landing 2026-12-20
+
+Weapons in hand not captured after the change: weapon_props.gd reads the hand frame from the rest knuckles, so grips should follow the turned hands; check with one animation-lab capture of a Tripo body wielding a sword once the testing hold lifts.
