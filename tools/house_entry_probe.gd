@@ -105,6 +105,23 @@ func exercise(room: String, direction: String) -> void:
 	await command("close " + direction, room)
 	await verify_door(row, room, direction, false)
 
+func walled_outside(sill: Transform3D, width: float) -> bool:
+	var left := false
+	var right := false
+	for mesh: MeshInstance3D in app.window.find_children("*", "MeshInstance3D", true, false):
+		if mesh.get_parent().name != &"HouseKitCrown" or not mesh.is_visible_in_tree() or mesh.mesh == null:
+			continue
+		var local := mesh.global_transform.affine_inverse() * sill
+		var x := width * 0.5 + 1.0
+		if not mesh.get_aabb().intersects(local * AABB(Vector3(-x, 1, -2), Vector3(2 * x, 1, 4))):
+			continue
+		var triangles := GpuReadback.triangles(mesh.mesh)
+		left = left or not triangles.intersect_segment(local * Vector3(-x, 1.5, -2), local * Vector3(-x, 1.5, 2)).is_empty()
+		right = right or not triangles.intersect_segment(local * Vector3(x, 1.5, -2), local * Vector3(x, 1.5, 2)).is_empty()
+		if left and right:
+			return true
+	return false
+
 func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 	var view := app.window.view_of(room)
 	var label := room + ":" + direction
@@ -130,17 +147,22 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 	var wall := RoomBuild.side(view, side)
 	var pieces := SidePieces.of(BakedEdges.of(app.catalogue))
 	var wall_key := pieces.key_of(BakedEdges.of(app.catalogue), room, side)
-	if TypedRead.flag(wall, "walled"):
+	var face_row := HouseDoor.entry_face(app.catalogue, room, direction)
+	var opening := WayObject.window_transform(face_row)
+	opening.origin.y = DrawnGround.in_room(view, opening.origin)
+	var sill := view.global_transform * opening
+	var far := TypedRead.text(face_row, "far")
+	if HouseKitCrown.owns_room(far) and not HouseKitCrown.owns_room(room):
+		var width := TypedRead.num(TypedRead.dict(face_row, "window"), "width")
+		check(walled_outside(sill, width), label + " missing visible exterior beside the opening")
+	elif TypedRead.flag(wall, "walled"):
 		var holder_name := SideKitDraw.EDGE_PREFIX + wall_key.replace(":", "_").replace("|", "__")
 		var holders := app.window.find_children(holder_name, "Node3D", true, false)
 		check(holders.any(func(holder: Node) -> bool: return (holder as Node3D).is_visible_in_tree() and holder.get_child_count() > 0),
 				label + " missing visible walls around the opening")
-	var opening := WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
 	var normal := RectIndex.side_normal(side)
 	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
 	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes arch")
-	opening.origin.y = DrawnGround.in_room(view, opening.origin)
-	var sill := view.global_transform * opening
 	print(label, " arch floor ", sill.origin, " above room datum ", opening.origin.y)
 	var corridor := sill * AABB(Vector3(-0.3, 0.55, -2), Vector3(0.6, 1.1, 4))
 	var space := StringName(WayObject.model_space(row))
