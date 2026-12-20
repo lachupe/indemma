@@ -10,11 +10,12 @@ verification: {"visual": "120520 shows no black triangles on the rock", "scenari
 topic_plan: "self"
 fast_check: "rock meshes closed check"
 deep_check: "capture of 120520 after landing"
-implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-0bb62d02a354"]
+implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-0bb62d02a354", "Laptop stabilization"]
 stage: "handed-over"
 branch: "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"
-stage_note: "re-merged with main 12-20; quick_gate PASS, needs bake"
-assignment: {"session": "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "machine": "dmitrijs-barbarins-thinkpad-t14", "started": "2026-12-20T09:33:00Z", "name": "Laptop stabilization", "branch": "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6"}
+worktree: "mume3d-remerge1204"
+stage_note: "PLEASE LAND sent 12-20; coordinator adds it to win1300-1220 (bake)"
+assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-remerge1204", "branch": "claude/fix-1204-1205-greenway-e7ae5f@78e56f48b6", "started": "2026-12-20T09:47:23Z"}
 ---
 
 # FIX.1205 — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock
