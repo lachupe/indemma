@@ -139,6 +139,7 @@ func run() -> void:
 	doors.open("S3", "north", true)
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
 	check_small_rooms(rows, holder)
+	check_gatehouse(rows, holder)
 	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
@@ -162,6 +163,32 @@ func tops(way: WayObject) -> float:
 		var box: AABB = (way.get_parent() as Node3D).global_transform.affine_inverse() * m.global_transform * m.get_aabb()
 		top = maxf(top, box.end.y)
 	return top
+
+func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
+	var row := TypedRead.dict(rows, "1:east|2:west").duplicate(true)
+	row["key"] = "11507:south|11602:north"
+	row["frame"] = {"kind":"kit_gate"}
+	row["leaf"] = {"kind":"plank", "material":"iron", "hinge":"a", "pivot":"left", "size":[1.1,2.6]}
+	for f: String in ["a", "b"]:
+		var way := WayObject.make(row, f)
+		holder.add_child(way)
+		way.frame_node(Callable())
+		var frame := way.get_node_or_null(WayObject.FRAME_NODE) as Node3D
+		check((frame != null) == (f == "a"), "Only the hinge seat carries the gatehouse")
+		if frame != null:
+			var opening := way.leaf_size()
+			var clear := true
+			for mesh: MeshInstance3D in frame.get_children():
+				var vertices: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
+				for i: int in range(0, vertices.size(), 3):
+					var box := AABB(vertices[i], Vector3.ZERO).expand(vertices[i+1]).expand(vertices[i+2])
+					if box.position.y < opening.y - 0.001 and box.end.x > -opening.x * 0.5 + 0.001 and box.position.x < opening.x * 0.5 - 0.001:
+						clear = false
+			check(clear, "No gatehouse triangle obstructs the opening")
+			for open: bool in [false, true, false]:
+				way.draw_state(open, true)
+				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the wicket leaves the gatehouse in place")
+		way.free()
 
 func check_free_frame(rows: Dictionary, holder: Node3D) -> void:
 	for key: String in rows:
