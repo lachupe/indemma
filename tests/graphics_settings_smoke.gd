@@ -576,7 +576,7 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale",
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale",
 		"textures", "characters", "full_textures", "warm", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
 		"props", "trees", "clouds", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
@@ -585,6 +585,13 @@ func check_menu() -> void:
 	dialog.running.clear()
 	dialog.refresh()
 	check(not dialog.restart_line.visible, "nothing changed: no restart line")
+	var previous_cap: int = Engine.max_fps
+	check(dialog.selected("vsync") == true, "VSync defaults to on")
+	dialog.picked("vsync", 0)
+	dialog.refresh()
+	check(dialog.selected("vsync") == false and Engine.max_fps == previous_cap, "VSync is independent of the frame cap")
+	dialog.picked("vsync", 1)
+	check(RendererChoice.vsync_in(PATH), "VSync can be restored")
 	check(dialog.selected("atlas") == false and not GraphicsSettings.atlas_in(PATH), "atlas starts off")
 	dialog.picked("atlas", 1)
 	dialog.refresh()

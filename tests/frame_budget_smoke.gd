@@ -49,6 +49,7 @@ func run() -> void:
 	await check_long_frames()
 	check_held()
 	check_rotation()
+	check_history()
 	check_paced_threshold()
 	await check_attribution()
 	await check_pieces()
@@ -63,6 +64,47 @@ func fresh() -> FrameBudget:
 	var budget := FrameBudget.new()
 	budget.log_path = folder.path_join("frames.jsonl")
 	return budget
+
+func check_history() -> void:
+	var environment := Environment.new()
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = not GraphicsSettings.live_shadows()
+	environment.ssr_enabled = not bool(GraphicsSettings.live_lighting()["ssr"])
+	var scene: Dictionary = RenderHistory.scene_settings(environment, sun)
+	check(scene["applied"]["shadows"] != scene["shadows"] and scene["applied"]["ssr"] != scene["lighting"]["ssr"],
+		"actual scene settings are sampled independently of preferences")
+	check(scene["model_textures"] == GraphicsSettings.live_model_textures() and scene["land_mesh"] == GraphicsSettings.live_land_mesh(),
+		"history includes texture and terrain tiers in use")
+	sun.free()
+	var history := RenderHistory.new()
+	history.begin("one")
+	history.source = func() -> Dictionary: return {}
+	var log_file: String = folder.path_join("frames.jsonl")
+	var path: String = folder.path_join("frames.history.jsonl")
+	history.sample(100, 250000, 180000, 45000, root, log_file, 30000)
+	history.sample(100 + RenderHistory.PERIOD_US, 16000, -1, -1, root, log_file)
+	IoQueue.settle(path)
+	var record: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	check(record["run"] == "one" and record["worst_frame_ms"] == 250 and record["frames_ge_100ms"] == 1
+		and record["gpu_median_ms"] == 45 and record["unmeasured"] == 1, "interval keeps stalls and unmeasured frames separate")
+	check(record["work_median_ms"] == 30 and record["draw_median_ms"] == 220, "draw wall time stays distinct from GPU time")
+	check(record.has("window_px") and record.has("vsync_mode") and record.has("draw_calls")
+		and record.has("pipelines_total") and record.has("fps_cap"), "history records presentation and workload")
+	history.sample(100 + 2 * RenderHistory.PERIOD_US, 8000, 4000, 2000, root, log_file)
+	IoQueue.settle(path)
+	var rows: PackedStringArray = FileAccess.get_file_as_string(path).strip_edges().split("\n")
+	var next: Dictionary = JSON.parse_string(rows[-1])
+	check(rows.size() == 2 and next["worst_frame_ms"] == 8 and next["frames_ge_100ms"] == 0,
+		"rolling intervals reset without losing the previous sample")
+	history.begin("two")
+	history.sample(0, 9000, 3000, -1, root, log_file)
+	history.sample(RenderHistory.PERIOD_US, 12000, 7000, -1, root, log_file)
+	IoQueue.settle(path)
+	rows = FileAccess.get_file_as_string(path).strip_edges().split("\n")
+	var restarted: Dictionary = JSON.parse_string(rows[-1])
+	check(rows.size() == 3 and restarted["run"] == "two" and not restarted.has("gpu_median_ms")
+		and not restarted.has("draw_median_ms"),
+		"restart keeps prior intervals and distinguishes an unavailable GPU timer")
 
 func check_turns() -> void:
 	var turns := StreamTurns.new()

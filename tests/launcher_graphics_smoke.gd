@@ -171,6 +171,7 @@ func check_writes_through_the_owners() -> void:
 	panel.choose("land", "low")
 	panel.choose("scale", 0.7)
 	panel.choose("fps", 60)
+	panel.choose("vsync", false)
 	panel.choose("model_textures", "low")
 	panel.choose("character_textures", "high")
 	panel.choose("full_textures", true)
@@ -181,6 +182,9 @@ func check_writes_through_the_owners() -> void:
 		and GraphicsSettings.character_textures_in(cfg) == "high" and GraphicsSettings.full_textures_in(cfg),
 		"read back through the owners the game and its dialog read with")
 	var again: Dictionary = LauncherGraphics.read_current(cfg)
+	check(not again["vsync"] and not RendererChoice.vsync_in(cfg), "launcher saves VSync independently")
+	for preset: String in ["auto", "laptop", "full"]:
+		check(not LauncherGraphics.with_preset(again, preset)["vsync"], "presets preserve VSync")
 	check(LauncherGraphics.same_rows(again, panel.selection), "and the panel reads its own rows back")
 	check(not state(OTHER).first_start or state(OTHER).selection["renderer"] == "gl_compatibility", "a later look shows them")
 

@@ -16,6 +16,7 @@ const RESTARTED_ARG: String = "--renderer-restarted"
 
 ## What this start decided, in words, for the StartupMonitor's renderer row: "" until decide() ran.
 static var reason: String = ""
+static var requested_vsync: bool = true
 
 static func wanted(choice: String, seen: Dictionary) -> String:
 	if choice in METHODS:
@@ -91,6 +92,7 @@ static func _open(path: String) -> ConfigFile:
 ## The frame caps Game > Graphics… offers; 0 is none.
 const FPS_CHOICES: Array[int] = [0, 30, 60, 120]
 const FPS_SECTION: String = "application"
+const VSYNC_KEY: String = "window/vsync/vsync_mode"
 const FPS_KEY: String = "run/max_fps"
 ## Where the start notes the cap it chose itself (not ProjectSettings' business, which reads it as a stray setting).
 const AUTO_SECTION: String = "indemma"
@@ -106,6 +108,22 @@ static func default_fps(adapter: int) -> int:
 	return 0
 
 ## The cap the file at `path` names, -1 where it names none.
+static func vsync_in(path: String = CFG) -> bool:
+	var mode: Variant = _open(path).get_value("display", VSYNC_KEY, DisplayServer.VSYNC_ENABLED)
+	return not (mode is int and mode == DisplayServer.VSYNC_DISABLED)
+
+static func write_vsync(enabled: bool, path: String = CFG) -> bool:
+	if vsync_in(path) == enabled:
+		return true
+	var file: ConfigFile = _open(path)
+	file.set_value("display", VSYNC_KEY, DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
+	return file.save(path) == OK and vsync_in(path) == enabled
+
+static func apply_vsync(enabled: bool) -> void:
+	requested_vsync = enabled
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
+
 static func fps_in(path: String = CFG) -> int:
 	var file: ConfigFile = _open(path)
 	var value: Variant = file.get_value(FPS_SECTION, FPS_KEY, -1)
@@ -380,8 +398,11 @@ static func summary() -> Dictionary:
 	var running: String = RenderingServer.get_current_rendering_method()
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var scale: String = "" if tree == null else "; render scale %s" % scale_name(tree.root.scaling_3d_scale)
-	return {"label": name_of(running), "note": "%s; frame rate cap %s%s" % [reason if not reason.is_empty() else "%s on %s"
-		% [name_of(running), adapter_words()], fps_name(Engine.max_fps), scale]}
+	var sync: String = "VSync requested %s" % ("On" if requested_vsync else "Off")
+	if DisplayServer.get_name() != "headless":
+		sync += ", mode %d" % DisplayServer.window_get_vsync_mode()
+	return {"label": name_of(running), "note": "%s; frame rate cap %s%s; %s" % [reason if not reason.is_empty() else "%s on %s"
+		% [name_of(running), adapter_words()], fps_name(Engine.max_fps), scale, sync]}
 
 ## A saved choice as one of CHOICES; anything else (a hand-edited file) is "auto".
 static func normal(value: Variant) -> String:
@@ -405,6 +426,7 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	if not safe_words.is_empty():
 		print(safe_words)
 	print(adapter_line(choice))
+	requested_vsync = vsync_in()
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
