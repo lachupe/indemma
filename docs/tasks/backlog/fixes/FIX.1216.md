@@ -6,8 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-fast_check: "tests/test_dirty.py run 50 times in parallel"
+verification: {"test": "test_dirty StoppedRun passes reliably without lock-vs-reap race"}
+topic_plan: "self"
+fast_check: "tests/test_dirty.py run 50 times"
 deep_check: "none: test-only"
 ---
 
