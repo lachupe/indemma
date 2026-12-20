@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "Graphics and launcher settings round trip, frame history and shader cache smokes"
 deep_check: "Compare same view before and after restart with cap off and VSync toggled on a graphical device"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/vsync-telemetry-1220"
 worktree: "mume3d"
-stage_note: "Arch packaged Full restart settled in 30.2 vs 174.2 seconds. Offline 1440p Balanced after Full, cap and VSync off, 15.51 before vs 15.16 after restart. No persistent mismatch observed. See docs/perf/restart-diagnostics/README.md."
+stage_note: "package nobake1220-2"
 assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/vsync-telemetry-1220", "started": "2026-12-20T12:36:50Z"}
 ---
 

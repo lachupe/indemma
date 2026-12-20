@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "Laptop stabilization"
 landed: "286a948e8225 2026-12-18"
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1000-432-way-looks-1219@20dc97ea25"
 worktree: "mume3d-fix1000r"
-stage_note: "advisory 20261220-153839-c758ec accepted: real support, crown and holds tests, wood exception stated; arch gate PASS"
+stage_note: "package nobake1220-2"
 assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-fix1000r", "branch": "fix/1000-432-way-looks-1219@20dc97ea25", "started": "2026-12-20T14:59:45Z"}
 ---
 
