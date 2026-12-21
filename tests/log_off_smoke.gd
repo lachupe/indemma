@@ -85,6 +85,15 @@ func check_rent_ended(ending: String, words: String, in_game_words: String = "If
 	dialog.cancel_button.pressed.emit()
 	await settle()
 
+func rent_given_up(unclear: String) -> String:
+	var trade: TradeState = log_off.trade_state()
+	var id: String = await rent_asked()
+	trade.operation(id)["heard_at"] = trade.now() - TradeState.COSTLY_ANSWER_S - 1.0
+	trade.expire()
+	await settle()
+	check(dialog.step == "elsewhere" and dialog.text.text == unclear, "a rent never answered is given up: '%s' '%s'" % [dialog.step, dialog.text.text])
+	return id
+
 func rent_endings() -> void:
 	var trade: TradeState = log_off.trade_state()
 	var unclear: String = "No clear answer. You may have rented. Check whether you are still in the game."
@@ -106,11 +115,21 @@ func rent_endings() -> void:
 	await trade_says(await rent_asked(), "inn.rent", "failed", "not rented", ["A dwarf has arrived."])
 	await check_rent_ended("failed by an older core", unclear)
 
-	var unanswered: String = await rent_asked()
-	trade.operation(unanswered)["heard_at"] = trade.now() - TradeState.FIRST_ANSWER_S - 1.0
-	trade.expire()
-	await settle()
+	await rent_given_up(unclear)
 	await check_rent_ended("never answered", unclear)
+	var late: String = await rent_given_up(unclear)
+	await trade_says(late, "inn.rent", "refused", "refused", ["You can't rent here."], {"unanswered": false})
+	await check_rent_ended("refused after it was given up", "The rent was refused: You can't rent here.", in_game)
+	late = await rent_given_up(unclear)
+	await trade_says(late, "inn.rent", "done", "", [], {"unanswered": false})
+	check(not dialog.visible, "a rent that is done after it was given up closes the dialog")
+	late = await rent_given_up(unclear)
+	dialog.clock_ms = func() -> int: return 0
+	dialog.quit_button.pressed.emit()
+	await trade_says(late, "inn.rent", "refused", "refused", ["You can't rent here."], {"unanswered": false})
+	check(dialog.visible and dialog.step == "quit1", "a late end does not take the quit warning away: '%s'" % dialog.step)
+	dialog.cancel_button.pressed.emit()
+	await settle()
 
 	await offer_shown()
 	var cancel_at_once: Callable = func(op: Dictionary) -> void:

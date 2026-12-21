@@ -77,6 +77,7 @@ func open() -> void:
 	setup()
 	if not can_log_off() or (dialog.visible and dialog.step == "renting"):
 		return
+	_asked_id = ""
 	if not at_inn():
 		dialog.show_elsewhere()
 		return
@@ -114,8 +115,11 @@ func on_operation(op: Dictionary) -> void:
 	var status: String = str(op.get("status", ""))
 	if not status in TradeState.FINISHED:
 		return
-	if dialog.step == "renting":
-		_asked_id = ""
+	if str(op["action"]) == "inn.rent":
+		if not bool(op.get("given_up", false)):
+			_asked_id = ""
+		if not dialog.step in ["renting", "elsewhere"]:
+			return
 		if status == "done":
 			dialog.cancel()
 		else:
