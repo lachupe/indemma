@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
+from pathlib import Path
 
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
@@ -120,8 +122,8 @@ PAINTS: dict[str, str] = {
     "grime": "4e4842", "weathered": "7c7264", "white": "e8e4da", "dark_timber": "32241a",
     "terracotta": "a85640", "warm_grey": "8a857c", "sage": "8c9e7e", "warm_cream": "dfd2b8",
 }
+PAINTS.update(json.loads((Path(__file__).resolve().parents[2] / "data" / "house_kit" / "bree_looks.json").read_text(encoding="utf-8"))["paints"])
 FACE_RELIEF = 0.04
-FACE_BEAM = 0.16
 
 
 def pitch_range(form: str, covering: str) -> tuple[float, float] | None:

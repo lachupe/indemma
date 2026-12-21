@@ -52,6 +52,7 @@ class Face:
     paint: str = ""
     frame_paint: str = ""
     windows: str = ""
+    accent: str = ""
 
 
 @dataclass(frozen=True)
@@ -178,6 +179,8 @@ def face_wrong(fixture: Fixture) -> list[Diagnostic]:
     if f.frame_paint and f.frame_paint not in P.PAINTS:
         out.append(Diagnostic("face_frame_paint_unknown", fixture.key, P.q(0), P.q(0), "face",
                               f"frame paint {f.frame_paint} is unknown"))
+    if f.accent and f.accent not in P.PAINTS:
+        out.append(Diagnostic("face_accent_unknown", fixture.key, P.q(0), P.q(0), "face", f"accent {f.accent} is unknown"))
     if f.windows not in P.WINDOW_STYLES:
         out.append(Diagnostic("face_windows_unknown", fixture.key, P.q(0), P.q(0), "face",
                               f"window style {f.windows} is unknown"))
@@ -631,9 +634,9 @@ def _window_dressing(b: Builder, line, key: str, t0: float, t1: float, c0: float
         sw = min((c1 - c0) / 2, max(0.0, c0 - t0), max(0.0, t1 - c1))
         if sw >= 0.25:
             b.box_on_run(line, f"{key}/shutter-l", "shutter", "detail", "walls", src, c0 - sw, c0 - 0.04, 0.0, P.FACE_RELIEF + 0.01,
-                         base + sill, base + head, storey=storey)
+                         base + sill, base + head, storey=storey, colour=P.PAINTS.get(b.fixture.face.accent, ""))
             b.box_on_run(line, f"{key}/shutter-r", "shutter", "detail", "walls", src, c1 + 0.04, c1 + sw, 0.0, P.FACE_RELIEF + 0.01,
-                         base + sill, base + head, storey=storey)
+                         base + sill, base + head, storey=storey, colour=P.PAINTS.get(b.fixture.face.accent, ""))
     elif style == "multipane":
         w = c1 - c0
         b.box_on_run(line, f"{key}/pane", "window_pane", "detail", "walls", src, c0, c1, -skin + 0.01, -skin + 0.03,
@@ -2299,7 +2302,7 @@ def build(fixture: Fixture, heading: int = 0, variants: dict[str, str] | None = 
                    "roof_form": roofing.form, "roof_covering": roofing.covering.key, "tint": fixture.look.tint,
                    "dormers": fixture.dormers, "old": fixture.old,
                    "face": {"pattern": fixture.face.pattern, "infill": fixture.face.infill, "paint": fixture.face.paint,
-                            "frame_paint": fixture.face.frame_paint, "windows": fixture.face.windows},
+                            "frame_paint": fixture.face.frame_paint, "windows": fixture.face.windows, "accent": fixture.face.accent},
                    "wall_depth": float(b.m.wall_depth), "corner": float(b.m.corner), "column": float(b.m.column), "proud": float(b.m.proud), "folk": P.FOLK["folk"],
                    "floor": floor, "stone_to": float(fixture.stone_to), "touch": [[side, float(lo), float(hi)] for side, lo, hi in fixture.touch], "shown": [[n, float(x), float(z)] for n, x, z in fixture.shown], "slope": float(fixture.slope), "family": fixture.family, "setting": fixture.setting, "stand_ins": {"roof": dict(P.ROOF_STAND_IN.row(), eave=float(roofing.eave), thick=float(roofing.covering.thick))}},
         "rooms": [{"key": r.key, "rect": [float(r.x0), float(r.z0), float(r.x1), float(r.z1)], "storey": r.storey,

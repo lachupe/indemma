@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import colorsys
+import gzip
 import json
 import os
 import unittest
@@ -28,6 +30,44 @@ class BreeCrownsTest(unittest.TestCase):
             plots["b"][0], plots["b"][5] = x, height
             with self.assertRaises(ValueError):
                 bree_crowns.plot_cells(plots, ["a", "b"])
+
+    def test_a_house_looks_the_same_whatever_stands_beside_it(self):
+        rooms = [str(n) for n in range(117600, 117660)]
+        looks = {room: bree_crowns._auto_single_fixture(room).face for room in rooms}
+        self.assertEqual(looks, {room: bree_crowns._auto_single_fixture(room).face for room in reversed(rooms)})
+        self.assertGreater(len({face.pattern for face in looks.values()}), 6)
+        self.assertGreater(len({face.paint for face in looks.values()}), 4)
+
+    def test_strong_wall_colour_needs_the_rooms_words(self):
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        with gzip.open(os.path.join(ROOT, "data", "world", "rooms.json.gz"), "rt", encoding="utf-8") as handle:
+            rooms = json.load(handle)["rooms"]
+        hues = ((25, "red"), (70, "yellow"), (170, "green"), (265, "blue"), (361, "red"))
+        for anchor, crown in crowns.items():
+            colour = crown["finish"]["colour"]
+            if not colour:
+                continue
+            hue, light, strong = colorsys.rgb_to_hls(*(int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+            if strong * (1 - abs(2 * light - 1)) <= 0.2:
+                continue
+            word = next(name for most, name in hues if hue * 360 < most)
+            self.assertTrue(any(word in rooms[room]["text"].split(" . ", 1)[1] for room in crown["rooms"]), f"{anchor} {colour} {word}")
+
+    def test_a_live_side_is_framed_round_the_way_it_has(self):
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        framed = 0
+        for anchor, crown in crowns.items():
+            for room, sides in crown.get("frames", {}).items():
+                self.assertIn(room, crown["rooms"])
+                for side, frame in sides.items():
+                    framed += 1
+                    rows = [crown["miniature_ground"][at] for at in frame["rows"]]
+                    self.assertTrue(any(p["part"] == "top_rail" for p in rows), (anchor, side))
+                    doors = [p for p in rows if p["part"] == "door" and p["key"].endswith("/lintel")]
+                    self.assertEqual([p["size"][0] for p in doors], frame["way"][2:3], (anchor, side))
+        self.assertGreater(framed, 100)
 
     def test_exterior_boards_do_not_replace_the_indoor_finish(self) -> None:
         fixture = bree._westhill_house("sample", "Sample", 1, "plank", "warm_cream", "kopfband", "shuttered")

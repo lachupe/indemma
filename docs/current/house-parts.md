@@ -61,6 +61,12 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 `tests/test_house_parts.py` measures each file against this table.
 
+## Looks
+
+`data/house_kit/bree_looks.json` holds the paints, patterns, roofs, windows and accents of Bree. A house without a plan of its own takes
+each by a hash of its room, so a new room beside it changes nothing. Walls are lime plaster or weathered boards. Strong colour sits on
+shutters; a wall has it only where the room's words name it. `own` holds what one house takes from its words.
+
 ## The timber frame
 
 `tools/house_lab/framing.py` frames every outer wall and gable of a plan, one rule for all storeys: corner posts, a post on both

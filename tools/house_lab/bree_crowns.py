@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import math
 from dataclasses import replace
@@ -154,13 +155,27 @@ SKIP_ANCHORS = HIGHBLUFF_UNDER_ROCK | frozenset((
     "120172", "117701",
 ))
 
-AUTO_PATTERNS = (
-    "wilder_mann", "andreaskreuz_sill", "kopfband", "raute",
-    "baluster_sill", "k_brace", "close_stud", "strebe",
-    "double_rail", "fussband", "herringbone", "square_grid",
-)
-AUTO_PAINTS = ("warm_cream", "ochre", "pale_blue", "sage", "cream", "yellow", "weathered")
-AUTO_COVERINGS = (("shingle", 56.0, "gable"), ("thatch", 54.0, "gable"), ("shingle", 48.0, "half"), ("thatch", 52.0, "hip"))
+LOOKS = json.loads((ROOT / "data" / "house_kit" / "bree_looks.json").read_text(encoding="utf-8"))
+
+
+def chosen(room: str, choice: str):
+    options = LOOKS[choice]
+    return options[int.from_bytes(hashlib.sha256(f"{choice}/{room}".encode()).digest()[:4], "big") % len(options)]
+
+
+def with_own_look(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    own = LOOKS["own"].get(room, {})
+    if "wall" in own:
+        infill, paint = own["wall"]
+        fixture = replace(fixture, face=replace(fixture.face, infill=infill, paint=paint))
+    if "roof" in own:
+        covering, pitch, ends = own["roof"]
+        fixture = replace(fixture, roof_ends=ends, look=replace(fixture.look, covering=covering, pitch=pitch))
+    return fixture
+
+
+def with_accent(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    return replace(fixture, face=replace(fixture.face, accent=chosen(room, "accents")))
 
 
 def _nudge_ground_outward(o: list[float], w: float, d: float) -> tuple[float, float]:
@@ -211,19 +226,19 @@ def _compact_placement(p: dict, ox: float, oz: float, is_ground: bool, w: float,
     return out
 
 
-def _is_ground_exterior(p: dict, w: float, d: float) -> bool:
+def _outer_keys(doc: dict) -> tuple[str, ...]:
+    return tuple([run["key"] + "/" for run in doc["runs"] if run["kind"] == "exterior" and run["storey"] == 0]
+                 + [f"post/{v['key']}/" for v in doc["vertices"] if v["outer"] and v["storey"] == 0])
+
+
+def _is_ground_exterior(p: dict, outer: tuple[str, ...]) -> bool:
     if p["role"] == "anchor" and p["part"] in ("window", "door"):
         return True
     if p["layer"] in ("floor", "ceiling", "roof") or p["role"] not in EXTERIOR_ROLES:
         return False
-    if p["part"] in ("backing", "door_leaf", "threshold"):
+    if p["part"] in ("backing", "door_leaf", "threshold") or "/interior" in p["key"]:
         return False
-    key = str(p.get("key", ""))
-    if "/interior" in key or "partition" in key:
-        return False
-    ox, oz = float(p["origin"][0]), float(p["origin"][2])
-    near_edge = ox < 1.2 or ox > w - 1.2 or oz < 1.2 or oz > d - 1.2
-    return near_edge
+    return f"{p['key']}/".startswith(outer)
 
 
 SIDES = ("north", "east", "south", "west")
@@ -321,6 +336,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     doc = plan.build(fixture, 0)
     if doc["diagnostics"]:
         raise ValueError(f"{fixture.key}: {doc['diagnostics']}")
+    outer = _outer_keys(doc)
     ox, oz = anchor_xz
     w, d = float(fixture.size[0]), float(fixture.size[1])
     kept = []
@@ -333,7 +349,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
         st = int(p.get("storey", 0))
         if is_roof or st >= 1:
             kept.append(_compact_placement(p, ox, oz, False, w, d))
-        elif _is_ground_exterior(p, w, d):
+        elif _is_ground_exterior(p, outer):
             cp = _compact_placement(p, ox, oz, True, w, d)
             kept.append(cp)
             if p["part"] == "window":
@@ -396,20 +412,12 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     }
 
 
-def _auto_single_fixture(rid: str, idx: int) -> plan.Fixture:
-    cov, pitch, ends = AUTO_COVERINGS[idx % len(AUTO_COVERINGS)]
-    pat = AUTO_PATTERNS[idx % len(AUTO_PATTERNS)]
-    paint = AUTO_PAINTS[idx % len(AUTO_PAINTS)]
-    infill = "plaster" if idx % 3 != 0 else "plank"
-    win = "bay" if idx % 4 == 0 else "multipane" if idx % 2 == 0 else "shuttered"
-    storeys = 2 if idx % 3 != 2 else 1
-    base = bree._westhill_house(f"bree-{rid}", f"Bree house {rid}", storeys, infill, paint, pat, win)
-    return replace(
-        base,
-        roof="x" if idx % 2 == 0 else "z",
-        roof_ends=ends,
-        look=plan.Look(pitch=pitch, covering=cov),
-    )
+def _auto_single_fixture(room: str) -> plan.Fixture:
+    covering, pitch, ends = chosen(room, "roofs")
+    infill, paint = chosen(room, "walls")
+    base = bree._westhill_house(f"bree-{room}", f"Bree house {room}", chosen(room, "storeys"), infill, paint, chosen(room, "patterns"),
+                                chosen(room, "windows"))
+    return replace(base, roof=chosen(room, "ridges"), roof_ends=ends, look=plan.Look(pitch=pitch, covering=covering))
 
 
 def building_plots(rows: dict, groups: dict) -> list[list[str]]:
@@ -458,7 +466,7 @@ def build_crowns() -> dict:
     components = building_plots(bree_rows, SHARED_PLANS)
     sides = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     crowns = {}
-    for idx, comp in enumerate(components):
+    for comp in components:
         anchor = comp[0]
         if anchor in SKIP_ANCHORS:
             continue
@@ -466,7 +474,7 @@ def build_crowns() -> dict:
         ways = ways_in(sides, comp)
         if anchor in NAMED_ANCHORS:
             fn, axz = NAMED_ANCHORS[anchor]
-            fixture = fn()
+            fixture = with_own_look(fn(), anchor)
             if len(comp) > 1:
                 actual = set(cells)
                 planned = {((room.x0 + room.x1 - 2 * axz[0]) / (2 * P.CELL),
@@ -478,9 +486,10 @@ def build_crowns() -> dict:
         elif anchor in MULTI_ANCHORS:
             _, st, roof, cov, pitch, face = MULTI_ANCHORS[anchor]
             fix, axz = _multi_room_fixture(f"bree-multi-{anchor}", cells, st, roof, cov, pitch, face)
+            fix = with_own_look(with_accent(fix, anchor), anchor)
             crowns[anchor] = _extract_crown(fix, axz, comp, cells, ways)
         elif len(comp) == 1:
-            fix = _auto_single_fixture(anchor, idx)
+            fix = with_own_look(with_accent(_auto_single_fixture(anchor), anchor), anchor)
             crowns[anchor] = _extract_crown(fix, (8.0, 8.0), comp, cells, ways)
 
     for crown in crowns.values():
