@@ -239,6 +239,10 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		var edges := Smial.exterior_edges(specs)
 		add_mesh(Smial.hill_mesh(specs, edges, level),
 			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		if TypedRead.flag(roof_facts, "wall_entrances"):
+			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
+			if stack != null:
+				add_mesh(stack, HouseKitCrown.material_for("stone"), "SmialChimney")
 		if not turf_open.is_empty():
 			var trim := Smial.eaves_mesh(specs, edges, level)
 			if trim != null:

@@ -110,13 +110,7 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 	GpuReadback.append(stone, ring, 0, door * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, DOOR_MIDDLE, 0.02)))
 	var step := ShapeLibrary.make_box(Vector3(2.2, 0.22, 0.9))
 	GpuReadback.append(stone, step, 0, door * Transform3D(Basis(), Vector3(0.0, 0.11, 0.55)))
-	var chimney_at: Vector3 = chimney_spot(pieces, edges, rng)
-	if chimney_at != Vector3.INF:
-		var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
-		var top: float = height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
-		GpuReadback.append(stone, stack, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 0.5, chimney_at.z)))
-		var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
-		GpuReadback.append(stone, pot, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 1.6, chimney_at.z)))
+	append_chimney(stone, pieces, edges, rng, level)
 	stone.generate_normals()
 	parts.append([GpuReadback.made(stone), Palette.shade(null, tint * RING_STONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Stonework"])
 	# The door: a disc of planks, the planks' joints a shade darker, and the knob in its very middle.
@@ -378,8 +372,9 @@ static func hill_mesh(pieces: Array[Dictionary], edges: Array[Dictionary], level
 				var slope_x: float = (heights[(i + 1) * gz.size() + j] - heights[(i - 1) * gz.size() + j]) / (gx[i + 1] - gx[i - 1])
 				var slope_z: float = (heights[i * gz.size() + j + 1] - heights[i * gz.size() + j - 1]) / (gz[j + 1] - gz[j - 1])
 				var normal: Vector3 = Vector3(-slope_x, 1.0, -slope_z).normalized()
-				var patch: float = 0.9 + 0.14 * bump(at * 0.6 + Vector2(7.0, 3.0))
-				surface.set_color(Color(patch, patch, patch).lerp(BARE * patch, clampf((1.0 - normal.y) * 1.6 - 0.35, 0.0, 0.7)))
+				var clover := bump(at * 1.8 + Vector2(2.0, 6.0))
+				var patch: float = 0.78 + 0.24 * bump(at * 0.6 + Vector2(7.0, 3.0)) + 0.16 * clover
+				surface.set_color(Color(patch, patch, patch * (0.95 - 0.15 * clover)).lerp(BARE * patch, clampf((1.0 - normal.y) * 1.6 - 0.35, 0.0, 0.7)))
 				surface.set_normal(normal)
 				surface.add_vertex(Vector3(at.x, level + heights[i * gz.size() + j], at.y))
 		var rows: int = zs.size()
@@ -577,3 +572,26 @@ static func chimney_spot(pieces: Array[Dictionary], edges: Array[Dictionary], rn
 		if float(nearest(p, pieces, edges)[0]) > 3.0:
 			return Vector3(p.x, 0.0, p.y)
 	return Vector3.INF
+
+
+static func append_chimney(stone: SurfaceTool, pieces: Array[Dictionary], edges: Array[Dictionary],
+		rng: RandomNumberGenerator, level: float) -> bool:
+	var chimney_at: Vector3 = chimney_spot(pieces, edges, rng)
+	if chimney_at == Vector3.INF:
+		return false
+	var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
+	var top: float = height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
+	GpuReadback.append(stone, stack, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 0.5, chimney_at.z)))
+	var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
+	GpuReadback.append(stone, pot, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 1.6, chimney_at.z)))
+	return true
+
+static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary], seed_key: String, level: float) -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("smial:" + seed_key).hash()
+	var stone := SurfaceTool.new()
+	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if not append_chimney(stone, pieces, edges, rng, level):
+		return null
+	stone.generate_normals()
+	return GpuReadback.made(stone)

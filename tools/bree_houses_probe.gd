@@ -5,6 +5,8 @@ const VISITS := [
 	["117078", "117079", "north"], ["117079", "117079", "south"], ["117078", "117079", "north"],
 	["117081", "117613", "north"], ["117613", "117613", "north"], ["117614", "117613", "south"],
 	["117081", "117613", "north"],
+	["117672", "117696", "north"], ["117696", "117696", "south"], ["117672", "117696", "north"],
+	["117673", "117697", "north"], ["117697", "117697", "south"], ["117673", "117697", "north"],
 	["117710", "119462", "east"], ["119462", "119462", "west"], ["117710", "119462", "east"],
 	["117661"], ["117660"], ["117661"], ["120219"], ["117068"],
 ]
@@ -171,11 +173,12 @@ func visit(room: String, house: String, direction: String) -> void:
 				check(delta.length() < 0.03, label + " opposite threshold offset " + str(delta))
 				var leaves := int(way.shown == WayObject.LEAF) + int(peer.shown == WayObject.LEAF)
 				check(leaves <= 1 and (WayRecords.shuts(way.row) or leaves == 0), label + " unexpected leaves " + str(leaves))
-				if house == "119462":
+				if BakedRooms.flag(app.catalogue, house, "home"):
 					check(leaves == 1, label + " missing hillside door")
 		check(mates == 1, label + " expected one opposite face, found " + str(mates))
 	check(count == 1, label + " expected one way, found " + str(count))
-	if house == "119462":
+	if BakedRooms.flag(app.catalogue, house, "home"):
+		check(roof.has_node("Turf") and roof.has_node("SmialChimney"), label + " missing hillside roof or chimney")
 		for mesh: Node in roof.find_children("*", "MeshInstance3D", true, false):
 			check(not mesh.has_meta(HouseDoor.LEAF), label + " duplicate model door")
 	elif house in ["117079", "117613"]:
