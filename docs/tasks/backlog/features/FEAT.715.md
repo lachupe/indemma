@@ -93,3 +93,7 @@ Core half: <storage>/topics/feat-715/concept.md (first page and seven decisions 
 ## Review by Game UX/UI, 2026-12-22
 
 ui.md section 6, seven objections, all taken into concept.md: a waiting costly button is dropped by a step, flee, fight or a line that touches the player`s things, and after a few seconds; Give and Drop never wait in a fight; the lock after an unclear purchase ends after about 10 s even where no check was possible; done always carries its ground; a stopped series gives three numbers; pretype is told to the user.
+
+## Decided by the user, 2026-12-22
+
+ADR 0520. All seven recommendations and pretype, with three changes of the user`s: the lock lasts at most 5 s; one queue, first in first out, so no button ever waits behind other lines (the waiting costly button of concept.md and the objections 1 to 3 of ui.md section 6 fall away); a list answer is kept whole for its window. Order of work: concept.md section 3, first FIX.1406.
