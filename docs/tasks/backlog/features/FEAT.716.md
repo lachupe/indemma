@@ -6,42 +6,52 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The named rooms, before and after from the play camera, judged by the user"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "room_materials_smoke"
+deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
 ---
 
 # FEAT.716 — Bree's ground looks walked on from the play camera: dirt at walls and doors, worn grass, broken edges between grounds
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Then finish Bree." Step 6 of the [Bree plan](../../../plan/bree-finish.md), part of [FEAT.624](FEAT.624.md). The look, in the user's words: "Not photorealistic, muted, not really fantasy. But close to reality."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Why an earlier try failed: the user on the weathered wall feet of [FEAT.703](FEAT.703.md), 2026-12-21: "I literaly either dont see a thing or dont like what was done. What was the point? Where are the visual improvement? Where is variety? Detail? Fine small differences?" A change nobody sees at playing distance is a failure here.
+
+Outcome, one complete change of the ground's drawing, without a bake:
+
+1. Uneven dirt and grit along walls, fences and curbs, and a worn fan at every public door, visible from the play camera. Now `frontage_wear` and `wall_grime_sides` in `terrain_body.gdshaderinc` reach about 0.95 m and are gone past a pixel of 0.28.
+2. Grass and yards with patches of dry, worn and darker grass, bare spots and a rough verge beside paving. Now they are one flat colour from the play camera.
+3. Two grounds meet in a broken zone of about 1 to 2 m, where stones thin out into earth and grass creeps in. Now the zone in `land_blend` is 0.3 m.
+
+Out of scope: house walls and their materials, raised pavements and curbs (House Kit). The neighbour's true floor kind and joined wheel tracks need a bake and become a ticket of their own once this is judged.
+
+Fact and owner: the look of a room's ground, `src/runtime/world/shaders/terrain_body.gdshaderinc`. No new facts.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At 117089, 117088, 117078 and 117711, play camera, each of the three changes is seen at once beside the picture from before, without being told where to look.
+- No straight colour edge between two rooms with open sides in those places.
+- A secret door gives no outward sign. A closed side without a wall gets no dirt stripe.
+- Paths, exits, water, snow, rain, caves and interiors look as before. One country room (117097) is also shown, because grass changes everywhere.
+- No new shader variant. GPU time before and after is recorded on a street and on open grass, and the laptop's floors do not get slower (Shaders track, FIX.575).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 117089 117088 117078 117711 117097
+
+Same pose, hour and weather, before and after, Forward+ and Mobile. `room_materials_smoke`, the shader input and compile checks.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- What draws the ground now, with lines: `<storage>/topics/bree-finish/STREET-STUDY.md`, section 3.
+- One change instead of three tickets: the same shader, the same pictures.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22, Europe/Berlin
+Commit: none
+Implemented: nothing
+Next action: implement, then one picture batch on the laptop
+Blockers / unverified: why the bent line between grounds looks nearly straight in some pictures, what the black specks on yards are
