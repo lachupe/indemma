@@ -4538,7 +4538,7 @@
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
     "data/items/room_objects.json": "0b368d26e715cc8e15ad9a607deb027c3ccc90adc9e7d970d583295d477b6ec5",
     "data/model_doors.json": "9724f89bf261cbaecead1adedac062213016dd8223f186b5c98de9388e129840",
-    "data/overlays/gems_hand.json": "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957",
+    "data/overlays/gems_hand.json": "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132",
     "data/overlays/growth_hand.json": "7a64e7686fab7731e48e6827bbcdb52612a271e61abf16b8f7b8c5ced2c7e717",
     "data/overlays/heights_hand.json": "e56bb089a88a1dea2f37435f3fecf0b42a9f74be9642b0839a9c8c3fb9e8d0f3",
     "data/overlays/instances_hand.json": "61204eb1c632cfc3cf3895f17541df326e563d9706f9ee033dcb10a5fee9c7da",
@@ -6248,7 +6248,7 @@
     [
      "f",
      "data/overlays/gems_hand.json",
-     "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957"
+     "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132"
     ],
     [
      "f",
@@ -10858,7 +10858,7 @@
     [
      "s",
      "data/overlays/gems_hand.json",
-     "file 64554"
+     "file 64480"
     ],
     [
      "s",
@@ -18685,6 +18685,7 @@
     "bake/inputs/input_view.py": "812a4d8520027541e15914b966174c88a01d63717ba0ee75329b9f5e0bbea773",
     "bake/inputs/instance_types.py": "4c57a9bd2b69464e37b338be6d76270339ec9b0e3e48698c0915e67741f0695b",
     "bake/inputs/overlay_layer.py": "ba0f7f2578ba2201cff66fb219b141dd7e9ed03769daf6af215087732b0b6db4",
+    "bake/inputs/portal_change.py": "34f889c44a6fce93d76eec63893e47f454e03db05a28a8ea3eacb412c1b8c782",
     "bake/inputs/reading_rows.py": "2cae8ac71d24194f83d876d90d8f5236c0eba0a746eabda4ed531b4438f5065e",
     "bake/inputs/room_reading.py": "2241962c00bb1d8ea4431b9fe833c630e5d392cdf262734cfbc28c2f64ba7a28",
     "bake/inputs/spaces.py": "bfe07fa8bb23e4b37f19f12fbd23020a356c5d309c2d34031e0c88f31a10f0a1",
@@ -18766,6 +18767,7 @@
     "bake/room_rules/side_records/door_models.py": "9b1eb6e1640a634b1e4025ed5f88f676ef7296326e3e428aa67a947cfe2b5004",
     "bake/room_rules/side_records/geometry.py": "dad9562e207b1b33ae64d96ceae0de3ab79f8ef122e447f59e8cf216c53399b1",
     "bake/room_rules/wall_kits.py": "7279b8f009670b9552ff74344d29483457c65d39f78afd19f4af37dd0eb02533",
+    "bake/rooms/transform_rooms.py": "7ee1023c7a6898f6f496c642bc8a61a1352489e420f03db1e1ff1725b501fed2",
     "bake/shared/common.py": "6256f3e25365d8d4593b43fd7eace6caee005ac6d941d6880d3ae766aabe59a1",
     "bake/shared/exit_rule.py": "5d0c7cea2139421abbab863f999e1e52dfcc47f053fc4ccea7ceffbd3f37efa1",
     "bake/shared/fineio.py": "509013eb7e6afdad3067aeb6d66182394a771e92e7c6613bf773f6ac317f7748",
@@ -18816,6 +18818,7 @@
     "bake/ways/ledge_courses.py": "c0eb632fcacfdf82fb84e6b1e78c4fc467661e79f7a301adc032e07ea8a3f071",
     "bake/ways/placed_ways.py": "d0d45232d9f49fb5c9eb8f3f711ee5598b96580a30bb7fb81751821ca17ac663",
     "bake/ways/plate_fit.py": "fa732c6cd21bcd30e3b230e970167037b327709cbb0b3048255e856c934f7b33",
+    "bake/ways/portal.py": "da1ecd609229122969b1c7bb523954bf29871a6802ec92518034df6b65ce71a7",
     "bake/ways/room_clear.py": "822a279f2c71fbe5ab9a3080ab9efd7aa4db2b95fed1722c65d382e40d7f3394",
     "bake/ways/room_finish.py": "eec2f1d5b84e435db79ae815ade23ce46efe6c8bcab25114ef4ac71253a30d9c",
     "bake/ways/room_slots.py": "2204095597c9c6a70a7ac1f42273cf7d875c38aa14f3f4112277b1870a76d5a8",
@@ -19812,7 +19815,7 @@
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
     "data/items/room_objects.json": "0b368d26e715cc8e15ad9a607deb027c3ccc90adc9e7d970d583295d477b6ec5",
     "data/model_doors.json": "9724f89bf261cbaecead1adedac062213016dd8223f186b5c98de9388e129840",
-    "data/overlays/gems_hand.json": "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957",
+    "data/overlays/gems_hand.json": "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132",
     "data/overlays/growth_hand.json": "7a64e7686fab7731e48e6827bbcdb52612a271e61abf16b8f7b8c5ced2c7e717",
     "data/overlays/heights_hand.json": "e56bb089a88a1dea2f37435f3fecf0b42a9f74be9642b0839a9c8c3fb9e8d0f3",
     "data/overlays/instances_hand.json": "61204eb1c632cfc3cf3895f17541df326e563d9706f9ee033dcb10a5fee9c7da",
@@ -21522,7 +21525,7 @@
     [
      "f",
      "data/overlays/gems_hand.json",
-     "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957"
+     "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132"
     ],
     [
      "f",
@@ -26132,7 +26135,7 @@
     [
      "s",
      "data/overlays/gems_hand.json",
-     "file 64554"
+     "file 64480"
     ],
     [
      "s",
@@ -33607,7 +33610,7 @@
     "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
     "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
     "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
-    "data/overlays/gems_hand.json": "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957",
+    "data/overlays/gems_hand.json": "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132",
     "data/overlays/play_zones_hand.json": "552d403444704ce5a0f0a65cda4e4595bb759018b91bb332ab1ae87bf750e630",
     "data/props/imported_pieces.json#*.gem": "214c225e557d7f7c484ecdadcaa09539a3e1b1c0a24780717491e79907d14a4e",
     "data/props/imported_pieces.json#amonsul_arch_fragment.height": "aec20362376ee61ebc6dc697b207ba7e0cf588886c1a045a8eea9a37a5140c85",
@@ -33752,7 +33755,7 @@
     [
      "f",
      "data/overlays/gems_hand.json",
-     "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957"
+     "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132"
     ],
     [
      "f",
@@ -33776,11 +33779,6 @@
     ],
     [
      "f",
-     "data/vocab/room_words.json",
-     "cc44010b02895fddaf953addfe83e0eaf344fca514a700a74cf6d91ada802040"
-    ],
-    [
-     "f",
      "data/world/bake.json",
      "76c1c4d6f71ab7012b772cad38a3e82b6b495a88564f335553294d9bcebe8681"
     ],
@@ -33792,7 +33790,7 @@
     [
      "s",
      "data/overlays/gems_hand.json",
-     "file 64554"
+     "file 64480"
     ],
     [
      "s",
@@ -40429,7 +40427,7 @@
   "data/model_doors.json": "9724f89bf261cbaecead1adedac062213016dd8223f186b5c98de9388e129840",
   "data/overlays/*.json": "sides:b2dd5b319eca03728d6589faaa697b90d40dcc9c656afe7a8595f1b8a7ee16f4",
   "data/overlays/found.json": "read:d7abef042b61869294bda1044f21439232094f96b6d8e911159b412a70e9c894",
-  "data/overlays/gems_hand.json": "386e9fe11280427ceba7bef9cf4716b96b5a73813ca429718f7806f660d34957",
+  "data/overlays/gems_hand.json": "f6f913be5ac7c11aabc46f9d4bc9ef6cb3b65de66ca3fd2e47a57cf9cfea1132",
   "data/overlays/growth_hand.json": "7a64e7686fab7731e48e6827bbcdb52612a271e61abf16b8f7b8c5ced2c7e717",
   "data/overlays/heights_hand.json": "e56bb089a88a1dea2f37435f3fecf0b42a9f74be9642b0839a9c8c3fb9e8d0f3",
   "data/overlays/house_census.json": "6a3b2b4622b751afff3c7dac2fa5e417a031b7140310230755f8b4be5e3200a9",
@@ -40495,7 +40493,7 @@
   "data/world/terrain_facts_hand.json": "bad202687d62716f7933bbd61eeab91d82265948d7e4313752eeed454fdebf64",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "a011638cf21e2f7681fce6dab9be07d6c984ae2e80aee543604a13f5564b7088",
+ "key": "2a8a0d4fb390ec8430cce679295e54250b5f7b12eb50f20b9ed8029fdddc7b4a",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -40778,12 +40776,12 @@
    "sha256": "137017e605835833282de3744da03784dfea5f0c0272c83e1adbd08cd93de165"
   },
   "surface.json": {
-   "bytes": 9052323,
-   "sha256": "77663e25a25458539a71bd95ec535ae19addfd38aab30033a6181cf2695ab1f7"
+   "bytes": 9052241,
+   "sha256": "084d28f40c0fe2357b39e9c3a790e60ab6e8820ecc4755997ff79fbc9fce3e9d"
   },
   "surface.var": {
-   "bytes": 1694962,
-   "sha256": "393e81643fd4fd7951e6be6f89f37cec772309c29b76dbeea706d0cca87add40"
+   "bytes": 1694948,
+   "sha256": "ff377379281ae98d744a43291f855bd0ff671a6dedf3585d349693aab55000c9"
   },
   "surface_mask.bin": {
    "bytes": 3094,
