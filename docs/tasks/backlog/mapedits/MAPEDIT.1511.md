@@ -141,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Check the north mansion from 11509 and at eye level. Confirm the full footprint rests on supported ground. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Mansion 11509 north to 11567. Instance bed probe mansion-run.txt in storage/topics/feat-633/review-43 passed seven checks. 350 bottom vertices with quadrant minima 20 to 22.45 mm above bed, flush doorway and zero blockers. No runtime change warranted by probe. Await pictures and review.
