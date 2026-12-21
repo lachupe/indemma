@@ -6,10 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-fast_check: "tests for land_package merge step"
-deep_check: "a package of two branches that each add a tiers.txt line and a facts row lands without a merge red"
 worker_size: "medium"
+verification: {"test": "tests/test_land_package.py passes, with the clean-merge case red before the fix"}
+topic_plan: "self"
+fast_check: "tests/test_land_package.py: a clean merge with stale lists is regenerated, a resume merges main first"
+deep_check: "The next multi-branch package lands without a merge-artifact red"
 ---
 
 # FIX.1212 — A bake package merge regenerates the shared generated lists, and a resume merges origin/main first
