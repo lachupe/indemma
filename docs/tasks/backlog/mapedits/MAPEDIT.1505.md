@@ -12,13 +12,10 @@ topic_plan: "docs/plan/house-kit-track.md"
 verification: {"visual": "From 11603 show west, south and east clear of the extra wall kit, including projecting sections and rubble. Preserve the actual city wall and the east to north bend."}
 fast_check: "Identify the owners of the projecting west section and broken south pieces. Preserve 11737 east and 11602 north."
 deep_check: "Inspect west, south and east at eye level, then the overview. Walk the causeway in both directions. Do not add exits to match compass sides."
-landed: "55669987954f 2026-12-21"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "baking"
-branch: "prep/tharbad-1221@9c5625a236"
-worktree: "mume3d"
-stage_note: "package win1221r"
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d", "branch": "prep/tharbad-1221@9c5625a236", "started": "2026-12-21T13:34:00Z"}
+landed: "6159760da4ab 2026-12-21"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 From 11603 show west, south and east clear of the extra wall kit, including projecting sections and rubble. Preserve the actual city wall and the east to north bend. \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 

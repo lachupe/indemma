@@ -1,24 +1,21 @@
 ---
 id: "MAPEDIT.1504"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "01a290a3-bbc2-75e1-8f13-df40e1108778"
+owner: "unassigned"
 request_id: "58c2b165b6ed958f79fedc30418468e9"
 requested_at: "2026-12-19T23:49:48Z"
 topic_plan: "docs/plan/house-kit-track.md"
-landed: "3695962465 2026-12-21"
 verification: {"visual": "From 11214 east show a small stone sentry building without a tall pointed tower or outdoor hatch. Inside 93651 show the hidden descent when revealed. Return through the west door."}
 fast_check: "Trace the hand override for 93651 and verify west door ownership and down to 93650."
 deep_check: "Compare the original and east eye views. Check the oak door, four slit openings, enclosed interior and hidden trapdoor from both sides of the threshold."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "baking"
-branch: "prep/tharbad-1221@9c5625a236"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "package win1221r"
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "prep/tharbad-1221@9c5625a236", "started": "2026-12-21T13:34:00Z"}
+landed: "6159760da4ab 2026-12-21"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 From 11214 east show a small stone sentry building without a tall pointed tower or outdoor hatch. Inside 93651 show the hidden descent when revealed. Return through the west door. \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t
