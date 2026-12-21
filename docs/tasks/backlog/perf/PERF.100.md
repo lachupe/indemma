@@ -87,3 +87,7 @@ many frames it stopped early with nothing ready (rooms waiting for their backgro
   piece split so no piece outlasts the slice (one item a piece), the strewn field itself (16-27 ms for a torch), wall
   art. Why the user's Windows machine takes 4x the test machine is not known yet: the new "Built" line from one run
   there says whether its fill waits (plans, short frames) or runs out of slice.
+
+## Refresh 2026-12-22
+
+The numbers are from release 0.2.0 and before FEAT.664 (the world prepared at start, on main since 2026-12-18), which moved much of the fill into Loading. Do not work from them. Next: read the "Built" line of a current run first.
