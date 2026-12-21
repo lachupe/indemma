@@ -73,3 +73,7 @@ The user has said nothing about this ticket itself in the UX session. Their word
 ## Correction, 2026-12-22
 
 The user said nothing about this ticket to Game UX/UI. The user`s words quoted above were about walking warnings and flee. That a player`s step or flee is never held behind anything is that session`s reading of them: a strong proposal, to be confirmed by the user with the concept. The session that got the user`s detailed message on this topic is still being looked for.
+
+## From Client, 2026-12-22
+
+A new sender is coming on feat/client-script-1221 (not landed; FEAT.580 player scripts, FIX.1380): a player`s script sends through SessionController.sink.send, at most 20 lines and commands a second for all scripts together, only while SessionGate.playing(). No rule about fights and no matching of replies; what is decided here would apply at src/runtime/app/client_scripts.gd send_from and command_from. The user did not write to that session about this topic.
