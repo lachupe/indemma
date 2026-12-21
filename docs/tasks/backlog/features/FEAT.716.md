@@ -56,7 +56,9 @@ Same pose, hour and weather, before and after, Forward+ and Mobile. `room_materi
 ## Handoff / resume
 
 Updated: 2026-12-22, Europe/Berlin
-Commit: none
-Implemented: nothing
-Next action: implement, then one picture batch on the laptop
-Blockers / unverified: why the bent line between grounds looks nearly straight in some pictures, what the black specks on yards are
+Commit: feat/bree-ground-716 @ a978989050d0472a2a0d33f450a2322ef5a9f0c9, pushed, not handed over for landing
+Implemented: all three parts, only under an open sky. Dirt along real wall and house runs from the kerb's foot, a worn fan at public doors, none at secret ways or closed sides without a wall. Dry, damp and bare patches in grass, earth and sand. A broken join of 1.8 units between grounds, with the stones' relief and grain following it.
+Cause of the straight line: the bending noise rarely reaches its nominal 5.8 units. Over a room's side it typically leaves 0.7 from a straight line, 0.34 at 117078 south, and the join itself was a clean 0.3 soft line.
+Checks: room_materials_smoke with the map, shader_compile_smoke (headless language only), ground_field_smoke, shader input, colour space, table, fact owner and file size tests pass
+Next action: judge the pictures, order ready and not sent in `<storage>/topics/bree-finish/ground-order.txt`
+Blockers / unverified: no picture taken, no GPU time measured, Mobile and Forward+ compile not run. The join of room grass with the baked land in the country (117097) may show. Rooms closed to blending in the bake still end on the cell line, and gravel and cobbles across a side are drawn as sand and flags: both need a bake. 117089 has no door in the map data. The black specks on yards were not investigated.
