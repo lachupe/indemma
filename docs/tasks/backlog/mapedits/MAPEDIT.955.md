@@ -89,3 +89,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Block B7 (ground: the walk across a joined side). The quarry 120760 floor -3.8, its one exit west to 120758 at 13.2 (an open, level exit): the doorway rule of B7 (bake/doorways.py) holds the walk at the grade between those floors; how deep the quarry lies is the relief's (its words: "carved into this eighty foot high hump of grey rock that protrudes from the plains"). Left for the Caves session.
+
+## Canyon rule 2026-12-21
+
+The user decided the default: a walked path across a canyon goes down some, not much, and is never its deepest room (ADR 0451, built by FIX.1400). The hand lines in the map-edit package of 2026-12-21 stay for this place.
