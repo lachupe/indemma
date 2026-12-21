@@ -78,3 +78,7 @@ Implemented: nothing (found on the pictures for MAPEDIT.1419 and 1420)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: which drawer leaves the walls out
+
+## Note 2026-12-21
+
+Lead, 2026-12-21: branch fix/house-issues-1221 @ c86c1e32e0 lays no lid where no walls stand. 24 open-world houses would then show nothing, so it lands only together with whole kit houses for them (goal 4, a plan with a doorway on every exit side), in one package.
