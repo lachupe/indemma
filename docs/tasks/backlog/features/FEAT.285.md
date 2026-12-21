@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Blue Mountains session"
+owner: "unassigned"
 ---
 
 # FEAT.285 — Blue Mountains halls as one place: levels, sculpted mountains, mines under the city, one dressing
