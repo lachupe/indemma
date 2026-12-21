@@ -561,6 +561,35 @@ func roof_ownership_rule() -> void:
 	turf.take_off(true)
 	check(not turf.visible, "Entering a hillside home leaves only the structural walls and door")
 	turf.free()
+	for side: int in range(4):
+		hillside_join(side)
+
+func hillside_join(side: int) -> void:
+	var out := RectIndex.side_normal(side)
+	var across := Vector3.UP.cross(out)
+	var banks := [0.8, 0.8, 0.8, 0.8]
+	var west := Smial.ridge(side, [INF, -0.4], banks, 0.0, "upper")
+	var east := Smial.ridge(side, [0.4, INF], banks, 0.0, "lower")
+	var seam := {}
+	for i: int in range(2):
+		var turf: Mesh = west[0] if i == 0 else east[0]
+		var offset := (across * Grid.SIZE - Vector3.UP * 0.4) * i
+		var meeting := {}
+		var clear := true
+		var ridge_top := -INF
+		for point: Vector3 in GpuReadback.arrays(turf, 0)[Mesh.ARRAY_VERTEX]:
+			var at := point + offset
+			if is_equal_approx(at.dot(across), Grid.SIZE * 0.5):
+				meeting[at.snapped(Vector3.ONE * 0.001)] = true
+				ridge_top = maxf(ridge_top, at.y)
+			if absf(point.dot(across)) < 2.0 and point.dot(out) >= Grid.SIZE * 0.5 and point.y < Smial.EAVES_LOW:
+				clear = false
+		check(clear, "Hill leaves the door and approach clear")
+		check(ridge_top > Smial.TOP_HEIGHT, "Shared ridge continues over the partition")
+		if i == 0:
+			seam = meeting
+		else:
+			check(meeting == seam and meeting.size() > 2, "Homes on different floors share the entire hill section")
 
 func front_walks() -> void:
 	for room: String in ["117620", "117629", "117666", "3918", "3921", "11552"]:

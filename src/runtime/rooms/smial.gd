@@ -579,12 +579,15 @@ static func append_chimney(stone: SurfaceTool, pieces: Array[Dictionary], edges:
 	var chimney_at: Vector3 = chimney_spot(pieces, edges, rng)
 	if chimney_at == Vector3.INF:
 		return false
-	var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
-	var top: float = height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
-	GpuReadback.append(stone, stack, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 0.5, chimney_at.z)))
-	var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
-	GpuReadback.append(stone, pot, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 1.6, chimney_at.z)))
+	chimney_at.y = level + height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
+	stack_at(stone, chimney_at)
 	return true
+
+static func stack_at(stone: SurfaceTool, at: Vector3) -> void:
+	var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
+	GpuReadback.append(stone, stack, 0, Transform3D(Basis(), at + Vector3.UP * 0.5))
+	var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
+	GpuReadback.append(stone, pot, 0, Transform3D(Basis(), at + Vector3.UP * 1.6))
 
 static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary], seed_key: String, level: float) -> Mesh:
 	var rng := RandomNumberGenerator.new()
@@ -595,3 +598,85 @@ static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary]
 		return null
 	stone.generate_normals()
 	return GpuReadback.made(stone)
+
+const RIDGE_STEPS := 32
+
+static func ridge(front: int, ends: Array[float], banks: Array, level: float, key: String) -> Array[Mesh]:
+	var out := RectIndex.side_normal(front)
+	var across := Vector3.UP.cross(out)
+	var half := Grid.SIZE * 0.5
+	var turf := SurfaceTool.new()
+	var stone := SurfaceTool.new()
+	var stack := SurfaceTool.new()
+	for tool: SurfaceTool in [turf, stone, stack]:
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var phase := float(key.hash() % 997) * 0.031
+	var rows := RIDGE_STEPS + 3
+	var first := 0 if is_finite(ends[0]) else -3
+	var last := RIDGE_STEPS if is_finite(ends[1]) else RIDGE_STEPS + 3
+	var flue_column := (RIDGE_STEPS >> 1) + (5 if key.hash() % 2 == 0 else -5)
+	var points := PackedVector3Array()
+	for i: int in range(first, last + 1):
+		var u := 2.0 * float(i) / RIDGE_STEPS - 1.0
+		var side := 0 if u < 0.0 else 1
+		var joined := is_finite(ends[side])
+		var edge := smoothstep(0.44, 1.0, absf(u))
+		var fold := smoothstep(0.52, 0.94, absf(u))
+		var skirt := maxf(0.0, absf(u) - 1.0) * RIDGE_STEPS / 6.0
+		var bank := float(banks[(front + (1 if side == 0 else 3)) % 4])
+		var x := clampf(u, -1.0, 1.0) * half + signf(u) * skirt * (WALL_OUT + bank)
+		var rise := maxf(0.0, ends[side]) * edge if joined else 0.0
+		var low := minf(0.0, ends[side]) * edge if joined else 0.0
+		var bed := level + low - 0.28
+		var brow := bump(Vector2(x * 0.8, phase)) * (1.0 - edge)
+		var lip := level + EDGE_HEIGHT + rise + 0.63 * fold + 0.48 * brow
+		var bottom := lerpf(level + EAVES_LOW, bed, fold)
+		var mouth := half + WALL_OUT
+		var toe := smoothstep(0.1, 1.0, skirt)
+		for j: int in range(rows):
+			var t := clampf(float(j - 1) / RIDGE_STEPS, 0.0, 1.0)
+			var depth := lerpf(mouth, -mouth, t)
+			var wave := lerpf(bump(Vector2(x * 0.68 + phase, depth * 0.74)), bump(Vector2(0.0, depth * 0.74)), edge)
+			var crest := sin(PI * pow(t, 1.18 + (wave - 0.5) * 0.32))
+			var spread := 1.0 if joined else 1.0 - 0.85 * edge
+			var y := lip + crest * spread * (5.45 + (wave - 0.5) * 1.65 * (1.0 - edge))
+			if j == 0:
+				depth += fold * 1.65
+				y = bottom
+			elif j == rows - 1:
+				depth -= MapRoof.BANK_TIGHT
+				y = bed
+			else:
+				depth += (0.23 + 0.42 * brow) * (1.0 - smoothstep(0.0, 0.28, t))
+			var point := across * x + out * depth + Vector3.UP * lerpf(y, bed, toe)
+			points.append(point)
+			if i == flue_column and j == 14:
+				stack_at(stack, point)
+			var fleck := bump(Vector2(absf(x), depth) * 2.7)
+			var tint := Color("958454").lerp(Color("61813f"), 0.3 + 0.42 * wave + 0.24 * fleck)
+			turf.set_color(tint.lightened(0.14 * fleck).lerp(BARE, toe * 0.6))
+			turf.add_vertex(point)
+			if i > first and j > 0:
+				var k := points.size() - 1
+				var a := k - rows - 1
+				if j == 1 and absf(u - 1.0 / RIDGE_STEPS) < 0.56:
+					for index: int in [a, a + 1, k, a, k, k - 1]:
+						stone.add_vertex(points[index])
+				else:
+					for index: int in [a, a + 1, k, a, k, k - 1]:
+						turf.add_index(index)
+	for side: int in range(2):
+		if not is_finite(ends[side]):
+			continue
+		var start := 0 if side == 0 else (last - first) * rows
+		for j: int in range(1, rows - 1):
+			var a := points[start + j + side]
+			var b := points[start + j + 1 - side]
+			var inset := across * (0.04 if side == 0 else -0.04)
+			var foot_a := Vector3(a.x, minf(a.y, level + EAVES_LOW), a.z) + inset
+			var foot_b := Vector3(b.x, minf(b.y, level + EAVES_LOW), b.z) + inset
+			for corner: Vector3 in [a, foot_b, b, a, foot_a, foot_b]:
+				stone.add_vertex(corner)
+	for tool: SurfaceTool in [turf, stone, stack]:
+		tool.generate_normals()
+	return [GpuReadback.made(turf), GpuReadback.made(stone), GpuReadback.made(stack)]

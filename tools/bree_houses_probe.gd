@@ -179,6 +179,9 @@ func visit(room: String, house: String, direction: String) -> void:
 	check(count == 1, label + " expected one way, found " + str(count))
 	if BakedRooms.flag(app.catalogue, house, "home"):
 		check(roof.has_node("Turf") and roof.has_node("SmialChimney"), label + " missing hillside roof or chimney")
+		if house in ["117696", "117697"]:
+			var other := "117697" if house == "117696" else "117696"
+			check(TypedRead.dict(roof.roof_facts, "hillside_joins").values().has(other), label + " detached from neighbouring hillside")
 		for mesh: Node in roof.find_children("*", "MeshInstance3D", true, false):
 			check(not mesh.has_meta(HouseDoor.LEAF), label + " duplicate model door")
 	elif house in ["117079", "117613"]:

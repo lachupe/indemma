@@ -235,6 +235,9 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				sides.append("bank")
 				banks.append(BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
+	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
+		build_hillside(int(turf_open[0][1]), specs[0], catalogue, level)
+		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
 		add_mesh(Smial.hill_mesh(specs, edges, level),
@@ -287,6 +290,24 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 
 const TURF_MODEL_ASPECT: float = 1.5
+
+func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level: float) -> void:
+	var joins := TypedRead.dict(roof_facts, "hillside_joins")
+	var banks: Array = spec["banks"]
+	var ends: Array[float] = []
+	for side: int in [(front + 1) % 4, (front + 3) % 4]:
+		if not joins.has(side):
+			ends.append(INF)
+			continue
+		var layout := catalogue.layout
+		var rise := layout.ground.floor_gap(str(joins[side]), anchor_id)
+		var scale_y := layout.scale_of(anchor_id)
+		ends.append(rise / (scale_y if scale_y > 0.0 and scale_y < 1.0 else 1.0))
+	var hill := Smial.ridge(front, ends, banks, level, anchor_id)
+	turf_extent = hill[0].get_aabb()
+	add_mesh(hill[0], Palette.shade(null, Color(0.82, 0.84, 0.73), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
+	add_mesh(hill[2], HouseKitCrown.material_for("stone"), "SmialChimney")
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var drawn := Rect2()
