@@ -1,11 +1,12 @@
 ---
 id: "FEAT.51"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.51"
 owner: "unassigned"
+superseded_by: "FEAT.141"
 ---
 
 # FEAT.51 — A join pass ahead of runtime: plain compass exits whose rooms do not touch closed by a reviewed tool run
@@ -42,3 +43,7 @@ Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
 
 Audit 2026-12-17: still open: the record is an unfilled template (no goal or acceptance written); the join pass was never built (no tool in tools/), and FEAT.141 (exits study, open) reads the same edges. Needs refinement or merge into FEAT.141.
+
+## Superseded 2026-12-21 by FEAT.141
+
+Same edges; this record is an unfilled template. Audit 2026-12-21, reviewed by Fable.
