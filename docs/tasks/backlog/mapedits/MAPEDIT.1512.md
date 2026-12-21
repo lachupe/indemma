@@ -143,3 +143,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. The taller stone vault extends 1.25 m over each road. Recheck both ends and walk the crown above the river. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Checked actual stone deck mesh in Godot. North and south both reach 1.25 m into their approaches, 0.012 m below street at each end. The deck walk in both directions passed. 39 checks across both bridges. See storage/topics/feat-633/review-43/bridge_height-run.txt. Await visual verification.
