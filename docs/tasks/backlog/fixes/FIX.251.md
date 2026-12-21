@@ -42,3 +42,7 @@ inside it with no abort in the verifier's map runs 0758a13196 (shared-map-3, the
 (shared-map-1). The test loads the world scene with auto_load off, so it needs no map. This branch's quick gate runs it in the fast pool.
 Next action: none.
 Blockers / unverified: none.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 32a7395d4a. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-2-review.md.
