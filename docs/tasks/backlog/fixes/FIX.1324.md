@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-21
+
+House kit's ground. The user's picture MAPEDIT.1390 shows round huts on the east side; the landing store's records have model_over false for 13233 and 13234. Why is not looked into. If a hand chose the model, ADR 0216 is broken (a rule never drops a hand's model). Found by the stabilization batch of 2026-12-21; evidence and the adviser's reading in <storage>/topics/stabilize-1221/plans/FIX.1289.md.
