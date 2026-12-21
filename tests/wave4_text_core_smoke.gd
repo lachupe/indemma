@@ -407,6 +407,23 @@ func check_comms_copies() -> void:
 	comms.on_group_tell({"speaker": "you", "text": "it's ready"})
 	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'it's ready'"})
 	check(comms.feed.count() == group_start + 1, "the player's own group tell is one line from its echo, its package and its markup")
+	now[0] += 10.0
+	comms.on_group_tell_sent("help")
+	comms.on_speech({"tag": "yell", "category": "communication", "text": "You yell 'help'"})
+	comms.on_channel_text({"channel": "yells", "talker": "you", "text": "help"})
+	check(comms.feed.count() == group_start + 3 and str(comms.feed.entries[-1]["channel"]) == "yell",
+		"a yell with the words of a group tell just sent is its own line: %s" % comms.feed.entries[-1])
+	now[0] += 10.0
+	comms.on_group_tell_sent("ready")
+	comms.on_channel_text({"channel": "says", "talker": "you", "text": "ready"})
+	comms.on_speech({"tag": "say", "category": "communication", "text": "You say 'ready'"})
+	comms.on_channel_text({"channel": "tells", "talker": "you", "destination": "group", "text": "ready"})
+	comms.on_speech({"tag": "tell", "category": "communication", "text": "You tell the group 'ready'"})
+	comms.on_group_tell({"speaker": "you", "text": "ready"})
+	check(comms.feed.count() == group_start + 5, "the same words said and told to the group are one line each")
+	comms.on_channel_text({"channel": "questions", "talker": "Olly", "text": "Olly asks you 'where?'"})
+	check(str(comms.feed.entries[-1]["channel"]) == "tell", "a question goes with the tells")
+	group_start = comms.feed.count() - 1
 	comms.on_watch_line("Olly", {"text": "Olly says 'hm'"})
 	comms.on_speech({"tag": "say", "category": "communication", "text": "Olly says 'hm'", "children": [{"tag": "character", "text": "Olly"}]})
 	check(comms.feed.count() == group_start + 3, "a watched line and the same line in the room are two lines")
