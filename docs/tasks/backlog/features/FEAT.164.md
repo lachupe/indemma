@@ -67,3 +67,7 @@ input holds the same 3 of 34 bridges as MapLayout.deck_held() did.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 932432377 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-12: 932432377 (old history, came over with the import aed458f614 of 2026-12-01). The bake settles the arch and the held deck (bake/land/settle.py), the game reads them. Open: an independent review and the named check (tests/bridge_arch_smoke.gd).
