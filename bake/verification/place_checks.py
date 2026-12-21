@@ -15,6 +15,7 @@ import numpy as np
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.shared.grid import CELL_UNITS, FINE
 from bake.sockets import curtain_walls, waterway
+from bake.ways import way_records
 
 LEVEL_OFF = 0.05
 GAP_MOST = 0.35
@@ -242,6 +243,6 @@ def verify_places(folder, fine, world, expect):
     expect(not faults, "the hand's slopes lie between their two floors: %d not %s" % (len(faults), faults[:4]), "hand_slopes", len(faults))
     rooms = _read(folder, "rooms.json.gz")["rooms"]
     houses = {k: r["house_model"] for k, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
-    ways = _read(folder, "ways.json.gz")
+    ways = way_records.read(way_records.path_in(folder))
     faults = standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows)
     expect(not faults, "a standing house has its model's plan, door, floor and a dry way down: %d faults %s" % (len(faults), faults[:4]), "standing_houses", len(faults))
