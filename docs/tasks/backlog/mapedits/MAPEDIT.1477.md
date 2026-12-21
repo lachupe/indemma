@@ -153,3 +153,7 @@ Bree's declared western way was absent from the resolved exterior's room list. T
 ## Note 2026-12-21
 
 Prototype 09fbb5cb82 adds the east humpback span witnessed in 117068 inside the same bed. West 117096 is a hedge cut before 117095 timber gate. Use 5df46ccd0d gem_shots.py bree --perimeter 117097 117063 --plan-only on the trial and serial capture after clearance. Compare both roads, dike continuity W/S/E, closed northern hedge, bridge ends and gate to main. Both approaches, return and single owner remain unverified. Blocked by freeze d7e0ce9f63ba.
+
+## Note 2026-12-21
+
+User re-confirmed both icons and the grey basement under the newer one. Prototype d157939b76. Reviewed original picture. West portal independently accepted HouseKitCrown while the east socket kept five old parts. Socket now owns both road views, refuses partial replacement, keeps original houses on old data, swaps the five house parts on matched dual-gate data. Regenerated 44 above-ground groups with their own supports and 1.5 clear lane, no road portal or slab. Highbluff under-rock rooms and separate taphouse frame left out. Godot structure smoke 714 passed, including transformed bounds and both way lookups. Still requires approved trial, views both ways and live transitions. Keep open.
