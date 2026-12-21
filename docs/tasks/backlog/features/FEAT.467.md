@@ -123,3 +123,7 @@ Blockers / unverified: none
 
 The board entry in the picker exists only while the player stands in a room with a board (the room contents name it);
 News, Justice, mail and help are available anywhere.
+
+## Carried over from FEAT.589 (2026-12-21)
+
+The user, 2026-12-09: "Reader of the news posts?" Asks to keep: marks what is new since the last look (kept per profile); a notice says when a new post has appeared. Tell the user where the News reader is when this closes.
