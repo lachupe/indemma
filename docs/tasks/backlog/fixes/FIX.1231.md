@@ -66,3 +66,7 @@ and architecture_smoke (not read yet).
 ## Audit 2026-12-20
 
 Moved from `gate` to `fixing`: branch `feat/lab-mural-pictures-1217` currently lacks a `Fixes: FIX.1231` trailer and has a red gate (`art_picture_unread`).
+
+## Note 2026-12-21
+
+2026-12-21 (laptop session): the old branch feat/lab-mural-pictures-1217 is superseded by feat/lab-mural-pictures-1219 @ d7c36790ab (House kit, handed over by Grass footing for the 13:00 bake). The murals store pack is pushed (store 57493590, 2026-12-19, 895 files) and holds all ten pictures the 1217 gate missed. The laptop session's pickup of 1217 is released.
