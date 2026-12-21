@@ -125,3 +125,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Spec ready 2026-12-21
+
+Spec tools/place_by_hand/mapedit_20261221_swirling_pool.json on mapedit/1221-swirling-pool@6733f9f19c, not applied yet: Swirling Pool 119150 one cell west, (380,-131) to (379,-131), storey -4 unchanged, against Dark Stream 118959. No other room moves; the way up to Noisy Grotto 119151 is then no longer stacked. Needs apply --force (the older abr-troll-caverns spec holds the line). Checked offline: tests.test_specs_apply, no footprint overlap, no newly separated exit. Owed: apply with the layout guard, place_by_hand check, the drawn way up. Undo: drop the spec's line and re-apply cavern-abr-troll.json. Visual acceptance: pending.
