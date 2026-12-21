@@ -57,6 +57,17 @@ class Foundations(unittest.TestCase):
         box = dict(west=0, east=0, south=0, north=0)
         return house_footprint.hold_foundations(self.inputs, self.plates, self.heights, box, self.fine, (self.keep,), 3.1)
 
+    def test_standing_scene_supplies_footprint_and_its_own_door(self):
+        from bake.planes.building_size import model_size
+        from bake.room_rules import model_doors
+        scene = "res://src/runtime/houses/sentry_box.tscn"
+        self.assertEqual(model_size(scene), (16, 4.65, 16))
+        self.assertTrue(door_models.masonry_foundation(scene))
+        self.assertTrue(model_doors.own_leaf(scene, "front"))
+        self.assertEqual(model_doors.opening(scene, "front")["width"], 1.6)
+        self.assertFalse(model_doors.own_leaf(scene, "back"))
+        self.assertIsNone(model_size("res://src/runtime/houses/unknown.tscn"))
+
     def test_roof_and_surface_share_the_model_rule(self):
         plan = {"rooms": ["1"], "front": []}
         for look in ("cabin", "farm", "barn", "tent", "tree", "smial", "elven_house", "ruined_house", ""):

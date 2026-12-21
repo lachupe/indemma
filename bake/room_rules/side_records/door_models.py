@@ -251,6 +251,8 @@ def model_looks(model):
 
 
 def masonry_foundation(model):
+    if model_doors.standing_house(model):
+        return True
     return bool(model_looks(model) & {"cabin", "farm", "barn", "inn", "shelter", "house", "hut", "mill"})
 
 
