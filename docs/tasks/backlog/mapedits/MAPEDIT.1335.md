@@ -119,3 +119,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-12-21 (batch 1221): open, needs a bake change
 
 Nothing changed. The layout is worked out: Submerged Cavern 109292 at (515,-71) storey -1 with elevation -2.0 in space:entrance-to-a-tunnel. That cell is free and touches both rooms with exit D: End of a Tunnel 109291 on its south, Underground Spring 109290 on its east. The height rule alone also gives 2.0 units (2 m) lower (solver run offline on the eight rooms). "Open up the cave" cannot be met by a hand line, by reading the code (not baked): bake/cave_shell/rooms.py build of the place skips a vertical edge before it marks the pair joined, so two rooms on one storey get a rock rib on their shared side, and tools/found_gd/ways/way_rules.gd side_passage() refuses a pair on one storey, so no passage is cut through that rib. Moving the room now would trade the present passage for closed rock. Needed: side_passage() to accept a pair on one storey with a floor step, or no rib for such a pair. 16 baked cave pairs stand this way today. Then add the 109292 line in a spec. The earlier line is in hand_20261119_mirkwood_west.json (MAPEDIT.1048). Visual acceptance: pending.
+
+## Correction 2026-12-21
+
+The count of baked cave pairs that stand side by side on one storey is 17, not 16.
