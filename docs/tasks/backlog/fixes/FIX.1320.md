@@ -5,11 +5,16 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Coordinator"
 verification: {"scenario": "Identify shaders in the last interrupted group without guessing the failing pipeline"}
 topic_plan: "self"
 fast_check: "Shader request identity and ordered progress in shader_warmup_smoke"
 deep_check: "Exercise Graphics Apply and inspect real off-screen start log"
+implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Coordinator"]
+stage: "in-progress"
+branch: "fix/shader-trace030"
+worktree: "mume3d"
+assignment: {"session": "Coordinator", "name": "Coordinator", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/shader-trace030", "started": "2026-12-21T10:01:57Z"}
 ---
 
 # FIX.1320 — Record shader warm-up progress for GPU failures
