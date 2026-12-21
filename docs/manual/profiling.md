@@ -2,7 +2,7 @@
 status: current
 checked: 2026-11-27
 ---
-# Profiling: Tracy, perf_quick, gdlint
+# Profiling: Tracy, perf_quick, gdlint, ruff
 
 Commands for finding where the time goes. The long, comparable load tour is [tools/perf_tour.sh](../../tools/perf_tour.sh)
 (PERF.1, its table in `docs/perf/tour-results.md`); the one-line probes are in [store-and-machine.md](store-and-machine.md#godot_slotsh-and-runsh).
@@ -111,6 +111,28 @@ python3 tools/gdlint_check.py format FILE.gd      # gdformat --check: a report, 
 `python3-venv` (sudo); until then copy the venv from a machine with the same Python. The baseline
 is a ratchet: `prune` lowers it; `baseline` (take it again) is for a gdtoolkit upgrade and needs the user's word. gdformat
 stays a report: reformatting the tree would conflict with every open branch.
+
+## ruff (in the quick gate)
+
+**For**: Python lint, the same way as gdlint. `tools/quick_gate.sh` runs it on the branch's changed `.py` files (all of
+them when `ruff.toml`, `tools/ruff_check.py`, `tools/lint_baseline.py` or the baseline changed): `quick_gate: ruff: N
+scripts, nothing new` or `FAILED` with the new findings and their lines. The rules are in `ruff.toml` (E, F, W, I, B, UP,
+SIM, RUF, PT, matched to our style: lines to 200, unittest asserts, `sys.path` before imports, one-line statements,
+%-formatting allowed); `tools/ruff_baseline.json` holds the findings of 2026-12-21 per script and rule (4443 in 1220
+scripts). Only findings above the baseline fail; long lines (E501) only warn. The baseline logic is shared with gdlint
+(`tools/lint_baseline.py`).
+
+```
+tools/dev_venv.sh                                 # once per machine: ruff (tools/requirements-dev.txt) into <storage>/tools/dev-venv
+python3 tools/ruff_check.py check bake/needs.py   # one script against the baseline
+python3 tools/ruff_check.py check                 # the whole tree (under a second)
+python3 tools/ruff_check.py prune                 # after fixing findings: lower the baseline to today's counts
+python3 tools/ruff_check.py format FILE.py        # ruff format --check: a report, never a failure
+```
+
+**Traps**: not installed, the gate says `ruff: WARN: not installed` and passes. ruff is pinned: an upgrade changes what
+it finds, so it comes with a new take (`baseline`, the user's word). Fix a finding rather than adding `# noqa` (no
+comments in code); `ruff format` stays a report for the same reason as gdformat. A type checker is a later ticket.
 
 ## GPU profiling during play
 

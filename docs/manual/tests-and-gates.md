@@ -70,6 +70,8 @@ seconds (7200): exit 75. Code: `tools/lib/gate_tokens.sh`.
 
 **Lint**: the gate also runs gdlint on the changed `.gd` files (no Godot), failing only on findings beyond
 `tools/gdlint_baseline.json`, and reports gdformat's view without failing: [profiling.md](profiling.md#gdlint-and-gdformat-in-the-quick-gate).
+Likewise ruff on the changed `.py` files against `tools/ruff_baseline.json`, with `ruff format` as a report:
+[profiling.md](profiling.md#ruff-in-the-quick-gate).
 
 **Traps**: run it once per hand-over (a batch gets one); it leaves a record for HEAD that `tools/handover_check.sh`
 reads, so commit first. Offline: `--no-fetch`. A test unknown to you: `ls tests/*_smoke.gd`. Text-only changes skip the gate and handover check (ADR 0057).
