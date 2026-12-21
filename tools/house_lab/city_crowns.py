@@ -242,7 +242,8 @@ def _extract_crown(
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
-        if is_roof or st >= 1:
+        sealed_floor = not member_rooms and p["part"] == "ceiling"
+        if is_roof or st >= 1 or sealed_floor:
             cp = _compact_placement(p, ox, oy, oz, False, w, d, stone_colour, roof_colour, shutter_colour)
             kept.append(cp)
             key = str(p.get("key", ""))
