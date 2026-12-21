@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "feature"
 legacy_id: "FEAT.113"
-owner: "unassigned"
+owner: "Vegetation"
+stage: "in-progress"
+branch: "fix/1395-far-shrubs-1221"
+worktree: "mume3d-plants"
+stage_note: "Taken over 2026-12-21 (the user: Pick up vegetation track). FIX.1395 first, then the remaining plants, then the trees. Inventory: <storage>/topics/vegetation-1221/INVENTORY.md"
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-plants", "branch": "fix/1395-far-shrubs-1221", "started": "2026-12-21T22:17:10Z"}
 ---
 
 # FEAT.113 — Bushes: the Kenney bushes replaced by the Meshy rustic set and the Quaternius megakit
