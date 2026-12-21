@@ -58,3 +58,7 @@ Validation: tests/test_provenance_store.py (rules on made-up records); `tools/st
 before); quick gate.
 Next action: land; none after.
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 6e76cb42b4. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-9-review.md.
