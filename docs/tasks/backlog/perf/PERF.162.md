@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "launcher_run_smoke"
 deep_check: "GPU readings and fixed-scene Arch runs"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
-stage: "handed-over"
-branch: "perf/gpu-passes-1220"
+stage: "package"
+branch: "perf/gpu-passes-1220@ca02b5592e828a4e611faeda1b9db7bdbe8a784f"
 worktree: "mume3d"
-stage_note: "ca02b5592e refreshed at d25ecaf928. Verified final gate, Goblin-town pass timings. Requires bake. Follow-up overhead comparison pending release verifier."
 assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/gpu-passes-1220", "started": "2026-12-20T20:31:36Z"}
 ---
 
