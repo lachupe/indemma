@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-17-2222.json):
 
 > Still exactly the same
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.1199 covers it; this place is in its note of 2026-12-21.

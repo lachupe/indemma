@@ -12,36 +12,57 @@ verification: {}
 # FIX.1357 — An underground room under a house reads as a cave, not a cellar
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.546, 2026-11-09, 13133 Ruined Farmhouse:
+  > this room needs more props of a ruined house and room below is a cellar, not a cave
+- MAPEDIT.546, 2026-12-11, at 13133 (decision as the ticket records it):
+  > (1) An underground room below a house reads as a cellar, not a cave.
+
+Outcome:
+
+An underground room under a house takes worked masonry and the house's cellar walls.
+
+Area: house kit / materials. Priority: the user decided the rule on 2026-12-11.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+13163 A Musty Cellar (TUNNEL) has natural masonry, no kit and closed kind rock, though its materials say mannish and its words say "cellar of the ruined farmhouse".
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `kit_for()` in `bake/room_rules/room_facts/look.py` (from line 328) returns no kit when the base of the kit differs from the masonry.
+- Inferred: the terrain gives the masonry before the building above is asked.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a TUNNEL room with a house over it has the house's kit. The same room under a hill stays a cave.
+- 13163 has worked walls.
+- The list of every room that changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+ruined-farmhouse:13133:orbit:200:0.7:22
+musty-cellar:13163:eyes:0
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.546
+- The ruin props of the same ticket are FIX.1358. FIX.793 (one material resolver).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

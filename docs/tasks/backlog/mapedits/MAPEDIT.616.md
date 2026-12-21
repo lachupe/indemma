@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Put back (code and model). The room is INDOORS in MMapper and the client has no balcony look (a platform jutting from the tower wall with a parapet, open sky, the view south); added as a row to docs/model-requests.md (module:tower-balcony-stone-mannish), and its placement needs code (a balcony room kind on the side away from its way north).
 
 Worker me-1201d, 2026-12-01: On the Balcony 4026 is the Old Castle of Fornost: the Cities track's (its citadel tower with the balcony is `building:fornost-citadel-tower`, placed 2026-11-28 for the outside icon); skipped here.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FEAT.322; see its note of 2026-12-21.

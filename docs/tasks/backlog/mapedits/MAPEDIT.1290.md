@@ -145,3 +145,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ### Remaining task
 
 Give 13404 the kind of a worked Noldorin indoor hall (readings_materials family worked, culture noldorin, stone walls, flagstone floor) so it no longer reads as a cave; confirm in a picture.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.793; see its note of 2026-12-21.

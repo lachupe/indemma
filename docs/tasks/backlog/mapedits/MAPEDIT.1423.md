@@ -124,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: one ticket for all the bridge asks. This record is it: a three-way bridge (257, west way meets the deck; from MAPEDIT.246), ladders down hung at a bridge's side as a rule for every bridge with a down exit (667; from MAPEDIT.1296), a floor for bridge 13669 under 13671 (from MAPEDIT.579). Add to it: review all the bridge models ('We need better ones'): list the installed bridge models, judge them, and file model requests (indemma-request-model) for the missing shapes.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.752 covers it; this place is in its note of 2026-12-21.

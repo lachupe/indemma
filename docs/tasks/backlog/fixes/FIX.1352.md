@@ -12,36 +12,57 @@ verification: {}
 # FIX.1352 — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1352, 2026-12-02, 116749 Giant Rockslide:
+  > the door east wont open on open exit east. doorleaf does not move.
+- MAPEDIT.1355, 2026-12-02, 116749 Giant Rockslide:
+  > things are still floating. this rocks left and right of the entrance. THe entrance also has a huge slab whiuch is floating
+
+Outcome:
+
+One drawer owns the opening. The leaf hangs in the frame that is drawn. Which of the two gives way is for the worker to decide by ADR 0401.
+
+Area: ways / cave mouths. Priority: the door does not open for the player.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+The edge 116749:east|116785:west has a cave-kit gate-rock, 2.0 x 3.65, with a plank leaf. The same side has a pocket in `mouth_seats.json` with the frame `p1_natural_rock_arch`.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: two drawers draw this one opening.
+- Inferred: the leaf that does not move and the floating rocks and slab come from the pair standing in each other.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a side with a mouth pocket and a door has one frame and one leaf, and the leaf turns with the exit.
+- 116749 east: the leaf opens, and no rock or slab floats.
+- A count of the sides that have both a pocket and a kit gate, before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+mine-mouth:116749:eyes:90
+mine-mouth-side:116749:orbit:90:0.5:16
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1352, MAPEDIT.1355
+- FIX.794 and FIX.1304 (neither owns this edge).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

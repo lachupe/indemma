@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-16-1807.json):
 
 > Still the same, added additional ticket with a photo
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.

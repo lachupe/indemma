@@ -124,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Handoff
 
 Branch temple/job-d-small (2026-12-11): question back with proof, no change; see <storage>/temple-deep-1211/job-d-notes.md (MAPEDIT.1426).
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1349 (A house's opening is levelled to its room's own floor, not to the ground room it stands on), and this ticket waits for it.

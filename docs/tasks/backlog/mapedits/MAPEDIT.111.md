@@ -117,3 +117,9 @@ Verdict c (failed verification, still open): Blank sides and banked water edges 
 ## Root cause (2026-12-02)
 
 Covered by FIX.794, FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.375; see its note of 2026-12-21.
+
+It waits for a model. 7013. The user, 2026-11-02: "I guess this bridge needs special bridge model. This archway only suggests it". No row was found. The gap of 3.5 on the south side is in the note to FIX.375.

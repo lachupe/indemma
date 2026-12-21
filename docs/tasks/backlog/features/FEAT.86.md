@@ -100,3 +100,9 @@ Next action: the user looks at the captures; tune outcrop density and the snow c
 Blockers / unverified: horizon_relief seen only from the Roof of Elostirion; boulders read only in close views
 Proposed TODO / changelog text: FEAT.86 round 4: mountain snow only on the high ranges, strata without rings, cliff
 stripes fixed, rockier mountain ground (outcrops, cracks, scree fans, boulders), distant ranges in the land's tones.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.85 is covered here. Its acceptance: "Snow only on the high tops (less area), with soft, wandering edges that blend into rock, never along a cell line."
+
+Capture lines: `m85:15161:orbit:30:0.9:160`

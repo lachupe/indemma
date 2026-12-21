@@ -59,3 +59,7 @@ Capture rooms: 16444
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_e4_redhorn.json
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.379; see its note of 2026-12-21.

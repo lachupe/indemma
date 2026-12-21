@@ -498,3 +498,12 @@ Grass footing bdbdddf3456a reported win2200 stage 5 ground floors 7776–7778 at
 ## 2026-12-21 win2200 follow-up
 
 Relief and growth landed with win2200 on main 3695962465. The coordinator reported 403 of 668 summit floors met, short after solve down from 159 to 146, capped down from 18 to 15 and 27 outside ground. Acceptance still requires the visual and walk checks. No room-by-room adjustment.
+
+## Map-edit package 2026-12-21
+
+For the verifier of this ticket, two more things to look at:
+- MAPEDIT.959, 111644 north: a rock peak of 14.8 to 15.4 still stands in the data at (581,-75.75), before the north exit. This is fault (c) of FIX.618, which was moved here. The user, 2026-11-17: "this room has mountain spike to the north. remove it. it even covers the exit n". Do not close without it.
+- MAPEDIT.961, 6057: the cells 1n and 1n1e hold no room, so no hand row can plant them. The forest must come from this ticket's growth on land with no room. The user, 2026-11-17: "why is there no forest around the cave? like 1n, 1n e and a efew rooms further".
+Two parts have tickets of their own: 11897 as dry land (FIX.1347), and a name that only mentions a hill (FIX.1385). If 11897 fails its picture here, join FIX.1347 to this ticket.
+
+Capture lines: `m959:111644:side:north`, `rim:6057:orbit:0:0.7:60`

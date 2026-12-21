@@ -82,3 +82,7 @@ Not geometry: routed to FEAT.170 (tree rooms); the way in is up. See docs/tasks/
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.170.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Map-edit package 2026-12-21
+
+One part belongs to FEAT.170; see its note of 2026-12-21.

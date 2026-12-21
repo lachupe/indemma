@@ -12,36 +12,53 @@ verification: {}
 # FIX.1367 — The land rises under a room up a tree, so a branch stands on a hill
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1354, 2026-12-02, 109989 On a Branch:
+  > no quite on a branch and a cut in half by the platform
+
+Outcome:
+
+A room up a tree lays no land of its own. The ground there follows its neighbours, and the deck stands on the tree.
+
+Area: land / trees. Priority: at least 40 of 181 rooms up a tree have such land.
+
+### Symptom
+
+109989 On a Branch is a land room with its own core at 5.02, and the garden 109990 below it is at -0.02. It has the tree model `tree_platform_eriador`.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: no file under `bake/land` or `bake/planes` mentions `aloft`, so the land treats the room as ground.
+- The figure cut by the platform may be cured by the change of 2026-12-12 (one floor for a room up a tree). Not checked.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a room up a tree on storey 0 beside a garden has the garden's ground under its deck.
+- 109989: ground near 109990's floor, feet on the deck, and the ways to 109990 and 109988 still meet.
+- The list of the rooms whose land goes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+on-a-branch:109989:orbit:340:0.45:40
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1354
+- FIX.1120 (a tree model with a deck; needs its picture). FEAT.170.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

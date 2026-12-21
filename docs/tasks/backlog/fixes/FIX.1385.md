@@ -12,36 +12,53 @@ verification: {}
 # FIX.1385 — A room whose name only mentions a hill is lifted as the hill itself
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.598, 2026-11-12, 120824 Path along Some Hills:
+  > This trail apparently was misread. this path goes along hills, its is not the hill itself. hills are apparently to the north. south is some ancient wall. same in the room east, about the same in the room south
+
+Outcome:
+
+A name that puts the room beside a hill does not make it one. Consider a hand key for the single case.
+
+Area: land / words. Priority: 51 rooms with such names have a hill lift.
+
+### Symptom
+
+120824 Path along Some Hills has a hill lift of 8.696 and stands at 20.77; the valley north of it is at 17.28. 51 lifted rooms have a name with along, foot of, below or between hills. Some of them may be right.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: the lift of 120824.
+- Read: `name_facts()` in `bake/shared/lexicon.py` matches the hill word anywhere in a name, and `members_of()` in `bake/surface/land_hills.py` takes it as membership. There is a hand key against a canyon and a crest, none against a hill.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: "Path along Some Hills" gets no lift. "Top of a Hill" keeps it.
+- 120824 has no lift and leads gently down to the east and south.
+- The 51 rooms are listed with their answer.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+mapedit598:120824:orbit:0:0.6:40
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.598
+- FIX.798 (land follows the words; needs its picture).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

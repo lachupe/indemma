@@ -96,3 +96,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Tone: grim, rowdy, cruel
 - Existing models checked: the room has no mob entry in data/mobs/room_mobs.json and the ticket has no picture; data/things/mob/rooster.json is briefed with no model
 - Verdict: the question is in the QA ask list for the user; the ticket stays open and gets a row only after the answer.
+
+## Map-edit package 2026-12-21
+
+It waits for a decision of the user. 3930: "something, unseen mobs, need an extra model". Question: "Shall every unseen mob be one dim, shapeless, shrouded figure?" Recommended: yes. Then it is a small code ticket: `data/mobs/mobs.json` has the entry "something" with no names and no model.

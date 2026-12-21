@@ -12,36 +12,53 @@ verification: {}
 # FIX.1391 — The gates of a building model used at a second place never open
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1071, 2026-11-19, 112245 Shrouded Forest:
+  > east needs one proper icon, ocish camp icon likely
+- MAPEDIT.1071, 2026-11-20, at 112245:
+  > There are just two nice gates, but no camp icon or so in the room to the east!
+
+Outcome:
+
+Name a piece's openings by the model (front gate, back gate) and tie each gem's exits to them.
+
+Area: gems / doors. Priority: the map-edit package of 2026-12-21 stands such a camp.
+
+### Symptom
+
+The camp `gem.orkish-outpost` is laid, but its list of leaves is empty. The gates at 111338 west and 112245 east stay shut.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Read: the piece keeps its openings under the rooms of its first place, "111503 east" and "111659 west" (`data/props/imported_pieces.json:7609,7634`). `leaves_of()` in `bake/sockets/socket_bed.py` matches by those keys.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a second gem with the same piece gets its leaves.
+- `gem.orkish-outpost` has two leaves, each opening with its door. `gem.blackened-outpost` keeps its two.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m1071:112245:side:east
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1071
+- FEAT.324 (movable door leaves).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

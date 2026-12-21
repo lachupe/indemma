@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: an even floor is the land solve, block B7; "enclosed in granite": the pen's east, south and west are already cliff sides (readings.json, MAPEDIT.91), but the land falls away round it (side facts: down 6 south, 19 east); setting it into the land (heights_hand `set_in`) would raise its neighbours by that much, so it waits on B7.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1372 (What a reading says about a side does not reach the side's pieces).

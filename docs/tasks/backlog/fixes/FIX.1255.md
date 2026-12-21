@@ -47,3 +47,9 @@ Filed by the Stabilize session from the FIX.1241 review (<storage>/ticket-analys
 
 Updated: 2026-12-18 Europe
 Next: a fixer, after FIX.1241's bake.
+
+## Map-edit package 2026-12-21
+
+For the verifier: MAPEDIT.1438, 5621 south. The user, 2026-12-11: "It is either an archweay in the WALL to the south as the doorway or it is gone". Later: "Still where it wass". Judge it together with FIX.1241.
+
+Capture lines: `mapedit1438:5621:side:south`

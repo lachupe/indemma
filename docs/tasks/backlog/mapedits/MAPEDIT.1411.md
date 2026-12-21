@@ -125,3 +125,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1411.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1366 (Mirkwood's web tunnels lie under open sky though the game says no sun reaches them), and this ticket waits for it.
+
+One part belongs to FIX.1194; see its note of 2026-12-21.

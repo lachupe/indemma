@@ -55,3 +55,14 @@ Blockers / unverified: none
 
 Capture rooms: 9209, 6919, 986, 1021, 9211, 5606
 Look from the west at the opening of 6919 and 5606, from the north at 1021 and from the south at 9211.
+
+## Map-edit package 2026-12-21
+
+Rooms for the acceptance:
+- 15690 south (MAPEDIT.1389; add this room): "Still too small, exit is there, but it's like 0.5 of the doorway"
+- 9211 south (MAPEDIT.1402): "exit south is completelly NOT drawn, even though it is there."
+- 9093 north (MAPEDIT.1403): "9209 should not draw any walls for open exit at all. This should be almost default rule for miniatures open exit to the big world side"
+A measured cause for "smaller than its way": 76 ways into caves are drawn as a `knob`, a rock 5.2 wide and 3.6 high with an opening 1 wide and 1.9 high, while the way's row says 2.0 x 3.65. Read: KNOB_MOST at `src/runtime/rooms/cave_mouth.gd:187`. Two of them (MAPEDIT.1005, 937) are enlarged by hand in the map-edit package of 2026-12-21.
+Acceptance: a knob's opening is at least as wide and high as a body, and no leaf is larger than the rock it closes.
+
+Capture lines: `mouth:15690:side:south`, `m1402:9211:side:south`, `m1403:9093:side:north`

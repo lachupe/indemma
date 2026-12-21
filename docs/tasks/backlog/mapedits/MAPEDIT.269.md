@@ -90,3 +90,7 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 - Room 2088 "The Underground Garden" (the Road to Grey Havens, CAVERN): a circular room with big pillars and an empty fountain in the centre.
 - Routed 2026-11-01 as a props placement note, FEAT.61-style; FEAT.61 itself is the dwarven props list (done) and is not this. No current rule or ADR says where columns stand (docs/decisions/current-project-decisions.md, docs/adr/INDEX.md checked).
 - Reply: the pillars stand where the prop rule or a hand put them; a clear centre for fights is not a rule yet.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1389 (The place words of another noun put the pillars in the middle of the room).

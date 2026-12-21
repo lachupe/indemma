@@ -69,3 +69,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Tone: grim, black, cold, oppressive
 - Existing models checked: building:dark-keep is requested (an evil place's keep), Entrance_Skull_Gate.glb is installed (the skull taken off the orc outpost's gate), building:dol-guldur-rockspire covers one place only
 - Verdict: the question is in the QA ask list for the user; the ticket stays open and gets a row only after the answer.
+
+## Map-edit package 2026-12-21
+
+It waits for a model. 102823. Owner FEAT.178. No row is written, because the ticket's question to the user is open.

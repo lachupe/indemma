@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1443.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+A fresh picture comes first; no fix is filed yet. 5622, 2026-12-11: "also, this whole look is wrong. Houses? Roofs? river right to the west?" The hand floor of 5622 is lost by FIX.1348, which may be part of the wrong look. The rest needs a picture that names what is drawn. Whether the river belongs there may be a question to the user.

@@ -91,3 +91,7 @@ The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > No, the swap is correct. east leads into 106086, which is east and then in the norther part of the eatern room. 
 > however going east draws the following animation: the char goes south, then south east, lands south of the eastern room and then goes back north and in the northern part of the room. I can also see the "tracks" of this "fake road".
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1361 (The walk between two rooms joined twice takes the other exit's path), and this ticket waits for it.

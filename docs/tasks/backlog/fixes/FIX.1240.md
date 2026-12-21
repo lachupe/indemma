@@ -59,3 +59,9 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Map-edit package 2026-12-21
+
+For the verifier: MAPEDIT.1428, 119746. The user: "double ticket, but it is still tiwsted, plus the beam in the middle". Look for a straight picture on the ceiling and no beam across it.
+
+Capture lines: `mapedit1428:119746:eyes:0`

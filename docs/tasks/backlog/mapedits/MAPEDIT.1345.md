@@ -121,3 +121,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1354 (A room stacked over another counts its storey from the ground, not from the floor under it), and this ticket waits for it.

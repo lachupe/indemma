@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (one owner per stretch; T4 "a hold names its taker"): the side is held by a miniature, house model, gem or instance icon that does not span it, and nothing closes the rest. Fix it there, not per room; close this map edit when that ticket's verification on this room passes. Filed 2026-12-02 from the root-cause folder (storage/rootcause-2026-12-02, the doors analyst's REQ list).
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.

@@ -57,3 +57,7 @@ Outcome 2026-11-07 round 2 (batch e3-shire, branch mapedit/1107-e3-shire; replac
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.388 covers it; this place is in its note of 2026-12-21.

@@ -148,3 +148,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back
 ## Carried over from MAPEDIT.700 (2026-12-21)
 
 The user, 2026-11-13, from room 5443: "there is no exit north!" View 5443 north too. Caution: the user's answer of 2026-11-22, "connections across water stay open", pulls against both requests; reconcile it, do not guess.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.

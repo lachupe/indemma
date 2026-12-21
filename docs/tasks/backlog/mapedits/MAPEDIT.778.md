@@ -91,3 +91,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Superseded 2026-12-21 by MAPEDIT.860
 
 The same flicker at 105219; MAPEDIT.860 holds the ask and the later words. Audit 2026-12-21, reviewed by Fable.
+
+## Map-edit package 2026-12-21
+
+The flicker belongs with MAPEDIT.860: a fresh picture comes first.

@@ -97,3 +97,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261119_lower_pass.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.1193; see its note of 2026-12-21.

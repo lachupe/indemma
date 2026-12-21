@@ -12,36 +12,55 @@ verification: {}
 # FIX.1369 — An iron throne lies unused, and every throne with no named look is a chair
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1267, 2026-11-28, 119278 Chieftain's Throneroom:
+  > this is not a chrone, this is a chair!
+- MAPEDIT.1267, 2026-12-17, at 119278:
+  > Still, exactly the same chair. Delete this chair from the models
+
+Outcome:
+
+Take both chairs out of the kind and give it a real throne. Using the iron throne needs the user's word, as the file is reserved for their choice. The goblin throne stays a model request.
+
+Area: props. Priority: asked again twice.
+
+### Symptom
+
+119278 drew a chair. The map-edit package of 2026-12-21 stands an obsidian throne there by hand; other throne rooms still get the chair.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: the `throne` kind in `data/props/rules.json` holds temple_wooden_chair / img_chair_plain_oak and a banner pole.
+- Read: `Way_Iron_Throne_Raised_Dais.glb` has no catalogue row. `data/release/props.txt:2474` keeps it reserved for the user to bind or drop.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a throne with no named look draws no chair.
+- 119278 without its hand row shows a throne.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+throne:119278:side:east
+throne:119278:orbit:0:0.6:20
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1267
+- FEAT.507 (list c).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

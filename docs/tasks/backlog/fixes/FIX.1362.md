@@ -12,36 +12,54 @@ verification: {}
 # FIX.1362 — Every sign in the game is a modern diamond board: use the installed medieval sign models
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1130, 2026-11-20, 9581 Grazed Field:
+  > we had a ticket and started working on the actual midieval signs and billboards and posts. We shall not use this modern rounded or squarish signs
+- MAPEDIT.1130, 2026-12-01, at 9581:
+  > All, absolutely all signs in the whole game use the modern turned square symbol. No sign of the midieval signs.
+
+Outcome:
+
+Warnings stand on a medieval board or post, and trade signs hang on the installed bracket or board. The symbols must still read.
+
+Area: signs. Priority: the user asked twice; it is the same everywhere.
+
+### Symptom
+
+9581 north stands a no-riding warning. `ks2_sign_board_wall` and `ks2_sign_hanging_bracket` are installed, and no rule, bake file or game file names them.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Read: `src/runtime/bodies/sign_kit.gd:282` `warning_sign()` builds each warning from `diamond_outline()` (line 259). `trade_sign()` (line 503) builds shop signs from code.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a warning and a trade sign are each built on an installed sign model.
+- 9581 north shows no diamond outline. 117078 shows a trade sign on a bracket or a board.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+grazed-field-sign:9581:orbit:0:0.5:15
+trade-sign:117078:orbit:0:0.5:15
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1130
+- FEAT.11 and FIX.797 are done; neither changed the look.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

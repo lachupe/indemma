@@ -258,3 +258,12 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/battlements-322
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Map-edit package 2026-12-21
+
+Rooms waiting for the tower tops:
+- 17856 (MAPEDIT.714) and 17860 (MAPEDIT.715), both 2026-11-14: "this room should be this battlement when we finish battlements"
+- 4026 On the Balcony (MAPEDIT.616): the map-edit package of 2026-12-21 stands a low parapet by exact hand lines, because a stated parapet gets no low height from the kit (read: `bake/edges/kit_face.py:200-207`). A face whose stated side kind is parapet should carry `low`.
+- 12690 (MAPEDIT.533): openings on its other sides need window or battlement pieces.
+
+Capture lines: `tower-a:17856:orbit:0:0.6:18`, `tower-b:17860:orbit:0:0.6:18`

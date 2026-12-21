@@ -69,3 +69,10 @@ Blockers / unverified: FEAT.137 P1
 Proposed TODO / changelog text: none
 
 Stale 2026-11-29: dated 2026-10-28; its way and bridge packages (I4/I5) predate the ground rewrite and the openings work. FEAT.272 S1 re-checks what is left; not deleted.
+
+## Map-edit package 2026-12-21
+
+A first case for the decks over a void inside instances (I5, I6): 110131 Plank, MAPEDIT.205. The user: "plank in this case is a bridge. this room is a bridge room". In the data the room is a bridge, but it has no `over_water`, `water_under` or `deck_over`, so its deck lies on a full floor. The place in the code was not traced.
+Acceptance: an indoor room with a span prop draws only the deck between its two ways, with a dark drop on both sides, and water below where the words name it.
+
+Capture lines: `plank-110131:110131:orbit:0:0.6:14`

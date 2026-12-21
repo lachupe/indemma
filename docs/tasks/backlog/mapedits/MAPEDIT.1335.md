@@ -123,3 +123,7 @@ Nothing changed. The layout is worked out: Submerged Cavern 109292 at (515,-71) 
 ## Correction 2026-12-21
 
 The count of baked cave pairs that stand side by side on one storey is 17, not 16.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1355 (Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage), and this ticket waits for it.

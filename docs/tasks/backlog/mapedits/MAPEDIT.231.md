@@ -107,3 +107,7 @@ Verdict c (failed verification, still open): Nothing built (outcome 2026-11-07: 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Map-edit package 2026-12-21
+
+It waits for a decision of the user. 113019. The instance stands, with a grey tower. Question: "The round watchtower at the White Tower is grey. Shall we make a white version of it, for 10 credits?" Recommended: yes.

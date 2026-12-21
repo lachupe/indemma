@@ -36,3 +36,7 @@ Implemented: nothing yet
 Validation: none
 Next action: design
 Blockers / unverified: none
+
+## Map-edit package 2026-12-21
+
+111024 (INDOORS) and 112597 (TUNNEL) are tree houses by their words and have an empty `tree_model`. Read: the rule of FIX.1120 and FIX.1314 asks for an outdoor room up a tree. The map-edit package of 2026-12-21 stands both by hand (MAPEDIT.206, 262). Wanted: a roofed room up a tree whose words name a tree house gets one at its way, so that both look the same with the hand rows dropped.

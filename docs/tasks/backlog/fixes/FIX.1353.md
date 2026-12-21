@@ -12,36 +12,60 @@ verification: {}
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1460, 2026-12-17, 110713 Narrow Pier:
+  > move the pier more to the south, to the ground (almost) and room down shall be squeezed in with it to the north
+- MAPEDIT.568, 2026-11-12, at 110704:
+  > It seems the layout should be slightly different. The pier is above 110704. It should be taken out of the miniature, it seems, and placed out there in the world, likely together with 110637 (east of the pier, above water as well?)
+- MAPEDIT.568, 2026-11-20, at 110704:
+  > make the pier smaller, make it take like 0.5 southern part of the room
+
+Outcome:
+
+`warn_shared_cells()` skips a dry room over a water room that its own way down leads to, by the same rule as `deck_over()`.
+
+Area: layout checks. Priority: a finished edit waits for it.
+
+### Symptom
+
+With the pier 110713 over 110704 the layout warns "2 rooms in one cell, (51, -87, 0)", and `tests/big_places_smoke.gd` fails on any layout warning.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Proven by running it: `warn_shared_cells()` in `bake/layout_py/space_nesting.py` has no exemption like `OpsClashes.deck_over()` (`tools/edit/ops_clashes.gd:56`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a pier over water joined by its way down gives no warning. The same two rooms without that way still warn.
+- 110713 and 110704 share the cell, and the smoke passes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+narrow-pier:110713:orbit:0:0.9:24
+narrow-pier-side:110713:orbit:90:0.4:20
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1460, MAPEDIT.568
+- FIX.593 moved the pier up because of this warning.
+
+### Finished edits that wait for this
+
+`<storage>/mapedit-batch/1221/wave2/lhun-a/spec-with-1460.json`, and HS.1065 in `<storage>/mapedit-batch/1221/wave2/lhun-a/rows-with-1460.py`. Correct that row's author first: it says "the user", and a worker wrote it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

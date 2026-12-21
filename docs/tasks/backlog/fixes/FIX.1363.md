@@ -12,36 +12,58 @@ verification: {}
 # FIX.1363 — A hand's open cave mouth stays covered with boulders when the map hides its door
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.620, 2026-11-13, 116953 Fast Flowing River:
+  > place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the water under the bridge, it is great
+- MAPEDIT.620, 2026-11-14, at 116953:
+  > Still no entrance. The entrance should be in THIS room, like in the norther western corner. Very small.
+- MAPEDIT.620, 2026-11-20, at 116953:
+  > In this listeral room, norther western corner should have a small entrance to the dungeon. Open cave.
+
+Outcome:
+
+A hand entrance row with `door: none` lifts cover, secret and leaf from its outer face. That row of 116953 then gets `door: none`.
+
+Area: ways / cave mouths. Priority: asked again three times.
+
+### Symptom
+
+The mouth is in the data in the north-west corner of 116953. The river side of 116952:east|116953:west is `covered: true` with five rocks, `secret: true` and a boulder leaf.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: the hidden cover and the boulder leaf.
+- Read: `bake/edges/doors.py:436` sets the cover from the map's HIDDEN flag, and the hand row's `door` is not asked there.
+- Read: `boundaries: none` does not fit. `doors.py:540` and `bake/edges/kinds.py` then make the edge open before it can be drawn, and the portal goes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a hidden door with a hand entrance `door: none` is an open mouth from outside. Without the hand row it stays hidden.
+- 116953 shows a small open crack in its north-west corner.
+- The water under the bridge is unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+river-crack:116953:orbit:315:0.6:16
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.620
+- FIX.1199 (the look of a hidden door's cover).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

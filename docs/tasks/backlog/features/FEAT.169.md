@@ -36,3 +36,11 @@ Implemented: nothing yet
 Validation: none
 Next action: design
 Blockers / unverified: none
+
+## Map-edit package 2026-12-21
+
+Two places to add:
+- 110558 (MAPEDIT.258, 2026-10-31): "again, rocks in front of the bridge"
+- 238 (MAPEDIT.216, part 2): a rock cluster on the bridge's north end, and boulders beside the trail to the east.
+
+Capture lines: `field-bridge:110558:orbit:90:0.6:22`

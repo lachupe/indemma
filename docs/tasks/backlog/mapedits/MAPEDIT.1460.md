@@ -149,3 +149,7 @@ Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you 
 ## Carried over from MAPEDIT.568 (2026-12-21)
 
 The user: "make the pier smaller, make it take like 0.5 southern part of the room", beside the later "move the pier more to the south". Capture rooms 110704, 110637, 110713. MAPEDIT.568 also covered Broad Pier 110637, already held but never looked at: include it in the picture.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1353 (A dry room over a water room in the same cell counts as two rooms in one cell), and this ticket waits for it.

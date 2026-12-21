@@ -131,3 +131,9 @@ The user, 2026-11-20, from room 11897: "to previous ticket. landing to this room
 ## Carried over from MAPEDIT.1105 (2026-12-21)
 
 The user: "the bridge needs some landing into the room it goes in. Right now it just hangs there" and "The terrain of the eastern room need to be raised, then the bridge will make landing on the eastern side". Audit 2026-12-21, to confirm before editing: hand height line HS.822 lowered 11923 from 2.25 to 1.04 and left 11897 at 1.04, with the deck at 2.03.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1347 (Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there).
+
+One part belongs to FIX.798; see its note of 2026-12-21.

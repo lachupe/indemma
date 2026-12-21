@@ -12,36 +12,54 @@ verification: {}
 # FIX.1387 — A sentence about a level side decides what a way up or down looks like
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1359, 2026-12-05, 5926 Secluded Valley:
+  > exit down is quite broken
+
+Outcome:
+
+Drop a sentence that names a level side the room has an exit on, unless it also names up, down or the way itself.
+
+Area: ways / words. Priority: up to 112 sentences, an upper bound.
+
+### Symptom
+
+5926 down is a `climb`. Its evidence speaks of "The western side of this bowl in the terrain". The down way is a hidden door named "tangle". Picture: `<keep>/finds/request-pictures/MAPEDIT.1359.webp`, a black pit with two rocks.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: the kind and its evidence.
+- Read: `gather()` in `bake/ways/kinds.py` keeps a sentence with neither an up nor a down word at score 1.
+- Not proven: that the kind makes the black pit. The cut in the ground may do it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: "The western side is steep" with an exit west says nothing about the way down.
+- 5926 down is no `climb` from that sentence, and its picture shows no black pit.
+- The 112 sentences are listed before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+dip:5926:orbit:334:0.58:30
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1359
+- FIX.1192 (ways down).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

@@ -88,3 +88,7 @@ Left 2026-11-19: needs code: the rest of a side that has a door is drawn open; i
 ## Reopened 2026-12-02 (FIX.791 step 7)
 
 Its last outcome said "Not done: ...", yet it was closed as done. A ticket that was not done stays open.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.

@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): tried and not met: suppressing the archway kind in 38005 (the only prop of the room, archway@south) changed nothing in the capture, the dark posts and slabs round Durin's Tower south of the plateau are not that kind; the line is dropped. Needs a look at what the fence is (a side kind or the tower's own surround).
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the fence is not the room's archway prop (worker 11-27 tried); it needs an off-screen picture to name what draws the dark posts round Durin's Tower (a side kind or the tower's own model) before a hand line can drop it.
+
+## Map-edit package 2026-12-21
+
+A fresh picture comes first; no fix is filed yet. 38005, 2026-11-18: "remove the fence to the south!" Not the room's archway prop (tried on 2026-11-27) and no side piece in the data. Suspected: the rim of the tower's seat in the snow. A picture from 38005 to the south with a dump of the nodes must name it.

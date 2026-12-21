@@ -128,3 +128,7 @@ Pictures:
 - <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-play-south.png
 - <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-overview.png
 - <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.891/121459-close.png
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.657 covers it; this place is in its note of 2026-12-21.

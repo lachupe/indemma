@@ -12,36 +12,57 @@ verification: {}
 # FIX.1351 — A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1132, 2026-11-20, 108901 Ravaged Mirkwood:
+  > this white boulder does NOT look like an exit
+- MAPEDIT.1133, 2026-11-20, 108901 Ravaged Mirkwood:
+  > and the boulder does not move
+
+Outcome:
+
+- Work out the roll from the boulder's and the gap's width, so that the gap is clear.
+- Dress the boulder by its read words.
+
+Area: ways / doors. Priority: the way looks shut when it is open.
+
+### Symptom
+
+- By the code's numbers: a leaf 2.0 wide gives a boulder 2.3 wide on a pivot 3.3 from the middle. The roll moves it 0.44 sideways and 1.65 along the way.
+- So the opened boulder still stands before the 2.0 gap. Not seen running.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `src/runtime/rooms/way_looks/way_looks.gd:176` `BOULDER_ROLL = PI / 6.0`, a fixed angle, used by `hang_boulder_leaf()`.
+- Read: the same function gives the boulder a random shade of the bank's stones. The door's read words in `data/door_reads.json`, "a vine- and moss-covered round boulder", are not used.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: for every boulder leaf the opened box and the gap's box do not overlap.
+- 108901 north, closed: a mossy, vine-covered boulder fills the gap. Opened: the gap is free from both rooms.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m1132:108901:side:north
+m1133:108901:side:north
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1132, MAPEDIT.1133
+- FIX.794 lists MAPEDIT.1132 and waits for its picture. It does not name the roll.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

@@ -86,3 +86,7 @@ Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1394 (Boulders named on a slope stop at the room's edge and do not lie on the land beyond).

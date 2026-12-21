@@ -102,3 +102,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row module:numenorean-battlement-ruined (status modelled and INSTALLED 2026-11-15, waiting to be placed); also module:battlement-crown-numenorean and -corner-numenorean installed, not placed; not checked in keep/
 - Verdict: READY: the model exists. What is missing is the room kind that places it along a tower top (code, FEAT.322 rule); the ticket becomes: place the existing battlement.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.322 covers it; this place is in its note of 2026-12-21.

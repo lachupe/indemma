@@ -12,36 +12,51 @@ verification: {}
 # FIX.1373 — Road paint climbs the walls of a narrow pass
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.983, 2026-11-18, 116968 Narrow Mountain Road:
+  > in this room the trail texture got on the sides of the room. it is narrow
+
+Outcome:
+
+Fade the road out on a wall, or hold its width to the flat bed. A way that climbs along its own line keeps its paint.
+
+Area: paint. Priority: 35 of 3870 road cells, by the worker's count.
+
+### Symptom
+
+At 116968 the road's half width is 2.2 to 2.3 and the flat bed is 4 to 6 wide. 7 of its 19 road points lie on land steeper than 45 degrees.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Read: `src/shared/world/shaders/land_paint.gdshaderinc:147` takes only a fifth of a road's paint away on a wall. `bake/paint/surface_paint.py` writes the half width without looking at the land.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a road in a bed narrower than itself has no paint on the walls.
+- The seven points of 116968 are bare rock.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m983:116968:orbit:0:0.8:30
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.983
+- None found.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

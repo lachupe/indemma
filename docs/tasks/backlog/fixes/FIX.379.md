@@ -60,3 +60,11 @@ the water/story solve and a bake; not a small fix.
 
 Capture rooms: 11251, 11252
 Look from the west at the dam and the water on both sides; look down at the room below.
+
+## Map-edit package 2026-12-21
+
+Eleven pairs of rooms in `heights.json` stand as `unmet` with the reason `water`: 4332-17750, 4950-4979, 6786-18161, 11251-11252, 12353-12354, 16426-16444, 16454-16472, 16473-16474, 18522-18518, 21473-21474, 21858-21857. The last one stands the wrong way up (-1.65). The dam 11251 (MAPEDIT.405) and the falls 12353 (MAPEDIT.772) are two of them. 18522-18518 is almost met (2.484 of 2.5).
+Cause, read: `bake/land/room_reaches.py` joins water rooms within SAME_LEVEL into one reach unless a fall is named. An up or down exit does not name one. This agrees with the finding already in this ticket.
+Acceptance: an up or down way between two rooms of water is a fall of one step unless a hand fact gives its drop, and no `unmet` row with the reason `water` is left between two water rooms. 16426-16444 (MAPEDIT.320) has a hand fall in the map-edit package of 2026-12-21; it should hold without it too.
+
+Capture lines: `dam:11251:orbit:270:0.5:50`, `falls-ledge:12353:orbit:180:0.5:40`

@@ -30,7 +30,7 @@ Fact and owner: to look up (tools/facts.py who) when work starts; a new row if n
 
 ## Acceptance
 
-- The roof's lowest edge touches the walls' top, by rule over the release world and in pictures of the user's rooms (3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157).
+- The roof's lowest edge touches the walls' top, by rule over the release world and in pictures of the user's rooms (3917, 11532, 114395, 3898, 113256, 8010, 118157).
 - A squeezed house's way up draws no plank above the lid: the way fits under the lid or passes through a hole in it; the roof is never lifted for the stair.
 - The roof stays when the house is entered and when it is the entrance.
 
@@ -111,3 +111,12 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-play-south.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1194/118157-close.png
+
+## Map-edit package 2026-12-21
+
+Both tickets are in the capture list; the user's words for them:
+- 8010 (MAPEDIT.1445, 2026-12-12): "And current roofs also do not fit, there is a gap between roofs and the walls"
+- 118157 (MAPEDIT.1454, 2026-12-16): "This is getting ridiculous". Pictures of both are in `<keep>/finds/request-pictures/`.
+106590 does not belong here. It has no lid because its reading says open sky (MAPEDIT.1411, FIX.1366). It is taken out of the acceptance here.
+
+Capture lines: `lid:8010:orbit:90:0.5:30`, `blue-trout:118157:orbit:0:0.5:12`

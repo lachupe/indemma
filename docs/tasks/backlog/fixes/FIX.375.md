@@ -52,3 +52,29 @@ is not settled by 0053 rule 6 ("the side follows the words"). Next: FEAT.226's h
 
 Capture rooms: 117097, 120267, 120799, 11482
 Look from the south at the north side of 117097, then from the north at the south side of 120799.
+
+## Map-edit package 2026-12-21
+
+The map-edit wave of 2026-12-21 measured the sides that still read as open. "Closed at H" is the share of the side where a piece or the land stands H over the room's floor.
+
+| Side | Ticket | Closed at 1.0 | Closed at 1.7 | Widest gap at 1.7 |
+|---|---|---|---|---|
+| 11425 south | MAPEDIT.406 | 93% | 37% | not noted |
+| 11426 south | MAPEDIT.407 | 96% | 59% | 3.0 |
+| 11435 south | MAPEDIT.410 | 75% | 28% | 11.5 |
+| 11432 west | MAPEDIT.411 | 78% | 65% | 1.5 |
+| 11031 south | MAPEDIT.893 | 96% | 43% | not noted |
+| 5443 north, the same line as 5444 south | MAPEDIT.700, 745 | 96% | 43% | not noted |
+| 117141 west | MAPEDIT.751 | 15% | 0% | whole line |
+| 99326 east | MAPEDIT.1104 | 100% | 50% | 4.0 |
+| 106078 west | MAPEDIT.1062 | 78% | 40% | 9.5 |
+| 116659 north | MAPEDIT.1322 | 9% | not noted | not noted |
+
+Cause, read: `closes()` at `bake/side_pieces/side_pieces.py:742` tests the piece's own height, not its height over the room's floor. `gap_rule.py` has CLOSE_H 1.0 and GAP_MOST 0.9. Raising CLOSE_H alone fails: the courses are only 1.2 to 1.6 high and must rise too. Where the land falls at the line (117141, 116659), the course ends under the room's rim.
+The user on 11031 (MAPEDIT.893, 2026-11-16): "Its too low, should never be used as exit separator or side really".
+Acceptance: on every side above, the tops stand at eye height over the higher of the footing and the room's floor, with no gap over 0.9. 106078 west is closed on both sides of its doorway, and the doorway is free. 99326 east may read closed already, so take its picture first.
+A second cause for the same symptom: `compose()` in `side_compose.py` drops a thicket or a ditch named in the words on a ridge or escarpment side (120846 east, MAPEDIT.596; 120827 west, MAPEDIT.595), and `HAND_KINDS` in `side_hand.py:24` has no ditch. Without the two hand lines, 120846 east must lay bramble and 120827 west a ditch or bramble.
+Also add 112982 north (MAPEDIT.952) and 7013 south, whose widest gap is 3.5 (MAPEDIT.111).
+Not this cause: a side closed by a drop (MAPEDIT.979, 1063). That is FIX.1350.
+
+Capture lines: `m406:11425:side:south`, `m407:11426:side:south`, `m410:11435:side:south`, `m411:11432:side:west`, `m700:5443:side:north`, `m745:5444:side:south`, `m751:117141:side:west`, `m893:11031:side:south`, `m1062:106078:side:west`, `m1104:99326:side:east`

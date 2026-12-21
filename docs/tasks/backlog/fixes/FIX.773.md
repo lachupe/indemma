@@ -72,3 +72,10 @@ and GemSchema.ditch_fault() still take any width over 0. Fornost's castle ditch 
 drawn dike there too. Pictures wanted of today's main before the slice: gem.bree from the east (eye 117097), the south (eye 117063)
 and an orbit; Fornost Old Castle from the north. Then: one drawn dike body (a dip with a grass lip, in the hedge body and alone
 for Fornost), the land-cut `ditch` path deleted, a rule test that every drawn dike runs continuous outside its gaps. Needs a bake.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.679, 104164 north, the Great Hedge: 13 thickets of a median height of 1.25, on a slope of 4.6. The words of 3410: "In places it looms as much as nine feet above the ground". Read: the solid hedge (`lay_hedge()` in `side_bodies.py`) is used only for a town's edge; any other hedge is a loose course of 1.5.
+Acceptance: 104163, 104164 and 104165 north show one unbroken hedge, about nine feet over the trail's edge. FIX.375 has the general rule for low courses.
+
+Capture lines: `mapedit679:104164:side:north`

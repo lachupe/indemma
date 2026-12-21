@@ -105,3 +105,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Existing models checked: assets.py find sign: seven medieval sign pieces installed, drawn by nothing or by the notice kind; FIX.797 step 6 gives sign_trade its rule (ks2_sign_board_wall / hanging bracket)
 - Verdict: READY: the models exist; the user sees only the modern turned square sign, so the rule must draw them (FIX.797). No new row.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1362 (Every sign in the game is a modern diamond board: use the installed medieval sign models), and this ticket waits for it.

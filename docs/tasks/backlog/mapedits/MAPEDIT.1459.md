@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1360 (A house drawn round the player fades out whole, so its inside looks like an open floor), and this ticket waits for it.

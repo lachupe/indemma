@@ -155,3 +155,7 @@ Waits on model: prop:wooden-throne (FIX.797 slice 6b: the default throne draws i
 The user's words (tools/accept.py, 2026-12-17-2241.json):
 
 > Still, exactly the same chair. Delete this chair from the models
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1369 (An iron throne lies unused, and every throne with no named look is a chair).

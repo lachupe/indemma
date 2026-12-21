@@ -102,3 +102,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Existing models checked: request list row building:dwarven-causeway-whole; installed pieces prop:dwarven-causeway-span and -corner (they do not fit the grid, FEAT.120); not checked in keep/
 - Verdict: Row exists (requested, picture prompt 31 of kits study 2); MAPEDIT.761 added to its ticket cell. 12133 keeps the built stone L until the whole-causeway model is made (FEAT.255). Place study first: it is a landmark gem.
 - Importance: P2
+
+## Map-edit package 2026-12-21
+
+It waits for a model. 12133. Row building:dwarven-causeway-whole, owners FEAT.255 and FEAT.120.

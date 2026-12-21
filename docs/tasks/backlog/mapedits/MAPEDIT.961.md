@@ -86,3 +86,7 @@ Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.798 covers it; this place is in its note of 2026-12-21.

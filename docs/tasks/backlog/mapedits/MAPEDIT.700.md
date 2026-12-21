@@ -92,3 +92,7 @@ Not a hand edit: the north side of A Small River 5443 (no exit, water on both si
 ## Superseded 2026-12-21 by MAPEDIT.745
 
 The same edge, 5443 north and 5444 south. Audit 2026-12-21, reviewed by Fable.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.

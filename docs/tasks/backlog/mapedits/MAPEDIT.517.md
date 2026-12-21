@@ -87,3 +87,7 @@ See also (ticket cleanup 2026-12-01): MAPEDIT.312 (it says waterfall, but where?
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): main commit 4fd965d67: FEAT.206: a waterfall down a room's own closed side (from MAPEDIT.517)
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.206 covers it; this place is in its note of 2026-12-21.

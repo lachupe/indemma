@@ -109,3 +109,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ### Remaining task
 
 Put RoomNotesLines.section() ("Drawn here") behind the developer switch in the room details window (src/runtime/hud/room_details_window.gd FOLDED_SECTIONS / room_notes_lines.gd), update docs/current/hud-and-input.md; keep Copy as JSON developer-only as now.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1377 ("Drawn here" in the room details is shown to every player), and this ticket waits for it.

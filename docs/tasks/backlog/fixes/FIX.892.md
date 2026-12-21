@@ -76,3 +76,9 @@ sides; `prop:rock-outcrop-rounded-flank` is a cave mouth's flank, not a tor. The
 requested, no picture batch yet) now names FIX.892 and these needs (docs/model-requests.md).
 Next action: the outcrop-tor picture batch (skill indemma-picture-batches, then indemma-create-models), then the place-assets
 owner stands it by one rule for every stacked outdoor room whose words put it on a rock (tree tops stay out); needs a bake.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.1334, 22650. The user, 2026-12-01: "just render an actual huge rock and place it in the north east corner of the room 9108 and the place this room on top of it, as special object?" That is a place for the rock as well as a shape: the north-east corner of 9108.
+
+Capture lines: `rock:9108:orbit:50:0.4:26`

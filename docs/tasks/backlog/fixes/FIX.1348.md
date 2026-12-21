@@ -12,36 +12,62 @@ verification: {}
 # FIX.1348 — A room's hand floor and hand state are lost: three bake readers skip the hand layer
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1188, 2026-11-25, 5765 Old Farmland:
+  > i guess we need terrain type "used to be a wheat field" this one is desolated. a bit of wheat, but mostlz grass
+
+Outcome:
+
+- One resolver of a room's `materials` over the overlay's layer order, used by all three readers.
+- The readers' cache keys must take the hand files too.
+
+Area: bake / surface. Priority: a hand's word is dropped without a trace.
+
+### Symptom
+
+- 19 rooms have a `materials.floor` in `layout_hand.json` that `room_floors.json` does not hold. Seven of them are right by rule (the cave shell's own rooms and natural ground).
+- 5622 and 5704 say `broken` and `rock` is laid. 109563, 12855 and 5619 have a hand floor and nothing is laid.
+- 5765 has cover crop_grain, fallow, variant 0, weeds "patches". Its neighbour 5766, read as abandoned, has the wild variant with weeds "whole".
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- The rooms: proven in the baked data.
+- Read: `bake/rooms/room_floors.py:40-43` and `:96-113` take `readings_materials.json`, then `readings.json`, never `layout_hand.json`.
+- Read: `bake/surface/road_surfaces.py:43,314` and `bake/surface/desolation.py` (`input_files()`, `_record()`) take `readings_materials.json` only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a hand floor and a hand state set in each layer reach all three readers.
+- `room_floors.json` has `broken` at 5622 and 5704.
+- 5765 has the wild variant with weeds "whole". The base stays crop grain, so whether it now reads as "mostlz grass" needs its own picture.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+mapedit1188:5765:orbit:0:0.6:26
+hand-floor:5622:eyes:0
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1188
+- FIX.1296 and FIX.1299 (hand receipts for the same fields), FIX.1084, FIX.995 (cache keys).
+
+### Finished edits that wait for this
+
+The row for 5765 is already in `<storage>/mapedit-batch/1221/wave2/castle-temple/rows.py`. It has no effect until this fix.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

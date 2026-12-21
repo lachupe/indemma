@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-17-2232-3.json):
 
 > double ticket, but it is still tiwsted, plus the beam in the middle
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.1240 covers it; this place is in its note of 2026-12-21.

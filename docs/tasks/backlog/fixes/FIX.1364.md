@@ -12,36 +12,61 @@ verification: {}
 # FIX.1364 — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1272, 2026-11-28, 15125 Backyard:
+  > now that there is a model to the north, the exit 1n. This room and room E N suggest the the building does take 2 rooms space and we need another model, which will be placed into the 2 rooms.
+- MAPEDIT.1272, 2026-12-01, at 15125:
+  > Nope, still same building 1n 1w, just one room! We need a new long 2x room model.
+- MAPEDIT.1467, 2026-12-17, 9096 Smelly Plains:
+  > East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study
+
+Outcome:
+
+- Carry a stated size of a cell or more.
+- Let a front whose footprint names several cells stand over them. For 15120 the installed `Dunland_Longhouse.glb` (15.5 x 6.7) fits two cells.
+
+Area: house kit / fronts. Priority: 15 hand fronts ask for a cell or more.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+- 9096 east asked for 1.0 x 1.0 cell and is drawn 3.01 x 4.88 units.
+- 648 south and 1358 west asked for 2.0 x 1.0 and are drawn 11.67 x 7.36. 120738 west asked for 1.15 x 1.1 and is drawn 12.77 x 11.96.
+- For some, such as 117421 east, the land shrinks the model too.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven by calling it: `hand_front()` in `bake/layout_py/space_doors.py` keeps 15.2 units and drops 16.0 and more. The model then falls back to a share of one cell.
+- Read: `along_of()` in `bake/planes/building_fronts.py` holds a front to one room's side, so 15104 south cannot reach over 15120 and 15121.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a front of 2.0 x 1.0 cells is drawn at that size over both cells.
+- One building seen from 15125 spans 15120 and 15121.
+- All 15 fronts are looked at, as they grow.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+longhouse:15125:orbit:0:0.45:60
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1272, MAPEDIT.1467
+- MAPEDIT.1467 has its own answer by hand (size 0.95 x 0.95), which can go to a full cell after this.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

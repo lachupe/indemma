@@ -12,36 +12,61 @@ verification: {}
 # FIX.1349 — A house's opening is levelled to its room's own floor, not to the ground room it stands on
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1446, 2026-12-12, 103154 Forest by the Temple Wall:
+  > The height is still wrong. eastern room must be raise, room E S lowered. They should be SAME HEIGHT
+- MAPEDIT.1426, 2026-12-11, 5705 Among the Ruins:
+  > this does not work north has to be at least about as high as this room. Or this room should be lower and north still about as high as this room
+- MAPEDIT.1463, 2026-12-17, 5705 Among the Ruins:
+  > This whole second layer of the hill is NOT needed. THe icon to the north and room to the north should be AS HIGH
+
+Outcome:
+
+- Let `door_openings()` take the height from the opening's `ground_room` where one is stated, as the other readers do.
+- Open decision: how the door of 103154 then meets a pad 2.6 higher.
+
+Area: land / heights. Priority: three tickets for one place.
+
+### Symptom
+
+- `heights.json` has 103154 at 4.5117 and 5705 at 7.1494, 2.6 apart, where the user wants one height.
+- A height of about 6.2 further east was seen and not traced.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `bake/planes/planes_faces.py:698` `door_openings()` takes `floor = float(planes[rid][0])` and the target `floor + 0.05`. It never reads `ground_room`.
+- Other readers do: `bake/land/land_lay.py:95`, `bake/land/story.py:821`, `bake/planes/footprint_levels.py:90`, `bake/inputs/spaces.py:136,166`.
+- That this alone makes the step at the temple wall is inferred.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: an opening whose `ground_room` stands 2 over its own room is levelled to the ground room.
+- 103154, the room to its east, 5705 and the room north of 5705 stand at one height, as the three tickets ask.
+- A list of every opening whose target changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+temple-wall:103154:orbit:0:0.6:40
+ruins-north:5705:side:north
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1446, MAPEDIT.1426, MAPEDIT.1463
+- FIX.1193 (an exit opens its side). ADR 0163 (a house stands outside its doorway).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

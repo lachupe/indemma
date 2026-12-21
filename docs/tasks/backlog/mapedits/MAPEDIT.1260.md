@@ -140,3 +140,7 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Recheck 2026-12-15
 
 The linked work is closed. Recheck this room against the original feedback before deciding if it needs another fix.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1381 (A cave's pit always goes in the corner, where its arrow is lost under the wall's rock), and this ticket waits for it.

@@ -110,3 +110,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Existing models checked: request list row icon:stoor-village-valley; assets.py find hobbit: houses_hobbit_* installed; the user on 2026-11-20: "I know we even generated an icon!"
 - Verdict: READY: place the generated icon below 5409; no new model.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1392 (A place that is only seen: a model in view of a room with no way to it), and this ticket waits for it.

@@ -108,3 +108,7 @@ Capture rooms: 14517
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: closed on main per the walls worker look 2026-11-22 (o979); pictures to confirm
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1350 (A side closed by a drop looks open from above: give its rim a standing course), and this ticket waits for it.

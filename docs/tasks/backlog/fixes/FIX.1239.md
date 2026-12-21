@@ -66,3 +66,11 @@ Blockers / unverified: the pictures only; nothing measured yet.
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Map-edit package 2026-12-21
+
+For the verifier, two rooms:
+- 116313 west (MAPEDIT.1361, already listed): "exit west has no wall around the door". Look for the wall round the leaf, not only for the leaf's size.
+- 118096 (MAPEDIT.1382, please add): "doors are broken"
+
+Capture lines: `dreadful-door:116313:side:west`, `log-yard-door:118096:orbit:0:0.6:8`

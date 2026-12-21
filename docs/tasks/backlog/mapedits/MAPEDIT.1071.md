@@ -134,3 +134,7 @@ Pictures:
 - <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-side-east.png
 - <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-overview.png
 - <storage>/ticket-shots/coordinator-2536faa25670/MAPEDIT.1071/1071-close.png
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1391 (The gates of a building model used at a second place never open).

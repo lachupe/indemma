@@ -12,36 +12,55 @@ verification: {}
 # FIX.1361 — The walk between two rooms joined twice takes the other exit's path
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1134, 2026-11-20, 106087 Deep in the Tangle of Mirkwood:
+  > when going east from this room it somehow make a full path south then east then north. If this is an override - it's not required anymore
+- MAPEDIT.1134, 2026-12-08, at 106087:
+  > however going east draws the following animation: the char goes south, then south east, lands south of the eastern room and then goes back north and in the northern part of the room. I can also see the "tracks" of this "fake road".
+
+Outcome:
+
+- Pass the walked direction to `path_way()` and use only that exit's path, or a straight step when it has none.
+- Lay no trodden path between two rooms that already meet by a level exit.
+
+Area: walker. Priority: the figure walks a wrong way on screen.
+
+### Symptom
+
+106087 and 106086 are joined east/west and also north/south. Walking east plays the south way. `found.json` holds a trodden path 106086|south.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `path_way(from, to)` at `src/runtime/app/walker.gd:792` looks a path up by the pair of rooms and never gets the direction walked.
+- Proven in the data: the path of the second exit is laid though the rooms already meet.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: two rooms joined by two exits. Each walk uses the path of the exit that was walked.
+- East from 106087 is one straight step into 106086, with no tracks round the south.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m1134:106087:orbit:0:0.9:35
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1134
+- None found.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

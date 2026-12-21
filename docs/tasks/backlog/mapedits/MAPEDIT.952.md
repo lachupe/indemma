@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o952): a cave entrance on a hillside; the way past it north is relief and cave design, not a wall. Not fixed here. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.375; see its note of 2026-12-21.

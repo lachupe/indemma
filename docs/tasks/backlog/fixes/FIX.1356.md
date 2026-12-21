@@ -12,36 +12,60 @@ verification: {}
 # FIX.1356 — Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.552, 2026-11-09, 13228 Entrance to a Village:
+  > the is no exit to the north
+- MAPEDIT.552, 2026-11-14, at 13228:
+  > There is an exit, but the palisade is doubled
+- MAPEDIT.552, 2026-11-16, at 13228:
+  > If this is a fence, shall we just use fence gate here? We have proper gate for palisade, right?
+
+Outcome:
+
+The design of 2026-11-16 in MAPEDIT.552, four steps: the ring stands the culture's gate at each way out; that way is the palisade's gate with its own leaf; no hand entry per place; a census.
+
+Area: settlements. Priority: the user asked for one systematic solution.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+13228 north and 12998 south have the timber leaf and one palisade now. 12855 south and 12862 north still have leaf `none`, with the reason "the city draws its own gate", and `palisade` 0.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `palisade_gate()` in `bake/room_rules/side_records/boundary.py` needs a palisade ring, or terrain CITY on the built room together with palisade words.
+- Read: `bake/side_pieces/city_ring.py` stands a gate only where the frame's own `rings` row names one.
+- Which test fails at 12855 was not run.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a palisade ring found from its rooms, with a hidden way out, has a gate and a wooden leaf, and one palisade.
+- 12855 south and 12998|13228 show it with Discovery on and off.
+- The census lists each way through a palisade with its leaf. None has a stone one.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+camp-gate:12855:side:south
+village-gate:13228:side:north
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.552
+- FIX.794.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

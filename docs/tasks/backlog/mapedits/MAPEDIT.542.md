@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 99150 Receding Pier, 2026-11-13: words give five rectangular stone pillars out of the water, a sixth gone, S-shaped landing; drawn 3 round stubs, west and east pillars missing; the neighbouring flat grey strip wanted as a slightly arched elven bridge with water below. Class ticket: FIX.481.
 
 Worker me-1201d, 2026-12-01 (branch mapedit/places-other-1201): no reading gives 99150 a waterfront, and its words describe a ruined pier (five stone pillars out of the water, the planks only imagined): drawing ruined piers' pillars from the words is FIX.481's rule, not a hand edit; left open for FIX.481. The room lies by the open land the land-300 worker edits.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.481 covers it; this place is in its note of 2026-12-21.

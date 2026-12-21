@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Carried over from MAPEDIT.1012 (2026-12-21)
 
 The user: "east is a FORTRESS, not a village" and "noep, still not a fortress, check rendering rules for icons". The rule for icons belongs to FEAT.274.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1364 (A model a hand gives a whole cell or more is drawn small, and no building can span two rooms).

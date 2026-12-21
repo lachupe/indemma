@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Question for the user
 
 - Room 3233 (up from 1940) is in the 312-room Old Forest / Barrow-downs block; shifting even its 21-room sub-component (+23,+27) clashes with 7 world rooms (1944 Old East Road + 6 Old Forest maze rooms), and moving fewer rooms violates hand_exits_meet. Should we re-instance 3233's block or shrink/fold it into a regional re-layout?
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1384 ("Pot-holes" in a road's words are read as a hole in the ground).

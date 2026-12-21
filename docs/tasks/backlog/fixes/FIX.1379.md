@@ -12,36 +12,53 @@ verification: {}
 # FIX.1379 — The light the player carries is too weak under rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1257, 2026-11-28, 101448 A Domed Chamber:
+  > i guess the light of the lantern should be stronger, lighter
+- MAPEDIT.1257, 2026-12-01, at 101448:
+  > Same
+
+Outcome:
+
+Show the user the proposed 1.1 and a pool of about three body lengths, then set what they pick.
+
+Area: light. Priority: asked twice.
+
+### Symptom
+
+The values are those from before the request.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Read: `src/runtime/render/cave_light.gd` has LANTERN 0.6 and LANTERN_FALLOFF 0.55. Its comment says the tuning waits for one look with the user.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: in a dark test cave the floor three body lengths away is lighter than today, and the backdrop is not.
+- At 101448 the floor and walls within about three body lengths read clearly, the backdrop stays darker than the rock, and the user says yes to one picture.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+lantern:101448:orbit:0:0.7:18
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1257
+- FIX.796 (closed with this part open), FEAT.610, FEAT.117.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

@@ -114,3 +114,7 @@ Acceptance: 12855 S and 12998|13228 show the palisade gate with a wooden leaf, s
 ## Triage 2026-11-30
 
 Verdict d (still open, never worked): The doubled inner palisade was removed 2026-11-15 (hand faces dropped), but the widened scope (2026-11-16: one systematic palisade gate for every hidden palisade way, with a census) is stated 'not done yet' in the record and no commit builds it (bb8efbe8e only widens the record). Owner: cities/settlements (palisade gates). Table: docs/tasks/triage-stale-1130.md.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1356 (Palisade ways out: every one stands as the culture's palisade gate with a wooden leaf), and this ticket waits for it.

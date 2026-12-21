@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 2da5f9ba54 (116749-e/o.png) the arched leaf stands in a kit wall at the end of a cut in the land. The floating slab and rocks of the request
 picture are the kit's gate_rock meeting the land's mouth: two drawers of one opening (mouth_land's pocket, the kit pass), owner wayin.seat /
 shell.side_end. Not the side stage's frame pieces; not changed in fix/flying-doors.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1352 (One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side), and this ticket waits for it.

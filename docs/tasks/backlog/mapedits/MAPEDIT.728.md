@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker me-1201d, 2026-12-01: block B5 (an archway exit with no wall either side, like MAPEDIT.1242); the side closers census on main's bake now lays closing pieces on 5048's west and east (55 and 99, kit none), but whether they read as walls beside the gate needs the B5 picture; left for the Caves session.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.793; see its note of 2026-12-21.

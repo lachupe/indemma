@@ -95,3 +95,7 @@ Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the
 - Importance: P2
 
 Waits on model: module:barn-wall-timber-interior
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1370 (Barns and the insides of trees are drawn with the town's stone kit).

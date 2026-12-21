@@ -136,3 +136,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1272.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1364 (A model a hand gives a whole cell or more is drawn small, and no building can span two rooms), and this ticket waits for it.

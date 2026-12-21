@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The model is FEAT.170.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.170.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FEAT.170; see its note of 2026-12-21.

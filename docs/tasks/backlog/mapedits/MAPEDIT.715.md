@@ -91,3 +91,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
 - the branch field was: mapedit/batch-mreq-1114
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.322 covers it; this place is in its note of 2026-12-21.

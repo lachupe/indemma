@@ -120,3 +120,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1449.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.1302; see its note of 2026-12-21.

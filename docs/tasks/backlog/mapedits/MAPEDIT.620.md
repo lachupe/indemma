@@ -109,3 +109,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_fornost_road.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
 - the branch field was: mapedit/pack-1119
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1363 (A hand's open cave mouth stays covered with boulders when the map hides its door), and this ticket waits for it.

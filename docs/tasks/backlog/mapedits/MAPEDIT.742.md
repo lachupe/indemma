@@ -87,3 +87,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Not a hand edit: as MAPEDIT.740 (block B10 / FEAT.272 S3, the opening toward the stair up east). Left for that track.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.272 covers it; this place is in its note of 2026-12-21.

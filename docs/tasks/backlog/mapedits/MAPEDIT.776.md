@@ -98,3 +98,7 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - tools/place_by_hand/mapedit8_legend_homes.json space:kazadoe-s-praying-room: display instance, front 101329 north, portal look "door": "drawn only as a door there". It follows the user's rule of 2026-10-18 for the legend-home lane 101336 to 101335.
 - Its neighbour north of 101336, Silglin's Laboratory 103028, was given a whole house model by MAPEDIT.875 (tools/place_by_hand/hand_20261116_rivendell.json, Rivendell_House.glb). That is why one is a house and the other a door.
 - Reply: not a house because the hand spec says door only; the two legend homes were treated differently by two tickets. See the ask for one rule.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1359 (A legend home on a two-cell room gets only a door, not its house), and this ticket waits for it.

@@ -43,3 +43,10 @@ Implemented: model installed on models/ruins-props-1219.
 Validation: none.
 Next action: House kit session: doorless ruin type.
 Blockers / unverified: none
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.1466, 9188 Ruined Cottage. The user: "This likely has to be an actual full ruined cottage, built using new kit". Today the census gives it Ruined_Stone_Cottage.glb, a shell with no inside.
+Its words for the builder: roof and walls shattered, the south wall barely holding a broken oak door, a small round table in the centre, a broken fireplace in the north wall, a hidden cornerstone down. Its side kit still reads `orcish_hewn`, left from the outpost it was taken out of; it should be mannish.
+
+Capture lines: `m1466:9188:orbit:180:0.6:30`

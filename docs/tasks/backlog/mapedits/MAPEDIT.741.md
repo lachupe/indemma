@@ -87,3 +87,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Not a hand edit: as MAPEDIT.740, the opening west toward 5425 is block B10 / FEAT.272 S3; the hidden way up east to Cave in the Hillside 5400 wanting a door leaf is the hidden-way look (FEAT.272, "Hidden ways ... as D4"). Left for that track.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.272 covers it; this place is in its note of 2026-12-21.

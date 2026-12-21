@@ -143,3 +143,7 @@ the outside icon and we need sort of 'inside the trunk' outfit for the inside ro
 - Importance: P2
 
 Waits on model: building:tree-trunk-hull-through
+
+## Map-edit package 2026-12-21
+
+It waits for a model. 109563. Row building:tree-trunk-hull-through. The user: "I'd say let the ticket be. Some time later we get to this."

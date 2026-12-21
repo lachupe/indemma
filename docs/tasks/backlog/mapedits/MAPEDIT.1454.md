@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1454.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.1194 covers it; this place is in its note of 2026-12-21.

@@ -83,3 +83,9 @@ Next action: the user looks at pictures-roof4; then the six wall pictures (step 
 buildings, so the square roof is most of what is seen; spans and gable ends show on the few longer buildings.
 Blockers / unverified: the store push of the new pack (assets/props/meshy-rivendell-roofs) is the coordinator's
 (`tools/store.sh push`), not done by the worker.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.1444, 8044, 2026-12-12: "We need much, much better elven roofs". Capture `roof:8010:orbit:0:0.8:40`. The gap between roof and wall is FIX.1194's (MAPEDIT.1445).
+
+Capture lines: `roof:8010:orbit:0:0.8:40`

@@ -135,3 +135,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Recheck 2026-12-15
 
 The linked work is closed. Recheck this room against the original feedback before deciding if it needs another fix.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1379 (The light the player carries is too weak under rock), and this ticket waits for it.

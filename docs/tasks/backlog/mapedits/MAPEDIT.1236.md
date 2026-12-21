@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker me-1201d, 2026-12-01 (branch mapedit/places-other-1201): the walkway rooms 118667, 118668, 118675, 118679, 118680 state "A stone causeway perfectly level and smooth ... Dust and rubble have been swept to the edges" (118676: "paved with wooden planks"): a stated floor in a cave the bake does not draw, block B9 (FIX.444, stated floors read by no stage); left for the Caves session.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.747 covers it; this place is in its note of 2026-12-21.

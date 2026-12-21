@@ -395,3 +395,13 @@ Read-only check of main f2aef37242 data/world/edges.json.gz, sides.rows. All 37 
 ## 2026-12-21 win2200 follow-up
 
 Natural opening branch fix/walk-openings-794 merged win2200 as 745aa6eb06. The edge writer checks the shared stretch and corridor, skips undersized optional gates and rejects a required narrow opening. Side clearance and plain cave shell measurements also enforce the limit. The current map had 28 default narrow clefts, nine clefts with narrow gate models and two additional gaps with narrow models. House Kit door state preserved. 162 focused tests passed on the merge. Await the release bake before counting final openings. Steps 5 and 6 remain, including five door_leaves entries and wall support under ADR 0427.
+
+## Map-edit package 2026-12-21
+
+For the verifier of this ticket:
+- 12549 west (MAPEDIT.831): no block stands before the door. The user, 2026-11-15: "wtf is this block in from of the door?"
+- 109510 north (MAPEDIT.1210): the door covers the whole opening. The user, 2026-11-25: "the door north hier does not cover the whole opening or tunnel"
+- 3777 north (MAPEDIT.712): still open in the data. The edge 3776:south|3777:north is `cavekit/gate` with a natural face. Read: `owner_first()`, `family_of()` and `way_piece()` in `bake/edges/kit_face.py` take the owner's face, and the cave owns this side. Wanted: the built hall's face and doorway take the hall's kit, and the cave's face stays rock. FIX.1241 lists the room too.
+- 108901 north (MAPEDIT.1132): the boulder door's roll and look are FIX.1351.
+
+Capture lines: `tunnel-slit:12549:eyes:270`, `grotto-door:109510:side:north`, `hall-north:3777:eyes:0`

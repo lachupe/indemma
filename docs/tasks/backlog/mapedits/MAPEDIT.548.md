@@ -80,3 +80,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Needs a readings_water row (dry ford), then the bake (FIX.444); the wrong layer for a hand edit. Source: storage-notes/reviews/fable-bugs-mapedits-bake-2026-11-11.md finding 9.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): not done on main: on the last bake Dried-up Ford on the Stream 119632 is wet over 50 of its 64 points, 0.7 deep, the same as the stream's other SHALLOW rooms (13145, 13156). The cause is a rule: a SHALLOW room's channel has one width and depth (bake/planes_faces.py CHANNEL) whatever its words say ("dried-up", "a trickle"), and readings_water.json carries only pace and waterfalls; FIX.444 part 2 (water rows: ford/dry) is the place. Left open with FIX.444.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1347 (Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there), and this ticket waits for it.
+
+One part belongs to FIX.798; see its note of 2026-12-21.

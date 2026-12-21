@@ -12,36 +12,52 @@ verification: {}
 # FIX.1383 — A stone wall course is laid in front of the hobbit holes on Small Street
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.323, 2026-11-04, at 2426 to 2428:
+  > Small street, look correct in game. Except ... the hobbit houses should NOT be surrounded by the walls.
+
+Outcome:
+
+A side whose building is a hole dug into the bank gets no wall course. The hillside shows there.
+
+Area: sides / House kit. Priority: the user named it on 2026-11-04, and its check failed.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+2426, 2427 and 2428 north still bake `course:building_back`, a grey stone course, before the holes.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Proven in the data: the course is there (`bake/side_pieces/side_pieces.py:121`). Which rule picks it at these three sides was not traced.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a street with a hobbit hole on one side has no wall course on that side.
+- 2426, 2427 and 2428 north show the bank and the holes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+small-street:2427:orbit:0:0.8:30
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.323
+- MAPEDIT.1461 (made 2429 to 2431 instances of their own).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

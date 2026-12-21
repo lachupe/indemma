@@ -78,3 +78,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 21446, east side: is the building an instance with walls, set at the middle of the eastern side
 
 Pictures:
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1368 (A house over the water stands on its side line and over the lawn behind, not inside its water room), and this ticket waits for it.

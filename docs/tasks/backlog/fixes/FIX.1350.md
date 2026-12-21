@@ -12,36 +12,65 @@ verification: {}
 # FIX.1350 — A side closed by a drop looks open from above: give its rim a standing course
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.979, 2026-11-17, 14517 Ridge in the Plains:
+  > north is not blocked
+- MAPEDIT.1063, 2026-11-19, 107778 Rocky Hills:
+  > totally missing the door and blocked exit here. rocks are not representing enough
+- MAPEDIT.1063, 2026-11-20, at 107778:
+  > Still the same
+
+Outcome:
+
+A side that is closed by a drop carries a standing course on its rim: rocks, scrub or a rail, by the place and its words.
+
+Area: sides. Priority: asked again on 2026-11-20, and hand lines cannot cure it.
+
+### Symptom
+
+- Tops over the room's floor at 1.0, on five sides that a hand line closes with a drop: 113176 north 0%, 118729 east 0%, 11781 west 0%, 118729 west 68%, 5245 south 62%.
+- 107778 west is closed 18% at 1.0. The room stands at 14.7 and 108861 across at 10.0.
+- 14517 north has 78% today, so it may read closed already. Take its picture first.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the bake's report: the hand cliff on 107778 west was `turned` into a drop of 4.85 by `lay_on()` in `bake/planes/word_cliffs.py`.
+- Read: a drop removes what closes the side and lays nothing on the rim.
+- The north door of 107778 is not covered by this cause. FIX.794 is its likely owner.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a closed side with a drop of 5 has a course on its rim that reads closed at eye height from the room's floor.
+- 107778 west and 14517 north read closed from the room.
+- The share of closed sides with a drop that read closed is printed before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m979:14517:side:north
+m1063:107778:side:west
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.979, MAPEDIT.1063
+- FIX.375 (closed sides that look open; its cause is another one, the low course).
+
+### Finished edits that wait for this
+
+A down cliff for 14517 north was dropped from `<storage>/mapedit-batch/1221/wave2/sides-rest/rows.py`; its text is in that folder's `verdicts.tsv` and `review/REVIEW.md`. Do not apply it before this fix. It also pulls 14537 down.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

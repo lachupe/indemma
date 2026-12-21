@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.747 covers it; this place is in its note of 2026-12-21.

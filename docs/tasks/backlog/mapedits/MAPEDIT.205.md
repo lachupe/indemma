@@ -108,3 +108,7 @@ Verdict c (failed verification, still open): No commit; verified 2026-11-27 fail
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.146 covers it; this place is in its note of 2026-12-21.

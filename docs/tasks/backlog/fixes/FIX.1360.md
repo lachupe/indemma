@@ -12,36 +12,51 @@ verification: {}
 # FIX.1360 — A house drawn round the player fades out whole, so its inside looks like an open floor
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The ticket holds no words of the user, only its title, written by FIX.1203. The user's picture of 2026-12-16 shows an open floor with a ghost of the cabin.
+
+Outcome:
+
+Fade only the parts between the camera and the player.
+
+Area: house kit / view. Priority: inferred to hit every house model drawn round its room.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+707 holds Small_Cabin.glb with `house_inside: true` in the census and in the bake, so the data is right. In the game the whole cabin fades.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Read: with `keeps_inside`, `front_blocks()` at `src/runtime/rooms/map_roof.gd:1246` answers whether the model covers the player. `src/runtime/world/window_roofs.gd:341` and `local_space_root.gd` (about line 1217) then fade the whole model. A model round the player covers them from every side. This applies while see-through walls are on.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: with the player inside a house model, the far walls stay solid from four camera angles.
+- Inside 707 the far walls are solid. From 706 the cabin stands whole.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+lhun1459:707:orbit:0:0.6:26
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1459
+- FIX.1203 (stray windows only). FIX.1327 (a house's own door missing from inside).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

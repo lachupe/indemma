@@ -12,36 +12,53 @@ verification: {}
 # FIX.1374 — The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.502, 2026-11-07, 5370 Abandoned Farm:
+  > the hill here, to the north. They look real strange with this stone pieces, which look like they were molded. And worst thing is - the hills fit the map, they twist following the norther endge, but they stand about one or two rooms too far to the north. Why?
+
+Outcome:
+
+First step: write out the coarse surface after each land stage for x 264 to 275, y -73 to -67, and name the stage where the plates appear. Then decide the change.
+
+Area: land / border. Priority: the hills look moulded along a whole edge.
+
+### Symptom
+
+The farm row (y -74) lies at 3.9 and the free cells y -73 and -72 at 4.1 to 4.8. The hill's foot is at y -71.5. Its tops are plates of one height, 16 to 22, about a cell wide.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Not identified. The coarse grid already holds the plates, so the fine stage did not make them (measured).
+- Inferred: the land with no rooms is written cell by cell and never blended.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: land beyond the last row of rooms has no flat plate wider than half a cell beside a riser over 1.0.
+- The hill north of 5370 starts at the last row of rooms. 5323 north, the same blocks, is better too.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m502:5370:eyes:0
+border-hills-2:5323:eyes:0
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.502
+- FIX.607 (done; land in a room's own cell).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

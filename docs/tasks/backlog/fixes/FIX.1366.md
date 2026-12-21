@@ -12,36 +12,53 @@ verification: {}
 # FIX.1366 — Mirkwood's web tunnels lie under open sky though the game says no sun reaches them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1411, 2026-12-08, 106590 Confusion of Webs:
+  > the roof should be there, still.
+
+Outcome:
+
+Let the flag win for TUNNEL rooms in A8 too, and keep `up_a_tree`. This changes an accepted reading group, so its owner decides first. Needs the found refresh before the bake.
+
+Area: readings / sky. Priority: 34 rooms drawn with no lid, by the worker's count.
+
+### Symptom
+
+- 106590 is TUNNEL with the flag NO_SUNDEATH, and its words are "creating a dark, confined space". Rock stands over 1% of its middle; over 106521 beside it, 95%.
+- 30 of the 35 TUNNEL rooms of `space:inside-a-dark-trunk` are `open` in the found layer.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: `readings_skies.json` and `found.json` say `open` for 106590.
+- Read: group A8 at `tools/readings_skies.py:85` writes it. The later rule "the flag wins" leaves A8 out on purpose ("A8's webs are open and dim"). Neither the shell nor the ceiling then closes the room.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a TUNNEL room with NO_SUNDEATH and `up_a_tree` has a lid. A FOREST room up a tree stays open.
+- From inside 106590 looking up: webs, no sky. 106520 "On top of the Highest Tree" stays open.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+m1411:106590:orbit:0:0.6:20
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1411
+- FIX.1194 names 106590 among its capture rooms, but its cause (lids on house walls) is not this one.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

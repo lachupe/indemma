@@ -12,36 +12,56 @@ verification: {}
 # FIX.1354 — A room stacked over another counts its storey from the ground, not from the floor under it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1345, 2026-12-01, 14631 In the Tree:
+  > platform has to be higher, like twice
+
+Outcome:
+
+A stacked room's height starts at the floor of the storey 0 room under it.
+
+Area: land / heights. Priority: one place named, others not counted.
+
+### Symptom
+
+14631 stands one storey over 14702 at 33.491, and 14702's floor is 32.149: 1.34 apart instead of 4.6. 14702 is a ridge crown with a hill lift of 9.2.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Proven by the numbers: `story_floors()` in `bake/land/story.py` takes `ground_at()` at the middle of the room plus storey x 4.6. It does not ask the floor of the room below.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a room on storey 1 over a room lifted 9 stands 4.6 over that room's floor.
+- 14631 stands 4.6 over 14702. That is more than three times today's gap; the user asked for "like twice", so show the picture.
+- The list of every stacked room that moves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+tree-platform:14631:orbit:165:0.36:30
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1345
+- ADR 0203 and ADR 0018 bar outdoor storeys by hand, so no hand line can do this.
+
+### Finished edits that wait for this
+
+`<storage>/mapedit-batch/1221/wave2/dunland/review/spec-with-1345.json`. Check whether it is still needed after the fix.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

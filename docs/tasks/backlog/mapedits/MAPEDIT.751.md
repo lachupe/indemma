@@ -126,3 +126,7 @@ Pictures:
 - <storage>/tmp/shots-4b17-b3/MAPEDIT.751/117141-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back to the open pool.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.

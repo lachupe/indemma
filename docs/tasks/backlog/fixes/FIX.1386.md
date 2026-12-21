@@ -12,36 +12,54 @@ verification: {}
 # FIX.1386 — Wild berries and fruit are drawn as a grocer's crates
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1209, 2026-11-25, 6075 Dreary Forest:
+  > this shop like batch of bags with vegetables is not whast the props say here
+
+Outcome:
+
+For what is gathered, keep the registry's kind and take only amount and place from the reread. `produce` stays for rooms that sell.
+
+Area: props. Priority: 108 rooms, by the worker's count.
+
+### Symptom
+
+6075 bakes `produce` from "ten piles of blackberries". 48 rooms do it from berries, 45 from fruit and 15 from crops. 6075 itself is set by hand in the map-edit package of 2026-12-21.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: 6075.
+- Read: the registry sends berries to `bush`, fruit to `tree` and crops to `crops`. `bake/props/decide.py` (from line 690) takes the reread's kind instead (`reread_decision()` in `amounts.py`), and that is `produce`, the shop's prop.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: gathered berries reread as `produce` draw a bush. A grocer's still draws crates.
+- 6075 (hand row dropped), 10174 and 108300 show plants. Some of the 108 may be real stores: read the list.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+blackberry:6075:orbit:90:0.6:26
+berries:10174:orbit:0:0.6:20
+orchard:108300:orbit:0:0.6:26
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1209
+- FEAT.249 (named plants and crops). List of rooms: `<storage>/mapedit-batch/1221/wave2/trolls/fixes.md`, section 1.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

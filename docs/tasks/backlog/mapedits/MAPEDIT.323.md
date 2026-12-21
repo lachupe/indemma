@@ -63,3 +63,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: Hobbiton Small Street 2426-2428: the stone wall east of the big hobbit hole's yard and the wall pieces near the holes
 
 Pictures:
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1383 (A stone wall course is laid in front of the hobbit holes on Small Street), and this ticket waits for it.

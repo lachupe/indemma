@@ -90,3 +90,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Still empty opening in the wall
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.325 covers it; this place is in its note of 2026-12-21.

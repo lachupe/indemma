@@ -135,3 +135,7 @@ Pictures:
 - <storage>/ticket-shots/s1122i-b/MAPEDIT.959/111644-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/bumps-3 gone (2026-12-01); back to the open pool.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.798 covers it; this place is in its note of 2026-12-21.

@@ -88,3 +88,9 @@ verify each one against its words after feat/226-hills-r7 lands, and only what i
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1385 (A room whose name only mentions a hill is lifted as the hill itself).
+
+One part belongs to FIX.798; see its note of 2026-12-21.

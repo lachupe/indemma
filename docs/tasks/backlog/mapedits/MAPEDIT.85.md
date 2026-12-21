@@ -51,3 +51,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 **2026-10-24 audit:** covered by FEAT.86 (snow overshoot + snow edges line).
 
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.86.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.86 covers it; this place is in its note of 2026-12-21.

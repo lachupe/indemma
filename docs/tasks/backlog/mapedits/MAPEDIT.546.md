@@ -80,3 +80,9 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: go by rule, not a hand edit. (1) An underground room below a house reads as a cellar, not a cave. (2) Ruined houses get a ruin prop list (broken furniture, rubble, debris). 13133 is the picture room for both.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1357 (An underground room under a house reads as a cave, not a cellar), and this ticket waits for it.
+
+A cause outside the map data is filed as FIX.1358 (A ruined house has whole furniture and no ruin props).

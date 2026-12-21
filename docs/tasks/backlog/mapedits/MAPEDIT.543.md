@@ -76,3 +76,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker me-1201d, 2026-12-01 (branch mapedit/places-other-1201): same as MAPEDIT.542: 99152 Flooded Pier has no waterfront reading and its words leave only "a few stone posts and some badly rusted chains" of the pier: the ruined pier's posts from the words are FIX.481's rule; left open for FIX.481.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.481 covers it; this place is in its note of 2026-12-21.

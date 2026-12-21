@@ -105,3 +105,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_mreq_minas_hall.json; BUT stage_note: verification 2026-11-15: failed, see the
 - the branch field was: mapedit/batch-mreq-1114
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.794 covers it; this place is in its note of 2026-12-21.

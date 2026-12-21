@@ -148,3 +148,7 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-play-south.png
 - <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1256/116335-close.png
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.793 covers it; this place is in its note of 2026-12-21.

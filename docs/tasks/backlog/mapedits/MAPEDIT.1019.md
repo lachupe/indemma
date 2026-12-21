@@ -101,3 +101,7 @@ Waits on model: building:carrock-great-rock (docs/model-requests.md: made, not i
 - Existing models checked: request list row building:carrock-great-rock (made, keep/meshy/places-1/carrock.glb, 19,782 triangles, not installed: 27 x 28 m at the approved 24 m height on a one-cell bed); gem study the-carrock
 - Verdict: Row exists (made, place study already done); the user chose option 1 on 2026-11-27. A bed of several cells and a decision are needed: asked in QA-ASK-USER.
 - Importance: P1
+
+## Map-edit package 2026-12-21
+
+It waits for a model. 9606. The model is made. `gem_fit.py` stops with a KeyError for 22617 on a bed of several cells, so the bed must be settled before it is installed.

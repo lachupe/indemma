@@ -86,3 +86,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Block B10 (ways up and down: the way's plate, ledge and what stands over it). heights.json `unmet`: 12353 up to 12354 needs 3.6, got 3.0, why `water` (the water's level holds the floor; the same class as MAPEDIT.405, see FIX.379). Left for the Caves session.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.379 covers it; this place is in its note of 2026-12-21.

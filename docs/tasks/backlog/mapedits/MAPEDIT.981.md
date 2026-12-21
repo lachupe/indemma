@@ -97,3 +97,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261119_hidden_trail.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
 - the branch field was: mapedit/pack-1119
+
+## Map-edit package 2026-12-21
+
+A fresh picture comes first; no fix is filed yet. 17932, 2026-11-18: "there should be no second entrance, this house entrance may go". The house is off by hand. The data still has `wallkits/mannish/gate` on 17932:east|66714:west. If the picture shows it: a portal with the look "none" draws no doorway either.

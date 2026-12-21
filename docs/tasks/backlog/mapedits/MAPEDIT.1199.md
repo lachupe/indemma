@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1388 (Wooden supports are drawn as columns).

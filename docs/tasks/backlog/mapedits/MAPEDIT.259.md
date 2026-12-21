@@ -82,3 +82,7 @@ Not geometry: routed to the closed west side reads as walkable: a side look ques
 Triage 2026-11-07 (map-edit coordinator): another track's: sides.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: a closed side that looks walkable, block B4 (open-looking closed sides).
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1375 (Sand stays above the sea past the open side of a beach), and this ticket waits for it.

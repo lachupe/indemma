@@ -12,36 +12,56 @@ verification: {}
 # FIX.1384 — "Pot-holes" in a road's words are read as a hole in the ground
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1451, 2026-12-16, 1940 Old East Road:
+  > the room up is literally 1S of this room. Try to re-layout
+
+Outcome:
+
+Do not match a hole inside a compound such as pot-hole.
+
+Area: ways / words. Priority: one pair of ways.
+
+### Symptom
+
+1940 up and 3233 down bake as `hole`, with the pot-holes sentence as evidence. That this is the brown block in the user's picture is inferred.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Proven: in `data/props/ways.json` the kind `hole` has the pattern `\bholes?\b`, which matches inside "pot-holes".
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: "full of pot-holes" gives no hole. "A hole leads down" still does.
+- 1940 up and 3233 down bake as `slope`, and no other way changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+old-east-road:1940:orbit:180:0.9:90
+pot-holes:1940:orbit:0:0.6:30
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1451
+- MAPEDIT.1451 itself asks for a new layout. That is a separate question to the user.
+
+### Finished edits that wait for this
+
+Only the kind of the way waits for this. The layout of MAPEDIT.1451 does not.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

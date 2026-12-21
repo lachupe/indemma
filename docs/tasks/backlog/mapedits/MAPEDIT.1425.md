@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1425.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1378 (Inventory window: the ground list opens too small, and the window should reach lower), and this ticket waits for it.

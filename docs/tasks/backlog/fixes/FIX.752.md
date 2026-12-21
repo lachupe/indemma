@@ -89,3 +89,10 @@ fix/752-deck-arms-1221 @ 6ddb4538b6 answers REVIEW-2's three holds, in the smoke
 ## Handoff 2026-12-21: each bare side guarded, waits for Godot
 
 fix/752-deck-arms-1221 @ ef1a0e0395. tests/bridge_placeholders_smoke.gd check_made_up_decks(): 14 made-up decks, one per reason a side stays bare, answers stated by hand; a Python model of the rule turns the matching case red for each broken reason. tests/bridge_deck_crowd_smoke.gd check_kept_bare(): 11530 as drawn. tests/test_bridge_deck_arms.py is gone from the branch. No Godot has run; the Godot steps of the first handoff note stand.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.1423, 257 Bridge before the Grey Havens. The user, 2026-12-10: "the way west from the bridge needs to be improved. I would argue we need a 3-way bridge here". Add 257 to the acceptance rooms: a log deck with ways north to 256, south to 114528 and west to 1122.
+MAPEDIT.1423 stays open after this for the floor of 13669 and the look at a bridge model.
+
+Capture lines: `lhun1423:257:orbit:270:0.6:36`

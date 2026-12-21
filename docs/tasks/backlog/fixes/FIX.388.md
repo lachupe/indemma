@@ -57,3 +57,9 @@ verifier R4, dock_wet) with a bake; HS.640 must go in the same change.
 
 Capture rooms: 114593
 Look from the west at the pier over the water, then from the east at the bank.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.328, 114593. Today's numbers: the water is at 0.2705 and the pier at 1.25, still dry. The height statement HS.640 is stale and should be looked at with this fix.
+
+Capture lines: `lhun328:114593:orbit:180:0.5:36`

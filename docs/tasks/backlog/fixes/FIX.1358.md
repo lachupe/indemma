@@ -12,36 +12,54 @@ verification: {}
 # FIX.1358 — A ruined house has whole furniture and no ruin props
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.546, 2026-11-09, 13133 Ruined Farmhouse:
+  > this room needs more props of a ruined house and room below is a cellar, not a cave
+- MAPEDIT.546, 2026-12-11, at 13133 (decision as the ticket records it):
+  > (2) Ruined houses get a ruin prop list (broken furniture, rubble, debris).
+
+Outcome:
+
+A ruined house takes a ruin prop list: broken furniture, rubble, debris.
+
+Area: props. Priority: the user decided the rule on 2026-12-11.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+13133 Ruined Farmhouse has the kit mannish_ruined. Its props are a table and chairs, with no rubble and no debris.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Inferred from the data: no prop list is chosen by a room's ruined state. The place in the prop builder was not traced.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a room of state ruined gets ruin props with a roof and without one. A whole house does not.
+- 13133, which lies under open sky, shows broken furniture, rubble and debris.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+ruined-farmhouse:13133:orbit:200:0.7:22
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.546
+- FIX.1123 (props by sky, terrain and reading; not by state).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

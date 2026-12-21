@@ -95,3 +95,7 @@ Cause found, not coded here (a rule of the height story, too big for this batch)
 ## Audit 2026-12-20
 
 Moved misfiled `owner: FIX.379` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.379 covers it; this place is in its note of 2026-12-21.

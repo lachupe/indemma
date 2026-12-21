@@ -41,3 +41,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Map-edit package 2026-12-21
+
+One more field that is accepted and never read: a space's side way (not its front) takes `size` and `look: door` without a word. Read: `said_ways()` in `bake/layout_py/space_schema.py` maps only `sized`. 1845 north draws no door for this reason (found with MAPEDIT.1449). Wanted: read them, or refuse them and name the field to use. List the rows that hold such a field today.

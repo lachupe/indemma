@@ -105,3 +105,7 @@ Worker me-1201d, 2026-12-01: the same side as MAPEDIT.1144 (13235 north): block 
 ## Superseded 2026-12-21 by MAPEDIT.1144
 
 The same side, 13235 north. Audit 2026-12-21, reviewed by Fable.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.793; see its note of 2026-12-21.

@@ -85,3 +85,7 @@ this class.
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open: block B4 (open-land sides with no exit that look walkable), for the Caves session. Correction of the note above: Trail along the Hedge 104164 has ways south, east and west only (map 2026-11-25); the user's "exit north is not blocked" reads as: north has no exit yet looks walkable, the Great Hedge the words name should close it. The fox half is done (FIX.498).
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.773 covers it; this place is in its note of 2026-12-21.

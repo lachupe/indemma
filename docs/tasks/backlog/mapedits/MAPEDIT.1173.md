@@ -87,3 +87,7 @@ Not staged (2026-11-29 laptop batch): the Tower Stairwell 5587's way north alrea
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Still open: the way north already meets The Tower's Second Floor 5630 (note above); drawing it as a stair going north and up needs a hand or rule way kind for a compass way that crosses a storey, FEAT.272 S2 (block B10). Left for that track.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.272 covers it; this place is in its note of 2026-12-21.

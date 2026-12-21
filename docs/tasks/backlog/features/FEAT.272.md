@@ -206,3 +206,10 @@ Children, grouped by complaint (each line: ID (room): the user's words; a ticket
 - FIX.232 (open country): "stand proud of or sunk in the drawn ground"
 
 Considered and left out (not about a way down or up): FIX.492 (15257 Redhorn Pass north, "looserocks": a secret way north behind a heap of rocks, a level exit); MAPEDIT.931 (4655: "make it an instance and place this broken numenorean watchtower icon here", an instance icon, not an exit).
+
+## Map-edit package 2026-12-21
+
+- S3: 5424 west and the hidden stair east (MAPEDIT.741, "eastern stair is a secret and needs a doorleaf"); 5426 east (MAPEDIT.742, "same thing with the stair E U").
+- S2: 5587 north (MAPEDIT.1173, "exit north may be a normal stair going north up here"). It meets 5630 one storey up already; only the look of the way is missing.
+
+Capture lines: `mapedit741:5424:side:west`, `mapedit742:5426:side:east`, `mapedit1173:5587:side:north`

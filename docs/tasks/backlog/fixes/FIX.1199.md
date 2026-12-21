@@ -156,3 +156,9 @@ Fix (branch claude/fix-928-1199-doors-2ba7d1 @ 926ecf006f): side_pieces.cover_of
 The large pale slab behind the wall is a barn prop of 1930 that stands in the unfound door's way and moves aside once it is found. That is its own problem: FIX.1284.
 Validation (test machine, worktree ~/mume/wt-door1219): tests.test_face_cover, test_way_sides_carried, test_edges_sides, test_leaf_seat (111 OK); way_object_smoke ok (check_covers: 14 of 14 stones drawn as SideDraw layers, spanning the window to the course's height in the face's own half; a cover without stones draws nothing; course halves drystone -0.34..0, hedgerow -0.29..0); variance_smoke ok (the pose refactor). Plain quick_gate on 926ecf006f: PASSED in 337 s (4 of 4, python 40 modules), needs a bake; handover_check ok.
 Needs the landing package's bake (side stage, ways). Then look again at 3029 north / 1930 south with `#discovery unfound` and `#discovery found`. 6859, 106590 and 5617 are untouched (shell and kit covers).
+
+## Map-edit package 2026-12-21
+
+For the verifier: 106590 east (MAPEDIT.1410) is already a capture room. The user's last words, "Still exactly the same" (2026-12-17), are older than the landing of 2026-12-19. Judge a fresh picture only: sticky webs or the cave's rock, no plain brown block.
+
+Capture lines: `m1410:106590:side:east`

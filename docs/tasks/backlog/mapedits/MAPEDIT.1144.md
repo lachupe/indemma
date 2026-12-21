@@ -110,3 +110,7 @@ Worker me-1201d, 2026-12-01: block B5: an INDOORS room's closed side (13235 nort
 ## Carried over from MAPEDIT.1145 (2026-12-21)
 
 The user, 2026-11-20, from room 13233: "north west (two rooms to the north) is still missing a wall". Add a view from 13233.
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.793; see its note of 2026-12-21.

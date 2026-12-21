@@ -87,3 +87,7 @@ Audit 2026-12-17: still open because its routed fix FIX.246 is itself superseded
 ## Audit 2026-12-20
 
 Moved misfiled `owner: FIX.246` (status `superseded`) out of `owner` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FIX.295 covers it; this place is in its note of 2026-12-21.

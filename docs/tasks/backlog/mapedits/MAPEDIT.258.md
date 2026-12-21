@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Not geometry: routed to FEAT.169 (no rocks on ways). See docs/tasks/mapedit-batch-2026-11-01/README.md.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.169.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. FEAT.169 covers it; this place is in its note of 2026-12-21.

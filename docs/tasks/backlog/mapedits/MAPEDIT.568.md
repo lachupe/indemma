@@ -64,3 +64,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Superseded 2026-12-21 by MAPEDIT.1460
 
 The Narrow Pier 110713. Audit 2026-12-21, reviewed by Fable.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1353 (A dry room over a water room in the same cell counts as two rooms in one cell), and this ticket waits for it.

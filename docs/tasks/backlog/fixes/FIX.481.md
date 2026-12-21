@@ -75,3 +75,9 @@ The arched elven bridge over the strip 99151 is a look for MAPEDIT.542, not this
 
 Next action: a prop rule that reads a stated prop's shape word into its piece and lays a pier's pillars along its line over the
 water (rule test with synthetic readings), then 99150 as its check.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.542 (99150 Receding Pier) and MAPEDIT.543 (99152 Flooded Pier), both 2026-11-09: "this is actually a pier". Please add 99152 to the acceptance. Its words name "A few stone posts", so posts should stand out of the water there.
+
+Capture lines: `receding-pier:99150:orbit:90:0.5:40`, `pier-posts:99152:orbit:90:0.5:40`

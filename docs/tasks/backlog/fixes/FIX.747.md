@@ -65,3 +65,11 @@ Too big for one worker slice (bake + shell floor material + game shader + a bake
 2. room_floors lays the stated floor as a plate over the shell floor for the hewn finishes only (rough, finished), natural
    caves keep rock (needs surface.rank for plate over shell floor and fails on a lumpy natural floor).
 Pictures wanted after the fix: 119136 (eyes, looking at the steps), 119135 (eyes), one natural-finish room of the list.
+
+## Map-edit package 2026-12-21
+
+- 118667 (MAPEDIT.1236): "causeway? where is it though?"
+- 118677 (MAPEDIT.1237): "flickers. i guess this whole area is standing on the bridges, causeways etc"
+Please add both to the acceptance: the walkway or the bridge is seen as the floor its words state. The flicker at 118677 has no open owner. Look at it here, and file it alone if it is still there with the floor laid.
+
+Capture lines: `causeway:118667:orbit:0:0.8:20`, `deck:118677:orbit:0:0.8:20`

@@ -86,3 +86,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Linked 2026-11-21 (coordinator): white rocks block an exit / do not read as one: the class is FIX.568; fixed with it.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the boulder is the hidden door north's leaf ("a vine- and moss-covered round boulder"); that it does not roll aside when the door opens is door-leaf code (door.gd delayed doors), needs a FIX ticket (with MAPEDIT.1132).
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1351 (A round-boulder door rolls only a little, stays in its gap, and is a pale plain stone), and this ticket waits for it.

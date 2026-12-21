@@ -177,3 +177,7 @@ Pictures:
 - <storage>/ticket-shots/q1/MAPEDIT.1322/116659-side-north.png
 - <storage>/ticket-shots/q1/MAPEDIT.1322/116659-overview.png
 - <storage>/ticket-shots/q1/MAPEDIT.1322/116659-close.png
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.375; see its note of 2026-12-21.

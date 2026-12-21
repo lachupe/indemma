@@ -82,3 +82,7 @@ Looked (main 6ff034652; picture t502-5370.png, fine grid): the hills north of Ab
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open: block B7 (land heights; the prior relief's border land, cf. FIX.607), for the Caves session. The hills north of Abandoned Farm 5370 stand beyond the map's last rooms (no room in the two rows north), so no hand height statement can pull them south; the "molded" blocks are the rock dressing on that crest.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1374 (The hills beyond the map's north edge are flat plates, two to three cells away from the last rooms), and this ticket waits for it.

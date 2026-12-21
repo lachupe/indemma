@@ -47,3 +47,9 @@ Implemented: nothing yet
 Validation: none
 Next action: design the wall partner in Waterfalls.place()
 Blockers / unverified: none
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.517, 17396 south: "waterfall is missing!" (2026-11-07). A stage note says a commit of this feature is on main. Check the room on a fresh picture first; if the fall is there, both can close.
+
+Capture lines: `m517:17396:side:south`

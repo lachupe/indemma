@@ -536,3 +536,18 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-play-south.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.793/2463-close.png
+
+## Map-edit package 2026-12-21
+
+Rooms to add to the acceptance, from the map-edit wave of 2026-12-21:
+- 109774 (MAPEDIT.1217): "one column here has no proper texture"
+- 6169 (MAPEDIT.1247): no wall on its south edge at the last check; dark plates lie north and west of it. Check together with FIX.957.
+- 116335 (MAPEDIT.1256): "Still simple one color texture."
+- 13420 (MAPEDIT.1324): "Still no walls covering space left and right from this entrance into the cave"
+- 13143 (MAPEDIT.1325): "western room needs to block exitns north and south. This is an instance icon, it has to take care of the sides"
+- 118095 (MAPEDIT.1383): "and what is this set of walls? Thick, double. whitish"
+- 13404 west (MAPEDIT.1290): a worked elven room wears its cave neighbour's rock on its own face. Read: `cave_masonry()` in `tools/found_gd/rooms/map_presentation.gd:27-38` and its twin in `bake/room_rules/room_facts/presentation.py` give the neighbour's family first. Acceptance: 13404's face is elven stone and 13406's stays rock.
+- 13235 north (MAPEDIT.1144, 1145): 13 rocks and 4 bits of fence, where its indoor neighbours have walls. A hand line closes it in the map-edit package of 2026-12-21. Acceptance: a list of closed sides of INDOORS rooms with no wall piece.
+- 5047 and 5048 (MAPEDIT.683, 728): the castle walls stand by hand lines in the map-edit package of 2026-12-21.
+
+Capture lines: `pillars:109774:orbit:180:0.6:30`, `cellar:6169:eyes:180`, `walls:116335:eyes:0`, `stone-house-front:13420:side:north`, `icon-sides:13143:side:west`, `log-yard:118095:orbit:0:0.6:8`

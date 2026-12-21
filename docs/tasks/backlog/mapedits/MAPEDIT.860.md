@@ -94,3 +94,7 @@ props lying flush with the floor there (flower beds' ground patches, the fountai
 squares): filed as FIX.571.
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Map-edit package 2026-12-21
+
+A fresh picture comes first. FIX.571 (props flush with the floor) was closed on 2026-12-11 by the user's bulk close, without a picture of 105219 from two angles. If that picture still flickers, reopen FIX.571.

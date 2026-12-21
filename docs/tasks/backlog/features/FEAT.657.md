@@ -135,3 +135,9 @@ The user, 2026-12-21: queue slice 2 (outside, feat/657-trunk-outside-1221 @ 6e69
 ## Note 2026-12-21
 
 Coordinator 12-21 14:15: user asked to land feat/657-trunk-outside-1221 @ 6e69574bc8 for its out-of-tokens session; it goes first into the post-release package bake (v0.3.0 verifier running on 5566998795).
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.891, 121459 Inside a Tree. The user, 2026-12-17: "waiting for the caves-based replacement. not yet done". The check of 2026-12-20 still saw an open enclosure with a gate.
+
+Capture lines: `inside-a-tree:121459:orbit:0:0.7:25`

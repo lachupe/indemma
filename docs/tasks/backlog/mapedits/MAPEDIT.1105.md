@@ -100,3 +100,7 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Superseded 2026-12-21 by MAPEDIT.1338
 
 One bank: the bridge 11924 landing at 11897. Audit 2026-12-21, reviewed by Fable.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1347 (Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there).

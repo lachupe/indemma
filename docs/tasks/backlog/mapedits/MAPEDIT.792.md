@@ -92,3 +92,7 @@ The user's mrequest 2dfa086898d7da73076b9d5054e0ce4a (2026-11-17T20:21Z, Animal 
 Also the user's acceptance of MAPEDIT.877 (2026-11-17-2237, broken): "Fading works. But why are there trees in the first place?"
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the tree line is not the pen's own (its sides are granite cliffs by readings.json, MAPEDIT.91); it is a neighbour's dressing south of the pen's half cell, which a picture must name before a hand line (that room's `vegetation` 0) can drop it.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1372 (What a reading says about a side does not reach the side's pieces).

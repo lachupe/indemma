@@ -69,3 +69,12 @@ The user's look (tools/verify_tickets.py review page): reject. It appears to me 
 Capture rooms: 110836
 Capture views: far
 Look from the south at the Silverlode's water outline and the banks.
+
+## Map-edit package 2026-12-21
+
+Two rooms for the same class, now that FIX.246 is superseded:
+- 900 (MAPEDIT.215): pits with steep walls beside the water, and a square corner of water.
+- 238 (MAPEDIT.216, part 1): the same pits at the west banks and at the south abutment.
+No newer picture of either is on record, so take one first. Part 2 of MAPEDIT.216, the boulders on the road, is in FEAT.169.
+
+Capture lines: `tributary-900:900:orbit:0:0.9:24`, `iron-bridge-238:238:orbit:270:0.8:26`

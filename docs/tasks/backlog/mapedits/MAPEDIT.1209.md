@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the Ettenmoors rim): the "bags with vegetables" are props from the room reading (row:forage.berries, 10 piles of blackberries, drawn as produce) and the HERB flag's furniture set; how berries on a shrub are drawn is the props rule (tools/props_bake.py), not a hand line for one room. Left open.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1386 (Wild berries and fruit are drawn as a grocer's crates).

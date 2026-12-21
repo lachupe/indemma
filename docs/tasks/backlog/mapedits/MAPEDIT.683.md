@@ -135,3 +135,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Carried over from MAPEDIT.1111 (2026-12-21)
 
 The user: "i bet all of this is a ruined numenor style. Is it?" and, 2026-12-01, "Still not numenorean".
+
+## Map-edit package 2026-12-21
+
+One part belongs to FIX.793; see its note of 2026-12-21.

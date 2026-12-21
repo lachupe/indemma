@@ -12,36 +12,55 @@ verification: {}
 # FIX.1381 — A cave's pit always goes in the corner, where its arrow is lost under the wall's rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1260, 2026-11-28, 118893 Above a Dark Pit:
+  > the arrow down disappeared below the rock, most of the time, because the exit from D did not reach out far enough up
+- MAPEDIT.1260, 2026-12-01, at 118893:
+  > Still exactly the same is happening
+
+Outcome:
+
+Let a shell way down stand away from the wall when the corner hides it. A hand line cannot do it: `bake/ways/placed_ways.py:190` then skips the shell's own cut.
+
+Area: ways down. Priority: asked again on 2026-12-01.
+
+### Symptom
+
+118893's hole is 2 x 2 at [4.1, 4.1], between its two ways, north and east. The room's middle is free. Picture: `<keep>/finds/request-pictures/MAPEDIT.1260.webp`.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: the hole's place.
+- Read: `shell_placed()` in `bake/ways/shell_ways.py` takes a corner or the lower room's own spot, never the free middle.
+- Inferred: the wall's rock leans over that corner.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a pit in a cave room with a free middle is not under the wall's rock.
+- The hole and arrow at 118893 are seen from every turn of the play camera, and the shaft still meets 118896.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+pit:118893:orbit:0:0.8:18
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1260
+- FIX.1192 (needs its picture; does not name this room), FIX.931 (buried arrows).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

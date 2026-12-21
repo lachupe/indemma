@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: joining two rule spaces of 280 and 120 rooms (the-trollshaws and the-troll-warrens) is a layout job. Not staged.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1393 (A space named in the cave shell's waves that no longer exists stops the bake).

@@ -84,3 +84,7 @@ Triage 2026-11-07 (map-edit coordinator): another track's: water track.
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1376 (The sea bed over a sunken room is cut as a square pit), and this ticket waits for it.

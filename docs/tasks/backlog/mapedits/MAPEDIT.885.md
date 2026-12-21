@@ -94,3 +94,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: keep open as is; no direction beyond the request itself yet.
+
+## Map-edit package 2026-12-21
+
+A fresh picture comes first; no fix is filed yet. 2782, 2026-11-16: "when looking west from this room, the lids open up in two place, all west and in the north western corner". Suspected: neither the surround nor the shell draws a lid over the empty cell (186,-68). Look from 2782 to the west and north-west; if still open, find which of the two should draw there.

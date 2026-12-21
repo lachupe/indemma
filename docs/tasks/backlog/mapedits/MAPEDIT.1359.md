@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1359.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+The cause is not a placement on the map. It is filed as FIX.1387 (A sentence about a level side decides what a way up or down looks like), and this ticket waits for it.

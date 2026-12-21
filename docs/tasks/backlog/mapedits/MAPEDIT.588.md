@@ -94,3 +94,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Closed 2026-12-11
 
 Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+## Map-edit package 2026-12-21
+
+A cause outside the map data is filed as FIX.1370 (Barns and the insides of trees are drawn with the town's stone kit).

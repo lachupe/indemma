@@ -12,36 +12,52 @@ verification: {}
 # FIX.1382 — A cave mouth in a stream bank is refused, and a loose rock stands there instead
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1231, 2026-11-25, 16026 Confluence of Two Streams:
+  > the entrance east does not touch the wall
+
+Outcome:
+
+First run the test for 16026 and name what it counts. If it is the drop, a one-way way over a bank does not refuse the mouth under it.
+
+Area: ways / cave mouths. Priority: one place; the cause is inferred.
+
+### Symptom
+
+16026:east is not laid, with the reason "a walk across", and a `water_rock` is drawn. 16026 lies at 8.70 and 16159 over the bank at 13.23. 16159 has a one-way drop west into 16026.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Proven in the data: the refusal and the rock.
+- Inferred, not run: the one-way drop over the bank counts as a walk through the same side. The test is in `bake/planes/mouth_land.py` (888-932).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a mouth under a one-way drop from a bank 4.5 high is laid.
+- 16026 east is a dark opening in the bank's own rock, with no free rock, and the drop from 16159 still works.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+mouth:16026:side:east
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1231
+- FIX.635 (done; its last check still saw the loose rock). FIX.1193.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

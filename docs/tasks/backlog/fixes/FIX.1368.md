@@ -12,36 +12,54 @@ verification: {}
 # FIX.1368 — A house over the water stands on its side line and over the lawn behind, not inside its water room
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.840, 2026-11-15, at 21446:
+  > 21446 is broken as a miniature, at least it has no walls. May be make it an instance. Its placed properly
+- MAPEDIT.840, 2026-11-20, at 21446:
+  > It is placed, but should be more central in the room. like eastern side, but more center of the eastern side
+
+Outcome:
+
+Let a front that stands on the water, with no seat beyond its line, be seated in its own water room. This must be squared with ADR 0163, which says a house stands outside its doorway and refuses a hand `inside`.
+
+Area: fronts / water. Priority: asked again on 2026-11-20.
+
+### Symptom
+
+21446:east in `mouth_seats.json` is 11.37 x 12.8, `on_water` true, not laid, with no `inside`. The cell behind it is the Shining Lawn 21725.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `inside_strip()` in `bake/planes/building_fronts.py` refuses a seat in the room because there is water under the model, also for a house whose words put it on the water.
+- Read: the `on_water` branch (about line 630) then keeps the full size on the side line. The hand keys are along, width, depth and drop, so no hand line can move it in.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a front on water with another room's land behind it is seated in the water room.
+- The boathouse stands on the middle of the east side of 21446, with nothing over 21725. North, south and west stay open.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+boathouse:21446:side:east
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.840
+- ADR 0163.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

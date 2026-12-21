@@ -64,3 +64,9 @@ never to fall, so these 35 become ladders until (1). Either needs a bake.
 
 Capture rooms: 110245
 Look from the south at the ledge up the goat trail.
+
+## Map-edit package 2026-12-21
+
+MAPEDIT.348, 110245 east, is this ticket's room; nothing was changed by hand. The user, 2026-11-07: "there is like zig, but zag goes exactly same way back up".
+
+Capture lines: `m348:110245:side:east`

@@ -124,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1448.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Map-edit package 2026-12-21
+
+A fresh picture comes first; no fix is filed yet. 5609, 2026-12-12: "Oh, that square thingie and the others are stalactites and stalagmites?!" Read: `make_shapes()` in `src/runtime/world/cave_formation_draw.gd` adds each kind's shape once and never makes it again, also when it was a stand-in while the file loaded. FEAT.664 landed after the picture. Take 5609 on a cold start. If square boxes are still there, file it: the drawer waits for a stand-in and makes the shape again.

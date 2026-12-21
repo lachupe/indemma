@@ -12,36 +12,57 @@ verification: {}
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.1335, 2026-12-01, 109292 Submerged Cavern:
+  > may be move this room next to the rooms with exit D into it and just lower it a little bit. Like place it on the same storey, but a meter or two lower and open up the cave. Exit down will lead into the submerged cavern
+
+Outcome:
+
+A vertical way between two rooms on one storey, side by side with a step of floor, is a passage: the shell opens the side and the way is a slope or steps.
+
+Area: cave shell. Priority: 17 baked pairs stand this way.
+
+### Symptom
+
+17 baked pairs of cave rooms on one storey, joined by a vertical way, have a rib between them. 109292 is the case the user named.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+- Read: `bake/cave_shell/rooms.py` leaves a vertical edge with `continue` before `joined.add`, so the pair counts as not joined.
+- Read: `side_passage()` in `tools/found_gd/ways/way_rules.gd` (about line 297) returns false when both storeys are equal.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: two cave rooms side by side on one storey, 2 apart in floor and joined by "down", have no rib between them.
+- 109292 lies beside the rooms that lead down into it, a metre or two lower, and the cave is open between them.
+- The 17 pairs are listed before and after.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+submerged-cavern:109292:orbit:0:0.6:30
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.1335
+- FIX.1192 (ways down).
+
+### Finished edits that wait for this
+
+The line for 109292: (515,-71), storey -1, elevation -2, in `space:entrance-to-a-tunnel`. The line that stands today is in `hand_20261119_mirkwood_west.json`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause

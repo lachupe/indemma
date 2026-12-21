@@ -12,36 +12,53 @@ verification: {}
 # FIX.1359 — A legend home on a two-cell room gets only a door, not its house
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+- MAPEDIT.776, 2026-11-14, 101329 Path Bordered by Pine Trees:
+  > why isn't 1n also a house?
+
+Outcome:
+
+Start the search at the room's far edge on the exit's side. The house must be placed from there too, not only searched for.
+
+Area: house kit / layout. Priority: a decided rule fails for two-cell rooms.
+On the House kit list of 2026-12-21.
+
+### Symptom
+
+The portal of `space:kazadoe-s-praying-room` stands at (389,-25.03) with size 0 and look "door". Cell (389,-24) at level -2 is free.
+
+### Cause
+
+"Proven" means a function was run or the baked data shows it. "Read" means the code only. "Inferred" means neither.
+
+Read: `place()` in `bake/layout_py/layout_placement.py` and `column_reach()` at `bake/layout_py/storeys.py:157` start from the front cell. 101329 is 1 x 2 cells, so the next cell north is its own north half and the reach is 0.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up case: a home north of a 1 x 2 room stands on the first free cell beyond it.
+- 101329 north shows a roofed house on (389,-24).
+- No house of a one-cell room moves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A rule test on the made-up case above; the rooms on pictures after the bake.
+Capture lines:
+
+```
+lhun776:101329:orbit:0:0.6:36
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Map edits: MAPEDIT.776
+- FIX.797 (done; it did not cure this).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing (filed while covering all open map edits)
+Validation: none
+Next action: refine and route, then a fixer
+Blockers / unverified: see the proof levels under Cause
