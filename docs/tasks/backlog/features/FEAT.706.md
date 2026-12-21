@@ -6,7 +6,10 @@ priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Edges are smooth at rest and in motion, night sky without bands, HUD and text as sharp as before", "scenario": "The row applies, survives a restart, follows the presets and shows what is really drawn"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "graphics_settings_smoke"
+deep_check: "Pictures and GPU time per choice on Forward+ and Mobile, at 100 and 75 percent, still and in motion, on desktop and laptop"
 ---
 
 # FEAT.706 — Smooth edges: an anti-aliasing row in Graphics and debanding, the default per renderer chosen by pictures
