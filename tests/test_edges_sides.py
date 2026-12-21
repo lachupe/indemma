@@ -81,6 +81,33 @@ class FractionalDoors(MadeUpSides):
             self.assertEqual(sum(abs(v) for v in self.row(**args)["faces"]["b"]["window"]["at"]), 8)
 
 
+class SharedStretch(MadeUpSides):
+    def offset_rooms(self, storey=0):
+        self.step = world_of({"1": {"cell": [0, 0, 0], "size": [1, 2], "centre": [0, 0.5], "exits": {"east": "2"}},
+                              "2": {"cell": [1, 1, storey], "size": [1, 1.5], "centre": [1, 1.25], "exits": {"west": "1"}}})
+        for rid, side in (("1", "east"), ("2", "west")):
+            self.step.catalogue.exits_of(rid)[side]["flags"].append("DOOR")
+
+    def middles(self, row):
+        out = []
+        for face in row["faces"].values():
+            piece = self.piece(face["room"])
+            out.append(piece["centre"][1] * 16 + face["window"]["at"][1] * piece["size"][1])
+        return out
+
+    def test_a_doored_way_stands_on_the_stretch_whoever_draws_it(self):
+        self.offset_rooms()
+        hand = {"face": "a", "space": "space:x", "piece": "door", "hand_front": {"along": 5.0}}
+        model = {"space": "space:x", "piece": "house", "entrance_model": "cabin", "face": "a"}
+        for more in ({"way_kind": "door"}, {"way_kind": "portal", "portal": hand}, {"way_kind": "portal", "portal": model}):
+            for middle in self.middles(self.row(door=door(), **more)):
+                self.assertAlmostEqual(middle, 16.0, delta=0.02)
+
+    def test_rooms_on_two_storeys_keep_a_window_each(self):
+        self.offset_rooms(storey=1)
+        self.assertIsNone(way_sides.shared_stretch(self.step, self.row(door=door(), way_kind="door")["faces"]))
+
+
 class WhichRecordsAreWaysThroughASide(MadeUpSides):
     def test_a_side_without_an_exit_has_no_row(self):
         self.assertEqual(self.row(exit_a=False, exit_b=False), {})
