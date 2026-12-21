@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — Return to character selection after Escape and keep the chosen profile when backing out of offline play.
+
+## 2026-12-21 — The graphics log identifies shaders, texture use and memory pressure during start-up and graphics changes.
+
+## 2026-12-21 — Python scripts are now linted with ruff in the quick gate; only findings beyond the recorded baseline fail.
+
+## 2026-12-21 — The looksmaxing skill now opens with its hard rules and loads each step's detail only when that step starts.
+
 ## 2026-12-21 — Closed the gap behind cave entrances beside paths without raising the paths.
 
 ## 2026-12-21 — Corrected roof and window placement, bridge access, cave mouths, shoreline boundaries and map caching.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — After map requests or finds could not be sent, the log now says how many went once the project answers again.
 
 ## 2026-12-19 — Down ways drawn as a floor opening now say where the traveller arrives, and the yard-gate door check measures a yard face against its own gate.
-
-## 2026-12-19 — Front stairs in realised spaces no longer lean against neighbouring rooms of their own space as if they were another frame's exterior front.
-
-## 2026-12-19 — A kit gate or blind arch now stands only when wall modules stand on both its sides, removing lone doorway arches on narrow stretches.
-
-## 2026-12-19 — Low rock borders such as Rocky Crag's eastern edge now place properly between open city tiles instead of being left unlaid.
-
-## 2026-12-19 — Stone arch, narrow stone, ruined, rotten plank, fallen trunk, elven and spider-web bridges now have real models instead of plain built decks, and cobwebs are thick hanging webs instead of a see-through square.
