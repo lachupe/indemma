@@ -34,6 +34,7 @@ func run() -> void:
 	front_walks()
 	roof_ownership_rule()
 	house_skirt_rule()
+	settlement_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -730,3 +731,46 @@ func house_skirt_rule() -> void:
 		var box := skirt.get_aabb()
 		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
 		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")
+
+func settlement_rule() -> void:
+	var space := "space:bree"
+	var plan := HouseKitCrown.portal_plan(space)
+	var socket := TypedRead.dict(plan, "socket")
+	var old := PortalIcon.new()
+	check(not HouseKitCrown.build_portal(old, space), "No town or footing on a road portal")
+	old.free()
+	var parts := [{"piece": "gatehouse"}, {"piece": "bridge"}]
+	for piece: String in TypedRead.arr(socket, "replace"):
+		parts.append({"piece": piece})
+	var row := {"id": "gem.bree", "gem": "instance_front", "space": space, "drawn": true, "laid": true,
+		"parts": parts, "rooms": {"117063": "away"}, "enclosure": {"gates": [{"side": "east", "room": "117063"}]}}
+	var holder := Node3D.new()
+	check(GemStand.town_parts(holder, row) == parts and holder.get_child_count() == 0, "Incomplete bed keeps one original settlement")
+	var surface := preload("res://src/shared/map/world_surface.gd").new()
+	surface.read_sockets({"list": [row]})
+	var layout := MapLayout.new(MapCatalogue.new())
+	layout.ground = GroundHeight.new()
+	layout.ground.land.surface = surface
+	for road: String in ["117097", "117063"]:
+		check(GemStand.way_piece(layout, {}, space, road) == GemStand.FRONTED, "Both roads share the drawn town")
+	row["rooms"]["117097"] = "away"
+	row["enclosure"]["gates"].append({"side": "west", "room": "117097"})
+	var retained := GemStand.town_parts(holder, row)
+	check(retained == parts.slice(0, 2), "Only the gatehouse and bridge survive the housing swap")
+	check(holder.get_child_count() == 1, "The bed owns one town")
+	if holder.get_child_count() == 1:
+		var town := holder.get_child(0) as PortalIcon
+		check(not town.pieces.is_empty(), "Settlement has visible geometry")
+		for view: Node in town.get_children():
+			if view is not MeshInstance3D:
+				continue
+			var mesh := (view as MeshInstance3D).mesh
+			var bounds := mesh.get_aabb()
+			check(bounds.position.z >= -5.61 and bounds.end.z <= 5.61, "Town fits between the hedge lines")
+			check(bounds.position.x >= -3.2 and bounds.end.x <= 3.2, "Town clears the gatehouse")
+			var vertices: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+			var clear := true
+			for vertex: Vector3 in vertices:
+				clear = clear and absf(vertex.z) > 0.73
+			check(clear, "Road clear of walls and footings")
+	holder.free()
