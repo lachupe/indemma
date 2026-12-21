@@ -932,7 +932,7 @@ def resources(board, now):
         waiting = [j for j in data["jobs"] if j["state"] == "queued"]
         used = len(managed) + data.get("external", 0)
         limit = data["settings"]["limit"]
-        out.append(f'<p><b>Workers · {max(0, limit-used)} open · {used} active</b> · limit {limit} · {len(waiting)} waiting · <a href="#workers">Controls</a></p>')
+        out.append(f'<p><b>Workers · {max(0, limit-used)} open · {used} active</b> · limit {limit} · {len(waiting)} waiting</p>')
         if data.get("external"):
             jobs = {j["name"]: j for m in board["machines"] if status_board.live_machine(m, now)
                     for j in m.get("jobs", [])}

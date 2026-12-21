@@ -75,7 +75,7 @@ def topic_activity(board, row):
                      + (f' · {e(status_board.brief(detail, 160))}' if detail and detail != "unknown" else ""))
     for state, description in board.get("topic_jobs", {}).get(name, []):
         signals.add(state)
-        lines.append(f'<a href="#workers">{e(description)}</a>')
+        lines.append(e(description))
     for request in board.get("work", {}).values():
         if request.get("topic") != name or not status_work.active(request):
             continue

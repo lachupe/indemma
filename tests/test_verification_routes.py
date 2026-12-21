@@ -307,7 +307,8 @@ class Verification(unittest.TestCase):
 
     def test_landing_routes_new_tickets_and_preserves_legacy(self):
         self.plan({"measurement": "time"})
-        write_record(self.root, "FIX.2", "fix")
+        camera = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
+        write_record(self.root, "FIX.2", "fix", body=camera)
         with mock.patch.object(land_stages, "fixes", return_value={"FIX.1": "abcdef1", "FIX.2": "abcdef2"}), \
              mock.patch.object(land_stages, "git", return_value="abc1234"):
             land_stages.move(self.root, "base")
