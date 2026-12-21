@@ -443,6 +443,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0394 — Room Info's default width is the log column; the user drags it freely](0394-room-info-s-default-width-is-the-log-column-the-user-drags-it-freely.md) · accepted · hud, room-info, layout
 - [0433 — The information window is the track, locate and scout window: a background window fed by a table of commands](0433-the-information-window-is-the-track-locate-and-scout-window-a-backgrou.md) · accepted · hud, log, transcript, windows
 - [0435 — Game windows move and resize, and keep their place between starts](0435-game-windows-move-and-resize-and-keep-their-place-between-starts.md) · accepted · hud, ui, windows, layout, settings
+- [0452 — Slots ship with no key, the quick actions on Alt+1 to Alt+6, and F11 is the user's own](0452-slots-ship-with-no-key-the-quick-actions-on-alt-1-to-alt-6-and-f11-is.md) · accepted · input, hud, ui
 
 ## Proposals
 
@@ -512,9 +513,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260, 0377, 0443, 0451
 - **hills**: 0053, 0061, 0443
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259, 0382, 0384, 0386, 0402, 0416, 0422, 0425, 0439
-- **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435, 0445
+- **hud**: 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435, 0445, 0452
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364, 0430
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364, 0430, 0452
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334, 0406, 0434, 0439
 - **keys**: 0255
 - **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402, 0403
@@ -600,7 +601,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **transcript**: 0433
 - **trees**: 0315, 0432, 0440
 - **tripo**: 0112
-- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393, 0430, 0435, 0438
+- **ui**: 0011, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0195, 0209, 0213, 0224, 0225, 0226, 0227, 0236, 0238, 0246, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333, 0338, 0341, 0342, 0344, 0347, 0359, 0381, 0393, 0430, 0435, 0438, 0452
 - **variety**: 0331
 - **verification**: 0417
 - **verifier**: 0025

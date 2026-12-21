@@ -331,7 +331,7 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   They may cover the minimap. Combat does not interrupt a dialog.
 - Room Info's default width is the log column; the user drags it to any width and it is kept. Rows stop
   wrapping at 80 monospace characters (the user, 2026-12-16, [ADR 0394](../adr/0394-room-info-s-default-width-is-the-log-column-the-user-drags-it-freely.md)).
-- HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Only these shipped keys exist: no other
+- The twelve slots ship with no key; the quick action buttons are on Alt+1 to Alt+6 ([0452](../adr/0452-slots-ship-with-no-key-the-quick-actions-on-alt-1-to-alt-6-and-f11-is.md)). Only these shipped keys exist: no other
   key layout is shipped or offered (the user, 2026-12-12, ADR 0338).
 - The shipped letters: a plain letter acts (tell T, reply R, group tell G), Alt with a letter is its alternative, Ctrl
   with a letter sets a variable or a mode (Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+L the view). Tells are plain
