@@ -9,6 +9,21 @@ reaffirmed the worldwide repair of ordinary buildings and the exterior miniature
 Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
 and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
 
+## The user's decisions, 21 December 2026, late evening
+
+They follow the reviews in `<storage>/topics/feat-633/review-43/claude-1221/README.md` and win over older text below.
+
+"About ten different systems draw houses today. This is actually quite scary". Order: "I want you to start a subsession on each of the main goals: fix the rest of the issues, finish tharbad, bree, fornost, dwarven and elven kits, replacing the buildings everywhere."
+
+1. Parts modelled in Blender by us: "YES, please. At least as standins, this for sure works better then procedural parts."
+2. Bree paint, calm lime plaster with strong colour on doors and shutters unless the words name one: "Ok".
+3. Textures: "Ok, feel free to get and CC0 materials you need. Consider performance, but otherwise get the job done first." Generated images only for signs, carving and ornament.
+4. Tharbad's south-west cell as an open quay without walls: "Sounds correct, actually."
+5. Tharbad's west entrance: "for simplicity, yes. It looks silly, still, But keep it".
+6. "Currently the entrances are covered by a closed irongate. But thelead into a room and in that second room there is the gate. So i would remove the irongate and leave the entrance "open", with the usual cave entrace - this dark pathway in with some shades of gray, but nothing concrete".
+
+Reading of 5 and 6 together (House kit lead): the map has open ways at 11846 west and 11262 east, and the doors stand one room further in, at 11591 west and 11599 east. Both outside grilles go and a dark open mouth stands in their place. The west entrance keeps its place and stays simple: no portal building, no walls.
+
 ## Current direction
 
 [Resume from the 21 December evening handover](house-kit-handover-1221.md) for the release checks, commands and branch inventory.
