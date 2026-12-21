@@ -42,13 +42,13 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 ## Opening the editor
 
 The editor is a developer's (FEAT.77): its panel and pointer are there only in developer mode, which is
-**Settings › Data and logs › Developer menu** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
+**Settings › Profiles & Data › Developer menu** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
 `machine.conf` says `DEV_MODE=1` starts in it whatever the settings say (`MenuRegistry.machine_developer()`, from
 `INDEMMA_DEV_MODE`; docs/setup.md); an exported release never does, and a `--script` run (a test, a tool) is never given
 it, so every test sets it itself. Turning it off shuts the editor. `#createticket` (any player's ticket) and `#goto` (the
 view only) are client commands of every player's, not the editor's.
 
-Tick **Settings › Data and logs › Developer menu**, then **Developer › Edit the overlay** in the game menu, or
+Tick **Settings › Profiles & Data › Developer menu**, then **Developer › Edit the overlay** in the game menu, or
 Ctrl+Shift+E (`#dev editor`; developer commands answer only while that menu is on). The panel
 stands down the left side. **Developer › Overlay** holds Load overlay…, Save overlay as…, Default overlay,
 Indoor / outdoor, Keep room props and Props in this room… (`src/runtime/app/main_menu.gd`).

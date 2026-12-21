@@ -617,7 +617,7 @@ the keys and Tab completion all read it.
 
 ## Capture mode and the wishlist
 
-`LiveCapture` (Settings › Data and logs › "Capture everything MUME sends"; on unless the profile says no) writes
+`LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; on unless the profile says no) writes
 every MUME line, command and package with its time to `user://captures/live/all-<date>-<time>.log` (50 MB a file,
 1 GB in all; a pass phrase as `> [not recorded]`), and windows of lines round the triggers of
 `data/ui/capture_wishlist.json` (`need`, `do`, `trigger`, `known`, `before`/`after`, `package`, `status`) to

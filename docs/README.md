@@ -6,7 +6,7 @@ checked: 2026-12-21
 
 | Task | Start here |
 |---|---|
-| Install and play | [Installation](../README.md#playing), [player guide](current/player-guide.md), [report a problem](mapedit-requests.md) |
+| Install and play | [Installing Indemma](../Installing.md), [player guide](current/player-guide.md), [report a problem](mapedit-requests.md) |
 | Build and test | [Development setup](setup.md), [repository and storage guide](manual/store-and-machine.md#where-a-file-goes), [tests and gates](manual/tests-and-gates.md) |
 | Understand the map | [Map model](map-model.md), [map seed](current/map-seed.md), [bake stages](current/bake-steps.md) |
 | Resume work | [Session entry](../AGENTS.md#start), [goals](plan/goals.md), [project index](project-index.md), [ticket procedure](agents/issue-tracker.md) |

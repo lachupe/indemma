@@ -381,7 +381,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
    integrated core or a separate MMapper. Only the latter needs a local proxy.
-   See [connection settings](player-guide.md#starting).
+   See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
 2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
