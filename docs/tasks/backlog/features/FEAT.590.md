@@ -1,11 +1,12 @@
 ---
 id: "FEAT.590"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.588"
 ---
 
 # FEAT.590 — Player-made HUD values: #show zones for the floating tells and the fight band, and gauges
@@ -50,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-21 by FEAT.588
+
+The user asked for one ticket of unfinished built-in commands; this is entry 4. Audit 2026-12-21, reviewed by Fable.
