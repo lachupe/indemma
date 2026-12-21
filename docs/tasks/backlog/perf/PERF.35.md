@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Blue Mountains"
+owner: "unassigned"
 ---
 
 # PERF.35 — install and wire the 2026-11-21 model set (trees, greenery, rocks, fences, gates, barriers; full and light), retire the outdated models
