@@ -3020,7 +3020,7 @@
    "guards": [
     "tests/space_schema_predicates_smoke.gd"
    ],
-   "drawn_check": "tests/big_places_smoke.gd: the legends' homes of Rivendell laid out by the game's layout are recorded legendhome under their parent, each a door in its anchor's side",
+   "drawn_check": "tests/big_places_smoke.gd: the way into each legend's home starts in a room of the place it lies in, on the whole map",
    "ticket": "FEAT.599",
    "state": "settled"
   },
@@ -3863,7 +3863,7 @@
     "tests/test_miniature_levels.py",
     "tests/local_spaces_synthetic_smoke.gd"
    ],
-   "drawn_check": "tests/smial_roofs_smoke.gd building_checks(): a model house with a room off its ground has its lid's base (LidPlacement.walls_floor()) on its ground rooms' floor; tests/miniature_census_smoke.gd reports each held room's floor against the land under it (worst_off)",
+   "drawn_check": "tests/smial_roofs_smoke.gd building_checks(): a model house with a room off its ground has its lid's base (LidPlacement.walls_floor()) on its ground rooms' floor; tools/miniature_census_probe.gd reports each held room's floor against the land under it (worst_off)",
    "ticket": "FIX.366 (the bake read the offset, relief included, as the lift), FIX.792",
    "state": "settled"
   },

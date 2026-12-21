@@ -321,7 +321,6 @@
 			"res://tests/crowd_smoke.gd": 9,
 			"res://tests/discovery_smoke.gd": 4,
 			"res://tests/door_row_smoke.gd": 1,
-			"res://tests/editor_smoke.gd": 35,
 			"res://tests/equipment_doll_smoke.gd": 5,
 			"res://tests/fight_keys_smoke.gd": 3,
 			"res://tests/fight_tethers_smoke.gd": 3,

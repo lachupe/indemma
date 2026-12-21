@@ -4,7 +4,7 @@ extends "res://tools/lib/tool_base.gd"
 # Prints the census of every miniature in the loaded world (tools/miniature_census.gd: footprint, scale, rooms, relief, the
 # held rooms' floors against the land, lifted and built rooms, the land over built floors), for the miniatures study
 # (docs/tasks/archive/space-model/miniatures-2026-10-26.md) and FEAT.118. One JSON line per miniature with --out=FILE, totals printed.
-# tests/miniature_census_smoke.gd holds the same numbers nightly. Headless, read only.
+# Headless, read only.
 #
 #   ./run.sh --headless --script res://tools/miniature_census_probe.gd -- --map=$(tools/store_paths.py map) [--out=FILE]
 

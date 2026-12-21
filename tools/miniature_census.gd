@@ -1,8 +1,7 @@
 # ticket: FEAT.118
 extends RefCounted
 
-# The census of the miniatures (MapLayout.miniature_space()) of a loaded world, shared by tools/miniature_census_probe.gd and
-# tests/miniature_census_smoke.gd (the miniatures study, docs/tasks/archive/space-model/miniatures-2026-10-26.md; FEAT.118). One
+# The census of the miniatures (MapLayout.miniature_space()) of a loaded world, read by tools/miniature_census_probe.gd (the miniatures study, docs/tasks/archive/space-model/miniatures-2026-10-26.md; FEAT.118). One
 # Dictionary a miniature: its footprint (cells), scale, rooms, how it was chosen and sized, whether it stands on the land
 # (LayoutLand.miniature_on_land()), the relief of the land over its footprint and under its rooms, and of its rooms on the
 # world's storey 0:

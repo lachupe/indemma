@@ -417,9 +417,6 @@
   "tests/edge_ways_smoke.gd": {
    "max-line-length": 1
   },
-  "tests/editor_smoke.gd": {
-   "unused-argument": 1
-  },
   "tests/effects_strip_smoke.gd": {
    "max-line-length": 2
   },

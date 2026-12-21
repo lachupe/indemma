@@ -946,7 +946,7 @@ def verify_canyon_exits(folder, expect):
 
 def verify_water_verdict(folder, expect, sheets=None):
     """The water's rules on the shipped final land (bake/water/water_verdict.py R1-R8), as notes only in this stage (water track S1): the counts
-    are the ratchet's (tests/test_water_verdict_ratchet.py), a report and no threshold; a later stage turns each rule into an `expect`."""
+    are a report and no threshold; a later stage turns each rule into an `expect`."""
     from bake.water import water_verdict
     if not all(os.path.exists(os.path.join(folder, name)) for name in ("water.json", "water.bin", "surface.json", "heights.json")):
         return

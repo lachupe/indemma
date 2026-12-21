@@ -47,7 +47,7 @@ The Python timer pauses for those calls. The slot separately limits queue wait a
 tools/quick_gate.sh                          # quick fixed list (tests/quick_tests.txt) against origin/main
 tools/quick_gate.sh --landing                # land fixed list (tests/land_tests.txt) without baking
 tools/quick_gate.sh --add-test=clashes_smoke # normal gate plus this smoke
-tools/quick_gate.sh editor_smoke clashes_smoke # partial, only these smokes plus file checks
+tools/quick_gate.sh rectangles_smoke clashes_smoke # partial, only these smokes plus file checks
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
 tools/quick_gate.sh --auto                   # the picked tests; a bake change says "needs a bake (the package bakes)", no trial bake; workers gate plain (ADR 0140)
 ```
@@ -201,7 +201,7 @@ red. Never add a clock check to an ordinary behaviour test.
 **For**: gate a pushed branch on the test machine (`TEST_HOST`) from the edit machine, the same way every time.
 
 ```
-tools/remote_gate.sh feat/my-edits editor_smoke    # names as for quick_gate
+tools/remote_gate.sh feat/my-edits clashes_smoke    # names as for quick_gate
 tools/remote_gate.sh --record-main                 # keep main's map-tier result, to tell a branch's reds from main's
 ```
 
@@ -220,7 +220,7 @@ Read status during development. Run the full verifier overnight or on explicit r
 ```
 tools/verifier.sh --status     # read-only: last head, GREEN/RED counts, red now, settings
 tools/verifier.sh --once       # verify the head as it is now, then stop (0 green or partial, 1 red, 75 no slot)
-tools/verifier.sh --once --tests=editor_smoke   # try it on a few tests
+tools/verifier.sh --once --tests=clashes_smoke   # try it on a few tests
 ```
 
 **See** (status): `result: GREEN: fast 235 of 235, map 140 of 140, serial 5 of 5`, `red now:` with the landing that
