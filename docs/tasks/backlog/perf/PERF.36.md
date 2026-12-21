@@ -320,3 +320,7 @@ Source: indemma-knowledge `studies/loading-1216/runtime-built.md` (the user's qu
 ## Rescued 2026-12-22 (Orga)
 
 From branch perf/36-prepared-props @ 5b48425bb5 (Codex, 2026-12-16; one commit, not on main, never reviewed or gated; board requests 11eadae8bb34, 8637b5293301, a50bde0e8b96). It moves distance-mesh clustering (FarLevels) into the Fast rooms native code as an optional mirror, and lets KitWarmer preload the models a room really chose. Headless pairs on 20 models, single runs: 123.0 ms in script against 8.9 ms native in ModelMeshes.leveled, with all 20 level hashes the same; first MapProps.build over 24 rooms 277 ms against 102 ms. Probes: <storage>/perf/prep-1216. Not frame or laptop timings; no visual check. Open: Performance revives it on current main or drops it. The branch stays until then.
+
+## Refresh 2026-12-22
+
+Split since FEAT.664 (the world prepared at start, ADR 0428): this ticket keeps the tile store and its file; how the static parts are handed to the renderer is FEAT.664 slice 5.
