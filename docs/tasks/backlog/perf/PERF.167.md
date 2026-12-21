@@ -10,6 +10,7 @@ verification: {"measurement": "The heap with every switch on falls by about 560 
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "room_tiles_smoke over prepared, changed and reconfigured facts"
 deep_check: "Heap before and after, one matched picture pair"
+worker_size: "medium"
 ---
 
 # PERF.167 — The wall facts of every room as shared records and packed columns (ADR world store, step 1)
