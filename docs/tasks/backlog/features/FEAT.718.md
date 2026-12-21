@@ -12,36 +12,46 @@ verification: {}
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "Review inventory of all the scripts and tools we have. Retire unused. Join duplicate. Throw away or arhive POC's"
+Outcome: scripts under `tools/`, `bake/tools/` and `services/` were inventoried (801 files, about 218,000 lines). A script is
+retired when no code, bake step, skill or manual page needs it, its work is finished, and no open ticket needs it. Git history is the archive.
+Constraints: AGENTS.md principle 1 (one owner, the old path deleted); ADR 0222 and 0371 (tools-only proof and independent review).
+Excluded: the bake's own duplicate functions (a change there wakes bake steps) and files an open branch is changing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (tooling, decides no game fact)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No code, test, current doc or skill imports or tells anyone to run a retired script.
+- Each joined helper has one copy, and the joined tools give the same output as before.
+- The quick gate is green.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_task_migration.py`, `tests/test_vocab_parity.py`, `tests/test_tools_outputs_not_in_docs.py`, `tests/test_world_io.py`,
+`tests/test_room_key_stable.py`, `tests/test_model_census.py`, `tests/test_release_delta.py`, `tests/test_release_packer.py`,
+`tests/test_release_publish.py`, `tests/test_release_same_build.py`, `tests/test_door_fit.py`, `tests/test_project_audit.py`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Evidence: references from code, docs, skills and tests, plus the commands of 3,379 agent sessions on the test machine.
+  The laptop's sessions were not readable there.
+- Retired (67): `git show --stat --diff-filter=D` on the branch lists them. Groups: retired doors, finished one-off migrations and
+  map-edit planners, the readings dry runs and statistics, the log survey, the MPFB body trial, closed-ticket censuses and probes.
+- Joined: glb reader (`tools/doorway_openings.py reader()`), model usage parts (`tools/model_census.py --usage` repeated),
+  release checksum (`tools/release/packer.py sha256_of()`), probes' route and pipeline count (`tools/lib/probe_route.gd`),
+  `chars_name()` (`tools/room_mobs.gd`). `tools/deck_surfaces_probe.gd` gave way to `tools/flicker_census.gd`.
+- Proof: `doorway_openings.table()` and `model_doors.table()` are byte-identical before and after on the same assets.
+- Kept, not certain: `tools/igpu_rerun.sh`, `tools/hud_probe.gd`, `tools/pipeline_cache_check.py` (laptop use not visible), the web export
+  (`run-web.sh`, `tools/export_web.sh`, `tools/serve_web.py`), `tools/rename_repos.py`, `tools/fix915_rekey.py`, `tools/readings_contradictions.py`.
+- Left for others: `tools/side_drawer_census.gd` (branch `tools/test-review-1221`), `_nudge_ground_outward()` in the house lab crowns (House kit),
+  `key_of()` in the MumeDB and wiki importers, the bake's own copies (`rock_texels`, `shared_side`, `dist_points`).
+- Found: `tools/model_doors.py --check` fails before and after this change: `data/model_doors.json` lacks rows for installed models.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Implemented: branch `tools/retire-unused-1222`
+Validation: the Python tests above pass; import and quick gate pending
+Next action: import (writes `tools/lib/probe_route.gd.uid`), gate, independent review, hand over
+Blockers / unverified: Godot slots busy with the v0.3.0 release build
