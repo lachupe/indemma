@@ -1229,6 +1229,7 @@
     "res://assets/props/meshy-stone-towers-garden/Towers_Wildflower_Red.glb": ["tuft",[-0.0726,0.0,-0.1207],[0.1448,0.1547,0.2411],"28681270cd80d34e"],
     "res://assets/props/meshy-stone-towers-garden/Towers_Wildflower_Yellow_Orange.glb": ["tuft",[-0.066,-0.0005,-0.119],[0.1325,0.1881,0.2376],"7f2bf78b9857b37c"],
     "res://assets/props/meshy-stone/Stone_Feast_Table.glb": ["block",[-0.9509,0.0,-0.4771],[1.9019,0.6687,0.9541],"73a0cdc22152b1f8"],
+    "res://assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb": ["broadleaf",[-7.2367,0.0,-7.1051],[14.4734,15.0,14.2101],"f27e0809f03903e8"],
     "res://assets/props/meshy-trees-1119/Tree_Ancient_Giant.glb": ["broadleaf",[-10.5671,0.0,-5.9123],[21.1343,20.0,11.8245],"acfc7fe39e4c3c80"],
     "res://assets/props/meshy-trees-1119/Tree_Beech.glb": ["broadleaf",[-4.4692,0.0,-4.2808],[8.9385,15.0,8.5615],"90d9174bf73deb33"],
     "res://assets/props/meshy-trees-1119/Tree_Birch.glb": ["broadleaf",[-2.4086,0.0,-1.8547],[4.8171,10.0,3.7094],"0197ca041ece4dac"],
