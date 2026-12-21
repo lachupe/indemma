@@ -94,9 +94,14 @@ For an actionable message, use `say --request --to=coordinator "PLEASE LAND …"
 request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
 retain their meaning and history; the tool does not guess whether their text promises completion.
 
-The overview puts sessions, topics, decisions and issues first. Topics includes active tickets and Done / Archive;
-Messages shows recent conversations sorted by latest reply, with prior reports and history folded. Machines and
-full ticket tables are secondary. Board synchronization and coordinator dispatch are shown as separate health facts.
+The overview starts with what waits on you, then sessions and topics in short cards, then blockers and machines. Open a
+session card for its topic, output, tickets and a message field. **Blockers** lists five new ones; the rest and those
+marked seen are folded, and one returns to the top when its follow-up is blocked. Topics includes active tickets and
+Done / Archive; hover over a ticket in work for its worktree, branch and note.
+
+**Messages** holds the 15 latest conversations with their last two replies. **Search and older messages** fetches the
+rest 30 at a time (`GET /messages?q=TEXT&skip=N`); the page itself never carries the whole history. **For you** collects
+the tickets to look at and the questions to decide.
 
 ## Focus on a topic
 
@@ -121,8 +126,7 @@ priorities appear first. Use P0–P3 on open tickets to request a priority chang
 selects one ticket across the board. It takes precedence over topic preferences. These are one-time
 requests. P0–P3 remain the controls for a lasting change to a ticket’s priority.
 
-**Overview → Your priorities** shows open requests, blockers and the three most recent outcomes on
-distinct targets. Select a request to return to its topic. **Withdraw** removes the preference and
+**Overview → Your priorities** shows open requests and their blockers. Select a request to return to its topic. **Withdraw** removes the preference and
 leaves jobs already running intact. Withdraw the existing next ticket before selecting a different one.
 The coordinator reports pickup or a blocker and verifies pickup before marking the request handled.
 Handling a request leaves ticket completion and landing checks to the usual workflow.

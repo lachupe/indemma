@@ -15,6 +15,7 @@ import json
 import re
 import secrets
 import threading
+import urllib.parse
 
 import agent_efficiency
 import status_accept
@@ -41,7 +42,9 @@ RELOAD_SECONDS = 15
 LIVE_SECONDS = 5
 STALL_MINUTES = 3
 THREADS_SHOWN = 15
-LONG_TEXT = 420
+LONG_TEXT = 220
+REPLIES_SHOWN = 2
+OLDER_PAGE = 30
 MAX_TEXT = 4000
 MAX_BODY = 20000
 MAX_IDS = 500
@@ -138,7 +141,7 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
 .message-filter { margin-bottom: .7rem; }
 .session-agent { font-size: .85rem; overflow-wrap: anywhere; }
-.session-meta { display: block; margin: .2rem 0 .45rem; }
+.session-meta { font-size: .8rem; margin-left: .3rem; }
 .session-report { margin-top: .35rem; }
 .session-report b { text-transform: none; }
 @media (max-width: 65rem) { .dashboard { grid-template-columns: minmax(0, 1fr); } }
@@ -338,7 +341,7 @@ const spotOf = (el) => { const home = el && el.closest && el.closest("[id]");
 const fieldAt = (spot) => { const home = spot && document.getElementById(spot[0]); return home ? home.querySelectorAll(FIELDS)[spot[1]] : null; };
 const parts = (root) => new Map([...root.querySelectorAll("main section[id], [data-part]")].map((el) => [el.id, el]));
 const checked = (field) => ["checkbox", "radio"].includes(field.type);
-const edited = (field) => !field.closest(".worker-settings") && (checked(field) ? field.checked : Boolean(field.value));
+const edited = (field) => !field.closest(".worker-settings") && !field.closest("#comms-older") && (checked(field) ? field.checked : Boolean(field.value));
 const served = new Map([...parts(document)].map(([id, el]) => [id, el.outerHTML]));
 const swap = (fresh) => {
   const meta = 'meta[name="page-token"]';
@@ -380,14 +383,26 @@ const every = Number(document.body.dataset.refresh || 0);
 if (every) setInterval(() => { if (Date.now() - last >= every * 1000 && !busy()) again(); }, 1000);
 const post = (body) => boardFetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ token: token(), ...body }) });
+let olderCall = 0, olderTimer = 0;
+const loadOlder = async (skip = 0) => {
+  const place = document.querySelector("[data-older]"), call = ++olderCall;
+  if (!place) return;
+  const query = document.querySelector("[data-older-search]").value;
+  try {
+    const reply = await fetch("/messages?" + new URLSearchParams({ q: query, skip }), { cache: "no-store" });
+    const text = reply.ok ? await reply.text() : '<p class="dim">Could not load messages.</p>';
+    if (call !== olderCall) return;
+    if (skip) { place.querySelector("[data-more]")?.remove(); place.insertAdjacentHTML("beforeend", text); } else place.innerHTML = text;
+  } catch { if (call === olderCall) place.textContent = "Connection lost."; }
+};
 document.addEventListener("input", (event) => {
-  if (!event.target.matches("[data-message-filter]")) return;
-  const query = event.target.value.toLocaleLowerCase();
-  document.querySelectorAll("#comms .threads .feed > .entry").forEach((entry) => {
-    entry.hidden = !entry.textContent.toLocaleLowerCase().includes(query);
-  });
-  if (query) document.querySelectorAll("#comms .threads details.history").forEach((entry) => { entry.open = true; });
+  if (!event.target.matches("[data-older-search]")) return;
+  clearTimeout(olderTimer); olderTimer = setTimeout(loadOlder, 300);
 });
+document.addEventListener("toggle", (event) => {
+  if (event.target.id === "older-messages" && event.target.open && !event.target.querySelector("[data-older]").childElementCount) loadOlder();
+}, true);
+document.addEventListener("click", (event) => { const more = event.target.closest("[data-more]"); if (more) loadOlder(Number(more.dataset.more)); });
 document.addEventListener("click", async (event) => {
   const work = event.target.closest("[data-work]");
   if (work) {
@@ -530,22 +545,14 @@ def tiles(counted: dict, landings: list[dict], now: datetime.datetime) -> str:
 
 def active_stage_item(ticket: dict, live: bool = False) -> str:
     assign = ticket.get("assignment") or {}
-    who = status_store.clean_name(ticket.get("owner") or assign.get("name") or assign.get("session") or "unassigned")
-    wt = ticket.get("worktree") or assign.get("worktree") or ""
-    branch = ticket.get("branch") or ""
-    note = status_board.brief(" ".join(str(ticket.get("stage_note", "")).split()), 120)
-    meta = [f'<b>assigned</b> {e(who)}']
-    if wt:
-        meta.append(f'<b>worktree</b> <code>{e(wt)}</code>')
-    if branch:
-        meta.append(f'<b>branch</b> <code>{e(branch)}</code>')
-    if note:
-        meta.append(e(note))
-    return (f'<div class="busy-line"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{linked(ticket["id"])}</span> '
-            f'{status_priority.control(ticket, live)} {e(status_board.ticket_title(ticket))} '
-            f'{status_accept.goto(ticket.get("rooms", []))}'
-            f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}'
-            f'<div class="dim">{" · ".join(meta)}</div></div>')
+    who = short(status_store.clean_name(ticket.get("owner") or assign.get("name") or assign.get("session") or "unassigned"))
+    place = {"worktree": ticket.get("worktree") or assign.get("worktree"), "branch": ticket.get("branch"),
+             "note": " ".join(str(ticket.get("stage_note", "")).split())}
+    hover = "\n".join(f"{name}: {value}" for name, value in place.items() if value)
+    return (f'<div class="busy-line" title="{e(hover)}"><span class="chip"><i style="background:{fill(ticket["column"])}"></i>{linked(ticket["id"])}</span> '
+            f'{status_priority.control(ticket, live)} {e(status_board.brief(status_board.ticket_title(ticket), 110))} '
+            f'<span class="dim">· {e(who)}</span> {status_accept.goto(ticket.get("rooms", []))}'
+            f'{status_accept.thumbs(ticket["id"], ticket.get("pictures", []), small=True)}</div>')
 
 
 def active_stage_list(board: dict, live: bool) -> str:
@@ -557,7 +564,7 @@ def active_stage_list(board: dict, live: bool) -> str:
         rows = status_board.in_stage(board["records"], stages)
         if not rows and not always_open:
             continue
-        open_attr = " open" if always_open and rows else ""
+        open_attr = " open" if stages == ("handed-over",) and rows else ""
         body = "".join(active_stage_item(r, live) for r in rows) or '<p class="dim">None</p>'
         out.append(f'<details id="{anchor}"{open_attr}><summary>{e(label)} ({len(rows)})</summary>{body}</details>')
     return '<div class="not-started">' + "".join(out) + "</div>" if out else ""
@@ -723,7 +730,7 @@ def quick_message(one: dict, live: bool) -> str:
         return ""
     to, name = one.get("id") or one.get("name", ""), status_board.session_name(one)
     return (f'<form class="quick" data-to="{e(to)}" autocomplete="off"><input name="text" maxlength="{MAX_TEXT}" required '
-            f'placeholder="message to {e(name)}, Enter sends" aria-label="message to {e(name)}"><button type="submit">Send</button>'
+            f'placeholder="Message" aria-label="message to {e(name)}"><button type="submit">Send</button>'
             '<span class="said dim" aria-live="polite"></span></form>')
 
 
@@ -733,13 +740,12 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
     unknown = [one for one in found if one.get("status") == "unknown"]
     closed = [one for one in found if one.get("status") == "closed"]
     busy = sum(1 for one in active if one.get("status") == "working")
-    hint = '<span class="dim">Idle sessions are included. Unconfirmed sessions are listed separately.</span>'
-    out = [f'<section id="sessions"><div class="section-head"><h2>Sessions: {len(active)} open, {busy} working</h2>{hint}</div><div class="cards">']
+    out = [f'<section id="sessions"><div class="section-head"><h2>Sessions: {len(active)} open, {busy} working</h2></div><div class="cards">']
     for one in sorted(active, key=lambda s: (s.get("status") != "working", s["place"], s.get("name") or "")):
         items, shown = one["backlog"], status_board.BACKLOG_SHOWN
         last, note = one.get("last"), one.get("note")
         more = f'<div class="dim">+{len(items) - shown} more</div>' if len(items) > shown else ""
-        backlog = len(items) if one["link"] != "unknown" else "unknown"
+        backlog = f" · {len(items)} tickets" if one["link"] != "unknown" else ""
         whole = "".join(backlog_item(t, live) for t in items)
         extra = ([f'last event: {e(last["kind"])} {e(last.get("branch") or "")} ({elapsed(status_store.moment(last["at"]), now)})'] if last else []) + \
                 ([f'note: {e(status_board.brief(note.get("text", ""), 200))}'] if note else []) + \
@@ -756,11 +762,10 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
         details = status_overview.report_fields(fields, compact=True)
         out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(status_board.session_name(one))}</b> {label}'
                    f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
-                   f'<span class="dim session-meta">{e(one["place"])} · last activity {elapsed(seen, now)}</span> '
-                   f'{output_link(one, live)}'
-                   f'<div class="session-report"><b>Topic</b> {e(one["topic"])}</div><div class="session-report"><b>Now</b> {linked(one["current"])}</div>{details}'
-                   f'<div class="dim">{backlog} tickets · wake: {e(one.get("wake", "manual"))}</div></summary>'
-                   f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}<br>Session {e(one["id"])}</div></details>{quick_message(one, live)}</div>')
+                   f'<span class="dim session-meta" title="{e(one["place"])}">{elapsed(seen, now)}{backlog}</span> '
+                   f'<div class="session-report">{linked(status_board.brief(one["current"], 140))}</div></summary>'
+                   f'<div class="info"><div><b>Topic</b> {e(one["topic"])} {output_link(one, live)}</div>{details}{quick_message(one, live)}'
+                   f'<b>whole backlog</b>{whole}{"<br>".join(extra)}<br>Session {e(one["id"])}</div></details></div>')
     if not active:
         out.append('<div class="card dim">No session is currently reporting.</div>')
     out.append("</div>")
@@ -1105,22 +1110,27 @@ def words(text: str, ident: str = "") -> str:
     return f'<details class="long" id="{key("long", ident)}"><summary class="entry-text">{linked(cut)} …</summary><p class="entry-text">{linked(text)}</p></details>'
 
 
+SESSION_ID = re.compile(r"\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+
+
+def short(name: str) -> str:
+    return SESSION_ID.sub(r"\1", name)
+
+
 def sender(entry: dict, tags: dict[str, str]) -> str:
     if status_messages.mine(entry, {"session": ""}):
         return "you"
-    return f'{tag(tags.get(entry.get("machine", ""), ""))}{e(status_messages.sender_of(entry))}'
+    return f'{tag(tags.get(entry.get("machine", ""), ""))}{e(short(status_messages.sender_of(entry)))}'
 
 
-def answer_box(entry: dict, asked: bool) -> str:
-    parent, verb = e(entry["id"]), "answer" if asked else "reply"
-    picks = ""
-    if asked:
-        wanted = [*entry.get("options", []), "You decide", "Already decided"]
-        picks = "".join(f'<button type="button" data-pick="{e(choice)}" data-parent="{parent}" data-kind="answer">{e(choice)}</button>'
-                        for choice in dict.fromkeys(wanted))
-    return (f'<form class="inline" data-parent="{parent}" data-kind="{verb}" autocomplete="off"><div class="row">{picks}</div>'
-            f'<div class="row"><input name="text" maxlength="{MAX_TEXT}" placeholder="{"Your answer" if asked else "Reply"}" '
-            f'aria-label="{"Answer" if asked else "Reply"} to {parent}"><button type="submit">{"Submit" if asked else "Reply"}</button>'
+def answer_box(entry: dict) -> str:
+    parent = e(entry["id"])
+    wanted = [*entry.get("options", []), "You decide", "Already decided"]
+    picks = "".join(f'<button type="button" data-pick="{e(choice)}" data-parent="{parent}" data-kind="answer">{e(choice)}</button>'
+                    for choice in dict.fromkeys(wanted))
+    return (f'<form class="inline" data-parent="{parent}" data-kind="answer" autocomplete="off"><div class="row">{picks}</div>'
+            f'<div class="row"><input name="text" maxlength="{MAX_TEXT}" placeholder="Your answer" '
+            f'aria-label="Answer to {parent}"><button type="submit">Submit</button>'
             '<span class="said dim" aria-live="polite"></span></div></form>')
 
 
@@ -1134,22 +1144,25 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
     if entry.get("request"):
         label = "Request · " + entry.get("resolution", {}).get("state", "pending")
     fresh = entry.get("id") in unread
-    address = f" → {e(entry.get('address', entry['to']))}" if entry.get("to") else ""
+    address = f" → {e(short(entry.get('address', entry['to'])))}" if entry.get("to") else ""
     topic = status_messages.topic_of(entry)
     topic_line = f'<span>{e(topic)}</span>' if not entry.get("parent") else ""
     about = f'<span>{e(entry["about"])}</span>' if entry.get("about") and entry["about"] != topic else ""
-    ident = f'<code>{e(entry["id"])}</code>' if entry.get("id") else ""
     badge = '<span class="new">new</span>' if fresh else ""
     action = ""
-    if live and entry.get("id"):
-        verb = "answer" if kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry) else "reply"
+    asked = kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)
+    if live and entry.get("id") and not asked:
+        verb = "reply"
         action = (f'<button type="button" class="quiet" data-respond="{verb}" data-parent="{e(entry["id"])}" '
                   f'data-who="{e(status_messages.sender_of(entry))}">{verb.capitalize()}</button>')
-    out = [f'<article class="entry kind-{e(kind)}{" unread" if fresh else ""}"><div class="entry-meta">{badge}<b>{e(label)}</b>'
-           f'<span>{sender(entry, tags)}{address}</span>{topic_line}{about}{ident}'
+    if (live and entry.get("id") and entry.get("request") and not entry.get("checkpoint")
+            and entry.get("resolution", {}).get("state") not in ("done", "superseded")):
+        action += f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Handled</button>'
+    out = [f'<article class="entry kind-{e(kind)}{" unread" if fresh else ""}" title="{e(entry.get("id", ""))}"><div class="entry-meta">{badge}<b>{e(label)}</b>'
+           f'<span>{sender(entry, tags)}{address}</span>{topic_line}{about}'
            f'{elapsed(status_store.moment(entry["at"]), now)}{action}</div>{words(entry.get("text", ""), scope + key("message", entry.get("id", ""), entry["at"], entry.get("machine", ""), entry.get("to", "")))}']
     if entry.get("request") and (update := entry.get("resolution", {}).get("text")):
-        out.append(f'<p><b>Latest update</b> {e(update)}</p>')
+        out.append(f'<p class="dim">{e(status_board.brief(update, LONG_TEXT))}</p>')
     choices = entry.get("options", [])
     if choices:
         out.append('<ol class="options">')
@@ -1157,12 +1170,14 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
             recommended = ' <b>Recommended</b>' if at == 0 else ""
             out.append(f'<li>{e(choice)}{recommended}</li>')
         out.append("</ol>")
-    if live and entry.get("id") and kind != "response":
-        out.append(answer_box(entry, kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)))
-        if entry.get("request") and not entry.get("checkpoint") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
-            out.append(f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Mark request handled</button>')
+    if live and entry.get("id") and asked:
+        out.append(answer_box(entry))
     if entry["responses"]:
-        out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope + entry.get("id", "") + "-") for reply in entry["responses"]) + "</div>")
+        cards = [entry_card(reply, now, unread, live, tags, scope + entry.get("id", "") + "-") for reply in entry["responses"]]
+        early, late = cards[:-REPLIES_SHOWN], cards[-REPLIES_SHOWN:]
+        folded = (f'<details id="{key("replies", scope, entry.get("id", ""))}"><summary>{len(early)} earlier</summary>{"".join(early)}</details>'
+                  if early else "")
+        out.append('<div class="responses">' + folded + "".join(late) + "</div>")
     out.append("</article>")
     return "".join(out)
 
@@ -1203,32 +1218,53 @@ def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
     return sorted((name, said) for name, said in found.items() if name)
 
 
-def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[tuple[str, str]], now: datetime.datetime, live: bool,
-          tags: dict[str, str] | None = None) -> str:
+def split_threads(messages: status_messages.Messages) -> tuple[list[dict], list[dict], list[dict]]:
     top = messages.threads()
     reports = {}
     for entry in reversed(top):
         if entry["kind"] in ("note", "topic") and entry.get("actor") != "tool":
             reports[status_messages.topic_of(entry).casefold()] = entry
-    recent = [entry for entry in top if entry["kind"] not in ("note", "topic") and entry.get("actor") != "tool"]
+    recent = [entry for entry in top if entry["kind"] not in ("note", "topic") and entry.get("actor") != "tool"][:THREADS_SHOWN]
+    shown = {id(entry) for entry in [*recent, *reports.values()]}
+    return recent, sorted(reports.values(), key=lambda entry: entry["at"], reverse=True), [entry for entry in top if id(entry) not in shown]
+
+
+def mentions(entry: dict, query: str) -> bool:
+    said = " ".join(str(entry.get(name, "")) for name in ("text", "topic", "about", "to", "address", "name", "id"))
+    return query in said.casefold() or any(mentions(reply, query) for reply in entry["responses"])
+
+
+def older(events: list[dict], now: datetime.datetime, query: str, skip: int, tags: dict[str, str]) -> str:
+    messages = status_messages.Messages(events)
+    query = query.strip().casefold()
+    found = [entry for entry in messages.threads() if mentions(entry, query)] if query else split_threads(messages)[2]
+    shown = found[skip:skip + OLDER_PAGE]
+    if not shown:
+        return '<p class="dim">No messages found.</p>'
+    left = len(found) - skip - len(shown)
+    more = f'<button type="button" class="quiet" data-more="{skip + OLDER_PAGE}">{left} more</button>' if left > 0 else ""
+    return feed(shown, now, live=True, tags=tags, scope="older") + more
+
+
+def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[tuple[str, str]], now: datetime.datetime, live: bool,
+          tags: dict[str, str] | None = None) -> str:
+    recent, reports, rest = split_threads(messages)
     readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
     mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)[:MAX_IDS]))}">Mark {len(readable)} read</button>'
             if live and readable else "")
-    out = ['<section id="comms"><div class="section-head"><h2>Messages</h2>'
-           f'<span class="dim">threads: {len(top)} · unread for you: {len(unread)} {mark}</span></div><div class="comms-grid">',
-           send_form(receivers, live), '<div class="threads"><label class="message-filter">Filter messages '
-           '<input type="search" data-message-filter placeholder="Topic, session or text"></label>']
+    out = [f'<section id="comms"><div class="section-head"><h2>Messages</h2>{mark}</div><div class="comms-grid">',
+           send_form(receivers, live), '<div class="threads">',
+           feed(recent, now, unread, live, tags, "comms") if recent else '<p class="dim">No conversation yet.</p>']
     if reports:
-        current = sorted(reports.values(), key=lambda entry: entry["at"], reverse=True)
-        out.append('<details id="latest-reports"><summary>Latest report per topic</summary>'
-                   + feed(current, now, unread, live, tags, "reports") + '</details>')
-    out.append('<h3>Recent conversations</h3>')
-    out.append(feed(recent[:THREADS_SHOWN], now, unread, live, tags, "comms") if recent else '<p class="dim">No conversation yet.</p>')
-    shown = {entry.get("id") for entry in recent[:THREADS_SHOWN]}
-    older = [entry for entry in top if entry.get("id") not in shown and entry not in reports.values()]
-    if older:
-        out.append(f'<details class="history" id="comms-older"><summary>History and tool reports ({len(older)})</summary>{feed(older, now, unread, live, tags, "history")}</details>')
+        out.append(f'<details id="latest-reports"><summary>Latest report per topic ({len(reports)})</summary>'
+                   + feed(reports, now, unread, live, tags, "reports") + '</details>')
     out.append("</div></div></section>")
+    if live:
+        out.append('<section id="comms-older"><details id="older-messages"><summary>Search and older messages</summary>'
+                   '<input type="search" data-older-search aria-label="Search all messages" placeholder="Topic, session, ticket or text">'
+                   '<div data-older aria-live="polite"></div></details></section>')
+    elif rest:
+        out.append(f'<p class="dim">{len(rest)} older: <code>tools/status.py inbox --all</code></p>')
     return "".join(out)
 
 
@@ -1258,7 +1294,7 @@ def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: fro
         pending = status_accept.pending(accepted, board["events"])
         total = len(pending["tickets"]) + len(pending["questions"])
     out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Waits on you</h2>'
-           f'<span class="dim">{len(for_user)} communication questions · {total} tickets</span></div>']
+           f'<span class="dim">Questions {len(for_user)} · Tickets {total}</span></div>']
     if for_user:
         out.append(feed(for_user, now, unread, live, tags, "waits"))
         if not live:
@@ -1266,8 +1302,8 @@ def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: fro
     if total:
         if accepted is not None:
             left = status_accept.pending(accepted, board["events"])
-            out.append(f'<p class="info"><a href="#accept">{len(left["tickets"])} to look at and accept, '
-                       f'{len(left["questions"])} questions and decisions</a>: pictures and buttons on the Acceptance tab.</p>')
+            out.append(f'<p class="info"><a href="#accept">{len(left["tickets"])} to look at, '
+                       f'{len(left["questions"])} to decide</a></p>')
         else:
             out.extend(('<h3>Ticket reviews and decisions</h3>', ticket_waits(found, "waits", live)))
     if not (for_user or total):
@@ -1277,9 +1313,8 @@ def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: fro
 
 
 def acceptance(board: dict, live: bool) -> str:
-    out = ['<section id="accept" class="waits"><div class="section-head"><h2>Decisions and reviews</h2>'
-           '<span class="dim">Click a picture to enlarge it; arrow keys move, Esc closes. Every click is an event the '
-           "ticket's owner reads with <code>tools/status.py answers</code>.</span></div>"]
+    out = ['<section id="accept" class="waits"><div class="section-head"><h2>For you to check or decide</h2>'
+           '<span class="dim">Click a picture to enlarge it</span></div>']
     if board.get("accept") is not None:
         asked = {r["id"]: r["asked_priority"] for r in board["records"] if r.get("asked_priority")}
         out.append(status_accept.view(board["accept"], board["events"], live,
@@ -1326,7 +1361,7 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
 
 
 TABS = (("overview", "Overview"), ("topics", "Topics"), ("communication", "Messages"),
-        ("acceptance", "Decisions and reviews"), ("landed", "Landings"))
+        ("acceptance", "For you"), ("landed", "Landings"))
 
 
 def panel(name: str, parts: list[str]) -> str:
@@ -1377,11 +1412,11 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         out.append('<a href="/usage">Token usage</a>')
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
-    out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
-                                  status_work.overview(board, live, status_overview.key),
-                                  waits(board, for_user, now, unread, live, tags), *notes,
-                                  status_overview.issues(board, now, live), machines(board, now), '<div class="dashboard">',
-                                  sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
+    out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)), *notes,
+                                  waits(board, for_user, now, unread, live, tags),
+                                  status_work.overview(board, live, status_overview.key), '<div class="dashboard">',
+                                  sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>",
+                                  status_overview.issues(board, now, live), machines(board, now)]))
     bodies = {
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
@@ -1521,6 +1556,11 @@ class Source:
             return said.stdout if said and said.returncode == 0 else ""
         return ticket_page(data, ident, read)
 
+    def older(self, query: str, skip: int) -> str:
+        now = status_store.now()
+        board = self.current(now)
+        return older(self.events(), now, query, skip, status_board.tags_of(board["machines"]))
+
     def run_report(self, ident: str) -> bytes | None:
         if not self.run_folder or not status_runs.RUN.fullmatch(ident):
             return None
@@ -1640,6 +1680,17 @@ def handler(source: Source) -> type:
                         '<a href="/#operations">Machines and tickets</a><h1>Agent efficiency</h1>'
                         f'<pre>{e(text)}</pre>')
                 self.reply(200, body.encode())
+                return
+            if path == "/messages" and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                asked = urllib.parse.parse_qs(query)
+                skip = asked.get("skip", ["0"])[0]
+                if not re.fullmatch(r"[0-9]{1,6}", skip):
+                    self.send_error(400)
+                    return
+                self.reply(200, source.older(asked.get("q", [""])[0][:200], int(skip)).encode())
                 return
             if path == "/health" and source.health:
                 self.reply(200, json.dumps(source.health()).encode(), "application/json")

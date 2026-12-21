@@ -105,13 +105,13 @@ class Priority(unittest.TestCase):
         self.source.collect = lambda: board(events)
         text = self.source.text()
         key = re.search('data-alert="([^"]+)"', text)[1]
-        self.assertIn("Clarify &amp; close", text)
+        self.assertIn('data-alert-action="clarify"', text)
         self.assertNotIn("data-alert-action", status_page.status_overview.issues(board(events), status_store.now()))
         ack = {"key": key, "action": "acknowledge"}
         self.assertEqual(self.post(ack, "/alert", token="bad")[0], 403)
         self.assertEqual(self.post(ack, "/alert")[0], 200)
         self.assertEqual(self.post(ack, "/alert")[0], 409)
-        self.assertIn("Acknowledged", self.source.text())
+        self.assertIn('<span class="dim">Seen</span>', self.source.text())
         message = status_messages.Messages(events).by_id["original"]
         self.assertEqual((message["acks"], message["resolution"]["state"]), ([], "blocked"))
         request = {"key": key, "action": "clarify", "to": "worker"}
@@ -124,7 +124,7 @@ class Priority(unittest.TestCase):
         self.assertIn("original", task["text"])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
                        "state": "blocked", "text": "Waiting on the owner"})
-        self.assertIn("1 needs attention", self.source.text())
+        self.assertIn("1 new · 1 open", self.source.text())
         self.assertIn("Waiting on the owner", self.source.text())
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
                        "state": "done", "text": "Report supplied"})
@@ -134,9 +134,9 @@ class Priority(unittest.TestCase):
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
                        "state": "blocked", "text": "New problem"})
         self.assertEqual(self.post(request, "/alert")[0], 409)
-        self.assertNotIn("Acknowledged", self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
+        self.assertNotIn('<span class="dim">Seen</span>', self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original", "state": "done"})
-        self.assertIn("0 need attention", self.source.text())
+        self.assertIn("0 new · 0 open", self.source.text())
 
     def test_a_click_is_one_event_to_the_owner_and_the_page_shows_it_pending_at_once(self):
         code, said = self.post({"ticket": "FIX.1", "priority": "P0"})
