@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Crown dots"
 verification: {"visual": "No dot grid in Mirkwood, still and moving"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "graphics_settings_smoke"
 deep_check: "Forest pictures and a slow sweep at 100 and 75 percent"
+implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Crown dots"]
+stage: "in-progress"
+branch: "fix/crown-dots-1346"
+worktree: "mume3d-crown1346"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Crown dots", "machine": "archalpha", "worktree": "mume3d-crown1346", "branch": "fix/crown-dots-1346", "started": "2026-12-21T23:04:16Z"}
 ---
 
 # FIX.1346 — Opened tree crowns show as a dot grid in forests instead of fading out
