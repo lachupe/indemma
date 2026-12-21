@@ -304,7 +304,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     doors_.mark_deck_ends(door_list, surface_doc["plates"])
     deck_ends_kept = deck_ends.deck_end_mask(surface_doc["plates"], meta["box"], fine.shape)
     from bake.planes import room_planes
-    door_report = doors_.hold(fine, meta["box"], list(door_list), doors_.game_floors(room_planes.write_levels(world.load("heights.json")["rooms"], levels or {}), doc.get("decks")), wet=final > 0, deck_end_keep=deck_ends_kept)  # (the mouths' land is laid after the doors, banks and side land: below)  # the rooms at the floors they ship at (FIX.366; 3985 east)
+    # Use the same shipped floors for thresholds and the soil supporting their houses (FIX.366, FIX.1293).
+    game_floors = doors_.game_floors(room_planes.write_levels(world.load("heights.json")["rooms"], levels or {}), doc.get("decks"))
+    door_report = doors_.hold(fine, meta["box"], list(door_list), game_floors, wet=final > 0, deck_end_keep=deck_ends_kept)
     # (a door's threshold wins, but a door on a deck's walked end not on the deck's abutment)
     faces.release(doors_.whole_mask(fine.shape, meta["box"], [d for d in door_list if not d.get("deck_end")], world.load("heights.json")["rooms"])
                   | (doors_.whole_mask(fine.shape, meta["box"], [d for d in door_list if d.get("deck_end")], world.load("heights.json")["rooms"]) & ~deck_ends_kept))
@@ -404,6 +406,14 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     unstraightened["after_banks"] = late_wander
     print("planes and faces: faces off the cell lines after the banks: %(runs)d runs moved, %(points)d points" % late_wander, flush=True)
     lap("pits.fill after the banks")
+    # The final floors and all protected paths are now known. A house only
+    # claims spare terrain under its envelope, before deck and water clearance.
+    from bake.planes import building_fronts, house_footprint
+    foundations = house_footprint.hold_foundations(
+        inputs or {}, surface_doc["plates"], game_floors,
+        meta["box"], fine, (platforms, firm, open_strips, faces.mask, guard.mask, late_keep, deck_ends_kept, final),
+        building_fronts.FILL_MOST)
+    print("planes and faces: house foundations %s" % foundations, flush=True)
     # ... and after it the land under every deck let down off its plane, the last change of all (FIX.293, bridges_under.clear_under_decks():
     # "Bridges like 13847 flaking, because they touch the ground texture"; in planes_faces.write_world() it ran before the pits' fill, the
     # doors' hold and the faces' wander, which raised it again under 12132, 13669, 15265 and 120627 in the trial of 2026-10-25)

@@ -77,7 +77,7 @@ def lifted_off(entry):
     return lift > LIFT_OFF_LAND or (dug(entry) and lift < -LIFT_OFF_LAND)
 
 
-def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
+def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None, *, thresholds=None):
     """(floors, space_levels, stands): `levels` the answer's {"rooms": {room: {"space", "lift", "storey"}}, "spaces": {space: {"by", "front",
     "relief_at"}}} (bake/inputs/spaces.py spaces_of()), each room's offset its lift and its space's relief (relief_of(), on these planes),
     `planes` {room: (floor, gx, gy)} of the global plane solve. floors: {room: floor} for every room on its space's ground (offset within
@@ -144,6 +144,11 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
             elif stand < planes[room][0] - STAND_SINK_TOL and not dug(rooms[room]):
                 continue            # lifted by its offset yet the space's level puts it under its own land: it keeps its plane
             stands[room] = stand
+    # Preserve the solved level of the village. Only after its median is known
+    # can a house inherit its yard's step without shifting every other room.
+    for house, yard in (thresholds or {}).items():
+        if house in floors and yard in floors:
+            floors[house] = stands[house] = floors[yard]
     one_land(rooms, planes, land_set, rects or {}, floors, stands)
     return floors, space_levels, stands
 

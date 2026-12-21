@@ -131,6 +131,8 @@ func add_roof(key: String) -> void:
 	window.add_child(roof)
 	lay_lid(roof, cluster)
 	roof.build(cluster, roof_look(str(cluster["anchor"])))
+	if window.active_frame == MapLayout.WORLD:
+		ModelFooting.support_house(roof, window.catalogue.layout, window.origin)
 	MaterialLibrary.keep_under(roof)
 	roof.set_meta("level", level)
 	roof.set_meta("over_drawn", level + 1 <= top)

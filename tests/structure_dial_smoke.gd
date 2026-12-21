@@ -33,6 +33,7 @@ func run() -> void:
 	glazed_bays()
 	front_walks()
 	roof_ownership_rule()
+	house_skirt_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -717,3 +718,15 @@ func front_walks() -> void:
 	check(stone != null and paving != null and stone.get_shader_parameter("tint") != paving.get_shader_parameter("tint"),
 		"Pale gravel edging differs from the paving of the stone street")
 	street.free()
+
+func house_skirt_rule() -> void:
+	var rim := PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2), Vector2(-2, -2)])
+	var flat := func(_at: Vector2) -> float: return 0.0
+	check(ModelFooting.house_skirt(rim, 0.0, flat, 0.25) == null, "level ground needs no house skirt")
+	var slope := func(at: Vector2) -> float: return at.x * 2.0
+	var skirt := ModelFooting.house_skirt(rim, 0.0, slope, 0.25)
+	check(skirt != null, "the low bank is supported")
+	if skirt != null:
+		var box := skirt.get_aabb()
+		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
+		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")

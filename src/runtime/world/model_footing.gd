@@ -789,3 +789,74 @@ static func add_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary
 		return
 	var block := ShapeLibrary.make_box(Vector3(high.x - low.x, depth, high.y - low.y))
 	icon.add_piece(block, Transform3D(Basis(), Vector3((low.x + high.x) * 0.5, top - depth * 0.5, (low.y + high.y) * 0.5)), rock, Placement.FOOT)
+
+## A freestanding house on a small stepped plot can share its last terrain
+## sample with a lower neighbour. Drop the masonry to that soil, never move
+## the model or the door. Work in the same local coordinates as its meshes.
+static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable, scale: float) -> ArrayMesh:
+	if outline.size() < 4 or scale <= 0.0:
+		return null
+	var rim := PackedVector2Array()
+	var bottom := PackedFloat32Array()
+	var centre := Vector2.ZERO
+	var exposed := false
+	for i: int in range(outline.size() - 1):
+		var a := outline[i]
+		var b := outline[i + 1]
+		var count := maxi(1, ceili(a.distance_to(b) * scale / 0.5))
+		for j: int in range(count):
+			var p := a.lerp(b, float(j) / count)
+			var ground := float(soil.call(p))
+			if not is_finite(ground):
+				return null
+			exposed = exposed or (top - ground) * scale > 0.08
+			rim.append(p)
+			centre += p
+			bottom.append(minf(top, ground) - 0.12 / scale)
+	if not exposed:
+		return null
+	centre /= rim.size()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(rim.size()):
+		var j := (i + 1) % rim.size()
+		var a := Vector3(rim[i].x, top, rim[i].y)
+		var b := Vector3(rim[j].x, top, rim[j].y)
+		var out := (a + b) * 0.5 - Vector3(centre.x, top, centre.y)
+		MapRoof.facing_quad(tool, a, b, Vector3(b.x, bottom[j], b.z), Vector3(a.x, bottom[i], a.z), out)
+	return GpuReadback.made(tool)
+
+
+static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) -> void:
+	if not roof.has_meta("turf_model") or roof.named_model.is_empty() or roof.dug_in or roof.rooms.size() != 1:
+		return
+	if not layout.has_land() or not layout.on_its_ground(roof.anchor_id) or layout.terrain_of(roof.anchor_id) != "INDOORS":
+		return
+	var box := roof.turf_extent
+	var scale := roof.scale.y
+	if scale <= 0.0 or box.size.y <= 0.0:
+		return
+	var top := box.position.y
+	var floor_y := roof.position.y + origin.z * Grid.LEVEL_HEIGHT + top * scale
+	if floor_y - ground_under(layout, box, roof.transform, origin).x <= 0.08:
+		return
+	# Use the low band of the model. Its roof and eaves can reach well
+	# past the actual walls. A moving leaf cannot define the basement.
+	var points := PackedVector2Array()
+	for piece: MeshInstance3D in roof.pieces:
+		if roof.label_of(piece) != MapRoof.TURF_MODEL or piece.has_meta(HouseDoor.LEAF):
+			continue
+		for surface: int in range(piece.mesh.get_surface_count()):
+			var vertices: PackedVector3Array = GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX]
+			for vertex: Vector3 in vertices:
+				var p := piece.transform * vertex
+				if p.y <= top + box.size.y * 0.08:
+					points.append(Vector2(p.x, p.z))
+	if points.size() < 3:
+		return
+	var soil := func(point: Vector2) -> float:
+		var at := roof.transform * Vector3(point.x, top, point.y)
+		return top + (layout.ground.at_local(Vector2(at.x, at.z), origin) - floor_y) / scale
+	var skirt := house_skirt(Geometry2D.convex_hull(points), top, soil, scale)
+	if skirt != null:
+		roof.add_mesh(skirt, HouseKitCrown.material_for("stone"), Placement.FOOT)
