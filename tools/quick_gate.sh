@@ -118,6 +118,7 @@ if [[ -z "$phase" && -f bake/needs.py ]]; then
 fi
 finish_checks() {
   wait "$lint_pid" || { status=1; checks_bad=1; bad_checks+=(gdlint); }
+  wait "$ruff_pid" || { status=1; checks_bad=1; bad_checks+=(ruff); }
   [[ -n "$needs_pid" ]] || return 0
   wait "$needs_pid"
   local result=$?
@@ -185,7 +186,7 @@ check_lint() {
   local files=() result=0
   grep -E '\.gd$' "$checks" > "$out/lint-files.txt"
   [[ -f tools/gdlint_check.py ]] || return 0
-  if ! grep -qxE 'gdlintrc|tools/gdlint_(check\.py|baseline\.json)' "$checks"; then
+  if ! grep -qxE 'gdlintrc|tools/(gdlint_check|lint_baseline)\.py|tools/gdlint_baseline\.json|tools/requirements-dev\.txt' "$checks"; then
     if [[ ! -s "$out/lint-files.txt" ]]; then
       echo "quick_gate: gdlint: no script changed"
       return 0
@@ -201,6 +202,26 @@ check_lint() {
 }
 check_lint &
 lint_pid=$!
+check_ruff() {
+  local files=() result=0
+  grep -E '\.py$' "$checks" > "$out/ruff-files.txt"
+  [[ -f tools/ruff_check.py ]] || return 0
+  if ! grep -qxE 'ruff\.toml|tools/(ruff_check|lint_baseline)\.py|tools/ruff_baseline\.json|tools/requirements-dev\.txt' "$checks"; then
+    if [[ ! -s "$out/ruff-files.txt" ]]; then
+      echo "quick_gate: ruff: no Python script changed"
+      return 0
+    fi
+    files=("--files-from=$out/ruff-files.txt")
+  fi
+  python3 tools/ruff_check.py check "${files[@]}" > "$out/ruff.txt" 2>&1 || result=1
+  sed 's/^/quick_gate: /' "$out/ruff.txt"
+  if (( ${#files[@]} )); then
+    python3 tools/ruff_check.py format "${files[@]}" 2>&1 | sed 's/^/quick_gate: /'
+  fi
+  return "$result"
+}
+check_ruff &
+ruff_pid=$!
 
 if [[ "$phase" != after ]]; then
   mapfile -t need_uids < <(python3 tools/uid_check.py "--base=$base")

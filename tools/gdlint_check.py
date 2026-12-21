@@ -20,7 +20,6 @@ Exit codes of check: 0 nothing new, 1 new findings (listed), 0 with a WARN line 
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import shutil
@@ -28,6 +27,9 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lint_baseline  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "tools" / "gdlint_baseline.json"
@@ -94,25 +96,15 @@ def lint(gdlint: str, files: list[str]) -> dict[str, dict[str, int]]:
 
 
 def load_baseline() -> dict[str, dict[str, int]]:
-    if not BASELINE.is_file():
-        return {}
-    return json.loads(BASELINE.read_text(encoding="utf-8")).get("scripts", {})
+    return lint_baseline.load(BASELINE)
 
 
 def write_baseline(scripts: dict[str, dict[str, int]], note: str) -> None:
-    body = {
-        "about": "gdlint findings allowed per script and rule (tools/gdlint_check.py); counts only fall: prune",
-        "taken": note,
-        "scripts": {path: dict(sorted(rules.items())) for path, rules in sorted(scripts.items()) if rules},
-    }
-    BASELINE.write_text(json.dumps(body, indent=1, sort_keys=False) + "\n", encoding="utf-8")
+    lint_baseline.write(BASELINE, "gdlint findings allowed per script and rule (tools/gdlint_check.py); counts only fall: prune",
+                        note, scripts)
 
 
-def prune(old: dict[str, dict[str, int]], now: dict[str, dict[str, int]]) -> dict[str, dict[str, int]]:
-    """The baseline lowered to today's counts: never a higher count, never a new script or rule."""
-    lowered = {path: {rule: min(count, now.get(path, {}).get(rule, 0)) for rule, count in rules.items()}
-               for path, rules in old.items()}
-    return {path: kept for path, rules in lowered.items() if (kept := {r: c for r, c in rules.items() if c})}
+prune = lint_baseline.prune
 
 
 def details(gdlint: str, path: str, rule: str) -> list[str]:
@@ -155,16 +147,12 @@ def main() -> int:
         now = lint(gdlint, tracked_scripts())
         if args.command == "baseline":
             write_baseline(now, "2026-11-27, gdtoolkit 4.5.0")
-            total = sum(sum(r.values()) for r in now.values())
-            print(f"gdlint: baseline written: {total} findings in {len(now)} scripts ({BASELINE.relative_to(ROOT)})")
+            print(f"gdlint: baseline written: {lint_baseline.total(now)} findings in {len(now)} scripts ({BASELINE.relative_to(ROOT)})")
             return 0
         old = load_baseline()
         pruned = prune(old, now)
-        before = sum(sum(r.values()) for r in old.values())
-        after = sum(sum(r.values()) for r in pruned.values())
-        taken = json.loads(BASELINE.read_text(encoding="utf-8")).get("taken", "") if BASELINE.is_file() else ""
-        write_baseline(pruned, taken)
-        print(f"gdlint: baseline pruned {before} -> {after}")
+        write_baseline(pruned, lint_baseline.taken(BASELINE))
+        print(f"gdlint: baseline pruned {lint_baseline.total(old)} -> {lint_baseline.total(pruned)}")
         return 0
 
     files = wanted(args)
@@ -172,16 +160,9 @@ def main() -> int:
         print("gdlint: no script changed")
         return 0
     now = lint(gdlint, files)
-    base = load_baseline()
-    new: list[tuple[str, str, int, int]] = []
-    for path, rules in sorted(now.items()):
-        for rule, count in sorted(rules.items()):
-            allowed = base.get(path, {}).get(rule, 0)
-            if count > allowed and rule in WARN_ONLY:
-                print(f"gdlint: WARN: {path}: {rule} {count} (baseline {allowed}; size findings never fail)")
-            elif count > allowed:
-                new.append((path, rule, count, allowed))
-    known = sum(min(c, base.get(p, {}).get(r, 0)) for p, rules in now.items() for r, c in rules.items())
+    new, warned, known = lint_baseline.compare(now, load_baseline(), WARN_ONLY)
+    for path, rule, count, allowed in warned:
+        print(f"gdlint: WARN: {path}: {rule} {count} (baseline {allowed}; size findings never fail)")
     if not new:
         print(f"gdlint: {len(files)} scripts, nothing new ({known} findings in the baseline)")
         return 0
