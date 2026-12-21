@@ -69,3 +69,7 @@ indemma-libs fix/1331-reply-order-1222 @ 837dcd41 on 309c8a90, pushed, read by m
 ## Client half 2026-12-22
 
 The client half (Buy stays locked while an answer is due; an unanswered end says so and never reads as a failed purchase) is built on fix/1331-client-1222, worktree mume3d-1331client1222, by the session Game UX/UI. Brief: <storage>/topics/ux-review-1221/fixer-1331.md. The words and the Buy again button are an interim rule until the user decides on FEAT.715 (one owner for the channel to MUME).
+
+## Limit 5 s, 2026-12-22
+
+Core half now @ 516bdb82 (indemma-libs fix/1331-reply-order-1222): a step has 5 s from the command`s leaving, not 15, and earlier answers do not restart it (ADR 0520). ctest 32/32.
