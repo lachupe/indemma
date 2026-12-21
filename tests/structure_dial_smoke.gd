@@ -32,6 +32,7 @@ func run() -> void:
 	wall_tile_rule()
 	glazed_bays()
 	front_walks()
+	sentry_box()
 	roof_ownership_rule()
 	house_skirt_rule()
 	settlement_rule()
@@ -774,3 +775,23 @@ func settlement_rule() -> void:
 				clear = clear and absf(vertex.z) > 0.73
 			check(clear, "Road clear of walls and footings")
 	holder.free()
+
+func sentry_box() -> void:
+	var path := "res://src/runtime/houses/sentry_box.tscn"
+	check(OverlaySchema.valid_value("house_model", path), "registered standalone house scene")
+	check(not OverlaySchema.valid_value("house_model", "res://src/runtime/launcher/launcher.tscn"), "other scenes cannot be houses")
+	var parts := MapRoof.file_parts(path)
+	var bounds := AABB()
+	var leaves := 0
+	for part: Array in parts:
+		var frame: Transform3D = part[1]
+		var mesh: Mesh = part[0]
+		var box := frame * mesh.get_aabb()
+		bounds = bounds.merge(box)
+		if str(part[3]) == "leaf_oak":
+			leaves += 1
+			check_eq(box.size.is_equal_approx(Vector3(1.6, 2.65, 0.14)), true, "oak door matches opening")
+			check_eq(is_zero_approx(box.position.y) and is_zero_approx(box.get_center().x), true, "door stands on the centred threshold")
+			check_eq(is_equal_approx(frame.origin.x, box.position.x), true, "hinge at edge")
+	check_eq(leaves, 1, "one operable leaf")
+	check_eq(bounds.size.is_equal_approx(Vector3(16, 4.65, 16)), true, "sentry box fits its one-storey socket")

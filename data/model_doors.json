@@ -999,6 +999,7 @@
   "props/meshy-ways/Way_Rock_Lintel": {"doorways": [], "faces": {}, "size": [4.0, 1.2, 1.0]},
   "props/meshy-ways/Way_Scree_Slope": {"doorways": [], "faces": {}, "size": [2.4, 3.5, 5.0]},
   "props/meshy-ways/Way_Stone_Arch_Plain": {"doorways": [], "faces": {}, "size": [4.4, 4.4, 1.4]},
+  "res://src/runtime/houses/sentry_box.tscn": {"doorways": ["front"], "faces": {"front": {"leaves": ["leaf_oak"], "opening": {"depth": 0.14, "height": 2.65, "shape": "square", "sill": 0.0, "width": 1.6}}}, "size": [16.0, 4.65, 16.0]},
   "town/meshy-dwarven/Blue_Mountains_Hold": {"doorways": [], "faces": {}, "size": [0.93, 1.0, 0.93]},
   "town/meshy-dwarven/Dwarven_Guard_Tower": {"doorways": [], "faces": {}, "size": [0.23, 1.01, 0.23]},
   "town/meshy-elven/Caras_Galadhon": {"doorways": [], "faces": {}, "size": [0.97, 1.0, 0.87]},
