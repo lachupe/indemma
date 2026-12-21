@@ -1,5 +1,6 @@
 # Developer tools beside the game (not needed to run or bake it). tools/dev_venv.sh installs them into
-# <storage>/tools/dev-venv, where tools/gdlint_check.py looks first. gdtoolkit 4.x is the line for Godot 4.
+# <storage>/tools/dev-venv, where tools/gdlint_check.py and tools/ruff_check.py look first. gdtoolkit 4.x is the line for
+# Godot 4; ruff is pinned because tools/ruff_baseline.json counts its findings (a new ruff means a new take).
 gdtoolkit==4.5.0
 lark==1.2.2
 docopt-ng==0.9.0
@@ -9,3 +10,4 @@ mando==0.7.1
 colorama==0.4.6
 regex==2026.11.25
 six==1.17.0
+ruff==0.17.8
