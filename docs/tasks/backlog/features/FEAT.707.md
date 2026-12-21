@@ -22,6 +22,7 @@ assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "Play se
 ## Goal and scope
 
 Request (user, 2026-12-21): "Create a proper and safe mode to test the game, the interface and communication with mume online. Preferably completelly without my involvement. Login, do what you need, watch communication, create an MCP server or direct commands server."
+Correction (user, 2026-12-21): "Well, we are directly involved. I will be there, at the machine. I also would like to see live log in some way, if possible, on status board, for example. It's not that i want to completely pass it off to you. I just want to cut all edges - definition of test, plan for test, execution of small test. And much more importantly - ways to access internals of the engine, internals of the communications with mume. Access the data flow, coherently. Adjust it, react."
 Outcome: `tools/play_server.py`, a command line and an MCP server that start the real client and drive it. Unattended it plays against a local stand-in of MUME (real greeting bytes, telnet, GMCP, XML, login, rooms from `data/map`). With `--world=mume` it goes through a guarded relay to mume.org that passes no name, pass phrase or command unless the player attends in their own terminal. Every line both ways is recorded per session.
 Not included: an unattended login of a real character. MUME forbids it (see Decisions).
 Depends on: FIX.1340 (without it a headless client never offers Log in).
@@ -36,17 +37,23 @@ Fact and owner: none; a tool that decides no fact of the game
 - A session's communication can be watched live and read afterwards; the pass phrase is masked in it.
 - With `--world=mume` and nobody attending, the greeting arrives and a name, a login and any command are refused.
 - Attendance can be given only from a terminal and runs out by itself.
+- The user watches a session live on the status board (`/play`) and in a terminal.
+- A test is a plan (what it asks, what it touches, its steps) that can be read before it runs, and says which step failed and why.
+- One ordered record shows each package from MUME's line through the core to the engine's state it changed, with drops and their reason.
+- The engine's values can be read, followed, set and called; packages can be fed by hand, held and stepped.
+- Reactions run a command on a pattern; on the real MUME they only watch.
 
 ## Validation
 
-- `tests/test_play_server.py`: wire framing, masking, the stand-in's login, the relay's guard, attendance, MCP.
-- `tools/play_server.py check` against the stand-in with the real client.
+- `tests/test_play_server.py`: wire framing, masking, the stand-in's login, the relay's guard, attendance, tracing, plans, reactions, MCP.
+- `tests/test_status_play.py`: the live page.
+- `tools/play_server.py check` and `check data-flow` against the stand-in with the real client.
 - A look-only session with `--world=mume`, nobody attending.
 - Live follow-up, needs the player: one attended login.
 
 ## Decisions and evidence
 
-- 2026-12-21, this session: no unattended login to the real MUME. Its rules say "You may not log your character on to perform actions while you are not directly involved." and "Robots will not be tolerated in MUME." (https://mume.org/rules/robots, read 2026-12-21). The user has not yet been asked; the final report tells them.
+- 2026-12-21, this session: no unattended login to the real MUME. Its rules say "You may not log your character on to perform actions while you are not directly involved." and "Robots will not be tolerated in MUME." (https://mume.org/rules/robots, read 2026-12-21). The user answered the same day that they will be at the machine: live play goes on with them attending.
 - The guard is a list of allowed words, whole words only, because MUME accepts abbreviations.
 - FEAT.264 (gaps of the old driver) is mostly covered; play on a copied profile is not.
 
