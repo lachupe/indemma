@@ -1,12 +1,13 @@
 ---
 id: "FIX.1182"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+superseded_by: "FIX.974"
 ---
 
 # FIX.1182 — Cave room 37221: surround rock lies under its floor (sloping_runs_smoke, parked tier)
@@ -34,3 +35,7 @@ sloping_runs_smoke.
 ## Handoff / resume
 
 Updated: 2026-12-16 CET. Next action: read the surround step for room 37221.
+
+## Superseded 2026-12-21 by FIX.974
+
+Same storey-blind shell plane; its table names 37221 west and its acceptance is the same smoke. FIX.974 stays open while sloping_runs_smoke is parked. Audit 2026-12-21, reviewed by Fable.
