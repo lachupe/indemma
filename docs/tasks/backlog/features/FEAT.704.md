@@ -37,3 +37,7 @@ Implemented: six meadow, crop and shrub commits
 Validation: 13854 focused checks premerge and twelve views in <storage>/land698/bush/after
 Next action: Gate on release main and submit to manual coordinator
 Blockers / unverified: Dedicated bush comparison and combined travel cost pending.
+
+## Release comparison sites
+
+Capture rooms: 2226 2234 2230 2239 2229 2240
