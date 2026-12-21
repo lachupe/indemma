@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1291"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "bb884d6f1d4b2f02ad310742750d6bc7"
 requested_at: "2026-11-28T01:08:17Z"
 covered_by: "FIX.794"
+landed: "d85ed13fc05e 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.794 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1291 — we need to learn to place exit down and the ruin over each other. There should be dark opening in th

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1299"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "a2e3d760c31e43505529a688ada343f3"
 requested_at: "2026-11-28T11:36:38Z"
 covered_by: "FIX.794"
+landed: "d85ed13fc05e 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.794 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1299 — well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon,
