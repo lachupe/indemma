@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1452"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,6 +14,7 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check and unit tests"
 deep_check: "visual capture of reported room after bake"
 implementers: ["agy-ca702afd"]
+superseded_by: "MAPEDIT.1507"
 ---
 
 # MAPEDIT.1452 — Looks awful, still. The gate is terrible
@@ -134,3 +135,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1452.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-21 by MAPEDIT.1507
+
+Same south gate at 11602, same complaint. The later report carries both views and the user's updated direction to retain the gatehouse and check the door. Visual acceptance remains pending there.
