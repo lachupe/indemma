@@ -64,3 +64,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/375-sky
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-27 (old history, came over with the import aed458f614 of 2026-12-01): `scatter()` stands in src/runtime/world/shaders/sky_dome.gdshaderinc. "Coordinator lands" is over. Open: an independent review and the named check (tests/weather_smoke.gd).
