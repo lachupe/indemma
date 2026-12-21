@@ -12667,6 +12667,16 @@
 			"kit": "ruins-props-1219",
 			"item": 1,
 			"what": "a pile of large dressed grey granite building stones, stacked unevenly, chips and moss at their foot (about 1.5 m across, 1 m high)"
+		},
+		"tree_platform_eriador": {
+			"path": "res://assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb",
+			"width": 14.4734,
+			"depth": 14.2101,
+			"height": 15,
+			"centre": true,
+			"kit": "tree-platform-eriador",
+			"item": 1,
+			"what": "an old broad Eriador oak about 15 m tall, crown about 14 m across, a plain square plank platform with a pole rail laid across its lower boughs near half its height, a ladder down; no house, no door, no hole in the trunk"
 		}
 	}
 }

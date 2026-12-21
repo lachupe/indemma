@@ -652,10 +652,16 @@ def one_tree(w, rid):
 
 def tree_model(w, rid):
     from bake.room_rules import aloft_tree
-    aloft = aloft_tree.found_aloft()
+    frame = w.layout.frame_of(rid)
+    if frame == w.layout.WORLD:
+        aloft = aloft_tree.found_aloft()
+    elif stands_aloft(w, rid):
+        aloft = frozenset(str(r) for r in w.layout.frame_rooms(frame) if stands_aloft(w, r))
+    else:
+        return ""
     if rid not in aloft:
         return ""
-    return aloft_tree.tree_model(rid, aloft, lambda r: w.layout.cell_of(r) if w.layout.frame_of(r) == w.layout.WORLD else None,
+    return aloft_tree.tree_model(rid, aloft, lambda r: w.layout.cell_of(r) if w.layout.frame_of(r) == frame else None,
                                  lambda r: w.catalogue.field(r, "area"))
 
 

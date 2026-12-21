@@ -1,0 +1,37 @@
+{
+ "_comment": "The tree with a platform in its branches (building:tree-platform-eriador; FIX.1120, FIX.1314; the user, 2026-12-19: \"some special tree model, well sized one, with a platform in its branches. When you go up, the model is hidden and the platform shown instead.\"). Picture rendered with the local Codex CLI from the prompt in keep/image-batches/2026-12-21-tree-platform-inbox/ (verdict ok); Meshy image-to-3D meshy-t2.5 smart topology, 6,000 triangles asked, 5,598 came, meshy-n1 paint, 15 credits, job keep/meshy/tree-platform-eriador-1221. Finished smooth at 1024, never decimated; the crown's green toned toward olive. Stood by data/props/aloft_tree.json and the rim of a way up into a tree space, not a prop kind.",
+ "kit": "tree-platform-eriador",
+ "culture": "general",
+ "dest": "assets/props/meshy-tree-platform",
+ "piece_prefix": "tree_platform_",
+ "texture": 1024,
+ "provenance": {
+  "id": "meshy-tree-platform-eriador-2026-12-21",
+  "name": "Meshy AI: Eriador oak with a plank platform in its branches (2026-12-21)",
+  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, meshy-n1 paint) from a picture rendered with the local Codex CLI from Indemma's prompt",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "jpg"
+  ],
+  "added": "2026-12-21",
+  "notes": [
+   "15 credits (2026-12-21): meshy-t2.5 smart topology, target 6,000 triangles, 5,598 came; task 01a295ff-37e2-77c2-91e3-f324e0284a5e; never decimated."
+  ]
+ },
+ "items": {
+  "1": {"target": [{"none": "the tree a lone room up a tree is drawn as from outside (data/props/aloft_tree.json, FIX.1120) and the rim of a way up into a tree space (PortalIcon.build_tree_rim, FIX.1314)"}],
+   "class": "building",
+   "name": "Tree_Platform_Eriador",
+   "piece": "eriador",
+   "what": "an old broad Eriador oak about 15 m tall, crown about 14 m across, a plain square plank platform with a pole rail laid across its lower boughs near half its height, a ladder down; no house, no door, no hole in the trunk",
+   "source_file": {"path": "tree-platform-eriador-1221/model.glb", "name": "model.glb", "md5": "97fc3972c14a3b576a8f5c95d21a3a50", "time": "2026-12-21T00:28:15Z", "bytes": 4600964},
+   "tris": 5598,
+   "metallic": 0,
+   "height": 15,
+   "mute": "55:170:0.6:0.85:75:0.4"
+  }
+ }
+}
