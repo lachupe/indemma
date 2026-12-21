@@ -5,13 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "617aa1ac5e08139d4d80338751cd0227"
 requested_at: "2026-12-19T23:52:11Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare 11567 floor, foundation and terrain heights."
 deep_check: "Revisit 11509 at the reported camera and from adjacent rooms after exit and return. The mansion north sits on supported ground without daylight under the base."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
+stage: "in-progress"
+branch: "feat/kit-fornost-wear-1221"
+worktree: "mume3d-fornost-tharbad"
+stage_note: "Check measured support and landing geometry in the offline scene before requesting visual review."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T13:04:24Z"}
 ---
 
 # MAPEDIT.1511 — This mansion to the north also flies in the air
