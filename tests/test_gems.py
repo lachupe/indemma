@@ -120,6 +120,9 @@ class Shipped(unittest.TestCase):
 
     def test_every_shipped_row_resolves(self):
         keys = {key for row in self.rows for key in row["rooms"]}
+        for row in self.rows:
+            if way := row.get("waterway"):
+                keys.update([way["inlet"], way["outlet"], *way["portals"]])
         id_of = {key: str(n + 1) for n, key in enumerate(sorted(keys))}
         # an exit table names rooms by the map's own ids (the bake's): this made-up map holds them as well
         id_of.update({"map:" + e["key"].split(" ")[0]: e["key"].split(" ")[0] for row in self.rows for e in row.get("exits") or ()})
