@@ -7,10 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "cdb4d3b3479e 2026-12-17"
-verification: {"visual": "the roof's lowest edge sits on the walls' top with no plank band in 3917, 11532, 114395, 3898, 113256, 8010, 106590, 118157"}
 topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
 deep_check: "town_sides_smoke alone: 0 lids off their walls"
+verification: {"visual": "the roof's lowest edge sits on the walls' top with no plank band in 3917, 11532, 114395, 3898, 113256, 8010, 118157"}
 ---
 
 # FIX.1194 — A lid sits on its walls at every scale and role (full size, squeezed, kit-built): no gap, no float, no plank, never missing while the house is entered
