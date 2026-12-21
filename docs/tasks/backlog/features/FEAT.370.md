@@ -88,3 +88,7 @@ all six standing is not shown. On a narrow window the lowest in that order are n
 
 Which bar (UX/UI, from docs/current/hud-and-input.md "HUD regions"): the band above the cells, with the fight line and the
 door row, not the saved `#button` row under the cells; the builder confirms against Hud.layout().
+
+## Request 2026-12-21 (default keys)
+
+The user, 2026-12-21: "We also need default bindings for the quick actions. I would propose modifier for the actions and keys. I think we have a key for that. The bar should make it clear, which keys that are. a bit" Known: `#quick N` presses only the session buttons (`QuickButtons`), not Flee, Assist, Rescue or the door buttons of the same bar, and no key is shipped for it. Alt with a digit is unbound today. Proposed, not decided: Alt+1 to Alt+6 press the bar's buttons and each button carries its digit. A digit must keep its button while the bar changes, or a press in a fight can send the wrong command.
