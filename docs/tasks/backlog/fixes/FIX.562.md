@@ -120,3 +120,7 @@ Pictures:
 ## Refresh 2026-12-22
 
 The landing 6cc0c80734 left all three fronts unchanged by the verdict of 2026-12-19: 1838 east still shows a grey tower, 1647 north and 1732 south the lighthouse. Next: find which look reaches the way-in pieces of these three; "land with a bake" is over.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 6cc0c80734. That is the landed commit. Verdict: LAND. The picture check of 2026-12-19 failed after it. Original: <storage>/ticket-analysis-1216/oldbugs-9-review.md.
