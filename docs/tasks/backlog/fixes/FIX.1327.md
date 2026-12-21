@@ -66,3 +66,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-21
 
 Scope: acceptance point 5 covers every way this branch decides. The three rows whose model carries no leaf outside (21052, 21107, 98301 north) are a bake cause and go to FIX.1338 with their own test.
+
+## Note 2026-12-21
+
+Branch fix/house-inside-doors-1327 @ 1f264223cd, reviewed twice. Laptop: both smokes rc 0; probe: sentry clean on both faces (main: 7 failures). Of 93 faces that gain an owner, 1 hangs off its frame (21424 south, bake cause FIX.1341), 2 cannot be judged from data (2224|2227, 9117|9188). Decision by the House kit lead: do not land alone; it joins the next shared package with FIX.1341 and FIX.1338, one gate for all.
