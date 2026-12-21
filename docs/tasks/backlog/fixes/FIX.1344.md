@@ -12,36 +12,37 @@ verification: {}
 # FIX.1344 — Ways up and down recorded where the map holds no exit, two lids off the land, six return ways of another kind
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... find uncovered places (check bugreports from before)". Found by the new check of the way records (bake/verification/way_rules.py) on the shipped world; today they are notes of step 10, not failures.
+Outcome: the three lists below are empty and the three notes become hard rules in `data/verify_bands.json`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+1. Thirteen way records for ways the map marks NO_EXIT: 117098 Old East Road Meets Greenway down; 119700 Grave down; 119884 up, 119885 down, 119886 up and down, 119887 down, 119888 up and down (An Open Cavern); 120220 down; 122946 Slate Tunnel down; 8806 Bend in the Old Forest Road down; 95081 Whirlpool down. `bake/ways/way_refusals.py` refused() asks only whether the direction is among the exits, and rows marked NO_EXIT are. Whether the game draws any of them is not proven: look first.
+2. Two lids off the land: 120220 (no name) down, lid 12.64, land 23.28; 8099 Circle of Stones down, 0.03.
+3. Six ways whose way back is of another kind than their edge: 4014 By the Stinking Pool up; 17926 In the Attic down; 37312 Small Plaza down; 37597 An Empty Passage up; 99003 A Cold Crypt up; 109014 Eerie Forest down. The two faces name different doors and each end reads its own.
+
+Depends on: branch tools/test-review-1221
+Constraints: ADR 0149 (a rule check fails on the first item), ADR 0421 (rides with a bake package)
+
+Fact and owner: the way records, `bake/ways/`; ask `tools/facts.py who bake/ways/way_refusals.py`
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Step 10 lists none of the three kinds, and each is a hard rule.
+- A made-up NO_EXIT row gets no way record.
+- The six pairs: the words of both rooms decide one kind, or the record says why the two faces differ.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_way_supports.py, tests/test_way_records_contract.py; the next bake's step 10; a picture of 120220 and 8806.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Lists: storage/test-review-1221/work/bake-checks.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: the notes only
+Validation: read on the shipped world, no bake
+Next action: a fixer
+Blockers / unverified: none
