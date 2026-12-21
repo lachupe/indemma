@@ -5,7 +5,7 @@ status: "open"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "Blue Mountains"
+owner: "unassigned"
 ---
 
 # PERF.30 — towns and villages drawn small as models
