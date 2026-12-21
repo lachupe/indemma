@@ -15,10 +15,29 @@ func run() -> void:
 		var depth := 1.55 if part == "wall-half-column" else 1.0
 		var box := AABB(Vector3(-width * 0.5, 0, -depth), Vector3(width, 4.15, depth))
 		check(Hall.panel(box, depth > 1.0).get_aabb().is_equal_approx(box), "Preserve panel seats and face clearance")
+	check(Hall.finish_of("a marble floor, an obsidian throne and stone pillars") == Hall.Finish.STONE, "Keep other furnishings separate")
+	check(Hall.finish_of("dotted with marble pillars") == Hall.Finish.MARBLE, "Read pillar stone")
+	check(Hall.finish_of("tall obsidian pillars rise") == Hall.Finish.OBSIDIAN, "Read volcanic glass")
+	check(Hall.finish_of("pillars spun with glittering threads of metal") == Hall.Finish.THREADED, "Read metal inlay")
+	var radius := float(PropNames.kinds()["column"]["footprint"])
 	for height: float in [1.65, 4.15, 11.8]:
 		var extent := Hall.column(height).get_aabb()
 		check(is_zero_approx(extent.position.y) and is_equal_approx(extent.end.y, height), "Fit column to measured vault")
 		check(extent.size.x <= 1.8 and extent.size.z <= 1.8, "Respect original column foot")
+		for finish: int in [Hall.Finish.MARBLE, Hall.Finish.THREADED, Hall.Finish.OBSIDIAN]:
+			var mesh := Hall.column(height, finish)
+			check(mesh != Hall.column(height) and mesh == Hall.column(height, finish), "Share only matching finishes")
+			check(mesh.get_aabb().is_equal_approx(extent), "Fit all inlays inside the column")
+			if finish != Hall.Finish.MARBLE:
+				check(mesh.get_surface_count() == 2, "Metal has its own surface")
+			var holder := Node3D.new()
+			var column := MeshInstance3D.new()
+			column.mesh = mesh
+			holder.add_child(column)
+			PropArrangement.slim(holder)
+			var placed := holder.transform * MapProps.extent_of(holder)
+			check(Vector2(placed.end.x, placed.end.z).length() <= radius, "Keep even a turned base inside walk clearance")
+			holder.free()
 	var plan := {"kind": Ceiling.VAULT, "family": "worked", "variant": 0, "edge": 4.15, "rise": 2.5,
 		"large": true, "turn": 0, "hole": Rect2(), "sides": ["wall", "wall", "wall", "wall"]}
 	var plain := Ceiling.mesh_for(plan)

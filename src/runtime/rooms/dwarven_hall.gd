@@ -3,7 +3,9 @@ extends RefCounted
 const HALLS := &"space:the-dwarven-halls-of-the-blue-mountains"
 const WALLS := ["wall", "wall-half", "wall-half-column"]
 const PILASTER_WIDTH := 1.05
-static var _shafts: Dictionary[float, Mesh] = {}
+const SHAFT_WIDTH := 1.74
+enum Finish { STONE, MARBLE, THREADED, OBSIDIAN }
+static var _shafts: Dictionary[Vector2i, Mesh] = {}
 
 
 static func applies(catalogue: MapCatalogue, id: String) -> bool:
@@ -73,7 +75,7 @@ static func lozenge(tool: SurfaceTool, face: Vector3, normal: Vector3, band: flo
 
 
 static func support(tool: SurfaceTool, foot: Vector3, height: float, width: float, depth: float, attached: bool) -> void:
-	var end := minf(height * 0.24, 0.85)
+	var end := end_height(height)
 	var shaft := height - end * 2.0
 	var middle := foot + Vector3.UP * height * 0.5
 	block(tool, middle, Vector3(width * 0.72, shaft, depth * 0.72), 0.78)
@@ -101,11 +103,71 @@ static func support(tool: SurfaceTool, foot: Vector3, height: float, width: floa
 			at += course.x
 
 
-static func column(height: float) -> Mesh:
-	var tall := snappedf(height, 0.01)
-	if not _shafts.has(tall):
+static func finish_of(text: String) -> int:
+	if WordLists.rx("dwarven_hall.THREADED").search(text) != null:
+		return Finish.THREADED
+	if WordLists.rx("dwarven_hall.MARBLE").search(text) != null:
+		return Finish.MARBLE
+	if WordLists.rx("dwarven_hall.OBSIDIAN").search(text) != null:
+		return Finish.OBSIDIAN
+	return Finish.STONE
+
+
+static func end_height(height: float) -> float:
+	return minf(height * 0.24, 0.85)
+
+
+static func polished(finish: int) -> ShaderMaterial:
+	var source := StandardMaterial3D.new()
+	source.roughness = 0.24 if finish == Finish.OBSIDIAN else 0.4
+	var tone := Color(0.17, 0.15, 0.22) if finish == Finish.OBSIDIAN else Color(0.87, 0.86, 0.82)
+	return Palette.shade(source, tone, 0.0, 0.0, Palette.DETAIL_ROCK)
+
+
+static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var start := end_height(height)
+	var shaft := height - start * 2.0
+	var steps := 2 * maxi(1, roundi(shaft / 1.4))
+	var rise := shaft / steps
+	var swing := SHAFT_WIDTH * 0.05
+	for normal: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var across := Vector3.UP.cross(normal)
+		for hand: float in [-1.0, 1.0]:
+			tool.set_color(Color(1.0, 0.74, 0.33) if finish == Finish.OBSIDIAN and hand > 0 else Color(0.87, 0.93, 1.0))
+			var centre := across * hand * SHAFT_WIDTH * 0.07 + normal * SHAFT_WIDTH * 0.36
+			var bend := across * swing * (hand if finish == Finish.OBSIDIAN else 1.0)
+			var low := centre + bend + Vector3.UP * start
+			for i: int in steps:
+				bend = -bend
+				var high := centre + bend + Vector3.UP * (start + rise * (i + 1))
+				var ridge := normal * 0.012
+				for side: float in [-1.0, 1.0]:
+					var edge := across * side * 0.021 - normal * 0.002
+					var facing := (edge - ridge).cross(high - low).normalized() * side
+					var left := edge if side < 0 else ridge
+					var right := ridge if side < 0 else edge
+					HouseKitCrown._emit_quad(tool, low + left, low + right, high + right, high + left, facing)
+				low = high
+	var metal := StandardMaterial3D.new()
+	metal.metallic = 0.72
+	metal.roughness = 0.23
+	var surface := mesh.get_surface_count()
+	GpuReadback.made(tool, mesh)
+	mesh.surface_set_material(surface, Palette.shade(metal, Color.WHITE))
+
+
+static func column(height: float, finish: int = Finish.STONE) -> Mesh:
+	var key := Vector2i(roundi(height * 100.0), finish)
+	if not _shafts.has(key):
+		var tall := key.x * 0.01
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		support(tool, Vector3.ZERO, tall, 1.74, 1.74, false)
-		_shafts[tall] = GpuReadback.made(tool)
-	return _shafts[tall]
+		support(tool, Vector3.ZERO, tall, SHAFT_WIDTH, SHAFT_WIDTH, false)
+		var mesh := GpuReadback.made(tool)
+		mesh.surface_set_material(0, polished(finish) if finish in [Finish.MARBLE, Finish.OBSIDIAN] else stone())
+		if finish in [Finish.THREADED, Finish.OBSIDIAN]:
+			inlay(mesh, tall, finish)
+		_shafts[key] = mesh
+	return _shafts[key]

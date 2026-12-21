@@ -456,7 +456,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 		if PropSlots.in_stairwell(room, slot["position"], radius):
 			continue
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
-		own_pillar(holder, room, catalogue)
+		own_pillar(holder, room, catalogue, text)
 		reach_ceiling(holder, room, catalogue, overlay); PropArrangement.slim(holder)
 		holder.name = kind
 		holder.set_meta("name", name)
@@ -586,7 +586,7 @@ static func mark(holder: Node3D, kind: String, name: String, appearance: String,
 	holder.set_meta("movable", false)
 	holder.set_meta("arranged", arranged)
 
-static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogue, text: String = "") -> void:
 	if room == null:
 		return
 	if room.wall_kit == "dwarven" and room.masonry == "worked" and DwarvenHall.applies(catalogue, room.id):
@@ -594,8 +594,9 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 			holder.remove_child(child)
 			child.free()
 		var column := MeshInstance3D.new()
-		column.mesh = DwarvenHall.column(RoomCeiling.standard_edge())
-		column.material_override = DwarvenHall.stone()
+		var finish := DwarvenHall.finish_of(text)
+		column.mesh = DwarvenHall.column(RoomCeiling.standard_edge(), finish)
+		column.set_meta("finish", finish)
 		column.scale = Vector3(0.85, 1, 0.85)
 		holder.add_child(column)
 		holder.set_meta("hall_column", column)
@@ -663,7 +664,7 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 			tall = minf(tall, extent.end.y)
 		if holder.has_meta("hall_column"):
 			var column := holder.get_meta("hall_column") as MeshInstance3D
-			column.mesh = DwarvenHall.column(tall)
+			column.mesh = DwarvenHall.column(tall, int(column.get_meta("finish")))
 			holder.set_meta("extent", extent_of(holder))
 			return
 		var parts: Array[Mesh] = []

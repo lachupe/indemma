@@ -1,4 +1,7 @@
 {
+	"dwarven_hall.MARBLE": "\\bmarble (?:pillars?|columns?)\\b",
+	"dwarven_hall.OBSIDIAN": "\\bobsidian (?:pillars?|columns?)\\b",
+	"dwarven_hall.THREADED": "\\b(?:pillars?|columns?) spun with (?:glittering )?threads of metal\\b",
 	"house_furniture.STABLE": "\\bstables?\\b",
 	"house_furniture.DINING": "\\b(?:common room|dining (?:hall|room)|tap ?room|alehouse|tavern|lounge|mess hall|refectory|game room|public house)\\b",
 	"house_furniture.TABLES": "\\btables\\b",
