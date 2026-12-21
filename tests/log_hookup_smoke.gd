@@ -119,8 +119,9 @@ func run() -> void:
 	var tell_msgs: Array[Dictionary] = app.readers.comms_feed.messages_for("tell")
 	check(group_msgs.size() == 2 and tell_msgs.is_empty(),
 		"both outgoing and incoming group tells land in Communications Group tab, not Tells: group=%d tell=%d" % [group_msgs.size(), tell_msgs.size()])
+	app.commands.run("#comms")
+	await settle(1)
 	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
-	drawer.open()
 	app.commands.run("#comms only group")
 	await settle(1)
 	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},

@@ -145,7 +145,7 @@ class Providers(unittest.TestCase):
         status_dispatch.save(home / "state.json", dict(signals=["old"], next_check=self.now))
         with status_workers.locked() as data:
             data.update(routing=dict(workers=["codex"], coordinator=["prclaude"]), capacity=self.cap)
-        event = dict(id="old", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator")
+        event = dict(id="old", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator", request=True)
         with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
             run.return_value.returncode = 0
             result = status_dispatch.tick(self.root, [event], [], self.now)
@@ -160,7 +160,7 @@ class Providers(unittest.TestCase):
         status_dispatch.save(home / "config.json", config)
         with status_workers.locked() as data:
             data.update(routing=self.routes, capacity={})
-        event = dict(id="pick", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator")
+        event = dict(id="pick", kind="message", text="test", session="other", at=status_store.stamp(), to="coordinator", request=True)
         with patch.object(status_dispatch.subprocess, "Popen") as run, patch.object(status_store, "append"):
             result = status_dispatch.tick(self.root, [event], [], self.now)
             self.assertEqual(result["state"], "waiting")

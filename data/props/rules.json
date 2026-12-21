@@ -4824,7 +4824,7 @@
 			"_comment": "Fallen stone the words name: rubble, a cave-in, a rockfall, heaps of broken stone. A heap of broken blocks with a pile of stone and a boulder beside it, tumbled at the edge of the floor where there is room (a corner has four places, and a field's scatter takes most of them). Also the Meshy kit rustic-timber-stone's (five heaps of stones) Also the Meshy kit singles-2026-10-07b's (the same three rocks as the boulder beside the heap, held to a metre) The heap is the Meshy kit ruins-props-1219's rubble heap in place of the built boxes (2026-12-19); the stones and the boulder beside it stay.",
 			"scatter_max": 10,
 			"place": "edge",
-			"footprint": 1.15,
+			"footprint": 1.45,
 			"max": 1,
 			"pieces": [
 				{

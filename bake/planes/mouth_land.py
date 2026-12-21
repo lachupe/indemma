@@ -305,11 +305,12 @@ def shape(value, key, out, along, run, hgt_scale=1.0, ex=None, ny=None, letter="
     sa, sb = seed_of(key)
     top = (value_noise(out / 6.0 + sa, along / 6.0 + sb) - 0.5) * 2.0
     if band:
-        phi = out - BAND_FOOT
+        rise = out - BAND_FOOT
+        phi = np.minimum(np.minimum(rise, BAND_DEPTH - out), run / 2.0 + BAND_END - np.abs(along))
         s = along + run / 2.0
         taper = smoothstep(-BAND_END, 0.0, s) * (1.0 - smoothstep(run, run + BAND_END, s))
-        held = smoothstep(0.0, 1.0, phi) * (1.0 - smoothstep(BAND_DEPTH - BAND_FOOT - 1.5, BAND_DEPTH - BAND_FOOT, phi))
-        lift = np.where(phi > 0.0, (BAND_HEIGHT * hgt_scale + BAND_CRAG * top) * taper * held, 0.0)
+        held = smoothstep(0.0, 1.0, rise) * (1.0 - smoothstep(BAND_DEPTH - BAND_FOOT - 1.5, BAND_DEPTH - BAND_FOOT, rise))
+        lift = np.where(rise > 0.0, (BAND_HEIGHT * hgt_scale + BAND_CRAG * top) * taper * held, 0.0)
         return np.maximum(lift, 0.0), phi
     crag = CRAG[value] * top
     height = HEIGHTS[value] * hgt_scale

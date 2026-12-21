@@ -16,6 +16,7 @@ func run() -> void:
 	made_up()
 	plates_before_the_back()
 	abutment_opening_rule()
+	stair_border_on_slope()
 	if argument("map").is_empty():
 		print("Cave mouths: made-up checks done; no --map, so the real map's are skipped")
 		end_test(1 if failed else 0)
@@ -177,18 +178,26 @@ func made_up() -> void:
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave:test": {"rooms": ["10", "11"], "front": "1 north", "origin": "hand", "display": "instance"},
 		"house:test": {"rooms": ["20"], "front": "2 east", "origin": "hand", "display": "instance"}}))
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
+	var seats_path: String = map.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
+	var seats_file := FileAccess.open(seats_path, FileAccess.WRITE)
+	seats_file.store_string(JSON.stringify({"drawn": {"1:north": {"drawn": "pocket"}}}))
+	seats_file.close()
+	BakedFixture.twin(seats_path)
+	WorldPack.forget()
 	var holder := Node3D.new()
 	root.add_child(holder)
 	var cave := LocalSpaceRoot.new()
 	holder.add_child(cave)
-	cave.configure(map, MapOverlay.new(), &"cave:test", null, Vector3i.ZERO)
+	cave.configure(map, overlay, &"cave:test", null, Vector3i.ZERO)
 	check(cave.icon != null and cave.icon.kind == "cave", "The test's cave is drawn as a cave front: %s" % [cave.icon.kind if cave.icon != null else ""])
 	if cave.icon != null:
 		check(labelled(cave.icon, "Pit").is_empty() and (cave.icon.has_meta(CaveMouth.KNOB) or not labelled(cave.icon, "Mouth").is_empty()),
 			"A cave with no baked hole is an opening, never a funnel on flat ground: %s" % [cave.icon.pieces.map(func(p: MeshInstance3D) -> String: return str(p.get_meta("label", "")))])
 	var house := LocalSpaceRoot.new()
 	holder.add_child(house)
-	house.configure(map, MapOverlay.new(), &"house:test", null, Vector3i.ZERO)
+	house.configure(map, overlay, &"house:test", null, Vector3i.ZERO)
 	check(house.icon != null and labelled(house.icon, "Pit").is_empty() and labelled(house.icon, "Rim").is_empty(),
 		"A house front has no hole and no rim")
 	holder.free()
@@ -347,6 +356,87 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 const WATERLINE_NEAR: float = 0.35
 const LEDGE_DRY: float = 0.1
 
+func cave_way(map: MapCatalogue, record: Dictionary, way: Dictionary) -> bool:
+	if bool(way.get("front", false)):
+		return str(CaveMouth.front_shown(map, record).get("icon", "")) == "cave"
+	var layout: MapLayout = map.layout
+	var room: String = str(way.get("room", ""))
+	var space: String = str(way.get("space", record.get("id", "")))
+	var portal: Dictionary = BakedEdges.portal_on(map, room, str(way.get("dir", "")), space)
+	var piece: String = GemStand.way_piece(layout, portal, space, room)
+	if piece == GemStand.FRONTED:
+		return false
+	var icon: String = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
+	if piece == PortalIcon.WAYMARK:
+		icon = PortalIcon.WAYMARK
+	elif piece == "gate":
+		icon = "gate"
+	if str(way.get("by", "")) == "hand":
+		icon = str(way.get("icon", ""))
+	return icon == "cave"
+
+func stair_border_on_slope() -> void:
+	var map := MapCatalogue.new()
+	room(map, "1", Vector3i.ZERO, "FIELD", {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	LandRead.take_land(map.layout, func(x: int, y: int) -> float: return 2.0 + 4.0 * float(x) - 3.0 * float(y))
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var made := LocalSpaceRoot.new()
+	holder.add_child(made)
+	made.catalogue = map
+	made.record = {"icon": "stair", "id": "space:test", "stairwell": {"way": "down"}}
+	made.entry = {}
+	made.display = "portal"
+	var icon := PortalIcon.new()
+	made.add_child(icon)
+	made.icon = icon
+	var hole := Rect2(-1.0, -1.0, 2.0, 2.0)
+	icon.build_stair_head({"way": "down", "size": Vector2(2.0, 2.0), "hole": hole}, {"tint": Color.WHITE}, "house")
+	icon.position = Vector3(8.0, 0.0, -8.0)
+	var borders: Array[MeshInstance3D] = []
+	for piece: MeshInstance3D in icon.pieces:
+		if str(piece.get_meta("label", "")) == "Border":
+			borders.append(piece)
+	check(borders.size() == 4, "The flat border has its four stone edges: %d" % borders.size())
+	var before: Array[Rect2] = []
+	for piece: MeshInstance3D in borders:
+		before.append(border_xz(piece))
+	ModelFooting.seat(made, Vector3i.ZERO, {})
+	ModelFooting.knob_on_land(made, Vector3i.ZERO)
+	check(float(icon.get_meta(Placement.DRAPED, 0.0)) > 0.5, "The sloping ground bends the border: %.2f" % float(icon.get_meta(Placement.DRAPED, 0.0)))
+	var ground: GroundHeight = map.layout.ground
+	var worst: float = 0.0
+	var away: Array[String] = []
+	for i: int in range(borders.size()):
+		var piece: MeshInstance3D = borders[i]
+		var after: Rect2 = border_xz(piece)
+		if not after.is_equal_approx(before[i]):
+			away.append("%s: %s -> %s" % [piece.name, before[i], after])
+		if after.intersects(hole.grow(-0.001)) or not after.grow(0.001).intersects(hole):
+			away.append("%s: %s off the opening %s" % [piece.name, after, hole])
+		for surface: int in range(piece.mesh.get_surface_count()):
+			for vertex: Vector3 in GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				var at: Vector3 = icon.transform * piece.transform * vertex
+				worst = maxf(worst, absf(at.y - ground.land_at_point(at.x, at.z)))
+	check(away.is_empty(), "The border keeps its place around the opening: %s" % [away])
+	check(worst <= 0.12, "Every border vertex follows the ground under it: %.3f" % worst)
+	holder.free()
+
+func border_xz(piece: MeshInstance3D) -> Rect2:
+	var box := Rect2()
+	var first: bool = true
+	for surface: int in range(piece.mesh.get_surface_count()):
+		for vertex: Vector3 in GpuReadback.arrays(piece.mesh, surface)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			var at: Vector3 = piece.transform * vertex
+			var flat := Vector2(at.x, at.z)
+			if first:
+				box = Rect2(flat, Vector2.ZERO)
+				first = false
+			else:
+				box = box.expand(flat)
+	return box
+
 func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var layout: MapLayout = map.layout
 	var bad: Array[String] = []
@@ -359,7 +449,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 			if str(way.get("look", "")) != "model":
 				continue
 			var record: Dictionary = layout.space(StringName(str(way["space"])))
-			if str(record.get("icon", "")) != "cave":
+			if not cave_way(map, record, way):
 				continue
 			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			if falls_side(overlay, id) == str(way["dir"]):
@@ -431,7 +521,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			if str(way.get("look", "")) != "model":
 				continue
 			var record: Dictionary = layout.space(StringName(str(way["space"])))
-			if str(record.get("icon", "")) != "cave":
+			if not cave_way(map, record, way):
 				continue
 			var key: String = "%s:%s" % [id, way["dir"]]
 			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
@@ -470,6 +560,12 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					or (drawn == CaveMouth.INSET and (icon.has_meta("frame_model") or not labelled(icon, "Mouth").is_empty()))
 				if drawn != look or not marked:
 					bad.append("%s: %s decided, %s drawn (its mark %s)" % [key, look, drawn, marked])
+			elif icon.has_meta(PortalIcon.ENTRANCE_META) and icon.get_meta("entrance_look", "") == "cave_door":
+				var model: String = NatureKit.path_of(str(icon.get_meta(PortalIcon.ENTRANCE_META)))
+				if look != CaveMouth.INSET or model.is_empty() or icon.model_path != model or labelled(icon, "Mouth").is_empty():
+					bad.append("%s: the inset cave door needs its model and opening" % key)
+			elif not hand:
+				bad.append("%s: expected %s, got %s without a mouth decision" % [key, look, icon.kind])
 			stood.free()
 	print("Cave ways by mouth: %s" % [looks])
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
@@ -489,12 +585,16 @@ func secret_cave_ways_hide_until_found(map: MapCatalogue) -> void:
 				continue
 			var into: bool = false
 			for way: Dictionary in layout.portals_from(str(face.get("room", ""))):
-				if str(way.get("dir", "")) == str(face.get("dir", "")) and str(layout.space(StringName(str(way["space"]))).get("icon", "")) == "cave":
+				if str(way.get("dir", "")) == str(face.get("dir", "")) and cave_way(map, layout.space(StringName(str(way["space"]))), way):
 					into = true
 			if not into:
 				continue
 			seen += 1
 			var drawn: WayObject = WayObject.make(row, f)
+			if bool(face.get("falls", false)):
+				if WayObject.draws_face(row, f) or drawn != null:
+					bad.append("%s %s: a way behind its waterfall is drawn" % [key, f])
+				continue
 			if drawn == null:
 				bad.append("%s %s: no WayObject" % [key, f])
 				continue

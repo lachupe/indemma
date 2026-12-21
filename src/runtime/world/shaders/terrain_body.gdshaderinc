@@ -2188,9 +2188,9 @@ void fragment() {
 		if (yard_sample.x > 0.0 && terrain_type == 0) {
 			vec2 inward = 8.0 * room_scale - abs(real);
 			float border = smoothstep(0.0, 1.6, min(inward.x, inward.y));
-			float dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
+			float yard_dry = (1.0 - water_cover) * (1.0 - road_water) * (1.0 - road) * (1.0 - rocky);
 			float earth = smoothstep(0.27, 0.74, road_noise(p * 0.27) * 0.7 + road_noise(p * 1.35) * 0.3);
-			float yard = border * dry * (1.0 - smoothstep(0.075, 0.21, pixel));
+			float yard = border * yard_dry * (1.0 - smoothstep(0.075, 0.21, pixel));
 			albedo *= mix(vec3(1.0), mix(vec3(0.81, 0.85, 0.72), vec3(1.04, 0.95, 0.86), earth), yard);
 			floor_picture(p, grain_dx, grain_dy, yard_sample, 4.2, yard * (1.0 - earth), albedo, floor_slope);
 			grains.x += yard * earth;

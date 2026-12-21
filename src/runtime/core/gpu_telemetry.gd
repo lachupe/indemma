@@ -4,6 +4,7 @@ const COLUMNS: Array[String] = ["graphics_mhz", "memory_mhz", "utilization_pct",
 const QUERY: String = "timestamp,index,name,clocks.gr,clocks.mem,utilization.gpu,power.draw,temperature.gpu,memory.used"
 
 var pipes: Dictionary = {}
+var startup: Thread
 var pending: String = ""
 var last_sample_ms: int = 0
 
@@ -27,16 +28,28 @@ func _ready() -> void:
 	if not FileAccess.file_exists(program):
 		print("GPU TELEMETRY unavailable: nvidia-smi missing")
 		return
-	pipes = OS.execute_with_pipe(program, ["--query-gpu=" + QUERY, "--format=csv,noheader,nounits", "--loop=2"], false)
-	if pipes.is_empty():
-		print("GPU TELEMETRY unavailable: monitor could not start")
-		return
-	last_sample_ms = Time.get_ticks_msec()
+	startup = Workers.thread(start_monitor.bind(program, "--gpu-telemetry" in OS.get_cmdline_user_args()))
 	timeout.connect(sample)
 	start(1.0)
 
 
+static func start_monitor(program: String, enabled: bool) -> Dictionary:
+	if Threads.main() or not enabled:
+		return {}
+	return OS.execute_with_pipe(program, ["--query-gpu=" + QUERY, "--format=csv,noheader,nounits", "--loop=2"], false)
+
+
 func sample() -> void:
+	if startup != null:
+		if startup.is_alive():
+			return
+		pipes = startup.wait_to_finish()
+		startup = null
+		last_sample_ms = Time.get_ticks_msec()
+	if pipes.is_empty():
+		print("GPU TELEMETRY unavailable: monitor could not start")
+		stop()
+		return
 	var stream: FileAccess = pipes["stdio"]
 	pending += stream.get_buffer(4096).get_string_from_utf8()
 	var end: int = pending.find("\n")
@@ -55,6 +68,9 @@ func sample() -> void:
 
 func finish() -> void:
 	stop()
+	if startup != null:
+		pipes = startup.wait_to_finish()
+		startup = null
 	if not pipes.is_empty() and OS.is_process_running(TypedRead.int_of(pipes, "pid")):
 		OS.kill(TypedRead.int_of(pipes, "pid"))
 	pipes.clear()

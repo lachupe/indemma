@@ -215,6 +215,8 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	var prefabs_on: bool = PropPrefabs.on()
+	PropPrefabs.choose(false)
 	var drawn := MapOverlay.new()
 	var map: MapCatalogue = made_up_map(drawn)
 	var layout: MapLayout = map.layout
@@ -388,5 +390,6 @@ func run() -> void:
 	check(DiscoveryPolicy.of(hidden).signs_shown("4", "east") and DiscoveryPolicy.of(hidden).deathtrap_warned("26"), "Outside Discovery mode every sign and post shows")
 	fogged.queue_free()
 	await process_frame
+	PropPrefabs.choose(prefabs_on)
 	print("Death post smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)

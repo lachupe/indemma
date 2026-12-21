@@ -97,6 +97,41 @@ class CityCrownsTest(unittest.TestCase):
         self.assertTrue(has_parapet)
         self.assertTrue(has_thatch)
 
+    def test_fornost_crowns_stand_at_their_authored_footing(self) -> None:
+        from tools.house_lab import city_crowns
+        level = float(city_crowns.P.LEVEL)
+        with open(FORNOST_PATH, encoding="utf-8") as handle:
+            crowns = json.load(handle)["crowns"]
+        self.assertTrue(crowns)
+        for anchor, entry in crowns.items():
+            placements = entry["placements"]
+            feet = [p for p in placements if p.get("ground") and p["part"] in ("wall", "wall_half", "base_course")]
+            self.assertTrue(feet, anchor)
+            bottoms = [p["origin"][1] - p["size"][1] / 2 + level for p in feet]
+            tops = [p["origin"][1] + p["size"][1] / 2 + level for p in feet]
+            self.assertAlmostEqual(min(bottoms), 0.0, places=4, msg=anchor)
+            self.assertAlmostEqual(max(tops), entry["wall_top"], places=4, msg=anchor)
+            plinths = [p for p in placements if p.get("ground") and p["part"] == "plinth"]
+            self.assertTrue(plinths, anchor)
+            self.assertLess(min(p["origin"][1] - p["size"][1] / 2 + level for p in plinths), 0.0, anchor)
+            self.assertGreater(max(p["origin"][1] + p["size"][1] / 2 + level for p in plinths), 0.0, anchor)
+            by_key = {p["key"]: p for p in placements}
+            glass = [p for p in placements if p["part"] == "blind_glass"]
+            self.assertTrue(glass, anchor)
+            for pane in glass:
+                prefix = pane["key"][:-6]
+                self.assertIn(prefix + "/hood", by_key, anchor)
+                self.assertIn(prefix + "/sill-ledge", by_key, anchor)
+                hood = by_key[prefix + "/hood"]
+                ledge = by_key[prefix + "/sill-ledge"]
+                hood_bottom = hood["origin"][1] - hood["size"][1] / 2 + level
+                ledge_top = ledge["origin"][1] + ledge["size"][1] / 2 + level
+                pane_bottom = pane["origin"][1] - pane["size"][1] / 2 + level
+                pane_top = pane["origin"][1] + pane["size"][1] / 2 + level
+                self.assertGreaterEqual(pane_bottom, ledge_top - 0.05, (anchor, pane["key"]))
+                self.assertLessEqual(pane_top, hood_bottom + 0.05, (anchor, pane["key"]))
+                self.assertLess(pane_bottom, pane_top, (anchor, pane["key"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,36 @@
+{
+  "name": "lhun-beaches",
+  "who": "Coordinator, 2026-12-21, restoring FIX.69 from the 2026-10-04 shoreline decision",
+  "rooms": [
+    {
+      "room": "map:1367",
+      "frame": "",
+      "fields": {
+        "boundaries": {
+          "west": "rock"
+        }
+      },
+      "evidence": "FIX.69, waterfront_smoke: 1367 has no way west and is outside the open sea list. The rocky beach describes boulders of various sizes."
+    },
+    {
+      "room": "map:1368",
+      "frame": "",
+      "fields": {
+        "boundaries": {
+          "west": "hedge"
+        }
+      },
+      "evidence": "FIX.69, waterfront_smoke: 1368 has no way west and is outside the open sea list. The beach names hardy bushels of grass along its sand."
+    },
+    {
+      "room": "map:108298",
+      "frame": "",
+      "fields": {
+        "boundaries": {
+          "west": "hedge"
+        }
+      },
+      "evidence": "FIX.69, waterfront_smoke: 108298 has no way west and is outside the open sea list. The sand still has a strip of beach to the west before the water. Keep the low field edge of the adjoining beach."
+    }
+  ]
+}

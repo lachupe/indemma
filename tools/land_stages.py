@@ -117,9 +117,9 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
             if row["status"] in ("open", "in-progress"):
                 task_index.set_status(root, row, "needs-verification")
             return target == "shots" and camera and not proof
+        if row.get("stage") in ("live", "user") and (not camera or previous == row["landed"]):
+            return False
         if camera:
-            if previous == row["landed"] and row.get("stage") == "user":
-                return False
             task_index.set_stage(root, row, "shots", note=note)
             if row["status"] in ("open", "in-progress"):
                 task_index.set_status(root, row, "needs-verification")

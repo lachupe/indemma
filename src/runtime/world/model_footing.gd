@@ -61,10 +61,8 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 				icon.pieces.erase(piece)
 				icon.remove_child(piece)
 				piece.queue_free()
-		# (the stones: a built place's flat border is a box, level on its room's floor)
-		var stones: Array[MeshInstance3D] = icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return piece.mesh is ArrayMesh)
-		if not stones.is_empty():
-			Placement.drape(icon, stones, LandPoints.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
+		if not icon.pieces.is_empty():
+			Placement.drape(icon, icon.pieces, LandPoints.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
 		return
 	if icon == null or not icon.has_meta(CaveMouth.KNOB) or root.catalogue == null or not applies(root):
 		return      # (a knob in a room of a miniature stands on that room's floor, as seat() left it)

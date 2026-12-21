@@ -518,7 +518,7 @@ func check_rocks() -> void:
 	var brightest_albedo: float = 0.0
 	var stone_albedo: float = -1.0
 	for piece: String in pieces:
-		var entry: Dictionary = NatureKit.PIECES.get(piece, {})
+		var entry: Dictionary = NatureKit.entry_of(piece)
 		check(not entry.is_empty(), "Rock %s is a piece" % piece)
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if str(entry.get("pack", "")) == "emaceart" and not TownKit.available():
@@ -527,7 +527,10 @@ func check_rocks() -> void:
 		if mesh == null:
 			continue
 		loaded += 1
-		packs[str(entry.get("pack", ""))] = true
+		var source: String = entry.get("kit", entry.get("pack", ""))
+		check(not source.is_empty(), "Rock %s names its source" % piece)
+		if not source.is_empty():
+			packs[source] = true
 		var albedo: float = rock_albedo(mesh)
 		check(albedo < ROCK_ALBEDO_MAX, "Rock %s is not near white: albedo %.2f" % [piece, albedo])
 		if albedo > brightest_albedo:
@@ -590,8 +593,14 @@ func rock_albedo(mesh: Mesh) -> float:
 	var material: ShaderMaterial = Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, Palette.COUNTRY,
 		Palette.SATURATION)
 	if mesh == NatureMeshes.mesh("grey_boulder"):
-		check(int(material.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
-		check(int(Palette.faded(material).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
+		var texture: Texture2D = material.get_shader_parameter("source_texture")
+		check(texture != null and Palette.faded(material).get_shader_parameter("source_texture") == texture,
+			"The textured grey boulder keeps its surface when faded")
+		var stone := StandardMaterial3D.new()
+		stone.resource_name = "stone"
+		var plain := Palette.shade(stone, Palette.COUNTRY, Palette.SATURATION)
+		check(int(plain.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
+		check(int(Palette.faded(plain).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
 			"The palette keeps the kit stone's grain when faded")
 	return shaded_albedo(mesh, surface, material)
 

@@ -510,8 +510,9 @@ func map_checks() -> void:
 			var along: float = clampf(RectIndex.flat(at - start, false).dot(line) / maxf(line.length_squared(), 0.0001), 0.0, 1.0)
 			if RectIndex.flat(at - (start + line * along), false).length() <= 1.0:
 				doors.append(start + line * along)
-	check(app.walker.step_way("117078", "117079") == "north" and not doors.is_empty() and pony < 0.99,
-		"Into the Pony is a walk through its door, to a smaller room: %s, %s, %.3f" % [app.walker.step_way("117078", "117079"), doors, pony])
+	check(app.walker.step_way("117078", "117079") == "north" and not doors.is_empty() and is_equal_approx(pony, 1.0)
+		and layout.frame_of("117079") == layout.frame_of("117078"),
+		"Into the Pony is a walk through its door, a room of Bree's frame at full size: %s, %s, %.3f" % [app.walker.step_way("117078", "117079"), doors, pony])
 	var path := PackedVector3Array([start])
 	path.append_array(doors)
 	path.append(goal)

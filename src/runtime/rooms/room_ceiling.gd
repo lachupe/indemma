@@ -921,7 +921,9 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	if kind == TIMBER:
 		var layer := HouseKitCrown.material_layer("timber")
 		if layer >= 0:
-			return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain":HouseKitCrown.ALBEDO_ATLAS, "layer":float(layer), "tint":view.kit_tint.lerp(Color.WHITE, 0.6)})
+			var grain := HouseKitCrown.albedo_atlas()
+			if grain != null:
+				return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain":grain, "layer":float(layer), "tint":view.kit_tint.lerp(Color.WHITE, 0.6)})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:

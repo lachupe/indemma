@@ -181,6 +181,7 @@ func check_pier(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var drop: float = RoomFloor.waterfront_drop(map, "1618")
 	check(not is_nan(level) and is_equal_approx(drop, minf(level - deck_y, -RoomFloor.BRIDGE_SHEET)) and drop <= -RoomFloor.BRIDGE_SHEET,
 		"Its water lies at the frame's sea, %.2f under the deck (the sea %.2f, the deck %.2f)" % [-drop, level, deck_y])
+	await await_frames_until(func() -> bool: return app.window.view_of("1619") != null and app.window.ladder.rung_of("1619") >= RoomRung.SHELL, 60.0)
 	var crag: MapRoomView = app.window.view_of("1619")
 	check(crag != null, "Rocky Crag (1619) is built beside the pier")
 	if crag != null:
@@ -355,5 +356,4 @@ func check_inside_landings(map: MapCatalogue, overlay: MapOverlay) -> void:
 func show(id: String) -> void:
 	app.navigator.confirm_room(id, true)
 	app.window.reload_visuals(true)
-	for i: int in range(20):
-		await process_frame
+	await await_frames_until(func() -> bool: return app.window.view_of(id) != null and app.window.ladder.rung_of(id) >= RoomRung.PROPS, 60.0)

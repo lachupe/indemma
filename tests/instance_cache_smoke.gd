@@ -59,7 +59,6 @@ var app: MapExplorer
 var bree: StringName
 var host: StringName
 var minas: StringName
-var pony: StringName
 var window: MapWindow
 ## The window the game's is compared with (fresh_digest()).
 var fresh: MapWindow
@@ -144,7 +143,7 @@ func nodes_under(node: Node) -> int:
 func settle_scene() -> void:
 	await await_frames_until(func() -> bool:
 		return window.settled() and window.reach_preload.reach_settled() and not window.surround.building and not window.horizon.building \
-			and not window.hooks_building(), 120.0)
+			and not window.hooks_building() and not app.hud.minimap.filling(), 120.0)
 	window.surround.finish()
 	if window.reach_preload.reach_on():
 		window.reach_preload.settle_reach_now()
@@ -313,7 +312,6 @@ func run() -> void:
 	bree = space_holding(layout, BREE_ROOM)
 	host = space_holding(layout, HOST_ROOM)
 	minas = space_holding(layout, NESTED_ROOM)
-	pony = space_holding(layout, PONY_ROOM)
 	var gate: String = str(layout.front_way(bree).get("room", ""))
 	var inside: String = str(layout.front_way(bree).get("to", ""))
 	var host_gate: String = str(layout.front_way(host).get("room", ""))
@@ -321,7 +319,7 @@ func run() -> void:
 	var nested_door: String = str(layout.front_way(minas).get("room", ""))
 	var nested_room: String = str(layout.front_way(minas).get("to", ""))
 	check(layout.frame_of(gate) == MapLayout.WORLD and layout.frame_of(inside) == bree and layout.frame_of(PONY_ROOM) == bree
-		and layout.space_of(PONY_ROOM) == pony and layout.frame_of(host_gate) == MapLayout.WORLD and layout.frame_of(host_inside) == host
+		and layout.space_of(PONY_ROOM) == bree and layout.frame_of(host_gate) == MapLayout.WORLD and layout.frame_of(host_inside) == host
 		and layout.frame_of(nested_door) == host and layout.frame_of(nested_room) == minas and layout.frame_of(elsewhere) != host,
 		"Bree, the Prancing Pony, Fornost and Minas Brethil are where the test takes them to be (%s, %s, %s, %s, %s, %s)" % [
 		gate, inside, host_gate, host_inside, nested_door, nested_room])
@@ -475,7 +473,7 @@ func miniatures(gate: String, inside: String) -> void:
 ## A miniature of the world entered across a side of a room of the world, as [the room outside, the room inside, its name]:
 ## the first in the layout's order. It was Dim Cave (116702 to 117184) until FEAT.119 drew caves as instances (the user,
 ## 2026-10-27: "Caves become instances"), and a miniature stays one only where its rooms do not stand on their own cells.
-func world_miniature() -> Array:
+func world_miniature(discover := false) -> Array:
 	var layout: MapLayout = app.catalogue.layout
 	for space: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(space):
@@ -485,6 +483,11 @@ func world_miniature() -> Array:
 		var inside: String = SpaceSchema.front_into(record)
 		if outside.is_empty() or inside.is_empty() or layout.frame_of(outside) != MapLayout.WORLD or layout.space_of(inside) != space \
 				or SpaceSchema.front_side(record) < 0:
+			continue
+		if discover:
+			for other: String in SpaceRead.members_at(layout, space, int(TypedRead.num(record, "front_level", 0.0))):
+				if other != inside and not app.catalogue.drawn(other):
+					return [outside, other, "%s (%s)" % [space, other], inside]
 			continue
 		return [outside, inside, "%s (%s)" % [space, inside]]
 	return []
@@ -752,25 +755,33 @@ func discovering(gate: String, inside: String) -> void:
 	await settle_scene()
 	check(window.cache.hits == hits + 1 and window.views.has(unseen), "into the town, kept: the room found while it was hidden is drawn")
 	same_as_fresh("in Bree after a room of it was found while it was hidden")
-	# A miniature's rooms found while its frame is hidden: its root is built again for the rooms drawn (FIX.12).
-	go(PONY_STREET, true)
-	await settle_scene()
-	var root: LocalSpaceRoot = window.local_spaces.space_roots.get(pony)
-	var signature: int = root.drawn_signature if root != null else 0
-	go(gate, true)
-	await settle_scene()
-	find(PONY_ROOM)
-	await process_frame
-	await settle_scene()
-	hits = window.cache.hits
-	go(PONY_STREET, true)
-	await settle_scene()
-	root = window.local_spaces.space_roots.get(pony)
-	check(window.cache.hits == hits + 1 and root != null and root.drawn_signature != signature and root.drawn_signature == window.local_spaces.drawn_signature(pony)
-		and window.views.has(PONY_ROOM), "the Prancing Pony's root follows the room found while the town was hidden")
-	same_as_fresh("in Bree at the Pony after a room of it was found")
-	go(gate, true)
-	await settle_scene()
+	var mini: Array = world_miniature(true)
+	if mini.is_empty():
+		check(false, "the map has a miniature in the world whose root can be followed")
+	else:
+		var mini_out: String = mini[0]
+		var mini_in: String = mini[1]
+		var mini_space: StringName = catalogue.layout.space_of(mini_in)
+		find(mini[3])
+		go(mini_out, true)
+		await settle_scene()
+		var root: LocalSpaceRoot = window.local_spaces.space_roots.get(mini_space)
+		check(root != null and not catalogue.drawn(mini_in), "The miniature exists before its interior is discovered")
+		var signature: int = root.drawn_signature if root != null else 0
+		go(inside, true)
+		await settle_scene()
+		find(mini_in)
+		await process_frame
+		await settle_scene()
+		hits = window.cache.hits
+		go(mini_out, true)
+		await settle_scene()
+		root = window.local_spaces.space_roots.get(mini_space)
+		check(window.cache.hits == hits + 1 and root != null and root.drawn_signature != signature and root.drawn_signature == window.local_spaces.drawn_signature(mini_space)
+			and window.views.has(mini_in), "%s's root follows the room found while the world was hidden" % mini[2])
+		same_as_fresh("in the world at %s after a room of it was found" % mini[2])
+		go(gate, true)
+		await settle_scene()
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
 	await settle_scene()

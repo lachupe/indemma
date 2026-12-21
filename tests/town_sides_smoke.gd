@@ -355,8 +355,13 @@ func party_walls() -> void:
 func lid_checks(lids: Dictionary) -> void:
 	var faults: Array[String] = []
 	var known: Array[String] = []
+	var grounded: int = 0
+	var panes: int = 0
 	for key: String in lids:
 		var one: Dictionary = lids[key]
+		if bool(one.get("grounded", false)):
+			grounded += 1
+		panes += int(one.get("panes", 0))
 		if (one["faults"] as Array).is_empty():
 			continue
 		if LIFTED_BY_OTHERS.has(str(one["anchor"])):
@@ -368,6 +373,8 @@ func lid_checks(lids: Dictionary) -> void:
 	for line: String in faults + known:
 		print("  ", line)
 	check(not lids.is_empty(), "The towns' lids are measured as built (%d)" % lids.size())
+	check(grounded > 0, "The towns' grounded house-kit lids are measured as built (%d)" % grounded)
+	check(panes > 0, "The towns' authored house-kit window panes are measured as built (%d)" % panes)
 	check(faults.is_empty(), "Every town lid sits on its walls and over its rooms (%d do not): %s" % [faults.size(), faults.slice(0, 8)])
 	var layout: MapLayout = app.catalogue.layout
 	var smaller: Array[String] = []

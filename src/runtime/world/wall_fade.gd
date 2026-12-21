@@ -317,7 +317,9 @@ func update_bridge() -> void:
 
 func update_storey_cuts() -> void:
 	var catalogue: MapCatalogue = window.catalogue
-	var cuts: Dictionary[String, float] = storey_cuts(catalogue.layout, window.views) if catalogue != null else {}
+	var cuts: Dictionary[String, float] = {}
+	if catalogue != null:
+		cuts = storey_cuts(catalogue.layout, window.views)
 	cut_rooms = cuts
 	var wanted: Dictionary[int, Vector2] = {}
 	for id: String in cuts:

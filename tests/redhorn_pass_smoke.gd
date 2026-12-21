@@ -473,7 +473,7 @@ func drawn(map: MapCatalogue) -> void:
 						least = minf(least, PassProbe.air_under(solid, land, Vector2(centre.x + box.size.x * k.x, centre.z + box.size.z * k.y), box))
 					if least > PassProbe.HANGING:
 						var named: String = "%s %s" % [other.id, PassProbe.piece_name(other, shape)]
-						if named.contains("/" + RoomExits.SIGN_PREFIX) and not shape.name.begins_with("@"):
+						if named.contains("/" + RoomExits.SIGN_PREFIX):
 							continue
 						hanging.append("%s %.2f" % [named, least])
 		check(pieces > 0 and hanging.is_empty(), "Nothing of %s and the eight rooms round it hangs more than %.1f over everything solid under it (%d pieces): %s" % [

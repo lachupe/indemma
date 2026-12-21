@@ -723,7 +723,7 @@ static func ring_foot(apron: AABB, gate: bool, run: AABB) -> AABB:
 
 static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
-	var layout := catalogue.layout
+	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if tile.x == 0 or layout == null or rows.is_empty() or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
 	var run := BatchPoses.from_rows(rows, 0) * mesh.get_aabb()
@@ -787,6 +787,8 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 	HouseKitCrown.add_course(holder, "FenceRails", rails, HouseKitCrown.material_for("oak", "664932"))
 
 static func stand_fence(holder: Node3D, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float) -> bool:
+	if catalogue == null:
+		return false
 	var layout := catalogue.layout
 	var room := edge.get_slice(":", 0)
 	var side := StreetDressing.fence_side(catalogue, edge, room)

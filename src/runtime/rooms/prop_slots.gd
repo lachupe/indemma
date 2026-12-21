@@ -493,6 +493,11 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 			shuffle(offsets, rng)
 			if not bool(boundary["opening"]):
 				offsets.push_front(0.0)
+		if place == "wall" and bool(boundary["opening"]):
+			var edge_offset: float = corner_reach(radius)
+			if edge_offset > WALL_SLOTS[3]:
+				offsets.append(edge_offset)
+				offsets.append(-edge_offset)
 		for offset: float in offsets:
 			var lane_ok: bool = offset == 0.0 and not bool(boundary["opening"])
 			if place == "wall":

@@ -76,7 +76,9 @@ func run() -> void:
 	# The map's first rooms are the Blue Mountains city's, a local space of its own: the distant map is
 	# the world's from a room of the world.
 	app.navigator.confirm_room("90", true)
-	for i: int in range(30): await process_frame
+	await await_frames_until(func() -> bool:
+		return app.window.horizon.frame == MapLayout.WORLD and not app.window.horizon.building \
+			and not app.window.horizon.making_any() and not app.window.horizon.indices.is_empty())
 	var remote: String = ""
 	for id: String in app.window.horizon.indices:
 		if app.catalogue.coordinate(id).distance_to(app.catalogue.coordinate(app.body_view.current)) > 300:

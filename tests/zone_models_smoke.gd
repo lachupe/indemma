@@ -318,13 +318,16 @@ func check_preload() -> void:
 		"nothing is listed or made ready in frames that are not quiet (%d built, %d steps)" % [pool.built, pool.warm_steps])
 	still = true
 	var waited: int = 0
+	var first_step: int = -1
 	while pool.warmed < 1 and waited < 900:
 		await process_frame
 		waited += 1
+		if first_step < 0 and pool.warm_steps > 0:
+			first_step = waited
 	check(zones.listed == list([ORC, WOLF, HUNTER]), "the zone's models are listed most seen first, the rare one left out (%s)" % str(zones.listed))
 	check(pool.warmed == 1 and pool.held(ORC) == 1 and pool.held(WOLF) == 0 and pool.held(HUNTER) == 0,
 		"the most seen is made ready first (%d orc, %d wolf, %d hunter)" % [pool.held(ORC), pool.held(WOLF), pool.held(HUNTER)])
-	check(waited >= 3, "over frames, not in one (%d)" % waited)
+	check(first_step > 0 and first_step < waited and pool.warm_steps >= 2, "over frames, not in one (%d)" % waited)
 
 	# -- Never in a step -----------------------------------------------------------------------------
 	here = "a2"

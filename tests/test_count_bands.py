@@ -2,6 +2,8 @@
 data/count_bands.json). Rules, not today's numbers: the bands on made-up counts, and every check of the release verify declared
 either rule or counting (a check that is neither fails here, so a new check has to choose)."""
 import ast
+import contextlib
+import io
 import os
 import re
 import sys
@@ -78,8 +80,12 @@ class Bands(unittest.TestCase):
         name = next(n for n, r in cb.load()["counting"].items() if r.get("fail") is not None)
         row = cb.row_of(name)
         far = row["base"] * 100 + 1000 if row["side"] == "most" else -1
-        self.assertEqual(cb.main(["judge", name, str(row["base"])]), 0)
-        self.assertEqual(cb.main(["judge", name, str(far)]), 1)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertEqual(cb.main(["judge", name, str(row["base"])]), 0)
+            self.assertEqual(cb.main(["judge", name, str(far)]), 1)
+        lines = said.getvalue().splitlines()
+        self.assertTrue(lines[0].startswith("ok: "))
+        self.assertTrue(lines[1].startswith("FAIL: "))
 
 
 class Declared(unittest.TestCase):

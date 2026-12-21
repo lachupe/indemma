@@ -64,6 +64,17 @@ func check_warnings() -> void:
 	check(not signs[0].get_child(0).transform.is_equal_approx(signs[5].get_child(0).transform), "each still leans its own way")
 	for sign: Node3D in signs:
 		sign.free()
+	for kind: String in SignKit.WARNINGS:
+		PropPrefabs.choose(false)
+		var plain := SignKit.warning_sign(kind, kind.hash())
+		PropPrefabs.choose(true)
+		var prepared := SignKit.warning_sign(kind, kind.hash())
+		check(triangles(plain) > 0 and triangles(prepared) == triangles(plain), "%s preserves warning geometry" % kind)
+		check(within(extent(prepared), extent(plain)), "%s keeps warning bounds" % kind)
+		check(looks(prepared) == looks(plain), "%s keeps warning materials" % kind)
+		check(prepared.get_child(0).transform.is_equal_approx(plain.get_child(0).transform), "%s keeps warning placement" % kind)
+		plain.free()
+		prepared.free()
 
 func check_glows() -> void:
 	var fires: Array[FireView] = [FireView.new(), FireView.new()]

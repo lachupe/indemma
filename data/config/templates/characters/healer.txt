@@ -1,10 +1,12 @@
 # Healer starter. This file belongs to this character.
 
 # --- Combat keys
+# F2 to F4 cast the healer attacks at the target; edit or remove them for this character.
 #bind F2=cast 'burning hands' $target
 #bind F3=cast 'lightning bolt' $target
 #bind F4=cast 'harm' $target
 
 # --- Action bar
+# The class buttons start on the action bar; drag them to another slot or change them here.
 #button Heal=cast 'cure light'
 #button Flee=flee

@@ -36,7 +36,7 @@ class Records(unittest.TestCase):
         write_record(self.root, "MAPEDIT.1", "mapedit", status="needs-verification", stage="shots", body=block)
         write_record(self.root, "FIX.2", "fix", status="needs-verification", stage="shots",
                      body="## Goal and scope\n\nAfter FIX.497 the pool 14538 Rivulet near the Sirannon is deep; 1736 points.\n")
-        write_record(self.root, "FIX.3", "fix", status="done", stage="shots")
+        write_record(self.root, "FIX.3", "fix", status="done")
         self.out = self.root / "shots"
         from unittest import mock
         storage = mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root / "storage")})   # no real room-changes/

@@ -22,10 +22,13 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/sign_kit_smoke.gd
 
 func run() -> void:
+	var prefabs_on: bool = PropPrefabs.on()
+	PropPrefabs.choose(false)
 	check_warnings()
 	check_warning_rules()
 	check_outlines()
 	check_signposts()
+	PropPrefabs.choose(prefabs_on)
 	end_test(0)
 
 ## Every mesh under `node`.

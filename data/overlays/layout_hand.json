@@ -1858,6 +1858,9 @@
 			"position": {"at": [67.25, -84, 0.0], "evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17): \"Farm Courtyard 110450 (Grey Havens, -1): a map mistake; to a squeeze, miniature or instance next to its western room\": Farm Courtyard 110450 squeezed into the east half of Orchard 110445's cell (67,-84), the way its west exit says (the map has it a cell west of the orchard, on storey -1) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)", "origin": "hand", "was": [66.0, -84.0, -1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.58 L17 (SPEC.md decisions 2, the user, 2026-10-17); the size its position's evidence gives (tools/place_by_hand.py, layout-batch)", "origin": "hand"}
 		},
+		"mume:1215369": {
+			"boundaries": {"west": "hedge"}
+		},
 		"mume:12163230": {
 			"note": "Winding Valley between Dark Hills (115432), by hand, 2026-11-05: its way down to the Long-forgotten Dungeon, the ruined catacomb, moved from the steep bank at its north-west corner (the land under it fell 4.8) to the level ground on its west side, where the catacomb sits in the land (the user: \"Move them by hand\"). Undo: drop this entry.",
 			"place": {"exit:down": {"at": [-5.0, -1.0]}}
@@ -5047,6 +5050,9 @@
 		"mume:272145": {
 			"position": {"at": [393.0, -59.0, 0.0], "evidence": "Junction in the Trail (7537) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -59.0, 0.0]}
 		},
+		"mume:272826": {
+			"boundaries": {"west": "hedge"}
+		},
 		"mume:2738595": {
 			"local": {"at": [41, -83.25, 0.0], "evidence": "FIX.56: the Inner Room, the Spicy Swordfish House's (1701) only room beyond, squeezed into the house's cell on its south side; MMapper drew it at 38,-81 (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [38.0, -81.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.56; the size its position's evidence gives (tools/place_by_hand.py, grey-havens)", "in": "local", "origin": "hand"}
@@ -6209,6 +6215,9 @@
 		"mume:4790553": {
 			"local": {"at": [396, -5.25, 0.0], "evidence": "FIX.52 S: An Overgrown Archway keeps the south half of its cell; Enclosed in the Vinework north of it takes the north half (the cell north is In the Pavilion Gardens) (the user, 2026-10-03) (tools/place_by_hand.py, rivendell)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [396.0, -5.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"}
+		},
+		"mume:4796212": {
+			"boundaries": {"west": "rock"}
 		},
 		"mume:4807840": {
 			"position": {"at": [397.0, -58.0, 0.0], "evidence": "Rotten Forest (7614) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [398.0, -58.0, 0.0]}

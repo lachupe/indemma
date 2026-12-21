@@ -11,8 +11,8 @@ const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
-const ALBEDO_ATLAS: TextureLayered = preload("res://assets/house_materials/house_albedo_height.webp")
-const NORMAL_ATLAS: TextureLayered = preload("res://assets/house_materials/house_normal_rough.webp")
+const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
+const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -137,6 +137,10 @@ static func material_layer(kind: String) -> int:
 	return _layer_index_of(spec, TypedRead.text(entry, "layer"))
 
 
+static func albedo_atlas() -> TextureLayered:
+	return MaterialLibrary.texture_layers(ALBEDO_PATH)
+
+
 static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
 	var spec: Dictionary = _spec_doc()
 	var table_v: Variant = spec.get("materials")
@@ -148,19 +152,22 @@ static func material_for(kind: String, painted: String = "", shader: Shader = RE
 			entry = ev
 	var layer_name: String = str(entry.get("layer", ""))
 	var layer_idx: int = _layer_index_of(spec, layer_name)
-	if ALBEDO_ATLAS != null and NORMAL_ATLAS != null and layer_idx >= 0:
-		var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
-		mat.set_shader_parameter("albedo_height", ALBEDO_ATLAS)
-		mat.set_shader_parameter("normal_rough", NORMAL_ATLAS)
-		mat.set_shader_parameter("layer", float(layer_idx))
-		mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
-		var base_tint := Color(str(entry.get("tint", "ffffff")))
-		var tint: Color = Color(painted) if not painted.is_empty() else base_tint
-		mat.set_shader_parameter("tint", tint)
-		mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
-		mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
-		mat.set_shader_parameter("painted_coat", 0.72 if not painted.is_empty() else 0.0)
-		return mat
+	if layer_idx >= 0:
+		var albedo := MaterialLibrary.texture_layers(ALBEDO_PATH)
+		var normals := MaterialLibrary.texture_layers(NORMAL_PATH)
+		if albedo != null and normals != null:
+			var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
+			mat.set_shader_parameter("albedo_height", albedo)
+			mat.set_shader_parameter("normal_rough", normals)
+			mat.set_shader_parameter("layer", float(layer_idx))
+			mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
+			var base_tint := Color(str(entry.get("tint", "ffffff")))
+			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
+			mat.set_shader_parameter("tint", tint)
+			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
+			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
+			mat.set_shader_parameter("painted_coat", 0.72 if not painted.is_empty() else 0.0)
+			return mat
 	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
 	return MaterialLibrary.standard(Color(col_str))
 
@@ -567,6 +574,21 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 
 
+static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
+	if str(p.get("shape", "box")) == "hull":
+		var lo: float = INF
+		var hi: float = -INF
+		var points_v: Variant = p.get("points")
+		if points_v is Array:
+			for point_v: Variant in points_v:
+				var point: Vector3 = _as_vec3(point_v)
+				lo = minf(lo, origin.y + point.y)
+				hi = maxf(hi, origin.y + point.y)
+		return Vector2(lo, hi)
+	var size: Vector3 = _as_vec3(p.get("size"))
+	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
+
+
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
@@ -579,12 +601,23 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	rng.seed = (anchor_id + "|kitwin").hash()
 	var is_old: bool = false
 	var wall_top: float = 0.0
+	var grounded: bool = false
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
 		var shift: Vector3 = entry["shift"]
 		if src.get("old", false) == true:
 			is_old = true
+		for item: Variant in TypedRead.arr(src, "placements"):
+			if not item is Dictionary:
+				continue
+			var piece: Dictionary = item
+			if not TypedRead.flag(piece, "ground"):
+				continue
+			grounded = true
+			var part: String = str(piece.get("part", ""))
+			if part in ["wall", "wall_half", "base_course"]:
+				wall_top = maxf(wall_top, _vertical_span(piece, _as_vec3(piece.get("origin")) + shift).y)
 		_append_crown(src, shift, builders, key_mats, pane_xforms, pane_data, rng)
 	var bounds := AABB()
 	var first: bool = true
@@ -613,9 +646,17 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		batch.use_custom_data = true
 		batch.mesh = _pane_mesh()
 		batch.instance_count = pane_xforms.size()
+		var rows := PackedFloat32Array()
 		for i: int in range(pane_xforms.size()):
-			batch.set_instance_transform(i, pane_xforms[i])
-			batch.set_instance_custom_data(i, pane_data[i])
+			var pose := pane_xforms[i]
+			var data := pane_data[i]
+			var b := pose.basis
+			rows.append_array(PackedFloat32Array([
+				b.x.x, b.y.x, b.z.x, pose.origin.x,
+				b.x.y, b.y.y, b.z.y, pose.origin.y,
+				b.x.z, b.y.z, b.z.z, pose.origin.z,
+				data.r, data.g, data.b, data.a]))
+		batch.buffer = rows
 		var panes := MultiMeshInstance3D.new()
 		panes.name = "HouseKitWindowPanes"
 		panes.multimesh = batch
@@ -625,7 +666,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	roof.extent = bounds
 	if wall_top > 0.0:
 		roof.base = wall_top
-		roof.fits_wall_top = true
+		roof.fits_wall_top = not grounded
 	return true
 
 

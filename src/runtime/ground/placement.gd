@@ -189,7 +189,7 @@ static func drape(node: Node3D, pieces: Array[MeshInstance3D], ground: Callable,
 				most = maxf(most, absf(rise))
 				vertices[i] = back * (in_node + up * rise)
 			arrays[Mesh.ARRAY_VERTEX] = vertices
-			GpuReadback.add_held(bent, (built as ArrayMesh).surface_get_primitive_type(surface), arrays)
+			GpuReadback.add_held(bent, GpuReadback._primitive(built, surface) as Mesh.PrimitiveType, arrays)
 			bent.surface_set_material(surface, built.surface_get_material(surface))
 		piece.mesh = bent
 	node.set_meta(DRAPED, most)

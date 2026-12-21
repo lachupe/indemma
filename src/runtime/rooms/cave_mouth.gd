@@ -145,8 +145,9 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	var word: String = str(row.get("drawn", ""))
 	var look: String = str(LOOK_OF_WORD.get(word, INSET))
 	if row.is_empty():
-		push_warning("CaveMouth: %s has no `%s` word for %s:%s (fact wayin.drawn; a made-up map's way, or the world lacks the table: rebake)"
-			% [SEATS, DRAWN, way.get("room"), way.get("dir")])
+		if catalogue != null:
+			push_warning("CaveMouth: %s has no `%s` word for %s:%s (fact wayin.drawn; a made-up map's way, or the world lacks the table: rebake)"
+				% [SEATS, DRAWN, way.get("room"), way.get("dir")])
 	elif not LOOK_OF_WORD.has(word):
 		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/planes/mouth_choice.py MOUTHS): drawn as the inset"
 			% [way.get("room"), way.get("dir"), word])

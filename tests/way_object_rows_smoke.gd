@@ -80,6 +80,9 @@ func run() -> void:
 		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 		var ways: Array[WayObject] = []
 		for f: String in (row["faces"] as Dictionary):
+			if bool(row["faces"][f].get("falls", false)):
+				check(WayObject.make(row, f) == null, "%s %s: no WayObject behind a waterfall" % [key, f])
+				continue
 			var way: WayObject = WayObject.make(row, f)
 			check(way != null, "%s %s: a WayObject" % [key, f])
 			if way == null:

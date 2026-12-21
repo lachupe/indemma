@@ -1287,7 +1287,7 @@ func group_offer(offer: Dictionary) -> bool:
 		return false
 	if bool(current.get("confirm", false)):
 		confirming = current
-		confirm.popup_centered()
+		WindowPlace.popup(confirm)
 		return true
 	return send_group(current)
 

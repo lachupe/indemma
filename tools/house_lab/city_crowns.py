@@ -510,6 +510,12 @@ def _tharbad_spec(anchor: str, idx: int, cells: list[tuple[int, int]], door_side
     return fix, axz, stone_tone, roof_tone, shutter_tone
 
 
+def _wall_top(crown: dict) -> float:
+    ground = [p for p in crown["placements"]
+              if p.get("ground") and p["part"] in ("wall", "wall_half", "base_course")]
+    return max(round(p["origin"][1] + p["size"][1] / 2 + float(P.LEVEL), 4) for p in ground)
+
+
 def build_fornost_crowns() -> dict:
     with gzip.open(EDGES_PATH, "rt", encoding="utf-8") as handle:
         ed = json.load(handle)
@@ -524,6 +530,8 @@ def build_fornost_crowns() -> dict:
         door_side = _open_door_side(comp, rooms, frooms)
         fix, axz, stone_tone, shutter_tone = _fornost_spec(anchor, idx, cells, door_side)
         crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
+    for crown in crowns.values():
+        crown["wall_top"] = _wall_top(crown)
     room_groups = {}
     for crown in crowns.values():
         group = crown["rooms"]
@@ -548,6 +556,8 @@ def build_tharbad_crowns() -> dict:
         crowns[anchor] = _extract_crown(
             fix, axz, comp, stone_colour=stone_tone, roof_colour=roof_tone, shutter_colour=shutter_tone,
         )
+    for crown in crowns.values():
+        crown["wall_top"] = _wall_top(crown)
     room_groups = {}
     for crown in crowns.values():
         group = crown["rooms"]

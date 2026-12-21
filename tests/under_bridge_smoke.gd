@@ -52,6 +52,44 @@ static func opacity_of(piece: MeshInstance3D) -> float:
 		return (material as BaseMaterial3D).albedo_color.a
 	return 1.0
 
+static func clip_halfspace(points: Array[Vector3], normal: Vector3, bound: float) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if points.is_empty():
+		return result
+	var previous: Vector3 = points[points.size() - 1]
+	var previous_d: float = normal.dot(previous) - bound
+	var previous_in: bool = previous_d >= 0.0
+	for point: Vector3 in points:
+		var distance: float = normal.dot(point) - bound
+		var within: bool = distance >= 0.0
+		if within:
+			if not previous_in:
+				result.append(previous.lerp(point, previous_d / (previous_d - distance)))
+			result.append(point)
+		elif previous_in:
+			result.append(previous.lerp(point, previous_d / (previous_d - distance)))
+		previous = point
+		previous_d = distance
+		previous_in = within
+	return result
+
+static func clip_volume(triangle: Array[Vector3], opening: Vector3, limit: float, offset: float) -> Array[Vector3]:
+	var side: float = signf(opening.z)
+	var points: Array[Vector3] = triangle
+	points = clip_halfspace(points, Vector3.RIGHT, opening.x + offset)
+	points = clip_halfspace(points, Vector3.LEFT, -opening.y + offset)
+	points = clip_halfspace(points, Vector3(0.0, 0.0, side), limit + offset)
+	points = clip_halfspace(points, Vector3.UP, -0.6 + offset)
+	return points
+
+static func polygon_area(points: Array[Vector3]) -> float:
+	if points.size() < 3:
+		return 0.0
+	var sum := Vector3.ZERO
+	for index: int in range(1, points.size() - 1):
+		sum += (points[index] - points[0]).cross(points[index + 1] - points[0])
+	return sum.length() * 0.5
+
 func ways_checks() -> void:
 	var layout: MapLayout = app.layout
 	var catalogue: MapCatalogue = app.catalogue
@@ -237,8 +275,62 @@ func run() -> void:
 	for piece: Node in decks:
 		if piece is RoomObjectView and (piece as RoomObjectView).shape_kind == "bridge":
 			openings.assign((piece as RoomObjectView).openings)
+		elif piece.has_meta(BridgeModel.OPENINGS):
+			openings.assign(piece.get_meta(BridgeModel.OPENINGS))
 	check(openings.size() == 1 and absf(openings[0].y - openings[0].x) < 3.0 and maxf(absf(openings[0].x), absf(openings[0].y)) > 6.0,
 		"The deck's parapet is left open by the landing of the flight beside it, near the deck's end: %s" % [openings])
+	var model: Node3D = view.find_child(BridgeModel.NODE, true, false) as Node3D if view != null else null
+	var model_drawn: MeshInstance3D = model.get_node_or_null("BridgeModel") as MeshInstance3D if model != null else null
+	if model_drawn == null or model_drawn.mesh == null:
+		check(false, "and its model deck is built with the opening")
+	else:
+		var deck_width: float = TypedRead.num_of(model.get_meta(ObjectBridges.WIDTH_META))
+		var limit: float = deck_width * 0.5 - 0.05
+		if not openings.is_empty():
+			var opening: Vector3 = openings[0]
+			var stairs: Dictionary = RoomLayout.placed_ways(app.catalogue, app.overlay, BRIDGE, []).get("down", {})
+			var turn := Basis(Vector3.UP, WayShape.exit_turn("down", stairs))
+			var head := WayShape.point(stairs) + turn * Vector3.BACK * (WayShape.size_of(stairs).y * 0.5 - 0.35)
+			var local := model.to_local(view.to_global(head))
+			check(local.x > opening.x and local.x < opening.y and local.z * opening.z > 0.0,
+				"The opening lines up with the head of the stairs: %s in %s" % [local, opening])
+			var opposite: Vector3 = Vector3(opening.x, opening.y, -signf(opening.z))
+			var blocked: int = 0
+			var overlap: float = 0.0
+			var opposite_area: float = 0.0
+			for surface: int in range(model_drawn.mesh.get_surface_count()):
+				var arrays: Array = GpuReadback.arrays(model_drawn.mesh, surface)
+				if arrays.is_empty() or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+					continue
+				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array()
+				var count: int = indices.size() if not indices.is_empty() else vertices.size()
+				for i: int in range(0, count - 2, 3):
+					var ia: int = indices[i] if not indices.is_empty() else i
+					var ib: int = indices[i + 1] if not indices.is_empty() else i + 1
+					var ic: int = indices[i + 2] if not indices.is_empty() else i + 2
+					var triangle: Array[Vector3] = [model_drawn.transform * vertices[ia],
+						model_drawn.transform * vertices[ib], model_drawn.transform * vertices[ic]]
+					var covered: float = polygon_area(clip_volume(triangle, opening, limit, 0.0001))
+					if covered > 0.00001:
+						blocked += 1
+						overlap += covered
+					opposite_area += polygon_area(clip_halfspace(clip_volume(triangle, opposite, limit, 0.0001), Vector3.UP, 0.15))
+			check(blocked == 0, "and its model has no geometry through the landing: %d triangles, %.3f area" % [blocked, overlap])
+			check(opposite_area > 0.01, "and its opposite parapet is kept: %.3f area" % opposite_area)
+			var retained: TriangleMesh = GpuReadback.triangles(model_drawn.mesh)
+			var to_model: Transform3D = model_drawn.transform.affine_inverse()
+			var inner: float = limit - 0.12
+			var probes: int = 0
+			var lost: int = 0
+			for along: int in range(5):
+				var x: float = lerpf(opening.x, opening.y, (float(along) + 1.0) / 6.0)
+				for z: float in [-inner, 0.0, inner]:
+					var hit: Dictionary = retained.intersect_segment(to_model * Vector3(x, 12.0, z), to_model * Vector3(x, -12.0, z))
+					probes += 1
+					if hit.is_empty() or (model_drawn.transform * (hit["position"] as Vector3)).y < -0.6:
+						lost += 1
+			check(probes > 0 and lost == 0, "and its walkable deck remains under the landing: %d of %d probes missed" % [lost, probes])
 	check(view != null and bool(view.get_meta("deck_faded", false)), "Under it, its deck is seen through")
 	var faded: int = 0
 	var shadows: int = 0
@@ -270,7 +362,8 @@ func run() -> void:
 		and float(EntityView.SWIM_DEPTH["float"]) <= 0.001,
 		"A floater is lifted no higher and sunk no deeper than a swimmer, idle and moving")
 	var middle := Vector3(centre.x, deck, centre.z)
-	check(absf(app.window.shaped.surface_at(middle, deck) - deck) < 0.05, "From the deck the ground there is the deck")
+	var middle_deck: float = deck + (DrawnGround.deck_lift(view, middle) if view != null else 0.0)
+	check(absf(app.window.shaped.surface_at(middle, deck) - middle_deck) < 0.05, "From the deck the ground there is the deck")
 	middle.y = water
 	check(absf(app.window.shaped.surface_at(middle, water) - water) < 0.3, "and from the water, the river's floor")
 
@@ -301,7 +394,8 @@ func run() -> void:
 		var lowest: float = await walk_low()
 		check(lowest >= minf(deck, layout.ground.room_floor(side)) - 0.1,
 			"Walked onto the bridge from %s, the figure stays on the deck in its cell: lowest %.2f, deck %.2f" % [side, lowest, deck])
-		check(absf(app.actor.position.y - deck) < 0.1, "and stops on it: %.2f" % app.actor.position.y)
+		var stopped: float = deck + (DrawnGround.deck_lift(view, app.actor.position) if view != null else 0.0)
+		check(absf(app.actor.position.y - stopped) < 0.1, "and stops on it: %.2f" % app.actor.position.y)
 
 	app.navigator.confirm_room(RIVER)
 	await walk_low()

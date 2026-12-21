@@ -594,6 +594,21 @@ class UpBank(unittest.TestCase):
 
 
 class Band(unittest.TestCase):
+    def test_band_cuts_stop_at_the_taper_on_a_slope(self):
+        step = 16.0 / FINE
+        out, along = np.meshgrid(np.arange(0.0, 8.0, step), np.arange(-16.0, 17.0, step))
+        lift, phi = ml.shape("rock_face", "20712:e", out, along, 16.0, band=True)
+        bits, edges = ml.cut_bits((phi,), out + lift, np.zeros(out.shape, bool))
+        self.assertGreater(edges, 0)
+        self.assertFalse(np.any(bits[np.abs(along) >= 8.0 + ml.BAND_END]))
+        self.assertEqual(list(np.flatnonzero(bits[along[:, 0] == 0.0] & 1)), [0, 2])
+
+    def test_band_cuts_at_front_and_back(self):
+        out = np.array([ml.BAND_FOOT - 0.1, ml.BAND_FOOT + 0.1, ml.BAND_DEPTH - 0.1, ml.BAND_DEPTH + 0.1])
+        lift, phi = ml.shape("rock_face", "20712:e", out, np.zeros_like(out), 16.0, band=True)
+        np.testing.assert_array_equal(np.sign(phi), [-1, 1, 1, -1])
+        np.testing.assert_array_equal(lift > 0, [False, True, True, False])
+
     """E12: the cell beyond the mouth holds another room (101, its plate in it): a lip on the side line, never the neighbour's land."""
     NEIGHBOUR = {"c": [5.0, 6.0], "f": 16.5, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 

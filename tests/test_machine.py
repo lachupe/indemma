@@ -20,10 +20,9 @@ class MachineSettings(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="machine-test-"))
         self.conf = self.tmp / "machine.conf"
-        # Every machine key the caller exported would beat this test's file (the verifier exports STAGGER): none is
-        # inherited. The keys are machine.sh's own list, the one `--show` prints, so a new key cannot leak either.
         self.env = {k: v for k, v in os.environ.items() if k not in MACHINE_KEYS + ("TMPDIR",)}
         self.env["MUME_MACHINE_CONF"] = str(self.conf)
+        self.env.update(INDEMMA_AGENT="test-agent", INDEMMA_SESSION_NAME="test-session", INDEMMA_TICKET="TEST.1")
 
     def sh(self, snippet, **extra):
         env = {**self.env, **extra}
@@ -32,16 +31,17 @@ class MachineSettings(unittest.TestCase):
 
     def test_defaults_without_a_file(self):
         self.assertEqual(self.sh('echo "$NICE|$GATE_JOBS|$BAKE_WORKERS"'), "0||")
-        self.assertTrue(self.sh('echo "$SCRATCH"').endswith("/storage/tmp"))
+        self.assertTrue(self.sh('echo "$SCRATCH"').endswith("/storage/tmp/test-agent/test-session/TEST.1"))
         self.assertNotEqual(self.sh('echo "$TMPDIR"'), "/tmp")
 
     def test_file_values_and_environment_wins(self):
         scratch = self.tmp / "scratch"
+        scoped = scratch / "test-agent" / "test-session" / "TEST.1"
         self.conf.write_text(f"# a comment\nNICE=10\nGATE_JOBS = 4\nSCRATCH={scratch}\nBAKE_WORKERS=\"3\"\nGODOT_SLOTS=7\nSTAGGER=5\n")
         self.assertEqual(self.sh('echo "$NICE|$GATE_JOBS|$BAKE_WORKERS|$TMPDIR|$(machine_slots)|$(machine_stagger)"'),
-                         f"10|4|3|{scratch}|7|5")
+                         f"10|4|3|{scoped}|7|5")
         self.assertEqual(self.sh('echo "$NICE|$GATE_JOBS"', NICE="19", GATE_JOBS="2"), "19|2")
-        self.assertTrue(scratch.is_dir())
+        self.assertTrue(scoped.is_dir())
 
     def test_python_reader_agrees(self):
         self.conf.write_text("NICE=12\nBAKE_WORKERS=6\n")

@@ -23,6 +23,9 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
+CAMERA = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
+
+
 
 # FIX.791 step 10: a landing queues its tickets for pictures under <storage>/verify-queue; these tests land fixture commits,
 # so storage is a scratch folder (subprocesses inherit it), never the machine's own.
@@ -51,7 +54,7 @@ class FixesTrailerTest(unittest.TestCase):
         git(self.root, "config", "user.email", "test@example.invalid")
         git(self.root, "config", "user.name", "test")
         for ident in ("MAPEDIT.1119", "MAPEDIT.795", "MAPEDIT.1254", "MAPEDIT.1250"):
-            write_record(self.root, ident, "mapedit")
+            write_record(self.root, ident, "mapedit", body="Room.\n" + CAMERA)
         write_record(self.root, "FIX.7", "fix", status="needs-verification", stage="user")
         write_record(self.root, "FIX.8", "fix", status="done")
         git(self.root, "add", "-A")
@@ -116,6 +119,14 @@ class FixesTrailerTest(unittest.TestCase):
         self.assertEqual(self.front("FIX.7")["stage"], "user")            # FIX.585: already on the user's page
         self.assertTrue(self.front("FIX.7")["landed"].startswith(newest[:12]))
         self.assertNotIn("landed", self.front("FIX.8"))                   # done: left alone
+
+    def test_relanding_a_camera_ticket_invalidates_the_old_acceptance_stage(self):
+        write_record(self.root, "FIX.9", "fix", status="needs-verification", stage="user", body=CAMERA)
+        task_index.set_landed(self.root, self.front("FIX.9"), self.base[:12] + " 2026-12-01")
+        newest = self.commit("second\n\nFixes: FIX.9")
+        land_stages.move(self.root, self.base, day="2026-12-02")
+        self.assertEqual(self.front("FIX.9")["stage"], "shots")
+        self.assertTrue(self.front("FIX.9")["landed"].startswith(newest[:12]))
 
     def test_a_branch_field_lands_nothing(self):
         # The old route: a record's `branch` naming a merged branch counted as landed. It no longer does.

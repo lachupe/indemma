@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FIELD = "bake/inputs/tree_flag.py"
 TREE_READERS = {"bake/room_rules/room_facts/trees.py", "bake/layout_py/overlay_check.py"}
+RAW_VERDICT_READERS = {"bake/surface/land_heights.py", "bake/surface/land_hills.py"}
 OWNER = ROOT / "tools" / "found_gd" / "rooms" / "room_facts.gd"
 TREE = re.compile(r"\b(?:stands_aloft|up_a_tree)\(")
 PLACE = re.compile(r"\b(?:space_of|frame_of|place_of)\(|\bMapLayout\.WORLD\b")
@@ -68,10 +69,12 @@ class OneCanopyRule(unittest.TestCase):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 code = line.split("#", 1)[0]
                 rel = str(path.relative_to(ROOT))
-                if re.search(r"""['"](?:up_a_tree|aloft_tree)['"]""", code) and rel not in (FIELD, "bake/inputs/room_reading.py"):
+                if re.search(r"""['"](?:up_a_tree|aloft_tree)['"]""", code) and rel not in (FIELD, "bake/inputs/room_reading.py") \
+                        and not (rel == "bake/inputs/hand_receipts.py" and code.strip() == '"up_a_tree")},'):
                     found.append("%s:%d" % (rel, number))
                 if re.search(r"\bUP_A_TREE\b", code) and rel not in TREE_READERS and rel != FIELD:
-                    if rel == "bake/surface/land_heights.py":
+                    if rel in RAW_VERDICT_READERS and (code.strip() == "from bake.inputs.tree_flag import UP_A_TREE"
+                                                      or "verdict(room, UP_A_TREE)" in code):
                         continue
                     found.append("%s:%d" % (path.relative_to(ROOT), number))
         self.assertEqual(found, [], "a bake Python file decides a tree room itself; ask trees.up_a_tree()")

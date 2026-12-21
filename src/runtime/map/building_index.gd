@@ -203,7 +203,8 @@ func resolve(candidates: Dictionary) -> Dictionary:
 		if record.get("display") != "miniature":
 			continue
 		var rooms := SpaceRead.members_at(layout, space, int(TypedRead.num(record, "front_level", 0.0)))
-		if rooms.is_empty() or not rooms.all(func(member: String) -> bool: return owners.has(member) and layout.frame_of(member) == frame):
+		var members := SpaceRead.members_of(layout, space)
+		if rooms.is_empty() or members.is_empty() or not members.all(func(member: String) -> bool: return owners.has(member) and layout.frame_of(member) == frame):
 			continue
 		for member: String in rooms:
 			fronts[member] = frame

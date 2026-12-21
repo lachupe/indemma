@@ -1,10 +1,12 @@
 # Scout starter. This file belongs to this character.
 
 # --- Combat keys
+# F2 to F4 use the scout attacks on the target; edit or remove them for this character.
 #bind F2=shoot $target
 #bind F3=backstab $target
 #bind F4=shoot
 
 # --- Action bar
+# The class buttons start on the action bar; drag them to another slot or change them here.
 #button Backstab=backstab $target
 #button Flee=flee

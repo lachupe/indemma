@@ -388,9 +388,10 @@ func map_checks() -> void:
 	check(not (world["bounds"] as Rect2).has_area() and not bool(world["rock"]) and absf(float(world["widest"]) - TravelZoom.MAX_SIZE) < 0.01,
 		"In the world no bounds, and a run opens up to the cap as before: %s" % world)
 	var pony: Dictionary = await walk(app, "117080", 3)
-	check(layout.realised("117080") and (pony["bounds"] as Rect2).has_area() and int(pony["steps"]) >= 2
+	check(not layout.realised("117080") and layout.frame_of("117080") == layout.frame_of("117089")
+		and (pony["bounds"] as Rect2).has_area() and int(pony["steps"]) >= 2
 		and float(pony["widest"]) <= minf(float(pony["bounds_size"]), TravelZoom.MAX_SIZE * float(pony["scale"])) + 0.05,
-		"In the Pony the pace stays in its rooms, at its scale: %s" % pony)
+		"In the Pony, in Bree's own frame and scale, the pace stays in its rooms: %s" % pony)
 	for start: String in ["17721", "116032"]:
 		var place: Dictionary = await walk(app, start, 6)
 		check(layout.frame_of(start) != MapLayout.WORLD and (place["bounds"] as Rect2).has_area() and int(place["steps"]) >= 3

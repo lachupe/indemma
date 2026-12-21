@@ -37,6 +37,9 @@ var sky_button := Button.new()
 var ground_button := Button.new()
 var next_change_msec: int = 0
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 static func of(holder: Node) -> OfflineWorld:
 	return holder.get_node_or_null(NODE_NAME) as OfflineWorld if holder != null else null
 
@@ -47,8 +50,8 @@ static func build(host: Hud, world_clock: WorldClock, state: WeatherState, cover
 	world.clock = world_clock
 	world.weather = state
 	world.ground = cover
-	world.set_process(false)
 	host.add_child(world)
+	world.set_process(false)
 	world.register(host.menu.registry)
 	world.make_buttons()
 	return world
@@ -209,6 +212,13 @@ func plan_change() -> void:
 	next_change_msec = Time.get_ticks_msec() + int(rng.randf_range(CHANGE_SECONDS.x, CHANGE_SECONDS.y) * 1000.0)
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"features.offline_world")
+	process_frame_work()
+	FrameBudget.end(&"features.offline_world")
+
+func process_frame_work() -> void:
+	if not on:
+		return
 	place_buttons()
 	var shown: String = label_of(TIMES, time_word())
 	if time_button.text != shown:

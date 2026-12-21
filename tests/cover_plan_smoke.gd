@@ -1794,7 +1794,7 @@ func check_bushes() -> void:
 						far_moved += 1
 				check(reduced_moved > reduced_points.size() / 2 and far_moved > far_points.size() / 3,
 					"%s deforms reduced and far levels with the same normalized form" % piece)
-		var far_copy: Variant = made.get_meta(NatureMeshes.FAR, null)
+		var far_copy: Variant = TypedRead.meta(made, NatureMeshes.FAR)
 		check(far_copy is Mesh and (far_copy as Mesh).get_surface_count() == 1 and GpuReadback.kept(far_copy as Mesh, 0),
 			"%s keeps its shaped far copy" % piece)
 		if far_copy is Mesh:
@@ -1827,7 +1827,7 @@ func check_bushes() -> void:
 				var light_far: PackedInt32Array = light_lods[light_keys[0]]
 				check(light_far.size() == far_indices.size() and light_far.size() < light_indices.size(),
 					"%s light path keeps only its far level above the reduced base" % piece)
-			var light_far_meta: Variant = light.get_meta(NatureMeshes.FAR, null)
+			var light_far_meta: Variant = TypedRead.meta(light, NatureMeshes.FAR)
 			check(light_far_meta is Mesh and (light_far_meta as Mesh).get_surface_count() == 1 and GpuReadback.kept(light_far_meta as Mesh, 0),
 				"%s light path keeps its far copy" % piece)
 			var light_near_count: int = 0

@@ -380,6 +380,17 @@ func check_edge() -> void:
 		if absf(v.y) >= 0.001:
 			break
 	check(sea_far, "the sea on the west border goes on over the far plane to the horizon")
+	var hole := Rect2(west - 8.0, north + 16.0, 16.0, 16.0)
+	var open := FrameLand.make(land, &"w", Vector3i.ZERO, [Color.WHITE], 0, [], [hole])
+	for points: PackedVector3Array in [open["ground"][0], open["water"][1][0]]:
+		var overlaps := 0
+		for i: int in range(0, points.size(), 3):
+			var bounds := Rect2(Vector2(points[i].x, points[i].z), Vector2.ZERO)
+			for k: int in [i + 1, i + 2]:
+				bounds = bounds.expand(Vector2(points[k].x, points[k].z))
+			if bounds.intersection(hole).has_area():
+				overlaps += 1
+		check(points.size() > 0 and overlaps == 0, "Land and sea leave the opening clear across the frame boundary")
 
 func check_far_runs() -> void:
 	var land := FrameLandFile.new()

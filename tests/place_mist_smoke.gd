@@ -237,6 +237,8 @@ func real_map(map_path: String) -> void:
 	check(not room.is_empty(), "A misty place of rooms side by side")
 	if room.is_empty():
 		return
+	app.world_clock.set_preview(12.0)
+	app.weather.set_preview("clear", "none")
 	app.navigator.request_room(room, true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == room)
 	await frames(4)

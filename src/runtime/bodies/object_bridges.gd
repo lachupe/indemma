@@ -534,6 +534,7 @@ const COVER_NODE: String = "CoveredRoof"
 static func build_bridge_cover(view: RoomObjectView, deck: String) -> void:
 	var roof := Node3D.new()
 	roof.name = COVER_NODE
+	roof.set_meta(&"live", true)
 	view.add_child(roof)
 	var edge: float = WayShape.deck_width() / 2 - 0.25
 	match deck:

@@ -24,6 +24,7 @@ const HELP: String = "RESCUE\n\nUsage: rescue <character>\n\nIf a friend is bein
 func build() -> void:
 	link = MumeLink.new()
 	console = ConsolePanel.new()
+	console.show_boards = true
 	root.add_child(console)
 	viewed = ViewedTexts.new()
 	# As SessionController wires them: the terminal to Main, every viewed text to Main through write_viewed().
