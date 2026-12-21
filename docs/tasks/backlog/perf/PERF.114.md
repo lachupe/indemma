@@ -77,3 +77,7 @@ Blockers / unverified: production replay and remaining global inputs.
 ## Current work 2026-12-15
 
 The queue work through `4aeb7cb205` and `0c4585e5f2` is on main. Check the integrated production replay through 8te, including edit, undo and unchanged results, and account for global inputs.
+
+## Refresh 2026-12-22
+
+From the release bakes of 2026-12-20 and 2026-12-21: with nothing changed step 8t took 1 s and packed 0 tiles (win1300-1220). In the 19:47 bake (<storage>/bake-logs/20261221-194752-world) 8t made all 70,847 families again in 255 s and packing then changed 0 of them: FIX.1404 (room tiles made again for nothing) holds that cause. Left: an edit and its undo.
