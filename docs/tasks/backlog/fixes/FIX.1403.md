@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "An edit of a rule that ran beside the sheets runs its check again; an unchanged one is read back"}
+topic_plan: "self"
+fast_check: "tests/test_verify_pieces.py"
+deep_check: "after the next bake verify.land.code names the files verify.sheet.code names"
 ---
 
 # FIX.1403 — The release check keeps old verdicts when its own rules change: a second code record takes 57 of its files away
