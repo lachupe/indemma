@@ -92,3 +92,7 @@ door row, not the saved `#button` row under the cells; the builder confirms agai
 ## Request 2026-12-21 (default keys)
 
 The user, 2026-12-21: "We also need default bindings for the quick actions. I would propose modifier for the actions and keys. I think we have a key for that. The bar should make it clear, which keys that are. a bit" Known: `#quick N` presses only the session buttons (`QuickButtons`), not Flee, Assist, Rescue or the door buttons of the same bar, and no key is shipped for it. Alt with a digit is unbound today. Proposed, not decided: Alt+1 to Alt+6 press the bar's buttons and each button carries its digit. A digit must keep its button while the bar changes, or a press in a fight can send the wrong command.
+
+## Answer 2026-12-21 (default keys)
+
+Asked: "should Alt+1 to Alt+6 press the quick action buttons above the slots, with the number always shown on each button?", with each action keeping its number while the bar changes. The user, 2026-12-21: "on 7 - sounds like a good default, yes". Decided: Alt+1 to Alt+6 ship as `#quick 1` to `#quick 6`; every button of the bar shows its number at all times; an action keeps its number while the bar changes.
