@@ -125,6 +125,10 @@ static func behind_model(row_in: Dictionary, f: String) -> bool:
 	var stood := model_face(row_in)
 	return not stood.is_empty() and stood != f and frames_of(row_in).size() == 1
 
+static func on_model(row_in: Dictionary, f: String) -> bool:
+	var side := TypedRead.dict(TypedRead.dict(row_in, "faces"), f)
+	return TypedRead.text(row_in, "drawer") == DRAWER and TypedRead.text(side, "wall").begins_with("model:") and hangs_leaf(row_in, f)
+
 static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	if not draws_face(row_in, f):
 		return null

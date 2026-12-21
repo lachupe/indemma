@@ -441,9 +441,23 @@ class TheOneDrawer(MadeUpSides):
     def test_window_does_not_assign_a_door_to_an_unused_entrance_suggestion(self):
         portal = {"piece": "window", "look": "window", "space": "space:inn", "entrance_model": "inn"}
         self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "way_object")
-        self.assertEqual(self.row(door=door(), portal=dict(portal, model="inn.glb"))["drawer"], "model:space:inn")
+        self.assertEqual(self.row(portal=dict(portal, model="inn.glb"))["drawer"], "model:space:inn")
         self.piece("2").update(space="space:home", own_space=self.HOME)
         self.assertEqual(self.row(door=door(), portal=portal)["drawer"], "model:space:home")
+
+    def shuts(self, frame=None):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
+        if frame:
+            self.step.layout.frame_of = lambda rid: frame if rid == "2" else ""
+        portal = {"model": "m.glb", "piece": "house", "space": "space:inn"}
+        return self.row(way_kind="door", door=door(), portal=portal)
+
+    def test_a_door_inside_one_frame_waits_for_the_models_measured_leaf(self):
+        made = self.shuts()
+        self.assertEqual((made["states"], made["drawer"], made["by"]["drawer"]), (["open", "closed"], "way_object", way_sides.MEASURED_LATER))
+
+    def test_a_door_into_another_frame_is_the_models(self):
+        self.assertEqual(self.shuts(frame="space:inn")["drawer"], "model:space:inn")
 
     def test_a_portals_model_draws_it_unless_its_piece_is_an_opening_set_into_the_land(self):
         self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")

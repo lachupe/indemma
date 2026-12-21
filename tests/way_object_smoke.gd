@@ -643,6 +643,16 @@ func check_one_owner(holder: Node3D) -> void:
 	var bare := house_way("kit", "kit", "")
 	check(WayObject.model_face(bare).is_empty() and WayObject.seats(bare) == ["a"], "a model on neither face: one leaf between the rooms (%s)" % [WayObject.seats(bare)])
 	check(not WayObject.behind_model(bare, "a") and not WayObject.behind_model(bare, "b"), "a model on neither face hides no leaf")
+	var walled := PackedStringArray(["21"])
+	var unhung := house_way("model:space:hut", "kit", "a")
+	unhung["drawer"] = WayObject.DRAWER
+	check(WayObject.seats(unhung) == ["a"], "a model with no leaf of its own: the way's one leaf hangs on the model's face (%s)" % [WayObject.seats(unhung)])
+	check(InsideOnly.viewers(unhung, "a", walled, walled).is_empty(), "a leaf on a model that carries none is seen from every side")
+	var inner := house_way("kit", "kit", "a")
+	inner["drawer"] = WayObject.DRAWER
+	check(InsideOnly.viewers(inner, "a", walled, PackedStringArray()) == walled, "a leaf in a wall shown only inside is seen with that wall")
+	var hung := house_way("model:space:hut", "kit", "a")
+	check(InsideOnly.viewers(hung, "b", PackedStringArray(), walled) == walled, "a leaf behind a model that carries its own is seen inside that house")
 	var carried := house_way("kit", "kit", "")
 	carried["drawer"] = "model:kit:mannish"
 	check(WayObject.seats(carried).is_empty(), "a kit doorway that carries its own doors keeps them")

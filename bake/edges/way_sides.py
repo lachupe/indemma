@@ -26,6 +26,7 @@ CARVED = ("slab", "furniture", "cloth")
 GATE_PIECES = "gate"
 LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
+MEASURED_LATER = "WayObject; a model whose face has a measured leaf takes it (way_records.set_walls())"
 HAND_ALONG_MOST = 8.0 - 5.5 / 2.0
 
 
@@ -253,7 +254,7 @@ def frame_of(e, portal, by, disagree):
     return named[0][0]
 
 
-def drawer_of(step, e, portal):
+def model_of(step, e, portal):
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))
@@ -264,11 +265,19 @@ def drawer_of(step, e, portal):
     for f, space in spaces.items():
         if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space:
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
+    return "", ""
+
+
+def drawer_of(step, e, portal, faces, shuts):
+    one_frame = len(faces) == 2 and faces["a"]["frame"] == faces["b"]["frame"]
+    model, by_model = model_of(step, e, portal)
+    if model and not (shuts and one_frame):
+        return model, by_model
     doorway = part(e, "doorway")
     kit = str(doorway.get("kit", ""))
     if str(doorway.get("piece", "")).startswith(GATE_PIECES) and kit and not wall_kits.hangs_leaf(kit):
         return "model:kit:" + kit, "WallKits.hangs_leaf() false: the kit's doorway carries its own doors (DoorArch)"
-    return "way_object", "WayObject"
+    return "way_object", MEASURED_LATER if model else "WayObject"
 
 
 def window_by(e, door, kind, opening, shared=False):
@@ -306,7 +315,7 @@ def row(step, e):
     by["cover"] = "MapPresentation.secret_door() (discovery) and the door's words (described); its look the side stage's (face.cover)"
     leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
     frame = frame_of(e, portal, by, disagree)
-    drawer, by_drawer = drawer_of(step, e, portal)
+    drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
             "states": ["open", "closed"] if shuts else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
     if walk_opening.natural(e):
