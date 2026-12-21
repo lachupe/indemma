@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1384 ("Pot-holes" in a road's words are read as a hole in the ground).
+
+## The user's answer 2026-12-21
+
+Asked whether to move the whole 231-room Barrow-downs block by (+23,+27), so that 3233 (up from 1940) lies one cell south of 1940: "YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit." So: move the block, and where it clashes shift the loosely connected Old Forest rooms, not the main land. Its own job. Known: 14 cell clashes; heights not checked.
