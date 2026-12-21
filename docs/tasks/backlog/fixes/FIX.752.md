@@ -5,8 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 worker_size: "medium"
+stage: "in-progress"
+branch: "fix/752-deck-arms-1221"
+worktree: "mume3d-f752"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f752", "branch": "fix/752-deck-arms-1221", "started": "2026-12-21T20:12:27Z"}
 ---
 
 # FIX.752 — Bridge decks with a way out across the span: the rail runs on and no arm leads off (Durin's Chimney)
