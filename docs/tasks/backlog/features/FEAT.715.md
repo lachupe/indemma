@@ -57,3 +57,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a session of its own to work the concept out with the user, if the user agrees.
 Blockers / unverified: whether MUME ends every reply with exactly one prompt, and what paces commands on MUME's side.
+
+## Taken over from FIX.1331, 2026-12-22
+
+After a refused cast, practise, list or label the next answer must name its own command; CharConsider keeps its target when a stranger`s line and a prompt come first. Shared topic with the session Game UX/UI, which also has the user`s words on it: one ticket, one ADR, no code before the user decided the concept.
