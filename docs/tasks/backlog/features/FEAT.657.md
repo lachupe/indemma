@@ -115,3 +115,7 @@ Blockers / unverified: shell membership needs the outside drawn first; branch fe
 ## Audit 2026-12-20
 
 Cleared contradictory `stage: shots` (kept `landed:` history): slice landed, remaining root scope is still open and unimplemented.
+
+## Note 2026-12-21
+
+The user, 2026-12-21: "We have a bunch of logs and trunks rendered - pick them up, rotte, place properly". Slice 2 starts with the outside from existing log and trunk models: a lying trunk is a log model on the land along its axis (root end per the reading), a standing trunk hollow sits inside a trunk/tree model.
