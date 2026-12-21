@@ -652,14 +652,19 @@ static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictiona
 			var beam := section + Vector3.UP * (seat.y - height)
 			frame.append(AABB(line + Vector3.UP * (height + beam.y * 0.5) - beam * 0.5, beam))
 
-static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
+static func room_apron(run: AABB, centre: Vector3, normal: Vector3, cells: Vector2) -> AABB:
+	var half := Vector3(cells.x, 0, cells.y) * (Grid.SIZE * 0.5)
+	return wall_apron(run, centre + normal * half, normal, Vector3.UP.cross(normal).abs().dot(half))
+
+
+static func wall_apron(run: AABB, edge: Vector3, normal: Vector3, half_span := Grid.SIZE * 0.5) -> AABB:
 	var axis := normal.abs().max_axis_index()
 	var along := Vector3.UP.cross(normal).abs().max_axis_index()
 	var beyond := (run.get_center() - edge).dot(normal)
 	if beyond <= run.size[axis] * 0.5 or beyond > Grid.SIZE * 0.25 or run.position.y > edge.y or run.end.y < edge.y:
 		return AABB()
-	var low := maxf(run.position[along], edge[along] - Grid.SIZE * 0.5)
-	var high := minf(run.end[along], edge[along] + Grid.SIZE * 0.5)
+	var low := maxf(run.position[along], edge[along] - half_span)
+	var high := minf(run.end[along], edge[along] + half_span)
 	if low >= high:
 		return AABB()
 	var start := edge
@@ -695,14 +700,29 @@ static func ring_house(holder: Node3D, design: String, edge: String, catalogue: 
 	HouseKitCrown.stand_house(holder, design, centre, edge)
 
 
-static func ring_foot(apron: AABB, gate: bool, bottom: float, height: float) -> AABB:
+static func gate_threshold(apron: AABB, centre: Vector3, normal: Vector3, opening: Vector2) -> AABB:
+	if not opening.is_finite() or opening.y <= 0.0 or not is_zero_approx(opening.x):
+		return apron
+	var along := Vector3.UP.cross(normal).abs().max_axis_index()
+	var seam := centre[along]
+	var near := clampf(seam, apron.position[along], apron.end[along])
+	if absf(near - seam) > opening.y * 0.5 + 0.3:
+		return apron
+	var point := apron.position
+	point[along] = seam
+	return apron.expand(point)
+
+
+static func ring_foot(apron: AABB, gate: bool, run: AABB) -> AABB:
+	var bottom := run.position.y
 	var foot := apron.expand(Vector3(apron.position.x, bottom, apron.position.z)) if bottom < apron.position.y else apron
 	if not gate:
-		foot.size.y += height
+		var walk := minf(apron.end.y + Grid.LEVEL_HEIGHT - 0.5, run.end.y - run.size.y * 0.25)
+		foot.size.y = maxf(foot.size.y, walk - foot.position.y)
 	return foot
 
 static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
-		holder: Node3D, design: String, ring: Array) -> AABB:
+		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout := catalogue.layout
 	if tile.x == 0 or layout == null or rows.is_empty() or (ring.is_empty() and SidePieces.is_ring(edge)):
 		return AABB()
@@ -720,7 +740,10 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 				continue
 		elif BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			continue
-		if layout.rect_of(id).size != Vector2.ONE or layout.storey_of(id) != tile.y:
+		if layout.storey_of(id) != tile.y:
+			continue
+		var cells := layout.rect_of(id).size
+		if cells != Vector2.ONE and (ring.is_empty() or not design.is_empty()):
 			continue
 		var normal := RectIndex.side_normal(side)
 		var centre := RectIndex.room_transform(layout, id, layout.frame_of(id)).origin
@@ -729,12 +752,15 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			if not holder.has_node("RingHouse"):
 				ring_house(holder, design, edge, catalogue, id, centre + normal * Grid.SIZE, normal, run)
 			return AABB()
-		var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
+		var apron := room_apron(run, centre, normal, cells)
 		if apron.has_volume():
 			if ring.is_empty():
 				return apron
-			var height := 0.48 if BakedRooms.sky(catalogue, id) == BakedRooms.OPEN else Grid.LEVEL_HEIGHT - 0.5
-			return ring_foot(apron, bool(ring[1]), run.position.y, minf(height, run.end.y - centre.y))
+			var gate := bool(ring[1])
+			if gate:
+				var opening := pieces.entrance_of(BakedEdges.of(catalogue), id, side)
+				apron = gate_threshold(apron, centre, normal, opening)
+			return ring_foot(apron, gate, run)
 	return AABB()
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
@@ -794,7 +820,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		holder.set_meta("rooms", edge_rooms)
 		var kit_rooms := pieces.covered_rooms(catalogue, edge)
 		if kit_rooms.is_empty():
-			kit_rooms = HouseKitCrown.owned_in(edge_rooms)
+			kit_rooms = SidePieces.shared_viewers(catalogue, edge_rooms, HouseKitCrown.owned_in(edge_rooms))
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
 			holder.visible = inside_shows(holder, here)
@@ -867,7 +893,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			var rows: PackedFloat32Array = row[4]
 			if row.size() > 7 and bool(row[7]) and not holder.has_meta(InsideOnly.META):
 				var apron := pave_wall(catalogue, edge, tile, shape, rows, holder,
-						TypedRead.text(pieces.ring_houses, edge), TypedRead.arr(pieces.ring_faces, edge))
+						TypedRead.text(pieces.ring_houses, edge), TypedRead.arr(pieces.ring_faces, edge), pieces)
 				if apron.has_volume():
 					bases.append(apron)
 			var count := rows.size() / 12
