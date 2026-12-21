@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics review"
 verification: {"visual": "The user picks the light from before and after pictures of five places"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "lighting_smoke"
 deep_check: "Five places by day, dusk and night on Forward+ and Mobile"
+implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics review"]
+stage: "in-progress"
+branch: "feat/anti-aliasing-706"
+worktree: "mume3d-aa706"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics review", "machine": "archalpha", "worktree": "mume3d-aa706", "branch": "feat/anti-aliasing-706", "started": "2026-12-21T21:55:47Z"}
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
