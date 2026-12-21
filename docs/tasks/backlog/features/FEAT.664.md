@@ -246,3 +246,7 @@ Blockers / unverified: not measured on the laptop. The landing gate's only reds 
 ## Carried over from PERF.129 (2026-12-21)
 
 Open check: a laptop run under memory pressure shows no rebuild and no long stall when swapped pages return. The user: "this last bit with construct, prepare and keep models ready should work well even if memory gets swapped out".
+
+## Carried over from PERF.109 (2026-12-21)
+
+Check: perf_quick at room 85 (loaded_to_settled), the Halls loop: the start place is drawn when Play opens.
