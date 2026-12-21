@@ -112,9 +112,9 @@ cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked
 preflight tier that passed on the same tree (its line says how many); a module outside the tier, or any change to the tree, runs again.
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
-from main: the listed branches' new commits (the fixes) are merged on top and the run starts at the first phase not done
+from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
 (`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
-the inputs: every phase after it runs again, a phase done before over the new commits only. `land.sh` merges `origin/main` if it moved, `bake/needs.py`
+the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
 it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`

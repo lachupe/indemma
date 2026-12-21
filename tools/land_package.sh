@@ -108,6 +108,7 @@ if (( dry )); then
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
+  [[ -z "$bake_manual" ]] || git -C "$here" merge-base --is-ancestor origin/main "land/$name" || echo "  2. --bake-manual: REFUSED, origin/main brings commits (a real run exits 5)"
   echo "  3. then land/$name's own tools/land_package.sh goes on, at the first phase not done:"
   echo "     done: $(paste -sd' ' "$phases_file" 2>/dev/null || echo none)"
   echo "     (a merge that brings new commits runs every phase after it again)"
@@ -125,6 +126,7 @@ if (( dry )); then
   exit 0
 fi
 source "$here/tools/lib/machine.sh"
+source "$here/tools/lib/conflict_resolvers.sh"
 require_integrator land_package.sh
 say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
 source "$here/tools/lib/land_turns.sh"
@@ -209,26 +211,23 @@ fail() {
   fi
   step "FAILED: $*"; say "coordinator: package $name ENDED, FAILED at $* ($(date +%H:%M))."; next_package; exit 1; }
 merge_one() {
-  local ref="$1" conflicted f resolved=1 facts=0
+  local ref="$1" conflicted remaining f resolved=1
   resolved_by="" conflict_list=""
   if git -c rerere.enabled=false -c rerere.autoupdate=false merge -q --no-edit "$ref" > "$log_dir/merge.log" 2>&1; then return 0; fi
   mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
   if (( ${#conflicted[@]} == 0 )); then
     git merge --abort 2>/dev/null || true
-    fail "merge of $ref failed without conflicts (merge.log)"
+    return 2
   fi
-  for f in "${conflicted[@]}"; do
+  resolve_script_conflicts >> "$log_dir/merge.log" 2>&1
+  mapfile -t remaining < <(git diff --name-only --diff-filter=U)
+  for f in "${remaining[@]+"${remaining[@]}"}"; do
     case "$f" in
-      docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
       data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
       *) if [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"
          else resolved=0; fi ;;
     esac
   done
-  if (( resolved && facts )); then
-    python3 tools/facts.py merge >> "$log_dir/merge.log" 2>&1 \
-      && git add docs/contracts/facts.json docs/architecture/where-things-are-decided.md || resolved=0
-  fi
   if (( resolved )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]] && git -c user.email=lachupe@gmail.com commit -q --no-edit; then
     resolved_by="${conflicted[*]}"; return 0
   fi
@@ -246,7 +245,7 @@ regenerate_lists() {
     [[ -f "${cmd[0]}" && -f "${outputs[i]}" ]] || continue
     echo "== ${generators[i]}" >> "$log_dir/regenerate.log"
     python3 "${cmd[@]}" >> "$log_dir/regenerate.log" 2>&1 \
-      || fail "regenerating the shared lists: ${generators[i]} failed on the merged tree (regenerate.log); a file that generator reads is broken, this is no merge conflict"
+      || fail "regenerating the shared lists: ${generators[i]} failed on the merged tree ($(tail -n 1 "$log_dir/regenerate.log")); see regenerate.log: a file that generator reads is broken, this is no merge conflict"
   done
   git diff --quiet -- "${outputs[@]}" 2>/dev/null && return 0
   git add -- "${outputs[@]}" && git -c user.email=lachupe@gmail.com commit -q -m "Regenerate the shared lists after the package merge" \
@@ -294,6 +293,8 @@ if (( ! continuing )); then
   if (( resume )); then
     if [[ -n "$bake_manual" ]] && ! git merge-base --is-ancestor origin/main "land/$name"; then
       step "REFUSED: --bake-manual with a resume whose merge of origin/main brings commits (the kept bake steps are not checked against them); run --resume without --bake-manual"
+      say "coordinator: package $name --resume REFUSED: --bake-manual, origin/main brings commits ($(date +%H:%M))."
+      next_package
       exit 5
     fi
     git status --porcelain --untracked-files=no | grep -q . && git -c user.email=lachupe@gmail.com commit -qam "WIP: leftovers of the failed package $name, kept by --resume"
@@ -320,13 +321,15 @@ if (( ! continuing )); then
       || fail "branch origin/$b does not exist (check the branch name or push it first)"
   done
   if (( resume )) && ! git merge-base --is-ancestor origin/main HEAD; then
-    if merge_one origin/main; then
-      base="$(git merge-base HEAD origin/main)"
-      step "merged origin/main ($(git rev-parse --short origin/main)) into land/$name first${resolved_by:+ (resolved by script: $resolved_by)}"
-    else
-      fail "resume: origin/main has unresolved conflicts in $conflict_list"
-    fi
+    merge_one origin/main && rc=0 || rc=$?
+    case "$rc" in
+      0) base="$(git merge-base HEAD origin/main)"
+         step "merged origin/main ($(git rev-parse --short origin/main)) into land/$name first${resolved_by:+ (resolved by script: $resolved_by)}" ;;
+      1) fail "resume: origin/main has unresolved conflicts in $conflict_list" ;;
+      *) fail "merge of origin/main failed without conflicts (merge.log)" ;;
+    esac
   fi
+  branchbase="$(git rev-parse HEAD)"
   for b in "${branches[@]}"; do
     untrailed="$(python3 tools/land_stages.py untrailed --base=origin/main "--head=origin/$b" "--branch=$b" 2>> "$log_dir/trailers.log")" && untrailed_rc=0 || untrailed_rc=$?
     if (( untrailed_rc == 3 )); then
@@ -335,7 +338,9 @@ if (( ! continuing )); then
     elif (( untrailed_rc != 0 )); then
       fail "$b: untrailed check failed (exit $untrailed_rc, trailers.log)"
     fi
-    if merge_one "origin/$b"; then echo "$b" >> "$log_dir/merged"; step "merged $b${resolved_by:+ (resolved by script: $resolved_by)}"; continue; fi
+    merge_one "origin/$b" && rc=0 || rc=$?
+    if (( rc == 0 )); then echo "$b" >> "$log_dir/merged"; step "merged $b${resolved_by:+ (resolved by script: $resolved_by)}"; continue; fi
+    (( rc == 1 )) || fail "merge of origin/$b failed without conflicts (merge.log)"
     if (( resume )); then
       fail "resume branch $b has unresolved conflicts in $conflict_list"
     fi
@@ -344,13 +349,13 @@ if (( ! continuing )); then
   done
   [[ -s "$log_dir/merged" ]] || (( resume )) || fail "no branch merged"
   [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
+  regenerate_lists
   if [[ "$(git rev-parse HEAD)" != "$premerge" ]]; then
-    regenerate_lists
     changed=1
   else
     changed=0
   fi
-  printf 'kind %s\nhome %s\npremerge %s\nbase %s\nlast %s\nchanged %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$base" "${last:--}" "$changed" > "$attempt_file"
+  printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" > "$attempt_file"
   carry=()
   for f in "${changelogs[@]+"${changelogs[@]}"}"; do carry+=("--changelog-file=$f"); done
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
@@ -364,14 +369,14 @@ fi
 
 [[ -s "$attempt_file" ]] || { echo "land_package.sh: --continue $name: no attempt record $attempt_file (start it plain or --resume it)" >&2; exit 5; }
 cd "$wt" || fail "landing worktree"
-kind="$(attempt kind)" premerge="$(attempt premerge)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)"
+kind="$(attempt kind)" premerge="$(attempt premerge)" branchbase="$(attempt branchbase)" base="$(attempt base)" last="$(attempt last)" changed="$(attempt changed)"
 [[ "$last" != - ]] || last=""
 resume=0; [[ "$kind" != resume ]] || resume=1
 mapfile -t merged < <(awk '!seen[$0]++' "$log_dir/merged" 2>/dev/null)
 mapfile -t dropped < <(awk '!seen[$0]++' "$log_dir/dropped" 2>/dev/null)
 branches=("${merged[@]+"${merged[@]}"}")
 phase_base() { if phase_done "$1"; then echo "$premerge"; else echo "$base"; fi; }
-specs_base="$(phase_base specs)" found_base="$(phase_base found)" sync_base="$(phase_base sync)"
+specs_base="$(if phase_done specs; then echo "${branchbase:-$premerge}"; else echo "$base"; fi)" found_base="$(phase_base found)" sync_base="$(phase_base sync)"
 if (( changed )); then
   [[ ! -s "$phases_file" ]] || step "the merge brought new commits: every phase after it runs again (done before: $(paste -sd' ' "$phases_file"))"
   rm -f "$phases_file"
@@ -505,12 +510,14 @@ drop_red_branches() {
   orig="$(git rev-parse HEAD)"
   git reset -q --hard "$base"
   for b in "${rest[@]}"; do
-    if ! git merge -q --no-edit "origin/$b" >> "$log_dir/merge.log" 2>&1; then
-      git merge --abort 2>/dev/null; git reset -q --hard "$orig"
+    merge_one "origin/$b" && rc=0 || rc=$?
+    if (( rc != 0 )); then
+      git reset -q --hard "$orig"
       step "gate red ($reds) belongs to ${drop[*]}, but the rest does not merge cleanly without it ($b): the package fails whole"
       return 0
     fi
   done
+  regenerate_lists
   merged=("${rest[@]}") dropped+=("${drop[@]}") phase=merge
   printf '%s\n' "${merged[@]}" > "$log_dir/merged"
   printf '%s\n' "${dropped[@]}" > "$log_dir/dropped"

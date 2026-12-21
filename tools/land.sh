@@ -142,6 +142,7 @@ fi
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/land_turns.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/conflict_resolvers.sh"
 
 after_package_until=""
 [[ -z "$after_package_min" ]] || after_package_until=$(( EPOCHSECONDS + after_package_min * 60 ))
@@ -502,21 +503,10 @@ absorb_records() {
   [[ -e "$(git rev-parse --git-dir)/MERGE_HEAD" ]] || git commit -q --amend --no-edit
 }
 finish_conflicted_merge() {
-  local git_dir unmerged; git_dir="$(git rev-parse --git-dir)"
+  local git_dir unmerged line; git_dir="$(git rev-parse --git-dir)"
   [[ -e "$git_dir/MERGE_HEAD" ]] || return 1
   absorb_records HEAD MERGE_HEAD || return 1
-  if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
-    python3 tools/merge_allowlist.py \
-      && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"
-  fi
-  # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
-  # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
-  # changed differently on both sides stays a conflict.
-  if git diff --name-only --diff-filter=U | grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md'; then
-    python3 tools/facts.py merge > /dev/null \
-      && git add -- docs/contracts/facts.json docs/architecture/where-things-are-decided.md \
-      && note "fact registry merged by row, its page regenerated (tools/facts.py merge)"
-  fi
+  while IFS= read -r line; do note "$line"; done < <(resolve_script_conflicts)
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
   git commit -q --no-edit && note "conflicts in the architecture allowlist or the fact registry resolved by script"
