@@ -141,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Previous preview measured deck 0.60 m and dry bed minus 3.92 m. Check both approaches and the dike beyond the bridge. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: two pits beside the bridge that end abruptly, no continuous dike. To goal 2.
