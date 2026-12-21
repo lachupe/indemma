@@ -109,6 +109,13 @@ def comparable(before: dict, after: dict) -> bool:
     return before.get(FORMAT_KEY) == after.get(FORMAT_KEY)
 
 
+def forget(out: Path, idents) -> None:
+    """Remove the stored word of each ticket: a landing that cannot judge a ticket leaves no older word standing for
+    changed(), capture and apply to read."""
+    for ident in idents:
+        (out / f"{ident}.json").unlink(missing_ok=True)
+
+
 def digest(lines) -> str:
     """A room's print in a few characters (a trial's and a landing's prints are compared by it)."""
     import hashlib  # noqa: PLC0415
@@ -122,6 +129,7 @@ def judge_tied(tied: dict[str, dict], before: dict, after: dict, sha: str, out: 
     out.mkdir(parents=True, exist_ok=True)
     result = {}
     if not comparable(before, after):
+        forget(out, [ident for ident, entry in tied.items() if landed_tips is None or entry.get("tip") in landed_tips])
         return result
     for ident, entry in tied.items():
         if landed_tips is not None and entry.get("tip") not in landed_tips:
@@ -290,6 +298,7 @@ def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, ou
     out.mkdir(parents=True, exist_ok=True)
     result = {}
     if not comparable(before, after):
+        forget(out, [ident for ident in planned if landed is None or ident in landed])
         return result
     for ident, rooms in planned.items():
         if landed is not None and ident not in landed:

@@ -1,14 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# What a room's print draws for its entrances is what a window holds there (FIX.1313). tools/room_fingerprint.gd prints, under
-# a room, the local space roots of SpaceRoots.wanted(); a window draws them through LocalSpaces.sync_spaces(). Two derivations
-# of one set drift apart (that drift is the bug: the print saw only the room's view). A window stands in a room of each kind,
-# and every root wanted() names for the room is a root the window really holds; its print names each of them and is equal
-# when made twice.
-#
-#   ./run.sh --headless --script tests/room_entrances_smoke.gd -- --map=/path/to/arda.xml
-
 const MapSource = preload("res://tests/map_source.gd")
 const SpaceRoots = preload("res://tools/lib/space_roots.gd")
 const RoomFingerprint = preload("res://tools/room_fingerprint.gd")
@@ -55,7 +47,7 @@ func run() -> void:
 		if room.is_empty():
 			continue
 		app.navigator.request_room(room, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		check(await await_frames_until(func() -> bool: return app.window.drawn_whole()), "The window at %s (%s) draws whole" % [room, kind])
 		var window: MapWindow = app.window
 		var wanted: Array[Dictionary] = SpaceRoots.wanted(catalogue, room)
 		var held: Array[String] = []

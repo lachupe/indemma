@@ -20,14 +20,9 @@ static func wanted(catalogue: MapCatalogue, room: String) -> Array[Dictionary]:
 
 static func build(parent: Node, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, room: String, entry: Dictionary) -> LocalSpaceRoot:
 	var layout: MapLayout = catalogue.layout
-	var made := LocalSpaceRoot.new()
-	parent.add_child(made)
 	if int(entry["side"]) < 0:
-		made.configure(catalogue, overlay, entry["space"], index, ORIGIN, layout.frame_of(room))
-		made.follow("")
-	else:
-		made.configure_portal(catalogue, overlay, layout.side_portal(room, int(entry["side"])), index, ORIGIN, layout.frame_of(room))
-	return made
+		return build_space(parent, catalogue, overlay, index, StringName(entry["space"]), layout.frame_of(room))
+	return build_portal(parent, catalogue, overlay, index, layout.side_portal(room, int(entry["side"])), layout.frame_of(room))
 
 static func build_space(parent: Node, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, id: StringName, frame: StringName) -> LocalSpaceRoot:
 	var made := LocalSpaceRoot.new()
