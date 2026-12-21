@@ -222,3 +222,7 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 ## 2026-12-20 Ceiling roots
 
 feat/cave-roots-1220 de3a9d6751 pushed, coordinator 63874f367909. Verified roof readings hang the existing root mesh at the local ceiling. Exact hand lines win. 149 Python checks, 6512 fixture checks, final gate 5 Godot and 32 Python modules. Verify 117382, 117773 and hand roots in 6883 after props bake. Earlier formation and fungus checks still due.
+
+## Cave additions landed
+
+3695962465 includes bccaead8fe formations, d6c76301a4 mushrooms and de3a9d6751 hanging roots. Package verification and post-bake gate passed. Broader topic remains open.
