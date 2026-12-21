@@ -13,7 +13,6 @@ topic_plan: "self"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-blocked_on: "user"
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
