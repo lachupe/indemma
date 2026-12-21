@@ -153,6 +153,8 @@ class RiverTown(unittest.TestCase):
         half = way["width"] / 2.0
         self.assertEqual(way["path"][way["gates"][0]], [16, 24])
         self.assertEqual(way["outlet_gate"], [0, -24])
+        outlet = [(p["piece"], p["turn"]) for p in row["parts"] if p["at"] == way["outlet_gate"]]
+        self.assertEqual(outlet, [("opening_door_leaf_iron_grate", 90)], "keep the grille without a freestanding arch")
         self.assertEqual(way["path"][-1], [-8, -24])
         self.assertTrue(all(x + half < 0 for x, y in way["path"] if y < 0))
         under, _ = waterway.nearest(way, np.array([12, 12]), np.array([22, 18]))
