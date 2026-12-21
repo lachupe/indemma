@@ -147,3 +147,7 @@ The landed world marks 119462 as home, roofed, look_sky underground. The ordinar
 ## Note 2026-12-21
 
 User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. bree-slope1/1487.png and bree-night1/smial.png show the interior. Home record present. offline.log 119462 west shows a single leaf, 0 hits open, 39 closed. The separate Bree-hill change is outside this ticket. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
+
+## Note 2026-12-21
+
+Accepted by the user, 2026-12-21 16:21 CET, in the Codex House Kit chat: "The 5 don't need a review, this was the review, close them" (1484, 1485, 1487, 1489, 1513). No further review or user look is due; this replaces "Pending independent review" above. The status stays open only because tools/accept.py apply refuses a done status without a review record (task_index.py set_status, ADR 0371).
