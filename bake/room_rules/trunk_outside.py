@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import math
 
-from bake.cave_shell import tone
-from bake.room_rules import model_pool
+from bake.room_rules import model_pool, trunks
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT as STOREY
 from bake.shared.paths import ROOT
@@ -49,7 +48,7 @@ def way_out(run, exits_of):
     for member in run:
         for direction in LEVEL:
             if any(t not in run for t in exits_of(member).get(direction, ())):
-                return tone.PLAN[direction]
+                return trunks.PLAN[direction]
     return (0.0, -1.0)
 
 

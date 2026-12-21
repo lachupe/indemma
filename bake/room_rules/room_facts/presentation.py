@@ -681,11 +681,11 @@ def trunk_rooms(w):
 
 
 def trunk_of(w, rid):
-    from bake.cave_shell import tone
+    from bake.room_rules import trunks
     from bake.room_rules.room_facts import reads
     kept = w.catalogue.__dict__.setdefault("_trunks", {})
     if id(w.layout) not in kept:
-        kept[id(w.layout)] = reads.unread(lambda: tone.trunks_of(trunk_rooms(w)))
+        kept[id(w.layout)] = reads.unread(lambda: trunks.trunks_of(trunk_rooms(w)))
     trunk = kept[id(w.layout)].get(rid)
     if trunk is None:
         return None

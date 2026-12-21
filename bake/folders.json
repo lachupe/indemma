@@ -160,6 +160,8 @@
     "bake.room_rules.side_records.door_models",
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.side_records",
+    "bake.room_rules.trunk_outside",
+    "bake.room_rules.trunks",
     "bake.room_rules.wall_kits"
    ]
   },
@@ -247,12 +249,15 @@
     "bake.sockets.gem_layout",
     "bake.sockets.gem_nodes",
     "bake.sockets.socket_bed",
-    "bake.sockets.socket_fit"
+    "bake.sockets.socket_fit",
+    "bake.sockets.waterway"
    ]
   }
  ],
  "runner": {
-  "dispatch": ["bake.inputs.transform"],
+  "dispatch": [
+   "bake.inputs.transform"
+  ],
   "why": "The code that runs, records or stores a step and decides none of its output (ADR 0324): no code set holds it, and a step's declared code stops at it.",
   "modules": [
    "bake.bake_inputs",
