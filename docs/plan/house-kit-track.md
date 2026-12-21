@@ -16,16 +16,59 @@ uses the actual door, sees the matching interior and returns to the same buildin
 on ordinary isolated buildings and a town. Keep the existing exterior where replacement remains unproved.
 Keep Fornost's outside entrance, Tharbad's stable over the river and the accepted south gatehouse silhouette.
 
-**Current step.** House Kit lead owns the following work on the prototype. The global coordinator owns the
-release. Use the board for current build and freeze status. Resume the first available proof after questions.
+**One topic at a time, 21 December evening.** Only step 1 is active. The House Kit lead owns the queue,
+the coordinator owns releases. Existing in-progress tickets record work already started. They do not
+authorise parallel work. Add new suggestions to the relevant row. At each stop record the tested build,
+screenshots, walk result and ticket disposition, obtain the required review, update the board and choose
+one next step. If blocked, record the dependency. Keep prototypes separate from release evidence.
 
-| Order | Work, dependencies and next proof |
+### Finish what is close
+
+1. **Tharbad on main — MAPEDIT.1504 sentry and .1505 stray walls.** The L footprint and water work
+   landed at `afb65a4885`. Sampling only water or the notch could suppress the whole city and show the
+   fallback gate. The bed fix at `7867ce93a4` placed 41 parts on three cells in the surface check.
+   Startup could also substitute a smial for the sentry. The loader fix is in `f8f05de054`.
+   Earlier pictures show both failures. Wait for explicit coordinator clearance after verify030rt.
+   Run kit load and entrance smoke checks, then capture both approaches, west inlet 11846, east outlet
+   11262, causeway, north and east walls, and 11214 east through the oak door into 93651. Verify
+   open, shut, hidden descent to 93650 and return. Water passes under the house. Keep the pier separate,
+   west gate in place, approved stable and southern approach, no extra southern walls. Check mansion
+   .1511 on the same build. Decide whether a lower dark opening or wall repairs remain after seeing it.
+2. **Bree-hill — FEAT.689 ground and FEAT.633 homes.** Branch `fix/bree-hill-1221` at `da6d61699c`
+   has a 76-room dry run, peak 8.7 to 11.8 m. Apply the grade spec and bake through the coordinator.
+   Walk 117090 via 117672 to 117673 and back. Check both doors, separate cutaways, upper and lower
+   routes, continuous hillside over the homes and reverse view to the Pony. Verify .1486 courtyard
+   entry and return on that build. A higher hill alone cannot settle the smial art complaint.
+3. **Bree outside — FEAT.691 fit, MAPEDIT.1477 placement and FIX.773 crossings.** Branch
+   `fix/bree-miniature-1221` at `2956ba0404` awaits the baked hill comparison. From both roads and
+   on return show one enclosure, gate, hedge, dykes, walls and bridges on supported ground. Reject
+   duplicate icons, grey plinths and broken crossings. Keep the prior representation until it fits.
+4. **Remaining player defects, one location per pass.** Reuse current evidence first. Check Fornost
+   west .1501 without changing its outside entrance. All 17 street profiles have offline walking and
+   doorway probes (393 checks). Complete the missing matched alley views across all three cities.
+   Check clear door swings, centred walking, lamps off paths, paving and city wall gaps. Record exceptions
+   for bridges and embankments. Reproduce distant ground .1491, flicker .1498 and fence .1517 before
+   using any worker patches. Keep unresolved cases individually visible in the linked review.
+
+### Worldwide replacement and regional work
+
+| Order | Topic and completion test |
 |---|---|
-| 1 | [Review of all 43 player reports](house-kit-player-review-1220.md). Reopened MAPEDIT.1504 (sentry box and hatch) and .1505 (stray approach walls). Retake .1486 inside the courtyard and on return. Independent review advanced .1494 (hut), .1499 (north door) and .1515 (east frontage) to player acceptance. Keep the remaining 37 reports separate. |
-| 2 | FEAT.689 terrain and FEAT.633 houses. Apply the grade spec after clearance, check the climb from 117090 through 117672 east to 117673, both home thresholds and the reverse view of the Pony. Exercise separate cutaways. Preserve flat play space and upper/lower routes. |
-| 3 | FEAT.691 exterior fit and MAPEDIT.1477 placement. Compare both exterior approaches and return on a baked candidate. Verify one owner, gate, hedge, visible dike and crossings (FIX.773), no slabs, and hill silhouette. Check Tharbad north and south too. Do not select the generated icon until it fits. |
-| 4 | FEAT.692 coverage with FIX.1293 foundations and FEAT.690 audit. Independently inventory actual owners. Start with shed 118155, cabin 118164 and cottage 110305 plus a clean comparison. Measure socket, threshold and visible spans, door cycle, return and distance. Repair shared causes. Keep models on level sockets per ADR 0134. |
-| 5 | Revisit the remaining three-city dependencies in the study below. Preserve special models, non-house uses, and elven, dwarven and orcish work until separate family proof. Retire the old house path only at zero uncovered or double-owned spans. |
+| 5 | **All ordinary exteriors** — FEAT.692 coverage, FEAT.690 audit, FIX.1293 foundations. Inventory actual old and new owners inside instances and outside. Start with shed 118155, cabin 118164, cottage 110305 and a clean control. Use one level socket, basement, threshold and building plan. Test slopes, distance, door swings and return. Expand by building type with counts of conversions, fallbacks and exceptions. |
+| 6 | **All interiors** — track separately under FEAT.692. Inventory internal walls, ceilings and partitions including custom footprints, upper storeys, courtyards, stables and standalone rooms. Match the same openings on both sides. Prove furniture clearance, cutaways, timber ceilings where appropriate, stairs and falls. Retire each legacy path only at zero missing or double-owned spans and zero unexplained fallbacks. Preserve non-house uses and separately account for special and orcish places. |
+| 7 | **Tharbad roofs and finish** — keep `proto/tharbad-roofs-1221` separate. Main reverted the blanket roof swap at `b8003c82d8`. Preserve four western roofs, prove the eastern crossing and the cap over Old Tower 11491. Walk both ways, check every fall and leave air rooms unsupported. Early geometry probes passed. Local checkpoint `1933f5f3a4` includes unverified material, smial and ceiling work. Import and test separately. Compare scanned timber, masonry and slate at player distance, roof wear, joints, windows and lighting by day and night. Check smoke, wind and frame cost before reuse. |
+| 8 | **Elven settlements** — FEAT.652 family parts. Revisit each study against terrain and routes. Prove Harlond then Forlond, Rivendell and Lórien individually, from outside through interior and back. Give Rivendell a separate valley fit test before changing its miniature. No citywide conversion demonstrated. |
+| 9 | **Dwarven places** — Khuzur has a two-room exterior on main (`6375b05e94`). Blue Mountains studies and column experiments remain partial. Prove halls, ceilings, side columns and scale there, then Moria stairs, landings and doors, the crazed dwarf site, Dunland, Ancient Broken Road caves and the remaining small sites from a census. Resume FEAT.104 underground scale after the kit comparison is possible. |
+
+### December player reports
+
+[43 reports, MAPEDIT.1477–1519](house-kit-player-review-1220.md) at ledger `873316365e`.
+Three done (.1494 east hut, .1499 north door, .1515 east frontage), three awaiting verification
+(.1486 courtyard, .1504 sentry, .1505 walls), 37 open. Five open records have explicit player
+acceptance (.1484–1485 Pony entrance and return, .1487 legend home, .1489 stable entry, .1513 bridge
+fences). Reconcile their missing closure fields through the ledger without requesting another player
+review. That leaves **35 substantive checks**, including the three awaiting verification. Worker triage
+is complete. A diagnostic or scratch patch alone does not close a report.
 
 **Evidence.** Main a6577f6e0f includes the shared wall, footing, threshold and floor changes. The 452 door
 checks covered selected routes. They cannot establish worldwide readiness. The pre-release survey of 317
@@ -40,7 +83,7 @@ the relevant track section. An unanswered visual question stays open. Do not res
 
 The user approved one track on 2026-12-20. “Try to push on this - try to avoid long bakes, long test runs etc.”
 [ADR 0439](../adr/0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) applies.
-The older lab sequence below records the design history. This sequence governs the playable prototype.
+The older lab sequence below records the design history. This earlier sequence is historical. Follow Current direction above.
 
 | Order | Work and evidence required to advance |
 |---|---|
