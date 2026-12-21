@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "release-build"
+owner: "unassigned"
 ---
 
 # FEAT.459 — UI colours and fonts pass: one palette and type scale across HUD, dialogs, launcher and start screen
