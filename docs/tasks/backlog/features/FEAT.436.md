@@ -94,3 +94,7 @@ Start window, proxy line (branch feat/start-proxy-choice; the user, 2026-12-02: 
   subtitle and no outcome line for Play online; the online part reads Proxy [MMapper | Integrated MMapper core], then
   Play online under it, then the status, Try again and the notice; Play offline below as before. Tests:
   start_screen_smoke (the order and the picker's words).
+
+## Refresh 2026-12-22
+
+All its slices are on main; what follows is FEAT.437 (in-play surfaces), also landed. Open: an independent review and the named check (tests/start_screen_smoke.gd).
