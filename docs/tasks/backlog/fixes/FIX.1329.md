@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-c6"
 verification: {"scenario": "A line with an impossible date, hour or minute reaches the core: the clock keeps its time, the link stays open and the core's timers keep running"}
 topic_plan: "self"
 fast_check: "indemma-libs ctest -R 'TestClock|TestProxy'"
 deep_check: "indemma-libs ctest, 32 suites"
+implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "mume-c6"]
+stage: "handed-over"
+branch: "feat/upstream-26.12@309c8a90"
+worktree: "mume3d"
+stage_note: "indemma-libs branch; ctest 32/32; a fresh reviewer read it: land. Goes in after the client's FIX.1337."
+assignment: {"session": "650beea8-1922-568e-b4e9-39c31cd8a06e", "name": "mume-c6", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/upstream-26.12@309c8a90", "started": "2026-12-21T21:39:20Z"}
 ---
 
 # FIX.1329 — A date line that any player can write closes the link and stops the core's timers until the game restarts
