@@ -70,3 +70,7 @@ other Godots were running).
 Next action: wait for FEAT.377 to land, then port the solver and the driver (step 1 of the study's plan). Opus, two or three sessions.
 Blockers / unverified: FEAT.377 not landed. ThinkPad iGPU cost not measured. Whether the fine land holds a sea floor under
 the world's deep sea is not checked.
+
+## Refresh 2026-12-22
+
+Ready: FEAT.376 and FEAT.377 (water looks and reflections) are on main since 2026-11-27, unverified. "Wait for FEAT.377 to land" is over; start with step 1 of the study's plan.
