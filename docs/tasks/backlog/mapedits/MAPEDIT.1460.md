@@ -145,3 +145,7 @@ Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you 
 ## Question for the user
 
 - Moving Narrow Pier 110713 to storey 0 ([51,-87.25], size [1,0.5]) and squeezing Shallow Shoreline 110704 to [51,-86.75] places 110713 between 110704 and Sandy Beach 110563 (51,-88,0), which hand_exits_meet refuses (separating 110563 <-> 110704 north). Should we keep 110713 on storey 1, or re-lay out 110563/110704/110713 together?
+
+## Carried over from MAPEDIT.568 (2026-12-21)
+
+The user: "make the pier smaller, make it take like 0.5 southern part of the room", beside the later "move the pier more to the south". Capture rooms 110704, 110637, 110713. MAPEDIT.568 also covered Broad Pier 110637, already held but never looked at: include it in the picture.
