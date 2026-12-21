@@ -97,3 +97,7 @@ Commit: on feat/agent-types-neutral (see the branch head)
 Next action: review, land; then Orga runs `tools/workspace_links.py --advance` once in the workspace (never run live by the worker)
 Blockers / unverified: Codex and Antigravity runs as the type (both out of quota until Dec 22 / +32h); agy tool
 enforcement; agy plan mode for reader/reviewer (can it write the findings file); Claude Glob/Grep absence
+
+## Refresh 2026-12-22
+
+Landed 2026-12-17: effcc634bf; "next action: review, land" is over. Reviewed before landing (the record did not say so): LAND (<storage>/reviews/claude/feat-656-agent-types.md). Open: the named check (tests/test_agent_types.py). Codex and Antigravity started as one of the types are still unproven.
