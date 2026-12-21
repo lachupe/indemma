@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+worker_size: "medium"
 ---
 
 # FIX.1126 — figures_ground_smoke red at 7829: a goblin behind stands in the stairwell at rest (allowed in 0.2.1)
