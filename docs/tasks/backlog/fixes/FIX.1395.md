@@ -62,3 +62,7 @@ Blockers / unverified: seen in the files and the code; not yet in a picture of t
 ## Note 2026-12-22
 
 2026-12-22: gate PASSED on daf4739484 (job plants-gate-1395b). Pictures ordered from pictures-and-tests (message 3de534a58842); fresh review running.
+
+## Note 2026-12-22
+
+2026-12-22: fresh review on daf4739484: LAND after pictures, no blocking defect (<storage>/topics/vegetation-1221/review-fix1395.md). Low findings left open: no test on LEVEL_PIXELS/lod_keys; far_levels_smoke skips pieces whose files are missing; the store pack still holds the 28 pictures no longer in data/release/props.txt (needs push --prune). Pictures pending.
