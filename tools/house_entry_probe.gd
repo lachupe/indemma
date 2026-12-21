@@ -314,9 +314,16 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	check(doors.is_open(doors.room, direction) == opened, label + " incorrect door state")
 	var leaves: Array[MeshInstance3D] = []
 	var owners := 0
-	var sill := view.global_transform * WayObject.window_transform(HouseDoor.entry_face(app.catalogue, room, direction))
+	var face_row := HouseDoor.entry_face(app.catalogue, room, direction)
+	var opening := WayObject.window_transform(face_row)
+	var sill := view.global_transform * opening
 	var frame := app.catalogue.layout.frame_of(room)
 	check(frame == app.window.active_frame, label + " wrong active frame")
+	var side := Grid.SIDES.find(direction)
+	var wall := RoomBuild.side(view, side)
+	var normal := RectIndex.side_normal(side)
+	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
+	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes doorway")
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		var id := TypedRead.text(face, "room")
 		var other := app.window.view_of(id)
@@ -348,6 +355,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 		for node: Node in model:
 			leaves.append(node as MeshInstance3D)
 	check(owners == 1 and not leaves.is_empty(), label + " expected one working door, got %d owners, %d leaves" % [owners, leaves.size()])
+	check_aperture(sill, leaves, label)
 	var shape := TypedRead.dict(row, "leaf")
 	if shape.get("kind") == "plank":
 		var width := float(TypedRead.arr(shape, "size")[0])
@@ -361,6 +369,11 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 			check(door.lift_holder.visible != opened, label + " raised grille must retract inside the frame")
 	if opened:
 		check_swing(row, frame, leaves, label)
+		for i: int in leaves.size():
+			for j: int in range(i + 1, leaves.size()):
+				var first := (leaves[i].global_transform * leaves[i].get_aabb()).grow(-0.01)
+				check(not first.intersects(leaves[j].global_transform * leaves[j].get_aabb()),
+						label + " open leaves overlap")
 	var hits := passage_hits(sill, leaves)
 	check(hits == 0 if opened else hits > 0, label + " physical passage disagrees, hits %d" % hits)
 	print(label, " passage hits ", hits, " owners ", owners, " leaves ", leaves.size())
@@ -389,7 +402,29 @@ func check_gate_fit(way: WayObject, view: MapRoomView, hung: Array[MeshInstance3
 		check(absf(absf(offset) - float(opening[0]) * 0.5) < 0.03,
 				label + " hinge misses jamb by %.3f" % (absf(offset) - float(opening[0]) * 0.5))
 
-func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
+func check_aperture(sill: Transform3D, leaves: Array[MeshInstance3D], label: String) -> void:
+	var corridor := sill * AABB(Vector3(-0.3, 0.45, -0.65), Vector3(0.6, 1.2, 1.3))
+	for piece: MeshInstance3D in app.window.find_children("*", "MeshInstance3D", true, false):
+		if piece.mesh == null or not piece.is_visible_in_tree() or leaves.has(piece):
+			continue
+		if not corridor.intersects(piece.global_transform * piece.get_aabb()):
+			continue
+		if is_zero_approx(piece.global_transform.basis.determinant()) or GpuReadback.is_shown(piece.mesh):
+			continue
+		if belongs_to(piece, ["HouseFurniture", "Props", "TownProps"]):
+			continue
+		var hits := passage_hits(sill, [piece], 0.65)
+		check(hits == 0, label + " doorway obstruction " + str(piece.get_path()) + " hits " + str(hits))
+
+func belongs_to(node: Node, names: Array[String]) -> bool:
+	var current: Node = node
+	while current != null:
+		if String(current.name) in names or current is WayObject:
+			return true
+		current = current.get_parent()
+	return false
+
+func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D], depth: float = 2.0) -> int:
 	var hits := 0
 	for leaf: MeshInstance3D in leaves:
 		var local := leaf.global_transform.affine_inverse() * sill
@@ -397,7 +432,7 @@ func passage_hits(sill: Transform3D, leaves: Array[MeshInstance3D]) -> int:
 		for y: float in [0.55, 1.15, 1.65]:
 			for step: int in range(-6, 7):
 				var x := 0.05 * step
-				if not triangles.intersect_segment(local * Vector3(x, y, -2.0), local * Vector3(x, y, 2.0)).is_empty():
+				if not triangles.intersect_segment(local * Vector3(x, y, -depth), local * Vector3(x, y, depth)).is_empty():
 					hits += 1
 	return hits
 

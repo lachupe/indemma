@@ -128,3 +128,18 @@ class Foundations(unittest.TestCase):
         self.inputs["lifted"] = ["1"]
         self.assertFalse(self.doors())
         self.assertEqual(self.fit()["plots"], 0)
+
+    def test_multi_room_house_bed_covers_every_member(self):
+        single = self.fit()
+        self.assertEqual(single["plots"], 1)
+        single_mask = self.fine == 10
+        self.fine[:] = 9.0
+        self.inputs["houses"][0]["rooms"] = ["1", "2"]
+        self.inputs["map"]["2"]["terrain"] = "INDOORS"
+        self.heights["2"] = {"floor": 10.0}
+        multi = self.fit()
+        self.assertEqual(multi["plots"], 1)
+        multi_mask = self.fine == 10
+        self.assertTrue(np.any(multi_mask[:, 1]), "the bed reaches the second room")
+        self.assertFalse(np.any(single_mask[:, 1]), "the single-room bed stays in its own room")
+        self.assertTrue(np.any(multi_mask[:, 4]), "the bed still reaches the first room")
