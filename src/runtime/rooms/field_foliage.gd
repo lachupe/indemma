@@ -72,17 +72,17 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 	elif basename == THICKET_FILE:
 		if not reduced:
 			near = _fit(_brush(frame, seed, 7, false, 3, 3, 240, 0.274, 0.64, 1.0, dry, true, 0.232), frame)
-		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.75, 1.3, dry, false, 0.46), frame)
-		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.90, 1.7, dry, false, 0.85), frame)
+		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.60, 1.3, dry, false, 0.46), frame)
+		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.62, 1.7, dry, false, 0.85), frame)
 	elif basename in BUSH_FILES:
 		var double_lobes: bool = basename == "Rustic_Bush_Double.glb"
 		var fans: int = 8 if double_lobes else 5
 		if not reduced:
 			near = _fit(_brush(frame, seed, fans, double_lobes, 2, 3, 290 if double_lobes else 300, 0.222, 0.60, 1.0, dry, true, 0.21), frame)
 		mid = _fit(_brush(frame, seed, fans, double_lobes, 2, 2, 86 if double_lobes else 90,
-			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.72, 1.3, dry, false, 0.42 if double_lobes else 0.43), frame)
+			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.63, 1.3, dry, false, 0.42 if double_lobes else 0.43), frame)
 		far = _fit(_brush(frame, seed, fans, double_lobes, 1, 0, 22 if double_lobes else 24,
-			0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.62, 1.7, dry, false, 0.79 if double_lobes else 0.78), frame)
+			0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.42, 1.7, dry, false, 0.79 if double_lobes else 0.78), frame)
 	return {"near": near, "mid": mid, "far": far, "material": material, "height": frame.size.y}
 
 static func _dry(entry: Dictionary) -> bool:
