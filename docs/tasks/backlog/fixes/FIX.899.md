@@ -71,3 +71,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 > no look needed (a gate-token queue in quick_gate.sh), but the note says 'Implemented: nothing', so there is nothing to accept
 
 Pictures:
+
+## Refresh 2026-12-22
+
+Landed 2026-12-17: f95d00e103, d38933cfd4. The verdict "failed" of 2026-12-19 judged the old line "Implemented: nothing" in the handoff, not the code. Open: the live round of four gates on the test machine, an independent review and the named check (tests/test_gate_tokens.py).
