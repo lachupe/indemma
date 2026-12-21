@@ -3,7 +3,7 @@ id: "FEAT.706"
 kind: "feature"
 status: "open"
 priority: "P2"
-area: "feature"
+area: "presentation/graphics"
 renamed_from: []
 owner: "unassigned"
 verification: {}
@@ -12,36 +12,48 @@ verification: {}
 # FEAT.706 — Smooth edges: an anti-aliasing row in Graphics and debanding, the default per renderer chosen by pictures
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, relayed by the session "Shader": "antialiasing fixes (send this to looks session, adding it now - graphics and rendering review)". Step 2 of the [Shaders track](../../../plan/shader-track.md), findings V1 and V2 of the [shader review](../../../plan/shader-review-1221.md). A slice of [FEAT.624, advanced graphics](FEAT.624.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: edges of roofs, timber, fences, grass and leaves are smooth and hold still while the camera moves, and night skies and fog show no bands. Graphics gets one row for it, set by the presets. The default for each renderer is chosen by the user from pictures and GPU times.
+
+Today: the game sets no MSAA, TAA, FXAA, SMAA or debanding for the main view, and Graphics has no row. The Balanced preset draws at 75 % with FSR 1 (`GraphicsSettings.PRESETS`, `RenderScale.mode_for()`), which expects an anti-aliased picture and sharpens jagged edges.
+
+Excluded: temporal anti-aliasing and FSR 2 (the adviser: no motion vectors, and the screen-door fades would smear). The dots of the opened tree crowns (`palette_canopy.gdshader`): anti-aliasing does not cure a pattern that leaves pixels out, so that is separate work. Water, window bars and floor shimmer are step 8 of the Shaders track.
+
+Depends on: none.
+Constraints: ADR 0031 (renderer by GPU, Compatibility is no target), 0258 (the shadow cascade row, the pattern to follow), 0292 (lowest machine), 0298 (presets), 0372 (Graphics shows what is active and its cost), 0420 (a row's choice is a feature: compiled before it shows), 0419 (every drawn kind compiles before entry).
+
+Fact and owner: new: `render.anti_aliasing`, owner in GraphicsSettings with one writer to the root viewport.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Graphics has one anti-aliasing row. A choice applies, is kept over a restart, and the row shows what is really drawn. A choice the renderer cannot draw is shown as unavailable and the stored choice is kept.
+- Each preset sets the row. The defaults are the user's choice from the pictures.
+- Roof edges, timber, fences, grass and leaves are smoother than without it at 100 % and at Balanced's 75 %, at rest and in a slow sideways move. Text and the HUD stay as sharp as before.
+- Night sky and fog gradients show no bands with debanding on.
+- GPU time per choice is recorded on the desktop and the laptop.
+- Unchanged: no shader compiles in play because of the row, and the figure previews stay without MSAA (PERF.52).
+- Failure cases: a still picture that is smooth while edges crawl in motion; a preset that leaves a costly choice on unseen.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 117078, 117089, 117097
+
+Run graphics_settings_smoke. Pictures and GPU times by choice (off, FXAA, SMAA, MSAA 2x, MSAA 2x with SMAA) in Bree by day and night, open land from the low camera, and a forest, at 100 % and 75 %, on Forward+ and Mobile, each choice between two base samples (`tools/frame_cost_probe.gd`). Check that the ShaderWarmup stamp, which records the root viewport's msaa, ssaa, taa and deband, makes the next start count as cold once and only once.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- PERF.132, measured: FXAA and debanding add no pipeline compiles; MSAA 2x or 4x adds 77 draw compiles, also when on from the start, and the engine never precompiles them; TAA adds 50 to 181.
+- Proposal, not measured or decided (the adviser of the Shaders track): SMAA on Forward+, FXAA on Mobile, none on Minimum and OpenGL.
+- Proposal, not measured (graphics review, 2026-12-21): also try MSAA 2x, since roofs, timber and grass blades are real geometry here, not cut-out cards.
+- To check: that the engine runs SMAA and FXAA before the FSR 1 upscale.
+- FEAT.505 listed an SMAA row as an idea, never built.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21, Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build the row on a branch, then the pictures and GPU times
+Blockers / unverified: the default waits for the user's look
