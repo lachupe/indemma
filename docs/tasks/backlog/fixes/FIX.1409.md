@@ -16,36 +16,32 @@ deep_check: "tools/quick_gate.sh --landing"
 # FIX.1409 — Log off shows how the rent ended and never stays on Renting
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found on 2026-12-22 in the UI reading for FEAT.715 (one owner for the channel to MUME), not reported by the user.
+Outcome: after "Rent and log off" the dialog always shows how the rent ended. Today `LogOffController.rent()`
+(src/runtime/app/log_off_controller.gd:119) asks `inn.rent` and keeps no id, and `on_operation()` (:108) returns while no
+id is kept. A rent that is refused, fails, is stopped or gets no answer never reaches the dialog: it stays on "Renting…"
+with only Cancel, and the character may still stand in the game.
+Constraints: only the client's dialog. How an unanswered command is judged belongs to FEAT.715 and FIX.1331 (a second trade
+click can buy twice); the words here must not claim that nothing was sent.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A rent that ends refused, failed, cancelled or stopped leaves the "Renting…" step and shows the reason given.
+- Without a clear answer the dialog says that the character may still be in the game.
+- An answer to another operation, or to the offer asked before, does not change the dialog.
+- A rent that works still logs off as today.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Test: tests/log_off_smoke.gd, one case for each ending above; each fails on the code before the fix.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Read in the code only; not tried in the game. Finding 5 in <storage>/topics/feat-715/ui.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 (CET)
+Commit: none
+Implemented: nothing yet
+Next action: build it in its own worktree
