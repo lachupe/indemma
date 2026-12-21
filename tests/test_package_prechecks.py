@@ -16,6 +16,8 @@ MODULE = "import os, unittest\nclass T(unittest.TestCase):\n    def test_it(self
 PREFLIGHT = """import sys
 if sys.argv[1] == "modules":
     print("test_tier.py")
+    if "--bake" in sys.argv:
+        print("test_other.py")
 elif sys.argv[1] == "map-bound":
     print("map-bound: ok")
 elif sys.argv[1] == "sides":
@@ -92,6 +94,12 @@ class Scratch(unittest.TestCase):
                               env={**self.env, "NEEDS_CODE": str(needs_code), **env}, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return self.sides.read_text().split(), done.stdout
+
+    def test_a_bake_that_follows_brings_every_module_that_needs_no_baked_world(self):
+        for needs, ran in ((0, ["test_tier"]), (1, ["test_other", "test_tier"])):
+            self.ran.write_text("")
+            self.preflight(needs, PY_TEST_REUSE="0")
+            self.assertEqual(sorted(self.ran.read_text().split()), ran)
 
     def test_a_layout_change_is_its_own_outcome_and_passes_without_an_override(self):
         said = "sides: LAYOUT CHANGED: the kept world predates frame_land.bin (this code's bake writes it)"

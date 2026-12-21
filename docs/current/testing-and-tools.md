@@ -84,6 +84,9 @@ For Python, maintain the explicit fixed lists `tests/quick_tests.txt` and `tests
 Use `# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
 for tool tests that mention data in a fixture or perform an expensive audit. That last directive only removes
 the unconditional preflight run. The full Python suite (`python_unittests`) runs in the verifier.
+When a bake follows, the preflight runs every module that needs no baked world (`tools/preflight.py modules --bake`).
+The scopes `slot`, `landing`, `gates` and `hand` name the scripts whose change picks a tool's own test
+(`SCOPE_FILES` in `tools/gate_lists.py`).
 
 ## File map
 
@@ -96,7 +99,7 @@ the unconditional preflight run. The full Python suite (`python_unittests`) runs
 | `tests/map_source.gd` | The map and the overlay a map test uses: shipped layers or a `tests/fixtures/` overlay |
 | `tests/run_all.sh` | Runs tests through the slots and the result cache; writes logs and `results.txt` |
 | `tests/shared_runner.gd`, `tests/shared_split.py` | Many fast tests in one Godot, and their logs split back |
-| `tests/test_*.py` | Python unittests (`python_unittests`); `tests/python_on_demand.txt` excludes modules from the aggregate, still available by name or change selection |
+| `tests/test_*.py` | Python unittests (`python_unittests`): every module, none left out |
 | `run.sh` | Starts Godot for the game, a test or a tool; `--quiet` |
 | `map.conf` | The default map is the tracked seed in `data/map/`. `MUME_MAP` can select another seed folder |
 | `tools/godot_slot.sh` | The machine's Godot slots: one limit for every session |

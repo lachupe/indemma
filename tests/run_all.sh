@@ -375,16 +375,7 @@ if (( python )); then
   ( started=$(date +%s)
     selected=("${pymodules[@]}")
     if (( ! ${#selected[@]} )); then
-      declare -A excluded=()
-      if [[ -f tests/python_on_demand.txt ]]; then
-        while read -r module; do
-          [[ "$module" == test_*.py ]] && excluded[$module]=1
-        done < tests/python_on_demand.txt
-      fi
-      for path in tests/test_*.py; do
-        module="${path##*/}"
-        [[ -n "${excluded[$module]:-}" ]] || selected+=("$module")
-      done
+      for path in tests/test_*.py; do selected+=("${path##*/}"); done
     fi
     (( cache == 1 )) || export PY_TEST_REUSE=0
     mkdir -p "$out/python"

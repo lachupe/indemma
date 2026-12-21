@@ -8,7 +8,7 @@
 #
 # Together, in about the slowest module's time:
 #   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
-#      through tools/py_tests.sh, the one Python runner;
+#      through tools/py_tests.sh, the one Python runner; when a bake follows (bake/needs.py), every Python module that needs no baked world;
 #   2. every map-bound file made from the map (tools/preflight.py map-bound; --map, else the store's map, as the found step uses);
 #   3. each SPEC (the hand specs the package applied) through `tools/place_by_hand.py check` (a Godot probe of the shipped layers):
 #      a STALE, LOST or CLASH line fails, the hand line did not take; exits that do not meet are counted, not failed (layout state);
@@ -39,11 +39,13 @@ for argument in "$@"; do
   esac
 done
 began=$(date +%s)
-mapfile -t modules < <(python3 tools/preflight.py modules)
+needs="$(python3 -m bake.needs ${map:+"--map=$map"} 2>&1)"; bake_follows=$?
+tier=(); (( bake_follows == 0 )) || tier=(--bake)
+mapfile -t modules < <(python3 tools/preflight.py modules "${tier[@]}")
 (( ${#modules[@]} )) || { echo "preflight: FAILED: the preflight tier is empty (tools/preflight.py modules --why)"; exit 1; }
 if (( dry )); then
   echo "preflight: dry run, nothing run:"
-  echo "preflight:   1. ${#modules[@]} Python modules of the preflight tier (tools/preflight.py modules) through tools/py_tests.sh"
+  echo "preflight:   1. ${#modules[@]} Python modules of the preflight tier (tools/preflight.py modules ${tier[*]}) through tools/py_tests.sh"
   echo "preflight:   2. tools/preflight.py map-bound --map=${map:-$(python3 tools/store_paths.py map 2>/dev/null)}"
   if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
@@ -57,7 +59,8 @@ status=0
 tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 &
 python_pid=$!
 sides_pid=""
-if python3 -m bake.needs ${map:+"--map=$map"} > "$out/needs.log" 2>&1; then
+printf '%s\n' "$needs" > "$out/needs.log"
+if (( bake_follows == 0 )); then
   echo "preflight: sides: no bake needed, data/world is the bake of this tree (bake/needs.py): probe not run"
 else
   nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
