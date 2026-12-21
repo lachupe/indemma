@@ -156,3 +156,7 @@ Offline independent drops from 11530 east and west each reached 11595. Both FarW
 ## Note 2026-12-21
 
 User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. kit-deck-shots/top.png and crossing.png show both arrows and no grey fence across the openings. bridge.txt independently checks both drops into 11595. Keep stone parapet. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
+
+## Note 2026-12-21
+
+Accepted by the user, 2026-12-21 16:21 CET, in the Codex House Kit chat: "The 5 don't need a review, this was the review, close them" (1484, 1485, 1487, 1489, 1513). No further review or user look is due; this replaces "Pending independent review" above. The status stays open only because tools/accept.py apply refuses a done status without a review record (task_index.py set_status, ADR 0371).
