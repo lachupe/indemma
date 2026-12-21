@@ -47,3 +47,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+Still true on main 9bb3d5e71c: `deck_pair()` at tools/found_gd/ways/way_rules.gd:472 and `lean()` at :574. The template above was never filled; the title is the whole request.
