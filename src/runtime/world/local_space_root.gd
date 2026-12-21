@@ -1177,6 +1177,7 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	material.set_shader_parameter("road_widths", widths)
 	material.set_shader_parameter("edge_widths", widths)
 	material.set_shader_parameter("road_styles", styles)
+	material.set_shader_parameter("weathered", true)
 	var view := MeshInstance3D.new()
 	if sides != Vector4.ZERO:
 		material.set_shader_parameter("land_sides", sides)

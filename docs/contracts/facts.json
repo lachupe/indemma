@@ -13037,10 +13037,10 @@
   },
   {
    "id": "world.town_ground",
-   "sees": "town paving courses, worn joints, broken paving infill, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
+   "sees": "town paving courses, worn joints, broken paving infill, worn grass and earth, broken joins between grounds, nearby grain, wheel rut and verge transitions, wall-base dirt, surface roughness and pooling",
    "stage": "runtime: ground",
    "owner": "src/runtime/world/shaders/terrain_body.gdshaderinc",
-   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomMaterials supplies wall_grime_sides. lay_cover supplies pooling.",
+   "record": "road_stone_cell in road_stones.gdshaderinc sets shared course geometry. road_stone_at in the same include sets stone and infill relief. road_line_field in road_line.gdshaderinc supplies the rut strength. RoomAttach.frontage supplies wall_runs, wall_feet and the entries, and RoomAttach.ground supplies weathered under an open sky. RoomMaterials supplies wall_grime_sides for ground that is not weathered. lay_cover supplies pooling.",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_attach.gd",

@@ -37,6 +37,21 @@ func check_frontage() -> void:
 	face["secret"] = true
 	check_eq(RoomAttach.doorway(face, 1, site.size), Vector2.ZERO, "Secret entrances leave no outward trail")
 	check_eq(RoomAttach.doorway({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
+	var side := {ShellFacts.SEGMENTED: false, ShellFacts.KIND: "none", ShellFacts.DOOR: false, ShellFacts.OPENING: false}
+	check(RoomAttach.wall_pieces(side, site, 3).is_empty(), "A closed side without a wall gathers no dirt")
+	side[ShellFacts.KIND] = "stone"
+	check_eq(RoomAttach.wall_pieces(side, site, 3), [{"span": Vector2(-16, 16), "half": 0.0}], "A solid wall gathers it along its whole length")
+	side[ShellFacts.OPENING] = true
+	check(RoomAttach.wall_pieces(side, site, 3)[0]["half"] < 0.0, "A gateway breaks the dirt without a door's worn fan")
+	side[ShellFacts.DOOR] = true
+	check(RoomAttach.wall_pieces(side, site, 3)[0]["half"] > 0.0, "A door in a wall has a worn fan")
+	var part := side.merged({"from": 1.0, "to": 2.0})
+	check_eq(RoomAttach.wall_pieces({ShellFacts.SEGMENTED: true, ShellFacts.PIECES: [part]}, site, 2)[0]["span"], Vector2(-32, -16),
+		"A stretch of wall marks only its own ground")
+	check_eq(RoomAttach.joined_runs([Vector2(2, 8), Vector2(-8, -6), Vector2(-4, 0), Vector2(-1, 2.2)]), [Vector2(-4, 8), Vector2(-8, -6)],
+		"Houses and walls in one line join, the longest first")
+	check_eq(RoomAttach.wall_foot(1, [], Vector4.ZERO), 0.0, "Dirt lies at the wall's foot")
+	check(RoomAttach.wall_foot(1, [Vector2(-8, 8)], Vector4.ZERO) > StreetDressing.SIDEWALK_WIDTH, "and at the kerb's foot along a pavement")
 
 
 func check_floor_maps() -> void:
@@ -284,6 +299,45 @@ func check_towns(map_path: String) -> void:
 			checked += 1
 			check(floor in MaterialRule.STREET_WORDS, "Unknown baked street material %s in room %s" % [floor, id])
 	check(checked > 0, "The released map exercises street materials")
+	check_wear(map, result.overlay)
+
+func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0}
+	var secret: Array[String] = []
+	var plain: Array[String] = []
+	for id: String in map.rooms:
+		if map.field(id, "terrain", "") != "CITY" or BakedRooms.sky(map, id) != BakedRooms.OPEN:
+			continue
+		var hides := Grid.SIDES.any(func(direction: String) -> bool: return DiscoveryPolicy.secret_of(map, id, direction))
+		(secret if hides else plain).append(id)
+	for id: String in secret.slice(0, 12) + plain.slice(0, 60):
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		if RoomAttach.open_ground(view, map):
+			check_wear_of(view, map, seen)
+		view.free()
+	print("wear: %s" % seen)
+	check(seen["walls"] > 0 and seen["bare"] > 0, "The released map has streets with walls and without")
+
+func check_wear_of(view: MapRoomView, map: MapCatalogue, seen: Dictionary) -> void:
+	var houses := RoomAttach.house_spans(map, view.id)
+	var site := RoomAttach.frontage(view, map, houses)
+	for side: int in range(4):
+		var facts := view.shell_facts.sides[side]
+		var walls := RoomAttach.wall_pieces(facts, map.layout.rect_of(view.id), side)
+		var runs: Vector4 = site["wall_runs"][side] if not site.is_empty() else Vector4(1, -1, 1, -1)
+		var stands := not walls.is_empty() or not houses[side].is_empty()
+		check((runs.y > runs.x) == stands, "Room %s side %d is dirty only at a wall" % [view.id, side])
+		seen["walls" if stands else "bare"] += 1
+		if site.is_empty():
+			continue
+		var half: float = (site["entry_half_widths"] as Vector4)[side]
+		if half > 0.0:
+			seen["fans"] += 1
+		if DiscoveryPolicy.secret_of(map, view.id, Grid.SIDES[side]):
+			seen["secret"] += 1
+			check(half == 0.0, "Room %s side %d gives no secret door away" % [view.id, side])
 
 func entry(materials: Dictionary) -> Dictionary:
 	return {"materials": materials}
@@ -368,10 +422,16 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 		view.build_map_room(map, overlay, id)
 		RoomMaterials.dress(view, map, overlay)
 		check(maxi(floor_kind(view), 0) == int(row[3]), "and its floor is drawn as kind %d: %d" % [int(row[3]), floor_kind(view)])
+		check(ground_param(view, "weathered") == true, "and the open sky weathers it")
 		if blends.has(id):
 			check(GroundEdges.blend_kind(map, overlay, id) == int(blends[id]),
 				"and the grounds round it lay it as kind %d: %d" % [int(blends[id]), GroundEdges.blend_kind(map, overlay, id)])
 		view.free()
+
+func ground_param(view: MapRoomView, name: String) -> Variant:
+	var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+	var material := surface.material_override as ShaderMaterial if surface != null else null
+	return material.get_shader_parameter(name) if material != null else null
 
 func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> void:
 	for id: String in beds:
@@ -395,6 +455,9 @@ func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
 		view.build_map_room(map, overlay, id)
 		views[id] = view
 	var before: Array = wall_state(views["9"])
+	for id: String in views:
+		check(ground_param(views[id], "weathered") != true and ground_param(views[id], "has_frontage") != true,
+			"Indoor room %s keeps an unweathered floor" % id)
 	for id: String in views:
 		RoomMaterials.dress(views[id], map, overlay)
 	check(floor_kind(views["1"]) == 3, "Rushes tint the timber room's floor: floor_kind %d" % floor_kind(views["1"]))
