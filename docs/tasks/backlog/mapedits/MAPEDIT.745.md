@@ -144,3 +144,7 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/MAPEDIT.745/5444-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back to the open pool.
+
+## Carried over from MAPEDIT.700 (2026-12-21)
+
+The user, 2026-11-13, from room 5443: "there is no exit north!" View 5443 north too. Caution: the user's answer of 2026-11-22, "connections across water stay open", pulls against both requests; reconcile it, do not guess.
