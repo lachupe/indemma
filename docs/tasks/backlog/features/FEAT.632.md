@@ -84,3 +84,7 @@ The focused GPU probe in `<storage>/visuals-poc/wear632/draw.gd` drew the room l
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the Bree cobbles in 117089-close and 117078-close show scattered single dark stone-sized spots that still read as small rectangles, and lamp posts and the fountain cast daylight shadows, but from this high camera neither the depth/unevenness of the pockets nor a contact shadow (or a dark rim) at the bases can be judged
 Missing view: 117078 at low eye height, close to the fountain and the lamp post by the long house, looking across the paving in daylight
 Capture plan: 62b2afcba4d3ccbe57b88cf25ac96d46e9d23505a46c8046bc206e768c7df337
+
+## Independent review
+
+Reviewer: session 01a27bd1-c990-7730-b2b5-88691f389d0b, 2026-12-15. Judged SHA: 3d4c274443. That is the landed commit. Verdict: PASS before the bake; first look, motion and lower-end check stay open. Original: status board, message 46896d941c22, from the reviewer.
