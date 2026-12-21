@@ -357,10 +357,16 @@ def write_overlay(state_path, folder):
     return overlay_bake.write(overlay, catalogue, folder)
 
 
+def _unrecorded(_kept, _tx, _run):
+    """The record of the code that ran, left out: the store of a made-up map is thrown away, so no later run reads it."""
+    return ""
+
+
 def _write_ways_state(layout_state, world, land, folder):
     import shutil
     import tempfile
-    from bake.shared import paths
+    from unittest import mock
+    from bake.shared import code_ran, paths
     from bake.shared.store import Store
     from bake.ways import land_ways, wall_pieces, way_export
     quiet = lambda _m: None
@@ -370,7 +376,7 @@ def _write_ways_state(layout_state, world, land, folder):
         store = Store(os.path.join(scratch, "pieces.sqlite"))
         try:
             land_ways.put(store, layout_state)
-            with store.tx() as tx:
+            with store.tx() as tx, mock.patch.object(code_ran.Kept, "settle", _unrecorded):
                 land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}),
                                   land_ways.sides_of(paths.read_json(edges_file)), say=quiet)
             table_doc = pw.read_edges(edges_file)
