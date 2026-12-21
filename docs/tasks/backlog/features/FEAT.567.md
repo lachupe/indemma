@@ -45,3 +45,7 @@ Implemented: nothing; filed from the plan's draft text
 Validation: none
 Next action: FEAT.565
 Blockers / unverified: FEAT.565
+
+## Refresh 2026-12-22
+
+Ready: FEAT.565 (the ladder of start stages) is done, 2d505ce0c5.
