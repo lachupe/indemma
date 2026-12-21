@@ -39,6 +39,10 @@ def undrawn_gems(rows, wanted):
     return out
 
 
+def undrawn_line(faults, count):
+    return "every place built from parts is drawn as built: %d of %d not%s" % (len(faults), count, "".join("; %s: %s" % fault for fault in faults))
+
+
 def channel_faults(rows, fine, water, box, per=FINE):
     """[(gem id, why)] of the drawn waterways: a point of the channel with no water, with water of another level, or not cut to its bed.
     `water`: the water's level on every fine point, NaN where it is dry."""
@@ -229,7 +233,7 @@ def verify_places(folder, fine, world, expect):
     rows = sockets.get("list") or []
     hand = hand_layers.gems()
     faults = undrawn_gems(rows + (sockets.get("floor") or []), [g["id"] for g in hand])
-    expect(not faults, "every place built from parts is drawn as built: %d of %d not %s" % (len(faults), len(hand), faults[:4]), "gems_drawn", len(faults))
+    expect(not faults, undrawn_line(faults, len(hand)), "gems_drawn", len(faults))
     faults = channel_faults(rows, fine, water_levels(folder, fine.shape), world["box"]) if any(r.get("waterway") for r in rows) else []
     expect(not faults, "a river through a place is wet and cut from end to end: %d faults %s" % (len(faults), faults[:4]), "gem_channels", len(faults))
     by_id, records = {r["id"]: r for r in rows}, gem_layout.pieces()

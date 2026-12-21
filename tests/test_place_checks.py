@@ -52,6 +52,9 @@ class Drawn(unittest.TestCase):
                 {"id": "c", "laid": False, "reason": "refused"}]
         self.assertEqual(pc.undrawn_gems(rows, ["a"]), [])
         self.assertEqual(dict(pc.undrawn_gems(rows, ["a", "b", "c", "d"])), {"b": "no way", "c": "refused", "d": "no bed in the baked world"})
+        line = pc.undrawn_line(pc.undrawn_gems(rows, ["a", "b", "c", "d"]), 4)
+        for gem, why in (("b", "no way"), ("c", "refused"), ("d", "no bed in the baked world")):
+            self.assertIn("%s: %s" % (gem, why), line)
 
 
 class Channel(unittest.TestCase):
