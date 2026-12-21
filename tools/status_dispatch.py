@@ -83,12 +83,15 @@ def signals(events: list[dict], machines: list[dict], previous=()) -> list[str]:
                                if event.get("session") and event.get("role") == "coordinator"}
     directed = [entry for entry in messages.entries if entry.get("kind") in status_messages.KINDS
                 and status_messages.recipient(entry).casefold() in routes and entry.get("actor") != "tool"]
+    blocked = {entry["id"] for entry in messages.pending_requests() if status_messages.recipient(entry).casefold() in routes
+               and entry.get("resolution", {}).get("state") == "blocked"}
     pending = {entry["id"] for entry in messages.pending_requests() if status_messages.recipient(entry).casefold() in routes
                and entry.get("resolution", {}).get("state") != "blocked"
                and not (entry.get("reconciliation") and entry.get("acks"))}
     found = [entry["id"] for entry in directed if (
         entry["id"] in pending if entry.get("request") else
-        "answer" not in entry if entry.get("type") == "question" else not status_messages.acked(entry))]
+        "answer" not in entry if entry.get("type") == "question" else
+        not status_messages.acked(entry) if (entry.get("actor") == "user" or entry.get("parent") in blocked) else False)]
     observed = set()
     for machine in machines:
         if status_store.now() - status_store.moment(machine["at"]) > datetime.timedelta(minutes=10):
@@ -168,8 +171,7 @@ without a resumable owner, queue ONE eligible unowned ticket via workers queue I
 No other worker launches. Queueing alone is not pickup. Consider independent ready work if one ticket is held.
 Inspect worker reports and workspaces, require independent review, gates and handover. Advisors check original
 request, design, diff and tests independently, block if involved. Keep disputed work held pending both responses.
-Before landing ask for missing author reports on the tip without blocking approved work. Report integrated
-worker changes via status.py report --sha=SHA including relevant pictures. Use only existing approvals.
+Use only existing approvals.
 No reassignment, second dispatcher, release publication or Idwar use. Keep checkout clean, isolate edits,
 preserve shared libraries and releases. Leave long jobs detached via tools/job.sh. Bake only at 13:00/22:00
 local cutoffs, reconcile eligible branches and check the actual clock. Between windows land no-bake work.

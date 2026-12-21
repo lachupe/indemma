@@ -60,11 +60,13 @@ class Counts(unittest.TestCase):
             self.assertIn(expected, rendered)
 
     def test_what_waits_on_the_user_leaves_closed_tickets_out(self):
-        waits = status_board.waits_on_user([record("FIX.1", questions=2), record("FIX.2", "done", questions=1),
+        waits = status_board.waits_on_user([record("FIX.1", blocked_on="user", questions=2),
+                                            record("FIX.2", "done", blocked_on="user", questions=1),
                                             record("FIX.3", stage="user"), record("FIX.4", "needs-decision"),
-                                            record("FIX.5", "blocked", blocked_on="user"), record("FIX.6", "blocked")])
+                                            record("FIX.5", "blocked", blocked_on="user"), record("FIX.6", "blocked"),
+                                            record("FIX.7", questions=1), record("FIX.8", stage="ask-user", questions=1)])
         self.assertEqual({k: [r["id"] for r in v] for k, v in waits.items()},
-                         {"questions": ["FIX.1"], "to check": ["FIX.3"], "to decide": ["FIX.4", "FIX.5"]})
+                         {"questions": ["FIX.1", "FIX.8"], "to check": ["FIX.3"], "to decide": ["FIX.4", "FIX.5"]})
 
     def test_waits_on_you_excludes_questions_the_user_asked(self):
         events = [event("message", 1, id="first", type="question", to="all", actor="user", text="From the user?"),
@@ -132,7 +134,7 @@ class Lost(unittest.TestCase):
         self.assertEqual([m["machine"] for m in status_board.silent_machines(machines, NOW)], ["two"])
 
     def test_the_board_names_what_it_found(self):
-        board = {"main": "abc", "notes": [], "records": [record("FIX.1", questions=1)], "branches": [branch("fix/a", 6)],
+        board = {"main": "abc", "notes": [], "records": [record("FIX.1", blocked_on="user", questions=1)], "branches": [branch("fix/a", 6)],
                  "machines": [], "events": [event("message", 5, id="r", request=True, to="coordinator",
                                                    text="PLEASE LAND fix/a @ aaaaaaaaaa", name="Sounds")]}
         text = status_board.render(board, NOW)
@@ -140,7 +142,11 @@ class Lost(unittest.TestCase):
             self.assertIn(expected, text)
         for gone in ("== slices in flight", "== topics", "== lost?", "== since"):
             self.assertNotIn(gone, text)
-        self.assertIn("fix/a @ aaaaaaaaaa", "\n".join(status_board.lost_lines(board, NOW)))
+        page_html = status_page.page(board, NOW)
+        self.assertNotIn('data-tab="journal"', page_html)
+        self.assertNotIn('id="panel-journal"', page_html)
+        self.assertNotIn('data-tab="workers"', page_html)
+        self.assertNotIn('id="panel-workers"', page_html)
 
 
 class InFlight(unittest.TestCase):
@@ -148,11 +154,11 @@ class InFlight(unittest.TestCase):
         self.assertFalse(status_board.in_flight(record("MAPEDIT.1")))
         self.assertFalse(status_board.in_flight(record("MAPEDIT.2", status="done", stage="shots")))
         self.assertTrue(status_board.in_flight(record("MAPEDIT.3", stage="fixing")))
-        records = [record("MAPEDIT.1"), record("MAPEDIT.3", stage="fixing")]
+        records = [record("MAPEDIT.1"), record("MAPEDIT.3", stage="fixing"), record("MAPEDIT.4", stage="handed-over"),
+                   record("MAPEDIT.5", stage="baking"), record("MAPEDIT.6", status="needs-verification", stage="shots")]
         text = status_page.page({"main": "abc", "notes": [], "records": records, "branches": [], "machines": [], "events": []}, NOW)
-        row = text.split('scope="row">map edits</th>', 1)[1].split("</tr>", 1)[0]
-        self.assertIn('<td class="number">1</td>', row)
-        self.assertIn('<div class="phase-bar"><span>1</span>', row)
+        row = text.split('id="tickets"', 1)[1].split('scope="row">map edits</th>', 1)[1].split("</tr>", 1)[0]
+        self.assertIn('<td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td>', row)
 
 
 class Topics(unittest.TestCase):

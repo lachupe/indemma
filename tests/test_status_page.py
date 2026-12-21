@@ -168,7 +168,7 @@ class Page(unittest.TestCase):
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
         text = status_page.page({**board(), "records": records}, NOW)
         table = text.split('<section id="tickets"', 1)[1].split("</tbody>", 1)[0]
-        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number"[^>]*>2</td>')
+        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
         listed = text[text.index("Open tickets"):]
         self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
@@ -351,8 +351,9 @@ class Tabs(unittest.TestCase):
         self.assertEqual([name for name, one in found.items() if not one["hidden"]], ["overview"])
         for name in found:
             self.assertIn(f'href="#{name}"', text)
-        where = {"overview": ("waits-on-you", "sessions", "issues", "summary-reports"), "acceptance": ("accept",), "communication": ("comms",),
-                 "landed": ("landings", "landing"), "topics": ("tracks", "topics-reports"), "operations": ("tickets", "machines")}
+        where = {"overview": ("waits-on-you", "machines", "sessions", "issues", "summary-reports"), "acceptance": ("accept",), "communication": ("comms",),
+                 "landed": ("tickets-summary", "landings", "landing"), "topics": ("tickets", "tracks", "topics-reports")}
+        self.assertNotIn("operations", found)
         for name, sections in where.items():
             for section in sections:
                 self.assertIn(f'<section id="{section}"', found[name]["text"])

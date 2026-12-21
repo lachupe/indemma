@@ -352,10 +352,11 @@ def set_aside(records: list[dict]) -> dict[str, int]:
 
 def waits_on_user(records: list[dict]) -> dict[str, list[dict]]:
     active = [r for r in records if r["status"] not in task_index.FINAL]
-    return {"questions": [r for r in active if r.get("questions")],
+    waiting = [r for r in active if r["status"] == "needs-decision"
+               or r.get(task_index.BLOCKED_FIELD) == "user" or r.get("stage") == "ask-user"]
+    return {"questions": [r for r in waiting if r.get("questions")],
             "to check": [r for r in active if r.get("stage") == "user"],
-            "to decide": [r for r in active if not r.get("questions")
-                          and (r["status"] == "needs-decision" or r.get(task_index.BLOCKED_FIELD) == "user")]}
+            "to decide": [r for r in waiting if not r.get("questions")]}
 
 
 def live_machine(snapshot: dict, now: datetime.datetime, minutes: float = MACHINE_MINUTES) -> bool:

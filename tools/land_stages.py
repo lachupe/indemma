@@ -69,9 +69,20 @@ def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
     return [row for row in rows if row["id"] in fixed and row["status"] not in task_index.FINAL]
 
 
+def has_request_camera(text: str) -> bool:
+    for match in re.finditer(r"```json\s*(\{.*?\})\s*```", text, re.S):
+        try:
+            block = json.loads(match.group(1))
+        except ValueError:
+            continue
+        pic = block.get("picture") if isinstance(block, dict) else None
+        cam = pic.get("camera") if isinstance(pic, dict) else None
+        if isinstance(cam, dict) and cam.get("position"):
+            return True
+    return False
+
+
 def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, proof: bool = False) -> bool:
-    """The one writer of a landing's stage on a record (move() for `Fixes:` tickets, feed() for tied ones): `landed:`, an
-    open record to needs-verification, and the stage when the record has not reached it (never backwards, FIX.585)."""
     previous = row.get("landed")
     if "verification" in row and previous != f"{sha[:12]} {day}":
         for field in routes.EVIDENCE_FIELDS:
@@ -81,20 +92,24 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
         task_index.unset_field(root, row, PROVE_FIELD)
     task_index.set_landed(root, row, f"{sha[:12]} {day}")
     row = next(r for r in task_index.load(root) if r["id"] == row["id"])
-    if row["status"] == "open":
+    if stage == "shots":
+        text = (root / row["path"]).read_text()
+        if row.get("kind") in ("fix", "mapedit") and has_request_camera(text):
+            if row["status"] in ("open", "in-progress"):
+                task_index.set_status(root, row, "needs-verification")
+            if previous == row["landed"] and row.get("stage") == "user":
+                return False
+            task_index.set_stage(root, row, "shots", note=note)
+            return True
+        if row["status"] in ("open", "in-progress", "needs-verification"):
+            task_index.set_status(root, row, "done")
+        task_index.set_stage(root, row, "none")
+        return False
+    if row["status"] in ("open", "in-progress"):
         task_index.set_status(root, row, "needs-verification")
-    if "verification" in row and stage == "shots":
-        if not proof:
-            issue = routes.readiness(root, row, (root / row["path"]).read_text())
-            stage, note = ("live", f"Coordinator · blocked · {issue}") if issue else routes.destination(row)
-        if not row.get("implementers"):
-            note = f"Coordinator · identify builder with ticket_review.py attribute {row['id']} --session=ID · {note}"
-        if previous == row["landed"] and row.get("stage") == "user":
-            return False
+    if before(row.get("stage", ""), stage):
         task_index.set_stage(root, row, stage, note=note)
-    elif before(row.get("stage", ""), stage):
-        task_index.set_stage(root, row, stage, note=note)
-    return stage == "shots" and not proof
+    return False
 
 
 HEIGHTS = Path("data") / "world" / "heights.json"
