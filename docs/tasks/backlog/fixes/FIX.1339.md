@@ -20,18 +20,18 @@ assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Sta
 # FIX.1339 — test_godot_slot is red on main and the whole verifier never runs it: the session scratch folders changed what machine_export answers
 ## Goal and scope
 
-Request: the coordinator, 2026-12-21, after the FIX.1310 worker found the red test: "make the tests hold the rule both ways: a
-plain shell with no agent gets the configured folder, an agent session gets its own folder below it."
-Outcome: tests/test_godot_slot.py is green whoever runs it, and tools/lib/machine.sh follows that rule. Nothing about the verifier.
+Request: the coordinator, 2026-12-21, corrected the same day: scoping every run, plain shells as `manual`, is deliberate, so that
+tools/sweep_scratch.py can clean up per session. "That design stands."
+Cause: tests/test_godot_slot.py did not follow the scratch rule of 0bec167298 and still expected the bare folder of
+machine.conf. The scoping is right.
+Outcome: the test controls the rule's inputs and is green whoever runs it. tools/lib/machine.sh is unchanged from main.
 Depends on: none. On FIX.1310's branch, whose gate runs this on-demand test.
-Constraints: scratch layout of 0bec167298 for agent sessions stays; SCRATCH given in the environment is used unchanged.
 
 Fact and owner: no row in docs/contracts/facts.json; tools/lib/machine.sh (scratch_scoped_path) decides it.
 
 ## Acceptance
 
-- A shell without an agent mark gets the SCRATCH folder of machine.conf, or the default storage/tmp.
-- An agent session gets `<base>/<agent>/<session>/<ticket>`.
+- Without an agent mark the tests expect `<base>/manual/<worktree>/<ticket>`, with one the agent's own folder.
 - tests.test_godot_slot passes with an agent's environment and without one.
 
 ## Validation
