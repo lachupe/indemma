@@ -5,13 +5,9 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits batch processing"
+owner: "unassigned"
 request_id: "febc9b87dcc72e76dd62840b2a0ab7a8"
 requested_at: "2026-12-09T23:25:36Z"
-stage: "in-progress"
-branch: "mapedit/1221-plains-ruin"
-worktree: "mume3d-me1221pkg"
-assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-plains-ruin", "started": "2026-12-21T20:25:50Z"}
 ---
 
 # MAPEDIT.1419 — no exit north. its fully sealed. Who intalled who model
