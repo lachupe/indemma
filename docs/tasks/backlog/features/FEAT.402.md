@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+Built on 2026-12-05 by 84ee4e0e44 (ADR 0265, the map is our own text seed): `SHIPPED_MAP` in src/runtime/app/map_explorer.gd is res://data/map, and tools/release/packer.py packs it. Open: one start of an exported game without ~/data/arda.xml, an independent review.
