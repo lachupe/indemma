@@ -24,8 +24,17 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Standing inside a house whose model draws the way, a shut door shows exactly one leaf in the doorway and blocks the body.
+- Opened, the same leaf stands swung and the body passes. Both faces report the same state, leaf count and passage after crossing and returning.
+- One rule decides who draws and blocks the inside face for every way. No list of rooms, no special case for the sentry.
+- Two-frame portals (9e386b9f3c), ways drawn by WayObject, open arches and the cutaway of the roof and front stay as they are.
+- A test fails when any way with a door has no owner, or two owners, on either face.
+
+## Evidence, 2026-12-21, main f8f05de054
+
+`house_entry_probe.gd --entry=11214:east`: 11214 east shut 39 hits, 1 owner, 1 leaf. 93651 west shut 0 hits, 0 owners, 0 leaves. 7 of 61 checks failed, all here.
+`way_object.gd` draws_face() is false for a `model:` drawer whose faces share a frame. `map_roof.gd` take_off(true) hides the model's own leaf, whose label is not in FRONT_PARTS. 84 rows in the review's count.
+Log and review: `<storage>/topics/feat-633/review-43/tharbad-rt030-walk.log`, `claude-1221/bugs-main.md` finding 1.
 
 ## Validation
 
