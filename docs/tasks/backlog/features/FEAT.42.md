@@ -122,3 +122,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Refresh 2026-12-22
+
+On main on both sides: `ROOM_HAND_RAISED` is read in src/runtime/session/protocol.gd and drawn by src/runtime/hud/group_asks.gd. "Coordinator lands ..." is over. Open: an independent review and the named check (tests/group_asks_smoke.gd). The live look belongs to FEAT.482 (group commands).
