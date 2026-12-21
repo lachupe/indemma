@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Land improvement"
 verification: {"scenario": "Unloaded-door clearance matches loaded swings without closing ordinary walks"}
 topic_plan: "docs/plan/land-improvement-track.md"
 fast_check: "cover_plan_smoke"
 deep_check: "Compare swing exclusion with and without a live view through CoverClutter.clear_of"
+implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963", "Land improvement"]
+stage: "in-progress"
+branch: "fix/wheat-door-1319"
+worktree: "mume3d"
+assignment: {"session": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "name": "Land improvement", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/wheat-door-1319", "started": "2026-12-21T01:20:06Z"}
 ---
 
 # FIX.1319 — Keep wheat clear of swinging doors before the room view loads
