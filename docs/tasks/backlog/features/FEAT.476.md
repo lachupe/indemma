@@ -35,3 +35,7 @@ Implemented: none
 Validation: none
 Next action: after feat/ux-package lands (it owns account_screen.gd's layout)
 Blockers / unverified: which side a race belongs to: from the game's own data, never a hand list if MUME gives it
+
+## Refresh 2026-12-22
+
+Built, against "Implemented: none": 11bf1e9566 (2026-12-03), and again in the roster of 100 characters, 55f16a97c9 (2026-12-13). Left: the third side (`SIDE_CHIPS` in src/runtime/hud/account_screen.gd has Free Peoples and Dark Side) and the choice kept per account.
