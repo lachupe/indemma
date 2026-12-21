@@ -1,11 +1,12 @@
 ---
 id: "FEAT.444"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.673"
 ---
 
 # FEAT.444 — Automatic player scaling in crowded places
@@ -45,3 +46,7 @@ The question: How crowded must a place get before players are drawn smaller (how
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > haven't seen it yet
+
+## Superseded 2026-12-21 by FEAT.673
+
+FEAT.673 shrinks figures in crowds automatically. Audit 2026-12-21, reviewed by Fable.
