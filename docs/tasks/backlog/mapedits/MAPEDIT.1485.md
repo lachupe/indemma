@@ -141,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Compare all four approach directions with the same camera after leaving the Pony. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. bree-joins1/pony.png and return.png match from identical poses before and after the visit. Check other arrivals only if the return regresses. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
