@@ -85,3 +85,7 @@ Not covered here, filed as FIX.1305: on main 42 of 46 shipped ledges are redrawn
 land after the notch). Until that holds, 8551's new ledge may still be drawn as a ladder. The fins: the notch cuts the land under the
 lanes; relief_land's fins are not kept off the cells separately.
 Needs a bake. Capture rooms: 8551, 8563 (look from the south at the face).
+
+## From FIX.1305, 2026-12-21
+
+8551|8563 moves here from FIX.1305. It is still a 27.5-unit ladder chosen by 'profile', not by a lost notch: replaying ground_piece.choose() gives a ledge with wide=True and a ladder with wide=False, so ground_ends.wide_enough() (the rooms' width) decides it. The planner finds a whole course on that face. Next: a small branch on top of FIX.1305 part a in which, for a face taller than ladder_most(), the band the face holds decides, not the rooms' width. Acceptance: 8551 to 8563 is drawn as a ledge zigzag up the face.
