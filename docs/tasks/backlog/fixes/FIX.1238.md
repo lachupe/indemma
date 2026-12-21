@@ -79,3 +79,7 @@ Fixer findings, 2026-12-17:
 
 Updated: 2026-12-17 Europe
 Next: land branch `fix/1238-door-click-instance-1217`; then a picture of 891 zoomed in with a click on the scree door.
+
+## Pictures read 2026-12-22
+
+A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: no region mark is drawn, but no picture shows the state after a click on the scree door. View wanted: 891:orbit:0:0.6:18 after a live click. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay.
