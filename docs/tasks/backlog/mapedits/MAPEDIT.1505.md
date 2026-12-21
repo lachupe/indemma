@@ -202,4 +202,4 @@ Prototype 82d1d9154348. Checked actual generated modules against the 5.2m river 
 
 ## Note 2026-12-21
 
-User: “If not yet done - please, don\x27t do this southern additional walls. Keep the entrance as it is then.” 426e28cee4 removes both added southern wall extensions and keeps the entrance, river and causeway. Added check that no quay extends beyond the southern bed edge. 144 tests and local replay passed.
+User: “If not yet done - please, don't do this southern additional walls. Keep the entrance as it is then.” 426e28cee4 removes both added southern wall extensions and keeps the entrance, river and causeway. Added check that no quay extends beyond the southern bed edge. 144 tests and local replay passed.
