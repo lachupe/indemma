@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A line with an impossible date, hour or minute reaches the core: the clock keeps its time, the link stays open and the core's timers keep running"}
+topic_plan: "self"
+fast_check: "indemma-libs ctest -R 'TestClock|TestProxy'"
+deep_check: "indemma-libs ctest, 32 suites"
 ---
 
 # FIX.1329 — A date line that any player can write closes the link and stops the core's timers until the game restarts
