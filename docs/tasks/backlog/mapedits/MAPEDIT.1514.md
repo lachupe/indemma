@@ -155,3 +155,7 @@ Approved timber walk with east landing in 3695962465. Original br1219_plank_rott
 ## Outcome pending visual review, 2026-12-21
 
 The approved replacement and east landing are on main 3695962465 via 31244c7133. Previous 5.02 m timber walk passed 13 offline checks in kit-boardtrip.log. Confirm the actual release in both directions and on the east approach.
+
+## Note 2026-12-21
+
+Checked actual timber deck and east arm. North and south end 0.010 m below approach. East arm reaches 0.25 m into 11573 with 0.015 m height difference. All three are centred on the exit lines. See storage/topics/feat-633/review-43/bridge_height-run.txt. Visual check remains.
