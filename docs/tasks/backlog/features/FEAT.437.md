@@ -90,3 +90,7 @@ Slice 4, large map (branch feat/inplay-437-map): a frame along the large map's t
   off the room, Map ▾ (the right-click menu's View and Map sections: camera presets, Go through, Discovery mode) and
   Close (as M). The corner map has none. No legend drawn: the map has none today (a ticket of its own if wanted). Tests:
   minimap_smoke (frame, Recenter, Map ▾, Close), group_minimap_smoke.
+
+## Refresh 2026-12-22
+
+Slices 4 to 9 landed on 2026-12-01: 6165af0997, 2f8b74b328, 57ec04e478, c8cbb6a98e, b7bd1a3b50, 83d8e84ee6. "Next action: slice 4" is over. No slice is left. Open: an independent review and the named checks (tests/minimap_smoke.gd, tests/log_settings_smoke.gd, tests/menu_smoke.gd).
