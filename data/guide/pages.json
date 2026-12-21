@@ -271,7 +271,7 @@
       "headline": "The quick action bar",
       "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Alt closes it.",
       "body": [
-        "It appears above your slots: buttons for what you can do right now",
+        "It appears above your slots: buttons for what you can do right now. Alt+1 to Alt+6 press them, and each shows its key",
         "Near a door, its own: Open, Close, Lock, Unlock, Pick, Knock",
         "#button NAME=COMMAND adds a button of your own"
       ],

@@ -78,7 +78,10 @@ one, typed or from an action (`#action ^&1 raises $2 hand=#quick -for 30 Group $
 `#button` does; `#unquick LABEL` takes it away and `-for` lets it leave by itself. The same label again replaces the button
 and starts its time anew. At most six stand (`QuickButtons.MOST`), the higher priority first (`-pri` 0 to 9, 5 where
 none), the newer first among equals; one more pushes out the lowest priority, the oldest among equals, and a newcomer lower
-than all six is not shown. The fight line keeps its place. A band too narrow leaves the last in
+than all six is not shown. Each button has a number, 1 to 6, that it keeps while it stands and gets
+back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipped) and the button shows the key bound
+now. A number taken over from another button within a second (`TAKEOVER_REST`) rests until that second is over, so a
+key pressed for the old one sends nothing. The fight line keeps its place. A band too narrow leaves the last in
 that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. They are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
@@ -272,7 +275,7 @@ has no place yet. A zone only shows.
 | Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
-| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
+| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
 | Project | `#createticket TEXT` |
 | Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FILE]`, `#savemobs` |
 

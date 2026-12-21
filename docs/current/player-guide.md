@@ -111,6 +111,7 @@ the keys still play while it is open.
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
 | F1 | Hit the target |
 | F5 / F6 / F7 / F8 | Open / close / unlock / lock the current door |
+| Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
 | Ctrl + keypad direction / Alt + keypad direction | Open / close the door that way by its name (`open $map.door.north north` sends `open gate north`, or `open exit north`); keypad 5 the current door |

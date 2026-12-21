@@ -161,6 +161,7 @@ func _init() -> void:
 	menu_layer.name = "MenuLayer"
 	menu_layer.layer = 2
 	menu.bindings = bindings
+	quick.bindings = bindings
 	top.name = "MinimapLayer"
 	top.layer = 3
 	bars.name = "BottomBars"

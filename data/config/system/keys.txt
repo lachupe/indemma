@@ -98,6 +98,13 @@
 #bind Ctrl+V=#edit paste
 #bind global:Shift+PageUp=#edit page-up
 #bind global:Shift+PageDown=#edit page-down
+# The quick action bar over the slots: each button shows its key and keeps its number while it stands.
+#bind Alt+1=#quick 1
+#bind Alt+2=#quick 2
+#bind Alt+3=#quick 3
+#bind Alt+4=#quick 4
+#bind Alt+5=#quick 5
+#bind Alt+6=#quick 6
 #bind F1=hit $target
 #bind F5=open $door
 #bind F6=close $door

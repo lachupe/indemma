@@ -248,6 +248,8 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
   command line there; `#unslot N` empties it. The slots ship with no key: bind the ones
   you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it.
+- `#quick LABEL=COMMAND` puts a button on the quick action bar over the slots until the session ends (`-for SECONDS`:
+  until then). Each button shows its key; Alt+1 to Alt+6 press them (`#bind Alt+1=#quick 1` as shipped).
 
 ```client
 #button Flee=flee

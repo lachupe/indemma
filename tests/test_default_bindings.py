@@ -113,6 +113,11 @@ class TheShippedKeys(unittest.TestCase):
                  if command.startswith("#slot") or "#createticket" in command]
         assert not bound, "\n".join(bound)
 
+    def test_alt_digits_press_the_quick_action_bar(self) -> None:
+        by_key = {(context, event, written): command for _, context, event, written, command in entries()}
+        for number in range(1, 7):
+            assert by_key[("play", "", f"Alt+{number}")] == f"#quick {number}"
+
     def test_character_templates_bind_f2_f3_f4(self) -> None:
         templates = ROOT / "data/config/templates/characters"
         expected = {
