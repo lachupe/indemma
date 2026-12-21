@@ -158,3 +158,7 @@ Look at: 11603 looking west from the player toward the projecting wall and south
 Pictures:
 - <storage>/topics/feat-633/six-landed030/MAPEDIT.1505/11603-player.png
 - <storage>/topics/feat-633/six-landed030/MAPEDIT.1505/11603-overview.png
+
+## Note 2026-12-21
+
+Clarification from the original picture and released room data. West, south and east are the three sides to clear of stray kit pieces. The real causeway bends from 11737 east to 11602 north. Preserve those routes, the approved city gate and the miniature defenses. Do not invent west or south routes. Inspect the west spur and low south fragments separately.
