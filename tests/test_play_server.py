@@ -1,0 +1,339 @@
+from __future__ import annotations
+
+import asyncio
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake.shared import map_seed  # noqa: E402
+from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
+from tools.play_server import attendance, front, plans, reactions, relay, server, stand_in, wire  # noqa: E402
+
+
+def room(number, name, exits, flags=()):
+    items = [("id", str(number)), ("name", name), ("area", "Test"), ("terrain", "CITY"), ("coord", "%d 0 0" % number)]
+    items += [("mobflag", f) for f in flags] + [("exit", e) for e in exits] + [("description", "A <plain> room.\n")]
+    return Room("mume:%d" % (number * 10), items)
+
+
+def small_world():
+    door = [("exitflag", "DOOR"), ("doorname", "oakdoor")]
+    seed = Seed.__new__(Seed)
+    seed.rooms = [
+        room(stand_in.START_ROOM, "The Inn", [Exit("east", [("to", "2")]), Exit("north", [("to", "3")] + door)], ["RENT"]),
+        room(2, "The Street", [Exit("west", [("to", str(stand_in.START_ROOM))])]),
+        room(3, "The Yard", [Exit("south", [("to", str(stand_in.START_ROOM))])]),
+    ]
+    with mock.patch.object(map_seed, "read", return_value=seed):
+        return stand_in.StandIn("unused")
+
+
+class Client:
+    def __init__(self, port):
+        self.port, self.text, self.packages, self.split = port, "", [], wire.Splitter()
+
+    async def open(self):
+        self.reader, self.writer = await asyncio.open_connection("127.0.0.1", self.port)
+        self.writer.write(wire.option(wire.DO, wire.GMCP) + wire.gmcp("Core.Hello", {"client": "test"}))
+        return self
+
+    def send(self, line):
+        self.text = ""
+        self.writer.write(wire.text(line + "\r\n"))
+
+    async def until(self, words, seconds=5):
+        async def read():
+            while words not in self.text:
+                data = await self.reader.read(65536)
+                if not data:
+                    raise AssertionError("closed before %r; got %r" % (words, self.text))
+                for kind, value in self.split.feed(data):
+                    if kind == "text":
+                        self.text += value.decode()
+                    elif kind == "block" and value[0] == wire.GMCP:
+                        self.packages.append(wire.package_of(value[1])[0])
+        try:
+            await asyncio.wait_for(read(), seconds)
+        except asyncio.TimeoutError:
+            raise AssertionError("never got %r; got %r" % (words, self.text)) from None
+        return self.text
+
+    async def log_in(self):
+        await self.until(stand_in.NAME_PROMPT)
+        self.send(stand_in.ACCOUNT)
+        await self.until(stand_in.PASSWORD_PROMPT)
+        self.send(stand_in.PASSWORD)
+        await self.until("Account> ")
+        return self
+
+
+class Splitting(unittest.TestCase):
+    def test_every_cut_of_the_real_greeting_reads_the_same(self):
+        stream = stand_in.GREETING + wire.gmcp("Char.Vitals", {"hp": 1}) + bytes([255, 255]) + bytes([wire.IAC, wire.GA])
+
+        def joined(parts):
+            split, out = wire.Splitter(), []
+            for part in parts:
+                for kind, value in split.feed(part):
+                    if kind == "text" and out and out[-1][0] == "text":
+                        out[-1] = ("text", out[-1][1] + value)
+                    else:
+                        out.append((kind, value))
+            self.assertEqual(split.pending, b"")
+            return out
+
+        whole = joined([stream])
+        for size in (1, 2, 3, 7):
+            self.assertEqual(joined([stream[at:at + size] for at in range(0, len(stream), size)]), whole)
+        self.assertEqual(b"".join(wire.encode(kind, value) for kind, value in whole), stream)
+
+
+class Attending(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_a_script_cannot_attend(self):
+        with mock.patch("sys.stdin", io.StringIO("Tester\n")):
+            self.assertIn("own terminal", attendance.ask("Tester", 30, []))
+        self.assertIsNone(attendance.read())
+
+    def test_attendance_ends_by_itself(self):
+        attendance.write("Tester", 1, now=1000)
+        self.assertEqual(attendance.read(now=1059)["character"], "Tester")
+        self.assertIsNone(attendance.read(now=1061))
+
+    def test_no_agent_tool_attends(self):
+        self.assertFalse([t["name"] for t in front.TOOLS if "attend" in t["name"]])
+        self.assertNotIn("attend", {c.split()[0] for c in front.HELP.replace("|", "\n").split("\n") if c.split()})
+
+
+class Guarding(unittest.TestCase):
+    def guard(self, present, phase):
+        guard = relay.Guard(attended=lambda: present, clock=lambda: 0.0)
+        guard.phase = phase
+        return guard
+
+    def test_nobody_there_means_nothing_is_typed(self):
+        for phase in ("greeting", "name", "password", "checking", "menu"):
+            self.assertTrue(self.guard(None, phase).refusal("play tester"), phase)
+        self.assertTrue(self.guard(None, "name").package_refusal("Char.Login"))
+        self.assertFalse(self.guard(None, "name").package_refusal("Core.Supports.Set"))
+
+    def test_lapsed_attendance_leaves_only_the_way_out(self):
+        guard = self.guard(None, "playing")
+        self.assertFalse(guard.refusal("rent"))
+        self.assertFalse(guard.refusal("north"))
+        self.assertTrue(guard.refusal("get all"))
+
+    def test_the_way_out_does_not_stay_open(self):
+        now = {"s": 0.0}
+        guard = relay.Guard(attended=lambda: None, clock=lambda: now["s"])
+        guard.phase = "playing"
+        self.assertFalse(guard.refusal("north"))
+        now["s"] = relay.LEAVE_S + 1
+        self.assertTrue(guard.refusal("north"))
+        self.assertFalse(guard.refusal("rent"))
+
+    def test_words_heard_in_the_game_do_not_open_the_login(self):
+        guard = self.guard({"character": "Tester", "allow": []}, "playing")
+        for heard in (b"By what name do you wish to be known?", b"Account password:"):
+            guard.heard("text", heard)
+            self.assertTrue(guard.refusal("kill orc"), heard)
+            self.assertEqual(guard.shown("look"), "look")
+
+    def test_only_the_named_character_enters(self):
+        present = {"character": "Tester", "allow": []}
+        self.assertFalse(self.guard(present, "menu").refusal("play tester"))
+        self.assertTrue(self.guard(present, "menu").refusal("play other"))
+        self.assertTrue(self.guard(present, "menu").refusal("delete tester"))
+
+    def test_the_live_list_holds_against_abbreviations(self):
+        guard = self.guard({"character": "Tester", "allow": ["cast"]}, "playing")
+        for line in ("kill orc", "ki orc", "k orc", "say hello", "tell x hi", "drop all", "drop all.torch", "practice bash", "give ring x"):
+            self.assertTrue(guard.refusal(line), line)
+        for line in ("look", "east", "drop torch", "cast 'light'", "practice", "rent"):
+            self.assertFalse(guard.refusal(line), line)
+
+    def test_a_flood_stops(self):
+        guard = self.guard({"character": "Tester", "allow": []}, "playing")
+        answers = [guard.refusal("look") for _ in range(relay.LINES_PER_WINDOW + 1)]
+        self.assertFalse(any(answers[:-1]))
+        self.assertIn("flood", answers[-1])
+
+
+class Playing(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        patch = mock.patch.dict(os.environ, {"INDEMMA_PLAY_RUN": self.folder})
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    async def run_server(self, name, world, upstream):
+        folder = os.path.join(self.folder, name)
+        os.makedirs(folder)
+        one = server.PlayServer(name, world, folder, upstream=upstream, client=False)
+        await one.open()
+        self.addAsyncCleanup(one.stop)
+        return one
+
+    async def test_the_stand_in_plays_a_whole_session(self):
+        one = await self.run_server("a", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        self.assertIn("A &lt;plain&gt; room.", await client.until("</prompt>"))
+        self.assertTrue({"Char.Name", "Char.Vitals", "Room.Info", "Room.Chars.Set"} <= set(client.packages))
+        for line, words in (("n", "oakdoor seems to be closed"), ("open oakdoor", "Ok."), ("n", "The Yard"), ("rent", "cannot rent here"),
+                            ("s", "The Inn"), ("e", "The Street"), ("e", "cannot go that way"), ("w", "The Inn"), ("rent", "Account> ")):
+            client.send(line)
+            await client.until(words)
+
+    async def test_expect_hears_only_what_came_after_the_last_command(self):
+        one = await self.run_server("b", "stand-in", small_world())
+        await (await Client(one.game_port).open()).until(stand_in.NAME_PROMPT)
+        self.assertTrue((await one.answer({"command": "expect 1s By what name"}))["ok"])
+        self.assertTrue((await one.answer({"command": "world text A troll roars."}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 1s troll"}))["ok"])
+        self.assertTrue((await one.answer({"command": "world text Silence."}))["ok"])
+        self.assertFalse((await one.answer({"command": "expect 1s troll"}))["ok"])
+
+    async def test_a_package_is_traced_back_to_the_line_mume_sent(self):
+        one = await self.run_server("c", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        sent = one.record.add("mume", {"gmcp": "Char.Vitals", "payload": '{"hp":17}'})["n"]
+        one.flowed({"package": "Char.Vitals", "payload": '{"hp":17}', "kept": True, "changed": {"vitals.hp": [52, 17]}})
+        one.flowed({"package": "Char.Vitals", "payload": '{"hp":17}', "kept": True, "by_hand": True})
+        one.flowed({"package": "MMapper.Terminal.Output", "payload": "{}", "kept": True})
+        one.flowed({"changed": {"clock.hour": [11, 12]}})
+        traced, by_hand, derived, itself = one.record.entries[-4:]
+        self.assertEqual(traced["wire"], sent)
+        self.assertNotIn("wire", by_hand)
+        self.assertEqual(derived["after"], sent)
+        self.assertEqual(itself["from"], "engine")
+        self.assertTrue((await one.answer({"command": "expect 1s from=core Char.Vitals.*17"}))["ok"])
+        self.assertIn("vitals.hp: 52 -> 17", front.line_of(traced, colour=False))
+
+    async def test_a_reaction_answers_without_moving_what_expect_hears(self):
+        one = await self.run_server("d", "stand-in", small_world())
+        await (await Client(one.game_port).open()).until(stand_in.NAME_PROMPT)
+        self.assertTrue((await one.answer({"command": "react wolf /grey wolf/ do world text The wolf is seen."}))["ok"])
+        self.assertTrue((await one.answer({"command": "world text A grey wolf arrives."}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 2s The wolf is seen"}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 1s grey wolf arrives"}))["ok"])
+
+    async def live(self, present):
+        world = small_world()
+        mume = await self.run_server("mume", "stand-in", world)
+        attended = {"now": present}
+        guard = relay.Guard(attended=lambda: attended["now"])
+        one = await self.run_server("live", "mume", relay.Relay("127.0.0.1", mume.game_port, tls=False, guard=guard))
+        return world, one, attended, await Client(one.game_port).open()
+
+    async def test_unattended_the_relay_only_looks(self):
+        world, one, _, client = await self.live(None)
+        await client.until(stand_in.NAME_PROMPT)
+        client.send(stand_in.ACCOUNT)
+        await client.until("not sent: nobody attends")
+        self.assertEqual(world.session.state, "name")
+        self.assertFalse((await one.answer({"command": "login"}))["ok"])
+        self.assertFalse((await one.answer({"command": "line " + stand_in.ACCOUNT}))["ok"])
+
+    async def test_attended_play_keeps_secrets_out_of_the_record_and_never_ends_linkless(self):
+        world, one, attended, client = await self.live({"character": "Tester", "allow": []})
+        await client.log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("kill orc")
+        await client.until("not on the live list")
+        for name in ("mume", "live"):
+            with open(os.path.join(self.folder, name, "wire.jsonl"), encoding="utf-8") as handle:
+                self.assertNotIn(stand_in.PASSWORD, handle.read(), name)
+        attended["now"] = None
+        client.writer.close()
+        await asyncio.sleep(0.2)
+        self.assertIsNotNone(world.session)
+        self.assertIn("still in the game", (await one.answer({"command": "stop"}))["error"])
+        self.assertTrue((await one.answer({"command": "line rent"}))["ok"])
+        self.assertTrue((await one.answer({"command": "expect 2s Account>"}))["ok"])
+        self.assertTrue((await one.answer({"command": "stop"}))["ok"])
+
+    async def test_a_second_answer_to_one_password_prompt_is_refused_and_hidden(self):
+        guard = relay.Guard(attended=lambda: {"character": "Tester", "allow": []})
+        guard.heard("text", b"Account password: ")
+        self.assertFalse(guard.refusal("secret"))
+        guard.sent("secret")
+        self.assertTrue(guard.refusal("secret"))
+        self.assertEqual(guard.shown("secret"), "<pass phrase>")
+
+
+class Plans(unittest.TestCase):
+    def test_every_plan_reads_and_uses_known_commands(self):
+        for name in plans.names():
+            for step in plans.read(name)["steps"]:
+                for command in step["commands"]:
+                    self.assertIn(command.split()[0], front.HELP.replace(":", " ").split(), "%s: %s" % (name, command))
+
+    def test_a_plan_says_what_it_asks_and_touches(self):
+        with self.assertRaises(plans.PlanError):
+            plans.parse("x", "world: stand-in\na step\n  ready\n")
+        with self.assertRaises(plans.PlanError):
+            plans.read("../../etc/passwd")
+
+    def test_a_run_stops_at_the_first_failure_and_says_so_in_the_log(self):
+        plan = plans.parse("x", "asks: a?\nworld: either\ntouches: nothing\none\n  ready\ntwo\n  is a b\n  never\nthree\n  never\n")
+        asked = []
+
+        def ask(command):
+            asked.append(command)
+            return {"ok": not command.startswith("is"), "error": "it is c"}
+        self.assertEqual([ok for _, ok, _ in plans.run(plan, ask)], [True, False])
+        self.assertNotIn("never", asked)
+        self.assertIn("mark failed x | two: `is a b`: it is c", asked)
+        self.assertEqual(asked[-1], "mark ended x | 1 of 3 steps passed")
+
+    def test_on_the_real_mume_a_reaction_only_watches(self):
+        live = reactions.Reactions(live=True)
+        for command in ("send flee", "typed flee", "line flee", "key F1", "press Flee", "call x.send []", "feed A.B {}", "enter"):
+            self.assertIn("robot", live.add("r /hits you/ do " + command), command)
+        self.assertEqual(live.add("r /hits you/ do note hit"), "")
+
+    def test_a_reaction_cannot_storm(self):
+        now = {"s": 0.0}
+        rules = reactions.Reactions(live=False, clock=lambda: now["s"])
+        rules.add("r /x/ do note x")
+        self.assertEqual([len(rules.due({"from": "mume", "text": "x"})) for _ in range(3)], [1, 0, 0])
+        now["s"] = 2.0
+        self.assertEqual(len(rules.due({"from": "mume", "text": "x"})), 1)
+
+    def test_the_log_prints_no_terminal_codes_of_others(self):
+        self.assertNotIn("\x1b", front.line_of({"n": 1, "t": 0, "from": "mume", "text": "\x1b]0;owned\x07hi"}, colour=False))
+
+
+class Mcp(unittest.TestCase):
+    def test_the_protocol_answers(self):
+        asks = [{"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}, {"method": "notifications/initialized"},
+                {"id": 2, "method": "tools/list"}, {"id": 3, "method": "tools/call", "params": {"name": "nothing"}},
+                {"id": 4, "method": "tools/call", "params": {"name": "play_do", "arguments": {"session": "none-here", "commands": ["state"]}}}]
+        sink = io.StringIO()
+        front.mcp(io.StringIO("".join(json.dumps(a) + "\n" for a in asks)), sink)
+        answers = [json.loads(line) for line in sink.getvalue().splitlines()]
+        self.assertEqual([a["id"] for a in answers], [1, 2, 3, 4])
+        self.assertEqual(len(answers[1]["result"]["tools"]), len(front.TOOLS))
+        self.assertEqual(answers[2]["error"]["code"], -32602)
+        self.assertTrue(answers[3]["result"]["isError"])
+
+
+if __name__ == "__main__":
+    unittest.main()

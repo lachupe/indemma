@@ -20,6 +20,11 @@ commits attributed to those runs, including packages that finished later. A run 
 resolve issues. The external section estimates prepared prompts and imported replies from character counts.
 The page never publishes transcript text or changes provider settings.
 
+## Play tests
+
+**Play tests** (`/play`) lists this machine's play sessions and follows one live: MUME's lines, the core's packages with the
+state each changed, the client, the guard and the test's steps ([live-play.md](live-play.md)). It reads the sessions' records only.
+
 ## Reviewer capacity
 
 `tools/status.py capacity` shows local provider readings. Machines show reported five-hour and weekly utilization,

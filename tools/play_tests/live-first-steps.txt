@@ -1,0 +1,27 @@
+asks: with the player attending, do login, look, score, one read of the engine's state and rent work on the real MUME?
+world: mume
+touches: the attended character, in the inn where it stands: look, score, rent
+
+the player attends and MUME greets the client
+  attended
+  ready
+  expect 60s By what name
+the login is answered once
+  login
+  expect 30s Account>
+the character enters
+  enter
+  is 60s session.playing true
+the client stands where MUME says
+  isnt 20s room.id
+  isnt 20s room.name
+a look travels whole
+  send look
+  expect 20s from=core MMapper.Terminal.Output
+the vitals are MUME's
+  send score
+  above 20s vitals.hp 0
+rent leaves the game
+  send rent
+  expect 30s Account>
+  is 20s session.playing false
