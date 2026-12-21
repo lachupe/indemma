@@ -46,3 +46,7 @@ Updated: 2026-12-09
 Implemented: nothing
 Next action: read the `FC levels` lines of PERF.42's measuring run, then decide build or close
 Blockers / unverified: waits for PERF.42's landing and its measuring run
+
+## Audit 2026-12-21
+
+Pipeline audit (<storage>/perf/audit-1221/REPORT.md). The 2026-12-10 census at Bree 117089 (<storage>/perf/detail-curve-1210) shows without=scene as 1 mesh and 9,723 triangles of about 9.0 M: by this ticket's rule a candidate to close. The import's levels are weak on single models (Timbered_House and Hobbit_Mossy_House have none), so measure a hobbit village once before closing.
