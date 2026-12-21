@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "Big Stabilization"
 worker_size: "medium"
-verification: {"visual": "15242, 8748, 15599 and 7860 show a rock shelf standing against the face, no floating or buried lane", "judgement": "The user accepts rock shelves out of the face, from pictures made before the bake"}
+verification: {"visual": "15242, 15599, 7860, 8562 and 15871 show a rock shelf standing against the face, no floating or buried lane", "judgement": "The user accepts rock shelves out of the face, from pictures made before the bake"}
 topic_plan: "self"
-fast_check: "test_ground_ways, test_ledge_courses, test_ledge_rule_owner, zigzag_ledge_smoke, ledge_rock_smoke"
+fast_check: "test_ground_ways, test_ledge_points, test_ledge_courses, test_ledge_rule_owner, zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke"
 deep_check: "verify_ground_ways on the bake: no notch lost, the ways without a course listed by key"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "in-progress"
@@ -40,10 +40,13 @@ Fact and owner: way.ground (bake/ways/seat_queue.py:seated); the notch: bake/sur
 Part a (ledges as rock shelves; the outcome is "against the face", no longer "on the notched land"):
 
 - After a bake, ways.json.gz holds no ground way chosen by "notch lost" or "no shipped ledge".
-- Every ledge drawn is whole and stands against its face: buried at most 0.45, hanging at most 0.35 (`ledge_course.against_face`).
-- A way with no such course stays a staged ladder chosen by "no course", listed by key. On the world shipped 2026-12-21 there are 11 (118 ledges):
-  104521|104525, 111427|111428, 114216|114217, 117997|117998, 14958|14959, 16336|16337, 8217|8218, 8252|8273, 8589|8590, 8762|8764, 9010|9011.
-  Of the steep paths' climbs, 8695|8749 is a ledge and 8579|8580 has no course.
+- Every ledge drawn is a walk from door to door: from each room's end of the way a leg follows the land to the first and the last tread
+  (no steeper than ground that is no face, never through rock, air or the shelf's own rock), and the shelf between stands against its face at
+  every tread and between treads: buried at most 0.45, hanging at most 0.35 (`ledge_course.holds`). The GDScript twin gives the same points
+  (tests/fixtures/ledge_points.json).
+- A way with no such course is a staged ladder chosen by "no course". No count or list of keys is pinned: the land changes at the bake (6w's cuts).
+  Today's count, on the world shipped 2026-12-21: 105 ledges, 24 ladders for want of a course (14 no shelf, 5 no foot leg, 4 no top leg, 1 never both);
+  both steep-path climbs (8695|8749, 8579|8580) are ladders.
 - The user has accepted the look from pictures made before the bake.
 
 Part b (after that acceptance): the notch, the 6w `ledge_course` pieces and ledges.json are retired; the stage-two switch keeps selecting the answered edges.
@@ -52,10 +55,10 @@ Moved to FIX.371: 8551 Below a Ledge to 8563 Dark Valley drawn as a ledge. Its l
 
 ## Validation
 
-test_ground_ways, test_ledge_courses, test_ledge_rule_owner, test_long_climb_ramp, test_way_records_contract, zigzag_ledge_smoke, ledge_rock_smoke.
+test_ground_ways, test_ledge_courses, test_ledge_rule_owner, test_long_climb_ramp, test_way_records_contract, test_ledge_points, zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke.
 On the bake: bake/verification/checks.py verify_ground_ways.
 
-Capture rooms: 15242, 8748, 15599, 7860
+Capture rooms: 15242, 15599, 7860, 8562, 15871, 98696, 6606
 
 ## Decisions and evidence
 
