@@ -170,3 +170,7 @@ Prototype cc98183496 and f81a50c76d. Replaced the pointed tower with a low stone
 ## Note 2026-12-21
 
 Prototype e331e40f53d1 preserves full sentry house. Replay found 48 m² of new water under it with west door and centre dry. Still needs baked picture and entry/return check.
+
+## Note 2026-12-21
+
+Prototype 82d1d9154348. The inlet turns under the full sentry building. Generated quays clear its west approach. 48 m² of new wet cells below the house. Still requires fresh 11214 east, slit windows, oak door, hidden descent and return views.
