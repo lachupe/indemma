@@ -608,6 +608,15 @@ func front_walks() -> void:
 			check(fitted.intersects(shifted) and fitted.grow(0.02).has_point(plot_edge), "Scaled defensive wall meets the real plot")
 			check(is_equal_approx(fitted.size.dot(tangent), half.dot(tangent) * 2.0), "No paving under adjacent plots")
 			check(not fitted.has_point(plot_edge - normal * 0.1 - Vector3.UP * 0.1), "Backing stays outside fractional rooms")
+	var south_tile := AABB(Vector3(-10.2, -0.32, 1.48), Vector3(2.2, 0.31, 6.52))
+	var north_tile := AABB(Vector3(-10.2, -0.32, -8.0), Vector3(2.2, 0.31, 6.52))
+	var passage := Vector2(0, 2.75)
+	var south_sill := SideKitDraw.gate_threshold(south_tile, Vector3.ZERO, Vector3.LEFT, passage)
+	var north_sill := SideKitDraw.gate_threshold(north_tile, Vector3.ZERO, Vector3.LEFT, passage)
+	check(is_zero_approx(south_sill.position.z) and is_zero_approx(north_sill.end.z), "Fornost west thresholds meet across the tile boundary")
+	check(south_sill.end.y < 0 and north_sill.end.y < 0 and not south_sill.intersects(north_sill), "No slab overlap or raised gate sill")
+	for absent: Vector2 in [Vector2(NAN, NAN), Vector2(0, 0.4), Vector2(4, 2.75)]:
+		check(SideKitDraw.gate_threshold(south_tile, Vector3.ZERO, Vector3.LEFT, absent) == south_tile, "Do not extend unrelated flanks")
 	var flanks := SidePieces.ring_boundaries({
 		"5:south|": ["stone", "", 1, 1, "space:town", "ring:town/4#5.0"],
 		"6:east|": ["stone", "", 0, 1, "space:town", ""],
