@@ -204,3 +204,7 @@ User: “If not yet done - please, don't do this southern additional walls. Keep
 ## Note 2026-12-21
 
 Walked east road 11737 to 11603, turned north into 11602 and returned via 11603 to 11737 on existing map. Recheck with the revised miniature after release.
+
+## Note 2026-12-21
+
+Prototype ed272faa163e. Keep the L and the raised causeway in the open SE quarter. Pier reaches pool directly, west gate unchanged. Moving 11262 would lose west and south adjacency. 145 Python tests and 93 Godot checks passed. Replay shows 48 square metres wet under sentry and dry approach. Await shared bake, pictures, walk and review.
