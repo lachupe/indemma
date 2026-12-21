@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+Built, though the handoff is an empty template: the prompt on F11 (7f59b850b8, 2026-12-06) and the button in the top bar (FEAT.463, done). ADR 0452 (2026-12-21) takes F11 out of the shipped keys; FIX.1397 (default keys) carries that, so check the key against it. Left: the wider prompt of item 3, if it is still wanted after that.
