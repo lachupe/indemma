@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Improving visuals"
+owner: "unassigned"
 verification: {"visual": "Exterior wear meets soil and paving at actual spans, open gaps and interiors stay clean"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke partial spans, public and secret entries"
 deep_check: "Matched prototype street, doorway, rain and cutaway views"
 implementers: ["01a2952d-d635-7351-8f3d-abd92b8fcb66", "Improving visuals"]
-stage: "in-progress"
-branch: "feat/visual-contact-703"
-worktree: "mume3d"
-assignment: {"session": "01a2952d-d635-7351-8f3d-abd92b8fcb66", "name": "Improving visuals", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/visual-contact-703", "started": "2026-12-20T20:51:42Z"}
 ---
 
 # FEAT.703 — Weather exterior wall feet and blend adjoining soil and paving at actual house frontages
