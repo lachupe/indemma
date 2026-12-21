@@ -81,3 +81,7 @@ Branch fix/1305-ledge-notch-1221 at 529aa7aefe, pushed, not gated, not handed ov
 ## Handoff 2026-12-21 (part a, after the HOLD review)
 
 Branch fix/1305-ledge-notch-1221 at 93243dee6d, pushed, not gated, not handed over. A course now carries two legs over the land and the shelf is judged between treads too; one fixture of points for Python and GDScript. The Python tests under Validation pass; no Godot, import, capture or bake has run. Needs a bake: 3l, 6e, 6w, 7, 8, 8f, 8g, 8s, 8t. Pictures before a bake: storage topics/stabilize-1221/shots/FIX.1305.world2 through MUME_WORLD_FINE, views FIX.1305.views; FIX.1305.world is the refused first version. Waits for Godot: zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke, path_climbs_smoke, ways_ends_smoke, found_equivalence_smoke, bake_folder_smoke, the pictures, the landing gate.
+
+## Part b on hold, 2026-12-21
+
+Bake process performance review (board e3c105f02fd3): step 7's second land pass, which part b would keep for the answered edges, changes 109 of 52,626,176 height points by at most 0.36 and costs about 340 s in every bake; 6 of 117 notches reach the shipped land, the same 6 without the pass. They are asking the user whether the whole pass goes, with a small step for the 493 edges whose answer differs. Part b waits for that answer; part a is not touched. Evidence: <storage>/bake-review-1221/steps/7.md.
