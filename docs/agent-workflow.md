@@ -113,7 +113,9 @@ whole capture batch with its sheets, bulk records.
   pictures and logs out of this context), never one per view, never beside another Godot;
 - work whose detail is the result: the one who judges reads the pictures or the diff itself, never an agent's summary.
 
-**Machine limits bound what subsessions run** (Godot slots, memory, `machine.conf`), however many are open.
+**How many**: the user set no number of subsessions on 2026-12-22. Open the few whose jobs are independent and need no
+merge with each other; more is the user's call. Quick Sonnet workers inside one are not counted (ADR 0455). Machine limits
+(Godot slots, memory, `machine.conf`) bound what all of them run.
 
 **A brief holds**, since the agent knows nothing else: the goal with the user's or the ticket's exact words; the base
 commit, worktree and branch; the paths it owns; what is ruled out; the rules it would otherwise break (no bake, no
