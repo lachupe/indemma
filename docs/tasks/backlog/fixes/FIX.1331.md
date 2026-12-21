@@ -73,3 +73,7 @@ The client half (Buy stays locked while an answer is due; an unanswered end says
 ## Limit 5 s, 2026-12-22
 
 Core half now @ 516bdb82 (indemma-libs fix/1331-reply-order-1222): a step has 5 s from the command`s leaving, not 15, and earlier answers do not restart it (ADR 0520). ctest 32/32.
+
+## Client half after ADR 0520, 2026-12-22
+
+fix/1331-client-1222: a costly action is given up 6 s after its last status, a later final status replaces the words, only the pressed action is locked. Reviewed twice by fresh agents (review-trade.md, review-lock.md in <storage>/topics/ux-review-1221); K1 to K3 and K6 to K9 fixed. Left, both only with an older core and a rare order of presses, gone with FEAT.719: K4, the late end of a purchase shows in the next shop's window; K5, the figure card and the inventory forget the older request when a newer one is refused busy. Not tested in Godot yet.
