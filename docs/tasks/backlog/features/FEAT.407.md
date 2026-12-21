@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Cities Icons session (Rivendell house kit)"
+owner: "unassigned"
 ---
 
 # FEAT.407 — Rivendell's house kit: white stone and pale wood walls with porches, balconies and vines; white tile roofs, dark wood on pavilions
