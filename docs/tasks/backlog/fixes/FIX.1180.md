@@ -18,8 +18,20 @@ worktree: "mume3d-f1180"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1180", "branch": "fix/1180-piece-code-keys-1221", "started": "2026-12-21T20:39:04Z"}
 ---
 
-# FIX.1180 — Bake piece keys hash what a piece reads but not the code that makes it
+# FIX.1180 — The planes' forked tiles lose part of their code record, and borrowed surface objects skip the code check
 ## Goal and scope
+
+Goal: an edit to any code a stored piece was made by makes the next bake make that piece again, and no step reads back a piece of other
+code. Retitled 2026-12-21 (was "Bake piece keys hash what a piece reads but not the code that makes it").
+Finding: the filed claim is refuted. A step whose recorded code changed reads none of its own kinds back (bake/shared/dirty.py kept_bytes()),
+so the kinds listed below were safe. Two real holes gave the same symptom:
+- the planes' tile and window processes (bake/planes/planes_faces_stage.py) ended without code_ran.settle(), so modules they read only
+  for a value were missing from the planes' record (blade_census.py, face_parts.py and ditch_spec.py in two real stores);
+- constraint_pieces.Readback gave land_features, room_planes and paint_stage the surface's objects with no check of the surface's code.
+Owner of the fact: bake/shared/code_ran.py hand_up() (facts.json bake.code_a_piece_ran). No code goes into the hashes: e89da5a1b1 took it
+out under ADR 0314 / 0324, and that stands.
+
+As filed:
 
 Request: the coordinator, 2026-12-16, on feat/517-mask-needles-1216: "bake piece keys hash only what a piece reads, not the code that
 makes it, so a primed store hands back pieces made by old code ... fix at the source: the key includes the producing code's hash".
@@ -43,15 +55,17 @@ unverified (check first: if the store drops a step's kinds when its record chang
 
 ## Acceptance
 
-- A change to the code a piece's producer runs (a function it calls) makes the next bake recompute that piece; an unrelated code change
-  does not.
+- Two tile processes record the code files one process records.
+- An edit to a function a piece's producer calls makes the next run make that piece again; an unrelated edit makes none.
+- A step that borrows the surface's constraint objects reads none back when the surface's recorded code is not the code here.
 - No hand-kept version string remains in a piece key.
-- A bake on a primed store gives the bytes a bake on an empty store gives, after a code change.
+- After the bake: land and water files byte-equal to the last release; blade_census.py and ditch_spec.py in the planes.land and
+  planes.world code sets; a second bake with no change solves 0 tiles.
 
 ## Validation
 
-A Python test on a made-up producer: prime the store, change a called function, the piece is recomputed; change an unrelated module, it
-is read back (tests/test_surface_pieces.py or a new test).
+- tests/test_planes_tiles.py, tests/test_code_ran.py, tests/test_piece_code.py, tests/test_constraint_pieces.py, tests/test_fact_owners.py
+- After the bake (waits): the byte comparison, the two code sets and the second bake above.
 
 ## Decisions and evidence
 
