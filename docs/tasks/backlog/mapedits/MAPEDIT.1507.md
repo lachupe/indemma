@@ -140,3 +140,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 66e39d4d69 seats the wicket under the gatehouse. All 39 rays cleared the open leaf and hit it closed in kit-verified-south. Recheck both approaches. Keep individual visual acceptance pending.
+
+## Outcome pending visual review, 2026-12-21
+
+The user likes the gatehouse and questions the door. Preserve the silhouette. Earlier kit-both-gates.log had 185 checks, 39 blocked rays shut and zero open. Inspect the wicket and its frame close up on both sides.

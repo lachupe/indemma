@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. The preview paving at 11546 reached both walls from 8 to 10.2 m. Prototype 4c6fbee8d5 adds measured footings for split ramparts. Inspect the corner, roofed neighbours and gate thresholds. Keep individual visual acceptance pending.
+
+## Outcome pending visual review, 2026-12-21
+
+User still sees distance to the wall in Tharbad. Local 9ea4415e26 fits oversize rooms including Old Tower Street 11545. Local 1386ab7a9a brings the inner masonry to the edge up to the rampart walk, retaining the outer silhouette and clear gate. 606 checks passed in kit-stone-1221. Inspect the northwest corner and Main Street before closing.

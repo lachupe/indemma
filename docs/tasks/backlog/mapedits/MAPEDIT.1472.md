@@ -150,3 +150,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Verification 2026-12-21: failed
 
 The landing 369596246582 names it in a `Fixes:` trailer, but its rooms (11593) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1472): an unchanged room cannot pass, so it is open again.
+
+## Outcome pending visual review, 2026-12-21
+
+The landing reported an unchanged print for 11593. The user accepted the Tharbad stable in place. Keep that placement. Check the swimming and cutaway problem separately, from below the floor as well as above it.

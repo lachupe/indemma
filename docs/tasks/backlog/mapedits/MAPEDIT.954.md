@@ -98,3 +98,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the split city wall footing in 31244c7133. Verify from the reported room and the adjoining walls. The local follow-up 9ea4415e26 covers nonstandard plots separately.
+
+## Outcome pending visual review, 2026-12-21
+
+Local 1386ab7a9a extends the inner stone face to the actual edge below the wall walk. Check the two alleys at 11540 and keep gates flush. The outer line stays fixed.

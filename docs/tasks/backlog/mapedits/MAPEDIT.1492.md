@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Use the East Gate visit in bree_houses_probe.gd. Check open and closed bars at the original distance. Keep individual visual acceptance pending.
+
+## Outcome pending visual review, 2026-12-21
+
+Earlier preview kit-lens-shots/gate.png shows closed bars at 76.5 degrees. bree-next.log measured half gap zero closed and 1.07039 open. Confirm the new release from this camera before acceptance.

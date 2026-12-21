@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Inspect the inn south side at 3926 and confirm the wall stays present across the cutaway. Keep individual visual acceptance pending.
+
+## Outcome pending visual review, 2026-12-21
+
+Release 3695962465 contains wall and lining on both sides of 3887 north and 3926 south. Only one side owns a crown. Local 9c3b5a3c5a shares visibility between enclosed rooms on the same storey in the same frame. Hold for the two-sided in-game check and a picture on the corrected build.

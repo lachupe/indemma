@@ -92,3 +92,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the split city wall footing in 31244c7133. Verify from the reported room and the adjoining walls. The local follow-up 9ea4415e26 covers nonstandard plots separately.
+
+## Outcome pending visual review, 2026-12-21
+
+Local 1cd2c7a5eb joins the two halves of the measured garden threshold across a tile seam. Inspect 3851 west and 119733 on return. Do not count as part of the landed release.

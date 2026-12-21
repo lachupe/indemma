@@ -135,3 +135,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype f3cccc6262 fits sealed frontages on dry plots. Confirm the north facade leaves the existing routes clear and has no invented exit. Keep individual visual acceptance pending.
+
+## Outcome pending visual review, 2026-12-21
+
+Painted house. The shipped lower wall ends at 4.15 m and the upper starts at 4.60 m. Local a4ca0652c8 retains the missing 0.45 m floor slab across the full sealed plot. No exit changes. 44 generator and city ring tests passed. Hold for a visual check on the corrected build.

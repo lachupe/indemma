@@ -145,3 +145,7 @@ User decision, 2026-12-21 (ADR 0332): “Yes, replace the old Tharbad bridge wit
 ## Timber walk landed
 
 Approved timber walk with east landing in 3695962465. Original br1219_plank_rotten retained in model_swapped_out with the user decision. Earlier kit-boardtrip 13/13. Capture set kit-win2200-joint.
+
+## Outcome pending visual review, 2026-12-21
+
+The approved replacement and east landing are on main 3695962465 via 31244c7133. Previous 5.02 m timber walk passed 13 offline checks in kit-boardtrip.log. Confirm the actual release in both directions and on the east approach.

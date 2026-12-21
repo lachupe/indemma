@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Use the 119462 west return in bree_houses_probe.gd and inspect the legend home treatment separately. Keep individual visual acceptance pending.
+
+## Outcome pending visual review, 2026-12-21
+
+The landed world marks 119462 as home, roofed, look_sky underground. The ordinary timber plan alone cannot establish what is drawn. Check the hillside roof, single door and facing from Hummock Lane in both directions.
