@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "no retired name in use, joined tools unchanged, quick gate green"}
+topic_plan: "self"
+fast_check: "tests/test_vocab_parity.py"
+deep_check: "tools/quick_gate.sh"
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
