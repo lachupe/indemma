@@ -832,7 +832,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var hall := not edge_rooms.is_empty() and DwarvenHall.applies(catalogue, edge_rooms[0])
 		var kit_rooms := pieces.covered_rooms(catalogue, edge)
 		if kit_rooms.is_empty():
-			kit_rooms = HouseKitCrown.owned_in(edge_rooms)
+			kit_rooms = SidePieces.shared_viewers(catalogue, edge_rooms, HouseKitCrown.owned_in(edge_rooms))
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
 			holder.visible = inside_shows(holder, here)
