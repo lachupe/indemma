@@ -1,11 +1,12 @@
 ---
 id: "FIX.1105"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.1126"
 ---
 
 # FIX.1105 — A goblin in 7829 stands in the stairwell at rest (red since 9e6194950)
@@ -59,3 +60,7 @@ Look from the south at the stairwell.
 ## Handoff 2026-12-21
 
 The same fault as FIX.1126: the same figures_ground_smoke line on ca67ec5aba (a goblin in 7829, behind, at 112.259033203125), fixed on main by 1a16dba29e. It closes with FIX.1126. Branch fix/1126-figure-off-stairs-1221 @ f05cddcae4, test only: tests/crowd_wells_smoke.gd, its .uid, tests/tiers.txt. The Python tests passed; no Godot check has run yet. The commands, with the way to show the test red, are in FIX.1126's hand-off note of this date.
+
+## Superseded 2026-12-21 by FIX.1126
+
+Same smoke, same line (a goblin in 7829 stands in the stairwell). Audit 2026-12-21, reviewed by Fable.
