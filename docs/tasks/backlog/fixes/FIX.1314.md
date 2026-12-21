@@ -12,10 +12,10 @@ fast_check: "open_air_climb rule test: a way up into a tree space never builds t
 deep_check: "captures of the three tree spaces from below on arch"
 landed: "8e5511ecf13b 2026-12-20"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "Laptop stabilization"]
-stage: "handed-over"
+stage: "baking"
 branch: "models/tree-platform-1221@48c72ca036"
 worktree: "mume3d-treeplat"
-stage_note: "tree-platform model wired for lone rooms up a tree and their rims; needs bake; PLEASE LAND sent for tonight's bake"
+stage_note: "package win1300-1221"
 assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-treeplat", "branch": "models/tree-platform-1221@48c72ca036", "started": "2026-12-21T01:20:28Z"}
 ---
 
