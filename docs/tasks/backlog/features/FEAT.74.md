@@ -133,3 +133,7 @@ field face
 Blockers / unverified: Compatibility renderer not captured; MS.1 not recaptured (its up/down sides now cut: 314 edges); the combined bake with word cliffs not measured here
 Proposed TODO / changelog text: in the hand-over to the coordinator
 Merged in 2026-10-29: FIX.125 (one class: a room up stands beside its room)
+
+## Refresh 2026-12-22
+
+On main: tools/updown_steps.py and its test, baked since. "The combined release bake lands it" is over. Left: the client's way up a cut face, which belongs to FEAT.272 (ways up and down). Open: an independent review and the named check (tests/test_updown_steps.py).
