@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Spells and skills"
+owner: "unassigned"
 ---
 
 # FIX.961 — Rule engine hygiene
