@@ -49,3 +49,7 @@ Waits summed across processes overlap. These are diagnostic observations, not a 
 
 Filed 2026-12-15. First correlate the wait records with admission decisions on the test machine.
 The cause and improvement remain unverified. Keep timing as evidence rather than a hard pass threshold.
+
+## Refresh 2026-12-22
+
+The base has changed: gate tokens landed (FIX.899, f95d00e103, 2026-12-17) and the test lists became fixed (ADR 0436). FIX.1310 (slots count memory) is in work. Measure again after it, before any change here.
