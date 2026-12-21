@@ -42,3 +42,7 @@ Implemented: only the data classification (live_lines, kind exit_block)
 Validation: none
 Next action: after the ARCH.22b folder split, a worker checks the burning command in the help files and designs the web; src/ waits
 Blockers / unverified: the folder split; the burn command and fire source; the regrow time
+
+## Refresh 2026-12-22
+
+The wait for the folder split (ARCH.22b) is over: src/runtime and src/shared stand on main. The rest of the "Next action" can start. FEAT.658 (webs and spider places) holds the look of the webs.
