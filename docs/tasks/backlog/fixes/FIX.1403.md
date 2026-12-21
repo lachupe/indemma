@@ -12,36 +12,39 @@ verification: {}
 # FIX.1403 — The release check keeps old verdicts when its own rules change: a second code record takes 57 of its files away
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Code spaghetti and rewrites, bugs - what do we have to fix?"
+Outcome: a verdict of the release check is kept only while the rules that made it are the same. `checks.verify()` keeps its verdicts as pieces with a
+code record, then opens a second step record in the middle (`WindowSheets(StepPieces(SHEET_STEP, ...))`, `bake/verification/checks.py`). A nested step
+record takes the files that run from then on away from the outer one (`code_ran.step()`: "the files an inner step record sees stay out of the step
+records outside it"). `verify.code` holds 39 files, `verify.sheet.code` 76, and 57 stand only in the inner one, among them `ground_census.py`,
+`seat_census.py`, `landmarks.py`, `house_faults.py`, `held_over_drops.py` and `socket_fit.py`.
+So an edit of one of these rules keeps the old verdict: an old "ok" stays ok, a repaired false red stays red.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Depends on: none. Related: PERF.79 (which kept the verdicts), FIX.1155.
+Constraints: ADR 0314, 0324 (code decides), ADR 0409 (what the gate may keep).
+
+Fact and owner: none decided; the verdict store stays `bake/verification/checks.py`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An edit of any file a check runs makes that check run again. A made-up check whose code changes gives its new verdict.
+- Unchanged checks are still read back.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a test that runs a check, changes a module only the inner record saw, and expects the check to run. Deeper: after the next bake
+`verify.code` names every file `verify.sheet.code` names that a check outside the sheets runs.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read and counted 2026-12-21 in the store and the tree (main f8f05de054). About five lines: open the sheets' record before the verdicts' record, or
+close it before the checks run. The branch `tools/test-review-1221` carries the same code. No wrong verdict has been traced to it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
+Blockers / unverified: see the evidence

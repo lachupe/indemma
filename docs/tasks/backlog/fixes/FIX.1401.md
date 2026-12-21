@@ -12,36 +12,56 @@ verification: {}
 # FIX.1401 — Eleven nested spaces stand in the game where the bake did not decide their ways: step 8 lays the map out by other rules than 8s
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Code spaghetti and rewrites, bugs - what do we have to fix?"
+Outcome: one place for each nested space. Today the ways and sides are decided for one spot (3l, 6e, 6w, 8s) and the game draws the space at another
+(step 8). Eleven of the 1,430 spaces both layouts hold differ:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+| Space | 8s (ways, sides) | 8 (the game) |
+|---|---|---|
+| damp-ledge | scale 0.25 | scale 1.0 |
+| a-hobbit-hole | scale 0.25, cell [176, -69, -1] | scale 0.5, cell [178, -69, 0] |
+| muddy-entrance | portal, scale 0.67 | miniature, scale 1.0 |
+| the-cellar | miniature, scale 1.0 | portal, scale 0.67 |
+| rocky-cavern-2 | centre [3377.2, 1711.7] | centre [3370.4, 1707.5] |
+| escape-passage-2 | centre [6752.9, 848.8] | centre [6746.4, 843.5] |
+| the-lorien-surroundings-2 | centre [6815.3, 2799.0] | centre [6810.4, 2795.5] |
+| a-precarious-ledge, a-space-in-the-ancient-broken-road-1, deep-beneath-the-earth | 1.4 to 2.5 units beside it | |
+| glacier-ice-cave | moves with its parent | |
+
+Causes, from the code:
+1. `PlacedWays.records()` (`bake/ways/placed_ways.py`) writes no record for a front room without that exit (`if direction not in exits: continue`).
+   3l to 8s ask the rules and seat the space over its way; step 8 reads the records alone, finds none and seats it at the default spot
+   (`bake/layout_py/storeys.py`, `"outside" in ways and bool(ways["outside"])`). Seven one-way spaces, and three more follow them.
+2. Only step 8 merges the editor's layer `data/world_overlay.json` (`bake/layout_py/found_tool.py game_layers()`): a-hobbit-hole, and room 119480.
+3. The check that should see it skips every room inside a nested space (`bake/tools/layout_pieces.py differences()`), so step 10 reports 0 differences.
+
+Depends on: none. Related: FEAT.599 (one Python layout for 3l, 6w, 8s and 8), which must not carry these differences over.
+Constraints: ADR 0266 (the game lays nothing out); the spot 8s decided is the one the ways and sides stand on.
+
+Fact and owner: way.vertical, `bake/ways/placed_ways.py:records`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every nested space both layouts hold has the same frame, fit, display and centre in `seat.baked_space` and `baked_space`.
+- All layout runs of a bake read the same list of layers.
+- The release check compares rooms inside nested spaces too and fails on a made-up difference there.
+- The eleven spaces are looked at in the game before and after: the way leads into the space, nothing floats or is buried.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a Python test over a small made-up map with a one-way space, laid out by both paths. Deeper: `checks/spaces_two_places2.py` in
+`<storage>/bake-review-1221/` prints the differing spaces of the store and must print 0 after the bake. Pictures of the eleven places.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured on the store of 2026-12-21 (after rt030) with `checks/spaces_two_places2.py`; found independently by two readers (`steps/3l.md`, `steps/8.md`).
+What a player sees at the eleven places has not been looked at.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
+Blockers / unverified: see the evidence

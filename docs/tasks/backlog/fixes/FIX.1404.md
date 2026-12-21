@@ -12,36 +12,42 @@ verification: {}
 # FIX.1404 — Room tiles made again for nothing: after a bake that keeps them the next one redoes all 70,847 families
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Code spaghetti and rewrites, bugs - what do we have to fix?"
+Outcome: step 8t redoes a room's tiles only when what they are made of changed. After a bake that keeps the tiles, the next one that wakes 8t makes all
+70,847 families again, about 250 s, with equal results.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+`run()` (`bake/room_tiles/produce.py`) stamps each row with `data`, the text of the parts list held from the run before, then replaces the held list by
+the parts this run read (`parts_now`). A run that keeps every family reads almost no part, so the next run compares its rows with another list and finds
+none of them fresh. In the store of 2026-12-21 the held list has 91 parts and all 4,000 rows sampled carry a list of one.
+The same holds the other way: after a kept run the step's record watches 1 of 91 model parts (`step_folders.ran_moved()`), so a changed model part
+does not wake the step.
+
+Depends on: none. Related: PERF.114 (the tiles' change queue), PERF.146 (parts of `imported_pieces.json`).
+Constraints: ADR 0256, 0362.
+
+Fact and owner: none decided; the stamp stays `bake/room_tiles/produce.py step_data()`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Two bakes with the same inputs after any order of kept and full runs: the second produces 0 families.
+- A change of one model part wakes 8t and makes again the families that use it, also after a kept run.
+- The tiles are the same byte for byte.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: `tests.test_room_tiles`, `tests.test_room_tiles_stamps`: full, kept, kept, then a changed part. Deeper: 8t's line "N room families seen, M produced"
+in two bakes in a row.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read 2026-12-21 (`steps/8t.md`); the stored list and rows checked by hand. About 15 lines: keep the list a row was made with beside the row's key, or
+take the union on a full run as well, and hand the held list to the recorder. The rows change their stamp once, so it costs one full run of 8t.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix; a fresh reviewer checks the record first (ADR 0371)
+Blockers / unverified: see the evidence
