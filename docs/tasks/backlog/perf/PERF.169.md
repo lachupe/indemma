@@ -6,43 +6,38 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "A table naming the loaded world's heap within 10 percent"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "Equality tests of each packed part"
+deep_check: "Start memory before and after"
 ---
 
 # PERF.169 — Name what the loaded world holds beyond its dictionaries, then pack overlay, plates and heights by size (ADR world store, step 3)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-21: "May we invent a nice optimal in memory structure for the world storage? Which would profit all access types we have?", then on the study: "Ok, this may be done, centralized room data. File a ticket, add to the track, start a subsession implementing it".
+Design: [ADR 0453](../../../adr/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
+Outcome: every part of the loaded world above 20 MB has a name and a size, and those worth it are packed by ADR 0453.
+Known (deep copies, texts not counted): overlay `data` 114 MB and `base` 114 MB (whether they share records is not checked), land plates 61, height story 45, room rows 35, spaces 27, land info 19, found layer 19. The loaded world's heap is 1,715 MB; about half of it is not named by this list.
+Depends on: PERF.167. Related: PERF.84 (the layout by key), FIX.821 (start memory).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A table of the loaded world's heap that adds up to within 10 % of the measured total.
+- Each part packed answers the same as before for every record, and its old form is deleted.
+- Parts left alone are named with the reason.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Fast: the equality tests of each part.
+- Deep: the start's memory before and after.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: the table
+Blockers / unverified: none
