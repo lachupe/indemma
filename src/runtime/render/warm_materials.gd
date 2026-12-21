@@ -2,13 +2,19 @@ class_name WarmMaterials
 extends RefCounted
 
 const FOLDER: String = "res://src/runtime/world/shaders"
+const SHARED_FOLDER: String = "res://src/shared/world/shaders"
+const FOLDERS: PackedStringArray = [FOLDER, SHARED_FOLDER]
 
 static func shader_paths() -> Array[String]:
 	var found: Array[String] = []
-	for file: String in DirAccess.get_files_at(FOLDER):
-		var name: String = file.trim_suffix(".remap")
-		if name.ends_with(".gdshader"):
-			found.append(FOLDER + "/" + name)
+	for folder: String in FOLDERS:
+		if not DirAccess.dir_exists_absolute(folder):
+			continue
+		for file: String in DirAccess.get_files_at(folder):
+			var name: String = file.trim_suffix(".remap")
+			if name.ends_with(".gdshader"):
+				found.append(folder + "/" + name)
+	found.sort()
 	return found
 
 static func all() -> Array[Material]:

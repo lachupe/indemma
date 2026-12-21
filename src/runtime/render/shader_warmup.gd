@@ -145,7 +145,8 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 	"alpha_cut", "alpha_antialiasing_mode", "texture_filter", "transparent"]
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
-const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
+const SHADER_FOLDER: String = WarmMaterials.FOLDER
+const SHADER_FOLDERS: PackedStringArray = WarmMaterials.FOLDERS
 const SENTINEL_FRAMES: int = 120
 ## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
 ## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.

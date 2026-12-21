@@ -895,7 +895,10 @@ static func warm_drawn() -> Array[Dictionary]:
 	var ceiling := MeshInstance3D.new()
 	ceiling.mesh = GpuReadback.made(surface)
 	ceiling.material_override = art_material(null, true)
-	return [{"piece": ceiling}]
+	var planks := MeshInstance3D.new()
+	planks.mesh = ceiling.mesh
+	planks.material_override = MaterialLibrary.shaded(PLANK_SHADER)
+	return [{"piece": ceiling}, {"piece": planks}]
 
 static func ceiling_entry(catalogue: MapCatalogue, id: String) -> Variant:
 	return ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, id))

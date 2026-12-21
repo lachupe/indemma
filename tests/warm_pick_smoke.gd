@@ -66,7 +66,7 @@ func check_water_drawn_as_shown() -> void:
 func check_needs_named(table: Dictionary) -> void:
 	var features: PackedStringArray = FeatureGroups.choice_features()
 	for material: String in table:
-		check(material.begins_with(ShaderWarmup.SHADER_FOLDER) and ResourceLoader.exists(material),
+		check(material.get_base_dir() in ShaderWarmup.SHADER_FOLDERS and ResourceLoader.exists(material),
 			"every need names a shader of the project's (%s)" % material)
 		var need: Dictionary = table[material]
 		for word: String in need:
