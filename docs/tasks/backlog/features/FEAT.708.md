@@ -12,36 +12,34 @@ verification: {}
 # FEAT.708 — Rehearsal bake: every step on a made-up map, twice, before a real bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Since bake does so much - does it make sense to test more in a prebake? ... Optimize, retire, find uncovered places (check bugreports from before)". Found by that review.
+Outcome: the bake's real steps, with the real code, run on one made-up map of a few rooms before a bake package starts, twice. A step that crashes, bakes again what it kept, or writes other bytes the second time is said in about a minute, not after 12 to 138 minutes of a real bake. Also: old and new code on a few real tiles, with how much differs (asked by the bake review of the same day).
+Depends on: none. Branch tools/test-review-1221 brings `tests/cave_shell_table.py` (two made-up caves, real step command) as a start.
+Constraints: ADR 0140 (one builder: the rehearsal writes only a scratch folder), ADR 0021 (no golden bytes of today's world), ADR 0421.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; every fact keeps its owner, the rehearsal only runs the steps
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every step of `bake/recipe.py` that needs no Godot runs on the made-up map; the steps left out are named with the reason.
+- The second run bakes nothing and gives the same bytes.
+- A planted NameError, a changed call arity and a missing field in one step each stop it, naming the step.
+- `tools/preflight.sh` runs it when `bake/needs.py` says a bake follows; time and memory are in its line. Target: under two minutes on arch.
+- Given two code trees and a list of real tiles it says which pieces differ and by how much.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A new test module that plants the three faults on the scratch recipe; `tools/preflight.sh --dry-run`; quick gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Of 89 bake-step failures on record since the logs begin, 30 are plain crashes in steps 5, 7 and 7s (storage/test-review-1221/ADVICE.md section 0). The bake review (storage/bake-review-1221/REVIEW.md) counts 12 bakes that died in a step after 12 to 138 minutes.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the user or the coordinator orders it; no worker is started from the review
+Blockers / unverified: none

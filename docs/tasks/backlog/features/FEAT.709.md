@@ -12,36 +12,34 @@ verification: {}
 # FEAT.709 — Bake checks for rooms before the land (3y) and for pieces before the far levels (8y), and the game reads a release before it is placed (10g)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Since bake does so much - does it make sense to test more in a prebake? ... Optimize, retire, find uncovered places (check bugreports from before)". Found by that review.
+Outcome: step 7y already judges the land before the later steps. Two more borders: rooms after step 3r, before the 36 minutes of step 5; and pieces (sides, ways, caves, ground owners) after 8x, before the far levels and room tiles. Last, a read-only pool of Godot tests opens the fresh release before step 11 places it.
+Depends on: branch tools/test-review-1221 (step 7y, the staged verdicts in `bake/verification/`, the `# world: readonly` pool).
+Constraints: ADR 0149 (a rule check may stop, a count never does), ADR 0421 (fix forward), ADR 0328 (Python transformers make the facts, the game reads them): no GDScript rule is ported to Python as a second owner.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; each check reads the row its fact's owner wrote
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A red room check stops the bake before step 5; a red piece check before the first Godot step.
+- Step 10 reads all earlier verdicts back; a missing or stale verdict fails.
+- Each check stands in exactly one stage, and a test holds that.
+- The read-only pool runs on the release folder, not on data/world; red keeps the release from being placed.
+- The added time of all stages on an unchanged world is in the package log and under two minutes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_verify_pieces.py` and `tests/test_bake_recipe.py` with a planted red per stage; the next bake package's log.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Adviser's proposal, storage/test-review-1221/ADVICE.md sections 2 and 7. It would run on after a red land check to collect every red; the review keeps the stop, since the land fix redoes the later steps.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the user or the coordinator orders it; no worker is started from the review
+Blockers / unverified: none

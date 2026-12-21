@@ -12,36 +12,33 @@ verification: {}
 # FEAT.710 — The preflight runs this tree's bake checks on the shipped world
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Since bake does so much - does it make sense to test more in a prebake? ... Optimize, retire, find uncovered places (check bugreports from before)". Found by that review.
+Outcome: `tools/preflight.sh` runs this tree's `bake/verification/checks.py` on the shipped world, as it does for the side rules, so a check the branch tightened and today's world breaks is known before the bake.
+Depends on: branch tools/test-review-1221 (the staged checks).
+Constraints: ADR 0323 (a world of an older layout is told, not failed), ADR 0149.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A check tightened on the branch and broken by the shipped world fails the preflight, named.
+- A shipped world that lacks an output this tree's bake writes gives `LAYOUT CHANGED` and passes, as the side probe does.
+- The coordinator's one recorded way out for a red the package's own land edit repairs is the side probe's `=warn:REASON`.
+- It runs only when a bake follows.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/test_preflight.py` with a made-up world; one run on the shipped world with its time.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Adviser's estimate: under a minute (step 10 took 46 s in package fix030).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the user or the coordinator orders it; no worker is started from the review
+Blockers / unverified: none

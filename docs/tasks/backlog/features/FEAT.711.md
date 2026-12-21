@@ -12,36 +12,33 @@ verification: {}
 # FEAT.711 — Every window opens whole at three screen sizes: a test
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "Review all tests in the project ... Since bake does so much - does it make sense to test more in a prebake? ... Optimize, retire, find uncovered places (check bugreports from before)". Found by that review.
+Outcome: one test opens every window of the game at 1280x800, 1920x1080 and in the compact layout, on a small made-up map, in the states bug reports name (fresh login, after rent, a wrapped reply), and fails on a window or button outside the screen, on overlap and on text cut off without a tooltip.
+Depends on: branch tools/test-review-1221 (`tests/small_world.gd`).
+Constraints: ADR 0021 (a rule, no pixel golden).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Windows are found from the registry the game itself opens them by, so a new window is covered without an edit here.
+- A planted window wider than 1280 fails, named with its size; the faults of FIX.1128, FIX.1130, FIX.1146, FIX.1153, FIX.1187 and FIX.1290, put back in a scratch copy, fail too.
+- Every fault found today is fixed or has a ticket named here.
+- It stays in the fast tier.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The new smoke alone, then the quick gate. A look at any window it finds broken.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Window state and fit is the largest class of client bugs, 111 reports, and it comes back in every range read (storage/test-review-1221/bugs/summary-1.md to summary-3.md). Tests hold single windows only.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the user or the coordinator orders it; no worker is started from the review
+Blockers / unverified: none
