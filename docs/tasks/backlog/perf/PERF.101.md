@@ -48,3 +48,7 @@ Blockers / unverified: <explicit, or none>
     Long frame 1913: 355 ms (work 352 ms): kit.load 284 ms, room.props 47 ms, room.sides 6 ms
 
 Frame 1083 is the first step after loading. Split off PERF.100 at the coordinator's word, 2026-12-12; not worked yet.
+
+## Refresh 2026-12-22
+
+The frames of release 0.2.0, one by one: view.minimap is PERF.144 (done, 82303cc70a); kit.load is PERF.127 (all models loaded at start, landed); step.land is in part PERF.154 (ground mask later, landed 1ee489c18f); room.props is covered in part by `prepare_props`. Next: look for the four names in a log of a current build and close what is gone.
