@@ -67,10 +67,12 @@ var release: String = ""
 var fetch_index: int = 0
 var fetch_count: int = 0
 var bytes_total: int = 0
-## Bytes of the files already fetched in this run, without the one downloading.
 var bytes_before: int = 0
 var current_part: String = ""
 var current_bytes: int = 0
+var disk_bytes_total: int = 0
+var disk_bytes_before: int = 0
+var current_disk_bytes: int = 0
 ## The program and arguments last started (the game or the launcher).
 var started: PackedStringArray = []
 ## The file whose sha256 is being checked (VERIFYING).
@@ -97,6 +99,7 @@ func _init(install_root: String, run_platform: String = this_platform(), on_wind
 	windows = on_windows
 	installer = LauncherInstaller.new(root)
 	installer.fetching.connect(_on_fetching)
+	installer.downloading.connect(_on_downloading)
 	installer.switching.connect(_on_switching)
 	installer.verifying.connect(_on_verifying)
 	automatic = read_automatic(root)
@@ -162,6 +165,10 @@ func _check(fetch_files: bool, clicked: bool) -> void:
 	bytes_total = 0
 	bytes_before = 0
 	current_part = ""
+	current_bytes = 0
+	disk_bytes_total = 0
+	disk_bytes_before = 0
+	current_disk_bytes = 0
 	_go(Step.CHECKING)
 	config = LauncherConfig.read(root)
 	if not config.problem.is_empty():
@@ -255,17 +262,20 @@ func can_start_offline() -> bool:
 		root.path_join(LauncherInstaller.WORK).path_join(LauncherInstaller.JOURNAL))
 
 
-## Bytes downloaded so far in this run, the downloading file's part included.
 func bytes_done() -> int:
 	if step not in [Step.FETCHING, Step.VERIFYING] or current_part.is_empty():
 		return bytes_before
 	return bytes_before + maxi(0, mini(installer.progress_in_file(), current_bytes))
 
 
+func disk_bytes_done() -> int:
+	if step not in [Step.FETCHING, Step.VERIFYING] or current_part.is_empty():
+		return disk_bytes_before
+	return disk_bytes_before + maxi(0, mini(installer.disk_progress_in_file(), current_disk_bytes))
+
+
 func supports_display_choice() -> bool:
 	return platform.begins_with("linux.")
-
-
 func game_command() -> PackedStringArray:
 	var installed: ReleaseManifest = ReleaseManifest.read(root)
 	var code: ReleaseManifest.Entry = installed.entry(CODE) if installed != null else null
@@ -385,12 +395,19 @@ func _engine_file(installed: ReleaseManifest) -> String:
 
 func _on_fetching(index: int, fetch: LauncherPlan.Fetch, part: String) -> void:
 	bytes_before = 0 if index == 0 else bytes_before + current_bytes
+	disk_bytes_before = 0 if index == 0 else disk_bytes_before + current_disk_bytes
 	current_part = part
 	current_bytes = fetch.download_size()
+	current_disk_bytes = fetch.disk_size()
 	fetch_index = index
 	fetch_count = installer.current_plan.fetches.size()
 	bytes_total = installer.current_plan.download_bytes()
+	disk_bytes_total = installer.current_plan.disk_bytes()
 	notes = installer.current_plan.release_notes
+	_go(Step.FETCHING)
+
+
+func _on_downloading() -> void:
 	_go(Step.FETCHING)
 
 
@@ -409,6 +426,7 @@ func _wait(seconds: float) -> void:
 
 func _on_switching() -> void:
 	bytes_before += current_bytes
+	disk_bytes_before += current_disk_bytes
 	current_part = ""
 	_go(Step.SWITCHING)
 

@@ -64,11 +64,9 @@ const SIGNATURE_CAP: int = 4096
 const EXECUTABLE: int = FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER | FileAccess.UNIX_EXECUTE_OWNER \
 	| FileAccess.UNIX_READ_GROUP | FileAccess.UNIX_EXECUTE_GROUP | FileAccess.UNIX_READ_OTHER | FileAccess.UNIX_EXECUTE_OTHER
 
-## A file's download starts: its place among the plan's fetches (from 0) and the part it grows in (for a live count).
 signal fetching(index: int, fetch: LauncherPlan.Fetch, part: String)
-## A file's sha256 is being checked (its install path).
+signal downloading
 signal verifying(file: String)
-## Every file arrived and checked; the switch starts.
 signal switching
 
 
@@ -112,9 +110,10 @@ var _broke: bool = false
 var _unreached: bool = false
 ## The last signature asked for was not there (as opposed to present and wrong).
 var _unsigned: bool = false
-## The current fetch's progress: bytes of its chunks already added, and the part growing now ("" none).
 var _progress_done: int = 0
 var _progress_part: String = ""
+var _disk_done: int = 0
+var _disk_active: int = 0
 
 
 ## "Update automatically" was turned off during this run (LauncherRun.set_automatic): no further file is fetched and
@@ -763,12 +762,14 @@ static func chunk_part(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk) 
 	return staged(fetch).get_base_dir().path_join(chunk.file) + "." + chunk.sha256.left(12) + PART
 
 
-## Bytes of the current file downloaded so far in this run (its chunks' bytes for a file fetched as chunks), for the
-## window's live count.
 func progress_in_file() -> int:
 	if _progress_part.is_empty():
 		return _progress_done
 	return _progress_done + maxi(0, file_size(_progress_part))
+
+
+func disk_progress_in_file() -> int:
+	return _disk_done + _disk_active
 
 
 func size_in_install(file: String) -> int:
@@ -792,38 +793,50 @@ static func sha256_of(path: String) -> String:
 	return context.finish().hex_encode()
 
 
-## The sha256 of a file, yielding a frame every few chunks so that the window keeps drawing; says `verifying` first.
 func hash_of(path: String, file_named: String) -> String:
 	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return ""
+	_disk_active = 0
 	verifying.emit(file_named)
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	var chunks: int = 0
 	while file.get_position() < file.get_length():
 		context.update(file.get_buffer(mini(CHUNK, file.get_length() - file.get_position())))
+		_disk_active = int(file.get_position())
 		chunks += 1
 		if chunks % HASH_CHUNKS_PER_FRAME == 0:
 			await LauncherSource.next_frame()
-	# Closed here, not when the paused function's frame is freed: Windows refuses to rename an open file, and the caller
-	# renames this one at once (FIX.760: every file hashed over several frames was refused under Wine).
+	_disk_done += _disk_active
+	_disk_active = 0
 	file.close()
 	return context.finish().hex_encode()
 
 
-## Fetches one file into .update/ and checks it; "" when it is there whole, else the reason.
 func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 	var done: String = root.path_join(staged(fetch))
 	_progress_done = 0
 	_progress_part = ""
-	if file_size(done) == fetch.bytes and await hash_of(done, fetch.file) == fetch.sha256:
-		return _keep(fetch, done)
+	_disk_done = 0
+	_disk_active = 0
+	if file_size(done) == fetch.bytes:
+		_progress_done = fetch.download_size()
+		_disk_done = fetch.bytes if not fetch.chunks.is_empty() else 0
+		if await hash_of(done, fetch.file) == fetch.sha256:
+			return _keep(fetch, done)
+		_progress_done = 0
+		_disk_done = 0
 	DirAccess.make_dir_recursive_absolute(done.get_base_dir())
 	var part: String = done + PART
 	if _have.has(fetch.sha256) and DirAccess.copy_absolute(_have[fetch.sha256], part) == OK \
-			and file_size(part) == fetch.bytes and await hash_of(part, fetch.file) == fetch.sha256:
-		return _rename_checked(fetch, part, done)
+			and file_size(part) == fetch.bytes:
+		_progress_done = fetch.download_size()
+		_disk_done = fetch.bytes if not fetch.chunks.is_empty() else 0
+		if await hash_of(part, fetch.file) == fetch.sha256:
+			return _rename_checked(fetch, part, done)
+		_progress_done = 0
+		_disk_done = 0
 	if source == null:
 		return "%s: no source for the %s" % [fetch.file, fetch.source]
 	if not fetch.chunks.is_empty():
@@ -843,13 +856,14 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 		_broke = true
 		return "%s %s: %d of %d bytes came; the rest resumes next time" % [fetch.name, fetch.file, maxi(size, 0),
 			fetch.bytes]
+	_progress_done = fetch.bytes
+	_progress_part = ""
 	if await hash_of(part, fetch.file) != fetch.sha256:
 		DirAccess.remove_absolute(part)
 		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
 	return _rename_checked(fetch, part, done)
 
 
-## Fetches a file as its zstd chunks into `part` (see the top), then checks it whole and keeps it as `done`.
 func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: String, done: String) -> String:
 	var have: int = maxi(0, file_size(part))
 	var first: int = 0
@@ -858,9 +872,12 @@ func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: Stri
 		at += fetch.chunks[first].raw_bytes
 		_progress_done += fetch.chunks[first].bytes
 		first += 1
+	_disk_done = at
 	if have > at and not AtomicFile.cut_part(part, at):
 		return "%s %s: its part could not be cut back to its whole chunks" % [fetch.name, fetch.file]
 	for index: int in range(first, fetch.chunks.size()):
+		if index > first:
+			downloading.emit()
 		var chunk: ReleaseManifest.Chunk = fetch.chunks[index]
 		var chunk_path: String = root.path_join(chunk_part(fetch, chunk))
 		_progress_part = chunk_path
@@ -891,32 +908,39 @@ func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: Stri
 	return _rename_checked(fetch, part, done)
 
 
-## Checks one downloaded chunk against its sha256 (in memory, a frame between pieces), unpacks it to its known size and
-## adds it to the file's part. "" when added, else the reason (a bad chunk is deleted).
 func _unpack(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk, chunk_path: String, part: String) -> String:
+	_disk_active = 0
 	verifying.emit(fetch.file)
 	var data: PackedByteArray = FileAccess.get_file_as_bytes(chunk_path)
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
 	var piece: int = CHUNK * HASH_CHUNKS_PER_FRAME
 	for start: int in range(0, data.size(), piece):
-		context.update(data.slice(start, mini(start + piece, data.size())))
+		var end_at: int = mini(start + piece, data.size())
+		context.update(data.slice(start, end_at))
+		_disk_active = int(float(end_at) / float(maxi(1, data.size())) * float(chunk.raw_bytes) * 0.5)
 		await LauncherSource.next_frame()
 	if data.size() != chunk.bytes or context.finish().hex_encode() != chunk.sha256:
+		_disk_active = 0
 		DirAccess.remove_absolute(chunk_path)
 		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, chunk.file]
 	var raw: PackedByteArray = data.decompress(chunk.raw_bytes, FileAccess.COMPRESSION_ZSTD)
 	if raw.size() != chunk.raw_bytes:
+		_disk_active = 0
 		DirAccess.remove_absolute(chunk_path)
 		return "%s %s: could not be unpacked to %d bytes; deleted" % [fetch.name, chunk.file, chunk.raw_bytes]
 	var into: FileAccess = AtomicFile.open_part(part)
 	if into == null:
+		_disk_active = 0
 		return "%s %s: could not be written to the disk" % [fetch.name, fetch.file]
 	var stored: bool = into.store_buffer(raw) and into.get_error() == OK
 	into.close()
 	if not stored:
+		_disk_active = 0
 		AtomicFile.cut_part(part, file_size(part) - raw.size())
 		return "%s %s: could not be written to the disk (full?)" % [fetch.name, fetch.file]
+	_disk_done += chunk.raw_bytes
+	_disk_active = 0
 	await LauncherSource.next_frame()
 	return ""
 
