@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.439 — Freyja zone paintings and area music as a store pack (zones), read by the zone cards and shipped in a release
