@@ -152,3 +152,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Prototype 69338af90e uses the between-house measure including curbs. Offline mesh samples across opposite fronts gave 2.66–2.70, 4.04–4.07 and 5.43–5.46 m on 117077, 117076 and 117075. Mid-crossings stayed clear. Five side routes traversed both ways. All 17 paving gaps matched. Visual comparison pending. See storage/topics/feat-633/review-43/offline.log.
+
+## Note 2026-12-21
+
+All 17 profiled streets exercised on continuous return routes (81 checks including courtyard and under-bridge). Old East Road paired wall samples from north to south measure 2.66–2.70, 4.04–4.07, 5.43–5.46 m. The 117075 bend to west and east passed. See storage/topics/feat-633/review-43/street-results.md. Visual pairs pending release clearance.
