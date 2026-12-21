@@ -97,3 +97,7 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): not a layout change:
 - Existing models checked: installed pieces lcplants_fallen_trunk_b (a 9 m fallen trunk with its root plate) and icons_hollow_oak_trunk_fallen_span (36 m, MAPEDIT.842, too long for one cell); building:hollow-oak-trunk-fallen-span is installed
 - Verdict: FIT: no new model. Place the existing trunk as the bridge model through data/props/bridges.json `model` (the way the Last Bridge has one); never rescale it; the span is the place-assets track.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Verification hand-off 2026-12-21
+
+Verification captures run as one detached job on the laptop (tools/job.sh verify-682-laptop3: verify_tickets.py capture --local, 61 views, one Godot run). The pictures land in the laptop's storage/ticket-shots/2026-12-21-*/. Next: verify_tickets.py judge on that folder, then apply. The model-generator session is archived; any verifier takes it.
