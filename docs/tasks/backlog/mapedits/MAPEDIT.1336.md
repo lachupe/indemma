@@ -124,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.798: how deep the valley may be (statements by_at_most); this ticket is the depth the user wants. The request was REQ of the root-cause folder 2026-12-02.
+
+## Outcome 2026-12-21: ready, not applied
+
+Height lines ready (branch mapedit/1221-crack-valley, HS.1017-1022 reserved; not in the branch, the lead adds them). Bridge 8537 stands 12.2 over river 8552 in the current bake; the lines ask 3 to 4, with 8553-8556 following half a unit apart and the landing 8557 kept over 8556. FIX.798 proposed about 3 under the bridge; the user gave no number. Undo: delete HS.1017-1022. Unproved: bake. Visual acceptance: pending.
