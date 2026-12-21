@@ -170,3 +170,7 @@ Bree Taphouse retake. A direct 117717 start initially failed three wall checks b
 ## Note 2026-12-21
 
 Offline route 117712 north through 117717 west to 117718 and back to 117712 passed in the full 17-street walk. Prior open/closed door and arch checks passed. Still needs matched courtyard and return screenshots. Evidence storage/topics/feat-633/review-43/complete-walk.txt.
+
+## Note 2026-12-21
+
+Cold start directly in 117717 also passed 30 checks. West and return arch both at world height 4.1 m despite differing local floors. Could not reproduce stale holder visibility. No visibility code change warranted. Evidence storage/topics/feat-633/review-43/courtyard-cold.txt.
