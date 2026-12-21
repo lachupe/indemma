@@ -53,3 +53,7 @@ Blockers / unverified: none
 
 Capture rooms: 108
 Look from the south at the stream.
+
+## Note 2026-12-21
+
+2026-12-21 branch fix/1131-ground-trickle-1221 @ b9329ae2b2 pushed. Ran: test_trickling_not_ceiling_drips, test_readings_ground, test_room_record (OK). Waits for Godot: capture of room 108 (no falling drops, trickle sound kept). Bake owed: readings_ground.json input only.
