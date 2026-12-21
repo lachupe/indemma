@@ -12,36 +12,52 @@ verification: {}
 # FEAT.719 — Buttons and windows show the state of their own command (HUD half of the one queue, FEAT.715)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Step 6 of the FEAT.715 concept (`<storage>/topics/feat-715/concept.md`), decided by the user on 2026-12-22 (ADR 0520):
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> There is one queue with events. [...] One of the actions comes in first. You clikc in dialog - its in the queue, queue sends out.
+
+> the buy button may be locked until the situation is clear, i'd say 5 seconds, not 10 though
+
+Every button and window that sends a command follows its own command by id and shows the state the core gives it. The HUD keeps no list of
+what it waits for and no clock of its own.
+
+In scope (the inventory of senders is `ui.md` section 1, the faults are section 2, cases 10 to 14):
+- TargetBar, ModeLetters, ModeBadges, OrderBar, EffectsStrip, SmartPanel, StatsBar, GroupFrames, CharacterSheet: their pending lists and 5 s
+  timers go.
+- ExamineCapture's prompt count, ExaminePopup's 8 s and InventoryOperations' 17 s go.
+- TradeState's limits (6 s, 10 s, 60 s, 360 s), `given_up` and `unclear_buy` of FIX.1331 are an interim and go with them.
+- Doors, card verbs, Hit and skill buttons show that a press is under way, and a second press still goes (ADR 0164).
+- A closed window: the end of a command that has left comes as a notice and in the Log.
+- Buying more than one asks once.
+
+The looks and words are proposed in `ui.md` 3b to 3e; where section 6 there differs, section 6 and ADR 0520 hold.
+
+Out of scope: the core's queue and `MMapper.Command.State` (FEAT.715 step 2), the check for costly commands in the core (step 5).
+
+Fact and owner: the state of a command; owner the core's queue (FEAT.715). The HUD only reads it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No HUD script keeps a list of awaited answers or a timer for them; a contract test forbids it.
+- Someone else's rescue, a follower's event or another refused cast never frees a button that waits for its own answer.
+- Pressing a mode letter twice while MUME is slow does not undo the first press unseen.
+- "Done" counts as success only where the core took the answer by words or state. Unclear is never shown as failed.
+- Steps, flee and typed lines are never held by anything shown here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Headless scenarios that feed `MMapper.Command.State` for each state, and one per case 10 to 14. A look by the user at the waiting and unclear
+looks, since they are new on the bars.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0520. The looks in `ui.md` 3b are a proposal: the user has not seen them.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22 Europe/Berlin
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: refine and show the looks to the user once FEAT.715 step 2 (ids and `MMapper.Command.State`) stands.
+Blockers / unverified: FEAT.715 step 2.
