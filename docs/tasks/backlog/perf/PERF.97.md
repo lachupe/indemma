@@ -50,3 +50,7 @@ Blockers / unverified: perf/36-tiles-store not landed
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Notes from branch docs/bake-goal-adr copied 2026-12-16; branch deleted. Its two doc lines are applied in docs/plan/bake-track.md: this ticket is named in the cave-shell row ("ticket being filed" is gone), and the recorded land.sh fault: land.sh gates before it checks that a resume of the kept bake is acceptable, so a refused resume wastes a gate (check the resume first).
+
+## Refresh 2026-12-22
+
+Ready. The RTL1 tables it waits for are on main (a5aa52cd5b, 2026-12-11, bake/tiles/pack.py); the branch perf/36-tiles-store is gone. Still to do: bake/cave_shell/checks.py:113 reads the old form with `pack.read_store`.
