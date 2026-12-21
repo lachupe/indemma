@@ -43,3 +43,7 @@ with its `.agents/skills` link, the `name:` line, and every mention of a real sk
 Validation: tests.test_rename_repos, tests.test_agent_skills; dry run in `<storage>/indemma/dryrun-1201.txt`
 Next action: in the FEAT.448 freeze, runbook step 3 with `--skills`
 Blockers / unverified: waits on the clean-up and the FEAT.448 freeze
+
+## Refresh 2026-12-22
+
+Done in fact: every skill folder on main is named indemma-*. The wait for the FEAT.448 freeze (renaming the repositories) is over. Open: an independent review and the named check (tests/test_agent_skills.py).
