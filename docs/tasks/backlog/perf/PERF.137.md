@@ -1,7 +1,7 @@
 ---
 id: "PERF.137"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -10,6 +10,7 @@ verification: {"measurement": "The arrival room's side tile is built in the firs
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "Smoke: when Play opens and when a relocation's arrival view shows, SideDraw.waiting() is empty and the arrival tile is built"
 deep_check: "Side probe and full-detail probe: spawn, Bree 117089, forest 6321, Full and Laptop, cold and warm; no side_tile_missing on arrival, mesh_waits 0"
+superseded_by: "FEAT.655"
 ---
 
 # PERF.137 — The side tiles around the start room and a relocation's arrival room are built before the view shows
@@ -108,3 +109,7 @@ Implemented: nothing; ticket refined from the measurement.
 Validation: measurement only, `<storage>/loading-1216/side-tiles.md`.
 Next action: the user's choice between the proposal and keeping every tile, then a worker on this ticket.
 Blockers / unverified: the user's choice; loads above 10 not measured for the forest shells.
+
+## Superseded 2026-12-21 by FEAT.655
+
+The user chose to keep every side tile in RAM, which was this ticket's open question. Audit 2026-12-21, reviewed by Fable.
