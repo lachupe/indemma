@@ -353,6 +353,7 @@ func build_chunk(key: Vector2i) -> void:
 							+ absf(height - levels[reach]) * RUN_PER_RAMP, 0.0, 1.0)
 						colours.append(Color(flow.x * 0.5 + 0.5, -flow.y * 0.5 + 0.5, running, 0.0 if marsh else 1.0))
 						var look: int = own if own > 0 else reach
+						var of_marsh: bool = look < surface.water_marsh.size() and surface.water_marsh[look] == 1
 						var of_sea: bool = look < surface.water_sea.size() and surface.water_sea[look] == 1
 						var cell_x: int = floori(float(surface.west) + (i0 + q.x + 0.5) / 8.0)
 						var cell_y: int = floori(float(surface.north) + 1.0 - (j0 + q.y + 0.5) / 8.0)
@@ -360,7 +361,7 @@ func build_chunk(key: Vector2i) -> void:
 						uvs.append(Vector2(1.0 if of_sea else 0.0, 1.0 if beyond else 0.0))
 						uv2s.append(Vector2(edge_blend(float(surface.west) + (i0 + q.x + 0.5) / 8.0,
 							float(surface.north) + 1.0 - (j0 + q.y + 0.5) / 8.0) if of_sea else 0.0,
-							1.0 if not of_sea and not marsh and gravel_at(cell_x, cell_y) else 0.0))
+							1.0 if not of_sea and not of_marsh and gravel_at(cell_x, cell_y) else 0.0))
 					corner.append(index_of[vkey])
 				indices.append_array(PackedInt32Array([corner[0], corner[1], corner[2], corner[0], corner[2], corner[3]]))
 				quads += 1
