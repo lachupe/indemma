@@ -6,9 +6,9 @@ priority: "P1"
 area: "bake/land"
 renamed_from: []
 owner: "unassigned"
-stage: "package"
-branch: "prep/terrain-ways-1221@73a134dc2b"
-stage_note: "Joint tip in win1300-1221. Three original tips retained."
+landed: "d85ed13fc05e 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
 ---
 
 # FEAT.226 — Landform field: hills, perches and cave-mouth humps from compiled objects

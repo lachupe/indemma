@@ -1,16 +1,14 @@
 ---
 id: "FEAT.274"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Caves"
-stage: "package"
-branch: "feat/model-evidence-274@2f43480ebe"
-worktree: "mume3d"
-stage_note: "Queued with prep/terrain-ways-1221 in win1300-1221."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/model-evidence-274", "started": "2026-12-20T21:47:02Z"}
+owner: "unassigned"
+landed: "d85ed13fc05e 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
 ---
 
 # FEAT.274 — S1 Words-first look resolver: one order for every look choice (room name, room words, instance reading, door name, culture, terrain fallback)

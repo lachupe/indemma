@@ -6,9 +6,9 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "package"
-branch: "prep/terrain-ways-1221@73a134dc2b"
-stage_note: "Joint tip in win1300-1221. Three original tips retained."
+landed: "d85ed13fc05e 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
 ---
 
 # FEAT.275 — S2 Fallback census with a ratchet, and 'fallback' shown in the room panel's Drawn line

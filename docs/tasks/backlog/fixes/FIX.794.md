@@ -1,16 +1,14 @@
 ---
 id: "FIX.794"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Caves"
-stage: "package"
-branch: "prep/terrain-ways-1221@73a134dc2b"
-worktree: "mume3d"
-stage_note: "Joint tip in win1300-1221. Three original tips retained."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/walk-openings-794", "started": "2026-12-21T00:08:08Z"}
+owner: "unassigned"
+landed: "d85ed13fc05e 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)

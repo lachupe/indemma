@@ -8,7 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "505b619ff335cddfab519cf67f1d766c"
 requested_at: "2026-11-25T22:45:06Z"
-landed: "64ebbee49bef 2026-12-21"
+landed: "982c0ce6798b 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
 ---
 
 # MAPEDIT.1197 — hmmm, gravel! we missed this floor type
