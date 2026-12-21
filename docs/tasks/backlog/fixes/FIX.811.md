@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "fix/terrain-class-811@0e31ab8ba1"
+stage_note: "Queued for 13:00 CET on 2026-12-21. Keep the terrain classification branch separate per landing_kind."
 ---
 
 # FIX.811 — terrain.class: one owner for the terrain's class (walled, built or dug, plate, who draws a room); the 25 copies the room.sky forbid still knows
