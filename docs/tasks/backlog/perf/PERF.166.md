@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "The blades: line of a cold step 5 is under 60 s where it was 299 to 341 s on 2026-12-21, and the land files are the same"}
+topic_plan: "self"
+fast_check: "test_land_mask: no needle or pit made, held points and bounds kept, only the changed points and those beside them looked at"
+deep_check: "Step 5 of the next bake that computes its blade bands: the same land files, the blades: line in seconds"
 ---
 
 # PERF.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
