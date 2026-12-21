@@ -252,7 +252,7 @@ func connect_hillsides() -> void:
 		var ways := TypedRead.arr(roof, "ways")
 		if ways.size() != 1:
 			continue
-		var front := int(ways[0][1])
+		var front := TypedRead.int_val(ways[0][1])
 		var joins := {}
 		var layout := catalogue.layout
 		var plot := layout.rect_of(room)
@@ -264,7 +264,7 @@ func connect_hillsides() -> void:
 					continue
 				var adjacent := TypedRead.dict(planned_clusters[other], "roof")
 				var exits := TypedRead.arr(adjacent, "ways")
-				if not TypedRead.flag(adjacent, "wall_entrances") or exits.size() != 1 or int(exits[0][1]) != front:
+				if not TypedRead.flag(adjacent, "wall_entrances") or exits.size() != 1 or TypedRead.int_val(exits[0][1]) != front:
 					continue
 				if exits[0][0] != ways[0][0] + step or not layout.rect_of(other).is_equal_approx(Rect2(next, plot.size)):
 					continue

@@ -196,7 +196,7 @@ class LandSlopesDownToALevelledSpace(unittest.TestCase):
         inputs = sb.synthetic(box, [room(x) for x in range(2, 2 + self.N)], land=10.0)
         mid = [str(x) for x in range(2 + self.N // 2 - 1, 2 + self.N // 2 + 2)]
         floors = {r: self.LEVEL for r in mid} if level_the_space else {}
-        fake = lambda levels, planes, land=(), steps=None, rects=None: (floors, {"s": self.LEVEL}, dict(floors))      # noqa: E731
+        fake = lambda levels, planes, land=(), steps=None, rects=None, *, thresholds=None: (floors, {"s": self.LEVEL}, dict(floors))      # noqa: E731
         with mock.patch.object(ml, "miniature_levels", fake):
             return rp.solve(inputs, {}, set(), {}, say=lambda m: None), mid
 
