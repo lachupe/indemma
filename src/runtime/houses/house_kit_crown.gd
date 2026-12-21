@@ -1,13 +1,6 @@
 class_name HouseKitCrown
 extends RefCounted
 
-const ACTIVITY_PATH := "res://data/house_kit/activity.json"
-const FIRES := {
-	"forge": {"profile": 1, "warmth": 0.08, "wisps": 18, "width": 1.65, "rise": 3.8, "colour": Color(0.32, 0.31, 0.30)},
-	"oven": {"profile": 2, "warmth": 0.53, "wisps": 12, "width": 1.25, "rise": 2.8, "colour": Color(1.15, 1.10, 1.00)},
-	"hearth": {"profile": 3, "warmth": 0.36, "wisps": 8, "width": 1.05, "rise": 2.3, "colour": Color(1.30, 1.26, 1.20)}
-}
-
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
@@ -459,7 +452,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 static func _append_crown(src: Dictionary, shift: Vector3, builders: Dictionary[String, SurfaceTool],
 		key_mats: Dictionary[String, Material], pane_xforms: Array[Transform3D],
 		pane_data: Array[Color], rng: RandomNumberGenerator) -> void:
-	var fire := activity(src)
+	var fire := BuildingIndex.activity(src)
 	var profile := TypedRead.int_of(fire, "profile")
 	var placements_v: Variant = src.get("placements")
 	if not placements_v is Array:
@@ -591,12 +584,8 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 	draw_plans(house, edge, [{"crown": exterior, "shift": Vector3.ZERO}], true)
 
 
-static func activity(crown: Dictionary) -> Dictionary:
-	var buildings: Dictionary = JsonFile.fixed(ACTIVITY_PATH)
-	return TypedRead.dict(FIRES, TypedRead.text(buildings, TypedRead.text(crown, "key")))
-
 static func chimney_activity(holder: Node3D, crown: Dictionary, shift: Vector3) -> void:
-	var fire := activity(crown)
+	var fire := BuildingIndex.activity(crown)
 	if fire.is_empty():
 		return
 	for piece: Dictionary in TypedRead.arr(crown, "placements"):

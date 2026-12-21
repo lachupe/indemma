@@ -2,6 +2,13 @@ class_name BuildingIndex
 extends RefCounted
 
 
+const ACTIVITY_PATH := "res://data/house_kit/activity.json"
+const FIRES := {
+	"forge": {"profile": 1, "warmth": 0.08, "wisps": 18, "width": 1.65, "rise": 3.8, "colour": Color(0.32, 0.31, 0.30)},
+	"oven": {"profile": 2, "warmth": 0.53, "wisps": 12, "width": 1.25, "rise": 2.8, "colour": Color(1.15, 1.10, 1.00)},
+	"hearth": {"profile": 3, "warmth": 0.36, "wisps": 8, "width": 1.05, "rise": 2.3, "colour": Color(1.30, 1.26, 1.20)}
+}
+
 const PLANS := &"building_plans"
 
 var catalogue: MapCatalogue
@@ -162,6 +169,10 @@ static func ground_windows(plan: Dictionary, offset: Array) -> Dictionary:
 				windows[side].append(Rect2(Vector2(along, local.y) - extent * 0.5, extent))
 	return windows
 
+static func activity(crown: Dictionary) -> Dictionary:
+	var buildings: Dictionary = JsonFile.fixed(ACTIVITY_PATH)
+	return TypedRead.dict(FIRES, TypedRead.text(buildings, TypedRead.text(crown, "key")))
+
 func resolve(candidates: Dictionary) -> Dictionary:
 	var accepted := {}
 	var owners := {}
@@ -190,7 +201,7 @@ func resolve(candidates: Dictionary) -> Dictionary:
 			var offsets := TypedRead.arr(plan, "offsets")
 			if offsets.size() == members.size():
 				finish["windows"] = ground_windows(plan, TypedRead.arr_of(offsets[members.find(room)]))
-			finish["fire_profile"] = TypedRead.int_of(HouseKitCrown.activity(plan), "profile")
+			finish["fire_profile"] = TypedRead.int_of(activity(plan), "profile")
 			finishes[room] = finish
 			if height > 0.0:
 				sockets[room] = Vector2(floor, height)
