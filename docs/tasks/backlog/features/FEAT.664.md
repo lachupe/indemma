@@ -250,3 +250,7 @@ Open check: a laptop run under memory pressure shows no rebuild and no long stal
 ## Carried over from PERF.109 (2026-12-21)
 
 Check: perf_quick at room 85 (loaded_to_settled), the Halls loop: the start place is drawn when Play opens.
+
+## Audit 2026-12-21
+
+The open check on memory pressure: in play on 2026-12-17 with 7.2 GB of the game in swap, 131 frames over 250 ms cost 92 s, 66 s of it blocked, mostly on the disk; two sessions with nothing in swap had 1 and 4. Start memory with all six switches is 12.1 GB. Under measurement: sharing equal wall facts between rooms (probe/facts-memory-1221), which keeps every switch on. Evidence: <storage>/perf/audit-1221/REPORT.md.
