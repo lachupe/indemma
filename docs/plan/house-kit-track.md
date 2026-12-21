@@ -21,7 +21,7 @@ release. Use the board for current build and freeze status. Resume the first ava
 
 | Order | Work, dependencies and next proof |
 |---|---|
-| 1 | Verify the six reports already at screenshots on the landed build. Compare the original cameras and apply fresh verdicts for MAPEDIT.1486 (courtyard), .1494 (hut), .1499 (north door), .1504 (hatch), .1505 (exterior walls), .1515 (east frontage). Keep new prototype evidence separate. |
+| 1 | [Review of all 43 player reports](house-kit-player-review-1220.md). Reopened MAPEDIT.1504 (sentry box and hatch) and .1505 (stray approach walls). Retake .1486 inside the courtyard and on return. Independent review advanced .1494 (hut), .1499 (north door) and .1515 (east frontage) to player acceptance. Keep the remaining 37 reports separate. |
 | 2 | FEAT.689 terrain and FEAT.633 houses. Apply the grade spec after clearance, check the climb from 117090 through 117672 east to 117673, both home thresholds and the reverse view of the Pony. Exercise separate cutaways. Preserve flat play space and upper/lower routes. |
 | 3 | FEAT.691 exterior fit and MAPEDIT.1477 placement. Compare both exterior approaches and return on a baked candidate. Verify one owner, gate, hedge, visible dike and crossings (FIX.773), no slabs, and hill silhouette. Check Tharbad north and south too. Do not select the generated icon until it fits. |
 | 4 | FEAT.692 coverage with FIX.1293 foundations and FEAT.690 audit. Independently inventory actual owners. Start with shed 118155, cabin 118164 and cottage 110305 plus a clean comparison. Measure socket, threshold and visible spans, door cycle, return and distance. Repair shared causes. Keep models on level sockets per ADR 0134. |
@@ -116,6 +116,9 @@ Keep the original tickets and acceptance tests. No blanket supersession. Track t
 The three appearance studies are research only. Test pedestrian wear and dry ground contact before growth. Reserve every passage and leaf sweep before props. Compare roof textures, eaves, brace rhythm and night lighting. Select lining per room and face from the words and keep structural dimensions independent. The reading drafts are in the House Kit evidence folder.
 
 ### Player reports by location
+
+Use the [per-report evidence and remaining checks](house-kit-player-review-1220.md) before assigning work. The dedicated narrow-street captures cover 9 of 17 configured street rooms. Still compare 117075, 117076, 117077, 117629, 117666, 117725, 11509 and 11552. Keep entrances and pedestrian travel clear. The matching 43 camera instructions are in storage/topics/feat-633/review-43/original.views. Replay the three first-person views from their room anchors and confirm framing against the originals. Run transition, movement and HUD checks separately.
+
 
 - Bree MAPEDIT.1517–1519 cover the yard fence, duplicate window and green house joinery on Old East Road. Preserve gate and door travel, and inspect both sides of each face.
 - Bree MAPEDIT.1477–1494 cover the duplicate miniature, buried houses, interior walls, street flicker, furnishings, ground, entrances, return behaviour, special homes and gate approaches.
