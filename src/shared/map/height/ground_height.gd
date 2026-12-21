@@ -48,7 +48,6 @@ func owns(cell: Vector2i) -> bool:
 func massif_style(room_id: String) -> String:
 	return str(land.surface.massif_rooms.get(room_id, "")) if land.surface != null else ""
 
-const PLATE_TERRAINS: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "UNDERWATER"]
 
 static func built_floor(map: MapLayout, id: String) -> bool:
 	return map.ground.built(id)

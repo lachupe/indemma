@@ -4,7 +4,6 @@ extends SceneTree
 # One wall dressing per complex (ComplexRule, FIX.537): what every walled room of every complex (an area whose overlay entry says
 # `complex: true` beside its `culture`) wears, and why. For each complex:
 #
-#   rooms      its walled rooms (ComplexRule.WALLED)
 #   complex    those wearing the complex's dressing; `kits` counts them by the kit resolve() gave (the people's, its ruined or defiled one)
 #   natural    those in the mountain's natural rock, by reason, each listed with its name and why
 #   own        those left to their own words (another people's, walls of wood or cloth, a stated masonry), listed
@@ -87,7 +86,6 @@ static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 	return {"looks": looks, "rooms": rooms}
 
 ## The floor terrains laid as built paving (the ground shader's CITY and INDOORS type, GroundKinds.TYPES): never under natural walls.
-const BUILT_FLOORS: Array[String] = ["CITY", "INDOORS"]
 
 ## {area: {culture, rooms, complex, natural, own, kits, reasons, listed, mixed, other_share}} for every complex of `overlay` (the header).
 static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
@@ -105,7 +103,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	for id: String in ids:
 		var area: String = catalogue.field(id, "area", "")
 		# The terrain the rule itself reads (MapOverlay.map_facts(): a natural place is its land's terrain, not a walled room).
-		if not report.has(area) or not str(RoomLook.map_facts(overlay, catalogue, id)[0]) in ComplexRule.WALLED:
+		if not report.has(area) or not Vocab.has_terrain("walled", str(RoomLook.map_facts(overlay, catalogue, id)[0])):
 			continue
 		var row: Dictionary = report[area]
 		var patch: Dictionary = overlay.resolve(catalogue, id)
@@ -120,7 +118,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		# A room in the natural rock stands on the rock's floor, never a street's paving or a people's tiles (PlaceFloor.terrain_of()
 		# of a room stated natural, FIX.537): a built floor under natural walls is mixed too.
 		var ground: String = PlaceFloor.terrain_of(catalogue, id)
-		if wrong.is_empty() and wears == ComplexRule.NATURAL and ground in BUILT_FLOORS:
+		if wrong.is_empty() and wears == ComplexRule.NATURAL and Vocab.has_terrain("town", ground):
 			wrong = "a natural room on a built floor (%s)" % ground
 		if not wrong.is_empty():
 			(row["mixed"] as Array).append("%s %s: %s" % [id, str(catalogue.rooms[id].get("name", "")), wrong])

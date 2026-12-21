@@ -21,6 +21,7 @@ import os
 import re
 
 import room_record_checks as chk
+from bake.shared import vocab
 from bake.shared.gzip_io import gzip_writer
 
 SCHEMA = 1
@@ -81,7 +82,7 @@ PEOPLE = {'numenorean': 'Númenórean', 'dwarven': 'dwarven', 'elven': 'elven', 
 MOUTH_KINDS = ('cave', 'cave_system', 'mine', 'lair', 'den', 'burrow', 'nest', 'tunnel')    # found kinds whose way in is a mouth in rock or earth
 
 
-WALLED = ('INDOORS', 'TUNNEL', 'CAVERN')    # rooms with walls of their own; a road has no wall kit, a city's walls are the city's (11215)
+WALLED = vocab.terrain("indoor")
 
 
 def builder(item, terrain=None):

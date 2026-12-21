@@ -15,7 +15,6 @@ extends RefCounted
 
 const DWELLING_KINDS: Array[String] = ["house", "hut", "cave"]
 const MOST_ROOMS: int = 4
-const BUILT_LANDS: Array[String] = ["CITY", "INDOORS"]
 ## The lands a natural place's rooms stand in: rock under the ground or the hill's own face. A forest room, a field or water
 ## beside it makes it a place with ground of its own, not a lump of rock.
 const ROCK_LANDS: Array[String] = ["CAVERN", "TUNNEL", "HILLS", "MOUNTAINS"]
@@ -37,7 +36,7 @@ static func of(catalogue: MapCatalogue, record: Dictionary, members: Array) -> b
 			continue
 		var name: String = str(catalogue.rooms[id].get("name", "")).to_lower()
 		var land: String = catalogue.field(id, "terrain", "")
-		if land in BUILT_LANDS or not land in ROCK_LANDS or built_words.search(name) != null:
+		if Vocab.has_terrain("town", land) or not land in ROCK_LANDS or built_words.search(name) != null:
 			return false
 		said = said or natural_words.search(name) != null
 		rock = rock and land in UNDER_ROCK_LANDS

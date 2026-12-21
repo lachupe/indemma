@@ -32,15 +32,40 @@ def source(path):
 class TerrainKinds(unittest.TestCase):
     def test_files_are_well_formed(self):
         kinds = raw("terrain_kinds")
-        for kind in ("enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped",
-                     "built_or_dug", "pivot_barred", "side_door_dug", "every"):
+        for kind in ("enclosed", "built_or_dug", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped",
+                     "town", "walled", "pivot_barred", "indoor", "every"):
             self.assertTrue(kinds[kind], kind)
             self.assertEqual(len(set(kinds[kind])), len(kinds[kind]), kind + " lists a name twice")
             self.assertEqual(vocab.terrain(kind), tuple(kinds[kind]))
 
+    def test_terrain_classes_across_ground_walls_and_caves(self):
+        from bake.cave_shell import rooms
+        from bake.inputs import readings_sides
+        from bake.land import settle
+        from bake.layout_py import ground_choice, map_layout
+        from bake.room_rules.room_facts import look
+        from bake.side_pieces import hold_proofs, side_compose
+        from bake.surface import surface_io, surface_plates
+
+        indoor = {"INDOORS", "TUNNEL", "CAVERN"}
+        classes = {
+            "town": ({"CITY", "INDOORS"}, (readings_sides.TOWN_TERRAIN,)),
+            "indoor": (indoor, (rooms.CAVE_TERRAINS,)),
+            "walled": (indoor | {"CITY"}, (look.WALLED, hold_proofs.BUILT_TERRAIN)),
+            "enclosed": (indoor | {"UNDERWATER"}, (ground_choice.PLATE_TERRAINS, surface_plates.PLATE_TERRAINS)),
+            "built_or_dug": (indoor | {"CITY", "UNDERWATER"}, (settle.BUILT_OR_DUG, map_layout.BUILT_OR_DUG,
+                                                              story.STORY_INDOOR, story.DIP_TERRAIN, surface_io.BUILT_TERRAINS)),
+        }
+        for kind, (expected, readers) in classes.items():
+            with self.subTest(kind=kind):
+                self.assertEqual(set(vocab.terrain(kind)), expected)
+                for names in readers:
+                    self.assertEqual(set(names), expected)
+        self.assertEqual(set(side_compose.PLATE_TERRAINS), set(look.WALLED) | {"BUILDING"})
+
     def test_bake_names_hold_the_file(self):
         self.assertEqual(common.ENCLOSED, set(vocab.terrain("enclosed")))
-        self.assertEqual(common.ENCLOSED_TERRAIN, set(vocab.terrain("enclosed_terrain")))
+        self.assertEqual(common.ENCLOSED_TERRAIN, set(vocab.terrain("built_or_dug")))
         self.assertEqual(common.WATER_TERRAINS, vocab.terrain("water"))
         self.assertEqual(common.WATERY, set(vocab.terrain("water")))
 

@@ -208,7 +208,7 @@ static func built_by_rule(map: MapLayout, id: String) -> bool:
 	if map.house_floor(id):
 		return false
 	var terrain: String = map.terrain_of(id)
-	if not terrain in PLATE_TERRAINS:
+	if not Vocab.has_terrain("enclosed", terrain):
 		return false
 	if not PlaceFloor.natural_terrain(map.catalogue(), id).is_empty():
 		return false

@@ -2,7 +2,6 @@ class_name RoomProps
 extends RefCounted
 
 
-const BUILT: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "CITY"]
 const SOURCES: Array[String] = ["name", "contents", "description", "note"]
 const CONTEXT: int = 40
 
@@ -315,7 +314,7 @@ static func derive_variant(catalogue: MapCatalogue, id: String) -> int:
 
 static func applies(rule: Dictionary, terrain: String) -> bool:
 	var indoor: int = int(rule["indoor"])
-	if indoor == 1 and not terrain in BUILT:
+	if indoor == 1 and not Vocab.has_terrain("walled", terrain):
 		return false
 	if indoor == 0 and SkyRule.terrain_sky(terrain) != SkyRule.OPEN:
 		return false

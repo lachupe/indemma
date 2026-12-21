@@ -1,3 +1,4 @@
+from bake.shared import vocab
 from bake.side_pieces.closer_band import COVER_MOST
 from bake.side_pieces.gap_rule import GAP_MOST, merge
 
@@ -39,7 +40,7 @@ def header_proof(reason, e):
     if kind == OPEN_BY:
         return bool(open_by(e))
     return None
-BUILT_TERRAIN = ("INDOORS", "CITY", "TUNNEL", "CAVERN")
+BUILT_TERRAIN = vocab.terrain("walled")
 
 
 def open_air(terrain, sky=None):

@@ -28,7 +28,7 @@ STREET_ROADS = {"earth": "dirt", "sand": "gravel", "gravel": "gravel"}
 TIMBER_CULTURES = ("dunlending",)
 
 COMPLEX, NATURAL, OWN = "complex", "natural", "own"
-WALLED = ("INDOORS", "TUNNEL", "CAVERN", "CITY")
+WALLED = vocab.terrain("walled")
 UNCUT_WALLS = ("living_rock", "earth")
 OTHER_WALLS = ("timber", "living_wood", "wattle", "hide")
 KIT_WALLS = ("dressed_stone", "hewn_rock", "marble", "brick")

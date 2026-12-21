@@ -11,12 +11,13 @@ import os
 import re
 import sys
 
+from bake.shared import vocab
 from bake.shared import paths as store_paths
 ROOT = store_paths.ROOT
 
 from bake.shared import lexicon
 SEPARATOR = lexicon.separator()
-INDOOR = ("INDOORS", "CITY", "TUNNEL", "CAVERN", "UNDERWATER")
+INDOOR = vocab.terrain("built_or_dug")
 LAND = {"cliff_face", "earth_bank", "bank", "ledge", "crevice", "gully", "ditch", "steep_hillside", "scree", "ridge", "rockfall", "stream_bed", "dune", "crag"}
 BOULDERS = {"boulder_field"}
 BUILT = {"drystone_wall", "ruined_wall", "field_fence", "fence", "building_back"}

@@ -18,6 +18,13 @@ class TheTree(unittest.TestCase):
     def test_the_registry_holds_the_tree(self):
         self.assertEqual(facts.problems(ROOT), [])
 
+    def test_terrain_classes_and_sky_have_no_outstanding_copies(self):
+        registry = {row["id"]: row for row in facts.load(ROOT)["rows"]}
+        for name in ("room.sky", "terrain.class"):
+            self.assertTrue(registry[name]["forbid"])
+            for rule in registry[name]["forbid"]:
+                self.assertEqual(rule.get("known", []), [], name)
+
     def test_the_architecture_page_shows_the_registry(self):
         with open(os.path.join(ROOT, facts.MAP_PAGE), encoding="utf-8") as handle:
             text = handle.read()

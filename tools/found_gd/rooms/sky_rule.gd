@@ -7,9 +7,7 @@ const ROOFED: String = "roofed"
 const UNDERGROUND: String = "underground"
 const SKIES: Array[String] = [OPEN, ROOFED, UNDERGROUND]
 const CAVE_TERRAIN: Array[String] = ["TUNNEL", "CAVERN"]
-const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS"]
 const WATER_TERRAIN: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
-const INDOOR_TERRAIN: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
 
 static func terrain_sky(terrain: String) -> String:
 	if terrain in CAVE_TERRAIN:
@@ -111,14 +109,14 @@ func sky(room: Variant) -> String:
 		return deathtrap_sky(room)
 	if ground in CAVE_TERRAIN:
 		return UNDERGROUND
-	if ground in TOWN_TERRAIN:
+	if Vocab.has_terrain("town", ground):
 		if under_rock(room) or enclosed_by_rock(room):
 			return UNDERGROUND
 		if roofed_words(room):
 			return ROOFED
 	if built_indoor(room):
 		return ROOFED
-	if ground in TOWN_TERRAIN and sealed_by_rock(room):
+	if Vocab.has_terrain("town", ground) and sealed_by_rock(room):
 		return UNDERGROUND
 	if reads_water and ground in WATER_TERRAIN and sunless_water(room):
 		return UNDERGROUND
@@ -148,7 +146,7 @@ func built_indoor(room: Variant) -> bool:
 
 func inside_of(room: Variant, with_rock: bool) -> bool:
 	var ground: String = terrain(room)
-	var inside: bool = ground in INDOOR_TERRAIN or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
+	var inside: bool = Vocab.has_terrain("indoor", ground) or (ground == "CITY" and sundeath(room) == "NO_SUNDEATH")
 	if ground == "INDOORS" and deathtrap(room):
 		inside = deathtrap_sky(room) != OPEN
 	elif with_rock and not inside and not sunlit(room) and rock_over(room):
@@ -163,7 +161,7 @@ func rock_over(room: Variant) -> bool:
 	if stated in SKIES:
 		return stated == UNDERGROUND
 	var ground: String = terrain(room)
-	if ground in TOWN_TERRAIN:
+	if Vocab.has_terrain("town", ground):
 		return under_rock(room) or enclosed_by_rock(room) or sealed_by_rock(room)
 	return reads_water and ground in WATER_TERRAIN and sunless_water(room)
 
@@ -194,7 +192,7 @@ func rock_of(room: Variant) -> bool:
 	if _rock.has(room):
 		return _rock[room]
 	var ground: String = terrain(room)
-	var found: bool = not sunlit(room) and (ground in CAVE_TERRAIN or (ground in TOWN_TERRAIN and under_rock(room)))
+	var found: bool = not sunlit(room) and (ground in CAVE_TERRAIN or (Vocab.has_terrain("town", ground) and under_rock(room)))
 	_rock[room] = found
 	return found
 
@@ -203,7 +201,7 @@ func enclosed_by_rock(room: Variant, depth: int = 2) -> bool:
 	if kept.has(room):
 		return kept[room]
 	var found: bool = false
-	if terrain(room) in TOWN_TERRAIN and sundeath(room) != "SUNDEATH":
+	if Vocab.has_terrain("town", terrain(room)) and sundeath(room) != "SUNDEATH":
 		var rock: int = 0
 		var ground: int = 0
 		var seen: Dictionary = {}
@@ -213,7 +211,7 @@ func enclosed_by_rock(room: Variant, depth: int = 2) -> bool:
 			seen[other] = true
 			if rock_of(other) or (depth > 1 and enclosed_by_rock(other, depth - 1)):
 				rock += 1
-			elif not terrain(other) in TOWN_TERRAIN:
+			elif not Vocab.has_terrain("town", terrain(other)):
 				ground += 1
 		found = rock >= 2 and rock > ground
 	kept[room] = found
@@ -227,7 +225,7 @@ func pocket_side(room: Variant) -> int:
 		return OUTSIDE
 	if said.is_empty() and (rock_of(room) or enclosed_by_rock(room)):
 		return ROCK
-	if terrain(room) in TOWN_TERRAIN and sundeath(room) != "SUNDEATH":
+	if Vocab.has_terrain("town", terrain(room)) and sundeath(room) != "SUNDEATH":
 		return POCKET
 	return OUTSIDE
 

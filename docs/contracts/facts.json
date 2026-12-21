@@ -301,6 +301,89 @@
    "state": "settled"
   },
   {
+   "id": "terrain.class",
+   "sees": "which terrain kinds get their own floor, walls, dug entrances or built ground",
+   "stage": "shared vocabulary",
+   "owner": "data/vocab/terrain_kinds.json",
+   "record": "town, indoor, walled, enclosed and built_or_dug. Sky stays separate. The XML terrain enumeration and ground shader indices are not membership rules.",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "bake/edges/accents.py",
+    "bake/edges/portals.py",
+    "bake/inputs/readings_sides.py",
+    "bake/land/settle.py",
+    "bake/land/story.py",
+    "bake/layout_py/ground_choice.py",
+    "bake/layout_py/map_layout.py",
+    "bake/layout_py/path_rules.py",
+    "bake/layout_py/space_doors.py",
+    "bake/room_rules/room_facts/look.py",
+    "bake/room_rules/room_facts/sky.py",
+    "bake/room_rules/side_records/geometry.py",
+    "bake/shared/common.py",
+    "bake/shared/vocab.py",
+    "bake/side_pieces/hold_proofs.py",
+    "bake/side_pieces/side_compose.py",
+    "bake/side_plan/closed_sides.py",
+    "bake/side_plan/side_facts.py",
+    "bake/surface/cover_stage.py",
+    "bake/surface/land_looks.py",
+    "bake/surface/surface_io.py",
+    "bake/surface/surface_plates.py",
+    "bake/tools/separator_audit.py",
+    "bake/ways/room_finish.py",
+    "src/runtime/world/natural_space.gd",
+    "src/shared/core/vocab.gd",
+    "src/shared/map/map_layout.gd",
+    "tools/dressing_census.gd",
+    "tools/found_gd/ground/ground_choice.gd",
+    "tools/found_gd/ground/layout_land.gd",
+    "tools/found_gd/layout/space_entries.gd",
+    "tools/found_gd/layout/space_rules_finds.gd",
+    "tools/found_gd/layout/space_rules_map.gd",
+    "tools/found_gd/rooms/masonry_rule.gd",
+    "tools/found_gd/rooms/room_look.gd",
+    "tools/found_gd/rooms/room_props.gd",
+    "tools/found_gd/rooms/sky_rule.gd",
+    "tools/found_gd/ways/path_rules.gd",
+    "tools/place_culture.py",
+    "tools/proofreading_rules_probe.gd",
+    "tools/readings_materials.py",
+    "tools/relief_read.py",
+    "tools/room_notes.py",
+    "tools/surface_owns_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(?:WALLED(?:_TERRAINS)?|BUILT_OR_DUG|PLATE_TERRAINS|CAVE_TERRAINS|STORY_INDOOR|INDOOR_TERRAIN|SIDE_DOOR_TERRAINS)\\s*(:[^=]*)?=\\s*[\\(\\{\\[](?=.*INDOORS)",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.811",
+     "sample": [
+      "PLATE_TERRAINS = (\"INDOORS\", \"TUNNEL\", \"CAVERN\", \"UNDERWATER\")"
+     ]
+    },
+    {
+     "pattern": "^\\s*(const\\s+)?[A-Z_]+\\s*(:[^=]*)?=\\s*[\\(\\{\\[]\\s*.CITY.\\s*,\\s*.INDOORS.\\s*[\\)\\}\\]]|^\\s*(const\\s+)?[A-Z_]+\\s*(:[^=]*)?=\\s*[\\(\\{\\[]\\s*.INDOORS.\\s*,\\s*.CITY.\\s*[\\)\\}\\]]",
+     "sample": [
+      "TOWN_TERRAIN = (\"CITY\", \"INDOORS\")"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.811"
+    }
+   ],
+   "guards": [
+    "tests/test_vocab_parity.py",
+    "tests/vocab_parity_smoke.gd",
+    "tests/test_fact_owners.py"
+   ],
+   "drawn_check": "tests/vocab_parity_smoke.gd checks each terrain class against the vocabulary",
+   "ticket": "FIX.811",
+   "state": "settled"
+  },
+  {
    "id": "room.sky",
    "sees": "the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it)",
    "stage": "2 found layer",
@@ -339,33 +422,11 @@
     {
      "pattern": "^\\s*(const\\s+)?[A-Z_]+\\s*(:[^=]*)?=\\s*[\\(\\{\\[](?=.*INDOORS)(?=.*(TUNNEL|CAVERN))",
      "allow": [
-      "tools/found_gd/rooms/sky_rule.gd"
-     ],
-     "known": [
-      "bake/cave_shell/rooms.py",
-      "bake/side_plan/closed_sides.py",
-      "bake/surface/cover_stage.py",
-      "bake/inputs/readings_sides.py",
-      "bake/side_pieces/hold_proofs.py",
-      "bake/side_pieces/side_compose.py",
-      "bake/side_plan/side_facts.py",
-      "bake/land/story.py",
-      "bake/surface/surface_io.py",
-      "bake/surface/surface_plates.py",
-      "tools/found_gd/rooms/complex_rule.gd",
-      "src/shared/map/height/ground_height.gd",
-      "src/shared/map/map_layout.gd",
-      "tools/found_gd/rooms/room_props.gd",
-      "tools/found_gd/layout/space_entries.gd",
       "tools/mm2_xml.py",
-      "tools/place_culture.py",
-      "tools/room_notes.py",
-      "bake/tools/separator_audit.py",
       "src/shared/map/height/ground_kinds.gd",
-      "bake/room_rules/room_facts/look.py",
-      "bake/room_rules/room_facts/sky.py",
       "bake/room_rules/room_facts/water.py"
      ],
+     "known": [],
      "removed_by": "FIX.800 step 5"
     }
    ],

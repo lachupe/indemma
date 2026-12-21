@@ -16,9 +16,9 @@ from bake.room_rules.room_facts import reads, words
 OPEN, ROOFED, UNDERGROUND = "open", "roofed", "underground"
 SKIES = (OPEN, ROOFED, UNDERGROUND)
 CAVE_TERRAIN = ("TUNNEL", "CAVERN")
-TOWN_TERRAIN = ("CITY", "INDOORS")
+TOWN_TERRAIN = vocab.terrain("town")
 WATER_TERRAIN = tuple(vocab.terrain("water_and_under"))
-INDOOR_TERRAIN = ("INDOORS", "TUNNEL", "CAVERN")
+INDOOR_TERRAIN = vocab.terrain("indoor")
 WAYS = ("north", "east", "south", "west", "up", "down")
 POCKET_ROOMS = 6
 WATER_ROOMS = 80
