@@ -12,36 +12,40 @@ verification: {}
 # FEAT.707 — Play test server: test the game, the interface and the talk with MUME without the user
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (user, 2026-12-21): "Create a proper and safe mode to test the game, the interface and communication with mume online. Preferably completelly without my involvement. Login, do what you need, watch communication, create an MCP server or direct commands server."
+Outcome: `tools/play_server.py`, a command line and an MCP server that start the real client and drive it. Unattended it plays against a local stand-in of MUME (real greeting bytes, telnet, GMCP, XML, login, rooms from `data/map`). With `--world=mume` it goes through a guarded relay to mume.org that passes no name, pass phrase or command unless the player attends in their own terminal. Every line both ways is recorded per session.
+Not included: an unattended login of a real character. MUME forbids it (see Decisions).
+Depends on: FIX.1340 (without it a headless client never offers Log in).
+Constraints: AGENTS.md "Verify" (Godot only through the slots); the login file is never printed, copied or committed.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none; a tool that decides no fact of the game
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With nobody present, `tools/play_server.py check` starts the real client, logs in to the stand-in, walks, reads text and GMCP, and ends with a pass or a named failing step.
+- The same is offered as MCP tools: start, do, picture, check, stop. None of them can attend.
+- A session's communication can be watched live and read afterwards; the pass phrase is masked in it.
+- With `--world=mume` and nobody attending, the greeting arrives and a name, a login and any command are refused.
+- Attendance can be given only from a terminal and runs out by itself.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_play_server.py`: wire framing, masking, the stand-in's login, the relay's guard, attendance, MCP.
+- `tools/play_server.py check` against the stand-in with the real client.
+- A look-only session with `--world=mume`, nobody attending.
+- Live follow-up, needs the player: one attended login.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-21, this session: no unattended login to the real MUME. Its rules say "You may not log your character on to perform actions while you are not directly involved." and "Robots will not be tolerated in MUME." (https://mume.org/rules/robots, read 2026-12-21). The user has not yet been asked; the final report tells them.
+- The guard is a list of allowed words, whole words only, because MUME accepts abbreviations.
+- FEAT.264 (gaps of the old driver) is mostly covered; play on a copied profile is not.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: branch `feat/707-play-server`, not handed over
+Implemented: tool, stand-in, relay, MCP server, driver, manual, skill
+Validation: `tests/test_play_server.py` passes; the unattended check and the look-only session are queued
+Next action: read those two results, gate, hand over
+Blockers / unverified: the attended login; pictures

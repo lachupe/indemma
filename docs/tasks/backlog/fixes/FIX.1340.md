@@ -12,36 +12,34 @@ verification: {}
 # FIX.1340 — A start whose models are read on demand never ends: the room fill waits for a models step that was skipped, and Log in stays refused
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-21 while testing FEAT.707: a headless client stayed at "Preparing the world · 73 %" and refused Log in for good.
+Outcome: a start that reads its models on demand finishes and offers Log in. A start that preloads them still waits for them.
+Cause: RoomFill's two waits asked `KitLoad.is_ready()`, which only ModelPreload sets, and ModelPreload skips itself when models are read on demand (every headless run, and `INDEMMA_KIT_WARM=0`). Came in with ae9d1772a4 (2026-12-16).
+Depends on: none
+Constraints: with preloading on, no reader waits during play (FEAT.664)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none in the registry; `KitLoad` alone says whether models are still awaited
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With models read on demand, the room fill ends and Log in is offered.
+- With models preloaded, the room fill still waits until they are ready.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/room_tiles_smoke.gd`: the fill waits only for models that come.
+- `tests/kit_load_smoke.gd`.
+- `tools/play_server.py check` reaches the login with a headless client.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- `KitLoad.models_awaited()` replaces `is_ready()`, so no caller can wait for a step that will not run. A model preload with nothing listed now reports itself ready.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: branch `feat/707-play-server`, not handed over
+Implemented: `kit_load.gd`, `room_fill.gd`, `model_preload.gd` and the tests
+Validation: queued
+Next action: read the results, gate, hand over
+Blockers / unverified: the smokes have not run on the change yet
