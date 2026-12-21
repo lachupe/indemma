@@ -52,3 +52,7 @@ held command's own binding first, else the slot's), a cell holds Empty, a comman
 a skill or spell, written through ActionButtons.put()/put_command(); the #quick buttons are listed as text. A click on an
 empty cell opens it on that slot. Not done: an action's switch in a cell (on/off shown), and the system layer's slot keys
 moving into the templates (FEAT.577).
+
+## Refresh 2026-12-22
+
+Both blockers are done (FEAT.575 and FEAT.577) and the slot editor landed with e323b49c8f (2026-12-12). Left: an action's switch in a cell, and a rule that exchanges a cell's content. ADR 0452 (slots ship without keys) now decides the keys.
