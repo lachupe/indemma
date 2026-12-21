@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves"
+stage: "in-progress"
+branch: "feat/indoors-293"
+worktree: "mume3d"
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/indoors-293", "started": "2026-12-21T01:18:49Z"}
 ---
 
 # FEAT.293 — Third person indoors: lid and near-wall cutaway
