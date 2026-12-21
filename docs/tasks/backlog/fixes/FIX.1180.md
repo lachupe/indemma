@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+worker_size: "medium"
 ---
 
 # FIX.1180 — Bake piece keys hash what a piece reads but not the code that makes it
