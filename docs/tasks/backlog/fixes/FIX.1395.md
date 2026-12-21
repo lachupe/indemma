@@ -12,36 +12,38 @@ verification: {}
 # FIX.1395 — Far bilberry and heather bushes draw giant single leaves, and the free shrubs change detail at twice the intended distance
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the vegetation session on 2026-12-21 while taking over FEAT.113 (the user: "Pick up vegetation track. We landed some, but we did not replace most."; earlier on the same bushes: "we need properly working LOD on the distance").
+Outcome: a plant's distance levels draw with the picture they were made for. One tool installs a plant with its levels so that no level can bring a texture sheet, a material name or a one-sided card of its own. The game's switch sizes are written as sizes on the screen, with no camera angle in them.
+Out of scope: other switch distances (FEAT.113 judges them with pictures and GPU times), new plants, the bushes drawn in code.
+Depends on: nothing.
+Constraints: one material per surface for all levels of a mesh (Godot); models are never decimated (docs/current/model-process.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `mesh.levels`, owner `src/runtime/render/model_meshes.gd:leveled`; unchanged. The levels' files are written by `tools/plant_levels.py`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Bilberry and heather at the distance of their last level show whole small bushes, not single large leaves.
+- Their far cards are lit alike from all sides, with no dark or flickering side.
+- The four free shrubs look the same as before up close, and change level at the same distances as before (within 2 %).
+- No level file of a piece in `data/props/imported_pieces.json` holds a picture, and each of its materials has the name of one of the full model's.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_plant_levels.py and far_levels_smoke.
+Then one picture of the four shrubs, near and at the last level, before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Cause 1 (2026-12-21, read from the files): the last level of bilberry and heather (88 triangles, cards) has a sheet of its own (whole bushes seen from the side). `NatureMeshes.with_lod_blocks()` builds one surface with the full model's material, so the cards draw the leaf sheet. Pictures of both sheets: `<storage>/topics/vegetation-1221/atlas.png`.
+- Cause 2: the cards are two sets of triangles in one plane, one for each side, made for a one-sided material. The full model's is two-sided, so both sets draw in one plane and the wrong one shows its normal turned over. The tool moves each side out by 1 % of the size, so the side that faces the viewer covers the other.
+- The switch keys assumed a camera of 75 degrees; the game's is 40 (`DrawReach.FOCAL`). The intended 5, 15 and 40 m for a bush 1.4 m high are 10.5, 31.6 and 84 m in the game. Decided by the vegetation session: keep what the game does today (200, 66 and 25 pixels high on the screen) and drop the angle. Halving the distances would bring the cards to 2.5 m on the Laptop preset (its allowed error is 6 pixels, not 1).
+- Rejected: a surface of its own for the far cards (one more draw call for each plant); leaving the cards out (their 88 triangles are the good distance level the user asked for).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none yet
+Implemented: in work on `fix/1395-far-shrubs-1221`
+Validation: none yet
+Next action: write the tool, install the four shrubs again, gate
+Blockers / unverified: seen in the files and the code; not yet in a picture of the game
