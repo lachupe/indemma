@@ -8,10 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b31c0dc6dab079d7c4c8c7941c2d27a4"
 requested_at: "2026-12-19T23:34:06Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check the ground source, room text and material at the reported camera."
-deep_check: "Revisit 117661 at the reported camera and from adjacent rooms after exit and return. The yard has locally supported soil detail and a visible transition to the street, without obscuring exits or adding invented buildings."
+verification: {"visual": "The flat Open Yard at 117661 reads as tended ground with stone paths over white gravel, planting and water features. Show the transition to the street and both clear paths."}
+deep_check: "Check the yard and west fence from both sides. Preserve the entrances of the real houses and north and south travel. Compare the original camera with a view from the path."
 ---
 
 # MAPEDIT.1483 — Why is this terrain so plain?
