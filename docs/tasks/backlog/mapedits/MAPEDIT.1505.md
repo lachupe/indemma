@@ -208,3 +208,7 @@ Walked east road 11737 to 11603, turned north into 11602 and returned via 11603 
 ## Note 2026-12-21
 
 Prototype ed272faa163e. Keep the L and the raised causeway in the open SE quarter. Pier reaches pool directly, west gate unchanged. Moving 11262 would lose west and south adjacency. 145 Python tests and 93 Godot checks passed. Replay shows 48 square metres wet under sentry and dry approach. Await shared bake, pictures, walk and review.
+
+## Note 2026-12-21
+
+The lone arch correction landed afb65a4885. This bake rejects Tharbad at final terrain check R6 and draws old icons. Followup fix/tharbad-bed-1221 f371428d87 finds 34 valid dry points where all five centre/quarter probes cross river or notch. 129 tests green. Await coordinator and verify drawn in final surface, then outside captures.
