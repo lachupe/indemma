@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 worker_size: "medium"
 verification: {"scenario": "With one empty slot a run starts only when MemAvailable less PLAYER_RESERVE_GB holds its measured charge", "measurement": "On the laptop the map-tier peaks in runs.log stay within the admitted charge"}
 topic_plan: "self"
 fast_check: "tests.test_slot_charge and tests.test_godot_slot pass"
 deep_check: "After landing, one map-tier run on the GODOT_SLOTS=1 laptop: peaks in runs.log within the admitted charge"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1310-slot-memory-1221"
+worktree: "mume3d-f1310"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "fix/1310-slot-memory-1221", "started": "2026-12-21T21:01:36Z"}
 ---
 
 # FIX.1310 — The Godot slot counts Godots, not memory: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5 and swapped out the player's game
