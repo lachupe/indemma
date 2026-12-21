@@ -50,3 +50,7 @@ MAPEDIT.1466, 9188 Ruined Cottage. The user: "This likely has to be an actual fu
 Its words for the builder: roof and walls shattered, the south wall barely holding a broken oak door, a small round table in the centre, a broken fireplace in the north wall, a hidden cornerstone down. Its side kit still reads `orcish_hewn`, left from the outpost it was taken out of; it should be mannish.
 
 Capture lines: `m1466:9188:orbit:180:0.6:30`
+
+## Refresh 2026-12-22
+
+Ready for the House kit: FEAT.682 (ruin models) landed as 69b45213aa, 2026-12-20, not verified yet.
