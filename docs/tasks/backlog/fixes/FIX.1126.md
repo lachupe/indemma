@@ -5,8 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 worker_size: "medium"
+stage: "in-progress"
+branch: "fix/1126-figure-off-stairs-1221"
+worktree: "mume3d-f1126"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1126", "branch": "fix/1126-figure-off-stairs-1221", "started": "2026-12-21T20:13:50Z"}
 ---
 
 # FIX.1126 — figures_ground_smoke red at 7829: a goblin behind stands in the stairwell at rest (allowed in 0.2.1)
