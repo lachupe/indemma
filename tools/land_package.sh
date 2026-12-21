@@ -236,21 +236,13 @@ merge_one() {
   return 1
 }
 regenerate_lists() {
-  local generators=("tools/tiers.py --write" "tools/facts.py table --write")
-  local outputs=("tests/tiers.txt" "docs/architecture/where-things-are-decided.md")
-  local i cmd
-  : > "$log_dir/regenerate.log"
-  for i in "${!generators[@]}"; do
-    read -ra cmd <<< "${generators[i]}"
-    [[ -f "${cmd[0]}" && -f "${outputs[i]}" ]] || continue
-    echo "== ${generators[i]}" >> "$log_dir/regenerate.log"
-    python3 "${cmd[@]}" >> "$log_dir/regenerate.log" 2>&1 \
-      || fail "regenerating the shared lists: ${generators[i]} failed on the merged tree ($(tail -n 1 "$log_dir/regenerate.log")); see regenerate.log: a file that generator reads is broken, this is no merge conflict"
-  done
-  git diff --quiet -- "${outputs[@]}" 2>/dev/null && return 0
-  git add -- "${outputs[@]}" && git -c user.email=lachupe@gmail.com commit -q -m "Regenerate the shared lists after the package merge" \
-    || fail "committing the regenerated shared lists (regenerate.log)"
-  step "regenerated the shared lists after the merge ($(git diff --name-only HEAD~1 HEAD | paste -sd' '))"
+  local said rc
+  said="$(regenerate_shared_lists "$log_dir/regenerate.log")" && rc=0 || rc=$?
+  case "$rc" in
+    0) [[ -z "$said" ]] || step "$said" ;;
+    1) fail "regenerating the shared lists: $said; see regenerate.log: a file that generator reads is broken, this is no merge conflict" ;;
+    *) fail "regenerating the shared lists: $said (regenerate.log)" ;;
+  esac
 }
 room_print() { tools/room_prints.sh "$1" "$2" >> "$log_dir/room-prints.log" 2>&1; }
 room_prints_before() {

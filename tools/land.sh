@@ -596,6 +596,11 @@ for round in 1 2 3; do
     python3 tools/preflight.py map-lineage 8>&- 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
   fi
   check_merge || exit 1
+  regen_said="$(regenerate_shared_lists "$common/regenerate.log")" && regen_rc=0 || regen_rc=$?
+  if (( regen_rc != 0 )); then
+    note "regenerating the shared lists failed: $regen_said (regenerate.log in the git common dir); nothing pushed" >&2; exit 1
+  fi
+  [[ -z "$regen_said" ]] || note "$regen_said"
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
   # (space_model_smoke on the lighthouse .glb, 2026-10-05; the verifier's store.json-only commits, 2026-10-24): one call
   # pulls, restores and imports what the diff needs (tools/sync_checkout.sh owns the rule).
@@ -693,6 +698,14 @@ for round in 1 2 3; do
         # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
         # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
         check_merge || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
+        pre_regen="$(git rev-parse HEAD)"
+        regen_said="$(regenerate_shared_lists "$common/regenerate.log")" && regen_rc=0 || regen_rc=$?
+        if (( regen_rc != 0 )); then
+          git reset -q --hard "$pre_moved_merge"; note "regenerating the shared lists failed on the moved main: $regen_said; nothing pushed" >&2; release; exit 1
+        fi
+        if [[ "$(git rev-parse HEAD)" != "$pre_regen" ]]; then
+          git reset -q --hard "$pre_moved_merge"; note "the lists were stale after the moved main merged; merging again so the gate sees the regenerated tree"; release; continue
+        fi
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \

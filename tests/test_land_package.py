@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -324,6 +325,17 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg-res-conflict/steps.log").read_text()
         self.assertIn("resume branch feat/conflict has unresolved conflicts in shared.txt", steps)
 
+    def processes_in_the_scratch(self):
+        found = []
+        for entry in Path("/proc").iterdir():
+            if entry.name.isdigit() and int(entry.name) != os.getpid():
+                try:
+                    if os.readlink(entry / "cwd").startswith(str(self.tmp)):
+                        found.append(int(entry.name))
+                except OSError:
+                    pass
+        return found
+
     def seed_lists(self):
         for name in (".gitattributes", "tools/tiers.py", "tools/facts.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py"):
             self.put(self.home, name, (ROOT / name).read_text())
@@ -542,6 +554,11 @@ class LandPackage(unittest.TestCase):
         self.assertIn("REFUSED: --bake-manual", done.stdout)
         self.assertEqual(self.storage.joinpath("landing-queue.txt").read_text(), "")
         self.assertIn("next package: nxt feat/none", (self.storage / "packages/pkg/steps.log").read_text())
+        for _ in range(300):
+            if not self.processes_in_the_scratch():
+                break
+            time.sleep(0.1)
+        self.assertEqual(self.processes_in_the_scratch(), [])
 
 
 if __name__ == "__main__":

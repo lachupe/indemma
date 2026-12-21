@@ -20,6 +20,7 @@ REAL_FILES = (
     "tools/lib/machine.sh",
     "tools/lib/disk_floor.sh",
     "tools/lib/land_turns.sh",
+    "tools/lib/conflict_resolvers.sh",
     "tools/lib/stale_tools.sh",
     "tools/lib/job.sh",
     "tools/lib/detach.sh",

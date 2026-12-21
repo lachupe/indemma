@@ -202,7 +202,7 @@ class LandBase(unittest.TestCase):
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
+             "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -545,6 +545,68 @@ class LandShTest(LandBase):
         self.assertNotIn("<<<<<<<", text)
         self.assertIn("`way`", text)
         self.assertIn("`wall`", text)
+
+    def lists_seed(self):
+        import facts
+        base = self.worktree("lists-base")
+        for name in ("a", "b", "c", "d"):
+            (base / f"src/{name}.gd").parent.mkdir(parents=True, exist_ok=True)
+            (base / f"src/{name}.gd").write_text(f"var x = COPY_{name.upper()}\n")
+        self.write_registry(base, ["src/a.gd", "src/b.gd"], ["src/c.gd", "src/d.gd"])
+        (base / "tests/architecture_smoke.gd").write_text("# tier: fast\n# head\n# tail\n")
+        (base / "tests/tiers.txt").write_text("architecture_smoke fast\nbase_smoke fast\n")
+        (base / "tests/base_smoke.gd").write_text("# tier: fast\nextends Node\n")
+        git(base, "add", "-A"); git(base, "commit", "-qm", "registry and tiers")
+        done = self.land(base, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def write_registry(self, wt, first, second):
+        import facts
+        row = {"id": "grid.copies", "sees": "a copied thing", "stage": "shared", "owner": "tools/facts.py", "state": "open",
+               "ticket": "FIX.1", "forbid": [{"pattern": "COPY_[AB]", "known": first}, {"pattern": "COPY_[CD]", "known": second}]}
+        data = {"rows": [row], "mirror_phrases": {"pattern": "no such phrase", "known": []}}
+        (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+        (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+        (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+        old = (wt / facts.MAP_PAGE).read_text() if (wt / facts.MAP_PAGE).exists() else "# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n"
+        (wt / facts.MAP_PAGE).write_text(facts.page_with_table(old, data))
+
+    def test_a_clean_merge_of_main_that_leaves_the_facts_table_stale_lands_regenerated(self):
+        import facts
+        self.lists_seed()
+        one, two = self.worktree("one"), self.worktree("two")
+        self.write_registry(one, ["src/b.gd"], ["src/c.gd", "src/d.gd"]); (one / "src/a.gd").write_text("var x = 1\n")
+        git(one, "add", "-A"); git(one, "commit", "-qm", "one drops a copy")
+        self.write_registry(two, ["src/a.gd", "src/b.gd"], ["src/d.gd"]); (two / "src/c.gd").write_text("var x = 1\n")
+        git(two, "add", "-A"); git(two, "commit", "-qm", "two drops a copy")
+        self.assertEqual(self.land(one, "--gate").returncode, 0)
+        done = self.land(two, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("resolved by script", done.stdout + done.stderr)
+        registry = json.loads(git(self.scratch.origin, "show", "main:" + facts.REGISTRY).stdout)
+        page = git(self.scratch.origin, "show", "main:" + facts.MAP_PAGE).stdout
+        self.assertIn(facts.table(registry), page)
+        self.assertIn("Regenerate the shared lists", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
+
+    def test_a_landing_with_the_lists_in_step_makes_no_regenerate_commit_with_or_without_tests(self):
+        self.lists_seed()
+        for name, args in (("with-gate", ("--gate",)), ("text-only", ("--no-tests",))):
+            wt = self.worktree(name)
+            self.commit(wt, "notes", **{f"docs__{name}_dot_md": "n\n"})
+            done = self.land(wt, *args)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("Regenerate", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
+
+    def test_a_generator_failure_stops_the_landing_before_the_push(self):
+        self.lists_seed()
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        wt = self.worktree("bad")
+        self.commit(wt, "a smoke without its header", tests__bad_smoke_dot_gd="extends Node\n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("regenerating the shared lists failed: tools/tiers.py --write failed on the merged tree", done.stderr)
+        self.assertIn("nothing pushed", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
 
     def test_the_same_fact_row_changed_differently_still_stops(self):
         import facts
