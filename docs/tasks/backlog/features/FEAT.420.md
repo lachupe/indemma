@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "rooms"
 renamed_from: []
-owner: "Blue Mountains case coordination"
+owner: "unassigned"
 ---
 
 # FEAT.420 — Dwarven hall looks by kind: floors, pillars, painted and carved ceilings (Blue Mountains first)
