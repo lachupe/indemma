@@ -33,3 +33,7 @@ Outcome: find which landing changed the region or the full-height rule and make 
 ## Validation
 
 - tests/window_region_smoke.gd
+
+## Independent review
+
+Reviewer: fresh reviewer 3b445730, 2026-12-20. Handed over at 696b6804f7; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 508d54902bdd, from agy-ca702afd.
