@@ -579,29 +579,45 @@ def not_started_list(board: dict, live: bool) -> str:
     return '<div class="not-started"><h3>Open tickets</h3>' + "".join(out) + "</div>" if out else ""
 
 
+def ticket_split_row(kind: str, row: dict, open_count: int, aside_count: int | None = None) -> str:
+    landing = row["package"] + row["baking"]
+    verify = row["shots"] + row["live"] + row["user"]
+    aside_cell = f'<td class="number" title="parked, blocked or waiting on review or verification, no stage">{aside_count}</td>' if aside_count is not None else ""
+    return (f'<tr><th scope="row">{e(status_board.KINDS[kind])}</th><td class="number">{open_count}</td>'
+            f'<td class="number">{row["in-progress"]}</td><td class="number">{row["handed-over"]}</td>'
+            f'<td class="number">{landing}</td><td class="number">{verify}</td>{aside_cell}'
+            f'<td class="number">{row["closed"]}</td></tr>')
+
+
+def tickets_widget(board: dict) -> str:
+    counted = status_board.counts(board["records"])
+    starts = status_board.not_started(board["records"])
+    out = ['<section id="tickets-summary"><div class="section-head"><h2>Tickets</h2></div>'
+           '<div class="table-wrap"><table aria-label="Ticket summary"><thead><tr><th scope="col">Type</th>'
+           '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
+           '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
+           '<th scope="col" class="number">Verify</th><th scope="col" class="number">Closed</th></tr></thead><tbody>']
+    for kind in ("fix", "mapedit", "feature"):
+        out.append(ticket_split_row(kind, counted[kind], len(starts[kind])))
+    out.append("</tbody></table></div></section>")
+    return "".join(out)
+
+
 def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
     counted = status_board.counts(board["records"])
-    most = max((sum(row[c] for c in STAGES) for row in counted.values()), default=0) or 1
     out = ['<section id="tickets"><div class="section-head"><h2>Tickets by stage</h2></div>',
            '<p><a href="/efficiency">Agent efficiency · last 24 hours</a></p>' if live else "",
            tiles(counted, board.get("landings", []), now),
            '<div class="table-wrap"><table aria-label="Tickets by stage"><thead><tr><th scope="col">Type</th>'
-           '<th scope="col" class="number">Open</th><th scope="col" class="number">Set aside</th><th scope="col">In flight</th>'
+           '<th scope="col" class="number">Open</th><th scope="col" class="number">In progress</th>'
+           '<th scope="col" class="number">Handed over</th><th scope="col" class="number">Landing</th>'
+           '<th scope="col" class="number">Verify</th><th scope="col" class="number">Set aside</th>'
            '<th scope="col" class="number">Closed</th></tr></thead><tbody>']
     starts = status_board.not_started(board["records"])
     aside = status_board.set_aside(board["records"])
     for kind, row in counted.items():
-        flying = sum(row[stage] for stage in STAGES)
-        marks = "".join(f'<i style="flex:{sum(row[c] for c in stages)};background:{fill(phase)}" title="{e(status_board.KINDS[kind])}, '
-                        f'{e(phase)}: {e(", ".join(f"{status_board.stage_label(c)} {row[c]}" for c in stages))}"></i>'
-                        for phase, stages in PHASES.items() if sum(row[c] for c in stages))
-        out.append(f'<tr><th scope="row">{e(status_board.KINDS[kind])}</th><td class="number">{len(starts[kind])}</td>'
-                   f'<td class="number" title="parked, blocked or waiting on review or verification, no stage">{aside[kind]}</td>'
-                   f'<td><div class="phase-bar"><span>{flying}</span><div class="bar" style="width:{flying / most * 86:.1f}%">{marks}</div>'
-                   f'</div></td><td class="number">{row["closed"]}</td></tr>')
-    out.append('</tbody></table></div><div class="legend">' + "".join(
-        f'<span><i style="background:{fill(phase)}"></i>{e(phase)} ({e(", ".join(map(status_board.stage_label, stages)))}) {sum(row[c] for row in counted.values() for c in stages)}</span>'
-        for phase, stages in PHASES.items()) + "</div>")
+        out.append(ticket_split_row(kind, row, len(starts[kind]), aside[kind]))
+    out.append('</tbody></table></div>')
     checks = verification_routes.waiting(board["records"])
     if checks:
         out.append(f'<details><summary>Verification · {len(checks)} routed tickets</summary><ul>')
@@ -1310,7 +1326,7 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
 
 
 TABS = (("overview", "Overview"), ("topics", "Topics"), ("communication", "Messages"),
-        ("acceptance", "Decisions and reviews"), ("landed", "Landings"), ("operations", "Machines and tickets"))
+        ("acceptance", "Decisions and reviews"), ("landed", "Landings"))
 
 
 def panel(name: str, parts: list[str]) -> str:
@@ -1364,16 +1380,15 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
                                   status_work.overview(board, live, status_overview.key),
                                   waits(board, for_user, now, unread, live, tags), *notes,
-                                  status_overview.issues(board, now, live), '<div class="dashboard">',
+                                  status_overview.issues(board, now, live), machines(board, now), '<div class="dashboard">',
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
     bodies = {
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
-        "topics": [status_overview.topics(board, now, live=live),
+        "landed": [tickets_widget(board), resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
+        "topics": [tickets(board, now, live), status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
-                   status_topic.details(board, now, live)],
-        "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
+                   status_topic.details(board, now, live)]}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
     out.append(f"</main><script>{status_post.SCRIPT}{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}{status_worker_ui.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"

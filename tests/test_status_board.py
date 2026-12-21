@@ -154,11 +154,11 @@ class InFlight(unittest.TestCase):
         self.assertFalse(status_board.in_flight(record("MAPEDIT.1")))
         self.assertFalse(status_board.in_flight(record("MAPEDIT.2", status="done", stage="shots")))
         self.assertTrue(status_board.in_flight(record("MAPEDIT.3", stage="fixing")))
-        records = [record("MAPEDIT.1"), record("MAPEDIT.3", stage="fixing")]
+        records = [record("MAPEDIT.1"), record("MAPEDIT.3", stage="fixing"), record("MAPEDIT.4", stage="handed-over"),
+                   record("MAPEDIT.5", stage="baking"), record("MAPEDIT.6", status="needs-verification", stage="shots")]
         text = status_page.page({"main": "abc", "notes": [], "records": records, "branches": [], "machines": [], "events": []}, NOW)
-        row = text.split('scope="row">map edits</th>', 1)[1].split("</tr>", 1)[0]
-        self.assertIn('<td class="number">1</td>', row)
-        self.assertIn('<div class="phase-bar"><span>1</span>', row)
+        row = text.split('id="tickets"', 1)[1].split('scope="row">map edits</th>', 1)[1].split("</tr>", 1)[0]
+        self.assertIn('<td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td><td class="number">1</td>', row)
 
 
 class Topics(unittest.TestCase):
