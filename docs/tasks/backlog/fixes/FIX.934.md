@@ -286,3 +286,7 @@ Measured on main 708a8646f0 (one headless Godot, `tools/model_door_check.gd --se
   4, trail-to-a-farm 2, field-of-pipe-weed 2, cobblestone-street 2, a-ruined-cottage 2, rushey, broken-hilltop, between-the-gates,
   a-space-in-dunland-3, an-overgrown-courtyard) and 3 by a neighbour's roof (Roof_2217, Roof_2219, Roof_17700). That is FIX.935's class
   (a space's drawn geometry across a way), not this ticket's fact; this ticket's last acceptance line closes when FIX.935 does.
+
+## Refresh 2026-12-22
+
+Waits for FIX.935 (a space's rooms stand across a way into it) only: 18 of 39 passages are still walled and belong to that class. FIX.935 had a landing on 2026-12-19 (41cb230cd3) and is still open. The handoffs above are done work.
