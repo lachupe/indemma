@@ -6,7 +6,10 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Identify shaders in the last interrupted group without guessing the failing pipeline"}
+topic_plan: "self"
+fast_check: "Shader request identity and ordered progress in shader_warmup_smoke"
+deep_check: "Exercise Graphics Apply and inspect real off-screen start log"
 ---
 
 # FIX.1320 — Record shader warm-up progress for GPU failures
