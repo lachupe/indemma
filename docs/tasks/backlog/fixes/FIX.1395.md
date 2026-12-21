@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Each level of every plant with authored levels draws its own picture through the full model's material, and no level file holds a picture", "visual": "Bilberry and heather at their last level show whole small bushes lit alike from all sides"}
+topic_plan: "self"
+fast_check: "test_plant_levels.py packs a made plant and samples its far level; every level file is checked for pictures and names"
+deep_check: "far_levels_smoke builds each piece with authored levels; one picture near and far on the picture machine"
 ---
 
 # FIX.1395 — Far bilberry and heather bushes draw giant single leaves, and the free shrubs change detail at twice the intended distance
