@@ -77,3 +77,7 @@ Commit: 4d87fb8e9e on claude/fix-1119-1120-growth-df1d6c.
 Validation: cover_plan_smoke (check_clear: an open room's area and ways leave the land's grass exactly as it grows; none at a
 walled door), active_area_smoke, distance_dial_smoke, play_zone_smoke pass on the test machine; quick_gate see hand-over.
 Unverified: no capture of Far Downs (2043). Heath tufts, marsh blades, weeds and crops still take allows(), so a wide heath may show lanes.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-12. Judged SHA: 0164239f6c. That is older than what landed: the landed commit 4249cb7e78 was made on top of it. Verdict: LAND, remaining items not blocking. Original: <storage>/reviews/neon/fix-grass-squares-1119.md.
