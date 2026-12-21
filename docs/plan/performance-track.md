@@ -60,3 +60,68 @@ Wait for the tour and the user's manual test before deciding between static room
 - Verify all six branch tips or their reviewed replacements on main before the combined tour. Reapply Laptop and confirm the effective settings. A legacy preset label alone does not establish that the new budgets ran.
 - Compare the same Mobile East of Bree walk with dynamic scaling and balanced power. Record build, switches, shader warm-up time, total Loading, FPS, frame and GPU times, triangles, peak RAM and swap change. Separate warm-up differences from runtime gains.
 - Check nearby scenery and walking by hand before choosing the next change. Keep network and transcript responsive and zone entry immediate. A faster tour with missing nearby scenery or an arrival hold fails.
+
+## Rules and model levels of 2026-11-21, carried over from PERF.34
+
+Copied word for word on 2026-12-22 from the overview ticket PERF.34 (performance programme), so that the ticket can close. Its findings and ticket map stay there as history. Later decisions win where they differ. The first text on the light versions, at the end, was replaced in part the same day by "a low-poly picture of their own".
+
+### Rules of the programme (the user, 2026-11-21)
+
+- Every PERF change comes with the load test tour (PERF.1) before and after, on the ThinkPad and on arch, its numbers
+  in the ticket and in the tour's results table. "I want to know which moves improve performance and which do not."
+- Things that never move belong to the bake; the overlay is the bake's input; one owner per thing (bake or game), nothing
+  placed twice. Release-only bake steps (the merge) may stay off in development.
+- Code-made geometry is replaced by pre-made models (LODs at import), not given LODs in code.
+- Design calls go to a Fable adviser (recorded as decided by Fable); the floor's shader gets a full Fable review.
+- No packed model file of our own: a release .pck does it; measure its effect only (PERF.19).
+
+### Two levels, full and light (the user, 2026-11-21: "sounds solid")
+The three tree levels (Graphics > Trees: classic = Kenney 62-456 faces, 2k = Evolution's remeshed copies, high =
+trees_1119 ~11k) become two: **full** (balanced and full presets) and **light** (the laptop preset, and PERF.3's
+stand-ins). No middle level: Godot's import LODs already make the distance versions (forest view 2026-11-20: 36.7 M
+faces in view, 0.7 M drawn), and a hand-made middle set costs a third round of pictures and jobs (the old 2k copies
+were remeshes, against the model rules). The Trees row becomes light / full; "2k" and "classic" retire with the
+Evolution and Kenney trees (FIX.578's "only new trees" with it).
+| Kind | Full | Light |
+|---|---|---|
+| big living trees | 10k (cap 12k) | 600-900, one per family |
+| dead trees, snag | 6k | 300-400 |
+| young trees, small fir | 6k | 300-500 |
+| thicket, bushes / barrier walls | 1.5k / 3k | 200-300 |
+| small plants | 1-1.5k | 100-150 |
+| rocks, stones, scree | 1.5k | ~80 |
+| fences, gate leaves | 3k | ~150 |
+Forest view (2,130 trees, 2,941 thicket pieces): full ~23 M + 4.4 M faces before the engine's LODs (as today); light
+~1.7 M + 0.6 M. Texture memory weighs more than faces: every Meshy model has a 2048 px texture (~3-5 MB on the GPU
+compressed); the light models import at 512 px (~0.3 MB), the full keep 2048 unless PERF.21 says otherwise.
+
+Light test from the low-poly pictures (2026-11-21): the thicket at 206 faces and the broadleaf tree at 846 are clean,
+readable low-poly models (the low-poly picture is what makes them work); the tussock at 101 came out as spiky shards
+(the user: "does not look good"; "full may be ok"): grass-like pieces use their full model on both levels (the tussock
+1,127 faces), with the engine's LODs. Leafy masses' full models need ~3,000 faces (the open thicket at 1,325 broke into
+shards, at 2,601 it closed up).
+
+Light set results (2026-11-21, 28 light models + retries): every light tree, the rocks (at 100 faces, Meshy's least), fences,
+stump, log, flower patch, leaf crown, thorn hedge, palisade gate good; the field gate needs ~300 faces (at 132
+its bars broke). Full model on both levels where the light one failed (the user: "light fern from above looks so-so"):
+tussock, fern, weeds, mushrooms (the user: "light mushrooms are unrecognisable"; 82 faces), wattle gate (its woven panel falls apart at 256). Weak full models to redo: the bramble mound and the
+blackthorn (new pictures); wheat dropped for a code-made grain clump (thin stalks do not survive a mesh).
+
+### The light versions: a low-poly picture of their own (the user, 2026-11-21)
+The test of 2026-11-21 (Meshy meshy-t2.5 from the detailed pictures): the tussock at 1,127 faces is good; at 132
+(tussock) and 325 (thicket) faces both came out crumpled, faceted lumps with the colour lost. So a light version is made
+from a picture of its own, drawn low-poly, with our full version's picture given as the reference ("this is our full
+version, we want this style of low-poly version of it"): docs/image-batches/2026-11-21-models-light.md, 29 light
+models, one per family (one broadleaf for oak, beech, elm and ash...). Low-poly here only, by the user's word; the full
+models keep the stylised hand-painted look. Supersedes "from the same picture" above.
+
+### The light versions (the user, 2026-11-21; to confirm)
+Every new model gets a light version, for the low graphics setting now and as the stand-in of PERF.3 later. Trees that
+look alike may share one light model (e.g. oak, beech and elm one broadleaf; pine and fir one conifer) where it is
+worth it. The rules of the model process stand (decisions, "Model look"; model-process: never cut, decimate or remesh),
+so a light version is made from the same picture as its own Meshy job at a low face count (smart topology,
+target_polycount), not cut down from the full one; it keeps the painted look, never the faceted Kenney one. Once the
+light set exists, the Kenney Nature Kit ("classic", the laptop preset's trees today) retires too.
+Proposed face counts: trees full ~11k (as trees_1119), light ~1.5k; bushes and plants full 1.5-3k, light 300-600;
+mass side pieces (rock 82k, stone 92k, block 90k, thicket 162k, tuft 42k, reed 40k records in side_pieces.bin) light
+only, 100-400: at those counts a 3k model would cost far more than today's code shapes.

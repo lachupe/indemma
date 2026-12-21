@@ -55,3 +55,9 @@ These are comparison sites chosen from the map seed. Confirm actual sightlines a
 Start with the meadow and its transition into ground texture. Then check relief and road contact, field and vegetation grouping, and finally the full moving view with lighting and distance. Keep each change independently reviewable. DeepSeek implements in isolation. Codex refines and coordinates evidence. On 2026-12-20 the user agreed to DeepSeek V4.1 Flash with thinking through dsh. A fresh Codex reviewer checks the diff, tests, pictures and costs. DeepSeek addresses findings. Show the meadow to the user before expanding.
 
 Use the existing ground and cover owners in [ground and ways](../current/ground-and-ways.md), CoverPlan, CoverClutter and ActiveArea. Respect ADRs 0017, 0065, 0067, 0069, 0211, 0373, 0377 and 0431. The [visuals track](visuals-track.md) retains global lighting (FEAT.625) and atlas treatment (FEAT.626). The [terrain improvements umbrella](../tasks/backlog/features/FEAT.354.md) retains general hill and water work. Keep city floors, new buildings, global scale changes and unrelated map corrections out of this prototype.
+
+## Grass and flowers across the open land, carried over from FEAT.128
+
+The Shire is the first place, not the whole request. The user, 2026-10-22: our plains and sparse forests are "quite lame"; after seeing the textured grass: "absolutely, more of that!"; and "yes" to adding grass and flower models across the open land. The user parked the work the same day ("Park number 4 for a while, make a TODO, write down a ticket").
+
+The build of that time is void: its models came from the Quaternius kit and its zones from noise. Cover maps (FEAT.288, FEAT.289) and the meadow (FEAT.698) replace it. What stays open is the wider rollout after the Shire views are accepted.
