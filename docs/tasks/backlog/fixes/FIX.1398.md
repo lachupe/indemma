@@ -16,36 +16,32 @@ deep_check: "tools/quick_gate.sh --landing"
 # FIX.1398 — Health bars: one colour per health level, never back to normal red near death, on the frame and the fight bar
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-21, on the UX review:
+```
+shall we introduce different colours for each health level? Green -> yellow - organge -> red?
+```
+Outcome: the bar's colour follows MUME's health words, and worsens at every step. Today it turns orange under the wimpy and then, at "bad" or "awful", a red almost equal to normal health (Westmarch #b7473e against #b2443a); the fight bar's copy of the player's health never changes.
+Constraints: one owner for the colour (VitalBar), the palettes give the inks, and the wimpy mark stays.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each level's colour differs clearly from its neighbours in every palette.
+- The frame and the fight bar show the same colour for the same health.
+- Levels stay told apart without colour (the word or figures).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Test: the smoke of the vital bar, over all palettes.
+- A picture of both bars at each level.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Proposed mapping, not decided: healthy and fine green, hurt yellow, wounded orange, bad and awful red with a pulse, dying black.
+- Whether the enemy's bar uses the same scale is open.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 (CET)
+Commit: none
+Implemented: nothing yet
+Next action: the user's word on the mapping

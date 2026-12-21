@@ -16,36 +16,34 @@ deep_check: "tools/quick_gate.sh --landing"
 # FIX.1397 — Default keys: action bar slots ship unbound, F11 bug report leaves the shipped keys, the guide says slots are bindable, the keymap window stays current
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-21, on the UX review:
+```
+Remove F11 bind, make it MINE only. I.e. my core config, not something deployed. Players have the report button.
+Ok, actually unbind default keys from slots. Only say that they ARE bindable. And that aliases and some commands may be placed in. Fix in both places. Btw, make sure this keys quick help dialog always shows CURRENT bindings, not some predefined defaults.
+```
+Outcome: no shipped `#slot` or F11 binding; the guide and docs say slots are bindable and hold aliases and commands; the keymap window follows the live table. Excluded: the class starters' F2 to F4 attacks (the user, FIX.1278) and default keys for the quick action bar (FEAT.370).
+Constraints: ADR 0148 (every input is a binding), ADR 0338 (only the shipped keys exist), ADR 0117 (letters are for play).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- keys.txt binds no `#slot` and no `#createticket`.
+- A slot bound by the player works and shows its key on the cell.
+- With the keymap window open, a new binding shows and an unbound key goes dark at once.
+- The guide, manual and player guide name no default slot key.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Tests: test_default_bindings.py, slot_keys_smoke, slot_bindings_smoke, keymap_overlay_smoke, hud_round3_smoke, fight_keys_smoke, input_routing_smoke.
+- Deep: `tools/quick_gate.sh --landing`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- F11 was added to the user's own core.txt on the test machine on 2026-12-21; the laptop's copy is not done.
+- The guide picture skills_at_hand.webp was not checked for old key labels.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 (CET)
+Commit: fix/slot-keys-1221
+Implemented: the change, on the branch
+Next action: tests, gate, hand-over
