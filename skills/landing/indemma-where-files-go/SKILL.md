@@ -24,6 +24,7 @@ its owner and the command that locates it. Check the destination branch before w
   findings and useful pictures under 50 MB. Keep secrets and machine paths out. Public sharing requires
   a separate reviewed extract (ADR 0141).
 - Preserve irreplaceable sources, paid jobs and raw runs in `keep/`. Reproducible outputs go to `storage/`.
+  Temporary and scratch files go under `storage/tmp/<agent>/<session>/<ticket>` (resolved automatically into `$SCRATCH` and `$TMPDIR` by `tools/machine.sh` and `tools/store_paths.py scratch`) so finished sessions and tickets can be swept cleanly with `tools/sweep_scratch.py`.
   Board tools own live events and messages in indemma-status. Never edit its files manually.
 
 **Picture batches** (decided 2026-12-01 from docs/current/model-process.md, skills.md review finding 8): the prompts are

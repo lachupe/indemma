@@ -112,13 +112,63 @@ machine_valid() {
     *) true ;;
   esac
 }
+scratch_slug() {
+  local raw="${1:-}" fallback="${2:-default}" clean
+  clean="$(printf '%s' "$raw" | sed -E 's/[^A-Za-z0-9._-]+/-/g; s/^[.-]+//; s/[.-]+$//')"
+  echo "${clean:-$fallback}"
+}
+scratch_agent() {
+  local raw="${INDEMMA_AGENT:-${INDEMMA_HARNESS:-}}"
+  if [[ -z "$raw" ]]; then
+    if [[ -n "${CLAUDECODE:-}" ]]; then raw="claude"
+    elif [[ -n "${CODEX_THREAD_ID:-}${CODEX_SANDBOX:-}" ]]; then raw="codex"
+    elif [[ -n "${ANTIGRAVITY_CLI_ALIAS:-}${ANTIGRAVITY_EDITOR_APP_ROOT:-}" ]]; then raw="antigravity"
+    else raw="manual"; fi
+  fi
+  scratch_slug "$raw" "manual"
+}
+scratch_session() {
+  local raw="${INDEMMA_SESSION_NAME:-${INDEMMA_SESSION_ID:-}}"
+  if [[ -z "$raw" ]]; then
+    raw="$(basename "$machine_lib_root")"
+  fi
+  scratch_slug "$raw" "default"
+}
+scratch_ticket() {
+  local raw="${INDEMMA_TICKET:-}" branch=""
+  if [[ -z "$raw" ]]; then
+    branch="$(git -C "$machine_lib_root" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+    if [[ "$branch" =~ (^|[^A-Za-z])(FIX|FEAT|PERF|MAPEDIT|fix|feat|perf|mapedit)[./_-]([0-9]+)([^0-9]|$) ]]; then
+      raw="${BASH_REMATCH[2]^^}.${BASH_REMATCH[3]}"
+    elif [[ -n "$branch" ]]; then
+      raw="$branch"
+    fi
+  fi
+  scratch_slug "$raw" "general"
+}
+scratch_root() {
+  local base
+  base="$(conf_get SCRATCH)"
+  [[ -n "$base" ]] || base="$(machine_default SCRATCH)"
+  echo "${base%/}"
+}
+scratch_scoped_path() {
+  local base="${1%/}"
+  echo "$base/$(scratch_agent)/$(scratch_session)/$(scratch_ticket)"
+}
 machine_resolve() {
   local v=""
   [[ "$1" == GODOT_SLOTS ]] || v="${!1-}"
   if [[ -n "$v" ]] && machine_valid "$1" "$v"; then machine_value="$v" machine_from="environment"; return; fi
   v="$(conf_get "$1")"
-  if [[ -n "$v" ]] && machine_valid "$1" "$v"; then machine_value="$v" machine_from="$(conf_file)"; return; fi
-  machine_value="$(machine_default "$1")" machine_from="default"
+  if [[ -n "$v" ]] && machine_valid "$1" "$v"; then
+    if [[ "$1" == SCRATCH ]]; then v="$(scratch_scoped_path "$v")"; fi
+    machine_value="$v" machine_from="$(conf_file)"
+    return
+  fi
+  v="$(machine_default "$1")"
+  if [[ "$1" == SCRATCH ]]; then v="$(scratch_scoped_path "$v")"; fi
+  machine_value="$v" machine_from="default"
 }
 machine_export() {
   local key

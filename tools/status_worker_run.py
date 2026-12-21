@@ -147,7 +147,7 @@ def run(ident):
     job = update(ident, state="running")
     root = Path.home() / ".codex/worktrees" / ("worker-" + ident) / "mume3d"
     name = f'{job.get("nickname", job["provider"])} worker {job["ticket"]}'
-    env = status_providers.worker_environment(job["provider"], "worker-" + ident, name, os.environ)
+    env = status_providers.worker_environment(job["provider"], "worker-" + ident, name, os.environ, ticket=job["ticket"])
     author = dict(session="worker-" + ident, name=name, harness=job["provider"], model=job["model"],
                   branch=job["branch"], ticket=job["ticket"], topics=[job["topic"]], role="worker", wake="adapter")
     result = {"failed": True, "report": "Worker setup interrupted"}

@@ -14,9 +14,10 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
 **The coordinator, after every landing** (the user, 2026-12-06: "Add task to clean up disk after each bake landing, all
 worktrees, scratch files, temp files etc" / "In the skill"): run steps 1-5 over the whole test machine, not only its own
 work. Every worktree whose branch is on origin/main, with no dirty files and no process working in it (no process's cwd
-inside it), is removed with its branch, whichever session made it; its storage/tmp folders go with it. Then the tool
+inside it), is removed with its branch, whichever session made it; its scratch under `storage/tmp/<agent>/<session>/<ticket>`
+goes with it (`python3 tools/sweep_scratch.py sweep --ticket=ID --apply` or `--session=NAME --apply`). Then the tool
 logs (`~/.local/share/indemma-tools/logs`, INDEMMA_TOOL_LOGS: closed logs over 1 GB cut to head and tail samples, the
-owner told why the run looped), finished gate run folders (`storage/tmp/indemma-gate-*` whose process is dead), and
+owner told why the run looped), finished gate run folders (`python3 tools/sweep_scratch.py sweep --dead-gates --apply`), and
 `import_cache.py dedupe --all-worktrees --apply`. Unlanded worktrees stay; list them in the LANDED report so their
 owners clear what is finished. Report freed space with `df -h /` before and after.
 
@@ -26,7 +27,7 @@ Where each kind of file belongs, and so what may go: the indemma-where-files-go 
 
 1. Look first: `git worktree list`, `git status --short` and the branch of each candidate. A worktree is yours to remove only when its branch is landed (`git merge-base --is-ancestor BRANCH origin/main`, or the coordinator said LANDED) and it has no dirty files. A handed-over branch keeps its worktree until LANDED: the coordinator's land.sh runs in it.
 2. From a checkout you are keeping, run `python3 -B tools/worktree_remove.py PATH` to remove the worktree and its private bake store. Leave dirty worktrees in place. Then run `git branch -d BRANCH` (lowercase -d: refuses an unmerged branch). Never delete a remote branch the coordinator did not land.
-3. Its scratch in `storage/tmp` (about 7 GB per landed worktree on the test machine): only folders you can tie to that worktree or your own finished runs (gate and test run folders whose process is dead, your named trial bakes). Never bulk-delete by age, never scripts or unknown folders; never touch another machine's live helper folders.
+3. Its scratch in `storage/tmp/<agent>/<session>/<ticket>` (about 7 GB per landed worktree on the test machine): inspect with `python3 tools/sweep_scratch.py list` and sweep only folders tied to that landed ticket/session or dead gate runs (`python3 tools/sweep_scratch.py sweep --dead-gates --apply`, `--ticket=ID --apply`, `--session=NAME --apply`; dry-run without `--apply`). Never bulk-delete by age, never scripts or unknown folders; never touch another machine's live helper folders.
 4. Defer cache cleanup until the whole package or bake ends, including Python steps. Prune and dedupe writes take the bake lock and return 75 if busy. Never bypass it.
    The Godot import cache: `python3 tools/import_cache.py report --all-worktrees`, then `prune --dry-run` before `prune`; `dedupe --all-worktrees --dry-run` before `--apply`.
 5. Tool-owned folders are pruned by their tools, never by hand: `storage/packages/`, `storage/jobs/`.
