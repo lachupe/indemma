@@ -109,9 +109,14 @@ replacing a pack is a change in one place:
 - `NatureKit` (`src/shared/rooms/nature_kit.gd`): `PIECES` maps a name (`tree_conifer`, `boulder`, `stump`) to pack, file
   and native width and height; `ROOT` is `res://assets/nature/<pack>/<file>.glb`. Each pack keeps its own folder
   because each ships its own colour map. `entry_of()` reads `data/props/imported_pieces.json` beside `PIECES`
-  (`PIECES` wins a clash). The bush roles (`plant`, `bush`, `bush_small`, `bush_large`, `bush_triangle` and more) are the
-  Meshy rustic bushes with their reduced copies (`lod`, `_Far`, `tools/blender/bush_reduce.py`, `assets/props/meshy-rustic-lod/`)
-  appended as levels of detail (`with_lod()`); `reduced` entries and Barrier detail Light draw the copies alone (FEAT.113).
+  (`PIECES` wins a clash). The rustic bushes, tussocks, large tufts and thickets are drawn in code with three levels
+  (`FieldFoliage`); `reduced` entries and Barrier detail Light start at the middle one (FEAT.113).
+- **Plants with authored levels** (a row's `lod`, the levels from near to far): install them with
+  `python3 tools/plant_levels.py FULL.glb LEVEL1.glb LEVEL2.glb --to=assets/props/<kit>/<Name>`, never by copying the files.
+  The game draws all levels with the full model's materials, so the tool puts a far card's picture on the full model's sheet,
+  gives each level the full model's material names and moves the two sides of a card apart (FIX.1395). The sizes on the screen at
+  which the levels change are `NatureMeshes.LEVEL_PIXELS`. Look at them as the game builds them:
+  `tools/bush_lineup.gd --levels=PIECE,...`, never at the raw files.
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
 - `WallKitRule` (`tools/found_gd/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
   elven, elven_house, hewn, low_walls, mannish, numenorean, orcish, timber), each standing in for one `CaveRule` family and
