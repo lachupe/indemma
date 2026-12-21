@@ -5,17 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Laptop performance and shader tracks"
+owner: "unassigned"
 verification: {"scenario": "Wall murals hang one real picture per wall bay at proper aspect ratio without tiling or covering doors/windows"}
 topic_plan: "self"
 fast_check: "tests/murals_smoke.gd tests/test_lab_town.py"
 deep_check: "tools/quick_gate.sh --landing + post-bake visual check of mural rooms"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "463dedd3-6e37-4dea-8700-09130f7a0ea1", "Laptop performance and shader tracks"]
-stage: "in-progress"
-branch: "feat/lab-mural-pictures-1217"
-worktree: "mume3d-murals"
-stage_note: "push the murals store pack, merge main, clear reds, gate (user 2026-12-21: push the murals pack and land it after the freeze)"
-assignment: {"session": "174c063e-383c-400e-b8fe-65f24f85a6a7", "name": "Laptop performance and shader tracks", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-murals", "branch": "feat/lab-mural-pictures-1217", "started": "2026-12-21T00:33:40Z"}
 ---
 
 # FIX.1231 — Wall art repeats one picture along a whole wall, and small art is one metre
