@@ -1,11 +1,12 @@
 ---
 id: "FEAT.97"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.97"
 owner: "unassigned"
+superseded_by: "FIX.1241"
 ---
 
 # FEAT.97 — Review every archway: an exit's doorway in a wall, a place's door, or a special archway of its own
@@ -64,3 +65,7 @@ Validation: the Dwarven Guard Tower's way in, captured in place; quick gate with
 Next action: write the archway census (rooms, words, kind, drawn) and review it with the user.
 Blockers / unverified: none.
 Proposed TODO / changelog text: FEAT.97, every archway an exit's doorway in a wall, a place's door, or a special archway.
+
+## Superseded 2026-12-21 by FIX.1241
+
+ADR 0427's hard rule and FIX.1241's census test replace the review of every archway. Audit 2026-12-21, reviewed by Fable.
