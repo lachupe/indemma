@@ -269,7 +269,12 @@ func paint_of(window: MapWindow) -> Array:
 	var terrain: Object = window.surround.terrain
 	var paint_holder: Object = terrain.get("paint") if terrain != null else null
 	var paint: Image = paint_holder.get("paint") if paint_holder != null else null
-	return [paint, paint_holder.get("paint_origin") if paint != null else Vector2i.ZERO]
+	if paint == null:
+		return [null, Vector2i.ZERO]
+	var ways: Image = paint_holder.get("ways") if paint_holder != null else null
+	if ways == null:
+		return [paint, paint_holder.get("paint_origin")]
+	return [paint, paint_holder.get("paint_origin"), ways]
 
 static func within(total: int, budget: int, start: float, counted: bool, fill_share: float) -> bool:
 	if counted:
@@ -472,9 +477,10 @@ func look_table() -> Dictionary:
 	return _looks
 
 func clump_made(arrays: Array, made_of: Array) -> ArrayMesh:
+	var spec: Dictionary = CoverPlan.CLUMPS[str(made_of[0])]
 	if arrays.is_empty():
-		arrays = CoverSettle.clump_arrays(CoverPlan.CLUMPS[str(made_of[0])], made_of[1], int(made_of[2]))
-	return CoverSettle.clump_wrap(arrays, material())
+		arrays = CoverSettle.clump_arrays(spec, made_of[1], int(made_of[2]))
+	return CoverSettle.clump_wrap(arrays, material(), CoverSettle.clump_lods(spec, arrays, int(made_of[2])))
 
 func model_mesh(name: String) -> Mesh:
 	return ModelMeshes.keep(_meshes, "model|" + name, func() -> Mesh:

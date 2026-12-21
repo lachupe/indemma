@@ -20,6 +20,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (UV.x > 0.5 && !FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
 	ALBEDO = to_output(COLOR.rgb);
 	ROUGHNESS = 1.0;
 	BACKLIGHT = backlight;

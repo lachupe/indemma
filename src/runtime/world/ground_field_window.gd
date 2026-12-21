@@ -16,7 +16,7 @@ static func open(folder: String, spec: Variant) -> GroundFieldWindow:
 	var window := GroundFieldWindow.new()
 	window.file = read
 	var blank := Image.create_empty(read.side, read.side, false, GroundFieldFile.PIXELS)
-	window.tiles = TileRing.new(RING, TileRing.blank_array(blank, RING * RING * CoverCodecs.FIELD_PICTURES), 0, CoverCodecs.FIELD_PICTURES, read.has,
+	window.tiles = TileRing.new(RING, TileRing.blank_array(blank, RING * RING * CoverCodecs.FIELD_NEAR_PICTURES), 0, CoverCodecs.FIELD_NEAR_PICTURES, read.has,
 		read.drawn_tile)
 	return window
 
@@ -50,4 +50,5 @@ func near_tile(centre: Vector2, world_origin: Vector2) -> Vector2i:
 	return Vector2i(tile_span(centre.x, centre.x, offset.x, 0.0, file.side).x, tile_span(centre.y, centre.y, offset.y, 0.0, file.side).x)
 
 func bind(material: ShaderMaterial) -> void:
-	LandBind.field(material, tiles.texture, tiles.first, tiles.held, GroundFieldFile.UNIT, Vector2(GroundFieldFile.CORNER, GroundFieldFile.CORNER))
+	LandBind.field(material, tiles.texture, tiles.first, tiles.held, GroundFieldFile.UNIT, Vector2(GroundFieldFile.CORNER, GroundFieldFile.CORNER),
+		CoverCodecs.FIELD_NEAR_PICTURES)
