@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+`sloping_runs_smoke`, named in the title, is still marked "parked" in tests/tiers.txt, so no gate runs it: the landing ac0b2dac52 is unproven until it runs by name on the current bake. FIX.974 (the shell plane is blind to storeys) needs the same run.
