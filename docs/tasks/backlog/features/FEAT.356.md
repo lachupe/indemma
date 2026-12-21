@@ -1,11 +1,12 @@
 ---
 id: "FEAT.356"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.214"
 ---
 
 # FEAT.356 — Orc dressing on cave-shell rock: Goblin-town's red-eye banners came with the orc wall kit
@@ -36,3 +37,7 @@ Implemented: nothing yet
 Validation: none
 Next action: list the orc kit's dressing pieces and how shell rooms take wall props
 Blockers / unverified: none
+
+## Superseded 2026-12-21 by FEAT.214
+
+One mechanism dresses cave rock by culture. Audit 2026-12-21, reviewed by Fable.
