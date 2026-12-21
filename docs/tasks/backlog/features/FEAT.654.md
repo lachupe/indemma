@@ -59,3 +59,7 @@ Implemented: see Acceptance
 Validation: pending
 Next action: gate and hand over
 Blockers / unverified: the token saving is measured after landing
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 52609e699e. That is the landed commit. Verdict: LAND, second round. Original: <storage>/reviews/claude/feat-worker-context-1217.md.
