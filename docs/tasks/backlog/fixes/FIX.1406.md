@@ -51,3 +51,7 @@ Blockers / unverified: not seen happening on mume.org itself
 ## Waits for FEAT.715, 2026-12-22
 
 One case of FEAT.715 (one owner for the channel to MUME: which reply answers which command). No code before the user has decided that concept; tools/play_tests/spam-in-replies.txt stays as its test case.
+
+## Released by ADR 0520, 2026-12-22
+
+The concept is decided; this is its first step. Matching as in concept.md 1.5: words, then the empty line, then the order. pretype is switched on at login with it.
