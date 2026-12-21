@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "2fb9b1669260945bbc37dafef65da532"
 requested_at: "2026-11-25T22:44:41Z"
+stage: "in-progress"
+branch: "mapedit/1221-dark-dip"
+worktree: "mume3d-me1221a"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221a", "branch": "mapedit/1221-dark-dip", "started": "2026-12-21T20:18:01Z"}
 ---
 
 # MAPEDIT.1196 — add this room to the western instance
