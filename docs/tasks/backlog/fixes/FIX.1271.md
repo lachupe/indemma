@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/b4cbf15e11c68b5846249a9bccc636b4.webp` (East Gate of Bree (120219))
+
+## Pictures read 2026-12-22
+
+A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: pass: yes: the shadows of the guards, the gatekeeper, the player and the lamp post are solid, no dots or hatching (fix1271_120219_shadows). Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay.
