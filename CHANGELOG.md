@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — The variance smoke measures foliage tone as drawn, vertex colours included.
+
+## 2026-12-21 — The space rules' code ledger matches the shared terrain vocabulary.
+
 ## 2026-12-21 — The bake now notices changes to house model doors and the Tharbad sentry box.
 
 ## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — In the Communications window a click on a name now shows your own tells to that player too, and the tales and songs switches send MUME's listen commands.
 
 ## 2026-12-19 — Ticket stage moves no longer fail for tickets that name a shared plan under docs/plan.
-
-## 2026-12-19 — The status board marks each handed-over branch needs bake, full bake (maybe), docs only or runtime code only, and lists the ones that need a bake apart with their bake window.
-
-## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
