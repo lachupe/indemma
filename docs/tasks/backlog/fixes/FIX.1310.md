@@ -26,11 +26,14 @@ Fact and owner: none new (tools/godot_slot.sh and machine.conf keys GODOT_SLOT_G
 ## Acceptance
 
 - A run whose measured peak (godot-slots/peaks.json) is above GODOT_SLOT_GB is admitted for its peak, not for one slot,
-  or the map-tier shared runner holds itself to the slot's budget (restarts before passing it).
+  with every slot empty too (admission was chosen over capping the runner, 2026-12-21).
+- A charge the machine can never offer ends at once with 75 and names the peak; a charge a failed run raised falls again.
+- Smaller commands may pass a run refused for memory, but not for ever while they keep the slots busy.
 - With the player's game running, a map-tier test run leaves PLAYER_RESERVE_GB free.
 
 ## Validation
 
+tests/test_slot_charge.py and tests/test_godot_slot.py (fake meminfo, scratch slot folder).
 A map-tier run on a GODOT_SLOTS=1 machine: godot-slots/runs.log peaks stay within the admitted budget.
 
 ## Decisions and evidence
