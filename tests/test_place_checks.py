@@ -83,6 +83,37 @@ class Channel(unittest.TestCase):
         self.assertEqual(len(pc.channel_faults([row], fine, water, BOX)), 1)
 
 
+class SlabOverTheRiver(unittest.TestCase):
+    FLOOR = 5.0
+
+    def plates(self, built, rect=(1.7, 1.75, 0.625, 0.5)):
+        plates = {"9": {"f": self.FLOOR, "c": [rect[0] + rect[2] / 2, rect[1] + rect[3] / 2]}}
+        waterway.mark([river()], {"9": {"cls": "indoor", "rect": rect, "built_floor": built}}, plates)
+        return plates
+
+    def test_a_slab_over_a_sound_channel_agrees_with_the_land_and_a_land_floor_does_not(self):
+        from bake.water import water_verdict
+        row = river()
+        fine, water, _mask = land(row)
+        self.assertEqual(pc.channel_faults([row], fine, water, BOX), [])
+        self.assertEqual(water_verdict.plate_faults(fine, BOX, self.plates(True), {}), [])
+        self.assertEqual([f[0] for f in water_verdict.plate_faults(fine, BOX, self.plates(False), {})], ["9"])
+
+    def test_a_slab_whose_middle_is_dry_still_stands_on_the_land(self):
+        from bake.water import water_verdict
+        plates = self.plates(True, (1.7, 2.1, 0.625, 0.5))
+        self.assertTrue(plates["9"]["slab"])
+        fine, _water, _mask = land(river())
+        self.assertEqual(water_verdict.plate_faults(fine, BOX, plates, {}), [])
+        self.assertEqual([f[0] for f in water_verdict.plate_faults(fine - 1.0, BOX, plates, {})], ["9"])
+
+    def test_a_house_beside_the_river_and_a_place_not_laid_mark_nothing(self):
+        self.assertEqual(set(self.plates(True, (1.7, 2.6, 0.625, 0.5))["9"]), {"f", "c"})
+        plates = {"9": {}}
+        waterway.mark([dict(river(), laid=False)], {"9": {"cls": "indoor", "rect": (1.7, 1.75, 0.6, 0.5)}}, plates)
+        self.assertEqual(plates, {"9": {}})
+
+
 @mock.patch.object(pc, "WALL_KITS", KITS)
 @mock.patch.object(curtain_walls, "WALL_KITS", KITS)
 @mock.patch.object(curtain_walls, "fault", lambda spec: "")

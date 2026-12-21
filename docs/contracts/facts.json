@@ -14387,6 +14387,30 @@
    "drawn_check": "bake/verification/place_checks.py channel_faults(): every point of a drawn channel read back from water.bin and height_fine.bin, wet at its own level and cut to its bed (count_bands gem_channels)",
    "ticket": "MAPEDIT.1505",
    "state": "settled"
+  },
+  {
+   "id": "water.slab",
+   "sees": "a house whose floor is a slab over a place's river: its floor is not the land under it, and its way down opens on dry ground",
+   "stage": "3 bake Python",
+   "owner": "bake/sockets/waterway.py:mark",
+   "record": "data/world/surface.json plates[].channel (the river under the room) and plates[].slab (its floor is built: layout_hand.json built_floor, settle_input `built_floors`)",
+   "readers": [
+    "bake/planes/planes_faces_stage.py",
+    "bake/water/water_verdict.py",
+    "bake/ways/plate_fit.py",
+    "bake/verification/checks.py",
+    "bake/shape_checks.py",
+    "tools/height_invariants.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_place_checks.py",
+    "tests/test_way_plate_fit.py"
+   ],
+   "drawn_check": "bake/verification/checks.py surface_floors(): every plate's floor is the land at its centre unless waterway.on_slab(); bake/verification/place_checks.py standing_house_faults(): no way down over the river",
+   "ticket": "MAPEDIT.1505",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

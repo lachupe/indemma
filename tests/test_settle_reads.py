@@ -15,7 +15,7 @@ ROOT = os.path.dirname(TESTS)
 LAND = os.path.join(ROOT, "bake", "land")
 
 TAKES_FROM_CONTEXT = {"read_stage.py"}
-HANDED = {("fine.py", "attach_natural"), ("fine.py", "attach_deck_fronts"), ("fine.py", "attach_house_floors"),
+HANDED = {("fine.py", "attach_natural"), ("fine.py", "attach_deck_fronts"), ("fine.py", "attach_house_floors"), ("fine.py", "attach_built_floors"),
           ("settle.py", "settling_of"), ("fine_stage.py", "fine_stamp"), ("fine_stage.py", "fine_stage"), ("settle_rows.py", "solve_part")}
 
 

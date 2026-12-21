@@ -27,6 +27,7 @@ from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
+from bake.sockets import waterway
 from bake.verification.place_checks import verify_places
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import ground_at
@@ -376,7 +377,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
             for key, plate in plates.items():
                 if plate.get("kind") == "bridge" or key in skip:
                     continue
-                if "water" in plate or is_deck(plate):
+                if "water" in plate or is_deck(plate) or waterway.on_slab(plate):
                     continue
                 fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
                 fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
@@ -427,7 +428,6 @@ def _verify_fine(folder, ledges, pieces, exported=False):
                         low.append(key)
                 expect(not low, "paint.bin: the plates' centres painted as their floors (%d of %d under 250: %s)" % (len(low), len(plates), low[:5]), "paint_plates")
             heights_json = dict(heights_json, rooms={})
-        channels = water_channels(laid_beds(folder), fine.shape, world["box"])
         for key, room in heights_json["rooms"].items():
             if key in skip:
                 continue
@@ -436,7 +436,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
             i0, i1, j0, j1 = room["core"]
             core = fine[j0:j1, i0:i1]
             checked += 1
-            if core.size == 0 or not np.all((core == np.float16(room["floor"])) | channels[j0:j1, i0:i1]):
+            if core.size == 0 or not np.all(core == np.float16(room["floor"])):
                 wrong += 1
         expect(wrong == 0, "floors flat to 0: %d of %d rooms' cores differ from their floor (%d overlapping rooms skipped)" % (wrong, checked, len(skip)),
                "floors", wrong)
@@ -655,15 +655,6 @@ def laid_beds(folder):
     with open(path) as handle:
         rows = (json.load(handle).get("sockets") or {}).get("list") or []
     return [r for r in rows if r.get("laid") and r.get("centre") and r.get("half") and r.get("level") is not None]
-
-
-def water_channels(beds, shape, box):
-    from bake.sockets import waterway
-    out = np.zeros(shape, bool)
-    for bed in beds:
-        if bed.get("waterway"):
-            out |= waterway.mask_of(bed, shape, box["west"], box["north"], FINE)
-    return out
 
 
 def under_bed(bed, x, y):
