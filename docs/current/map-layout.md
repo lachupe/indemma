@@ -420,7 +420,8 @@ the ground under its footprint. The rooms of a compact space stand level in thei
 | `tests/local_spaces_smoke.gd` | nightly | spaces on the real map, one idle run |
 | `tests/rectangles_smoke.gd` | map | the rectangle index against the cell answers |
 | `tests/overlay_keys_smoke.gd` | map | fingerprints, keys, stale positions |
-| `tests/room_moves_smoke.gd`, `tests/relax_smoke.gd` | map | hand moves, groups, `mrelax` |
+| `tests/room_moves_smoke.gd` | map | hand moves, groups |
+| `tests/relax_smoke.gd` | fast | `mrelax`, on made-up maps |
 | `tests/big_places_smoke.gd` | map | no room in two frames, the legends' homes |
 | `tests/chimney_shaft_smoke.gd`, `tests/catacomb_entrance_smoke.gd` | map | the named places |
 | `tests/overlay_provenance_smoke.gd` | map | where each value came from |

@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 extends "res://tests/test_support.gd"
 
 # Riders in a fight (TODO 8.12, 2026-10-01): a fighting rider's mount goes to the fight and stands quartering,

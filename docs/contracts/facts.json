@@ -6996,7 +6996,7 @@
     "tests/combat_smoke.gd",
     "tests/head_ties_smoke.gd"
    ],
-   "drawn_check": "tests/cast_stance_smoke.gd (every installed body the library animates, posed through the clips the cast rows resolve to: hip and chest yaw against the root no more than 5 degrees further from the target than the idle's own turn in all four cast clips; every cast row's clip names its hand anchor)",
+   "drawn_check": "tests/cast_stance_smoke.gd (two bodies of each kind of rig, every installed body at night as @full, posed through the clips the cast rows resolve to: hip and chest yaw against the root no more than 5 degrees further from the target than the idle's own turn in all four cast clips; every cast row's clip names its hand anchor)",
    "ticket": "FEAT.527",
    "state": "settled"
   },
@@ -9317,7 +9317,7 @@
    "guards": [
     "tests/head_ties_smoke.gd"
    ],
-   "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
+   "drawn_check": "tests/head_ties_smoke.gd (two bodies of each kind of rig, every installed body at night as @full: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
    "ticket": "FIX.917",
    "state": "open"
   },
@@ -9333,7 +9333,7 @@
    "guards": [
     "tests/finger_curl_smoke.gd"
    ],
-   "drawn_check": "tests/finger_curl_smoke.gd (every installed body the library animates with finger bones: in Idle, Walk and Punch_Cross each finger and thumb segment points in its hand's frame within 12 degrees of the library's)",
+   "drawn_check": "tests/finger_curl_smoke.gd (two bodies of each kind of rig with finger bones, every installed one at night as @full: in Idle, Walk and Punch_Cross each finger and thumb segment points in its hand's frame within 12 degrees of the library's)",
    "ticket": "FIX.1317",
    "state": "settled"
   },
