@@ -30,7 +30,8 @@ class Overhead(unittest.TestCase):
         entry, report = self.particles('FIELD', [], WORDS)
         self.assertNotIn('family', entry)
         self.assertEqual(entry['kind'], 'drips')
-        self.assertEqual(entry['withheld'], 'open_sky')
+        self.assertTrue(rg.withheld(entry, rg.families()['particles']))
+        self.assertTrue(entry['evidence'].endswith(rg.WITHHELD_OPEN_SKY))
         self.assertIn('words', entry['evidence'])
         self.assertEqual(report['counts']['particles: drips under the open sky (nothing overhead, not drawn)'], 1)
 
@@ -42,12 +43,12 @@ class Overhead(unittest.TestCase):
     def test_words_under_rock_keep_drips(self):
         entry, _ = self.particles('CAVERN', [], WORDS)
         self.assertEqual(entry['family'], 'drips')
-        self.assertNotIn('withheld', entry)
+        self.assertFalse(rg.withheld(entry, rg.families()['particles']))
 
     def test_a_reader_row_under_a_roof_keeps_drips(self):
         entry, _ = self.particles('INDOORS', ROW)
         self.assertEqual(entry['family'], 'drips')
-        self.assertNotIn('withheld', entry)
+        self.assertFalse(rg.withheld(entry, rg.families()['particles']))
 
 
 if __name__ == '__main__':

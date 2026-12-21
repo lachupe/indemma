@@ -33,6 +33,7 @@ ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import discover  # noqa: E402
 import room_fallbacks
+import readings_ground as rg  # noqa: E402
 import room_record_checks as chk  # noqa: E402
 from readings_materials import natural_cave  # noqa: E402
 
@@ -319,8 +320,8 @@ def feature_rows(ctx, rec, rr):
                 part = (ctx.overlay('ground') or {}).get('particles')
                 if part and part.get('family'):
                     state = chk.d('drawn', 'readings_ground.json:particles', part.get('family'))
-                elif part and part.get('withheld'):
-                    state = chk.d('parked', 'readings_ground.json:particles', part.get('withheld'))
+                elif part and rg.withheld(part, rg.families()['particles']):
+                    state = chk.d('parked', 'readings_ground.json:particles', 'withheld under the open sky')
                 else:
                     state = chk.d('missing', 'readings_ground.json:particles', None)
             else:
