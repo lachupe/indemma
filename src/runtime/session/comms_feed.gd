@@ -73,6 +73,24 @@ var unread_by_channel: Dictionary = {}
 var last_watched_speaker: String = ""
 var last_tell_speaker: String = ""
 
+class Heard:
+	var source: Source
+	var channel: String
+	var tag: String
+	var speaker: String = ""
+	var words: String = ""
+	var plain: String = ""
+	var bbcode: String = ""
+	var destination: String = ""
+	var enemy: bool = false
+	var emote: bool = false
+	var self_spoken: bool = false
+
+	func _init(from: Source, on_channel: String, with_tag: String) -> void:
+		source = from
+		channel = on_channel
+		tag = with_tag
+
 func _init() -> void:
 	name = "CommsFeed"
 	feed.clock = clock
@@ -101,19 +119,20 @@ func on_speech(element: Dictionary) -> void:
 	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
 	if plain.is_empty():
 		return
-	var channel: String = str(TAG_TO_CHANNEL.get(tag_name, "room"))
-	var self_spoken: bool = _is_self_spoken(plain)
+	var heard := Heard.new(Source.MARKUP, str(TAG_TO_CHANNEL.get(tag_name, "room")), tag_name)
+	heard.plain = plain
+	heard.self_spoken = _is_self_spoken(plain)
 	if tag_name == "tell" and is_group_tell_line(plain):
-		channel = "group"
-	var speaker: String = "" if channel == "group" and self_spoken else _speaker_from_element(element, plain)
-	var emote: bool = tag_name in EMOTE_TAGS
-	var words: String = plain if emote else spoken_words(plain)
-	if _is_other_copy(Source.MARKUP, channel, speaker, words, emote, self_spoken):
+		heard.channel = "group"
+	heard.speaker = "" if heard.channel == "group" and heard.self_spoken else _speaker_from_element(element, plain)
+	heard.emote = tag_name in EMOTE_TAGS
+	heard.words = plain if heard.emote else spoken_words(plain)
+	if _is_other_copy(heard):
 		return
-	var enemy: bool = not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty() \
+	heard.enemy = not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty() \
 		or tag_name == Protocol.XML_TAG_ENEMY
-	var bbcode: String = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
-	_record_entry(Source.MARKUP, words, channel, tag_name, speaker, plain, bbcode, enemy, emote, self_spoken)
+	heard.bbcode = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
+	_record_entry(heard)
 
 func on_group_tell_sent(text: String) -> void:
 	_hear_group_tell(Source.ECHO, "you", text)
@@ -126,13 +145,18 @@ func on_group_tell(payload: Dictionary) -> void:
 func _hear_group_tell(source: Source, speaker: String, text: String) -> void:
 	if text.is_empty():
 		return
-	var plain: String = "%s tells the group '%s'" % [speaker if not speaker.is_empty() else "Someone", text]
-	var self_spoken: bool = speaker.to_lower() == "you"
-	if self_spoken:
-		plain = "You tell the group '%s'" % text
-	if _is_other_copy(source, "group", speaker, text, false, self_spoken):
+	var heard := Heard.new(source, "group", "group")
+	heard.words = text
+	heard.self_spoken = speaker.to_lower() == "you"
+	if heard.self_spoken:
+		heard.plain = "You tell the group '%s'" % text
+	else:
+		heard.speaker = speaker
+		heard.plain = "%s tells the group '%s'" % [speaker if not speaker.is_empty() else "Someone", text]
+	if _is_other_copy(heard):
 		return
-	_record_entry(source, text, "group", "group", "" if self_spoken else speaker, plain, AnsiText.escape(plain), false, false, self_spoken)
+	heard.bbcode = AnsiText.escape(heard.plain)
+	_record_entry(heard)
 
 func on_channel_text(payload: Dictionary) -> void:
 	var raw_chan: String = TypedRead.text(payload, "channel").to_lower()
@@ -147,25 +171,32 @@ func on_channel_text(payload: Dictionary) -> void:
 	var destination: String = AnsiText.strip(TypedRead.text(payload, "destination")).strip_edges()
 	if channel == "tell" and (is_group_tell_line(text) or destination.to_lower() in GROUP_DESTINATIONS):
 		channel = "group"
-	var self_spoken: bool = talker.to_lower() == "you" or _is_self_spoken(text)
-	var speaker: String = "" if channel == "group" and self_spoken else _first_word_cleaned(talker)
-	var emote: bool = raw_chan in EMOTE_TAGS
-	var whole_line: bool = emote or _is_told_line(text, talker)
-	var words: String = spoken_words(text) if whole_line and not emote else text
-	if _is_other_copy(Source.CHANNEL, channel, speaker, words, emote, self_spoken):
+	var heard := Heard.new(Source.CHANNEL, channel, raw_chan)
+	heard.self_spoken = talker.to_lower() == "you" or _is_self_spoken(text)
+	heard.speaker = "" if channel == "group" and heard.self_spoken else _first_word_cleaned(talker)
+	heard.emote = raw_chan in EMOTE_TAGS
+	var whole_line: bool = heard.emote or _is_told_line(text, talker)
+	heard.words = spoken_words(text) if whole_line and not heard.emote else text
+	if _is_other_copy(heard):
 		return
 	var lead: String = "" if whole_line else "%s (%s): " % [talker if not talker.is_empty() else "Someone", raw_chan]
-	_record_entry(Source.CHANNEL, words, channel, raw_chan, speaker, lead + text, AnsiText.escape(lead) + AnsiText.coloured(raw_text),
-		talker.begins_with("*"), emote, self_spoken, destination if self_spoken else "")
+	heard.plain = lead + text
+	heard.bbcode = AnsiText.escape(lead) + AnsiText.coloured(raw_text)
+	heard.enemy = talker.begins_with("*")
+	heard.destination = destination
+	_record_entry(heard)
 
 func on_watch_line(watch: String, entry: Dictionary) -> void:
 	var raw_text: String = str(entry.get("text", entry.get("plain", "")))
 	var plain: String = AnsiText.strip(raw_text).replace("\r", "").strip_edges()
 	if plain.is_empty():
 		return
-	var speaker: String = watch.strip_edges()
-	var bbcode: String = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
-	_record_entry(Source.WATCH, plain, "watched", "watch", speaker, plain, bbcode, false, false, false)
+	var heard := Heard.new(Source.WATCH, "watched", "watch")
+	heard.speaker = watch.strip_edges()
+	heard.words = plain
+	heard.plain = plain
+	heard.bbcode = AnsiText.coloured(AnsiText.trim(raw_text.replace("\r", "")))
+	_record_entry(heard)
 
 static func channel_named(word: String) -> String:
 	var clean: String = word.strip_edges().to_lower()
@@ -247,53 +278,52 @@ func _messages(channel_ok: Callable, include_emotes: bool, speaker_filter: Strin
 			return false
 		return true)
 
-func _record_entry(source: Source, words: String, channel: String, tag_name: String, speaker: String, plain: String, bbcode: String,
-		enemy: bool, emote: bool, self_spoken: bool, destination: String = "") -> void:
+func _record_entry(heard: Heard) -> void:
 	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
 	var to: String = ""
-	if self_spoken:
-		to = destination if not destination.is_empty() else addressee_of(plain)
-	var count_unread: bool = not drawer_open and not self_spoken
-	if not self_spoken and not speaker.is_empty():
-		if channel == "watched":
-			last_watched_speaker = speaker
-		elif channel == "tell":
-			last_tell_speaker = speaker
+	if heard.self_spoken:
+		to = heard.destination if not heard.destination.is_empty() else addressee_of(heard.plain)
+	var count_unread: bool = not drawer_open and not heard.self_spoken
+	if not heard.self_spoken and not heard.speaker.is_empty():
+		if heard.channel == "watched":
+			last_watched_speaker = heard.speaker
+		elif heard.channel == "tell":
+			last_tell_speaker = heard.speaker
 	var entry: Dictionary = feed.push({
-		"channel": channel,
-		"tag": tag_name,
-		"speaker": speaker,
-		"plain": plain,
-		"bbcode": bbcode,
-		"enemy": enemy,
-		"emote": emote,
-		"self": self_spoken,
+		"channel": heard.channel,
+		"tag": heard.tag,
+		"speaker": heard.speaker,
+		"plain": heard.plain,
+		"bbcode": heard.bbcode,
+		"enemy": heard.enemy,
+		"emote": heard.emote,
+		"self": heard.self_spoken,
 		"to": to,
-		"words": _comparable(words),
-		"sources": [source],
+		"words": _comparable(heard.words),
+		"sources": [heard.source],
 		"received": stamp,
 		"hhmm": format_hhmm(stamp),
 	}, count_unread)
 	if count_unread:
-		unread_by_channel[channel] = int(unread_by_channel.get(channel, 0)) + 1
+		unread_by_channel[heard.channel] = int(unread_by_channel.get(heard.channel, 0)) + 1
 		unread_changed.emit(feed.unread, unread_by_channel.duplicate())
 	message_added.emit(entry)
 
-func _is_other_copy(source: Source, channel: String, speaker: String, words: String, emote: bool, self_spoken: bool) -> bool:
+func _is_other_copy(heard: Heard) -> bool:
 	var now_t: float = float(clock.call()) if clock.is_valid() else 0.0
-	var heard: String = _comparable(words)
+	var words: String = _comparable(heard.words)
 	for index: int in range(maxi(feed.entries.size() - COPY_REACH, 0), feed.entries.size()):
 		var prev: Dictionary = feed.entries[index]
 		var sources: Array = prev["sources"]
-		if source in sources or Source.WATCH in sources or bool(prev["emote"]) != emote:
+		if heard.source in sources or Source.WATCH in sources or bool(prev["emote"]) != heard.emote:
 			continue
-		if (str(prev["channel"]) == "group") != (channel == "group"):
+		if (str(prev["channel"]) == "group") != (heard.channel == "group"):
 			continue
-		if now_t - float(prev["received"]) > COPY_WINDOW or str(prev["words"]) != heard:
+		if now_t - float(prev["received"]) > COPY_WINDOW or str(prev["words"]) != words:
 			continue
-		if not emote and not _same_speaker(prev, speaker, self_spoken):
+		if not heard.emote and not _same_speaker(prev, heard.speaker, heard.self_spoken):
 			continue
-		sources.append(source)
+		sources.append(heard.source)
 		return true
 	return false
 
