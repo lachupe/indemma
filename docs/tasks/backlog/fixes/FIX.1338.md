@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "From outside 21052, 21107 and 98306 a shut door shows one leaf and blocks, and it opens"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "A bake test fails for any doored way given to a model whose measured face has no leaves"
 deep_check: "All doored rows of the baked world: the drawer is a model only where data/model_doors.json gives that face a leaf"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+stage: "in-progress"
+branch: "fix/house-issues-1221"
+worktree: "mume3d-1327"
+assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-issues-1221", "started": "2026-12-21T21:55:49Z"}
 ---
 
 # FIX.1338 — Three houses have no door outside: the model that draws the way carries no leaf (21052 north, 21107 north, 98301 north)
