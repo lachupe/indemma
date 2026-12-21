@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -173,6 +174,43 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str]) -> dict:
     }
 
 
+def seat_city(plan, half_width, half_depth, road_half):
+    groups = {}
+    for part in plan["placements"]:
+        if part["shape"] != "anchor":
+            groups.setdefault(part["key"].split("/", 1)[0], []).append(part)
+    if set(groups) != set(plan["rooms"]):
+        raise ValueError("Incomplete miniature houses")
+    halves = {-1: [], 1: []}
+    for parts in groups.values():
+        bounds = []
+        for part in parts:
+            x, _, z = part["origin"]
+            w, _, d = part["size"]
+            if part.get("pitch") or part.get("roll"):
+                raise ValueError(f"{part['key']} needs a projected footprint")
+            yaw = math.radians(part["yaw"])
+            c, s = abs(math.cos(yaw)), abs(math.sin(yaw))
+            dx, dz = (w * c + d * s) / 2, (w * s + d * c) / 2
+            bounds.append((abs(x) + dx, z - dz, z + dz))
+        lo, hi = min(b[1] for b in bounds), max(b[2] for b in bounds)
+        if max(b[0] for b in bounds) > half_width:
+            raise ValueError(f"{parts[0]['key']} reaches the gatehouse")
+        halves[1 if lo + hi > 0 else -1].append((lo, hi, parts))
+    for sign, bank in halves.items():
+        edges = [sign * z for lo, hi, _ in bank for z in (lo, hi)]
+        if not edges:
+            raise ValueError("Both street fronts must be present")
+        shift = max(0, road_half - min(edges))
+        if max(edges) + shift > half_depth:
+            raise ValueError("The houses reach the hedge")
+        for _, _, parts in bank:
+            for part in parts:
+                part["origin"][2] = round(part["origin"][2] + sign * shift, 4)
+    plan["placements"] = [part for parts in groups.values() for part in parts]
+    return plan
+
+
 def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float = 14.5, y_boost: float = 1.4) -> dict:
     with open(crowns_path, encoding="utf-8") as handle:
         cdoc = json.load(handle)
@@ -282,7 +320,11 @@ def build_outer_crowns() -> dict:
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
     }
     if BREE_CROWNS_PATH.exists():
-        spaces["space:bree"] = _build_city_miniature(BREE_CROWNS_PATH, "space:bree")
+        town = _build_city_miniature(BREE_CROWNS_PATH, "space:bree", target_span=9.6)
+        town["socket"] = {"id": "gem.bree", "roads": {"117097": "west", "117063": "east"},
+                          "replace": ["urgent_town_house_bree_row", "urgent_town_house_bree_row", "urgent_town_house_bree_row",
+                                      "urgent_village_house_thatched_long", "urgent_village_house_timber_mannish"]}
+        spaces["space:bree"] = seat_city(town, 3.2, 5.6, 0.75)
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 

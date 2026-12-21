@@ -62,7 +62,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		holder.add_child(model)
 	var gate := GemLeaves.outer_pair(catalogue, view.id, row)
 	var halves: Array[MeshInstance3D] = []
-	var parts := TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug")
+	var parts := town_parts(holder, row) + TypedRead.arr(row, "plug")
 	var quay_base := 0.0
 	var masonry: Array[AABB] = []
 	if row.has("waterway"):
@@ -170,6 +170,49 @@ static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictiona
 				hung += 1
 	return hung
 
+static func town_parts(holder: Node3D, row: Dictionary) -> Array:
+	var parts := TypedRead.arr(row, "parts")
+	if row.get("gem") != "instance_front" or parts.is_empty():
+		return parts
+	var space := TypedRead.text(row, "space")
+	var plan := HouseKitCrown.portal_plan(space)
+	var socket := TypedRead.dict(plan, "socket")
+	if socket.is_empty() or socket.get("id") != row.get("id") or not TypedRead.flag(row, "drawn") or not TypedRead.flag(row, "laid"):
+		return parts
+	var roads := TypedRead.dict(socket, "roads")
+	var gates := TypedRead.arr(TypedRead.dict(row, "enclosure"), "gates")
+	for room: String in roads:
+		if not TypedRead.dict(row, "rooms").has(room):
+			return parts
+		var matched := false
+		for gate: Dictionary in gates:
+			if gate.get("room") == room and gate.get("side") == roads[room]:
+				matched = true
+		if not matched:
+			return parts
+	var replacements := TypedRead.arr(socket, "replace")
+	var missing := replacements.duplicate()
+	var retained := []
+	for part: Dictionary in parts:
+		var piece := TypedRead.text(part, "piece")
+		if not replacements.has(piece):
+			retained.append(part)
+		elif missing.has(piece):
+			missing.erase(piece)
+		else:
+			return parts
+	if not missing.is_empty() or replacements.is_empty():
+		return parts
+	var town := PortalIcon.new()
+	town.name = "Settlement"
+	if not HouseKitCrown.build_exterior(town, space, plan):
+		town.free()
+		return parts
+	town.transform = Transform3D(Basis(Vector3.UP, -FRONT_YAW), Vector3.UP * TypedRead.num(row, "sink"))
+	holder.add_child(town)
+	return retained
+
+
 ## The gem's own model, "" for none: a row with no piece (the Dunlending camp, built of its parts and ring) carries `piece` null, which
 ## str() would make "<null>" (the preview of 2026-11-16 drew nothing of the camp: the model "<null>" was not found).
 static func piece_of(row: Dictionary) -> String:
@@ -211,7 +254,10 @@ static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
 	var row := layout.ground.land.surface.socket_of_space(space)
-	return TypedRead.dict(row, "rooms").has(room) or room in TypedRead.arr(TypedRead.dict(row, "waterway"), "portals")
+	if TypedRead.dict(row, "rooms").has(room) or room in TypedRead.arr(TypedRead.dict(row, "waterway"), "portals"):
+		return true
+	var socket := TypedRead.dict(HouseKitCrown.portal_plan(space), "socket")
+	return socket.get("id") == row.get("id") and TypedRead.dict(socket, "roads").has(room)
 
 ## Where the gem's model stands in the frame of the room in `cell` whose floor is `room_floor`: its bottom at the bed's level less its
 ## sink, its middle at the socket's centre, turned by its turn, at its `scale` (sockets S3: uniform, the bake's solved one; the model, its
