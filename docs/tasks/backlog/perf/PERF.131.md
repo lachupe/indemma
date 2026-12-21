@@ -54,3 +54,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a SHOT ORDER-style request to the laptop agent through the status board
 Blockers / unverified: the laptop's availability
+
+## Refresh 2026-12-22
+
+Done in part: the figures of 2026-12-17 stand above, and the tour of 090bf57072 gave Loading 93 s with five switches on and 69 s off (docs/plan/performance-track.md). "A request to the laptop" is over. Next: the one combined measurement of the current main that the track lists second.
