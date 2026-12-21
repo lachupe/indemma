@@ -870,8 +870,14 @@ def face_bands_step(ctx):
         vl = surface_plates.plate_plane(pl, (XX - pl["ci"]) * pf.UNIT, -(YY - pl["cj"]) * pf.UNIT)
         dl = vh - vl
         gap = sdh + sdl
-        wdt, t0, room_w, want = abrupt_face.band(dl, gap, rec["angle"])
-        half = gap / 2.0
+        natural = klass.get(hi) not in ("built", "bridge") and klass.get(lo) not in ("built", "bridge")
+        if natural:
+            l_hi = rec["side"] if hi == rec["a"] else pf.OPP[rec["side"]]
+            line = face_line.toward(surface_math.east_units(ctx.box, XX), surface_math.north_units(ctx.box, YY), l_hi)
+        else:
+            line = None
+        hill = natural and ctx.pc.abrupt_faces.get(frozenset((a, b))) == "hill"
+        wdt, t0, room_w, want = abrupt_face.placed_band(dl, gap, rec["angle"], line, hill)
         need84 = dl / math.tan(math.radians(84.0))
         fd = rec.get("face_drop", pf.FACE_DROP)
         fr = rec.get("face_ramp", pf.FACE_RAMP)
@@ -880,13 +886,7 @@ def face_bands_step(ctx):
             rec["does_not_fit_at_84"] = {"points": int(nofit.sum()), "drop": round(float(dl[nofit].max()), 1),
                                         "room_units": round(float(room_w[nofit].min()), 1)}
         rec["steepened"] = bool((want > room_w + 1e-6).any())
-        if klass.get(hi) in ("built", "bridge") or klass.get(lo) in ("built", "bridge"):
-            o_ = 0.0
-        else:
-            l_hi = rec["side"] if hi == rec["a"] else pf.OPP[rec["side"]]
-            o_ = face_line.bounded(face_line.toward(surface_math.east_units(ctx.box, XX), surface_math.north_units(ctx.box, YY), l_hi),
-                                   -(half - pf.UNIT) - t0, (half - pf.UNIT) - t0 - wdt)
-        tt = tt - t0 - o_
+        tt = tt - t0
         inband = (tt >= -0.5 * pf.UNIT) & (tt <= wdt + 0.5 * pf.UNIT) & (dl > 0)
         top = (tt < -0.5 * pf.UNIT) & (dl > fd) & (sdh <= pf.TOP_REACH)
         tw_ = pf.W_TOP * noise.smoothstep(fd, fd + fr, dl)

@@ -152,6 +152,80 @@ class BandAndProfile(unittest.TestCase):
             self.assertLessEqual(float(top[0]), 0.0)
             self.assertGreaterEqual(float(top[0]), -max(gap / 2.0 - pf.UNIT, 0.0) - 1e-9)
 
+    def test_the_placed_band_is_continuous_and_preserves_original_and_built_geometry(self):
+        from bake.land import face_line
+        ang = af.LEAST_ANGLE["hill"]
+        floor = 0.25 * pf.UNIT
+        drop, gap = np.array([30.0]), np.array([10.0])
+        base = af.band(drop, gap, ang)
+        built = af.placed_band(drop, gap, ang)
+        zero = af.placed_band(drop, gap, ang, 0.0, True)
+        for a, b in zip(built, zero):
+            np.testing.assert_allclose(a, b)
+        for a, b in zip(base, built):
+            np.testing.assert_allclose(a, b)
+        for eps in (-1e-4, 1e-4):
+            width, top, _, _ = af.placed_band(drop, gap, ang, np.array([eps]), True)
+            self.assertAlmostEqual(float(width[0]), float(base[0][0]), places=3)
+            self.assertAlmostEqual(float(top[0]), float(base[1][0]), places=3)
+        self.assertGreater(float(base[3][0]), float(base[2][0]))
+        lines = np.array([-20.0, -5.5, -1.582, -0.616, 0.0, 0.073, 0.5, 20.0])
+        for gap_value in (7.0, 10.0, 20.0):
+            for drop_value in (6.0, 30.0):
+                gap_arr = np.full(lines.shape, gap_value)
+                drop_arr = np.full(lines.shape, drop_value)
+                width, top, _, _ = af.placed_band(drop_arr, gap_arr, ang, lines, True)
+                half = gap_arr / 2.0
+                self.assertTrue((width >= floor - 1e-9).all())
+                self.assertTrue((top >= -(half - pf.UNIT) - 1e-9).all())
+                self.assertTrue((top + width <= half - pf.UNIT + 1e-9).all())
+        gap_arr, drop_arr = np.full(lines.shape, 10.0), np.full(lines.shape, 30.0)
+        width, top, room_w, want = af.band(drop_arr, gap_arr, ang)
+        least, most = -(gap_arr / 2.0 - pf.UNIT) - top, (gap_arr / 2.0 - pf.UNIT) - top - width
+        got_w, got_t, _, _ = af.placed_band(drop_arr, gap_arr, ang, lines, False)
+        np.testing.assert_allclose(got_w, width)
+        np.testing.assert_allclose(got_t, top + face_line.bounded(lines, least, most))
+        inside = np.array([-7.5, -2.0, 0.0, 1.0, 1.5])
+        gap_arr = np.full(inside.shape, 20.0)
+        drop_arr = np.full(inside.shape, 30.0)
+        width, top, _, _ = af.band(drop_arr, gap_arr, ang)
+        got_w, got_t, _, _ = af.placed_band(drop_arr, gap_arr, ang, inside, True)
+        np.testing.assert_allclose(got_w, width)
+        np.testing.assert_allclose(got_t, top + inside)
+        narrow = np.full(2, 4.0)
+        width, top, _, _ = af.band(np.full(2, 30.0), narrow, ang)
+        got_w, got_t, _, _ = af.placed_band(np.full(2, 30.0), narrow, ang, np.array([-10.0, 10.0]), True)
+        np.testing.assert_allclose(got_w, width)
+        np.testing.assert_allclose(got_t, top)
+
+    def test_a_warped_natural_hill_profile_creases_off_the_cell_line(self):
+        from bake.land import face_line
+        from bake.shared.grid import FINE
+        from bake.straight_faces import creases
+        xs = (np.arange(25) - 7.5) * pf.UNIT
+        zs = (np.arange(96) - 48) * pf.UNIT
+        X, Z = np.meshgrid(xs, zs)
+        drop, gap = np.full_like(X, 7.6), np.full_like(X, 7.0)
+        line = face_line.toward(X, Z, "e")
+
+        def sampled(offset, hill):
+            width, top, _, _ = af.placed_band(drop, gap, af.LEAST_ANGLE["hill"], offset, hill)
+            return af.profile(X - top, drop, width, np.zeros_like(X)).astype(np.float32)
+
+        warped = creases(sampled(line, True))["v"]
+        lines = np.unique(np.nonzero(warped)[1])
+        self.assertGreater(len(lines), 1)
+        self.assertTrue(any((int(l) + 1) % FINE for l in lines))
+        cell = [int(l) for l in lines if (int(l) + 1) % FINE == 0]
+        self.assertEqual(len(cell), 1)
+        run = 0
+        for step in warped[:, cell[0]]:
+            run = run + 1 if step else 0
+            self.assertLess(run, FINE)
+        for offset, hill in ((None, False), (line, False)):
+            straight = creases(sampled(offset, hill))["v"]
+            self.assertEqual(np.unique(np.nonzero(straight)[1]).tolist(), [7])
+
 
 class Census(unittest.TestCase):
     def test_every_face_side_by_owner(self):

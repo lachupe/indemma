@@ -194,6 +194,26 @@ def pair_points(flat, nearest, ph, pl, kh, pair, box, win):
     return pj, pi_, sdh, sdl, gh, gl
 
 
+def placed_band(drop, gap, ang, line=None, hill=False):
+    from bake.land import face_line
+    from bake.planes.planes_faces import UNIT as unit
+    drop, gap = np.broadcast_arrays(np.asarray(drop, np.float64), np.asarray(gap, np.float64))
+    width, top, room_w, want = band(drop, gap, ang)
+    if line is None:
+        return width, top, room_w, want
+    line = np.broadcast_to(np.asarray(line, np.float64), width.shape)
+    half = gap / 2.0
+    floor = 0.25 * unit
+    least = -(half - unit) - top
+    most = (half - unit) - top - width
+    shift = face_line.bounded(line, least, most)
+    unmet = line - shift
+    move = np.minimum(np.abs(unmet), np.maximum(width - floor, 0.0)) if hill else np.zeros_like(width)
+    width = width - move
+    top = top + shift + np.where(unmet > 0.0, move, 0.0)
+    return width, top, room_w, want
+
+
 def band(drop, gap, ang):
     """The face's band across a gap between the two stand areas (arrays, units): (width, offset of its top from the bisector toward
     the high room (<= 0), room it may take, width its angle asks). The band lies between the two stand areas less a point at each: on
