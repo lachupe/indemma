@@ -1,5 +1,4 @@
 import json
-import math
 import os
 import sys
 import unittest
@@ -9,7 +8,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import house_drawers  # noqa: E402
 
-CEILING = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
+RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 
 
 class HouseDrawersRatchet(unittest.TestCase):
@@ -17,15 +16,12 @@ class HouseDrawersRatchet(unittest.TestCase):
     def setUpClass(cls):
         cls.world = house_drawers.Baked()
         cls.rows = house_drawers.census(cls.world)
-        with open(CEILING, encoding="utf-8") as handle:
-            cls.ceiling = json.load(handle)["old"]
+        with open(RECORD, encoding="utf-8") as handle:
+            cls.record = json.load(handle)
 
-    def test_the_old_share_of_each_family_only_falls(self):
-        found = house_drawers.shares(self.rows)
-        self.assertEqual(set(found), set(self.ceiling))
-        for family, most in self.ceiling.items():
-            for part, share in found[family].items():
-                self.assertLessEqual(share, most[part], "%s, %s: tools/house_drawers.py names the places; the kit takes new houses" % (family, part))
+    def test_no_known_room_comes_to_an_old_drawer(self):
+        self.assertEqual(house_drawers.risen(house_drawers.rooms_on(self.rows), self.record), {},
+                         "these rooms were not on an old drawer when the record was written; the kit takes new houses")
 
     def test_what_stays_says_why(self):
         for each in self.rows:
@@ -53,32 +49,27 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertTrue(house_drawers.drawn(dict(plain, capped=[True, False])))
         self.assertTrue(house_drawers.drawn(dict(plain, roof={"house": {"model": "m"}})))
 
-    def test_a_new_house_or_a_rename_does_not_move_the_ratchet(self):
-        rows = [{"drawer": "kit_crown"}] * 100 + [{"drawer": "roof_older"}] * 800 + [{"drawer": "roof_stays"}] * 100
-        ceiling = {part: held(share) for part, share in house_drawers.shares(rows)["roofs"].items()}
-        for changed in (rows + [{"drawer": "roof_older"}], rows[:-1] + [{"drawer": "roof_older"}]):
-            found = house_drawers.shares(changed)["roofs"]
-            self.assertTrue(all(found[part] <= most for part, most in ceiling.items()))
-        renamed = house_drawers.shares(rows[:-101] + [{"drawer": "roof_stays"}] * 101)["roofs"]
-        self.assertEqual(renamed["old_and_stays"], house_drawers.shares(rows)["roofs"]["old_and_stays"])
-
-
-def held(share):
-    return math.ceil(share + 0.5)
+    def test_a_known_room_never_comes_back_and_a_new_one_may(self):
+        record = {"map": "1-9 12", "rooms": {"roofs, old": "1-3", "roofs, stays": "5"}}
+        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "3", "10"}}, record), {})
+        self.assertEqual(house_drawers.risen({"roofs, old": {"1", "4"}}, record), {"roofs, old": ["4"]})
+        self.assertEqual(house_drawers.risen({"roofs, old": {"5"}}, record), {"roofs, old": ["5"]})
+        self.assertEqual(house_drawers.risen({"roofs, stays": {"2", "5"}}, record), {})
+        self.assertEqual(house_drawers.risen({"ways in, old": {"12"}}, record), {"ways in, old": ["12"]})
+        self.assertEqual(house_drawers.spans({"3", "1", "2", "12"}), "1-3 12")
 
 
 def lower():
-    with open(CEILING, encoding="utf-8") as handle:
+    with open(RECORD, encoding="utf-8") as handle:
         record = json.load(handle)
-    found = {family: {part: held(share) for part, share in parts.items()} for family, parts in
-             house_drawers.shares(house_drawers.census(house_drawers.Baked())).items()}
-    for family, parts in found.items():
-        for part, share in parts.items():
-            if share > record["old"][family][part]:
-                raise SystemExit("risen, not written: %s, %s" % (family, part))
-    rows = ",\n".join('  "%s": %s' % (family, json.dumps(now)) for family, now in found.items())
-    with open(CEILING, "w", encoding="utf-8") as handle:
-        handle.write('{\n "about": %s,\n "old": {\n%s\n }\n}\n' % (json.dumps(record["about"]), rows))
+    world = house_drawers.Baked()
+    now = house_drawers.rooms_on(house_drawers.census(world))
+    if house_drawers.risen(now, record):
+        raise SystemExit("risen, not written: %s" % house_drawers.risen(now, record))
+    record["map"] = house_drawers.spans(world.rooms)
+    record["rooms"] = {name: house_drawers.spans(rooms) for name, rooms in now.items()}
+    with open(RECORD, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, indent=1) + "\n")
 
 
 if __name__ == "__main__":
