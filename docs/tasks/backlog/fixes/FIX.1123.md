@@ -227,3 +227,7 @@ six sky requests for the found-layer owner (17155, 99390, 116024, 119741, 1635, 
 Count on today's map (corrects the "about ten" of the first hand-over report): 23 rooms with a game flag set change their roof answer
 (terrain list to recorded sky or hand roof, all covered to open); 15 of them switch from the indoor to the outdoor furniture set, the
 other 8 have one set for both (herbs, trough and hay, banner, mailbox).
+
+## State 2026-12-22
+
+Read against main f8f05de054: only the sky and water part is on main (ported as 57d8f55b0a and e203d3e3cb). Still missing: hanging versus floor formations (stalactites alias to stalagmites) and 85 corrected room readings; the ford landmark rule and six sky requests are open. The old branch (a6086e13ea) does not merge (5 content conflicts, 3 modify/delete): retire it and finish the rest on a new branch from main. FIX.1118 and FIX.1131 do not cover it.
