@@ -1,0 +1,75 @@
+{
+ "name": "mapedit-20261221-tree-village",
+ "who": "the user, 2026-11-19 (MAPEDIT.1102, 1103)",
+ "rooms": [
+  {
+   "room": "map:116556",
+   "frame": "space:the-river-bottom",
+   "at": [
+    242,
+    -188,
+    0
+   ],
+   "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): the shaft stands straight over the south half of Between Two Hulls, one storey up, in the instance both are already in; D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). It stood two cells east of it, because the cell over 116555 is The Captain's Cabin's (116553). Undo: drop this line"
+  },
+  {
+   "room": "map:116555",
+   "frame": "space:the-river-bottom",
+   "at": [
+    242,
+    -187.5,
+    -1
+   ],
+   "size": [
+    1,
+    2
+   ],
+   "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): Between Two Hulls runs one cell further south, out from under The Captain's Cabin 116553, so that the shaft has a free cell over it; its north side still meets In the Hold of an Ancient Wreck 116554. D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). Undo: drop this line"
+  },
+  {
+   "room": "map:116565",
+   "frame": "space:the-river-bottom",
+   "at": [
+    242,
+    -189,
+    -1
+   ],
+   "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): A Sunken, Buried Wreck goes one cell south with the south side of Between Two Hulls 116555, which its way north meets. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:tree-village": {
+   "display": "instance",
+   "name": "Tree Village",
+   "front": "map:11304 up",
+   "icon": "path",
+   "rooms": [
+    "map:11311",
+    "map:11312",
+    "map:11313",
+    "map:11314",
+    "map:11315",
+    "map:11316",
+    "map:11317",
+    "map:11318",
+    "map:11319",
+    "map:11320",
+    "map:11321",
+    "map:11322",
+    "map:11324",
+    "map:11325",
+    "map:11326"
+   ],
+   "evidence": "MAPEDIT.1102 (the user, 2026-11-19, at Entrance to a Tree Village 11313: \"this rooms belong to be ABOVE the forest, above the exit down. This is like storey or two storey higher. COuld be an instance\"): the 15 rooms up in the trees are one instance entered up from Large Tree 11304, a storey over the forest, no longer on the ground south of it (outdoor rooms on a storey of the world wait for FEAT.445, ADR 0203). Village Clothery 11323 keeps its own house, space:house-11323, inside it; the forest floor under it stays in the world, as the user said of it on 2026-11-15 (MAPEDIT.390, \"NOT an instance and fits well\"). Open air, so its way in is a path, no house or cave. Undo: drop this line"
+  }
+ },
+ "watch": [
+  11304,
+  11308,
+  11323,
+  116552,
+  116553,
+  116554,
+  116557
+ ]
+}
