@@ -1,11 +1,12 @@
 ---
 id: "FEAT.203"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "session/data"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.405"
 ---
 
 # FEAT.203 — Sharing finds with the project: ask at first start, explain what is sent, a setting, and send examines, looks and exits too
@@ -83,3 +84,7 @@ Implemented: nothing; the ticket only
 Validation: none
 Next action: build FEAT.125 stage 1's finds writer, then the question, the setting and the senders here
 Blockers / unverified: none
+
+## Superseded 2026-12-21 by FEAT.405
+
+Three of the four asks landed as FEAT.281; the senders are FEAT.405. Audit 2026-12-21, reviewed by Fable.
