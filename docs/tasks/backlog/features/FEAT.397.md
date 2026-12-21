@@ -101,3 +101,7 @@ Blockers / unverified: facing seen in a picture; sizes (heights 0.55 / 0.55 / 0.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: f626ecfe2 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-28: f626ecfe2 (old history, came over with the import aed458f614 of 2026-12-01). The bakes have run since; "next: the package bake" is over. Open: an independent review and the named check (tests/containers_smoke.gd and tests/chest_looks_smoke.gd).
