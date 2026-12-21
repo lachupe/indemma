@@ -62,3 +62,7 @@ RoomWaysBuilder.way_allowed() and climb_fits() (called by way_pieces, model_piec
 (13 made-up rows and a probe) is read by tests/stairs_smoke.gd way_pick_parity() and tests/test_asset_list.py. picked_by()'s
 entrance half calls model_pool.pieces_of(). facts.json row way.pick added (owner pick_model, mirror picked_by).
 Validation: quick_gate plain PASSED on arch; stairs_smoke run separately (see hand-over).
+
+## Independent review
+
+Reviewer: Coordinator 7263952b01b1, 2026-12-19. Judged SHA: 09e3a9bf71. It contains the landed commit a8c16f84f8. Verdict: PASSED, for the ownership rule of ADR 0212 only. Original: status board, message b3028610daa0, from Coordinator 7263952b01b1.
