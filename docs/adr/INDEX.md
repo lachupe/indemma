@@ -338,7 +338,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0056 — A room with a strong sign of its builders gets that people's wall kit](0056-strong-origin-proper-kit.md) · accepted · kits, culture, walls
 - [0058 — Check the models already made before ordering new ones](0058-reuse-existing-models-first.md) · accepted · models, meshy, spending
 - [0062 — An outdoor house is a model on a flat socket, with its inside apart](0062-house-model-on-socket.md) · accepted · houses, models, land
-- [0077 — Model prompts ask for stylised, richly detailed hand-painted art, never low-poly](0077-detailed-hand-painted-models.md) · accepted · models, art, meshy
+- [0077 — Model prompts ask for stylised, richly detailed hand-painted art, never low-poly](0077-detailed-hand-painted-models.md) · accepted, revised in part by 0454 · models, art, meshy
+- [0454 — New art stays close to reality: muted and worn, with the player models as the yardstick](0454-new-art-stays-close-to-reality-muted-and-worn-with-the-player-models-a.md) · accepted · models, art, meshy, rendering
 - [0078 — Triangle caps follow a model's complexity; never decimate, regenerate instead](0078-triangle-caps-by-complexity.md) · accepted · models, meshy, performance
 - [0085 — Every free-standing building is an outside model plus a separate inside, sized by its kind](0085-free-standing-building-model-plus-inside.md) · accepted, revised in part by 0215 · houses, models, instances
 - [0086 — Shire buildings follow Shire culture; open-world buildings get models, not kit walls](0086-shire-houses-follow-shire-culture.md) · accepted · houses, culture, walls
@@ -464,7 +465,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **alpha**: 0417
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362, 0453
-- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449
+- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0454
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362, 0395, 0396, 0403, 0408, 0414, 0415, 0421, 0423, 0424, 0425, 0426, 0428, 0432, 0440, 0450, 0451, 0453
@@ -534,10 +535,10 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187, 0281
 - **memory**: 0244, 0404, 0453
 - **menus**: 0165
-- **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326
+- **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326, 0454
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234, 0406, 0440
 - **mmapper**: 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188, 0255, 0265
-- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326, 0330, 0332, 0425, 0432, 0440
+- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326, 0330, 0332, 0425, 0432, 0440, 0454
 - **mountains**: 0054, 0102
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189, 0278, 0361
@@ -561,7 +562,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312, 0413
 - **render**: 0242, 0243, 0269, 0271, 0292, 0298, 0413, 0420
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0454
 - **repositories**: 0096, 0141, 0188
 - **requests**: 0438
 - **review**: 0437

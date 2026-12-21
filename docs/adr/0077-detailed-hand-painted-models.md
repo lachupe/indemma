@@ -1,5 +1,5 @@
 # 0077 — Model prompts ask for stylised, richly detailed hand-painted art, never low-poly
-Status: accepted
+Status: accepted, revised in part by 0454
 Date: 2026-11-19   Decided by: the user
 Tags: models, art, meshy
 

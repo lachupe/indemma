@@ -317,9 +317,9 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 - Everyone in the player's room remains visible, with nobody behind the player or
   camera. Character art uses Meshy/Quaternius with Tolkien-specific additions;
   Standout 7 was removed. Preserve original models and provenance.
-- Model picture prompts ask for stylised, richly detailed hand-painted game art (painted surface detail,
-  natural silhouettes), never low-poly, faceted, flat-shaded or a Kenney/Quaternius kit look; still muted, matte,
-  Tolkien-sober, not photoreal. The shared wording is `tools/meshy/family.json` `looks`; models made before stay.
+- New art stays close to reality, muted and worn, with the player models as the yardstick
+  ([ADR 0454](../adr/0454-new-art-stays-close-to-reality-muted-and-worn-with-the-player-models-a.md)): natural proportions and
+  materials, not a photograph, not cartoonish, not high fantasy, never low-poly, faceted or a Kenney/Quaternius kit look. The shared wording is `tools/meshy/family.json` `looks`; models made before stay.
 - Dwarf figure height is **1.25**, superseding the older approximate 1.35 prompt;
   the troll baseline is 2.6. Dwarven furniture fits dwarves while walls follow the
   game's wall grid. A place's culture/condition selects fitting props: the Blue
