@@ -12,40 +12,37 @@ verification: {}
 # FEAT.713 — Status page: short texts, a light page and a calm layout
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "review the status board code, UI & UX, layout. Shorten the texts, make it more habitable."
+Outcome: a page that opens fast, puts what waits on the user first and shows short lines that open for the rest. The worker
+and dispatch code stays as it is.
+Constraints: ADR 0345 (acceptance and messages on the page), ADR 0366 (the board is the channel), ADR 0399 (workers off).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none, tools only
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The page holds the 15 latest conversations and every one with an unread message. All others are found by paging or search.
+- Every conversation is listed once across the page, the topic reports and the older list.
+- What waits on the user comes first; sessions, topics, blockers and tickets in work take one or two lines and open for more.
+- Questions can be answered, messages replied to and requests marked handled from the page.
+- A typed search and the loaded list survive the refresh.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_status_page.py, test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py and
+test_status_messages.py. A browser run on live data for paging, search, refresh and reply.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured on live data 2026-12-21: 16.0 MB before, about 2.1 MB after. 13.8 MB of the old page were 8,700 messages with a
+reply form each. First review by a fresh Claude context at 0668c80fa6: hold, 13 findings; all fixed but the one kept below.
+Kept: a blocker whose follow-up is blocked cannot be handed on again while that request is open (existing rule).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-
-## Request and result
-
-The user, 2026-12-21: "review the status board code, UI & UX, layout. Shorten the texts, make it more habitable." Branch feat/status-page-calm-1221. Measured on the live data: 16.0 MB to 2.0 MB, 968,000 words to about 100,000. Named checks: tests/test_status_page.py, test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py.
+Updated: 2026-12-21 CET
+Commit: branch feat/status-page-calm-1221
+Implemented: page, message search, manual
+Validation: all board tests pass; second review pending
+Next action: review, then PLEASE LAND (no bake); restart the board service after landing
+Blockers / unverified: none
