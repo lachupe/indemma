@@ -42,9 +42,9 @@ builders in src/runtime/bodies/object_bridges.gd reading it) and its rail left o
 
 A census of deck rooms (bridges.json `rooms`) whose ways are on three or four sides; pictures of 37894, 37896 and one wooden deck.
 
-Named checks: tests/test_bridge_deck_arms.py (the census on the shipped world: 16 rooms with 18 arms, the 11 boundary rooms, 5110 and
-11526 left by the shape of their deck); tests/bridge_placeholders_smoke.gd (every look and model: the arm reaches the side, its mouth is open);
-tests/bridge_deck_crowd_smoke.gd (the real map: the same 16 rooms, a hidden door's arm built only once the door is found).
+Named checks: tests/bridge_placeholders_smoke.gd (every look and model: the arm reaches the side, its mouth is open; one made-up deck
+per reason a side stays bare, its answer stated by hand); tests/bridge_deck_crowd_smoke.gd (the real map: every known dry way off a level
+deck is reached, a hidden door's arm is built only once the door is found, 11530 is drawn bare with both arrows).
 Room prints (tools/room_prints.sh) of all 146 deck rooms on base and branch: exactly the 16 differ; 11526 and 11530 are byte-equal.
 
 ## Decisions and evidence
