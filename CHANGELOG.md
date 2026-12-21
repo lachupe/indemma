@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — Removed the Machines and tickets tab; Machines now live on Overview, Tickets by stage on Topics with explicit Open / In progress / Handed over / Landing / Verify / Closed columns, and a compact Tickets summary widget on Landings.
+
+## 2026-12-21 — Simplified session and coordinator overhead: inbox folds old broadcasts by default, automatic reconciliation and the Workers tab are disabled, coordinator no longer wakes on plain agent replies, landed tickets without a request screenshot and camera close directly as done, and the status.py wait nag is removed.
+
+## 2026-12-21 — The status board's Waits on you section now shows only tickets actually waiting on you, the Lost section and Journal tab are hidden, and sessions no longer have to write separate journal reports before handover.
+
 ## 2026-12-21 — The launcher now shows separate Download and Disk (unpacking and checking) progress bars.
 
 ## 2026-12-21 — Ruined field walls look the same with fast rooms on, and stone-block yards keep their wagon of stones and the rubble its stones and boulder beside the new models.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Bridge ladders now reach down to the low bank or water clear of rock, align their rungs with the bridge edge, and land climbers on the deck instead of floating beside it.
 
 ## 2026-12-19 — A climb face and its shaft rim now match the stone, rock, or timber material named by the room and way instead of always drawing as rough rock.
-
-## 2026-12-19 — Deathtrap exits on open land no longer draw floating stone slabs or ladders across open land; only the warning marker and skull post appear.
-
-## 2026-12-19 — Walkable openings beside steep hills no longer inherit green earth mounds across the way.
-
-## 2026-12-19 — Mixed yard/indoor doors keep the indoor face's own leaf when the outdoor yard face uses a field gate.
