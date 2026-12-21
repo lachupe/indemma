@@ -79,3 +79,7 @@ Implemented: nothing
 Validation: none
 Next action: check whether a step's changed code record clears its piece kinds; then key the pieces by their code
 Blockers / unverified: until fixed, the landing bake of feat/517-mask-needles-1216 must not read old surface and water pieces
+
+## Handoff 2026-12-21
+
+Branch fix/1180-piece-code-keys-1221 @ 691edfa8a9, pushed, three commits. Ran: the Python tests by module (all green), no gate, no Godot, no bake. settle() costs about 0.17-0.23 s a tile and 0.04-0.06 s a window on the made-up map (1.1 s and 1.0 s before the parent closed its record ahead of the forks). Waits: quick_gate --landing, one independent review, the bake and its byte comparison. The older Handoff / resume section below predates this work.
