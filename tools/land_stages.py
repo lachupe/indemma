@@ -157,8 +157,9 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                     continue
                 stage_one(root, row, fixed[row["id"]], day, stage,
                           f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)", proof=True)
-                task_index.set_field(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
-                                     PROVE_FIELD, ",".join(tests))
+                staged = next(r for r in task_index.load(root) if r["id"] == row["id"])
+                if staged["status"] not in task_index.FINAL:
+                    task_index.set_field(root, staged, PROVE_FIELD, ",".join(tests))
                 continue
             asks = unheld_asks(root, row["id"]) if stage == "shots" else []
             if asks:

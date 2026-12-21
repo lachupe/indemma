@@ -396,6 +396,16 @@ class TestOnly(Scratch):
         index = verify_tickets.plan_capture(["FIX.786"], None, self.root.parent / "shots", root=self.root)
         self.assertEqual(index["tickets"], [], "no picture and no room for a test-only ticket")
 
+    def test_a_test_only_fix_without_camera_closes_without_stale_prove_by(self):
+        path = self.root / self.record("FIX.786")["path"]
+        path.write_text(path.read_text().replace(CAMERA, ""))
+        self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        row = self.record("FIX.786")
+        self.assertEqual((row["status"], row.get("stage")), ("done", None))
+        self.assertEqual(row["landed"], f"{git(self.root, 'rev-parse', 'HEAD')[:12]} 2026-12-03")
+        self.assertNotIn(land_stages.PROVE_FIELD, row)
+
 
 if __name__ == "__main__":
     unittest.main()
