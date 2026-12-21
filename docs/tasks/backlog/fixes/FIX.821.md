@@ -152,3 +152,7 @@ contradicts that, so it is not measured here. What stays of this record is done 
 - "Never swaps, fits the machine": PERF.2 (its Loading topic note of 2026-12-16 is under ADR 0404); the caches and the
   Loading step: PERF.127, PERF.129; their sizes: MemoryBudget (fact `memory.room_budget`).
 No measurement run (a full-map Godot of ~11 GB was not needed to decide this).
+
+## Audit 2026-12-21
+
+malloc_trim(0) on a settled Forward+ start (M2b) gave back 0.14 GB; the main arena had 9,443 MB in use and 374 MB free. The heap is held, not fragmented. Start memory now 12.1 GB (RSS 9.2, swap 2.9). Evidence: <storage>/perf/audit-1221/REPORT.md.
