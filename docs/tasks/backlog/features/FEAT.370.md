@@ -96,3 +96,7 @@ The user, 2026-12-21: "We also need default bindings for the quick actions. I wo
 ## Answer 2026-12-21 (default keys)
 
 Asked: "should Alt+1 to Alt+6 press the quick action buttons above the slots, with the number always shown on each button?", with each action keeping its number while the bar changes. The user, 2026-12-21: "on 7 - sounds like a good default, yes". Decided: Alt+1 to Alt+6 ship as `#quick 1` to `#quick 6`; every button of the bar shows its number at all times; an action keeps its number while the bar changes.
+
+## Slice 2 (2026-12-21, default keys)
+
+Built on fix/slot-keys-1221 (ADR 0452): numbers 1 to 6 kept by each button, shown as its current key, Alt+1 to Alt+6 shipped. Guard: tests/quick_buttons_smoke.gd. Flee keeps its own keys and has no number. The saved place actions remain open.
