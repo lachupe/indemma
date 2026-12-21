@@ -5,6 +5,8 @@ and prints, plain git in a scratch folder, no Godot.
 
     python3 -m unittest tests/test_tied_feed.py
 """
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -121,6 +123,24 @@ class TiedFeed(Scratch):
         queued = Path(os.environ["MUME_STORAGE"]) / "verify-queue"
         self.assertEqual(list(queued.glob("*.json")) if queued.exists() else [], [])
 
+    def test_a_refused_tied_ticket_keeps_its_landed_sha_and_others_proceed(self):
+        task_index.block(self.root, self.record("MAPEDIT.2"), "Which way?")
+        judged = {"MAPEDIT.1": {"root": "FIX.795", "changed": True, "prints": {"1001": "d1"}},
+                  "MAPEDIT.2": {"root": "FIX.795", "changed": True, "prints": {"1002": "d2"}}}
+        sha = self.commit("landed")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            land_stages.feed(self.root, judged, sha, day="2026-12-03")
+        blocked = self.record("MAPEDIT.2")
+        self.assertEqual(blocked["landed"], f"{sha[:12]} 2026-12-03")
+        self.assertEqual(blocked.get("blocked_on"), "user")
+        self.assertNotIn("stage", blocked)
+        self.assertIn("blocked_on: user", said.getvalue())
+        other = self.record("MAPEDIT.1")
+        self.assertEqual((other["status"], other["stage"], other["landed"]),
+                         ("needs-verification", "shots", f"{sha[:12]} 2026-12-03"))
+        queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
+        self.assertEqual(queued, [["MAPEDIT.1"]])
+
     def test_a_root_whose_branch_did_not_land_judges_nothing(self):
         tied = {"MAPEDIT.1": {"root": "FIX.795", "rooms": ["1001"], "tip": "dropped"}}
         self.assertEqual(room_changes.judge_tied(tied, {"1001": ["a"]}, {"1001": ["b"]}, "x", self.changes,
@@ -206,6 +226,71 @@ class UnchangedFixes(Scratch):
             land_stages.main_feed([f"--judged={feed}", f"--root={self.root}"])
         self.assertIn("held: 1 MAPEDIT.5", out)
         self.assertEqual(self.record("MAPEDIT.5")["status"], "open")
+
+
+class VerificationPolicy(Scratch):
+    """A landed verification ticket keeps its landing, routes without queueing non-camera pictures, and refuses closure without review."""
+
+    def ticket(self, ident, kind="feature", verification=None, camera=False):
+        write_record(self.root, ident, kind,
+                     body="## Goal and scope\n\nLanding fixture.\n\n## Acceptance\n\n- The fixture result is visible.\n\n"
+                          "## Validation\n\ntest_fixture.py\n\nCapture rooms: 2226\n" + (CAMERA if camera else ""))
+        row = self.record(ident)
+        for key, value in {"verification": verification or {"visual": "the meadow fills"},
+                           "topic_plan": "self", "fast_check": "unit check", "deep_check": "landing gate",
+                           "implementers": ["worker"]}.items():
+            task_index.set_field(self.root, row, key, value)
+        return row
+
+    def test_a_non_camera_verification_ticket_keeps_its_landing_and_is_not_queued_for_pictures(self):
+        self.ticket("FEAT.9", "feature", {"visual": "Fuller meadow"})
+        self.ticket("FIX.10", "fix", {"measurement": "Load stays below 16ms"})
+        self.base = self.commit("records")
+        fixed = self.commit("landed\n\nFixes: FEAT.9, FIX.10", src__meadow_gd="extends Node\n")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            land_stages.move(self.root, self.base, day="2026-12-21")
+        feat = self.record("FEAT.9")
+        self.assertEqual(feat["landed"], f"{fixed[:12]} 2026-12-21")
+        self.assertNotEqual(feat["status"], "done")
+        self.assertNotIn("review", feat)
+        self.assertEqual(feat["stage"], "shots")
+        with self.assertRaisesRegex(task_index.StageRefused, "independent review"):
+            task_index.set_status(self.root, feat, "done")
+        fix = self.record("FIX.10")
+        self.assertEqual((fix["status"], fix["stage"], fix["landed"]),
+                         ("needs-verification", "live", f"{fixed[:12]} 2026-12-21"))
+        self.assertIn("measurement", fix["stage_note"])
+        queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
+        self.assertEqual(queued, [])
+
+    def test_a_camera_bearing_visual_ticket_stages_shots(self):
+        self.ticket("FIX.13", "fix", {"visual": "The path is clear"}, camera=True)
+        self.base = self.commit("records")
+        fixed = self.commit("landed\n\nFixes: FIX.13", src__meadow_gd="extends Node\n")
+        land_stages.move(self.root, self.base, day="2026-12-21")
+        row = self.record("FIX.13")
+        self.assertEqual((row["status"], row["stage"], row["landed"]),
+                         ("needs-verification", "shots", f"{fixed[:12]} 2026-12-21"))
+        queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
+        self.assertEqual(queued, [["FIX.13"]])
+
+    def test_a_policy_refusal_keeps_the_landed_sha_and_other_tickets_proceed(self):
+        self.ticket("FIX.11", "fix", {"visual": "A clear view"}, camera=True)
+        task_index.block(self.root, self.record("FIX.11"), "Which view?")
+        self.ticket("FIX.12", "fix", {"visual": "The path is clear"}, camera=True)
+        self.base = self.commit("records")
+        fixed = self.commit("landed\n\nFixes: FIX.11, FIX.12", src__meadow_gd="extends Node\n")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            land_stages.move(self.root, self.base, day="2026-12-21")
+        blocked = self.record("FIX.11")
+        self.assertEqual(blocked["landed"], f"{fixed[:12]} 2026-12-21")
+        self.assertEqual(blocked.get("blocked_on"), "user")
+        self.assertNotIn("stage", blocked)
+        self.assertNotIn("review", blocked)
+        self.assertIn("blocked_on: user", said.getvalue())
+        other = self.record("FIX.12")
+        self.assertEqual((other["status"], other["stage"], other["landed"]),
+                         ("needs-verification", "shots", f"{fixed[:12]} 2026-12-21"))
 
 
 class Verdicts(Scratch):
