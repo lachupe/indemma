@@ -29,6 +29,13 @@ func run() -> void:
 	for look: String in ["", "stone", "rope", "marble", "viaduct", "plank_ruined", "web"]:
 		for turn: int in [1, -1]:
 			check_turn(look, turn)
+	for look: String in ARM_LOOKS + ObjectBridges.PLACEHOLDERS:
+		for sides: Array in [[1.0], [-1.0], [1.0, -1.0]]:
+			check_arms(look, sides, 8.0)
+		check_arms(look, [1.0], 10.0)
+	check_rects()
+	check_arm_prefab()
+	check_model_arms()
 	print("bridge placeholders smoke: %d stand-ins %s" % [ObjectBridges.PLACEHOLDERS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
 
@@ -119,6 +126,125 @@ func check_turn(look: String, turn: int) -> void:
 		and is_equal_approx(rect.size.y, half * 2.0), "%s: its people stand on the long arm: %s" % [name, rect])
 	deck.queue_free()
 
+const ARM_LOOKS: Array[String] = ["", "stone", "marble", "rope", "iron", "silver", "natural", "natural_turf", "log", "covered", "covered_hide",
+	"covered_marble"]
+
+func arm_rows(sides: Array, reach: float) -> Array[Vector3]:
+	var half: float = WayShape.deck_width() / 2.0
+	var rows: Array[Vector3] = []
+	for side: float in sides:
+		rows.append(Vector3(-half, half, side * reach))
+	return rows
+
+func boxes_of(deck: Node3D) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	for child: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var piece := child as MeshInstance3D
+		boxes.append(NatureMeshes.relative_transform(piece, deck) * piece.get_aabb())
+	return boxes
+
+func check_arms(look: String, sides: Array, reach: float) -> void:
+	var rows: Array[Vector3] = arm_rows(sides, reach)
+	var deck := RoomObjectView.new()
+	deck.openings.assign(rows)
+	deck.build("bridge", look)
+	root.add_child(deck)
+	var name: String = "%s with arms %s to %.0f" % [look if not look.is_empty() else "plank", sides, reach]
+	check(deck.openings == rows, "%s: building leaves its rows as they were given" % name)
+	check_arm_walk(name, deck, float(deck.get_meta(ObjectBridges.WIDTH_META)), sides, reach, look == "plank_ruined")
+	if sides.size() == 1:
+		var shut: Array[Vector2] = ObjectBridges.rail_runs(deck, -float(sides[0]))
+		check(shut.size() == 1 and is_equal_approx(shut[0].y - shut[0].x, ObjectBridges.DECK_LENGTH),
+			"%s: the rail runs whole along the edge with no arm: %s" % [name, shut])
+	check(ObjectBridges.deck_rect(deck).get_center().is_zero_approx(), "%s: its people keep to the span" % name)
+	deck.queue_free()
+
+func check_arm_walk(name: String, deck: Node3D, width: float, sides: Array, reach: float, gaps: bool) -> void:
+	var boxes: Array[AABB] = boxes_of(deck)
+	var half: float = width / 2.0
+	for side: float in sides:
+		var missing: Array[String] = []
+		var blocked: Array[String] = []
+		var at: float = half - 0.5
+		while at <= reach - 0.2:
+			var spot := Vector3(0.0, 0.0, side * at)
+			var floored: bool = false
+			for box: AABB in boxes:
+				var near: AABB = box.grow(0.15)
+				if near.position.x <= 0.0 and near.end.x >= 0.0 and near.position.z <= spot.z and near.end.z >= spot.z \
+						and box.end.y > -0.15 and box.end.y < 0.12:
+					floored = true
+			if not floored:
+				missing.append("%.2f" % spot.z)
+			at += 0.25
+		var low: float = minf(side * (half - 0.5), side * (reach - 0.2))
+		var lane := AABB(Vector3(-half + 0.6, STEP, low), Vector3(width - 1.2, 1.5, reach - 0.2 - half + 0.5))
+		for box: AABB in boxes:
+			if box.intersects(lane):
+				blocked.append(str(box))
+		check(missing.is_empty() or gaps, "%s: the arm is walked from the span to the room's side: missing at %s" % [name, missing])
+		check(blocked.is_empty(), "%s: nothing stands in the arm or its mouth: %s" % [name, blocked])
+
+func check_rects() -> void:
+	var width: float = WayShape.deck_width()
+	var rows: Array[Vector3] = arm_rows([1.0, -1.0], 8.0)
+	rows.append(Vector3(6.0, 7.5, 1.0))
+	var rects: Array[Rect2] = PropSlots.deck_rects(0, rows, width)
+	check(rects.size() == 3 and is_equal_approx(rects[1].end.y, 8.0) and is_equal_approx(rects[2].position.y, -8.0)
+		and is_equal_approx(rects[1].position.y, width / 2.0) and is_equal_approx(rects[2].end.y, -width / 2.0),
+		"The span and its two arms meet and reach the sides, a way down is no arm: %s" % [rects])
+	var narrow: Array[Vector3] = PropSlots.edge_openings(rows, 3.2)
+	check(narrow.size() == 3 and narrow[0] == Vector3(6.0, 7.5, 1.0) and is_equal_approx(narrow[1].y - narrow[1].x, 3.2) and is_equal_approx(narrow[1].z, 1.0),
+		"A narrow deck's rail opens as wide as its arm: %s" % [narrow])
+	var spot := {"position": Vector3(0.0, 0.0, 6.0)}
+	check(PropSlots.on_deck(null, {"yaw": 0.0, "openings": arm_rows([1.0], 8.0)}, spot, 0.5), "A prop may stand on an arm")
+	check(not PropSlots.on_deck(null, {"yaw": 0.0, "openings": arm_rows([-1.0], 8.0)}, spot, 0.5), "and not in the air across from it")
+	check(PropSlots.deck_rects(1, rows, width).size() == 2, "A deck that turns a corner keeps its two rectangles")
+
+func check_arm_prefab() -> void:
+	for armed: bool in [false, true, false]:
+		var view := RoomObjectView.new()
+		view.openings.assign(arm_rows([1.0] if armed else [], 8.0))
+		PropPrefabs.build(view, "bridge", "rope")
+		root.add_child(view)
+		var far: float = 0.0
+		for box: AABB in boxes_of(view):
+			far = maxf(far, box.end.z)
+		check((far > 7.4) == armed, "A prefab is kept apart for a deck with an arm (%s) and one without: %.2f across" % [armed, far])
+		view.queue_free()
+	check(not BridgeModel.stands("rope", {"openings": arm_rows([1.0], 8.0)}), "A rope bridge with an arm is the built deck, not the model")
+
+func check_model_arms() -> void:
+	for piece: String in DeckArms.MODEL_LOOKS:
+		if NatureMeshes.mesh(piece) == null or BridgeModel.walk_of(piece).is_empty():
+			continue
+		var plain: Node3D = BridgeModel.make(piece)
+		check(plain.get_child_count() == 1, "%s: a model with no way across has no arm" % piece)
+		plain.free()
+		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, false, 0.0, [], arm_rows([1.0, -1.0], 8.0))
+		root.add_child(deck)
+		check(str(deck.get_child(0).name) == "BridgeModel" and deck.get_child_count() == 3, "%s: the model keeps its place and has two arms" % piece)
+		var width: float = float(deck.get_meta(ObjectBridges.WIDTH_META))
+		var drawn := deck.get_child(0) as MeshInstance3D
+		var standing: int = 0
+		for surface: int in range(drawn.mesh.get_surface_count()):
+			var arrays: Array = GpuReadback.arrays(drawn.mesh, surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for k: int in range(0, indices.size() - 2, 3):
+				var middle: Vector3 = drawn.transform * ((vertices[indices[k]] + vertices[indices[k + 1]] + vertices[indices[k + 2]]) / 3.0)
+				if absf(middle.x) < width / 2.0 - 0.05 and absf(middle.z) > width / 2.0 and middle.y > STEP:
+					standing += 1
+		check(standing == 0, "%s: nothing of its parapet stands in the arms' mouths: %d faces" % [piece, standing])
+		var reached: float = 0.0
+		for arm: Node in deck.get_children().slice(1):
+			for box: AABB in boxes_of(arm as Node3D):
+				var placed: AABB = (arm as Node3D).transform * box
+				if absf(placed.end.y) < STEP:
+					reached = maxf(reached, maxf(absf(placed.position.z), absf(placed.end.z)))
+		check(reached > 7.4, "%s: its arms reach the room's sides: %.2f" % [piece, reached])
+		deck.queue_free()
+
 ## A corner model is the deck of a turning room only, a span's model of a straight one only (FEAT.120: the L at 12133 is the fitted corner).
 func check_corner_model() -> void:
 	var corner: String = BridgeModel.LOOK + "ks2_dwarven_causeway_corner"
@@ -160,6 +286,10 @@ func check_picks() -> void:
 	if not catalogue is Dictionary:
 		return
 	var rooms: Dictionary = catalogue["rooms"]
+	for key: String in rooms:
+		var model: String = PropLooks.bridge_model(key)
+		check(model.is_empty() or DeckArms.MODEL_LOOKS.has(model) or model in [BridgeModel.HIGH, BridgeModel.BOARDWALK] or model in BridgeModel.CORNER_PIECES,
+			"%s's model %s has a look for its arms" % [rooms[key]["name"], model])
 	var by_kind: Dictionary = {}
 	for key: String in rooms:
 		# A room the catalogue draws by a model of its own (`model`, BridgeModel) takes the model's look, whatever its kind's stand-in:

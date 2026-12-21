@@ -17,7 +17,7 @@ const Probe = preload("res://tools/figures_ground_probe.gd")
 ## north-south, arched), a Rope Bridge of the tree village (rope, between trees), the Covered Bridge over a Confluence
 ## (planks under a roof), and On the Castle's Drawbridge.
 ## And Bridge over a Pool of Darkness (118677, MAPEDIT.146), which turns a corner (an L).
-const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229"]
+const ROOMS: Array[String] = ["3184", "2434", "11312", "117014", "3986", "118677", "118738", "21229", "37894", "13368", "3474"]
 ## The group's players and a follower, besides Probe.CROWD's mobs.
 const PLAYERS: Array[int] = [61, 62]
 const FOLLOWER: int = 63
@@ -41,6 +41,11 @@ const CLEARANCE: float = 2.5
 ## it"); the stand-ins' 11 m middle (ObjectBridges.MIDDLE_HALF) would refuse every such model.
 const FIGURE_HALF: float = RoomOccupants.BODY_HALF_WIDTH + EntityView.BODY_GAP
 
+
+const ARMED: Dictionary[String, String] = {"257": "west", "3474": "north", "11312": "east", "11316": "north", "13368": "north south",
+	"20238": "north", "21792": "west", "34325": "west east", "37442": "north", "37894": "north", "37896": "north", "106515": "south",
+	"113480": "east", "113484": "east", "118836": "east", "122083": "east"}
+const HIDDEN: Dictionary[String, String] = {"11312": "east", "11316": "north"}
 
 var failed: bool = false
 var app: Node3D
@@ -68,6 +73,7 @@ func run() -> void:
 		end_test(1)
 		return
 	check(WayShape.deck_width() < 12.0, "The deck is narrower than the 12 it was: %.1f" % WayShape.deck_width())
+	check_armed()
 	app.occupants.party = func() -> Dictionary: return {"players": PLAYERS, "followers": [FOLLOWER]}
 	var measured: int = 0
 	for id: String in ROOMS:
@@ -77,9 +83,69 @@ func run() -> void:
 		measured += await survey(id)
 	for id: String in UNDER:
 		await check_under(id)
+	for id: String in HIDDEN:
+		await check_hidden_arm(id, HIDDEN[id])
 	check(measured >= ROOMS.size() * 2 * (Probe.CROWD.size() + PLAYERS.size() + 2), "Every figure was measured in every room: %d" % measured)
 	print("bridge deck crowd smoke: %d placements in %d rooms %s" % [measured, ROOMS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
+
+func check_armed() -> void:
+	var armed: Dictionary[String, String] = {}
+	for id: String in app.catalogue.rooms:
+		if not BakedRooms.flag(app.catalogue, id, "bridge"):
+			continue
+		var facts: ShellFacts = ShellFacts.of(app.catalogue, app.overlay, id, null)
+		var open: Array[int] = []
+		for side: int in range(4):
+			if not TypedRead.arr(facts.known[side], "targets").is_empty():
+				open.append(side)
+		if open.size() == 2 and absi(open[0] - open[1]) != 2:
+			continue
+		var pinned: int = Grid.SIDES.find(PropNames.side_of(DeckArms.deck_of(app.catalogue, app.overlay, id)))
+		var west_east: int = open.filter(func(side: int) -> bool: return side % 2 == 0).size()
+		var span: int = pinned % 2 if pinned >= 0 else 0 if west_east * 2 >= open.size() else 1
+		var sides: Array[String] = []
+		for side: int in range(4):
+			if facts.deck_ways[side].y > 0.0 and side % 2 != span:
+				sides.append(Grid.SIDES[side])
+		if not sides.is_empty():
+			armed[id] = " ".join(sides)
+	check_eq(armed.size(), ARMED.size(), "only the rooms with a dry way across their deck have an arm: %s" % [armed])
+	for id: String in ARMED:
+		check_eq(armed.get(id, ""), ARMED[id], "%s has its arms" % id)
+	for id: String in ["5110", "11526", "11530", "11319", "11320", "22031", "37417", "37565", "96669", "96671", "96685", "120132"]:
+		check(not armed.has(id), "%s keeps its deck as it was: '%s'" % [id, armed.get(id, "")])
+
+func arm_rows(id: String) -> Array[Vector3]:
+	var rows: Array[Vector3] = []
+	var holder: Node = app.window.view_of(id).get_node_or_null("Props/bridge")
+	if holder == null:
+		return rows
+	for child: Node in holder.get_children():
+		if child is RoomObjectView:
+			for row: Vector3 in (child as RoomObjectView).openings:
+				if PropSlots.is_arm(row):
+					rows.append(row)
+	return rows
+
+func check_hidden_arm(id: String, direction: String) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	policy.configure(app.catalogue, {}, true)
+	app.navigator.request_room(id, true)
+	app.window.rebuild_rooms([id] as Array[String])
+	await Probe.settle(self, app)
+	var side: int = Grid.SIDES.find(direction)
+	check(app.window.view_of(id).shell_facts.deck_ways[side] == Vector3.ZERO and arm_rows(id).is_empty(),
+		"%s: no arm gives away the hidden door %s" % [id, direction])
+	policy.learn(id, direction)
+	app.window.rebuild_rooms([id] as Array[String])
+	await Probe.settle(self, app)
+	var rows: Array[Vector3] = arm_rows(id)
+	check(app.window.view_of(id).shell_facts.deck_ways[side].y > 0.0 and rows.size() == 1,
+		"%s: the arm to the door %s is there once it is found: %s" % [id, direction, rows])
+	policy.configure(app.catalogue, {}, false)
+	app.window.rebuild_rooms([id] as Array[String])
+	await Probe.settle(self, app)
 
 ## The body put in room `id`, the room filled and laid out, measured from behind and through the eyes: the count of
 ## figures measured.
@@ -165,13 +231,14 @@ func check_under(id: String) -> void:
 	# The room's other props stand on the deck, not beside it in the air (PropSlots.on_deck()).
 	var props: Node = app.window.view_of(id).get_node_or_null("Props")
 	var turn: int = (deck as RoomObjectView).turn if deck is RoomObjectView else 0
+	var openings: Array = (deck as RoomObjectView).openings if deck is RoomObjectView else TypedRead.arr_of(deck.get_meta(BridgeModel.OPENINGS, []))
 	var off_deck: Array[String] = []
 	if props != null:
 		for holder: Node in props.get_children():
 			if holder.name in ["bridge", "drawbridge"] or not holder is Node3D:
 				continue
 			var at: Vector3 = to_deck * (holder as Node3D).global_position
-			if not PropSlots.on_deck(app.window.view_of(id), {"yaw": 0.0, "turn": turn}, {"position": at}, 0.0):
+			if not PropSlots.on_deck(app.window.view_of(id), {"yaw": 0.0, "turn": turn, "openings": openings}, {"position": at}, 0.0):
 				off_deck.append("%s at %.1f, %.1f" % [holder.name, at.x, at.z])
 	check(off_deck.is_empty(), "%s %s: its other props stand on the deck: %s" % [id, name, off_deck])
 	check(in_room.is_empty(), "%s %s: the middle of the room below is clear: %s" % [id, name, in_room])

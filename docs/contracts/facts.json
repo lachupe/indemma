@@ -1007,6 +1007,28 @@
    "state": "open"
   },
   {
+   "id": "bridge.deck_arms",
+   "sees": "which sides across a straight deck's span get an arm of the deck out to the room's side, with the rail open at its mouth: a known way there onto dry ground that is no deathtrap (a hidden door's once it is found), off a level road (a deck that arches, or a model that builds its own landings, gets none); the rectangles of a deck (its span, an L's two, its arms) are PropSlots.deck_rects() alone",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/deck_arms.gd:ways_of",
+   "record": "ShellFacts.deck_ways; the deck slot's `openings` rows whose z is the arm's reach",
+   "readers": [
+    "src/runtime/rooms/shell_facts.gd",
+    "src/runtime/rooms/prop_slots.gd",
+    "src/runtime/bodies/object_bridges.gd",
+    "src/runtime/rooms/bridge_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bridge_deck_arms.py",
+    "tests/bridge_placeholders_smoke.gd"
+   ],
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: the armed rooms of the real map are the census's, and a hidden door's arm is built once the door is found)",
+   "ticket": "FIX.752",
+   "state": "open"
+  },
+  {
    "id": "bridge.arch",
    "sees": "how far a held bridge's deck over a river rises in its middle (its bank cannot rise to it): toward BRIDGE_CLEARANCE over the water's surface (its reach's level), a low arc of its span at most, and at least to bridge.passage's floor; a deck its banks rise to does not arch (it stands level at its passage)",
    "stage": "3 bake Python",
