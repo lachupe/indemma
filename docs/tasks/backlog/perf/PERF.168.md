@@ -6,43 +6,47 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Heap and map stage before and after, every room equal to the seed"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "A test over every room of the shipped map"
+deep_check: "The next shared bake and the map tests"
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "May we invent a nice optimal in memory structure for the world storage? Which would profit all access types we have?", then on the study: "Ok, this may be done, centralized room data. File a ticket, add to the track, start a subsession implementing it".
+Design: [ADR 0453](../../../adr/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
+Outcome: the map's rooms, exits and texts are one packed file the bake exports, read behind `MapCatalogue`'s typed functions; `MapCatalogue.rooms` and `cells` as dictionaries are gone. Measured in the study: 475 MB of heap to 21 MB, 30,057 of 30,057 rooms rebuilt equal, one fact by text id 4,253 to 68-458 ns.
+Depends on: PERF.167 (the pattern).
+Constraints: ADR 0265 (the seed in `data/map/` stays the source), ADR 0310 (row files; packed files have one writer in the bake), ADR 0328 (exporters write files last), ADR 0140 (workers do not bake). Room numbers live in the file and in memory only, never in a bake key.
+Known: about 75 direct readers of `rooms[...]` in `src/`, most ask a name, a server id or the exits; one writer, `src/runtime/demo/demo_stage.gd:98`. `ExitRule.of_room(catalogue.rooms, ...)` takes the whole table at 18 or more sites. The editor and tests make catalogues of their own.
+To settle first: what a development checkout reads after an edit of the seed text, before a bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: run `tools/facts.py who map_catalogue.gd`; the file's shape gets a row beside `world.row_tables`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every room of the shipped map answers the same through the typed functions as the seed text says.
+- A contract check forbids reading the table directly (ratchet to 0).
+- A one-room edit of the seed re-bakes what it does today, no more.
+- Heap and the start's `map` stage before and after, written here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: a test over the whole shipped map, `architecture_smoke`.
+- Deep: the coordinator's next shared bake; the map tests.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The mechanical move of the readers suits a Sonnet worker once the typed functions stand; the file, the bake step and the functions are the Opus part.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after PERF.167, the design of the file and the typed functions
+Blockers / unverified: needs a coordinator bake to land
