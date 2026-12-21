@@ -100,7 +100,6 @@ the keys still play while it is open.
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
 | Hold keypad Enter, or Alt+P | Show MUME's `stat` |
-| F11 | Report a bug ([Reporting a problem](#reporting-a-problem)) |
 
 Kill, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases).
 
@@ -218,8 +217,7 @@ file is played with `#loadmap` (or `--map=FILE` at launch).
 
 ### Something in the world or the game
 
-Stand in the room, or look at it. Press **F11**, press the flag at the top right, or type `#createticket` and what is
-wrong:
+Stand in the room, or look at it. Press the flag at the top right, or type `#createticket` and what is wrong:
 
 ```text
 #createticket The door north of here is drawn on the wrong side

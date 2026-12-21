@@ -28,7 +28,7 @@ The [player guide](docs/current/player-guide.md) covers the screen, the controls
 
 ## Report a problem
 
-- **In the game:** press **F11**, or type `#createticket` and what is wrong. The report includes the room you are in.
+- **In the game:** press the flag at the top right, or type `#createticket` and what is wrong. The report includes the room you are in.
   You need to join the data collection program first;
   [the player guide says what is sent](docs/current/player-guide.md#reporting-a-problem).
 - **Installing or starting:** [open an issue on GitHub](https://github.com/lachupe/indemma/issues).
