@@ -121,3 +121,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: river rooms 7194->7349 and 1176->1175, side view along the flow
 
 Pictures:
+
+## Refresh 2026-12-22
+
+Landed: 372874b0bd (2026-12-16) and f0273c15be. The verdict of 2026-12-19 read the old handoff ("nothing yet"). What is left stands in the user's answer of 2026-12-17: narrow `guarantee_faults` to channel pairs, and name the later pass that lifts 7431 over 7457 (0.11).
