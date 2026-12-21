@@ -154,3 +154,7 @@ The user likes the gatehouse and questions the door. Preserve the silhouette. Ea
 ## South Gate follow-up, 2026-12-21
 
 Carries forward MAPEDIT.1452 at 11602. Compare both request pictures, including the original 346.6 degree approach. Preserve the gatehouse the user likes. Check door surface, frame depth, wall returns and threshold from both sides with the wicket closed and open. Release door run kit-lift-1221 measured 39 blocked rays closed and none open. Appearance remains open.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: a gatehouse that fits the walls. The wicket is small and plain, the forecourt ends in grass.
