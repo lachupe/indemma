@@ -1,11 +1,12 @@
 ---
 id: "FEAT.589"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.467"
 ---
 
 # FEAT.589 — News reader: MUME's news posts read in a window
@@ -43,3 +44,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-21 by FEAT.467
+
+One long-text reader serves news and help. Audit 2026-12-21, reviewed by Fable.
