@@ -14383,7 +14383,7 @@
    "guards": [
     "tests/test_socket_waterway.py"
    ],
-   "drawn_check": "tests/test_socket_waterway.py (the planes stage's final land is wet and cut from the inlet's water to the outlet's, and nowhere else)",
+   "drawn_check": "bake/verification/place_checks.py channel_faults(): every point of a drawn channel read back from water.bin and height_fine.bin, wet at its own level and cut to its bed (count_bands gem_channels)",
    "ticket": "MAPEDIT.1505",
    "state": "settled"
   }

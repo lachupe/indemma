@@ -27,6 +27,7 @@ from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
 from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
+from bake.verification.place_checks import verify_places
 from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
@@ -494,6 +495,8 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("house_pads", lambda: verify_house_pads(folder, expect))
     run("dry_plates_sea", lambda: verify_dry_plates_sea(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
+    if w.world().get("surface"):
+        run("places", lambda: verify_places(folder, w.fine(), w.world(), expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     if pieces is not None and sheets.counts["asked"]:
         sheets.done(say, prune=all(name in pieces.ran for name in ("held", "water_verdict")))

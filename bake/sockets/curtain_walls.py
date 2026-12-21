@@ -153,7 +153,7 @@ def parts(row, gem, records):
     return out
 
 
-def _wall(spec, records):
+def wall_size(spec, records):
     wall = records[WALL_KITS[spec["kit"]]["wall"]]
     k = float(spec.get("height", wall["height"])) / float(wall["height"])
     return k, float(wall["width"]) * k, float(wall.get("depth", 1.0)) * k
@@ -162,7 +162,7 @@ def _wall(spec, records):
 def _run(row, spec, records, side, name, line, lo, hi, sound=(), flush=""):
     """The wall pieces of one free stretch `lo`..`hi` of a side whose outer face stands `line` out."""
     kit = WALL_KITS[spec["kit"]]
-    k, length, thick = _wall(spec, records)
+    k, length, thick = wall_size(spec, records)
     ruined = [p for p in kit.get("ruined", []) if records.get(p)]
     broken = float(spec.get("broken", 0.0))
     n = max(1, int(math.ceil((hi - lo) / length - 1e-6)))
@@ -220,7 +220,7 @@ def ring_openings(row, records):
     spec, way = row.get("curtain") or {}, row.get("waterway")
     if not way or not spec.get("ring"):
         return (way or {}).get("openings", [])
-    k, _length, thick = _wall(spec, records)
+    k, _length, thick = wall_size(spec, records)
     edges = ring_edges(spec["ring"]["outline"])
     out = []
     for opening in way["openings"]:
@@ -241,7 +241,7 @@ def ring_parts(row, spec, records):
     """The walls of one closed ring: a run along each edge of its outline, cut where a gatehouse's body (its piece's `wall_width`), a
     waterway's opening, a tower or a building of the ring (`closed`) stands."""
     kit, ring = WALL_KITS[spec["kit"]], spec["ring"]
-    k, length, thick = _wall(spec, records)
+    k, length, thick = wall_size(spec, records)
     edges = ring_edges(ring["outline"])
     cuts = [[] for _ in edges]
     out = []
