@@ -97,3 +97,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Existing models checked: request list row building:numenorean-fort-ruined (installed); module:numenorean-wall-ruined-run (modelled), building:numenorean-tower-ruined-shell (modelled); not checked in keep/
 - Verdict: READY/FIT: group 672 / 706 / 683 on this one model. The citadel is a ring of blocks round a pit, so check that the fort fits that ground; if it does not, a place study first (a ruined-citadel gem) would be a new request.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Carried over from MAPEDIT.726 (2026-12-21)
+
+The user: "we need better entrances for instances leading down. Actually I asked for ruins of a citadel - generate new model, if needed!" The first half is a general ask about entrances leading down: FEAT.224, not met by this one model.
