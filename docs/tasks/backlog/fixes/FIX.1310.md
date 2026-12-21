@@ -70,3 +70,7 @@ Branch tip is now 27d564f09c. The one red test of test_godot_slot is fixed there
 ## Branch tip, 2026-12-21
 
 Tip 41785ea947: test_beside_a_busy_slot_another_starts_only_into_free_memory failed once under load 27 on a 1 s window and now waits for the event. FIX.1339's tool change is taken back.
+
+## Note 2026-12-21
+
+REVIEW-4 hold fixed on fix/1310-slot-memory-1221b @ d231ce4975: a start refused for memory no slot run holds leaves the line; a package's own job ends with 75 after GODOT_SLOT_PACKAGE_MEM_WAIT (600 s). Unit tests pass; the gate, a repeat review and the laptop map run are not done.
