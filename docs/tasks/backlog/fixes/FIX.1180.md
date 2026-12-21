@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 worker_size: "medium"
 verification: {"test": "The planes code record names every module its forked children read, and old-code pieces are not read back"}
 topic_plan: "self"
 fast_check: "tests/test_piece_code.py and tests/test_planes_tiles.py"
 deep_check: "After the bake land and water files are byte-equal to the last release and a second bake solves no tile"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1180-piece-code-keys-1221"
+worktree: "mume3d-f1180"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1180", "branch": "fix/1180-piece-code-keys-1221", "started": "2026-12-21T20:39:04Z"}
 ---
 
 # FIX.1180 — Bake piece keys hash what a piece reads but not the code that makes it
