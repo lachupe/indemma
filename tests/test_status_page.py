@@ -498,6 +498,12 @@ class Sending(unittest.TestCase):
         self.assertEqual(self.post({"action": "ack", "ids": ["m1"]})[0], 200)
         self.assertEqual((self.store.events[-1]["kind"], self.store.events[-1]["of"]), ("ack", ["m1"]))
 
+    def test_a_message_only_the_live_events_hold_can_be_marked_read(self):
+        fresh = {"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m3", "to": "user", "session": "s-caves", "text": "new"}
+        self.source.live = lambda data: {**data, "events": [*data["events"], fresh]}
+        self.source.refresh()
+        self.assertEqual(200, self.post({"action": "ack", "ids": ["m3"]})[0])
+
     def test_another_sessions_message_cannot_be_marked_read_by_the_user(self):
         self.store.events.append({"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m2", "to": "Neon",
                                   "session": "s-caves", "text": "not for the user"})

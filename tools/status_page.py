@@ -199,7 +199,6 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .send .row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .send .replying { color: var(--urgent); font-weight: 600; }
 .send p { font-size: .8rem; }
-.threads h3 { margin-bottom: .4rem; }
 .entry.unread { border-color: var(--action); box-shadow: inset 3px 0 0 var(--action); }
 .new { color: var(--surface); background: var(--action); border-radius: 4px; padding: 0 .3rem; font-weight: 700; font-size: .7rem; }
 .long[open] > summary { display: none; }
@@ -1643,7 +1642,8 @@ class Source:
         return status_board.respond_to_alert(self.current(status_store.now()), data, self.write)
 
     def unread(self) -> frozenset:
-        return readable(self.events(), status_store.now())
+        now = status_store.now()
+        return readable(self.shown(self.current(now))["events"], now)
 
     def records(self) -> list[dict]:
         return self.collected().get("records", [])

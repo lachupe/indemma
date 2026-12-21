@@ -99,9 +99,9 @@ session card for its topic, output, tickets and a message field. **Blockers** li
 marked seen are folded, and one returns to the top when its follow-up is blocked. Topics includes active tickets and
 Done / Archive; hover over a ticket in work for its worktree, branch and note.
 
-**Messages** holds the 15 latest conversations with their last two replies, and every conversation with an unread message. **Search and older messages** fetches the
-rest 30 at a time (`GET /messages?q=TEXT&show=N`); the page itself never carries the whole history. **For you** collects
-the tickets to look at and the questions to decide.
+**Messages** holds the 15 latest conversations with their last two replies, and every conversation with an unread
+message. **Search and older messages** fetches the rest 30 at a time (`GET /messages?q=TEXT&show=N`); the page itself
+never carries the whole history. **For you** collects the tickets to look at and the questions to decide.
 
 ## Focus on a topic
 
