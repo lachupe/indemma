@@ -5,13 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "04b19d211121e2dd1240ae2ddbe20445"
 requested_at: "2026-12-19T23:53:16Z"
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Trace fence and arrow ownership independently at both sides."
 verification: {"visual": "Show both sides of bridge 11530 without grey fences, with both east and west arrows visible. Exercise both ways to 11595 and back."}
 deep_check: "Capture with navigation markers enabled. Verify east and west separately even though the destination is shared. Walk north and south without obstruction."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
+stage: "in-progress"
+branch: "feat/kit-fornost-wear-1221"
+worktree: "mume3d-fornost-tharbad"
+stage_note: "Check 11530 deck and exercise both one-way drops independently before visual verification."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T12:44:39Z"}
 ---
 
 # MAPEDIT.1513 — Also, remove this grey fences west and east of the bridge. Keep the arrows
