@@ -50,7 +50,7 @@ FEAT.633, ADR 0384): a building model here is made for and installed through the
    need new models (FEAT.676 step C: corn, lilies, bedroll, bucket, horse, backpack/sack/pouch, open chest, hand axe,
    scimitar, White Ship, waterwheel, mannish tent), FEAT.687 (pb07 and pb29 remade from full-resolution pictures, not Tripo's 1024 px views), then the map edits waiting on a
    model (B below) by importance.
-5. **Bodies first among creatures** (Tripo, 25k credits): FEAT.661 player bodies, then FEAT.662 mobs and smobs; FEAT.675
+5. **Bodies first among creatures** (Tripo, 25k credits): FEAT.661 player bodies (landed 2026-12-20; user decisions open), then FEAT.662 mobs and smobs; FEAT.675
    animations on the new bodies.
 6. **Kits**: FEAT.671 Moria walkway kit (census of Moria walkway rooms first), FEAT.242 troll kit, FEAT.253 Numenorean kit,
    FEAT.151 ruins; building parts stay with the House kit (FEAT.683 the doorless burned farmhouse ruin).
@@ -192,9 +192,10 @@ Done or superseded map edits whose request rows are still open (wish-list clean-
 
 ### Player bodies (marked apart)
 
-- FEAT.661 [open, P1] Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in eve | goals.md Bodies and mobs
-- FEAT.687 [open, P2] Remake the player bodies whose Tripo models came out faulty from low-resolution views (pb07 sealed lips and twisting face, pb29 slit eyes); needs a full-resolution picture source | goals.md Bodies and mobs
-- FIX.1311 [open, P1] Player bodies show a second face on the back of the head: side views went into Tripo's slots swapped; 24 bodies remade | goals.md Bodies and mobs
+- FEAT.661 [landed, live, needs-verification; P1] Replace the broken player bodies with new Tripo bodies: all 37 bodies of the 12-19 pick installed (main a2508980ca). Review hold 2026-12-20 waits on the user: replaced bodies leave the release or stay as NPC bodies (FEAT.110 rule), seven arm spans outside their bands (pb19, pb20, pb24, pb26-28, pb38), Tripo credits per batch (only readable in Studio) | goals.md Bodies and mobs
+- FEAT.687 [landed, live, needs-verification; P2] pb07 and pb29 remade from single 1536 px fronts (main a2508980ca): pb07 lips and pb29 eyes pass; pb29 has no tusks: the user decides accept or remake | goals.md Bodies and mobs
+- FIX.1311 [landed, live, needs-verification; P1] Second face on the back of the head: 24 bodies remade with the side views in the right slots (a2508980ca); pb10 right fingers and pb02 thumb mended in Blender, tools/blender/finger_weights.py and install --fingers (228987f6d9). Evidence: storage/reports/ext-review/20261220-153839-c72d5f/ | goals.md Bodies and mobs
+- FIX.1317 [landed] Fingers stayed open in the game's clips: the retarget now turns each hand's roll and finger lines to the library's at rest (ed07cd6012); open: how weapons sit in the hands | goals.md Bodies and mobs
 - FEAT.110 [open, P2] Player bodies remade in Tripo Studio from the picked portraits | goals.md Bodies and mobs / Low-poly
 - FEAT.89 [parked, P3] Finger rigs for player bodies (trial parked)
 - FEAT.131 [open, P2] Body variants: cubs and orc/troll proportions on shared Tripo bodies
