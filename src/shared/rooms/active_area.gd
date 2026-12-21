@@ -45,7 +45,7 @@ const ON_ROAD: float = 0.2
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
 static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
-		interior: bool, catalogue: MapCatalogue = null, room: String = "") -> ActiveArea:
+		interior: bool, catalogue: MapCatalogue, room: String) -> ActiveArea:
 	var doors: Array[Vector3] = doors_of(sides_known)
 	var area: ActiveArea
 	if not play_zone.is_empty():
