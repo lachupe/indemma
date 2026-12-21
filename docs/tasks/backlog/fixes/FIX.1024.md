@@ -78,3 +78,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: the two ways ways_ends_smoke names on the new bake, each from its end at eye height
 
 Pictures:
+
+## Refresh 2026-12-22
+
+Landed 2026-12-11 and 2026-12-12: bbc42442a4, 13366101c3, 9a80923a78. The section "Check 2026-12-17" holds the green smoke on the baked map; "after the bake" in the handoff is over. Open: an independent review and the named check (tests/ways_ends_smoke.gd).
