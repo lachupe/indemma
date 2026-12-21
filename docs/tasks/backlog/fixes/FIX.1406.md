@@ -48,3 +48,6 @@ Validation: seen with the real client on the stand-in, 2026-12-22 (session 20261
 Next action: refine how each quiet command's answer is recognised (first line and rows), then fix in mume3d-libs
 Blockers / unverified: not seen happening on mume.org itself
 
+## Waits for FEAT.715, 2026-12-22
+
+One case of FEAT.715 (one owner for the channel to MUME: which reply answers which command). No code before the user has decided that concept; tools/play_tests/spam-in-replies.txt stays as its test case.
