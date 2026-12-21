@@ -49,3 +49,7 @@ Implemented: `Run` keeps `joined`, the byte offset of the spool it has parsed. `
 Validation: tests/test_code_ran.py Spool: a whole line plus half a line then hand_up() (red before with the JSONDecodeError, green now; the first line is not merged twice); a partial tail at exit raises; a short write raises; 4 forked writers append 300 lines of 3 KB each while the owner loops hand_up(), every line joined exactly once. All four were red on the old code. Whole tests/test_code_ran.py green; test_bake_replay_keeps, test_bake_needs, test_cave_shell_store green. `python3 -m bake.needs`: no step woken (runner code in bake/folders.json).
 Next action: the coordinator lands it, then resumes bake1217i on its kept run (deep check: step 7s reruns clean).
 Blockers / unverified: the deep check (resume of bake1217i at step 7s) is the coordinator's; not run here (no bake on this machine).
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 2d07a3fd58. That is the landed commit. Verdict: LAND. Original: status board, message 98db0a36c99a, from Coordinator 219439df2a09.
