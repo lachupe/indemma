@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Python lint (ruff)"
 verification: {"test": "ruff step passes on main and fails a bad file; gdlint unchanged"}
 topic_plan: "self"
 fast_check: "tests/test_ruff_check.py, tests/test_worker_gate.py, whole-tree ruff_check check on the branch"
 deep_check: "none: a lint step outside the game; the gate test covers its wiring"
+implementers: ["9c745c46-be88-4066-8f37-f094307cb685", "Python lint (ruff)"]
+stage: "in-progress"
+branch: "ruff-python-lint"
+worktree: "ruff-python-lint"
+assignment: {"session": "9c745c46-be88-4066-8f37-f094307cb685", "name": "Python lint (ruff)", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ruff-python-lint", "branch": "ruff-python-lint", "started": "2026-12-21T09:45:15Z"}
 ---
 
 # FEAT.705 — Python lint in the gate: ruff with a baseline, like gdlint
