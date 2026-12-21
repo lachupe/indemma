@@ -9,7 +9,8 @@ Yardstick: the player models ([ADR 0454](../adr/0454-new-art-stays-close-to-real
 - The session "Graphics and rendering review" leads, talks with the user, and lands nothing itself. Each step is one ticket and one sub-session at medium effort, at most two at once.
 - One step finishes before the next of the same kind starts. An idea that comes up becomes a line under "Later", never an extra step. Only the user changes the order.
 - Pictures go to the laptop, a batch per step, read twice before the order. No separate bakes: what needs one waits for the coordinator's window.
-- The House Kit session owns building geometry, Bree-hill's terrain and the miniature (FEAT.633, FEAT.689, FEAT.691). This plan owns light, materials, ground looks, trees and evening. A geometry fault found here goes to House Kit.
+- Split agreed with the House Kit session on 2026-12-21. House Kit owns the houses whole: geometry, wall, timber, roof, door, window and ceiling materials, how close the fronts stand to the lane, Bree-hill's heights, the dike and the miniature (FEAT.633, FEAT.689, FEAT.691). This plan owns light, sky, evening, trees, hedges, ground, cobbles, verges and distance colours. A house fault found here goes to House Kit.
+- One shared set of Bree pictures after House Kit's package, not two.
 
 ## Example places
 
@@ -27,9 +28,9 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 |---|---|---|---|---|
 | 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | pictures ordered |
 | 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | starting |
-| 3 | Street study | Every surface of the street listed: what draws it, what is wrong, whose it is | FEAT.624 | starting |
-| 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | after 3 | |
-| 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | after 3 | |
+| 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | starting |
+| 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | House Kit, FEAT.633 | in House Kit's hands |
+| 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | House Kit, FEAT.633 | in House Kit's hands |
 | 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms | after 3 | |
 | 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates | after 2 | |
 | 8 | Evening | Warm windows and lamps with shadows, cool street | after 4 to 6 | |
