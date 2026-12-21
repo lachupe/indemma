@@ -35,3 +35,7 @@ Implemented: nothing yet
 Validation: none
 Next action: design
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Done by hand, though the record says "nothing yet": the entry for 110537 in data/overlays/layout_hand.json names MAPEDIT.254 and gives it the village icon at the way's side. Village icons in general came with FEAT.274 (icons by evidence, landed). Open: an independent review.
