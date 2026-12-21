@@ -63,3 +63,7 @@ Implemented: nothing; ticket written from the study.
 Validation: none yet
 Next action: pick up when its dependencies allow.
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Ready: its dependencies FEAT.520 and FEAT.522 are done (159a7eb931, 2026-12-10).
