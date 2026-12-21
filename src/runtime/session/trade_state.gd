@@ -112,6 +112,7 @@ var last_query: String = ""
 var pieces: Dictionary = {}
 var closed: bool = false
 var last_deal: Dictionary = {}
+var unclear_buy: Dictionary = {}
 var values: Dictionary = {}
 var receipts: Array[Dictionary] = []
 ## The guild: each teacher's table by the teacher's name, in the order they came, and the last.
@@ -229,7 +230,7 @@ func request(action: String, args: Dictionary = {}, auto_source: String = "", sa
 	sent.append(payload)
 	var at: float = now()
 	var op: Dictionary = {"id": id, "action": action, "args": args.duplicate(true), "status": "sent",
-		"sent_at": at, "heard_at": at, "room": room}
+		"sent_at": at, "heard_at": at, "room": room, "visit": visit}
 	operations[id] = op
 	current = id
 	_trim_operations()
@@ -285,7 +286,19 @@ func on_operation(fields: Dictionary) -> void:
 		support_changed.emit()
 	if str(op.get("status", "")) in FINISHED and current == id:
 		current = ""
+	note_buy(op)
 	operation_changed.emit(op)
+
+func note_buy(op: Dictionary) -> void:
+	if str(op.get("action", "")) != "shop.buy" or not str(op.get("status", "")) in FINISHED or int(op.get("visit", -1)) != visit:
+		return
+	if may_have_gone_through(op):
+		unclear_buy = piece_asked(op["args"])
+	elif not never_sent(op):
+		unclear_buy = {}
+
+static func piece_asked(args: Dictionary) -> Dictionary:
+	return {"number": int(args["number"]), "piece": int(args.get("piece", 0))}
 
 static func may_have_gone_through(op: Dictionary) -> bool:
 	var status: String = str(op.get("status", ""))
@@ -324,8 +337,17 @@ static func last_line(op: Dictionary) -> String:
 	var lines: Variant = op.get("text")
 	return str((lines as Array).back()).strip_edges() if lines is Array and not (lines as Array).is_empty() else ""
 
+static func partial_words(op: Dictionary) -> String:
+	var step: int = whole(op.get("step", -1))
+	var steps: int = whole(op.get("steps", -1))
+	if step <= 1 or steps <= 1:
+		return ""
+	var reason: String = why(op)
+	return "%d of %d went; stopped%s" % [step - 1, steps, (" — " + reason) if not reason.is_empty() else "."]
+
 static func why(op: Dictionary) -> String:
-	var mume_answered: bool = str(op.get("status", "")) in ["refused", "stopped"] and not (op.get("unanswered") is bool and op["unanswered"])
+	var status: String = str(op.get("status", ""))
+	var mume_answered: bool = status == "refused" or (status == "stopped" and reason_of(op) in CLEAR_STOPS)
 	var line: String = last_line(op) if mume_answered else ""
 	return line if not line.is_empty() else reason_words(op)
 
@@ -362,6 +384,7 @@ func finish(op: Dictionary, status: String, reason: String) -> void:
 	op["unanswered"] = true
 	if current == str(op.get("id", "")):
 		current = ""
+	note_buy(op)
 	operation_changed.emit(op)
 
 func _trim_operations() -> void:
@@ -494,6 +517,7 @@ func reset_shop() -> void:
 	pieces.clear()
 	closed = false
 	last_deal = {}
+	unclear_buy = {}
 	values.clear()
 
 # -- The guild ------------------------------------------------------------------------------------
@@ -591,6 +615,7 @@ func entered(key: String) -> void:
 		return
 	room = key
 	visit += 1
+	unclear_buy = {}
 	if not inn_offer.is_empty():
 		inn_offer = {}
 		inn_offer_changed.emit()
@@ -749,6 +774,7 @@ func clear() -> void:
 	skills = {}
 	if busy():
 		finish(operations[current], "stopped", "The link to MMapper went away.")
+	unclear_buy = {}
 	current = ""
 	# The next MMapper may be another build: it says again what it offers.
 	supported = false

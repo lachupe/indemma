@@ -514,7 +514,7 @@ MMapper says `running` at once and takes at most about 45 s for a step.
 **No clear answer**: `TradeState.may_have_gone_through()` alone says whether a buy, sale, mend, resize, practice, rent
 or retirement that ended may still have gone through (spec 34.4, `unanswered`); the windows show
 `TradeState.unclear_words()`. Asking stays locked while the request runs. After an unclear purchase the shop's Buy
-reads "Buy again" for that piece until another is chosen, a clear answer comes or the shop is left; nothing is sent by itself.
+reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.unclear_buy`), also after the window was closed and opened again; nothing is sent by itself.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
 

@@ -187,8 +187,9 @@ func on_operation(op: Dictionary) -> void:
 		_:
 			var why: String = TradeState.why(op)
 			var line: String = "%s: %s%s" % [what, how, (" — " + why) if not why.is_empty() else "."]
-			if step > 1 and steps > 1:
-				receipt.partial("%s: %d of %d went; stopped%s" % [what, step - 1, steps, (" — " + why) if not why.is_empty() else "."])
+			var went: String = TradeState.partial_words(op)
+			if not went.is_empty():
+				receipt.partial("%s: %s" % [what, went])
 			else:
 				receipt.refused(line)
 	cancel_button.visible = how in ["sent", "running"] and not bool(op.get("cancelling", false))

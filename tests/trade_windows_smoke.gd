@@ -123,9 +123,9 @@ func check_clear_buy(ending: String, words: String) -> void:
 	check(shop.buy_button.text == "Buy 1" and not shop.buy_button.disabled, "%s: Buy as before: %s" % [ending, shop.buy_button.text])
 
 func fresh_buy() -> void:
-	feature.shop.choose(513)
+	trade.unclear_buy = {}
 	feature.shop.choose(470)
-	check(feature.shop.buy_button.text == "Buy 1", "a piece chosen anew is a first Buy: %s" % feature.shop.buy_button.text)
+	check(feature.shop.buy_button.text == "Buy 1", "with nothing unclear it is a first Buy: %s" % feature.shop.buy_button.text)
 
 func check_buy_endings() -> void:
 	var shop: Variant = feature.shop
@@ -208,7 +208,8 @@ func check_buy_endings() -> void:
 	feature.shop.choose(513)
 	check(shop.buy_button.text == "Buy 1", "Buy again belongs to the piece asked for: %s" % shop.buy_button.text)
 	feature.shop.choose(470)
-	check(shop.buy_button.text == "Buy 1", "and is gone once another was chosen")
+	check(shop.buy_button.text == "Buy again", "and is still unclear when that piece is chosen again: %s" % shop.buy_button.text)
+	fresh_buy()
 	press_buy()
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
 	press_buy()
@@ -229,6 +230,8 @@ func check_sale_endings() -> void:
 	shop.ask("shop.sell", {"items": ["2.helm", "helm"]})
 	finish("stopped", {"step": 2, "steps": 2, "reason": "no such thing"})
 	check(shop.sell_receipt.state == ActionReceipt.PARTIAL, "an older core's refusal of the second too: %s" % shop.sell_receipt.text)
+	check(TradeState.why({"action": "shop.list", "status": "stopped", "reason": "player input", "text": ["A troll has arrived."]}) == "player input",
+		"an older core's interrupted list does not blame a stranger's line")
 	shop.ask("shop.sell", {"items": ["helm"]})
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
 	check(shop.sell_receipt.text == SALE_UNCLEAR, "one sale unclear: %s" % shop.sell_receipt.text)

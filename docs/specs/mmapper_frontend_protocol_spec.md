@@ -4195,6 +4195,7 @@ A request is refused, with one `MMapper.Trade.Operation` of status `refused`, wh
 | `observing` | the frontend is not the driving one (sent only to it) |
 | `not connected` | MMapper is not connected to MUME |
 | `not in the game` | `MMapper.Session.State.game` is not `playing` |
+| `in the void` | the character is in the void, where any command would bring it back |
 | `echo off` | MUME has taken over echoing (a password prompt) |
 | `busy` | another operation is running: one at a time overall, since only one frontend drives |
 | `pager open` | MUME's pager is showing a reply the runner does not own (the player's) |
@@ -4268,7 +4269,7 @@ answer the readers recognise; another line with a prompt does not end the step:
 - `shop.list`: `MMapper.Shop.List`, or the shop's miss (an empty result, `done`).
 - `shop.buy`, `shop.sell`: `MMapper.Shop.Deal` of kind buy or sell; its miss, closed or refused
   kinds end the operation.
-- `shop.value`, `shop.mend`, `shop.resize`: any reply is the answer (`done`, `text` sent, the Shop.Deal before
+- `shop.value`, `shop.mend`, `shop.resize`: the keeper's own words (`done`, `text` sent, the Shop.Deal before
   it); the keeper's closed line or a miss is `refused`.
 - `guild.list`: `MMapper.Guild.Teacher`, or `MMapper.Char.Skills` away from a teacher.
 - `guild.practise`: `MMapper.Guild.Practised` without a refusal. It stops after `times` steps,

@@ -639,6 +639,9 @@ func on_trade_operation(op: Dictionary) -> void:
 		window.say(outcome, HudStyle.ink(null, &"partial"))
 	elif status != "done":
 		var why: String = TradeState.why(op)
+		var went: String = TradeState.partial_words(op)
+		if not went.is_empty():
+			why = went
 		outcome = "Sell: %s" % (why if not why.is_empty() else status)
 		window.say(outcome, HudStyle.ink(null, &"warning"))
 	else:
