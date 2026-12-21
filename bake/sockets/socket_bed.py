@@ -415,7 +415,7 @@ def resolve(rows, id_of, pieces):
             out[-1]["level"] = row["level"]
         if row.get("waterway"):
             try:
-                out[-1]["waterway"] = waterway.resolved(row["waterway"], id_of)
+                out[-1]["waterway"] = waterway.resolved(dict(row["waterway"], openings=curtain_walls.ring_openings(row, gem_layout.pieces())), id_of)
             except KeyError as missing:
                 refused.append((ident, f"unmapped waterway room {missing}"))
                 out.pop()

@@ -34,6 +34,12 @@ def portals(spec):
     return [str(o["portal"]) for o in (spec or {}).get("openings", ()) if o.get("portal")]
 
 
+def portal_sides(rows):
+    """{(room, side)}: the ways in that lead through an opening of a drawn gem's waterway; the gem draws those sides itself."""
+    return {(str(o["portal"]), OPPOSITE[o["side"]]) for row in rows if row.get("laid") and row.get("drawn")
+            for o in (row.get("waterway") or {}).get("openings", ()) if o.get("portal")}
+
+
 def resolved(spec, id_of):
     return dict(spec, inlet=id_of[spec["inlet"]], outlet=id_of[spec["outlet"]],
                 openings=[dict(o, portal=id_of[o["portal"]]) if o.get("portal") else dict(o) for o in spec["openings"]])
@@ -143,10 +149,16 @@ def settle(sockets, rows, water_levels):
         if not spec or not row.get("laid"):
             continue
         spec["levels"] = levels(spec, water_levels[str(spec["inlet"])], water_levels[str(spec["outlet"])])
-        by_id[row["id"]]["waterway"] = dict(spec)
+        row["parts"] = [_on_water(part, row, spec) if "over_water" in part else part for part in row.get("parts", [])]
+        by_id[row["id"]].update(waterway=dict(spec), parts=row["parts"])
         out.append({"id": row["id"], "centre": list(row["centre"]),
                     **{k: spec[k] for k in ("inlet", "outlet", "path", "width", "levels")}})
     return out
+
+
+def _on_water(part, row, spec):
+    _distance, segment = nearest(spec, np.array([part["at"][0]]), np.array([part["at"][1]]))
+    return dict(part, rise=round(spec["levels"][int(segment[0])] + float(part["over_water"]) - float(row["level"]), 3))
 
 
 def window(course, win, west, north, per):

@@ -92,6 +92,8 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 			halves.append(node)
 	if not masonry.is_empty():
 		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
+	if row.has("waterway"):
+		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
 	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)

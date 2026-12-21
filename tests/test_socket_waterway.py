@@ -72,6 +72,12 @@ class Course(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "uphill"):
             waterway.levels(spec(), 1.0, 2.0)
 
+    def test_a_part_over_the_water_stands_on_its_stretch(self):
+        self.row["parts"] = [dict(piece="pier", at=[8, 1], over_water=-0.5), dict(piece="house", at=[8, 9])]
+        waterway.settle([self.socket], [self.row], {"1": 3.0, "2": 2.0})
+        self.assertAlmostEqual(self.row["level"] + self.row["parts"][0]["rise"], 2.3333 - 0.5, places=3)
+        self.assertEqual(self.row["parts"][1], dict(piece="house", at=[8, 9]))
+
     def test_the_bed_holds_its_channel(self):
         held = dict(self.row, half=[20.0, 20.0], rooms={"7": "away"}, drawn=True)
         fine = np.full((48, 48), 9.0)

@@ -260,6 +260,8 @@ def part_ok(part):
     rise = part.get("rise", 0.0)
     if not _number(rise) or not 0.0 <= rise <= RISE_MOST or ("rise" in part and "at" not in part):
         return False
+    if "over_water" in part and (not _number(part["over_water"]) or "at" not in part or "rise" in part):
+        return False
     count = part.get("count", 1)
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
         return False

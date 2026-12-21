@@ -504,4 +504,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | the summary and slowest frames offered for this run (`performance.run_report`) | game runtime | `src/runtime/core/run_report.gd:observe` | none | settled (FEAT.695) |
 | Only closed hill sides without a horizontal exit in either direction, a named barrier or a local gentle slope qualify for a forced cliff. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water. (`land.hill_face`) | 3 bake Python | `bake/planes/abrupt_face.py:hill_points` | none | open (FEAT.226) |
 | The Drawn line and the per-kind census identify the same substitute pieces from the baked choice and the place or door reading. (`room.model_fallback`) | 3 bake Python | `tools/room_fallbacks.py:placements` | none | open (FEAT.275) |
+| the river led through a composed place (Tharbad's Greyflood): where its channel runs, its water's level on each stretch and its bed (`water.waterway`) | 3 bake Python | `bake/sockets/waterway.py:window` | none | settled (MAPEDIT.1505) |
 <!-- end of the facts table -->

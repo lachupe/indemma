@@ -210,6 +210,8 @@ static func _gem_part_ok(part: Variant) -> bool:
 		return false
 	if p.has("rise") and not p.has("at"):
 		return false
+	if p.has("over_water") and (not OverlaySchema.finite_number(p["over_water"]) or not p.has("at") or p.has("rise")):
+		return false
 	var count: Variant = p.get("count", 1)
 	if not _whole(count) or TypedRead.num_of(count) < 1.0:
 		return false
@@ -221,23 +223,42 @@ const CURTAIN_SIDES: Array[String] = ["north", "east", "south", "west"]
 const CURTAIN_CORNERS: Array[String] = ["ne", "nw", "se", "sw"]
 
 
+static func ring_fault(raw: Variant) -> String:
+	var ring := TypedRead.dict_of(raw)
+	var outline := TypedRead.arr(ring, "outline")
+	if outline.size() < 4 or not outline.all(_point):
+		return "curtain ring needs an outline of points"
+	var turn := 0.0
+	for i: int in outline.size():
+		var a: Array = outline[i]
+		var b: Array = outline[(i + 1) % outline.size()]
+		if (float(a[0]) == float(b[0])) == (float(a[1]) == float(b[1])):
+			return "curtain ring outline has a side off the axes"
+		turn += float(a[0]) * float(b[1]) - float(b[0]) * float(a[1])
+	if turn >= 0.0:
+		return "curtain ring outline is not clockwise"
+	for raw_tower: Variant in TypedRead.arr(ring, "towers"):
+		var tower := TypedRead.arr_of(raw_tower)
+		if tower.size() != 2 or not _whole(tower[0]) or TypedRead.int_val(tower[0]) < 0 or TypedRead.int_val(tower[0]) >= outline.size() or not tower[1] in CURTAIN_SIDES:
+			return "curtain ring towers is not a list of [corner, side]"
+	for raw_box: Variant in TypedRead.arr(ring, "closed"):
+		var box := TypedRead.arr_of(raw_box)
+		if box.size() != 4 or not box.all(func(v: Variant) -> bool: return OverlaySchema.finite_number(v)) \
+				or float(box[0]) >= float(box[2]) or float(box[1]) >= float(box[3]):
+			return "curtain ring closed is not a list of [west, south, east, north]"
+	return ""
+
+
 static func curtain_fault(spec: Variant) -> String:
 	if not spec is Dictionary:
 		return "curtain is not an object"
 	var c: Dictionary = spec
 	if not c.get("kit") in CURTAIN_KITS:
 		return "curtain kit is not one of %s" % [", ".join(PackedStringArray(_sorted(CURTAIN_KITS)))]
-	if c.has("courts") and TypedRead.arr(c, "courts").is_empty():
-		return "curtain courts need a list of rectangles"
-	for raw: Variant in TypedRead.arr(c, "courts"):
-		var court := TypedRead.dict_of(raw)
-		if not court.get("centre") is Array or not court.get("size") is Array or not court.get("towers") is Array or not court.get("open") is Array:
-			return "curtain court needs centre, size, towers and open"
-		if not _point(court["centre"]) or not _point(court["size"]) or TypedRead.num_of(TypedRead.arr(court, "size").min()) <= 0.0:
-			return "invalid curtain rectangle"
-		var fault := curtain_fault({"kit": c["kit"], "towers": court["towers"], "open": court["open"]})
-		if not fault.is_empty():
-			return fault
+	if c.has("ring"):
+		var why := ring_fault(c["ring"])
+		if not why.is_empty():
+			return why
 	for key: String in ["height", "tower_height", "gate_scale"]:
 		if c.has(key) and (not OverlaySchema.finite_number(c[key]) or TypedRead.num_of(c[key]) <= 0.0):
 			return "curtain %s is not a number over 0" % key
