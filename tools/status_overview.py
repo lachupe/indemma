@@ -103,6 +103,8 @@ def topic_activity(board, row, compact=False):
             f'<a href="#{key("focus", name)}-{e(t["id"])}">{e(t["id"])}</a> {e(checks[t["id"]][1])}' for t in held[:3]))
     priorities = [t.get("priority") for t in row["tickets"] if t["column"] != "closed"]
     spread = " · ".join(f"{p} × {priorities.count(p)}" for p in status_priority.LEVELS if p in priorities)
+    if compact and not lines and (ready or held):
+        lines.append(f"{len(ready)} ready for pickup · {len(held)} on hold")
     if not lines:
         lines.append('No current work reported' if priorities or not row["tickets"] else 'All listed tickets closed')
     if not compact:
@@ -225,7 +227,7 @@ def issues(board: dict, now, live: bool = False) -> str:
     def seen(issue):
         return issue["acknowledged"] and ((issue.get("assignment") or {}).get("resolution") or {}).get("state") != "blocked"
 
-    found = sorted((i for i in status_board.attention(board, now) if not i.get("team")), key=lambda i: bool(seen(i)))
+    found = sorted((i for i in status_board.attention(board, now) if not i.get("team")), key=lambda i: 2 if seen(i) else 0 if i["acknowledged"] else 1)
     fresh = [i for i in found if not seen(i)]
     out = [f'<section id="issues"><div class="section-head"><h2>Blockers</h2><span class="dim">{len(fresh)} new · {len(found)} open</span></div>']
     if not found:
@@ -235,5 +237,5 @@ def issues(board: dict, now, live: bool = False) -> str:
     first = min(len(fresh), ISSUES_SHOWN)
     out.extend(cards[:first])
     if cards[first:]:
-        out.append(f'<details id="more-issues"><summary>{len(cards) - first} more</summary>' + "".join(cards[first:]) + '</details>')
+        out.append(f'<details id="more-issues"><summary>{len(fresh) - first} new · {len(found) - len(fresh)} seen</summary>' + "".join(cards[first:]) + '</details>')
     return "".join(out) + '</section>'

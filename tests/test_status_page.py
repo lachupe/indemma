@@ -391,14 +391,33 @@ class Tabs(unittest.TestCase):
         text = status_page.page({**board(), "events": events}, NOW, token="t")
         self.assertIn(f"&lt;b&gt;{count - 1}&lt;", text)
         self.assertNotIn("&lt;b&gt;0&lt;", text)
-        first = status_page.older(events, NOW, "", 0, {})
+        first = status_page.older(events, NOW, "", status_page.OLDER_PAGE, {})
         self.assertEqual(status_page.OLDER_PAGE, first.count("<article"))
-        self.assertIn(f'data-more="{status_page.OLDER_PAGE}">5 more', first)
-        last = status_page.older(events, NOW, "", status_page.OLDER_PAGE, {})
+        self.assertIn(f'data-more="{2 * status_page.OLDER_PAGE}">5 more', first)
+        last = status_page.older(events, NOW, "", 2 * status_page.OLDER_PAGE, {})
         self.assertIn("&lt;b&gt;0&lt;", last)
         self.assertNotIn("data-more", last)
-        self.assertEqual(1, status_page.older(events, NOW, "SAID <B>0<", 0, {}).count("<article"))
-        self.assertIn("No messages found", status_page.older(events, NOW, "nothing like it", 0, {}))
+        self.assertEqual(1, status_page.older(events, NOW, "SAID <B>0<", 30, {}).count("<article"))
+        self.assertIn("No messages found", status_page.older(events, NOW, "nothing like it", 30, {}))
+
+    def test_every_thread_is_listed_once_and_an_unread_one_stays_on_the_page(self):
+        count = status_page.THREADS_SHOWN + 8
+        events = [{"kind": "message", "machine": "one", "at": f"2026-12-09T10:{n:02}:00Z", "id": f"m{n}", "to": "user" if n == 2 else "Neon",
+                   "session": "s-caves", "name": "Caves", "text": f"line {n}."} for n in range(count)]
+        events += [{"kind": "note", "machine": "one", "at": f"2026-12-09T09:0{n}:00Z", "id": f"n{n}", "topic": "Board", "name": "Tools",
+                    "text": f"note {n}."} for n in range(3)]
+        page = panels(status_page.page({**board(), "events": events}, NOW, token="t"))["communication"]["text"]
+        rest = status_page.older(events, NOW, "", 500, {})
+        for ident in [*(f"m{n}" for n in range(count)), "n0", "n1", "n2"]:
+            self.assertEqual(1, (page + rest).count(f'<article class="entry kind-{"note" if ident[0] == "n" else "message"}{" unread" if ident == "m2" else ""}" title="{ident}"'), ident)
+        self.assertIn('unread" title="m2"', page)
+        self.assertIn("Mark 1 read", page)
+
+    def test_the_search_finds_a_ticket_and_a_session(self):
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "a", "to": "Neon", "session": "5e55-one", "text": "x"},
+                  {"kind": "message", "machine": "one", "at": "2026-12-09T11:01:00Z", "id": "b", "to": "Neon", "ticket": "FIX.77", "text": "y"}]
+        self.assertIn('title="a"', status_page.older(events, NOW, "5e55-ONE", 30, {}))
+        self.assertIn('title="b"', status_page.older(events, NOW, "fix.77", 30, {}))
 
     def test_a_long_thread_shows_its_last_replies_and_folds_the_rest(self):
         events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "top", "to": "Neon", "name": "Caves", "text": "start"}]
@@ -499,6 +518,12 @@ class Sending(unittest.TestCase):
             connection.endheaders(body)
             return connection.getresponse().status
 
+    def test_a_message_just_sent_is_on_the_page_or_in_the_search_once(self):
+        self.assertEqual(200, self.post({"to": "Neon", "text": "only once"})[0])
+        self.assertEqual(1, self.source.older("only once", 30).count("<article"))
+        self.assertEqual(1, self.source.text(force=True).split('<section id="comms">')[1].count("only once"))
+        self.assertEqual(1, self.source.older("only once", 30).count("<article"))
+
     def test_the_message_search_answers_this_address_alone_and_refuses_a_bad_page(self):
         def ask(path, host=f"127.0.0.1:{self.port}"):
             with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=2)) as connection:
@@ -507,7 +532,7 @@ class Sending(unittest.TestCase):
                 return reply.status, reply.read().decode()
         self.assertEqual(200, ask("/messages")[0])
         self.assertIn(self.QUESTION["text"], ask("/messages?" + urllib.parse.urlencode({"q": self.QUESTION["text"][:8]}))[1])
-        self.assertEqual(400, ask("/messages?skip=-1")[0])
+        self.assertEqual(400, ask("/messages?show=-1")[0])
         self.assertEqual(403, ask("/messages", host="rebind.example:1")[0])
 
     def test_a_post_that_is_not_the_pages_own_is_refused_and_writes_nothing(self):

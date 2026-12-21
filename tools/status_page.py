@@ -128,7 +128,6 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .pulse-grid a { text-decoration: none; color: var(--muted); }
 .pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
 .service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
-.service-line span { display: block; font-size: .85rem; }
 .work-control, .work-line { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; overflow-wrap:anywhere; }
 .work-control { position:relative; font-size:.86rem; margin:.4rem 0; }
 .work-control button { min-height:42px; padding:.45rem .8rem; color:var(--action); border-color:var(--action); background:var(--action-bg); }
@@ -139,7 +138,6 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .alert-actions button, .alert-actions select { min-height: 44px; }
 .alert-actions select { max-width: 100%; min-width: 0; padding: .5rem; font: inherit; background: var(--wash); color: var(--ink); }
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
-.message-filter { margin-bottom: .7rem; }
 .session-agent { font-size: .85rem; overflow-wrap: anywhere; }
 .session-meta { font-size: .8rem; margin-left: .3rem; }
 .session-report { margin-top: .35rem; }
@@ -182,7 +180,7 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .alert { font-weight: 600; }
 .waits { border-top: 3px solid var(--urgent); }
 .waits h3 { margin: .7rem 0 .3rem; }
-.waits > details, .history > summary { border-top: 1px solid var(--line); padding-block: .35rem; }
+.waits > details { border-top: 1px solid var(--line); padding-block: .35rem; }
 .waits .info { margin-bottom: .3rem; }
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: .8rem; }
 .comms-grid { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.4fr); align-items: start; gap: 1rem; }
@@ -246,8 +244,6 @@ summary { overflow-wrap: anywhere; }
 .inline input { flex: 1 1 12rem; min-width: 0; }
 .options { margin: .3rem 0 0; padding-left: 1.5rem; overflow-wrap: anywhere; }
 .options b { color: var(--urgent); font-size: .78rem; }
-.history { margin-top: .55rem; }
-.history .feed { margin-block: .3rem .55rem; }
 .lane { display: grid; grid-template-columns: minmax(0, 3fr) minmax(3rem, 2fr); gap: .5rem; align-items: center;
   padding: .15rem 0; font-size: .83rem; }
 .lane .time { position: relative; height: .7rem; background: linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat; }
@@ -372,7 +368,7 @@ const again = async () => {
   fetching = true; last = Date.now();
   try {
     const reply = await fetch(document.body.dataset.refresh ? "/" : "/?pause", { cache: "no-store" });
-    if (reply.ok) swap(new DOMParser().parseFromString(await reply.text(), "text/html"));
+    if (reply.ok) { swap(new DOMParser().parseFromString(await reply.text(), "text/html")); restoreOlder(); }
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
 const busy = () => document.querySelector(".worker-settings[data-editing]") || (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
@@ -383,26 +379,35 @@ const every = Number(document.body.dataset.refresh || 0);
 if (every) setInterval(() => { if (Date.now() - last >= every * 1000 && !busy()) again(); }, 1000);
 const post = (body) => boardFetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ token: token(), ...body }) });
-let olderCall = 0, olderTimer = 0;
-const loadOlder = async (skip = 0) => {
-  const place = document.querySelector("[data-older]"), call = ++olderCall;
-  if (!place) return;
-  const query = document.querySelector("[data-older-search]").value;
+const older = { q: "", show: 30, call: 0, timer: 0, open: () => document.getElementById("older-messages")?.open };
+const loadOlder = async () => {
+  if (!older.open()) return;
+  const call = ++older.call, said = (text) => { document.querySelector("[data-older-said]").textContent = text; };
   try {
-    const reply = await fetch("/messages?" + new URLSearchParams({ q: query, skip }), { cache: "no-store" });
-    const text = reply.ok ? await reply.text() : '<p class="dim">Could not load messages.</p>';
-    if (call !== olderCall) return;
-    if (skip) { place.querySelector("[data-more]")?.remove(); place.insertAdjacentHTML("beforeend", text); } else place.innerHTML = text;
-  } catch { if (call === olderCall) place.textContent = "Connection lost."; }
+    const reply = await fetch("/messages?" + new URLSearchParams({ q: older.q, show: older.show }), { cache: "no-store" });
+    const text = await reply.text();
+    if (call !== older.call) return;
+    if (!reply.ok) { said("Could not load messages. Refresh to try again."); return; }
+    const place = document.querySelector("[data-older]");
+    said("");
+    if (older.text !== text || !place.childElementCount) { older.text = text; place.innerHTML = text; reopen(place); }
+  } catch { if (call === older.call) said("Connection lost. Refresh to try again."); }
+};
+const restoreOlder = () => {
+  const field = document.querySelector("[data-older-search]");
+  if (field && field.value !== older.q) field.value = older.q;
+  loadOlder();
 };
 document.addEventListener("input", (event) => {
   if (!event.target.matches("[data-older-search]")) return;
-  clearTimeout(olderTimer); olderTimer = setTimeout(loadOlder, 300);
+  older.q = event.target.value; older.show = 30;
+  clearTimeout(older.timer); older.timer = setTimeout(loadOlder, 300);
 });
-document.addEventListener("toggle", (event) => {
-  if (event.target.id === "older-messages" && event.target.open && !event.target.querySelector("[data-older]").childElementCount) loadOlder();
-}, true);
-document.addEventListener("click", (event) => { const more = event.target.closest("[data-more]"); if (more) loadOlder(Number(more.dataset.more)); });
+document.addEventListener("toggle", (event) => { if (event.target.id === "older-messages") loadOlder(); }, true);
+document.addEventListener("click", (event) => {
+  const more = event.target.closest("[data-more]");
+  if (more) { older.show = Number(more.dataset.more); loadOlder(); }
+});
 document.addEventListener("click", async (event) => {
   const work = event.target.closest("[data-work]");
   if (work) {
@@ -491,7 +496,7 @@ document.addEventListener("click", async (ev) => {
     history.replaceState(null, "", "#send"); choose();
     form.parent.value = respond.dataset.parent; form.kind.value = respond.dataset.respond; form.to.disabled = true;
     const line = form.querySelector(".replying");
-    line.querySelector("span").textContent = (respond.dataset.respond === "answer" ? "Answering " : "Replying to ")
+    line.querySelector("span").textContent = "Replying to "
       + respond.dataset.who + " (" + respond.dataset.parent + ")";
     line.hidden = false; form.text.focus(); return;
   }
@@ -1152,9 +1157,8 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
     action = ""
     asked = kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)
     if live and entry.get("id") and not asked:
-        verb = "reply"
-        action = (f'<button type="button" class="quiet" data-respond="{verb}" data-parent="{e(entry["id"])}" '
-                  f'data-who="{e(status_messages.sender_of(entry))}">{verb.capitalize()}</button>')
+        action = (f'<button type="button" class="quiet" data-respond="reply" data-parent="{e(entry["id"])}" '
+                  f'data-who="{e(status_messages.sender_of(entry))}">Reply</button>')
     if (live and entry.get("id") and entry.get("request") and not entry.get("checkpoint")
             and entry.get("resolution", {}).get("state") not in ("done", "superseded")):
         action += f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Handled</button>'
@@ -1175,7 +1179,8 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
     if entry["responses"]:
         cards = [entry_card(reply, now, unread, live, tags, scope + entry.get("id", "") + "-") for reply in entry["responses"]]
         early, late = cards[:-REPLIES_SHOWN], cards[-REPLIES_SHOWN:]
-        folded = (f'<details id="{key("replies", scope, entry.get("id", ""))}"><summary>{len(early)} earlier</summary>{"".join(early)}</details>'
+        new = " open" if any(holds(reply, unread) for reply in entry["responses"][:-REPLIES_SHOWN]) else ""
+        folded = (f'<details id="{key("replies", scope, entry.get("id", ""))}"{new}><summary>{len(early)} earlier</summary>{"".join(early)}</details>'
                   if early else "")
         out.append('<div class="responses">' + folded + "".join(late) + "</div>")
     out.append("</article>")
@@ -1218,37 +1223,44 @@ def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
     return sorted((name, said) for name, said in found.items() if name)
 
 
-def split_threads(messages: status_messages.Messages) -> tuple[list[dict], list[dict], list[dict]]:
+def holds(entry: dict, idents: frozenset) -> bool:
+    return entry.get("id") in idents or any(holds(reply, idents) for reply in entry["responses"])
+
+
+def split_threads(messages: status_messages.Messages, unread: frozenset) -> tuple[list[dict], list[dict], list[dict]]:
     top = messages.threads()
     reports = {}
     for entry in reversed(top):
         if entry["kind"] in ("note", "topic") and entry.get("actor") != "tool":
             reports[status_messages.topic_of(entry).casefold()] = entry
-    recent = [entry for entry in top if entry["kind"] not in ("note", "topic") and entry.get("actor") != "tool"][:THREADS_SHOWN]
-    shown = {id(entry) for entry in [*recent, *reports.values()]}
+    said = [entry for entry in top if entry["kind"] not in ("note", "topic") and entry.get("actor") != "tool"][:THREADS_SHOWN]
+    placed = {id(entry) for entry in [*said, *reports.values()]}
+    recent = [entry for entry in top if id(entry) in {id(one) for one in said} or (id(entry) not in placed and holds(entry, unread))]
+    shown = placed | {id(entry) for entry in recent}
     return recent, sorted(reports.values(), key=lambda entry: entry["at"], reverse=True), [entry for entry in top if id(entry) not in shown]
 
 
 def mentions(entry: dict, query: str) -> bool:
-    said = " ".join(str(entry.get(name, "")) for name in ("text", "topic", "about", "to", "address", "name", "id"))
+    said = " ".join(str(entry.get(name, "")) for name in ("text", "topic", "about", "ticket", "to", "address", "name", "session", "id"))
+    said += " ".join(["", *map(str, entry.get("options", [])), str(entry.get("resolution", {}).get("text", ""))])
     return query in said.casefold() or any(mentions(reply, query) for reply in entry["responses"])
 
 
-def older(events: list[dict], now: datetime.datetime, query: str, skip: int, tags: dict[str, str]) -> str:
+def older(events: list[dict], now: datetime.datetime, query: str, show: int, tags: dict[str, str]) -> str:
     messages = status_messages.Messages(events)
+    unread = frozenset(m["id"] for m in status_messages.unread_for_user(events, now) if m.get("id"))
     query = query.strip().casefold()
-    found = [entry for entry in messages.threads() if mentions(entry, query)] if query else split_threads(messages)[2]
-    shown = found[skip:skip + OLDER_PAGE]
-    if not shown:
+    found = [entry for entry in messages.threads() if mentions(entry, query)] if query else split_threads(messages, unread)[2]
+    if not found:
         return '<p class="dim">No messages found.</p>'
-    left = len(found) - skip - len(shown)
-    more = f'<button type="button" class="quiet" data-more="{skip + OLDER_PAGE}">{left} more</button>' if left > 0 else ""
-    return feed(shown, now, live=True, tags=tags, scope="older") + more
+    left = len(found) - show
+    more = f'<button type="button" class="quiet" data-more="{show + OLDER_PAGE}">{left} more</button>' if left > 0 else ""
+    return feed(found[:show], now, unread, live=True, tags=tags, scope="older") + more
 
 
 def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[tuple[str, str]], now: datetime.datetime, live: bool,
           tags: dict[str, str] | None = None) -> str:
-    recent, reports, rest = split_threads(messages)
+    recent, reports, rest = split_threads(messages, unread)
     readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
     mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)[:MAX_IDS]))}">Mark {len(readable)} read</button>'
             if live and readable else "")
@@ -1262,7 +1274,7 @@ def comms(messages: status_messages.Messages, unread: frozenset, receivers: list
     if live:
         out.append('<section id="comms-older"><details id="older-messages"><summary>Search and older messages</summary>'
                    '<input type="search" data-older-search aria-label="Search all messages" placeholder="Topic, session, ticket or text">'
-                   '<div data-older aria-live="polite"></div></details></section>')
+                   '<div data-older></div><p data-older-said class="dim" role="status"></p></details></section>')
     elif rest:
         out.append(f'<p class="dim">{len(rest)} older: <code>tools/status.py inbox --all</code></p>')
     return "".join(out)
@@ -1556,10 +1568,16 @@ class Source:
             return said.stdout if said and said.returncode == 0 else ""
         return ticket_page(data, ident, read)
 
-    def older(self, query: str, skip: int) -> str:
+    def older(self, query: str, show: int) -> str:
         now = status_store.now()
-        board = self.current(now)
-        return older(self.events(), now, query, skip, status_board.tags_of(board["machines"]))
+        board = self.shown(self.versioned(now)[0])
+        return older(board["events"], now, query, show, status_board.tags_of(board["machines"]))
+
+    def shown(self, board: dict) -> dict:
+        known = {same_event(event) for event in board.get("events", [])}
+        with self.lock:
+            self.extra = [event for event in self.extra if same_event(event) not in known]
+            return {**board, "events": [*board.get("events", []), *self.extra]}
 
     def run_report(self, ident: str) -> bytes | None:
         if not self.run_folder or not status_runs.RUN.fullmatch(ident):
@@ -1573,15 +1591,10 @@ class Source:
         board, version = self.versioned(now, force)
         with self.rendering:
             with self.lock:
-                cached, made, extra = self.made.get(paused), self.made, list(self.extra)
+                cached, made = self.made.get(paused), self.made
             if cached and (now - cached[0]).total_seconds() < self.quick:
                 return cached[1]
-            if extra:
-                known = {same_event(event) for event in board.get("events", [])}
-                extra = [event for event in extra if same_event(event) not in known]
-                with self.lock:
-                    self.extra = [event for event in self.extra if same_event(event) not in known]
-            board = {**board, "events": [*board.get("events", []), *extra]}
+            board = self.shown(board)
             text = page(board, now, self.rows, collected=self.board[0], paused=paused, token=self.token)
             with self.lock:
                 if version == self.version:
@@ -1686,11 +1699,11 @@ def handler(source: Source) -> type:
                     self.send_error(403)
                     return
                 asked = urllib.parse.parse_qs(query)
-                skip = asked.get("skip", ["0"])[0]
-                if not re.fullmatch(r"[0-9]{1,6}", skip):
+                show = asked.get("show", [str(OLDER_PAGE)])[0]
+                if not re.fullmatch(r"[1-9][0-9]{0,4}", show):
                     self.send_error(400)
                     return
-                self.reply(200, source.older(asked.get("q", [""])[0][:200], int(skip)).encode())
+                self.reply(200, source.older(asked.get("q", [""])[0][:200], int(show)).encode())
                 return
             if path == "/health" and source.health:
                 self.reply(200, json.dumps(source.health()).encode(), "application/json")

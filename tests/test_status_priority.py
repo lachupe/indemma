@@ -12,6 +12,7 @@ import threading
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -204,6 +205,22 @@ class Apply(unittest.TestCase):
             rows = task_index.load(Path(tmp))
             self.assertEqual({r["id"]: r["priority"] for r in rows}, {"FIX.1": "P0", "FIX.2": "P3"})
             self.assertEqual(status_priority.to_apply(events, rows), [])
+
+
+class Blockers(unittest.TestCase):
+    def test_a_seen_blocker_blocked_again_leads_and_seen_ones_fold_last(self):
+        def issue(name, acknowledged=False, state=""):
+            return {"key": name, "title": name, "text": "why", "acknowledged": acknowledged,
+                    "assignment": {"id": "a", "to": "worker", "resolution": {"state": state}} if state else None}
+        found = [issue("quiet", True), *(issue(f"new{n}") for n in range(6)), issue("again", True, "blocked")]
+        with mock.patch.object(status_page.status_board, "attention", return_value=found):
+            text = status_page.status_overview.issues({}, status_store.now())
+        self.assertIn("7 new · 8 open", text)
+        self.assertLess(text.index('id="issue-again"'), text.index('id="issue-new0"'))
+        folded = text.split('id="more-issues"', 1)[1]
+        self.assertIn("2 new · 1 seen", folded)
+        self.assertIn('id="issue-quiet"', folded)
+        self.assertNotIn('id="issue-again"', folded)
 
 
 if __name__ == "__main__":
