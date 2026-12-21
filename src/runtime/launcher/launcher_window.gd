@@ -31,6 +31,7 @@ const DISK_FILL := DOT_GOOD
 const TOOL_ROLLBACK: int = 1
 const TOOL_CHECK: int = 2
 const TOOL_RESET: int = 3
+const TOOL_GPU: int = 4
 
 @export var auto_start: bool = true
 
@@ -245,6 +246,8 @@ func _refresh_tools(previous: String, can_reset: bool) -> void:
 	if not previous.is_empty():
 		popup.add_item("Go back to %s" % previous, TOOL_ROLLBACK)
 	popup.add_item("Check for updates", TOOL_CHECK)
+	popup.add_check_item("Profile GPU on next Play", TOOL_GPU)
+	popup.set_item_checked(popup.get_item_index(TOOL_GPU), run.profile_gpu)
 	if can_reset:
 		popup.add_separator()
 		popup.add_item("Reset to a fresh start…", TOOL_RESET)
@@ -253,6 +256,10 @@ func _refresh_tools(previous: String, can_reset: bool) -> void:
 
 func _on_tool_pressed(id: int) -> void:
 	match id:
+		TOOL_GPU:
+			run.profile_gpu = not run.profile_gpu
+			var popup: PopupMenu = tools_button.get_popup()
+			popup.set_item_checked(popup.get_item_index(id), run.profile_gpu)
 		TOOL_ROLLBACK:
 			run.go_back()
 		TOOL_CHECK:

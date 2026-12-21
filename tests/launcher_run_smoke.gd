@@ -31,6 +31,7 @@ var key: CryptoKey = null
 
 
 func run() -> void:
+	check_gpu_readings()
 	key = Crypto.new().generate_rsa(2048)
 	OS.unset_environment(LauncherRun.RESTARTED_ENV)
 	var releases: String = test_path("launcher-run-releases")
@@ -166,12 +167,19 @@ func offline(install: String, releases: String) -> void:
 	await await_until(settled.bind(shown.run), 10.0, "check again")
 	check_eq(steps.count(LauncherRun.Step.CHECKING), checks_before + 1, "Check again checks once")
 	check(shown.run.step == LauncherRun.Step.READY and shown.run.offline, "and settles READY again, no loop")
+	var tools: PopupMenu = shown.tools_button.get_popup()
+	var gpu_index: int = tools.get_item_index(LauncherWindow.TOOL_GPU)
+	check(gpu_index >= 0 and not tools.is_item_checked(gpu_index), "GPU profiling starts off")
+	tools.id_pressed.emit(LauncherWindow.TOOL_GPU)
+	check(tools.is_item_checked(gpu_index), "GPU profile selected for next Play")
 	shown.play_button.pressed.emit()
 	check_eq(shown.run.step, LauncherRun.Step.STARTING, "Play starts the installed game")
-	check_eq(starts.back(), PackedStringArray([install.path_join("indemma.x86_64")]), "the installed engine")
+	check_eq(starts.back(), PackedStringArray([install.path_join("indemma.x86_64"), "--gpu-profile", "--", "--gpu-telemetry"]),
+		"the installed engine gets the profiler and the game gets the monitor")
 	shown.queue_free()
 
 	var manual: LauncherWindow = window(install)
+	check(not manual.run.profile_gpu, "profiling is not persisted")
 	manual.run.set_automatic(false)
 	await manual.run.check()
 	check(manual.run.step == LauncherRun.Step.READY and manual.run.offline,
@@ -368,3 +376,19 @@ func write_file(folder: String, file: String, body: String, lie: bool) -> Dictio
 		out.store_string(body.reverse())
 		out.close()
 	return {"file": file, "bytes": body.length(), "sha256": sha}
+
+
+func check_gpu_readings() -> void:
+	const Monitor = preload("res://src/runtime/core/gpu_telemetry.gd")
+	var sample: Dictionary = Monitor.reading("2026/12/20 12:00:01.000, 1, NVIDIA GPU, 1900, 9000, 95, 140.5, 65, 4096")
+	check_eq(sample.get("index"), 1, "preserve GPU index")
+	check_eq(sample.get("graphics_mhz"), 1900.0, "graphics clock")
+	check_eq(sample.get("memory_mhz"), 9000.0, "memory clock")
+	check_eq(sample.get("utilization_pct"), 95.0, "utilization")
+	check_eq(sample.get("power_w"), 140.5, "power")
+	check_eq(sample.get("temperature_c"), 65.0, "temperature")
+	check_eq(sample.get("vram_mib"), 4096.0, "video memory")
+	var partial: Dictionary = Monitor.reading("time, 0, GPU, 900, 600, 0, [N/A], 42, [N/A]")
+	check(partial.has("power_w") and partial["power_w"] == null, "unsupported power remains unknown")
+	check_eq(partial.get("utilization_pct"), 0.0, "zero utilization is valid")
+	check(Monitor.reading("No devices were found").is_empty(), "ignore diagnostic lines")

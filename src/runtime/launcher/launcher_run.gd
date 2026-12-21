@@ -87,6 +87,7 @@ var available_bytes: int = 0
 ## release carries none or nothing was fetched.
 var notes: String = ""
 var graphics: LauncherGraphics = null
+var profile_gpu: bool = false
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
 var marker_path: String = UncleanExit.PATH
@@ -318,14 +319,16 @@ func _installed(program: String, pack: String) -> bool:
 		and FileAccess.file_exists(root.path_join(pack))
 
 
-## Starts the installed game and ends the launcher. False (and FAILED) when it cannot be started.
 func play() -> bool:
 	OS.unset_environment(RESTARTED_ENV)
 	if graphics != null:
 		var unwritten: PackedStringArray = graphics.apply()
 		if not unwritten.is_empty():
 			installer.said.append("graphics settings not written: " + ", ".join(unwritten))
-	if not _start(game_command(), Step.STARTING, "the game"):
+	var command: PackedStringArray = game_command()
+	if profile_gpu and not command.is_empty():
+		command.append_array(["--gpu-profile", "--", "--gpu-telemetry"])
+	if not _start(command, Step.STARTING, "the game"):
 		return false
 	quit.call()
 	return true
