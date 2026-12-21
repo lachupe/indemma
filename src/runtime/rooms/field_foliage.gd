@@ -1,5 +1,6 @@
 extends RefCounted
 
+const MATERIAL: String = "field_material"
 const TUSSOCK_FILE: String = "Tussock.glb"
 const LARGE_TUFT_FILE: String = "Rustic_Grass_Tuft_Large.glb"
 const THICKET_FILE: String = "Thicket_Forest_Edge_Dense.glb"
@@ -58,7 +59,7 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 	if frame.size.x <= 0.00001 or frame.size.y <= 0.00001 or frame.size.z <= 0.00001:
 		return {}
 	var seed: int = _seed_of(basename)
-	var material: StandardMaterial3D = _material(entry)
+	var material: StandardMaterial3D = entry[MATERIAL] as StandardMaterial3D if entry.has(MATERIAL) else material_of(entry)
 	var dry: bool = _dry(entry)
 	var reduced: bool = bool(entry.get("reduced", false)) or bool(entry.get("light", false))
 	var near: Array = []
@@ -99,7 +100,7 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 static func _dry(entry: Dictionary) -> bool:
 	return str(entry.get("role", "")) == "dry" or entry.has("albedo")
 
-static func _material(entry: Dictionary) -> StandardMaterial3D:
+static func material_of(entry: Dictionary) -> StandardMaterial3D:
 	var albedo: Color = Color.WHITE
 	if entry.has("albedo"):
 		var dry: Color = Color(str(entry.get("albedo", "ffffff")))
