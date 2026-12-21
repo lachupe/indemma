@@ -208,3 +208,7 @@ Blockers / unverified: none
 Proposed TODO / changelog text: FEAT.125 slices 1-2: a right click examines mobs, players, loot, chests and corpses in
 the open (reply in the Log, filed as a description); take is a double left click; no examine reply is hidden any more;
 a creature nobody has examined carries a small muted dot after its name on its plate and its room row.
+
+## Refresh 2026-12-22
+
+The sending half is FEAT.405 (the missing senders). Left here: the Wanted list only.
