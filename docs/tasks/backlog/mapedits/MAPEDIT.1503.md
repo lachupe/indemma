@@ -144,3 +144,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Outcome pending visual review, 2026-12-21
 
 Release 3695962465 contains wall and lining on both sides of 3887 north and 3926 south. Only one side owns a crown. Local 9c3b5a3c5a shares visibility between enclosed rooms on the same storey in the same frame. Hold for the two-sided in-game check and a picture on the corrected build.
+
+## Note 2026-12-21
+
+Fornost 3926/3887 on ed272faa163e. DeepSeek review and independent Godot offline check with retained instance transforms. 11 of 11 mesh samples hit from each side along the actual common span at eye level. storage/topics/feat-633/review-43/face-final.txt. Check cutaway and original camera in face-review.views after clearance.
