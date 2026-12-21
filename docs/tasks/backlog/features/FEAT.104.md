@@ -5,7 +5,7 @@ status: "blocked"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.104"
-owner: "unassigned"
+owner: "House Kit"
 verification: {"visual": "Great Hall reads larger than Small Alcove without changing walk scale", "scenario": "Joined halls stay continuous and hidden doors separate scale classes"}
 topic_plan: "self"
 fast_check: "Compare scale evidence for 34276 and 38018 and run tests/test_readings_ceilings.py"
@@ -94,3 +94,7 @@ WP-S3 on feat/underground-scale-104 @ a55434eebd. The report uses the seed, reco
 ## 2026-12-21 landing
 
 WP-S3 landed at d25ecaf928 including 2668e912ae. The remaining in-game scale and comparison work waits for the dwarven family in the game from House Kit. No user confirmation required for the report.
+
+## House Kit handover, 2026-12-21
+
+The user requested “Pass it to the house kit.” House Kit owns WP-S4 and verification. The in-game dwarven kit is the remaining dependency. Classification landed in d25ecaf928 with the path fix in 3120a324d0. Use the report above for comparison, keeping uncertain rooms separate. Compare 34276 and 38018 at matched zoom, check joined halls and hidden doors, and preserve walking distances.

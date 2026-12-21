@@ -145,6 +145,10 @@ reference for Bree rows).
 | [FIX.1235](../tasks/backlog/fixes/FIX.1235.md) | wall depth and post projection in one place | open |
 | [FEAT.652](../tasks/backlog/features/FEAT.652.md) | castle, tower and elven kits on the kit's mechanics | open, after FEAT.633 |
 
+### Underground scale
+
+House Kit owns [FEAT.104](../tasks/backlog/features/FEAT.104.md) from 2026-12-21 at the user's request. The classification report landed in d25ecaf928. Once the dwarven kit is in the game, compare the Great Hall and Small Alcove at the same camera settings. Keep walking distances, connected halls and hidden door boundaries intact.
+
 ### Houses
 
 On 2026-12-21 the user moved the Houses topic here — “Remove houses from this track, it is its own track.”
