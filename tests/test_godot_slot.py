@@ -239,9 +239,9 @@ class GodotSlot(unittest.TestCase):
 
     def test_beside_a_busy_slot_another_starts_only_into_free_memory(self):
         """The second Godot waits while MemAvailable less the player's reserve and less the growth the first still owes (its
-        charge less what it holds now) is under its own charge, and starts once it fits; into empty slots one always starts."""
+        charge less what it holds now) is under its own charge, and starts once it fits."""
         meminfo = self.root / "meminfo"
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   12582912 kB\n")   # 12 GB free: 8 kept, 4 left
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   13631488 kB\n")
         self.limit(3)
         env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "4.5"}
         first = self.marked("first", 3, **env)
@@ -251,7 +251,7 @@ class GodotSlot(unittest.TestCase):
             time.sleep(0.05)
         second = self.marked("second", 0, **env)
         time.sleep(1.0)
-        self.assertNotIn(("second", "start"), self.events(), "the second started into 4 GB beside the player's 8")
+        self.assertNotIn(("second", "start"), self.events(), "13 GB less 8 kept less the 4.5 the first still owes is under 4.5")
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")
         time.sleep(1.0)
         self.assertNotIn(("second", "start"), self.events(), "15 GB less 8 kept less the 4.5 GB the first still owes is under 4.5")
@@ -669,6 +669,88 @@ class GodotSlot(unittest.TestCase):
         self.assertTrue(self.run_together("small", "small", 4), "four measured 2 GB commands fit the 24 GB budget at once")
         self.assertFalse(self.run_together("big", "big", 3), "three of 11.5 GB each would pass the 24 GB budget")
         self.assertFalse(self.run_together("new", "never_measured", 4), "a command never measured counts GODOT_SLOT_GB")
+
+    def memory(self, available_gb, **env):
+        meminfo = self.root / "meminfo"
+        fresh = self.root / "meminfo.new"
+        fresh.write_text(f"MemTotal:       31457280 kB\nMemAvailable:   {int(available_gb * 1048576)} kB\n")
+        fresh.rename(meminfo)
+        return {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "4.5", **env}
+
+    def keyed(self, name, seconds=0.0, **env):
+        return self.marked(name, seconds, GODOT_SLOT_KEY=f"tests/{name.rstrip('0123456789')}.gd", **env)
+
+    def test_into_an_empty_slot_a_command_waits_for_its_measured_peak(self):
+        self.limit(1)
+        self.peaks(big=8143)
+        env = self.memory(12)
+        run = self.keyed("big", **env)
+        self.until_waiting(1)
+        time.sleep(0.8)
+        self.assertFalse(self.log.exists(), "a 9.2 GB charge started into 4 GB beside the player's 8")
+        self.memory(18)
+        self.finish(run)
+        self.assertIn(("big", "end"), self.events(), "a charge over the one slot's 4.5 GB starts once it fits")
+
+    def test_a_command_too_big_for_the_machine_stops_at_once_and_names_the_peak(self):
+        self.limit(1)
+        self.peaks(big=8000)
+        (self.slots / "peaks-failed.json").write_text(json.dumps({"tests/big.gd": [26000, 2]}))
+        env = self.memory(30)
+        for left in (1, 0):
+            run = self.keyed("big", **env)
+            _, said = run.communicate(timeout=10)
+            self.assertEqual(run.returncode, 75, said)
+            self.assertIn("can never offer 29.2 GB", said)
+            self.assertIn("26000 MB in a failed run", said)
+            self.assertIn(f"{left} more tries", said)
+        self.assertFalse(self.log.exists())
+        self.assertRegex((self.slots / "runs.log").read_text().splitlines()[-1], r"ran=- code=75 .* cmd=tests/big.gd$")
+        self.finish(self.keyed("big", **env))
+        self.assertIn(("big", "end"), self.events(), "the failed run's charge has fallen to the passed run's")
+
+    def test_a_failed_run_above_its_charge_raises_the_next(self):
+        self.limit(1)
+        self.peaks(leak=50)
+        grow = "b = bytearray(200 * 1024 * 1024); b[::4096] = b'x' * len(b[::4096]); raise SystemExit(1)"
+        self.finish(self.start("python3", "-c", grow, GODOT_SLOT_KEY="tests/leak.gd", **self.memory(30)))
+        peak, tries = json.loads((self.slots / "peaks-failed.json").read_text())["tests/leak.gd"]
+        self.assertGreaterEqual(peak, 200)
+        self.assertEqual(tries, 5)
+        self.assertEqual(json.loads((self.slots / "peaks.json").read_text()), {"tests/leak.gd": [50]})
+
+    def test_a_small_command_passes_while_nothing_runs(self):
+        self.limit(1)
+        self.peaks(big=11000, small=800)
+        env = self.memory(12, GODOT_SLOT_PASS_S="1")
+        big = self.keyed("big", **env)
+        self.until_waiting(1)
+        time.sleep(2.5)
+        small = self.keyed("small", **env)
+        self.finish(small, within=10)
+        self.assertNotIn(("big", "start"), self.events())
+        self.memory(30)
+        self.finish(big)
+        self.assertIn(("big", "end"), self.events())
+
+    def test_small_commands_that_keep_the_slots_busy_do_not_pass_for_ever(self):
+        self.limit(2)
+        self.peaks(big=11000, small=8000)
+        env = self.memory(30, GODOT_SLOT_GB="10", GODOT_SLOT_PASS_S="3")
+        smalls = [self.keyed("small0", 0.8, **env)]
+        self.until_logged("small0", "start")
+        time.sleep(0.4)
+        smalls.append(self.keyed("small1", 0.8, **env))
+        self.until_logged("small1", "start")
+        big = self.keyed("big", 0.1, **env)
+        self.until_queued(big)
+        smalls += [self.keyed(f"small{n}", 0.8, **env) for n in range(2, 30)]
+        self.finish(big, within=20)
+        self.finish(*smalls, within=40)
+        got = self.events()
+        starts = [got[(f"small{n}", "start")] for n in range(30)]
+        self.assertTrue(any(s < got[("big", "start")] for s in starts[2:]), "no small command passed at first")
+        self.assertTrue(any(s > got[("big", "start")] for s in starts), "the big command started only after every small one")
 
     def test_a_passed_run_keeps_its_peak_and_a_failed_one_does_not(self):
         self.limit(2)

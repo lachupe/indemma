@@ -339,16 +339,16 @@ take_ticket() {
   [[ -n "$ticket" ]] || ticket="$dir/queue/$mark$(printf '%016d%08d' "$now" "$$")"
   echo "$$ $(born $$)" > "$dir/queue/.new.$$" && mv "$dir/queue/.new.$$" "$ticket"
 }
-refused=0 big_since=0
+refused=0 refused_alone=0 impossible=0 big_since=0
 big_mark() { echo "$dir/queue/.big.${1##*/}"; }
 note_too_big() {
   local mark
   [[ -n "$ticket" ]] || return 0
   mark="$(big_mark "$ticket")"
-  (( big_since )) || big_since=$EPOCHSECONDS
+  (( big_since && ! refused_alone )) || big_since=$EPOCHSECONDS
   echo "$big_since $EPOCHSECONDS $charge_gb" > "$mark.new" && mv "$mark.new" "$mark"
 }
-forget_too_big() { [[ -z "$ticket" ]] || rm -f "$(big_mark "$ticket")" "$(big_mark "$ticket").new"; big_since=0; }
+forget_too_big() { [[ -z "$ticket" ]] || rm -f "$(big_mark "$ticket")" "$(big_mark "$ticket").new"; }
 passable() {
   local since last gb
   { read -r since last gb < "$(big_mark "$1")"; } 2>/dev/null || return 1
@@ -417,8 +417,8 @@ stop_hangs() {
 held=() why="" hot_from=-1 hot_said=0 granted=-
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 admit_charges() {
-  local charges=("$dir"/charge.*) promises=("$dir"/pool.*)
-  if [[ -z "$budget_gb" ]] || (( exclusive )) || { (( ! $# )) && [[ ! -e "${promises[0]}" ]]; }; then
+  local charges=("$dir"/charge.*)
+  if [[ -z "$budget_gb" ]] || (( exclusive )); then
     [[ -e "${charges[0]}" ]] || return 0
     python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" sweep "$dir"
     return
@@ -448,8 +448,13 @@ attempt() {
       why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
     fi
   fi
-  if (( ok )) && ! room="$(admit_charges "${busy_slots[@]}")"; then
-    why="$what: $room"; ok=0; refused=1
+  if (( ok )); then
+    room="$(admit_charges "${busy_slots[@]}")"
+    case $? in
+      0) ;;
+      3) why="$what: $room"; ok=0; refused=1; impossible=1 ;;
+      *) why="$what: $room"; ok=0; refused=1; refused_alone=$(( busy == 0 )) ;;
+    esac
   fi
   if (( ! exclusive )); then
     for i in "${!held[@]}"; do
@@ -494,8 +499,8 @@ record() {
   local peak_kb="" peak_mb=-
   { read -r peak_kb < "$peak_file"; } 2>/dev/null; rm -f "$peak_file"
   [[ "$peak_kb" =~ ^[0-9]+$ ]] && peak_mb=$(( (peak_kb + 512) / 1024 ))
-  [[ "$code" == 0 && "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
-    && python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" 2>/dev/null
+  [[ "$peak_mb" =~ ^[0-9]+$ ]] && (( ! exclusive )) \
+    && python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" note "$peaks_record" "$what" "$peak_mb" "$code" "$godot_gb" 2>/dev/null
   printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s granted=%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
     "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$granted" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
@@ -513,7 +518,7 @@ trap 'exit 129' HUP
 deadline=$(( SECONDS + wait_s ))
 said=$SECONDS
 while true; do
-  ahead=0 why="" refused=0
+  ahead=0 why="" refused=0 refused_alone=0
   if (( exclusive && ! member && ! inside && ! user_exclusive )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
     [[ -z "$ticket" ]] || { rm -f "$ticket"; ticket=""; }
   else
@@ -529,8 +534,10 @@ while true; do
   elif (( ahead == 0 )) && attempt; then break; fi
   if (( refused && ! member && ! yield && ! exclusive )); then note_too_big; else forget_too_big; fi
   (( member )) && stop_hangs
-  if (( SECONDS >= deadline )); then
-    echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2
+  if (( impossible || SECONDS >= deadline )); then
+    (( refused )) && why+="; $(python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" gave_up "$peaks_record" "$what" "$godot_gb")"
+    if (( impossible )); then echo "godot_slot.sh: not started: $why" >&2
+    else echo "godot_slot.sh: no slot for ${wait_s} s ($ahead ahead; ${why:-waiting in line})" >&2; fi
     waited="$(seconds_since "$asked")" ran=- code=75
     record "$code"
     exit 75
