@@ -110,26 +110,21 @@ class Directions(unittest.TestCase):
         import exits_census
         import pandora_place
         import reading_targets
-        import readings_dryrun_heights
         import relief_read
         import room_scout
-        import weather_logs
         self.assertEqual(relief_read.LETTER, ways.letters())
         self.assertEqual(relief_read.OPPOSITE, ways.opposite(letters=True))
         self.assertEqual(reading_targets.LETTER, ways.letters(4))
-        self.assertEqual(readings_dryrun_heights.OPP, ways.opposite(letters=True))
-        self.assertEqual(readings_dryrun_heights.SHORT, ways.letters())
         self.assertEqual(pandora_place.BACK, ways.opposite(letters=True))
         self.assertEqual(pandora_place.SIDE, ways.names())
         self.assertEqual(room_scout.DIRS, ways.directions())
         self.assertEqual(room_scout.LETTER, ways.letters())
         self.assertEqual(exits_census.DIRS, list(ways.directions()))
         self.assertEqual(exits_census.OPP, ways.opposite())
-        self.assertEqual(weather_logs.OPPOSITE, ways.opposite(4))
 
     def test_no_local_copy_left(self):
-        for path in ("tools/relief_read.py", "tools/reading_targets.py", "tools/readings_dryrun_heights.py", "tools/pandora_place.py",
-                     "tools/room_scout.py", "tools/exits_census.py", "tools/weather_logs.py", "tools/block_texts_study.py"):
+        for path in ("tools/relief_read.py", "tools/reading_targets.py", "tools/pandora_place.py",
+                     "tools/room_scout.py", "tools/exits_census.py"):
             self.assertIsNone(re.search(r"['\"]u['\"]: ['\"]d['\"]|['\"]up['\"]: ['\"]u['\"]|['\"]n['\"]: ['\"]s['\"], ['\"]s['\"]: ['\"]n['\"]|['\"]north['\"]: ['\"]south['\"]", source(path)),
                               path + " copies a direction table")
 

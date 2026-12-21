@@ -1,4 +1,4 @@
-"""Protect archived intent, ID collisions and canonical index integrity."""
+"""Protect ID collisions and canonical index integrity."""
 import hashlib
 import importlib.util
 import json
@@ -24,42 +24,11 @@ def module(name):
     return loaded
 
 
-migrate_tasks = module("migrate_tasks")
 task_index = module("task_index")
 records = module("records")
 
 
-class Migration(unittest.TestCase):
-    def test_nested_suffixes_scope_and_duplicate_ids_are_preserved(self):
-        source = """# TODO
-## R. Architecture
-- **R.3 Ground unification** initial scope.
-  - **1.2a Fractional moves** child scope.
-## P. Performance
-- **R.3 Outdoor ledges** distinct request.
-## FEAT items
-- **FEAT.5 Dwarf kit** first source.
-- **FEAT.5 Dwarf kit** second source.
-## Other sessions
-- **Old owner** is not current work.
-## Z. Parked
-- **7.12 Blender bodies** parked scope.
-"""
-        rows = migrate_tasks.migrate(source)
-        ids = {r["id"] for r in rows}
-        self.assertEqual(ids, {"R.3", "R.3-ledge", "1.2a", "FEAT.5", "7.12"})
-        dwarf = next(r for r in rows if r["id"] == "FEAT.5")
-        self.assertEqual(len(dwarf["sources"]), 2)
-        text = migrate_tasks.record_markdown(dwarf, "hash")
-        self.assertIn("first source", text)
-        self.assertIn("second source", text)
-        self.assertEqual(next(r for r in rows if r["id"] == "7.12")["status"], "parked")
-
-    def test_completion_with_unverified_visuals_stays_visible(self):
-        rows = migrate_tasks.migrate("## FIXME\n- **FIX.1** done 2026-10-11. Unverified in game.\n")
-        self.assertEqual(rows[0]["status"], "needs-verification")
-        self.assertNotIn(rows[0]["status"], task_index.FINAL)
-
+class CanonicalIndex(unittest.TestCase):
     def test_index_rejects_colliding_canonical_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -81,8 +50,8 @@ class Migration(unittest.TestCase):
             directory = root / "docs/tasks/backlog/mapedits"
             directory.mkdir(parents=True, exist_ok=True)
             shutil.copytree(ROOT / "tools/ticket_templates", root / "tools/ticket_templates")
-            row = migrate_tasks.migrate("## MAPEDIT\n- **MAPEDIT.28 Tower** old scope.\n")[0]
-            (directory / "MAPEDIT.28.md").write_text(migrate_tasks.record_markdown(row, "hash"))
+            (directory / "MAPEDIT.28.md").write_text(
+                '---\nid: "MAPEDIT.28"\nkind: "mapedit"\nstatus: "open"\npriority: "P1"\n---\n# MAPEDIT.28 — Tower\n\nOld scope.\n')
             before = (directory / "MAPEDIT.28.md").read_bytes()
             records.commit(root, ["docs/tasks/backlog/mapedits/MAPEDIT.28.md"], "seed")
             done = subprocess.run([sys.executable, "tools/task_index.py", "new", "--kind=mapedit",

@@ -37,6 +37,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 import compress  # noqa: E402
+import packer  # noqa: E402
 import service_addresses  # noqa: E402
 import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402
@@ -102,7 +103,7 @@ def gather(manifest_path, dirs, stage, pem=None):
     sums = {}
 
     def add(source, name, sha=None):
-        sha = sha or compress.sha256_file(source)
+        sha = sha or packer.sha256_of(source)
         if name in sums:
             if sums[name] != sha:
                 raise Refused(f"publish_base.py: two assets named {name} with different bytes")
@@ -121,7 +122,7 @@ def gather(manifest_path, dirs, stage, pem=None):
     for chunk in delta_tool.chunks_of(manifest.get("packs", [])):
         found = [os.path.join(d, compress.FOLDER, chunk["file"]) for d in dirs]
         found = [p for p in found if os.path.isfile(p) and os.path.getsize(p) == chunk["bytes"]]
-        if not found or compress.sha256_file(found[0]) != chunk["sha256"]:
+        if not found or packer.sha256_of(found[0]) != chunk["sha256"]:
             missing.append(chunk["file"])
             continue
         add(found[0], chunk["file"], chunk["sha256"])

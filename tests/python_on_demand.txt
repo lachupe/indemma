@@ -5,7 +5,6 @@
 #      or: python3 -m unittest discover -s tests -p test_pandora_place.py
 test_pandora_match.py
 test_pandora_place.py
-test_cloud_place_parts.py
 test_place_reading.py
 test_quick_gate_cache.py
 test_quick_gate_gate.py

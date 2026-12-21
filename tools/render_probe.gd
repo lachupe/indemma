@@ -15,6 +15,7 @@ extends SceneTree
 # texture's get_size() reports the stretched size, 1.35 times larger, though it renders at the window's size).
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const ProbeRoute = preload("res://tools/lib/probe_route.gd")
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
 var app: Node
@@ -680,14 +681,6 @@ func shot(name: String) -> void:
 
 const SCALE_WALK: Array[float] = [1.0, 0.85, 0.75, 0.7, 0.5, 0.7, 0.75, 0.85, 1.0, 0.5, 1.0]
 
-func pipelines_total() -> int:
-	var total: int = 0
-	for kind: int in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS,
-			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE,
-			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
-		total += RenderingServer.get_rendering_info(kind)
-	return total
-
 func frame_numbers(frames: int) -> Dictionary:
 	var held: PackedFloat32Array = []
 	var work: PackedFloat32Array = []
@@ -722,11 +715,11 @@ func scale_steps() -> void:
 	RenderScale.choose(root, 1.0)
 	await settle("scale_settle", 4.0)
 	var quiet: int = 0
-	var asked: int = pipelines_total()
+	var asked: int = ProbeRoute.pipelines()
 	var waited: int = Time.get_ticks_msec()
 	while quiet < 120 and Time.get_ticks_msec() - waited < 90000:
 		await process_frame
-		var now: int = pipelines_total()
+		var now: int = ProbeRoute.pipelines()
 		quiet = quiet + 1 if now == asked else 0
 		asked = now
 	ev("pipeline counters quiet for %d frames after %.1f s (total %d)" % [quiet, (Time.get_ticks_msec() - waited) / 1000.0, asked])
@@ -735,13 +728,13 @@ func scale_steps() -> void:
 	for turn: int in repeats:
 		for scale: float in SCALE_WALK.slice(0, int(HeadlessWorld.argument("steps", str(SCALE_WALK.size())))):
 			var before: Dictionary = await frame_numbers(60)
-			var counted: int = pipelines_total()
+			var counted: int = ProbeRoute.pipelines()
 			var was: float = root.scaling_3d_scale
 			phase = "scale_%s" % str(scale)
 			RenderScale.choose(root, scale)
 			var after: Dictionary = await frame_numbers(4)
 			await wait(1.5)
-			var rose: int = pipelines_total() - counted
+			var rose: int = ProbeRoute.pipelines() - counted
 			var still: Dictionary = await frame_numbers(60)
 			ev("SCALE turn=%d from=%.2f to=%.2f mode=%d base_held=%.2f change_held=%s worst_held=%.2f base_work=%.2f change_work=%s base_render_cpu=%.2f change_render_cpu=%s worst_render_cpu=%.2f gpu_before=%.2f gpu_after=%.2f pipelines=%d wall_xvfb=%s" % [
 				turn, was, scale, root.scaling_3d_mode, RenderScale.median(before["held"]), listed(after["held"]),

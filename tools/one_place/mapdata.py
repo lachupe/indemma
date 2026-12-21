@@ -1,6 +1,6 @@
 # The S-18 probe (docs/current/map-knowledge.md, "The dynamic rules"): reads the map (MUME_MAP, default tools/store_paths.py map) and
-# data/overlays/found.json with no Godot. survey.py: which spaces S-18 would merge (from found.json, approximate);
-# diff_summary.py [RUN_DIR]: the places a found run made, from .found/. Scratch goes to build/.
+# data/overlays/found.json with no Godot. survey.py: which spaces S-18 would merge (from found.json, approximate).
+# Scratch goes to build/.
 import pickle, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 from bake.shared import found_layer, paths as store_paths

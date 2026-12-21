@@ -67,7 +67,6 @@ KNOWN_LOCAL_PROFILE = {
     "tools/bridge_ends_probe.gd",
     "tools/building_fit_census.gd",
     "tools/crossing_probe.gd",
-    "tools/deck_surfaces_probe.gd",
     "tools/flicker_census.gd",
     "tools/floating_stones_census.gd",
     "tools/frame_cost_probe.gd",
@@ -78,7 +77,6 @@ KNOWN_LOCAL_PROFILE = {
     "tools/reach_probe.gd",
     "tools/render_probe.gd",
     "tools/room_nodes_probe.gd",
-    "tools/surface_index_probe.gd",
     "tools/visible_edges_probe.gd",
 }
 KEY = re.compile(r"(?<![0-9a-zA-Z_])(?:mume:\d+|fp:[0-9a-f]{12}|mm:\d+)(?![0-9a-zA-Z])")
@@ -168,7 +166,6 @@ KNOWN_MAP_HASH_CODE = {
     "tools/found_gd/layout/space_rules_load.gd",
     "tools/geo_tool.gd",
     "tools/map_report.gd",
-    "tools/migrate_tasks.py",
     "tools/pandora_place.py",
     "tools/relief_reading_sides.py",
     "tools/room_mobs.gd",

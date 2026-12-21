@@ -39,7 +39,6 @@ reported. The client invents detail inside a state, never a state.
 | `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
 | `bake/water/water_bake.py`, `bake/land/sea.py`, `bake/tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
 | `tools/sky_capture.gd`, `tools/horizon_capture.gd`, `tools/water_depth_probe.gd` | off-screen pictures of the presets and the horizon; water depth by room |
-| `tools/weather_logs.py` | counts weather lines in MUME logs |
 
 ## Water
 
@@ -246,7 +245,7 @@ parts (`shape` ridge, line or box, `height`, `open`, `sight`) and seeing regions
 - Map tier: `lighting_smoke`, `horizon_smoke`, `water_sheet_smoke`, `waterfalls_smoke`,
   `water_flume_smoke`, `water_depth_smoke`, `waterfront_smoke`, `sea_colour_smoke`, `instance_sea_smoke`,
   `hud_log_clock_smoke`.
-- Python (`python3 -m unittest`): `tests.test_water_bake`, `tests.test_water_spikes`, `tests.test_weather_logs`,
+- Python (`python3 -m unittest`): `tests.test_water_bake`, `tests.test_water_spikes`,
   `tests.test_readings_water`.
 - Pictures (off screen, only when asked): `tools/sky_capture.gd`, `tools/horizon_capture.gd`.
 
