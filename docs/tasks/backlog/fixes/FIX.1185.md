@@ -52,3 +52,7 @@ Named checks: a new test: test_sync_checkout_pull_reason.py (to be written by th
 
 Updated: 2026-12-16 CET
 Next action: give to a worker.
+
+## Refresh 2026-12-22
+
+Landed 2026-12-20: 0ca33f0a4f. "Next action: give to a worker" is older. Test-only. Open: an independent review and the named check (tests/test_sync_checkout.py).
