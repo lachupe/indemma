@@ -1,11 +1,12 @@
 ---
 id: "FEAT.560"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.506"
 ---
 
 # FEAT.560 — Player feedback inside the client (design note, not built)
@@ -34,3 +35,7 @@ Depends on FEAT.559 (credit name) and FEAT.561 (the player sees the result).
 Updated: 2026-12-08
 Next action: none; waits for the user.
 Blockers / unverified: design only.
+
+## Superseded 2026-12-21 by FEAT.506
+
+One player report path (ADR 0250). Audit 2026-12-21, reviewed by Fable.
