@@ -60,7 +60,7 @@ def gate_faults(row, rooms):
             continue
         point = face_point(room["rect"], direction)
         want = ((point[0] - float(centre[0])) * grid.CELL_UNITS, (point[1] - float(centre[1])) * grid.CELL_UNITS)
-        at = path[index]
+        at = spec.get("outlet_gate", path[index]) if number == 2 else path[index]
         if not isinstance(at, (list, tuple)) or len(at) != 2 or any(
                 abs(float(at[k]) - want[k]) > FACE_TOL for k in (0, 1)):
             out.append((portal, f"water gate {number} at {at} is not the {direction} edge of its room "
@@ -162,6 +162,6 @@ def join(row, box, height, labels, reaches, reach_of):
         tag[mask] = k + 1
     floor = np.array([np.inf] + [r["level"] - 0.65 for r in reaches])
     land_mask.write(height, np.minimum(bed, floor[tag]), mask=cut, win=(j0, j1, i0, i1), keep=~cut)
-    gates = {tuple(spec["path"][entry]): high, tuple(spec["path"][exit_]): low}
+    gates = {tuple(spec["path"][entry]): high, tuple(spec.get("outlet_gate", spec["path"][exit_])): low}
     row["parts"] = [dict(p, rise=float(gates[tuple(p["at"])]) - row["level"] - 0.12)
                     if tuple(p["at"]) in gates else p for p in row["parts"]]

@@ -296,7 +296,10 @@ def hints_fault(row):
         gates = spec.get("gates")
         if not isinstance(gates, list) or len(gates) != 2 or not all(type(i) is int for i in gates) or not 0 < gates[0] < gates[1] < len(path) - 1:
             return "invalid water gate positions"
-        if any(not any(part.get("at") == path[i] for part in row.get("parts", [])) for i in gates):
+        outlet = spec.get("outlet_gate", path[gates[1]])
+        if not isinstance(outlet, list) or len(outlet) != 2 or not all(map(_number, outlet)):
+            return "invalid outlet gate"
+        if any(not any(part.get("at") == at for part in row.get("parts", [])) for at in (path[gates[0]], outlet)):
             return "water gate off channel"
     if "ditch" in row:
         if ditch_spec.ditch_fault(row["ditch"]):

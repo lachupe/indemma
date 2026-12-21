@@ -342,7 +342,10 @@ static func _waterway_fault(row: Dictionary) -> String:
 	var last := TypedRead.int_val(gates[1])
 	if first < 1 or first >= last or last >= path.size() - 1:
 		return "invalid water gate positions"
-	for point: Variant in [path[first], path[last]]:
+	var outlet: Variant = spec.get("outlet_gate", path[last])
+	if not _point(outlet):
+		return "invalid outlet gate"
+	for point: Variant in [path[first], outlet]:
 		var found := false
 		for part: Variant in TypedRead.arr(row, "parts"):
 			if TypedRead.dict_of(part).get("at") == point:

@@ -528,7 +528,7 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"waterway": {"inlet": "mume:1593807", "outlet": "mume:2819588", "portals": ["mume:1593807", "mume:2819588"], "directions": ["west", "east"], "width": 5.2, "gates": [1, 11], "path": [[24, 24], [16, 24], [12, 24], [12, 10], [5, 8.65], [-3, 7.35], [-7, 4], [-7, -9], [-4, -14], [1.85, -17.65], [1.85, -24], [0, -24], [-8, -24]]},
+			"waterway": {"inlet": "mume:1593807", "outlet": "mume:2819588", "portals": ["mume:1593807", "mume:2819588"], "directions": ["west", "east"], "width": 5.2, "gates": [1, 9], "outlet_gate": [0, -24], "path": [[24, 24], [16, 24], [12, 24], [12, 10], [5, 8.65], [-3, 7.35], [-7, 4], [-7, -9], [-5, -14], [-5, -18], [-8, -24]]},
 			"curtain": {"kit": "grey-castle", "height": 4.0, "tower_height": 6.0, "gate": false, "broken": 0.25,
 				"courts": [
 					{"centre": [0.9, 8], "size": [31.8, 16], "towers": ["nw"], "open": [["north", -12.5, -5.3], ["north", -0.9, 15.9], ["south", -12.9, -0.9], ["south", 3.5, 10.7]]},

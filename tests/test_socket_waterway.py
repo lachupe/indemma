@@ -64,8 +64,8 @@ class RiverTown(unittest.TestCase):
             way = row.get("waterway")
             if not way:
                 continue
-            for index in way["gates"]:
-                point = way["path"][index]
+            entry, exit_ = way["gates"]
+            for point in (way["path"][entry], way.get("outlet_gate", way["path"][exit_])):
                 parts = [p for p in row["parts"] if p["at"] == point]
                 self.assertEqual(len({p["turn"] for p in parts}), 1)
                 side = {270: "east", 90: "west", 0: "north", 180: "south"}[parts[0]["turn"]]
@@ -151,7 +151,10 @@ class RiverTown(unittest.TestCase):
         row = next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad")
         way = row["waterway"]
         half = way["width"] / 2.0
-        self.assertEqual([way["path"][i] for i in way["gates"]], [[16, 24], [0, -24]])
+        self.assertEqual(way["path"][way["gates"][0]], [16, 24])
+        self.assertEqual(way["outlet_gate"], [0, -24])
+        self.assertEqual(way["path"][-1], [-8, -24])
+        self.assertTrue(all(x + half < 0 for x, y in way["path"] if y < 0))
         under, _ = waterway.nearest(way, np.array([12, 12]), np.array([22, 18]))
         self.assertTrue(np.all(under < half), "the river must turn underneath sentry 93651")
         approach, _ = waterway.nearest(way, np.linspace(-8, 8, 65), 24)
@@ -179,3 +182,18 @@ class RiverTown(unittest.TestCase):
                 self.assertGreaterEqual(y - d, -16.001, "leave the southern outlet unfortified")
                 self.assertFalse(x + w > 0.001 and x - w < 16 and y + d > -16 and y - d < -0.001, part)
                 self.assertFalse(x - w < 8 and x + w > -8 and y - d < 25 and y + d > 23, part)
+
+    def test_outlet_on_pool_bank_retains_its_own_gate_and_level(self):
+        row, rooms, _walks = self.town()
+        row["waterway"]["outlet_gate"] = [0, -24]
+        row["waterway"]["path"][3] = [-5, -18]
+        self.assertEqual(waterway.gate_faults(row, rooms), [])
+        row["waterway"]["outlet_gate"] = [-5, -18]
+        self.assertIn("edge", waterway.gate_faults(row, rooms)[0][1])
+        self.row["waterway"]["outlet_gate"] = [-8, -14.5]
+        self.row["waterway"]["path"][5] = [-7, -15]
+        self.join()
+        pieces = [p for p in self.row["parts"] if p["at"] == [-8, -14.5]]
+        self.assertEqual(len(pieces), 2)
+        for part in pieces:
+            self.assertAlmostEqual(self.row["level"] + part["rise"], self.reaches[1]["level"] - 0.12)
