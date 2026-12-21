@@ -56,3 +56,7 @@ The user requires [real height throughout the blend](../../../adr/0377-the-atlas
 ## Handoff / resume
 
 Updated 2026-12-15 Europe/Berlin. Open epic. FEAT.625 (lighting and shadows) landed in 9723e267bf, awaiting verification. The second film starts at 117097 in the main world. See `<storage>/visuals-poc/old-east-road-dec15/Study.md` and [drawing the region from rooms](../../../plan/living-atlas.md#drawing-the-region-from-rooms). The user wants more detail and colour with little paper or ink. The prototype checked the calculated blend in the world and the Pony’s local frame. It did not walk a character through the portal or install a live renderer. Check registration, local transitions, discovery and GPU cost before a gameplay decision.
+
+## Direction of the near view: realistic (the user, 2026-12-21)
+
+Asked whether the world should look hand-painted and slightly stylised or as realistic as we can get it (recommendation given: hand-painted), the user: 'Oh, well. I am not an artist. I guess I aready went for the more realistic look, for good or for the worse.' So near and at play distance: believable materials, light and scale. The endorsed painted atlas for far zoom (ADR 0373) was not part of the question and stands. Order after FEAT.712 (daylight) and FIX.1346 (crown dots): one physical colour and brightness range per material, water and river edges, lamp shadows and baked sky light.
