@@ -1,11 +1,12 @@
 ---
 id: "PERF.16"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "perf"
 renamed_from: ["FEAT.344"]
 owner: "unassigned"
+superseded_by: "PERF.20"
 ---
 
 # PERF.16 — batching: repeated pieces drawn together
@@ -57,3 +58,7 @@ batch, every one a shadow caster; room props are 2,579 nodes for 2,579 pieces; t
 nodes, 3,172 pieces). Draws: 713 at play zoom, 3,478 at zoom 150; the renderer's CPU 1.2 and 4.2 ms on the NVIDIA card,
 so the gain is mainly on the laptop and in node count. First step: batch the side kits per tile part, mesh and look,
 with the edge's fade per instance in INSTANCE_CUSTOM. docs/perf/godot-features-study-2026-11-27.md section 5.
+
+## Superseded 2026-12-21 by PERF.20
+
+Same outcome and yardstick: fewer nodes. Audit 2026-12-21, reviewed by Fable.
