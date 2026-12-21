@@ -571,8 +571,16 @@ func hillside_join(side: int) -> void:
 	var out := RectIndex.side_normal(side)
 	var across := Vector3.UP.cross(out)
 	var banks := [0.8, 0.8, 0.8, 0.8]
-	var west := Smial.ridge(side, [INF, -0.4], banks, 0.0, "upper")
-	var east := Smial.ridge(side, [0.4, INF], banks, 0.0, "lower")
+	var west_beds := {"front": Vector3(-0.3, -0.3, -0.7), "back": Vector3(0.0, 0.0, -2.0), "ends": [-4.2, -0.4]}
+	var east_beds := {"front": Vector3(-0.3, -0.3, -0.3), "back": Vector3(-1.6, -1.6, -1.6), "ends": [0.0, -1.0]}
+	var west := Smial.ridge(side, [INF, -0.4], west_beds, banks, 0.0, "upper")
+	var east := Smial.ridge(side, [0.4, INF], east_beds, banks, 0.0, "lower")
+	for hill: Array in [[west, -1.0, -4.2], [east, 1.0, -1.0]]:
+		var toe := INF
+		for point: Vector3 in GpuReadback.arrays(hill[0][0], 0)[Mesh.ARRAY_VERTEX]:
+			if point.dot(across) * float(hill[1]) > Grid.SIZE * 0.5 + 1.5:
+				toe = minf(toe, absf(point.y - float(hill[2]) + Smial.HEM_SUNK))
+		check(toe < 0.001, "A free side of the hill runs down to the floor beside it")
 	var seam := {}
 	for i: int in range(2):
 		var turf: Mesh = west[0] if i == 0 else east[0]

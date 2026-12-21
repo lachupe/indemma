@@ -600,8 +600,9 @@ static func hillside_chimney(pieces: Array[Dictionary], edges: Array[Dictionary]
 	return GpuReadback.made(stone)
 
 const RIDGE_STEPS := 32
+const HEM_SUNK := 0.28
 
-static func ridge(front: int, ends: Array[float], banks: Array, level: float, key: String) -> Array[Mesh]:
+static func ridge(front: int, ends: Array[float], beds: Dictionary, banks: Array, level: float, key: String) -> Array[Mesh]:
 	var out := RectIndex.side_normal(front)
 	var across := Vector3.UP.cross(out)
 	var half := Grid.SIZE * 0.5
@@ -626,11 +627,13 @@ static func ridge(front: int, ends: Array[float], banks: Array, level: float, ke
 		var bank := float(banks[(front + (1 if side == 0 else 3)) % 4])
 		var x := clampf(u, -1.0, 1.0) * half + signf(u) * skirt * (WALL_OUT + bank)
 		var rise := maxf(0.0, ends[side]) * edge if joined else 0.0
-		var low := minf(0.0, ends[side]) * edge if joined else 0.0
-		var bed := level + low - 0.28
+		var hems: Array[float] = []
+		for run: Vector3 in [beds["front"], beds["back"]]:
+			hems.append(level + lerpf(run.y, run.x if side == 0 else run.z, edge) - HEM_SUNK)
+		var foot := level + float(beds["ends"][side]) - HEM_SUNK
 		var brow := bump(Vector2(x * 0.8, phase)) * (1.0 - edge)
 		var lip := level + EDGE_HEIGHT + rise + 0.63 * fold + 0.48 * brow
-		var bottom := lerpf(level + EAVES_LOW, bed, fold)
+		var bottom := lerpf(level + EAVES_LOW, hems[0], fold)
 		var mouth := half + WALL_OUT
 		var toe := smoothstep(0.1, 1.0, skirt)
 		for j: int in range(rows):
@@ -645,10 +648,10 @@ static func ridge(front: int, ends: Array[float], banks: Array, level: float, ke
 				y = bottom
 			elif j == rows - 1:
 				depth -= MapRoof.BANK_TIGHT
-				y = bed
+				y = hems[1]
 			else:
 				depth += (0.23 + 0.42 * brow) * (1.0 - smoothstep(0.0, 0.28, t))
-			var point := across * x + out * depth + Vector3.UP * lerpf(y, bed, toe)
+			var point := across * x + out * depth + Vector3.UP * lerpf(y, foot, toe)
 			points.append(point)
 			if i == flue_column and j == 14:
 				stack_at(stack, point)

@@ -291,19 +291,38 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 
 const TURF_MODEL_ASPECT: float = 1.5
 
+static func hillside_bed(catalogue: MapCatalogue, room: String, side: int) -> float:
+	var bed := 0.0
+	for other: String in catalogue.layout.beside(room, side):
+		if BakedRooms.sky(catalogue, other) != BakedRooms.OPEN:
+			continue
+		bed = minf(bed, catalogue.layout.ground.floor_gap(other, room))
+	return bed
+
 func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level: float) -> void:
 	var joins := TypedRead.dict(roof_facts, "hillside_joins")
-	var banks: Array = spec["banks"]
+	var layout := catalogue.layout
+	var scale_y := layout.scale_of(anchor_id)
+	var unit := scale_y if scale_y > 0.0 and scale_y < 1.0 else 1.0
+	var banks: Array = (spec["banks"] as Array).duplicate()
 	var ends: Array[float] = []
-	for side: int in [(front + 1) % 4, (front + 3) % 4]:
-		if not joins.has(side):
-			ends.append(INF)
-			continue
-		var layout := catalogue.layout
-		var rise := layout.ground.floor_gap(str(joins[side]), anchor_id)
-		var scale_y := layout.scale_of(anchor_id)
-		ends.append(rise / (scale_y if scale_y > 0.0 and scale_y < 1.0 else 1.0))
-	var hill := Smial.ridge(front, ends, banks, level, anchor_id)
+	var feet: Array[float] = []
+	var rows: Array[Vector3] = [Vector3.UP * hillside_bed(catalogue, anchor_id, front), Vector3.UP * hillside_bed(catalogue, anchor_id, (front + 2) % 4)]
+	for index: int in range(2):
+		var side := (front + 1 + 2 * index) % 4
+		var other := str(joins.get(side, ""))
+		var rise := layout.ground.floor_gap(other, anchor_id) if not other.is_empty() else 0.0
+		ends.append(rise / unit if not other.is_empty() else INF)
+		feet.append(hillside_bed(catalogue, anchor_id, side) / unit)
+		if layout.beside(anchor_id, side).any(func(id: String) -> bool: return StreetDressing.is_street(catalogue, id)):
+			banks[side] = minf(float(banks[side]), BANK_TIGHT)
+		for row: int in range(2):
+			var hem := rows[row].y
+			if not other.is_empty():
+				hem = minf(hem, hillside_bed(catalogue, other, (front + 2 * row) % 4) + rise)
+			rows[row][2 * index] = hem
+	var beds := {"front": rows[0] / unit, "back": rows[1] / unit, "ends": feet}
+	var hill := Smial.ridge(front, ends, beds, banks, level, anchor_id)
 	turf_extent = hill[0].get_aabb()
 	add_mesh(hill[0], Palette.shade(null, Color(0.82, 0.84, 0.73), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
 	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
