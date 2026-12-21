@@ -51,3 +51,7 @@ Implemented: nothing; filed from the plan's draft text
 Validation: none
 Next action: part 1 by the release owner after the release of 2026-12-09; part 2 needs the release owner's design
 Blockers / unverified: release owner's call on building our own templates
+
+## Refresh 2026-12-22
+
+Part 1 is due: the release of 2026-12-09 it waited for is long out, and v0.2.1 to v0.3.0 were tagged since without symbols kept.
