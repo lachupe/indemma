@@ -120,3 +120,7 @@ Capture rooms: 102652, 18762
 ## Audit 2026-12-20
 
 Recorded verified merge ancestor `6e81028e0f` (on `origin/main` in `bake1218b`) and staged `shots` for picture verification.
+
+## Independent review
+
+Reviewer: an independent Opus reviewer, 2026-12-16. Handed over at d580f45ea6; the message names no separate SHA for the review. That is older than what landed: the landed commit 6e81028e0f was made on top of it. Verdict: LAND twice (the two findings of the second review fixed in d580f45ea6). Original: status board, message af5b4fd9f2b8, from mume-bf.
