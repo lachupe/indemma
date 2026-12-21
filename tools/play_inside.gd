@@ -6,6 +6,7 @@ const BRIEF_MOST: int = 160
 
 var app: MapExplorer
 var followed: PackedStringArray = []
+var _told_to: Dictionary[String, int] = {}
 
 func _init(game: MapExplorer) -> void:
 	app = game
@@ -55,6 +56,50 @@ func reach(path: String) -> Dictionary:
 		last = part
 		at = found[0]
 	return {"value": at, "holder": holder, "last": last}
+
+func shown() -> Dictionary:
+	var fresh: Dictionary = {}
+	for tab: String in app.console._store:
+		var lines: ConsoleLines = app.console._store[tab]
+		var end: int = lines.dropped + lines.size()
+		var from: int = maxi(_told_to.get(tab, 0), lines.dropped)
+		_told_to[tab] = end
+		if end <= from:
+			continue
+		var words: Array[String] = []
+		for at: int in range(from - lines.dropped, lines.size()):
+			var line: String = app.console.strip_bbcode(lines.line_at(at)).strip_edges()
+			if not line.is_empty():
+				words.append(line)
+		if not words.is_empty():
+			fresh[tab] = words
+	return fresh
+
+func open_windows(wanted: String) -> Dictionary:
+	var found: Dictionary = {}
+	for node: Node in app.find_children("*", "Window", true, false) + app.hud.find_children("*", "PanelContainer", true, false):
+		var visible_now: bool = (node as Window).visible if node is Window else (node as Control).is_visible_in_tree()
+		var title: String = (node as Window).title if node is Window else ""
+		if not visible_now or not (wanted.is_empty() or ("%s %s %s" % [node.name, title, kind_of(node)]).containsn(wanted)):
+			continue
+		var words: Array[String] = []
+		words_in(node, words)
+		if not words.is_empty():
+			found[title if not title.is_empty() else "%s (%s)" % [node.name, kind_of(node)]] = words
+	return found
+
+static func words_in(node: Node, words: Array[String]) -> void:
+	if node is CanvasItem and not (node as CanvasItem).visible:
+		return
+	var said: String = ""
+	if node is RichTextLabel:
+		said = (node as RichTextLabel).get_parsed_text()
+	elif node is Label or node is Button or node is LineEdit:
+		said = str(node.get("text"))
+	if not said.strip_edges().is_empty():
+		words.append(said.strip_edges())
+	for child: Node in node.get_children():
+		words_in(child, words)
 
 static func inside(at: Variant, part: String) -> Array:
 	if at is Dictionary:

@@ -9,6 +9,7 @@ import secrets
 import signal
 import time
 
+from tools import play_story
 from tools.play_server import attendance, stand_in, wire
 from tools.play_server.reactions import Reactions
 from tools.play_server.relay import Relay
@@ -20,7 +21,7 @@ CLIENT_LIMIT_S = 900
 READY_S = 3600
 COMMAND_S = 240
 LINE_LIMIT = 1 << 26
-READING = ("state", "look", "engine", "log", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow")
+READING = ("state", "look", "engine", "log", "read", "reads", "placed", "lands", "is", "isnt", "has", "above", "buttons", "windows", "find", "shot", "wait", "follow", "unfollow")
 NOBODY = "nobody attends: the player types `tools/play_server.py attend --character=NAME` in their own terminal first"
 
 
@@ -225,6 +226,10 @@ class PlayServer:
             if self.world == "mume" and self.present() is None:
                 raise PlayError(NOBODY)
             return {}
+        if word == "placed":
+            return {"placed": self.placed(self.mark)}
+        if word == "lands":
+            return await self.lands(rest)
         if word == "world":
             action, _, value = rest.partition(" ")
             self.mark = start
@@ -318,6 +323,38 @@ class PlayServer:
         since = int(options["since"]) if options.get("since", "").isdigit() else max(0, self.record.count - 40)
         return {"lines": self.record.since(since, int(options.get("limit") or 200), options.get("from", ""), options.get("holds", "")),
                 "last": self.record.count}
+
+    def placed(self, since):
+        rows, shown = [], []
+        for entry in self.record.entries:
+            if entry["n"] <= since:
+                continue
+            if entry["from"] == "mume" and "text" in entry:
+                rows += [{"n": entry["n"], "line": " ".join(line.split()), "tabs": []} for line in play_story.spoken(entry["text"]).split("\n") if line.strip()]
+            for tab, lines in entry.get("shown", {}).items():
+                shown += [(tab, " ".join(line.split())) for line in lines]
+        for tab, line in shown:
+            for row in rows:
+                if tab not in row["tabs"] and (row["line"] in line or (len(line) > 12 and line in row["line"])):
+                    row["tabs"].append(tab)
+                    break
+        return rows
+
+    async def lands(self, rest):
+        found = re.match(r"(?:(\d+)s\s+)?(\S+)\s+(.+)", rest)
+        if not found:
+            raise PlayError("lands [SECONDSs] TAB[,TAB]|nowhere WORDS")
+        wanted = [] if found.group(2) == "nowhere" else sorted(found.group(2).split(","))
+        deadline, mark = time.monotonic() + int(found.group(1) or 2), self.mark
+        while True:
+            rows = [r for r in self.placed(mark) if found.group(3).lower() in r["line"].lower()]
+            good = rows and all(sorted(r["tabs"]) == wanted for r in rows)
+            if time.monotonic() > deadline or (good and wanted):
+                break
+            await asyncio.sleep(0.1)
+        if not good:
+            raise PlayError("'%s' lands in %s, not %s" % (found.group(3), [r["tabs"] or "nowhere" for r in rows] if rows else "no line of MUME's", found.group(2)))
+        return {"placed": rows}
 
     async def expect(self, rest):
         found = re.match(r"(?:(\d+)s\s+)?(?:from=([a-z]+)\s+)?(.+)", rest)

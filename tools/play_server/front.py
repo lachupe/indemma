@@ -20,9 +20,12 @@ Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine
               (a PATH starts at the game's MapExplorer: readers.vitals.vitals.hp)
 The data flow: watch [since=N] [from=mume|core|engine|client|guard|server|test|note] [holds=WORD] [limit=N] | status
               feed PACKAGE JSON (as if the core had made it) | hold | step [N] | go
+The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] TAB[,TAB] WORDS | lands nowhere WORDS
+            read [WINDOW] (the words in the open windows) | reads [5s] WINDOW WORDS
 Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VALUE | has [5s] PATH WORDS | above [5s] PATH NUMBER
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
 The stand-in: world text WORDS | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
+              world before COMMAND LINE | world inside COMMAND LINE (spam before or in the next reply to it)
               world drop-link | world replay FILE
 MUME: attended (is the player here?) | line TEXT (with the client gone)        The end: stop"""
 

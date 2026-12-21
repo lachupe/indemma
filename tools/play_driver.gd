@@ -30,6 +30,8 @@ var words: Dictionary[String, Callable] = {
 	"look": func(rest: String) -> Dictionary: return inside.look(rest),
 	"set": func(rest: String) -> Dictionary: return inside.change(rest.get_slice(" ", 0), after_space(rest)),
 	"call": func(rest: String) -> Dictionary: return await inside.run_method(rest.get_slice(" ", 0), after_space(rest)),
+	"read": func(rest: String) -> Dictionary: return {"windows": inside.open_windows(rest)},
+	"reads": reads,
 	"engine": func(_rest: String) -> Dictionary: return inside.engine(),
 	"follow": follow,
 	"unfollow": unfollow,
@@ -81,6 +83,8 @@ func run() -> void:
 	if await until(func() -> bool: return app.catalogue != null and app.session_controller.sink.entry_refusal().is_empty(), WORLD_S):
 		inside = Inside.new(app)
 		flow.read_state = inside.state
+		flow.read_shown = inside.shown
+		inside.shown()
 		flow.tell = func(told: Dictionary) -> void: tell({"flow": told})
 		flow.tap(app.link)
 		app.session_controller.open_link()
@@ -274,6 +278,17 @@ func value_at(path: String) -> Dictionary:
 		at = found[0]
 	return {"value": at}
 
+func reads(rest: String) -> Dictionary:
+	var seconds: float = 0.0
+	if rest.get_slice(" ", 0).trim_suffix("s").is_valid_int():
+		seconds = clampf(rest.get_slice(" ", 0).to_float(), 0.0, 120.0)
+		rest = after_space(rest)
+	var window: String = rest.get_slice(" ", 0)
+	var wanted: String = after_space(rest)
+	if await until(func() -> bool: return JSON.stringify(inside.open_windows(window)).containsn(wanted), seconds):
+		return {}
+	return failed("no open window '%s' says '%s'; open: %s" % [window, wanted, JSON.stringify(inside.open_windows(window)).left(600)])
+
 func holds(rest: String, relation: String, met: Callable) -> Dictionary:
 	var first: String = rest.get_slice(" ", 0)
 	var seconds: float = 0.0
@@ -307,7 +322,7 @@ func visible_of(node: Node, found: Array[Control], wanted: Callable) -> void:
 func buttons_with(words_wanted: String) -> Array[Control]:
 	var found: Array[Control] = []
 	visible_of(root, found, func(node: Node) -> bool:
-		return node is Button and ("%s %s" % [(node as Button).text, (node as Button).tooltip_text]).containsn(words_wanted))
+		return node is Button and (words_wanted.is_empty() or ("%s %s" % [(node as Button).text, (node as Button).tooltip_text]).containsn(words_wanted)))
 	return found
 
 func list_buttons(rest: String) -> Dictionary:
@@ -341,7 +356,7 @@ func click_at(point: Vector2, button: MouseButton) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
 	motion.global_position = point
-	root.push_input(motion)
+	root.push_input(motion, true)
 	await process_frame
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -349,7 +364,7 @@ func click_at(point: Vector2, button: MouseButton) -> void:
 		event.pressed = pressed
 		event.position = point
 		event.global_position = point
-		root.push_input(event)
+		root.push_input(event, true)
 		await process_frame
 
 func press_keys(rest: String) -> Dictionary:

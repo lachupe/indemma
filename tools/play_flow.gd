@@ -5,6 +5,7 @@ const VALUE_MOST: int = 300
 const ROWS_MOST: int = 60
 
 var read_state: Callable
+var read_shown: Callable
 var tell: Callable
 var by_hand: bool = false
 var _open: Dictionary = {}
@@ -54,12 +55,15 @@ func settle() -> void:
 	if now != _before:
 		compare("", _before, now, changed)
 		_before = now.duplicate(true)
-	if _open.is_empty() and changed.is_empty():
+	var shown_now: Dictionary = read_shown.call()
+	if _open.is_empty() and changed.is_empty() and shown_now.is_empty():
 		return
 	var told: Dictionary = _open
 	_open = {}
 	if not changed.is_empty():
 		told["changed"] = changed
+	if not shown_now.is_empty():
+		told["shown"] = shown_now
 	tell.call(told)
 
 static func compare(path: String, was: Dictionary, now: Dictionary, changed: Dictionary) -> void:

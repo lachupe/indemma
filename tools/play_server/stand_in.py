@@ -31,9 +31,10 @@ MENU = ("Available commands:\r\n"
         "Where <sort> can be one of: side, race, level, alphabetic, and custom.\r\n\r\n")
 DIRECTIONS = ("north", "east", "south", "west", "up", "down")
 START_ROOM = 3926
-PRACTICE = "\r\n".join(("You have 0 practice sessions left.",
-                        "Skill / Spell        Knowledge  Difficulty  Class       Mana  Casting time",
-                        "Bandage              Average    Easy        None       "))
+PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
+                        "<header>Skill             Knowledge  Difficulty  Class</header>", "\u2500" * 48,
+                        "Bandage           Bad        Easy        None", "Climb             Bad        Very easy   None",
+                        "Parry             Fair       Normal      Warrior"))
 VOID = "You have been idle, and are pulled into a void."
 SELF = 1
 
@@ -72,7 +73,7 @@ class Session:
         self.gmcp_on = self.xml_on = False
         self.modules, self.open_doors = set(), set()
         self.people, self.carried, self.pile = [], ["a torch"], {}
-        self.partial = b""
+        self.partial, self.spam, self.word = b"", {}, ""
         self.hp, self.mana, self.moves = 52, 64, 126
 
     def write(self, data):
@@ -229,7 +230,18 @@ class Session:
     def is_open(self, name):
         return (self.room, name) in self.open_doors
 
+    def interrupt(self, where, word):
+        kept = self.spam.get(where)
+        if kept and kept[0] == word:
+            del self.spam[where]
+            return kept[1]
+        return ""
+
     def answer(self, words):
+        inside = self.interrupt("inside", self.word)
+        if inside:
+            first, _, rest = words.partition("\r\n")
+            words = "%s\r\n%s\r\n%s" % (first, inside, rest)
         self.say(words + "\r\n\r\n")
         self.prompt()
 
@@ -243,6 +255,11 @@ class Session:
         if direction_of(word):
             self.walk(direction_of(word))
             return
+        self.word = word
+        before = self.interrupt("before", word)
+        if before:
+            self.say(before + "\r\n")
+            self.prompt()
         act = COMMANDS.get(word)
         if act is None:
             self.answer("Arglebargle, glop-glyf!?!")
@@ -415,6 +432,11 @@ class StandIn:
             session.package("Room.Chars.Add", person)
             session.say("%s has arrived from the north.\r\n" % escape(value.capitalize()))
             session.prompt()
+        elif action in ("before", "inside"):
+            word, _, words = value.partition(" ")
+            if not words:
+                return "world %s COMMAND LINE" % action
+            session.spam[action] = (word, words)
         elif action == "room":
             if not value.isdigit() or int(value) not in self.world.rooms:
                 return "no room %s on the map" % value

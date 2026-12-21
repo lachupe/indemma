@@ -1,6 +1,6 @@
-asks: with the player attending, do login, look, score, one read of the engine's state and rent work on the real MUME?
+asks: with the player attending, do login, look, score, a walk to the inn and rent work on the real MUME?
 world: mume
-touches: the attended character, in the inn where it stands: look, score, rent
+touches: the attended character, which must stand in Bree: look, score, the walk to the Prancing Pony (117079), rent
 
 the player attends and MUME greets the client
   attended
@@ -21,6 +21,9 @@ a look travels whole
 the vitals are MUME's
   send score
   above 20s vitals.hp 0
+the character walks to the inn
+  walk 117079
+  is 5s room.id 117079
 rent leaves the game
   send rent
   expect 30s Account>
