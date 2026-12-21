@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Four closed walls share a flush pier, a widened cross fails validation and four open sides retain a full column."}
+topic_plan: "self"
+fast_check: "tests.test_lab_town tests.test_house_lab"
+deep_check: "house_lab_town_smoke"
 ---
 
 # FIX.1234 — House lab: a four-way wall joint in a dwarven hall gets a column, not a flush pier
