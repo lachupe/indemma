@@ -11,30 +11,31 @@ topic_plan: "docs/plan/performance-track.md"
 ---
 
 # FIX.1334 — A drawn tool run overwrites the player's compiled shaders, warm-up stamp and start record
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-21: "Look for stutters, problems with rendering, problems with fetching and caching." and "We need to improve performance".
+Found: `run.sh` gives tests a `user://` of their own, but a drawn tool (`--script` without `--headless`: the animation lab,
+the demo studio, captures by hand) shares the player's. Godot keeps one pipeline cache file per renderer and GPU there. A tool
+that starts with a cache the driver refuses writes its own small one over it at its end.
+Evidence on the test machine: the player's Forward+ cache was 114.4 MB when the warm-up stamped it (2026-12-20 18:36) and
+4.8 MB from 20:20:25.28; the animation lab's log ends 20:20:25.08. The next start answers `pipeline_shrank` and holds the
+whole pass (110 to 183 s in the four starts logged 2026-12-17 to 2026-12-20). The stamp and `start_record.json` were shared
+the same way: a tool killed while loading counts as the player's failed start (StartLadder).
+Out of scope: why the driver's pipelineCacheUUID has two values on the same GPU and driver (Shaders track, step 3), and any
+change in ShaderWarmup.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a drawn tool run the player's `vulkan/`, `warm_up_stamp.json` and `start_record.json` are byte for byte what they were.
+- The tool still reads the player's settings, profiles and shader cache, and what it writes into the player's folders arrives there.
+- What a tool saved is never lost by a later run.
+- Tests, headless runs, imports, the game itself and a caller's own `XDG_DATA_HOME` behave as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Fast: `tests/test_tool_user.py`.
+- Deep: one drawn animation lab run; compare checksums of the three before and after.
 
 ## Handoff / resume
 
