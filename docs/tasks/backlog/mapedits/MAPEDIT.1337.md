@@ -123,3 +123,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-12-21: ready, not applied
+
+SPEC READY (branch mapedit/1221-crack-valley). tools/place_by_hand/mapedit_20261221_crack_valley.json moves Mountain Stream 8553 from (455,-45) to (455,-44.5), size 1 x 1; east 8552 and west 8554 still meet it. Undo: drop the spec's line and apply hand_20261128_crack_valley.json again. Unproved: real apply and check, bake. Visual acceptance: pending.
