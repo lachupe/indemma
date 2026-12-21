@@ -127,3 +127,7 @@ News, Justice, mail and help are available anywhere.
 ## Carried over from FEAT.589 (2026-12-21)
 
 The user, 2026-12-09: "Reader of the news posts?" Asks to keep: marks what is new since the last look (kept per profile); a notice says when a new post has appeared. Tell the user where the News reader is when this closes.
+
+## Refresh 2026-12-22
+
+Built, against "Implemented: none": 3baac6a2b7 (2026-12-13) and 09cdf2d2c9 (2026-12-19). src/runtime/hud/global_reader_window.gd holds News, Justice, FAQ, Help and Viewed; room_reader_window.gd the boards of a room. Left: mail and books checked, and the notice for a new post carried over from FEAT.589 (news reader).
