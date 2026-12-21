@@ -88,3 +88,7 @@ The following is dated source material; the triage above and current decisions/c
   Moria is lit as outdoors (the pale patch west of Azaghal's Way).
   such a room goes dark with height too. Open: elven, orcish and timber kits have no PLAIN_SPAN (their courses are
   the whole plain wall); corner posts repeat whole; a cave's wall wants a tall piece.
+
+## Refresh 2026-12-22
+
+The hold of 2026-10-17 is over: that rework of the terrain landed long ago and the bake now owns the land's heights. Before any work, check the open points of this record on the current map and file what is left as a bug each.
