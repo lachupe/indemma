@@ -390,6 +390,9 @@ def resolve(rows, id_of, pieces):
         if missing:
             refused.append((ident, missing))
             continue
+        if row["gem"] == "instance_front" and set(rooms.values()) == {"away"}:
+            for entry in table:
+                rooms[entry["room"]] = "away"
         turn_auto = row.get("turn") == "auto"       # S3: solve() picks one of the four quarter turns
         listed_parts, hint_faults = gem_layout.expand(list(row.get("parts") or (gem_layout.KITS.get(row.get("kit")) or {}).get("parts") or ())
                                                       + curtain_walls.parts(row, gem, gem_layout.pieces()),
