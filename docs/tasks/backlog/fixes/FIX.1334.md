@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"scenario": "The player's cache, stamp and start record are unchanged after a drawn tool run"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "tests/test_tool_user.py"
 deep_check: "One drawn animation lab run with checksums before and after"
+implementers: ["Performance", "b14c3282-4367-48a0-b439-d38e65fc583f"]
+stage: "in-progress"
+branch: "perf/pipeline-audit-1221"
+worktree: "mume3d-perfaudit"
+assignment: {"session": "b14c3282-4367-48a0-b439-d38e65fc583f", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-perfaudit", "branch": "perf/pipeline-audit-1221", "started": "2026-12-21T20:57:52Z"}
 ---
 
 # FIX.1334 — A drawn tool run overwrites the player's compiled shaders, warm-up stamp and start record
