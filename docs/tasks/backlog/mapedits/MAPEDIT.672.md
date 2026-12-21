@@ -101,3 +101,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Carried over from MAPEDIT.726 (2026-12-21)
 
 The user: "we need better entrances for instances leading down. Actually I asked for ruins of a citadel - generate new model, if needed!" The first half is a general ask about entrances leading down: FEAT.224, not met by this one model.
+
+## Carried over from MAPEDIT.932 (2026-12-21)
+
+The user, 2026-11-17: "still, no ruins? Citadel?"
