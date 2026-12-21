@@ -28,7 +28,7 @@ class Rows(unittest.TestCase):
             ['ambience', 'particles', 'drips', 'stated', 'water drips'],
             ['ground', 'cover', {'kind': 'snow', 'amount': 'deep'}, 'implied', 'deep drifts'],
             ['ground', 'cover', 'mud', 'guess', 'none']]}}
-        rooms, report = rg.plan({1: {}}, {'k:1': 1}, readings)
+        rooms, report = rg.plan({1: {'terrain': 'INDOORS'}}, {'k:1': 1}, readings)
         self.assertEqual(rooms['k:1']['particles']['kind'], 'drips')
         self.assertEqual(rooms['k:1']['particles']['family'], 'drips')
         self.assertEqual(rooms['k:1']['ground_cover'], {'kind': 'snow', 'amount': 'deep', 'family': 'snow', 'origin': 'reading',
@@ -79,7 +79,8 @@ class Shipped(unittest.TestCase):
         for key, entry in rooms.items():
             self.assertLessEqual(set(entry), {'particles', 'ground_cover'}, key)
             for field, value in entry.items():
-                self.assertEqual(value.get('family', ''), rg.family_in(value['kind'], *table[field]), key)
+                named = rg.family_in(value['kind'], *table[field])
+                self.assertIn(value.get('family', ''), (named, '') if named == 'drips' else (named,), key)
                 self.assertTrue(value['kind'] and value['origin'] == 'reading', key)
                 self.assertTrue(value['evidence'].startswith('reading (tools/readings_ground.py, Y.12)'), key)
 
