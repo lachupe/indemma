@@ -61,28 +61,28 @@ static func levels(basename: String, source: Mesh, entry: Dictionary) -> Diction
 	var far: Array = []
 	if basename == TUSSOCK_FILE:
 		if not reduced:
-			near = _fit(_grass(frame, seed, 5, 48, 3, 3, 2, 1.55, 0.035, dry), frame)
-		mid = _fit(_grass(frame, seed, 5, 18, 2, 2, 2, 3.24, 0.035, dry), frame)
-		far = _fit(_grass(frame, seed, 5, 10, 1, 2, 1, 6.56, 0.035, dry), frame)
+			near = _fit(_grass(frame, seed, 5, 48, 3, 3, 2, 1.8, 0.035, dry), frame)
+		mid = _fit(_grass(frame, seed, 5, 18, 2, 2, 2, 2.70, 0.035, dry), frame)
+		far = _fit(_grass(frame, seed, 5, 10, 1, 2, 1, 5.15, 0.035, dry), frame)
 	elif basename == LARGE_TUFT_FILE:
 		if not reduced:
 			near = _fit(_grass(frame, seed, 7, 88, 3, 4, 2, 1.55, 0.030, dry), frame)
 		mid = _fit(_grass(frame, seed, 7, 26, 2, 2, 2, 3.24, 0.030, dry), frame)
-		far = _fit(_grass(frame, seed, 7, 18, 1, 2, 1, 6.56, 0.030, dry), frame)
+		far = _fit(_grass(frame, seed, 7, 18, 1, 2, 1, 6.85, 0.030, dry), frame)
 	elif basename == THICKET_FILE:
 		if not reduced:
-			near = _fit(_brush(frame, seed, 7, false, 3, 3, 430, 0.21, 0.60, 1.0, dry), frame)
-		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.75, 1.3, dry), frame)
-		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 1.08, 1.7, dry), frame)
+			near = _fit(_brush(frame, seed, 7, false, 3, 3, 240, 0.274, 0.64, 1.0, dry, true, 0.232), frame)
+		mid = _fit(_brush(frame, seed, 7, false, 2, 2, 78, 0.46, 0.75, 1.3, dry, false, 0.46), frame)
+		far = _fit(_brush(frame, seed, 7, false, 1, 0, 18, 0.85, 0.90, 1.7, dry, false, 0.85), frame)
 	elif basename in BUSH_FILES:
 		var double_lobes: bool = basename == "Rustic_Bush_Double.glb"
 		var fans: int = 8 if double_lobes else 5
 		if not reduced:
-			near = _fit(_brush(frame, seed, fans, double_lobes, 2, 3, 420 if double_lobes else 430, 0.21, 0.60, 1.0, dry), frame)
+			near = _fit(_brush(frame, seed, fans, double_lobes, 2, 3, 290 if double_lobes else 300, 0.222, 0.60, 1.0, dry, true, 0.21), frame)
 		mid = _fit(_brush(frame, seed, fans, double_lobes, 2, 2, 86 if double_lobes else 90,
-			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.72, 1.3, dry), frame)
+			0.42 if double_lobes else 0.43, 0.66 if double_lobes else 0.72, 1.3, dry, false, 0.42 if double_lobes else 0.43), frame)
 		far = _fit(_brush(frame, seed, fans, double_lobes, 1, 0, 22 if double_lobes else 24,
-			0.79 if double_lobes else 0.78, 0.88 if double_lobes else 0.86, 1.7, dry), frame)
+			0.79 if double_lobes else 0.78, 0.70 if double_lobes else 0.62, 1.7, dry, false, 0.79 if double_lobes else 0.78), frame)
 	return {"near": near, "mid": mid, "far": far, "material": material, "height": frame.size.y}
 
 static func _dry(entry: Dictionary) -> bool:
@@ -176,13 +176,14 @@ static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments:
 		var head_root: Vector3 = _ribbon_spine(root, out_dir, side, length, rise, reach, curl, 0.78)
 		var head_tip: Vector3 = _ribbon_spine(root, out_dir, side, length, rise, reach, curl, 1.0) \
 			+ Vector3.UP * (length * 0.05) + out_dir * (length * 0.02)
-		var head_width: float = maxf(h * width_frac * width_mult * 0.72, width * 2.9)
+		var head_width: float = maxf(h * width_frac * minf(width_mult, 2.45) * 0.72,
+			h * width_frac * minf(width_mult, 2.45) * 0.34 * 2.9)
 		_add_leaf(g, head_root, head_tip, head_width, 0.42, normal_base, root_col, tip_col, 0.04)
 	return g.arrays()
 
 static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, main_segments: int,
 		side_count: int, leaf_count: int, leaf_len_mul: float, leaf_width_mul: float, twig_width_mul: float,
-		dry: bool) -> Array:
+		dry: bool, rounded: bool, inset_len_mul: float) -> Array:
 	var g: Geometry = Geometry.new()
 	var rx: float = frame.size.x * 0.5
 	var rz: float = frame.size.z * 0.5
@@ -240,7 +241,7 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 		low = low.min(point)
 		high = high.max(point)
 	var span: Vector3 = high - low
-	var leaf_avg: float = h * leaf_len_mul
+	var leaf_avg: float = h * inset_len_mul
 	var inset_x: float = minf(leaf_avg * 0.62, frame.size.x * 0.36)
 	var inset_z: float = minf(leaf_avg * 0.62, frame.size.z * 0.36)
 	var target_width: float = maxf(frame.size.x - inset_x * 2.0, frame.size.x * 0.28)
@@ -332,7 +333,10 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 			leaf_dir = leaf_dir.normalized()
 			var leaf_root: Vector3 = anchor + leaf_dir * (h * 0.006 * r1) \
 				+ Vector3(-leaf_dir.z, 0.0, leaf_dir.x) * (h * 0.008 * (r2 - 0.5))
-			var length: float = h * leaf_len_mul * (0.94 + 0.12 * _unit(seed, key, 163))
+			var length_roll: float = _unit(seed, key, 163)
+			var length: float = h * leaf_len_mul * (0.94 + 0.12 * length_roll)
+			if rounded:
+				length = h * leaf_len_mul * (0.90 + 0.20 * length_roll)
 			var width: float = length * leaf_width_mul * (0.86 + 0.28 * _unit(seed, key, 167))
 			var drop_limit: float = maxf(leaf_root.y - base - h * 0.02 - width * 0.28, 0.0)
 			if leaf_dir.y < -0.0001 and length * -leaf_dir.y > drop_limit:
@@ -341,25 +345,46 @@ static func _brush(frame: AABB, seed: int, fan_count: int, double_lobes: bool, m
 					/ maxf(1.0 - leaf_dir.y * leaf_dir.y, 0.000001), 0.0))
 				leaf_dir = Vector3(leaf_dir.x * horizontal, -allowed, leaf_dir.z * horizontal).normalized()
 			var fold: float = 0.30 + 0.45 * _unit(seed, key, 173)
+			if rounded:
+				fold = 0.16 + 0.26 * _unit(seed, key, 173)
 			var side_dir: Vector3 = Vector3(cos(azimuth + PI * 0.5), 0.0, sin(azimuth + PI * 0.5))
 			var twist: float = (_unit(seed, key, 197) - 0.5) * 1.5
-			var leaf_normal: Vector3 = (Vector3.UP * 0.58 + outward * 0.46 + side_dir * twist).normalized()
-			if absf(leaf_dir.dot(leaf_normal)) > 0.92:
-				var alternate: Vector3 = leaf_dir.cross(side_dir)
-				if alternate.length_squared() < 0.0000000001:
-					alternate = leaf_dir.cross(Vector3.RIGHT)
-				leaf_normal = alternate.normalized()
+			var soft_bias: Vector3 = Vector3.UP * 0.74 + outward * 0.34 + side_dir * (twist * 0.48)
+			var shade_base: Vector3 = _soft_leaf_normal(soft_bias, leaf_dir, outward, side_dir)
+			var leaf_normal: Vector3 = shade_base
+			if not rounded:
+				leaf_normal = (Vector3.UP * 0.58 + outward * 0.46 + side_dir * twist).normalized()
+				if absf(leaf_dir.dot(leaf_normal)) > 0.92:
+					var alternate: Vector3 = leaf_dir.cross(side_dir)
+					if alternate.length_squared() < 0.0000000001:
+						alternate = leaf_dir.cross(Vector3.RIGHT)
+					leaf_normal = alternate.normalized()
 			var hf: float = clampf((anchor.y - base) / maxf(h, 0.00001), 0.0, 1.0)
 			var rf: float = clampf(flat.length() / maxf(maxf(rx, rz), 0.00001), 0.0, 1.0)
 			var exposure: float = clampf(rf * 0.50 + hf * 0.45 + (_unit(seed, key, 179) - 0.5) * 0.30, 0.0, 1.0)
 			var tone: float = 0.80 + 0.34 * _unit(seed, key, 181)
 			var leaf_root_col: Color = _shade(leaf_dark.lerp(leaf_mid, 0.20 + 0.45 * exposure), tone)
+			var leaf_mid_col: Color = _shade(leaf_mid.lerp(leaf_highlight, 0.10 + 0.46 * exposure), tone)
 			var leaf_tip_col: Color = _shade(leaf_mid.lerp(leaf_highlight, 0.15 + 0.75 * exposure), tone)
 			if _unit(seed, key, 191) > 0.74:
 				leaf_tip_col = leaf_tip_col.lerp(leaf_warm, 0.35)
+			elif _unit(seed, key, 241) > 0.62:
+				leaf_tip_col = leaf_tip_col.lerp(_shade(leaf_highlight, 1.12), 0.35 + 0.25 * _unit(seed, key, 251))
 			var asym: float = (_unit(seed, key, 193) - 0.5) * 0.12
-			_add_leaf(g, leaf_root, leaf_root + leaf_dir * length, width, fold, leaf_normal,
-				leaf_root_col, leaf_tip_col, asym)
+			if rounded:
+				asym = (_unit(seed, key, 193) - 0.5) * 0.24
+			var margin: float = (_unit(seed, key, 239) - 0.5) * 2.0
+			if rounded:
+				var straight_tip: Vector3 = leaf_root + leaf_dir * length
+				var droop_room: float = maxf(straight_tip.y - base - width * 0.10, 0.0)
+				var droop: float = minf(length * (0.08 + 0.14 * _unit(seed, key, 233)), droop_room)
+				var t1: float = 0.25 + 0.07 * _unit(seed, key, 227)
+				var t2: float = 0.66 + 0.08 * _unit(seed, key, 229)
+				_add_rounded_leaf(g, leaf_root, straight_tip, width, fold, leaf_normal, shade_base,
+					leaf_root_col, leaf_mid_col, leaf_tip_col, asym, margin, t1, t2, droop)
+			else:
+				_add_brush_diamond(g, leaf_root, leaf_root + leaf_dir * length, width, fold, leaf_normal,
+					shade_base, leaf_root_col, leaf_mid_col, leaf_tip_col, asym, margin)
 	var frame_low: Vector3 = frame.position
 	var frame_high: Vector3 = frame.position + frame.size
 	for i: int in range(g.points.size()):
@@ -488,6 +513,157 @@ static func _add_leaf(g: Geometry, root: Vector3, tip: Vector3, width: float, fo
 	g.indices.append(first)
 	g.indices.append(first + 3)
 	g.indices.append(first + 1)
+	g.indices.append(first)
+	g.indices.append(first + 2)
+	g.indices.append(first + 3)
+
+static func _soft_leaf_normal(bias: Vector3, direction: Vector3, outward: Vector3,
+		side_dir: Vector3) -> Vector3:
+	var projected: Vector3 = bias - direction * bias.dot(direction)
+	if projected.length_squared() < 0.0000000001:
+		projected = Vector3.UP - direction * direction.y
+	if projected.length_squared() < 0.0000000001:
+		projected = outward - direction * outward.dot(direction)
+	if projected.length_squared() < 0.0000000001:
+		projected = side_dir - direction * side_dir.dot(direction)
+	if projected.length_squared() < 0.0000000001:
+		projected = direction.cross(Vector3.RIGHT)
+	if projected.length_squared() < 0.0000000001:
+		return Vector3.UP
+	var normal: Vector3 = projected.normalized()
+	if normal.y < 0.0:
+		normal = -normal
+	return normal
+
+static func _leaf_fan_normal(base: Vector3, direction: Vector3, lateral: Vector3, side: float,
+		row: float) -> Vector3:
+	var normal: Vector3 = base + lateral * (side * 0.24 * row) + direction * (0.10 * (row - 0.45))
+	if normal.y < 0.30:
+		normal.y = 0.30
+	if normal.length_squared() < 0.0000000001:
+		return Vector3.UP
+	return normal.normalized()
+
+static func _add_double_triangle(g: Geometry, a: int, b: int, c: int) -> void:
+	g.indices.append(a)
+	g.indices.append(b)
+	g.indices.append(c)
+	g.indices.append(a)
+	g.indices.append(c)
+	g.indices.append(b)
+
+static func _add_rounded_leaf(g: Geometry, root: Vector3, straight_tip: Vector3, width: float,
+		fold: float, normal: Vector3, shade_base: Vector3, root_col: Color, mid_col: Color,
+		tip_col: Color, asym: float, margin: float, t1: float, t2: float, droop: float) -> void:
+	var axis: Vector3 = straight_tip - root
+	var length: float = axis.length()
+	if length < 0.0000001:
+		return
+	var direction: Vector3 = axis / length
+	var lateral: Vector3 = direction.cross(normal)
+	if lateral.length_squared() < 0.0000000001:
+		lateral = direction.cross(Vector3.RIGHT)
+		if lateral.length_squared() < 0.0000000001:
+			lateral = direction.cross(Vector3.FORWARD)
+	lateral = lateral.normalized()
+	var fold_dir: Vector3 = normal - direction * normal.dot(direction)
+	if fold_dir.length_squared() < 0.0000000001:
+		fold_dir = lateral.cross(direction)
+	fold_dir = fold_dir.normalized()
+	if fold_dir.y < 0.0:
+		fold_dir = -fold_dir
+	var round1: float = sqrt(maxf(t1 * (1.0 - t1), 0.000001))
+	var round2: float = sqrt(maxf(t2 * (1.0 - t2), 0.000001))
+	var half1: float = width * round1
+	var half2: float = width * round2
+	var row1: Vector3 = root + direction * (length * t1) - Vector3.UP * (droop * t1 * t1)
+	var row2: Vector3 = root + direction * (length * t2) - Vector3.UP * (droop * t2 * t2)
+	var tip_pos: Vector3 = straight_tip - Vector3.UP * droop
+	var shift1: Vector3 = lateral * (width * 0.10 * asym)
+	var shift2: Vector3 = lateral * (-width * 0.08 * asym)
+	var fold1: float = fold * width * 0.30
+	var fold2: float = fold * width * 0.24
+	var left1_pos: Vector3 = row1 + shift1 - lateral * (half1 * (1.0 + asym)) + fold_dir * fold1
+	var right1_pos: Vector3 = row1 + shift1 + lateral * (half1 * (1.0 - asym)) + fold_dir * (fold1 * 0.86)
+	var left2_pos: Vector3 = row2 + shift2 - lateral * (half2 * (1.0 - asym * 0.75)) + fold_dir * fold2
+	var right2_pos: Vector3 = row2 + shift2 + lateral * (half2 * (1.0 + asym * 0.75)) + fold_dir * (fold2 * 0.82)
+	var row1_col: Color = root_col.lerp(mid_col, 0.58)
+	var row2_col: Color = mid_col.lerp(tip_col, 0.58)
+	var left1_col: Color = _shade(row1_col.lerp(tip_col, 0.08 * maxf(margin, 0.0)), 1.0 + 0.08 * margin)
+	var right1_col: Color = _shade(row1_col.lerp(tip_col, 0.08 * maxf(-margin, 0.0)), 1.0 - 0.08 * margin)
+	var left2_col: Color = _shade(row2_col.lerp(tip_col, 0.05 * maxf(margin, 0.0)), 1.0 + 0.06 * margin)
+	var right2_col: Color = _shade(row2_col.lerp(tip_col, 0.05 * maxf(-margin, 0.0)), 1.0 - 0.06 * margin)
+	var first: int = g.points.size()
+	g.points.append(root)
+	g.points.append(left1_pos)
+	g.points.append(right1_pos)
+	g.points.append(left2_pos)
+	g.points.append(right2_pos)
+	g.points.append(tip_pos)
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 0.0, 0.25))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, -1.0, 0.65))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 1.0, 0.65))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, -1.0, 0.95))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 1.0, 0.95))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 0.0, 0.40))
+	g.colours.append(_encode(root_col))
+	g.colours.append(_encode(left1_col))
+	g.colours.append(_encode(right1_col))
+	g.colours.append(_encode(left2_col))
+	g.colours.append(_encode(right2_col))
+	g.colours.append(_encode(tip_col))
+	_add_double_triangle(g, first, first + 1, first + 2)
+	_add_double_triangle(g, first + 1, first + 2, first + 4)
+	_add_double_triangle(g, first + 1, first + 4, first + 3)
+	_add_double_triangle(g, first + 3, first + 4, first + 5)
+
+static func _add_brush_diamond(g: Geometry, root: Vector3, tip: Vector3, width: float, fold: float,
+		normal: Vector3, shade_base: Vector3, root_col: Color, mid_col: Color, tip_col: Color,
+		asym: float, margin: float) -> void:
+	var axis: Vector3 = tip - root
+	var length: float = axis.length()
+	if length < 0.0000001:
+		return
+	var direction: Vector3 = axis / length
+	var lateral: Vector3 = direction.cross(normal)
+	if lateral.length_squared() < 0.0000000001:
+		lateral = direction.cross(Vector3.RIGHT)
+		if lateral.length_squared() < 0.0000000001:
+			lateral = direction.cross(Vector3.FORWARD)
+	lateral = lateral.normalized()
+	var fold_dir: Vector3 = normal - direction * normal.dot(direction)
+	if fold_dir.length_squared() < 0.0000000001:
+		fold_dir = lateral.cross(direction)
+	fold_dir = fold_dir.normalized()
+	var left_pos: Vector3 = root + direction * (length * (0.46 + asym)) - lateral * (width * 0.45) \
+		+ fold_dir * (fold * width * 0.55)
+	var right_pos: Vector3 = root + direction * (length * (0.54 - asym)) + lateral * (width * 0.55) \
+		+ fold_dir * (fold * width * 0.45)
+	var row_col: Color = root_col.lerp(mid_col, 0.65)
+	var left_col: Color = _shade(row_col.lerp(tip_col, 0.08 * maxf(margin, 0.0)), 1.0 + 0.08 * margin)
+	var right_col: Color = _shade(row_col.lerp(tip_col, 0.08 * maxf(-margin, 0.0)), 1.0 - 0.08 * margin)
+	var first: int = g.points.size()
+	g.points.append(root)
+	g.points.append(left_pos)
+	g.points.append(right_pos)
+	g.points.append(tip)
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 0.0, 0.20))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, -1.0, 0.70))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 1.0, 0.70))
+	g.normals.append(_leaf_fan_normal(shade_base, direction, lateral, 0.0, 0.35))
+	g.colours.append(_encode(root_col))
+	g.colours.append(_encode(left_col))
+	g.colours.append(_encode(right_col))
+	g.colours.append(_encode(tip_col))
+	g.indices.append(first)
+	g.indices.append(first + 1)
+	g.indices.append(first + 3)
+	g.indices.append(first)
+	g.indices.append(first + 3)
+	g.indices.append(first + 1)
+	g.indices.append(first)
+	g.indices.append(first + 3)
+	g.indices.append(first + 2)
 	g.indices.append(first)
 	g.indices.append(first + 2)
 	g.indices.append(first + 3)
