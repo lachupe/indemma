@@ -1,11 +1,12 @@
 ---
 id: "FEAT.270"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.513"
 ---
 
 # FEAT.270 — Fresh corpses: a killed mob or player lies as its own model in its death pose
@@ -50,3 +51,7 @@ Implemented: nothing; idea filed
 Validation: none
 Next action: when the user picks it: find where the corpse content line and the dying figure meet (room_contents.gd, entity_view.gd)
 Blockers / unverified: whether every creature pack has a death clip (body_fade.gd covers those without)
+
+## Superseded 2026-12-21 by FEAT.513
+
+One corpse feature. Audit 2026-12-21, reviewed by Fable.
