@@ -2291,11 +2291,8 @@
 			"role": "notable",
 			"title": "she-troll",
 			"archetype": "troll",
-			"models": [
-				"res://assets/creatures/meshy/Troll_She_Female_Meshy.glb"
-			],
 			"height": 2.3,
-			"evidence": "data/things/mob/line-an-ancient-she-troll-awaits-her-next-meal.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies)."
+			"evidence": "data/things/mob/line-an-ancient-she-troll-awaits-her-next-meal.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies). Bound to Troll_Warrior_Female_Tripo since 2026-12-22 (data/mobs/made_for.json)."
 		},
 		"nasty-troll-female-crouches-here": {
 			"names": [
@@ -2304,11 +2301,8 @@
 			"role": "notable",
 			"title": "troll female",
 			"archetype": "troll",
-			"models": [
-				"res://assets/creatures/meshy/Troll_She_Female_Meshy.glb"
-			],
 			"height": 2.2,
-			"evidence": "data/things/mob/nasty-troll-female-crouches-here.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies)."
+			"evidence": "data/things/mob/nasty-troll-female-crouches-here.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies). Bound to Troll_Warrior_Female_Tripo since 2026-12-22 (data/mobs/made_for.json)."
 		},
 		"stone-grey-troll-advances-toward-you": {
 			"names": [
@@ -2337,11 +2331,8 @@
 			"role": "notable",
 			"title": "troll mother",
 			"archetype": "troll",
-			"models": [
-				"res://assets/creatures/meshy/Troll_She_Female_Meshy.glb"
-			],
 			"height": 2.3,
-			"evidence": "data/things/mob/ugly-troll-mother.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies)."
+			"evidence": "data/things/mob/ugly-troll-mother.json names its body (Troll_Gruff_Pale); wired 2026-10-09 (the user: wire the records now, TODO FIX.123). Its own body Troll_She_Female since 2026-10-09 (the common bodies). Bound to Troll_Warrior_Female_Tripo since 2026-12-22 (data/mobs/made_for.json)."
 		},
 		"young-troll": {
 			"names": [
