@@ -37,3 +37,7 @@ Implemented: only the data classification (live_lines, kind rope)
 Validation: none
 Next action: after the ARCH.22b folder split, a worker reads the rope commands in the help files and designs the drawing; src/ waits
 Blockers / unverified: the folder split; the tie and climb commands
+
+## Refresh 2026-12-22
+
+The wait for the folder split (ARCH.22b) is over: src/runtime and src/shared stand on main. The rest of the "Next action" can start.
