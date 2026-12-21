@@ -325,7 +325,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	for leaf: MeshInstance3D in leaves:
 		var door := Door.of(leaf)
 		var target := door.open_angle if opened else 0.0
-		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
+		var reached := await await_frames_until(func() -> bool: return door.open == opened and is_equal_approx(door.angle, target), 3.0)
 		check(reached, label + " leaf did not reach its target")
 		if door.lift_holder != null:
 			check(door.lift_holder.visible != opened, label + " raised grille must retract inside the frame")
