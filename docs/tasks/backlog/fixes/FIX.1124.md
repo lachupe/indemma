@@ -40,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: find the root cause
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Likely gone: 91001b94b6 (2026-12-14, two days after this was filed) makes `files_under()` in src/runtime/hud/config_tree.gd return when the folder is missing. Not proven. Next: one start on fresh user data, count the four lines, then close or go on.
