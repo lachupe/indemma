@@ -38,3 +38,7 @@ Exercise the start screen offline, including repeated Escape, reopening Connect 
 ## Note 2026-12-21
 
 User: About the launcher and escape - i think any dialog in game closes the same way. Even before the user is logged in or selected offline play and entered the game. You press escape and end up without any UI left.
+
+## Note 2026-12-21
+
+Astra independent review passed astra030esc2. Repeated Escape with Settings, loading and ready start options passed gd030start2 60 checks. Account menu, login, Windows and startup gd030esc passed. Offline entry and creation from MUME list gd030off3 34 passed, wizard 15 and profiles 392 passed. No live connection. Character selection now exposes Back to characters before play.
