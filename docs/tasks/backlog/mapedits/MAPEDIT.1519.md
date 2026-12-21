@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 722414a14c adds straps, trim and battens. Check the closed green house and leaf motion. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Prototype 82b7a2a0a0 checks open leaves, aperture and facade obstructions. Offline 117093 north, 117712 north and 102536 north passed 412 checks on current data. Retain for visual acceptance.
