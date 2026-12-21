@@ -12,36 +12,29 @@ verification: {}
 # FIX.1407 — Moria: read every room's whole description and terrain to decide dwarven hall or cavern
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-22: "It's a mix, i guess. Some rooms are dwarven halls for sure, some are caverns. We need to read the whole description and use terrain data to decide"
+Outcome: every Moria room that is a hall, passage, tunnel, mine or cavern has a recorded reading, dwarven hall or cavern, made from its whole description and its terrain, and is drawn by it.
+Constraints: ADR 0456 (this decision); 0150 and 0229 where 0456 does not revise them; 0136 (rooms named as caves are rock); a hand's masonry on a room wins. One owner decides the masonry: `MasonryRule`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `room.masonry` (`MasonryRule`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each room's reading names the words of its description and the terrain it rests on. Rooms where the two disagree are listed.
+- The game draws each room by its reading; other places that state their walls are unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Route before the work starts. Needs a found refresh and a bake (NEEDS BAKE): it joins a named batch.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0456. Open: what decides where description and terrain disagree. Suggested by the documentation session, not decided: the description wins and terrain settles rooms whose words are silent.
+Earlier Moria readings are in the knowledge repository (`readings/cloud-summaries/moria-ways-*`).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Implemented: nothing yet
+Next action: list the Moria rooms with their terrain and words, then read them
+Blockers / unverified: none

@@ -298,7 +298,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0131 — Read both rooms' words and the door name before drawing a way in](0131-read-both-rooms-and-the-door-before-a-way-in.md) · accepted · entrances, instances, readings, doors
 - [0132 — The cave-mouth seat limits stay hard; the seat choice inside them is graded; water mouths are always drawn](0132-mouth-seat-limits-hard-choice-graded.md) · accepted · entrances, caves, bake, tests
 - [0136 — A room named as a cave is cave rock, whatever built kit it wears](0136-cave-named-rooms-are-rock.md) · accepted · caves, walls, bake
-- [0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock](0150-moria-built-rooms-keep-the-dwarven-kit.md) · accepted · caves, culture, dwarves, kits, bake
+- [0150 — Moria's built rooms keep the dwarven kit; only natural caves are rock](0150-moria-built-rooms-keep-the-dwarven-kit.md) · accepted, revised in part by 0456 · caves, culture, dwarves, kits, bake
+- [0456 — Each Moria room is a dwarven hall or a cavern by its whole description and terrain](0456-each-moria-room-is-a-dwarven-hall-or-a-cavern-by-its-whole-description.md) · accepted · caves, culture, dwarves, kits, readings
 - [0138 — A room added inside an instance or legend home joins that home](0138-new-rooms-join-their-home.md) · accepted · instances, spaces, map-edits, layout
 - [0142 — A fall death-trap room is not drawn: a cleft in the land and a skull post at the lip](0142-fall-death-traps-are-not-drawn.md) · accepted · deathtraps, caves, rooms, land
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
@@ -360,7 +361,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0218 — A proven cave is dressed as a cave, in a stone-cutting complex as cut rock; no share limit](0218-a-proven-cave-is-dressed-as-a-cave-in-a-stone-cutting-complex-as-cut-r.md) · accepted · kits, walls, caves, blue-mountains, tests
 - [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted, revised in part by 0371 · verify, tickets
 - [0223 — No message from outside can break the engine, the game or the renderer](0223-no-message-from-outside-can-break-the-engine-the-game-or-the-renderer.md) · accepted · network, client, protocol, tests
-- [0229 — In a place that states its walls, a hall keeps the kit and a passage or mine is cut rock](0229-in-a-place-that-states-its-walls-a-hall-keeps-the-kit-and-a-passage-or.md) · accepted · kits, walls, caves
+- [0229 — In a place that states its walls, a hall keeps the kit and a passage or mine is cut rock](0229-in-a-place-that-states-its-walls-a-hall-keeps-the-kit-and-a-passage-or.md) · accepted, revised in part by 0456 · kits, walls, caves
 - [0231 — One owner decides which people built a room (place.people)](0231-one-owner-decides-which-people-built-a-room-place-people.md) · accepted · houses, culture, bake, models, facts
 - [0232 — A rule's model lives in the census layer, under the hand](0232-a-rule-s-model-lives-in-the-census-layer-under-the-hand.md) · accepted, revised in part by 0416 · houses, models, hand, overlays
 - [0254 — A model made for a mob is bound to it exactly; nothing unused ships](0254-a-model-made-for-a-mob-is-bound-to-it-exactly-nothing-unused-ships.md) · accepted · models, assets, release, store
@@ -476,14 +477,14 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
 - **canyons**: 0054, 0168, 0451
-- **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249, 0401
+- **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249, 0401, 0456
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386
 - **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333, 0338, 0359, 0430
 - **combat**: 0264, 0268, 0275, 0364
 - **communication**: 0030
-- **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231, 0422
+- **culture**: 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231, 0422, 0456
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0081, 0142
 - **dial**: 0068, 0069, 0315, 0339, 0431, 0447
@@ -495,7 +496,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **documentation**: 0367
 - **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380, 0396, 0427, 0439
 - **dwarven**: 0186, 0190
-- **dwarves**: 0074, 0150
+- **dwarves**: 0074, 0150, 0456
 - **edges**: 0257, 0295, 0303
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174
@@ -521,7 +522,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0347, 0359, 0363, 0364, 0430, 0452
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0334, 0406, 0434, 0439
 - **keys**: 0255
-- **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402, 0403
+- **kits**: 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229, 0384, 0386, 0402, 0403, 0456
 - **ladders**: 0408
 - **lamps**: 0395
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0281, 0286, 0288, 0322, 0401, 0414, 0423, 0443, 0451
@@ -559,7 +560,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
 - **protocol**: 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
 - **ratchets**: 0032
-- **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
+- **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211, 0456
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312, 0413
 - **render**: 0242, 0243, 0269, 0271, 0292, 0298, 0413, 0420

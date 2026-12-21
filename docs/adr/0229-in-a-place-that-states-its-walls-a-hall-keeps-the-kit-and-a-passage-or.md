@@ -1,5 +1,5 @@
 # 0229 — In a place that states its walls, a hall keeps the kit and a passage or mine is cut rock
-Status: accepted
+Status: accepted, revised in part by 0456
 Date: 2026-12-03   Decided by: the user (via the coordinator)
 Tags: kits, walls, caves   Tickets: FIX.816
 
