@@ -1,0 +1,75 @@
+{
+	"name": "mapedit-20261221-animal-pen",
+	"who": "the user, 2026-12-06 (MAPEDIT.1366) and 2026-12-02 (MAPEDIT.1349)",
+	"rooms": [
+		{
+			"room": "map:8343",
+			"frame": "",
+			"at": [
+				461.75,
+				-57.25,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343: \"this small room should be placed a bit more to the west or left. It is almost on the brink of falling down otherwise\"): the Animal Pen a quarter cell west (middle 462 to 461.75), its size and storey kept, so its east edge stands at 462.25, a quarter cell off the drop to Sharp Bend 8298 (463,-57), whose cell begins at 462.5. End of the Path 8344 and the hut's way in go west with it by the same quarter: the hut stands in the way of the pen alone. The gate north still opens into 8344 (MAPEDIT.91). Undo: drop this line, the 8344 line and the hut's portal line of this spec together."
+		},
+		{
+			"room": "map:8344",
+			"frame": "",
+			"at": [
+				461.75,
+				-56.75,
+				0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343: \"this small room should be placed a bit more to the west or left. It is almost on the brink of falling down otherwise\"): End of the Path a quarter cell west with the Animal Pen 8343 south of it, so the gate between them stays on their whole shared line (MAPEDIT.91); north it still meets Rocky Path 8297 (462,-56) over three quarters of a cell, west the hut's door. Undo: drop this line, the 8343 line and the hut's portal line of this spec together."
+		},
+		{
+			"room": "map:8437",
+			"frame": "",
+			"at": [
+				462.0,
+				-51.0,
+				0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1349 (the user, 2026-12-02, at Trail at a Cave 8437: \"move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall\"): Trail at a Cave takes its whole cell (462,-51) again instead of the south half. It was halved only for Dark Dry Cave 8438 in the north half (MAPEDIT.36), which has since gone into Goblin-town (MAPEDIT.75 round 3), so the cave's mouth stood in the empty half, on the trail (baked: unlaid \"a walk across\", drawn as a small rock). Its north side is now the line to the free cell (462,-50), where the mouth goes; east 8436 and west 8440 meet it along whole sides, its south edge stays. The mountain behind the mouth is land_hand.json LH.68, LH.69 and LH.70. Undo: drop this line."
+		}
+	],
+	"spaces": {
+		"space:inside-the-hut": {
+			"front": "map:8344 west",
+			"portals": {
+				"map:8344 west": {
+					"at": [
+						460.9375,
+						-56.84
+					],
+					"size": [
+						0.625,
+						0.625
+					]
+				}
+			},
+			"evidence": "MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343: \"this small room should be placed a bit more to the west or left. It is almost on the brink of falling down otherwise\"): the hut's way in a quarter cell west with End of the Path 8344 (middle 461.1875 to 460.9375), so its east edge stays on the room's west edge (MAPEDIT.793: \"it got to be right there with the door\"); north and south as MAPEDIT.876 set them, still inside the cell (461,-57). Undo: drop this line, with the 8343 and 8344 lines of this spec."
+		}
+	},
+	"watch": [
+		8297,
+		8291,
+		8288,
+		8289,
+		8298,
+		8436,
+		8440
+	]
+}
