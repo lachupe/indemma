@@ -45,3 +45,7 @@ Implemented: found places in load_world, rect corners, cell_hash floor, plates a
 Validation: compose + pieces rerun on trial 9's land: T7 0, T8 4 (3 found-related), T0 1
 Next action: after P2.2, the T8/T0 cases above on a branch from main, then a trial
 Blockers / unverified: frozen until P2.2 lands
+
+## Refresh 2026-12-22
+
+The freeze is over: the bake draws the sides (FEAT.67, room borders, P2.2). The files moved to bake/coarse_plan/coarse_bodies.py and bake/side_pieces/. Next: count T0 and T8 in the log of a current bake; close if both are 0.
