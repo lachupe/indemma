@@ -551,7 +551,7 @@ static func deck_rects(turn: int, openings: Array, width: float) -> Array[Rect2]
 		return [Rect2(-length, -half, length + half, width), Rect2(-half, half if turn > 0 else -length, width, length - half)]
 	var rects: Array[Rect2] = [Rect2(-length, -half, 2.0 * length, width)]
 	for row: Vector3 in openings:
-		var reach: float = absf(row.z)
+		var reach: float = opening_reach(row)
 		if not is_arm(row) or reach - half < 0.05:
 			continue
 		var middle: float = clampf((row.x + row.y) / 2.0, half - length, length - half)
@@ -567,8 +567,13 @@ static func edge_openings(openings: Array, width: float) -> Array[Vector3]:
 		result.append(Vector3(arm.position.x, arm.end.x, signf(arm.get_center().y)))
 	return result
 
+const RAIL_ONLY_REACH: float = 1.0
+
+static func opening_reach(row: Vector3) -> float:
+	return absf(row.z)
+
 static func is_arm(row: Vector3) -> bool:
-	return absf(row.z) > 1.0
+	return opening_reach(row) > RAIL_ONLY_REACH
 
 static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float) -> bool:
 	var at: Vector3 = Basis(Vector3.UP, -float(deck["yaw"])) * (candidate["position"] as Vector3)

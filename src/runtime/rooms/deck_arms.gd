@@ -10,10 +10,8 @@ const MODEL_LOOKS: Dictionary = {"br1219_stone_arch": "stone", "br1219_plank_rot
 
 static func ways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, known: Array[Dictionary]) -> Array[Vector3]:
 	var ways: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
-	if overlay == null or not BakedRooms.record(catalogue, id, "waterfront_deck").is_empty():
-		return ways
-	var deck: String = deck_of(catalogue, overlay, id)
-	if PropNames.kind_of(deck) != DECK or not level_road(catalogue, id):
+	var deck: String = level_deck(catalogue, overlay, id)
+	if deck.is_empty():
 		return ways
 	var pinned: int = Grid.SIDES.find(PropNames.side_of(deck))
 	var back: Basis = RectIndex.shape_back_of(catalogue.layout, id)
@@ -25,6 +23,12 @@ static func ways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, kn
 		var toward: Vector3 = known[side]["toward"]
 		ways[side] = Vector3(toward.x, Grid.SIZE * 0.5 / (back.x.x if side % 2 == 0 else back.z.z), toward.z)
 	return ways
+
+static func level_deck(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	if overlay == null or not BakedRooms.record(catalogue, id, "waterfront_deck").is_empty():
+		return ""
+	var deck: String = deck_of(catalogue, overlay, id)
+	return deck if PropNames.kind_of(deck) == DECK and level_road(catalogue, id) else ""
 
 static func deck_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	for item: Dictionary in DeckShape.one_deck(overlay.room_items(catalogue, id, false), {}):

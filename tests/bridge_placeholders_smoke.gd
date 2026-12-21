@@ -151,7 +151,7 @@ func check_arms(look: String, sides: Array, reach: float) -> void:
 	root.add_child(deck)
 	var name: String = "%s with arms %s to %.0f" % [look if not look.is_empty() else "plank", sides, reach]
 	check(deck.openings == rows, "%s: building leaves its rows as they were given" % name)
-	check_arm_walk(name, deck, float(deck.get_meta(ObjectBridges.WIDTH_META)), sides, reach, look == "plank_ruined")
+	check_arm_walk(name, deck, float(deck.get_meta(ObjectBridges.WIDTH_META)), sides, reach)
 	if sides.size() == 1:
 		var shut: Array[Vector2] = ObjectBridges.rail_runs(deck, -float(sides[0]))
 		check(shut.size() == 1 and is_equal_approx(shut[0].y - shut[0].x, ObjectBridges.DECK_LENGTH),
@@ -159,31 +159,37 @@ func check_arms(look: String, sides: Array, reach: float) -> void:
 	check(ObjectBridges.deck_rect(deck).get_center().is_zero_approx(), "%s: its people keep to the span" % name)
 	deck.queue_free()
 
-func check_arm_walk(name: String, deck: Node3D, width: float, sides: Array, reach: float, gaps: bool) -> void:
+func check_arm_walk(name: String, deck: Node3D, width: float, sides: Array, reach: float) -> void:
 	var boxes: Array[AABB] = boxes_of(deck)
 	var half: float = width / 2.0
 	for side: float in sides:
-		var missing: Array[String] = []
+		var missing: Dictionary[float, String] = {}
+		for across: float in [-width / 4.0, 0.0, width / 4.0]:
+			missing[across] = missing_along(boxes, across, side, half - 0.5, reach - 0.2)
 		var blocked: Array[String] = []
-		var at: float = half - 0.5
-		while at <= reach - 0.2:
-			var spot := Vector3(0.0, 0.0, side * at)
-			var floored: bool = false
-			for box: AABB in boxes:
-				var near: AABB = box.grow(0.15)
-				if near.position.x <= 0.0 and near.end.x >= 0.0 and near.position.z <= spot.z and near.end.z >= spot.z \
-						and box.end.y > -0.15 and box.end.y < 0.12:
-					floored = true
-			if not floored:
-				missing.append("%.2f" % spot.z)
-			at += 0.25
 		var low: float = minf(side * (half - 0.5), side * (reach - 0.2))
 		var lane := AABB(Vector3(-half + 0.6, STEP, low), Vector3(width - 1.2, 1.5, reach - 0.2 - half + 0.5))
 		for box: AABB in boxes:
 			if box.intersects(lane):
 				blocked.append(str(box))
-		check(missing.is_empty() or gaps, "%s: the arm is walked from the span to the room's side: missing at %s" % [name, missing])
+		check(missing.values().has(""), "%s: a whole line is walked from the span out to the room's side, missing by line: %s" % [name, missing])
 		check(blocked.is_empty(), "%s: nothing stands in the arm or its mouth: %s" % [name, blocked])
+
+func missing_along(boxes: Array[AABB], across: float, side: float, from: float, to: float) -> String:
+	var missing: Array[String] = []
+	var at: float = from
+	while at <= to:
+		var z: float = side * at
+		var floored: bool = false
+		for box: AABB in boxes:
+			var near: AABB = box.grow(0.15)
+			if near.position.x <= across and near.end.x >= across and near.position.z <= z and near.end.z >= z \
+					and box.end.y > -0.15 and box.end.y < 0.12:
+				floored = true
+		if not floored:
+			missing.append("%.2f" % z)
+		at += 0.25
+	return ", ".join(missing)
 
 func check_rects() -> void:
 	var width: float = WayShape.deck_width()
