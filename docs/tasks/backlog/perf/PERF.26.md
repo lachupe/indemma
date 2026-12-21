@@ -5,7 +5,7 @@ status: "open"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "Blue Mountains"
+owner: "unassigned"
 ---
 
 # PERF.26 — stone walls as models: room_borders, low_wall_run, wall_pieces replaced by kit pieces
