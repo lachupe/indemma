@@ -473,10 +473,9 @@
 			"title": "Great dark spider",
 			"archetype": "spider",
 			"models": [
-				"res://assets/creatures/quaternius/enemies/Spider.glb"
+				"res://assets/creatures/tripo/Mormaeg_Tripo.glb"
 			],
 			"height": 1.0,
-			"body_tint": "#201c1e",
 			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
 		"unqalome": {
