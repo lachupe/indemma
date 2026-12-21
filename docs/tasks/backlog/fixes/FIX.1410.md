@@ -53,3 +53,7 @@ Split from FIX.1289 (the holes under the Dunland huts, gone on main). Picture: <
 ## Note 2026-12-22
 
 House kit takes it, 2026-12-22: after feat/house-cities-1221 and feat/house-kit-parts-1221 meet, together with FIX.1360 (same file, map_roof.gd). Plan: storage topics/stabilize-1221/plans/FIX.1289-hut-patch.md
+
+## Note 2026-12-22
+
+House Kit took it (board e694c70f86e1): after their two open branches on map_roof.gd meet, together with FIX.1360.
