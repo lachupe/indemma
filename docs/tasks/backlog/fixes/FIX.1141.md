@@ -42,3 +42,7 @@ Implemented: nothing yet
 Validation: none
 Next action: pick up on the bake track
 Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opened one by one may add more
+
+## Refresh 2026-12-22
+
+Two lists have this name in data/overlays/found.json. Delete only `facts.aloft` (301 rows, no reader). Keep `bake.aloft` (94 rows): bake/room_rules/aloft_tree.py:32 reads it since 7e020ce61d (FIX.1120, lone rooms up a tree).
