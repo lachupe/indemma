@@ -81,6 +81,13 @@ def size_of(place, r):
     return 2 if mesh.room_height(place, r) >= mesh.HEIGHT["high"] or r.reach else 1
 
 
+def model_clearance(models, x, y):
+    clearance = np.inf
+    for _, box in models:
+        clearance = np.minimum(clearance, mesh.past_box(box, x, y))
+    return clearance
+
+
 class RoomGrid:
     """A room's candidate points, with what each is: depth, distance off the walked part, floor and ceiling."""
 
@@ -97,6 +104,7 @@ class RoomGrid:
             off = np.minimum(off, segment(self.X, self.Y, ax, ay, bx, by) - WAY_HALF)
         for o in f.members:
             off = np.minimum(off, np.hypot(self.X - o.centre[0], self.Y - o.centre[1]) - STAND)
+        self.model_clearance = model_clearance(mesh.floor_model_boxes(f), self.X, self.Y)
         self.off = off
         self.floor = mesh.floor_field(f, self.X, self.Y, -self.depth, mesh.SEED) - r.floor
         base = mesh.heights(f, self.X, self.Y)[1]
@@ -155,7 +163,7 @@ def plan_room(f, r):
     # cells (the user, 2026-11-24: "a few ... then its scale 1/factor * the normal number"), each piece at its normal size.
     area = max(1, round(r.width * r.height))
     count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
-    if r.named_growth:     # its text speaks of them: they are what the room is
+    if r.named_growth:
         count = min((MOST[label] + NAMED_MORE) * area, max(count + NAMED_MORE * area, NAMED_LEAST * area))
     if r.form == "collapsed":
         weights = np.array([k.fallen for k in KINDS], float)
@@ -166,15 +174,14 @@ def plan_room(f, r):
     turn = [int(rng.integers(SECTORS))]
 
     def place_one(k, scale):
-        keep = allowed(g, k, scale)
-        side = keep & (bearing == turn[0] % SECTORS)
-        keep = side if side.any() else keep
+        keep = allowed(g, k, scale) & (g.model_clearance >= k.radius * scale)
         radius = k.radius * scale
         for x, y, other in taken:
             keep = keep & (np.hypot(g.X - x, g.Y - y) >= radius + other + GAP)
         if not keep.any():
             return False
-        # Formations gather toward the walls and by each other, not evenly over the floor.
+        side = keep & (bearing == turn[0] % SECTORS)
+        keep = side if side.any() else keep
         score = rng.random(g.X.shape) - np.clip(g.depth, 0.0, 8.0) * 0.09
         for x, y, other in taken:
             score += 0.35 * np.exp(-((np.hypot(g.X - x, g.Y - y) - radius - other) / 2.5) ** 2)
@@ -184,7 +191,18 @@ def plan_room(f, r):
         turn[0] += 1
         return True
 
-    for _ in range(count):
+    if r.form == "natural":
+        for family in r.named_growth:
+            families = ("stalactite_", "stalagmite_", "flowstone_") if family == "dripstone" else (family + "_",)
+            variants = [k for k in KINDS if k.name.startswith(families) and k.name != "stalagmite_broken"]
+            if not variants:
+                continue
+            rng.shuffle(variants)
+            for k in variants:
+                if place_one(k, float(rng.uniform(k.least[0], k.most))) or place_one(k, k.least[0]):
+                    break
+
+    for _ in range(count - len(out)):
         for _try in range(4):
             if weights.sum() <= 0:
                 break
@@ -206,6 +224,7 @@ def rim_stones(f, r):
     from bake.ways import way_records
     from bake.cave_shell import ways
     out = []
+    models = mesh.floor_model_boxes(f)
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():
         if k != r.id or direction != "down" or anchor.get("hidden"):
             continue
@@ -229,6 +248,8 @@ def rim_stones(f, r):
                 continue
             ground = float(mesh.floor_field(f, x, y, f(x, y), mesh.SEED)[0]) - r.floor
             scale = float(rng.uniform(RIM.least[0], RIM.least[1]))
+            if model_clearance(models, x[0], y[0]) < RIM.radius * scale:
+                continue
             out.append({"kind": RIM.name, "x": round(float(x[0]) - r.centre[0], 3), "z": round(r.centre[1] - float(y[0]), 3),
                         "y": round(ground - SINK, 3), "yaw": round(float(rng.uniform(0.0, TAU)), 3), "scale": round(scale, 3), "stretch": 1.0})
     return out

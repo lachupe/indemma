@@ -99,6 +99,7 @@ var waters: SurroundSea
 var tufts: SurroundCover
 var rock: MeshInstance3D
 var ground: MeshInstance3D
+var exposed_soil: ShaderMaterial
 var looking_out: Dictionary[String, Dictionary] = {}
 var views: Dictionary[String, Node3D] = {}
 var map_window: MapWindow
@@ -150,6 +151,9 @@ func finish() -> void:
 
 func abandon() -> void:
 	_jobs.bump(JOB_OWNER)
+
+func current_land() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(_gathered, key), "land")
 
 func holds_hole_left_to_land(id: String) -> bool:
 	var known: Dictionary = _gathered.get(key, {})
@@ -398,6 +402,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	var space: StringName = state["space"]
 	var origin: Vector3i = state["origin"]
 	var rooms: Array = state["rooms"]
+	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var holes: Array[Dictionary] = state["holes"]
 	var under: Array[String] = state["under"]
 	var wedges: Array[Dictionary] = state["wedges"]
@@ -417,6 +422,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
 			var floor_y: float = RectIndex.room_transform(layout, id, space, origin).origin.y
 			var hole: Dictionary = {"rect": rect, "floor": floor_y, "sky": sky}
+			if bool(state["land"]) and BakedRooms.flag(catalogue, id, "bridge"):
+				var axis := RoomFloor.dry_span(catalogue, id)
+				if axis != Vector2.ZERO:
+					hole["dry_dike"] = axis
 			if (state["left"] as Dictionary).has(id):
 				hole["left_to_land"] = true
 			var apart: bool = false
@@ -437,6 +446,10 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 						tilted = tilted or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.02
 					if tilted:
 						hole["relief"] = relief
+			if bool(state["land"]) and not hole.has("dry_dike") and not BakedRooms.flag(catalogue, id, "bridge"):
+				if sockets.has(id) or (sky == ROOFED and not hole.has("relief") and not BakedRooms.flag(catalogue, id, "aloft")):
+					hole["socket"] = true
+					hole["storey"] = layout.storey_of(id)
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
@@ -564,7 +577,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	if not works.is_empty():
 		look["earthworks"] = works
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
-	if bool(state["land"]) and not frame_land.cap_of(space).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin}
+	if bool(state["land"]) and not frame_land.cap_of(space, storey).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
 	if not frame_land.shell_plane(space, storey).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -852,6 +865,7 @@ func clear() -> void:
 	body = null
 	rock = null
 	ground = null
+	exposed_soil = null
 	waters.clear()
 	kinds.clear()
 	counts.clear()
@@ -898,12 +912,13 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.layers = RenderLayers.ROCK_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
-		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, looks["ground"])
+		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"
 		ground.mesh = kept["ground"]
-		ground.material_override = looks["ground"]
+		exposed_soil = frame_material(looks["ground"])
+		ground.material_override = exposed_soil
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
@@ -916,6 +931,39 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
 		"kept": made.is_empty(), "vertices": kept["vertices"], "tiles": kept["tiles"], "rooms": kinds.size(), "tufts": tufts.tuft_count,
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
+
+const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
+
+func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
+	if _catalogue == null or RenderPath.method() == "gl_compatibility":
+		return fallback
+	var maps := TypedRead.dict_of(_catalogue.derived_get(RoomAttach.FLOOR_MAPS, GroundProducer.LAND))
+	if not maps.has("gs_albedo_map"):
+		return fallback
+	var active := current_land()
+	var origin: Vector3i = active.get("origin", map_window.origin if map_window != null else Vector3i.ZERO)
+	var cover: ImageTexture
+	var corner := Vector2.ZERO
+	var scale_uv := 0.0
+	if not active.is_empty():
+		var file: FrameLandFile = active["file"]
+		var plane := file.cover_plane(frame)
+		if not plane.is_empty():
+			var info := file.entry(frame)
+			var per := int(file.header.get("per", 8))
+			var image := Image.create_from_data(int(info["wide"]) * per, int(info["deep"]) * per, false, Image.FORMAT_R8, plane)
+			cover = ImageTexture.create_from_image(image)
+			corner = Vector2(FrameLand.window_x(info, per, origin, 0), FrameLand.window_z(info, per, origin, 0))
+			scale_uv = float(per) / Grid.SIZE
+	return MaterialLibrary.of_shader(FRAME_SOIL, {
+		"frame_cover": cover, "cover_scale": scale_uv, "cover_corner": corner,
+		"gravel_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRAVEL),
+		"rock_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_ROCK),
+		"use_texture": false, "gs_albedo_map": maps["gs_albedo_map"],
+		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
+		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
+		"soil_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
+	})
 
 func materials() -> Dictionary:
 	if _materials.is_empty():
@@ -963,6 +1011,6 @@ func update_view(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
 		if rock != null:
 			rock.material_override = looks["rock_faded" if fade else "rock"]
 		if ground != null:
-			ground.material_override = looks["ground_faded" if fade else "ground"]
+			ground.material_override = looks["ground_faded"] if fade else exposed_soil
 		for node: Node3D in views.values():
 			node.visible = not fade

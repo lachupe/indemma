@@ -1,4 +1,4 @@
-"""A local frame's own land and water (FEAT.231 step B): every frame with two or more storeys stands on land of its own, so no storey of an
+"""A local frame's own land and water (FEAT.231 step B): every non-vessel frame with surface rooms stands on land of its own, so no storey of an
 instance floats (the user, 2026-11-11, Ost-in-Edhil: "the 3+ levels float in the air"; "add the river waters down below at the piers").
 
 The rule, one grid a frame (the edge bake's rows, data/world/edges.json.gz `frames`, bake/edges/frames.py: rectangle, storey,
@@ -28,7 +28,7 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  its mouth onto it (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face)
   past the rooms each room's floor spreads SPREAD points past its rectangle (the lower of two wins, as side_frames.flat_ground(); a roofed
                  room's floor sunk under its storey spreads at the storey's level, spread_of()), then the
-                 land falls in terraces, one storey every TERRACE points, down to the frame's base: the lowest spread, or the highest bank
+                 land slopes down one storey every TERRACE points, down to the frame's base: the lowest spread, or the highest bank
                  of a body that opens on the world's water where that is higher (the river's plain: the land beside it is never under it).
                  A river's or a lake's rooms spread their bank, BANK_RISE over the level, not the level (R4); bank() lays its shore
   water          a body is the frame's rooms of water (water_members(): open, or underground where the water runs through) at one level
@@ -82,7 +82,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from bake.shared import common
+from bake.shared import common, cover_codecs
 from bake.planes import face_kinds as fk
 from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
@@ -124,7 +124,8 @@ class Land:
     """One frame's land: `height` (deep * PER, wide * PER) float32 in the frame's units, `kind`, `face`, `water` uint8 on the same points,
     `storey` int8 on them (storey_plane()), the cells `west`, `north`, `wide`, `deep`, its `base` and `bodies` (frame_land.bin's frame entry)."""
 
-    def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False):
+    def __init__(self, west, north, wide, deep, height, kind, face, water, base, bodies, storeys, storey, shell=False, cover=None):
+        self.cover = cover
         self.west, self.north, self.wide, self.deep = west, north, wide, deep
         self.height, self.kind, self.face, self.water, self.storey = height, kind, face, water, storey
         self.base, self.bodies, self.storeys, self.shell = base, bodies, storeys, shell
@@ -171,12 +172,8 @@ def point_axes(west, north, wide, deep):
     return west + (np.arange(wide * PER) + 0.5) / PER, north + 1 - (np.arange(deep * PER) + 0.5) / PER
 
 
-def needs_land(rows, faces=None):
-    """Whether a frame's rows get a land: a room that is not underground, and two storeys or more or a hand face line on one of its rooms
-    (`faces`, faces_of_frame(): FIX.798 call C, the land owes the line its step: the Stoor gorge 5441-5445, one storey)."""
-    if not any(row_field(r, "sky") != UNDERGROUND for r in rows.values()):
-        return False
-    return len({int(r[4]) for r in rows.values()}) >= 2 or any(rid in rows for rid in faces or ())
+def needs_land(rows):
+    return any(row_field(r, "sky") != UNDERGROUND for r in rows.values())
 
 
 FACE_HOLD = 16.0
@@ -304,6 +301,15 @@ def bodies_of(rows):
     return out
 
 
+CURRENT = re.compile(r"\b(?:water|river|current|stream)\s+flows?\s+(?:(?:to|towards?)\s+(?:the\s+)?)?(north|south|east|west)(?:wards?)?\b", re.I)
+FLOW_AXIS = {"north": [0, -1], "south": [0, 1], "east": [1, 0], "west": [-1, 0]}
+
+
+def body_current(members, facts):
+    stated = {word.lower() for rid in members for word in CURRENT.findall((facts.get(rid) or {}).get("text") or "")}
+    return FLOW_AXIS[stated.pop()] if len(stated) == 1 else None
+
+
 def body_kind(rows, members, world_kinds):
     """(kind, kind_by, opens) of a body: the world water's kind where a member opens on a world room that has one (world_kinds), else the most
     common of its members' word kinds (ties by member order); opens "<way>:<room>" of the first member that opens on the world, "" none.
@@ -331,12 +337,22 @@ def body_kind(rows, members, world_kinds):
     return next(k for k in said if k in top), "words", opens
 
 
+def ground_layer(terrain):
+    if terrain in fk.HARD_TERRAIN:
+        return cover_codecs.LAYERS.index("rock")
+    if terrain in ("FIELD", "FOREST", "BRUSH", "HILLS"):
+        return cover_codecs.LAYERS.index("grass_short")
+    if terrain in ("CITY", "ROAD"):
+        return cover_codecs.LAYERS.index("gravel")
+    return cover_codecs.LAYERS.index("worn_ground")
+
+
 def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(), faces=None):
     """The Land of one frame's rows (FrameGeometry.of()'s `rooms`), None where it gets none (needs_land()). `facts` {room: the map's facts}
     (terrain, name, text, region, deathtrap: coarse_bodies.load_world()) for the faces' families; `world_kinds` {world room: river, lake or
     sea} (world_kinds()); `fronts` the sea fronts (sea_fronts()); `shelled` the rooms the cave shell draws (shelled()); `mouths` the
     frame's ways out (frame_ways_out()); `faces` the hand face lines on its rooms (faces_of_frame(), lay_faces())."""
-    if not needs_land(rows, faces):
+    if not needs_land(rows):
         return None
     facts, world_kinds = facts or {}, world_kinds or {}
     front_sides = (fronts or {}).get("sides") or {}
@@ -354,6 +370,10 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     for n, (members, level, storey) in enumerate(bodies):
         kind, by, opens = body_kind(rows, members, world_kinds)
         described.append({"id": n + 1, "level": round(level, 3), "storey": storey, "kind": kind, "kind_by": by, "rooms": members, "opens": opens})
+        if kind == "river":
+            current = body_current(members, facts)
+            if current:
+                described[-1]["current"] = current
         if kind != "sea":
             for rid in members:
                 spreads[rid] = level + BANK_RISE
@@ -463,7 +483,8 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     seed = np.where(np.isnan(seed), base, seed)
     spreads_of = np.array([0 if wall_top(rid, rows, facts, low) else SPREAD for rid in order] or [SPREAD], np.int32)
     reach = np.where(source >= 0, spreads_of[np.clip(source, 0, None)], SPREAD)
-    fall = np.ceil(np.maximum(ring - reach, 0) / TERRACE) * LEVEL_HEIGHT
+    grade = np.maximum(ring - reach, 0) / TERRACE
+    fall = np.where(reach == 0, np.ceil(grade), grade) * LEVEL_HEIGHT
     past = np.maximum(base, seed - fall)
     if shell:
         kind[~held & (kind == OPEN) & inside_rock(rows, order, source) & ~outside(rects, mouths, px, py)] = ROCK
@@ -481,8 +502,9 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     lay_faces(faces or {}, rows, rects, tops, kind, height, px, py)
     fam = faces_of(height, water, source, order, facts, rows, described)
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
+    layers = np.array([ground_layer(row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
     land = Land(west, north, wide, deep, height.astype(np.float32), kind, fam, water, round(base, 3), described, storeys,
-                storey_plane(source, order, rows, storeys[0]), bool(shell))
+                storey_plane(source, order, rows, storeys[0]), bool(shell), layers[source])
     return land
 
 
@@ -1070,7 +1092,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
-        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell_here, mouths_here, faces)
+        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows) else None, shell_here, mouths_here, faces)
 
         return args[fid]
 
@@ -1110,6 +1132,9 @@ def encode(lands, shells=None, ways=None):
             + land.storey.astype(np.int8).tobytes()
         frames[fid] = {"west": land.west, "north": land.north, "wide": land.wide, "deep": land.deep, "offset": at, "count": int(land.height.size),
                        "base": land.base, "storeys": land.storeys, "bodies": land.bodies}
+        if land.cover is not None:
+            frames[fid]["cover_offset"] = at + len(blob)
+            blob += land.cover.tobytes()
         if land.shell:
             frames[fid]["shell"] = True
         blobs.append(blob)
@@ -1131,7 +1156,7 @@ def encode(lands, shells=None, ways=None):
                        "record": "a frame's points (wide*per columns, deep*per rows, row 0 the north) from offset, planes: height i16 (/100, the frame's "
                                  "units: storey*level_height + floor), kind u8 (kinds), face u8 (0 none, else 1 + families index), water u8 (0 dry, "
                                  "else a body's id), storey i8 (the storey of the room the point took its height from, the lowest where none); "
-                                 "little endian", "frames": frames, "shell_reach": SHELL_REACH, "shells": planes,
+                                 "little endian. Optional cover_offset points at cover_codecs layer u8 per point", "frames": frames, "shell_reach": SHELL_REACH, "shells": planes,
                        "water_rules": WATER_RULES}, separators=(",", ":")).encode("utf-8")
     raw = b"FLND" + struct.pack("<I", len(head)) + head + b"".join(blobs)
     try:
@@ -1155,8 +1180,9 @@ def decode(data, shells=None):
         at += 2 * count
         planes = [np.frombuffer(body, np.uint8, count, at + k * count).reshape(shape) for k in range(3)]
         storey = np.frombuffer(body, np.int8, count, at + 3 * count).reshape(shape)
+        cover = np.frombuffer(body, np.uint8, count, f["cover_offset"]).reshape(shape) if "cover_offset" in f else None
         lands[fid] = Land(f["west"], f["north"], f["wide"], f["deep"], h, planes[0], planes[1], planes[2], f["base"], f["bodies"], f["storeys"],
-                          storey, bool(f.get("shell", False)))
+                          storey, bool(f.get("shell", False)), cover)
     if shells is not None:
         for fid, f in (head.get("shells") or {}).items():
             count, shape = int(f["count"]), (int(f["deep"]) * PER, int(f["wide"]) * PER)

@@ -141,7 +141,10 @@ func run() -> void:
 	check(across_arch != null and bool((across_arch.get_meta("arch_choice") as Dictionary)["bars"]),
 		"a portcullis the room across names on the way: the arch hangs its bars")
 	if WayLid.bars_leaf() != null:
-		check(not bar_view.find_children("Bars*", "MeshInstance3D", true, false).is_empty(), "and the bars are the barred leaf")
+		var leaves := bar_view.find_children("Bars*", "MeshInstance3D", true, false)
+		check(not leaves.is_empty(), "and the bars are the barred leaf")
+		for leaf: Node in leaves:
+			check(leaf.get_parent() == bar_arch, "The arch carries each raised leaf")
 	var door_view: MapRoomView = built(map, overlay, bars_door)
 	var bars_look: String = str(BakedEdges.door_on(map, bars_door, EAST).get("look", ""))
 	check(bars_look == "barred", "a portcullis on a way with a door: the barred leaf, got '%s'" % bars_look)

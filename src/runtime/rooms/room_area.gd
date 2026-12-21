@@ -34,7 +34,7 @@ static func plain() -> ActiveArea:
 static func make(view: MapRoomView) -> ActiveArea:
 	var catalogue: MapCatalogue = view.catalogue_of()
 	var sides: Array[Dictionary] = BakedRooms.all_side_facts(catalogue, view.id) if catalogue != null else view.sides_known
-	return ActiveArea.of_room(view.play_zone, view.anchors, view.ground_facts.road_lines, sides, built_interior(view))
+	return ActiveArea.of_room(view.play_zone, view.anchors, view.ground_facts.road_lines, sides, built_interior(view), catalogue, view.id)
 
 static func built_interior(view: MapRoomView) -> bool:
 	return view != null and view.indoor and view.terrain == "INDOORS"

@@ -2615,7 +2615,15 @@
 				}
 			],
 			"max": 1,
+			"facets": {
+				"_comment": "Thermal Baths 3914. Only a floor mosaic with water imagery replaces the cloth prop. Wall mosaics are independent.",
+				"near": "\\bmosaic\\b(?:(?!\\bwalls?\\b)[^.]){0,100}\\b(?:covers?|on|in|across) (?:the )?floor\\b|\\bfloor (?:is (?:a )?)?mosaic\\b",
+				"who": [["water_mosaic", "\\b(?:waters?|waves?|sea|ocean)\\b"]]
+			},
 			"appearances": {
+				"water_mosaic": {
+					"pieces": [{"procedural": "water_mosaic"}]
+				},
 				"ornate": {
 					"pieces": [
 						{
@@ -2815,7 +2823,22 @@
 					"widest": 1.6
 				}
 			],
+			"facets": {
+				"_comment": "Writing Room 3916 calls its workbenches special writing-tables. Reuse the inclined desk with papers and a stool within the existing wall slot.",
+				"near": "\\bwriting[- ]tables?\\b",
+				"who": [["copying", "\\bwriting[- ]tables?\\b"]],
+				"cultures": {"dwarven": "dwarven"}
+			},
 			"appearances": {
+				"copying": {
+					"pieces": [
+						{
+							"piece": "bmh_drafting_desk",
+							"height": 1.05,
+							"widest": 1.6
+						}
+					]
+				},
 				"dwarven": {
 					"_comment": "By hand (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the dwarven oak bench on stone legs.",
 					"pieces": [
@@ -4798,7 +4821,7 @@
 		}
 ,
 		"rubble": {
-			"_comment": "Fallen stone the words name: rubble, a cave-in, a rockfall, heaps of broken stone. A heap of broken blocks with a pile of stone and a boulder beside it, tumbled at the edge of the floor where there is room (a corner has four places, and a field's scatter takes most of them). Also the Meshy kit rustic-timber-stone's (five heaps of stones) Also the Meshy kit singles-2026-10-07b's (the same three rocks as the boulder beside the heap, held to a metre) Drawn by the Meshy kit ruins-props-1219 (data/props/meshy_kits/ruins-props-1219.json): the rubble heap in place of the built boxes and the loose stones beside them",
+			"_comment": "Fallen stone the words name: rubble, a cave-in, a rockfall, heaps of broken stone. A heap of broken blocks with a pile of stone and a boulder beside it, tumbled at the edge of the floor where there is room (a corner has four places, and a field's scatter takes most of them). Also the Meshy kit rustic-timber-stone's (five heaps of stones) Also the Meshy kit singles-2026-10-07b's (the same three rocks as the boulder beside the heap, held to a metre) The heap is the Meshy kit ruins-props-1219's rubble heap in place of the built boxes (2026-12-19); the stones and the boulder beside it stay.",
 			"scatter_max": 10,
 			"place": "edge",
 			"footprint": 1.15,
@@ -4808,6 +4831,32 @@
 					"piece": "ruins1219_rubble_heap",
 					"height": 0.8,
 					"widest": 2.2
+				},
+				{
+					"piece": "rustic_stones_heap_dark",
+					"width": 0.9,
+					"dx": 0.55,
+					"dz": 0.4,
+					"any": [
+						"rustic_stones_heap_dark",
+						"rustic_stones_heap_mossy",
+						"rustic_stones_heap_pale",
+						"rustic_stones_heap_round",
+						"rustic_stones_heap_tan"
+					],
+					"tallest": 0.7
+				},
+				{
+					"piece": "single_boulder_granite_cracked",
+					"height": 0.5,
+					"dx": -0.6,
+					"dz": -0.35,
+					"any": [
+						"single_boulder_granite_cracked",
+						"single_rock_stack_cracked",
+						"single_rock_formation"
+					],
+					"widest": 1.0
 				}
 			]
 		},
@@ -5240,7 +5289,7 @@
 			]
 		},
 		"stone_blocks": {
-			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot. Drawn by the Meshy kit ruins-props-1219 (data/props/meshy_kits/ruins-props-1219.json): the stone block pile in place of the built boxes; ruined and broken blocks the fallen masonry (state tags)",
+			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot. The blocks are the Meshy kit ruins-props-1219's stone block pile in place of the built boxes, ruined and broken ones the fallen masonry (state tags, 2026-12-19); the piles and the hand's wagon stay.",
 			"scatter_max": 8,
 			"place": "edge",
 			"footprint": 3.0,
@@ -5260,6 +5309,27 @@
 					],
 					"height": 1.0,
 					"widest": 2.0
+				},
+				{
+					"piece": "arcane_block_pile_38",
+					"width": 0.9,
+					"dx": -0.8,
+					"dz": 0.55,
+					"any": [
+						"arcane_block_pile_38",
+						"arcane_block_pile_40",
+						"arcane_block_pile_45",
+						"arcane_block_pile_68",
+						"arcane_block_pile_70",
+						"arcane_block_pile_73"
+					]
+				},
+				{
+					"piece": "single_wagon_stones",
+					"width": 2.4,
+					"dx": 0.9,
+					"dz": -1.3,
+					"yaw": 1.5708
 				}
 			]
 		},

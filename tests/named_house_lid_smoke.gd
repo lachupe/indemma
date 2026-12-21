@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	_realised_model_follows_its_room()
 	_named_house_keeps_its_proportions()
 	_named_house_fits_inside_its_box()
 	_named_house_model_stands_inside_its_drawn_room()
@@ -20,6 +21,19 @@ func _layout() -> MapLayout:
 
 func _cluster(roof: Dictionary) -> Dictionary:
 	return {"anchor": "7", "rooms": ["7"], "cells": [Vector3i(4, 0, 0)], "roof": roof}
+
+func _realised_model_follows_its_room() -> void:
+	var layout := _layout()
+	var frame := layout.frame_of("7")
+	layout.rects.authored["7"] = {"cell": Vector3i(4, 0, 0), "centre": Vector2(4, 0.25), "size": Vector2(1, 0.5)}
+	layout.rects.realised["7"] = frame
+	layout.rects.centres["7"] = Vector2(7.5, -2.25)
+	layout.rects.sizes["7"] = Vector2(0.5, 0.25)
+	var from := Vector3i(2, 1, 0)
+	var placed := LidPlacement.lid_transform(layout, _cluster({"house": {"model": "Large_Tent"}}), frame, from)
+	var centre := placed * Vector3(0, 0, -0.25 * Grid.SIZE)
+	check(centre.is_equal_approx(Vector3(5.5, 0, 3.25) * Grid.SIZE), "model follows the moved room centre %s" % centre)
+	check(placed.basis.get_scale().is_equal_approx(Vector3.ONE * 0.5), "miniature keeps uniform proportions %s" % placed)
 
 func _named_house_keeps_its_proportions() -> void:
 	var layout: MapLayout = _layout()

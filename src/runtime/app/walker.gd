@@ -551,6 +551,11 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	point.y = field.stand_y(point.x, point.z, point.y, point.y)
 	return point
 
+func street_arrival(id: String) -> bool:
+	var catalogue := ports.map.catalogue()
+	return catalogue != null and catalogue.layout != null and catalogue.rooms.has(id) \
+			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
+
 func spot_in_room(id: String, came_from: String) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("spot:player", {})
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
@@ -578,8 +583,9 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	if side < 0:
 		return ports.map.window().spot(id, "player")
 	var offset: Vector3i = Grid.OFFSETS[side]
+	var arrival := Vector3.ZERO if street_arrival(id) else Vector3(float(offset.x), 0.0, -float(offset.y)) * PLAYER_INSET + road_aside(id, side)
 	return RoomArea.hold_in(ports.map.window().view_of(id), ports.map.window().in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, ports.map.window().places(id), id,
-		Vector3(float(offset.x), 0.0, -float(offset.y)) * PLAYER_INSET + road_aside(id, side))))
+		arrival)))
 
 func road_aside(id: String, side: int, drawn: Dictionary = {}) -> Vector3:
 	var record: Dictionary = drawn if not drawn.is_empty() else road_record_of(id)
@@ -870,7 +876,7 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 	var enter: int = (crossings[crossings.size() - 1].side + 2) % 4
 	var last: PathRecord.Crossing = crossings[crossings.size() - 1]
 	var goal: Vector3 = player_spot(to, Grid.SIDES[enter])
-	if road_record_of(to).is_empty() and MapLayout.unit_room(layout, to) \
+	if road_record_of(to).is_empty() and MapLayout.unit_room(layout, to) and not street_arrival(to) \
 			and not TypedRead.flag(TypedRead.dict(ports.map.window().places(to), "spot:player"), "by_hand") \
 			and SpaceRead.inner_footprint(layout, to, enter).is_empty():
 		var widths := Vector4.ZERO

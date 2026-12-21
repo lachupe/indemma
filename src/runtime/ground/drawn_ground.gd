@@ -90,7 +90,15 @@ static func deck_lift(view: Node3D, point: Vector3) -> float:
 	var origin: Vector3 = record.get("origin", Vector3.ZERO)
 	var along: Vector3 = record.get("along", Vector3.RIGHT)
 	var from: Vector3 = view.global_transform.affine_inverse() * point - origin
-	return TypedRead.num(record, "rise") * deck_profile(from.dot(along) / length + 0.5)
+	var t := from.dot(along) / length + 0.5
+	if record.has("profile"):
+		if t <= 0.0 or t >= 1.0:
+			return 0.0
+		var profile: PackedFloat32Array = record["profile"]
+		var index := t * (profile.size() - 1)
+		var lower := mini(floori(index), profile.size() - 2)
+		return lerpf(profile[lower], profile[lower + 1], index - lower)
+	return TypedRead.num(record, "rise") * deck_profile(t)
 
 static func catalogue_of(room: Node) -> MapCatalogue:
 	var held: Object = room.get("_catalogue")
