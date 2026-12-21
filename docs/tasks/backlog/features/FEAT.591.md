@@ -49,3 +49,7 @@ Implemented: nothing
 Validation: none
 Next action: see Goal and scope
 Blockers / unverified: no landing-tool change while packages run (the coordinator, 2026-12-09)
+
+## Refresh 2026-12-22
+
+Slice 1 landed on 2026-12-10 (2076b3e4dc): a waiter that fits starts past one the memory rule refuses. FIX.1310 (slots count memory) is changing the same place now; look at the lanes again after it.
