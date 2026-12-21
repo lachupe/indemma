@@ -165,3 +165,7 @@ Next action: FEAT.142 (packages 0, 0b, 1)
 Blockers / unverified: D4 open (strict secrets for growth and boulders); D3 answered 2026-11-08 (heights come from the current solve; packages 5/7 go with the landform field) and D5 answered 2026-11-08 (rules R1-R7). Corrected 2026-11-29; the way parts (packages 5, 7) now sit under FEAT.272.
 Proposed TODO / changelog text: none
 Merged in 2026-10-29: FIX.66b (one gap at exits, package 4)
+
+## Carried over from FEAT.51 (2026-12-21)
+
+Plain compass exits whose rooms do not touch: closed by a reviewed tool run, read from EdgeWay (FEAT.142); a road, water, RANDOM or through-way exit is never closed.
