@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import functools
 import re
+import socket
 import ssl
 import time
 
@@ -11,6 +12,8 @@ from tools.play_server import attendance, wire
 HOST, PORT = "mume.org", 4242
 LINES_PER_WINDOW, WINDOW_S = 20, 10.0
 LEAVE_S = 600.0
+DEAD_LINK = ((socket.SO_KEEPALIVE, 1, socket.SOL_SOCKET), (socket.TCP_KEEPIDLE, 20, socket.IPPROTO_TCP), (socket.TCP_KEEPINTVL, 10, socket.IPPROTO_TCP),
+             (socket.TCP_KEEPCNT, 3, socket.IPPROTO_TCP), (socket.TCP_USER_TIMEOUT, 40000, socket.IPPROTO_TCP))
 
 LOOKING = {"look", "l", "examine", "exa", "inventory", "i", "inv", "equipment", "eq", "score", "sc", "stat", "info", "who", "where",
            "time", "weather", "exits", "ex", "help", "news", "date", "uptime", "practice", "prac", "affects", "aff"}
@@ -121,7 +124,7 @@ class Relay:
         self.host, self.port, self.tls = host, port, tls
         self.guard = guard or Guard(attended=functools.partial(attendance.read, session))
         self.upstream, self.record, self.client, self.refused = None, None, None, 0
-        self.partial = b""
+        self.partial, self.heard_at = b"", 0.0
 
     async def serve(self, reader, writer, record):
         if self.upstream is not None:
@@ -133,6 +136,9 @@ class Relay:
         context = ssl.create_default_context() if self.tls else None
         mume, self.upstream = await asyncio.wait_for(
             asyncio.open_connection(self.host, self.port, ssl=context, server_hostname=self.host if self.tls else None), 15)
+        for option, value, level in DEAD_LINK:
+            self.upstream.get_extra_info("socket").setsockopt(level, option, value)
+        self.heard_at = time.monotonic()
         listening = asyncio.create_task(self.hear(mume))
         try:
             inbound = wire.Splitter()
@@ -161,6 +167,7 @@ class Relay:
                 data = await mume.read(65536)
                 if not data:
                     break
+                self.heard_at = time.monotonic()
                 for kind, value in inbound.feed(data):
                     self.record.add("mume", self.guard.recorded(wire.describe(kind, value)))
                     self.guard.heard(kind, value)
@@ -169,7 +176,7 @@ class Relay:
                         continue
                     if self.client is not None and not self.client.is_closing():
                         self.client.write(wire.encode(kind, value))
-        except (ConnectionError, ssl.SSLError) as error:
+        except (OSError, ssl.SSLError) as error:
             self.record.add("guard", {"closed": str(error)})
         finally:
             self.record.add("guard", {"closed": "mume.org closed the connection"})
@@ -217,6 +224,7 @@ class Relay:
     def status(self):
         present = self.guard.attended()
         return {"client": "connected" if self.client else "not connected", "mume": "connected" if self.upstream else "not connected",
+                "mume_silent_s": round(time.monotonic() - self.heard_at) if self.upstream else 0,
                 "phase": self.guard.phase, "refused": self.refused, "attended": present["character"] if present else "",
                 "attended_minutes_left": round((present.get("until", time.time()) - time.time()) / 60, 1) if present else 0}
 
