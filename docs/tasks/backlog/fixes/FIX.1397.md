@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX review"
 verification: {"test": "No shipped #slot or F11 binding; a rebinding shows in the open keymap window"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_default_bindings.py, tests/slot_keys_smoke.gd, tests/slot_bindings_smoke.gd, tests/keymap_overlay_smoke.gd, tests/input_routing_smoke.gd, tests/fight_keys_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "UX review"]
+stage: "in-progress"
+branch: "fix/slot-keys-1221"
+worktree: "mume3d-keys1221"
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "UX review", "machine": "archalpha", "worktree": "mume3d-keys1221", "branch": "fix/slot-keys-1221", "started": "2026-12-21T22:23:30Z"}
 ---
 
 # FIX.1397 — Default keys: action bar slots ship unbound, F11 bug report leaves the shipped keys, the guide says slots are bindable, the keymap window stays current
