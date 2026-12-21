@@ -33,6 +33,8 @@ A new test module that plants the three faults on the scratch recipe; `tools/pre
 
 ## Decisions and evidence
 
+Agreed with the Bake session, 2026-12-22 (board 985ab3e06d43): this stands before the bake's change detection is made quieter; Tests builds it, Bake reviews it. Bake also brings a compare of a kept and a fresh bake on the real map, read-only on the store, first in the package that takes PERF.166 (land mask).
+
 Of 89 bake-step failures on record since the logs begin, 30 are plain crashes in steps 5, 7 and 7s (storage/test-review-1221/ADVICE.md section 0). The bake review (storage/bake-review-1221/REVIEW.md) counts 12 bakes that died in a step after 12 to 138 minutes.
 
 ## Handoff / resume

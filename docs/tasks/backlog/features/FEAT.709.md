@@ -34,7 +34,7 @@ Fact and owner: none new; each check reads the row its fact's owner wrote
 
 ## Decisions and evidence
 
-The bake study of 2026-12-21 (storage/bake-review-1221/STUDY.md part 5, G) wants the sides judged right after step 7s, not only after 8x: a red side then costs no caves, ways or layout. So the pieces' checks split: sides after 7s, caves after 7k, what needs the final ways and layout after 8x. Step 7y must stay behind the last land write when step 7's second land pass goes.
+The bake study of 2026-12-21 (storage/bake-review-1221/STUDY.md part 5, G) wants the sides judged right after step 7s, not only after 8x: a red side then costs no caves, ways or layout. So the pieces' checks split: sides after 7s, caves after 7k, what needs the final ways and layout after 8x. Step 7y must stay behind the last land write when step 7's second land pass goes; the Bake session moves it in that change (board 985ab3e06d43, 2026-12-22).
 
 Adviser's proposal, storage/test-review-1221/ADVICE.md sections 2 and 7. It would run on after a red land check to collect every red; the review keeps the stop, since the land fix redoes the later steps.
 
