@@ -126,3 +126,7 @@ Pictures:
 ## Refresh 2026-12-22
 
 The landing 5ed4910574 changed only the hobbit-hole rule (ADR 0422). The verifier still saw the mound and the patched floor north of 117089. Next: find which piece draws the mound there, before any other change.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Handed over at f551cf7e8c; the message names no separate SHA for the review. It contains the landed commit 5ed4910574. Verdict: LAND once the ADR wording matched the code (done). Original: status board, message 583b8a243b5d, from Stabilization.
