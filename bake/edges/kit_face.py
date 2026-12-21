@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+from bake.shared import walk_opening
 from bake.room_rules import wall_kits
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -146,6 +147,13 @@ def bordered_model(step, rid, side, narrowed):
     return kind != "none" or narrowed or SIDES[side] in step.catalogue.exits_of(rid)
 
 
+def uncut_inside(patch, description):
+    materials = patch.get("materials")
+    return (patch.get("masonry") == "natural" and not patch.get("hewn")
+            and isinstance(materials, dict) and materials.get("walls") in look.UNCUT_WALLS
+            and look.walls_said_uncut(materials, description))
+
+
 def room_face(step, rid, side, narrowed, walled_arch=False):
     c, layout = step.catalogue, step.layout
     beside = layout.beside(rid, side)
@@ -180,6 +188,9 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     face[STANDS] = {"hand": wears["hand"], "rock": p.in_rock(step, rid) or p.natural_city(step, rid), "walled": p.walled_building(step, rid),
                     "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
                     "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id))}
+    stands = face[STANDS]
+    if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
+        stands["uncut"] = uncut_inside(patch, c.field(rid, "description", ""))
     if town_wall and not roofed_here and cause == "building":
         face["town"] = True
     if wears["fallback"]:
@@ -247,7 +258,8 @@ def one_wall(record, a, b):
         side, by = owner_of(a_id, a, b_id, b)
         owner, face = (a, b) if side == "a" else (b, a)
         stands = face.get(STANDS, {})
-        if by != "group" and stands.get("walled") and (stands.get("says") or stands.get("rock")):
+        uncut = stands.get("uncut") and owner.get("family") == "worked"
+        if by != "group" and stands.get("walled") and (stands.get("says") or stands.get("rock") or uncut):
             face["inner"] = True
         else:
             read_owner(face, owner, by == "building")
@@ -412,8 +424,13 @@ def doorway(record):
         return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}
     named = "client" if piece == "gate" and not mouth and open_arch["own"] and not wall_kits.hangs_leaf(open_arch["kit"]) else piece
     file = worn_file(record, stands)
+    opening = doorway_openings.of(file)
+    if walk_opening.natural(record) and opening and opening["width"] < walk_opening.CLEAR_WAY:
+        if record.get("arch") or prop_stands(record) or piece not in ("gate", "gate_rock"):
+            walk_opening.require_width(record, opening["width"])
+        return {"piece": "", "file": "", "family": family, "kit": stands["kit"], "arch": ""}
     return {"piece": named, "file": file, "family": family, "kit": stands["kit"], "arch": arch["file"], "of": stands["piece"],
-            "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
+            "opening": opening, "drawn": doorway_openings.drawn_file(file)}
 
 
 def blind(record):

@@ -22,7 +22,7 @@ import json
 import math
 import os
 
-from bake.shared import vec32 as v32
+from bake.shared import vec32 as v32, walk_opening
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -138,14 +138,14 @@ def plain_windows(doc, rooms, index=None):
 
 
 def set_shell_windows(doc, widths):
-    """The cave shell's openings written into the side rows: {(row key, face): width} (plain_windows(): a face with nothing in its opening on
-    a shell room), each face's window that wide; the shell is the one writer of a plain window's width on its rooms. The number written."""
     rows = sides(doc)
     written = 0
     for (key, name), width in sorted(widths.items()):
-        face = ((rows.get(key) or {}).get("faces") or {}).get(name)
+        row = rows.get(key) or {}
+        face = (row.get("faces") or {}).get(name)
         if face is None:
             continue
+        walk_opening.require_width(row, float(width))
         face.setdefault("window", {})["width"] = round(float(width), 2)
         written += 1
     return written

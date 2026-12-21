@@ -382,7 +382,7 @@ def settle(ctx):
 
 def result(ctx):
     """The region's held points as the join holds them (abrupt_face.Guard): (flat indices into the world's fine grid, their values on
-    the tile's final land, the parts, `soft`: a crest's flank no canyon took, which yields to the pits' rule, Guard.pit_keep()), and the
+    the tile's final land, the parts, `soft`: a hill face or crest flank that yields to the pits' rule, Guard.pit_keep()), and the
     report row `canyons`."""
     held = getattr(ctx, "canyon_held", None)
     narrowed = getattr(ctx, "core_narrowed", None)
@@ -393,13 +393,18 @@ def result(ctx):
         ctx.report["cores_narrowed"] = narrowed
     if held is None:
         return None, ctx.canyon_report
-    m = held & ctx.region
+    m = (held | ctx.hill_held) & ctx.region
+    ctx.report["hill_wall_points"] = int(np.count_nonzero(ctx.hill_held & ctx.region))
     jj, ii = np.nonzero(m)
+    parts = ctx.canyon_part[jj, ii].astype(np.int8)
+    hills = ctx.hill_held[jj, ii]
+    parts[hills] = abrupt_face.WALL
     crest_part = getattr(ctx, "crest_part", None)
     if crest_part is None:
         soft = np.zeros(len(jj), bool)
     else:
         part = ctx.canyon_part[jj, ii]
         soft = ((part == abrupt_face.WALL) | (part == abrupt_face.LIP)) & (crest_part[jj, ii] == part) & (ctx.crest_v[jj, ii] == ctx.canyon_v[jj, ii])
+    soft |= hills
     return {"rows": (jj + ctx.j0).astype(np.int32), "columns": (ii + ctx.i0).astype(np.int32),
-            "values": ctx.h_style[jj, ii].astype(np.float32), "parts": ctx.canyon_part[jj, ii].astype(np.int8), "soft": soft}, ctx.canyon_report
+            "values": ctx.h_style[jj, ii].astype(np.float32), "parts": parts, "soft": soft}, ctx.canyon_report

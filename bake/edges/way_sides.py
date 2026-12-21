@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared import walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doors, kit_face, portal_look, way_opening
@@ -13,8 +14,8 @@ from bake.water import mouth_water
 SCHEMA = 1
 KINDS = {"door": "door", "hidden": "door", "gate": "gate", "gateway": "arch", "arch": "arch", "portal": "portal", "ford": "ford",
          "cleft": "cleft"}
-WINDOWS = {"gate": [3.0, 3.2], "arch": [2.8, 3.4], "portal": [2.4, 3.2], "mouth": [2.6, 3.0], "ford": [3.0, 3.0], "cleft": [2.2, 3.0],
-           "open": [2.6, 3.0]}
+WINDOWS = {"gate": [3.0, 3.2], "arch": [2.8, 3.4], "portal": [2.4, 3.2], "mouth": [walk_opening.CLEAR_WAY, 3.0], "ford": [3.0, 3.0], "cleft": [walk_opening.CLEAR_WAY, 3.0],
+           "open": [walk_opening.CLEAR_WAY, 3.0]}
 GATE_TOWERS_FROM = 2
 GATE_TOWER_PIECE = "outpost_watchtower_low"
 FACES = ("a", "b")
@@ -87,6 +88,37 @@ def hand_along(e, f):
     if str(portal.get("face", "")) != f or "along" not in front:
         return None
     return min(max(float(front["along"]), -HAND_ALONG_MOST), HAND_ALONG_MOST)
+
+
+def shared_centres(step, edge, faces):
+    if not walk_opening.natural(edge):
+        return False
+    for face in faces.values():
+        walk_opening.require_width(edge, face["window"]["width"])
+    if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
+        return False
+    layout = step.layout
+    side = SIDES.index(faces["a"]["dir"])
+    if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4:
+        return False
+    rooms = [faces[f]["room"] for f in FACES]
+    if not all(layout.of(r) for r in rooms):
+        return False
+    rects = [geometry.piece_rect(layout, r) for r in rooms]
+    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
+        return False
+    lo, hi = geometry.overlap_along(*rects, side)
+    length = float(hi - lo) * float(geometry.GRID_SIZE)
+    scale = min(layout.scale_of(r) for r in rooms)
+    axis = 1 - side % 2
+    for f, rect in zip(FACES, rects):
+        window = faces[f]["window"]
+        if window["width"] * scale > length + WINDOW_STEP:
+            raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
+        start, end = geometry.side_span(rect, side)
+        offset = ((float(lo) - float(start)) + (float(hi) - float(end))) * 0.5
+        window["at"][axis] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
+    return True
 
 
 def face_of(step, e, f, rid, door, size, scale):
@@ -234,13 +266,14 @@ def drawer_of(step, e, portal):
     return "way_object", "WayObject"
 
 
-def window_by(e, door, kind, opening):
+def window_by(e, door, kind, opening, shared=False):
     if opening:
         cut = "the doorway piece's opening (edge.doorway.opening, WayOpening, FIX.922)"
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    return cut + "; at: RectIndex.door_local(); its depth the side stage's (face.wall)"
+    centre = "shared stretch midpoint" if shared else "RectIndex.door_local()"
+    return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
 
 
 def shared_frontage(step, faces):
@@ -284,7 +317,8 @@ def row(step, e):
         rid = str(e.get(f, ""))
         if rid and str(e.get("dir_" + f, "")) in SIDES:
             faces[f] = face_of(step, e, f, rid, door, size, scale)
-    by["window"] = window_by(e, door, kind, opening)
+    shared = shared_centres(step, e, faces)
+    by["window"] = window_by(e, door, kind, opening, shared)
     if any(face.get("falls") for face in faces.values()):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
@@ -297,6 +331,8 @@ def row(step, e):
         by["window"] += "; paired centres on the shared fractional frontage"
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
             "states": ["open", "closed"] if shuts else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
+    if walk_opening.natural(e):
+        made["way_kind"] = e["way_kind"]
     if disagree:
         made["disagree"] = disagree
     refuse(made)

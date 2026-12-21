@@ -70,6 +70,38 @@ class HillRules(unittest.TestCase):
         self.assertEqual(lf.edge(land, 1, "e")["edge"], "walk")
         self.assertLessEqual(abs(h["1"] - h["2"]), lf.STEP_MAX)
 
+    def test_a_one_way_walk_never_lifts_the_closed_end_even_after_a_move(self):
+        for direction in ("w", "n"):
+            rooms = world({1: ("Small Hill", 0, 0, "HILLS"), 2: ("Grassy Plain", 1, 0, "FIELD")}, [])
+            rooms[2] = rooms[2]._replace(exs={direction: (1,)})
+            land, h = lifted(rooms, {"1": 0.0, "2": 0.0})
+            self.assertEqual(lf.edge(land, 2, direction)["edge"], "walk")
+            self.assertEqual(lf.face_pairs(land), [])
+            self.assertEqual(h["1"], 0.0)
+
+    def test_a_named_blocker_on_either_side_survives_the_land_reading(self):
+        for rid, side, letter in ((1, "east", "e"), (2, "west", "w")):
+            for blocker in ("thorns", "fence", "ditch", "water"):
+                with self.subTest(rid=rid, blocker=blocker):
+                    rooms = world({1: ("Small Hill", 0, 0, "HILLS"), 2: ("Grassy Plain", 1, 0, "FIELD")}, [])
+                    reading = {"features": [["blocked", side, blocker, "stated", "The way is blocked."]]}
+                    rooms[rid] = rooms[rid]._replace(reading=reading, land={"sides": {letter: ["slope_up", "hill", "low", 0.7, "rise"]}})
+                    land, h = lifted(rooms, {"1": 0.0, "2": 0.0})
+                    self.assertEqual(lf.edge(land, 1, "e")["hill_exclusion"], blocker)
+                    self.assertEqual(lf.face_pairs(land), [])
+                    self.assertEqual(h["1"], 0.0)
+
+    def test_local_sides_can_veto_a_face_but_views_and_guesses_cannot(self):
+        rooms = world({1: ("Small Hill", 0, 0, "HILLS"), 2: ("Grassy Plain", 1, 0, "FIELD")}, [])
+        for kind, way, where, keep in (("gentle_slope", "toward", "here", False), ("built", "blocked", "here", False),
+                                       ("wooded", "toward", "here", True), ("water", "blocked", "far", True)):
+            rooms[2] = rooms[2]._replace(sides=[{"side": "west", "kind": kind, "way": way, "where": where}])
+            self.assertEqual(bool(lf.face_pairs(land_of(rooms))), keep)
+        for blocker, basis, quote in (("thorns", "guess", ""), ("fence", "stated", "A distant fence."),
+                                      ("cliff", "stated", "A sheer cliff."), ("bank", "stated", "A steep bank.")):
+            rooms[1] = rooms[1]._replace(reading={"features": [["blocked", "east", blocker, basis, quote]]})
+            self.assertEqual(lf.face_pairs(land_of(rooms)), [("1", "2")])
+
     def test_a_walked_summit_rises_without_becoming_a_cliff(self):
         rooms = world({1: ("Top of a Small Hill", 0, 0, "HILLS"), 2: ("A Grassy Plain", 1, 0, "FIELD")}, [(1, "e", 2)])
         before = {"1": 28.8, "2": 29.2}

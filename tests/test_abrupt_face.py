@@ -179,5 +179,56 @@ class OneOwner(unittest.TestCase):
                             self.assertNotIn(word, text, os.path.join(folder, name))
 
 
+class HillHolds(unittest.TestCase):
+    def test_join_keeps_walls_but_only_canyons_own_hollows(self):
+        from types import SimpleNamespace
+        from bake.planes import canyon_planes
+        ctx = SimpleNamespace(canyon_held=np.array([[True, False, False]]), hill_held=np.array([[False, True, True]]),
+                              region=np.array([[True, True, False]]), canyon_part=np.array([[af.WALL, af.FREE, af.FREE]]),
+                              h_style=np.array([[4., 7., 8.]]), j0=0, i0=0, report={}, canyon_report={})
+        held, _ = canyon_planes.result(ctx)
+        guard = af.Guard(ctx.region.shape, held['columns'], held['values'], held['parts'], held['soft'])
+        np.testing.assert_array_equal(guard.walls(), ctx.region)
+        np.testing.assert_array_equal(guard.pit_keep(), ctx.canyon_held)
+        fine = np.zeros_like(ctx.h_style)
+        self.assertEqual(guard.hold(fine, 'smooth'), 2)
+        np.testing.assert_array_equal(fine, [[4., 7., 0.]])
+        fine[0, 1] = 9.
+        guard.settle(fine)
+        fine.fill(0.)
+        guard.hold(fine, 'join')
+        np.testing.assert_array_equal(fine, [[4., 9., 0.]])
+
+    def test_only_live_closed_band_wins(self):
+        from types import SimpleNamespace
+        flags = "fixed canyon_deck is_bridge walk_tube road_mask door_any side_wet vacated ledge_mask".split()
+        shape = (1, len(flags) + 8)
+        ctx = SimpleNamespace(pc=SimpleNamespace(abrupt_faces=af.faces_of([("a", "b")], "hill")),
+                              fp_list=[(("b", "a"), {}), (("b", "c"), {})],
+                              band_pair=np.zeros(shape, int), band_w=np.ones(shape),
+                              side_w=np.zeros(shape), ledge_w=np.zeros(shape),
+                              canyon_part=np.full(shape, af.FREE))
+        for i, name in enumerate(flags):
+            mask = np.zeros(shape, bool)
+            mask[0, i] = True
+            setattr(ctx, name, mask)
+        ctx.band_w[0, -8] = 0.5
+        ctx.band_pair[0, -7:-5] = [-1, 1]
+        ctx.band_w[0, -5] = 0
+        ctx.side_w[0, -4] = 1
+        ctx.ledge_w[0, -3] = 1
+        ctx.canyon_part[0, -2] = af.BED
+        take = af.hill_points(ctx, 1.0)
+        self.assertEqual(np.flatnonzero(take).tolist(), [shape[1] - 1])
+        residual = np.zeros(shape)
+        base = np.full(shape, 2.0)
+        self.assertEqual(af.hold(ctx.fixed, residual, base, take, np.full(shape, 11.0)), 1)
+        self.assertTrue(ctx.fixed[0, -1])
+        self.assertEqual((base + residual)[0, -1], 11.0)
+        np.testing.assert_array_equal(residual[:, :-1], 0)
+        ctx.fp_list.clear()
+        self.assertFalse(af.hill_points(ctx, 1.0).any())
+
+
 if __name__ == "__main__":
     unittest.main()
