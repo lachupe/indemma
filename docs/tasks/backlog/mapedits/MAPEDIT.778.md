@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.778"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d2abc31c4c1f78712729448a5bd5daad"
 requested_at: "2026-11-14T23:45:32Z"
+superseded_by: "MAPEDIT.860"
 ---
 
 # MAPEDIT.778 — 1 west of here flickers like crazy
@@ -86,3 +87,7 @@ Worker me-1201d, 2026-12-01: Rivendell (105219 White Platform with a Pavilion), 
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-21 by MAPEDIT.860
+
+The same flicker at 105219; MAPEDIT.860 holds the ask and the later words. Audit 2026-12-21, reviewed by Fable.
