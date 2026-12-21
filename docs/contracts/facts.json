@@ -3698,7 +3698,7 @@
   },
   {
    "id": "space.level",
-   "sees": "how high a space or a lifted room stands",
+   "sees": "how high a space or a lifted room stands, including an instance grade beneath local elevation",
    "stage": "2-4",
    "owner": "tools/found_gd/layout/space_elevation.gd",
    "record": "found.json bake.levels `lift` and bake.inputs.spaces `relief_at` (FIX.914: no relief of the last baked world)",
