@@ -53,3 +53,7 @@ Implemented: nothing yet
 Validation: none
 Next action: design the pack layout with the bake owner
 Blockers / unverified: needs a coordinator bake to land
+
+## Refresh 2026-12-22
+
+PERF.127 (all models kept from Loading) and PERF.138 (far levels and copies made in Loading, a stop-gap) have both landed. This ticket replaces the worker of PERF.138: delete it in the same change.
