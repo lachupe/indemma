@@ -12,10 +12,10 @@ fast_check: "Sample both sides of adjacent street and yard edges under the insta
 deep_check: "Inspect the Bree gate approach, dike and yard at near and far range and after re-entry. Compare a world control."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
 stage: "in-progress"
-branch: "fix/house-release-1221"
+branch: "feat/kit-fornost-wear-1221"
 worktree: "mume3d-fornost-tharbad"
-stage_note: "Main a6577f6e0f includes measured footings, threshold alignment, shared partition visibility, sealed plot slabs and validated roof grouping. Verify against post-bake data and original room views. Full coverage and legacy fallback checks remain open."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:26:06Z"}
+stage_note: "Prototype grade for 76 Bree hillside rooms plus connected smial geometry. Apply after freeze. Validate ordinary and vertical ways, doors, basements, outside view, cutaways and no change to the gates or Pony."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T01:41:39Z"}
 ---
 
 # FEAT.689 — Join outdoor instance ground across streets, plots and yards
