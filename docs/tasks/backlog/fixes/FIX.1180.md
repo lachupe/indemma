@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "medium"
+verification: {"test": "The planes code record names every module its forked children read, and old-code pieces are not read back"}
+topic_plan: "self"
+fast_check: "tests/test_piece_code.py and tests/test_planes_tiles.py"
+deep_check: "After the bake land and water files are byte-equal to the last release and a second bake solves no tile"
 ---
 
 # FIX.1180 — Bake piece keys hash what a piece reads but not the code that makes it
