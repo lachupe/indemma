@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Map-edit audit 2026-12-22
+
+The House Kit has replaced the mansion since the complaint, and the flickering pair of surfaces was never named. Whether it still flickers is open. The check is now in FIX.1293 (`north:11509:side:north`, slow camera move).
