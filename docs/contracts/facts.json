@@ -2768,7 +2768,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095)",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -8065,7 +8065,7 @@
   },
   {
    "id": "model.face_leaf",
-   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door and WayObject none; elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
+   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door on the face it stands on and WayObject the other face (WayObject.model_face(), FIX.1327); elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
    "stage": "5 planes stage (the side stage)",
    "owner": "tools/model_doors.py:measure",
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",

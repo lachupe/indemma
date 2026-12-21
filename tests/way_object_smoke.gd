@@ -601,19 +601,66 @@ func check_portal_model_inside() -> void:
 			inside.draw_state(false, true)
 			check(inside.shown == WayObject.LEAF, "%s inside face draws its door leaf (%s)" % [drawer, inside.shown])
 			check(WayObject.seats(row) == ["b"], "%s only the inside face is seated (%s)" % [drawer, WayObject.seats(row)])
-	var same_frame: Dictionary = {
+	check_one_owner(holder)
+	holder.free()
+
+func house_way(wall_a: String, wall_b: String, hinge: String) -> Dictionary:
+	var leaf: Dictionary = {"kind": "plank", "material": "timber", "size": [1.6, 2.65], "pivot": "left"}
+	if not hinge.is_empty():
+		leaf["hinge"] = hinge
+	return {
 		"key": "20:east|21:west",
 		"drawer": "model:space:hut",
 		"kind": "door",
 		"states": ["open", "closed"],
-		"leaf": {"kind": "plank", "material": "timber", "size": [1.4, 2.4], "pivot": "left"},
+		"leaf": leaf,
 		"faces": {
-			"a": {"room": "20", "dir": "east", "frame": "world", "wall": "model:world", "secret": false, "cover": null,
-				"window": {"at": [8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
-			"b": {"room": "21", "dir": "west", "frame": "world", "wall": "kit", "secret": false, "cover": null,
-				"window": {"at": [-8.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+			"a": {"room": "20", "dir": "east", "frame": "world", "wall": wall_a, "secret": false, "cover": null,
+				"window": {"at": [8.0, 0.0], "width": 1.6, "height": 2.65, "depth": 0.6}},
+			"b": {"room": "21", "dir": "west", "frame": "world", "wall": wall_b, "secret": false, "cover": null,
+				"window": {"at": [-8.0, 0.0], "width": 1.1, "height": 2.6, "depth": 0.6}},
 		},
 	}
-	check(WayObject.make(same_frame, "a") == null and WayObject.make(same_frame, "b") == null,
-		"same-frame model door gets no WayObject on either face")
-	holder.free()
+
+func check_one_owner(holder: Node3D) -> void:
+	var cases: Array[Array] = [
+		["model:space:hut", "kit", "a", "a"],
+		["kit", "model:space:hut", "b", "b"],
+		["model:space:hut", "course:fence", "", "a"],
+		["model:space:hut", "model:space:hut", "a", "a"],
+		["model:space:hut", "model:space:hut", "b", "b"],
+	]
+	for each: Array in cases:
+		var row := house_way(str(each[0]), str(each[1]), str(each[2]))
+		var outside: String = str(each[3])
+		var inside: String = "b" if outside == "a" else "a"
+		check(WayObject.model_face(row) == outside, "%s: the model owns the face it stands on (%s)" % [each, WayObject.model_face(row)])
+		check(WayObject.make(row, outside) == null, "%s: no second leaf on the model's face" % [each])
+		check(WayObject.seats(row) == [inside], "%s: the other face seats one leaf (%s)" % [each, WayObject.seats(row)])
+		check(WayObject.behind_model(row, inside) and not WayObject.behind_model(row, outside), "%s: only the inner face is behind the model" % [each])
+		var way: WayObject = WayObject.make(row, inside)
+		check(way != null, "%s: the inside face gets a WayObject" % [each])
+		if way == null:
+			continue
+		holder.add_child(way)
+		var rooms := PackedStringArray([str(row["faces"][inside]["room"])])
+		InsideOnly.tag(way, rooms)
+		for crossing: int in range(2):
+			for opened: bool in [false, true]:
+				way.draw_state(opened, true)
+				check(way.shown == WayObject.LEAF and way.find_children(WayObject.LEAF_NODE, "", true, false).size() == 1,
+						"%s open=%s: one leaf inside" % [each, opened])
+				check(WayFixture.swung_open(way) == opened, "%s open=%s: the leaf stands as its door does" % [each, opened])
+				InsideOnly.follow(way.get_tree(), rooms[0])
+				check(way.visible, "%s: shown with the body inside" % [each])
+				InsideOnly.follow(way.get_tree(), str(row["faces"][outside]["room"]))
+				check(not way.visible, "%s: hidden outside, where the model is the door" % [each])
+		way.free()
+		row["states"] = ["open"]
+		check(WayObject.make(row, "a") == null and WayObject.make(row, "b") == null, "%s: an open arch gets no WayObject" % [each])
+	var bare := house_way("kit", "kit", "")
+	check(WayObject.model_face(bare).is_empty() and WayObject.seats(bare) == ["a"], "a model on neither face: one leaf between the rooms (%s)" % [WayObject.seats(bare)])
+	check(not WayObject.behind_model(bare, "a") and not WayObject.behind_model(bare, "b"), "a model on neither face hides no leaf")
+	var carried := house_way("kit", "kit", "")
+	carried["drawer"] = "model:kit:mannish"
+	check(WayObject.seats(carried).is_empty(), "a kit doorway that carries its own doors keeps them")

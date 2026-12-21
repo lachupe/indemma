@@ -311,7 +311,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 			var ground := DrawnGround.in_room(other, local)
 			check(absf(ground - local.y) < 0.04, label + " sill misses floor on " + id)
 			var node := way.get_node_or_null(WayObject.LEAF_NODE)
-			if node == null:
+			if node == null or not way.is_visible_in_tree():
 				continue
 			sill = way.global_transform
 			owners += 1

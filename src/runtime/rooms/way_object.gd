@@ -111,6 +111,8 @@ func door_keys() -> PackedStringArray:
 			keys.append(key)
 	return keys
 
+const KIT_DOORS: String = "kit:"
+
 static func model_space(row_in: Dictionary) -> String:
 	var drawer: String = str(row_in.get("drawer", ""))
 	if drawer.begins_with("model:gem:"):
@@ -128,13 +130,37 @@ static func draws_face(row_in: Dictionary, f: String) -> bool:
 	var space: String = model_space(row_in)
 	if space.is_empty():
 		return false
-	var frame: String = str((faces[f] as Dictionary).get("frame", ""))
-	if frame != space:
-		return false
-	for other: String in faces:
-		if other != f and str((faces[other] as Dictionary).get("frame", "")) != frame:
-			return true
-	return false
+	if frames_of(row_in).size() > 1:
+		return TypedRead.text(TypedRead.dict(faces, f), "frame") == space
+	return WayRecords.shuts(row_in) and not space.begins_with(KIT_DOORS) and f != model_face(row_in)
+
+static func frames_of(row_in: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var faces := TypedRead.dict(row_in, "faces")
+	for f: String in faces:
+		var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
+		if not frame in out:
+			out.append(frame)
+	return out
+
+static func model_face(row_in: Dictionary) -> String:
+	var space := model_space(row_in)
+	if space.is_empty():
+		return ""
+	var faces := TypedRead.dict(row_in, "faces")
+	var crosses := frames_of(row_in).size() > 1
+	var hinge := hinge_of(row_in)
+	var found := ""
+	for f: String in faces:
+		var side := TypedRead.dict(faces, f)
+		var stands := TypedRead.text(side, "frame") != space if crosses else TypedRead.text(side, "wall").begins_with("model:")
+		if stands and (found.is_empty() or f == hinge):
+			found = f
+	return found
+
+static func behind_model(row_in: Dictionary, f: String) -> bool:
+	var stood := model_face(row_in)
+	return not stood.is_empty() and stood != f and frames_of(row_in).size() == 1
 
 static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	if not draws_face(row_in, f):
@@ -352,8 +378,11 @@ static func seats(row_in: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if str(row_in.get("drawer", "")) != DRAWER:
+		var seated: Array[String] = []
 		for f: String in faces:
-			if draws_face(row_in, f):
+			var frame := TypedRead.text(TypedRead.dict(faces, f), "frame")
+			if draws_face(row_in, f) and not frame in seated:
+				seated.append(frame)
 				out.append(f)
 		return out
 	var hinge: String = hinge_of(row_in)
