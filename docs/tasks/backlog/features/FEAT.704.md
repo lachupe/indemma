@@ -1,21 +1,19 @@
 ---
 id: "FEAT.704"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "01a2944b-bd5a-7442-af5b-d60c47aa7963"
+owner: "unassigned"
 verification: {"visual": "Fuller meadow, knee-height wheat across walks and irregular shrub silhouettes"}
 topic_plan: "docs/plan/land-improvement-track.md"
 fast_check: "cover_plan_smoke and ground_field_window_smoke"
 deep_check: "Compare 2226, 2234, planted edges and bush lineup"
 implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963"]
-stage: "baking"
-branch: "feat/shire-meadow-698"
-worktree: "mume3d"
-stage_note: "package win1300-1221"
-assignment: {"session": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "name": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/shire-meadow-698", "started": "2026-12-21T01:05:03Z"}
+landed: "57f9723bfc4a 2026-12-21"
+stage: "shots"
+stage_note: "Coordinator \u00b7 manual visual check without request camera \u00b7 independent review required"
 ---
 
 # FEAT.704 — Shire release vegetation — fuller meadow, knee-high grain on walks and leafy shrubs

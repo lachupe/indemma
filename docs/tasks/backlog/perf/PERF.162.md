@@ -1,21 +1,19 @@
 ---
 id: "PERF.162"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Performance track"
+owner: "unassigned"
 verification: {"scenario": "Verify the opt-in flag and GPU data with scaling and cost measurements"}
 topic_plan: "self"
 fast_check: "launcher_run_smoke"
 deep_check: "GPU readings and fixed-scene Arch runs"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
-stage: "baking"
-branch: "perf/gpu-passes-1220@ca02b5592e828a4e611faeda1b9db7bdbe8a784f"
-worktree: "mume3d"
-stage_note: "package win1300-1221"
-assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/gpu-passes-1220", "started": "2026-12-20T20:31:36Z"}
+landed: "ca02b5592e82 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Verify the opt-in flag and GPU data with scaling and cost measurements"
 ---
 
 # PERF.162 — Opt-in GPU pass and hardware logging for sustained gameplay slowdowns

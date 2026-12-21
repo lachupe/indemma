@@ -10,13 +10,10 @@ verification: {"visual": "From below, the ways up into the tree spaces read as t
 topic_plan: "self"
 fast_check: "open_air_climb rule test: a way up into a tree space never builds the rock-mass rim"
 deep_check: "captures of the three tree spaces from below on arch"
-landed: "8e5511ecf13b 2026-12-20"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "Laptop stabilization"]
-stage: "baking"
-branch: "models/tree-platform-1221@48c72ca036"
-worktree: "mume3d-treeplat"
-stage_note: "package win1300-1221"
-assignment: {"session": "60a59fa4", "name": "Laptop stabilization", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-treeplat", "branch": "models/tree-platform-1221@48c72ca036", "started": "2026-12-21T01:20:28Z"}
+landed: "8713ab3dc997 2026-12-21"
+stage: "shots"
+stage_note: "Coordinator \u00b7 manual visual check without request camera \u00b7 independent review required"
 ---
 
 # FIX.1314 — A climb up into tree branches draws FIX.1000's rock-mass rim: tree spaces 21382, 6109, 110881
