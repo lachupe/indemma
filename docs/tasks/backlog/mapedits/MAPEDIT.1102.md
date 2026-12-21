@@ -5,9 +5,13 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "05d4c4f0783d61f72255f369db96eedb"
 requested_at: "2026-11-19T23:51:20Z"
+stage: "in-progress"
+branch: "mapedit/1221-tree-village"
+worktree: "mume3d-me1221i"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221i", "branch": "mapedit/1221-tree-village", "started": "2026-12-21T20:30:33Z"}
 ---
 
 # MAPEDIT.1102 — this rooms belong to be ABOVE the forest, above the exit down. This is like storey or two storey hig

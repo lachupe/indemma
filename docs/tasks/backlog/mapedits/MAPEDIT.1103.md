@@ -5,9 +5,13 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "bda54f6c93e48a1b0eb5476c316bf9ca"
 requested_at: "2026-11-19T23:53:56Z"
+stage: "in-progress"
+branch: "mapedit/1221-tree-village"
+worktree: "mume3d-me1221i"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221i", "branch": "mapedit/1221-tree-village", "started": "2026-12-21T20:30:34Z"}
 ---
 
 # MAPEDIT.1103 — make it the same instance as D, move it above the room
