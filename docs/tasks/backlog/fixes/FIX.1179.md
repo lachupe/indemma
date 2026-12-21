@@ -60,3 +60,7 @@ Slice 4 (2026-12-16, landing gate red): test_code_one_rule forbids code_files() 
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Branches fix/found-transactional-write and fix/found-trigger-followups (and fix/found-single-owner, contained in the first) are worth landing; none is deleted by this record.
+
+## Independent review
+
+Reviewer: Fable, 2026-12-16. Judged SHA: c6e73153ea. That is older than what landed: the landed commit 8db7e1c3b7 was made on top of it. Verdict: LAND, after a HOLD and a LAND-WITH-NOTES. Original: <storage>/branch-review-1216/review-1179-fable.md.
