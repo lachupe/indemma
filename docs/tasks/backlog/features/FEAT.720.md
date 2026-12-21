@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Play server"
 verification: {"scenario": "A client that is already running, developer options on, is joined by tools/play_server.py join; about, errors, look, find, story, frames, moment and save answer; with the options off the join gets no answer"}
 worker_size: "large"
 topic_plan: "self"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "tools/play_server.py join against a second running client"
+implementers: ["Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
+stage: "in-progress"
+branch: "feat/720-inspector"
+worktree: "mume3d-play707"
+assignment: {"session": "f7d77709-2335-5778-a06a-3cdd0d7d5def", "name": "Play server", "machine": "archalpha", "worktree": "mume3d-play707", "branch": "feat/720-inspector", "started": "2026-12-21T23:49:08Z"}
 ---
 
 # FEAT.720 — Inspector: look into the running game, from the built-in client and for an attached session
