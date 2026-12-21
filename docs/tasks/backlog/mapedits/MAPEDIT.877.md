@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.877"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,7 @@ request_id: "bc597e927a7e3d8077e9577cd124fd5f"
 requested_at: "2026-11-16T21:09:51Z"
 landed: "141aade6be2e 2026-12-10"
 asked_user: "2026-12-16 141aade6be2e 142f70e730f375f6 the user decided 2026-12-16: \"put all fixes and mapedits together to acceptance tool (board i guess), if there are rooms where I can see it\""
-stage: "user"
+superseded_by: "MAPEDIT.792"
 ---
 
 # MAPEDIT.877 — probably double. The room is completelly covered by trees, which do not fade away.
@@ -103,3 +103,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 The forest-edge thicket closes the side, so it is marked CLOSING and fades like a wall in the camera cone instead of
 hiding the figure; it is no longer removed (ADR 0311, FIX.314). Test closer_sight_smoke.
+
+## Superseded 2026-12-21 by MAPEDIT.792
+
+The fade landed; MAPEDIT.792 quotes the remaining ask: 'Fading works. But why are there trees in the first place?' Audit 2026-12-21, reviewed by Fable.
