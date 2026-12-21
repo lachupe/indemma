@@ -45,3 +45,7 @@ Implemented: nothing
 Validation: none
 Next action: delete RoomWindows' side placement (or make it read the owning face's window slots), add the forbid and the rule check
 Blockers / unverified: whether any kit-walled house loses all lit windows; count before deleting
+
+## Independent review
+
+Reviewer: a separate reviewer, 2026-12-16. Judged SHA: bca573bbb5. That is the landed commit. Verdict: LAND. Original: status board, message de36e42c19a3, from mume-bf.
