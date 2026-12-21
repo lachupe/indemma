@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/height-field"
 legacy_id: "FEAT.74"
-owner: "Caves track session"
+owner: "unassigned"
 ---
 
 # FEAT.74 — Up/down between neighbours: a real step in the land (a higher upper room, a cut face between them)
