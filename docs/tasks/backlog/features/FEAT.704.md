@@ -12,36 +12,28 @@ verification: {}
 # FEAT.704 — Shire release vegetation — fuller meadow, knee-high grain on walks and leafy shrubs
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on 2026-12-21 asked “Submit all for landing, notify the bake session, that this must be part of the release, even after the tests”. Include all six vegetation commits from the meadow (FEAT.698) and farmland (FEAT.700) prototypes. Their wider terrain, orchard and valley comparisons remain separate. The user allowed “Up to the knee is ok.” on open grain walks. Follow ADRs 0067, 0431 and 0447.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: land.growth and cover.edge_pull remain baked inputs. CoverSettle consumes the existing cover and painted routes. CoverPlan and CoverClutter draw the grass and wheat. NatureMeshes.bush_mesh builds cached green shrub detail. Cover codecs share the existing generator. No map changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Short grass fills ordinary meadow walks and stays off marked roads. Grain crosses open walks at knee height while leaving marked ways visible. Preserve plough and sparse land.
+- Three green bush roles have uneven crowns and close leaf sprays. Keep reduced and far rendering and existing clearance.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+cover_plan_smoke, ground_field_window_smoke, cover_cells_smoke and active_area_smoke. Compare 2226 and 2234 with the adjacent fields, plough and waste. Inspect the bush lineup at fixed lighting.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+DeepSeek V4.1 Flash implemented all six commits. Independent static review cleared grass, wheat and shrubs after corrections. The user on the wheat comparison said “This looks great.” See the source tickets for timing caveats, images and known fixture messages. Release inclusion requested explicitly.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 CET
+Commit: 26a8a441ed before release merge
+Implemented: six meadow, crop and shrub commits
+Validation: 13854 focused checks premerge and twelve views in <storage>/land698/bush/after
+Next action: Gate on release main and submit to manual coordinator
+Blockers / unverified: Dedicated bush comparison and combined travel cost pending.
