@@ -59,3 +59,7 @@ Implemented: nothing
 Validation: none
 Next action: find the writer of the fact named above and confirm the cause on today's bake.
 Blockers / unverified: the pictures only; nothing measured yet.
+
+## Pictures read 2026-12-22
+
+A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: at 11593 the stable floor hides the player and at 115506 walls are missing, but main changed both places since. View wanted: 11593:orbit:29:0.79:28 and 115506:orbit:0:0.8:26. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
