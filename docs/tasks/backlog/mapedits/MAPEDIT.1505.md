@@ -14,10 +14,10 @@ fast_check: "Identify the owners of the projecting west section and broken south
 deep_check: "Inspect west, south and east at eye level, then the overview. Walk the causeway in both directions. Do not add exits to match compass sides."
 landed: "55669987954f 2026-12-21"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "handed-over"
+stage: "baking"
 branch: "prep/tharbad-1221@9c5625a236"
 worktree: "mume3d"
-stage_note: "For win1221r shared world bake. Gate, handover and 135 focused tests green. Verify first-tharbad.views before visual acceptance."
+stage_note: "package win1221r"
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d", "branch": "prep/tharbad-1221@9c5625a236", "started": "2026-12-21T13:34:00Z"}
 ---
 
