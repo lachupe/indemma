@@ -317,6 +317,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0488 — Plain controls' tooltips only name, game-information hovers explain, and provenance stays out of play](0488-plain-controls-tooltips-only-name-game-information-hovers-explain-and.md) · accepted · ui, hud
 - [0481 — Every input runs a command line in powwow's form, and one line engine decides what a MUME line does](0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) · accepted · input, ui, log, client, architecture, doors, discovery
 - [0491 — Windows keep the player's room and controls in view, fit their content, move and resize, and use one type step over the HUD at one UI scale](0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) · accepted · hud, ui, windows, layout, settings, room-info
+- [0520 — One queue to MUME, owned by the core; an answer is matched by its words, then the empty line, then the order](0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md) · accepted · protocol, mmapper, input, hud
 
 ## Proposals
 
@@ -385,9 +386,9 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **heights**: 0005, 0017, 0018, 0103, 0168, 0180, 0203, 0377, 0443, 0451, 0466, 0471
 - **hills**: 0443, 0499
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505
-- **hud**: 0115, 0116, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435, 0469, 0470, 0483, 0488, 0489, 0491
+- **hud**: 0115, 0116, 0125, 0184, 0191, 0195, 0224, 0225, 0226, 0227, 0246, 0276, 0301, 0341, 0342, 0344, 0347, 0381, 0393, 0394, 0433, 0435, 0469, 0470, 0483, 0488, 0489, 0491, 0520
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0162, 0164, 0165, 0213, 0272, 0277, 0302, 0347, 0463, 0480, 0481, 0483
+- **input**: 0148, 0156, 0162, 0164, 0165, 0213, 0272, 0277, 0302, 0347, 0463, 0480, 0481, 0483, 0520
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505
@@ -407,7 +408,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **menus**: 0165
 - **meshy**: 0484, 0485
 - **miniatures**: 0180, 0187, 0440, 0500, 0502, 0505
-- **mmapper**: 0120, 0255, 0265, 0470, 0473
+- **mmapper**: 0120, 0255, 0265, 0470, 0473, 0520
 - **models**: 0062, 0085, 0090, 0092, 0093, 0128, 0129, 0133, 0134, 0146, 0151, 0161, 0197, 0208, 0215, 0216, 0231, 0254, 0259, 0330, 0332, 0425, 0432, 0440, 0457, 0484, 0485, 0487, 0496
 - **mountains**: 0499
 - **naming**: 0192
@@ -426,7 +427,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **profile**: 0319, 0486
 - **project**: 0192
 - **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
-- **protocol**: 0162, 0175, 0184, 0223, 0470, 0473
+- **protocol**: 0162, 0175, 0184, 0223, 0470, 0473, 0520
 - **ratchets**: 0032, 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
