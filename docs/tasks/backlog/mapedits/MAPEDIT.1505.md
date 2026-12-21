@@ -175,3 +175,7 @@ Prototype 2eabe679ed. Release side_pieces.bin shows 9 wall pieces on 11603 west 
 ## Note 2026-12-21
 
 Keep the 2 by 1 exterior at [247..248,-173]. Read the adjacent room descriptions again on 21 December. The northern row is the walled approach 11214 and guard room 93651 (MAPEDIT.474). South is a raised road 11603 with the city wall in the distance, then Small Hill 11781 looking north to town. The hill sees water west and a road east. 11737 and 11845 put that causeway beside the river. Keep both river grilles, the offset land gates and the north approach walls. Offline walked 11603 east and back and north to 11602 and back. Check the actual verges after bake.
+
+## Note 2026-12-21
+
+Follow-up on causeway and water gates. HS.49 holds 11603 at 3.469 vs 11845 at 0.725, but the exterior picture shows no distinct continuous stone embankment. The composed gates are centred on row -173. The actual west portal goes east from 11262 (247,-175), two rows south. The water directly west is Nen Kalthar 11259, not the Greyflood. The east portal starts at 11846 (249,-172), one row north. Preserve navigation and the small footprint. Trace the channels to the original portal rooms before changing gates.
