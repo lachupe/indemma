@@ -11,6 +11,9 @@ description: >-
 
 Runs: this session (the session's model) ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
+Run the [track check](../indemma-track-check/SKILL.md) when choosing the next step. Link the
+current outcome in the ledger plan. Keep pending evidence distinct from the last landed revision.
+
 The list: docs/plan/goals.md. Only the user adds, drops or reorders a goal; you update State and Next.
 1. Measure the relevant row on origin/main. Use `tools/status.py board` for stages and user decisions.
    Check the record's `landed` or `proven` evidence. A log mention alone proves nothing.
