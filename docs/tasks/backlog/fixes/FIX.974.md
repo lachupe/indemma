@@ -122,3 +122,7 @@ frame_land.py:storey_rock. Still needs a bake and pictures.
 ## Audit 2026-12-20
 
 Moved from stale `gate` to `needs-verification` / `shots`: `e7da7a711f` (merge `90e29f44c7`) is on `origin/main`.
+
+## Carried over from FIX.682 (2026-12-21)
+
+Pictures wanted after the bake: 120784 from inside toward west, 119035 toward north and south, 60832 toward east and south. Acceptance: census ruined_gaps_void = 0 (5 sides, 3 rooms when filed); no ruined kit side faces no rock where the plane gives way.
