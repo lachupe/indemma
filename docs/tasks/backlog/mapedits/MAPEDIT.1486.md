@@ -152,3 +152,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 1b931fc04e puts the courtyard and Taphouse in the nested instance. Check both crossing directions. Keep individual visual acceptance pending.
+
+## Retake 2026-12-21
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): 117712-player and overview show a small roofed house immediately north on the cobbles with no remote arrow. Side-north shows its door. All three are outside, so none shows the requested instance or where the door leads.
+Missing view: Enter north from 117712. Show 117717 at eye height looking south from inside the instance toward the return door, then the return to 117712 at player height facing north.
+Capture plan: 29c34449193494de269f305b42cb6c152a5ab8ce8b189426c1e940a3ddfdee96

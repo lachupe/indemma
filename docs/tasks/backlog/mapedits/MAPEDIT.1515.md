@@ -14,8 +14,9 @@ fast_check: "Measure plot depth and neighbouring wall endpoints."
 deep_check: "Revisit 11527 at the reported camera and from adjacent rooms after exit and return. The east frontage fits against a straight city wall with routes clear."
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
+visual_proof: {"landed": "3695962465 2026-12-21", "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1515/742aaa07a9e432c1fbb6f783cdb017a78aae4755b34b0b34cd93d0a80be3b4c0-2026-12-21-11527-player.png", "<keep>/finds/after-pictures/MAPEDIT.1515/f9797a2ff89bd84db8713e427a9cabfb0bd63c51f9d74be59f8b50c1bc4f4d8b-2026-12-21-11527-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1515/00b0f7c262c85fb9a5a812ba04d3809cac8a56f392f42cce4f538186f53f7ac2-2026-12-21-11527-overview.png"], "scope": "6624c4c096cbf1745eebfd1940209e0d65387eed59d0e1ef50644f26b0ee4776", "condition": "Check every requested change in the reported room and inspect the whole room", "head": "982c0ce6798b76891ff43dcb8c4f2e98066778dc", "reason": "yes: 11527-side-east shows a stone gabled house with a window facing the street. Player and overview show its dark roof filling the former recess, the city wall aligned straight behind it from the corner tower past the new house, and the paved approach to the bridge clear."}
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare MAPEDIT.1515"
 ---
 
 # MAPEDIT.1515 — I'd add a house to the east andmake city wall straight
@@ -142,3 +143,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype d3fd25179e straightens the ring and fills the dry recess with a sealed house. Check 11527 and the quay after re-entry. Keep individual visual acceptance pending.
+
+## Verification 2026-12-21: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1515/742aaa07a9e432c1fbb6f783cdb017a78aae4755b34b0b34cd93d0a80be3b4c0-2026-12-21-11527-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1515/f9797a2ff89bd84db8713e427a9cabfb0bd63c51f9d74be59f8b50c1bc4f4d8b-2026-12-21-11527-side-east.png
+- <keep>/finds/after-pictures/MAPEDIT.1515/00b0f7c262c85fb9a5a812ba04d3809cac8a56f392f42cce4f538186f53f7ac2-2026-12-21-11527-overview.png

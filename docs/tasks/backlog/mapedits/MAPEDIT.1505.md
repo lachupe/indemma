@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1505"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,6 @@ fast_check: "Trace each side to its owning structure and preserve all three rout
 deep_check: "Revisit 11603 at the reported camera and from adjacent rooms after exit and return. The west, south and east road exits stay open without surrounding wall kit pieces."
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 
@@ -148,3 +146,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Removed the stray defensive ring from 11603. Confirm west, south and east are still open. Keep individual visual acceptance pending.
+
+## Verification 2026-12-21: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 11603-player and overview show the east side open, but a long straight wall still projects south from the fort across the west side of the clearing. Detached masonry and low wall sections remain along the southern edge. The three approaches are not all clear of wall pieces.
+
+Look at: 11603 looking west from the player toward the projecting wall and south along the broken masonry at the road edge.
+
+Pictures:
+- <storage>/topics/feat-633/six-landed030/MAPEDIT.1505/11603-player.png
+- <storage>/topics/feat-633/six-landed030/MAPEDIT.1505/11603-overview.png

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1504"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,6 @@ fast_check: "Check enclosure and floor ownership at 93651."
 deep_check: "Revisit 11214 at the reported camera and from adjacent rooms after exit and return. The east structure encloses its down way. The outside approach shows no exposed indoor descent."
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t
@@ -141,3 +139,17 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 877ce61513 hides the indoor hatch from the street. Confirm inside and outside after returning. Keep individual visual acceptance pending.
+
+## Verification 2026-12-21: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the same freestanding pointed tower still occupies the eastern approach in 11214-player and side-east. The outdoor down marker has disappeared, but there is no interior view showing the down exit inside the building.
+
+Look at: 11214 facing east across the end of the paving, then inside the east building looking down at the descent.
+
+Pictures:
+- <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-player.png
+- <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-side-east.png
+- <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-down.png
+- <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-overview.png

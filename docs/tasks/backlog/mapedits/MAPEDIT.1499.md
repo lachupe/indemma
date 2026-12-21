@@ -14,8 +14,9 @@ fast_check: "Compare hinge and opening coordinates within the hallway frame."
 deep_check: "Revisit 102536 at the reported camera and from adjacent rooms after exit and return. The north door fits its opening and clears the way."
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
+visual_proof: {"landed": "3695962465 2026-12-21", "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1499/0074e4c42fec712043ead1b270e6a7576bd4bc62ee264ccec9f0c9c9b10ed6e1-2026-12-21-102536-player.png", "<keep>/finds/after-pictures/MAPEDIT.1499/4c45d1dba13cfd038b3b0d0902e7406d011cf381c1e788468b4093a31221559a-2026-12-21-102536-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1499/ea38ce4bb4d86a6b74c74a79ef02e0de81634e5a44dc56cdc11078995b12be0d-2026-12-21-102536-overview.png"], "scope": "92b8398d2f112ad3bc5d73368b9b0e806ac886a2a8ace98373e8034956ac8801", "condition": "Check every requested change in the reported room and inspect the whole room", "head": "982c0ce6798b76891ff43dcb8c4f2e98066778dc", "reason": "yes: 102536-player and side-north show the wooden door fitted into the left arch of the north wall, level with the floor. The projecting door leaf formerly in front of the central pier is gone. The approach between tables and the other doorways stays clear."}
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare MAPEDIT.1499"
 ---
 
 # MAPEDIT.1499 — The door north is sitting at the wrong place
@@ -149,3 +150,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype door measurements in kit-north1499 cover five trips and 361 checks. Inspect the actual opening at 102536. Keep individual visual acceptance pending.
+
+## Verification 2026-12-21: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1499/0074e4c42fec712043ead1b270e6a7576bd4bc62ee264ccec9f0c9c9b10ed6e1-2026-12-21-102536-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1499/4c45d1dba13cfd038b3b0d0902e7406d011cf381c1e788468b4093a31221559a-2026-12-21-102536-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1499/ea38ce4bb4d86a6b74c74a79ef02e0de81634e5a44dc56cdc11078995b12be0d-2026-12-21-102536-overview.png

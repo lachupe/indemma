@@ -14,8 +14,9 @@ fast_check: "Trace the visible model to its owner independently of the town sock
 deep_check: "Revisit 117063 at the reported camera and from adjacent rooms after exit and return. The road east of Bree has no unexplained hut obstructing it. Identify its source first and retain any real entrance at the correct location."
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
+visual_proof: {"landed": "3695962465 2026-12-21", "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1494/99f7dabdeb982544d9859d8803d9cacff74d7eb4b2973430da60966b9cba369e-2026-12-21-117063-player.png", "<keep>/finds/after-pictures/MAPEDIT.1494/ada1b1dbdda89a1471d8bfcd869a1e852b8816b5ff9b4b308b427bc840f20de6-2026-12-21-117063-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1494/555f0abbdc486d1df31e0d385b386c07ef5068a55ec55133672c0d66eab7152c-2026-12-21-117063-overview.png"], "scope": "27882a3963e74e789853bd67b8baeaadc58b23ea9b5782f40f85e37919d4f3ff", "condition": "Check every requested change in the reported room and inspect the whole room", "head": "982c0ce6798b76891ff43dcb8c4f2e98066778dc", "reason": "yes: 117063-player shows the wagon ruts continuing east from Bree through the exact spot occupied by the thatched hut in the request. Side-east and overview show the open road continuing between the bank and trees."}
+stage: "live"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare MAPEDIT.1494"
 ---
 
 # MAPEDIT.1494 — Where the hell this hut to the east comes from??
@@ -144,3 +145,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype a66c64e80e binds the model to its realised room. Inspect the east road and original site. Keep individual visual acceptance pending.
+
+## Verification 2026-12-21: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1494/99f7dabdeb982544d9859d8803d9cacff74d7eb4b2973430da60966b9cba369e-2026-12-21-117063-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1494/ada1b1dbdda89a1471d8bfcd869a1e852b8816b5ff9b4b308b427bc840f20de6-2026-12-21-117063-side-east.png
+- <keep>/finds/after-pictures/MAPEDIT.1494/555f0abbdc486d1df31e0d385b386c07ef5068a55ec55133672c0d66eab7152c-2026-12-21-117063-overview.png
