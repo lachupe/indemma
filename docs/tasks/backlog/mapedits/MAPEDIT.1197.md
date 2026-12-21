@@ -5,10 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves"
 request_id: "505b619ff335cddfab519cf67f1d766c"
 requested_at: "2026-11-25T22:45:06Z"
 landed: "034d6ad8f045 2026-12-18"
+stage: "in-progress"
+branch: "fix/gravel-bed-1197"
+worktree: "mume3d"
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/gravel-bed-1197", "started": "2026-12-21T00:00:35Z"}
 ---
 
 # MAPEDIT.1197 — hmmm, gravel! we missed this floor type
