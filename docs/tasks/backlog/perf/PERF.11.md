@@ -1,11 +1,12 @@
 ---
 id: "PERF.11"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.339"]
-owner: "Coordinator"
+owner: "unassigned"
+superseded_by: "PERF.127"
 ---
 
 # PERF.11 — loading off the main thread: use the engine's threaded loader everywhere
@@ -56,3 +57,7 @@ allowlisted with its reason: retargeted_body x3 (figures, PERF.12), rig_pool x1 
 (a worker's read). Not caught by the pattern, also the figures' (PERF.12): BodyModel.load_scene()'s `load(path)` and
 MaterialLibrary.pin()'s load of a body's model. Look change: the bark of the two-log bridge now follows the Model textures
 tier like every world model. Not done: the tour's numbers (no main-thread model load() in the tour).
+
+## Superseded 2026-12-21 by PERF.127
+
+PERF.127 loads all models before play; slice 1 is on main (4f53e74d50). Audit 2026-12-21, reviewed by Fable.
