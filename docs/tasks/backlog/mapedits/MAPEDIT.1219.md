@@ -97,3 +97,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - Importance: P1
 
 Waits on model: prop:cobweb-sheet-thick
+
+## Verification hand-off 2026-12-21
+
+Verification captures run as one detached job on the laptop (tools/job.sh verify-682-laptop3: verify_tickets.py capture --local, 61 views, one Godot run). The pictures land in the laptop's storage/ticket-shots/2026-12-21-*/. Next: verify_tickets.py judge on that folder, then apply. The model-generator session is archived; any verifier takes it.
