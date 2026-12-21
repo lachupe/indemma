@@ -1,11 +1,12 @@
 ---
 id: "FEAT.123"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.123"
 owner: "unassigned"
+superseded_by: "FEAT.208"
 ---
 
 # FEAT.123 — One-direction room scaling: a room narrower one way only, the player and mobs scaled with it
@@ -37,3 +38,7 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: triage
 Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
+
+## Superseded 2026-12-21 by FEAT.208
+
+Same one-axis room scale. Audit 2026-12-21, reviewed by Fable.
