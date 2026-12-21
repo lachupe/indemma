@@ -5,7 +5,10 @@ const WALLS := ["wall", "wall-half", "wall-half-column"]
 const PILASTER_WIDTH := 1.05
 const SHAFT_WIDTH := 1.74
 enum Finish { STONE, MARBLE, THREADED, OBSIDIAN }
-static var _shafts: Dictionary[Vector2i, Mesh] = {}
+
+
+class Column extends MeshInstance3D:
+	var finish: int
 
 
 static func applies(catalogue: MapCatalogue, id: String) -> bool:
@@ -118,8 +121,7 @@ static func end_height(height: float) -> float:
 
 
 static func polished(finish: int) -> ShaderMaterial:
-	var source := StandardMaterial3D.new()
-	source.roughness = 0.24 if finish == Finish.OBSIDIAN else 0.4
+	var source := MaterialLibrary.standard(Color.WHITE, 0.24 if finish == Finish.OBSIDIAN else 0.4)
 	var tone := Color(0.17, 0.15, 0.22) if finish == Finish.OBSIDIAN else Color(0.87, 0.86, 0.82)
 	return Palette.shade(source, tone, 0.0, 0.0, Palette.DETAIL_ROCK)
 
@@ -150,9 +152,7 @@ static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
 					var right := ridge if side < 0 else edge
 					HouseKitCrown._emit_quad(tool, low + left, low + right, high + right, high + left, facing)
 				low = high
-	var metal := StandardMaterial3D.new()
-	metal.metallic = 0.72
-	metal.roughness = 0.23
+	var metal := MaterialLibrary.standard(Color.WHITE, 0.23, 0, 0.72)
 	var surface := mesh.get_surface_count()
 	GpuReadback.made(tool, mesh)
 	mesh.surface_set_material(surface, Palette.shade(metal, Color.WHITE))
@@ -160,7 +160,7 @@ static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
 
 static func column(height: float, finish: int = Finish.STONE) -> Mesh:
 	var key := Vector2i(roundi(height * 100.0), finish)
-	if not _shafts.has(key):
+	return MaterialLibrary.shapes().built("hall_shaft|%d|%d" % [key.x, key.y], func() -> Mesh:
 		var tall := key.x * 0.01
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -169,5 +169,5 @@ static func column(height: float, finish: int = Finish.STONE) -> Mesh:
 		mesh.surface_set_material(0, polished(finish) if finish in [Finish.MARBLE, Finish.OBSIDIAN] else stone())
 		if finish in [Finish.THREADED, Finish.OBSIDIAN]:
 			inlay(mesh, tall, finish)
-		_shafts[key] = mesh
-	return _shafts[key]
+		return mesh
+	)

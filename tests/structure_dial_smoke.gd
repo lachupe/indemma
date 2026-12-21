@@ -33,6 +33,7 @@ func run() -> void:
 	glazed_bays()
 	front_walks()
 	sentry_box()
+	hall_supports()
 	roof_ownership_rule()
 	house_skirt_rule()
 	settlement_rule()
@@ -804,3 +805,11 @@ func sentry_box() -> void:
 			check_eq(is_equal_approx(frame.origin.x, box.position.x), true, "hinge at edge")
 	check_eq(leaves, 1, "one operable leaf")
 	check_eq(bounds.size.is_equal_approx(Vector3(16, 4.65, 16)), true, "sentry box fits its one-storey socket")
+
+func hall_supports() -> void:
+	const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+	for finish: int in [Hall.Finish.STONE, Hall.Finish.MARBLE, Hall.Finish.THREADED, Hall.Finish.OBSIDIAN]:
+		var shaft := Hall.column(5.5, finish)
+		check(shaft == Hall.column(5.5, finish), "same height and finish reuse the shaft")
+		check(shaft != Hall.column(6.5, finish), "a taller hall needs a longer shaft")
+		check_eq(shaft.get_surface_count(), 2 if finish in [Hall.Finish.THREADED, Hall.Finish.OBSIDIAN] else 1, "inlay follows finish")

@@ -606,13 +606,13 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		for child: Node in holder.get_children():
 			holder.remove_child(child)
 			child.free()
-		var column := MeshInstance3D.new()
+		var column := DwarvenHall.Column.new()
+		column.name = "HallColumn"
 		var finish := DwarvenHall.finish_of(text)
 		column.mesh = DwarvenHall.column(RoomCeiling.standard_edge(), finish)
-		column.set_meta("finish", finish)
+		column.finish = finish
 		column.scale = Vector3(0.85, 1, 0.85)
 		holder.add_child(column)
-		holder.set_meta("hall_column", column)
 		holder.set_meta("extent", extent_of(holder))
 		holder.set_meta("bed", BED_STONE)
 		return
@@ -671,13 +671,13 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(holder.position.x, 0.0, holder.position.z)) - holder.position.y
 	if top < 1.5:
 		return
-	if holder.has_meta("pillar_parts") or holder.has_meta("hall_column"):
+	var column := holder.get_node_or_null("HallColumn") as DwarvenHall.Column
+	if holder.has_meta("pillar_parts") or column != null:
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		if room.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, room.id, "encloses"):
 			tall = minf(tall, extent.end.y)
-		if holder.has_meta("hall_column"):
-			var column := holder.get_meta("hall_column") as MeshInstance3D
-			column.mesh = DwarvenHall.column(tall, int(column.get_meta("finish")))
+		if column != null:
+			column.mesh = DwarvenHall.column(tall, column.finish)
 			holder.set_meta("extent", extent_of(holder))
 			return
 		var parts: Array[Mesh] = []
