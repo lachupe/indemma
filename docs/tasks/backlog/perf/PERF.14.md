@@ -124,3 +124,7 @@ The tour's owner seconds above assign the whole slow frame to its largest owner;
 `late_steps` is a failure to become quiet before the next step, not input-event latency. Use actual scopes and held tails
 alongside the route results; a timed-out settling interval does not establish a steady view. The whole-tour gain from
 removing the newly identified readback is still unmeasured.
+
+## Refresh 2026-12-22
+
+Its first two slices landed. FEAT.664 (the world prepared at start, 93254969d9) now makes floors, dressing and shells in Loading, which was the aim of S3 to S6. Next: compare S3 to S6 with FEAT.664 after the next laptop measurement, then close or name what is left. "Nothing yet" and "unowned" above are old.
