@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-21
+
+Seen in verify030rt on f8f05de054 (whole run otherwise green, 742 of 743): tests/way_records_smoke.gd:31 fails its check 'The game reads the records: the rules' mode is a bake step's alone' (WayRules.rules_on() true), 0 s in the fast tier. The coordinator (beecdb21, board 0f6d15de2f2a) ran it alone twice on the same head: green. Suspected, not proved: the static WayRules._rules in tools/found_gd/ways/way_rules.gd stays on from an earlier test in the same shared runner process. Acceptance: the smoke gives the same answer in any test order, and a test that turns the rules' mode on cannot leave it on. Not started; fast tier, no bake expected.
