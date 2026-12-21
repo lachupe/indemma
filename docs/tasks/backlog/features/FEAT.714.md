@@ -6,8 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_status_providers covers model and effort"}
 topic_plan: "self"
+fast_check: "tests/test_status_providers.py"
+deep_check: "The start of the PERF.167 worker"
 ---
 
 # FEAT.714 — The typed worker launcher takes a model and an effort
@@ -25,7 +27,7 @@ Fact and owner: none.
 
 ## Validation
 
-- Fast: `test_status_providers`.
+- Fast: `tests/test_status_providers.py`.
 - Deep: the start of PERF.167's worker.
 
 ## Handoff / resume
