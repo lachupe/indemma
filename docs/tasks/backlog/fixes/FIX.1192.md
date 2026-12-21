@@ -107,3 +107,7 @@ Capture rooms: 117087, 104838, 102652, 5615
 ## Audit 2026-12-20
 
 Recorded verified ancestor `9983a0f6f3` (`8ef1ceedc7..9983a0f6f3`, on `origin/main` in `bake1218b`) and staged `shots` for picture verification.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-16. Handed over at f49e822969; the message names no separate SHA for the review. That is older than what landed: the landed commit 9983a0f6f3 was made on top of it. Verdict: LAND. Original: status board, message 9b576f8a4c46, from mume-bf.
