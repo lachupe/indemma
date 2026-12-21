@@ -59,3 +59,7 @@ Branch fix/1289-instance-hut-floor-1221 at fa6630a269, only tests/held_floor_lan
 
 Capture rooms: 13228, 13230, 17233, 13964
 Look at the ground round every hut, the east side of the village included.
+
+## 2026-12-22 Second cause found: turf apron under hobbit house models, waits for map_roof.gd
+
+Not fixed, no product code changed; plan: plans/FIX.1289-hut-patch.md in the stabilize-1221 topic folder. The Dwaling patch is the TurfApron piece of the legend home Rael's Alcove (space:rael-s-alcove, room 114952, south of 17235, so south-east of the square; the view looks south). MapRoof.build_turf_model() lays it because the house is a smial and on_house_floor() is false for a pool model and for every instance room; its colour is Smial.TURF #666b5a because 17235 is paved. The frame's land lies under it. By baked data and a Python model fit, 22 houses (24 rooms) in 13 instances show such an apron to another room of their frame; none lacks land. 17237 and 17239 have it too. Fix: no apron where the frame has land, in src/runtime/rooms/map_roof.gd (held by House Kit) with the parent frame passed by legend_house.gd; widening house_floor alone would miss Rael's Alcove. No bake. 13964 is another matter: its huts are not smials and have no apron, and the pale squares are the open FIELD rooms' own ground (13964-13969). Views to prove the fix: 17233:orbit:180:0.8:50, 17235:orbit:0:0.8:50, 119749 and 2444. Nothing was run in Godot.
