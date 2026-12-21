@@ -52,3 +52,7 @@ Updated: 2026-12-21 (CET)
 Commit: fix/slot-keys-1221
 Implemented: the change, on the branch
 Next action: tests, gate, hand-over
+
+## Review 2026-12-22
+
+Fresh review: hold, five points; fixed in f5fc2b3806 on fix/slot-keys-1221: the guide's slot picture redrawn without fixed keys, the wrong settings page name, the key window lighting 1 to 6 that only answer with Alt, a test that had to fail. Findings: <storage>/topics/ux-review-1221/review-keys.md. Game tests queued, not run yet.
