@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bake.inputs import sky
-from bake.shared import map_seed, paths
+from bake.shared import found_layer, map_seed, paths
 
 ROOT = Path(paths.ROOT)
 
@@ -148,7 +148,7 @@ def report(rooms, readings, hints, overrides):
 def build_report(root=ROOT, overrides=None):
     data = root / "data"
     layers = data / "overlays"
-    skies = sky.recorded(str(layers / "found.json"))
+    skies = sky.recorded(str(root / found_layer.REL))
     hints = defaultdict(dict)
     authored = {}
     for path in (layers / "readings_ceilings.json", layers / "readings.json",
