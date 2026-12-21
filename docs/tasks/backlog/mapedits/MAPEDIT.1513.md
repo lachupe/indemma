@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1513"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "04b19d211121e2dd1240ae2ddbe20445"
 requested_at: "2026-12-19T23:53:16Z"
 topic_plan: "docs/plan/house-kit-track.md"
