@@ -30,7 +30,7 @@ class Fill:
 	var waits := PackedStringArray()
 
 	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
-		var level := Level.RELIEF if flat else Level.BOTH
+		var level: Level = Level.RELIEF if flat else Level.BOTH
 		if parts.any(func(shape: Dictionary) -> bool: return not (shape["bold"] as PackedInt32Array).is_empty()):
 			level = Level.FAR
 		for at: int in rows:
