@@ -28,7 +28,6 @@ class Entry:
 	var priority: int = PRIORITY_USUAL
 	var made: int = 0
 	var number: int = 0
-	var resting: float = 0.0
 	var left: float = INF
 
 class Reply:
@@ -49,7 +48,8 @@ var _laid: int = -1
 var _clock: float = 0.0
 var _last_number: Dictionary[String, int] = {}
 var _freed_at: Dictionary[int, float] = {}
-var _freed_by: Dictionary[int, String] = {}
+var _freed_by: Dictionary[int, Entry] = {}
+var _rest_until: Dictionary[int, float] = {}
 
 func _init() -> void:
 	name = "QuickButtons"
@@ -102,19 +102,27 @@ func number_for(label: String) -> int:
 		if not entries.any(func(entry: Entry) -> bool: return entry.number == number):
 			free.append(number)
 	var before: int = _last_number.get(label, 0)
-	return before if before in free else free[0]
+	if before in free:
+		return before
+	for number: int in free:
+		if _clock - float(_freed_at.get(number, -INF)) >= TAKEOVER_REST:
+			return number
+	return free[0]
 
 func seat(entry: Entry, number: int) -> void:
 	entry.number = number
 	_last_number[entry.label] = number
-	var since: float = _clock - float(_freed_at.get(number, -INF))
-	if since < TAKEOVER_REST and str(_freed_by.get(number, "")) != entry.label:
-		entry.resting = TAKEOVER_REST - since
+	var before: Entry = _freed_by.get(number)
+	if before != null and before.label != entry.label and before.command != entry.command:
+		_rest_until[number] = maxf(float(_rest_until.get(number, -INF)), float(_freed_at[number]) + TAKEOVER_REST)
+
+func resting(number: int) -> bool:
+	return _clock < float(_rest_until.get(number, -INF))
 
 func drop(entry: Entry) -> void:
 	entries.erase(entry)
 	_freed_at[entry.number] = _clock
-	_freed_by[entry.number] = entry.label
+	_freed_by[entry.number] = entry
 
 func entry_of(label: String) -> Entry:
 	for entry: Entry in entries:
@@ -127,7 +135,7 @@ func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds
 	if old == null and not instead_of.is_empty():
 		old = entry_of(instead_of)
 	if old != null:
-		entries.erase(old)
+		drop(old)
 	var entry := Entry.new()
 	entry.label = label
 	entry.command = command
@@ -142,12 +150,7 @@ func put(label: String, command: String, priority: int = PRIORITY_USUAL, seconds
 			entries.erase(entry)
 			return false
 		drop(last)
-	if old != null:
-		entry.number = old.number
-		entry.resting = old.resting
-		_last_number[label] = old.number
-	else:
-		seat(entry, number_for(label))
+	seat(entry, old.number if old != null else number_for(label))
 	rebuild()
 	return true
 
@@ -160,12 +163,13 @@ func take(label: String) -> bool:
 	return true
 
 func clear() -> void:
-	if entries.is_empty():
-		return
-	entries.clear()
 	_last_number.clear()
 	_freed_at.clear()
 	_freed_by.clear()
+	_rest_until.clear()
+	if entries.is_empty():
+		return
+	entries.clear()
 	rebuild()
 
 func advance(delta: float) -> void:
@@ -173,7 +177,6 @@ func advance(delta: float) -> void:
 	var over: Array[Entry] = []
 	for entry: Entry in entries:
 		entry.left -= delta
-		entry.resting = maxf(0.0, entry.resting - delta)
 		if entry.left <= 0.0:
 			over.append(entry)
 	for entry: Entry in over:
@@ -187,12 +190,12 @@ func press(label: String) -> void:
 		run.call(entry.command)
 
 func press_number(number: int) -> void:
-	if not visible:
+	if not visible or resting(number):
 		return
 	var order: Array[Entry] = standing()
 	for index: int in range(buttons.size()):
 		var entry: Entry = order[index]
-		if entry.number == number and buttons[index].visible and entry.resting <= 0.0:
+		if entry.number == number and buttons[index].visible:
 			press(entry.label)
 			return
 

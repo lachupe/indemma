@@ -4,7 +4,7 @@ extends VBoxContainer
 const HELP: PackedStringArray = [
 	"Select a binding above, press a new key or mouse button, then Save. Reset restores the default. Mouse Left and Mouse Right are separate from the arrow keys.",
 	"Command line shortcuts only apply in the game input. Other text fields keep their editing keys.",
-	"The ghost: Alt with W A S D Q E, or Alt with the keypad, sends the eyes one room ahead to look; they come back when Alt is let go.",
+	"The ghost: Alt with W A S D Q E sends the eyes one room ahead to look; they come back when Alt is let go.",
 	"Esc closes the top-most window; in a text field it leaves the field (the command line keeps its text); in play it closes the"
 		+ " large map, frees the pointer in first person, or brings the camera back to the character. Ctrl+Shift+Esc opens this window by default.",
 	"Space: a tap flees (sent when the key is let go). Held, a left click on a neighbouring room escapes that way; on the character's own room it just escapes.",

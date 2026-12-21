@@ -80,8 +80,9 @@ and starts its time anew. At most six stand (`QuickButtons.MOST`), the higher pr
 none), the newer first among equals; one more pushes out the lowest priority, the oldest among equals, and a newcomer lower
 than all six is not shown. Each button has a number, 1 to 6, that it keeps while it stands and gets
 back when the same label returns; `#quick N` presses it (Alt+1 to Alt+6 as shipped) and the button shows the key bound
-now. A number taken over from another button within a second (`TAKEOVER_REST`) rests until that second is over, so a
-key pressed for the old one sends nothing. The fight line keeps its place. A band too narrow leaves the last in
+now. A new button takes a number that has been free for a second (`TAKEOVER_REST`) where there is one. Else it takes one
+just freed, which rests until that second is over, so a key pressed for the old button sends nothing. A button with the
+same command as the old one ("Rescue Sam · hurt", then "Rescue Bob · hurt", both `#rescue worst`) does not rest. The fight line keeps its place. A band too narrow leaves the last in
 that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. They are kept in no file and
 go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
 time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
