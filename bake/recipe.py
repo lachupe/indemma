@@ -152,7 +152,7 @@ SIDE_KINDS = ("side_batches.code", "side_batches:out", "side_batches_view.code",
 FIELD_PARTS = ("code", "ctx", "room", "tile", "tile_in")
 WORLD_KINDS = stage_kinds("world") + tuple("planes.world." + part for part in PLANES_KINDS) + (
     constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world")) + tuple(world_io.piece_kind(name, "world") for name in world_io.PIECES)
-CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL)
+CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL, code_ran.kind_of(constraint_pieces.OWNER))
 PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world",)
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
 SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "sides.json",
