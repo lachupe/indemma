@@ -7,6 +7,12 @@ const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 const WEST: int = 0
 const NORTH: int = 10
 
+class TestRoomView extends MapRoomView:
+	var test_catalogue: MapCatalogue = null
+
+	func catalogue_of() -> MapCatalogue:
+		return test_catalogue
+
 func base(kind: String, kind_b: String, share: float, state: String, variant: int, row: int) -> PackedByteArray:
 	var a: int = CoverCodecs.BASE_KINDS.find(kind)
 	var b: int = CoverCodecs.BASE_KINDS.find(kind_b)
@@ -960,9 +966,9 @@ func check_clutter_clear(src: CoverPlan.Source, dial: Dictionary, detail: Dictio
 		"CoverClutter.clear_of reserves a catalogue door swing before the room view loads")
 	check(no_view_clear != null and no_view_clear.area.ways.size() == ActiveArea.every_side().size(),
 		"CoverClutter.clear_of keeps the missing view's plain every_side open walks")
-	var room_view := MapRoomView.new()
+	var room_view: TestRoomView = TestRoomView.new()
 	room_view.id = "1"
-	room_view._catalogue = map
+	room_view.test_catalogue = map
 	window.views["1"] = room_view
 	var with_view: Array = clutter.clear_of(window, Vector2i(0, 5), 2)
 	var with_view_clear: PiecePlacer.Clear = with_view[0] if with_view.size() == 1 else null
