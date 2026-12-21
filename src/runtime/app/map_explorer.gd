@@ -235,6 +235,7 @@ func _ready() -> void:
 			KitLoad.history().open(FindsShare.world_key)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
+	AntiAliasing.lay(get_viewport(), AntiAliasing.for_run(OS.get_cmdline_user_args()))
 	render_scale.gpu_source = _gpu_usec
 	render_scale.watch(get_tree(), func() -> bool: return not contexts.map.starting())
 	render_scale.set_dynamic(RenderScale.dynamic_for_run(OS.get_cmdline_user_args()))
