@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "The next bake runs its steps with numpy's wish for huge pages off, and the system seconds of steps 5 and 7 stand in their records"}
 topic_plan: "self"
 fast_check: "A step started through the runner answers that the wish is off, and its user and system seconds are written"
 deep_check: "The next bake: user and system seconds of steps 5 and 7, every file the same"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
+stage: "in-progress"
+branch: "perf/bake-memory-setting-1222"
+worktree: "mume3d-bakeslow"
+stage_note: "A subsession of the Bake session does it; the Bake session checks"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-memory-setting-1222", "started": "2026-12-21T23:56:33Z"}
 ---
 
 # PERF.170 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory
