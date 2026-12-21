@@ -78,3 +78,7 @@ Implemented: nothing; a planning record.
 Validation: none needed.
 Next action: none until the user picks a topic. The coordinator's proposed order: caves rollout, forests with streaming, water, towns and villages.
 Blockers / unverified: the ticket references were read from titles; their current state is not rechecked.
+
+## Refresh 2026-12-22
+
+In the water list FIX.369 (walled river ends) and FIX.372 (stair-stepped water edge) are both done.
