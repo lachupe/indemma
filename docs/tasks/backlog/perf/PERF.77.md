@@ -76,3 +76,7 @@ to measure. The replay (the perf77 kit's replays.sh in the storage scratch: base
 running; it gives the before/after and the byte check against the base.
 
 2026-12-17 audit: still open; slice 1 landed (pool passes, 70ab52c961 and others) but the after-timing and the halving of the stage wall time were never measured (ticket: "After: still to measure").
+
+## Refresh 2026-12-22
+
+Measured on 2026-12-21 (<storage>/bake-logs): with new planes code stage 1 spends 1,280 to 1,340 s in planes and faces at 1.5 cores (13:12, 15:07, 18:43); with nine changed rooms 273 s at 1.3 cores (16:53). The base here was 332 s with 62 tiles; machine load was not equal. The halving is not met. PERF.165 (bake pools), PERF.166 (masked land writes) and PERF.170 (huge pages), filed the same day, name causes; measure again after them.
