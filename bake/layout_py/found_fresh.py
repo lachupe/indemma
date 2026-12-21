@@ -27,7 +27,7 @@ FOUND_PATH = found_layer.PATH
 WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
 AUTHORING_DIRS = ("data/overlays", "tools/place_by_hand", "tools/found_gd")
-AUTHORING_FILES = ("tools/found.gd", "bake/shared/found_facts.json")
+AUTHORING_FILES = ("tools/found.gd", "bake/shared/found_facts.json", "data/model_doors.json")
 AUTHORING_MODULES = ("bake.layout_py.found_review", "bake.layout_py.found_fresh")
 
 
