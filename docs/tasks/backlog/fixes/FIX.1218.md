@@ -51,3 +51,7 @@ Implemented: nothing
 Validation: none
 Next action: refit the model's depth and origin
 Blockers / unverified: whether any troll doorway carries a leaf today (count in data/world/ways.json.gz before the refit)
+
+## Independent review
+
+Reviewer: fresh reviewer 59533f9c, 2026-12-20. Handed over at f076c32f26; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS ("unchanged logic"). Original: status board, message d18cd6be3a39, from agy-ca702afd.
