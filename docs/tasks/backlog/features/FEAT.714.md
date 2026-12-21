@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"test": "test_status_providers covers model and effort"}
 topic_plan: "self"
 fast_check: "tests/test_status_providers.py"
 deep_check: "The start of the PERF.167 worker"
+implementers: ["Performance", "b14c3282-4367-48a0-b439-d38e65fc583f"]
+stage: "in-progress"
+branch: "perf/pipeline-audit-1221"
+worktree: "mume3d-perfaudit"
+assignment: {"session": "b14c3282-4367-48a0-b439-d38e65fc583f", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-perfaudit", "branch": "perf/pipeline-audit-1221", "started": "2026-12-21T22:40:22Z"}
 ---
 
 # FEAT.714 — The typed worker launcher takes a model and an effort
