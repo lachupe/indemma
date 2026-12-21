@@ -195,3 +195,7 @@ Player correction 2026-12-21. The NE water room 11846 west leads to 11591. The G
 ## Note 2026-12-21
 
 Prototype e331e40f53d1 aligns both water grilles with room exits and extends quay walls. 141 Python tests plus 1130 Godot checks passed. Await baked pictures and review.
+
+## Note 2026-12-21
+
+Prototype 82d1d9154348. Checked actual generated modules against the 5.2m river and 11603. Quays stay out of the causeway room. Gate and corner abutments retain full depth. 144 tests pass. Next inspect 11603 west, south and east and walk both directions after scoped bake. Evidence storage/topics/feat-633/review-43/fit.png and river-replay.txt.
