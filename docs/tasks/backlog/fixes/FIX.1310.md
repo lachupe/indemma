@@ -62,3 +62,7 @@ Blockers / unverified: whether peaks.json already holds a per-test peak the slot
 ## Phase 2, 2026-12-21
 
 Implemented on fix/1310-slot-memory-1221@9c9bac24fd, not gated. Ran: tests.test_slot_charge passes; tests.test_godot_slot has one failure, test_machine_export_resolves_every_key_with_its_default, which fails the same way on the unchanged base (SCRATCH scoping, 0bec167298). bake/needs.py: fresh. Waits for the test machine: quick_gate.sh --landing. Waits for landing: the laptop's map-tier run. Cost the user will meet: with the default 8 GB reserve a map run charged 10 GB needs 18 GB available, else it reports NOSLOT after GODOT_SLOT_WAIT.
+
+## FIX.1339 on the same branch, 2026-12-21
+
+Branch tip is now 27d564f09c. The one red test of test_godot_slot is fixed there by FIX.1339; the whole module exits 0 with an agent's environment and without. Waits for quick_gate.sh --landing, then the laptop's map-tier run after landing.
