@@ -36,7 +36,6 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
-import compress  # noqa: E402
 import packer  # noqa: E402
 import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402

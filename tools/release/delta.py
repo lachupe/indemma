@@ -32,7 +32,6 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import compress  # noqa: E402
 import packer  # noqa: E402
 import sign  # noqa: E402
 
