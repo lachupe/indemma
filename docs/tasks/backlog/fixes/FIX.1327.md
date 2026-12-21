@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "From inside each house whose model draws the way, a shut door shows one leaf and blocks, an open door shows the same leaf swung and lets the body pass, and both sides agree after crossing and returning"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "house_entry_probe.gd --entry=11214:east reports one owner, one leaf and equal hits on both faces, open and shut"
 deep_check: "Sample every same-frame model-drawn way with a door on main (84 rows): exactly one owner per face; two-frame portals (9e386b9f3c) and way_object doors unchanged"
+implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
+stage: "in-progress"
+branch: "fix/house-inside-doors-1327"
+worktree: "mume3d-1327"
+assignment: {"session": "91013d92-6920-40ba-89b2-c14c56704d00", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-1327", "branch": "fix/house-inside-doors-1327", "started": "2026-12-21T20:38:37Z"}
 ---
 
 # FIX.1327 — A house's own door is neither drawn nor blocking from inside (84 ways, Tharbad sentry first)
