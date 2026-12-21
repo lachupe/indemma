@@ -5,15 +5,20 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a290a3-bbc2-75e1-8f13-df40e1108778"
 request_id: "b08697bf6591c1bc58423286ee6c40e1"
 requested_at: "2026-12-19T23:50:41Z"
 topic_plan: "docs/plan/house-kit-track.md"
-implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
 verification: {"visual": "From 11603 show west, south and east clear of the extra wall kit, including projecting sections and rubble. Preserve the actual city wall and the east to north bend."}
 fast_check: "Identify the owners of the projecting west section and broken south pieces. Preserve 11737 east and 11602 north."
 deep_check: "Inspect west, south and east at eye level, then the overview. Walk the causeway in both directions. Do not add exits to match compass sides."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "in-progress"
+branch: "feat/kit-fornost-wear-1221"
+worktree: "mume3d-fornost-tharbad"
+stage_note: "Prototype only. Trace the sentry building selection and the causeway wall sources before visual retest."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T10:11:26Z"}
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 
