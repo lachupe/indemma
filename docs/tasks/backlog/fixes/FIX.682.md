@@ -1,11 +1,12 @@
 ---
 id: "FIX.682"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.974"
 ---
 
 # FIX.682 — Ruined rooms on a storey the cave shell does not draw look into the void (120784, 60832, 119035)
@@ -122,3 +123,7 @@ its own branch, sized first: that is this record's Rule A in form. So no separat
 runtime reader change, a bake). tools/cave_owner_census.py, the acceptance's census, is not on main (it lived on fix/b2-owner-rule);
 FIX.974's branch should bring a census or a rule test for "no ruined kit side faces no rock where the plane gives way".
 Pictures wanted after FIX.974's bake: 120784 from inside toward west, 119035 toward north and south, 60832 toward east and south.
+
+## Superseded 2026-12-21 by FIX.974
+
+Its own text: no separate fix, this lands with FIX.974. Audit 2026-12-21, reviewed by Fable.
