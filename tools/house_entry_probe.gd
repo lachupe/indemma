@@ -191,11 +191,14 @@ func exercise(room: String, direction: String) -> void:
 			label + " missing visible entrance on the street")
 	if not WayRecords.shuts(row):
 		check(TypedRead.arr(row, "states") == ["open"], label + " expected an open arch")
-		verify_arch(row, room, direction)
+		var start := await verify_arch(row, room, direction)
 		await command(direction, far)
-		verify_arch(row, far, back)
+		var other := await verify_arch(row, far, back)
+		if layout.frame_of(room) == layout.frame_of(far):
+			check(absf(start - other) < 0.04, label + " arch floors disagree across opening")
 		await command(back, room)
-		verify_arch(row, room, direction)
+		var returned := await verify_arch(row, room, direction)
+		check(absf(returned - start) < 0.04, label + " arch moved on return")
 		return
 	if app.session_controller.offline_doors.door_at(room, direction).get("locked", false):
 		check(false, label + " is locked")
@@ -233,12 +236,14 @@ func walled_outside(sill: Transform3D, width: float) -> bool:
 			return true
 	return false
 
-func verify_arch(row: Dictionary, room: String, direction: String) -> void:
+func verify_arch(row: Dictionary, room: String, direction: String) -> float:
+	if app.window.hooks_building():
+		await await_until(func() -> bool: return not app.window.hooks_building(), 60, room + " wall meshes")
 	var view := app.window.view_of(room)
 	var label := room + ":" + direction
 	check(view != null, label + " missing room")
 	if view == null:
-		return
+		return NAN
 	check(HouseDoor.leaves_of(view, direction).is_empty(), label + " model door blocks arch")
 	var count := 0
 	var floor_at_arch := NAN
@@ -293,6 +298,7 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 		var hits := passage_hits(sill, [piece])
 		check(hits == 0, label + " obstruction " + str(piece.get_path()) + " hits " + str(hits))
 	print(label, " arch objects ", count, " nearby meshes ", tested, " wall spans ", TypedRead.arr(wall, "stretches").size())
+	return sill.origin.y
 
 func command(text: String, expected: String) -> void:
 	app.session_controller.run_line(text)
