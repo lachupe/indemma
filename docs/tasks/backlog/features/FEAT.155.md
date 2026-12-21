@@ -1,7 +1,7 @@
 ---
 id: "FEAT.155"
 kind: "feature"
-status: "needs-decision"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.155"
