@@ -83,3 +83,7 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-play-south.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.946/118646-close.png
+
+## Refresh 2026-12-22
+
+Landed 2026-12-17: 26aacfad80. No hand lift is listed on main, so nothing on the map shows the change and pictures cannot judge it. Open: an independent review and the named check (tests/test_world_bake.py, HandLifts).
