@@ -63,3 +63,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: one of FIX.998's 49 frame rooms under a house model, from outside in the child footprint
 
 Pictures:
+
+## Refresh 2026-12-22
+
+Landed 2026-12-18: 1d18760072, 254501893a, 487f159f15 (a frame's land under a house model's room waits for its floor). The handoff ("nothing (filed)") and "nothing started" in the check of 2026-12-17 are older than that. Open: an independent review and the named check (tests/instance_surround_smoke.gd).
