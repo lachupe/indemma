@@ -91,3 +91,7 @@ space's edge open, no hedge or rock nobody named round them (245 sides, 194 room
 ## Audit 2026-12-20
 
 Moved from `needs-verification` to `needs-decision`: `blocked_on: user` with open question under `## Question for the user`.
+
+## 2026-12-21 confirmation
+
+The user requested that tickets waiting for confirmation be tracked as awaiting verification. No design decision remains. The Old Forest and hill check above still needs a verdict. No acceptance inferred.
