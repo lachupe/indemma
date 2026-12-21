@@ -80,3 +80,7 @@ test seen failing first; S5 filed as PERF.96. Every recorded release step now ru
 record begins before the entry's imports), Python children of a step add to its record, kept states record spans, a copied base piece brings
 its code, and the resume check asks the step records. Notes: `<storage>/bake-model/switch/perf91/REVIEW-FIXES.md`; the second release's
 acceptance line ("step TAG: kept or reason"): `<storage>/bake-model/switch/perf91/B4-STATE.md`.
+
+## Refresh 2026-12-22
+
+Landed: 512132b39c, 357933bdcd (2026-12-11), used by every release bake since. The handoff ("nothing yet") is older. A bake with nothing changed ran each step in about 1 s (<storage>/packages/win1300-1220/land.log). Reviewed before landing (the record did not say so): five blockers in the last review, answered in REVIEW-FIXES.md, no second verdict (<storage>/bake-model/switch/perf91/FABLE-REVIEW-FINAL.md). Open: the named check (tests/test_step_folders.py).
