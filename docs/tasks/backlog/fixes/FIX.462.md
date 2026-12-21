@@ -81,3 +81,7 @@ Blockers / unverified: the heights are read from shipped data, not seen in the g
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): all twelve pictures look down on the decks (220 timber deck, 238 grey stone deck, 902 long brown deck); from above the gap between deck underside and water cannot be read (902-play-north hints at posts under the south end, nothing more). 116112 and the falling decks 3080, 11924 are not captured.
 Missing view: 220, 238, 902 and 116112 each from the bank at eye height, looking along the water at the deck's side, so the room under the deck shows
+
+## Independent review
+
+Reviewer: a fresh reviewer, second round, 2026-12-17. Judged SHA: c7c09aba06. That is older than what landed: the landed commit 22f90e8e69 was made on top of it. Verdict: LAND, "visible change: needs the pictures the notes list after the bake". Original: <storage>/ticket-analysis-1216/deck-462-r2-review.md.
