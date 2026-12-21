@@ -62,3 +62,7 @@ DeepSeek V4.1 Flash implemented fd5bcb867a on feat/shire-meadow-698 after meadow
 ## Field margin bush prototype
 
 The user asked on 2026-12-20 “Go on with bushes while testing is frozen. You refine, DeepSeek implements. Once the freeze is lifted, verify both wheat and bushes and show me the before and after.” DeepSeek owns the three common green rustic shrub roles. Aim for asymmetric crowns and small sunlit leaf sprays with existing positions and spacing. Keep the same single surface, light and far detail paths and walking clearance. Compare model rows and farmland views under identical cameras after explicit test clearance. Shared roles may appear outside farmland.
+
+## First wheat look and bush review
+
+2026-12-21. User on seeing the eye-level wheat comparison “This looks great.” The user asked if anything had landed. Six commits remain on feat/shire-meadow-698 at 26a8a441ed. DeepSeek corrected bush leaf normals and reduced anchor selection to one scan. Independent static review cleared the change. cover_plan_smoke 10587, cover_cells_smoke 14 and active_area_smoke 3253 passed, with existing unbaked fixture diagnostics in active area. Twelve views captured in <storage>/land698/bush/after. Knee-high wheat fills the middle, marked crossing stays clear. Visible furrows remain from above. Bush comparison and timing pending. No acceptance inferred for bushes or wider rollout.
