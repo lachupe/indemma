@@ -60,3 +60,7 @@ Implemented: nothing; filed.
 Validation: none.
 Next action: find which pass after notch_ledges() writes the land under the lanes (surface stage order, planes_faces), then choose the owner.
 Blockers / unverified: whether the 4 surviving ledges are the ones away from tile seams.
+
+## Handoff 2026-12-21 (part a)
+
+Branch fix/1305-ledge-notch-1221 at 529aa7aefe, pushed, not gated, not handed over. Ran: the Python tests under Validation plus test_way_seat, test_way_pieces, test_way_trace, test_land_layout, test_bake_rules, test_count_bands, all passed. No Godot check, import, capture or bake has run on it. Waits for Godot: zigzag_ledge_smoke, ledge_rock_smoke, path_climbs_smoke, ways_ends_smoke, found_equivalence_smoke, bake_folder_smoke, the pictures, the landing gate. Pictures before a bake: storage topics/stabilize-1221/shots/FIX.1305.preview.py makes a folder of the shipped world with the new courses, read through MUME_WORLD_FINE; the views are FIX.1305.views beside it. MapLayout.plan_ledges cannot do it: only tools/found_gd reads it, the client draws baked records. Needs a bake: 3l, 6e, 6w, 7, 8, 8s. Left for part b: the notch, ledges.json, the ground_ways wording in data/count_bands.json (alone it would redo steps 5 and props).
