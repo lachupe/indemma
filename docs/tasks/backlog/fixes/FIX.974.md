@@ -130,3 +130,7 @@ Pictures wanted after the bake: 120784 from inside toward west, 119035 toward no
 ## Refresh 2026-12-22
 
 `sloping_runs_smoke`, this ticket's acceptance, is still marked "parked" in tests/tiers.txt, so no gate runs it. Before closing: run it by name on the current bake and put it back in the map tier. The handoff ("Implemented: nothing") is older than the landing e7da7a711f.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: e7da7a711f. That is the landed commit. Verdict: LAND, after one round with verdict FIX. Original: <storage>/ticket-analysis-1216/review-974.md.
