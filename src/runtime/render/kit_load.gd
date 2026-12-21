@@ -318,8 +318,8 @@ static func models_ready(watched: PackedStringArray = PackedStringArray(), told:
 		if ResourceLoader.has_cached(path):
 			_s.in_at_ready[path] = true
 
-static func is_ready() -> bool:
-	return _s.ready
+static func models_awaited() -> bool:
+	return mode == Mode.PLAY and not _s.ready
 
 static func read_after_ready(resolved: String) -> void:
 	if not _s.ready or _s.read_late.has(resolved):

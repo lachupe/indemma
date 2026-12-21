@@ -69,7 +69,7 @@ func run() -> void:
 		await run_leg(legs[index], index == 0)
 	print_leg("total", "-", _total)
 	var late: int = int(KitLoad.counts()["after_ready"])
-	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, KitLoad.is_ready()])
+	print("MODELS_LATE %s read_after_play=%d ready=%s" % [label, late, not KitLoad.models_awaited()])
 	stamp("end")
 	if late > 0:
 		push_error("perf_tour: %d model files were read after Play opened; the Loading step's list misses them (ADR 0404)" % late)
