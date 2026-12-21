@@ -49,3 +49,7 @@ Implemented: nothing
 Validation: none
 Next action: none until the user asks
 Blockers / unverified: later, by the user's word
+
+## Built 2026-12-21
+
+The user, 2026-12-21: "Implement builtin command to run godot script". Built on feat/client-script-1221: #script NAME ARGS (config/scripts/NAME.gd), #gd EXPRESSION; ClientScripts the one owner (fact client.scripts), ClientScript the API (send, command, show, value, set_value, gmcp, on_line, on_gmcp, after, every, wait, tree, stop). Decisions: off as shipped, switched only by a line typed by hand or Settings > Profiles & Data > Player scripts; a rule holding #script or #gd is left out of an include, an #import, an AI reply and an imported config; no variable is filled into #gd; at most 20 lines and commands a second for all scripts; they stop with the link and when they fail. Tests: tests/client_scripts_smoke.gd. Unverified: a live session, the exported release.
