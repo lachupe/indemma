@@ -214,7 +214,7 @@ static func hedge_lean(view: MapRoomView, side: int, across_axis: Vector3) -> fl
 	var water: Variant = shader.get_shader_parameter("water_edges") if shader != null else null
 	if water is Vector4 and (water as Vector4)[side] > 0.5:
 		return into
-	if view.segment == Transform3D.IDENTITY and side < view.sides_known.size() and (view.sides_known[side].get("beside", [view.id]) as Array).is_empty():
+	if view.segment == Transform3D.IDENTITY and view.shell_facts != null and bool(view.shell_facts.sides[side][ShellFacts.NOBODY]):
 		return into
 	return 0.0
 
