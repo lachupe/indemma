@@ -44,3 +44,7 @@ Blockers / unverified: none
 ## Current work 2026-12-15
 
 The warm start path merged in `d46b1dad68`. Check progress on first start and measure repeat shader compilation on the same machine before deciding what remains.
+
+## Refresh 2026-12-22
+
+The first half is built: the start shows "Compiling shaders" with a count (src/runtime/hud/loading_panel.gd), and FIX.720 (the shader cache folder) is done. Left: the second start measured on one machine, with PERF.132 (shader warm-up).
