@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 worker_size: "medium"
 verification: {"visual": "15242, 8748, 15599 and 7860 show a rock shelf standing against the face, no floating or buried lane", "judgement": "The user accepts rock shelves out of the face, from pictures made before the bake"}
 topic_plan: "self"
 fast_check: "test_ground_ways, test_ledge_courses, test_ledge_rule_owner, zigzag_ledge_smoke, ledge_rock_smoke"
 deep_check: "verify_ground_ways on the bake: no notch lost, the ways without a course listed by key"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1305-ledge-notch-1221@529aa7aefe"
+worktree: "mume3d-f1305"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1305", "branch": "fix/1305-ledge-notch-1221@529aa7aefe", "started": "2026-12-21T20:52:14Z"}
 ---
 
 # FIX.1305 — Ledges drawn as ladders: 42 of 46 shipped ledge courses are 'notch lost' because the planes stage rewrites the land after the notch
