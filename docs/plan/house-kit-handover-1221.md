@@ -7,8 +7,8 @@
 Read workspace and checkout AGENTS.md. On Arch the clean verification checkout is detached at main f8f05de054. Old notes pointing to the wear prototype as the starting checkout are superseded. Run these from the shell.
 
 ```bash
-cd /home/aza/.codex/worktrees/house-mechanics-1221/mume3d
-d=/home/aza/mume/storage/topics/feat-633/review-43
+cd <the verification checkout>
+d=<storage>/topics/feat-633/review-43
 git status -sb
 tools/status.py brief --topic="House kit track"
 tools/status.py inbox --brief
