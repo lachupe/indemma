@@ -52,3 +52,7 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Handoff / resume
 
 2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
+
+## Note 2026-12-21
+
+Prototype a56e64954f. Door and land use one shipped floor. Single ordinary entrance uses the adjoining terrace step or the yard slope at its opening. Fitted soil skips protected routes, water and conflicting claims. Stone support below exposed single model bases excludes moving leaves. Existing bake discrepancies Tool Shed 118155 -0.66m, Cosy Cabin 118164 +0.29m. Check these, sloped Small Cottage 110305 and control 118154 both ways. Diff check clean. Freeze blocks tests, bake, captures and play checks. Keep open.
