@@ -1154,6 +1154,26 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "beast",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 1.0
    }
   },
   "assassin": {
@@ -4409,6 +4429,12 @@
       "trophy": "A brushman"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "brutish forest troll": {
@@ -19992,6 +20018,12 @@
       "trophy": "A hobwill"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "horse": {
@@ -22697,6 +22729,18 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Walk",
+     "die": "Death"
+    },
+    "height": 1.0
    }
   },
   "line:a great wolf with a sable coat glares around with red eyes": {
@@ -32720,6 +32764,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "falcon",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 0.178
    }
   },
   "secretary": {
@@ -34355,6 +34405,12 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-21",
+    "by": "hand",
+    "height": 0.6
    }
   },
   "small, red-spotted spider": {
@@ -36788,6 +36844,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "beast",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack_Headbutt",
+     "attack_unarmed": "Attack_Kick",
+     "die": "Death",
+     "dodge": "Jump_toIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_Headlow",
+     "walk": "Walk"
+    },
+    "height": 1.5
    }
   },
   "theddin the foreman": {
@@ -39118,6 +39194,18 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-21",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle",
+     "walk": "Walk",
+     "run": "Walk",
+     "die": "Death"
+    },
+    "height": 0.4
    }
   },
   "white centipede": {

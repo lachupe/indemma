@@ -16,6 +16,9 @@ What it does, in order:
    from hind by where they hang, left from right by the side they hang on (the animal's left, facing forward). Every
    bone gets a plain name: Root, Spine, Chest, Neck, Head, Jaw, Pelvis, TailBase, Tail1.., and per side
    FrontUpper/FrontLower/FrontFoot and HindUpper/HindLower/HindFoot/HindToe .L/.R.
+   A short bone between the body and the leg (a shoulder: it drops less than a fifth of the way to the ground) is no leg
+   segment; counted as one it put every joint below it a bone too high, and the ashen aberration and the tentacled beast
+   folded their forelegs back in a walk (2026-12-21).
 3. If one hind (or front) leg has fewer bones than its twin (Tripo gave the warg's right hind leg three bones where
    the left has four, the foot fused into the shin), that leg is rebuilt as the mirror of its twin, bones and skin
    weights both (weights are copied from the mirrored vertex). Vertices on the other side that the short leg also
@@ -185,7 +188,11 @@ def read_tripo_skeleton(arm, meshes):
         while p is not None and p.parent is not None and len(p.children) == 1:
             chain.insert(0, p)
             p = p.parent
-        legs.append({"chain": [b.name for b in chain], "branch": p.name if p else None,
+        shoulder = []
+        reach = (mw @ chain[0].head_local).z - floor
+        if len(chain) > 3 and (mw @ chain[0].head_local).z - (mw @ chain[0].tail_local).z < 0.2 * reach:
+            shoulder.append(chain.pop(0).name)
+        legs.append({"chain": [b.name for b in chain], "shoulder": shoulder, "branch": p.name if p else None,
                      "top": mw @ chain[0].head_local, "foot": mw @ leaf.tail_local})
     legs.sort(key=lambda leg: leg["top"].dot(FORWARD), reverse=True)  # most forward first
     front, hind = legs[:2], legs[2:]
@@ -201,7 +208,7 @@ def read_tripo_skeleton(arm, meshes):
                 raise SystemExit("both %s legs hang on the same side" % kind)
             parts[key] = leg["chain"]
     front_branch, hind_branch = front[0]["branch"], hind[0]["branch"]
-    in_legs = {n for leg in legs for n in leg["chain"]}
+    in_legs = {n for leg in legs for n in leg["shoulder"] + leg["chain"]}
 
     def path_to_root(name):
         out = []
@@ -227,7 +234,7 @@ def read_tripo_skeleton(arm, meshes):
     parts["pelvis"] = hind_branch if hind_branch != root.name and hind_branch not in spine_path else None
     tail_start = bones[hind_branch].children if parts["pelvis"] else [c for c in root.children if c.name not in spine_path]
     parts["tail"] = descend(tail_start)
-    named = {root.name} | set(parts["spine"]) | set(parts["neck"]) | set(parts["tail"]) | in_legs
+    named = {root.name} | set(parts["spine"]) | set(parts["neck"]) | set(parts["tail"]) | {n for leg in legs for n in leg["chain"]}
     if parts["pelvis"]:
         named.add(parts["pelvis"])
     parts["other"] = [b.name for b in bones if b.name not in named]

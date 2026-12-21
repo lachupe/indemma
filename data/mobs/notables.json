@@ -140,20 +140,9 @@
 			"role": "notable",
 			"title": "Arwen",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Female_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "crown",
-					"style": "circlet",
-					"tint": "#cfd2d6"
-				}
-			],
-			"stand_in": "Women's bodies are installed now (Medieval_Woman, Traveller_Female, Witch), but this entry still uses Elf_Archer; no elf woman is among them.",
 			"verified": true,
-			"evidence": "Map contents: 'Arwen Undomiel stands here in radiant beauty (glowing).' in 8013 and 114373 The Courtyard, Rivendell. Its body Elf_Noble_Female_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Arwen Undomiel stands here in radiant beauty (glowing).' in 8013 and 114373 The Courtyard, Rivendell. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"glorfindel": {
 			"names": [
@@ -188,23 +177,12 @@
 			"role": "notable",
 			"title": "Galadriel",
 			"archetype": "elf",
-			"models": [
-				"res://assets/creatures/meshy/Elf_Noble_Female_Meshy.glb"
-			],
 			"height": 2.0,
-			"accessories": [
-				{
-					"kind": "crown",
-					"style": "circlet",
-					"tint": "#dfe6ee"
-				}
-			],
 			"clips": {
 				"walk": "Walk_Formal"
 			},
-			"stand_in": "Women's bodies are installed now (Medieval_Woman, Traveller_Female, Witch), but this entry still uses Elf_Archer; no elf woman is among them.",
 			"verified": true,
-			"evidence": "Map contents: 'Galadriel the Lady of Lorien is standing here (glowing).' in 22008 A Small Stream through the Lawn, Lorien; mobs.yml: galadriel (sanc). Its body Elf_Noble_Female_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "Map contents: 'Galadriel the Lady of Lorien is standing here (glowing).' in 22008 A Small Stream through the Lawn, Lorien; mobs.yml: galadriel (sanc). Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"celeborn": {
 			"names": [
@@ -757,23 +735,6 @@
 			"stand_in": "A static dead tree with a face in its bark (a Meshy community model, 2026-10-07), not a creature: it does not move. The first installed model is the body, so the bare spreading tree (the second) and the nature-kit tree wait behind it; the table has no choice among several by a hash.",
 			"verified": false,
 			"evidence": "Name from the user's list; not in the saved contents."
-		},
-		"linden-spirit": {
-			"names": [],
-			"lines": [
-				"embodied shape of a linden tree stands shiftlessly here"
-			],
-			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Forest_Lord_Meshy.glb"
-			],
-			"height": 4.0,
-			"clips": {
-				"walk": "Walk_Formal"
-			},
-			"stand_in": "A TRIAL (2026-10-07, the user: \"try one tree-monster with rooted feet\"): the Meshy community Forest Lord, a leafy figure on a skirt of roots, remeshed and rigged by Meshy as a biped although its outline shows no gap between legs; the library animates it (docs/meshy.md, \"A body on roots\"). Not seen in the game. Drop this entry to take it out.",
-			"verified": false,
-			"evidence": "Map contents by mobs.json: 'The embodied shape of a linden tree stands shiftlessly here.' (a plant, level unknown); chosen for the trial because it is a tree's embodied shape, not because anything describes it so."
 		},
 		"bert": {
 			"names": [
@@ -1569,23 +1530,8 @@
 			"role": "notable",
 			"title": "Broghha",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
-			],
 			"height": 1.95,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#b08d57"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#5a4a3a"
-				}
-			],
-			"girth": 1.4,
-			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, chest 1.15, height 1.9, fur-and-leather outfit, earth-red palette.",
-			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dunlending_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"chief-of-tharbad": {
 			"names": [
@@ -1703,15 +1649,8 @@
 			"role": "notable",
 			"title": "Eblees",
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
-			],
 			"height": 3.0,
-			"body_tint": "#3a3a30",
-			"emission": "#5a2410",
-			"note": "Unsure.",
-			"stand_in": "Treant Tree02, darkened; wanted: a dark forest spirit.",
-			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"ebon-wraith": {
 			"names": [
@@ -2089,19 +2028,9 @@
 			"role": "notable",
 			"title": "Wuda",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#b08d57"
-				}
-			],
-			"note": "Unsure. An axe is wanted; body_props has no axe.",
-			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, height 1.85, leather outfit, earth palette.",
-			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dunlending_Soldier_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"note": "An axe is wanted; body_props has no axe.",
+			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"wyrdda": {
 			"names": [
@@ -2110,18 +2039,8 @@
 			"role": "notable",
 			"title": "Wyrdda",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Sage_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#5a4a3a"
-				}
-			],
-			"stand_in": "Scavenger is a stopgap; wanted: a builder Universal male, height 1.85, fur outfit, earth palette.",
-			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Dunlending_Sage_Male_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"frychra": {
 			"names": [

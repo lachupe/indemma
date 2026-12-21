@@ -179,27 +179,123 @@ def legs(arm, meshes):
     return out
 
 
+def own_skin(arm, meshes, found_legs):
+    """Every vertex of a leg or a head keeps only the bones near it. Tripo tied the great bustard's beak to a toe and the
+    whimbrel's toes to its tail and its other foot, so a step dragged them across the ground (2026-12-21): a weight on a
+    leg's or a head's bone, or any weight below a thigh, goes when its bone lies further off than the nearest one by more
+    than a tenth of the body, a foot keeps no weight on another leg at all, and a vertex left with none follows its nearest bone. Returns the number of
+    vertices mended."""
+    bones = arm.data.bones
+    limb = {}
+    thighs = {leg["bones"][0] for leg in found_legs}
+    for i, leg in enumerate(found_legs):
+        first = bones[leg["bones"][0]]
+        for b in [first] + first.children_recursive:
+            limb[b.name] = i
+    shins = {n for n in limb if n not in thighs}
+    for b in bones:
+        if "head" in b.name.lower():
+            limb.setdefault(b.name, "head")
+    pts = points(meshes)
+    size = max(max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3))
+    root = next(b.name for b in bones if b.parent is None)
+    spans = {b.name: (arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local) for b in bones}
+
+    def distance(p, name):
+        a, b = spans[name]
+        d = b - a
+        t = max(0.0, min(1.0, (p - a).dot(d) / max(d.length_squared, 1e-12)))
+        return (p - a - d * t).length
+
+    def feet(m, nearest):
+        """Which leg each vertex below the thighs is part of: a piece of connected skin belongs to the leg its upper part
+        lies on, so toes that cross under the other foot stay with their own; feet grown together go by the nearest bone."""
+        up = list(range(len(m.data.vertices)))
+
+        def top(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+
+        low = {i for i, n in nearest.items() if n in shins}
+        seen = {}
+        for i in low:
+            up[top(i)] = top(seen.setdefault(tuple(round(c, 5) for c in m.data.vertices[i].co), i))
+        for e in m.data.edges:
+            a, b = e.vertices
+            if a in low and b in low:
+                up[top(a)] = top(b)
+        pieces = {}
+        for i in low:
+            pieces.setdefault(top(i), []).append(i)
+        out = {}
+        for piece in pieces.values():
+            piece.sort(key=lambda i: -(m.matrix_world @ m.data.vertices[i].co).z)
+            votes = [limb[nearest[i]] for i in piece[:max(1, len(piece) // 5)]]
+            leg = max(set(votes), key=votes.count)
+            grown = votes.count(leg) < 0.9 * len(votes)
+            for i in piece:
+                out[i] = limb[nearest[i]] if grown else leg
+        return out
+
+    mended = 0
+    for m in meshes:
+        names = {g.index: g.name for g in m.vertex_groups}
+        near = {v.index: min((n for n in spans if n != root), key=lambda n: distance(m.matrix_world @ v.co, n))
+                for v in m.data.vertices}
+        foot = feet(m, near)
+        for v in m.data.vertices:
+            p = m.matrix_world @ v.co
+            nearest = near[v.index]
+            leg = foot.get(v.index)
+            if leg is not None and limb[nearest] != leg:
+                nearest = min((n for n in shins if limb[n] == leg), key=lambda n: distance(p, n))
+            closest = distance(p, nearest)
+            held = {names[g.group]: g.weight for g in v.groups if g.weight > 0.0 and names[g.group] in spans}
+            wrong = [n for n in held if (n in limb or nearest in shins) and limb.get(n) != limb.get(nearest)
+                     and (distance(p, n) > closest + 0.1 * size or (leg is not None and isinstance(limb.get(n), int)))]
+            if not wrong:
+                continue
+            for n in wrong:
+                m.vertex_groups[n].remove([v.index])
+                del held[n]
+            if sum(held.values()) < 1e-4:
+                held = {nearest: 1.0}
+            total = sum(held.values())
+            for n, w in held.items():
+                (m.vertex_groups.get(n) or m.vertex_groups.new(name=n)).add([v.index], w / total, "REPLACE")
+            mended += 1
+    return mended
+
+
 def part_limbs(meshes, found_legs):
     """Cut the skin where it bridges a leg to another limb: a face whose corners belong, each by more than half its
     weight, to bones of different limbs, one of them a leg, is removed. The heron's toes cross and the crayfish's leg tips
     touch its pincers, so one skin ran from foot to foot and tore across the ground once the legs stepped (2026-10-30);
-    the bridges are slivers where the two touch, nothing shows at rest. Returns the number of faces removed."""
+    the bridges are slivers where the two touch, nothing shows at rest. The ring where a leg's first bone meets the body is
+    no bridge: cutting it left the whimbrel's thighs hanging in holes (2026-12-21). Returns the number of faces removed."""
     import bmesh
+    thighs = {leg["bones"][0] for leg in found_legs}
     limb = {name: i for i, leg in enumerate(found_legs) for name in leg["bones"]}
     removed = 0
     for m in meshes:
         names = {g.index: g.name for g in m.vertex_groups}
-        owner = {}
+        owner, thigh = {}, set()
         for v in m.data.vertices:
             best = max(v.groups, key=lambda g: g.weight, default=None)
             if best is not None and best.weight > 0.5:
                 owner[v.index] = limb.get(names[best.group], names[best.group])
+                if names[best.group] in thighs:
+                    thigh.add(v.index)
         bm = bmesh.new()
         bm.from_mesh(m.data)
         bridges = []
         for f in bm.faces:
             owners = {owner.get(v.index) for v in f.verts} - {None}
-            if len(owners) > 1 and any(isinstance(o, int) for o in owners):
+            on_legs = {o for o in owners if isinstance(o, int)}
+            joined = len(on_legs) == 1 and all(v.index in thigh for v in f.verts if isinstance(owner.get(v.index), int))
+            if len(owners) > 1 and on_legs and not joined:
                 bridges.append(f)
         if bridges:
             bmesh.ops.delete(bm, geom=bridges, context="FACES_ONLY")
@@ -309,6 +405,7 @@ def main():
         # (beasts-2, 2026-10-30).
         act = new_clip(arm, "Walk")
         report["legs"] = [{"bones": len(leg["bones"]), "style": leg["style"], "sign": leg["sign"]} for leg in found_legs]
+        report["skin_mended"] = own_skin(arm, meshes, found_legs)
         report["bridges_removed"] = part_limbs(meshes, found_legs)
         for sign in (1.0, -1.0):
             side = sorted((leg for leg in found_legs if leg["sign"] == sign), key=lambda leg: leg["along"])

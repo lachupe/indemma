@@ -14,24 +14,8 @@
 			"role": "notable",
 			"title": "Broghha",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
-			],
 			"height": 1.95,
-			"body_tint": "#6b5240",
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#b08d57"
-				},
-				{
-					"kind": "cloak",
-					"tint": "#5a4a3a"
-				}
-			],
-			"girth": 1.4,
-			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, chest 1.15, height 1.9, fur-and-leather outfit, earth-red palette.",
-			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "'Broghha the enormously fat Dunlending chieftain is here.' (the map's saved contents). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"chief-of-tharbad": {
 			"names": [
@@ -153,15 +137,8 @@
 			"role": "notable",
 			"title": "Eblees",
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
-			],
 			"height": 3.0,
-			"body_tint": "#3a3a30",
-			"emission": "#5a2410",
-			"note": "Unsure.",
-			"stand_in": "Treant Tree02, darkened; wanted: a dark forest spirit.",
-			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "master of Mirkwood's tree-horrors; what he is, is a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"ebon-wraith": {
 			"names": [
@@ -579,19 +556,9 @@
 			"role": "notable",
 			"title": "Wuda",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "circlet",
-					"tint": "#b08d57"
-				}
-			],
-			"note": "Unsure. An axe is wanted; body_props has no axe.",
-			"stand_in": "Thug is a stopgap; wanted: a builder Universal male, height 1.85, leather outfit, earth palette.",
-			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"note": "An axe is wanted; body_props has no axe.",
+			"evidence": "'Wuda, wielding a woodsman's axe, is standing here.', in a yard of warriors near Hollin; his people are a guess. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"wyrdda": {
 			"names": [
@@ -600,18 +567,8 @@
 			"role": "notable",
 			"title": "Wyrdda",
 			"archetype": "dunlending",
-			"models": [
-				"res://assets/creatures/meshy/Dunlending_Sage_Male_Meshy.glb"
-			],
 			"height": 1.85,
-			"accessories": [
-				{
-					"kind": "cloak",
-					"tint": "#5a4a3a"
-				}
-			],
-			"stand_in": "Scavenger is a stopgap; wanted: a builder Universal male, height 1.85, fur outfit, earth palette.",
-			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"evidence": "his village calls Dunlending trappers and hunters. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, 2026-12-21 (FEAT.662)."
 		},
 		"balrog": {
 			"names": [
