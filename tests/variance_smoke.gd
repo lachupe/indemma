@@ -607,9 +607,18 @@ func rock_albedo(mesh: Mesh) -> float:
 func luminance(colour: Color) -> float:
 	return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722
 
+func vertex_light(mesh: Mesh, surface: int) -> float:
+	var colours: Variant = GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_COLOR]
+	if not colours is PackedColorArray or (colours as PackedColorArray).is_empty():
+		return 1.0
+	var total: float = 0.0
+	for colour: Color in colours as PackedColorArray:
+		total += luminance(colour)
+	return total / float((colours as PackedColorArray).size())
+
 func shaded_albedo(mesh: Mesh, surface: int, material: ShaderMaterial) -> float:
 	var tint: Color = material.get_shader_parameter("tint")
-	var light: float = luminance(tint)
+	var light: float = luminance(tint) * vertex_light(mesh, surface)
 	if not bool(material.get_shader_parameter("use_texture")):
 		return light
 	var texture: Texture2D = material.get_shader_parameter("source_texture")
