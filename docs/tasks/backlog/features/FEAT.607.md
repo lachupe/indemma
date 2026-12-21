@@ -65,3 +65,7 @@ Implemented: nothing yet
 Validation: none
 Next action: in the conversion batch
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Landed 2026-12-13: 5d2295a95b. Step 1m runs from bake/inputs/area_masks.py; "nothing yet" is older. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): merge, no blocker (<storage>/bake-split/neon/REVIEW-607-r4.md).
