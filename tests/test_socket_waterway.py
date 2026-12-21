@@ -1,0 +1,74 @@
+"""The Greyflood through Tharbad, with two known river reaches and an otherwise dry bed."""
+from copy import deepcopy
+import unittest
+
+import numpy as np
+
+from bake.inputs import hand_layers
+from bake.sockets import bed_outline, socket_bed, waterway
+
+
+class RiverTown(unittest.TestCase):
+    def setUp(self):
+        self.row = deepcopy(next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad"))
+        self.row.update(centre=[247.5, -173.5], level=2.2)
+        self.box = dict(west=245, east=250, north=-171, south=-176)
+        self.labels = np.zeros((48, 48), int)
+        self.labels[19:21, 35:37] = 1
+        self.labels[35:37, 19:21] = 2
+        self.height = np.full(self.labels.shape, 2.2)
+        self.reaches = [{"level": 0.72}, {"level": -0.01}]
+
+    def join(self):
+        waterway.join(self.row, self.box, self.height, self.labels, self.reaches,
+                      {"mume:1720856": 0, "mume:2819588": 1})
+
+    def test_downstream(self):
+        self.join()
+        route = [(20, i) for i in range(35, 21, -1)] + [(21, 21)] + [(j, 20) for j in range(22, 36)]
+        tags = [self.labels[p] for p in route]
+        self.assertNotIn(0, tags)
+        levels = [self.reaches[t - 1]["level"] for t in tags]
+        self.assertEqual(levels, sorted(levels, reverse=True))
+        self.assertTrue(np.all(self.height[self.labels > 2] < 0))
+        self.assertFalse(self.labels[24:32, 24:32].any())
+        for at, level in (([14.15, 8], 0.72), ([-8, -14.5], -0.01)):
+            pieces = [p for p in self.row["parts"] if p["at"] == at]
+            self.assertEqual(len(pieces), 2)
+            for p in pieces:
+                self.assertAlmostEqual(2.2 + p["rise"], level - 0.12)
+
+    def test_land_gate_and_water_cut(self):
+        point, normal = socket_bed.door_point(self.row, (15.5, 16), self.row["centre"], "south", 8)
+        self.assertEqual(point, (248, -173.5))
+        self.assertEqual(normal, (0, -1))
+        plate = bed_outline.with_notches({}, self.row)
+        self.assertGreater(bed_outline.carve(plate, -8, 0, -4, 16), 0)
+        self.assertLess(bed_outline.carve(plate, -3, 0, -4, 16), 0)
+
+    def test_refuse_wrong_river(self):
+        self.labels[25, 20] = 3
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            self.join()
+
+    def test_missing_contact(self):
+        self.labels[self.labels == 2] = 0
+        with self.assertRaisesRegex(ValueError, "misses"):
+            self.join()
+
+    def test_water_gates_centre_in_curtain_openings(self):
+        path = self.row["waterway"]["path"]
+        courts = self.row["curtain"]["courts"]
+        for court, side, axis, point in ((courts[0], "east", 1, path[1]), (courts[1], "south", 0, path[-2])):
+            _, left, right = next(g for g in court["open"] if g[0] == side)
+            self.assertAlmostEqual(court["centre"][axis] + (left + right) / 2, point[axis])
+            self.assertGreaterEqual(right - left, self.row["waterway"]["width"])
+
+    def test_no_uphill_cut(self):
+        self.reaches[1]["level"] = 1.0
+        with self.assertRaisesRegex(ValueError, "uphill"):
+            self.join()
+
+    def test_no_gate_away_from_channel(self):
+        self.row["waterway"]["path"][1] = [14, 6]
+        self.assertEqual(hand_layers.hints_fault(self.row), "water gate off channel")

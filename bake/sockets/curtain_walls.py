@@ -63,6 +63,16 @@ def parts(row, gem, records):
         gem = pieceless_gem(row)
     if not spec or fault(spec) or not gem or not gem.get("size"):
         return []
+    if spec.get("courts"):
+        base = {k: v for k, v in spec.items() if k != "courts"}
+        out = []
+        for court in spec["courts"]:
+            x, y = court["centre"]
+            sub = {**base, "towers": court["towers"], "open": court["open"]}
+            for part in parts({"id": row["id"], "curtain": sub}, {"size": court["size"]}, records):
+                part["at"] = [round(part["at"][0] + x, 3), round(part["at"][1] + y, 3)]
+                out.append(part)
+        return out
     kit = WALL_KITS[spec["kit"]]
     wall = records.get(kit["wall"])
     if not wall:

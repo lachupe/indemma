@@ -278,6 +278,20 @@ def hints_fault(row):
     if "curtain" in row:
         if curtain_spec.fault(row["curtain"]):
             return curtain_spec.fault(row["curtain"])
+    if "waterway" in row:
+        spec = row["waterway"]
+        if not isinstance(spec, dict) or not _number(spec.get("width")) or spec["width"] <= 0 or row.get("turn", 0) != 0:
+            return "waterway needs a positive width and unturned bed"
+        if not isinstance(spec.get("portals"), list) or len(spec["portals"]) != 2 or not all(
+                isinstance(k, str) and k for k in [spec.get("inlet"), spec.get("outlet"), *spec["portals"]]):
+            return "waterway needs two ends and two portals"
+        path = spec.get("path")
+        if not isinstance(path, list) or len(path) < 4 or any(
+                not isinstance(p, list) or len(p) != 2 or not all(map(_number, p)) for p in path) or any(
+                a == b for a, b in zip(path, path[1:])):
+            return "invalid waterway path"
+        if any(not any(part.get("at") == pt for part in row.get("parts", [])) for pt in (path[1], path[-2])):
+            return "water gate off channel"
     if "ditch" in row:
         if ditch_spec.ditch_fault(row["ditch"]):
             return ditch_spec.ditch_fault(row["ditch"])

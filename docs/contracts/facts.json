@@ -9021,6 +9021,7 @@
     "bake/surface/surface_rivers.py:drain_flows",
     "bake/surface/surface_rivers.py:gentle_bank",
     "bake/water/water_bake.py:water_reaches",
+    "bake/sockets/waterway.py:join",
     "bake/water/water_verdict.py:sheet_beds",
     "bake/water/fall_beds.py:plunge_pools",
     "bake/water/fall_beds.py:lip_beds",

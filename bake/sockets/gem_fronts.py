@@ -31,7 +31,9 @@ def fronts_of(rows):
         space = row.get("space")
         if space and row.get("gem") in FRONTING:
             for one in [space] + list(row.get("also") or ()):      # (`also`: the other spaces the one model is the outside of)
-                out[str(one)] = (str(row.get("id", "")), {str(r) for r in (row.get("rooms") or {})})
+                rooms = {str(r) for r in (row.get("rooms") or {})}
+                rooms.update((row.get("waterway") or {}).get("portals", ()))
+                out[str(one)] = (str(row.get("id", "")), rooms)
     return out
 
 

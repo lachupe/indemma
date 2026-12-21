@@ -227,6 +227,17 @@ static func curtain_fault(spec: Variant) -> String:
 	var c: Dictionary = spec
 	if not c.get("kit") in CURTAIN_KITS:
 		return "curtain kit is not one of %s" % [", ".join(PackedStringArray(_sorted(CURTAIN_KITS)))]
+	if c.has("courts") and TypedRead.arr(c, "courts").is_empty():
+		return "curtain courts need a list of rectangles"
+	for raw: Variant in TypedRead.arr(c, "courts"):
+		var court := TypedRead.dict_of(raw)
+		if not court.get("centre") is Array or not court.get("size") is Array or not court.get("towers") is Array or not court.get("open") is Array:
+			return "curtain court needs centre, size, towers and open"
+		if not _point(court["centre"]) or not _point(court["size"]) or TypedRead.num_of(TypedRead.arr(court, "size").min()) <= 0.0:
+			return "invalid curtain rectangle"
+		var fault := curtain_fault({"kit": c["kit"], "towers": court["towers"], "open": court["open"]})
+		if not fault.is_empty():
+			return fault
 	for key: String in ["height", "tower_height", "gate_scale"]:
 		if c.has(key) and (not OverlaySchema.finite_number(c[key]) or TypedRead.num_of(c[key]) <= 0.0):
 			return "curtain %s is not a number over 0" % key
@@ -301,7 +312,41 @@ static func _bed_cells_fault(row: Dictionary) -> String:
 	return ""
 
 
+static func _point(v: Variant) -> bool:
+	return v is Array and TypedRead.arr_of(v).size() == 2 and OverlaySchema.finite_number(v[0]) and OverlaySchema.finite_number(v[1])
+
+
+static func _waterway_fault(row: Dictionary) -> String:
+	var spec := TypedRead.dict(row, "waterway")
+	if not OverlaySchema.finite_number(spec.get("width")) or TypedRead.num(spec, "width") <= 0.0 or row.get("turn", 0) != 0:
+		return "waterway needs a positive width and unturned bed"
+	var portals := TypedRead.arr(spec, "portals")
+	if portals.size() != 2:
+		return "waterway needs two ends and two portals"
+	for key: Variant in portals + [spec.get("inlet"), spec.get("outlet")]:
+		if not key is String or str(key).is_empty():
+			return "waterway needs two ends and two portals"
+	var path := TypedRead.arr(spec, "path")
+	if path.size() < 4:
+		return "invalid waterway path"
+	for i: int in path.size():
+		if not _point(path[i]) or (i > 0 and path[i] == path[i - 1]):
+			return "invalid waterway path"
+	for point: Variant in [path[1], path[-2]]:
+		var found := false
+		for part: Variant in TypedRead.arr(row, "parts"):
+			if TypedRead.dict_of(part).get("at") == point:
+				found = true
+		if not found:
+			return "water gate off channel"
+	return ""
+
+
 static func hints_fault(row: Dictionary) -> String:
+	if row.has("waterway"):
+		var issue := _waterway_fault(row)
+		if not issue.is_empty():
+			return issue
 	var off: Variant = row.get("offset", [0, 0])
 	if not off is Array or TypedRead.arr_of(off).size() != 2 or not OverlaySchema.finite_number(off[0]) or not OverlaySchema.finite_number(off[1]):
 		return "offset is not [east, north] in units"

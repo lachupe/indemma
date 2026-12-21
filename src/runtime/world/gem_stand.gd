@@ -237,7 +237,7 @@ static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
 	var row := layout.ground.land.surface.socket_of_space(space)
-	if TypedRead.dict(row, "rooms").has(room):
+	if TypedRead.dict(row, "rooms").has(room) or room in TypedRead.arr(TypedRead.dict(row, "waterway"), "portals"):
 		return true
 	var socket := TypedRead.dict(HouseKitCrown.portal_plan(space), "socket")
 	return socket.get("id") == row.get("id") and TypedRead.dict(socket, "roads").has(room)
