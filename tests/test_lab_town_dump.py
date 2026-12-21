@@ -6,14 +6,18 @@ from tools.house_lab import town, town_dump
 
 
 class TownDump(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.spec = town.build_town()
+        cls.doc = town_dump.build_dump(cls.spec)
+
     def test_the_dump_is_deterministic(self):
-        a = json.dumps(town_dump.build_dump(), sort_keys=True)
+        a = json.dumps(self.doc, sort_keys=True)
         b = json.dumps(town_dump.build_dump(), sort_keys=True)
         self.assertEqual(a, b)
 
     def test_every_house_street_ring_and_prop_is_dumped(self):
-        spec = town.build_town()
-        doc = town_dump.build_dump(spec)
+        spec, doc = self.spec, self.doc
         self.assertEqual([h["key"] for h in doc["houses"]], [h.key for h in spec.houses])
         self.assertEqual([s["key"] for s in doc["streets"]], [s.key for s in spec.streets])
         self.assertEqual([r["key"] for r in doc["rings"]], [r.key for r in spec.rings])
@@ -21,13 +25,13 @@ class TownDump(unittest.TestCase):
         self.assertEqual([lot["key"] for lot in doc["lots"]], [h.key for h in spec.houses])
 
     def test_every_house_carries_geometry_and_a_door_foot(self):
-        for h in town_dump.build_dump()["houses"]:
+        for h in self.doc["houses"]:
             self.assertTrue(h["placements"], h["key"])
             self.assertEqual(len(h["door_foot"]), 3)
             self.assertEqual(len(h["origin"]), 3)
 
     def test_lots_without_a_fixture_still_draw_their_design(self):
-        lots = [h for h in town_dump.build_dump()["houses"] if not h["real"]]
+        lots = [h for h in self.doc["houses"] if not h["real"]]
         self.assertTrue(lots)
         for h in lots:
             self.assertTrue(h["placements"])

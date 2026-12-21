@@ -4,9 +4,14 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
+from tests import house_lab_support
 from tools.house_lab import bree, checks, fornost, parts as P, plan, town, town_dump
 from tools.house_lab.plan import Face
 from tools.house_lab.vary import Variation, vary
+
+
+def setUpModule():
+    house_lab_support.hold()
 
 
 class BreeFace(unittest.TestCase):
