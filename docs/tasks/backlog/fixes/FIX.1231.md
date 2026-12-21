@@ -75,3 +75,7 @@ Moved from `gate` to `fixing`: branch `feat/lab-mural-pictures-1217` currently l
 ## Note 2026-12-21
 
 2026-12-21 (laptop session): the old branch feat/lab-mural-pictures-1217 is superseded by feat/lab-mural-pictures-1219 @ d7c36790ab (House kit, handed over by Grass footing for the 13:00 bake). The murals store pack is pushed (store 57493590, 2026-12-19, 895 files) and holds all ten pictures the 1217 gate missed. The laptop session's pickup of 1217 is released.
+
+## Rescued 2026-12-22 (Orga)
+
+Decision of the user, kept here because the branch that carried it is replaced: "Ignore the lab town, just cut it off, and its tests. Will be fixed later" (2026-12-18, commit 8b6c3e5222 on feat/lab-mural-pictures-1217). The wall art of the game (this ticket) stays; the lab town's part does not land with it. Gap: feat/lab-mural-pictures-1219 @ d7c36790ab, the branch handed over now, does not follow it. It was built without 8b6c3e5222 and still changes the seven lab-town files: tools/house_lab/murals.py, plan.py and town_dump.py, tools/house_lab_view.gd, tools/lib/house_lab_draw.gd, tests/house_lab_town_smoke.gd, tests/test_lab_town.py. For the port: take main's version of these seven files (git checkout origin/main -- FILES) unless the user has said since that the lab town's part may land. A trial merge with main 9bb3d5e71c conflicts in data/store.json and in three of the seven. The other commit missing in -1219, e0cb2e471f (murals_smoke without RoomSides.raise_walls), is in it as 79dcda73c0. Nothing else of -1217 is missing.
