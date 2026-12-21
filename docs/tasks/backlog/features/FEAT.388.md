@@ -1,11 +1,12 @@
 ---
 id: "FEAT.388"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "PERF.110"
 ---
 
 # FEAT.388 — Measure and safely reuse unchanged release edges
@@ -35,3 +36,7 @@ The edge step took roughly 200 seconds in several recent releases. FEAT.163 and 
 ## Handoff / resume
 
 Use the pilot measurements to decide whether to enable the experiment.
+
+## Superseded 2026-12-21 by PERF.110
+
+Research question answered: PERF.110's closure records an unchanged replay of step 3 in 1 s. Audit 2026-12-21, reviewed by Fable.
