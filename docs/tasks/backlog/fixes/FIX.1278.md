@@ -87,3 +87,7 @@ Implemented: none
 Validation: none
 Next action: Refine conflict resolution (`Alt+Keypad` ghost, `Shift+Keypad` escape, `F1`-`F8` vs action-bar slots, and supported class templates), then update `data/config/system/keys.txt` and `data/config/templates/characters/`.
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at 0e2e3749a2; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message ace57381a7c2, from side-tickets-f34ea953.
