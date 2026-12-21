@@ -48,3 +48,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-16. Judged SHA: 8bb0aaf7d3. That is the landed commit. Verdict: LAND, after a HOLD at 40b205c1d6. Original: <storage>/reviews/feat-647-review.md.
