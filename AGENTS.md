@@ -86,7 +86,7 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   Read the target repository's instructions before editing it.
 - Indemma owns the [room and exit seed](docs/current/map-seed.md) in `data/map/` (ADR 0265).
   MMapper exports are import inputs. Keep 3D placement and visual overrides in the overlay layers with provenance.
-- Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `LayoutPipeline`; `tests/architecture_smoke.gd` enforces
+- Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `BakedMapLoad`; `tests/architecture_smoke.gd` enforces
   `tests/architecture_allowlist.json`. Folders by who runs the code: `bake/`, `src/shared/<layer>/`,
   `src/runtime/<layer>/`, `tools/` ([architecture](docs/current/architecture.md#layers)).
 - One MUME log is not a spec: MUME's output follows each player's settings, and logs carry client and mapper additions

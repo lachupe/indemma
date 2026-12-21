@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Session and protocol
 
@@ -75,7 +75,7 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   handed to MMapper in the call that sends it: `CoreTransport.send()` hands it to the link thread, which writes the
   core's bytes to MUME's socket within a millisecond whatever the frame does, the WebSocket sends its frame at once, and both sockets run without
   Nagle's delay, as MMapper's own socket to MUME does. Output is drained once a frame in `MumeLink._process`, the first node of every
-  frame (`process_priority` `MumeLink.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
+  frame (`process_priority` `FrameMarks.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
   bars in that call, before any streaming, so it is drawn with that frame. The minute line's `heartbeat_gap_worst_ms` is
   the longest gap between two drains. `DelayMeter`
   (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both: from the window's input event to
@@ -241,7 +241,7 @@ feed is not a quiet fight: MUME's text varies with the player's settings, and on
 
 **Combat messages.** Facts come from GMCP (`Char.Vitals`, `Room.Chars`, `Group`); only events come from text,
 through MMapper. **Glued prefixes**: a prompt with no go-ahead
-before a message is stripped for the Line rules (`LineStart`); a player's blow whose name still resolves to nobody
+before a message is stripped for the Line rules (`LineFates`); a player's blow whose name still resolves to nobody
 plays at the opponent. **Spell lines**: a blow whose `detail` is in `CombatDirector.SPELLS` is released from the
 hands, not swung; `call lightning` flashes the sky (`CombatBlows.call_lightning()`); garbled spell words float as
 MUME gave them.
@@ -273,7 +273,7 @@ Shaped clips (`EntityView.SHAPED`) play in phases: wind-up, strike to contact, f
 per clip in `EntityView.STRIKES` (e.g. Sword_Regular_A 0.39/0.54). Pace follows power: `HEFT_SHARE` 0.55 of the
 weapon's `HEFT` plus 0.45 of the blow's weight. At contact both stop briefly; the defender recoils by weight; the body
 leans into the blow and drives in, never into the defender (`STRIKE_TRAVEL`). A parry stops the blade, springs it
-back and throws sparks (`CombatBlows.SPARK_COLOUR`). A combo's `_Rec` half recovers the stance.
+back and throws sparks. A combo's `_Rec` half recovers the stance.
 
 ### From the saddle
 
@@ -458,8 +458,8 @@ merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, th
 - **Order bar** (`OrderBar`): Assist, Hit, Kill, Bash, Rescue me, Stand, Rest, Sleep, Wake, Flee, Open/Close at a
   door; `order followers <cmd>`, or `order <label> <cmd>` to the one picked ("Label it" and "Group it" where it lacks
   a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
-- **Keys** (`OrderKeys`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
-  rest, sleep, wake, flee and `charmie.next` unbound. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
+- **Keys** (Bindings in `data/config/system/keys.txt`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
+  rest, sleep, wake and flee have none. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
   in a green bond ring, gold for the one orders go to.
 
 ## The collector
@@ -573,7 +573,7 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
 followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
 `do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
 angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab
-(`CombatDirector.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
+(`TargetState.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
 `N.keyword` in `Room.Chars` order. For `RoomChars.SETTLE_SECONDS` 0.5 after the room changed under a pick, presses send
 nothing. A lost pick is not silently retargeted. Typed attacks on a friend's word warn and are sent.
 
@@ -639,7 +639,7 @@ shows the golden `Session.State` offering the minimum and `ProtocolFrames.char_a
 (`Account.Reply.prompt`, `Char.Affects`, `Char.Consider`, `Char.Needs`, `Char.Refused`, `Comm.Group`, `Room.Social`,
 `Xml.Element.verb`); `SessionState.packages` holds it and `SessionState.mapper_sends(name)` asks. Nothing in `src/` asks: the
 client keeps no text reading for an older MMapper (the user runs one MMapper build everywhere, 2026-11-03), so each of those
-packages is the only source of what it carries and the gates (`sends_needs()` and its kin) are deleted. The architecture
+packages is the only source of what it carries. The architecture
 smoke's `package_gate` count (allowlist 0) keeps a gate from coming back. `tests/protocol_frames_smoke.gd` checks the golden
 list through `ProtocolFrames.session_state()`.
 
@@ -680,8 +680,8 @@ part 2), `ExaminePopup`'s own `_gear` store.
 ## How to verify
 
 Fast tier (`tests/tiers.txt`; `tools/verifier.sh` and gates): `protocol_smoke`, `xml_stream_smoke`,
-`transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `gag_engine_smoke`, `client_actions_smoke`,
-`gag_editor_smoke`, `log_rule_editor_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
+`transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `line_fates_smoke`, `client_actions_smoke`,
+`log_settings_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
 `friends_fight_smoke`, `friend_guard_smoke`, `friend_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
 `follow_protect_smoke`, `group_sync_smoke`, `group_minimap_smoke`, `followers_state_smoke`, `order_bar_smoke`,
 `trade_windows_smoke`, `shop_window_smoke`, `item_stats_smoke`, `action_rules_smoke`, `action_model_smoke`,

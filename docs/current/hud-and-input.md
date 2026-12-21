@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # HUD and input
 
@@ -32,7 +32,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/status_corner.gd`, `effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `system_buttons.gd`, `mode_letters.gd` | Lower right: the one container (`StatusCorner`), the troubles' column, change notices, OB/DB/PB, mood/effort/alertness, the system buttons; the mode flags shown in the command row |
 | `src/runtime/hud/input_bindings.gd`, `config_tree.gd`, `config_move.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_presses.gd`, `held_keys.gd`; `data/config/system/`, `data/config/templates/` | The one resolver of keys and clicks, the one resolver of which config files a character reads (`ConfigTree`), the shipped config files, the one-time move of the flat files and rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, when a key runs and what is held (FEAT.478) |
 | `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Settings › Client Settings (master-detail, `slots_page.gd` its Slots & Quick) |
-| `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
+| `src/runtime/hud/dialog_stack.gd`, `character_sheet_window.gd`, `inventory_window.gd` | The open dialogs, top-most last (Close dialog); the character sheet and the inventory window |
 | `src/runtime/hud/start_screen.gd`, `offline_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd`, `discovery_section.gd`, `avatar_picker.gd`, `log_off_dialog.gd` | Start window, offline profile list, MUME login window, character select, profile create/edit, Log off |
 | `src/runtime/hud/inventory.gd`, `inventory_window.gd`, `inventory_model.gd`, `inventory_operations.gd`, `equipment_doll.gd`, `item_*.gd`, `ground_loot.gd`, `loot_dialog.gd` | The inventory feature, window, model, serialized operations, Equipment doll, item cells/cards/classifier, ground loot |
 | `src/runtime/hud/character_sheet*.gd`, `skills_list.gd`, `skills_window.gd`, `trade_windows.gd` and the shop/guild/inn/trophies windows | Character sheet, skills in any room, the keepers' windows |
@@ -146,7 +146,7 @@ named after its column's heading drops it: "Labels in third person: Place names"
 does not fit beside the others goes under them, never sideways (FEAT.367). It fills the free area right of the room card
 and every change applies at once. A check box's off mark is an outline (`UiTheme.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
 so tests can press any path (`popup_of()`); entries show their key in the label, never as a menu accelerator.
-`MenuRegistry.tree()` gives the whole tree; `tests/menu_smoke.gd` holds it to `PLAYER_TREE` and `DEVELOPER_TREE`.
+`MenuRegistry.tree()` gives the whole tree; `tests/menu_smoke.gd` holds it to `DEVELOPER_TREE` and `BAR_TREE`.
 
 ## Keys, bindings and input contexts
 
@@ -243,7 +243,7 @@ unlabelled `#action PATTERN=` with no commands takes that one away (powwow). Eve
 fires, in file order. An action may send to MUME (the player's own; keeping within MUME's rules is the player's call);
 a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of source `mud` or `simulated-output`
 (`CommandEngine.hear_output()`: whole lines, the prompt at a go-ahead heard by none, a glued prompt taken off by
-`LineStart.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
+`LineFates.clean()`). An action never hears the player's own echoed command, nor a line that arrives while a command
 runs (what that command produced: the loop bound); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
@@ -362,8 +362,7 @@ is_open)`), and `raise()` moves one shown again to the top. Close dialog closes 
 `CommandRunner` (`join_known()` and its window openers): the Prompted field, the room Details window, the thing card,
 the details dialog, the Log rule and Gag editors, Settings, the login, account, profile and offline screens, the
 Log off dialog, Keys and aliases; by their owners: the inventory window, character sheet, skills list, trade
-windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
-time. Popups use `Hud.add_popup()`. Dialogs use the bounds from
+windows, loot dialog and Zone card. Popups use `Hud.add_popup()`. Dialogs use the bounds from
 `Hud.full_dialog_region()` and `Hud.settings_region()` (ADR 0344). They keep the avatar, Room Info, Log,
 open left panels, action bar and Stats visible. The minimap may be covered.
 A window that narrows itself (`fit_room()`,
@@ -492,7 +491,7 @@ Equipment doll left, the carried items and each container right, and the Room dr
 them. A drag becomes the MUME command it means: onto a slot `wear`/`wield`/`hold`, off one `remove`, into a
 container `put`, out of one `get`, onto the drop area `drop`; a drag of a two-mode weapon onto both Hands is
 `wield X 2`. `InventoryModel` keeps the state: `MMapper.Char` listings (`src/runtime/session/char_items.gd`) replace it
-whole. `InventoryOperations` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
+whole. `inventory_operations.gd` serializes moves and advances them only on bridge outcomes. Nothing is forbidden in
 advance: MUME's Refusal is shown. The window sends only while this client drives, its own reads wait out a fight
 and password entry, and the letters do not walk while it is open (the keypad still does). `EquipmentDoll` is the
 player's own 3D body turned 25° with a slot per wear place and two Hands (R, L); the same module shows an examined
@@ -557,9 +556,8 @@ notice is shown in Discovery mode only.
 ## Profiles and saved settings
 
 `ProfileStore` (`user://profiles/`): `index.json` (`schema`, `last`, `profiles`), per profile `profile.json` (name,
-sex, side, race, subrace, class, body, `mode`, the MUME character, what sessions reported, `prefs`, `slots`,
-`key_class`, read only by the key migration), `knowledge.json` (`ProfileKnowledge`: rooms visited with `live`/`offline`, secrets, exits used) and
-and until migrated an old `keys.json`. Files are written beside themselves and renamed; a script run never writes the real
+sex, side, race, subrace, class, body, `mode`, the MUME character, what sessions reported, `prefs`, `slots`), `knowledge.json` (`ProfileKnowledge`: rooms visited with `live`/`offline`, secrets, exits used) and,
+until migrated, an old `keys.json`. Files are written beside themselves and renamed; a script run never writes the real
 profiles (`touches_users_profiles()`).
 
 Settings are kept by one store, `Settings` (`src/runtime/app/settings.gd`, facts row `settings.store`): a registry of
@@ -573,11 +571,11 @@ names the user file or writes it (`tests/test_settings_store.py`). The command h
 
 ## Contracts
 
-1. No Camera or Windows command stands on a function key
-   (`InputBindings.NOT_ON_FUNCTION_KEYS`; `refusal()` refuses it at lay-out and `#bind`; `tests/client_bindings_smoke.gd`).
-2. No binding uses a chord a text field keeps (`InputBindings.TAKEN_WHILE_TYPING`).
+1. `InputBindings.refusal()` refuses a binding at lay-out and at `#bind`: a mouse Binding outside the Play context, and
+   a camera drag with no mouse button (`tests/client_bindings_smoke.gd`).
+2. No key that types a character is bound in the line, text or global context (`InputBindings.refusal()`).
 3. A key never acts twice: menus show keys in labels, not accelerators (`EdgeMenu`).
-4. Every menu entry is registered in `MenuRegistry` by its owner; the tree is `tests/menu_smoke.gd`'s `PLAYER_TREE`.
+4. Every menu entry is registered in `MenuRegistry` by its owner; `tests/menu_smoke.gd` holds the tree.
 5. The developer's keys are dead while the developer switch is off (`InputBindings.developer`, `MenuRegistry.set_developer()`).
 6. Escape closes only the top-most dialog (`DialogStack`); Ctrl+Shift+Esc can be rebound (`KeysDialog`).
 7. A pass phrase never reaches the transcript, history or capture (`LoginDialog`, `SessionController.send_login()`).

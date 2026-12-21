@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-21
 ---
 # Testing and tools
 
@@ -337,12 +337,12 @@ A landing that claims "no change of behaviour" cites a before/after check.
 
 `./run.sh --headless --script tools/map_report.gd -- --map=PATH [--overlay=PATH ...] [--area=NAME ...] [--json]
 [--summary] [--out=PATH]` measures what the laid-out geometry still gets wrong, per area and in total, without
-drawing. It loads through `LayoutPipeline.load()` and `commit()`, land included. With no `--overlay` it uses the
+drawing. It loads through `HeadlessWorld.load()`, land included. With no `--overlay` it uses the
 shipped layers alone; `--area` matches area tags ignoring case and a leading "the". It exits 0 whatever it counts, and
 1 only when it cannot read its input. `tools/edit/map_measures.gd` (`MapMeasures.measure(catalogue, layout, overlay,
 areas)`) changes nothing; `tools/geo.gd verify` runs the same measures.
 
-The counts (`MapReport.COUNTS`, in `totals` and `by_area`):
+The counts (`MapMeasures.COUNTS`, in `totals` and `by_area`):
 - `jumps`: exits to a room in the same frame but not where a step could reach (one-way and special counted apart);
 - `unstackable_*`: storeys a space kept where MMapper drew them, with the layout's reason;
 - `far_rooms`: rooms joined to rooms of their frame, none of which stands beside them;

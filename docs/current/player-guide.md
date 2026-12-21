@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-21
 ---
 # Player guide
 
@@ -15,7 +15,7 @@ Alias, Binding, Prompted binding, Close dialog ...) are those of [CONTEXT.md](..
 | `run.sh` | Starts the development client with the tracked map seed |
 | `data/config/system/keys.txt`, `src/runtime/hud/input_bindings.gd`, `src/runtime/hud/fight_keys.gd` | The keys and mouse Bindings this guide lists |
 | `src/runtime/hud/keys_dialog.gd` | Keys and aliases window, where every Binding in effect is listed and edited |
-| `src/runtime/app/input_controller.gd` | The in-game help text (`help_text()`), written from the key table |
+| `src/runtime/hud/input_bindings.gd` | The in-game help text (`help_lines()`), written from the key table |
 | `src/runtime/hud/start_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd` | The start, login, character and profile windows |
 | `user://profiles/`, `user://map-loader.json`, `user://config/` … | What the game keeps for the player |
 
