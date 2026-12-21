@@ -76,3 +76,7 @@ Implemented: nothing
 Validation: none
 Next action: a separate session takes part 1 first (cheapest, no bake), after feat/gr1-apply-563 has landed
 Blockers / unverified: part 4 waits for the user's answer
+
+## Refresh 2026-12-22
+
+Ready: feat/gr1-apply-563 is on main (43657bccb1, 2026-12-09). Part 1 can start. Part 4 still waits for the answer above.
