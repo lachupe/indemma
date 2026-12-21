@@ -14196,6 +14196,27 @@
    "drawn_check": "tests/menu_smoke.gd (the report action is visible under Profiles & Data), tests/run_report_smoke.gd (confirming queues only the current run)",
    "ticket": "FEAT.695",
    "state": "settled"
+  },
+  {
+   "id": "land.hill_face",
+   "sees": "Only closed hill sides without a horizontal exit in either direction, a named barrier or a local gentle slope qualify for a forced cliff. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water.",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/abrupt_face.py:hill_points",
+   "record": "height_fine.bin",
+   "readers": [
+    "bake/planes/planes_region.py",
+    "bake/planes/canyon_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landform_field.py",
+    "tests/test_face_kinds.py",
+    "tests/test_abrupt_face.py"
+   ],
+   "drawn_check": "tests/test_abrupt_face.py",
+   "ticket": "FEAT.226",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

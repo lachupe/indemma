@@ -120,6 +120,7 @@ TILE_READS = {
     "pc.footprint_cells": CELLS,
     "pc.vacated_cells": CELLS,
     "pc.abrupt_faces": PAIRS,
+    "pc.hill_exclusions": PAIRS,
     "pc.canyons": ROOMS_IN,
     "pc.crests": ROOMS_IN,
     "pc.saddles": ROOMS_IN,

@@ -19,9 +19,10 @@ h_rel steps are not an input. Nothing is dropped: every side of every room gets 
 """
 import collections
 
+from bake.inputs import readings_sides
 from bake.surface import land_looks
 from bake.surface.land_trench import RIM_LANDFORMS
-from bake.surface.land_world import HORIZONTAL, form
+from bake.surface.land_world import HORIZONTAL, LETTER_OF, form
 from bake.shared import lexicon
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
@@ -82,6 +83,26 @@ def neighbour(room, letter, rooms, layout, inbound=None):
     return (back or same_area or near)[0]
 
 
+def side_exclusion(room, letter):
+    """What occupies the boundary itself, before the merged slope reading can hide it."""
+    for row in (room.reading or {}).get('features') or ():
+        if len(row) < 4 or row[0] != 'blocked' or LETTER_OF.get(row[1]) != letter or row[3] not in readings_sides.QUOTED:
+            continue
+        quote = next((v for v in row[4:] if isinstance(v, str)), '')
+        if readings_sides.FAR.search(quote):
+            continue
+        kind, detail = readings_sides.mapped(row[2], quote, room.terrain or '', room.name + '. ' + room.desc)
+        if detail == 'water' or kind in ('stone', 'hedge') and detail != 'bank' or row[2] == 'ditch':
+            return row[2]
+    for side in room.sides or ():
+        if LETTER_OF.get(side.get('side')) != letter or side.get('where') not in ('here', None):
+            continue
+        kind = side.get('kind')
+        if kind == 'gentle_slope' or side.get('way') == 'blocked' and kind in ('built', 'wooded', 'water'):
+            return kind
+    return ''
+
+
 def edges_of(room, rooms, layout, bodies, facts, inbound=None):
     canyon = any(kind == 'trench' for kind, _ in bodies.get(room.id, ()))
     out = {}
@@ -100,6 +121,10 @@ def edges_of(room, rooms, layout, bodies, facts, inbound=None):
         out[letter] = ({'edge': 'smooth', 'by': by, 'nb': nb} if same else {'edge': 'face', 'by': by, 'why': why, 'nb': nb})
         if not same:
             out[letter].update(land_looks.look_of(room, rooms[nb], False, facts, word_label))
+            if any(kind == 'hill' for kind, _ in bodies.get(room.id, ())):
+                excluded = side_exclusion(room, letter) or side_exclusion(rooms[nb], OPP[letter])
+                if excluded:
+                    out[letter]['hill_exclusion'] = excluded
     return out
 
 
