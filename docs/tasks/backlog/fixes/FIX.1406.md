@@ -15,24 +15,25 @@ deep_check: "tools/play_server.py check spam-in-replies"
 
 # FIX.1406 — A line MUME sends just before or inside the answer to the client's own command is hidden, or spills the answer into the terminal
 ## Goal and scope
+Request (user, 2026-12-21): "My BIGGEST concern is handling of the mume responses, which are ambiguous or in the spam."
+Outcome: when the client sends a command by itself (`prac`, `stat`, `info`, ...), the player sees every line that is not its answer, and none of its answer, whatever else MUME says around it.
+Cause: `QuietCapture` (mume3d-libs, mumetext) knows a reply only by exclusion: a line inside no tag of other traffic is the reply. MUME sends most room actions with entity tags alone, and hunger without any. e4563f9 (2026-12-19) made entity tags neutral, so such a line is hidden as well as captured. Its prompt then closes the window and the real answer goes to the terminal. A `<status>` in the answer is of unknown meaning, so that line of the answer is always shown.
+Not affected: arrivals and departures, which mumexmlparser.cpp turns back into movement.
+Depends on: FEAT.707 (the plan that shows it).
+Constraints: the packages read from the answer (MMapper.Char.Skills and others) stay as they are. No list of spam lines: the answer is told by what the asked command answers.
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: what a quiet reply is: `QuietCapture`, alone
 
 ## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An unmarked line and its prompt before the answer are shown, and the answer after them is hidden and captured.
+- "You are hungry." before the answer does not end the wait for the answer.
+- An unmarked line inside the answer is shown.
+- No line of the practice answer is shown, its first line ("You have <status>-1</status> practice sessions left.") included.
+- An answer that never comes or is not recognised hides nothing and ends by the timeout.
 
 ## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `mumeproto/tests/TestCommandRunner.cpp` in mume3d-libs: the lines above, as recorded.
+- `tools/play_server.py check spam-in-replies` with the real client.
 
 ## Decisions and evidence
 
@@ -40,12 +41,10 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 Mark proposals and name who decided each change.>
 
 ## Handoff / resume
+Updated: 2026-12-22
+Commit: none for the fix; the plan is on `feat/707-play-server` @ 19b49679ba
+Implemented: nothing
+Validation: seen with the real client on the stand-in, 2026-12-22 (session 20261221-233452-spam): the lamp-lighter line appears in no tab and the table lands in main; after "You are hungry." the table lands in main; the sessions line lands in main in a clean read too. The live recording of 2026-12-21 holds the same markup.
+Next action: refine how each quiet command's answer is recognised (first line and rows), then fix in mume3d-libs
+Blockers / unverified: not seen happening on mume.org itself
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
