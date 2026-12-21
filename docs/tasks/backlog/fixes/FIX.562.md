@@ -116,3 +116,7 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-side-south.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.562/1838-close.png
+
+## Refresh 2026-12-22
+
+The landing 6cc0c80734 left all three fronts unchanged by the verdict of 2026-12-19: 1838 east still shows a grey tower, 1647 north and 1732 south the lighthouse. Next: find which look reaches the way-in pieces of these three; "land with a bake" is over.
