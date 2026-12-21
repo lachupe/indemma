@@ -5,7 +5,39 @@ const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 
+func check_placement() -> void:
+	var catalogue := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	var room := MapRoomView.new()
+	room.id = "hall"
+	room.masonry = "worked"
+	room.wall_kit = "dwarven"
+	room.sky = BakedRooms.UNDERGROUND
+	room.boundary_styles.assign(["wall", "none", "wall", "none"])
+	room.doors.append(Grid.SIDES[0])
+	catalogue.layout.frames.frame_of[room.id] = Hall.HALLS
+	catalogue.set_meta(BakedEdges.HELD, BakedEdges.new())
+	var plan := Ceiling.plan_for(room, catalogue, overlay)
+	var turned := posmod(int(plan["turn"]), 4)
+	check(turned in [1, 3] and int(plan["dwarven_openings"]) == (1 << turned), "Turn the door with the ribs")
+	for offset: float in [0.0, 5.0]:
+		var holder := Node3D.new()
+		holder.position = Vector3(offset, 0.1, 0.0)
+		MapProps.own_pillar(holder, room, catalogue, "obsidian pillars")
+		MapProps.reach_ceiling(holder, room, catalogue, overlay)
+		PropArrangement.slim(holder)
+		var placed := holder.transform * MapProps.extent_of(holder)
+		var roof := Ceiling.height_over(room, catalogue, overlay, holder.position)
+		check(is_equal_approx(placed.position.y, holder.position.y), "Keep the column foot on its seat")
+		check(absf(placed.end.y - roof - MapProps.CEILING_INTO) < 0.006, "Reach the local curve after slimming")
+		var pillar := holder.get_child(0) as MeshInstance3D
+		check(pillar.mesh == Hall.column(placed.size.y, Hall.Finish.OBSIDIAN), "Vault fitting retains the pillar finish")
+		holder.free()
+	room.free()
+
+
 func run() -> void:
+	check_placement()
 	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner"]:
 		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + name)).is_empty(), "Keep " + name)
 	check(Hall.panel_kind(WallKits.kit_path("hewn/wall")).is_empty(), "Keep natural rock")
@@ -34,9 +66,12 @@ func run() -> void:
 			var column := MeshInstance3D.new()
 			column.mesh = mesh
 			holder.add_child(column)
+			holder.rotation.y = PI / 4.0
 			PropArrangement.slim(holder)
-			var placed := holder.transform * MapProps.extent_of(holder)
-			check(Vector2(placed.end.x, placed.end.z).length() <= radius, "Keep even a turned base inside walk clearance")
+			var bounds := MapProps.extent_of(holder)
+			for corner: int in 8:
+				var placed := holder.transform * bounds.get_endpoint(corner)
+				check(Vector2(placed.x, placed.z).length() <= radius, "Keep turned corners inside walk clearance")
 			holder.free()
 	var plan := {"kind": Ceiling.VAULT, "family": "worked", "variant": 0, "edge": 4.15, "rise": 2.5,
 		"large": true, "turn": 0, "hole": Rect2(), "sides": ["wall", "wall", "wall", "wall"]}

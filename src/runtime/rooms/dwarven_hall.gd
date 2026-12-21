@@ -48,7 +48,7 @@ static func panel(bounds: AABB, pilaster: bool) -> Mesh:
 		for span: Vector2 in [Vector2(0, cut), Vector2(cut, size.x)]:
 			var centre := bounds.position.x + (span.x + span.y) * 0.5
 			var tone := 0.88 + 0.09 * sin(row * 2.4 + span.x)
-			block(tool, Vector3(centre, low, front + depth * 0.1), Vector3(span.y - 0.025, course - 0.024, depth * 0.15), tone)
+			block(tool, Vector3(centre, low, front + depth * 0.1), Vector3(span.y - span.x - 0.025, course - 0.024, depth * 0.15), tone)
 	block(tool, Vector3(x, y + bed * 0.5, back - depth * 0.5), Vector3(size.x, bed, depth), 0.79)
 	for step: int in 3:
 		var reach := depth * (0.94 if step == 1 else 1.0)
