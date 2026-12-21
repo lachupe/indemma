@@ -141,3 +141,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Recheck 2026-12-15
 
 The linked work is closed. Recheck this room against the original feedback before deciding if it needs another fix.
+
+## Map-edit audit 2026-12-22
+
+The plate this was about is no longer drawn in the current data: the way down from 14532 is a ground way. Close after a slow camera move shows no flicker (`slope-down:14532:orbit:90:0.6:26`). Owner until then: FEAT.272.
