@@ -1,7 +1,7 @@
 ---
 id: "FEAT.453"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "caves"
 renamed_from: []
