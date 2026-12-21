@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "Compare scale evidence for 34276 and 38018 and run tests/test_readings_ceilings.py"
 deep_check: "After dwarven kit run tests/ceiling_halls_smoke.gd and compare matched views"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "Caves"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/underground-scale-104"
 worktree: "mume3d"
+stage_note: "WP-S3 offline report. WP-S4 waits for the dwarven kit. No runtime edits."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/underground-scale-104", "started": "2026-12-21T00:08:12Z"}
 ---
 
