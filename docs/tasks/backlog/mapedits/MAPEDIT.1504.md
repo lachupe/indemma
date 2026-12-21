@@ -175,3 +175,7 @@ Prototype 82d1d9154348. The inlet turns under the full sentry building. Generate
 ## Note 2026-12-21
 
 Sentry and causeway baseline 103 checks passed. Closed 39 hits, open 0 both ways. Current map reports plank, so repeat on prototype bake with oak. Evidence storage/topics/feat-633/review-43/sentry-walk.txt.
+
+## Note 2026-12-21
+
+afb65a4885 GPU smoke rendered a green hobbit door instead of sentry. KitLoad missed sentry_box.tscn after startup. Runtime correction on fix/tharbad-sentry-load-1221, needs kit_load_smoke and repeat sentry / oak / inside. Evidence storage/topics/feat-633/review-43/tharbad-win1221r/run/godot.log.
