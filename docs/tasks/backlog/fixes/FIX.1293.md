@@ -60,3 +60,7 @@ Prototype a56e64954f. Door and land use one shipped floor. Single ordinary entra
 ## Note 2026-12-21
 
 225c8312a3 and 79fc7947d2. Fixed two Godot compile errors in hillside joins and a slope test double. Catalogue roles shared by roof and surface now exclude tree, tent, smial and other special models from the new footing path. Latest released world scan in storage/topics/feat-633/outside-0920.json. 316 open-world sites, 84 measured individual models, four front centre offsets above 0.25 in absolute value. Barn 2248, Tool Shed 118155, mine 744 with timber house model, oak 110034. Do not equate envelope with threshold. 64 Python checks, structure and roof smoke passed. Trial still needed.
+
+## Note 2026-12-21
+
+Prototype f81a50c76d extends measured ground support to registered standing scenes and uses the door registry for their actual dimensions. 103 targeted Python tests passed including standalone foundations and model fitting. No trial bake yet.
