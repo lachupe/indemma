@@ -8,12 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "58c2b165b6ed958f79fedc30418468e9"
 requested_at: "2026-12-19T23:49:48Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
-fast_check: "Check enclosure and floor ownership at 93651."
-deep_check: "Revisit 11214 at the reported camera and from adjacent rooms after exit and return. The east structure encloses its down way. The outside approach shows no exposed indoor descent."
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "3695962465 2026-12-21"
+verification: {"visual": "From 11214 east show a small stone sentry building without a tall pointed tower or outdoor hatch. Inside 93651 show the hidden descent when revealed. Return through the west door."}
+fast_check: "Trace the hand override for 93651 and verify west door ownership and down to 93650."
+deep_check: "Compare the original and east eye views. Check the oak door, four slit openings, enclosed interior and hidden trapdoor from both sides of the threshold."
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t
