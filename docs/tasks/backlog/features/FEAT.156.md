@@ -76,3 +76,7 @@ thresholds (notable from 5 px, arrows from 16 px) are first choices.
 Proposed TODO / changelog text: Place labels: Carn Dum and other places no exit reaches are no longer named; the minimap
 names shops, inns, guilds and post offices when zoomed out, writes regions larger, and marks the ways into instances,
 caves and towns close up.
+
+## Refresh 2026-12-22
+
+On main: src/runtime/map/place_labels.gd, with `regions_first()` for the minimap. "Then land" is over. Open: an independent review and the named checks (tests/place_labels_smoke.gd, tests/minimap_smoke.gd).
