@@ -1,11 +1,12 @@
 ---
 id: "PERF.109"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.664"
 ---
 
 # PERF.109 — The first place built at full speed while the start view still shows: the fill takes whole frames until the body's place is drawn
@@ -38,3 +39,7 @@ Implemented: nothing yet
 Validation: none
 Next action: wait for the bake split to finish, then take it in the track's order
 Blockers / unverified: the bake split (docs/plan/bake-track.md)
+
+## Superseded 2026-12-21 by FEAT.664
+
+Play now waits for the prepared world, so the start place is not filled behind the view. Audit 2026-12-21, reviewed by Fable.
