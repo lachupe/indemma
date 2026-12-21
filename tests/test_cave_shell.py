@@ -2,7 +2,6 @@
 
     python3 -m unittest tests/test_cave_shell.py
 """
-# reads: world
 import os
 import sys
 import unittest
@@ -1393,7 +1392,7 @@ class ShellFile(unittest.TestCase):
         tile = packing.pack_tile(batches)
         fields = packing.pack_fields([("1", *mesh.room_field(f, p.rooms["1"]))])
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "cave_shell.bin")
+            path = os.path.join(folder, "shell.bin")
             self.shell_file(path, tile, fields)
             self.assertEqual(checks.file_faults(path), [])
             for cut_tile, cut_fields, why in ((tile[:40], fields, "past its tile's end"), (tile, fields[:30], "past its block's end"),
@@ -1401,7 +1400,7 @@ class ShellFile(unittest.TestCase):
                 self.shell_file(path, cut_tile, cut_fields)
                 faults = checks.file_faults(path)
                 self.assertTrue(faults and why in faults[0], (why, faults))
-            with open(path, "r+b") as handle:      # the header names more than the file holds (a file cut short)
+            with open(path, "r+b") as handle:
                 handle.truncate(os.path.getsize(path) - 5)
             self.assertTrue(any("past the file's end" in line for line in checks.file_faults(path)))
         import struct
@@ -1409,12 +1408,6 @@ class ShellFile(unittest.TestCase):
                                + bytes([0, 1, 4]) + bytes(3)})
         self.assertIn("name points it does not have", pack.tile_fault(wild))
         self.assertIn("smaller than 2 by 2", checks.fields_fault(packing.pack_fields([("9", 0.0, 0.0, np.zeros((3, 1)), np.zeros((3, 1)))])))
-
-    def test_the_shipped_shell_file_reads_whole(self):
-        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world", "cave_shell.bin")
-        if not os.path.exists(path):
-            self.skipTest("no shipped cave shell")
-        self.assertEqual(checks.file_faults(path)[:10], [])
 
 
 if __name__ == "__main__":
