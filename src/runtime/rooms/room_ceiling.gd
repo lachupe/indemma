@@ -30,7 +30,8 @@ const FACE_OVER: float = 0.35
 const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
 
-const BOARD := Color(0.37, 0.30, 0.23)
+const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
+const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
 const GAP := Color(0.10, 0.08, 0.06)
 const PLAIN_ROCK := Color(0.30, 0.30, 0.31)
@@ -655,6 +656,20 @@ static func shape(kind: String, large: bool, above: bool, sides: Array[String]) 
 	return {"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05), "cap": cap,
 		"large": large, "sides": sides, "axis": 1 if along_z > along_x else 0}
 
+static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var patch := overlay.resolve(catalogue, id)
+	if patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null:
+		return false
+	if HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
+		return true
+	for direction: String in Grid.SIDES:
+		var way := WayRecords.side_row(catalogue, id, direction)
+		if way.get("kind") == "portal":
+			var model := HouseKitCrown.gate_model(TypedRead.text(way, "key"))
+			if model.has("lift_frame") and model["lift_frame"] == catalogue.layout.frame_of(id):
+				return true
+	return false
+
 static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "kind:" + id
 	freshen(catalogue, overlay)
@@ -665,7 +680,8 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
-	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]))
+	var framed: bool = sky == BakedRooms.ROOFED and not bool(roof[1]) and (stated == "worked" or roof[0] == VAULT) and timber_frame(catalogue, overlay, id)
+	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
 	if StoreyRead.open_above(catalogue.layout, id):
@@ -688,13 +704,13 @@ static func freshen(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		_outline_frame = frame
 		_outline_source = source
 
-static func kind_of(sky: String, masonry: String, stated_masonry: String, roof: String = "", said: bool = false) -> String:
+static func kind_of(sky: String, masonry: String, stated_masonry: String, roof: String = "", said: bool = false, framed: bool = false) -> String:
 	if sky == BakedRooms.UNDERGROUND:
 		return HEWN if masonry == "worked" else ROCK
 	if sky != BakedRooms.ROOFED:
 		return ""
 	if stated_masonry == "natural": return ROCK
-	if said and roof == TIMBER:
+	if (said and roof == TIMBER) or (framed and not said):
 		return TIMBER
 	if stated_masonry == "worked" or roof == VAULT:
 		return VAULT
@@ -899,6 +915,10 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	var kind: String = str(plan["kind"])
 	if bool(plan.get("unseen", false)):
 		return CaveLight.lost_ceiling() if (plan["hole"] as Rect2).has_area() else CaveLight.lost_toned()
+	if kind == TIMBER:
+		var layer := HouseKitCrown.material_layer("timber")
+		if layer >= 0:
+			return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain":HouseKitCrown.ALBEDO_ATLAS, "layer":float(layer), "tint":view.kit_tint.lerp(Color.WHITE, 0.6)})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
@@ -1599,14 +1619,14 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 	var half: float = Grid.SIZE / 2.0
 	var edge: float = float(plan["edge"])
 	var seed: int = int(plan["variant"]) * 6007 + 11
-	var width: float = 0.8
-	var length: float = 2.0
-	var gap: float = 0.025
-	var planks: int = int(Grid.SIZE / width)
+	var planks := 50
+	var width := float(Grid.SIZE) / planks
+	var length := 8.0
+	var gap := 0.006
 	for p: int in range(planks):
 		var z0: float = -half + p * width
 		var z1: float = z0 + width
-		var stagger: float = float(posmod(p * 7 + int(plan["variant"]) * 3, 4)) * length / 4.0
+		var stagger := 2.0 + 4.0 * posmod(p + int(plan["variant"]), 2)
 		var x: float = -half - stagger
 		var index: int = 0
 		while x < half:
@@ -1620,7 +1640,7 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 				strip(surface, piece, z0, edge + 0.03, z1, edge + 0.03, GAP, Vector2.ZERO)
 			var shade: float = 0.82 + 0.26 * (lattice(seed, p, index) * 0.5 + 0.5)
 			for piece: Rect2 in outside_of(x0 + gap, x1 - gap, z0 + gap, z1 - gap, hole):
-				strip(surface, piece, z0, edge, z1, edge, BOARD * shade, Vector2.ZERO)
+				strip(surface, piece, z0, edge, z1, edge, BOARD * shade, Vector2.RIGHT)
 	var beam_width: float = 0.42
 	var beam_depth: float = 0.48
 	for beam: int in range(4):

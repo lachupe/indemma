@@ -85,25 +85,53 @@ func space_head(direction: String) -> bool:
 			return true
 	return false
 
+enum Bed { EXISTING, LAVA_FLOW, WATER, DRY }
+
+static func bridge_bed(map: MapCatalogue, room: String) -> Bed:
+	if BakedRooms.flag(map, room, "over_lava"):
+		return Bed.LAVA_FLOW
+	if not BakedRooms.word(map, room, "water_under").is_empty() or FrameLandFile.land_under_deck(map.layout, room):
+		return Bed.EXISTING
+	if BakedRooms.flag(map, room, "over_water") or not BakedRooms.record(map, room, "waterfront_deck").is_empty() or not is_nan(map.layout.deck_water(room)):
+		return Bed.WATER
+	return Bed.DRY
+
+static func straight_span(sides: Array[int]) -> Vector2:
+	if sides.size() != 2 or absi(sides[0] - sides[1]) != 2:
+		return Vector2.ZERO
+	var step := Grid.OFFSETS[sides[0]]
+	return Vector2(absi(step.x), absi(step.y))
+
+static func dry_span(map: MapCatalogue, room: String) -> Vector2:
+	if bridge_bed(map, room) != Bed.DRY or map.layout.realised(room) or not BakedRooms.word(map, room, "deck_over").is_empty():
+		return Vector2.ZERO
+	var sides: Array[int] = []
+	for direction: String in map.exits_of(room):
+		var side := Grid.SIDES.find(direction)
+		if side < 0:
+			return Vector2.ZERO
+		var targets := ExitRule.of_room(map.rooms, room, direction)
+		if targets.size() != 1 or not targets[0] in map.layout.beside(room, side):
+			return Vector2.ZERO
+		sides.append(side)
+	return straight_span(sides)
+
 func ground() -> void:
 	var layout: MapLayout = catalogue.layout
 	var relief_scale: float = layout.ground.relief_scale(id)
 	facts.relief_scale = relief_scale if relief_scale < 1.0 else 1.0
 	if bridge:
-		if BakedRooms.flag(catalogue, id, "over_lava"):
+		var bed := bridge_bed(catalogue, id)
+		if bed == Bed.LAVA_FLOW:
 			lay(LAVA, GroundKinds.TYPES["WATER"], -2.5, false)
 			return
-		if not BakedRooms.word(catalogue, id, "water_under").is_empty():
+		if bed == Bed.EXISTING:
 			return
-		if FrameLandFile.land_under_deck(layout, id):
-			return
-		var water: bool = BakedRooms.flag(catalogue, id, "over_water") or not deck_front.is_empty()
+		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)
-		if not is_nan(level):
-			water = true
 		var deck_floor: float = layout.ground.room_floor(id)
 		var beside: float = water_beside(catalogue, id)
-		var drop: float = -4.5
+		var drop: float = -DRY_BRIDGE_DROP
 		if not is_nan(level):
 			drop = level - deck_floor
 		elif not deck_front.is_empty():
@@ -134,7 +162,7 @@ func ground() -> void:
 		var under: Color = DECK_WATER if not deck_front.is_empty() else tint
 		lay(under if water else tint.darkened(0.45), GroundKinds.TYPES["WATER"] if water else GroundKinds.TYPES.get(terrain, 2), drop, false)
 		return
-	if not miniature:
+	if not miniature or layout.ground.building_approaches.has(id):
 		var relief: PackedFloat32Array = layout.ground.relief(id)
 		var edge: PackedFloat32Array = PackedFloat32Array() if indoor else layout.ground.edge(id)
 		facts.land_edge = edge
@@ -363,6 +391,7 @@ const LAND: String = GroundProducer.LAND
 const WATER: String = GroundProducer.WATER
 const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
+const DRY_BRIDGE_DROP: float = 4.5
 const BRIDGE_SHEET: float = 0.6
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 const MARSH_STREAM: float = 0.6

@@ -118,7 +118,7 @@ func run() -> void:
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,
 						"Kind %s's piece may be %s, a piece with a mesh" % [kind, entry])
-				if piece.get("any") is Array and (piece["any"] as Array).size() > 1:
+				if piece.get("any") is Array and PropLooks.matching_models(piece["any"]).size() > 1:
 					var picks: Dictionary = {}
 					for i: int in range(40):
 						picks[PropLooks.any_piece(piece["any"], "room%d|(0, 0, 0)|0" % i)] = true
@@ -884,6 +884,7 @@ func check_placement() -> void:
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
 	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
 	PropsLayerFixture.lay(overlay, map)
+	overlay.set_room_entry("88", {"baked_props": [{"prop": "hanging_roots", "origin": "reading", "builder": "props", "evidence": "roots dangling from the roof"}]})
 	PropsOnChecks.seed_kitchen(self, map, overlay)
 	bake_made_up(map, overlay)
 	var expected: Array[String] = overlay.room_props(map, "4")
@@ -1149,6 +1150,14 @@ func check_package_one_placement() -> void:
 		check(height > 1.6 and height < 2.0, "The clothesline's posts stand above head height of a hobbit: %.2f" % height)
 	check_relief_placement()
 	check_cocoon_placement()
+	var roots: Node3D = prop_in("88", "hanging_roots")
+	check(roots != null, "ceiling roots draw in the tunnel")
+	if roots != null:
+		var room: MapRoomView = app.window.views["88"]
+		var over: float = RoomCeilingScript.height_over(room, app.catalogue, app.overlay, roots.position)
+		var extent: AABB = MapProps.extent_of(roots)
+		check(is_equal_approx(roots.position.y + extent.end.y * roots.scale.y, over), "the roots meet the ceiling at their slot")
+		check(roots.position.y + extent.position.y * roots.scale.y > 0.0, "the roots end above the floor")
 	check_hung_placement()
 	check_drawbridge_placement()
 	check(app.window.views.has("53"), "The open fixture room is built")

@@ -24,6 +24,57 @@ def rooms(*spec):
 
 
 class OwnCover(unittest.TestCase):
+    def test_growth_uses_description_before_name_and_only_on_dry_land(self):
+        row = {"name_facts": {"trees": ["thick", 0.95, "Forested"]}}
+        self.assertEqual(cs.growth_of(row, "HILLS", None)["basis"], "name")
+        self.assertIsNone(cs.growth_of(row, "HILLS", {"base": [("grass", 1.0)]}))
+        for density, stand in (("none", "none"), ("scattered", "scattered"), ("open", "light"),
+                               ("thick", "ordinary"), ("impenetrable", "deep")):
+            row["trees"] = [density, [], "old", "unknown", {}, 0.9, "trees"]
+            self.assertEqual(cs.growth_of(row, "MOUNTAINS", None),
+                             {"density": density, "age": "old", "canopy": "unknown", "stand": stand, "basis": "reading"})
+        row["trees"] = ["thick", [], "mature", "closed", {}, 0.7, "the trees provide shade"]
+        self.assertEqual(cs.growth_of(row, "FOREST", None)["stand"], "deep")
+        for terrain in ("SHALLOW", "CITY", "TUNNEL"):
+            self.assertIsNone(cs.growth_of(row, terrain, None))
+        self.assertIsNone(cs.growth_of({}, "FOREST", None))
+        self.assertIsNone(cs.growth_of({"trees": ["open", [], "old", "open", {}, 0.2, None]}, "ROAD", None))
+
+    def test_standing_growth_is_local_and_independent_of_trees(self):
+        row = reading(accents=[("thicket", None, "whole", 0.9, "dense shrubs"),
+                               ("bushes", None, "few", 0.7, "a bush")])
+        self.assertEqual(cs.growth_of(row, "FIELD", None), {"under": "whole", "under_basis": "reading"})
+        self.assertIsNone(cs.growth_of(row, "SHALLOW", None))
+        row["cover"]["accents"][0][3] = 0.1
+        self.assertEqual(cs.growth_of(row, "FIELD", None)["under"], "few")
+        self.assertIsNone(cs.growth_of(reading(accents=[("hedge", None, "patches", 0.9, "hedge")]), "FIELD", None))
+
+    def test_local_outdoor_rooms_get_growth_without_a_height_cell(self):
+        mm = {1: {"terrain": "FIELD"}, 2: {"terrain": "INDOORS"}}
+        keys = {1: "mume:101", 2: "mume:102"}
+        row = {"trees": ["scattered", [], "old", "open", {}, 0.9, "a few trees still living"]}
+        profiles = cs.room_growth(mm, keys, {key: row for key in keys.values()}, {})
+        self.assertEqual(list(profiles), ["1"])
+        self.assertEqual(profiles["1"]["stand"], "scattered")
+
+    def test_growth_request_controls_only_the_named_layer_unless_bare(self):
+        row = reading(accents=[("thicket", None, "whole", 0.9, "thicket")])
+        row["trees"] = ["thick", [], "old", "closed", {}, 0.9, "trees"]
+        land = {"1": {"terrain": "FIELD"}, "2": {"terrain": "SHALLOW"}}
+        def hand(rid="1", **changes):
+            entry = {"request": "MAPEDIT.1", "reason": "a clearing", **changes}
+            return cs.growth_hands({"mume:" + rid: entry}, land, {"mume:1": 1, "mume:2": 2})[rid]
+        trees = cs.growth_of(row, "FIELD", None, hand(trees="none"))
+        self.assertEqual((trees["stand"], trees["under"], trees["basis"]), ("none", "whole", "hand"))
+        shrubs = cs.growth_of(row, "FIELD", None, hand(under="patches"))
+        self.assertEqual((shrubs["stand"], shrubs["under"], shrubs["under_basis"]), ("deep", "patches", "hand"))
+        bare = cs.growth_of(None, "FIELD", None, hand(bare=True))
+        self.assertEqual((bare["stand"], bare["under"], bare["bare"]), ("none", "none", True))
+        for bad in ({}, {"trees": "lots"}, {"under": "high"}, {"bare": True, "trees": "open"},
+                    {"bare": True, "request": ""}, {"under": "whole", "rid": "2"}, {"trees": "none", "rid": "99"}):
+            with self.assertRaises(ValueError):
+                hand(**bad)
+
     def test_base_shares_and_accents_as_read(self):
         c = cs.own_cover(reading([("grass", 0.5, 0.9, "grass"), ("heath", 0.5, 0.9, "heather")], [("gorse", None, "patches", 0.7, "gorse")]),
                          "HILLS")

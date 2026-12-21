@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edges import step as edges
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.edges import door_look, doors, records  # noqa: E402
+from bake.edges import door_look, doors, records, way_sides  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD, Layout  # noqa: E402
@@ -74,6 +74,23 @@ class TheDoorOfARecord(unittest.TestCase):
         step = world({"1": {"east": way(["2"])}, "2": {"west": door(["1"], "hatchway")}}, PAIR)
         made, _ = table(step)
         self.assertEqual(made.doors.door("1", "east")["called"], "hatchway")
+
+    def test_opening_words_cannot_erase_a_working_door(self):
+        for kind in ("archway", "gap_in_hedge"):
+            for near, far in ((way, door), (door, way), (door, door)):
+                with self.subTest(kind=kind, near=near, far=far), mock.patch.object(doors, "door_read", return_value={"kind": kind}):
+                    step = world({"1": {"east": near(["2"])}, "2": {"west": far(["1"])}}, PAIR, terrain="CITY")
+                    made, _ = table(step)
+                    for room, direction in (("1", "east"), ("2", "west")):
+                        look = made.doors.look_of_face(room, direction)
+                        self.assertEqual(look["read"], kind)
+                        self.assertNotIn(look["leaf"], ("", "none"))
+                    for neighbours in (PAIR, ()):
+                        city = world({"1": {"east": near(["2"])}, "2": {"west": far(["1"])}}, neighbours, terrain="CITY")
+                        row = way_sides.row(city, emitted(city)["1:east|2:west"])
+                        self.assertIn("closed", row["states"])
+                        self.assertNotIn(row["leaf"]["kind"], ("", "none"))
+            self.assertEqual(door_look.of({"reading": {"kind": kind}})["leaf"], "none")
 
     def test_a_side_with_no_door_flag_has_no_door(self):
         step = world({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, PAIR)

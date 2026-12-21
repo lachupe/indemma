@@ -714,6 +714,13 @@ def story_dips(rooms, moved, limits, held, inequalities, rounds=4):
     return sum(1 for i in order if moved[i] != start[i])        # (a room is only ever raised)
 
 
+def statement_bounds(story, decks):
+    maxima = {row["id"]: row["by_at_most"] for row in story.get("statements") or () if row.get("by_at_most") is not None}
+    edges = [(x, y, by, sid) for x, y, by, sid in story["statement_edges"] if x not in decks]
+    return ([(x, y, by) for x, y, by, _ in edges] +
+            [(y, x, -float(maxima[sid])) for x, y, _, sid in edges if sid in maxima])
+
+
 def story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks, passes=200):
     """The hand's silent rooms (heights.silent, FEAT.122) after the story's solve, which none of them was in: each moves with the
     rooms round it (the mean of their moves over its exits' wires, as a spring keeps a difference), then within each walked step's
@@ -737,7 +744,7 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
         moved[i] = before[i] + change[i]
     floor = lambda j: moved[j] + sh.get(j, 0.0)
     bounds = [(u, l, e["need"]) for (u, l), e in story["needs"].items()]
-    bounds += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x not in decks]
+    bounds += statement_bounds(story, decks)
     bounds += [(x, y, by) for x, y, by, _ in story.get("water_fall_edges") or ()]
     rows = []
     for i in order:
@@ -760,6 +767,30 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
         rows.append({"room": i, "was": round(before[i], 2), "now": round(moved[i], 2),
                      "short": need_low > need_high + STORY_TOLERANCE})
     return rows
+
+
+def keep_summits(rims, base, moved, shifts, limits, inequalities, fixed):
+    floor = lambda i: moved[i] + shifts.get(i, 0.0)
+    targets = {}
+    for top, (rim, ceiling) in rims.items():
+        if top in fixed or top not in moved or not rim or not all(i in moved for i in rim):
+            continue
+        high = max(floor(i) for i in rim)
+        if floor(top) >= high + landform_field.SUMMIT_MIN:
+            continue
+        target = high + landform_field.SUMMIT_MIN + floor_quantum(high, floor(top))
+        if target <= min(ceiling, base[top] + STEP_HOLD_REACH) + shifts.get(top, 0.0):
+            targets[top] = target
+    for a, b, limit in limits:
+        for i, j in ((a, b), (b, a)):
+            if i in targets and (j not in moved or targets[i] > floor(j) + limit - floor_quantum(targets[i], floor(j))):
+                del targets[i]
+    for upper, lower, need, *_ in inequalities:
+        if lower in targets and targets[lower] > floor(upper) - need - floor_quantum(targets[lower], floor(upper)):
+            del targets[lower]
+    for i, target in targets.items():
+        moved[i] = target - shifts.get(i, 0.0)
+    return len(targets)
 
 
 def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_out, shifts=None, weight=STORY_WEIGHT, clock=None, solves=None):
@@ -806,7 +837,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     # a statement over a bridge or a deck is the keeper's (keep_statements(), after the settle stands the deck at its banks): the solve would lift
     # the deck and its banks with it, where the hand's way is to lower what stands under it (HS.9, the coordinator 2026-10-17)
     decks = story.get("settle_floors") or set()
-    inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
+    inequalities += [(x, y, by) for x, y, by in statement_bounds(story, decks) if x in base and y in base]
     water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/land/water_falls.py (rooms of water are held: the water stage keeps them)
     # a standing fall, hill face, canyon wall, sea cliff, hand drop; a hand face line (FIX.798 call C: side_hand.faces_across()) whatever the
     # first solve gave, its two rooms a hand statement's (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")
@@ -867,6 +898,9 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     lap("hold_steps")
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
     lap("dips")
+    if solve.get("summit_rims"):
+        report["summits_kept"] = keep_summits(solve["summit_rims"], base, moved, sh_all, limits, inequalities,
+                                               set(held) | free | set(decks))
     if silent:
         report["silent"] = story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks)
         lap("listen")

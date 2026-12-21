@@ -133,7 +133,7 @@ def derive(w, rid, direction):
     door_name = str(entry.get("door_name", ""))
     candidates = []
     deck = deck_over_water(w, rid, direction)
-    if deck in ("", rid):
+    if entry and deck in ("", rid):
         gather(w, rid, direction, candidates)
     other = far_end(w, rid, direction)
     if other:

@@ -3798,10 +3798,6 @@
 		"mume:15488434": {
 			"position": {"at": [245.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4608 one north (245,-83) to (245,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [245.0, -83.0, 0.0]}
 		},
-		"mume:1549380": {
-			"local": {"at": [215.0, -193.25, 0.0], "evidence": "MAPEDIT.1472 (the user, 2026-12-17, at The Greyflood 11593: \"2 actually make this house above smaller? It cannot just fly above the river, so it has to be squeezed into the southern room, i guess\"): The Black Moon Street (11525) squeezed into the south half of its cell (215,-193,0) so The Stable (11534) fits in the north half off the river; its exits north (11534), west (11524) and east (11498) all still meet. Undo: drop this line (the user, 2026-12-16..17 (MAPEDIT.1455, MAPEDIT.1472)) (tools/place_by_hand.py, hand-20261219-farm-and-tharbad-stable)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -193.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1472 (the user, 2026-12-17, at The Greyflood 11593; the size its position's evidence gives (tools/place_by_hand.py, hand-20261219-farm-and-tharbad-stable)", "in": "local", "origin": "hand"}
-		},
 		"mume:15496063": {
 			"elevation": 2.0
 		},
@@ -6978,10 +6974,6 @@
 		},
 		"mume:6151342": {
 			"region": "goblin_caves"
-		},
-		"mume:6157068": {
-			"local": {"at": [215.0, -192.75, 0.0], "evidence": "MAPEDIT.1472 (the user, 2026-12-17, at The Greyflood 11593: \"2 actually make this house above smaller? It cannot just fly above the river, so it has to be squeezed into the southern room, i guess\"): The Stable (11534) stood at (215,-192,0) directly over The Greyflood (11593, 215,-192,-1); squeezed into the north half of the southern room The Black Moon Street (11525, 215,-193,0), leaving the river open to the sky while its only exit south still meets 11525 across y=-193.0. Undo: drop this line (the user, 2026-12-16..17 (MAPEDIT.1455, MAPEDIT.1472)) (tools/place_by_hand.py, hand-20261219-farm-and-tharbad-stable)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -192.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1472 (the user, 2026-12-17, at The Greyflood 11593; the size its position's evidence gives (tools/place_by_hand.py, hand-20261219-farm-and-tharbad-stable)", "in": "local", "origin": "hand"}
 		},
 		"mume:6167114": {
 			"boundaries": {"east": "none"},
@@ -10684,6 +10676,18 @@
 			"rule": "displaced",
 			"seed": "mume:5449420"
 		},
+		"space:bree-taphouse": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1486 (the user: \"In this situation add a house to the north. Make the house an instance.\") Enter the Small Courtyard north from Cobblestone Avenue, with the Taphouse to its west. Leave Mahadewi's Garden and the study in their own space. (the user, 2026-12-20) (tools/place_by_hand.py, bree-taphouse)",
+			"family": "house",
+			"front": "mume:8339377 north",
+			"icon": "house",
+			"name": "The Taphouse",
+			"number": 1835,
+			"origin": "hand",
+			"parent": "space:bree",
+			"rooms": ["mm:117717", "mm:117718"]
+		},
 		"space:broken-windmill": {
 			"display": "instance",
 			"evidence": "MAPEDIT.522 (the user, 2026-11-07: \"the mill is still in the SW corner of the room, and erast is till just a buildinmg\"): Broken Windmill (the two rooms east of Overgrown Cart Path 120664) is an instance again, with the windmill model, nested in the village instance; MAPEDIT.361 had put its rooms into the village as plain rooms. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
@@ -10868,6 +10872,18 @@
 			"evidence": "MAPEDIT.550 (\"this does not need to be a subinstance, all 3 rooms\"; the user, 2026-11-09, at the Chieftain's Quarters 13233): the rules' house of the Chieftain's Quarters 13233, the Storage Hut 13234 and the Private Corral 13235 is turned down, so the three rooms are rooms of the village instance space:dunlending-hut itself; this replaces the hand entry of FEAT.202 that drew it as an instance of its own with the Dunland_Chiefs_Hall model. Undo: drop this entry and put back FEAT.202's (display instance, model res://assets/props/meshy-next/Dunland_Chiefs_Hall.glb, model_height 5.0) (spec hand-20261110-dunland-b3) (the user, 2026-11-09 (mapedit requests 549, 550, 551; batch B3 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-dunland-b3)",
 			"origin": "hand",
 			"state": "rejected"
+		},
+		"space:city-barracks": {
+			"display": "miniature",
+			"evidence": "FIX.1292. The source places the barracks straight north of the Training Grounds, the chief's office north again and the coach west. Fit their occupied cells to the entrance. Fitting the enclosing rectangle instead moved the whole group one street east and put a rock across the entrance. (House Kit, 2026-12-20) (tools/place_by_hand.py, bree-barracks)",
+			"family": "house",
+			"front": "mume:6331864 north",
+			"icon": "house",
+			"name": "City Barracks",
+			"origin": "hand",
+			"parent": "space:bree",
+			"portals": {"mume:6331864 north": {"own": true}},
+			"rooms": ["mume:8603761", "mume:15432210", "mume:14108423"]
 		},
 		"space:cleric-guild": {
 			"display": "miniature",
@@ -17774,12 +17790,13 @@
 				"mume:9131180",
 				"mume:9276546"
 			],
-			"evidence": "One place, one instance (the user, 2026-10-02: \"keep instance internals together ... this is all one area\"; restated 2026-12-11: \"the instance is still one\"): the East evil priest's temple, the Last Bridge Fortress (gatehouse, ruined tower, courtyard, battlements, the bell-tower and its stair) and the crypt under both, north-east of the Last Bridge, named by hand. Rooms the rules would split off are added here (the fortress's tower and gatehouse, the temple's halls, the old courtyard, the nameless tunnel 120210, The Entrance Hall of the Temple 5704 among the temple's halls). Ways in: the iron door east out of Forest by the Temple Wall (103154) into The Guardroom (103155), the front; Among the Ruins (5705) north into The Entrance Hall of the Temple (5704), the temple model's southern door; the hidden mossy door west out of Forest under the Ridge (5706), a cave's mouth. Drawn outside as the East priest's temple model (East_Priest_Temple.glb, kit east-temple-1210), standing on the hill of Among the Ruins (HS.990). Superseded lines (the hut, the castle icon, 5704 as its own miniature, the dark chapel and the ruined fort models) were removed 2026-12-11 at the user's word \"Get rid of what contradicts\"; their history is in git.",
+			"evidence": "One place, one instance (the user, 2026-10-02: \"keep instance internals together ... this is all one area\"; restated 2026-12-11: \"the instance is still one\"): the East evil priest's temple, the Last Bridge Fortress (gatehouse, ruined tower, courtyard, battlements, the bell-tower and its stair) and the crypt under both, north-east of the Last Bridge, named by hand. Rooms the rules would split off are added here (the fortress's tower and gatehouse, the temple's halls, the old courtyard, the nameless tunnel 120210, The Entrance Hall of the Temple 5704 among the temple's halls). Ways in: the iron door east out of Forest by the Temple Wall (103154) into The Guardroom (103155), the front; Among the Ruins (5705) north into The Entrance Hall of the Temple (5704), the temple model's southern door; the hidden mossy door west out of Forest under the Ridge (5706), a cave's mouth. Drawn outside as the East priest's temple model (East_Priest_Temple.glb, kit east-temple-1210), standing on the hill of Among the Ruins (HS.990). Superseded lines (the hut, the castle icon, 5704 as its own miniature, the dark chapel and the ruined fort models) were removed 2026-12-11 at the user's word \"Get rid of what contradicts\"; their history is in git.; MAPEDIT.1471 (the user, 2026-12-19: \"temple is special case - we know it is one building, we added them into one instance ourself\"; and confirmed that two separate huts or buildings are joined only where a hand states it): inside an instance, roofed rooms that only touch are no longer one building through the rules; this instance alone keeps them one building under one roof by this hand line, as MAPEDIT.1427 asked (The Entrance Hall of the Temple 5704 under Dark Hallway's choked end, one roof with the temple's halls). Undo: drop the one_roof key (spec hand-mapedit.1471-one-roof) (the user, 2026-12-19 (MAPEDIT.1471)) (tools/place_by_hand.py, hand-mapedit.1471-one-roof)",
 			"front": "mume:4403180 east",
 			"icon": "chapel",
 			"kind": "keep",
 			"model": "res://assets/props/meshy-mapedits/East_Priest_Temple.glb",
 			"name": "The Last Bridge Fortress",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:4403180 east": {"at": [325.0, -74.0], "size": [1.0, 1.0]}, "mume:776438 east": {"evidence": "MAPEDIT.16 (the user, 2026-10-15: \"In 5567 the castle should be bigger!\"): the fort's gate at Before the Gate (5567), its hidden door east into the Ruined Gatehouse (5579), the castle (EntranceModels.fort_door(): a gate, the castle model the place's own is) 16 across, a cell's width at the scale of the fort's four cells, a quarter of its depth in the room and the rest in the free cell east of it; it stood a spot's size (5.5) inside the room MAPEDIT.1170 (the user, 2026-11-25, at Before the Gate 5567: \"well, it turns out there is not much place for the castle to the east. It's icon has to be down scale and placed on the right side of this very room space. squeezed in with this room\"): the fort's gate model down to 8 across (half the room, from 16), all of its depth inside the room (sized_front 1.0, from 0.25), so it fills the east half of Before the Gate up to its east side and no longer reaches into the cell east; a body coming out of the fort stands before its door (MAPEDIT.1112, walker). Undo: sized 16.0, sized_front 0.25 and drop this sentence", "icon": "gate", "look": "model", "model": "res://assets/props/meshy-mapedit-models/Numenorean_Fort_Ruined.glb", "sized": 8.0, "sized_front": 1.0}, "mume:8937068 north": {"evidence": "the temple's old front door (the user, 2026-12-10): Among the Ruins (5705) north into The Entrance Hall of the Temple (5704) is the temple model's second, southern door, drawn by the model itself; the temple stands on the hill of Among the Ruins, at that room's floor, above Forest by the Temple Wall's slope (MAPEDIT.1187, the user, 2026-11-25: \"Chapel should be on a hill! similar to thw one w s, it should be one and the same hill\"; 2026-12-10: \"The model should sit on the same hill as southern room\"; \"Do it, please\"). Undo: drop stands", "look": "none", "stands": "room"}}
 		},

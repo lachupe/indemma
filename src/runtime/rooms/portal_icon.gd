@@ -17,7 +17,6 @@ const DARK_ROOF := Color(0.24, 0.22, 0.26)
 const HUT_WOOD := Color(0.62, 0.52, 0.40)
 const THATCH := Color(0.70, 0.60, 0.42)
 const KERB_STONE := Color(0.64, 0.62, 0.58)
-const KERB_ROCK := Color(0.46, 0.44, 0.42)
 const LANDING_WOOD := Color(0.45, 0.37, 0.28)
 const WAYMARK: String = "waymark"
 const WAYMARK_HEIGHT: float = 2.2
@@ -28,6 +27,12 @@ const WAY_UP: float = Grid.LEVEL_HEIGHT
 const LANDING_TOP: float = WAY_UP - 0.025
 const LANDING_THICK: float = 0.35
 const LANDING_MARGIN: float = 1.4
+const TREE_FOOT := Vector2(0.3, 0.3)
+const TREE_GIRTH: float = 0.55
+const TREE_REACH: float = 0.9
+const TREE_CROWN: float = 0.9
+const TREE_FORK: float = 1.1
+const TREE_BOUGH: float = 0.16
 const PATH_POST: float = 2.8
 const PATH_STONE: float = 2.2
 const MOUND_SHARE: float = 0.44
@@ -91,6 +96,10 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	if not hand_hole.is_empty() and smial(record) and build_smial_model(across, deep, hand_hole):
 		earthen = true
 		refresh_extent()
+		return
+	if HouseKitCrown.build_portal(self, str(space)):
+		refresh_extent()
+		attach_inhabited_porch(kind, record)
 		return
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
@@ -193,7 +202,11 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 		if title.contains(bad) or lower_model.contains(bad):
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
-	PropLights.attach_porch(self, Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35))
+	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
+	if has_meta(HouseKitCrown.DOOR_FOOT_META):
+		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
+		porch_at = Vector3(door_foot.x, extent.position.y + y, door_foot.z - 0.35)
+	PropLights.attach_porch(self, porch_at)
 	if not model_path.is_empty():
 		ModelWindows.attach(self, model_path, model_seat, record)
 
@@ -1164,18 +1177,20 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		else:
 			StoneRing.border(self, hole, Palette.shade(null, tint * KERB_STONE, 1.0, 0.0, Palette.DETAIL_ROCK))
 		return
-	var rock: bool = way_kind == "climb" or WayMouth.rock_faced(way_kind, "up", stairwell)
 	var reach: Vector2 = landing_reach(size)
+	if WayMouth.rim_tree(way_kind, stairwell):
+		build_tree_rim(reach, look)
+		return
+	var rock: bool = WayMouth.rim_rock(way_kind, stairwell)
 	var wooden: bool = not rock or face_stuff == "wood"
-	var rim_colour: Color = LANDING_WOOD if wooden else (KERB_STONE if face_stuff == "stone" else KERB_ROCK)
-	var detail: int = Palette.DETAIL_TIMBER if wooden else Palette.DETAIL_ROCK
-	var material: ShaderMaterial = Palette.shade(null, tint * rim_colour, 1.0, 0.0, detail)
 	if rock and not wooden:
 		var mass := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		mass.rock_mass(Rect2(-reach / 2.0, reach), LANDING_TOP, face_stuff)
 		mass.mass_holds(Rect2(-reach / 2.0, reach), LANDING_TOP, face_stuff)
-		add_piece(mass.plain_mesh(), Transform3D(), material, "RockFace")
+		var stuff: String = WayMaterial.STONE if face_stuff == "stone" else WayMaterial.ROCK
+		add_piece(mass.plain_mesh(), Transform3D(), WayMaterial.plain(look.get("tint", Palette.COUNTRY) as Color, stuff), "RockFace")
 		return
+	var material: ShaderMaterial = Palette.shade(null, tint * LANDING_WOOD, 1.0, 0.0, Palette.DETAIL_TIMBER)
 	var landing := ShapeLibrary.make_box(Vector3(reach.x, LANDING_THICK, reach.y))
 	add_piece(landing, Transform3D(Basis(), Vector3(0.0, LANDING_TOP - LANDING_THICK * 0.5, 0.0)), material, "Landing")
 	if rock:
@@ -1189,6 +1204,22 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 			[Vector3(0.12, 0.12, reach.y), Vector3(reach.x * 0.5, WAY_UP + 0.75, 0.0)]]:
 		var bar := ShapeLibrary.make_box(rail[0])
 		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
+
+func build_tree_rim(reach: Vector2, look: Dictionary) -> void:
+	var tree := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	var deck: float = LANDING_TOP - LANDING_THICK
+	tree.trunk(Vector3(TREE_FOOT.x, 0.0, TREE_FOOT.y), deck + TREE_CROWN, TREE_GIRTH, 1.0, TREE_REACH)
+	var top := Vector3(TREE_FOOT.x, deck - TREE_FORK, TREE_FOOT.y)
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+		var under := Vector3(corner.x * reach.x * 0.38, deck - 0.12, corner.y * reach.y * 0.38)
+		tree.tube(top, under, TREE_BOUGH, TREE_BOUGH * 0.55, "bark", 6)
+		var above := Vector3(TREE_FOOT.x, deck + 0.3, TREE_FOOT.y)
+		tree.tube(above, above + Vector3(corner.x * reach.x * 0.45, TREE_CROWN * 1.6, -corner.y * reach.y * 0.45), TREE_BOUGH * 0.8, TREE_BOUGH * 0.3, "bark", 5)
+	add_piece(tree.timber_mesh(), Transform3D(), WayMaterial.plain(look.get("tint", Palette.COUNTRY) as Color, WayMaterial.TIMBER), "Trunk")
+	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.25)
+	var landing := ShapeLibrary.make_box(Vector3(reach.x, LANDING_THICK, reach.y))
+	add_piece(landing, Transform3D(Basis(), Vector3(0.0, LANDING_TOP - LANDING_THICK * 0.5, 0.0)),
+		Palette.shade(null, tint * LANDING_WOOD, 1.0, 0.0, Palette.DETAIL_TIMBER), "Landing")
 
 static func landing_reach(size: Vector2) -> Vector2:
 	return size + Vector2(LANDING_MARGIN, LANDING_MARGIN)

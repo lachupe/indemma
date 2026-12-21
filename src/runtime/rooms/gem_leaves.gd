@@ -110,3 +110,38 @@ static func hang_one(view: MapRoomView, holder: Node3D, node: Dictionary, part: 
 		var slide: Array = node["slide"]
 		door.slide = Vector3(float(slide[0]), float(slide[1]), float(slide[2]))
 	return leaf
+
+static func outer_pair(catalogue: MapCatalogue, id: String, row: Dictionary) -> Dictionary:
+	if not row.has("space") or not row.has("parts") or row.has("leaves"):
+		return {}
+	for direction: String in Grid.SIDES:
+		var way := WayRecords.side_row(catalogue, id, direction)
+		if way.get("kind") != "portal" or not WayRecords.shuts(way) or TypedRead.dict(way, "leaf").get("kind") != "none":
+			continue
+		var model := HouseKitCrown.gate_model(TypedRead.text(way, "key"))
+		if model.has("outer_pair") and model.get("lift_frame") == row["space"]:
+			return {"direction":direction, "outer_pair":model["outer_pair"]}
+	return {}
+
+static func hang_pair(view: MapRoomView, model: Node3D, direction: String, halves: Array[MeshInstance3D]) -> void:
+	var holder := Node3D.new()
+	holder.name = Door.GEM_GATE + direction
+	holder.transform = model.transform
+	var normal := holder.basis.inverse() * RectIndex.side_normal(Grid.SIDES.find(direction))
+	var centres: Array[Vector3] = []
+	for half: MeshInstance3D in halves:
+		centres.append(half.transform * half.get_aabb().get_center())
+	var middle := (centres[0] + centres[1]) * 0.5
+	view.add_child(holder)
+	for i: int in halves.size():
+		var leaf := halves[i]
+		var shut := leaf.transform
+		var offset := centres[i] - middle
+		var pin := centres[i] + offset
+		var axis := Vector3.UP if (-offset).cross(normal).y > 0 else Vector3.DOWN
+		model.remove_child(leaf)
+		leaf.name = WayLid.LEAF_NAMES[i]
+		holder.add_child(leaf)
+		WayLid.hang_leaf(view, leaf, Transform3D(Basis.IDENTITY, middle), axis, offset * 2.0, Vector3.ONE,
+				Transform3D(shut.basis, shut.origin - pin), WayLid.DOOR_SWING)
+		Door.of(leaf).fixed = true

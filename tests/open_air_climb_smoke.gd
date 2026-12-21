@@ -4,12 +4,14 @@ extends "res://tests/test_support.gd"
 var failed: bool = false
 
 const UP_KINDS: Array[String] = ["ladder", "rope", "rope_ladder", "trapdoor", "hole", "climb", "tree"]
+const HOLD_LEAST: float = 0.5
 
 func run() -> void:
 	way_checks()
 	rim_checks()
 	material_checks()
 	far_checks()
+	tree_checks()
 	end_test(1 if failed else 0)
 
 func built(kind: String, open_air: bool) -> RoomWaysBuilder.Mesher:
@@ -54,7 +56,9 @@ func rim_checks() -> void:
 				face = piece if str(piece.get_meta("label", "")) == "RockFace" else face
 			var rock: bool = kind == "climb" or (open_air and kind in WayShape.open_air_faced())
 			var under: String = "open sky" if open_air else "a roof"
-			if rock:
+			if kind == "tree":
+				check(rails == 0 and face == null and tree_fault(icon) == "", "a tree up under %s into a local space is a trunk under its landing (%s)" % [under, tree_fault(icon)])
+			elif rock:
 				check(rails == 0, "%s up under %s into a local space: no frame or rail in the air (%d)" % [kind, under, rails])
 				check(icon.pieces.size() == 1 and face != null, "%s up under %s into a local space: one rock, nothing beside it" % [kind, under])
 				if face != null:
@@ -204,6 +208,12 @@ func holds_fault(faces: PackedVector3Array, bare: PackedVector3Array, top: float
 	var holds: Array[PackedVector3Array] = joined(extra)
 	if holds.size() < 3:
 		return "%d holds" % holds.size()
+	for hold: PackedVector3Array in holds:
+		var across := AABB(hold[0], Vector3.ZERO)
+		for p: Vector3 in hold:
+			across = across.expand(p)
+		if across.size.x < HOLD_LEAST:
+			return "a hold at %s is %.2f across, too small to read at play distance" % [across.get_center(), across.size.x]
 	var low: float = INF
 	var high: float = -INF
 	for hold: PackedVector3Array in holds:
@@ -274,6 +284,7 @@ func root_of(parent: Array[int], t: int) -> int:
 func material_checks() -> void:
 	WayRules.use_rules(true)
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	for spec: Array in [
 		["100", "101", "FIELD", "FIELD", "The walls of the well are made of white stone.", "A stone well stands here.", 0],
@@ -307,9 +318,9 @@ func material_checks() -> void:
 	check(colour_close(first_colour(cave_m.plain_mesh()), RoomWaysBuilder.ROCK), "a natural rock cave keeps a rock face")
 
 	for spec: Array in [
-		["stone", WayPalette.STONE, PortalIcon.KERB_STONE, Palette.DETAIL_ROCK],
-		["rock", RoomWaysBuilder.ROCK, PortalIcon.KERB_ROCK, Palette.DETAIL_ROCK],
-		["wood", WayPalette.WOOD, PortalIcon.LANDING_WOOD, Palette.DETAIL_TIMBER],
+		["stone", WayPalette.STONE, WayMaterial.STONE],
+		["rock", RoomWaysBuilder.ROCK, WayMaterial.ROCK],
+		["wood", WayPalette.WOOD, ""],
 	]:
 		var icon := PortalIcon.new()
 		root.add_child(icon)
@@ -320,16 +331,21 @@ func material_checks() -> void:
 				face = piece
 		check(face != null, "shaft rim for %s builds a climb face" % spec[0])
 		if face != null:
-			check(colour_close(first_colour(face.mesh), spec[1]), "shaft rim face for %s takes %s vertex colour" % [spec[0], spec[0]])
+			check(same_hue(first_colour(face.mesh), spec[1]), "shaft rim face for %s takes %s vertex colour" % [spec[0], spec[0]])
 			var mat := face.material_override as ShaderMaterial
-			check(mat != null and colour_close(mat.get_shader_parameter("tint") as Color, spec[2]),
-				"shaft rim for %s takes matching rim tint" % spec[0])
-			check(mat != null and int(mat.get_shader_parameter("detail_kind")) == int(spec[3]),
-				"shaft rim for %s takes matching detail grain" % spec[0])
+			if str(spec[2]).is_empty():
+				check(mat != null and colour_close(mat.get_shader_parameter("tint") as Color, PortalIcon.LANDING_WOOD)
+					and int(mat.get_shader_parameter("detail_kind")) == Palette.DETAIL_TIMBER, "a wood-faced shaft rim keeps its timber landing's material")
+			else:
+				check(mat == WayMaterial.plain(Color.WHITE, str(spec[2])),
+					"the rock of a %s shaft rim is drawn as the way's own rock pieces, its colour only in its vertex colours" % spec[0])
 		icon.queue_free()
 
 func colour_close(a: Color, b: Color) -> bool:
 	return absf(a.r - b.r) < 0.01 and absf(a.g - b.g) < 0.01 and absf(a.b - b.b) < 0.01
+
+func same_hue(a: Color, b: Color) -> bool:
+	return a.r > 0.0 and b.r > 0.0 and absf(a.g / a.r - b.g / b.r) < 0.01 and absf(a.b / a.r - b.b / b.r) < 0.01
 
 func first_colour(mesh: Mesh) -> Color:
 	if mesh == null or mesh.get_surface_count() == 0:
@@ -356,6 +372,7 @@ func far_checks() -> void:
 		far_row["look_sky"] = cases[at][2]
 		rows[far] = far_row
 	var map: MapCatalogue = made_up_catalogue(rooms)
+	BakedFixture.bake_input(map)
 	BakedFixture.room_rows(map, rows)
 	for at: int in range(cases.size()):
 		check_eq(WayMouth.open_air(map, str(10 + at * 2), "up"), cases[at][4], "nothing overhead, from the far room: %s" % cases[at][0])
@@ -371,3 +388,61 @@ func bare_face() -> int:
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	m.rock_face(Vector3.ZERO, 1.8, 0.3, "rock")
 	return vertices(m.plain_mesh())
+
+func tree_fault(icon: PortalIcon) -> String:
+	var trunk: MeshInstance3D = null
+	var deck: MeshInstance3D = null
+	for piece: MeshInstance3D in icon.pieces:
+		var label: String = str(piece.get_meta("label", ""))
+		if label == "RockFace" or label == "Rail":
+			return "a %s" % label
+		trunk = piece if label == "Trunk" else trunk
+		deck = piece if label == "Landing" else deck
+	if trunk == null or deck == null:
+		return "no trunk or no landing"
+	var wood: AABB = trunk.transform * trunk.mesh.get_aabb()
+	var top: AABB = deck.transform * deck.mesh.get_aabb()
+	if wood.position.y > 0.0 or wood.end.y < top.position.y:
+		return "the trunk %s does not reach from the ground to the landing %s" % [wood, top]
+	if absf(top.end.y - PortalIcon.LANDING_TOP) > 0.01:
+		return "the landing is at %.3f" % top.end.y
+	return ""
+
+func tree_checks() -> void:
+	for name: String in ["On the Branches of the Tree", "Top of a Webbed Tree", "Upon the Branches of Fir Trees", "Up in a Tree"]:
+		check(WayMouth.named_up_a_tree(name), "%s is up a tree by its name" % name)
+	for name: String in ["Grassy Coppice", "Beneath a Tall Pine Tree", "Upon a Mossy Rock", "Top of the Hill", "Among the Trees"]:
+		check(not WayMouth.named_up_a_tree(name), "%s is not up a tree by its name" % name)
+	for kind: String in WayShape.open_air_faced():
+		var anchor: Dictionary = {WayMouth.OPEN_AIR: true, WayMouth.INTO_TREE: true}
+		check(not WayMouth.rock_faced(kind, "up", anchor), "a %s up into a tree is never rock-faced" % kind)
+		check(WayMouth.tree_faced(kind, "up", anchor), "a %s up into a tree under open sky is a trunk" % kind)
+		var room: RoomWaysBuilder.Mesher = built_into_tree(kind)
+		check(room.plain_mesh() == null and room.timber_mesh() != null, "a %s up into a tree draws a trunk in the room, no rock face" % kind)
+		for open_air: bool in [true, false]:
+			var icon := PortalIcon.new()
+			root.add_child(icon)
+			icon.build_shaft_rim({"way": "up", "kind": kind, "size": Vector2(2.4, 1.8), WayMouth.OPEN_AIR: open_air, WayMouth.INTO_TREE: true}, {}, "")
+			var fault: String = tree_fault(icon)
+			check(fault == "", "a %s up into a tree (open sky %s) has a trunk under its landing and no rock rim (%s)" % [kind, open_air, fault])
+			icon.queue_free()
+	var rooms: Dictionary = {"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}}, "2": {"cell": Vector3i(0, 0, 1), "name": "On the Branches of the Tree", "exits": {"down": "1"}},
+		"3": {"cell": Vector3i(3, 0, 0), "exits": {"up": "4"}}, "4": {"cell": Vector3i(3, 0, 1), "name": "Upon a Mossy Rock", "exits": {"down": "3"}}}
+	var map: MapCatalogue = made_up_catalogue(rooms)
+	var rows: Dictionary = {}
+	for id: String in rooms:
+		rows[id] = {"look_sky": BakedRooms.OPEN}
+	rows["1"]["exits"] = {"up": {"far_end": "2"}}
+	rows["3"]["exits"] = {"up": {"far_end": "4"}}
+	rows["2"]["exits"] = {"down": {"far_end": "1"}}
+	BakedFixture.room_rows(map, rows)
+	check(WayMouth.into_tree_of(map, "1", "up"), "a way up whose far room is named up a tree leads into a tree")
+	check(not WayMouth.into_tree_of(map, "3", "up"), "a way up onto a rock does not lead into a tree")
+	check(not WayMouth.into_tree_of(map, "2", "down"), "a way down never leads into a tree")
+
+func built_into_tree(kind: String) -> RoomWaysBuilder.Mesher:
+	var anchor: Dictionary = {"way": kind, WayMouth.FINISH: WayMouth.NATURAL, WayMouth.SEED: 0,
+		WayShape.REACH: WayShape.reach("up"), WayMouth.OPEN_AIR: true, WayMouth.INTO_TREE: true}
+	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	RoomWaysBuilder.shape(m, kind, "up", WayShape.size_of(anchor), RoomWays.material_for(kind, "", ["FIELD"]), "rock", false, anchor)
+	return m

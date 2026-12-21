@@ -385,6 +385,15 @@ def door_read(step, rid, direction):
             "said": str(cells[3]) if len(cells) > 3 else ""}
 
 
+def mume_door(step, edge):
+    for face in ("a", "b"):
+        room = edge.get(face, "")
+        direction = edge.get("dir_" + face, "")
+        if room in step.catalogue.rooms and direction in SIDES and "DOOR" in step.catalogue.exits_of(room).get(direction, {}).get("flags", ()):
+            return True
+    return False
+
+
 def closed(closure):
     return bool(closure) and str(closure.get("kind", "none")) != "none"
 
@@ -521,7 +530,7 @@ class Doors:
         reading = next((row for row in self.door_words(rid, direction, far) if str(row.get("kind", "")) in door_look.KIND_FAMILIES), {})
         kit = kit_face.of(step, rid, side)
         built = kit or (kit_face.of(step, far, SIDES.index(OPPOSITE[direction])) if far in step.catalogue.rooms else {})
-        return {"door": held, "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
+        return {"door": held, "shuts": mume_door(step, edge or {}), "entry": door_entry(step, rid, side), "side_kind": kind, "kit": kit, "built_kit": built, "wall_look": wall,
                 "palisade": boundary.palisade_gate(step, rid, side),
                 "hedge_gate": kind == "hedge" and bool(boundary.side_style(step, rid, side, beside, kind, step.land).get("gate", False)),
                 "plug": boundary.boulder_door(step, rid, side, beside), "log_big": log_big(step, rid, beside),

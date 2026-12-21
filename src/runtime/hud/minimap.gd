@@ -82,6 +82,10 @@ var _behind: Dictionary[Vector3i, Array] = {}
 var _tile_base: float = 0.0
 var _settle: float = 0.0
 var _filling: bool = false
+var _preload_enabled: bool = false
+var _preparation: Preparation
+var _preparing: bool = false
+var _progress := Vector2i.ZERO
 var _wanted: Dictionary[Vector3i, bool] = {}
 var _wanted_behind: Dictionary[Vector3i, bool] = {}
 var _here := Vector2.ZERO
@@ -364,13 +368,98 @@ func _process(delta: float) -> void:
 	process_frame_work(delta)
 	FrameBudget.end()
 
+class Preparation extends RefCounted:
+	var grid: MinimapSource
+	var everything: bool
+	var cells: Dictionary[String, Dictionary] = {}
+	var lines_into: Dictionary[String, PackedStringArray] = {}
+	var extent: Dictionary[int, Rect2i] = {}
+	var progress := Vector2i.ZERO
+	var lock := Mutex.new()
+	var cancelled: bool = false
+	var task: int = -1
+
+	func build() -> void:
+		if grid.overlay != null:
+			grid.overlay.claim()
+		var ids: Array = grid.room_ids()
+		for index: int in ids.size():
+			if index % 64 == 0:
+				lock.lock()
+				progress = Vector2i(index, ids.size())
+				var stop: bool = cancelled
+				lock.unlock()
+				if stop:
+					return
+			var id: String = ids[index]
+			if grid.shown(id, everything):
+				MinimapSource.include_cell(extent, grid.cell(id))
+				Minimap.keep_room(cells, lines_into, id, Minimap.room_look(grid, id, everything))
+		lock.lock()
+		progress = Vector2i(ids.size(), ids.size())
+		lock.unlock()
+
+	func join() -> void:
+		Workers.wait(task)
+		Workers.forget(task)
+
+func stop_preparation() -> void:
+	if _preparation != null:
+		_preparation.lock.lock()
+		_preparation.cancelled = true
+		_preparation.lock.unlock()
+		_preparation.join()
+		_preparation = null
+	_preparing = false
+
+func _exit_tree() -> void:
+	stop_preparation()
+
+func prepare_map() -> void:
+	_preload_enabled = true
+	if _preparation != null:
+		return
+	_progress = Vector2i.ZERO
+	if source == null or not source.ready():
+		return
+	_preparing = true
+	source.prepare_marks()
+	_entrances = source.entrances()
+	_preparation = Preparation.new()
+	_preparation.grid = source.preparation_source()
+	_preparation.everything = show_all
+	_preparation.task = Workers.start(_preparation.build, null, false, "Minimap.rooms")
+	set_process(true)
+
+func preparing() -> bool:
+	return _preparing
+
+func preparation_progress() -> Vector2i:
+	return _progress
+
+func poll_preparation() -> void:
+	if not Workers.is_done(_preparation.task):
+		_preparation.lock.lock()
+		_progress = _preparation.progress
+		_preparation.lock.unlock()
+		return
+	_preparation.join()
+	_progress = _preparation.progress
+	_cells = _preparation.cells
+	_lines_into = _preparation.lines_into
+	_extent = _preparation.extent
+	_preparation = null
+
 func process_frame_work(delta: float) -> void:
-	if _filling:
+	if _preparation != null:
+		poll_preparation()
+	if _filling and (_preparation == null or is_visible_in_tree()):
 		make_tiles()
 	if _settle > 0.0:
 		_settle -= delta
 		return
-	if not refresh_tiles(REFRESH_TILES) and not _filling:
+	if not refresh_tiles(REFRESH_TILES) and not _filling and _preparation == null:
+		_preparing = false
 		set_process(false)
 
 func mark_stale() -> void:
@@ -384,15 +473,8 @@ func show_map(map_data: MapCatalogue, visual_data: MapOverlay, candidates: Array
 
 func show_source(grid: MinimapSource) -> void:
 	source = grid
-	_lines_into.clear()
-	_cells.clear()
-	_extent.clear()
-	_entrances.clear()
-	_written_for.clear()
-	_marked_for.clear()
 	pan = Vector2.ZERO
-	forget_tiles()
-	place_tiles()
+	invalidate()
 
 func bind_palette(source: HudPalette) -> void:
 	palette = source
@@ -402,7 +484,10 @@ func bind_palette(source: HudPalette) -> void:
 func restyle() -> void:
 	for layer_of: Node2D in [_behind_ground, _behind_lines]:
 		layer_of.modulate = ink(&"map_behind")
-	invalidate()
+	_written_for.clear()
+	_marked_for.clear()
+	forget_tiles()
+	place_tiles()
 	mark_stale()
 	queue_redraw()
 	for child: Node in get_children():
@@ -413,6 +498,8 @@ func ink(token: StringName) -> Color:
 	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
 
 func invalidate() -> void:
+	stop_preparation()
+	_lines_into.clear()
 	_cells.clear()
 	_extent.clear()
 	_entrances.clear()
@@ -420,6 +507,8 @@ func invalidate() -> void:
 	_marked_for.clear()
 	forget_tiles()
 	place_tiles()
+	if _preload_enabled:
+		prepare_map()
 
 func reveal(ids: Array[String]) -> void:
 	if source == null:
@@ -431,8 +520,7 @@ func reveal(ids: Array[String]) -> void:
 			continue
 		var cell: Vector3i = source.cell(id)
 		if not _extent.is_empty() and shows(id):
-			var here := Rect2i(cell.x, cell.y, 1, 1)
-			_extent[cell.z] = _extent[cell.z].merge(here) if _extent.has(cell.z) else here
+			MinimapSource.include_cell(_extent, cell)
 		var near: Array[Vector3i] = [cell]
 		for offset: Vector3i in BakedRooms.OFFSETS:
 			near.append(cell + offset)
@@ -444,6 +532,9 @@ func reveal(ids: Array[String]) -> void:
 			_cells.erase(other)
 			redraw_tile_of(source.cell(other))
 	_marks.queue_redraw()
+	if _preparation != null:
+		stop_preparation()
+		prepare_map()
 
 func centre_on(view_id: String, body_id: String) -> void:
 	if view_id == centre and body_id == body:
@@ -900,59 +991,76 @@ func reach() -> Vector2i:
 	return Vector2i(maxi(1, ceili((size.x / step - 1.0) * 0.5 - 0.001)), maxi(1, ceili((size.y / step - 1.0) * 0.5 - 0.001)))
 
 func look(id: String) -> Dictionary:
-	if _cells.has(id):
-		return _cells[id]
-	var terrain: String = source.field(id, "terrain", "FIELD")
-	var colour: Color = source.ground_colour(id, Vocab.ground_colour(terrain))
+	if not _cells.has(id):
+		keep_room(_cells, _lines_into, id, room_look(source, id, show_all))
+	var record: Dictionary = _cells[id]
+	if record.has("water"):
+		record["colour"] = ink(record["water"])
+	return record
+
+static func room_look(grid: MinimapSource, id: String, everything: bool) -> Dictionary:
+	var terrain: String = grid.field(id, "terrain", "FIELD")
+	var water: StringName = WATER_TOKENS.get(terrain, &"")
+	var colour: Color = grid.ground_colour(id, Vocab.ground_colour(terrain)) if water.is_empty() else Color()
 	var roads: Array[bool] = []
 	for side: String in BakedRooms.SIDES:
-		roads.append(source.road(id, side))
-	var flags: Array = source.flags(id, "mobflag")
-	var record: Dictionary = {
-		"colour": ink(WATER_TOKENS[terrain]) if WATER_TOKENS.has(terrain) else colour.lightened(0.22),
+		roads.append(grid.road(id, side))
+	var flags: Array = grid.flags(id, "mobflag")
+	return {
+		"colour": colour.lightened(0.22),
+		"water": water,
 		"roads": roads,
 		"shop": flags.any(func(flag: Variant) -> bool: return str(flag) in SHOP_FLAGS),
 		"guild": flags.any(func(flag: Variant) -> bool: return str(flag) in GUILD_FLAGS),
-		"edges": edges(id),
-		"one_way": one_ways(id),
-		"links": source.links(id),
-		"up": source.exit_shown(id, "up"),
-		"down": source.exit_shown(id, "down"),
+		"edges": room_edges(grid, id, everything),
+		"one_way": room_one_ways(grid, id),
+		"links": grid.links(id),
+		"up": grid.exit_shown(id, "up"),
+		"down": grid.exit_shown(id, "down"),
 	}
+
+static func keep_room(cells: Dictionary[String, Dictionary], lines_into: Dictionary[String, PackedStringArray], id: String, record: Dictionary) -> void:
+	if record["water"] == &"":
+		record.erase("water")
 	for link: Dictionary in record["links"]:
-		if not _lines_into.has(link["to"]):
-			_lines_into[link["to"]] = PackedStringArray()
-		if not id in _lines_into[link["to"]]:
-			_lines_into[link["to"]].append(id)
-	_cells[id] = record
-	return record
+		if not lines_into.has(link["to"]):
+			lines_into[link["to"]] = PackedStringArray()
+		if not id in lines_into[link["to"]]:
+			lines_into[link["to"]].append(id)
+	cells[id] = record
 
 func edges(id: String) -> Array[int]:
+	return room_edges(source, id, show_all)
+
+func one_ways(id: String) -> Array[bool]:
+	return room_one_ways(source, id)
+
+static func room_edges(grid: MinimapSource, id: String, everything: bool) -> Array[int]:
 	var result: Array[int] = []
-	var exits: Dictionary = source.exits_of(id)
-	var cell: Vector3i = source.cell(id)
+	var exits: Dictionary = grid.exits_of(id)
+	var cell: Vector3i = grid.cell(id)
 	for side: int in range(4):
 		var entry: Dictionary = exits.get(BakedRooms.SIDES[side], {})
-		if source.way_unknown(id, BakedRooms.SIDES[side]):
+		if grid.way_unknown(id, BakedRooms.SIDES[side]):
 			result.append(EDGE_WALL)
 			continue
-		var open: bool = source.exit_shown(id, BakedRooms.SIDES[side])
+		var open: bool = grid.exit_shown(id, BakedRooms.SIDES[side])
 		var door: bool = open and "DOOR" in entry.get("flags", [])
 		var back: String = BakedRooms.SIDES[(side + 2) % 4]
-		for neighbour: String in source.rooms_at(cell + BakedRooms.OFFSETS[side]):
-			if not shows(neighbour): continue
-			var other: Dictionary = source.exits_of(neighbour).get(back, {})
-			if source.exit_shown(neighbour, back) and id in other.get("outgoing", []):
+		for neighbour: String in grid.rooms_at(cell + BakedRooms.OFFSETS[side]):
+			if not grid.shown(neighbour, everything): continue
+			var other: Dictionary = grid.exits_of(neighbour).get(back, {})
+			if grid.exit_shown(neighbour, back) and id in other.get("outgoing", []):
 				open = true
 				door = door or "DOOR" in other.get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))
 	return result
 
-func one_ways(id: String) -> Array[bool]:
+static func room_one_ways(grid: MinimapSource, id: String) -> Array[bool]:
 	var result: Array[bool] = []
 	for side: String in BakedRooms.SIDES:
-		var taken: String = source.step_target(id, side)
-		result.append(not taken.is_empty() and source.one_way(id, side, taken))
+		var taken: String = grid.step_target(id, side)
+		result.append(not taken.is_empty() and grid.one_way(id, side, taken))
 	return result
 
 func room_strokes(record: Dictionary, cell: Vector3i, half: Vector2, step: float, into: Dictionary) -> void:
@@ -1418,7 +1526,7 @@ func entrances_in_sight() -> Array[Dictionary]:
 	var step: float = cell_size()
 	if not in_sight() or step < PlaceLabels.ENTRANCE_LEAST_CELL:
 		return drawn
-	if _entrances.is_empty():
+	if _entrances.is_empty() and not _preload_enabled:
 		_entrances = source.entrances()
 	var level: int = source.cell(centre).z
 	var half: float = step * 0.5

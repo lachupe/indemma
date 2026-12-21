@@ -98,7 +98,7 @@ INPUTS = {
 NOT_YET_INPUTS = ()
 # each layer with the stage that first opens it (the 2026-10-30 audit; `read` for a layer not seen; land and sea_sides `read`: land_compile
 # at the bake's start keeps a canyon wall off their open-water sides, FEAT.289)
-HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "read",
+HAND_STAGES = {"growth": "planes", "heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "read",
                "readings": "solve", "landmarks": "solve",
                "instances": "read",       # bake/inputs/folk.py's people step, before the Godot steps (O1); bake/planes/sites.py at the planes stage
                "gems": "solve",
