@@ -60,3 +60,7 @@ Prototype a847050450 measures final drawn terrain including cuts at a fitted mod
 ## Note 2026-12-21
 
 Outside study using the 05:41 released data under ../mume3d/data/world. 316 open-world sites, 190 instances and 126 in-room or whole-cell. The latter show 94 named models, 1 wall-kit group, 1 gem and 31 other or unclassified. Only 84 had a measured single-model envelope. Of these 12 dip more than 0.25 below floor and 20 rise above by that much, potentially overlapping sets. The catalogue accepts 61 of 161 edge-house records before ground and placement guards across the map. Do not equate this with migrated sites or with evidence of a walk fault. Files storage/topics/feat-633/outside-0920.{json,log}. Check the roof plan against the selected edge model and orientation before widening scope.
+
+## Note 2026-12-21
+
+Correction to the preceding subtotal from the JSON grouping. 189 instances and 127 in-room or whole-cell sites (94 named models + 1 wall-kit + 1 gem + 31 other). Total 316 unchanged.
