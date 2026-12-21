@@ -77,3 +77,7 @@ The user, 2026-12-17: "Possibly, align with the house kit topic? May be some of 
 ## Handoff / resume
 
 The outdoor part was superseded on 2026-11-16 by FEAT.291–300. The old analysis predates the loaded ceiling overlay. Reuse tools/readings_ceilings.py and src/runtime/rooms/room_ceiling.gd. Next produce the WP-S3 evidence report before choosing runtime storage. DeepSeek audit in <storage>/topics/FEAT.104-1221.txt. No scale changes shipped.
+
+## Capture
+
+Capture rooms: 34276, 38018
