@@ -1,5 +1,5 @@
 # 0418 — Worker types are defined once and written for every agent harness
-Status: accepted
+Status: accepted, revised in part by 0455
 Date: 2026-12-17   Decided by: the user (via the coordinator)
 Tags: process, sessions, tooling   Tickets: FEAT.656
 

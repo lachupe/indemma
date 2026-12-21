@@ -1,5 +1,5 @@
 # 0371 — Refine and independently review every new ticket against topic and regression criteria
-Status: accepted
+Status: accepted, revised in part by 0455
 Date: 2026-12-15   Decided by: the user (review scope), Codex (workflow)
 Tags: process, tickets, tests, agents   Tickets: FEAT.621
 

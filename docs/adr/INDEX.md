@@ -44,12 +44,13 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0149 — Detector counts are report-only: a rise is analysed and filed as a ticket, never a landing failure](0149-detector-counts-are-report-only.md) · accepted · tests, landing, bake, process
 - [0139 — Finish order: the five topics' features first, then bugs with their mapedits, mapedits last](0139-finish-order-features-then-bugs-then-mapedits.md) · accepted · process, landing
 - [0417 — The game is alpha-ready when the backlog is at zero](0417-the-game-is-alpha-ready-when-the-backlog-is-at-zero.md) · accepted · goals, stabilize, verification, alpha
-- [0418 — Worker types are defined once and written for every agent harness](0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md) · accepted · process, sessions, tooling
+- [0418 — Worker types are defined once and written for every agent harness](0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md) · accepted, revised in part by 0455 · process, sessions, tooling
 - [0421 — Bakes run in two daily windows, 13:00 and 22:00](0421-bakes-run-in-two-daily-windows-13-00-and-22-00.md) · accepted · bake, landing, process
 - [0140 — One builder: sessions only code and hand over; the coordinator merges and bakes, in batches](0140-one-builder-batched-bakes.md) · accepted · process, bake, landing
 - [0141 — mume3d-knowledge stays private and whole; sharing is a separate extract repository](0141-knowledge-repo-stays-private-and-whole.md) · accepted · process, docs, repositories
 - [0143 — The laptop thinks, the desktop calculates; the desktop coordinator carries the queue when the laptop is off](0143-laptop-thinks-desktop-calculates.md) · accepted, revised in part by 0200 · process, tooling
-- [0160 — Fresh agents and models by job: own session for short context-bound jobs, Sonnet workers for briefed work, Opus or Fable for an outside view](0160-fresh-agents-and-models-by-job.md) · accepted, revised in part by 0371, 0397 · process, agents, skills
+- [0160 — Fresh agents and models by job: own session for short context-bound jobs, Sonnet workers for briefed work, Opus or Fable for an outside view](0160-fresh-agents-and-models-by-job.md) · accepted, revised in part by 0371, 0397, 0455 · process, agents, skills
+- [0455 — Work runs in Opus subsessions and Codex only makes images](0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md) · accepted · process, sessions, agents
 - [0161 — The request list is the one wish list and every model skill moves its row; the "built, not used" list is generated](0161-request-list-in-the-model-skills-usage-list-generated.md) · accepted · process, models, skills
 - [0173 — GDScript is strictly typed: untyped and unsafe warnings are errors, rolled out folder by folder](0173-strict-gdscript-typing-unsafe-warnings-are-errors.md) · accepted · architecture, tooling, tests
 - [0241 — The preflight probes the bake's input guards and side rules before the bake](0241-the-preflight-probes-the-bake-s-input-guards-and-side-rules-before-the.md) · accepted · landing, bake, process
@@ -78,7 +79,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0448 — Track the player outcome from discussion through review](0448-track-the-player-outcome-from-discussion-through-review.md) · accepted · process, sessions, tickets
 - [0392 — Waiting only lists finished landing handovers](0392-waiting-only-lists-finished-landing-handovers.md) · accepted · process, sessions, tooling
 - [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
-- [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted · process, tickets, tests, agents
+- [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted, revised in part by 0455 · process, tickets, tests, agents
 - [0378 — A one-minute worker gate with broader checks at landing and in the verifier](0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) · accepted, revised in part by 0409, 0436 · process, tests, landing
 - [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted, revised in part by 0441 · process, tickets, sessions
 - [0441 — Explicit in-progress and handed-over ticket stages, pickup assignment, and script-only ticket workflow](0441-explicit-in-progress-and-handed-over-ticket-stages-pickup-assignment-a.md) · accepted · process, tickets, sessions, tooling
@@ -461,7 +462,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 - **acceptance**: 0029, 0063, 0064, 0294, 0345, 0370
 - **accepted**: 0316
-- **agents**: 0160, 0206, 0253, 0371, 0437
+- **agents**: 0160, 0206, 0253, 0371, 0437, 0455
 - **alpha**: 0417
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362, 0453
@@ -552,7 +553,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210, 0425
 - **privacy**: 0250, 0296, 0438
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0444, 0446, 0448, 0449, 0450
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0378, 0379, 0386, 0388, 0389, 0390, 0391, 0392, 0397, 0398, 0399, 0400, 0405, 0409, 0411, 0412, 0418, 0421, 0436, 0437, 0441, 0442, 0444, 0446, 0448, 0449, 0450, 0455
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395
@@ -574,7 +575,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
-- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0405, 0411, 0412, 0418, 0441, 0442, 0444, 0446, 0448
+- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379, 0388, 0389, 0390, 0391, 0392, 0397, 0399, 0405, 0411, 0412, 0418, 0441, 0442, 0444, 0446, 0448, 0455
 - **settings**: 0301, 0342, 0344, 0372, 0393, 0435
 - **shaders**: 0293, 0312, 0350, 0410, 0419, 0420, 0429
 - **sheet**: 0246

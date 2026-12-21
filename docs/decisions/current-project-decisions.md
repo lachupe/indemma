@@ -135,6 +135,10 @@ Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the boa
 [current topic handover](../manual/status-board.md#topic-handover). Tickets preserve original requests,
 answers and evidence. See [ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md).
 
+[ADR 0455](../adr/0455-work-runs-in-opus-subsessions-and-codex-only-makes-images.md), 2026-12-22: main sessions hold topic,
+plan and checks. Work runs in subsessions on Opus at medium effort, which may start Sonnet workers. Codex only generates
+images. DeepSeek is not used for now. Revises in part ADRs 0160, 0371 and 0418.
+
 ## Stage 2 of the bake
 
 [ADR 0346](../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
