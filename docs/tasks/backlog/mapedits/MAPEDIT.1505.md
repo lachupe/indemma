@@ -183,3 +183,7 @@ Follow-up on causeway and water gates. HS.49 holds 11603 at 3.469 vs 11845 at 0.
 ## Note 2026-12-21
 
 Prototype d062fa400a. The southwest cell 247,-174 has no map room. Seat L around 11603, pave both turns through 11737. Connect 11845 to 11262 through the water gates. Initial dry fit accepted, water.bin replay reached both. Remains open for trial bake, exits, navigation, screenshots and review.
+
+## Note 2026-12-21
+
+Prototype cff69b7599 supersedes d062fa400a. The inlet follows 11846 west towards 11591. Outlet faces west from 11599 toward the 11262 pool. Keep 11845 north of the 11603/11737 bend. No mapped south river across the road. Thick stone embankment follows both road arcs. Fit and water-map replay passed. Needs post-release trial and captures.
