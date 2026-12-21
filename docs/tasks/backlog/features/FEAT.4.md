@@ -77,3 +77,7 @@ The following is dated source material; the triage above and current decisions/c
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 0679224b7 (2026-10-08) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-10-08: 0679224b7 (old history, came over with the import aed458f614 of 2026-12-01). The board shows it as open work, but the town outside the North Gate is built. Open: an independent review and the named check (tests/entrances_smoke.gd).
