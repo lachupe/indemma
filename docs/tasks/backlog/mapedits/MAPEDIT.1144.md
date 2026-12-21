@@ -106,3 +106,7 @@ not shown fixed; if the corral (a stall "built" by the chieftain) should get the
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: FIX.597 (see the D4b note above: the palisade a unit beyond 13235's north line, no wall on the line).
 
 Worker me-1201d, 2026-12-01: block B5: an INDOORS room's closed side (13235 north, no exit) is answered by the village palisade 1.5 units beyond its line (open_by palisade), not by a closer of its own; the user's ask (a wall on that line) is B5's rule "no exit -> one closer chosen from the room's own kind, on the room's line". No hand route (side lines are for outdoor sides only); left for the Caves session.
+
+## Carried over from MAPEDIT.1145 (2026-12-21)
+
+The user, 2026-11-20, from room 13233: "north west (two rooms to the north) is still missing a wall". Add a view from 13233.
