@@ -533,9 +533,7 @@
 				"courts": [
 					{"centre": [0.9, 8], "size": [31.8, 16], "towers": ["nw"], "open": [["north", -12.5, -5.3], ["north", -0.9, 15.9], ["south", -12.9, -0.9], ["south", 3.5, 10.7]]},
 					{"centre": [8.8, 21.8], "size": [16, 20.4], "towers": [], "open": [["north", -8, 8], ["west", -10.2, 10.2], ["south", -8, 8], ["east", -0.85, 5.4]]},
-					{"centre": [-6, -8], "size": [12, 16], "towers": [], "open": [["north", -6, 6], ["south", -2, 6], ["east", -8, -3]]},
-					{"centre": [-5.55, -16.95], "size": [9.3, 8.7], "towers": [], "open": [["north", -4.65, 4.65], ["east", -4.35, 4.35]]},
-					{"centre": [2.9, -23], "size": [7.4, 18], "towers": [], "open": [["north", -3.7, 3.7], ["west", -4.2, 9]]}
+					{"centre": [-6, -8], "size": [12, 16], "towers": [], "open": [["north", -6, 6], ["south", -2, 6], ["east", -8, -3]]}
 				]},
 			"parts": [
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [-8, 13.18], "turn": 0, "scale": 0.235},

@@ -71,11 +71,17 @@ class RiverTown(unittest.TestCase):
                 side = {270: "east", 90: "west", 0: "north", 180: "south"}[parts[0]["turn"]]
                 axis = int(side in ("east", "west"))
                 half = way["width"] / 2.0
-                gaps = [(court["centre"][axis] + left, court["centre"][axis] + right)
-                        for court in row["curtain"]["courts"] for name, left, right in court["open"] if name == side]
-                self.assertTrue(any(start <= point[axis] - half + 1e-6 and end >= point[axis] + half - 1e-6
-                                    for start, end in gaps),
-                                "%s: the %s curtain has no wall gap across the channel at %s" % (row["id"], side, point))
+                for court in row["curtain"]["courts"]:
+                    offset = point[axis] - court["centre"][axis]
+                    if abs(offset) > court["size"][axis] / 2 + half:
+                        continue
+                    sign = 1 if side in ("east", "north") else -1
+                    edge = court["centre"][1 - axis] + sign * court["size"][1 - axis] / 2
+                    if abs(edge - point[1 - axis]) > 1:
+                        continue
+                    self.assertTrue(any(name == side and left <= offset - half + 1e-6 and right >= offset + half - 1e-6
+                                        for name, left, right in court["open"]),
+                                    "%s: the %s curtain blocks the channel at %s" % (row["id"], side, point))
 
     def town(self):
         row = dict(id="waterway-town", centre=[247.5, -173.5],
@@ -170,5 +176,6 @@ class RiverTown(unittest.TestCase):
             distance, _ = waterway.nearest(way, xs, ys)
             self.assertGreaterEqual(float(distance.min()), way["width"] / 2, part)
             if part.get("quay"):
+                self.assertGreaterEqual(y - d, -16.001, "leave the southern outlet unfortified")
                 self.assertFalse(x + w > 0.001 and x - w < 16 and y + d > -16 and y - d < -0.001, part)
                 self.assertFalse(x - w < 8 and x + w > -8 and y - d < 25 and y + d > 23, part)
