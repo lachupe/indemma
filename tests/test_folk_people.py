@@ -3,7 +3,6 @@ from stage 0-2 inputs only; its readers refuse a missing record.
 
     python3 -m unittest tests/test_folk_people.py
 """
-# reads: world
 import json
 import os
 import sys
