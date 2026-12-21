@@ -5,6 +5,8 @@ const PATH: String = "res://data/house_kit/parts.json"
 const SHAPES: StringName = &"house_part_shapes"
 const LEAST: float = 0.001
 
+enum Level { BOTH, FAR, RELIEF }
+
 
 class Laid:
 	extends RefCounted
@@ -15,15 +17,24 @@ class Laid:
 	var normals := PackedVector3Array()
 	var coords := PackedVector2Array()
 	var tones := PackedColorArray()
+	var bold := PackedInt32Array()
+	var rows := PackedInt32Array()
 
 
 class Fill:
 	extends RefCounted
 
-	var taken: Dictionary[int, bool] = {}
+	var taken: Dictionary[int, Level] = {}
 	var panes: Dictionary[int, Transform3D] = {}
-	var rests: Array[Dictionary] = []
 	var laid: Array[Laid] = []
+	var waits := PackedStringArray()
+
+	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
+		var level := Level.RELIEF if flat else Level.BOTH
+		if parts.any(func(shape: Dictionary) -> bool: return not (shape["bold"] as PackedInt32Array).is_empty()):
+			level = Level.FAR
+		for at: int in rows:
+			taken[at] = level
 
 
 class Bay:
@@ -108,13 +119,19 @@ static func spread(arrays: Array) -> Dictionary:
 	var normals := PackedVector3Array()
 	var coords := PackedVector2Array()
 	var tones := PackedColorArray()
+	var bold := PackedInt32Array()
+	for i: int in order.size() / 3:
+		if shaded.is_empty() or range(3).all(func(corner: int) -> bool: return shaded[order[i * 3 + corner]].a > 0.5):
+			bold.append_array(PackedInt32Array([i * 3, i * 3 + 1, i * 3 + 2]))
+	if bold.size() == order.size():
+		bold.clear()
 	for at: int in order:
 		vertices.append(from[at])
 		normals.append(facing[at])
 		coords.append(painted[at])
 		var tone := shaded[at] if at < shaded.size() else Color.WHITE
 		tones.append(Color(tone.r, tone.g, tone.b, 0.0))
-	return {"vertices": vertices, "normals": normals, "coords": coords, "tones": tones}
+	return {"vertices": vertices, "normals": normals, "coords": coords, "tones": tones, "bold": bold}
 
 
 static func sliced(at: float, made: float, hold: float, want: float) -> float:
@@ -131,6 +148,7 @@ static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vecto
 	var normals: PackedVector3Array = shape["normals"]
 	out.coords = shape["coords"]
 	out.tones = shape["tones"]
+	out.bold = shape["bold"]
 	if not made.is_equal_approx(want):
 		vertices = vertices.duplicate()
 		out.coords = out.coords.duplicate()
@@ -161,6 +179,13 @@ static func holds(size: Vector3, hold: Vector3) -> bool:
 
 
 static func fill(plan: Dictionary) -> Fill:
+	KitLoad.open_scope()
+	var out := _filled(plan)
+	out.waits = KitLoad.close_scope()
+	return out
+
+
+static func _filled(plan: Dictionary) -> Fill:
 	var out := Fill.new()
 	var rows := TypedRead.arr(plan, "placements")
 	var kit := kit_of(plan)
@@ -242,17 +267,21 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary) -> void
 	var hold := triple(TypedRead.arr(slot, "hold") + [0.0])
 	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
 	var surfaces := TypedRead.dict(slot, "surfaces")
+	var given := PackedInt32Array()
+	for tail: String in bay.tails:
+		if matches(tail, takes):
+			given.append_array(bay.tails[tail])
+	out.take(given, parts)
 	for shape: Dictionary in parts:
 		var laid := lay(shape, pose, made, hold, Vector3(clear.x, clear.y, 1.0))
 		var source: Variant = surfaces.get(shape["surface"])
 		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
 		_finish(laid, finish if not finish.is_empty() else lintel)
+		laid.rows = given
 		out.laid.append(laid)
 	for tail: String in bay.tails:
 		for at: int in bay.tails[tail]:
-			if matches(tail, takes):
-				out.taken[at] = true
-			elif slot.has("glass") and is_pane(TypedRead.dict_of(rows[at])):
+			if not matches(tail, takes) and slot.has("glass") and is_pane(TypedRead.dict_of(rows[at])):
 				var deep := maxf(point(TypedRead.dict_of(rows[at]), "size").z, 0.08)
 				var back := pose * Vector3(0.0, 0.0, TypedRead.num(slot, "glass") - deep * 0.5)
 				out.panes[at] = Transform3D(turn * Basis.from_scale(Vector3(clear.x, clear.y, deep)), back)
@@ -292,8 +321,9 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) ->
 	for shape: Dictionary in parts:
 		var laid := lay(shape, pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
 		_finish(laid, row)
+		laid.rows = PackedInt32Array([at])
 		out.laid.append(laid)
-	out.taken[at] = true
+	out.take(PackedInt32Array([at]), parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail")
 
 
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
@@ -350,6 +380,17 @@ static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary) -> void:
 			_fill_stack(out, rows, stacks[root], spec)
 
 
+static func rooted(shape: Dictionary, share: float) -> Dictionary:
+	if is_equal_approx(share, 1.0):
+		return shape
+	var short := shape.duplicate()
+	var vertices: PackedVector3Array = (shape["vertices"] as PackedVector3Array).duplicate()
+	for i: int in vertices.size():
+		vertices[i].y *= share if vertices[i].y < 0.0 else 1.0
+	short["vertices"] = vertices
+	return short
+
+
 static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Dictionary) -> void:
 	var takes := TypedRead.arr(spec, "takes")
 	if not takes.all(func(part: Variant) -> bool: return stack.has(part)):
@@ -365,30 +406,32 @@ static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Diction
 	var top := middle.y + size.y * 0.5
 	var bottom := middle.y - size.y * 0.5
 	var least := bottom
-	var placed: Array[Array] = [[head, top]]
+	var given := PackedInt32Array(takes.map(func(part: Variant) -> int: return TypedRead.int_of(stack, part)))
+	var rise := TypedRead.num(spec, "rise")
+	var placed: Array[Array] = [[head, top, rise]]
 	if stack.has(spec["socket"]):
 		var roof := point(TypedRead.dict_of(rows[TypedRead.int_of(stack, spec["socket"])]), "origin").y
 		var foot := shapes(TypedRead.text(spec, "foot"))
 		if not foot.is_empty():
-			placed.append([foot, roof])
+			var root := TypedRead.num(spec, "root")
+			var share := minf(1.0, (roof - bottom) / root)
+			for shape: Dictionary in foot:
+				var cut: Array[Dictionary] = [rooted(shape, share)]
+				placed.append([cut, roof, rise])
 			least = maxf(bottom, roof - TypedRead.num(spec, "sunk"))
-	var rise := TypedRead.num(spec, "rise")
-	var at := top
-	while at > least and at - rise >= bottom - LEAST:
-		placed.append([course, at - rise * 0.5])
-		at -= rise
+	var count := maxi(1, roundi((top - least) / rise))
+	var step := (top - least) / count
+	for i: int in count:
+		placed.append([course, top - (i + 0.5) * step, step])
+	out.take(given, [])
 	for each: Array in placed:
 		var parts: Array[Dictionary] = each[0]
 		var height: float = each[1]
+		var tall: float = each[2]
+		var pose := Transform3D(turn, Vector3(middle.x, height, middle.z))
 		for shape: Dictionary in parts:
-			var laid := lay(shape, Transform3D(turn, Vector3(middle.x, height, middle.z)), Vector3.ONE, Vector3.ZERO, Vector3.ONE)
+			var laid := lay(shape, pose, Vector3(1.0, rise, 1.0), Vector3.ZERO, Vector3(1.0, tall, 1.0))
 			var part := TypedRead.text(TypedRead.dict(spec, "surfaces"), shape["surface"], str(takes.front()))
 			_finish(laid, TypedRead.dict_of(rows[TypedRead.int_of(stack, part)]))
+			laid.rows = given
 			out.laid.append(laid)
-	for part: Variant in takes:
-		out.taken[TypedRead.int_of(stack, part)] = true
-	if at - bottom > LEAST:
-		var rest := shaft.duplicate()
-		rest["size"] = [size.x, at - bottom, size.z]
-		rest["origin"] = [middle.x, (at + bottom) * 0.5, middle.z]
-		out.rests.append(rest)

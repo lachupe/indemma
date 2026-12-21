@@ -46,7 +46,7 @@
  },
  "stacks": {
   "chimney": {
-   "head": "chimney-head", "course": "chimney-course", "foot": "chimney-base", "socket": "chimney_foot", "rise": 2.0, "sunk": 1.0, "size": [[1.0, 1.5, 1.0], [1.6, 40.0, 1.6]],
+   "head": "chimney-head", "course": "chimney-course", "foot": "chimney-base", "socket": "chimney_foot", "rise": 2.0, "sunk": 1.0, "root": 1.4, "size": [[1.0, 1.5, 1.0], [1.6, 40.0, 1.6]],
    "takes": ["chimney", "chimney_cap", "chimney_pot"],
    "surfaces": {"body": "chimney", "accent": "chimney_pot"}
   }

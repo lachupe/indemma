@@ -70,6 +70,25 @@ class HouseParts(unittest.TestCase):
                 inside = abs(corner[0]) < slot["made"][0] / 2 - slot["hold"][0] and abs(corner[1]) < slot["made"][1] / 2 - slot["hold"][1]
                 self.assertFalse(inside, tuple(corner))
 
+    def test_doors_start_on_the_floor_line(self):
+        for spec in [TABLE["bays"]["slots"]["door"], TABLE["pieces"]["door_leaf"], TABLE["pieces"]["door_leaf_wide"]]:
+            for file in spec["files"]:
+                low, _ = part_mesh.bounds(self.meshes[file])
+                self.assertAlmostEqual(float(low[1]), -spec["made"][1] / 2, places=5, msg=file)
+
+    def test_a_stack_joins_its_courses(self):
+        for name, spec in TABLE["stacks"].items():
+            low, high = part_mesh.bounds(self.meshes[spec["course"]])
+            self.assertAlmostEqual(float(high[1] - low[1]), spec["rise"], places=4, msg=name)
+            self.assertAlmostEqual(float(part_mesh.bounds(self.meshes[spec["foot"]])[0][1]), -spec["root"], places=4, msg=name)
+
+    def test_a_middle_level_drops_small_parts_only(self):
+        for name, spec in slots().items():
+            for file in files_of(name, spec):
+                every = part_mesh.triangles(self.meshes[file])
+                bold = part_mesh.bold(self.meshes[file])
+                self.assertTrue(bold == every or every * 0.3 <= bold <= every * 0.75, "%s: %d of %d" % (file, bold, every))
+
     def test_the_held_ends_leave_a_middle_to_stretch(self):
         for name, spec in {**TABLE["bays"]["slots"], **TABLE["pieces"]}.items():
             for made, hold in zip(spec["made"], spec["hold"]):

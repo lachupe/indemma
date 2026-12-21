@@ -15,7 +15,7 @@ class Part:
     def __init__(self, name, seed=1):
         self.name = name
         self.rng = random.Random("%s|%d" % (name, seed))
-        self.verts, self.faces, self.slots, self.uvs, self.tones = [], [], [], [], []
+        self.verts, self.faces, self.slots, self.uvs, self.tones, self.fine = [], [], [], [], [], []
         self.names = []
 
     def slot(self, name):
@@ -23,7 +23,7 @@ class Part:
             self.names.append(name)
         return self.names.index(name)
 
-    def add(self, bm, surface, grain="x", tone=1.0, shade=None, move=None):
+    def add(self, bm, surface, grain="x", tone=1.0, shade=None, move=None, fine=False):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         shift = (self.rng.uniform(0, 3), self.rng.uniform(0, 3))
         tone *= self.rng.uniform(0.87, 1.0)
@@ -41,6 +41,7 @@ class Part:
                 axes = [along] + [axis for axis in axes if axis != along]
             self.faces.append([start + v.index for v in face.verts])
             self.slots.append(slot)
+            self.fine.append(fine)
             self.uvs.append([(plain[v.index][axes[0]] + shift[0], plain[v.index][axes[1]] + shift[1]) for v in face.verts])
             self.tones.append([min(1.0, tone * (shade(placed[v.index], normal) if shade else 1.0)) for v in face.verts])
         bm.free()
@@ -170,7 +171,7 @@ def window():
     part.add(block((-w - 0.14, -h - 0.3, -0.27), (w + 0.14, -h - 0.08, 0.022)), "body", shade=recess)
     for x in (-0.98, 0.98):
         for y in (h + 0.09, h + 0.21):
-            part.add(peg((x, y), 0.017, 0.087), "body", tone=0.7)
+            part.add(peg((x, y), 0.017, 0.087), "body", tone=0.7, fine=True)
 
     def slope(co):
         if co.y > -h - 0.05:
@@ -189,9 +190,9 @@ def window():
             part.add(block((low, -h + 0.002, -0.185), (high, h + 0.02, -0.105), 0.01, "face", "y"), "accent", "y", 0.8)
         low, high = sorted((side * 0.06, side * (w - 0.068)))
         for y0, y1 in ((-h + 0.002, -h + 0.085), (h - 0.07, h + 0.02), (-0.02, 0.02)):
-            part.add(block((low, y0, -0.18), (high, y1, -0.112), 0.008, "face"), "accent", tone=0.78)
+            part.add(block((low, y0, -0.18), (high, y1, -0.112), 0.008, "face"), "accent", tone=0.78, fine=True)
         x = side * 0.09
-        part.add(block((x - 0.009, -0.09, -0.108), (x + 0.009, 0.07, -0.088)), "accent", "y", 0.2)
+        part.add(block((x - 0.009, -0.09, -0.108), (x + 0.009, 0.07, -0.088)), "accent", "y", 0.2, fine=True)
     return part
 
 
@@ -215,7 +216,7 @@ def shutter(hinge):
         part.add(block((-w + 0.05, y - 0.055, 0.02), (w - 0.05, y + 0.055, 0.047), 0.007, "face"), "body", tone=0.92, move=leaning)
     slant = Matrix.Rotation(-hinge * math.atan2(1.09, 0.58), 4, "Z")
     part.add(block((-0.61, -0.045, 0.02), (0.61, 0.045, 0.043), 0.006, "face"), "body", tone=0.88,
-             move=lambda co: leaning(slant @ co))
+             move=lambda co: leaning(slant @ co), fine=True)
     for y in (-0.6, 0.6):
         tip, root = -hinge * 0.24, hinge * (w + 0.012)
 
@@ -225,7 +226,7 @@ def shutter(hinge):
             return leaning(co)
 
         low, high = sorted((tip, root))
-        part.add(block((low, y - 0.024, 0.045), (high, y + 0.024, 0.053)), "body", tone=0.17, move=strap)
+        part.add(block((low, y - 0.024, 0.045), (high, y + 0.024, 0.053)), "body", tone=0.17, move=strap, fine=True)
     return part
 
 
@@ -251,15 +252,15 @@ def door_frame():
     part.add(lintel, "body", shade=dark, move=camber)
     for x in (-w - 0.11, w + 0.11):
         for y in (h + 0.08, h + 0.2):
-            part.add(peg((x, y), 0.02, 0.142), "body", tone=0.7)
-        part.add(block((x - 0.17, -h - 0.02, -0.3), (x + 0.17, -h + 0.2, 0.15), 0.02, "front"), "trim", tone=0.9)
+            part.add(peg((x, y), 0.02, 0.142), "body", tone=0.7, fine=True)
+        part.add(block((x - 0.17, -h, -0.3), (x + 0.17, -h + 0.2, 0.15), 0.02, "front"), "trim", tone=0.9)
 
     def worn(co):
-        if co.y > -h:
+        if co.y > -h + 0.03:
             co.y -= 0.026 * max(0.0, 1.0 - (co.x / 0.75) ** 2)
         return co
 
-    sole = block((-w + 0.05, -h - 0.12, -0.3), (w - 0.05, -h + 0.05, 0.24), 0.02, "front")
+    sole = block((-w + 0.05, -h, -0.3), (w - 0.05, -h + 0.05, 0.24), 0.02, "front")
     cut_across(sole, (-0.35, 0.35))
     part.add(sole, "trim", move=worn)
     return part
@@ -270,8 +271,9 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
     rng = part.rng
     step = 2 * w / boards
     cuts = [-w] + [-w + step * i + rng.uniform(-0.16, 0.16) * step for i in range(1, boards)] + [w]
-    for a, b in zip(cuts, cuts[1:]):
-        part.add(block((a + 0.002, -h + rng.uniform(0, 0.008), -0.03), (b - 0.002, h - 0.002, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"),
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        short = rng.uniform(0, 0.008) * (i > 0)
+        part.add(block((a + 0.002, -h + short, -0.03), (b - 0.002, h - short / 2, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"),
                  "body", "y", rng.uniform(0.84, 1.0))
     ledge = h - 0.35
     for y in (-ledge, 0.0, ledge):
@@ -280,7 +282,7 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
         rise, run = ledge - 0.15, 2 * w - 0.3
         turn = Matrix.Rotation(-hinge * math.atan2(rise, run), 4, "Z")
         half = math.hypot(rise, run) / 2
-        part.add(block((-half, -0.055, -0.058), (half, 0.055, -0.028)), "body", tone=0.82,
+        part.add(block((-half, -0.055, -0.058), (half, 0.055, -0.028)), "body", tone=0.82, fine=True,
                  move=lambda co, foot=foot, turn=turn: turn @ co + Vector((0, foot + ledge / 2, 0)))
     for y in (-ledge + 0.05, ledge - 0.05):
         root, tip = hinge * (w + 0.004), -hinge * w * 0.66
@@ -291,11 +293,11 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
             return co
 
         low, high = sorted((root, tip))
-        part.add(block((low, y - 0.042, 0.026), (high, y + 0.042, 0.04), 0.004, "face"), "body", tone=0.2, move=strap)
+        part.add(block((low, y - 0.042, 0.026), (high, y + 0.042, 0.04), 0.004, "face"), "body", tone=0.2, move=strap, fine=True)
         for t in (0.12, 0.42, 0.72):
-            part.add(peg((root + (tip - root) * t, y), 0.013, 0.05), "body", tone=0.16)
+            part.add(peg((root + (tip - root) * t, y), 0.013, 0.05), "body", tone=0.16, fine=True)
     at = -hinge * (w - 0.16)
-    part.add(block((at - 0.035, -0.12, 0.026), (at + 0.035, 0.12, 0.037)), "body", "y", 0.2)
+    part.add(block((at - 0.035, -0.12, 0.026), (at + 0.035, 0.12, 0.037)), "body", "y", 0.2, fine=True)
     ring = bmesh.new()
     turns, sides = 10, 4
     grid = [[ring.verts.new(Vector((at + (0.062 + 0.009 * math.cos(math.tau * j / sides)) * math.sin(math.tau * i / turns),
@@ -304,7 +306,7 @@ def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
     for i in range(turns):
         for j in range(sides):
             ring.faces.new((grid[i][j], grid[(i + 1) % turns][j], grid[(i + 1) % turns][(j + 1) % sides], grid[i][(j + 1) % sides]))
-    part.add(ring, "body", tone=0.2)
+    part.add(ring, "body", tone=0.2, fine=True)
     return part
 
 
@@ -393,11 +395,11 @@ def object_of(part):
         mesh.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
     layer = mesh.uv_layers.new(name="UVMap")
     colour = mesh.color_attributes.new("Color", "BYTE_COLOR", "CORNER")
-    for face, slot, uvs, tones in zip(mesh.polygons, part.slots, part.uvs, part.tones):
+    for face, slot, uvs, tones, fine in zip(mesh.polygons, part.slots, part.uvs, part.tones, part.fine):
         face.material_index = slot
         for loop, uv, tone in zip(face.loop_indices, uvs, tones):
             layer.data[loop].uv = uv
-            colour.data[loop].color = (tone, tone, tone, 1.0)
+            colour.data[loop].color = (tone, tone, tone, 0.0 if fine else 1.0)
     mesh.validate(verbose=False)
     thing = bpy.data.objects.new(part.name, mesh)
     bpy.context.scene.collection.objects.link(thing)

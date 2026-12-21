@@ -67,3 +67,7 @@ def turned_away(surfaces: list[dict]) -> int:
         flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
         wrong += int((np.einsum("ij,ij->i", flat, each["normals"][each["triangles"]].sum(axis=1)) < 0).sum())
     return wrong
+
+
+def bold(surfaces: list[dict]) -> int:
+    return sum(int((each["tones"][each["triangles"]][:, :, 3].min(axis=1) > 0.5).sum()) for each in surfaces)

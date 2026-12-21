@@ -451,8 +451,12 @@ class Pour:
 	extends RefCounted
 
 	var tools: Dictionary[String, SurfaceTool] = {}
+	var plain: Dictionary[String, SurfaceTool] = {}
+	var middle: Dictionary[String, SurfaceTool] = {}
+	var far: Dictionary[String, SurfaceTool] = {}
 	var parts: Dictionary[String, Array] = {}
 	var materials: Dictionary[String, Material] = {}
+	var waits := PackedStringArray()
 
 	func key_of(kind: String, colour: String) -> String:
 		var key := kind + "|" + colour
@@ -460,14 +464,14 @@ class Pour:
 			materials[key] = HouseKitCrown._crown_material(kind, colour)
 		return key
 
-	func tool_of(kind: String, colour: String) -> SurfaceTool:
+	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools) -> SurfaceTool:
 		var key := key_of(kind, colour)
-		if not tools.has(key):
+		if not held.has(key):
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 			tool.set_uv2(Vector2.ZERO)
-			tools[key] = tool
-		return tools[key]
+			held[key] = tool
+		return held[key]
 
 	func lay(laid: HouseKitParts.Laid) -> void:
 		var key := key_of(laid.material, laid.colour)
@@ -476,37 +480,12 @@ class Pour:
 		parts[key].append(laid)
 
 	func mesh_of(key: String) -> ArrayMesh:
-		if not parts.has(key):
-			return GpuReadback.made(tools[key])
-		var vertices := PackedVector3Array()
-		var normals := PackedVector3Array()
-		var coords := PackedVector2Array()
-		var marks := PackedVector2Array()
-		var tones := PackedColorArray()
-		if tools.has(key):
-			var boxes: Array = tools[key].commit_to_arrays()
-			if boxes[Mesh.ARRAY_VERTEX] is PackedVector3Array:
-				vertices = boxes[Mesh.ARRAY_VERTEX]
-				normals = boxes[Mesh.ARRAY_NORMAL]
-				marks = boxes[Mesh.ARRAY_TEX_UV2]
-				coords.resize(vertices.size())
-				tones.resize(vertices.size())
-				tones.fill(Color.WHITE)
-		for laid: HouseKitParts.Laid in parts[key]:
-			vertices.append_array(laid.vertices)
-			normals.append_array(laid.normals)
-			coords.append_array(laid.coords)
-			tones.append_array(laid.tones)
-		marks.resize(vertices.size())
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_TEX_UV] = coords
-		arrays[Mesh.ARRAY_TEX_UV2] = marks
-		arrays[Mesh.ARRAY_COLOR] = tones
-		var mesh := ArrayMesh.new()
-		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mesh: ArrayMesh
+		if tools.has(key) and not (parts.has(key) or plain.has(key) or middle.has(key) or far.has(key)):
+			mesh = GpuReadback.made(tools[key])
+		else:
+			mesh = Sheet.new().made(self, key)
+		ModelMeshes.mark(mesh, waits)
 		return mesh
 
 	func nodes() -> Array[MeshInstance3D]:
@@ -522,6 +501,73 @@ class Pour:
 			DrawReach.cast(node)
 			made.append(node)
 		return made
+
+
+class Sheet:
+	extends RefCounted
+
+	const MIDDLE_ERROR: float = 0.02
+	const FAR_ERROR: float = 0.045
+
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var coords := PackedVector2Array()
+	var marks := PackedVector2Array()
+	var tones := PackedColorArray()
+
+	func boxes(held: Dictionary[String, SurfaceTool], key: String) -> PackedInt32Array:
+		var from := vertices.size()
+		if held.has(key):
+			var arrays: Array = held[key].commit_to_arrays()
+			if arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+				var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				var courses: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+				vertices.append_array(points)
+				normals.append_array(facing)
+				marks.append_array(courses)
+				coords.resize(vertices.size())
+				tones.resize(vertices.size())
+				for at: int in range(from, vertices.size()):
+					tones[at] = Color.WHITE
+		return PackedInt32Array(range(from, vertices.size()))
+
+	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
+		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
+
+	func made(pour: Pour, key: String) -> ArrayMesh:
+		var near := boxes(pour.tools, key)
+		var middle := near.duplicate()
+		var far := near.duplicate()
+		var held: Array = pour.parts.get(key, [])
+		for laid: HouseKitParts.Laid in held:
+			var from := vertices.size()
+			vertices.append_array(laid.vertices)
+			normals.append_array(laid.normals)
+			coords.append_array(laid.coords)
+			tones.append_array(laid.tones)
+			near.append_array(PackedInt32Array(range(from, vertices.size())))
+			for at: int in laid.bold:
+				middle.append(from + at)
+		marks.resize(vertices.size())
+		var simple := boxes(pour.plain, key)
+		middle.append_array(simple)
+		middle.append_array(boxes(pour.middle, key))
+		far.append_array(simple)
+		far.append_array(boxes(pour.far, key))
+		if vertices.is_empty():
+			return ArrayMesh.new()
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TEX_UV] = coords
+		arrays[Mesh.ARRAY_TEX_UV2] = marks
+		arrays[Mesh.ARRAY_COLOR] = tones
+		arrays[Mesh.ARRAY_INDEX] = drawable(near)
+		var mesh := ArrayMesh.new()
+		GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)})
+		return mesh
 
 
 class Panes:
@@ -568,13 +614,13 @@ class Panes:
 static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null) -> void:
 	var placements := TypedRead.arr(src, "placements")
 	var filled := HouseKitParts.fill(src)
+	body.waits.append_array(filled.waits)
+	foot.waits.append_array(filled.waits)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
 		body.lay(laid)
-	for at: int in placements.size() + filled.rests.size():
-		if filled.taken.has(at):
-			continue
-		var p := TypedRead.dict_of(placements[at]) if at < placements.size() else filled.rests[at - placements.size()]
+	for at: int in placements.size():
+		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
 		var kind: String = str(p.get("shape", "box"))
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
@@ -598,7 +644,34 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
 			continue
 		var pour := foot if part == "plinth" else body
-		_emit_piece(pour.tool_of(mat_name, str(p.get("colour", ""))), p, part, kind, sz, Transform3D(Basis.from_euler(rot), pos))
+		var held := pour.tools
+		var colour := str(p.get("colour", ""))
+		var pose := Transform3D(Basis.from_euler(rot), pos)
+		if filled.taken.has(at):
+			if filled.taken[at] == HouseKitParts.Level.RELIEF:
+				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
+				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
+				continue
+			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
+		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose)
+
+
+static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, sides: bool) -> void:
+	var half := size * 0.5
+	var back := -half.z if sides else half.z
+	var corners: Array[Vector3] = []
+	for at: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		corners.append(pose * Vector3(at.x * half.x, at.y * half.y, half.z))
+	_emit_quad(tool, corners[0], corners[1], corners[2], corners[3], pose.basis.z.normalized())
+	if not sides:
+		return
+	var deep := pose.basis.z * (back - half.z)
+	var upright := size.y > size.x
+	for i: int in ([1, 3] if upright else [0, 2]):
+		var a := corners[i]
+		var b := corners[(i + 1) % 4]
+		var facing := (pose.basis.x if upright else -pose.basis.y) * (1.0 if i < 2 else -1.0)
+		_emit_quad(tool, a + deep, b + deep, b, a, facing.normalized())
 
 
 static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
@@ -792,7 +865,9 @@ static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_
 	var pour := Pour.new()
 	var kind := TypedRead.text(piece, "material")
 	var colour := TypedRead.text(piece, "colour")
+	KitLoad.open_scope()
 	var laid := HouseKitParts.leaf(piece, size, hinge_left, HouseKitParts.kit_of(src))
+	pour.waits = KitLoad.close_scope()
 	if laid == null:
 		_append_box(pour.tool_of(kind, colour), size, pose)
 	else:

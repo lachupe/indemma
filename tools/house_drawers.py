@@ -102,8 +102,20 @@ def ruined(world, rooms):
     return any(word in world.words(room)[0].split() for room in rooms if room in world.rooms for word in RUIN_NAMES)
 
 
-def row(drawer, place, rooms, world, people, frame, cells=0):
-    return {"drawer": drawer, "place": place, "rooms": rooms, "people": people or "unknown", "frame": str(frame), "type": building_type(world, rooms),
+FAMILIES = {
+    "roofs": ("kit_crown", "roof_older", "hobbit_hill", "roof_model", "roof_stays"),
+    "ways in": ("kit_portal", "icon_code", "icon_hobbit", "legend_home", "rooms_small", "icon_model", "icon_stays"),
+    "streets": ("kit_street", "standing", "row_model"),
+}
+
+
+def drawn(cluster):
+    capped = cluster.get("capped") or []
+    return bool((cluster["roof"].get("house") or {}).get("model")) or len(capped) < len(cluster["cells"]) or not all(capped)
+
+
+def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
+    return {"reason": reason, "drawer": drawer, "place": place, "rooms": rooms, "people": people or "unknown", "frame": str(frame), "type": building_type(world, rooms),
             "ruined": ruined(world, rooms), "cells": cells or len(rooms)}
 
 
@@ -112,13 +124,15 @@ def roofs(world):
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
+        if not drawn(cluster):
+            continue
         members = list(dict.fromkeys(cluster["rooms"]))
         roof = cluster["roof"]
         people = roof["culture_around"]
         frame = world.frame_of.get(key, "")
         for drawer, rooms in split(world, members, roof, people, kit, planned):
             sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"]) if room in rooms}
-            found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites)))
+            found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), stay_reason(world, "", rooms, people) if drawer == "roof_stays" else ""))
     return found
 
 
@@ -133,7 +147,7 @@ def split(world, members, roof, people, kit, planned):
         yield "roof_model", rest
     elif roof["smial"]:
         yield "hobbit_hill", rest
-    elif not planned.issuperset(rest) and (people in STAY_PEOPLE or named_type(world, rest) in STAY_KINDS):
+    elif not planned.issuperset(rest) and stay_reason(world, "", rest, people):
         yield "roof_stays", rest
     else:
         yield "roof_older", rest
@@ -151,7 +165,8 @@ def icons(world):
         drawer = icon_drawer(world, space, record, way, front, facts, people)
         if drawer:
             held = front if record.get("icon") in CONTAINERS else inside or front
-            found.append(row(drawer, space, held, world, people, record.get("parent", "")))
+            reason = stay_reason(world, str(record.get("icon")), front, people) if drawer == "icon_stays" else ""
+            found.append(row(drawer, space, held, world, people, record.get("parent", ""), reason=reason))
     return found
 
 
@@ -172,7 +187,7 @@ def icon_drawer(world, space, record, way, front, facts, people):
             return "icon_model"
         if icon in CONTAINERS:
             return ""
-        return "icon_stays" if stays(world, icon, front, people) else "rooms_small"
+        return "icon_stays" if stay_reason(world, icon, front, people) else "rooms_small"
     key = "%s:%s" % (way.get("room", ""), way.get("dir", ""))
     model = record.get("model") if record.get("model") != "built" else ""
     if model or (world.fronts.get(key) or {}).get("model"):
@@ -181,11 +196,12 @@ def icon_drawer(world, space, record, way, front, facts, people):
         return "icon_hobbit"
     if world.entrances.get(key):
         return "icon_model"
-    return "icon_stays" if stays(world, icon, front, people) else "icon_code"
+    return "icon_stays" if stay_reason(world, icon, front, people) else "icon_code"
 
 
-def stays(world, icon, rooms, people):
-    return icon in FORT_ICONS or people in STAY_PEOPLE or named_type(world, rooms) in STAY_KINDS
+def stay_reason(world, icon, rooms, people):
+    kind = named_type(world, rooms)
+    return "people: " + people if people in STAY_PEOPLE else "drawn as: " + icon if icon in FORT_ICONS else "named: " + kind if kind in STAY_KINDS else ""
 
 
 def streets(world):
@@ -199,7 +215,7 @@ def streets(world):
     for mesh, count in world.pieces.items():
         if mesh.startswith("kit:town/meshy-"):
             found += [{"drawer": "row_model", "place": "%s#%d" % (mesh, at)} for at in range(count)]
-    return [dict(row, rooms=[], people="", frame="", type="", ruined=False, cells=0) for row in found]
+    return [dict(row, reason="", rooms=[], people="", frame="", type="", ruined=False, cells=0) for row in found]
 
 
 def wall_kits(world):
@@ -224,8 +240,13 @@ def totals(rows):
     return table
 
 
-def old_totals(rows):
-    return {name: count for name, count in totals(rows).items() if DRAWERS[name][0] == OLD}
+def shares(rows):
+    found = {}
+    for family, drawers in FAMILIES.items():
+        counts = collections.Counter(DRAWERS[each["drawer"]][0] for each in rows if each["drawer"] in drawers)
+        every = sum(counts.values()) or 1
+        found[family] = {"old": 100.0 * counts[OLD] / every, "old_and_stays": 100.0 * (counts[OLD] + counts[STAYS]) / every}
+    return found
 
 
 def roofed_off_kit(world):
@@ -253,6 +274,10 @@ def report(world, rows):
         lines.append("%-14s %-6s %7d %6d  %s" % (name, DRAWERS[name][0], count["places"], count["rooms"], DRAWERS[name][1]))
     lines.append("roofed rooms: %d, off the kit: %d" % (sum(facts["sky"] == "roofed" for facts in world.rooms.values()), len(roofed_off_kit(world))))
     lines.append("wall kit of roofed rooms: " + ", ".join("%s %d" % item for item in wall_kits(world).most_common()))
+    for family, share in shares(rows).items():
+        lines.append("%s: old %.1f percent, old and stays %.1f percent" % (family, share["old"], share["old_and_stays"]))
+    reasons = collections.Counter(each["reason"] for each in rows if DRAWERS[each["drawer"]][0] == STAYS)
+    lines.append("stays because: " + ", ".join("%s %d" % item for item in reasons.most_common()))
     for name in ("people", "type", "frame"):
         for status in (OLD, MODEL):
             count = collections.Counter(each[name] for each in rows if DRAWERS[each["drawer"]][0] == status and each["rooms"])

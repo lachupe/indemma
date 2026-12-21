@@ -6,8 +6,8 @@ goal: the plan and the placement are generated, the visible parts are authored m
 ## Who draws a house
 
 `python3 tools/house_drawers.py` reads the baked world and counts every drawer by places and rooms.
-`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`: their numbers only fall,
-and "everywhere" is reached when they are 0. A building with a model outside and rooms inside is two places, one for each view.
+`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`: each
+family's share of old places, and of old and staying ones together, only falls, and "everywhere" is reached when they are 0. A building with a model outside and rooms inside is two places, one for each view.
 
 | Drawer | Code | Draws | Replaced by |
 |---|---|---|---|
@@ -34,7 +34,7 @@ without a file, a size out of its range, or a bay holding a row the table does n
 |---|---|---|
 | `bays` | window, door: a set round an opening | the bay's `anchor` row (`<bay>/anchor`). The clear opening is what the plan's lintel and sill leave free |
 | `pieces` | beam, post, shutter, door leaf, and any run | one row of the plan, a box or an `anchor`. A side given as 0 keeps the mesh's own size |
-| `stacks` | chimney: head, repeated course, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
+| `stacks` | chimney: head, courses stretched to fill the shaft, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
 | `families` | per family, and in it per state (`ruined`), the fields of a slot that differ | the plan's `family` and `state` |
 
 A building may own any number of rooms and cells: slots belong to the plan, never to a room.
@@ -53,10 +53,11 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 | Openings | clear width and height come from the plan or the way record, never from the mesh |
 | Surfaces | at most three materials, named `body`, `trim`, `accent`. `surfaces` maps each to a row of the plan, whose material and paint it takes, or to a fixed material. No pictures in the file |
 | UV | UV0 in metres, U along the grain. UV2 is the house shader's |
-| Vertex colour | rgb is baked shade and wear, 1 = none. The game writes alpha 0 on authored parts and 1 on boxes, the flag for a shader branch that reads UV0 |
+| Vertex colour | rgb is baked shade and wear, 1 = none, alpha 0 a fine piece the middle level drops. The game writes alpha 0 on authored parts and 1 on boxes, the flag for a shader branch that reads UV0 |
 | Mesh | one untransformed node, closed, no edge open, chamfered by 1 to 2.5 cm with weighted normals |
 | Triangles | beam 48, shutter 200, post 150, window 900, door frame or leaf 600, chimney part 700. One 16 m room of a house 16,000 |
-| Distance | parts are poured into the house's mesh for now, so they have one level. A repeated part becomes a MultiMesh with the file's three levels (all, 30, 8 percent) when the UV branch exists. A miniature never takes a near mesh: its rows are under every slot's size |
+| Distance | Three levels in the house's own mesh. Near: the parts. Middle, from an error of 2 cm: windows, doors and shutters without their fine pieces (vertex alpha 0 in the file marks them), relief beams as three faces, the rest as the plan's boxes. Far, from 4.5 cm: the plan's boxes, relief beams as one face. A miniature never takes a near mesh: its rows are under every slot's size |
+| Loading | A house poured while a part is still read carries the files it waits for (`ModelMeshes.mark`), so `StandInRenew` and the side tiles pour it again |
 
 `tests/test_house_parts.py` measures each file against this table.
 
