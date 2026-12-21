@@ -46,11 +46,17 @@ Fact and owner: a needle of land, `bake/shared/needles.py` (unchanged).
 
 Measured 2026-12-21 on the test machine without a bake.
 
-- 30,000 random cases against the old module (windows at the grid's edge, held points, bounds, NaN and infinite heights, float16/32/64, masks from empty
+- 70,000 random cases against the old module in two runs, 101,436 more by the reviewer with cases of its own. The first 30,000 (windows at the grid's edge, held points, bounds, NaN and infinite heights, float16/32/64, masks from empty
   to full): equal bytes and equal counts in all. 20,474 changed land, 12,400 settled points, 4,629 gave way, 4,663 left held ones.
 - One real band (rows 2560 to 3072 of the released land) through `_blade_band()`: 64.5 s before, 2.4 s after, of which the 11 writes 61.2 s and 0.41 s;
   same bytes. The same with 1 % of its points raised by 6: 50.5 s and 3.7 s; same bytes.
 - A rough write over a quarter of the band (349,582 points settled): 6.3 s and 1.1 s; same bytes.
 - Step 5's own clocks on 2026-12-21: `blades: 735 points ... in` 341.0, 305.8 and 299.4 s (three bakes that computed the bands), 7.4 s where they were read back.
 
-The module is in the code key of the land steps, so they run once more: it belongs in a package that redoes the land anyway.
+- The land's joins write the same way (`checks/borders_write.py`, the real land, same counts): the whole pass 77.7 s before, 2.4 s after.
+
+The review (2026-12-22, a fresh reviewer, `<storage>/bake-review-1221/checks/review/REVIEW-165-166.md`): land it. No difference in any input a caller can give.
+It found that no test noticed a wrong offset of a bound or a missing ceiling; the code was right, and commit 8a419f706a adds the test.
+
+The module is in the code key of the land steps, so steps 5 and 7 run once more: it belongs in a package that bakes the land anyway. In a package without
+another change of the land the land files must come out equal byte for byte.
