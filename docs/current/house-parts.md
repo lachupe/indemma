@@ -65,7 +65,9 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 A roofed room has boards on joists. Stone lies over it where its words say so, where `data/house_kit/ceilings.json` finds a stone temple,
 hall or tower in the names of its building or a place that is no house (a road, a prison, a cellar), and over elven, dwarven, hobbit and
-orcish people, who keep theirs. `RoomCeiling.stone_by_reading` is the one reader.
+orcish people, who keep theirs. A whole place keeps stone when its own name is a `strongholds` word (a castle, dungeons, catacombs), or when
+more than half of its rooms under a roof or in the rock are named for stone, as in Angmar's citadel. Only a house model that stands
+(`house_model` of the baked room) makes a room a house; one that was refused says nothing. `RoomCeiling.stone_by_reading` is the one reader.
 
 ## Looks
 

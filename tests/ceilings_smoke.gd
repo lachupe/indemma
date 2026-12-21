@@ -79,6 +79,8 @@ func run() -> void:
 		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.TIMBER, "Stone walls alone put no vault over a house's room (%s)" % id)
 	for id: String in ["12", "13"]:
 		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.VAULT, "A stone hall and a temple keep their stone (%s)" % id)
+	for place: Array in [["space:the-dungeons-of-tharbad", true], ["space:the-old-castle", true], ["space:the-castleford-inn", false]]:
+		check(RoomCeiling.bears(place[0], ["castle", "dungeons"]) == place[1], "A place is read by the whole words of its name (%s)" % place[0])
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room(room("1", "FIELD", "A meadow under the sky.", "SUNDEATH", [0, 0, 0]))
 	catalogue.index_room(room("2", "TUNNEL", "A narrow way through the earth.", "NO_SUNDEATH", [1, 0, 0]))

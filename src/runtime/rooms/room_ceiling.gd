@@ -31,6 +31,7 @@ const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
 
 const CEILINGS: String = "res://data/house_kit/ceilings.json"
+const STRONGHOLDS: StringName = &"stone_strongholds"
 const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
 const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
@@ -661,7 +662,7 @@ static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var patch := overlay.resolve(catalogue, id)
 	if patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null:
 		return false
-	if patch.has("house_model") or HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
+	if not BakedRooms.word(catalogue, id, "house_model").is_empty() or HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
 		return true
 	for direction: String in Grid.SIDES:
 		var way := WayRecords.side_row(catalogue, id, direction)
@@ -677,13 +678,35 @@ static func stone_by_reading(catalogue: MapCatalogue, id: String) -> bool:
 		return true
 	var held := TypedRead.dict_of(catalogue.layout.buildings)
 	var building := TypedRead.dict(TypedRead.dict(held, "clusters"), TypedRead.text(TypedRead.dict(held, "keys"), id))
-	var named := TypedRead.arr(doc, "stone_over") + TypedRead.arr(doc, "no_house")
-	for room: Variant in TypedRead.arr(building, "rooms") if not building.is_empty() else [id]:
-		var name := TypedRead.text(TypedRead.dict(catalogue.rooms, str(room)), "name").to_lower()
-		for word: String in name.replace(",", " ").replace("'", " ").replace("-", " ").split(" ", false):
-			if named.has(word):
-				return true
+	var rooms: Array = [id] if building.is_empty() else TypedRead.arr(building, "rooms")
+	return rooms.any(named_for_stone.bind(catalogue)) or stronghold(catalogue, catalogue.layout.space_of(id))
+
+static func named_for_stone(room: Variant, catalogue: MapCatalogue) -> bool:
+	var doc: Dictionary = JsonFile.fixed(CEILINGS)
+	return bears(TypedRead.text(TypedRead.dict(catalogue.rooms, str(room)), "name"), TypedRead.arr(doc, "stone_over") + TypedRead.arr(doc, "no_house"))
+
+static func bears(title: String, words: Array) -> bool:
+	var plain := title.to_lower()
+	for mark: String in [",", "'", "-", ":", "."]:
+		plain = plain.replace(mark, " ")
+	for word: String in plain.split(" ", false):
+		if words.has(word):
+			return true
 	return false
+
+static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
+	if space == MapLayout.WORLD:
+		return false
+	var kept: Variant = catalogue.derived_get(STRONGHOLDS, space)
+	if kept is bool:
+		return kept
+	var roofed: Array = SpaceRead.members_of(catalogue.layout, space).filter(func(room: String) -> bool:
+		return BakedRooms.sky(catalogue, room) in [BakedRooms.ROOFED, BakedRooms.UNDERGROUND])
+	var doc: Dictionary = JsonFile.fixed(CEILINGS)
+	var stone: bool = bears(str(space), TypedRead.arr(doc, "strongholds")) \
+		or roofed.filter(named_for_stone.bind(catalogue)).size() * 2 > roofed.size()
+	catalogue.derived_set(STRONGHOLDS, space, stone)
+	return stone
 
 static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "kind:" + id
