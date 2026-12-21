@@ -33,6 +33,7 @@ Fact and owner: the landing package's merge (tools/land_package.sh); no facts ro
 - A package of two branches that each append a line to tests/tiers.txt and each change the facts table lands without test_tiers_declared or test_fact_owners failing on the merge.
 - A resumed package merges origin/main before it continues; a resume on a main that moved does not fail preflight for missing main code.
 - A real conflict in a hand-written file still stops the package.
+- A landing through tools/land.sh regenerates the shared lists after its merge of main and before its gate, so the pushed commit is the gated one; a landing with nothing stale makes no extra commit, and a generator failure stops it before any push.
 
 ## Validation
 
