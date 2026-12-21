@@ -13,9 +13,9 @@ links its plan or ticket; the current goals are in [goals.md](goals.md).
 Run `tools/status.py brief` for the order. See [room builds](room-build-track.md), [bake](bake-track.md)
 and [visuals](visuals-track.md) for the corresponding designs.
 
-Goal 9 follows the [House kit prototype roadmap](house-kit-track.md#prototype-roadmap). Bree structural fixes come first. Expansion waits for the user’s recheck.
+Goal 8 follows the [House kit prototype roadmap](house-kit-track.md#prototype-roadmap). Bree structural fixes come first. Expansion waits for the user’s recheck.
 
-Goal 12 follows [Land improvement](land-improvement-track.md) from a Shire meadow to the surrounding valley.
+Goal 11 follows [Land improvement](land-improvement-track.md) from a Shire meadow to the surrounding valley.
 
 ## Next
 

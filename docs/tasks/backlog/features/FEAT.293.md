@@ -113,3 +113,7 @@ The first debug comparison uses A to isolate what the existing cutaways can alre
 | 36309 A Ceremonial Hall, Moria | High ceiling, pillars and stairs, without changing hall scale | 0°, 180° |
 
 Compare high orbit at 0.8 and low orbit at 0.27, size 21. Check that the entire figure and floor at the feet remain visible, with no upper storey across the sightline. A forced orbit picture alone cannot prove the normal transition. Check view_modes_smoke and third_person_camera_smoke and walk through a covered entrance and back using the test navigator. Camera tests and pictures are pending the bake freeze d7e0ce9f63ba.
+
+## 2026-12-21 transfer to UX & UI
+
+The user closed the unfinished topics track. The indoor camera study and the debug-only prototype remain available to UX & UI at feat/indoors-293 @ 0da5282e74. No landing requested. Camera tests, comparison captures and the design decision remain outstanding.

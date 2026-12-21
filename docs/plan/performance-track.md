@@ -4,7 +4,7 @@ checked: 2026-12-20
 ---
 # Performance track plan (2026-12-19)
 
-Active plan for Goal 5 (Performance track), building on [loading-track.md](loading-track.md),
+Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
 ## Current checkpoint (2026-12-20)

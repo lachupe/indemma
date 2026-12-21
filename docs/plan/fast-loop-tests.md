@@ -4,7 +4,7 @@ checked: 2026-12-15
 ---
 # Fast-loop tests
 
-[Goal 4](goals.md) targets a minute of worker feedback. The user asked on 2026-12-15 to track
+[Goal 3](goals.md) targets a minute of worker feedback. The user asked on 2026-12-15 to track
 these follow-ups to PERF.119, the one-minute worker gate. The [bake and tooling track](bake-track.md)
 covers the wider release process. The linked records own status and evidence.
 

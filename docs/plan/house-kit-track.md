@@ -4,7 +4,7 @@ checked: 2026-12-21
 ---
 # House kit track: Bree's streets from the rooms' words
 
-Goal 9 in [the goals](goals.md). The user opened this track on 2026-12-18: "Make it new it's own track. Move all
+Goal 8 in [the goals](goals.md). The user opened this track on 2026-12-18: "Make it new it's own track. Move all
 belonging tickets to it. Link and reference the studies." The goal it serves, from the same day: "Keep working, you
 final great goal is to have a prototype of bree streets in the POC". Also: "continue work on getting the kit ready, get
 the bree look first."
@@ -164,7 +164,7 @@ Transferred 2026-12-21 by user request, board message 34c1c3dad85a. Check the sh
 
 | Group | Scope | Tickets | Track |
 |---|---|---|---|
-| Walls and miniatures | **Walls and miniatures**: one owner per stretch of side (S3), the closed-side check for mouths and frames; miniatures' walls and ground | FIX.1174 (miniature wall visibility, landed 2026-12-17, live check), FIX.793 (S1-S4 and C2 landed, C2 on 2026-12-17; S5 MaterialRule.surface_of, the deletions and the check on the user's rooms remain), blocks B6/B7 folded into FIX.793; FIX.799 is done; the Pony belongs to House Kit (goal 9), FIX.963 | House Kit |
+| Walls and miniatures | **Walls and miniatures**: one owner per stretch of side (S3), the closed-side check for mouths and frames; miniatures' walls and ground | FIX.1174 (miniature wall visibility, landed 2026-12-17, live check), FIX.793 (S1-S4 and C2 landed, C2 on 2026-12-17; S5 MaterialRule.surface_of, the deletions and the check on the user's rooms remain), blocks B6/B7 folded into FIX.793; FIX.799 is done; the Pony belongs to House Kit (goal 8), FIX.963 | House Kit |
 | Landmarks and special places | **Models** use the room words and authored choices. **Cities as icons** still needs Bree hill and Rivendell’s valley. | FEAT.200 (settlement icons), with terrain work shared with FIX.798. FIX.797, FEAT.393 and FIX.308 are done. MAPEDIT.903 was superseded. | House Kit |
 
 ## Order

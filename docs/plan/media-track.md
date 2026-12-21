@@ -4,7 +4,7 @@ checked: 2026-12-20
 ---
 # Media track: models, bodies, mobs, pictures and effects
 
-Goal 11 in [the goals](goals.md). The user opened this track on 2026-12-20:
+Goal 10 in [the goals](goals.md). The user opened this track on 2026-12-20:
 
 > create a new track, media
 > put all model requests, mapedits that need models, everything the model request lists references,
@@ -13,8 +13,8 @@ Goal 11 in [the goals](goals.md). The user opened this track on 2026-12-20:
 > Update it, create a plan for the next steps.
 > I will search for a cheaper way to render images.
 
-Moved here from goal 2 the same day, with all their tickets and words: **Webs and spiders**, **Low-poly models**,
-**Code-built models**, **Bodies and mobs**. Buildings and town houses stay aligned with the House kit track (goal 9,
+Moved here from the former unfinished topics track the same day, with all their tickets and words: **Webs and spiders**, **Low-poly models**,
+**Code-built models**, **Bodies and mobs**. Buildings and town houses stay aligned with the House kit track (goal 8,
 FEAT.633, ADR 0384): a building model here is made for and installed through the house kit's one chooser.
 
 ## Start here
@@ -241,4 +241,4 @@ Done or superseded map edits whose request rows are still open (wish-list clean-
 - PERF.33 [open, P2] ground cover as precomputed textures: a pack of variations instead of the live cover shaders
 
 Not media: FEAT.672 and FEAT.673 (narrow decks' walkable width, crowds on small floors) are layout work; the sound
-tickets stay in goal 10.
+tickets stay in the Sound track.
