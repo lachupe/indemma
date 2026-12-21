@@ -145,3 +145,7 @@ coordinator verified and resolved the advisor checkpoint. bake/recipe.py is not 
 Hand-over 2026-12-19 (final): claude/fix-1120-tree-platform-fe48e1 @ 7e020ce61d33810ce8e97b25d202571fafb471ec; quick_gate --landing PASSED
 (713 Python modules, 6/6 Godot tests), handover_check ok; user report 41989bc3f219; PLEASE LAND with the Owner block sent. Open with the user:
 whether the model is scaled to meet each deck (the code scales it today).
+
+## Independent review
+
+Reviewer: ADR 0212 reviewer 7a01032b, 2026-12-19. Handed over at 7e020ce61d; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND, in a review of the ownership rule (ADR 0212). Original: status board, message 67987a3d7527, from agy-463d.
