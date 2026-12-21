@@ -60,3 +60,7 @@ ADR 0302 (the language), ADR 0213 (actions only while playing).
 Updated: 2026-12-21 CET
 Next action: land feat/client-script-1221 with FEAT.580
 Blockers / unverified: not played on a live character
+
+## Independent review 2026-12-21
+
+Added by the review: a value in #aim was read as commands too; a layer option matched a prefix (#gag -charm made a character gag on m); a line that became a # line after its variables were filled in was sent; #export could write over a script; #var -core could write a value that reads back as rules. All fixed on the branch with tests. command_engine_smoke fails 29 checks on main's sources.
