@@ -694,3 +694,7 @@ User, verbatim (2026-12-17): "How do you plan to fill the houses with actual tex
 ## Bree hillside homes, 2026-12-21
 
 Local ac65f17ae2 gives Tidy 117659, Secluded 117696 and Cosy 117697 chimney placement and varied turf while keeping the playable door. See storage/kit-smial-gate-shots/tidy.png, secluded.png and cosy.png on Arch. The mound and entrance still need better integration. Prototype only.
+
+## Bree-hill correction, 2026-12-21
+
+User: “It's not much of a hill for the hobbit house. Actually, I bet the idea was that they live in the bree-hill, not some small bump.” Room 117672 describes a northern hillside with the entrance exposed. Rooms 117696 and 117697 explicitly place both homes inside Bree-hill. Connect matching plots geometrically and keep independent door and cutaway ownership. Tidy is a separate portal in a different location.
