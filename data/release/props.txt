@@ -2315,6 +2315,7 @@ meshy-stone-towers-garden/Towers_Wildflower_Yellow_Orange_Image_0.jpg
 meshy-stone-towers-garden/Towers_Wildflower_Yellow_Orange_Image_2.jpg
 meshy-stone/Stone_Feast_Table.glb
 meshy-stone/Stone_Feast_Table_Image_0.jpg
+meshy-tree-platform/Tree_Platform_Eriador.glb
 meshy-trees-1119/Tree_Ancient_Giant.glb
 meshy-trees-1119/Tree_Ancient_Giant_Image_0.jpg
 meshy-trees-1119/Tree_Beech.glb

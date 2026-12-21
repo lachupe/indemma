@@ -32437,6 +32437,36 @@
 					"sha256": "3e82dbfa63155a8ad2c5568c9db18a78ad6ac388c04572b4a1ebc01bfe535459"
 				}
 			]
+		},
+		{
+			"id": "meshy-tree-platform-eriador-2026-12-21",
+			"name": "Meshy AI: Eriador oak with a plank platform in its branches (2026-12-21)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology, meshy-n1 paint) from a picture rendered with the local Codex CLI from Indemma's prompt",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-21",
+			"notes": [
+				"15 credits (2026-12-21): meshy-t2.5 smart topology, target 6,000 triangles, 5,598 came; task 01a295ff-37e2-77c2-91e3-f324e0284a5e; never decimated.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/tree-platform-eriador.json."
+			],
+			"imported": "assets/props/meshy-tree-platform",
+			"files": [
+				{
+					"path": "assets/props/meshy-tree-platform/Tree_Platform_Eriador.glb",
+					"bytes": 343072,
+					"sha256": "f27e0809f03903e8da9b2a0308adf91cefe6ec9cdb002013232197cae7924b36"
+				},
+				{
+					"path": "assets/props/meshy-tree-platform/Tree_Platform_Eriador_Image_0.jpg",
+					"bytes": 111215,
+					"sha256": "87a083b590b94af22cc26fb911d32925a75e994132cf70de88c59a912d4f3c4d"
+				}
+			]
 		}
 	],
 	"_staged": {
