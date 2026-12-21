@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1472"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,6 @@ fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
 landed: "5749931cb6ca 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 Full-size stable 11534 on piers above 11593, street 11525 intact and swimmer visible \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1472 — Cant see myself below the house above. 1 its a bug with the disappearing storeys. 2 actually make th
@@ -148,3 +146,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1472.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-21: failed
+
+The landing 369596246582 names it in a `Fixes:` trailer, but its rooms (11593) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1472): an unchanged room cannot pass, so it is open again.

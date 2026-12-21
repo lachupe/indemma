@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1152"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
 covered_by: "FIX.798"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1152 — why is this a hill?

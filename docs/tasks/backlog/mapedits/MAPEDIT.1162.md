@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1162"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
 covered_by: "FIX.798"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none

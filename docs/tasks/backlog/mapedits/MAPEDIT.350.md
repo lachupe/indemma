@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.350"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4dd33713a553ccec1493289eb0dcbe85"
 requested_at: "2026-11-07T00:28:24Z"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.350 — room east is named in the hill, but there is no hill to the east somehow

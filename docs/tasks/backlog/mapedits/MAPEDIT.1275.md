@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1275"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
 covered_by: "FIX.798"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1275 — too few trees for the forest

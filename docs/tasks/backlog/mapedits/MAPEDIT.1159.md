@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1159"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this

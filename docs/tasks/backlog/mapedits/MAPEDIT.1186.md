@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1186"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "22325971e99c2d7cee2cc281eb15369b"
 requested_at: "2026-11-25T22:34:16Z"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1186 — i guess the hills may be a bit lower. like twice lower.

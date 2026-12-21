@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.589"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ba277cf3e2e9d6b492f3fadb7ffadbd4"
 requested_at: "2026-11-12T22:33:51Z"
+landed: "369596246582 2026-12-21"
+stage: "shots"
+stage_note: "landed 2026-12-21: its rooms changed in the package of FIX.798 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.589 — this exit east should be more cliffy
