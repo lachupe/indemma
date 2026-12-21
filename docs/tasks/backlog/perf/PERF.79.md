@@ -332,3 +332,7 @@ terrain change, a raw map block edit or a move that changes frame membership.
 The 28 s unchanged replay and verifier-only check above cover perf791215. The subsequent queue791215a release at 26c9609cd4 resumed from 6w and verified successfully. That tests restart, not an unchanged run of the integrated queue. After the bake pause, compare the integrated cold and unchanged receipts including Land and World, and inspect declared-read warnings in both attempts. See board handover fdd11f9d8bde and <storage>/bake-split/queue-restart/conversion/evidence.md.
 
 2026-12-17 audit: still open; its own "Remaining verification on 2026-12-16" section lists the integrated cold vs unchanged comparison as not yet done.
+
+## Carried over from FEAT.163 (2026-12-21)
+
+The user, 2026-10-29: "could we only rebake the area that changed AND the input that changed? Or from that input on. And then analyse, which things like never change and which (user edited positions) change often?" Acceptance to add: a one-room hand edit recomputes only the pieces its area reaches; the count is recorded.
