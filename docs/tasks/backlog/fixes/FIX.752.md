@@ -33,12 +33,19 @@ builders in src/runtime/bodies/object_bridges.gd reading it) and its rail left o
 
 - Every deck room's compass ways are reached from the deck: no rail across a way out, no air between the deck and the side.
 - 37894 and 37896 show the way north onto the ledge (MAPEDIT.987, 988).
+- Boundary of the first line (decided for this ticket, 2026-12-21): "every way" means every known way onto dry ground. Eleven deck rooms
+  whose only way across leads into water or a deathtrap keep their rail and get no arm: water 3080, 7619, 11530, 13847, 14893, 21966,
+  37568, 96230, 102783; deathtrap 752, 34275. 20238's south side is water too. 11530 (MAPEDIT.1513) and 11526 draw unchanged. 5110
+  is FIX.1325: its road is arched, so an arm at the level of the deck's ends would not meet it.
 
 ## Validation
 
 A census of deck rooms (bridges.json `rooms`) whose ways are on three or four sides; pictures of 37894, 37896 and one wooden deck.
 
-Named checks: tests/test_bridge_deck_sides.py asserts that every deck room's compass ways are reached from the deck, with no rail across a way out.
+Named checks: tests/test_bridge_deck_arms.py (the census on the shipped world: 16 rooms with 18 arms, the 11 boundary rooms, 5110 and
+11526 left by the shape of their deck); tests/bridge_placeholders_smoke.gd (every look and model: the arm reaches the side, its mouth is open);
+tests/bridge_deck_crowd_smoke.gd (the real map: the same 16 rooms, a hidden door's arm built only once the door is found).
+Room prints (tools/room_prints.sh) of all 146 deck rooms on base and branch: exactly the 16 differ; 11526 and 11530 are byte-equal.
 
 ## Decisions and evidence
 
