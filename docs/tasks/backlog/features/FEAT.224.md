@@ -88,3 +88,7 @@ Its 10 unlanded commits held against origin/main 0e093fea0. None is carried; the
   always". Underground miniatures become instances.
 - The 4 secret-worded nameless hidden doors: to check against the rule landed in s1125l (fix/seen-face-door-17342: a one-face hidden way
   with no door record on its seeing side is a plain secret) before asking the user.
+
+## Refresh 2026-12-22
+
+The raised hill with an entrance on flat ground is built by FIX.1173 (landed 8cfaff737d, 2026-12-17, unverified) under ADR 0401. Left here: underground miniatures as instances, and the four hidden doors.
