@@ -83,3 +83,7 @@ Implemented: the measurements and the study <storage>/topics/bake-speed-1218/stu
 Validation: one bake's logs (bake1217zk)
 Next action: file the study's proposals as PERF tickets: B1 land_mask.write/settle single core (~11 min), P1 window_ahead copy (~1.5 min), P3 per-function cache keys instead of code-file keys (planes_faces cold on all 196 tiles, up to ~15 min)
 Blockers / unverified: the per-step numbers are one bake on a loaded machine; a second bake's logs should confirm the ranking
+
+## Refresh 2026-12-22
+
+The proposals are filed: B1 is PERF.166 (masked land writes), and the study of 2026-12-21 added PERF.165 (bake pools) and PERF.170 (huge pages). P1 (the window copy, about 1.5 min) and P3 (cache keys per function, up to 15 min) have no ticket that names them. Next: file or drop those two, then close.
