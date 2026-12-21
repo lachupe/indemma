@@ -3,6 +3,19 @@
 Rules for Codex, Claude and other coding agents; provider independent. `CLAUDE.md` imports this file. It holds the standing
 rules only. Procedures are skills, commands are the manual, and task state lives in task records.
 
+## Keep the goal through the discussion
+
+- The topic lead owns the user conversation and one current plan on the ledger. Start or resume from the
+  intended player outcome, constraints, active ticket and next proof. Keep the user's questions welcome.
+  Answer and resume unless the user changes direction. Record new decisions, dependencies and deferred ideas
+  where the next session will find them. Preserve the interrupted step.
+- Run the [track check](skills/session/indemma-track-check/SKILL.md) before assigning work, after significant
+  steering and after every ticket landing or review. Reconcile plan, Git, ledger and evidence. Continue with
+  the next ready dependency. Keep the global coordinator responsible for integration.
+- Give workers a bounded result and reviewers the original request. Keep acceptance proportionate.
+  For visible changes check the whole experience on screen, including relationships across rooms and scales.
+  See [session workflow](docs/agent-workflow.md#keeping-a-track-on-course) and [tickets](docs/agents/issue-tracker.md).
+
 ## Start
 
 1. Start here on entry and after compaction. Follow [indemma-start-session](skills/session/indemma-start-session/SKILL.md).

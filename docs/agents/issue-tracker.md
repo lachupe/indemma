@@ -8,6 +8,19 @@ Never hand-edit ticket frontmatter, `owner`, `stage`, `branch`, `worktree` or `a
 Use `tools/status.py brief ID` for local work, `tools/status.py board` for shared state.
 TODO, pipeline, category indexes and the board archive are generated views.
 
+## Tickets within a track
+
+At pickup link the current plan and state what part of its outcome this ticket proves. Keep dependencies,
+the latest user decision and what must survive the change beside the original request. Use a short
+observable acceptance check. For a settlement include a relationship and the view or walk that proves it.
+Follow [the session workflow](../agent-workflow.md#keeping-a-track-on-course) when discussion branches.
+
+After each landing or verdict, [check the track](../../skills/session/indemma-track-check/SKILL.md).
+Move the actual ticket through the ledger tools. A landed patch still waits for its required evidence.
+Close verified work through the existing review and acceptance route. Supersede only when the successor
+carries the full remaining ask and the reason. Keep distinct locations, failed clauses and missing views
+individually traceable. Select the next ready ticket from the plan.
+
 ## Before editing
 
 1. Search with `tools/task_index.py find "words"`. Extend the existing ask or use `new` as in
