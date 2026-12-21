@@ -96,3 +96,7 @@ The question: Is the western instance the Dreadful Cave's (space:entrance-to-a-d
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Yes, this is the instance, west is the door, north also leads into the same instance through fall room
+
+## Outcome 2026-12-21 (spec ready, not applied)
+
+Both tickets name one instance, space:entrance-to-a-dreadful-cave. Spec tools/place_by_hand/mapedit_20261221_dark_dip.json on branch mapedit/1221-dark-dip adds 6923 to it, entered by 5926 down. Cells: 6923 (340,-71,0), 119854 (340,-70,0), 100838 (339,-71,-1), 116313 (339,-70,-1), 6919 (340,-70,-1), 6921 (338,-70,-1). By the Python layout every exit inside meets, except 6919 up's second target 6923 (its pair is 119854, FIX.926). The storey step lies across the stone door 6923 west / 100838 east. Not applied to the hand layer; the batch lead applies it. Unproved in Godot. Undo: drop the spec's space line and six room lines, and apply arrows.json again for 6923's old place. Visual acceptance: pending.
