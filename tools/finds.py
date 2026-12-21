@@ -366,17 +366,26 @@ def sweep_shots(shots: Path, days: int = SHOT_DAYS, now: float | None = None, wa
     return gone
 
 
+def is_run_report(record: dict) -> bool:
+    payload = record.get("payload")
+    return (record["kind"] == "request" and isinstance(payload, dict) and payload.get("kind") == "run_report"
+            and isinstance(payload.get("summary"), dict) and isinstance(payload.get("slowest"), list))
+
+
 def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None, keep_pictures: bool | None = None,
          kept: Path | None = None) -> dict:
     """Store the finds and delete them on the Worker; delete requests already filed as tickets; the rest wait. On the
     machine that keeps pictures, download those of the requests waiting and delete the ones older than SHOT_DAYS."""
     records = worker.records()
     tickets = filed(root)
+    reports = [record for record in records if is_run_report(record)]
+    log(out / "run-reports", reports, "stored")
+    records = [record for record in records if not is_run_report(record)]
     finds = [record for record in records if record["kind"] != "request"]
     already = [record for record in records if record["kind"] == "request" and record["id"] in tickets]
     log(out, finds, "stored")
     log(out, already, "filed", **{record["id"]: {"ticket": tickets[record["id"]]} for record in already})
-    deleted = worker.done([record["id"] for record in finds + already])
+    deleted = worker.done([record["id"] for record in finds + already + reports])
     kinds: dict[str, int] = {}
     for record in finds:
         kinds[record["kind"]] = kinds.get(record["kind"], 0) + 1
@@ -394,7 +403,7 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
             if shot.is_file() and tickets[record["id"]] in rows:
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
         swept = sweep_shots(shots, waiting={record["id"] for record in records if record["id"] not in done})
-    return {"finds": kinds, "already_filed": len(already), "deleted": len(deleted),
+    return {"finds": kinds, "run_reports": len(reports), "already_filed": len(already), "deleted": len(deleted),
             "waiting": len(records) - len(finds) - len(already), "pictures": len(with_pictures),
             "pictures_fetched": fetched, "pictures_swept": swept, "keeps_pictures": keep_pictures}
 
@@ -402,7 +411,7 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
 def waiting(worker: Worker, root: Path = ROOT) -> list[dict]:
     """The requests on the Worker not filed as tickets yet, oldest first."""
     tickets = filed(root)
-    return [record for record in worker.records() if record["kind"] == "request" and record["id"] not in tickets]
+    return [record for record in worker.records() if record["kind"] == "request" and not is_run_report(record) and record["id"] not in tickets]
 
 
 def chosen(worker: Worker, given: str, root: Path = ROOT) -> list[dict]:
@@ -523,6 +532,8 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     worker = worker or Worker(args.url, admin_token())
     if args.command == "pull":
         summary = pull(worker, out, root)
+        if summary["run_reports"]:
+            print(f"Stored {summary['run_reports']} performance reports in {out / 'run-reports' / 'records'}")
         print(f"stored finds {summary['finds']} in {out}; {summary['already_filed']} requests were already tickets; "
               f"{summary['deleted']} deleted on the Worker")
         if summary["keeps_pictures"]:

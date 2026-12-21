@@ -47,6 +47,7 @@ const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always 
 var ctx: Contexts
 var root: String = ROOT
 var base_url: String = ServiceAddresses.url("uploads")
+var report_dialog: ConfirmationDialog
 var enabled: bool = false
 var install_id: String = ""
 var token: String = ""
@@ -111,11 +112,40 @@ func _ready() -> void:
 		ctx.ui.hud.add_child(dialog)
 		ctx.ui.hud.add_child(picture_dialog)
 		ctx.ui.hud.menu.registry.add(&"game.data_program", SettingsWindow.PATH + "/" + SettingsWindow.DATA, DataProgramDialog.MENU_WORDS, open_program, 22)
+		ctx.ui.hud.menu.registry.add(&"game.run_report", SettingsWindow.PATH + "/" + SettingsWindow.DATA,
+			"Send report about this run…", ask_run_report, 25)
 		register_picture_settings(ctx.ui.hud.menu.registry)
 	else:
 		add_child(dialog)
 		add_child(picture_dialog)
 	offer_waiting = offer_on_start and should_offer()
+
+func ask_run_report() -> void:
+	if report_dialog == null:
+		report_dialog = ConfirmationDialog.new()
+		report_dialog.title = "Send report about this run?"
+		report_dialog.dialog_text = ("Send frame statistics, timings for up to %d slow frames,\n" % FrameBudget.RunReport.KEEP
+			+ "graphics settings, system details and versions to Indemma?\n"
+			+ "No character name, chat, commands or screenshots are included.\n"
+			+ "The report uses your installation ID and retries if offline.\n"
+			+ "Your sharing preferences stay unchanged.")
+		report_dialog.ok_button_text = "Send report"
+		report_dialog.confirmed.connect(queue_run_report)
+		add_child(report_dialog)
+	report_dialog.popup_centered()
+
+func queue_run_report() -> void:
+	var budget: FrameBudget = FrameBudget.shared()
+	if budget == null or budget.run_report.count == 0:
+		tell("No frames recorded yet. Try again after the game has started.")
+		return
+	var record: Dictionary = budget.run_report.record(get_viewport(), client_version(), world_key())
+	if record.is_empty():
+		tell("Could not prepare the performance report. Nothing sent.")
+		return
+	put(root.path_join("reports").path_join(str(record["id"]) + ".json"), JsonFile.text(record))
+	send_soon()
+	tell("Performance report queued for the Indemma project.")
 
 ## Settings › Data and logs › Picture with map requests: ask, always or never (FEAT.363).
 func register_picture_settings(registry: MenuRegistry) -> void:
@@ -164,7 +194,7 @@ func set_joined(join: bool) -> void:
 	asked = true
 	wait = SOON
 	save_config()
-	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; nothing more is sent"))
+	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; only separately confirmed performance reports can be sent"))
 	var waiting: Array[Dictionary] = held.duplicate()
 	held.clear()
 	if join:
@@ -443,8 +473,8 @@ static func only_of(text: String, allowed: String) -> bool:
 			return false
 	return true
 
-func outbox() -> Array[String]:
-	var folder: String = root.path_join("outbox")
+func outbox(directory: String = "outbox") -> Array[String]:
+	var folder: String = root.path_join(directory)
 	var files: Array[String] = []
 	if not DirAccess.dir_exists_absolute(folder):
 		return files
@@ -475,7 +505,7 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	offer_when_quiet()
-	if not enabled or not busy.is_empty():
+	if not busy.is_empty():
 		return
 	wait -= delta
 	if wait > 0.0:
@@ -484,7 +514,11 @@ func process_frame_work(delta: float) -> void:
 	send_next()
 
 func send_next() -> void:
-	var files: Array[String] = outbox()
+	var files: Array[String] = outbox("reports").slice(0, 1)
+	if files.is_empty():
+		if not enabled:
+			return
+		files = outbox()
 	if files.is_empty():
 		var waiting: Array[String] = pictures()
 		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
@@ -646,14 +680,15 @@ func took_records(code: int, answer: Dictionary) -> void:
 	var updates: PackedStringArray = []
 	for path: String in batch:
 		var id: String = path.get_file().get_basename()
+		var label: String = "Performance report" if path.get_base_dir() == root.path_join("reports") else "mapedit request"
 		if id in done:
 			dropped.append(path)
 			if id in batch_requests:
 				requests.append(id)
-				tell("mapedit request %s sent to the Indemma project." % id)
+				tell("%s %s sent to the Indemma project." % [label, id])
 		elif refused.has(id):
 			if id in batch_requests:
-				tell("mapedit request %s refused by the project's server: %s." % [id, refused[id]])
+				tell("%s %s refused by the project's server: %s." % [label, id, refused[id]])
 			turned_away[path] = refused[id]
 		if id in done and not id in batch_requests:
 			updates.append(id)
@@ -668,8 +703,9 @@ func took_records(code: int, answer: Dictionary) -> void:
 	if settled == 0:
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
-	sending_works(waiting_words(Vector2i(requests.size(), updates.size())))
-	if not outbox().is_empty() or not pictures().is_empty():
+	var sent_report: bool = not dropped.is_empty() and dropped[0].get_base_dir() == root.path_join("reports")
+	sending_works("performance report" if sent_report else waiting_words(Vector2i(requests.size(), updates.size())))
+	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
 		wait = SOON
 
 func took_picture(code: int) -> void:
@@ -700,7 +736,7 @@ func took_picture(code: int) -> void:
 			back_off(server_problem(code))
 			return
 	sending_works(went)
-	if not outbox().is_empty() or not pictures().is_empty():
+	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
 		wait = SOON
 
 ## Waits longer before the next try. `reason` says why the send failed (empty for a step that is not a failure the
@@ -710,6 +746,10 @@ func back_off(reason: String) -> void:
 	wait = BACKOFF[mini(_failures, BACKOFF.size() - 1)]
 	_failures += 1
 	if reason.is_empty() or reason == _told_reason:
+		return
+	if not outbox("reports").is_empty():
+		_told_reason = reason
+		tell("Performance report pending (%s). Retrying in %d minute(s)." % [reason, maxi(1, roundi(wait / 60.0))])
 		return
 	var counts: Vector2i = waiting_counts()
 	if counts == Vector2i.ZERO:

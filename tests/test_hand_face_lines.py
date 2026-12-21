@@ -86,9 +86,10 @@ class Frame(unittest.TestCase):
         from bake.side_pieces import frame_land as fl
         return fl, fl.make(self.ROWS, faces=faces)
 
-    def test_a_face_line_gives_a_one_storey_frame_land(self):
+    def test_a_face_line_shapes_a_one_storey_frame(self):
         fl, land = self.land({})
-        self.assertIsNone(land, "one storey and no face line: no land, as before")
+        self.assertIsNotNone(land)
+        self.assertTrue(np.allclose(land.height[land.kind == fl.ROOM], 0.0, atol=0.05))
         fl, land = self.land({"1": [("north", "up", 6.0), ("west", "up", 6.0)], "2": [("south", "down", 6.0)]})
         self.assertIsNotNone(land)
         h, k, per = land.height, land.kind, fl.PER

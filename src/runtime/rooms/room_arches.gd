@@ -97,7 +97,9 @@ static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, 
 			continue
 		leaf.name = "Bars" + leaf.name
 		leaf.remove_meta(Door.META)
-		leaf.transform = Transform3D(leaf.transform.basis, leaf.transform.origin + Vector3.UP * clear.y * BARS_RAISED)
+		var raised := leaf.transform.translated(Vector3.UP * clear.y * BARS_RAISED)
+		leaf.reparent(arch, false)
+		leaf.transform = arch.transform.affine_inverse() * raised
 
 static func standing(surface: Node3D, plane: Vector3) -> bool:
 	for child: Node in surface.get_children():

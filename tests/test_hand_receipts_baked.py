@@ -1,7 +1,7 @@
 """After the bake, every hand row of the fields slice a answers has its receipt (FIX.832, Fable H2 contract test 2).
 
-The bake's data/world/hand_receipts.json (bake/inputs/hand_receipts.py) against the hand layers: each room's `elevation` line of
-layout_hand.json and readings.json, each `set_in` statement of heights_hand.json, each face line's side and each hand line's side of
+The bake's data/world/hand_receipts.json (bake/inputs/hand_receipts.py) against the hand layers: each room line of layout_hand.json
+and readings.json carrying a field ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), each `set_in` statement of heights_hand.json, each face line's side and each hand line's side of
 sides_hand.json (field `side_line`, the side stage's answer: bake/side_plan/side_hand.py note_fates()) has exactly one receipt, its verdict one of taken,
 moved, waiting, dropped, and every one but `taken` says why. Skipped where the bake has not written the file yet (before the first bake
 with FIX.832); a rule, not map state: no count is held.
@@ -13,7 +13,6 @@ import unittest
 
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
-from bake.land.story import read_elevation_entries
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BAKED = os.path.join(ROOT, "data", "world", hand_receipts.FILE)
@@ -35,10 +34,15 @@ class HandReceiptsBaked(unittest.TestCase):
         bad = [e for e in self.receipts if e["verdict"] not in hand_receipts.VERDICTS or (e["verdict"] != "taken" and not e["why"])]
         self.assertEqual(bad, [])
 
-    def test_every_elevation_line_is_answered(self):
-        lines = {(name, key) for name, key, _value in read_elevation_entries(hand_layer_files.OVERLAYS)}
-        missing = sorted(lines - set(self.by_field.get("elevation", {})))
-        self.assertEqual(missing, [], "elevation lines with no receipt")
+    def test_every_receipt_room_field_line_is_answered(self):
+        layers = hand_receipts.room_layers()
+        for field in hand_receipts.receipt_fields():
+            missing = sorted(hand_receipts.room_field_rows(layers, field) - set(self.by_field.get(field, {})))
+            self.assertEqual(missing, [], "%s lines with no receipt" % field)
+
+    def test_every_noted_room_field_is_a_receipt_answer(self):
+        noted = {field for field in self.by_field if field in hand_receipts.ROOM_FIELD_ANSWERS}
+        self.assertEqual(sorted(noted - set(hand_receipts.receipt_fields())), [], "room fields noted in the book the table does not call receipt")
 
     def test_every_set_in_statement_is_answered(self):
         path = hand_layer_files.path_of("heights")

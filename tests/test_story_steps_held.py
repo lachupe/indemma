@@ -11,7 +11,46 @@ from bake.land import area_solve
 from bake.shared import story_levels
 
 
+class KeepSummits(unittest.TestCase):
+
+    def test_restore_against_the_current_highest_shifted_neighbour(self):
+        base = {"top": 11.0, "east": 10.0, "west": 9.0}
+        moved = {"top": 9.8, "east": 9.0, "west": 9.75}
+        shifts = {"top": -0.25, "west": 0.25}
+        count = story.keep_summits({"top": (["east", "west"], 11.0)}, base, moved, shifts,
+                                   [("top", "east", 2.4)], [], set())
+        self.assertEqual(count, 1)
+        self.assertGreaterEqual(moved["top"] + shifts["top"], 10.5)
+        self.assertLessEqual(moved["top"], base["top"])
+        self.assertEqual((moved["east"], moved["west"]), (9.0, 9.75))
+
+    def test_restore_yields_to_walks_upper_bounds_held_rooms_and_solved_height(self):
+        for limit, bounds, fixed, ceiling in [
+            (2.4, [], set(), 8.0),
+            (4.6, [("ridge", "top", 1.0)], set(), 8.0),
+            (4.6, [], {"top"}, 8.0),
+            (4.6, [], set(), 6.2),
+        ]:
+            with self.subTest(limit=limit, bounds=bounds, fixed=fixed, ceiling=ceiling):
+                moved = {"top": 6.0, "low": 4.0, "high": 6.0, "ridge": 7.25}
+                count = story.keep_summits({"top": (["low", "high"], ceiling)}, dict(moved), moved, {},
+                                           [("top", "low", limit)], bounds, fixed)
+                self.assertEqual(count, 0)
+                self.assertEqual(moved["top"], 6.0)
+
+
 class HoldSteps(unittest.TestCase):
+
+    def test_a_named_ascent_holds_both_ends_of_its_range(self):
+        rooms = {i: dict(terrain="FIELD", x=int(i), y=0, z=0, exits=[]) for i in ("1", "2")}
+        for start, silent in ((-5.0, {}), (12.0, {}), (12.0, {"1": "HQ.1"}), (12.0, {"2": "HQ.1"})):
+            with self.subTest(start=start, silent=silent):
+                heights = {"1": start, "2": 0.0}
+                tale = dict(land=set(rooms), links=[], needs={}, unions=[], statement_edges=[("1", "2", 1.0, "rise")],
+                            statements=[dict(id="rise", kind="above", rooms=["1", "2"], by_at_least=1.0, by_at_most=2.4)])
+                story.story_enforce(tale, rooms, heights, {}, {"silent": silent}, {}, set(rooms), set())
+                self.assertGreaterEqual(heights["1"] - heights["2"], 1.0)
+                self.assertLessEqual(heights["1"] - heights["2"], 2.4 + 1e-9)
 
     def test_step_over_its_limit_is_brought_within_it(self):
         moved = {"a": 10.0, "b": 5.1}

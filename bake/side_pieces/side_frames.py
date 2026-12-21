@@ -1203,6 +1203,8 @@ def encode(result, framed=(), memo=None):
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "arches": sorted({k for _, _, r in parts for k in r.get("arches") or () if k in drawn}),
                        "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),
+                       "ring_houses": {k: v["house"] for _, _, r in parts for k, v in (r.get("ring") or {}).get("plan", {}).items()
+                                       if v.get("house") and k in drawn},
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
                        "over_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("over_ways") or {}).items()))),
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),

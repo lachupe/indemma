@@ -45,6 +45,10 @@ def waterfalls(doc):
     return {str(k): e["waterfall"] for k, e in entries.items() if isinstance(e, dict) and isinstance(e.get("waterfall"), dict)}
 
 
+def opening_behind(fall, direction):
+    return isinstance(fall, dict) and fall.get("side") == direction and fall.get("behind") == "opening"
+
+
 def falls_sides(root=None, rooms=None):
     """{room id: side letter} of every room whose overlay `waterfall` comes down on a side (`side`): the overlays OVERLAYS, keyed
     by portable room key, the room ids from the map (`rooms`: {id: server}; default the map ./run.sh loads)."""

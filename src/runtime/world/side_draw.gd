@@ -34,6 +34,7 @@ const SPENT_KEPT: int = 4096
 const EMPTY_POSED: Dictionary = {"layers": {}, "banks": [], "kits": [], "lines": {}, "edges": []}
 const ROWS_SHOWN: int = 1
 const BANKS_SHOWN: int = 2
+const HOUSE_SHOWN: int = 4
 const META_ROW: StringName = &"side_row"
 const META_STRIDE: StringName = &"side_stride"
 const META_BANK_EDGE: StringName = &"side_bank_edge"
@@ -333,10 +334,11 @@ func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var edges := PackedInt32Array(posed["edges"])
 	var mask := PackedByteArray()
 	mask.resize(edges.size())
+	var courses := BuildingIndex.resolved(catalogue, "courses")
 	for k: int in edges.size():
 		var edge: int = edges[k]
 		if edge >= 0 and shows(edge):
-			mask[k] = BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
+			mask[k] = HOUSE_SHOWN if courses.has(pieces.edges[edge]) else BANKS_SHOWN | (0 if pieces.shell_gap(edge, tile.x) else ROWS_SHOWN)
 	return mask
 
 static func masked(rows: PackedFloat32Array, edges: PackedInt32Array, mask: PackedByteArray, stride: int) -> PackedFloat32Array:
@@ -381,7 +383,7 @@ func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 	for holder: Node in node.get_children():
 		if not holder.has_meta(SideKitDraw.EDGE_META):
 			continue
-		var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & ROWS_SHOWN != 0
+		var shown: bool = mask[int(holder.get_meta(SideKitDraw.EDGE_META))] & (ROWS_SHOWN | HOUSE_SHOWN) != 0
 		if shown != bool(holder.get_meta(SideKitDraw.MASKED_META, false)):
 			continue
 		holder.set_meta(SideKitDraw.MASKED_META, not shown)
@@ -397,8 +399,10 @@ func kit_prepared(posed: Dictionary) -> Dictionary:
 		var rows: PackedFloat32Array = kit[6]
 		var roles: PackedInt32Array = kit[7]
 		var kept := PackedFloat32Array()
+		var wall_run := true
 		for i: int in roles.size():
 			if not pieces.shell_wall_of(game, roles[i]):
+				wall_run = wall_run and pieces.roles[roles[i]] == "kit_wall"
 				kept.append_array(rows.slice(i * 12, i * 12 + 12))
 		if kept.is_empty():
 			continue
@@ -414,7 +418,7 @@ func kit_prepared(posed: Dictionary) -> Dictionary:
 			locals[edge] = int(kit[1])
 		var look_index: int = kit[4]
 		var look: Array = pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else []
-		groups[edge]["%s|%d|%d" % [kit[3], look_index, int(kit[5])]] = [kit[3], look, int(kit[5]), kept.size() / 12, kept, bias, plan]
+		groups[edge]["%s|%d|%d" % [kit[3], look_index, int(kit[5])]] = [kit[3], look, int(kit[5]), kept.size() / 12, kept, bias, plan, wall_run]
 	return {"groups": groups, "locals": locals, "lines": posed["lines"]}
 
 func makes_of(posed: Dictionary) -> Array[Callable]:
@@ -669,8 +673,18 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 		if bank[1] != null:
 			steps.append(_add_bank.bind(tile, node, bank))
 	var prepared: Dictionary = kit_prepared(posed)
+	var courses := BuildingIndex.resolved(catalogue, "courses")
+	if not courses.is_empty():
+		var edges := PackedInt32Array(posed["edges"])
+		for k: int in edges.size():
+			if edges[k] < 0:
+				continue
+			var key := pieces.edges[edges[k]]
+			if courses.has(key):
+				prepared["groups"][key] = {}
+				prepared["locals"][key] = k
 	for edge: String in prepared["groups"]:
-		steps.append(_add_kits.bind(node, {"groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}))
+		steps.append(_add_kits.bind(node, {"tile": tile, "groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}))
 	steps.append(_finish_upload.bind(tile, node))
 	return steps
 
@@ -724,7 +738,7 @@ func _add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
 	return int(bank[3])
 
 func _add_kits(node: Node3D, prepared: Dictionary) -> int:
-	var made: Vector2i = _kits.build(pieces, node, prepared)
+	var made: Vector2i = _kits.build(pieces, node, prepared, catalogue)
 	instances += made.x
 	layers += made.y
 	return 0

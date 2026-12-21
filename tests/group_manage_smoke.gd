@@ -188,11 +188,3 @@ static func of_kind(offers: Array[Dictionary]) -> Array[String]:
 		if str(offer["kind"]) in [GroupState.REMOVE, GroupState.TRANSFER]:
 			kinds.append(str(offer["kind"]))
 	return kinds
-
-func check(condition: bool, message: String) -> void:
-	checks_run += 1
-	if not condition:
-		failed = true
-		push_error(message)
-	else:
-		print("ok: ", message)

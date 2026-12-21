@@ -39,6 +39,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 DECISIVE = ('sky', 'stance', 'up_a_tree', 'storey', 'elevation', 'indoors')
 BASES = rr.BASES
@@ -614,7 +615,7 @@ def main():
     # the field against the rooms it is for
     def population(test):
         return {i for i, r in read.items() if test(i, r)}
-    water_terr = ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
+    water_terr = vocab.terrain('water_and_under')
     pops = [
         ('water.current', 'rooms of water terrain (WATER, SHALLOW, RAPIDS, UNDERWATER)',
          population(lambda i, r: mm[i]['terrain'] in water_terr)),

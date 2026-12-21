@@ -206,7 +206,11 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 		extent = AABB(door - along * DOORWAY.x * 0.5, Vector3.ZERO).expand(door - normal * DOORWAY.z + along * DOORWAY.x * 0.5 + Vector3.UP * DOORWAY.y)
 		label_at = door - normal * 1.5 + Vector3.UP * OVER_DOOR
 		var storeys: int = window.catalogue.layout.storey_of(to) - window.catalogue.layout.storey_of(id)
-		if storeys != 0:
+		var layout := window.catalogue.layout
+		var river_drop := storeys < 0 and (LandRead.under_bridge(layout, to) == id or (
+				BakedRooms.flag(window.catalogue, id, "bridge") and layout.rect_of(id).intersects(layout.rect_of(to))
+				and FrameLandFile.sheet_room(layout, to)))
+		if storeys != 0 and not river_drop:
 			build_passage(node, door, normal, along, storeys > 0)
 	else:
 		var anchor: Dictionary = window.places(id).get("exit:" + direction, {})

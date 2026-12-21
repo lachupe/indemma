@@ -14,6 +14,7 @@ const DEPTHS: Array[float] = [0.0, 0.0, 0.0, 0.0]
 
 func run() -> void:
 	var map: MapCatalogue = made_up_catalogue(ROOMS)
+	BakedFixture.bake_input(map)
 	var layout: MapLayout = map.layout
 	layout.rects.centres["2"] = Vector2(0.0, 0.875)
 	layout.rects.sizes["2"] = Vector2(1.0, 1.25)
@@ -81,6 +82,7 @@ func stacked_rooms() -> void:
 	var half: float = Grid.SIZE / 2.0
 	for part: String in PARTS:
 		var map: MapCatalogue = made_up_catalogue(STACKS)
+		BakedFixture.bake_input(map)
 		var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 		var layout: MapLayout = map.layout
 		layout.rects.centres["11"] = PARTS[part][0]
@@ -110,6 +112,7 @@ const RAISED: Dictionary = {
 func raised_floor() -> void:
 	var half: float = Grid.SIZE / 2.0
 	var map: MapCatalogue = made_up_catalogue(RAISED)
+	BakedFixture.bake_input(map)
 	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	var layout: MapLayout = map.layout
 	layout.rects.centres["21"] = Vector2(19.75, 20.0)
@@ -148,6 +151,7 @@ const DECKED: Dictionary = {
 
 func deck_over_river() -> void:
 	var map: MapCatalogue = made_up_catalogue(DECKED)
+	BakedFixture.bake_input(map)
 	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	var layout: MapLayout = map.layout
 	layout.take_grounds({"30": {"f": 0.0}, "31": {"f": Grid.LEVEL_HEIGHT}})

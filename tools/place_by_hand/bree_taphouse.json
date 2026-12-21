@@ -1,0 +1,18 @@
+{
+  "name": "bree-taphouse",
+  "who": "the user, 2026-12-20",
+  "rooms": [],
+  "spaces": {
+    "space:bree-taphouse": {
+      "name": "The Taphouse",
+      "parent": "space:bree",
+      "family": "house",
+      "icon": "house",
+      "display": "instance",
+      "front": "map:117712 north",
+      "rooms": ["map:117717", "map:117718"],
+      "evidence": "MAPEDIT.1486 (the user: \"In this situation add a house to the north. Make the house an instance.\") Enter the Small Courtyard north from Cobblestone Avenue, with the Taphouse to its west. Leave Mahadewi's Garden and the study in their own space."
+    }
+  },
+  "watch": [117712,117717,117718,119366,119720,119721,117709]
+}

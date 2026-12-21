@@ -198,6 +198,8 @@ def read_leaf(facts, made, kind, by):
     family = str(read.get("family", ""))
     if not family or family in SEEN_FAMILIES or (made and made != "barred") or facts.get("door", {}).get("secret", False):
         return {}
+    if facts.get("shuts") and family in ("archway", "gap_in_hedge"):
+        return {}
     leaf = {"trapdoor": "plank", "archway": "none", "gap_in_hedge": "none", "curtain": "cloth"}.get(family, "")
     by["leaf"] = "read as %s: %s (read_of())" % (family, str(read.get("by", "")))
     return {"leaf": leaf}

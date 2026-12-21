@@ -139,9 +139,11 @@ func run() -> void:
 	doors.open("S3", "north", true)
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
 	check_small_rooms(rows, holder)
+	check_gatehouse(rows, holder)
 	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
+	check_behind_falls(rows)
 	check_covers()
 	check_kit_fronts()
 	check_both_secret()
@@ -153,6 +155,18 @@ func run() -> void:
 	sides.free()
 	end_test(0)
 
+func check_behind_falls(rows: Dictionary) -> void:
+	for key: String in rows:
+		var row: Dictionary = (rows[key] as Dictionary).duplicate(true)
+		var faces: Dictionary = row["faces"]
+		if not faces.has("a"):
+			continue
+		var other: bool = WayObject.draws_face(row, "b")
+		(faces["a"] as Dictionary)["falls"] = true
+		check(not WayObject.draws_face(row, "a") and WayObject.make(row, "a") == null,
+				"%s: the face behind the waterfall's opening gets no WayObject" % key)
+		check(WayObject.draws_face(row, "b") == other, "%s: the other face is drawn as before" % key)
+
 ## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
 ## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
 func tops(way: WayObject) -> float:
@@ -162,6 +176,32 @@ func tops(way: WayObject) -> float:
 		var box: AABB = (way.get_parent() as Node3D).global_transform.affine_inverse() * m.global_transform * m.get_aabb()
 		top = maxf(top, box.end.y)
 	return top
+
+func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
+	var row := TypedRead.dict(rows, "1:east|2:west").duplicate(true)
+	row["key"] = "11507:south|11602:north"
+	row["frame"] = {"kind":"kit_gate"}
+	row["leaf"] = {"kind":"plank", "material":"iron", "hinge":"a", "pivot":"left", "size":[1.1,2.6]}
+	for f: String in ["a", "b"]:
+		var way := WayObject.make(row, f)
+		holder.add_child(way)
+		way.frame_node(Callable())
+		var frame := way.get_node_or_null(WayObject.FRAME_NODE) as Node3D
+		check((frame != null) == (f == "a"), "Only the hinge seat carries the gatehouse")
+		if frame != null:
+			var opening := way.leaf_size()
+			var clear := true
+			for mesh: MeshInstance3D in frame.get_children():
+				var vertices: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
+				for i: int in range(0, vertices.size(), 3):
+					var box := AABB(vertices[i], Vector3.ZERO).expand(vertices[i+1]).expand(vertices[i+2])
+					if box.position.y < opening.y - 0.001 and box.end.x > -opening.x * 0.5 + 0.001 and box.position.x < opening.x * 0.5 - 0.001:
+						clear = false
+			check(clear, "No gatehouse triangle obstructs the opening")
+			for open: bool in [false, true, false]:
+				way.draw_state(open, true)
+				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the wicket leaves the gatehouse in place")
+		way.free()
 
 func check_free_frame(rows: Dictionary, holder: Node3D) -> void:
 	for key: String in rows:

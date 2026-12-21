@@ -760,6 +760,7 @@ watchdog_smoke fast own
 way_markers_smoke fast
 tree_kit_switch_smoke map
 house_lab_town_smoke fast
+house_lab_looks_smoke fast
 room_windows_smoke map timeout=900
 side_kit_lining_smoke fast
 auto_display_smoke fast
@@ -776,6 +777,8 @@ prop_prefabs_smoke fast
 door_over_zone_smoke fast
 dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
+dressing_field_variety_smoke fast
+side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture
@@ -786,3 +789,12 @@ loading_panel_let_in_hidden_smoke fast
 window_move_resize_smoke fast
 props_secret_exits_smoke fast
 aloft_tree_swap_smoke fast
+unbaked_read_smoke fast
+group_manage_smoke fast
+lazy_hud_windows_smoke fast
+offline_world_smoke fast
+run_report_smoke fast
+transcript_key_smoke fast
+frame_shore_smoke fast
+house_furniture_smoke fast
+house_roof_detail_smoke fast

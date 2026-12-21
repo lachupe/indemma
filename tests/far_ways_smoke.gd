@@ -244,6 +244,12 @@ func run() -> void:
 		var mark: Node3D = (back["node"] as Node3D).get_node_or_null("Passage")
 		check(mark != null and not bool(mark.get_meta("rising")) and (mark.get_child(0) as MeshInstance3D).get_aabb().size.y < 0.1,
 			"The way down by the passage is marked flat on the floor")
+		layout.land.under["10"] = ["30"]
+		var drop := far_ways().target(window, "30", "south", "10", "south: Water below")
+		check(drop.has_node("Words") and not drop.has_node("Passage") and drop.has_meta("extent"),
+			"A drop into the river keeps its label and target without suspended treads")
+		drop.free()
+		layout.land.under.erase("10")
 
 	app.navigator.confirm_room("10")
 	await settle_scene()

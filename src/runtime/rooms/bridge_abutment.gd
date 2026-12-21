@@ -13,6 +13,14 @@ const NODE_NAME: String = "Abutments"
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var id: String = view.id
+	var model := view.get_node_or_null("Props/bridge/" + BridgeModel.NODE) as Node3D
+	if model != null:
+		if model.has_meta(BridgeModel.PROFILE) and not model.has_node(NODE_NAME):
+			var space := layout.frame_of(id)
+			var body := FrameLandFile.of(catalogue).body_at(space, layout.rect_of(id).get_center())
+			if not body.is_empty():
+				support_span(model, SpaceRead.floor_in_frame(layout, id, space) - float(body["level"]))
+		return
 	var river: String = MapLayout.river_under(layout, id)
 	if river.is_empty() or not layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(layout.cell_of(id))):
 		return
@@ -22,8 +30,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	var look: String = ""
 	var holder: Node = view.get_node_or_null("Props/bridge")
-	if BridgeModel.owns(holder):
-		return
 	if holder != null:
 		look = str(holder.get_meta("appearance", ""))
 	var stone: Material = Palette.shade(null, colour_for(look), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
@@ -50,6 +56,28 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	node.mesh = GpuReadback.made(tool)
 	node.material_override = stone
 	RoomGroundFrame.ground_node(view).add_child(node)
+
+## A raised arch may now end above a deep channel. Extend only its feet
+## into the river, leaving the full centre span and water sheet intact.
+static func support_span(model: Node3D, drop: float) -> void:
+	var arch := model.get_node("BridgeModel") as MeshInstance3D
+	var box := arch.transform * arch.mesh.get_aabb()
+	if box.position.y <= -drop or model.has_node(NODE_NAME):
+		return
+	var piers := MultiMesh.new()
+	piers.transform_format = MultiMesh.TRANSFORM_3D
+	var foot := BoxMesh.new()
+	foot.size = Vector3(DEPTH, box.position.y + drop + FOOT + 0.1, box.size.z * 0.95)
+	piers.mesh = foot
+	piers.instance_count = 2
+	for i: int in 2:
+		var x := (1.0 if i else -1.0) * (ObjectBridges.DECK_LENGTH - DEPTH) * 0.5
+		piers.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(x, foot.size.y * 0.5 - drop - FOOT, 0)))
+	var node := MultiMeshInstance3D.new()
+	node.name = NODE_NAME
+	node.multimesh = piers
+	node.material_override = Palette.shade(null, colour_for("stone"), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
+	model.add_child(node)
 
 static func colour_for(look: String) -> Color:
 	if look.contains("marble"):
