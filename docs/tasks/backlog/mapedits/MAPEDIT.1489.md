@@ -142,3 +142,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Use the 117081 to 117614 stable sequence in bree_houses_probe.gd. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. kit-remains-shots/north.png and bree-joins1/stable.png show the arch. offline.log has both arch ways 117081 north through 117613 to 117614, no leaf. Preserve the stable location. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
