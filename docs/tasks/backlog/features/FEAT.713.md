@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Orga"
 verification: {"test": "The page holds recent and unread threads, lists every thread once and finds the rest by search"}
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py"
+implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
+stage: "handed-over"
+branch: "feat/status-page-calm-1221@071d3a5337"
+worktree: "mume3d-boardcalm"
+stage_note: "tools only, no bake; restart the board service after landing"
+assignment: {"session": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17", "name": "Orga", "machine": "archalpha", "worktree": "mume3d-boardcalm", "branch": "feat/status-page-calm-1221@071d3a5337", "started": "2026-12-21T22:50:41Z"}
 ---
 
 # FEAT.713 — Status page: short texts, a light page and a calm layout
