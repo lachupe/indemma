@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+Met in effect on 2026-12-21: 9533d08f8d switched the automatic reconciliation off and 29db18eb3d lists under "waits on you" only tickets with a question for the user. The acceptance above is still the empty template. Open: those two lines of acceptance and an independent review.
