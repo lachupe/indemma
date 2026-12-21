@@ -14,8 +14,9 @@ import numpy as np
 
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.shared.grid import CELL_UNITS, FINE
+from bake.layout_py import map_layout
 from bake.sockets import curtain_walls, waterway
-from bake.ways import way_records
+from bake.ways import room_clear, way_records
 
 LEVEL_OFF = 0.05
 GAP_MOST = 0.35
@@ -160,13 +161,6 @@ def slope_faults(lines, rooms, plates, fine):
     return out
 
 
-def _over_river(row, cell, off, half):
-    """Whether a box of `half` [east, north] units, `off` units from the cell point `cell`, meets the channel of `row`."""
-    x, y = ((cell[i] - row["centre"][i]) * CELL_UNITS + off[i] for i in (0, 1))
-    X, Y = np.meshgrid(np.linspace(x - half[0], x + half[0], 17), np.linspace(y - half[1], y + half[1], 17))
-    return bool((waterway.nearest(row["waterway"], X, Y)[0] < row["waterway"]["width"] / 2.0).any())
-
-
 def standing_house_faults(houses, plates, pads, ways, ends, rows):
     """[(room, why)] of the houses that stand as a scene of their own size (`houses` {room id: model file}): the room's rectangle is not the
     model's plan, the plan fills more than PLOT_SHARE of its cell, a way through it has another opening than its door, the land is levelled
@@ -183,7 +177,8 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
             out.append((rid, "its plan covers %d%% of its cell" % round(100.0 * plan[0] * plan[1] / CELL_UNITS / CELL_UNITS)))
         for pad in pads:
             if pad.get("laid") and rid in map(str, pad.get("rooms") or ()):
-                out.extend((rid, "its levelled pad fills the river of %s" % r["id"]) for r in rivers if _over_river(r, pad["centre"], (0.0, 0.0), pad["half"]))
+                out.extend((rid, "its levelled pad fills the river of %s" % r["id"]) for r in rivers if waterway.meets(
+                    {"centre": r["centre"], **r["waterway"]}, [c - h / CELL_UNITS for c, h in zip(pad["centre"], pad["half"], strict=True)] + [2.0 * h / CELL_UNITS for h in pad["half"]]))
         for key, way in sorted(ways.items()):
             for face in (way.get("faces") or {}).values():
                 model = (face or {}).get("model") or {}
@@ -196,8 +191,10 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
                         out.append((rid, "%s: the %s is %.2f by %.2f, the door %.2f by %.2f" % (key, name, got["width"], got["height"], door["width"], door["height"])))
         down = (ends.get(rid) or {}).get("down")
         if down and plate.get("middle"):
+            dims = [v / CELL_UNITS for v in plan]
+            opening = room_clear.rect_in(plate["middle"], dims, map_layout.own_scale(dims), "down", down)
             out.extend((rid, "its way down opens over the river of %s" % r["id"]) for r in rivers
-                       if _over_river(r, plate["middle"], down["at"], [v / 2.0 for v in down.get("size") or (0.0, 0.0)]))
+                       if waterway.meets({"centre": r["centre"], **r["waterway"]}, opening))
     return out
 
 

@@ -165,12 +165,12 @@ class StandingHouse(unittest.TestCase):
     FILE = "res://src/runtime/houses/hut.tscn"
     TABLE = {FILE: {"size": [8.0, 6.0, 10.0], "faces": {"front": {"leaves": ["leaf"], "opening": {"width": 1.4, "height": 2.6, "depth": 0.1, "shape": "square"}}}}}
 
-    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 5.0), rows=()):
+    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=()):
         cut = {"width": opening[0], "height": opening[1]}
         ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": self.FILE, "face": "front"}, "window": cut}, "b": None}, "opening": cut, "leaf": {"opening": cut}}}
         with mock.patch.object(model_doors, "table", lambda: self.TABLE):
             return pc.standing_house_faults({"9": self.FILE}, {"9": {"part": list(part), "middle": [2.0, 2.0]}}, pads, ways,
-                                            {"9": {"down": {"at": list(down), "size": [2.0, 2.0]}}}, rows)
+                                            {"9": {"down": {"way": "trapdoor", "at": list(down), "size": [2.0, 2.0], "facing": 0.0}}}, rows)
 
     def test_a_house_of_its_models_plan_holds_and_each_rule_broken_is_named(self):
         rows = [river()]
