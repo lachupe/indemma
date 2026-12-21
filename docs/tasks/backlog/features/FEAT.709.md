@@ -21,7 +21,7 @@ Fact and owner: none new; each check reads the row its fact's owner wrote
 
 ## Acceptance
 
-- A red room check stops the bake before step 5; a red piece check before the first Godot step.
+- A red room check stops the bake before step 5; a red side check right after step 7s, every other red piece check before the first Godot step.
 - Step 10 reads all earlier verdicts back; a missing or stale verdict fails.
 - Each check stands in exactly one stage, and a test holds that.
 - The read-only pool runs on the release folder, not on data/world; red keeps the release from being placed.
@@ -33,6 +33,8 @@ Fact and owner: none new; each check reads the row its fact's owner wrote
 `tests/test_verify_pieces.py` and `tests/test_bake_recipe.py` with a planted red per stage; the next bake package's log.
 
 ## Decisions and evidence
+
+The bake study of 2026-12-21 (storage/bake-review-1221/STUDY.md part 5, G) wants the sides judged right after step 7s, not only after 8x: a red side then costs no caves, ways or layout. So the pieces' checks split: sides after 7s, caves after 7k, what needs the final ways and layout after 8x. Step 7y must stay behind the last land write when step 7's second land pass goes.
 
 Adviser's proposal, storage/test-review-1221/ADVICE.md sections 2 and 7. It would run on after a red land check to collect every red; the review keeps the stop, since the land fix redoes the later steps.
 
