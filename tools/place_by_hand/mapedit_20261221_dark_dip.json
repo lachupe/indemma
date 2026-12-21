@@ -1,0 +1,93 @@
+{
+ "name": "mapedit-20261221-dark-dip",
+ "who": "the user, 2026-12-05",
+ "rooms": [
+  {
+   "room": "map:6923",
+   "frame": "space:entrance-to-a-dreadful-cave",
+   "at": [
+    340,
+    -71,
+    0
+   ],
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the Dip stands one cell west of its map cell, straight south of Very Steep Passage 119854 (its way north) and straight east of Entrance to a Dreadful Cave 100838 (its stone door west), which lies one storey lower with the rest of the cave. Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place"
+  },
+  {
+   "room": "map:119854",
+   "frame": "space:entrance-to-a-dreadful-cave",
+   "at": [
+    340,
+    -70,
+    0
+   ],
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the slide stays straight over Sinister-looking Cave 6919 (its way down) and stands level with the Dip it is entered from; its words: \"slopes steeply into the dark inside of the hill\". Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place"
+  },
+  {
+   "room": "map:100838",
+   "frame": "space:entrance-to-a-dreadful-cave",
+   "at": [
+    339,
+    -71,
+    -1
+   ],
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the cave's floor lies one storey under the Dip and the slide, since the slide leads down into it: 100838 keeps its cell and stays level with Dreadful Cave 116313, its way north; its words: a stone door in the eastern wall, \"and high above it a large, dark hole leads into the darkness\". Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place"
+  },
+  {
+   "room": "map:116313",
+   "frame": "space:entrance-to-a-dreadful-cave",
+   "at": [
+    339,
+    -70,
+    -1
+   ],
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): keeps its cell, level with 100838, 6919 and 6921, its ways south, east and west. Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place"
+  },
+  {
+   "room": "map:6919",
+   "frame": "space:entrance-to-a-dreadful-cave",
+   "at": [
+    340,
+    -70,
+    -1
+   ],
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): keeps its cell, level with Dreadful Cave 116313, its way west, and straight under Very Steep Passage 119854, its way up. Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place"
+  },
+  {
+   "room": "map:6921",
+   "frame": "space:entrance-to-a-dreadful-cave",
+   "at": [
+    338,
+    -70,
+    -1
+   ],
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): keeps its cell, level with Dreadful Cave 116313, its way east. Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place"
+  }
+ ],
+ "spaces": {
+  "space:entrance-to-a-dreadful-cave": {
+   "rooms": [
+    "map:6923",
+    "map:100838",
+    "map:116313",
+    "map:6919",
+    "map:6921",
+    "map:119854"
+   ],
+   "name": "Entrance to a Dreadful Cave",
+   "family": "cave",
+   "kind": "cave",
+   "icon": "path",
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:5926 down",
+   "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the room 1n (Very Steep Passage 119854) and the room west (Entrance to a Dreadful Cave 100838) are in one instance, so both words name it. Dark Dip 6923 joins it, and the way in is now Secluded Valley 5926 down, the hidden way \"tangle\". Words of the outside room: \"its floor covered by a thick mix of moss and dark green grass\"; of the inside room: \"The ground dips into a rocky bowl, overgrown by thorny brambles\": open air on both sides, so its icon is a path and not a cave (as space:emyn-gully). Undo: drop this line and the spec's five room lines"
+  }
+ },
+ "watch": [
+  5926,
+  5927,
+  5925,
+  5917,
+  5892
+ ]
+}
