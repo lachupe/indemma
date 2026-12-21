@@ -17,6 +17,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	LayoutOrder.add_room(map, "9", Vector3i(-1, 0, 0), "WATER", {"east": "10"})
 	LayoutOrder.add_room(map, "10", Vector3i(0, 0, 0), "WATER", {"west": "9", "east": "12"})
 	LayoutOrder.add_room(map, "12", Vector3i(2, 0, 0), "WATER", {"west": "10", "east": "19"})

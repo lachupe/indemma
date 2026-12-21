@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	for i: int in range(3):
 		map.index_room({"room_id": str(i), "server_id": "", "name": "Plain field", "exits": {},
 			"map_position_enu": [i, 0, 0], "fields": {"terrain": ["FIELD"], "description": ["Grass."], "sundeath": ["SUNDEATH"]}})

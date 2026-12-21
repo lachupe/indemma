@@ -485,6 +485,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
+    run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
@@ -837,6 +838,20 @@ def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
     return {kind: (held, broken) for kind, (held, broken) in sorted(out.items())}
 
 
+def verify_summit_floors(land, heights, expect):
+    rows = landform_field.summit_floors(land, heights["rooms"])
+    outside = [i for i, row in rows.items() if row.get("why") == "no ground floor"]
+    unmet = {i: row for i, row in rows.items() if not row["met"] and row["why"] != "no ground floor"}
+    counts = {}
+    for row in unmet.values():
+        why = row["why"]
+        counts[why] = counts.get(why, 0) + 1
+    total = len(rows) - len(outside)
+    met = total - len(unmet)
+    expect.note("summit_floors", f"summit floors: {met} of {total} met, remaining by reason {counts}, {len(outside)} outside ground",
+                met=met, reasons=counts, unmet=unmet, outside=outside)
+
+
 def verify_guarantees(folder, expect):
     """The bounds of guarantee_faults() as notes, kind by kind (a list, not a red: the hand's statements are the red,
     statement_faults()); its counts go into the verify report."""
@@ -1037,7 +1052,7 @@ def verify_ground(folder, expect):
     fine, rooms, exits, portals = gc.read_world(folder)
     plates, box = gc.read_plates(folder)
     walks = gc.spikes(fine, rooms, exits, portals)
-    stand = [r for r in gc.stand_intrusions(fine, rooms, plates=plates, box=box) if not r["canyon"]]
+    stand = [r for r in gc.stand_intrusions(fine, rooms, plates=plates, box=box, water=gc.read_water(folder)) if not r["canyon"]]
     seams = gc.floor_seams(fine, rooms, gc.read_cuts(folder), plates=plates, box=box, wet=gc.read_wet(folder, fine))
     for name, rows in (("walk peak", walks), ("stand", stand), ("seam", seams)):
         for r in rows[:6]:

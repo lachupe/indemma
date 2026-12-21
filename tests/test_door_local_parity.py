@@ -29,7 +29,7 @@ def world_of(rooms):
         at.setdefault(tuple(given["cell"]), []).append(rid)
     for rid in rooms:
         pieces[rid]["edge_rooms"] = [[at.get(cell, []) for cell in geometry.edge_cells(layout, rid, side)] for side in range(4)]
-    return types.SimpleNamespace(catalogue=Catalogue(made), layout=layout)
+    return types.SimpleNamespace(catalogue=Catalogue(made), layout=layout, overlay=types.SimpleNamespace(rooms=lambda: {}))
 
 
 def answer(world, room, side):

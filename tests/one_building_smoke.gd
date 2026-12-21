@@ -10,6 +10,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	_drawn_scale()
 	_rooms_meet()
+	_joined_only_by_hand()
 	end_test(0)
 
 func layout_of(rooms: Dictionary) -> MapLayout:
@@ -28,6 +29,35 @@ func layout_of(rooms: Dictionary) -> MapLayout:
 		if row.has("centre"):
 			layout.rects.centres[id] = row["centre"]
 	return layout
+
+func _joined_only_by_hand() -> void:
+	var catalogue := MapCatalogue.new()
+	var cells: Dictionary = {"cage": Vector3i(0, 0, 0), "hut": Vector3i(0, -1, 0), "quarters": Vector3i(2, -1, 0), "store": Vector3i(2, 0, 0)}
+	for id: String in cells:
+		var cell: Vector3i = cells[id]
+		catalogue.rooms[id] = {"name": id, "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [cell.x, cell.y, cell.z], "exits": {}}
+	catalogue.rooms["quarters"]["exits"] = {"north": {"flags": [ExitRule.EXIT], "outgoing": ["store"]}}
+	catalogue.rooms["store"]["exits"] = {"south": {"flags": [ExitRule.EXIT], "outgoing": ["quarters"]}}
+	var layout := MapLayout.new(catalogue)
+	catalogue.layout = layout
+	for id: String in cells:
+		layout.places.local[id] = cells[id]
+		layout.frames.frame_of[id] = SPACE
+	var space_cells: Dictionary = {}
+	for id: String in cells:
+		space_cells[cells[id]] = [id]
+	layout.frames.cells[SPACE] = space_cells
+	layout.frames.spaces[SPACE] = {"id": SPACE, "display": "portal", "entry": {}}
+	var index := MapBuildings.new()
+	index.catalogue = catalogue
+	layout.frames.spaces[SPACE] = {"id": SPACE, "display": "portal", "entry": {"one_roof": true}}
+	var touching: Array[String] = index.joined("cage")
+	layout.frames.spaces[SPACE] = {"id": SPACE, "display": "portal", "entry": {}}
+	check(not "hut" in index.joined("cage") and not "cage" in index.joined("hut"),
+		"two roofed rooms that only touch inside an instance are two buildings (MAPEDIT.1471: %s)" % [index.joined("cage")])
+	check(not "store" in index.joined("quarters"),
+		"a way between two huts of an instance is a door between buildings, not one building: %s" % [index.joined("quarters")])
+	check("hut" in touching, "a hand's one_roof on the instance keeps its touching rooms one building (MAPEDIT.1427): %s" % [touching])
 
 func _drawn_scale() -> void:
 	var layout: MapLayout = layout_of({"1": {"cell": Vector3i(0, 0, 0), "size": Vector2(0.5, 1.0)},

@@ -504,11 +504,12 @@
     }
    ],
    "guards": [
+    "tests/test_hand_field_answers.py",
     "tests/test_hand_receipts.py",
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every room line of a field bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -2469,7 +2470,7 @@
   },
   {
    "id": "way.side",
-   "sees": "a way through a side: its window, leaf and state; the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
+   "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
    "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged as way_side pieces by bake/ways/land_ways.py:sides_of and exported into data/world/ways.json.gz#sides for the game)",
@@ -2706,7 +2707,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -4140,13 +4141,6 @@
       "tools/found_gd/rooms/side_water.gd",
       "tools/found_gd/ground/water_flow.gd",
       "tools/found_gd/edges/door_look.gd",
-      "tools/arrow_census.py",
-      "tools/proofreading_rules.py",
-      "tools/readings_dryrun_heights.py",
-      "tools/readings_land.py",
-      "tools/readings_stats.py",
-      "tools/rim_rocks_census.gd",
-      "bake/tools/walk_depth.py",
       "src/shared/map/space_schema.gd"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
@@ -9022,6 +9016,25 @@
    ],
    "drawn_check": "tests/test_land_mask.py (a ragged mask on steep made-up land written through write() leaves no new needle or pit, the held points and bounds hold, a point with no new height keeps its own; the notch and the drain on made-up land under the 1-unit rule; Contract: no raw masked write of the land outside the ratchet tests/land_mask_ratchet.json)",
    "ticket": "FEAT.517 (needles: the masked writes)",
+   "state": "open"
+  },
+  {
+   "id": "land.summit",
+   "sees": "a described summit rises above immediately adjoining ground, respecting uphill paths, walk limits, held rooms and the hill lift cap",
+   "stage": "3 bake Python",
+   "owner": "bake/land/landform_field.py:hill_lifts",
+   "record": "land_hills.summits_of selects outdoor tops. land_sides.summit_sides records adjoining ground and level walks in room_land.json.gz. heights.json rooms[].summit_solve and step 10 summit_floors use the same contacts",
+   "readers": [
+    "bake/land/room_heights.py:room_heights",
+    "bake/verification/checks.py:verify_summit_floors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landform_field.py"
+   ],
+   "drawn_check": "tests/test_landform_field.py checks solve heights. After baking compare the floor of 116754 with 116732, 116725 and 116753 and look south over Fornost.",
+   "ticket": "FIX.798",
    "state": "open"
   },
   {

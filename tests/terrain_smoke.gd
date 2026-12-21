@@ -1456,6 +1456,7 @@ func check_mask_cells() -> void:
 
 func run() -> void:
 	var fixture := MapCatalogue.new()
+	BakedFixture.bake_input(fixture)
 	fixture.index_room({"room_id": "10", "server_id": "100", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"east": {"flags": ["EXIT", "DOOR"], "outgoing": ["11"]}}})
 	fixture.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
 	var custom: MapOverlay = RoomLook.adopt(MapOverlay.new())
@@ -1469,6 +1470,7 @@ func run() -> void:
 		and MapPresentation.door_look(fixture, custom, "10", 2) == MapPresentation.door_look(fixture, custom, "11", 0),
 		"Shared doorway survives from either side, the same side and the same look: %s, %s" % [door_far, door_near])
 	var town := MapCatalogue.new()
+	BakedFixture.bake_input(town)
 	town.index_room({"room_id": "10", "server_id": "100", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {"east": {"flags": ["EXIT", "DOOR"], "outgoing": ["11"]}}})
 	town.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
 	check(MapPresentation.boundary(town, custom, "10", 2)["kind"] == "stone" and MapPresentation.boundary(town, custom, "11", 0)["kind"] == "stone",

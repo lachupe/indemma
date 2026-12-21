@@ -776,6 +776,8 @@ prop_prefabs_smoke fast
 door_over_zone_smoke fast
 dome_ceiling_smoke fast
 curtain_wall_seat_smoke fast
+dressing_field_variety_smoke fast
+side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture
@@ -786,6 +788,7 @@ loading_panel_let_in_hidden_smoke fast
 window_move_resize_smoke fast
 props_secret_exits_smoke fast
 aloft_tree_swap_smoke fast
+unbaked_read_smoke fast
 group_manage_smoke fast
 lazy_hud_windows_smoke fast
 offline_world_smoke fast

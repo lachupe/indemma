@@ -44,6 +44,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.inputs import room_reading as rr
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import vocab  # noqa: E402
 
 COMPASS = ('north', 'east', 'south', 'west')
 UP = {'peak', 'high', 'raised'}
@@ -54,7 +55,7 @@ RISE_STEP = 1.0
 STOREY_REACH = 8
 REFERENCE_ROOMS = 5
 RAISED_AS_GROUND = ('terrain', 'tree', 'water', 'cave')
-WATER = ('WATER', 'RAPIDS')     # not SHALLOW: a marsh is wet ground (map_elevation.gd:756 water_level())
+WATER = vocab.terrain('open_water')
 SAMPLES = 5
 
 # Where each rule answer is produced (main at 8a4d57af, 2026-10-03).

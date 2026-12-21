@@ -40,6 +40,7 @@ func add(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}, 
 
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	# A steep W: east over one free cell to a room 20 up.
 	add(map, "500", Vector3i(0, 0, 0), {"east": "501"})
 	add(map, "501", Vector3i(2, 0, 0), {"west": "500"})

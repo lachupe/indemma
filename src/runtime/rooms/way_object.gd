@@ -121,7 +121,7 @@ static func model_space(row_in: Dictionary) -> String:
 
 static func draws_face(row_in: Dictionary, f: String) -> bool:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
-	if not faces.has(f):
+	if not faces.has(f) or bool((faces[f] as Dictionary).get("falls", false)):
 		return false
 	if str(row_in.get("drawer", "")) == DRAWER:
 		return true

@@ -186,10 +186,6 @@ func build(kind: String, variant: String = "") -> void:
 			var fire: FireView = FireView.make("campfire", 0.62, 0.95)
 			fire.position = Vector3(0, 0.12, 0)
 			add_child(fire)
-		"corpse":
-			var body: MeshInstance3D = mesh(shapes.capsule(0.23, 1.1), Vector3(0, 0.24, 0.15), material(Color(0.34, 0.3, 0.24)))
-			body.rotation.x = PI / 2
-			sphere(Vector3(0, 0.22, -0.57), 0.17, stone)
 		"ram":
 			for x: float in [-0.63, 0.63]:
 				box(Vector3(x, 0.9, 0), Vector3(0.12, 1.3, 2.7), wood)
@@ -257,8 +253,6 @@ func build(kind: String, variant: String = "") -> void:
 			build_windmill_tower()
 		"mill_shed":
 			build_mill_shed()
-		"beehive":
-			build_beehive(variant)
 		"shackles":
 			build_shackles()
 		"stalagmites":
@@ -284,8 +278,6 @@ func build(kind: String, variant: String = "") -> void:
 				ObjectBridges.build_growth_arch(self)
 			else:
 				ObjectBridges.build_archway(self)
-		"rubble":
-			ObjectVariety.build_rubble(self)
 		"cattails":
 			ObjectVariety.build_cattails(self)
 		"heather":
@@ -324,8 +316,6 @@ func build(kind: String, variant: String = "") -> void:
 			ObjectVariety.build_bow_rack(self)
 		"vat":
 			ObjectVariety.build_vat(self)
-		"stone_blocks":
-			ObjectVariety.build_stone_blocks(self)
 		"training_dummy":
 			ObjectVariety.build_training_dummy(self)
 		"lectern":
@@ -356,8 +346,6 @@ func build(kind: String, variant: String = "") -> void:
 				ObjectVariety.build_cocoon(self, variant)
 		"drawbridge":
 			ObjectVariety.build_drawbridge(self, variant)
-		"nest":
-			ObjectVariety.build_nest(self)
 		"pool":
 			ObjectVariety.build_pool(self, variant)
 		"roots":
@@ -668,6 +656,25 @@ func build_cobweb() -> void:
 	drawn.position = Vector3(-box.get_center().x, COBWEB_TOP - box.end.y, -box.position.z) * drawn.scale.x
 	add_child(drawn)
 
+func stand_model(height: float, at: Vector3 = Vector3.ZERO, tint: Color = Color.WHITE, turn: Vector3 = Vector3.ZERO,
+		hang_top: float = -1.0) -> MeshInstance3D:
+	var box: AABB = model.get_aabb()
+	var drawn := MeshInstance3D.new()
+	drawn.mesh = model
+	drawn.rotation = turn
+	drawn.scale = Vector3.ONE * height / box.size.y
+	var foot := Vector3(box.get_center().x, box.position.y if hang_top < 0.0 else box.end.y, box.get_center().z)
+	drawn.position = at - drawn.transform.basis * foot + Vector3(0.0, maxf(hang_top, 0.0), 0.0)
+	if tint != Color.WHITE:
+		for i: int in model.get_surface_count():
+			var own := model.surface_get_material(i) as StandardMaterial3D
+			if own != null:
+				var tinted := own.duplicate() as StandardMaterial3D
+				tinted.albedo_color = own.albedo_color * tint
+				drawn.set_surface_override_material(i, tinted)
+	add_child(drawn)
+	return drawn
+
 func build_wall_painting() -> void:
 	box(Vector3(0, 1.5, -0.02), Vector3(0.62, 0.48, 0.03), wood)
 	box(Vector3(0, 1.5, 0.0), Vector3(0.5, 0.36, 0.015), material(Color(0.4, 0.32, 0.22)))
@@ -708,13 +715,6 @@ func build_mill_shed() -> void:
 		var slope: MeshInstance3D = box(Vector3(x, 1.72, 0), Vector3(1.05, 0.08, 1.7), wood)
 		slope.rotation.z = -x * 1.15
 	box(Vector3(0, 0.45, 0.76), Vector3(0.5, 0.9, 0.05), wood)
-
-func build_beehive(variant: String) -> void:
-	var straw: StandardMaterial3D = material(Color(0.72, 0.6, 0.3))
-	var s: float = 2.2 if variant in ["huge", "giant", "pyramidal"] else 1.0
-	for i: int in range(4):
-		crown(Vector3(0, (0.14 + i * 0.2) * s, 0), (0.42 - i * 0.06) * s, straw, Vector3(1.0, 0.62, 1.0))
-	box(Vector3(0, 0.16 * s, 0.36 * s), Vector3(0.12 * s, 0.09 * s, 0.06 * s), material(Color(0.15, 0.1, 0.06)))
 
 func build_shackles() -> void:
 	for x: float in [-0.32, 0.32]:

@@ -406,7 +406,7 @@ class Table(unittest.TestCase):
         wrong = {k: (kept.get(k), made.get(k)) for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)}
         self.assertEqual(wrong, {}, "the leaf models differ from the table's leaves (table, model): run tools/doorway_openings.py")
 
-    UNSEATED = {"wallkits/troll/gate": "FIX.1218"}
+    UNSEATED = {}
 
     def test_a_leaf_at_the_opening_face_stands_between_its_jambs(self):
         if not glob.glob(os.path.join(ROOT, "assets", "wallkits", "*", "gate*.glb")):
@@ -430,8 +430,22 @@ class Table(unittest.TestCase):
                         outside.append((name, face, round(clear, 2), got["width"]))
         self.assertEqual(outside, [], "a leaf hung at the opening's face stands in a splay wider than its jambs (model, face, clear, width)")
 
+    def test_troll_gate_depth_origin_and_throat(self):
+        path = os.path.join(ROOT, "assets", "wallkits", "troll", "gate.glb")
+        if not os.path.exists(path):
+            self.skipTest("no assets/ here (the store's models are not installed): the table cannot be measured")
+        tris = doorway_openings.triangles(path)
+        lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
+        whole_depth = float(hi[2] - lo[2])
+        self.assertAlmostEqual(whole_depth, 1.4, delta=0.1)
+        self.assertLess(float(lo[2]), 0.0)
+        self.assertGreater(float(hi[2]), 0.0)
+        got = doorway_openings.measure(path)
+        self.assertIsNotNone(got)
+        self.assertLess(got["depth"], whole_depth)
+
     def test_unseated_only_shrinks(self):
-        self.assertEqual(self.UNSEATED, {"wallkits/troll/gate": "FIX.1218"}, "UNSEATED may only shrink: refit the model instead")
+        self.assertEqual(self.UNSEATED, {}, "UNSEATED may only shrink: refit the model instead")
 
 
 class WaitsOnlyShrink(unittest.TestCase):

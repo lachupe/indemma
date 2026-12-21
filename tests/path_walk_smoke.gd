@@ -38,6 +38,7 @@ func add(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}) 
 ## the room on the diagonal ahead, round the corner of the open room north of it. Each with its way back.
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	add(map, "100", Vector3i(0, 0, 0), {"east": "101"})
 	add(map, "101", Vector3i(0, 1, 0), {"west": "100"})
 	add(map, "140", Vector3i(20, 0, 0), {"east": "141"})

@@ -32,6 +32,7 @@ func side_bounds(view: MapRoomView, side: int, node: MeshInstance3D, local: Tran
 func run() -> void:
 	var wording: String = check_wording()
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var overlay := MapOverlay.new()
 	var pairs: Dictionary = {"natural": ["10", "11", "CAVERN"], "worked": ["20", "21", "INDOORS"], "field": ["30", "31", "FIELD"]}
 	var row: int = 0

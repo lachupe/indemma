@@ -34,7 +34,6 @@ const ACROSS_AT: Array[float] = [2.5, 5.0, 8.0]
 const READ_PIECES: int = 4
 const READ_TALL: float = 4.5
 const HIGH: Array[String] = ["HILLS", "MOUNTAINS"]
-const WET: Array[String] = ["WATER", "RAPIDS", "SHALLOW"]
 
 var app: MapExplorer
 var sides_seen: Dictionary = {}
@@ -89,7 +88,7 @@ func run() -> void:
 		for view: MapRoomView in app.window.views.values():
 			if view == null or not view.is_visible_in_tree() or not view.surfaced:
 				continue
-			if only.is_empty() and not PlaceFloor.terrain_of(map, view.id) in HIGH + WET:
+			if only.is_empty() and not PlaceFloor.terrain_of(map, view.id) in HIGH + Vocab.terrain("water"):
 				continue
 			if not only.is_empty() and not view.id in only:
 				continue
@@ -198,7 +197,7 @@ func read_side(map: MapCatalogue, view: MapRoomView, side: int) -> void:
 			if step >= READ_TALL:
 				tall += 1
 		read = "face" if tall >= CliffSide.CLIFF_POINTS else "face low"
-	var group: String = "water" if PlaceFloor.terrain_of(map, view.id) in WET else "hills and mountains"
+	var group: String = "water" if PlaceFloor.terrain_of(map, view.id) in Vocab.terrain("water") else "hills and mountains"
 	var row: Dictionary = reads.get(group, {})
 	row[read] = int(row.get(read, 0)) + 1
 	reads[group] = row
