@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At ruin 1020 and at every room whose asked model does not stand, roof and walls stand together or neither does, and the room is lit as what stands"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Made-up rooms: a refused model line gives kit walls under the kit roof and keeps_inside false, a standing model behaves as today"
+deep_check: "Replay over the baked rooms with a house_model line: every reader answers from the standing model, the rooms listed with what stands there"
 ---
 
 # FIX.1396 — A house whose model is refused still counts as that model for some readers: a roof hangs over the ruin 1020 with no walls
