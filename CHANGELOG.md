@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — The bake now notices changes to house model doors and the Tharbad sentry box.
+
+## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
+
+## 2026-12-21 — The Greyflood flows beneath the sentry house at Tharbad and through the walled town beside the raised causeway.
+
+## 2026-12-21 — Rooms inside a fallen tree now lie inside a fallen log on the land, and rooms inside a standing tree inside a great trunk.
+
 ## 2026-12-21 — Return to character selection after Escape and keep the chosen profile when backing out of offline play.
 
 ## 2026-12-21 — The graphics log identifies shaders, texture use and memory pressure during start-up and graphics changes.
@@ -289,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — The status board marks each handed-over branch needs bake, full bake (maybe), docs only or runtime code only, and lists the ones that need a bake apart with their bake window.
 
 ## 2026-12-19 — Fifteen player bodies are new: ten remade with full-length arms and hands that open and close, and five new characters to pick - a half-elf man and woman, a Beorning man and woman, and a Rider of Rohan.
-
-## 2026-12-19 — Coordinator runs now use cheaper models on medium effort (Sonnet for Claude, Gemini Helium for Antigravity, GPT-6.2-Sol for Codex).
-
-## 2026-12-19 — Interrupted record syncs that left unpublished edits aside are now reported by every status command, and a test keeps the hidden LET ME IN button hidden.
-
-## 2026-12-19 — After map requests or finds could not be sent, the log now says how many went once the project answers again.
-
-## 2026-12-19 — Down ways drawn as a floor opening now say where the traveller arrives, and the yard-gate door check measures a yard face against its own gate.
