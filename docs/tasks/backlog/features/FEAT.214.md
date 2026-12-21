@@ -41,3 +41,7 @@ Implemented: nothing
 Validation: none
 Next action: after the mains, with FEAT.212's cave shell
 Blockers / unverified: FEAT.212
+
+## Carried over from FEAT.356 (2026-12-21)
+
+Goblin-town's rock rooms (109550, 116282, 9221, 18154, 119390) show orc dressing (red-eye banners, torches, crude props) on the rock walls; decided by the place's culture rather than per room; the rock stays rock. Capture the five rooms.
