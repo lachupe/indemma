@@ -71,8 +71,6 @@ def _khuzur_fixture() -> plan.Fixture:
 def _compact(p: dict, ox: float, oz: float) -> dict:
     o = p["origin"]
     mat = p.get("material", "")
-    if p["part"] == "mid_rail" and mat == "plaster":
-        mat = "timber"
     out = {
         "key": p["key"],
         "part": p["part"],

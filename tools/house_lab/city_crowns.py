@@ -167,8 +167,6 @@ def _compact_placement(
     gx, gz = _nudge_ground_outward(o, w, d) if is_ground else (o[0], o[2])
     mat = p.get("material", "")
     part = p["part"]
-    if part == "mid_rail" and mat == "plaster":
-        mat = "timber"
     yaw_deg = round(float(p["yaw"]), 2)
     if part == "blind_glass" and not is_ground:
         rad = math.radians(yaw_deg)

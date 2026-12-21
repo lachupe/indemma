@@ -19,8 +19,9 @@
  "pieces": {
   "beam": {
    "files": ["beam-a", "beam-b", "beam-c"], "made": [2.0, 0.18, 0.1], "hold": [0.15, 0.04, 0.02], "along": true,
-   "roles": ["detail", "exterior", "frame"], "size": [[0.32, 0.1, 0.02], [17.0, 0.35, 0.35]],
-   "deep": {"top_rail": 0.08, "mid_rail": 0.08, "stud": 0.07, "brace": 0.05, "sill_beam": 0.38}
+   "roles": ["detail", "exterior", "frame", "solid"], "size": [[0.32, 0.1, 0.02], [17.0, 0.35, 0.35]],
+   "deep": {"top_rail": 0.08, "mid_rail": 0.08, "stud": 0.07, "brace": 0.05, "sill_beam": 0.38,
+            "gable_beam": 0.08, "gable_post": 0.07, "bargeboard": 0.09, "joist_head": 0.12}
   },
   "post": {
    "files": ["post"], "made": [0.5, 4.15, 0.5], "hold": [0.05, 0.2, 0.05], "roles": ["solid"],

@@ -49,6 +49,7 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 | Bay | 4.0, 2.0 and 1.0 wide. Wall 4.15 high for every family, plus a 0.45 `storey_course`. Family scale from `data/folk_sizes.json` goes to openings and roof rise only |
 | Face depth | per family: 0.3 in the kit's own plans, 0.6 elven, 1.0 dwarven, each drawn at its full depth. `CaveKit.FACE_DEPTH` halves today's wall kits and goes when their bays become slots |
 | Proud of the wall | beams 0.05 to 0.08, corner posts 0.10, sills and shutters 0.20, eaves 0.80 |
+| Floor line | Y = 0 is the floor under a door. Nothing of a door set or leaf reaches below it, and both start on it exactly |
 | Openings | clear width and height come from the plan or the way record, never from the mesh |
 | Surfaces | at most three materials, named `body`, `trim`, `accent`. `surfaces` maps each to a row of the plan, whose material and paint it takes, or to a fixed material. No pictures in the file |
 | UV | UV0 in metres, U along the grain. UV2 is the house shader's |
@@ -59,6 +60,18 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 `tests/test_house_parts.py` measures each file against this table.
 
+## The timber frame
+
+`tools/house_lab/framing.py` frames every outer wall and gable of a plan, one rule for all storeys: corner posts, a post on both
+sides of each opening, posts between them no further apart than the pattern's panel, rails from post to post, a plate under the
+eaves in lengths that meet over a post, joist heads over the posts where a storey stands above. A pattern (`STYLES`) only says
+the panel's width, the rails, the braces at the ends and the fields that carry a cross or a diamond. Gables get rafters,
+collars, posts and one window. `checks.timber_faults` asks that every timber ends on another timber, for any plan.
+
+A live ground floor stands on the ways of the map, not on the plan's own door: the export of Bree gives the plan the recorded
+opening of each side, and `frames` in a crown names the rows of `miniature_ground` that frame that side. `SideKitDraw` lays them
+through the parts table on its wall. When the way's opening is no longer the exported one, the side keeps its older panels.
+
 ## Named, not modelled yet
 
 Each is a piece slot unless said otherwise, and draws nothing until its row and its file exist.
@@ -68,7 +81,6 @@ Each is a piece slot unless said otherwise, and draws nothing until its row and 
 | `eave_run`, `ridge_run` 4.0, `verge_run`, `valley_run`, `hip_run` 2.0 | a run along X, middle at the covering's line, up = the roof's outward normal | the roof plan |
 | `eave_corner`, `spire` | their own size, at the corner of two eaves, at a ridge's end | the roof plan |
 | `aperture` (dwarven 2.4 x 1.2), `window` of a family | a bay, as today's window | the wall plan |
-| `storey_course` 4.0 x 0.45 | the wall's head, face line | the wall plan |
 | `porch` 4.0 x 2.0, `bracket` | the door bay's foot, face line | the wall plan |
 | `ceiling_bay` 4.0 x 4.0, `beam_head`, `skylight` | the middle of the board plane | the room's ceiling |
 | `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |

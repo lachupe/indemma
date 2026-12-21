@@ -509,6 +509,20 @@ class Pour:
 		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		return mesh
 
+	func nodes() -> Array[MeshInstance3D]:
+		var made: Array[MeshInstance3D] = []
+		for key: String in materials:
+			var mesh := mesh_of(key)
+			if mesh.get_surface_count() == 0:
+				continue
+			var node := MeshInstance3D.new()
+			node.mesh = mesh
+			node.material_override = materials[key]
+			node.set_meta("opaque_material", materials[key])
+			DrawReach.cast(node)
+			made.append(node)
+		return made
+
 
 class Panes:
 	extends RefCounted
@@ -576,8 +590,6 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 			portal_leaf(icon, src, p, sz, Transform3D(Basis.from_euler(rot), pos))
 			continue
 		var mat_name: String = str(p.get("material", "plaster"))
-		if part == "mid_rail" and mat_name == "plaster":
-			mat_name = "timber"
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
 				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at])
@@ -687,6 +699,30 @@ static func _vertical_span(p: Dictionary, origin: Vector3) -> Vector2:
 	return Vector2(origin.y - size.y * 0.5, origin.y + size.y * 0.5)
 
 
+static func ground_frame(finish: Dictionary, room: String, side: String, window: Dictionary) -> Array:
+	var plan := TypedRead.dict(finish, "plan")
+	var frame := TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), room), side)
+	var planned := TypedRead.arr(frame, "way")
+	var way: Array = [] if window.is_empty() else TypedRead.arr(window, "at") + [window.get("width"), window.get("height")]
+	if frame.is_empty() or way.size() != planned.size():
+		return []
+	for i: int in way.size():
+		if absf(TypedRead.num_of(way[i]) - TypedRead.num_of(planned[i])) > 0.01:
+			return []
+	var ground := TypedRead.arr(plan, "miniature_ground")
+	return TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[_as_int(at)]))
+
+
+static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3) -> void:
+	var offset := TypedRead.arr(finish, "offset")
+	var pour := Pour.new()
+	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
+	_append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
+	for node: MeshInstance3D in pour.nodes():
+		node.name = "GroundFrame"
+		holder.add_child(node)
+
+
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
@@ -715,18 +751,9 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		_append_plan(src, shift, pour, pour, panes)
 	var bounds := AABB()
 	var first: bool = true
-	for mkey: String in pour.materials:
-		var mesh := pour.mesh_of(mkey)
-		if mesh.get_surface_count() == 0:
-			continue
-		var mat: Material = pour.materials[mkey]
-		var node := MeshInstance3D.new()
-		node.mesh = mesh
-		node.material_override = mat
-		node.set_meta("opaque_material", mat)
+	for node: MeshInstance3D in pour.nodes():
 		if is_old:
 			node.set_instance_shader_parameter("house_age", 0.55)
-		DrawReach.cast(node)
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
