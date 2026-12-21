@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1111"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,7 @@ request_id: "98d6e7064f291f0676fbcf1f36325341"
 requested_at: "2026-11-20T00:12:12Z"
 covered_by: "FIX.797"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+superseded_by: "MAPEDIT.683"
 ---
 
 # MAPEDIT.1111 — i bet all of this is a ruined numenor style. Is it?
@@ -94,3 +93,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.791, FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-21 by MAPEDIT.683
+
+One look change at 5047. Audit 2026-12-21, reviewed by Fable.
