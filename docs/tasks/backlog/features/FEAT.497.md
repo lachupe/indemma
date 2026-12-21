@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "coordinator (with Cities)"
+owner: "unassigned"
 ---
 
 # FEAT.497 — The Redhorn shift port: move the seed by the transform tool, one package with a bake (slice 7, after nazgum)
