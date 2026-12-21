@@ -9,7 +9,7 @@ Shaders under the limit are not recorded.
     python3 -m pytest tests/test_shader_inputs.py
     python3 tools/shader_inputs.py --lower-ratchet     # after lowering a count: writes the lower ceilings in
 """
-# guards: src/*.gdshader src/*.gdshaderinc tools/shader_inputs.py tests/shader_inputs_ratchet.json
+# guards: src/*.gdshader src/*.gdshaderinc tools/shader_inputs.py tests/shader_inputs_ratchet.json data/render/shader_inputs.json
 import os
 import re
 import sys
@@ -88,6 +88,13 @@ class TheTree(unittest.TestCase):
         self.assertTrue(drawn)
         for shader in sorted(drawn):
             self.assertIn(shader, counted, '%s is a land variant; tools/shader_inputs.py must count it' % shader)
+
+    def test_the_report_matches_the_present_base_counts(self):
+        data = si.load_data()
+        with open(si.REPORT, encoding='utf-8') as handle:
+            present = handle.read()
+        self.assertEqual(present, si.report_text(si.count_all(data)),
+                         'data/render/shader_inputs.json is stale: run python3 tools/shader_inputs.py --write-report')
 
 if __name__ == '__main__':
     unittest.main()

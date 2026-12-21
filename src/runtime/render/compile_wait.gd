@@ -4,6 +4,7 @@ extends RefCounted
 const SETTLE_LEAST_MS: int = 100
 const SETTLE_MOST_MS: int = 5000
 
+var timed_out := false
 var cap_ms: int = 120000
 var marker_ms: int = -1
 var quiet_ms: int = -1
@@ -47,6 +48,7 @@ func begin(since_ms: int, asked_since: int, waited_since_ms: int, settle: bool, 
 	quiet_ms = -1
 	_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
 	_marker_low = Workers.start(CompileWait._noop, null, false, "CompileWait marker (low priority)")
+	timed_out = false
 	_begun = true
 
 
@@ -65,8 +67,10 @@ func through(now: int = Time.get_ticks_msec()) -> bool:
 		return false
 	if now < _settle_until_ms:
 		return false
-	if not (_compiled() or now - _waited_since_ms > cap_ms):
-		return false
+	if not _compiled():
+		if now - _waited_since_ms <= cap_ms:
+			return false
+		timed_out = true
 	quiet_ms = now - _marker_done_ms
 	_begun = false
 	return true

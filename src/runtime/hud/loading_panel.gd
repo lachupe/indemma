@@ -128,6 +128,7 @@ func _init() -> void:
 func build_details() -> void:
 	details.name = "StartupDetails"
 	details.visible = false
+	DialogStack.join(details, toggle_details)
 	details.top_level = true
 	details.z_index = 2
 	HudStyle.window_ground(details, HudStyle.WINDOW_MARGIN)

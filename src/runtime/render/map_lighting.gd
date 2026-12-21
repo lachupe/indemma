@@ -670,6 +670,7 @@ func warm_up() -> void:
 	view.add_child(spot)
 	_warm_box = ShapeLibrary.make_box(Vector3.ONE * 0.5)
 	var materials: Array[Material] = []
+	ShaderWarmup.report_shader("compat_warm", ShaderWarmup.graphics_context())
 	if warm_materials.is_valid():
 		materials.assign(warm_materials.call())
 	for wanted: bool in [true, false]:
@@ -679,6 +680,7 @@ func warm_up() -> void:
 					_warm_queue.append([material, row])
 	_warm_view = view
 	_warm_started_ms = Time.get_ticks_msec()
+	ShaderWarmup.report_shader("compat_warm", "start materials=%d pieces=%d" % [materials.size(), _warm_queue.size()])
 	FrameBudget.end(&"world.lighting_warm")
 
 func warm_progress() -> Dictionary:
@@ -710,9 +712,12 @@ func warm_step(delta: float) -> void:
 	if not _warm_queue.is_empty() and Time.get_ticks_msec() - _warm_started_ms > WARM_CAP_MS:
 		_warm_capped = true
 	if _warm_queue.is_empty() or host == null or host.get("loading") != true or _warm_capped:
+		var reason: String = "capped" if _warm_capped else ("done" if _warm_queue.is_empty() else "stopped")
+		var left: int = _warm_queue.size()
 		_warm_queue.clear()
 		_warm_view.queue_free()
 		_warm_view = null
+		ShaderWarmup.report_shader("compat_warm", "end %s left=%d ms=%d" % [reason, left, Time.get_ticks_msec() - _warm_started_ms])
 		return
 	_warm_batch = mini(_warm_batch * 2, 16) if delta < 0.1 else 1
 	for piece: int in range(mini(_warm_batch, _warm_queue.size())):
@@ -723,10 +728,13 @@ var _warm_batch: int = 1
 func warm_piece(next: Array) -> void:
 	var row: int = next[1]
 	var rock: bool = row < 2
-	var shader: Shader = (next[0] as ShaderMaterial).shader if next[0] is ShaderMaterial else null
+	var material: Material = next[0]
+	var shader: Shader = (material as ShaderMaterial).shader if material is ShaderMaterial else null
 	_warm_piece = "standard material" if shader == null else ("shader made in code" if shader.resource_path.is_empty()
 		else shader.resource_path.get_file().get_basename())
 	_warm_piece_ms = Time.get_ticks_msec()
+	var id: String = ShaderWarmup.id_of(material)
+	ShaderWarmup.report_shader("compat_warm", "%s variant=row%d%s pieces=single+multimesh" % [id if not id.is_empty() else "unknown material", row, " rock" if rock else ""], id)
 	var x: float = (_warm_queue.size() % 16 - 8) * 0.6
 	var z: float = (0.0 if row % 2 == 0 else -40.0) + (1.0 if rock else 0.0)
 	var single := MeshInstance3D.new()

@@ -44,6 +44,7 @@ func elapsed_ms() -> int:
 func begin(groups: PackedStringArray, base: Environment) -> void:
 	if running():
 		return
+	ShaderWarmup.report_shader("apply", "requested=%s %s" % [",".join(groups), ShaderWarmup.graphics_context()])
 	_groups = groups
 	_frames = 0
 	_started_ms = Time.get_ticks_msec()
@@ -58,10 +59,15 @@ func begin(groups: PackedStringArray, base: Environment) -> void:
 	eye.environment = environment_of(base, groups)
 	_view.add_child(eye)
 	eye.current = true
+	var index := 0
 	for kind: Dictionary in ShaderWarmup.kinds_of_features(groups):
+		index += 1
+		ShaderWarmup.report_shader("apply_bind", "index=%d kind=%s" % [index, ShaderWarmup.kind_id(kind)], TypedRead.text(kind, "m"))
 		var piece: MeshInstance3D = piece_of(kind)
 		if piece != null:
 			_view.add_child(piece)
+		else:
+			ShaderWarmup.report_shader("apply_skipped", "index=%d kind=%s" % [index, ShaderWarmup.kind_id(kind)], TypedRead.text(kind, "m"))
 	set_process(true)
 
 
@@ -73,6 +79,7 @@ static func environment_of(base: Environment, groups: PackedStringArray) -> Envi
 		made.sdfgi_enabled = true
 	for clouds: Array in [[FeatureGroups.CLOUDS_FLAT, SkyDome.SHADER], [FeatureGroups.CLOUDS_VOLUMETRIC, SkyDome.VOLUME_SHADER]]:
 		if clouds[0] in groups:
+			ShaderWarmup.report_shader("sky", "feature=%s id=%s" % [clouds[0], (clouds[1] as Shader).resource_path], (clouds[1] as Shader).resource_path)
 			made.sky = Sky.new()
 			made.sky.sky_material = MaterialLibrary.shaded(clouds[1])
 			made.background_mode = Environment.BG_SKY
@@ -119,9 +126,10 @@ func process_frame_work() -> void:
 		return
 	if _frames < MARK_AFTER_FRAMES or not _wait.through():
 		return
+	ShaderWarmup.report_shader("apply_timeout" if _wait.timed_out else "apply_wait_end", "requested=%s elapsed_ms=%d" % [",".join(_groups), elapsed_ms()])
 	see(_groups)
 	_view.queue_free()
 	_view = null
 	set_process(false)
-	print("FeatureWarm: %s compiled in %d ms." % [FeatureGroups.words(_groups), Time.get_ticks_msec() - _started_ms])
+	print("FeatureWarm: %s warm-up ended after %d ms." % [FeatureGroups.words(_groups), Time.get_ticks_msec() - _started_ms])
 	through.emit(_groups)

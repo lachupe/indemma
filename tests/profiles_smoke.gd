@@ -757,6 +757,11 @@ func move_aside_checks() -> void:
 	await send(KEY_ENTER)
 	check(screen.visible and app.profiles.row("othera").has("name"), "Enter does not Continue, and moves nothing aside: it keeps it")
 	screen.ask_delete()
+	await send(KEY_ESCAPE)
+	check(screen.visible and screen.picker.visible and not screen.asking_delete() and not screen.confirm_row.visible,
+		"Escape closes the Move aside confirmation first, keeping the profile picker open")
+	screen.ask_delete()
+	check(screen.asking_delete(), "The confirmation opens again before changing selection")
 	screen.list.select(at_a)
 	screen.list.item_selected.emit(at_a)
 	check(not screen.asking_delete(), "selecting another profile closes the question about the first")
@@ -765,7 +770,8 @@ func move_aside_checks() -> void:
 	screen.delete_selected()
 	check(not app.profiles.row("testa").has("name") and app.profiles.row("othera").has("name"),
 		"confirming moves aside the profile it named, not the one selected since")
-	screen.close()
+	await send(KEY_ESCAPE)
+	check(not screen.visible, "the next Escape dismisses the profile picker")
 	await settle(3)
 
 ## The creation view's optional Character field: a profile whose name is not the MUME character's

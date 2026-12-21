@@ -350,6 +350,35 @@ and Mobile. Colours are authored in sRGB and converted once (`src/shared/world/s
 Compatibility runs fragment() in sRGB and encodes each light pass, the RenderingDevice renderers work linear and encode
 once; shaders ask `OUTPUT_IS_SRGB`, sky shaders the global uniform `linear_output` (set by `MapLighting`), scripts `RenderPath`.
 
+**Investigating a failed shader warm-up (FIX.1320)**
+
+After an interrupted start use **Open log folder** in the launcher. Keep the failed run’s
+`indemma-*.log` from `user://logs` before retrying. The five most recent runs are retained.
+Look for `SHADER ERROR` and the last `SHADER phase=` lines. If the process was killed abruptly,
+also check the engine log `godot.log` or redirect the console to a file. The game log is written asynchronously.
+Share just the relevant diagnostic lines, since other parts of a player log may contain personal data.
+
+- `SHADER limits` gives device ceilings. Compare texture settings at startup and Apply with
+  `texture_mb`, `buffer_mb` and `video_mb` from Godot, sampled once per frame. Shared graphics
+  memory can overlap process memory. Do not add these numbers together.
+- `tex_declared` and `tex_used` count texture slots declared and referenced from shader entry points
+  for the renderer's base shader, including arrays. They exclude engine internals and do not measure
+  live bindings. Generated shaders without a matching path report unknown. Regenerate the table
+  after shader edits with `python3 tools/shader_inputs.py --write-report`.
+- Compare the GPU, renderer, chosen graphics features and view settings at `start` and `plan`.
+  `apply` records a requested change while the old settings may still be active.
+- `bind` names a requested kind as material ID or resource path, mesh format, primitive and
+  skinning or blend-shape flag separated by `#`. `show` identifies the next visible piece. Its one-based index
+  can differ from the bind index because batches overlap and missing pieces are skipped.
+  A `wait_end` records a wait returning. Pipeline counters cover the whole renderer. Neither
+  a counter change nor a final submitted kind proves which driver task failed.
+- Memory is sampled once per frame with shader activity. Values are in MiB, with `-1` for
+  missing readings. Compare resident memory (`rss_mb`), its peak, swap and available system RAM.
+  A kernel OOM kill can leave no shader error at all.
+- For a narrower reproduction on Forward+ or Mobile, pass `-- --warm-up=on --warm-pass=plain --warm-trace`
+  to the game executable. This shows one kind at a time in the main view and adds frame timings.
+  It changes the scheduling, so keep the original run for comparison.
+
 **Forward+ and Mobile** (`ShaderWarmup`, begun in `StartupWatch.begin_warmup()` beside the loader):
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.

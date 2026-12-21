@@ -45,11 +45,17 @@ func _log_message(message: String, _error: bool) -> void:
 		if not marker_path.is_empty():
 			UncleanExit.mark(UncleanExit.CRASHED, message.strip_edges().get_slice(": ", 1), marker_path)
 	write(message)
+	if message.begins_with("SHADER "):
+		var queue := IoQueue.shared()
+		if queue != null:
+			queue.hurry()
 
 
 func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool,
 		error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
 	var kind: String = "WARNING" if error_type == ERROR_TYPE_WARNING else "ERROR"
+	if error_type == ERROR_TYPE_SHADER:
+		kind = "SHADER ERROR"
 	write("%s: %s\n   at: %s (%s:%d)" % [kind, rationale if not rationale.is_empty() else code, function, file, line])
 
 

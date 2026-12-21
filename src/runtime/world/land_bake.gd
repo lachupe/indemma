@@ -77,6 +77,7 @@ var _variants_shown_ms: int = 0
 var _clock: WorkerClock
 var _ring_mesh: Mesh
 var _warm_pieces: Array[MeshInstance3D] = []
+var _sampled_variant: String = "LAND_SAMPLED"
 var _marker: int = -1
 var _marker_low: int = -1
 var _marked: bool = false
@@ -198,9 +199,14 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		_slots.append(slots_for(LandRingsScript.inner_half(index)))
 	_ring_mesh = ring_mesh
 	_bake_shader = variant("LAND_BAKE")
-	_sampled_shader = variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural")
+	var natural: bool = GraphicsSettings.effective_land_light() == "natural"
+	_sampled_variant = "LAND_SAMPLED LAND_LIT" if natural else "LAND_SAMPLED"
+	_sampled_shader = variant("LAND_SAMPLED", natural)
+	ShaderWarmup.report_shader("land_warm", "%s variant LAND_BAKE" % ShaderWarmup.id_of(VARIANT_MATERIALS["LAND_BAKE"]), _bake_shader.resource_path)
 	_bake_shader.get_rid()
+	ShaderWarmup.report_shader("land_warm", "%s variant %s" % [ShaderWarmup.id_of(VARIANT_MATERIALS[_sampled_variant]), _sampled_variant], _sampled_shader.resource_path)
 	_sampled_shader.get_rid()
+	ShaderWarmup.report_shader("land_warm", "rids ready variants LAND_BAKE %s" % _sampled_variant)
 	_clock = WorkerClock.new()
 	held_bits.resize(LEVEL_UNITS.size() * HELD_ROWS)
 	held_bits.fill(0)
@@ -319,6 +325,8 @@ func warm_step() -> void:
 			var piece := MeshInstance3D.new()
 			var material := ShaderMaterial.new()
 			material.shader = pair[1]
+			var define: String = _sampled_variant if pair[1] == _sampled_shader else "LAND_BAKE"
+			ShaderWarmup.report_shader("land_warm", "%s variant %s piece" % [ShaderWarmup.id_of(material), define], ShaderWarmup.id_of(material))
 			piece.mesh = pair[0]
 			piece.material_override = material
 			piece.visible = false
@@ -336,6 +344,7 @@ func warm_step() -> void:
 	stats["warm_ms"] = now - _warm_began_ms
 	stats["warm_wait_ms"] = _variants_shown_ms - _warm_began_ms
 	stats["warm_own_ms"] = now - _variants_shown_ms
+	ShaderWarmup.report_shader("land_warm", "done variants LAND_BAKE %s ms=%d waited_ms=%d" % [_sampled_variant, now - _warm_began_ms, _variants_shown_ms - _warm_began_ms])
 	print("LandBake: waited %d ms for other compiles; its shader variants compiled in %d ms" % [
 		_variants_shown_ms - _warm_began_ms, now - _variants_shown_ms])
 

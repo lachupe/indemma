@@ -325,6 +325,25 @@ func run() -> void:
 	screen.call("reopen")
 	await settle()
 	check(screen.visible, "Game > Characters… brings it back at the menu")
+	app.start_controller.set_in_game(false)
+	var restore: Button = app.hud.characters_button
+	screen.call("select", "Azazello")
+	var picked: String = str(screen.get("selected"))
+	sent_before = link.sent.size()
+	screen.call("show_create")
+	press(KEY_ESCAPE)
+	await settle()
+	check(screen.visible and not screen.get("creating") and not restore.visible, "Escape leaves creation at character selection")
+	for step: int in 2:
+		press(KEY_ESCAPE)
+		await settle()
+		check(not screen.visible and restore.is_visible_in_tree() and not app.hud.menu.visible,
+			"Before play, Escape %d leaves a way back to character selection" % (step + 1))
+	restore.pressed.emit()
+	await settle()
+	check(screen.is_visible_in_tree() and not restore.visible and screen.get("selected") == picked and not picked.is_empty()
+		and link.sent.size() == sent_before, "The same character is selected again without sending a command")
+	app.start_controller.set_in_game(true)
 
 	# -- Into the game --
 	state("playing")

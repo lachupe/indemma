@@ -305,7 +305,7 @@ func new_profile_offline() -> void:
 
 ## The new offline character's wizard (ADR 0333): made, it is played offline; cancelled, the list, or the start window when there is none.
 func open_offline_wizard() -> void:
-	offline_screen.close()
+	offline_screen.close(true)
 	profiles_controller.open_profiles()
 	var creation: ProfileScreen = ports.ui.profile_screen()
 	creation.show_offline_creation()
@@ -315,6 +315,7 @@ func open_offline_wizard() -> void:
 
 func on_offline_profile_made(_chosen: Dictionary) -> void:
 	if phase == "offline_list":
+		offline_screen.close()
 		phase = "offline"
 		set_in_game(true)
 
@@ -331,7 +332,7 @@ func on_offline_profile_cancelled() -> void:
 func back_from_offline() -> void:
 	if phase != "offline_list":
 		return
-	offline_screen.close()
+	offline_screen.close(true)
 	open_start()
 
 func set_in_game(on: bool) -> void:
