@@ -64,3 +64,7 @@ Blockers / unverified: in Bree (a miniature) the land under the town draws no gr
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 7c0a5edc4 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-28: 7c0a5edc4 (old history, came over with the import aed458f614 of 2026-12-01). `GRID_MODES` stands in src/runtime/world/map_window.gd. Open: an independent review and the named check (tests/menu_smoke.gd).
