@@ -7760,8 +7760,10 @@
 		},
 		"mume:7600984": {
 			"house_model": "res://src/runtime/houses/sentry_box.tscn",
+			"built_floor": {"evidence": "93651: \"a well-worn stone floor\"; the river runs under the house (the user, 2026-12-21, MAPEDIT.1505), so its floor is a slab, never the land", "origin": "hand"},
+			"size": {"cells": [0.625, 0.5], "evidence": "MAPEDIT.1505 (the user, 2026-12-21: \"It is a relatively simple guard house\"): 10 by 8, the plan of its model, its door still on Approaching the North Gate 11214's east side", "origin": "hand"},
 			"note": "MAPEDIT.1504 (the user, 2026-12-20: \"East is somehow a tower\"). Replace the earlier tower choice from MAPEDIT.1320 with the single stone sentry room described at 93651. Four slit openings flank the west oak door. The hidden hatch stays inside. Undo: drop this line and restore the MAPEDIT.1320 model.",
-			"position": {"at": [248.0, -172.0, 0.0], "evidence": "MAPEDIT.474 (\"remove this and eastern room from their corresponding instances and place them in the world\"): the small stone building east of Approaching the North Gate (11214), in the world's row -172 beside it; its cellar (93650) stays in the sewers (486) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "was": [234.0, -182.0, 0.0]}
+			"position": {"at": [247.8125, -172.0, 0.0], "evidence": "MAPEDIT.474 (\"remove this and eastern room from their corresponding instances and place them in the world\"): the small stone building east of Approaching the North Gate (11214), in the world's row -172 beside it; its cellar (93650) stays in the sewers (486) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "was": [234.0, -182.0, 0.0]}
 		},
 		"mume:7601826": {
 			"local": {"at": [386.0, -113.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -116.0, -1.0]}
