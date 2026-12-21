@@ -43,3 +43,7 @@ Implemented: nothing
 Validation: none
 Next action: pick up, set owner
 Blockers / unverified: needs a live session (the user's yes)
+
+## Refresh 2026-12-22
+
+The right click exists (`rclick` in tools/live_play_driver.gd). Left: modifier chords, the GMCP log, the sent lines.
