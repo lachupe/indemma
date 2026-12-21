@@ -7,7 +7,7 @@ checked: 2026-12-21
 The one track for every shader in the game: what it draws, what it costs, how it compiles, and whether old machines can
 run it. Widened 2026-12-21 from the warm-up track, whose rules and history stay below. The user, 2026-12-21: "Create new
 track shaders, write down a plan. Advice with fable." Findings by number (W1, F13 ...) are in the
-[review](shader-review-1221.md). Start with `tools/status.py brief --topic="Shaders"`, then the first open step.
+[review](shader-review-1221.md). Start with `tools/status.py brief --topic="Shaders track"`, then the first open step.
 Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0404); house looks stay with the
 [House kit track](house-kit-track.md).
 
