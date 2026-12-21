@@ -51,3 +51,7 @@ Implemented: nothing; ticket filed.
 Validation: none yet.
 Next action: an owner reproduces with the command above and fixes where the folder rule decides the step's folder.
 Blockers / unverified: the cause above is a guess.
+
+## Independent review
+
+Reviewer: fresh reviewer d8983792, 2026-12-20. Handed over at 25f7d396fd; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 2056afab3a18, from agy-ca702afd.
