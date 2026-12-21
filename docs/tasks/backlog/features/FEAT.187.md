@@ -80,3 +80,7 @@ It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes
 
 - the stage note was: landed on main: 91cc1315b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
 - its live check is still to do: landed on main: 91cc1315b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-12: 91cc1315b (old history, came over with the import aed458f614 of 2026-12-01). What is left is the live try listed above, which needs the user's character. Open: an independent review and the named check (tests/fixture_verbs_smoke.gd).
