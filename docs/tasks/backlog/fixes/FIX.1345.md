@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence 2026-12-21
 
 By reading only (the FIX.1310 worker). AGENTS.md Verify: exit 75 is neither pass nor failure. tools/land.sh treats a gate's 75 as failed tests, and a package answers a gate red by dropping branches. FIX.1310 gives a package's job a 600 s limit when other programs hold the memory, after which it exits 75 with its reason, so this path becomes likelier. Wanted: a landing or package that got no slot stops with that reason, keeps every branch, and can be resumed. Check on the merged state of FIX.1212 and FIX.1310.
+
+## Correction 2026-12-21
+
+The final review of the batch (REVIEW-7.md in <storage>/topics/stabilize-1221) read the path on the merged scripts: no good branch is dropped, against this ticket's title. A gate's exit 75 fails the package as 'tests failed'; it keeps its branches and its bake and can be resumed. The real faults: (1) the reason is wrong, no slot is reported as failed tests; (2) the next queued package starts at once into the same shortage, so a whole queue can drain in one memory squeeze. Wanted: say no slot, and hold the queue until memory is back. Should land soon after FIX.1310.
