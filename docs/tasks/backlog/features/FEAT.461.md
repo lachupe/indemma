@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.461 — MMapper fork: the frontend endpoint for Indemma on by default, with a checkbox and a port field in Preferences
