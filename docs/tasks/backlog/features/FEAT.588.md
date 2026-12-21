@@ -64,3 +64,7 @@ Implemented: nothing
 Validation: none
 Next action: the user's look at entry 3, then build 1 to 3 in one branch after the config tree lands
 Blockers / unverified: entry 3 waits for the user; entry 4 for the UX/UI session
+
+## Carried over from FEAT.590 (2026-12-21)
+
+Entry 4, the user, 2026-12-09: "Can he send a message to the combat looks? Can he sent a message to the where the tells appear on the screen? or group tells appear? Can he add a notification himself? blinded mobs counter?" Proposal: #show zones `tells` and `fight`; #gauge NAME=TEXT; needs the user's yes on the places.
