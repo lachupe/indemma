@@ -1,0 +1,6 @@
+{
+ "schema": "house-ceilings-1",
+ "keeps": ["elven", "silvan", "dwarven", "hobbit", "orc", "orcish", "trollish"],
+ "stone_over": ["temple", "shrine", "chapel", "sanctum", "crypt", "tomb", "hall", "halls", "tower", "watchtower", "guardtower", "keep", "castle", "fortress", "gatehouse", "vault", "vaults", "citadel", "gates", "battlement", "throne", "altar"],
+ "no_house": ["road", "square", "passage", "passageway", "checkpoint", "junction", "tunnel", "prison", "dungeon", "catacombs", "cistern", "barrow", "grave", "pit", "tube", "cellar", "cellars"]
+}

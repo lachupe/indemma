@@ -30,6 +30,7 @@ const FACE_OVER: float = 0.35
 const SIDE_SNAP: float = 2.0
 const SHAFT_RISE: float = 1.3
 
+const CEILINGS: String = "res://data/house_kit/ceilings.json"
 const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
 const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
@@ -660,13 +661,27 @@ static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var patch := overlay.resolve(catalogue, id)
 	if patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null:
 		return false
-	if HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
+	if patch.has("house_model") or HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
 		return true
 	for direction: String in Grid.SIDES:
 		var way := WayRecords.side_row(catalogue, id, direction)
 		if way.get("kind") == "portal":
 			var model := HouseKitCrown.gate_model(TypedRead.text(way, "key"))
 			if model.has("lift_frame") and model["lift_frame"] == catalogue.layout.frame_of(id):
+				return true
+	return not stone_by_reading(catalogue, id)
+
+static func stone_by_reading(catalogue: MapCatalogue, id: String) -> bool:
+	var doc: Dictionary = JsonFile.fixed(CEILINGS)
+	if TypedRead.arr(doc, "keeps").has(BakedRooms.word(catalogue, id, "people")):
+		return true
+	var held := TypedRead.dict_of(catalogue.layout.buildings)
+	var building := TypedRead.dict(TypedRead.dict(held, "clusters"), TypedRead.text(TypedRead.dict(held, "keys"), id))
+	var named := TypedRead.arr(doc, "stone_over") + TypedRead.arr(doc, "no_house")
+	for room: Variant in TypedRead.arr(building, "rooms") if not building.is_empty() else [id]:
+		var name := TypedRead.text(TypedRead.dict(catalogue.rooms, str(room)), "name").to_lower()
+		for word: String in name.replace(",", " ").replace("'", " ").replace("-", " ").split(" ", false):
+			if named.has(word):
 				return true
 	return false
 

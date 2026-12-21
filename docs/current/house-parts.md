@@ -61,6 +61,12 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 `tests/test_house_parts.py` measures each file against this table.
 
+## Ceilings
+
+A roofed room has boards on joists. Stone lies over it where its words say so, where `data/house_kit/ceilings.json` finds a stone temple,
+hall or tower in the names of its building or a place that is no house (a road, a prison, a cellar), and over elven, dwarven, hobbit and
+orcish people, who keep theirs. `RoomCeiling.stone_by_reading` is the one reader.
+
 ## Looks
 
 `data/house_kit/bree_looks.json` holds the paints, patterns, roofs, windows and accents of Bree. A house without a plan of its own takes
