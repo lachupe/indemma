@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "57892c1fbdb51335eeeb83564c1b6b7ecf79231db873cdd46e95bb91278630af",
-		"bytes": 52349309
+		"sha256": "391dcd2d0628291cfe0023f4e6a290a29a58b84892314dddc122b4c5d52cecbd",
+		"bytes": 52349302
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -1816,7 +1816,8 @@
 				"y": -78,
 				"cx": 212,
 				"cy": -78,
-				"cells": []
+				"cells": [],
+				"gem": "gem.bree"
 			},
 			{
 				"space": "space:broad-cave",
@@ -7781,7 +7782,7 @@
 		"held": {
 			"doors": 535,
 			"held": 448,
-			"points_moved": 6853,
+			"points_moved": 6852,
 			"most": 45.34
 		}
 	},
@@ -7884,8 +7885,8 @@
 		"corridors": "corridors.bin",
 		"tiles": 894,
 		"plates": 20972,
-		"corridor_count": 32047,
-		"steep_walks": 634,
+		"corridor_count": 32049,
+		"steep_walks": 635,
 		"cuts_made": {
 			"side": 2076,
 			"portal": 38,
