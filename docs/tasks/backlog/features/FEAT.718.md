@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Scripts sweep"
 verification: {"test": "no retired name in use, joined tools unchanged, quick gate green"}
 topic_plan: "self"
 fast_check: "tests/test_vocab_parity.py"
 deep_check: "tools/quick_gate.sh"
+implementers: ["9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "Scripts sweep"]
+stage: "in-progress"
+branch: "tools/retire-unused-1222"
+worktree: "mume3d-toolsweep"
+assignment: {"session": "9529373c-d0f6-52ef-9ab8-ba77213a3f0d", "name": "Scripts sweep", "machine": "archalpha", "worktree": "mume3d-toolsweep", "branch": "tools/retire-unused-1222", "started": "2026-12-21T23:59:44Z"}
 ---
 
 # FEAT.718 — Retire unused tools, join duplicate ones and remove finished proofs of concept
