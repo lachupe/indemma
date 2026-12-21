@@ -24,3 +24,7 @@ gate reads red for code it never touched. `PYTHON_JOBS=2 tools/quick_gate.sh` pa
 
 Updated: 2026-11-18 CET
 Next action: none yet.
+
+## Refresh 2026-12-22
+
+Built: `PYTHON_JOBS` is a key of machine.conf (tools/lib/machine.sh, 6 where it is not set). Open: one gate on the ThinkPad without a hand-set variable, as the acceptance asks.
