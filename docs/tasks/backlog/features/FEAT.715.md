@@ -97,3 +97,7 @@ ui.md section 6, seven objections, all taken into concept.md: a waiting costly b
 ## Decided by the user, 2026-12-22
 
 ADR 0520. All seven recommendations and pretype, with three changes of the user`s: the lock lasts at most 5 s; one queue, first in first out, so no button ever waits behind other lines (the waiting costly button of concept.md and the objections 1 to 3 of ui.md section 6 fall away); a list answer is kept whole for its window. Order of work: concept.md section 3, first FIX.1406.
+
+## HUD half filed, 2026-12-22
+
+Step 6 of concept.md (buttons and windows show the state of their own command) is FEAT.719, by Game UX/UI. It waits for step 2: ids and MMapper.Command.State. The client half of FIX.1331 is an interim until then: a costly action is given up after 6 s and only its own button is locked.
