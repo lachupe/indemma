@@ -131,3 +131,7 @@ Built (branch feat/657-trunk-outside-1221): fact trunk.outside, owner bake/room_
 ## Note 2026-12-21
 
 The user, 2026-12-21: queue slice 2 (outside, feat/657-trunk-outside-1221 @ 6e69574bc8) for the next package bake and look at it; the inside slice (shell membership, round tube) follows.
+
+## Note 2026-12-21
+
+Coordinator 12-21 14:15: user asked to land feat/657-trunk-outside-1221 @ 6e69574bc8 for its out-of-tokens session; it goes first into the post-release package bake (v0.3.0 verifier running on 5566998795).
