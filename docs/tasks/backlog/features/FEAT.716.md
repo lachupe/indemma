@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "The named rooms, before and after from the play camera, judged by the user"}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "room_materials_smoke"
 deep_check: "Laptop pictures of the named rooms on Forward+ and Mobile"
+implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
+stage: "in-progress"
+branch: "feat/bree-ground-716"
+worktree: "mume3d-ground716"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-ground716", "branch": "feat/bree-ground-716", "started": "2026-12-21T23:10:53Z"}
 ---
 
 # FEAT.716 — Bree's ground looks walked on from the play camera: dirt at walls and doors, worn grass, broken edges between grounds
