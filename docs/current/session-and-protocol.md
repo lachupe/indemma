@@ -11,7 +11,7 @@ followers, the client's own reads, the keepers' windows, and the rules that deci
 Terms are those of [CONTEXT.md](../../CONTEXT.md) (Transcript, Log, Line rule, Gag, Gag list, Highlight, Stub, Info
 sheet, Refusal, Command, Client command). The wire contract is
 [the MMapper frontend protocol spec](../specs/mmapper_frontend_protocol_spec.md); this page links its sections and does
-not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md) and [0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) for line processing and client syntax.
+not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md) and [0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md) for line processing and client syntax.
 
 ## File map
 
@@ -586,7 +586,7 @@ row holds, never sent, at most three, 60 s, never against players. Keys `smart.*
 
 ## Place actions and doors
 
-**The door's word** (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)).
+**The door's word** (FEAT.369, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)).
 One rule, `MapDoorWord`, gives the word the client puts for a door of the body's room: Discovery off, the map's name,
 secret doors included; Discovery on with Settings › Discovery › "Door commands use the door's name for" on *Doors I have found*, the
 map's name of a door that is not hidden and of a secret door once found (a secret not found is no door); on *Never,
@@ -596,7 +596,7 @@ this session (`DoorState.note_typed()`) or MUME printed (`MMapper.Room.Door` `na
 hidden door"): the user, 2026-11-27, chose a setting instead. `$map.door.<dir>`, the door row, the order row,
 the keys and Tab completion all read it.
 
-- **Door lines** (FEAT.400, [ADR 0164](../adr/0164-doors-by-variable-no-door-command-never-refused.md)): there is no
+- **Door lines** (FEAT.400, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)): there is no
   `#door`; a door key or alias is a plain line over the variables (`cast quick 'break door' ${map.door.$1} $1`,
   `open $map.door.north north`, `bash $door`). Bare `$map.door` is the word alone of the room's first secret door the
   setting offers, else `exit` (`SessionController.secret_door_word()`, `MapDoorWord.first_secret_way()`); `$door` reads

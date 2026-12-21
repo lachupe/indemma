@@ -40,7 +40,7 @@ It does not publish prompts or write to the board. The command uses the local or
 
 ## Fresh agents and models
 
-The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); refines AGENTS.md principles 3 and 4. Each skill's
+The user, 2026-11-28 ([ADR 0507](adr/0507-fresh-agents-by-job-defined-once-as-typed-workers-loading-only-what-th.md)); refines AGENTS.md principles 3 and 4. Each skill's
 `Runs:` line says which row it is.
 
 | Job | Where it runs | Model |

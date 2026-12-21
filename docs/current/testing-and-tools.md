@@ -51,7 +51,7 @@ Measured during the 2026-12-15 cleanup on arch:
   come from different runs. The smaller sample can miss isolated defects. The local-spaces check used to have two identical nightly invocations. One run recorded 164 s.
 - A count can show that a test exercised its input. Prefer a complete key comparison, explicit examples,
   or an invariant over a moving map total. Justified pits and natural face counts warn under
-  [ADR 0149](../adr/0149-detector-counts-are-report-only.md). Unexplained pits fail. Other limits in
+  [ADR 0518](../adr/0518-tests-guard-rules-counts-only-report-and-a-ratchet-rises-only-by-the-u.md). Unexplained pits fail. Other limits in
   `data/count_bands.json` still have hard bands, including defect ceilings, large water loss and missing props.
 
 ### Diagnosing a slow gate
@@ -66,7 +66,7 @@ On 2026-12-15 the 90-file test cleanup at `0aa2571f50` selected 259 Python modul
 modules. Python took 290 s over two batches and Godot 264 s within a 307 s gate. A diagnostic subset of
 187 Python modules and nine Godot checks gave feedback in 60 s. It omitted 17 edited Python modules,
 architecture and the map checks that exposed the mine cart clearance failure. It cannot certify a handover.
-Under [ADR 0378](../adr/0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md)
+Under [ADR 0513](../adr/0513-three-fixed-test-lists-quick-while-working-land-before-hand-over-full.md)
 a replay of the same paths took 52 s without pass reuse. The worker ran 42 Python modules and nine Godot
 checks. A repeat under contention took 217 s including 93 s waiting to start the compiler. A cart rotation
 now gets a map-free geometry check. See PERF.119 for the individual timings.

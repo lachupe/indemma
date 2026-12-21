@@ -57,7 +57,7 @@ bottom panel ([HUD v1 §2](../specs/hud-v1.md#2-approved-screen-geography)). `la
 on every resize or shown/hidden panel and emits `laid_out`.
 The shared dialog area begins to the right of the Avatar, Room Info and Log and ends above the action and Stats bars.
 It uses the width remaining between the protected left column and the right inset, including at 1280×720.
-[ADR 0344](../adr/0344-core-hud-keeps-room-awareness-visible.md) records the rule.
+[ADR 0491](../adr/0491-windows-keep-the-player-s-room-and-controls-in-view-fit-their-content.md) records the rule.
 
 | Where | Region |
 |---|---|
@@ -103,7 +103,7 @@ scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke
 Three canvas layers keep the order: the HUD, then the game menu, then the minimap, so neither a menu nor the
 reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
 cells, figures and system strip. The palette (`HudPalette`; Westmarch, Imladris and Gondor, files in data/ui/themes, chosen from preview cards in
-Settings › Interface and in the guide, [ADR 0301](../adr/0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md)) is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
+Settings › Interface and in the guide, [ADR 0489](../adr/0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md)) is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. The Log has two modes, compact and the full reader (Ctrl+L); its channel tabs
 exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
 reader is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
@@ -222,18 +222,18 @@ another character, the keys follow that character's profile.
 protects them), an Alias replaces a Command's first word with `$0` and `$1`… filled, `$name` reads click variables
 (`$mob`, `$player`, `$item`, `$door`, `$room`), the player's `#var`s (`$target`, set by `#target`, and `$door`, set by a click on a door or `#var`) and the game's (`$follower`
 whom the order bar addresses, `$me`), and `#` starts a Client command never sent to MUME.
-Read-only game data has two roots and no free names (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)):
+Read-only game data has two roots and no free names (FEAT.369, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)):
 `$gmcp.<Package>.<field>` is what the game sends, as the client holds it (`GmcpValues`: `$gmcp.Char.Vitals.hp`,
 `$gmcp.Room.Info.name`, `$gmcp.MMapper.Map.Position.area`, a list by index `$gmcp.Group.Set.0.name`, a dashed field in
 braces `${gmcp.Char.StatusVars.next-level-xp}`; scalars only), and `$map.door.<dir>` is the local map's word for the
 door that way (`MapDoorWord` by the Discovery setting; "Place actions and doors" in session-and-protocol.md); bare
 `$map.door` is the word alone of the room's first secret door, else `exit` (FEAT.400,
-[ADR 0164](../adr/0164-doors-by-variable-no-door-command-never-refused.md)). A name in braces may hold variables, filled
+[ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)). A name in braces may hold variables, filled
 first: `${map.door.$1}`. `#var` cannot write either; an unknown one reads empty with a notice and does not stop the line. Its own: `#alias`, `#unalias`,
 `#var`, `#unvar`, `#bind`, `#unbind`, `#button`, `#unbutton`, `#action`, `#unaction`, `#gag`, `#ungag`, `#print`,
 `#help [GROUP]`. Expansion is bounded by `MAX_DEPTH`, `MAX_COMMANDS`, `MAX_TEXT`.
 
-**Actions** (FEAT.368, [ADR 0156](../adr/0156-an-action-may-send-to-mume.md)): `#action [-char] [>label] PATTERN={COMMANDS}`
+**Actions** (FEAT.368, [ADR 0481](../adr/0481-every-input-runs-a-command-line-in-powwow-s-form-and-one-line-engine-d.md)): `#action [-char] [>label] PATTERN={COMMANDS}`
 in powwow's syntax (the line engine, `LineFates`): `$1`..`$9` one word, `&1`..`&9` the shortest
 text that lets the rest match (at the very end, the rest of the line), `^` first for the line's start (else anywhere),
 `\x` the character itself; case counts. When a line of MUME's matches, COMMANDS run with `$0` the line and `$1`..`$9`

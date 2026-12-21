@@ -5,9 +5,9 @@ checked: 2026-12-15
 # The status board
 
 Run `tools/status.py board` to see where things stand. FEAT.583 follows
-[ADR 0306](../adr/0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) and
-[ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
-messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
+[ADR 0519](../adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md) and
+[ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md); the page's acceptance and
+messages follow [ADR 0509](../adr/0509-the-board-page-the-user-s-clicks-are-events-and-each-list-means-one-th.md).
 
 ## Token usage
 
@@ -385,7 +385,7 @@ The page's Communication tab sends and reads the same entries (see "The page"). 
 Answered questions and addressed messages with responses keep their conversation history. `comms` can filter
 entries by topic or sender, including the responses to every matching entry. Use `--no-fetch` for the local store.
 
-All project messages go through the board on either machine ([ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md)).
+All project messages go through the board on either machine ([ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md)).
 The package tool records its steps and sends warnings and results to the coordinator. The gate reports
 new failures on main, slots report stopped jobs and standalone acceptance reports saved verdicts to that role.
 Capture start and finish are reports in Communication. Tools identify themselves even if launched by the recipient.
@@ -394,7 +394,7 @@ A missing board store produces a diagnostic. Check job logs or saved results for
 
 ## Waking a session
 
-FEAT.608 ([ADR 0353](../adr/0353-a-session-keeps-a-board-waiter-and-cannot-stop-with-a-message-unread.md)). The hooks
+FEAT.608 ([ADR 0516](../adr/0516-every-project-message-goes-on-the-board-to-one-session-and-wakes-its-r.md)). The hooks
 show the board only when a session takes a turn, and a session at its prompt takes none. So each session keeps a waiter:
 
     tools/status.py wait [--minutes=110]

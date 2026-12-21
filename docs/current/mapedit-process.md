@@ -7,7 +7,7 @@ checked: 2026-12-21
 The one process for the user's map-edit requests (`#createticket` in the client, or a chat request), from the inbox to the
 package the integrator lands. The topic lead for map edits (**map-edit coordinator** below) owns the MAPEDIT queue.
 Workers make the edits, a fresh reviewer checks each ticket against the user's words
-([ADR 0371](../adr/0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md)), and the integrator bakes the result
+([ADR 0511](../adr/0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md)), and the integrator bakes the result
 together with the other tracks. Sessions talk through the [status board](../manual/status-board.md) only. Commands: [manual: map edits](../manual/map-edits.md); batch steps and
 proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the user's taste:
 [decisions](../decisions/current-project-decisions.md).

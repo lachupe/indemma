@@ -85,7 +85,7 @@ The assigned service checks changes on refresh and every 15 minutes. After a 24-
 report progress, hand over or release the ticket. At 72 hours the service releases only safe
 inactive assignments. Check Issues for releases and unresolved ownership. The coordinator checks
 the branch, jobs, holds and remaining work before resolving an ambiguity. The next landing
-persists matching releases. See [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md).
+persists matching releases. See [ADR 0519](../adr/0519-records-live-on-the-ledger-branch-tools-write-every-state-and-pickup-n.md).
 
 ## Evidence and closure
 
@@ -104,7 +104,7 @@ without being ready for the user. Recheck the original request and later answers
 | Waiting on a user decision | Owner | `block ID --question=...` clears the stage. Record the answer, unblock and assign the next action together. |
 
 Existing tickets without `verification` retain their former workflow. For older bugs and map edits follow
-[ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md). Keep the user’s final check
+[ADR 0511](../adr/0511-a-ticket-names-its-proof-first-is-judged-on-the-whole-room-reviewed-by.md). Keep the user’s final check
 or record the landed root cause and grounds for confident closure. File a fresh recurrence if it returns.
 Never remove a new ticket’s verification field.
 
