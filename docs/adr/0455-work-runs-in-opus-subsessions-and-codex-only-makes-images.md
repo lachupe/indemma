@@ -31,8 +31,9 @@ Not recorded.
 
 ## Consequences
 - Revises ADR 0160: briefed work goes to an Opus subsession instead of a Sonnet worker, and the count of two workers and
-  one adviser does not cap a subsession's quick Sonnet workers. Its other rows stay: short jobs in the session, the coordinator's jobs never delegated,
-  a fresh judge for reviews, the Fable adviser (ADR 0206). Machine limits still bound what the workers run.
+  one adviser does not cap a subsession's quick Sonnet workers. The user set no number of subsessions; the few that are
+  independent run at once. Its other rows stay: short jobs in the session, the coordinator's jobs never delegated, a fresh
+  judge for reviews, the Fable adviser (ADR 0206). Machine limits still bound what the workers run.
 - Revises ADR 0371: an available reviewer is never Codex. A fresh context of the same model stays valid.
 - Revises ADR 0418: Codex stays in the worker tools but is not started as a worker.
 - ADR 0412 stays whole: typed workers, their context pack and sizes.
