@@ -37,3 +37,7 @@ Implemented: nothing yet
 Validation: none
 Next action: design
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Its three sources are done: MAPEDIT.194, 225 and 226. ADR 0401 (a cave mouth gets a proper entrance) now decides the general case. Left: any way in at a cliff that ADR 0401 does not cover; if none is named, close.
