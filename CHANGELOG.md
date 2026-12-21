@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — The launcher now shows separate Download and Disk (unpacking and checking) progress bars.
+
 ## 2026-12-21 — Ruined field walls look the same with fast rooms on, and stone-block yards keep their wagon of stones and the rubble its stones and boulder beside the new models.
 
 ## 2026-12-21 — A later terrain pass can keep hilltops above the surrounding ground without steepening paths past their limits.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Walkable openings beside steep hills no longer inherit green earth mounds across the way.
 
 ## 2026-12-19 — Mixed yard/indoor doors keep the indoor face's own leaf when the outdoor yard face uses a field gate.
-
-## 2026-12-19 — Trees and coarse forest borders no longer grow inside moved rooms like Animal Pen
