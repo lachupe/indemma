@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "medium"
+verification: {"scenario": "With one empty slot a run starts only when MemAvailable less PLAYER_RESERVE_GB holds its measured charge", "measurement": "On the laptop the map-tier peaks in runs.log stay within the admitted charge"}
+topic_plan: "self"
+fast_check: "tests.test_slot_charge and tests.test_godot_slot pass"
+deep_check: "After landing, one map-tier run on the GODOT_SLOTS=1 laptop: peaks in runs.log within the admitted charge"
 ---
 
 # FIX.1310 — The Godot slot counts Godots, not memory: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5 and swapped out the player's game
