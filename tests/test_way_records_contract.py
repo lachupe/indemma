@@ -129,7 +129,7 @@ class OnePlacer(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "vertical_ways.py")))
 
     def test_only_the_bake_decides_a_course_whole(self):
-        whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
+        whole = re.compile(r"\bGroundLedges\.(against_face|ledge_whole)\(")
         found = hits("src", ".gd", whole) + hits("bake", ".gd", whole) \
             + hits("tools", ".gd", whole, ("tools/found_gd/ground/ground_ways.gd",))
         self.assertEqual(found, [])

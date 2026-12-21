@@ -989,24 +989,22 @@ def verify_held(folder, fine, expect, sheets=None):
 
 
 def verify_ground_ways(folder, fine, world, expect):
-    from bake.ways import way_records
+    from bake.ways import ground_between, ledge_course, way_records
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
     path = way_records.path_in(folder)
     if not os.path.exists(path):
         return
-    from bake.ways.ledge_course import OVER as over
-    courses = set()
-    if os.path.exists(os.path.join(folder, "ledges.json")):
-        with open(os.path.join(folder, "ledges.json"), encoding="utf-8") as handle:
-            courses = {"|".join(sorted(str(r) for r in row["rooms"])) for row in json.load(handle).get("ledges", [])}
     cuts, box = land_samples.load_cuts(folder), world["box"]
 
     def ground(points):
         arr = np.asarray(points, np.float64)
         return land_samples.sample_drawn_many(fine, cuts, box, arr[:, 0] / CELL_UNITS, -arr[:, 2] / CELL_UNITS)
 
-    seen, off, accounted, drawn = set(), [], set(), 0
+    def at(x, z):
+        return land_samples.sample_drawn(fine, cuts, box, x / CELL_UNITS, -z / CELL_UNITS)
+
+    seen, off, broken, without, drawn = set(), [], [], [], 0
     for _room, _direction, end in way_records.ends(way_records.read(path)):
         way = way_records.ground_way(end)
         if not way or not way.get("land"):
@@ -1016,32 +1014,28 @@ def verify_ground_ways(folder, fine, world, expect):
             continue
         seen.add(key)
         stages = way.get("stages") or []
-        points, lifts = [], []
+        points = []
         for i, (a, b) in enumerate(stages):
             if i == 0 or tuple(stages[i - 1][1]) != tuple(a):
                 points.append(a)
-                lifts.append(0.0)
             if i == len(stages) - 1 or tuple(stages[i + 1][0]) != tuple(b):
                 points.append(b)
-                lifts.append(0.0)
         if way.get("piece") == "ledge":
             course = way.get("course") or []
-            points += course
-            lifts += [0.0 if i in (0, len(course) - 1) else over for i in range(len(course))]
-            accounted.add(key)
             drawn += 1
-        elif key in courses and way.get("chosen_by") == "notch lost":
-            accounted.add(key)
+            if not ledge_course.ledge_whole(course) or not ledge_course.against_face(at, course, 0.01):
+                broken.append(key)
+            points += [course[0], course[-1]] if course else []
+        elif way.get("chosen_by") == ground_between.NO_COURSE:
+            without.append(key)
         if points:
-            dy = np.asarray([p[1] for p in points], np.float64) - ground(points) - np.asarray(lifts)
-            worst = float(np.max(np.abs(dy)))
+            worst = float(np.max(np.abs(np.asarray([p[1] for p in points], np.float64) - ground(points))))
             if worst > 0.01:
                 off.append((round(worst, 3), key, way.get("piece")))
     off.sort(reverse=True)
-    lost, climbs = sorted((courses & seen) - accounted), sorted(courses - seen)
-    expect(not off and not lost, "ground ways on the shipped land: %d ways, %d ledges drawn of %d courses shipped (%d of steep paths' climbs, no way record: %s); "
-           "%d off the land by more than 0.01 %s; %d courses neither a ledge nor a ladder whose notch was lost %s" % (
-               len(seen), drawn, len(courses), len(climbs), climbs[:8], len(off), off[:8], len(lost), lost[:8]), "ground_ways", len(off) + len(lost))
+    expect(not off and not broken, "ground ways on the shipped land: %d ways, %d ledges drawn, %d ladders where the face holds no course %s; "
+           "%d off the land by more than 0.01 %s; %d ledges not whole or not against their face %s" % (
+               len(seen), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8]), "ground_ways", len(off) + len(broken))
 
 
 def verify_ground(folder, expect):

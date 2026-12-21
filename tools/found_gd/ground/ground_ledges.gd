@@ -7,7 +7,6 @@ const LEDGE_LANE_LONG: float = 8.0
 const LEDGE_OFF: float = 0.75
 const LEDGE_FACE_OFF: float = 2.3
 const LEDGE_STEP: float = 0.4
-const LEDGE_OVER: float = 0.12
 
 static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Array:
 	var section: PackedVector3Array = way["profile"]
@@ -25,7 +24,6 @@ static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Arr
 		level = Vector2(section[section.size() - 1].x - section[0].x, section[section.size() - 1].z - section[0].z)
 	var up_line: Vector2 = level.normalized() if level.length() > 0.001 else Vector2(1.0, 0.0)
 	var aside := Vector2(-up_line.y, up_line.x)
-	var out: Vector2 = -up_line
 	if absi(("%s|%s" % [section[0], section[section.size() - 1]]).hash()) % 2 == 1:
 		aside = -aside
 	var rise: float = top.y - foot.y
@@ -44,8 +42,7 @@ static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Arr
 		var below: float = foot.y
 		for k: int in range(steps + 1):
 			var u: float = span * k / steps
-			var p: Vector2 = from + up_line * u
-			var height: float = ground.at(p.x, p.y) if land else lerpf(foot.y, top.y, clampf(u / maxf(span, 0.01), 0.0, 1.0))
+			var height: float = lerpf(foot.y, top.y, clampf(u / maxf(span, 0.01), 0.0, 1.0))
 			if height >= h:
 				var t: float = 0.0 if k == 0 or height - below < 0.001 else clampf((h - below) / (height - below), 0.0, 1.0)
 				along = span * (k - 1 + t) / steps if k > 0 else 0.0
@@ -53,11 +50,7 @@ static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Arr
 			below = height
 		along = clampf(along - LEDGE_OFF, -LEDGE_FACE_OFF, span)
 		var at: Vector2 = from + up_line * along
-		if not land:
-			return Vector3(at.x, h, at.y)
-		var inner: Vector2 = at - out * WayShape.ledge_into()
-		var y: float = minf(ground.at(at.x, at.y) + LEDGE_OVER, ground.at(inner.x, inner.y) + 0.03)
-		return Vector3(at.x, y, at.y)
+		return Vector3(at.x, h, at.y)
 	course.append(foot)
 	var side: float = 1.0
 	course.append(shelf.call(foot.y, half * side))
@@ -81,29 +74,35 @@ static func ledge_whole(course: PackedVector3Array) -> bool:
 			return false
 	return course.size() >= 4
 
-static func seated_whole(course: PackedVector3Array) -> bool:
-	if not ledge_whole(course):
-		return false
-	for k: int in [0, course.size() - 2]:
-		var a: Vector3 = course[k]
-		var b: Vector3 = course[k + 1]
-		if absf(b.y - a.y) > LEDGE_STRETCH_MOST * maxf(Vector2(b.x - a.x, b.z - a.z).length(), 0.05):
-			return false
-	return true
+const LEDGE_BEHIND: Array[float] = [0.75, 1.2, 1.55, 1.9]
+const LEDGE_BURIED_MOST: float = 0.45
+const LEDGE_HANGING_MOST: float = 0.35
 
-static func seated(course: PackedVector3Array, height_at: Callable) -> PackedVector3Array:
-	var out: PackedVector3Array = course.duplicate()
-	for i: int in range(out.size()):
-		out[i].y = float(height_at.call(out[i].x, out[i].z)) + (0.0 if i == 0 or i == out.size() - 1 else LEDGE_OVER)
-	return out
+static func contact(height_at: Callable, course: PackedVector3Array) -> Vector2:
+	var foot: Vector3 = course[0]
+	var top: Vector3 = course[course.size() - 1]
+	var up_line: Vector2 = Vector2(top.x - foot.x, top.z - foot.z).normalized()
+	var buried: float = -INF
+	var hanging: float = -INF
+	for i: int in range(1, course.size() - 1):
+		var p: Vector3 = course[i]
+		buried = maxf(buried, float(height_at.call(p.x, p.z)) - p.y)
+		var held: float = -INF
+		for u: float in LEDGE_BEHIND:
+			var at: Vector2 = Vector2(p.x, p.z) + up_line * u
+			held = maxf(held, float(height_at.call(at.x, at.y)))
+		hanging = maxf(hanging, p.y - held)
+	return Vector2(buried, hanging)
+
+static func against_face(height_at: Callable, course: PackedVector3Array) -> bool:
+	var found: Vector2 = contact(height_at, course)
+	return found.x <= LEDGE_BURIED_MOST and found.y <= LEDGE_HANGING_MOST
 
 const LEDGE_BAND_MOST: float = 6.0
 const LEDGE_BAND_STEP: float = 0.5
 const LEDGE_BAND_LEAST: float = 1.0
 const LEDGE_BAND_MARGIN: float = 0.3
 const LEDGE_LANES_MOST: int = 8
-const LEDGE_SHELF_IN: float = 0.5
-const LEDGE_HOLD: float = 0.15
 const LEDGE_END_IN: float = 0.3
 const LEDGE_BACK: float = 6.0
 
@@ -149,14 +148,8 @@ static func tread(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vec
 	var along: float = shelf_along(height_at, foot, up_line, aside, span, across, found)
 	if is_nan(along):
 		return Vector3(0.0, NAN, 0.0)
-	var from := Vector2(foot.x, foot.z) + aside * across
-	var u: float = along + LEDGE_SHELF_IN
-	while u <= along + LEDGE_FACE_OFF:
-		var at: Vector2 = from + up_line * u
-		if float(height_at.call(at.x, at.y)) >= found - LEDGE_HOLD:
-			return Vector3(at.x, h, at.y)
-		u += 0.25
-	return Vector3(0.0, NAN, 0.0)
+	var at: Vector2 = Vector2(foot.x, foot.z) + aside * across + up_line * (along - LEDGE_OFF)
+	return Vector3(at.x, h, at.y)
 
 static func shelf_along(height_at: Callable, foot: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float, h: float) -> float:
 	var from := Vector2(foot.x, foot.z) + aside * across

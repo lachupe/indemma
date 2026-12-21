@@ -276,16 +276,18 @@ const LEAN_MOST: float = 0.6
 
 ## A ledge's lanes (GroundLedges.ledge_course()) cut in the rock of the face it climbs, as the R.3 ledge was before 163de5b9c (review
 ## 2026-10-18 round 4: "The ledges still look greyish and not as rocky as they used to look"): at each point of the course a section of
-## eleven points (ledge_cut()) -- from the outer foot of the rock below the lane up its battered outer side to a low lip, across the tread
-## worn into the rock, up the inner cheek where the face stands back over the lane (the notch), and on into the land -- each broken a
+## thirteen points round it (ledge_cut()) -- from the outer foot of the rock below the lane up its battered outer side to a low lip, across the tread
+## worn into the rock, up the inner cheek at the face, on into the land, and back out along an underside that runs up from the rock behind to
+## the outer foot, so that the shelf stands on its face and never floats (ADR 0228) -- each broken a
 ## little off its place; between two sections the rock in facets cut now one way and now the other, each with a shade of its own and
 ## lit by a normal that leans up toward the sun (RoomWaysBuilder.lit_normal()), as the face's own rock is; the tread in the worn rock's
 ## tone (RoomWaysBuilder.WORN). Blocks of rock stand along the lip here and there. Everything wanders by the distance along the course,
 ## never by place, so the ledge is the same in every frame it is drawn in.
 const LEDGE_TREAD := Vector2(0.5, 0.75)
-const LEDGE_HALF: float = 1.7
+const LEDGE_HALF: float = 1.25
 const LEDGE_CHEEK := Vector2(0.12, 0.3)
 const LEDGE_NOTCH := Vector2(0.55, 1.1)
+const LEDGE_UNDER := Vector3(0.85, 1.25, 2.1)
 ## How far along the course a block of rock stands on the lip, about.
 const LEDGE_BLOCK_EVERY: float = 3.0
 
@@ -308,15 +310,15 @@ static func ledge_sections(course: PackedVector3Array) -> Array:
 		sections.append([p - out * WayShape.ledge_into(), p, along, out])
 	return sections
 
-## The eleven points of a ledge's section at course point `p` (ledge()), outer foot first.
+## The thirteen points of a ledge's section at course point `p` (ledge()), a closed ring, outer foot first.
 static func ledge_cut(p: Vector3, out: Vector3, along: float) -> Array[Vector3]:
 	var tread: float = lerpf(LEDGE_TREAD.x, LEDGE_TREAD.y, smooth(along, 1.0))
 	var cheek: float = lerpf(LEDGE_CHEEK.x, LEDGE_CHEEK.y, smooth(along, 2.0))
 	var notch: float = lerpf(LEDGE_NOTCH.x, LEDGE_NOTCH.y, smooth(along, 3.0))
 	var shape: Array = [
-		[LEDGE_HALF + 0.35, -1.4], [LEDGE_HALF * 0.85, cheek * 0.5 - 0.5], [tread + 0.35, cheek], [tread, 0.0], [tread * 0.5, -0.03],
+		[LEDGE_HALF, -LEDGE_UNDER.x], [LEDGE_HALF + 0.05, cheek * 0.5 - 0.35], [tread + 0.35, cheek], [tread, 0.0], [tread * 0.5, -0.03],
 		[0.0, -0.05], [-tread * 0.5, -0.03], [-tread, 0.0], [-(tread + 0.3), notch], [-WayShape.ledge_into(), notch * 0.85],
-		[-(WayShape.ledge_into() + 0.7), -0.9]]
+		[-(WayShape.ledge_into() + 0.7), -0.9], [-(WayShape.ledge_into() + 0.7), -LEDGE_UNDER.z], [0.2, -LEDGE_UNDER.y]]
 	var points: Array[Vector3] = []
 	for k: int in range(shape.size()):
 		var rough: float = 0.06 if k >= 3 and k <= 7 else (0.28 if k <= 1 else 0.18)
@@ -334,14 +336,15 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array) -> void:
 		cuts.append(ledge_cut(section[1], section[3], float(section[2])))
 	var out: Vector3 = sections[0][3]
 	# The way each strip of the section faces, outer foot to inner foot: out and down, out, the lip's back, the tread four times, the notch's
-	# foot, the cheek's top, the land.
+	# foot, the cheek's top, the land, the back in the rock, the underside twice.
 	var towards: Array[Vector3] = [out + Vector3.DOWN * 0.3, out + Vector3.UP * 0.4, Vector3.UP - out * 0.6, Vector3.UP, Vector3.UP,
-		Vector3.UP, Vector3.UP, out + Vector3.UP * 0.3, Vector3.UP, Vector3.UP - out * 0.3]
+		Vector3.UP, Vector3.UP, out + Vector3.UP * 0.3, Vector3.UP, Vector3.UP - out * 0.3, -out, Vector3.DOWN + out * 0.4, Vector3.DOWN + out * 0.4]
 	for i: int in range(cuts.size() - 1):
 		var a: Array[Vector3] = cuts[i]
 		var b: Array[Vector3] = cuts[i + 1]
 		var along: float = float(sections[i][2])
-		for k: int in range(10):
+		for k: int in range(a.size()):
+			var next: int = (k + 1) % a.size()
 			var walked: bool = k >= 3 and k <= 6
 			# A shade of its own, but in the rock's strata (by the height, slowly along the course) more than by the facet, and only a
 			# little warmer or cooler: the facets broke into a checkerboard of brown and blue-grey squares (round 4's captures, E25).
@@ -352,11 +355,11 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array) -> void:
 			colour = Color(colour.r * (1.0 + warm), colour.g, colour.b * (1.0 - warm), 1.0)
 			# Cut now one way and now the other, so that the facets do not line up.
 			if hashed(along * 2.9 + k, 43.0) < 0.5:
-				facet(st, a[k], a[k + 1], b[k + 1], towards[k], colour)
-				facet(st, a[k], b[k + 1], b[k], towards[k], colour)
+				facet(st, a[k], a[next], b[next], towards[k], colour)
+				facet(st, a[k], b[next], b[k], towards[k], colour)
 			else:
-				facet(st, a[k], a[k + 1], b[k], towards[k], colour)
-				facet(st, a[k + 1], b[k + 1], b[k], towards[k], colour)
+				facet(st, a[k], a[next], b[k], towards[k], colour)
+				facet(st, a[next], b[next], b[k], towards[k], colour)
 	# The two ends closed, so that no edge of the rock shows hollow.
 	for end: int in [0, cuts.size() - 1]:
 		var cap: Array[Vector3] = cuts[end]
@@ -365,8 +368,8 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array) -> void:
 		var centre := Vector3.ZERO
 		for point: Vector3 in cap:
 			centre += point / cap.size()
-		for k: int in range(cap.size() - 1):
-			facet(st, centre, cap[k], cap[k + 1], -inward, Color.WHITE * 0.9)
+		for k: int in range(cap.size()):
+			facet(st, centre, cap[k], cap[(k + 1) % cap.size()], -inward, Color.WHITE * 0.9)
 	# Blocks of rock on the lip, here and there, none like the next.
 	var next_at: float = LEDGE_BLOCK_EVERY * (0.3 + 0.7 * smooth(0.0, 6.0))
 	for i: int in range(cuts.size()):

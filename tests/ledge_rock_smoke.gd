@@ -33,6 +33,25 @@ func run() -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	check(vertices.size() > 300 and colours.size() == vertices.size(), "the ledge is built in facets: %d vertices" % vertices.size())
+	var cut: Array[Vector3] = GroundWayBuilder.ledge_cut(Vector3.ZERO, Vector3.BACK, 0.0)
+	var inmost: float = -INF
+	var lowest: float = INF
+	for point: Vector3 in cut:
+		if point.y < -0.5:
+			inmost = maxf(inmost, -point.z)
+			lowest = minf(lowest, point.y)
+	check(inmost > WayShape.ledge_into() and lowest < cut[0].y, "SHELF: the underside runs from the outer foot (%.2f) down into the face: %.2f in, %.2f down"
+		% [cut[0].y, inmost, lowest])
+	var edges: Dictionary = {}
+	for t: int in range(0, vertices.size() - 2, 3):
+		for k: int in range(3):
+			var ends: Array = [vertices[t + k].snapped(Vector3.ONE * 0.0001), vertices[t + (k + 1) % 3].snapped(Vector3.ONE * 0.0001)]
+			ends.sort()
+			edges[ends] = int(edges.get(ends, 0)) + 1
+	var open_edges: int = 0
+	for count: int in edges.values():
+		open_edges += int(count % 2)
+	check(open_edges == 0, "SHELF: the rock is closed all round, no hollow seen from below: %d open edges" % open_edges)
 	# Each facet's warmth (red over blue) against the nearer of its two own: the rock's (white) and the worn tread's.
 	var worn: float = RoomWaysBuilder.WORN.r / RoomWaysBuilder.WORN.b
 	var worst_hue: float = 0.0

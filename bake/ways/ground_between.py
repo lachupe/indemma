@@ -1,5 +1,5 @@
 """The ground way between two ends (GroundWays.between, land_stages): the profile sampled over the land (or the two rooms' floors),
-its piece, a ledge's course (planned on the land, or the shipped one seated), and a ladder's stages up each face of the land."""
+its piece, a ledge's course planned on the land it is given (no whole course: a ladder, chosen by "no course"), and a ladder's stages up each face of the land."""
 from __future__ import annotations
 
 import math
@@ -13,13 +13,14 @@ STAGE_STEP = 0.1
 STAGE_CLEAR = 0.12
 STAGE_LEAN = 0.6
 STAGE_MOST = 6.0
+NO_COURSE = "no course"
 
 
 def clampf(value, low, high):
     return low if value < low else high if value > high else value
 
 
-def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=False, land_b=False, said="", wide=True, key=""):
+def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=False, land_b=False, said="", wide=True):
     run = v.length(v.v2(b[0] - a[0], b[2] - a[2]))
     count = max(int(math.ceil(run / SAMPLE)), 1)
     points = [v.lerp(a, b, float(i) / count) for i in range(count + 1)]
@@ -36,17 +37,12 @@ def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=Fa
     result["piece"] = "model" if laid_model else "rope" if decked else ground_piece.choose(result, hand, said, wide)
     if result["piece"] == "ledge":
         result["faces"] = [result["face"]]
-        if not laid.ledges_shipped():
-            result["course"] = Packed(ledge_course.ledge_course(laid.at, result))
+        course = ledge_course.ledge_course(laid.at, result)
+        if ledge_course.ledge_whole(course) and ledge_course.against_face(laid.at, course):
+            result["course"] = Packed(course)
         else:
-            shipped = laid.ledge(key)
-            course = ledge_course.seated(shipped if shipped is not None else [], laid.at)
-            if ledge_course.seated_whole(course):
-                result["course"] = Packed(course)
-                result["shipped"] = True
-            else:
-                result["piece"] = "ladder"
-                result["chosen_by"] = "notch lost" if shipped is not None else "no shipped ledge"
+            result["piece"] = "ladder"
+            result["chosen_by"] = NO_COURSE
     if result["piece"] == "ladder" and land:
         result["stages"] = land_stages(laid, result)
     return result

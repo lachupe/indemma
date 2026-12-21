@@ -121,8 +121,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 	pair.sort()
 	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand, not ladder.is_empty() or
 		(beside < 0 and (not is_nan(WayRules.deck_drop(layout, lo, hi, "up")) or not is_nan(WayRules.deck_drop(layout, lo, hi, "down")))),
-		false, ground.has_land() and ground.land_holds(lo), ground.has_land() and ground.land_holds(hi), words, wide_enough(layout, lo, hi),
-		"|".join(PackedStringArray(pair)))
+		false, ground.has_land() and ground.land_holds(lo), ground.has_land() and ground.land_holds(hi), words, wide_enough(layout, lo, hi))
 	if beside >= 0:
 		result["beside"] = beside
 	if not ladder.is_empty():
@@ -484,7 +483,7 @@ static func plate_head(layout: MapLayout, high_id: String, low_id: String, head:
 	return at
 
 static func between(layout: MapLayout, a: Vector3, b: Vector3, land: bool, hand: String = "", decked: bool = false,
-		laid: bool = false, land_a: bool = false, land_b: bool = false, words: String = "", wide: bool = true, key: String = "") -> Dictionary:
+		laid: bool = false, land_a: bool = false, land_b: bool = false, words: String = "", wide: bool = true) -> Dictionary:
 	var ground: GroundHeight = layout.ground
 	var run: float = Vector2(b.x - a.x, b.z - a.z).length()
 	var count: int = maxi(int(ceilf(run / SAMPLE)), 1)
@@ -504,17 +503,12 @@ static func between(layout: MapLayout, a: Vector3, b: Vector3, land: bool, hand:
 	result["piece"] = "model" if laid else "rope" if decked else choose(result, hand, words, wide)
 	if str(result["piece"]) == "ledge":
 		result["faces"] = [result["face"]]
-		var surface: GroundHeight.WorldSurfaceScript = ground.land.surface if ground != null else null
-		if layout.plan_ledges or surface == null or not surface.ledges_shipped:
-			result["course"] = GroundLedges.ledge_course(layout, result)
+		var course: PackedVector3Array = GroundLedges.ledge_course(layout, result)
+		if GroundLedges.ledge_whole(course) and GroundLedges.against_face(ground.at, course):
+			result["course"] = course
 		else:
-			var seated: PackedVector3Array = GroundLedges.seated(surface.ledges.get(key, PackedVector3Array()), ground.at)
-			if GroundLedges.seated_whole(seated):
-				result["course"] = seated
-				result["shipped"] = true
-			else:
-				result["piece"] = "ladder"
-				result["chosen_by"] = "notch lost" if surface.ledges.has(key) else "no shipped ledge"
+			result["piece"] = "ladder"
+			result["chosen_by"] = "no course"
 	if str(result["piece"]) == "ladder" and land:
 		result["stages"] = land_stages(layout, result)
 	return result

@@ -1,6 +1,6 @@
-"""A ledge's course up a face (GroundLedges.ledge_course on the land: zigzag, tread, shelf_along, ledge_band) and a shipped course
-seated on the land (seated, seated_whole, ledge_whole): world units, x east, y up, z south; the foot, the lanes zigzagging up the face
-inside the band the face holds, the top."""
+"""A ledge's course up a face (GroundLedges.ledge_course on the land: zigzag, tread, shelf_along, ledge_band, ledge_whole, against_face): world units,
+x east, y up, z south; the foot, the lanes zigzagging up the face inside the band the face holds, the top. The lanes are a rock shelf
+built out from the face: each tread keeps its planned height and stands LEDGE_OFF out from where the face reaches that height. The land holds it from behind (against_face): it is never under the tread."""
 from __future__ import annotations
 
 import math
@@ -11,17 +11,17 @@ from bake.shared import vec32 as v
 NAN = float("nan")
 LANE_GRADE = 0.5
 LANE_LONG = 8.0
-FACE_OFF = 2.3
+LEDGE_OFF = 0.75
+BEHIND = (0.75, 1.2, 1.55, 1.9)
+BURIED_MOST = 0.45
+HANGING_MOST = 0.35
 STEP = 0.4
-OVER = 0.12
 STRETCH_MOST = 0.8
 BAND_MOST = 6.0
 BAND_STEP = 0.5
 BAND_LEAST = 1.0
 BAND_MARGIN = 0.3
 LANES_MOST = 8
-SHELF_IN = 0.5
-HOLD = 0.15
 END_IN = 0.3
 BACK = 6.0
 REAL_DECIMALS = 6
@@ -95,14 +95,8 @@ def tread(height_at, foot, top, up_line, aside, span, across, h):
     along = shelf_along(height_at, foot, up_line, aside, span, across, found)
     if math.isnan(along):
         return None
-    start = _from(foot, aside, across)
-    u = along + SHELF_IN
-    while u <= along + FACE_OFF:
-        at = v.add(start, v.mul(up_line, u))
-        if float(height_at(at[0], at[1])) >= found - HOLD:
-            return v.v3(at[0], h, at[1])
-        u += 0.25
-    return None
+    at = v.add(_from(foot, aside, across), v.mul(up_line, along - LEDGE_OFF))
+    return v.v3(at[0], h, at[1])
 
 
 def ledge_band(height_at, foot, top, up_line, aside, span):
@@ -171,16 +165,18 @@ def ledge_whole(course):
     return len(course) >= 4
 
 
-def seated_whole(course):
-    if not ledge_whole(course):
-        return False
-    for k in (0, len(course) - 2):
-        a, b = course[k], course[k + 1]
-        if abs(b[1] - a[1]) > STRETCH_MOST * max(v.length(v.v2(b[0] - a[0], b[2] - a[2])), 0.05):
-            return False
-    return True
+def contact(height_at, course):
+    foot, top = course[0], course[-1]
+    up_line = v.normalized(v.v2(top[0] - foot[0], top[2] - foot[2]))
+    buried = hanging = -math.inf
+    for p in course[1:-1]:
+        at = (p[0], p[2])
+        buried = max(buried, float(height_at(*at)) - p[1])
+        held = max(float(height_at(*v.add(at, v.mul(up_line, u)))) for u in BEHIND)
+        hanging = max(hanging, p[1] - held)
+    return buried, hanging
 
 
-def seated(course, height_at):
-    last = len(course) - 1
-    return [v.v3(p[0], float(height_at(p[0], p[2])) + (0.0 if i in (0, last) else OVER), p[2]) for i, p in enumerate(course)]
+def against_face(height_at, course, slack=0.0):
+    buried, hanging = contact(height_at, course)
+    return buried <= BURIED_MOST + slack and hanging <= HANGING_MOST + slack

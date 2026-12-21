@@ -88,7 +88,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     decked = bool(ladder) or (beside < 0 and _decked(laid, lo, hi))
     result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand, decked, False,
                                     laid.has_land() and laid.land_holds(lo), laid.has_land() and laid.land_holds(hi), said,
-                                    ground_ends.wide_enough(laid, lo, hi), key)
+                                    ground_ends.wide_enough(laid, lo, hi))
     if beside >= 0:
         result["beside"] = beside
     if ladder:

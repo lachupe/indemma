@@ -24,9 +24,7 @@ static func pieces(catalogue: MapCatalogue, _overlay: MapOverlay, id: String) ->
 		var past: Vector2 = (middle + out * (layout.rect_of(id).size * 0.5)) * Grid.SIZE + out * ACROSS
 		var land: bool = layout.ground.land_holds(id)
 		var b := Vector3(past.x, layout.ground.at(past.x, -past.y) if land else a.y + rise, -past.y)
-		var pair: Array = [record.from, record.to]
-		pair.sort()
-		var way: Dictionary = GroundWays.between(layout, a, b, land, "", false, false, false, false, "", true, "|".join(PackedStringArray(pair)))
+		var way: Dictionary = GroundWays.between(layout, a, b, land, "", false, false, false, false, "", true)
 		GroundWays.look_of(way, "", RoomWords.joined(catalogue, id),
 			"%s#%d" % [id, side])
 		found.append({"side": side, "direction": "up" if rise >= 0.0 else "down", "way": way, "record": record})

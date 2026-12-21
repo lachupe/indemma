@@ -42,8 +42,7 @@ def climbs(laid, rid):
         past = v.add(v.mul(edge, CELL), v.mul(out, ACROSS))
         land = laid.land_holds(rid)
         b = v.v3(past[0], laid.at(past[0], -past[1]) if land else a[1] + rise, -past[1])
-        pair = sorted((str(record.get("from", "")), str(record.get("to", ""))))
-        way = ground_between.between(laid, a, b, land, "", False, False, False, False, "", True, "|".join(pair))
+        way = ground_between.between(laid, a, b, land, "", False, False, False, False, "", True)
         found.append((record, way))
     return found
 
