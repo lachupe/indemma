@@ -44,3 +44,7 @@ Two places to add:
 - 238 (MAPEDIT.216, part 2): a rock cluster on the bridge's north end, and boulders beside the trail to the east.
 
 Capture lines: `field-bridge:110558:orbit:90:0.6:22`
+
+## Map edit of this class 2026-12-22
+
+MAPEDIT.1126 belongs to this class: 101283 At a Crude Encampment. The user, 2026-11-20: "white rocks block the way to the tent. or rather the tent is placed too far north?" Its old class ticket FIX.568 (white boulder rings) is done and did not cover it. Capture room 101283, the way to the tent.
