@@ -340,3 +340,7 @@ The user, 2026-10-29: "could we only rebake the area that changed AND the input 
 ## Carried over from FEAT.223 (2026-12-21)
 
 The user, 2026-11-09: "work in parallel on the bake performance improvements ... for small changes only the small area is rebuilt". Target: a one-room edit release in about 6-8 min (floor about 4-5 min). FEAT.311 (fast place-to-bake cycle) is the longer-term home.
+
+## Refresh 2026-12-22
+
+Unchanged inputs in a release: package win1300-1220 ran the steps 2, 3, 5, 6e, 6w, 7, 8t, 8te and 8f in 0 to 1 s each (<storage>/packages/win1300-1220/land.log). That answers the title. Left: the one-room edit against a clean bake, and what new planes code costs (PERF.77, whole-map passes).
