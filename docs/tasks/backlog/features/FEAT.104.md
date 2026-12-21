@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.104"
-owner: "unassigned"
+owner: "Caves"
 verification: {"visual": "Great Hall reads larger than Small Alcove without changing walk scale", "scenario": "Joined halls stay continuous and hidden doors separate scale classes"}
 topic_plan: "self"
 fast_check: "Compare scale evidence for 34276 and 38018 and run tests/test_readings_ceilings.py"
 deep_check: "After dwarven kit run tests/ceiling_halls_smoke.gd and compare matched views"
+implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "Caves"]
+stage: "in-progress"
+branch: "feat/underground-scale-104"
+worktree: "mume3d"
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/underground-scale-104", "started": "2026-12-21T00:08:12Z"}
 ---
 
 # FEAT.104 — World scale underground: scale classes for caves, mines and halls, the walk unchanged (the outdoor landscape scale was replaced on 2026-11-16 by FEAT.291-300)
