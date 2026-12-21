@@ -77,3 +77,7 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-side-west.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.1118/113543-close.png
+
+## Refresh 2026-12-22
+
+The gate for crystals is done (57d8f55b0a). Left by the verdict of 2026-12-19: the flat grey blocks west of 113543 and the dark angular pieces beside the player. Next: name the model or builder of both.
