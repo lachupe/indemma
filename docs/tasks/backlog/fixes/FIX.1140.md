@@ -43,3 +43,7 @@ Implemented: nothing yet
 Validation: none
 Next action: pick up on the bake track
 Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opened one by one may add more
+
+## Refresh 2026-12-22
+
+Landed 2026-12-14 with FIX.1139 (the `cells`/`banks` second names on the land): 1db1528e86, merge 3ab8651f44. `Land._json(self, name)` (bake/layout/land_layout.py:62) takes no fallback. The handoff above ("nothing yet") is older than the landing. Open: an independent review and the named check (tests/test_land_layout.py).
