@@ -61,3 +61,7 @@ Validation: none
 Next action: pick up when outdoor doors or the height owner is next worked.
 Blockers / unverified: none
 Proposed TODO / changelog text: none
+
+## Refresh 2026-12-22
+
+Item 2 is gone: neither `door_families` nor the TODO(outdoor doors) exists on main. Left: item 6, a leaf for doors from open land into roofed and underground rooms.
