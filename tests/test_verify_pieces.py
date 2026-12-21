@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -74,7 +75,7 @@ class Verdicts(Folder):
         store.close()
         return records, out.getvalue(), p
 
-    CHECKS = [("first", ["a.json"]), ("second", ["b.json", "hand"]), ("third", ["?c.json"])]
+    CHECKS: ClassVar = [("first", ["a.json"]), ("second", ["b.json", "hand"]), ("third", ["?c.json"])]
 
     def test_unchanged_reads_give_the_verdict_back_as_it_was(self):
         rec1, out1, p1 = self.verify(self.CHECKS)
@@ -246,9 +247,47 @@ class Verdicts(Folder):
         self.assertEqual((p3.ran, p3.reused, r3["ok"], r3["count"]), (["ledges_parity"], ["hand"], False, 2))
 
 
+class SheetRecord(Folder):
+    RULES = "bake/verification/world_rules.py"
+
+    def judged(self, asked):
+        from bake.land.land_pieces import StepPieces
+        from bake.shared import code_ran
+        from bake.verification import world_rules
+        from bake.water.water_verdict import WindowSheets
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            pieces = checks_module.Verdicts(store=store, quiet=True, stage=checks_module.LAND)
+            pieces.folder = os.path.abspath(self.folder)
+            sheets = WindowSheets(StepPieces(checks_module.SHEET_STEP, store=store))
+            sheets.counts["asked"] = asked
+            records = []
+
+            def fn():
+                world_rules.off_model_faults([])
+                self.check("rules", ["a.json", "hand"])(records)
+
+            pieces.run("rules", fn, records)
+            with redirect_stdout(io.StringIO()):
+                checks_module.end_sheets(pieces, sheets)
+            self.assertIs(code_ran.current(), pieces.d.run)
+            pieces.done()
+            return pieces
+
+    def test_an_edit_of_a_rule_that_ran_beside_the_sheets_runs_its_check_again(self):
+        from bake.shared import code_ran
+        for asked in (0, 1):
+            with self.subTest(asked=asked):
+                if asked:
+                    os.remove(os.path.join(self.tmp, "store.sqlite"))
+                self.assertEqual(self.judged(asked).ran, ["rules"])
+                self.assertEqual(self.judged(asked).reused, ["rules"])
+                with mock.patch.object(code_ran, "unchanged", lambda recorded, *_a, **_k: self.RULES not in recorded):
+                    self.assertEqual(self.judged(asked).ran, ["rules"])
+
+
 class Stages(Folder):
-    LAND_CHECKS = [("floors", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
-    REST = [("support", ["a.json"])]
+    LAND_CHECKS: ClassVar = [("floors", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
+    REST: ClassVar = [("support", ["a.json"])]
 
     def staged(self, stage, checks, judged=False):
         with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:

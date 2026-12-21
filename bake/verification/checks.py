@@ -571,9 +571,20 @@ def _verify_fine(folder, ledges, pieces, exported=False):
             run(name, lambda check=check: check(w, expect))
         elif stage_of(name) == RELEASE and (pieces is None or pieces.stage == RELEASE):
             expect.note(name, "%s: not checked, a folder without %s" % (name, " or ".join(files)))
-    if pieces is not None and sheets.counts["asked"]:
-        sheets.done(say, prune=all(name in pieces.ran for name in ("held", "water_verdict")))
+    if sheets.pieces is not None:
+        end_sheets(pieces, sheets)
     return records
+
+
+def end_sheets(pieces, sheets):
+    from bake.shared import code_ran
+    inner, outer = sheets.pieces.d, pieces.d
+    if sheets.counts["asked"]:
+        sheets.done(say, prune=all(name in pieces.ran for name in ("held", "water_verdict")))
+    else:
+        inner.close()
+    outer.run.take(inner.run.code())
+    code_ran._data_held(outer.run, inner.run.data)
 
 
 def told(what, faults):
