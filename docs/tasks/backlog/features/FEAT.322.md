@@ -267,3 +267,7 @@ Rooms waiting for the tower tops:
 - 12690 (MAPEDIT.533): openings on its other sides need window or battlement pieces.
 
 Capture lines: `tower-a:17856:orbit:0:0.6:18`, `tower-b:17860:orbit:0:0.6:18`
+
+## Refresh 2026-12-22
+
+The first slice is on main (bake/side_pieces/battlements.py), with many release bakes since: "next: the coordinator's bake" is over. Left: the tower-top kind and the later slices above.
