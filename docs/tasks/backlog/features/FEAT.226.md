@@ -6,6 +6,9 @@ priority: "P1"
 area: "bake/land"
 renamed_from: []
 owner: "unassigned"
+stage: "package"
+branch: "feat/hill-faces-226@3cf685da68"
+stage_note: "Queued for 13:00 CET on 2026-12-21. Keep the terrain classification branch separate per landing_kind."
 ---
 
 # FEAT.226 — Landform field: hills, perches and cave-mouth humps from compiled objects
