@@ -82,3 +82,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FEAT.630/10c0fcc2546c8b2f56c3aa593c98f11beee0da418850025030d93b669339c9d5-2026-12-19-117089-play-south.png
 - <keep>/finds/after-pictures/FEAT.630/796d709f52ca774b90e585694e614cacee42a46f13c2bbdb31fc02d586319111-2026-12-19-117089-overview.png
 - <keep>/finds/after-pictures/FEAT.630/17815487d28393ce3f68a412bad628759a612db253a71afdcdd76ff47c7c0e45-2026-12-19-117089-close.png
+
+## Independent review
+
+Reviewer: session 01a27bd1-c990-7730-b2b5-88691f389d0b, 2026-12-15. Judged SHA: ab49e17c3c. That is the landed commit. Verdict: PASS before the bake; first look, motion and lower-end check stay open. Original: status board, message 46896d941c22, from the reviewer.
