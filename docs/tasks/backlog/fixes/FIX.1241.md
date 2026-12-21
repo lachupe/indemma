@@ -132,3 +132,7 @@ Implemented: rounds 1-4 above (props bake, way frame, one client arch decider, d
 Validation: tests/test_never_a_lone_arch.py, test_props_bake, test_side_frame, test_side_kits, test_edges_doorways, test_edges_kits, test_leaf_seat, test_mouth_frames, test_fact_owners, the readings tests; tests/arches_smoke.gd headless.
 Next action: the bake (NEEDS BAKE: props, edges, side pieces; side_pieces.bin's header `arches` is new, until then RoomArches stands no client arch); then LONE_MOST to 0, pictures of 5621 (arch over its south way) and 5622 (blind arch in its south wall).
 Blockers / unverified: no bake, no pictures; the counts of blind arches and of client arches and way frames the both-sides rule drops are known only after the bake; LONE_PIECES_MOST stays 1 until 96683:north|96979:south is fixed (a new ticket).
+
+## Carried over from FIX.896 (2026-12-21)
+
+Capture room 117667 from above, facing north: no frame on the north side; show where the archway stands. The room's words say "A large wooden archway marks the entrance to the Westhill" while stone is drawn, and it stands in a corner, not over the entrance.
