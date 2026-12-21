@@ -5,11 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Caves"
-stage: "in-progress"
-branch: "feat/indoors-293"
-worktree: "mume3d"
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/indoors-293", "started": "2026-12-21T01:18:49Z"}
+owner: "unassigned"
 verification: {"visual": "Figure visible under low indoor orbit in a house, covered street, instance cave and Moria from two yaws"}
 topic_plan: "self"
 fast_check: "Compare the existing chamber, roof, instance and sight rules against ADR 0069"
