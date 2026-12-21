@@ -101,3 +101,7 @@ The door in 6919-side-west.png is not on 6919 west. It is the next side, 116313 
 So FIX.928's acceptance holds on main: 6919 west / 116313 east is no door, and the contract test (tests/test_exit_rule.py) guards the rule. No code change.
 Verification note: stand in 116313 Dreadful Cave facing east (no door: open to 6919) and west (the hidden "rock" door to 6921, which stays). A side-west picture from 6919 sees through to 116313's west door, which is what misled the verifier.
 Capture rooms: 116313
+
+## Independent review
+
+Reviewer: a fresh Claude Opus 5.5 subagent, round 4, 2026-12-16. Judged SHA: f37f704791. That is older than what landed: the landed commit 926ecf006f was made on top of it. Verdict: LAND-WITH-NOTES. The hand-over of round 5 says that the notes were fixed. Original: <storage>/branch-review-1216/review-928c.md.
