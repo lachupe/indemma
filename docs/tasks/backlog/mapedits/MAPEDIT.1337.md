@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "f9503756e8e4e6333e24dad1534fb053"
 requested_at: "2026-12-01T21:29:26Z"
+stage: "in-progress"
+branch: "mapedit/1221-crack-valley"
+worktree: "mume3d-me1221c"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221c", "branch": "mapedit/1221-crack-valley", "started": "2026-12-21T20:20:17Z"}
 ---
 
 # MAPEDIT.1337 — move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern
