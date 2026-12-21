@@ -43,3 +43,7 @@ Implemented: nothing yet.
 Validation: none.
 Next action: the laptop's sub-session.
 Blockers / unverified: whether "if the user starts it" means "always when started by hand" (assumed) or a setting.
+
+## Upstream 26.12 merged 2026-12-21
+
+Fork branch merge/upstream-26.12 @ e56e83e2 (lachupe) holds upstream 4e53da7b (v26.12.0 and later) and our mume3d 873286ac; ctest 28/28. Core branch feat/upstream-26.12 @ 309c8a90 in indemma-libs; ctest 32/32. Lands after the client's FIX.1337 (channel copies): the new core makes MUME send speech twice. Not touched: the map showing when the user starts MMapper, so this ticket stays open for it.
