@@ -76,11 +76,19 @@ func street(room: String) -> void:
 	for direction: String in fronts:
 		var normal := RectIndex.side_normal(Grid.SIDES.find(direction))
 		var group := view.get_node_or_null("AlleyHouses/" + direction + "/RingHouse/HouseKitCrown")
+		if group == null:
+			var side := Grid.SIDES.find(direction)
+			print(room, " unavailable ", direction, " open ", view.open_sides[side], " doors ", view.doors, " segmented ", view.shell_facts.sides[side][ShellFacts.SEGMENTED])
 		check(group != null, room + " missing surveyed frontage " + direction)
 		if group == null:
 			continue
-		for along: float in [-3.0, 0.0, 3.0]:
-			var start := Vector3.UP.cross(normal) * along
+		var end_side := Grid.SIDES.find(TypedRead.text(HouseKitCrown.street_profile(room), "front_end"))
+		var samples: Array[float] = [-3.0, 0.0, 3.0]
+		if end_side >= 0:
+			var sign_end := -1.0 if end_side < 2 else 1.0
+			samples = [0.0, 4.5 * sign_end, 5.5 * sign_end, 6.5 * sign_end]
+		for along: float in samples:
+			var start := (Vector3.BACK if across == 0 else Vector3.RIGHT) * along
 			start.y = DrawnGround.in_room(view, start) + 1.4
 			var distance := INF
 			for mesh: MeshInstance3D in group.find_children("*", "MeshInstance3D", true, false):
@@ -92,14 +100,25 @@ func street(room: String) -> void:
 				if not panes.is_visible_in_tree() or panes.multimesh == null or panes.multimesh.mesh == null:
 					continue
 				var batch := panes.multimesh
+				var transforms: Array = panes.get_meta("pane_transforms", [])
 				var into := panes.global_transform.affine_inverse() * view.global_transform
 				for index: int in batch.instance_count:
 					if batch.visible_instance_count >= 0 and index >= batch.visible_instance_count:
 						break
-					var local := batch.get_instance_transform(index).affine_inverse() * into
+					var frame: Transform3D = batch.get_instance_transform(index) if transforms.is_empty() else transforms[index]
+					var local := frame.affine_inverse() * into
 					distance = minf(distance, frontage_distance(batch.mesh, local, start, normal))
 			print(room, " ", direction, " at ", along, " wall from centre ", distance)
-			check(distance >= StreetDressing.lane_edge(profile, along) and distance < 3.0, room + " alley wall outside its strip " + direction)
+			if end_side >= 0 and is_zero_approx(along):
+				check(is_inf(distance), room + " blocked side approach " + direction)
+				continue
+			var edge := StreetDressing.lane_edge(profile, along)
+			var limit := 3.0
+			if TypedRead.flag(HouseKitCrown.street_profile(room), "between_faces"):
+				var span := TypedRead.num(HouseKitCrown.street_profile(room), "centre")
+				limit = span * 0.5 + 0.12
+				check(absf(distance - span * 0.5) < 0.12, room + " measured facade " + direction)
+			check(distance >= edge and distance < limit, room + " alley wall outside its strip " + direction)
 
 func frontage_distance(mesh: Mesh, local: Transform3D, start: Vector3, normal: Vector3) -> float:
 	var hit := GpuReadback.triangles(mesh).intersect_segment(local * start, local * (start + normal * Grid.SIZE * 0.5))

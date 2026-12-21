@@ -4,6 +4,7 @@ extends RefCounted
 const SIDEWALK_WIDTH: float = 1.65
 const SIDEWALK_HEIGHT: float = 0.14
 const CURB_WIDTH: float = 0.28
+const FRONT_MARGIN := CURB_WIDTH + 0.15
 const CURB_HEIGHT: float = 0.18
 const HALF := Grid.SIZE * 0.5
 const DROP_LENGTH := 0.85

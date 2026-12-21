@@ -626,7 +626,16 @@ func front_walks() -> void:
 	var centre_widths := HouseKitCrown.street_widths("117076")
 	var south := HouseKitCrown.street_widths("117075")
 	check(north.z == centre_widths.x and centre_widths.z == south.x, "The narrow street joins both neighbours without a width step")
-	check(is_equal_approx(north.y, 2.74) and is_equal_approx(south.y, 5.49), "Old East Road widens from three yards to six")
+	for survey: Vector2 in [Vector2(117077, 2.74), Vector2(117076, 4.11), Vector2(117075, 5.49)]:
+		var id := str(int(survey.x))
+		var lane := HouseKitCrown.street_widths(id)
+		var end := Grid.SIDES.find(TypedRead.text(HouseKitCrown.street_profile(id), "front_end"))
+		var west := RoomTown.corner_plot(lane, 0, end, {})
+		var east := RoomTown.corner_plot(lane, 2, end, {})
+		check(is_equal_approx(east.position.x - west.end.x, survey.y), id + " surveyed distance between houses")
+		check(minf(absf(west.position.y), absf(west.end.y)) >= 2.799 and not east.has_point(Vector2(east.get_center().x, 0)) , id + " clear side route")
+		var shifted := {"dir":"west", "window":{"at":[-8.0, 4.0 if end == 1 else -4.0], "width":2.0}}
+		check(not RoomTown.corner_plot(lane, 0, end, shifted).has_area(), id + " omit a wing over an offset door")
 	check(north.x == 0.0 and south.z == 0.0 and HouseKitCrown.street_widths("117074") == Vector4.ZERO,
 		"The square and wagon bend are clear")
 	for normal: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:

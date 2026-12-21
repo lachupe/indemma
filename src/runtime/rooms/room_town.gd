@@ -81,7 +81,7 @@ static func alley_plot(lane: Vector4, side: int) -> Rect2:
 		return Rect2()
 	var half_run := Grid.SIZE * 0.30
 	var edge := maxf(StreetDressing.lane_edge(lane, -half_run), StreetDressing.lane_edge(lane, half_run))
-	var near := maxf(edge, lane.y * 0.5) + StreetDressing.CURB_WIDTH + 0.15
+	var near := maxf(edge, lane.y * 0.5) + StreetDressing.FRONT_MARGIN
 	var far := Grid.SIZE * 0.5
 	if far - near < 4.0:
 		return Rect2()
@@ -89,6 +89,27 @@ static func alley_plot(lane: Vector4, side: int) -> Rect2:
 	var across := Vector2(normal.x, normal.z)
 	var size := across.abs() * (far - near) + across.orthogonal().abs() * half_run * 2.0
 	return Rect2(across * (near + far) * 0.5 - size * 0.5, size)
+
+static func corner_plot(lane: Vector4, side: int, end_side: int, face: Dictionary) -> Rect2:
+	if lane.y <= 0.0 or side < 0 or end_side < 0 or side % 2 != int(lane.w) or side % 2 == end_side % 2:
+		return Rect2()
+	var sign_end := -1.0 if end_side < 2 else 1.0
+	var clearance := 2.8
+	if not face.is_empty():
+		var entry := RoomAttach.doorway(face, side, Vector2.ONE)
+		if entry.y <= 0.0 or TypedRead.flag(face, "secret"):
+			return Rect2()
+		clearance = maxf(clearance, sign_end * entry.x + entry.y + 1.0)
+	var far := Grid.SIZE * 0.5 - 0.65
+	var edge := maxf(StreetDressing.lane_edge(lane, sign_end * clearance), StreetDressing.lane_edge(lane, sign_end * far))
+	var near := maxf(edge, lane.y * 0.5) + StreetDressing.FRONT_MARGIN
+	if far - clearance < 4.0 or far - near < 4.0:
+		return Rect2()
+	var normal := RectIndex.side_normal(side)
+	var along := RectIndex.side_normal(end_side)
+	var centre := (normal * (near + far) + along * (clearance + far)) * 0.5
+	var size := normal.abs() * (far - near) + along.abs() * (far - clearance)
+	return Rect2(Vector2(centre.x, centre.z) - Vector2(size.x, size.z) * 0.5, Vector2(size.x, size.z))
 
 class AlleyHouses extends Node3D:
 	var plots: Array[Rect2] = []
@@ -119,10 +140,25 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	group.name = "AlleyHouses"
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
-		var plot := alley_plot(lane, side)
-		if not plot.has_area() or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+		var end_side := Grid.SIDES.find(TypedRead.text(profile, "front_end"))
+		if side < 0:
 			continue
-		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
+		var shell: Dictionary = view.shell_facts.sides[side]
+		var segmented := TypedRead.flag(shell, ShellFacts.SEGMENTED)
+		if segmented and (TypedRead.flag(shell, ShellFacts.OPENED) or TypedRead.flag(shell, ShellFacts.WITH_DOOR)):
+			continue
+		var ways := ExitRule.of_room(catalogue.rooms, view.id, direction)
+		var plot := Rect2()
+		if ways.is_empty() and not view.open_sides[side] and direction not in view.doors:
+			plot = alley_plot(lane, side) if end_side < 0 else corner_plot(lane, side, end_side, {})
+		elif not segmented and end_side >= 0 and ways.size() == 1:
+			var face := HouseDoor.entry_face(catalogue, view.id, direction)
+			if TypedRead.text(face, "far") != ways[0] or catalogue.layout.frame_of(ways[0]) != catalogue.layout.frame_of(view.id):
+				continue
+			plot = corner_plot(lane, side, end_side, face)
+		if segmented and plot.has_area():
+			plot = plot.intersection(Rect2(-7.0, -7.0, 14.0, 14.0))
+		if not plot.has_area():
 			continue
 		var top := -INF
 		var bottom := INF

@@ -71,8 +71,13 @@ static func street_widths(room: String) -> Vector4:
 	if profile.is_empty():
 		return Vector4.ZERO
 	var east_west := TypedRead.text(profile, "axis") == "ew"
-	return Vector4(TypedRead.num(profile, "west" if east_west else "north"), TypedRead.num(profile, "centre"),
+	var widths := Vector4(TypedRead.num(profile, "west" if east_west else "north"), TypedRead.num(profile, "centre"),
 		TypedRead.num(profile, "east" if east_west else "south"), 1.0 if east_west else 0.0)
+	if TypedRead.flag(profile, "between_faces"):
+		for i: int in 3:
+			if widths[i] > 0.0:
+				widths[i] = maxf(1.5, widths[i] - 2.0 * StreetDressing.FRONT_MARGIN)
+	return widths
 
 
 static func gate_model(edge: String) -> Dictionary:
@@ -667,6 +672,8 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		var panes := MultiMeshInstance3D.new()
 		panes.name = "HouseKitWindowPanes"
 		panes.multimesh = batch
+		if DisplayServer.get_name() == "headless":
+			panes.set_meta("pane_transforms", pane_xforms)
 		panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 		holder.add_child(panes)
 		roof.window_panes = panes
