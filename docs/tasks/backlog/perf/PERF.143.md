@@ -49,3 +49,7 @@ Implemented: nothing yet
 Validation: none
 Next action: list the variants by owner; measure the creation cost before choosing
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Landed 2026-12-19: 96094b6479. Eight materials made per node are now shared. Sharing the floor's material is ruled out: its 43 values exceed the engine's limit of 16 (docs/plan/performance-track.md). The handoff above ("nothing yet") is older than the landing. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-19). Open: the named check (tests/material_library_smoke.gd).
