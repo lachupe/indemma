@@ -29,13 +29,23 @@ Fact and owner: way.ground (bake/ways/seat_queue.py:seated); the notch: bake/sur
 
 ## Acceptance
 
-- On a release bake, ways.json.gz holds no ground way with chosen_by "notch lost" for a course in ledges.json (or the count only falls,
-  as a ratchet at today's 42).
-- 8551 Below a Ledge to 8563 Dark Valley is drawn as a ledge zigzag up the face (with FIX.371 landed).
+Part a (ledges as rock shelves; the outcome is "against the face", no longer "on the notched land"):
+
+- After a bake, ways.json.gz holds no ground way chosen by "notch lost" or "no shipped ledge".
+- Every ledge drawn is whole and stands against its face: buried at most 0.45, hanging at most 0.35 (`ledge_course.against_face`).
+- A way with no such course stays a staged ladder chosen by "no course", listed by key. On the world shipped 2026-12-21 there are 11 (118 ledges):
+  104521|104525, 111427|111428, 114216|114217, 117997|117998, 14958|14959, 16336|16337, 8217|8218, 8252|8273, 8589|8590, 8762|8764, 9010|9011.
+  Of the steep paths' climbs, 8695|8749 is a ledge and 8579|8580 has no course.
+- The user has accepted the look from pictures made before the bake.
+
+Part b (after that acceptance): the notch, the 6w `ledge_course` pieces and ledges.json are retired; the stage-two switch keeps selecting the answered edges.
+
+Moved to FIX.371: 8551 Below a Ledge to 8563 Dark Valley drawn as a ledge. Its ladder is chosen by the rooms' width (`ground_ends.wide_enough`), not by the notch.
 
 ## Validation
 
-bake/verification/checks.py verify_ground_ways counts the lost notches; a ratchet on that count. Visual: Capture rooms: 8551 8563 15242.
+test_ground_ways, test_ledge_courses, test_ledge_rule_owner, test_long_climb_ramp, test_way_records_contract, zigzag_ledge_smoke, ledge_rock_smoke.
+On the bake: bake/verification/checks.py verify_ground_ways. Visual: Capture rooms: 15242 8748 15599 7860.
 
 ## Decisions and evidence
 
