@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.1145"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d5755a077ad9636a2cf5e756f014871d"
 requested_at: "2026-11-20T01:22:41Z"
+superseded_by: "MAPEDIT.1144"
 ---
 
 # MAPEDIT.1145 — north west (two rooms to the north) is still missing a wall
@@ -100,3 +101,7 @@ Same side as MAPEDIT.1144 (13235 north): laid from its words now, the palisade; 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: same side as MAPEDIT.1144 (13235 north), FIX.597.
 
 Worker me-1201d, 2026-12-01: the same side as MAPEDIT.1144 (13235 north): block B5, left for the Caves session.
+
+## Superseded 2026-12-21 by MAPEDIT.1144
+
+The same side, 13235 north. Audit 2026-12-21, reviewed by Fable.
