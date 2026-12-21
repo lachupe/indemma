@@ -12,10 +12,9 @@ fast_check: "Compare the old house inventory with plan ownership, detecting miss
 deep_check: "After approval verify each family across distance, entry, reload and cutaway. Check non-house consumers and prevent legacy house calls recurring."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
 stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
-worktree: "mume3d-fornost-tharbad"
-stage_note: "Readiness audit and prototype only. Trace the actual exterior owner and both approaches. Inventory ordinary standalone sites before any replacement. Preserve special and cultural models."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T01:56:24Z"}
+branch: "proto/tharbad-roofs-1221"
+worktree: "mume3d"
+assignment: {"session": "House Kit", "name": "House Kit", "machine": "archalpha", "worktree": "mume3d", "branch": "proto/tharbad-roofs-1221", "started": "2026-12-21T15:50:21Z"}
 ---
 
 # FEAT.692 — Retire legacy house walls by verified building coverage
