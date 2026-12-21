@@ -8,6 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0d9bdc7f3dff22ae80b55f550356ea24"
 requested_at: "2026-11-17T21:25:06Z"
+verification: {"visual": "At 11540 the paving meets the defensive walls without a void. Both alleys remain passable. The north gate has a flush threshold."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check the wall feet from 11541 and 11544 and measure both flanks of the gate between 11543 and 11215."
+deep_check: "Approach from 11540, inspect both side alleys and cross the northern gate in both directions. Check the closed leaf separately."
 ---
 
 # MAPEDIT.954 — the city walls here also have a gap between the room and the wall. THis is nopt bad per se, but it l
@@ -86,3 +90,11 @@ Outcome / batch / undo / visual acceptance: pending.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Acceptance
+
+- At 11540 the paving meets the defensive walls without a void. Both alleys remain passable. The north gate has a flush threshold. See [House Kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the split city wall footing in 31244c7133. Verify from the reported room and the adjoining walls. The local follow-up 9ea4415e26 covers nonstandard plots separately.

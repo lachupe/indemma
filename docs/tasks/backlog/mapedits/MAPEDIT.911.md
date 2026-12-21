@@ -8,6 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dabbf0ac3e654ab343f79a9ac9782453"
 requested_at: "2026-11-17T14:01:13Z"
+verification: {"visual": "The rampart west of Ruined Park 3851 stays outside buildings and leaves the Tranquil Garden door to 119733 usable. Preserve the existing exterior at 3373."}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Check the split west gate and south return against the occupied footprints and west aperture at 3851."
+deep_check: "Orbit from 3851 and 3853, approach the west threshold and return. Check neighbouring roof edges and compare the exterior from 3373."
 ---
 
 # MAPEDIT.911 — west of here the city wall goes through the buildings
@@ -80,3 +84,11 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance
+
+- The rampart west of Ruined Park 3851 stays outside buildings and leaves the Tranquil Garden door to 119733 usable. Preserve the existing exterior at 3373. See [House Kit acceptance](../../../plan/house-kit-track.md#topic-acceptance).
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the split city wall footing in 31244c7133. Verify from the reported room and the adjoining walls. The local follow-up 9ea4415e26 covers nonstandard plots separately.
