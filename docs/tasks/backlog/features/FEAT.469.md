@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.469 — ADR 0223 slice 2: a native fuzz of the core's telnet, GMCP and MCCP input in indemma-libs
