@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 worker_size: "medium"
 verification: {"visual": "No dark square ground round the huts from 13228 and 13230, east side included"}
 topic_plan: "self"
 fast_check: "tests/held_floor_land_smoke.gd, the one-storey instance"
 deep_check: "Pictures of 13228 and 13230 and two other villages"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1289-instance-hut-floor-1221"
+worktree: "mume3d-f1289"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1289", "branch": "fix/1289-instance-hut-floor-1221", "started": "2026-12-21T20:39:29Z"}
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
