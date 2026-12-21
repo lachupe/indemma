@@ -1,11 +1,12 @@
 ---
 id: "MAPEDIT.568"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "MAPEDIT.1460"
 ---
 
 # MAPEDIT.568 — Lhun-mouth piers out of the elf-village miniature, over the water
@@ -59,3 +60,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: lhun_village_bridge.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119
+
+## Superseded 2026-12-21 by MAPEDIT.1460
+
+The Narrow Pier 110713. Audit 2026-12-21, reviewed by Fable.
