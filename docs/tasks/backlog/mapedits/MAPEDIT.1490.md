@@ -8,10 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3a679c047ed6a23bdc6e6405307d6832"
 requested_at: "2026-12-19T23:38:06Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
-fast_check: "Measure the current front-to-front width and compare with the lab street before moving walls."
-deep_check: "Revisit 117075 at the reported camera and from adjacent rooms after exit and return. The street reads as a narrow Bree frontage consistent with the accepted lab reference while every real way and the usable carriageway remain clear."
+verification: {"visual": "From 117075 show the bend between house fronts widening south and the narrow alley west. Check the actual facade gap along 117075 to 117077 and all four ways at the bend."}
+fast_check: "Compare wall and door positions with the six-yard and three-yard readings. A paving width alone cannot prove facade separation."
+deep_check: "Walk 117077 south through 117076 into the bend. Turn west into 117620, return and check the eastern shop. Keep all real doors and the carriageway clear."
 ---
 
 # MAPEDIT.1490 — I was promised narrow street, like in the POC
