@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "medium"
+verification: {"test": "An entrance change shows in the room print, and prints of different formats give no word"}
+topic_plan: "self"
+fast_check: "tests/test_room_changes.py and tests/room_entrances_smoke.gd"
+deep_check: "10037 printed before and after FIX.1000 differs; two runs are byte-equal"
 ---
 
 # FIX.1313 — Room prints miss PortalIcon and way geometry drawn by a room's local space: tools/room_fingerprint.gd walks only the MapRoomView, so a rim or entrance change (FIX.1000 at 10037) prints unchanged and is sent back
