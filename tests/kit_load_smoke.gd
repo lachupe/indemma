@@ -649,6 +649,8 @@ func models_listed_and_loaded() -> void:
 	var variants: Dictionary[String, bool] = ModelPreload.variant_files()
 	var shipped: PackedStringArray = ModelPreload.model_files()
 	check(not shipped.is_empty(), "model files are shipped")
+	for path: String in OverlaySchema.house_designs():
+		check(path in shipped and path in listed, "registered house must be loaded before play " + path)
 	var unshipped: Array = Array(shipped).filter(func(path: String) -> bool: return not variants.has(path) and not path in listed)
 	check(unshipped.is_empty(), "every shipped model file but a texture variant is loaded before play (%d missed, first %s)" % [unshipped.size(), unshipped.slice(0, 3)])
 	var named: Array[String] = []
