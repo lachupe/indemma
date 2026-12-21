@@ -49,3 +49,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix on an indemma-libs branch.
 Blockers / unverified: none
+
+## Scope 2026-12-22
+
+The user, asked whether to fix the double buy first and start the concept session: "Well, start both, i guess." This ticket now covers the trade operations only: acceptance 1 and 2. Acceptance 3 (refused cast, practise, list, label; the consider target) moves to FEAT.715, which decides one owner for matching replies.
