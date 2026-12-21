@@ -4205,7 +4205,8 @@ A `Cancel` for an operation that is not running is ignored: its last status has 
 
 ```text
 MMapper.Trade.Operation {"id":"r7","action":"shop.sell","status":"running",
-                         "step":2,"steps":3,"reason":"","text":[]}
+                         "step":2,"steps":3,"reason":"","text":[],
+                         "unanswered":false}
 ```
 
 Not replayed. Sent when the request is accepted (`running`, step 1), when each further step
@@ -4223,21 +4224,46 @@ present.
 | `running` | a step's command has been sent or is about to be |
 | `done` | every step had the reply it wanted, or `guild.practise` reached its limit |
 | `refused` | not started (the table above), or MUME refused the first step |
-| `stopped` | ended early by something else: MUME refused a later step, a foreign line, the player's input, too many pages, the session released, the link lost, the character leaving the game, echo changing |
-| `failed` | no recognised reply: none at the next real prompt, or none within 15 seconds |
+| `stopped` | ended early by something else: no clear answer to a step that costs or gives something, MUME refused a later step, a foreign line, the player's input, too many pages, the session released, the link lost, the character leaving the game, echo changing |
+| `failed` | the command was not seen reaching MUME within 15 seconds, or a reading step had no recognised reply in its time |
 | `cancelled` | the frontend's `MMapper.Trade.Cancel` |
 
 - `reason` is empty for `running` and a plain `done`, else one of: the refusals above;
   `closed` (the shop's closed line), `no such thing` (MUME's miss), `refused` (a keeper's or
   teacher's refusal); `limit reached` (practise at the teacher's most, or no sessions left);
   `overlapping command`, `player input`, `too many pages`, `session released`, `disconnected`,
-  `left the game`, `echo changed`; `no reply`, `not rented`, `timeout`; `cancelled`.
+  `left the game`, `echo changed`; `no clear answer`, `no reply`, `timeout`; `cancelled`. An older
+  core also says `not rented`.
+- `unanswered` is true when the operation ended with its last command given to MUME, or still
+  able to go, and its answer not read. The action may have gone through:
+
+| ending | status, reason | `unanswered` |
+|---|---|---|
+| no clear answer: `shop.buy`, `shop.sell`, `shop.mend`, `shop.resize`, `guild.practise`, `inn.rent`, `inn.retire` | `stopped` `no clear answer` | true |
+| no clear answer: every other action | `failed` `no reply` or `timeout` | true |
+| ended early | `cancelled`, or `stopped` with `player input`, `overlapping command`, `disconnected`, `session released`, `echo changed`, `left the game`, `too many pages` | true |
+| not started | `refused`, `step` 0 | false |
+| not seen reaching MUME within 15 seconds | `failed` `timeout` | false |
+| MUME's own refusal | `refused`, or `stopped` after the first step | false |
+
+  An accepted operation gets exactly one final status, normally within 15 seconds of sending
+  and at most about 45 seconds for a step; a paged list can take longer. An answer that comes
+  after it is published only as its reader's package, a `Shop.Deal` without `request`.
 - `text` is what MUME said during the last step, as plain lines (at most 32 lines of at most
   1024 characters), for `refused` after a step, `stopped` and `failed`; empty otherwise. The
   readers' own packages carry the full replies.
 
-What each step wants, judged at the next real prompt (a prompt that is not the pager) from the
-readers' packages published in that window:
+What a frontend does with it:
+
+- Asking stays locked while the operation runs, and nothing is asked again by itself.
+- After `unanswered` true on an action that costs or gives something it says that the action may
+  have gone through and what to check, and does not give the last line of `text` as the reason.
+- Its own endings (it gave up, it cancelled before an answer, the link went) are unanswered too.
+- An older core sends no `unanswered`. For such an action every `failed` and `cancelled`, and
+  every `stopped` other than by MUME's refusal, may then have gone through.
+
+What each step wants. MMapper waits for the prompts owed before the step's command, then for an
+answer the readers recognise; another line with a prompt does not end the step:
 
 - `shop.list`: `MMapper.Shop.List`, or the shop's miss (an empty result, `done`).
 - `shop.buy`, `shop.sell`: `MMapper.Shop.Deal` of kind buy or sell; its miss, closed or refused
@@ -4249,8 +4275,7 @@ readers' packages published in that window:
   when used sessions reach the teacher's most, or when the teacher's table said no sessions are
   left; with `"limit"`, a refusal after the first step is the limit too (`done`).
 - `inn.offer`: `MMapper.Inn.Offer`.
-- `inn.rent`: the character leaving the game (`game` becomes `rented`); a prompt with lines but
-  no rent is `failed` `not rented`.
+- `inn.rent`: the character leaving the game (`game` becomes `rented`).
 - `inn.retire`: step 1 wants MUME's "please repeat that request" (`MMapper.Inn.Offer` with its
   retire flag); only then is step 2 sent, which wants the character leaving the game.
 - `char.trophies`: `MMapper.Char.Trophies`.
@@ -4273,8 +4298,8 @@ not judged; the step waits for the next.
   (MUME shows the same percentage again after other output; that is not answered), or when a
   whole page of new lines came with the same percentage. After 20 pages it answers `q` and
   stops (`too many pages`). A pager in a reply the player asked for is the player's.
-- Each step has 15 seconds from its command (and from each pager answer); then `failed`
-  `timeout`, answering a pager it holds with `q`. Nothing is retried.
+- Each step has 15 seconds from its command (and from each pager answer); then it ends as the
+  table above says, answering a pager it holds with `q`. Nothing is retried.
 - A lost link, the session released, the character leaving the game (except the rent that
   `inn.rent` and `inn.retire` want) and a change of echo stop the operation; what has not gone
   out is not sent.

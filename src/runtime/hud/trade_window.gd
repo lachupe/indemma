@@ -128,9 +128,8 @@ func add_receipt(actions: PackedStringArray, size: int = HudStyle.TINY_SIZE) -> 
 func receipt_for(action: String) -> ActionReceipt:
 	return receipts.get(action, status)
 
-## Whether a request of this window waits for its answer.
 func pending() -> bool:
-	if status.is_pending():
+	if status.is_pending() or (state != null and state.busy() and mine.has(state.current)):
 		return true
 	for action: String in receipts:
 		if receipts[action].is_pending():
@@ -155,8 +154,6 @@ func ask(action: String, args: Dictionary = {}, auto_source: String = "", said: 
 
 func on_operation(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
-	# While this window asks, what TradeState announces is its own: a refusal made here (no id), and the request
-	# just sent, whose id ask() files under `mine` only after request() returned.
 	if not (mine.has(id) or _asking):
 		return
 	var action: String = str(op.get("action", ""))
@@ -165,24 +162,22 @@ func on_operation(op: Dictionary) -> void:
 	var how: String = str(op.get("status", ""))
 	if how in TradeState.FINISHED:
 		mine.erase(id)
-	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
-	# MUME's own words for a refusal or a stop, where MMapper sent them: the last line it said.
-	var lines: Variant = op.get("text", [])
-	var mume_said: String = str((lines as Array).back()).strip_edges() if lines is Array and not (lines as Array).is_empty() else ""
 	var receipt: ActionReceipt = receipt_for(action)
 	var step: int = TradeState.whole(op.get("step", -1))
 	var steps: int = TradeState.whole(op.get("steps", -1))
 	if bool(op.get("local", false)):
-		# Refused here before anything was sent: beside its action, unless a request of that action is pending, which
-		# keeps its receipt; the reason then goes on the status line.
-		(status if receipt.is_pending() else receipt).refused(reason)
+		(status if receipt.is_pending() else receipt).refused(TradeState.reason_of(op))
 		update_buttons()
 		return
+	if TradeState.may_have_gone_through(op):
+		how = "unclear"
 	match how:
+		"unclear":
+			receipt.unclear(TradeState.unclear_words(op))
 		"sent":
-			receipt.pending("%s: asked MMapper…" % what)
+			receipt.pending("%s: asked MMapper…" % what, false)
 		"running":
-			receipt.pending("%s: running%s…" % [what, (" (step %d of %d)" % [step, steps]) if step > 0 and steps > 1 else ""])
+			receipt.pending("%s: running%s…" % [what, (" (step %d of %d)" % [step, steps]) if step > 0 and steps > 1 else ""], false)
 		"done":
 			report_done(op, receipt, what)
 		"cancelled":
@@ -190,9 +185,8 @@ func on_operation(op: Dictionary) -> void:
 		"refused" when TradeState.is_unsupported(op):
 			receipt.refused("%s: not yet — MMapper does not do it yet." % what)
 		_:
-			var why: String = mume_said if not mume_said.is_empty() else reason
+			var why: String = TradeState.why(op)
 			var line: String = "%s: %s%s" % [what, how, (" — " + why) if not why.is_empty() else "."]
-			# A stop after some steps went is a partial result, named as such (FEAT.433).
 			if step > 1 and steps > 1:
 				receipt.partial("%s: %d of %d went; stopped%s" % [what, step - 1, steps, (" — " + why) if not why.is_empty() else "."])
 			else:

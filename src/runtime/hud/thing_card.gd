@@ -496,11 +496,12 @@ func on_operation(op: Dictionary) -> void:
 		return
 	shown_again()
 
-## Why a request ended without what it was made for, in MMapper's or TradeState's own words.
 static func failure_words(op: Dictionary) -> String:
 	if TradeState.is_unsupported(op):
 		return "MMapper does not do this yet."
-	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
+	if TradeState.may_have_gone_through(op):
+		return TradeState.unclear_words(op)
+	var reason: String = TradeState.reason_words(op)
 	return reason if not reason.is_empty() else "MMapper answered: %s." % str(op.get("status", ""))
 
 ## TradeState.inn_offer_changed: a price came (or went with its room).

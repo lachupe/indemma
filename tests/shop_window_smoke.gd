@@ -790,10 +790,10 @@ func check_replies() -> void:
 	# The keeper does not have it (the stock ran out between the list and the click).
 	shop.buy_button.pressed.emit()
 	feed("MMapper.Shop.Deal", {"kind": "miss", "said": "I don't have that many."})
-	finish("stopped", {"reason": "no such item"})
+	finish("refused", {"step": 1, "steps": 1, "reason": "no such thing", "unanswered": false})
 	check(shop.words.text == "Angdil: 'I don't have that many.'" and colour_of(shop.words) == HudStyle.ink(null, &"warning"),
 		"does not have it: a reply that names no keeper is the window's: %s" % shop.words.text)
-	check(shop.buy_receipt.text == "Buy: stopped — no such item", "the status line: %s" % shop.buy_receipt.text)
+	check(shop.buy_receipt.text == "Buy: refused — no such thing", "the status line: %s" % shop.buy_receipt.text)
 	# Selling something the keeper does not want.
 	shop.show_tab("yours")
 	sell_row("helm")
@@ -811,9 +811,16 @@ func check_replies() -> void:
 	check(shop.buy_receipt.text == "Buy: running (step 2 of 3)…" and shop.cancel_button.visible, "a running request says its step: %s" % shop.buy_receipt.text)
 	finish("running", {"step": 1, "steps": 1})
 	check(shop.buy_receipt.text == "Buy: running…", "a single step says none: %s" % shop.buy_receipt.text)
-	finish("failed", {"reason": "no answer from MUME"})
-	check(shop.buy_receipt.text == "Buy: failed — no answer from MUME" and shop.buy_receipt.state == ActionReceipt.REFUSED and not shop.cancel_button.visible,
+	finish("failed", {"reason": "timeout", "unanswered": false})
+	check(shop.buy_receipt.text == "Buy: failed — not sent to MUME" and shop.buy_receipt.state == ActionReceipt.REFUSED and not shop.cancel_button.visible,
 		"and a failure its reason: %s" % shop.buy_receipt.text)
+	shop.buy_button.pressed.emit()
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
+	check(shop.buy_button.text == "Buy again", "an unclear purchase: %s" % shop.buy_button.text)
+	feature.close(shop)
+	open_with(HELMS)
+	shop.choose(636)
+	check(shop.buy_button.text == "Buy 1", "leaving the shop forgets it: %s" % shop.buy_button.text)
 	# Another window's request is not this window's to report.
 	shop.say("untouched")
 	feature.open_trophies()

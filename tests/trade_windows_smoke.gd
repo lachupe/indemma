@@ -104,6 +104,151 @@ func finish(status: String = "done", extra: Dictionary = {}) -> void:
 	op.merge(extra, true)
 	feed("MMapper.Trade.Operation", op)
 
+const BUY_UNCLEAR: String = "No clear answer. It may have been bought. Check your purse and inventory."
+const SALE_UNCLEAR: String = "No clear answer. It may have been sold. Check your purse and inventory."
+
+func press_buy() -> String:
+	feature.shop.buy_button.pressed.emit()
+	return trade.current
+
+func check_unclear_buy(ending: String) -> void:
+	var shop: Variant = feature.shop
+	check(shop.buy_receipt.text == BUY_UNCLEAR and shop.buy_receipt.state == ActionReceipt.UNCLEAR and not shop.cancel_button.visible,
+		"%s: the purchase may have gone through: %s" % [ending, shop.buy_receipt.text])
+	check(shop.buy_button.text == "Buy again" and not shop.buy_button.disabled and not trade.busy(), "%s: Buy again may be pressed: %s" % [ending, shop.buy_button.text])
+
+func check_clear_buy(ending: String, words: String) -> void:
+	var shop: Variant = feature.shop
+	check(shop.buy_receipt.text == words and shop.buy_receipt.state == ActionReceipt.REFUSED, "%s: %s" % [ending, shop.buy_receipt.text])
+	check(shop.buy_button.text == "Buy 1" and not shop.buy_button.disabled, "%s: Buy as before: %s" % [ending, shop.buy_button.text])
+
+func fresh_buy() -> void:
+	feature.shop.choose(513)
+	feature.shop.choose(470)
+	check(feature.shop.buy_button.text == "Buy 1", "a piece chosen anew is a first Buy: %s" % feature.shop.buy_button.text)
+
+func check_buy_endings() -> void:
+	var shop: Variant = feature.shop
+	fresh_buy()
+	var from: int = link.frames.size()
+	var id: String = press_buy()
+	finish("running", {"step": 1, "steps": 1, "unanswered": false})
+	shop.buy_receipt.wait(ActionReceipt.PENDING_SECONDS * 2.0)
+	shop.update_buttons()
+	check(shop.buy_receipt.is_pending() and shop.buy_button.disabled and trade.busy(), "due: Buy stays locked past the receipt's own clock: %s" % shop.buy_receipt.text)
+	shop.buy_receipt.clear()
+	shop.update_buttons()
+	check(shop.buy_button.disabled, "due: the request holds the lock, not the receipt")
+	check(trade.request("shop.buy", {"number": 470}).is_empty() and requests(from).size() == 1, "due: a second purchase is not sent")
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "text": ["A troll has arrived."], "unanswered": true})
+	check_unclear_buy("no clear answer")
+	check(requests(from).size() == 1, "nothing is asked again by itself")
+	feed("MMapper.Trade.Operation", {"id": id, "action": "shop.buy", "status": "running", "step": 1, "steps": 1})
+	check(not trade.busy() and str(trade.operation(id)["status"]) == "stopped", "a late running does not bring an ended request back")
+
+	press_buy()
+	check(requests(from).size() == 2 and shop.buy_button.disabled, "Buy again asks once more, and waits")
+	finish("refused", {"step": 0, "steps": 1, "reason": "busy", "unanswered": false})
+	check(shop.buy_receipt.text == "Buy: refused — busy" and shop.buy_button.text == "Buy again",
+		"busy: this one never went, the one before is still unclear: %s / %s" % [shop.buy_receipt.text, shop.buy_button.text])
+	press_buy()
+	finish("refused", {"step": 1, "steps": 1, "reason": "refused", "text": ["You can't afford it."], "unanswered": false})
+	check_clear_buy("MUME's refusal", "Buy: refused — You can't afford it.")
+
+	for reason: String in ["player input", "overlapping command", "disconnected", "session released", "echo changed", "left the game"]:
+		fresh_buy()
+		press_buy()
+		finish("stopped", {"step": 1, "steps": 1, "reason": reason, "text": ["You are hungry."], "unanswered": true})
+		check_unclear_buy(reason)
+
+	fresh_buy()
+	id = press_buy()
+	finish("running", {"step": 1, "steps": 1, "unanswered": false})
+	shop.cancel_button.pressed.emit()
+	check(shop.buy_button.disabled and trade.busy(), "cancelled after sending: locked until MMapper says so")
+	finish("cancelled", {"step": 1, "steps": 1, "reason": "cancelled", "unanswered": true})
+	check_unclear_buy("cancelled after sending")
+	fresh_buy()
+	press_buy()
+	shop.cancel_button.pressed.emit()
+	check_unclear_buy("cancelled before MMapper answered")
+
+	fresh_buy()
+	press_buy()
+	finish("failed", {"step": 1, "steps": 1, "reason": "timeout", "unanswered": false})
+	check_clear_buy("never sent", "Buy: failed — not sent to MUME")
+
+	for reason: String in ["timeout", "no reply"]:
+		fresh_buy()
+		press_buy()
+		finish("failed", {"step": 1, "steps": 1, "reason": reason, "text": ["A troll has arrived."]})
+		check_unclear_buy("an older core's " + reason)
+
+	fresh_buy()
+	id = press_buy()
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.FIRST_ANSWER_S - 1.0
+	trade.expire()
+	check_unclear_buy("no first answer from MMapper")
+	fresh_buy()
+	id = press_buy()
+	finish("running", {"step": 1, "steps": 1, "unanswered": false})
+	trade.operations[id]["heard_at"] = trade.now() - 46.0
+	trade.expire()
+	check(trade.busy(), "MMapper may take 45 s for a step: not given up before")
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.QUIET_S - 1.0
+	trade.expire()
+	check_unclear_buy("MMapper went quiet")
+	id = trade.request("shop.list")
+	finish("running", {"step": 1, "steps": 1, "unanswered": false})
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.QUIET_S - 1.0
+	trade.expire()
+	check(trade.busy(), "a long paged list is not given up like a single step")
+	finish()
+
+	feature.shop.choose(513)
+	check(shop.buy_button.text == "Buy 1", "Buy again belongs to the piece asked for: %s" % shop.buy_button.text)
+	feature.shop.choose(470)
+	check(shop.buy_button.text == "Buy 1", "and is gone once another was chosen")
+	press_buy()
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
+	press_buy()
+	feed("MMapper.Shop.Deal", {"kind": "buy", "keeper": "Angdil", "items": ["a blood-encrusted helm"]})
+	finish("done", {"step": 1, "steps": 1, "unanswered": false})
+	check(shop.buy_receipt.state == ActionReceipt.DONE and shop.buy_button.text == "Buy 1", "a purchase that is done is a clear answer: %s" % shop.buy_button.text)
+
+func check_sale_endings() -> void:
+	var shop: Variant = feature.shop
+	shop.ask("shop.sell", {"items": ["3.helm", "2.helm", "helm"]})
+	finish("stopped", {"step": 2, "steps": 3, "reason": "no clear answer", "text": ["A troll has arrived."], "unanswered": true})
+	check(shop.sell_receipt.state == ActionReceipt.UNCLEAR and shop.sell_receipt.text == "1 of 3 sold. No clear answer for the next one. It may have been sold. Check your purse and inventory.",
+		"a sale of three unclear at the second: %s" % shop.sell_receipt.text)
+	shop.ask("shop.sell", {"items": ["2.helm", "helm"]})
+	finish("stopped", {"step": 2, "steps": 2, "reason": "no such thing", "text": ["You don't have that."], "unanswered": false})
+	check(shop.sell_receipt.state == ActionReceipt.PARTIAL and shop.sell_receipt.text == "Sell: 1 of 2 went; stopped — You don't have that.",
+		"MUME's refusal of the second is clear: %s" % shop.sell_receipt.text)
+	shop.ask("shop.sell", {"items": ["2.helm", "helm"]})
+	finish("stopped", {"step": 2, "steps": 2, "reason": "no such thing"})
+	check(shop.sell_receipt.state == ActionReceipt.PARTIAL, "an older core's refusal of the second too: %s" % shop.sell_receipt.text)
+	shop.ask("shop.sell", {"items": ["helm"]})
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
+	check(shop.sell_receipt.text == SALE_UNCLEAR, "one sale unclear: %s" % shop.sell_receipt.text)
+	shop.ask("shop.list")
+	finish("failed", {"step": 1, "steps": 1, "reason": "no reply", "text": ["A troll has arrived."], "unanswered": true})
+	check(shop.status.text == "The list: failed — no reply", "a list costs nothing: it failed, and a foreign line is not its reason: %s" % shop.status.text)
+	var words: Dictionary[String, String] = {
+		"shop.mend": "No clear answer. It may have been mended. Check your purse and inventory.",
+		"shop.resize": "No clear answer. It may have been resized. Check your purse and inventory.",
+		"guild.practise": "No clear answer. It may have been practised. Check your practice sessions.",
+		"inn.rent": "No clear answer. You may have rented. Check whether you are still in the game.",
+		"inn.retire": "No clear answer. You may have retired. Check whether you are still in the game.",
+	}
+	for action: String in words:
+		var op: Dictionary = {"action": action, "status": "stopped", "step": 1, "steps": 0, "reason": "no clear answer", "unanswered": true}
+		check(TradeState.may_have_gone_through(op) and TradeState.unclear_words(op) == words[action], "%s: %s" % [action, TradeState.unclear_words(op)])
+	check(TradeState.may_have_gone_through({"action": "inn.rent", "status": "failed", "reason": "not rented"}), "an older core's not rented may have gone through")
+	check(TradeState.unclear_words({"action": "guild.practise", "step": 3, "steps": 0})
+		== "2 practised. No clear answer for the next one. It may have been practised. Check your practice sessions.", "a practice to the limit names no total")
+
 ## FIX.351 and FIX.352: what the keeper field asks for and what an Offer's reply says of the price.
 func check_words() -> void:
 	var ShopScript: Variant = load("res://src/runtime/hud/shop_window.gd")
@@ -350,6 +495,9 @@ func bare_explorer() -> void:
 		"a refused Buy says MUME's words beside Buy: %s" % feature.shop.buy_receipt.text)
 	check(int(feature.shop.chosen.get("number", -1)) == 470 and feature.shop.stock.get_selected() != null, "and the chosen row stays selected")
 
+	check_buy_endings()
+	check_sale_endings()
+
 	# -- The filters --
 	var before: int = link.frames.size()
 	(feature.shop._chip_buttons[4] as Button).pressed.emit() # Edible
@@ -522,6 +670,9 @@ func bare_explorer() -> void:
 	inn.confirm_yes.pressed.emit()
 	check(last_request().get("action") == "inn.rent", "then rents")
 	check(inn.inn_receipt.is_pending() and inn.offer_button.disabled and inn.rent_button.disabled, "Rent is pending and the inn's buttons wait")
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "text": ["A troll has arrived."], "unanswered": true})
+	check(inn.inn_receipt.state == ActionReceipt.UNCLEAR and inn.inn_receipt.text == "No clear answer. You may have rented. Check whether you are still in the game."
+		and not inn.rent_button.disabled, "an unclear rent says so: %s" % inn.inn_receipt.text)
 	finish()
 	before = link.frames.size()
 	inn.retire_button.pressed.emit()

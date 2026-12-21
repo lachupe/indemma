@@ -78,6 +78,8 @@ var buy_receipt: ActionReceipt = add_receipt(["shop.buy", "shop.show"])
 var sell_receipt: ActionReceipt = add_receipt(["shop.sell", "shop.value"])
 var _asked_pieces: Dictionary[String, int] = {}
 var _deal_at_ask: Dictionary = {}
+var _asked_buy: Dictionary = {}
+var _unclear_buy: Dictionary = {}
 var yours_controls: Dictionary = {}
 var yours_picked: String = ""
 var mend_picked: String = ""
@@ -206,7 +208,8 @@ func _init() -> void:
 	listing.add_child(show_card)
 	visibility_changed.connect(func() -> void:
 		if not visible:
-			clear_show_info())
+			clear_show_info()
+			forget_buy())
 	buy_button.name = "BuyButton"
 	buy_button.pressed.connect(buy_chosen)
 	count.name = "BuyCount"
@@ -363,6 +366,7 @@ func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) ->
 	query = ""
 	expanded.clear()
 	chosen = {}
+	forget_buy()
 	visit += 1
 	show_texts.clear()
 	show_box.visible = false
@@ -594,6 +598,8 @@ func on_stock_selected() -> void:
 	var item: TreeItem = stock.get_selected()
 	var meta: Variant = item.get_metadata(0) if item != null else null
 	chosen = meta if meta is Dictionary and int(meta.get("piece", -1)) >= -1 else {}
+	if not chosen.is_empty() and chosen != _unclear_buy:
+		_unclear_buy = {}
 	show_details()
 	update_buttons()
 
@@ -646,7 +652,22 @@ func buy_chosen() -> String:
 		args["count"] = int(count.value)
 	_asked_pieces["shop.buy"] = int(args.get("count", 1))
 	_deal_at_ask = state.last_deal if state != null else {}
-	return ask("shop.buy", args)
+	var id: String = ask("shop.buy", args)
+	if not id.is_empty():
+		_asked_buy = chosen.duplicate()
+	return id
+
+func forget_buy() -> void:
+	_asked_buy = {}
+	_unclear_buy = {}
+
+func on_operation(op: Dictionary) -> void:
+	if str(op.get("action", "")) == "shop.buy" and mine.has(str(op.get("id", ""))) and str(op.get("status", "")) in TradeState.FINISHED:
+		if TradeState.may_have_gone_through(op):
+			_unclear_buy = _asked_buy
+		elif not TradeState.never_sent(op):
+			_unclear_buy = {}
+	super(op)
 
 func show_number() -> int:
 	if chosen.is_empty():
@@ -1046,7 +1067,10 @@ func update_buttons() -> void:
 	var many: int = int(count.value) if int(chosen.get("piece", -1)) < 0 else 1
 	var price: Array = prices.get(Vector2i(int(chosen.get("number", -99)), int(chosen.get("piece", -1))), [-1, false])
 	var each: int = int(price[0])
-	buy_button.text = "Buy %d" % many if not chosen.is_empty() else "Buy"
+	if chosen.is_empty():
+		buy_button.text = "Buy"
+	else:
+		buy_button.text = "Buy again" if chosen == _unclear_buy else "Buy %d" % many
 	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else "= —"
 	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
 	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")

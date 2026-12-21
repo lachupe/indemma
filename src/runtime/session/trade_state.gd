@@ -40,9 +40,7 @@ extends Node
 # request() sends `MMapper.Trade.Request {id, action, ...}` and cancel() `MMapper.Trade.Cancel
 # {id}`. One request is out at a time, as MMapper runs one operation per frontend; nothing is
 # asked while the link is down, while this client only observes, or while `gate` says no (a
-# password being typed, a fight: TradeWindows sets it). A request MMapper never answers is given up
-# after FIRST_ANSWER_S, and one that went quiet after QUIET_S, so that an MMapper without the
-# module does not leave the windows waiting for ever.
+# password being typed, a fight: TradeWindows sets it).
 
 signal shop_list_changed
 signal deal_seen(deal: Dictionary)
@@ -72,10 +70,22 @@ const REQUEST: String = Protocol.MMAPPER_TRADE_REQUEST
 const CANCEL: String = Protocol.MMAPPER_TRADE_CANCEL
 ## The statuses after which an operation is over.
 const FINISHED: PackedStringArray = ["done", "refused", "stopped", "failed", "cancelled"]
-## How long a request may wait for MMapper's first Operation, and how long a running one may stay
-## quiet, in seconds.
 const FIRST_ANSWER_S: float = 10.0
 const QUIET_S: float = 60.0
+const PAGED_QUIET_S: float = 360.0
+const PAGED: PackedStringArray = ["shop.list", "shop.pieces", "guild.list", "char.trophies"]
+const COSTLY: PackedStringArray = ["shop.buy", "shop.sell", "shop.mend", "shop.resize", "guild.practise", "inn.rent", "inn.retire"]
+const SERIES: PackedStringArray = ["shop.sell", "guild.practise"]
+const CLEAR_STOPS: PackedStringArray = ["closed", "no such thing", "refused", "limit reached"]
+const UNCLEAR_WORDS: Dictionary[String, String] = {
+	"shop.buy": "It may have been bought. Check your purse and inventory.",
+	"shop.sell": "It may have been sold. Check your purse and inventory.",
+	"shop.mend": "It may have been mended. Check your purse and inventory.",
+	"shop.resize": "It may have been resized. Check your purse and inventory.",
+	"guild.practise": "It may have been practised. Check your practice sessions.",
+	"inn.rent": "You may have rented. Check whether you are still in the game.",
+	"inn.retire": "You may have retired. Check whether you are still in the game.",
+}
 ## How many finished operations are kept.
 const OPERATIONS_KEPT: int = 24
 ## The mend's times (help `mend.txt`): ready after about two minutes, sold ten minutes after that.
@@ -226,8 +236,6 @@ func request(action: String, args: Dictionary = {}, auto_source: String = "", sa
 	operation_changed.emit(op)
 	return id
 
-## Asks MMapper to stop what has not gone out of operation `id`. One MMapper never answered is
-## given up here at once.
 func cancel(id: String) -> void:
 	if not operations.has(id):
 		return
@@ -267,6 +275,8 @@ func on_operation(fields: Dictionary) -> void:
 	if id.is_empty():
 		return
 	var op: Dictionary = operations.get(id, {"id": id})
+	if str(op.get("status", "")) in FINISHED and not str(fields.get("status", "")) in FINISHED:
+		return
 	op.merge(fields, true)
 	op["heard_at"] = now()
 	operations[id] = op
@@ -277,6 +287,48 @@ func on_operation(fields: Dictionary) -> void:
 		current = ""
 	operation_changed.emit(op)
 
+static func may_have_gone_through(op: Dictionary) -> bool:
+	var status: String = str(op.get("status", ""))
+	if not str(op.get("action", "")) in COSTLY or not status in FINISHED or status == "done" or bool(op.get("local", false)):
+		return false
+	if op.get("unanswered") is bool:
+		return op["unanswered"]
+	return status != "refused" and not (status == "stopped" and reason_of(op) in CLEAR_STOPS)
+
+static func never_sent(op: Dictionary) -> bool:
+	if op.get("unanswered") is bool and op["unanswered"]:
+		return false
+	var status: String = str(op.get("status", ""))
+	return (status == "refused" and whole(op.get("step", 0)) <= 0) or _expired_unsent(op)
+
+static func _expired_unsent(op: Dictionary) -> bool:
+	return op.get("unanswered") is bool and not op["unanswered"] and str(op.get("status", "")) == "failed" and reason_of(op) == "timeout"
+
+static func unclear_words(op: Dictionary) -> String:
+	var action: String = str(op.get("action", ""))
+	var words: String = UNCLEAR_WORDS.get(action, "")
+	var went: int = whole(op.get("step", 0)) - 1
+	if not action in SERIES or went < 1:
+		return "No clear answer. " + words
+	var steps: int = whole(op.get("steps", 0))
+	return "%d%s %s. No clear answer for the next one. %s" % [went, (" of %d" % steps) if steps > 0 else "",
+		"sold" if action == "shop.sell" else "practised", words]
+
+static func reason_of(op: Dictionary) -> String:
+	return str(op["reason"]) if op.get("reason") != null else ""
+
+static func reason_words(op: Dictionary) -> String:
+	return "not sent to MUME" if _expired_unsent(op) else reason_of(op)
+
+static func last_line(op: Dictionary) -> String:
+	var lines: Variant = op.get("text")
+	return str((lines as Array).back()).strip_edges() if lines is Array and not (lines as Array).is_empty() else ""
+
+static func why(op: Dictionary) -> String:
+	var mume_answered: bool = str(op.get("status", "")) in ["refused", "stopped"] and not (op.get("unanswered") is bool and op["unanswered"])
+	var line: String = last_line(op) if mume_answered else ""
+	return line if not line.is_empty() else reason_words(op)
+
 ## Whether MMapper refused `op` because it does not run that action yet.
 static func is_unsupported(op: Dictionary) -> bool:
 	return str(op.get("reason", "")).to_lower().contains("unsupported")
@@ -286,7 +338,6 @@ static func is_unsupported(op: Dictionary) -> bool:
 func offers(action: String) -> bool:
 	return supported and not unsupported.has(action)
 
-## Gives up a request MMapper has not answered in time.
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session.trade_state")
@@ -300,13 +351,15 @@ func expire() -> void:
 	if not busy():
 		return
 	var op: Dictionary = operations[current]
-	var limit: float = FIRST_ANSWER_S if str(op.get("status", "")) == "sent" else QUIET_S
+	var quiet: float = PAGED_QUIET_S if str(op.get("action", "")) in PAGED else QUIET_S
+	var limit: float = FIRST_ANSWER_S if str(op.get("status", "")) == "sent" else quiet
 	if now() - float(op.get("heard_at", now())) > limit:
 		finish(op, "failed", "No answer from MMapper." if str(op.get("status", "")) == "sent" else "MMapper went quiet.")
 
 func finish(op: Dictionary, status: String, reason: String) -> void:
 	op["status"] = status
 	op["reason"] = reason
+	op["unanswered"] = true
 	if current == str(op.get("id", "")):
 		current = ""
 	operation_changed.emit(op)
