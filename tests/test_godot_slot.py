@@ -1119,7 +1119,7 @@ class MachineLib(unittest.TestCase):
         self.conf = self.tmp / "machine.conf"
         self.conf.write_text(CONF)
         self.env = {k: v for k, v in os.environ.items() if k not in (*self.KEYS, *AGENT_KEYS, "TMPDIR")}
-        self.env["MUME_MACHINE_CONF"] = str(self.conf)
+        self.env.update(MUME_MACHINE_CONF=str(self.conf), INDEMMA_TICKET="FIX.7")
         self.procs = []
 
     def tearDown(self):
@@ -1175,9 +1175,10 @@ class MachineLib(unittest.TestCase):
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
         self.assertEqual(sorted(exported), sorted(self.KEYS))
         self.assertEqual((exported["GODOT_SLOTS"], exported["NICE"], exported["STAGGER"], exported["GATE_JOBS"]), ("5", "7", "3", "4"))
-        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y", "/opt/godot"))
-        agent = dict(line.split("=", 1) for line in self.sh("machine_export", INDEMMA_AGENT="tester", INDEMMA_SESSION_NAME="one",
-                                                            INDEMMA_TICKET="FIX.7").splitlines())
+        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]),
+                         ("6", "", f"/x/y/manual/{ROOT.name}/FIX.7", "/opt/godot"))
+        agent = dict(line.split("=", 1) for line in self.sh("machine_export", INDEMMA_AGENT="tester",
+                                                            INDEMMA_SESSION_NAME="one").splitlines())
         self.assertEqual(agent, {**exported, "SCRATCH": "/x/y/tester/one/FIX.7"}, "an agent session changes the scratch folder only")
         # role and screen facts (AGT.3): a valid value is read, an invalid one falls back to the safe default
         self.assertEqual((exported["ROLE"], exported["SCREEN"], exported["CAPTURES"], exported["TEST_HOST"]), ("integrator", "ask", "ask", ""))
@@ -1200,7 +1201,7 @@ class MachineLib(unittest.TestCase):
         try:
             for key in (*self.KEYS, *AGENT_KEYS, "TMPDIR", "MUME_MACHINE_CONF"):
                 os.environ.pop(key, None)
-            os.environ["MUME_MACHINE_CONF"] = str(self.conf)
+            os.environ.update(MUME_MACHINE_CONF=str(self.conf), INDEMMA_TICKET="FIX.7")
             for key, value in exported.items():
                 self.assertEqual(store_paths.machine(key) or "", value, key)
             show = subprocess.run([str(ROOT / "tools/machine.sh"), "--show"], env=self.env, capture_output=True, text=True).stdout

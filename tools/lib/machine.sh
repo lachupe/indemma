@@ -123,9 +123,9 @@ scratch_agent() {
     if [[ -n "${CLAUDECODE:-}" ]]; then raw="claude"
     elif [[ -n "${CODEX_THREAD_ID:-}${CODEX_SANDBOX:-}" ]]; then raw="codex"
     elif [[ -n "${ANTIGRAVITY_CLI_ALIAS:-}${ANTIGRAVITY_EDITOR_APP_ROOT:-}" ]]; then raw="antigravity"
-    else return 0; fi
+    else raw="manual"; fi
   fi
-  scratch_slug "$raw" "agent"
+  scratch_slug "$raw" "manual"
 }
 scratch_session() {
   local raw="${INDEMMA_SESSION_NAME:-${INDEMMA_SESSION_ID:-}}"
@@ -153,10 +153,8 @@ scratch_root() {
   echo "${base%/}"
 }
 scratch_scoped_path() {
-  local base="${1%/}" agent
-  agent="$(scratch_agent)"
-  if [[ -z "$agent" ]]; then echo "$base"; return; fi
-  echo "$base/$agent/$(scratch_session)/$(scratch_ticket)"
+  local base="${1%/}"
+  echo "$base/$(scratch_agent)/$(scratch_session)/$(scratch_ticket)"
 }
 machine_resolve() {
   local v=""
