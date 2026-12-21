@@ -24,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The window of a doored way sits on the middle of the stretch both rooms share, whoever draws the leaf. One rule in `bake/edges/way_sides.py`; `face_of()` no longer decides it alone.
+- 117961 north | 117966 south keeps its leaf in its frame. Its gate is itself off the shared middle: settle that first.
+- A bake check over every doored row, with no list of rooms.
+
+Found with FIX.1327, 2026-12-21: `<storage>/topics/feat-633/review-43/claude-1221/diagnose-1327.md` and `laptop-1327/`.
 
 ## Validation
 

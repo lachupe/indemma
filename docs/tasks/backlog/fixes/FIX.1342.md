@@ -24,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `building_front.gd` hangs the model's measured leaf for a front with a gate the way it does for a house.
+- One owner on each face, the same state on both.
+- Older than FIX.1327: main fails the same probe lines.
+
+Found with FIX.1327, 2026-12-21: `<storage>/topics/feat-633/review-43/claude-1221/diagnose-1327.md` and `laptop-1327/`.
 
 ## Validation
 

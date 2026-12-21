@@ -24,8 +24,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `active_area.gd` reserves the measured swing of every leaf that shuts, not only `plank`.
+- No prop stands in a swing. Props elsewhere keep their places.
+
+Found with FIX.1327, 2026-12-21: `<storage>/topics/feat-633/review-43/claude-1221/diagnose-1327.md` and `laptop-1327/`.
 
 ## Validation
 
