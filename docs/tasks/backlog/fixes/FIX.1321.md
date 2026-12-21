@@ -29,3 +29,7 @@ Pressing Escape hides the window with Connect. The tester could not bring it bac
 ## Validation
 
 Exercise the start screen offline, including repeated Escape, reopening Connect and dismissing another dialog.
+
+## Note 2026-12-21
+
+User: About the launcher and escape - i think any dialog in game closes the same way. Even before the user is logged in or selected offline play and entered the game. You press escape and end up without any UI left.
