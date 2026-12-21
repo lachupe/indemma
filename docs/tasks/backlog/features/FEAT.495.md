@@ -42,3 +42,7 @@ Implemented: nothing; filed from the study
 Validation: none
 Next action: after FEAT.494 slice 2
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Slice 3 landed on 2026-12-03 (680529e802): lines, one-way arrowheads, the mapper's marks. FEAT.494 slice 2 (one source for the minimap's grid) is on main too, so nothing blocks slice 4: the layers, the button and the ticks.
