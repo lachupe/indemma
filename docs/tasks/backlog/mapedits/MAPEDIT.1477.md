@@ -149,3 +149,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Study and coverage checkpoint, 2026-12-21
 
 Bree's declared western way was absent from the resolved exterior's room list. This affects the approach and which exterior draws on that side. Prototype 36f28a68d1 fixes the shared lookup. No visual pass. Compare both original roads, the hill, perimeter, crossings and terrain contact. Check specifically for any second icon and both reported grey surfaces. Keep FIX.773 dike visibility separate.
+
+## Note 2026-12-21
+
+Prototype 09fbb5cb82 adds the east humpback span witnessed in 117068 inside the same bed. West 117096 is a hedge cut before 117095 timber gate. Use 5df46ccd0d gem_shots.py bree --perimeter 117097 117063 --plan-only on the trial and serial capture after clearance. Compare both roads, dike continuity W/S/E, closed northern hedge, bridge ends and gate to main. Both approaches, return and single owner remain unverified. Blocked by freeze d7e0ce9f63ba.
