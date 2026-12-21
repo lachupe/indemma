@@ -196,6 +196,21 @@ def mask_of(row, shape, west, north, per):
     return out
 
 
+class Held:
+    """The channels of the laid gems on the join's final grid: `mask` is water no pass after the carve takes or banks, hold() their bed's last word."""
+
+    def __init__(self, rows, shape, west, north, per):
+        self.rows = [row for row in rows if row.get("laid") and row.get("waterway")]
+        self.place = (west, north, per)
+        self.mask = np.zeros(shape, bool)
+        for row in self.rows:
+            self.mask |= mask_of(row, shape, *self.place)
+
+    def hold(self, fine):
+        for row in self.rows:
+            hold(row, fine, *self.place)
+
+
 def bounds(course, shape, west, north, per):
     path = np.asarray(course["centre"], float) + np.asarray(course["path"], float) / grid.CELL_UNITS
     reach = course["width"] / 2 / grid.CELL_UNITS

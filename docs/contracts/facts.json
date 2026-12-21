@@ -14363,7 +14363,7 @@
    "readers": [
     "bake/planes/planes_faces.py",
     "bake/planes/planes_faces_stage.py",
-    "bake/sockets/socket_fit.py",
+    "bake/planes/planes_join.py",
     "bake/sockets/bed_outline.py",
     "src/runtime/world/gem_stand.gd",
     "src/runtime/world/model_footing.gd"
@@ -14381,7 +14381,8 @@
     }
    ],
    "guards": [
-    "tests/test_socket_waterway.py"
+    "tests/test_socket_waterway.py",
+    "tests/test_water_bake.py"
    ],
    "drawn_check": "bake/verification/place_checks.py channel_faults(): every point of a drawn channel read back from water.bin and height_fine.bin, wet at its own level and cut to its bed (count_bands gem_channels)",
    "ticket": "MAPEDIT.1505",

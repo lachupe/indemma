@@ -82,10 +82,20 @@ class Course(unittest.TestCase):
         held = dict(self.row, half=[20.0, 20.0], rooms={"7": "away"}, drawn=True)
         fine = np.full((48, 48), 9.0)
         socket_fit.hold_beds([held], fine, BOX["west"], BOX["north"], 8)
+        channels = waterway.Held([held], fine.shape, BOX["west"], BOX["north"], 8)
+        channels.hold(fine)
         channel, level = waterway.window(self.courses[0], WIN, BOX["west"], BOX["north"], 8)
         self.assertTrue(np.allclose(fine[channel], (level - waterway.BED_DEPTH)[channel]))
         self.assertEqual(fine[23 - 6, 24], 5.0)
-        self.assertTrue(socket_fit.bed_mask([held], fine.shape, BOX["west"], BOX["north"], 8)[channel].all())
+        self.assertTrue(np.array_equal(channels.mask, channel))
+
+    def test_a_gem_without_a_channel_or_a_bed_holds_nothing(self):
+        for other in (dict(self.row, laid=False), {k: v for k, v in self.row.items() if k != "waterway"}):
+            channels = waterway.Held([other], (48, 48), BOX["west"], BOX["north"], 8)
+            fine = np.full((48, 48), 9.0)
+            channels.hold(fine)
+            self.assertFalse(channels.mask.any())
+            self.assertTrue((fine == 9.0).all())
 
 
 class Faults(unittest.TestCase):
