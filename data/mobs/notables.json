@@ -726,13 +726,8 @@
 				"huorns"
 			],
 			"archetype": "plant",
-			"models": [
-				"res://assets/props/meshy-singles/Single_Tree_Poplar_Face.glb",
-				"res://assets/props/meshy-singles/Single_Tree_Dead_Spreading.glb",
-				"res://assets/nature/survival/tree-autumn-tall.glb"
-			],
 			"height": 5.0,
-			"stand_in": "A static dead tree with a face in its bark (a Meshy community model, 2026-10-07), not a creature: it does not move. The first installed model is the body, so the bare spreading tree (the second) and the nature-kit tree wait behind it; the table has no choice among several by a hash.",
+			"stand_in": "Its body is Tripo's (Old_Treefolk_Tripo.glb, 2026-12-21, FEAT.662), rigged as a figure, so it walks; static trees stood in before.",
 			"verified": false,
 			"evidence": "Name from the user's list; not in the saved contents."
 		},
@@ -918,11 +913,11 @@
 			"marks": [
 				"Mithnaur the Dragon"
 			],
-			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mithnaur_Tripo.glb, 2026-10-06), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback.",
+			"stand_in": "Its body is Tripo's (Mithnaur_Tripo.glb, made anew 2026-12-21, FEAT.662), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback. Its raised wings are the top of its height.",
 			"verified": true,
 			"evidence": "Map contents: 'Mithnaur the Dragon is sleeping here.' in 8149 Vast Cavern, Misty Mountains (SUPER_MOB); MOB infomark. Look: a notable (mithnaur) on the dragon silhouette. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
 			"archetype": "dragon",
-			"height": 5.0,
+			"height": 6.0,
 			"clips": {
 				"sleep": "Sleep",
 				"get_up": "GetUp",
@@ -1705,7 +1700,7 @@
 			"title": "Kraken",
 			"archetype": "beast",
 			"height": 1.2,
-			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb, 2026-10-06), rigged, with a walk and a slam; the static Meshy model stays as the fallback.",
+			"stand_in": "Its body is Tripo's (Fornost_Cephalopod_Tripo.glb, made anew 2026-12-21, FEAT.662), with eight arms, a walk and a slam; the static Meshy model stays as the fallback.",
 			"evidence": "a mound silhouette today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
 			"clips": {
 				"attack_bash": "Slam",
@@ -1882,9 +1877,9 @@
 			"role": "notable",
 			"title": "The scaly beast",
 			"archetype": "beast",
-			"height": 2.5,
+			"height": 1.8,
 			"note": "Unsure.",
-			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Scaly_Tripo.glb, 2026-10-06), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
+			"stand_in": "Its body is Tripo's (Scaly_Tripo.glb, made anew 2026-12-21, FEAT.662), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
 			"evidence": "'A scaly, lizard-like beast is here, raking the ground...', slept by 'drake-slumber' lore; 'beast' draws the mound today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
 			"clips": {
 				"attack_bash": "TailSlap",
@@ -1913,7 +1908,7 @@
 			"title": "Tall orc",
 			"archetype": "uruk",
 			"height": 1.9,
-			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Uruk_Captain_Meshy.glb since 2026-10-09 (TODO A.18), the Standout 7 one after it."
+			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Tripo body of its own, the White Hand on breastplate and helm, 2026-12-21 (FEAT.662)."
 		},
 		"theddins-mines-spider": {
 			"names": [
@@ -1922,12 +1917,15 @@
 			"role": "notable",
 			"title": "Great spider",
 			"archetype": "spider",
-			"models": [
-				"res://assets/creatures/quaternius/enemies/Spider.glb"
-			],
-			"height": 1.0,
-			"body_tint": "#201c1e",
-			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
+			"height": 2.0,
+			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
+			"stand_in": "Its body is Tripo's (Great_Dark_Weaver_Tripo.glb, 2026-12-21, FEAT.662), with the spider clips of tools/blender/tripo_spider_clips.py; as big as Mormaeg by MUME's words (\"a descendant of none other than the mighty Ungoliant\").",
+			"clips": {
+				"attack_heavy": "PoisonBite",
+				"cast_start": "RearUp",
+				"cast_release": "WebCast",
+				"fidget": "RearUp"
+			}
 		},
 		"unqalome": {
 			"names": [
@@ -2057,7 +2055,7 @@
 				"cast_release": "WebCast",
 				"fidget": "RearUp"
 			},
-			"stand_in": "Its body is Tripo's (Frychra_Tripo.glb, 2026-10-09, from a picture of MUME's words), with Mormaeg's clips by tools/blender/tripo_spider_clips.py; Mormaeg's body stays as the fallback."
+			"stand_in": "Its body is Tripo's (Frychra_Tripo.glb, made anew 2026-12-21, FEAT.662), with the spider clips of tools/blender/tripo_spider_clips.py; Mormaeg's body stays as the fallback."
 		},
 		"great brood mother": {
 			"names": [
@@ -2075,7 +2073,7 @@
 				"cast_release": "WebCast",
 				"fidget": "RearUp"
 			},
-			"stand_in": "Its body is Tripo's (Brood_Mother_Tripo.glb, 2026-10-09), with the spider clips of tools/blender/tripo_spider_clips.py; Mormaeg's body stays as the fallback."
+			"stand_in": "Its body is Tripo's (Brood_Mother_Tripo.glb, made anew 2026-12-21, FEAT.662), with the spider clips of tools/blender/tripo_spider_clips.py; Mormaeg's body stays as the fallback."
 		},
 		"fell beast": {
 			"names": [
@@ -2086,7 +2084,21 @@
 			"archetype": "beast",
 			"height": 3.0,
 			"evidence": "SUPER_MOB in the Fell Lair (112626): \"A monstrous beast wreathed in shadows\"; MUME's help names fell beasts and the called mount (docs/tripo-generation-list.md entry 6).",
-			"stand_in": "Its body is Tripo's (Fell_Beast_Tripo.glb, 2026-10-09), Idle, Walk and Death keyed by tools/blender/tripo_body_clips.py (its rig has no clean wing pair, so no flight); the mound silhouette stood in before."
+			"stand_in": "Its body is Tripo's (Fell_Beast_Tripo.glb, made anew 2026-12-21, FEAT.662), with the Quaternius bull's clips and its wings moving (no flight); the mound silhouette stood in before.",
+			"clips": {
+				"idle": "Idle",
+				"walk": "Walk",
+				"run": "Gallop",
+				"die": "Death",
+				"sit": "Idle_Headlow",
+				"attack": "Attack_Headbutt",
+				"attack_unarmed": "Attack_Kick",
+				"hit_head": "Idle_HitReact1",
+				"hit_body": "Idle_HitReact2",
+				"knockdown": "Idle_HitReact1",
+				"dodge": "Jump_toIdle",
+				"fidget": "Eating"
+			}
 		},
 		"fell drake": {
 			"names": [
@@ -2097,7 +2109,7 @@
 			"archetype": "dragon",
 			"height": 1.8,
 			"evidence": "Boss of Southern Mirkwood (SUPER_MOB Murky Cave): \"A fell drake roams the caves, bristling at the slightest sound\" (docs/tripo-generation-list.md entry 7).",
-			"stand_in": "Its body is Tripo's (Fell_Drake_Tripo.glb, 2026-10-09), the Quaternius wolf's twelve clips; the dragon silhouette stood in before.",
+			"stand_in": "Its body is Tripo's (Fell_Drake_Tripo.glb, made anew 2026-12-21, FEAT.662), with the Quaternius wolf's twelve clips; the dragon silhouette stood in before.",
 			"clips": {
 				"idle": "Idle",
 				"walk": "Walk",

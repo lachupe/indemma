@@ -668,6 +668,12 @@
 			"source": "tripo-studio/orcs-trolls-1/ohurk-uai-soldier/ohurk-uai-soldier-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Old_Treefolk_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Old_Treefolk_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/042-huorn.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Orc_Warrior_Male_Tripo.glb",
@@ -866,6 +872,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wandering_Recluse_Tripo.glb",
 			"source": "tripo-studio/people-2/solitary-hermit/solitary-hermit-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1221/finished/044-tall-orc.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Wuda_Tripo.glb": {
 			"class": "big",

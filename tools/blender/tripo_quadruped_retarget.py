@@ -48,7 +48,7 @@ from mathutils.kdtree import KDTree
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import decimate  # noqa: E402
+from clip_kit import decimate, own_skin  # noqa: E402
 
 FORWARD = Vector((0.0, -1.0, 0.0))  # Blender -Y is glTF +Z: where the Quaternius animals look
 LEFT = Vector((1.0, 0.0, 0.0))      # the animal's left when it faces -Y with +Z up
@@ -85,6 +85,12 @@ def arguments():
     p.add_argument("--reference", default="Idle",
                    help="the source clip whose first frame counts as standing still ('' for the source's rest)")
     p.add_argument("--max-tris", type=int, default=0, help="triangle budget (0: keep all)")
+    p.add_argument("--rebuild", default="", choices=["", "front.L", "front.R", "hind.L", "hind.R"],
+                   help="a leg to rebuild as its twin's mirror though it has as many bones: its skin is torn")
+    p.add_argument("--midline", action="store_true",
+                   help="follow the neck and the tail along the middle of the body, not the longest chain: wings or horns have more bones")
+    p.add_argument("--mend-skin", action="store_true",
+                   help="take toes and feet off the other legs' bones; not for a body whose tail or tentacles hang beside its legs")
     p.add_argument("--clips", default="", help="comma list: retarget only these clips (default: all)")
     return p.parse_args(argv)
 
@@ -146,7 +152,7 @@ def weight_centroids(arm, meshes):
     return out
 
 
-def read_tripo_skeleton(arm, meshes):
+def read_tripo_skeleton(arm, meshes, midline=False):
     """Find the parts of a Tripo quadruped from the skeleton's shape (Tripo's names are not to be trusted)."""
     bones = arm.data.bones
     mw = arm.matrix_world
@@ -158,7 +164,13 @@ def read_tripo_skeleton(arm, meshes):
     def low(b):
         return min((mw @ b.head_local).z, (mw @ b.tail_local).z) - floor
 
-    leaves = [b for b in bones if not b.children]
+    def foot(b):
+        """A low bone that branches into toes: the leg ends in it, its toes follow it."""
+        return len(b.children) > 1 and all(low(c) < 0.2 * height and (mw @ c.head_local).z - floor < 0.25 * height
+                                           for c in [b] + b.children_recursive)
+
+    toes = {c.name for b in bones if foot(b) for c in b.children_recursive}
+    leaves = [b for b in bones if b.name not in toes and (not b.children or foot(b))]
     # A tail lying on the floor is no leg (the mouse's curls to one side, 2026-10-09); Tripo names its tail bones so.
     leaves = [b for b in leaves if "tail" not in b.name.lower()]
     leg_leaves = [b for b in leaves if low(b) < 0.2 * height]
@@ -187,7 +199,7 @@ def read_tripo_skeleton(arm, meshes):
         while p is not None and p.parent is not None and len(p.children) == 1:
             chain.insert(0, p)
             p = p.parent
-        legs.append({"chain": [b.name for b in chain], "shoulder": [], "branch": p.name if p else None,
+        legs.append({"chain": [b.name for b in chain], "shoulder": [], "toe": [], "branch": p.name if p else None,
                      "top": mw @ chain[0].head_local, "foot": mw @ leaf.tail_local})
     legs.sort(key=lambda leg: leg["top"].dot(FORWARD), reverse=True)  # most forward first
     front, hind = legs[:2], legs[2:]
@@ -196,6 +208,12 @@ def read_tripo_skeleton(arm, meshes):
         first = bones[leg["chain"][0]]
         top = (mw @ first.head_local).z
         return len(leg["chain"]) > 3 and top - (mw @ first.tail_local).z < 0.2 * (top - floor)
+
+    for pair in (front, hind):
+        longer, shorter = sorted(pair, key=lambda leg: -len(leg["chain"]))
+        while (len(longer["chain"]) > len(shorter["chain"])
+               and (mw @ bones[longer["chain"][-1]].head_local).z - floor < 0.15 * height):
+            longer["toe"].append(longer["chain"].pop())
 
     if all(starts_with_shoulder(leg) for leg in front):
         for leg in front:
@@ -213,7 +231,7 @@ def read_tripo_skeleton(arm, meshes):
                 raise SystemExit("both %s legs hang on the same side" % kind)
             parts[key] = leg["chain"]
     front_branch, hind_branch = front[0]["branch"], hind[0]["branch"]
-    in_legs = {n for leg in legs for n in leg["shoulder"] + leg["chain"]}
+    in_legs = {n for leg in legs for n in leg["shoulder"] + leg["chain"] + leg["toe"]}
 
     def path_to_root(name):
         out = []
@@ -228,11 +246,13 @@ def read_tripo_skeleton(arm, meshes):
         out = []
         kids = [c for c in start_children if c.name not in in_legs]
         while kids:
-            kids.sort(key=lambda c: len(c.children_recursive), reverse=True)
+            kids.sort(key=lambda c: (midline and abs((mw @ c.tail_local).dot(LEFT) - middle_line) < 0.05 * height,
+                                     len(c.children_recursive)), reverse=True)
             out.append(kids[0].name)
             kids = [c for c in kids[0].children if c.name not in in_legs]
         return out
 
+    middle_line = (mw @ bones[front_branch].head_local).dot(LEFT)
     spine_path = path_to_root(front_branch)          # Root .. the bone the front legs hang from
     parts["spine"] = spine_path[1:]
     parts["neck"] = descend(bones[front_branch].children)
@@ -300,15 +320,18 @@ def rename_parts(arm, meshes, parts):
     return plan, renamed
 
 
-def mirror_short_legs(arm, meshes, parts):
-    """Rebuild a leg that has fewer bones than its twin as the twin's mirror (bones and weights)."""
+def mirror_short_legs(arm, meshes, parts, rebuild=""):
+    """Rebuild a leg that has fewer bones than its twin, or the one named in `rebuild` ("front.R"), as the twin's mirror
+    (bones and weights)."""
     fixes = []
     mx = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))  # left/right is Blender X once the rig faces -Y
     for kind in ("front", "hind"):
         left, right = parts[kind + ".L"], parts[kind + ".R"]
-        if len(left) == len(right):
+        named = rebuild[-1] if rebuild.startswith(kind + ".") else ""
+        if len(left) == len(right) and not named:
             continue
-        good, bad, good_side, bad_side = (left, right, "L", "R") if len(left) > len(right) else (right, left, "R", "L")
+        keep_left = named == "R" if named else len(left) > len(right)
+        good, bad, good_side, bad_side = (left, right, "L", "R") if keep_left else (right, left, "R", "L")
         names = FRONT_NAMES if kind == "front" else HIND_NAMES
         new_chain = ["%s.%s" % (names[i] if i < len(names) else "%s%d" % (names[-1], i), bad_side) for i in range(len(good))]
         bpy.context.view_layer.objects.active = arm
@@ -650,11 +673,14 @@ def main():
     decimate(t_meshes, args.max_tris)
 
     # 2-3. Skeleton by shape, plain names, short leg mirrored.
-    raw = read_tripo_skeleton(t_arm, t_meshes)
+    raw = read_tripo_skeleton(t_arm, t_meshes, args.midline)
     report["tripo_parts"] = raw
     plan, parts = rename_parts(t_arm, t_meshes, raw)
     report["renamed"] = plan
-    report["leg_fixes"] = mirror_short_legs(t_arm, t_meshes, parts)
+    report["leg_fixes"] = mirror_short_legs(t_arm, t_meshes, parts, args.rebuild)
+    if args.mend_skin:
+        report["skin_mended"] = own_skin(t_arm, t_meshes, [{"bones": parts["%s.%s" % (kind, side)], "style": "hang"}
+                                                           for kind in ("front", "hind") for side in ("L", "R")])
     report["parts"] = parts
     t_arm.name = "Armature"
     t_arm.data.name = "Armature"

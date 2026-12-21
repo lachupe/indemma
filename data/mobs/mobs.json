@@ -21565,12 +21565,13 @@
   "kraken": {
    "model": {
     "archetype": "beast",
-    "at": "2026-10-06",
+    "at": "2026-12-21",
     "by": "hand",
     "clips": {
      "attack_bash": "Slam",
      "attack_heavy": "Slam"
-    }
+    },
+    "height": 1.2
    },
    "names": [
     "Kraken"
@@ -26596,7 +26597,7 @@
   "mithnaur the dragon": {
    "model": {
     "archetype": "dragon",
-    "at": "2026-10-06",
+    "at": "2026-12-21",
     "by": "hand",
     "clips": {
      "attack_bash": "TailSweep",
@@ -26605,7 +26606,8 @@
      "cast_start": "FireBreathStart",
      "get_up": "GetUp",
      "sleep": "Sleep"
-    }
+    },
+    "height": 6.0
    },
    "names": [
     "Mithnaur the Dragon"
@@ -32554,14 +32556,15 @@
   "scaly beast": {
    "model": {
     "archetype": "beast",
-    "at": "2026-10-06",
+    "at": "2026-12-21",
     "by": "hand",
     "clips": {
      "attack_bash": "TailSlap",
      "attack_heavy": "ClawRake",
      "attack_slash": "ClawRake",
      "fidget": "Hiss"
-    }
+    },
+    "height": 1.8
    },
    "names": [
     "The scaly beast",
@@ -36547,10 +36550,10 @@
     ]
    },
    "model": {
-    "archetype": "orc",
-    "at": "2026-11-19",
+    "archetype": "uruk",
+    "at": "2026-12-21",
     "by": "hand",
-    "height": 1.75
+    "height": 1.9
    }
   },
   "tall scots pine": {

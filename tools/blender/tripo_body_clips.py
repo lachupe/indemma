@@ -36,7 +36,7 @@ from mathutils import Matrix, Quaternion, Vector
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import decimate  # noqa: E402
+from clip_kit import decimate, own_skin  # noqa: E402
 
 FORWARD = Vector((0.0, -1.0, 0.0))
 SIDE = Vector((1.0, 0.0, 0.0))
@@ -177,98 +177,6 @@ def legs(arm, meshes):
             out.append({"bones": [c.name for c in chain], "sign": 1.0 if tip.x > mid_x else -1.0,
                         "style": "sprawl" if side > down else "hang", "along": tip.dot(-FORWARD)})
     return out
-
-
-def own_skin(arm, meshes, found_legs):
-    """Every vertex of a leg or a head keeps only the bones near it: a weight on a leg's or a head's bone, or any weight
-    below the thigh of a leg under the body, goes when its bone lies further off than the nearest one by more than a tenth
-    of the body; a foot keeps no weight on another leg at all; a vertex left with none follows its nearest bone. Returns
-    the number of vertices mended."""
-    bones = arm.data.bones
-    limb = {}
-    thighs = {leg["bones"][0] for leg in found_legs}
-    for i, leg in enumerate(found_legs):
-        first = bones[leg["bones"][0]]
-        for b in [first] + first.children_recursive:
-            limb[b.name] = i
-    shins = {n for n in limb if n not in thighs}
-    for b in bones:
-        if "head" in b.name.lower():
-            limb.setdefault(b.name, "head")
-    pts = points(meshes)
-    size = max(max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3))
-    root = next(b.name for b in bones if b.parent is None)
-    spans = {b.name: (arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local) for b in bones}
-
-    def distance(p, name):
-        a, b = spans[name]
-        d = b - a
-        t = max(0.0, min(1.0, (p - a).dot(d) / max(d.length_squared, 1e-12)))
-        return (p - a - d * t).length
-
-    below = {i: min(z for a, b in [spans[leg["bones"][0]]] for z in (a.z, b.z)) for i, leg in enumerate(found_legs)
-             if leg["style"] == "hang"}
-
-    def feet(m, nearest):
-        """Which leg each vertex below the thighs is part of: a piece of connected skin belongs to the leg its upper part
-        lies on, so toes that cross under the other foot stay with their own; feet grown together go by the nearest bone."""
-        up = list(range(len(m.data.vertices)))
-
-        def top(i):
-            while up[i] != i:
-                up[i] = up[up[i]]
-                i = up[i]
-            return i
-
-        low = {i for i, n in nearest.items() if n in shins}
-        seen = {}
-        for i in low:
-            up[top(i)] = top(seen.setdefault(tuple(round(c, 5) for c in m.data.vertices[i].co), i))
-        for e in m.data.edges:
-            a, b = e.vertices
-            if a in low and b in low:
-                up[top(a)] = top(b)
-        pieces = {}
-        for i in low:
-            pieces.setdefault(top(i), []).append(i)
-        out = {}
-        for piece in pieces.values():
-            piece.sort(key=lambda i: -(m.matrix_world @ m.data.vertices[i].co).z)
-            votes = [limb[nearest[i]] for i in piece[:max(1, len(piece) // 5)]]
-            leg = max(set(votes), key=votes.count)
-            grown = votes.count(leg) < 0.9 * len(votes)
-            for i in piece:
-                out[i] = limb[nearest[i]] if grown else leg
-        return out
-
-    mended = 0
-    for m in meshes:
-        names = {g.index: g.name for g in m.vertex_groups}
-        near = {v.index: min((n for n in spans if n != root), key=lambda n: distance(m.matrix_world @ v.co, n))
-                for v in m.data.vertices}
-        foot = feet(m, near)
-        for v in m.data.vertices:
-            p = m.matrix_world @ v.co
-            nearest = near[v.index]
-            leg = foot.get(v.index)
-            if leg is not None and limb[nearest] != leg:
-                nearest = min((n for n in shins if limb[n] == leg), key=lambda n: distance(p, n))
-            closest = distance(p, nearest)
-            held = {names[g.group]: g.weight for g in v.groups if g.weight > 0.0 and names[g.group] in spans}
-            wrong = [n for n in held if (n in limb or (nearest in shins and p.z < below.get(limb[nearest], p.z))) and limb.get(n) != limb.get(nearest)
-                     and (distance(p, n) > closest + 0.1 * size or (leg is not None and isinstance(limb.get(n), int)))]
-            if not wrong:
-                continue
-            for n in wrong:
-                m.vertex_groups[n].remove([v.index])
-                del held[n]
-            if sum(held.values()) < 1e-4:
-                held = {nearest: 1.0}
-            total = sum(held.values())
-            for n, w in held.items():
-                (m.vertex_groups.get(n) or m.vertex_groups.new(name=n)).add([v.index], w / total, "REPLACE")
-            mended += 1
-    return mended
 
 
 def part_limbs(meshes, found_legs):

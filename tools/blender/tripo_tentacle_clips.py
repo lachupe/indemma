@@ -41,7 +41,7 @@ from mathutils import Matrix, Quaternion, Vector
 import os
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.join(os.getcwd(), "tools", "blender"))
-from clip_kit import ease, env  # noqa: E402
+from clip_kit import ease, ease_seams, env, own_skin  # noqa: E402
 
 UP = Vector((0, 0, 1))
 AXES = {"+X": Vector((1, 0, 0)), "-X": Vector((-1, 0, 0)), "+Y": Vector((0, 1, 0)), "-Y": Vector((0, -1, 0))}
@@ -672,6 +672,8 @@ def main():
         front_name, front0, off = args.front, AXES[args.front], 0.0
     scale, turn = normalise(arm, meshes, front0, args.span, walk)
     parts = find_parts(arm, meshes)                 # again, in the final space
+    mended = own_skin(arm, meshes, [{"bones": arm_chain["bones"], "style": "sprawl"} for arm_chain in parts["chains"]])
+    print("SKIN mended", mended, "eased", ease_seams(meshes))
     front = GLTF_FORWARD
     added = split_long_bones(arm, meshes, parts, args.segment)
     parts["weights"] = dominant_weights(meshes)

@@ -246,8 +246,8 @@
    "notables": [
     "great brood mother"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb",
@@ -522,16 +522,16 @@
    "notables": [
     "fell beast"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Fell_Drake_Tripo.glb",
    "notables": [
     "fell drake"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb",
@@ -584,8 +584,8 @@
    "notables": [
     "kraken"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
    "request": "mob:tentacled-beast"
   },
   {
@@ -602,8 +602,8 @@
    "notables": [
     "frychra"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Galadriel_Tripo.glb",
@@ -698,6 +698,14 @@
    "pack": "tripo-creatures-2026-12-21",
    "mobs": [
     "line:a great bustard strides over the grass"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Great_Dark_Weaver_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "theddins-mines-spider"
    ]
   },
   {
@@ -1098,8 +1106,8 @@
    "notables": [
     "mithnaur"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Morgundul_Uruk_Tripo.glb",
@@ -1228,6 +1236,14 @@
    "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Old_Treefolk_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "huorn"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Ork_Bodyguard_Tripo.glb",
    "mobs": [
     "huge orc bodyguard",
@@ -1270,17 +1286,10 @@
     "agile durbuk-hai spear-guard",
     "dark-skinned orkish veteran guard",
     "orc sentry",
-    "orc-guard of the morgundul",
-    "tall orc"
+    "orc-guard of the morgundul"
    ],
    "on": "2026-10-28",
-   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
-   "notables": [
-    "tall-orc"
-   ],
-   "settled": [
-    "notable tall-orc: its old body Uruk_Captain_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
-   ]
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
   },
   {
    "model": "res://assets/creatures/tripo/Ork_Slavemaster_Tripo.glb",
@@ -1492,8 +1501,8 @@
    "notables": [
     "scaly-beast"
    ],
-   "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21"
   },
   {
    "model": "res://assets/creatures/tripo/Seagull_Tripo.glb",
@@ -1847,6 +1856,17 @@
    "pack": "tripo-creatures-2026-12-21",
    "mobs": [
     "whimbrel"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb",
+   "on": "2026-12-21",
+   "pack": "tripo-creatures-2026-12-21",
+   "notables": [
+    "tall-orc"
+   ],
+   "mobs": [
+    "tall orc"
    ]
   },
   {
