@@ -84,3 +84,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-12-21
+
+Spec ready 2026-12-21 (batch 1221, branch mapedit/1221-tree-village): tools/place_by_hand/mapedit_20261221_tree_village.json, not applied yet. The 15 rooms up in the trees (11311-11322, 11324-11326) become one instance, space:tree-village, entered up from Large Tree 11304; Village Clothery 11323 keeps its own house inside it. An instance and not a storey of the world: the user allowed it here, and ADR 0203 waits for FEAT.445. This is newer than the user's word of 2026-11-15 on MAPEDIT.390 ("NOT an instance and fits well"), which still holds for the forest floor. Undo: drop the ticket's lines from the spec and the hand layer. Godot checks owed. Visual acceptance: pending.
