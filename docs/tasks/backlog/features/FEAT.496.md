@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.496 — Map info in the main view: the room card's Note and flags line and floating 3D tags for herbs, notes, treasure, deathtraps (slice 5)
