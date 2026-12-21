@@ -553,6 +553,11 @@ class Exits(unittest.TestCase):
             self.assertIn(key, result["pieces"])
             self.assertEqual(result["counts"]["entrances"], 1, way)
 
+    def test_a_natural_width_below_walk_clearance_is_refused(self):
+        with mock.patch.dict(way_windows.WIDTHS, {"cleft": 2.2}):
+            with self.assertRaisesRegex(ValueError, "below walk clearance 2.6"):
+                self.setup("cleft")
+
     def test_t3_the_way_is_clear_of_tall_pieces(self):
         world, doc, result = self.setup("gate")
         way = result["ways"]["a:east|b:west"]

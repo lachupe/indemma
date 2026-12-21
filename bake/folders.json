@@ -76,6 +76,7 @@
     "bake.shared.vocab",
     "bake.shared.vec32",
     "bake.shared.volatile",
+    "bake.shared.walk_opening",
     "bake.shared.way_shape",
     "bake.shared.words",
     "bake.shared.world_io"
