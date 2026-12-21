@@ -42,3 +42,7 @@ Blockers / unverified: none
 MAPEDIT.908, 2725 west. The user, 2026-11-20: "Still empty opening in the wall". The side has no door flag, so no door look applies. It is the way out of its instance.
 
 Capture lines: `hidden-trail-exit:2725:eyes:270`
+
+## Refresh 2026-12-22
+
+Restriction since 2026-12-17: ADR 0427, never a single archway anywhere. An arch may stand only in a wall; an opening with no wall beside it gets the label and no frame.
