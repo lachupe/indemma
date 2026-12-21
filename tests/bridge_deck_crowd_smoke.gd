@@ -75,6 +75,7 @@ func run() -> void:
 	var hidden: Array[Vector2i] = check_armed()
 	app.occupants.party = func() -> Dictionary: return {"players": PLAYERS, "followers": [FOLLOWER]}
 	var measured: int = 0
+	await check_kept_bare()
 	for id: String in ROOMS:
 		if not app.catalogue.rooms.has(id):
 			check(false, "room %s is on the map" % id)
@@ -137,6 +138,35 @@ func reach_toward(rect: Rect2, out: Vector3) -> float:
 
 func openings_of(deck: Node3D) -> Array:
 	return (deck as RoomObjectView).openings if deck is RoomObjectView else TypedRead.arr_of(deck.get_meta(BridgeModel.OPENINGS, []))
+
+func check_kept_bare() -> void:
+	check(app.navigator.request_room(KEPT_BARE, true), "%s: the body is put there" % KEPT_BARE)
+	await Probe.settle(self, app)
+	var view: MapRoomView = app.window.view_of(KEPT_BARE)
+	var deck: Node3D = deck_of(KEPT_BARE)
+	check(view != null and deck != null, "%s: the room and its deck are drawn" % KEPT_BARE)
+	if view == null or deck == null:
+		return
+	check(openings_of(deck).is_empty(), "%s: its deck opens to no side: %s" % [KEPT_BARE, openings_of(deck)])
+	var pieces: Array[Node] = deck.find_children("*", "MeshInstance3D", true, false)
+	var wide: float = 0.0
+	for piece: MeshInstance3D in pieces:
+		var box: AABB = NatureMeshes.relative_transform(piece, deck) * piece.get_aabb()
+		wide = maxf(wide, maxf(box.end.z, -box.position.z))
+	check(not pieces.is_empty() and wide < WayShape.deck_width() / 2.0 + 1.0, "%s: no platform beside its deck: %.2f across" % [KEPT_BARE, wide])
+	check(view.find_children("fence*", "", true, false).is_empty(), "%s: no fence stands there" % KEPT_BARE)
+	var arrows: Array[Dictionary] = []
+	for feature: Node in app.features:
+		if feature is FarWays:
+			arrows = (feature as FarWays).ways
+	for side: int in [0, 2]:
+		var facts: Dictionary = view.shell_facts.sides[side]
+		var closed: Dictionary = facts[ShellFacts.SUMMARY] if bool(facts[ShellFacts.SEGMENTED]) else facts
+		check(str(closed.get(ShellFacts.KIND, "")) == "none", "%s: no wall or fence %s: %s" % [KEPT_BARE, Grid.SIDES[side], closed.get(ShellFacts.KIND)])
+		var shown: bool = false
+		for way: Dictionary in arrows:
+			shown = shown or (way["room"] == KEPT_BARE and way["direction"] == Grid.SIDES[side] and (way["node"] as Node3D).has_node("Words"))
+		check(shown, "%s keeps its arrow %s" % [KEPT_BARE, Grid.SIDES[side]])
 
 func check_hidden_arm(id: String, side: int) -> void:
 	var direction: String = Grid.SIDES[side]

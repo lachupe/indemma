@@ -36,6 +36,7 @@ func run() -> void:
 	check_rects()
 	check_arm_prefab()
 	check_model_arms()
+	check_made_up_decks()
 	print("bridge placeholders smoke: %d stand-ins %s" % [ObjectBridges.PLACEHOLDERS.size(), "FAILED" if failed else "OK"])
 	end_test(1 if failed else 0)
 
@@ -125,6 +126,65 @@ func check_turn(look: String, turn: int) -> void:
 	check(is_equal_approx(rect.position.x, -ObjectBridges.DECK_LENGTH / 2.0) and is_equal_approx(rect.end.x, half) \
 		and is_equal_approx(rect.size.y, half * 2.0), "%s: its people stand on the long arm: %s" % [name, rect])
 	deck.queue_free()
+
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const MADE_UP_DECKS: Array[Array] = [
+	["a level deck between dry banks", {}, [0, 2]],
+	["water to the west", {"west_terrain": "WATER"}, [2]],
+	["a shallow to the west", {"west_terrain": "SHALLOW"}, [2]],
+	["rapids to the west", {"west_terrain": "RAPIDS"}, [2]],
+	["deep water to the west", {"west_terrain": "UNDERWATER"}, [2]],
+	["a deathtrap to the west", {"west_facts": {"deathtrap": true}}, [2]],
+	["a way west back into the room itself", {"west_room": "1"}, [2]],
+	["no known way west", {"west_room": ""}, [2]],
+	["a road that arches", {"arch": 2.0}, []],
+	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, []],
+	["a model with its own landings", {"catalogued": {"built_model": "mud_boardwalk"}}, []],
+	["a model of a level trunk", {"catalogued": {"model": "br1219_fallen_trunk"}}, [0, 2]],
+	["a landing stage", {"deck_facts": {"waterfront_deck": {"kind": "pier", "deck": "planks"}}}, []],
+	["a drawbridge", {"prop": "drawbridge@north"}, []],
+]
+
+func check_made_up_decks() -> void:
+	for made: Array in MADE_UP_DECKS:
+		var armed: Array = armed_sides(made[1])
+		check(armed == made[2], "%s: arms on sides %s, wanted %s" % [made[0], armed, made[2]])
+
+func armed_sides(given: Dictionary) -> Array:
+	var map: MapCatalogue = made_up_catalogue({"1": {"terrain": "ROAD"}, "2": {"cell": Vector3i(-1, 0, 0), "terrain": given.get("west_terrain", "ROAD")},
+		"3": {"cell": Vector3i(0, 1, 0)}, "4": {"cell": Vector3i(1, 0, 0)}, "5": {"cell": Vector3i(0, -1, 0)}})
+	map.layout = MapLayout.new(map)
+	map.layout.take_grounds({"1": {"s": 1.0}})
+	if given.has("catalogued"):
+		var key: String = catalogued_key(given["catalogued"])
+		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])
+		map.rooms["1"]["server_id"] = RoomKey.server_id_of(key)
+	if given.has("arch"):
+		var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+		surface.room_fixed = {"1": {"arch": given["arch"]}}
+		map.layout.ground.land.surface = surface
+	BakedFixture.room_rows(map, {"1": given.get("deck_facts", {"bridge": true}), "2": given.get("west_facts", {"bridge": false})})
+	var overlay := MapOverlay.new()
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
+		return {"props": [given.get("prop", "bridge@north")]} if id == "1" else {}
+	var known: Array[Dictionary] = []
+	for side: int in range(4):
+		var target: String = str(given.get("west_room", "2")) if side == 0 else str(side + 2)
+		known.append({"targets": [] if target.is_empty() else [target], "toward": RectIndex.side_normal(side) * Grid.SIZE * 0.5})
+	var armed: Array = []
+	var ways: Array[Vector3] = DeckArms.ways_of(map, overlay, "1", known)
+	for side: int in range(4):
+		if ways[side].y > 0.0:
+			armed.append(side)
+	return armed
+
+func catalogued_key(wanted: Dictionary) -> String:
+	var catalogue: Dictionary = JsonFile.read(PropLooks.BRIDGE_CATALOGUE)
+	var rooms: Dictionary = catalogue["rooms"]
+	for key: String in rooms:
+		if RoomKey.kind_of(key) == RoomKey.Kind.SERVER and wanted.keys().all(func(name: String) -> bool: return rooms[key].get(name) == wanted[name]):
+			return key
+	return ""
 
 const ARM_LOOKS: Array[String] = ["", "stone", "marble", "rope", "iron", "silver", "natural", "natural_turf", "log", "covered", "covered_hide",
 	"covered_marble"]
@@ -221,6 +281,7 @@ func check_arm_prefab() -> void:
 	check(not BridgeModel.stands("rope", {"openings": arm_rows([1.0], 8.0)}), "A rope bridge with an arm is the built deck, not the model")
 
 func check_model_arms() -> void:
+	var measured: int = 0
 	for piece: String in DeckArms.MODEL_LOOKS:
 		if NatureMeshes.mesh(piece) == null or BridgeModel.walk_of(piece).is_empty():
 			continue
@@ -250,6 +311,8 @@ func check_model_arms() -> void:
 					reached = maxf(reached, maxf(absf(placed.position.z), absf(placed.end.z)))
 		check(reached > 7.4, "%s: its arms reach the room's sides: %.2f" % [piece, reached])
 		deck.queue_free()
+		measured += 1
+	print("bridge placeholders smoke: arms measured on %d of %d models" % [measured, DeckArms.MODEL_LOOKS.size()])
 
 ## A corner model is the deck of a turning room only, a span's model of a straight one only (FEAT.120: the L at 12133 is the fitted corner).
 func check_corner_model() -> void:

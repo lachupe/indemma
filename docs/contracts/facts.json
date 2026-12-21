@@ -1024,7 +1024,7 @@
     "tests/bridge_deck_crowd_smoke.gd",
     "tests/bridge_placeholders_smoke.gd"
    ],
-   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: every known dry way out of a level deck on the real map is reached by the deck or an arm, no other side has an arm, and a hidden door's arm is built once the door is found)",
+   "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: every known dry way out of a level deck on the real map is reached by the deck or an arm, no other side has an arm, a hidden door's arm is built once the door is found, and 11530 is drawn with no arm, fence or wall west and east and with both its arrows); tests/bridge_placeholders_smoke.gd check_made_up_decks() (one made-up deck per reason a side stays bare, its answer stated by hand)",
    "ticket": "FIX.752",
    "state": "open"
   },
