@@ -18,18 +18,18 @@ decided by the bake, in this order (bake/side_houses.py):
 2. the side's own words name its course (a fence, a hedge): that course;
 3. the town room's words name ruins: the ruin course;
 4. the town room's words name houses or a village: a row of installed house models of its people (the area first: hobbit houses only in the
-   Shire, [0126](0126-hobbit-looks-need-the-shire.md); then the words; a dwarven place takes the Mannish stand-in, an elven place none, so its
+   Shire, [0126](archive/0126-hobbit-looks-need-the-shire.md); then the words; a dwarven place takes the Mannish stand-in, an elven place none, so its
    side stays open until an elven house exists), backs on the side line, fronts to the room, on the room's floor;
 5. else nothing (Fable E1), held by the bake.
 No kit module is laid on such a side (tests/test_side_houses.py `Contract`). Open places keep FIX.530's low parapet. The town's ring
-([0127](0127-every-building-walled-every-town-ringed.md)) stands as before, beyond the side line, behind a row's backs.
+([0127](archive/0127-every-building-walled-every-town-ringed.md)) stands as before, beyond the side line, behind a row's backs.
 
 ## Why
 The villages' words say houses ("formed by little houses of hobbits"); a low field wall would fence a village off its own road; keeping the kit
 wall keeps a drawer the user decided to delete (Fable, 2026-11-25).
 
 ## Consequences
-Refines FIX.530's mechanism (its intent stays: no street side stands empty without a reason) and [0086](0086-shire-houses-follow-shire-culture.md)
+Refines FIX.530's mechanism (its intent stays: no street side stands empty without a reason) and [0086](archive/0086-shire-houses-follow-shire-culture.md)
 (open-world buildings get models, not kit walls). Not now (the user): rooms of instances and miniatures (Tharbad, Bree, Lorien), rooms drawn
 smaller than their cell (Cobblestone Street 110560), and Hobbiton (space:north-farthing-lane), which keep what they have.
 

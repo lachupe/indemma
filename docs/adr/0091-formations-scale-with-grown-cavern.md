@@ -17,7 +17,7 @@ When a cavern is grown, every formation count from its words ("a few" = 2-3) is 
 A bigger cavern should look as busy as the words say, not sparse.
 
 ## Consequences
-Refines [0089](0089-bigger-rooms-before-play-scale.md): bigger rooms carry proportionally more dressing, never larger pieces.
+Refines [0089](archive/0089-bigger-rooms-before-play-scale.md): bigger rooms carry proportionally more dressing, never larger pieces.
 
 ## Sources
 The coordinator's notes, 2026-11-24; branch feat/cavern-grow.

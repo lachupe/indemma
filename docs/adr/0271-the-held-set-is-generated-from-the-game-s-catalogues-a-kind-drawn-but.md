@@ -2,7 +2,7 @@
 Status: accepted (items 1, 2 and 3 implemented; item 3 by PERF.126, 2026-12-17)
 Date: 2026-12-06   Decided by: Fable, as lead and decision maker (the user, 2026-12-06: "Let fable be the lead, judge and designer. Use as advisor, reviewer and decision maker."); the user may overrule it
 Tags: start-up, render, perf   Tickets: PERF.18
-Revises: [0243](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) item 2 (moot: no shader is made in code), and item 1's feed from earlier play once item 3 lands
+Revises: [0243](archive/0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) item 2 (moot: no shader is made in code), and item 1's feed from earlier play once item 3 lands
 
 ## Evidence
 Decision D2 of the PERF.18 design review (2026-12-06): "Once the shipped set is generated from everything the game can

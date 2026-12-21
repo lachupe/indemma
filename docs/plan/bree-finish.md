@@ -2,7 +2,7 @@
 
 The user, 2026-12-21: "Then finish Bree. Is there a tree somewhere in bree? Anyways, finish bree first. Make sure you make a plan and stick to it. Do work in subsessions, medium effort, we discuss ideas and progress here."
 
-Yardstick: the player models ([ADR 0454](../adr/0454-new-art-stays-close-to-reality-muted-and-worn-with-the-player-models-a.md)), close to reality, muted and worn. Places, materials and room evidence: [Bree brief](bree-art.md). Epic: [FEAT.624](../tasks/backlog/features/FEAT.624.md).
+Yardstick: the player models ([ADR 0454](../adr/archive/0454-new-art-stays-close-to-reality-muted-and-worn-with-the-player-models-a.md)), close to reality, muted and worn. Places, materials and room evidence: [Bree brief](bree-art.md). Epic: [FEAT.624](../tasks/backlog/features/FEAT.624.md).
 
 ## How the work runs
 

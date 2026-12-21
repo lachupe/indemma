@@ -14,7 +14,7 @@ owner: "unassigned"
 The user, verbatim: "For the tests we were saying we want godot binaries, to improve loading. right?" and "Just do the conversion to
 godots binary, no need to measure". Within the agreed storage plan (option A, ADR 0256; ADR 0220: Godot reads no SQLite), the world
 pack is what Godot reads directly: each JSON bake output the game reads gets a Godot-binary twin and the game reads only the twin.
-Decision: [ADR 0262](../../../adr/0262-world-pack-files-the-game-reads-are-godot-binary-twins.md).
+Decision: [ADR 0262](../../../adr/archive/0262-world-pack-files-the-game-reads-are-godot-binary-twins.md).
 
 Fact and owner: new: world.pack_twins (owner bake/godot_variant.py:write_twin; reader src/shared/map/world_pack.gd).
 

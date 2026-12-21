@@ -54,7 +54,7 @@ bake of the edit. Record which pieces changed. Timings are advisory.
 
 ## Decisions and evidence
 
-See [ADR 0020, Decision](../../../adr/0020-pandora-layer-applied-and-done.md#decision) for the seed policy.
+See [ADR 0020, Decision](../../../adr/archive/0020-pandora-layer-applied-and-done.md#decision) for the seed policy.
 Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
 
 ## Handoff / resume

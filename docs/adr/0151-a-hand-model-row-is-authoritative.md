@@ -22,7 +22,7 @@ The user: the hand row says what stands there.
 
 ## Consequences
 Extends [0146](0146-a-house-socket-is-the-land-levelled-under-the-model.md) from houses to every hand-named model.
-A model that cannot fit even after shaping is reported (see [0152](0152-an-unplaced-installed-model-is-reported-not-blocking.md)),
+A model that cannot fit even after shaping is reported (see [0152](archive/0152-an-unplaced-installed-model-is-reported-not-blocking.md)),
 not dropped.
 
 ## Sources

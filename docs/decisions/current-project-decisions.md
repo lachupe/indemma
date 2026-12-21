@@ -46,7 +46,7 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 ## Front stairs at a face
 
-[ADR 0424](../adr/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
+[ADR 0424](../adr/archive/0424-a-front-stair-at-a-face-the-room-s-flat-ground-reaches-its-foot.md) ("Flat runs to stair", the user 2026-12-17, FIX.977): a front stair at a face of the land or a frame front keeps its spot, and its room's flat ground reaches out to the stair plus the footing margin, past the room's block but never onto another room's core. It revises [ADR 0287](../adr/archive/0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) in part.
 
 ## Side tiles baked as chunks
 
@@ -55,22 +55,22 @@ Room artwork sits under the minimap. The gear holds the room mode setting.
 
 ## Streaming during play
 
-[ADR 0369](../adr/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
+[ADR 0369](../adr/archive/0369-share-spare-scenery-time-across-waiting-queues-without-delaying-play.md)
 shares available scenery time by proximity and waiting age. Commands and text retain priority.
-[ADR 0387](../adr/0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md)
+[ADR 0387](../adr/archive/0387-give-quiet-play-spare-frame-time-for-nearby-scenery.md)
 allows a quiet stationary view with substantial work waiting to target a 40 ms frame.
 See the [Performance track](../plan/room-build-track.md#runtime-streaming) for order and evidence.
 
 ## Loading and memory caches (2026-12-16)
 
-[ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
+[ADR 0404](../adr/archive/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md): the game requires a
 constructed-rooms cache of 4-8 GB, sized from free memory at start (about 14 GB with the game). Amended the same day
 by the user ("Skip the 4Gb, just make sure we always preload all models"): the models cache has no size limit; a
 "Loading models" start step loads every model the world can use and never releases it, and Play opens only once they
 are all in (shaders may finish after). A read after the step is counted and warned of. Revises in part ADRs 0244 and
 0316. Plan: [loading track](../plan/loading-track.md).
 
-[ADR 0445](../adr/0445-prepare-the-minimap-before-play.md) adds minimap preparation to the steps required
+[ADR 0445](../adr/archive/0445-prepare-the-minimap-before-play.md) adds minimap preparation to the steps required
 before play. The starting view and the room data allowed by the character's map mode must be ready.
 
 ## Bake windows (2026-12-17)
@@ -81,26 +81,26 @@ window. A red is fixed at once and the same package continues; nothing is thrown
 
 ## Durable coordinator and status (2026-12-15)
 
-[ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
+[ADR 0368](../adr/archive/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
 owns state refresh and, when explicitly assigned, launches bounded coordinator invocations through a harness adapter.
 One invocation holds landing authority at a time. Registration is observation, never assignment. Reports belong on the
 board; acknowledgements mean read, explicit action requests require completion. A topic opens across the board with ticket
 priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
-[ADR 0446](../adr/0446-coordinator-runs-on-direct-messages-and-its-own-calls.md) wakes the coordinator for user and session messages addressed to it, its own job endings and landing outcomes, explicit retries and bake cutoffs. Automated reminders wait in the inbox. Use brief status views and low effort on Claude and Codex.
+[ADR 0446](../adr/archive/0446-coordinator-runs-on-direct-messages-and-its-own-calls.md) wakes the coordinator for user and session messages addressed to it, its own job endings and landing outcomes, explicit retries and bake cutoffs. Automated reminders wait in the inbox. Use brief status views and low effort on Claude and Codex.
 The Arch service launches fresh workers for queued tickets within disk, parallel and usage limits.
-[ADR 0399](../adr/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
-[ADR 0405](../adr/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
+[ADR 0399](../adr/archive/0399-board-workers-off-the-user-provides-sessions.md), 2026-12-16: managed workers are off for now (limit 0); the user provides the sessions and the coordinator keeps running from the service.
+[ADR 0405](../adr/archive/0405-board-started-claude-workers-run-with-a-shell-the-run-time-is-their-li.md), 2026-12-16: a board-started Claude worker runs in auto mode with Bash; the 30-minute run time is its limit, no turn cap.
 [ADR 0418](../adr/0418-worker-types-are-defined-once-and-written-for-every-agent-harness.md), 2026-12-17: the worker types (ADR 0412) are defined once in docs/agents/types and written for Claude, Codex and Antigravity; `tools/status_providers.py start` starts one on any provider; `tools/workspace_links.py` links the workspace to the workflow checkout, which follows main.
 [ADR 0442](../adr/0442-codex-discovers-one-skill-index-and-reads-individual-skills-on-demand.md) limits Codex discovery to indemma-index. Read the selected procedure through the [skill catalogue](../agents/skills.md). Claude retains individual shortcuts.
-[ADR 0388](../adr/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
-[ADR 0389](../adr/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
+[ADR 0388](../adr/archive/0388-per-account-worker-allowances-on-arch.md) adds per-account limits for managed worker starts, topics, parallel work and quota reserves.
+[ADR 0389](../adr/archive/0389-optional-token-limits-for-managed-workers.md) makes local token limits opt-in. Provider reserves and timeouts still apply.
 [ADR 0390](../adr/0390-topic-cards-separate-current-work-from-report-history.md) groups topics by current activity and keeps historical blockers in report history.
 [ADR 0391](../adr/0391-track-readiness-follows-independent-ticket-dependencies.md) keeps ticket dependencies and pickup capacity separate for track readiness.
 [ADR 0392](../adr/0392-waiting-only-lists-finished-landing-handovers.md) reserves Waiting for explicit landing handovers until pickup.
 Workers return a report and preserved checkout to the coordinator for review.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
-[ADR 0398](../adr/0398-board-deploys-never-wait-for-a-bake.md): board deploys never wait for a bake. Jobs leave their starter's cgroup, the service and the coordinator use separate checkouts, the board moves to its own repository (FEAT.645), the user's Issues list shows only what the coordinator raises (FEAT.646), and a ticket branch lands only with a `Fixes:` or `Root:` trailer (FIX.1189).
+[ADR 0398](../adr/archive/0398-board-deploys-never-wait-for-a-bake.md): board deploys never wait for a bake. Jobs leave their starter's cgroup, the service and the coordinator use separate checkouts, the board moves to its own repository (FEAT.645), the user's Issues list shows only what the coordinator raises (FEAT.646), and a ticket branch lands only with a `Fixes:` or `Root:` trailer (FIX.1189).
 
 [ADR 0379](../adr/0379-reconcile-active-assignments-separately-from-topic-ownership.md) (revised in part by [ADR 0441](../adr/0441-explicit-in-progress-and-handed-over-ticket-stages-pickup-assignment-a.md)) keeps automated reconciliation of active assignments.
 The service warns inactive assignees after 24 hours and releases safe assignments after 72 hours.
@@ -141,7 +141,7 @@ images. DeepSeek is not used for now. Revises in part ADRs 0160, 0371 and 0418.
 
 ## Stage 2 of the bake
 
-[ADR 0346](../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
+[ADR 0346](../adr/archive/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
 keeps planes and faces in step 7. Paint, ring gates, cover, side pieces and the cave shell each run
 as a separate step. [FEAT.604](../tasks/backlog/features/FEAT.604.md) tracks resume verification.
 
@@ -207,11 +207,11 @@ so a house can serve as an instance entrance, a miniature or a placeholder.
 [ADR 0439](../adr/0439-house-kit-prototype-uses-one-building-plan-and-measured-supports-acros.md) requires shared engine rules for terrain, door operation and house geometry. Bree is the first test scene. The prototype hold remains until the user checks it again.
 The kit has its own goal, the [House kit track](../plan/house-kit-track.md) (the user, 2026-12-18): a prototype of Bree's streets in the house lab first, with the Bree, Fornost and Tharbad studies linked there.
 
-A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
+A way whose words name a ladder, a rope or a climb is always drawn as that climbed kind: against its support ([0228](../adr/archive/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md)), else standing free, never turned into stairs, a slope, a hole or a trapdoor ([0408](../adr/archive/0408-a-ladder-named-in-the-words-is-always-drawn-as-a-ladder.md), the user 2026-12-17, FIX.1207).
 
-Never a single archway anywhere: an arch or doorway frame is drawn only inside a wall standing on both its sides; where none stands, no arch piece is placed ([0427](../adr/0427-never-a-single-archway-anywhere.md), the user 2026-12-17, FIX.1241; revises [0038](../adr/0038-archway-whenever-named.md) in part).
+Never a single archway anywhere: an arch or doorway frame is drawn only inside a wall standing on both its sides; where none stands, no arch piece is placed ([0427](../adr/archive/0427-never-a-single-archway-anywhere.md), the user 2026-12-17, FIX.1241; revises [0038](../adr/archive/0038-archway-whenever-named.md) in part).
 
-ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
+ADRs: [0014](../adr/archive/0014-exit-directions-are-hard.md), [0045](../adr/archive/0045-layered-places-follow-exits.md), [0023](../adr/archive/0023-prefer-instance-over-miniature.md), [0044](../adr/archive/0044-underground-places-are-instances.md), [0406](../adr/archive/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md), [0046](../adr/archive/0046-instances-are-first-class.md), [0043](../adr/archive/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/archive/0086-shire-houses-follow-shire-culture.md), [0081](../adr/archive/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up
   exit normally goes up, and a down exit down. Description-backed outdoor or mine
@@ -227,11 +227,11 @@ ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layere
   Visible miniature doors are walked through.
 - A space squeezed below full fit with exits up or down, or over storeys, is an instance; a space inside an instance stays
   in it (one instance stays one instance; storey rendering is the fix there); full-size miniatures stay as they are until
-  the user decides them place by place (the user, 2026-12-16, [0406](../adr/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md)). A portal/instance is a distinct
+  the user decides them place by place (the user, 2026-12-16, [0406](../adr/archive/0406-a-squeezed-space-with-ways-up-or-down-or-over-storeys-is-an-instance-a.md)). A portal/instance is a distinct
   presentation choice, with an appropriate entrance, model and surroundings.
 - Inside an instance, huts or buildings standing beside each other are separate buildings, with or without a way between
   them; they are one building only where a hand's `one_roof` on the space says so, as for the east priest's temple (the user,
-  2026-12-19, [0434](../adr/0434-inside-an-instance-two-buildings-join-only-by-a-hand-s-one-roof.md), revising part of 0334).
+  2026-12-19, [0434](../adr/archive/0434-inside-an-instance-two-buildings-join-only-by-a-hand-s-one-roof.md), revising part of 0334).
 - A side-entered miniature is walked in the parent world since R3; older prose
   describing entry into its separate inside is superseded. Authoring coordinates
   still belong to its own frame. Vertical spaces and portals may retain separate
@@ -255,9 +255,9 @@ Oct 11 direction-first landing (archive: history/changelog-through-2026-10-11.md
 
 ## Overlays, readings and the land
 
-ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readings-override-pandora.md), [0020](../adr/0020-pandora-layer-applied-and-done.md), [0047](../adr/0047-readings-use-all-room-data.md), [0055](../adr/0055-never-drop-data.md), [0017](../adr/0017-one-baked-height-field.md), [0053](../adr/0053-land-follows-passability.md), [0052](../adr/0052-exits-decide-passage.md), [0050](../adr/0050-bake-order-water-first.md), [0033](../adr/0033-drop-rivers-not-raise-banks.md).
+ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/archive/0008-readings-override-pandora.md), [0020](../adr/archive/0020-pandora-layer-applied-and-done.md), [0047](../adr/0047-readings-use-all-room-data.md), [0055](../adr/0055-never-drop-data.md), [0017](../adr/0017-one-baked-height-field.md), [0053](../adr/archive/0053-land-follows-passability.md), [0052](../adr/archive/0052-exits-decide-passage.md), [0050](../adr/0050-bake-order-water-first.md), [0033](../adr/0033-drop-rivers-not-raise-banks.md).
 
-- [ADR 0447](../adr/0447-standing-grain-reaches-knee-height-on-open-walking-areas-and-ways.md) allows knee-high standing grain on outdoor walking areas and ways. Keep marked roads, walled doors and field margins clear.
+- [ADR 0447](../adr/archive/0447-standing-grain-reaches-knee-height-on-open-walking-areas-and-ways.md) allows knee-high standing grain on outdoor walking areas and ways. Keep marked roads, walled doors and field margins clear.
 - Later authored layers override earlier ones field by field; the edited file is
   last and saving records its differences from the base. The actual order is
   `MapOverlay.DEFAULTS`, not a prose shorthand such as “readings always win”.
@@ -266,7 +266,7 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
 - Generated shipped layers are regenerated by their producer, not casually patched
   by hand. Refresh the found/bake inputs after a relevant layer change through the
   designated writer; keep map/rules/layer hashes and stale diagnostics.
-- [ADR 0118](../adr/0118-pandora-only-seeds-positions.md) makes
+- [ADR 0118](../adr/archive/0118-pandora-only-seeds-positions.md) makes
   `data/overlays/pandora_seed.json` a source of initial positions. Readings, hand changes and solves
   can move them freely. The original source is preserved in `data/world/readings/retired/pandora.json`.
 - Structured room readings retain supporting quotes and can be checked again.
@@ -283,17 +283,17 @@ ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0008](../adr/0008-readi
 
 - A facade (half-timbered upper storey, plinth, gable) is a finish of the one piece that owns its stretch of side, never a runtime layer
   of its own on a side line; TownFacades is deleted and the Bree upper storey returns as the town house kit's finish (FEAT.633)
-  ([0402](../adr/0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md)).
+  ([0402](../adr/archive/0402-a-facade-is-a-finish-of-the-wall-that-owns-its-stretch-never-a-separat.md)).
 - One wall a stretch: each slot of a closed side stands one structural module, the owner's; the other room's side
   is a lining of that same wall, never a second module, and the bake's T10 fails two modules at one slot (FIX.793,
   the user 2026-12-16: "The double walls and bree houses upper parts seem to be the biggest issue.";
-  [0403](../adr/0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md), with ADR 0402).
+  [0403](../adr/archive/0403-one-structural-module-a-slot-the-other-room-s-side-a-lining-of-the-sam.md), with ADR 0402).
 
 - Use one wall dressing per complex. In general, an area flagged `complex` wears its
   people's wall kit in every walled room, or the natural rock where a room's own words or type say so; "rough" walls or a neighbour's
   look never switch a room (`ComplexRule`, FIX.537; `tools/dressing_census.gd` lists the rooms that differ and why). A natural cave inside a complex is stated natural by hand: in the Blue Mountains halls
-  Gabil Felak and its pool wear rough natural rock, the user's choice of 2026-11-29 ([0104](../adr/0104-one-wall-dressing-per-complex.md),
-  [0166](../adr/0166-gabil-felak-rough-natural-rock-rest-of-the-halls-dwarven.md)).
+  Gabil Felak and its pool wear rough natural rock, the user's choice of 2026-11-29 ([0104](../adr/archive/0104-one-wall-dressing-per-complex.md),
+  [0166](../adr/archive/0166-gabil-felak-rough-natural-rock-rest-of-the-halls-dwarven.md)).
 
 Evidence: [overlay loading](../../src/shared/map/overlay_io.gd),
 [layer order](../../src/shared/map/map_overlay.gd),
@@ -308,7 +308,7 @@ Oct 10 look-only sky (archive: history/changelog-through-2026-10-11.md#2026-10-1
 
 ## Readability, discovery and figures
 
-ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-lines-in-nature.md), [0011](../adr/0011-discovery-hides-undiscovered.md), [0344](../adr/0344-core-hud-keeps-room-awareness-visible.md), [0226](../adr/0226-tooltips-name-never-explain.md), [0298](../adr/0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md), [0077](../adr/0077-detailed-hand-painted-models.md), [0075](../adr/0075-tolkien-sources-not-rings-of-power.md), [0090](../adr/0090-default-figure-playable-race.md).
+ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-lines-in-nature.md), [0011](../adr/0011-discovery-hides-undiscovered.md), [0344](../adr/0344-core-hud-keeps-room-awareness-visible.md), [0226](../adr/0226-tooltips-name-never-explain.md), [0298](../adr/archive/0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md), [0077](../adr/archive/0077-detailed-hand-painted-models.md), [0075](../adr/0075-tolkien-sources-not-rings-of-power.md), [0090](../adr/0090-default-figure-playable-race.md).
 
 - Muted, earthy Tolkien art; stronger regional identity where appropriate, not
   cartoonish or modern. Lighting, mood and palette must not obscure the readable map.
@@ -322,7 +322,7 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   camera. Character art uses Meshy/Quaternius with Tolkien-specific additions;
   Standout 7 was removed. Preserve original models and provenance.
 - New art stays close to reality, muted and worn, with the player models as the yardstick
-  ([ADR 0454](../adr/0454-new-art-stays-close-to-reality-muted-and-worn-with-the-player-models-a.md)): natural proportions and
+  ([ADR 0454](../adr/archive/0454-new-art-stays-close-to-reality-muted-and-worn-with-the-player-models-a.md)): natural proportions and
   materials, not a photograph, not cartoonish, not high fantasy, never low-poly, faceted or a Kenney/Quaternius kit look. The shared wording is `tools/meshy/family.json` `looks`; models made before stay.
 - Dwarf figure height is **1.25**, superseding the older approximate 1.35 prompt;
   the troll baseline is 2.6. Dwarven furniture fits dwarves while walls follow the
@@ -335,18 +335,18 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   They may cover the minimap. Combat does not interrupt a dialog.
 - Room Info's default width is the log column; the user drags it to any width and it is kept. Rows stop
   wrapping at 80 monospace characters (the user, 2026-12-16, [ADR 0394](../adr/0394-room-info-s-default-width-is-the-log-column-the-user-drags-it-freely.md)).
-- The twelve slots ship with no key; the quick action buttons are on Alt+1 to Alt+6 ([0452](../adr/0452-slots-ship-with-no-key-the-quick-actions-on-alt-1-to-alt-6-and-f11-is.md)). Only these shipped keys exist: no other
+- The twelve slots ship with no key; the quick action buttons are on Alt+1 to Alt+6 ([0452](../adr/archive/0452-slots-ship-with-no-key-the-quick-actions-on-alt-1-to-alt-6-and-f11-is.md)). Only these shipped keys exist: no other
   key layout is shipped or offered (the user, 2026-12-12, ADR 0338).
 - The shipped letters: a plain letter acts (tell T, reply R, group tell G), Alt with a letter is its alternative, Ctrl
   with a letter sets a variable or a mode (Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+L the view). Tells are plain
   `#prompt` bindings over the read-only `$tell` and `$tellers` (the user, 2026-12-19,
-  [ADR 0430](../adr/0430-ctrl-sets-a-letter-acts-alt-is-the-alternative-tells-are-prompt-bindin.md)).
+  [ADR 0430](../adr/archive/0430-ctrl-sets-a-letter-acts-alt-is-the-alternative-tells-are-prompt-bindin.md)).
 - One Group window sets who of the group is shown and how: core cards (shipped 4), small three-line bars up to most
   shown (shipped 11), hidden, or waiting until enabled; hidden means hidden on the minimap and in the world too. Kept per
   profile ([ADR 0393](../adr/0393-the-group-view-one-owner-of-how-each-group-member-is-shown.md)).
 - Players can rebind command line shortcuts and camera gestures. Starter files teach door commands and
   group chat. Players can import personal rules for all characters or just the current character.
-  See [ADR 0359](../adr/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
+  See [ADR 0359](../adr/archive/0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md).
 - Use smaller street flags. Judge scale against the same person and building at walking and playing distances
   ([ADR 0385](../adr/0385-judge-town-paving-scale-against-people-and-buildings.md)).
 - The world should read as a living, hand-painted atlas. Group detail progressively with distance
@@ -364,14 +364,14 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   is now 100% on every adapter; automatic 75% is superseded. Respect explicit
   settings. Default model texture detail is High.
 - The Minimum preset warms the minimal shader set; only the adapter rule for failing cards and the safe start
-  write the warm-up off ([ADR 0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md)).
+  write the warm-up off ([ADR 0410](../adr/archive/0410-the-minimum-preset-warms-the-minimal-shader-set.md)).
 - Every drawn shader kind whose feature is on compiles before the player enters, on every scope and preset;
   every start waits for its warm-up: the LET ME IN button is hidden
-  ([ADR 0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md),
-  [ADR 0429](../adr/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md)).
+  ([ADR 0419](../adr/archive/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md),
+  [ADR 0429](../adr/archive/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md)).
 - A Graphics row's choice (water, clouds, atmosphere) is a feature: the chosen one compiles at start on every scope,
   another compiles on Apply while the old look stays shown
-  ([ADR 0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md)).
+  ([ADR 0420](../adr/archive/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md)).
 
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [visual checks](../current/testing-and-tools.md#visual-checks),
@@ -383,7 +383,7 @@ Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-e
 
 ## MUME boundary and durable state
 
-ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0034](../adr/0034-one-mmapper-version.md), [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md), [0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md), [0120](../adr/0120-mmapper-flags-are-game-facts.md), [0121](../adr/0121-mume-parsing-and-commands-live-in-mmapper.md), [0122](../adr/0122-every-mume-reply-may-be-paged.md), [0123](../adr/0123-affects-tracked-from-their-messages.md).
+ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0034](../adr/archive/0034-one-mmapper-version.md), [0213](../adr/0213-one-line-engine-recognise-the-player-s-rules-destinations.md), [0302](../adr/0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md), [0120](../adr/0120-mmapper-flags-are-game-facts.md), [0121](../adr/archive/0121-mume-parsing-and-commands-live-in-mmapper.md), [0122](../adr/archive/0122-every-mume-reply-may-be-paged.md), [0123](../adr/archive/0123-affects-tracked-from-their-messages.md).
 
 The shared C++ libraries parse MUME text for both hosts. The client receives documented `MMapper.*`
 packages; consume additions with labelled stubs if their feature comes later.

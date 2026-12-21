@@ -24,4 +24,4 @@ Read sky from the baked room rows. Reconsider the acoustic class when the listen
 The rules limit transmission to information the client already has. Unseen door states can make another room quiet. No sound-specific door memory, text parsing, acoustic simulation or new bake is required. The listener still needs to judge the balance and fades by ear.
 
 ## Sources
-[FIX.1163](../tasks/backlog/fixes/FIX.1163.md), [ADR 0042](0042-bake-decides-door-look.md), [Sound contract owners](../architecture/where-things-are-decided.md).
+[FIX.1163](../tasks/backlog/fixes/FIX.1163.md), [ADR 0042](archive/0042-bake-decides-door-look.md), [Sound contract owners](../architecture/where-things-are-decided.md).

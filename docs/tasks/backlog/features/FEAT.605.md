@@ -50,7 +50,7 @@ bake of the edit. Record which pieces changed. Timings are advisory.
 
 ## Decisions and evidence
 
-See [ADR 0346, Decision](../../../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md#decision)
+See [ADR 0346, Decision](../../../adr/archive/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md#decision)
 and `bake/release.sh` for the different skip conditions.
 
 ## Handoff / resume

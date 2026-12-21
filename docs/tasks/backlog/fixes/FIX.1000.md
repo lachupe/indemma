@@ -71,7 +71,7 @@ every open-air climb up, so it waits for the user's word.
 Option text: "Every climb up with nothing overhead draws as a rock face with a way up, never a rope or frame in the air; and "in the
 ground" counts as a word for a way down, not a hole up."
 
-Recorded as [ADR 0426](../../../adr/0426-rock-face-climb-under-open-sky.md) (revises no ADR; ADR 0408 stands).
+Recorded as [ADR 0426](../../../adr/archive/0426-rock-face-climb-under-open-sky.md) (revises no ADR; ADR 0408 stands).
 
 ## Fix 2026-12-17 (fix/1000-rock-face-climb-1217)
 

@@ -27,7 +27,7 @@ fault: find the stage that reads it. Ground and walls classes are fixed by a map
 Per-case fixes leave the source alive, and the user finds the next ten.
 
 ## Consequences
-AGENTS.md principle 1. Old client fallbacks are deleted, not gated ([0034](0034-one-mmapper-version.md)).
+AGENTS.md principle 1. Old client fallbacks are deleted, not gated ([0034](archive/0034-one-mmapper-version.md)).
 
 ## Sources
 The coordinator's notes, 2026-10-17, 2026-11-13, 2026-11-22; AGENTS.md "Principles".

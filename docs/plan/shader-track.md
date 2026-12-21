@@ -118,14 +118,14 @@ What follows is the warm-up track as written 2026-12-17. Its decisions stand; it
 
 | ADR | What it holds |
 |---|---|
-| [0242](../adr/0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) | a start proven warm by its stamp does not hold the world for the warm-up |
-| [0243](../adr/0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) | a first start waits for the shipped kinds and its first view's kinds |
-| [0269](../adr/0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) | releases bake Forward+ shaders on Vulkan; Windows pinned to Vulkan |
+| [0242](../adr/archive/0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) | a start proven warm by its stamp does not hold the world for the warm-up |
+| [0243](../adr/archive/0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) | a first start waits for the shipped kinds and its first view's kinds |
+| [0269](../adr/archive/0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) | releases bake Forward+ shaders on Vulkan; Windows pinned to Vulkan |
 | [0271](../adr/0271-the-held-set-is-generated-from-the-game-s-catalogues-a-kind-drawn-but.md) | the held set is generated from the catalogues; item 3 (stop the per-machine record) done by PERF.126 |
-| [0410](../adr/0410-the-minimum-preset-warms-the-minimal-shader-set.md) | the Minimum preset warms the minimal set (warm-up never off by preset) |
-| [0419](../adr/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md) | every drawn kind compiles before entry, Minimum too; LET ME IN lets the player in early (revises 0243 in part) |
-| [0429](../adr/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md) | the LET ME IN button is hidden; every start waits for its warm-up (the user: "Disable the LET ME IN button, just hide it.") |
-| [0420](../adr/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md) | a Graphics row's choice is a feature: the chosen one compiles at start, another on Apply behind the old look (revises 0419 in part) |
+| [0410](../adr/archive/0410-the-minimum-preset-warms-the-minimal-shader-set.md) | the Minimum preset warms the minimal set (warm-up never off by preset) |
+| [0419](../adr/archive/0419-every-drawn-shader-kind-compiles-before-the-player-enters-let-me-in-le.md) | every drawn kind compiles before entry, Minimum too; LET ME IN lets the player in early (revises 0243 in part) |
+| [0429](../adr/archive/0429-the-let-me-in-button-is-hidden-every-start-waits-for-its-warm-up.md) | the LET ME IN button is hidden; every start waits for its warm-up (the user: "Disable the LET ME IN button, just hide it.") |
+| [0420](../adr/archive/0420-a-graphics-row-s-choice-is-a-feature-the-chosen-one-compiles-at-start.md) | a Graphics row's choice is a feature: the chosen one compiles at start, another on Apply behind the old look (revises 0419 in part) |
 | 0413 (with PERF.135) | releases bake the Mobile renderer's shaders too |
 
 Facts and owners: `start.held_kinds` (src/runtime/render/shader_warmup.gd:pick), `render.warm_features`

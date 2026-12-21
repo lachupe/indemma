@@ -10,7 +10,7 @@ group in [goals](goals.md), including bugs fixed in the bake.
 
 ## 1. The goal
 
-[ADR 0328](../adr/0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md), the user's words:
+[ADR 0328](../adr/archive/0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md), the user's words:
 "inputs -> transformator -> output / transformators in python / intermediate steps fully in database, not as files, not as json
 files / all steps fully resumable / all steps support per-edit processing / only in the end we start exporting binary files, which
 are optimized to be inhested by the game. Either as a full file, or to be able to quickly search and load portions. / No jsons, not
@@ -40,7 +40,7 @@ The topic stays open while any step still depends on a migration exception.
 1. The goal above, verbatim, and [AGENTS.md](../../AGENTS.md): no comments in code, root causes only, tests guard rules not map state.
 2. Give each step its own release tag, code in `bake/folders.json`, declared reads and writes in `bake/recipe.py`,
    run folder and record (`bake/step_folders.py`), and dirty set
-   ([ADR 0314](../adr/0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md), ADR 0324).
+   ([ADR 0314](../adr/archive/0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md), ADR 0324).
 3. One step owns each piece kind. Move the producer and its consumers together. Delete the intermediate file,
    its declarations and any parallel cache. An exporter skips unchanged pieces.
 4. A step still in Godot hands over only inside `paths.handover(step)` (made at its start, gone at its end). Godot writes no store.
@@ -133,7 +133,7 @@ steps are additional work. Nine commands involved Godot (1t, 3l, 4, 6e, 6w, 8s, 
 
 ### Queue follow-up
 
-The user, 2026-12-15, asked to record the remaining work and pause implementation. The [queue decision](../adr/0362-bake-steps-consume-changed-keys-and-restart-independently.md) requires each step to receive changed keys. Reusing an answer after scanning all rooms to discover what moved still falls short.
+The user, 2026-12-15, asked to record the remaining work and pause implementation. The [queue decision](../adr/archive/0362-bake-steps-consume-changed-keys-and-restart-independently.md) requires each step to receive changed keys. Reusing an answer after scanning all rooms to discover what moved still falls short.
 
 Two private runs at `e9d819d698` moved the top of the tower (101424) and the burial mound (3980) one cell east separately. The 32 steps through verification took 171 and 225 seconds after ingestion, including guards against unexpected full work. Each edit changed 13 of 80 outputs. Both undos restored all 80 hashes. At `099323a271`, all 32 step records were reusable. The file check and seven code probes passed again. These measurements exclude placement and publication. See `<storage>/bake-split/queue-restart/conversion/evidence.md` for step timings, checks and job logs.
 

@@ -1,5 +1,5 @@
 # 0129 — Special places get models by combined prominence; HIDDEN outside doors stay hidden in the model
-Status: accepted
+Status: accepted, revised in part by 0504
 Date: 2026-11-22   Decided by: the user
 Tags: special-places, models, doors
 
@@ -23,7 +23,7 @@ The village-models and hidden-doors questions; the Dark Chapel model was praised
 Not recorded beyond the quote.
 
 ## Consequences
-Secret doors: [0039](0039-secret-doors-stay-concealed.md). Spending and place studies: [0026](0026-model-spend-needs-users-yes.md).
+Secret doors: [0039](archive/0039-secret-doors-stay-concealed.md). Spending and place studies: [0026](archive/0026-model-spend-needs-users-yes.md).
 
 ## Sources
 The coordinator's notes, 2026-11-22.

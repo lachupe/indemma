@@ -21,7 +21,7 @@ A grid-aligned natural edge reads as a box, whatever its texture.
 
 ## Consequences
 Every land, side and cover stage is judged on its outline as well as its texture. Fields keep straight borders
-because they are built ([0067](0067-ground-blends-radially.md)).
+because they are built ([0067](archive/0067-ground-blends-radially.md)).
 
 ## Sources
 The coordinator's notes, 2026-10-02; docs/decisions/current-project-decisions.md "Readability, discovery and figures".

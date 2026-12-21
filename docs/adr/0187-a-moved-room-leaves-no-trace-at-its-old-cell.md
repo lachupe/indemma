@@ -36,7 +36,7 @@ yard). The user wants the old place to look as if the room never stood there.
 - tests/moved_room_no_trace_smoke.gd guards the rule on a made-up town: every hole of the world is a cell a room of
   another frame left. The census band stand_in_mass_off_floor is 0 and fails past 0.
 - Towns whose rooms a hand moved lose the boxes those cells had; the land shows there.
-- Refines [0110](0110-a-village-is-one-space.md)'s and FEAT.271's hole rules for the world frame; no ADR is superseded.
+- Refines [0110](archive/0110-a-village-is-one-space.md)'s and FEAT.271's hole rules for the world frame; no ADR is superseded.
 
 ## Sources
 FIX.732; tools/found_gd/layout/space_nesting.gd (holes()); src/runtime/world/map_window.gd (build_mass()); bake/spaces.py

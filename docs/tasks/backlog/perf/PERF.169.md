@@ -17,7 +17,7 @@ deep_check: "Start memory before and after"
 ## Goal and scope
 
 Request: the user, 2026-12-21: "May we invent a nice optimal in memory structure for the world storage? Which would profit all access types we have?", then on the study: "Ok, this may be done, centralized room data. File a ticket, add to the track, start a subsession implementing it".
-Design: [ADR 0453](../../../adr/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
+Design: [ADR 0453](../../../adr/archive/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
 Outcome: every part of the loaded world above 20 MB has a name and a size, and those worth it are packed by ADR 0453.
 Known (deep copies, texts not counted): overlay `data` 114 MB and `base` 114 MB (whether they share records is not checked), land plates 61, height story 45, room rows 35, spaces 27, land info 19, found layer 19. The loaded world's heap is 1,715 MB; about half of it is not named by this list.
 Depends on: PERF.167. Related: PERF.84 (the layout by key), FIX.821 (start memory).

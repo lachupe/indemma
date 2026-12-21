@@ -15,7 +15,7 @@ Not recorded.
 
 ## Consequences
 Two wordings are still distinct and open (exterior once the entrance is known vs. footprint only after entry); see the
-pending list in docs/decisions/current-project-decisions.md. Houses with hidden doors follow [0039](0039-secret-doors-stay-concealed.md).
+pending list in docs/decisions/current-project-decisions.md. Houses with hidden doors follow [0039](archive/0039-secret-doors-stay-concealed.md).
 
 ## Sources
 docs/decisions/current-project-decisions.md "Readability, discovery and figures".

@@ -17,7 +17,7 @@ deep_check: "The next shared bake and the map tests"
 ## Goal and scope
 
 Request: the user, 2026-12-21: "May we invent a nice optimal in memory structure for the world storage? Which would profit all access types we have?", then on the study: "Ok, this may be done, centralized room data. File a ticket, add to the track, start a subsession implementing it".
-Design: [ADR 0453](../../../adr/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
+Design: [ADR 0453](../../../adr/archive/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
 Outcome: the map's rooms, exits and texts are one packed file the bake exports, read behind `MapCatalogue`'s typed functions; `MapCatalogue.rooms` and `cells` as dictionaries are gone. Measured in the study: 475 MB of heap to 21 MB, 30,057 of 30,057 rooms rebuilt equal, one fact by text id 4,253 to 68-458 ns.
 Depends on: PERF.167 (the pattern).
 Constraints: ADR 0265 (the seed in `data/map/` stays the source), ADR 0310 (row files; packed files have one writer in the bake), ADR 0328 (exporters write files last), ADR 0140 (workers do not bake). Room numbers live in the file and in memory only, never in a bake key.

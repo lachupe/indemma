@@ -6,7 +6,7 @@ checked: 2026-12-16
 
 The topic the user opened on 2026-12-16 ("I think we need this additional "Loading" section, we just totally miss it
 and struggled later, because we keep loading everything on the fly"). The decision is
-[ADR 0404](../adr/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md); the evidence is the
+[ADR 0404](../adr/archive/0404-the-game-requires-a-models-cache-and-a-constructed-rooms-cache-of-4-to.md); the evidence is the
 loading study (indemma-knowledge `studies/loading-1216/README.md`, ranked list `models-ranked.csv` beside it; raw runs
 `<storage>/loading-1216/`). Shader pre-compilation is not part of this topic: it belongs to PERF.18's session.
 

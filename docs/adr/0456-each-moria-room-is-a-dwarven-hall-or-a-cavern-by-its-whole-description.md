@@ -7,7 +7,7 @@ Tags: caves, culture, dwarves, kits, readings   Tickets: FIX.1407
 > It's a mix, i guess. Some rooms are dwarven halls for sure, some are caverns. We need to read the whole description and use terrain data to decide
 
 The answer to the conflict between [0150](0150-moria-built-rooms-keep-the-dwarven-kit.md) (passages and tunnels keep the dwarven kit)
-and [0229](0229-in-a-place-that-states-its-walls-a-hall-keeps-the-kit-and-a-passage-or.md) (passages and mines hewn or dug are cut rock).
+and [0229](archive/0229-in-a-place-that-states-its-walls-a-hall-keeps-the-kit-and-a-passage-or.md) (passages and mines hewn or dug are cut rock).
 
 ## Context
 0150 set one answer for all of Moria's built rooms. 0229 splits halls from passages and mines by the room's name.

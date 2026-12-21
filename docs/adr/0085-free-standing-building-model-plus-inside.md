@@ -23,7 +23,7 @@ The pad level is the floor of the main way in. The Nen Kalthar pilot is the refe
 Houses drift and their walls crumble on slopes.
 
 ## Consequences
-Builds on [0062](0062-house-model-on-socket.md); Shire houses follow [0086](0086-shire-houses-follow-shire-culture.md). Plan: docs/tasks/houses/plan.md.
+Builds on [0062](0062-house-model-on-socket.md); Shire houses follow [0086](archive/0086-shire-houses-follow-shire-culture.md). Plan: docs/tasks/houses/plan.md.
 
 ## Sources
 The coordinator's notes, 2026-11-23; docs/tasks/houses/plan.md.

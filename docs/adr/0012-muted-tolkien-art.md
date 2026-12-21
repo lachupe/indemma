@@ -14,7 +14,7 @@ palette never obscure the readable map. Small restrained labels. Everyone in the
 Not recorded.
 
 ## Consequences
-Model prompts follow [0077](0077-detailed-hand-painted-models.md); references follow [0075](0075-tolkien-sources-not-rings-of-power.md);
+Model prompts follow [0077](archive/0077-detailed-hand-painted-models.md); references follow [0075](0075-tolkien-sources-not-rings-of-power.md);
 natural outlines follow [0003](0003-no-straight-lines-in-nature.md).
 
 ## Sources

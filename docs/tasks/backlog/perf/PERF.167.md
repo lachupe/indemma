@@ -23,7 +23,7 @@ assignment: {"session": "worker-fixer-PERF.167-6924c485", "name": "Claude fixer 
 ## Goal and scope
 
 Request: the user, 2026-12-21: "May we invent a nice optimal in memory structure for the world storage? Which would profit all access types we have?", then on the study: "Ok, this may be done, centralized room data. File a ticket, add to the track, start a subsession implementing it".
-Design: [ADR 0453](../../../adr/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
+Design: [ADR 0453](../../../adr/archive/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
 Outcome: `RoomFill` keeps the walls' facts of every room as shared records and number columns instead of one `ShellFacts` of dictionaries a room. Measured in the study: 652 MB of heap to 90 MB, 119,948 sides are 9,141 different records, every room rebuilt equal.
 Constraints: every performance switch stays as it is and on by default (the user, 2026-12-19: "Enable all of the options per default"). No bake, no change of what is drawn. One form: the switch on and off and the listed-openings path answer through the same readers, and the old kept form is deleted in the same change (ADR 0453, AGENTS.md principle 1).
 Out of scope: the room table (PERF.168), the overlay and land (PERF.169), C++.

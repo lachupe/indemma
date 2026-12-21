@@ -19,7 +19,7 @@ Not quoted in the sources; recorded as an accepted constraint carried forward on
 Not recorded beyond reversibility and audit.
 
 ## Consequences
-Hand edits sit above readings and Pandora ([0008](0008-readings-override-pandora.md), [0020](0020-pandora-layer-applied-and-done.md)).
+Hand edits sit above readings and Pandora ([0008](archive/0008-readings-override-pandora.md), [0020](archive/0020-pandora-layer-applied-and-done.md)).
 
 ## Sources
 docs/decisions/current-project-decisions.md "Map truth, coordinates and editing" and "Overlays, readings and the land";

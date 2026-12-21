@@ -18,7 +18,7 @@ Not recorded beyond the quote.
 
 ## Consequences
 Height work reads the heightmap and the readings; the hills rule later ranks words over area logic over terrain maps
-([0053](0053-land-follows-passability.md)).
+([0053](archive/0053-land-follows-passability.md)).
 
 ## Sources
 The coordinator's notes, 2026-10-02.

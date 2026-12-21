@@ -18,7 +18,7 @@ Remove computed piece kinds that no current step owns. A retired kind must not s
 
 Area: the step manifest, piece store, and the bake driver's `begin()` transaction.
 
-Fact: `bake.piece_kind_owner` (`bake/bake_store_driver.py:recipe_writer`), which implements the one-owner-per-kind rule of [ADR 0256](../../../adr/0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and [FEAT.517](../features/FEAT.517.md).
+Fact: `bake.piece_kind_owner` (`bake/bake_store_driver.py:recipe_writer`), which implements the one-owner-per-kind rule of [ADR 0256](../../../adr/archive/0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) and [FEAT.517](../features/FEAT.517.md).
 
 ## Acceptance
 
@@ -34,7 +34,7 @@ Use temporary stores to verify write refusal, retention across opens, cleanup at
 
 Duplicate search: `task_index.py find` for "orphan", "orphaned", "orphan store", "step owns", "obsolete kind" and "no longer owned" found no record covering this scope. FEAT.517 covers ownership guards, not retirement cleanup.
 
-Superseded the same day by Bake reshaping's one-owner design: a kind belongs to the writer its pieces carry, and bake begin drops a kind whose writer is no recipe step. [Architecture decision](../../../adr/0321-a-piece-kind-belongs-to-its-writer-bake-begin-drops-kinds-no-recipe-step-writes.md)
+Superseded the same day by Bake reshaping's one-owner design: a kind belongs to the writer its pieces carry, and bake begin drops a kind whose writer is no recipe step. [Architecture decision](../../../adr/archive/0321-a-piece-kind-belongs-to-its-writer-bake-begin-drops-kinds-no-recipe-step-writes.md)
 
 Its numbered ID was reserved through origin.
 

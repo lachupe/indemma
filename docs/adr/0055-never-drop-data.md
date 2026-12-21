@@ -22,7 +22,7 @@ Today's renderer is not the limit of what the data is for; dropped rows are lost
 map edits.
 
 ## Consequences
-For example a Numenorean builder picks its wall kit ([0056](0056-strong-origin-proper-kit.md)). Tests are another matter
+For example a Numenorean builder picks its wall kit ([0056](archive/0056-strong-origin-proper-kit.md)). Tests are another matter
 ([0037](0037-remove-outdated-tests.md)).
 
 ## Sources

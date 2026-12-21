@@ -17,7 +17,7 @@ scale, for the user's yes on the price. Hobbit cottages in the Shire are not aff
 Small cottages break the city's scale.
 
 ## Consequences
-Spending follows [0026](0026-model-spend-needs-users-yes.md); building sizes within a room follow
+Spending follows [0026](archive/0026-model-spend-needs-users-yes.md); building sizes within a room follow
 [0085](0085-free-standing-building-model-plus-inside.md).
 
 ## Sources

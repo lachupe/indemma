@@ -36,7 +36,7 @@ copy saves re-deriving tables the user calls free.
 - The timings are community-observed, from one source family; they are defaults, never the game's word. A cited
   timing may draw a countdown (the coordinator, 2026-11-30): marked as community-observed (a "~" or a dimmed ring); the
   real down or renew line always wins and resets it; an uncited timing draws none, nor does a conflicting one (dark
-  aura) until a capture settles it. That is no invented duration, so [0123](0123-affects-tracked-from-their-messages.md)
+  aura) until a capture settles it. That is no invented duration, so [0123](archive/0123-affects-tracked-from-their-messages.md)
   holds.
 - MUME's text is read in MMapper only (`g_affectLines[]`, shared with the core library); the client maps the events to
   places and never reads the game's words for an effect itself. The community lines MMapper does not read yet are added

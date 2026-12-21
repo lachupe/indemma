@@ -22,7 +22,7 @@ A change cut every special place's (gem's) bed down to its lowest way in.
 Not recorded beyond the quote.
 
 ## Consequences
-The relief reading is the prior everywhere ([0119](0119-relief-reading-is-the-height-prior-everywhere.md)).
+The relief reading is the prior everywhere ([0119](archive/0119-relief-reading-is-the-height-prior-everywhere.md)).
 
 ## Sources
 The coordinator's notes, 2026-11-22.

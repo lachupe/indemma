@@ -22,7 +22,7 @@ The user answered board question `53c70abeda44` in `8c202cd853e0` at 23:17 UTC.
 > Yes, already answered, split in 5 steps
 
 The question covered the five operations after planes and faces. See
-[ADR 0346](../../../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
+[ADR 0346](../../../adr/archive/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
 for the approved boundaries and [the release steps](../../../current/bake-pipeline.md) for the implementation.
 
 ## Acceptance

@@ -1,6 +1,6 @@
 # The bake goal: where each step stands
 
-The rule is [ADR 0328](../adr/0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) (the user, 2026-12-11):
+The rule is [ADR 0328](../adr/archive/0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) (the user, 2026-12-11):
 inputs, Python transformers, every intermediate as pieces in the store, every step resumable and per edit, binary files only from the
 exporters at the end, a step's code independent. The first state of each step comes from the read-only review of 2026-12-11
 (`<storage>/bake-review-1211/REVIEW.md`); owners mark their rows on the branch that changes them.
