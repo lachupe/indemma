@@ -25,6 +25,7 @@ Fact and owner: none new; each check reads the row its fact's owner wrote
 - Step 10 reads all earlier verdicts back; a missing or stale verdict fails.
 - Each check stands in exactly one stage, and a test holds that.
 - The read-only pool runs on the release folder, not on data/world; red keeps the release from being placed.
+- The piece check holds that every door has its wall, frame and leaf, and that every lid, arch, curtain, window and marker stands on a support (130 tickets on record are of this kind).
 - The added time of all stages on an unchanged world is in the package log and under two minutes.
 
 ## Validation
