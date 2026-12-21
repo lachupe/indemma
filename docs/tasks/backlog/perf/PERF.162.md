@@ -14,7 +14,7 @@ implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
 stage: "handed-over"
 branch: "perf/gpu-passes-1220"
 worktree: "mume3d"
-stage_note: "1412f109e0. Landing gate 4/4 plus 18 Python modules. Arch Goblin-town profiling verified, timestamp capacity raised. Repeat comparison pending release verifier. Bake needed."
+stage_note: "ca02b5592e refreshed at d25ecaf928. Verified final gate, Goblin-town pass timings. Requires bake. Follow-up overhead comparison pending release verifier."
 assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/gpu-passes-1220", "started": "2026-12-20T20:31:36Z"}
 ---
 
