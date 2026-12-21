@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-21
+
+Found by the FIX.1131 worker: tools/readings_ground.py run on f8f05de054 no longer writes mm:105442, mm:116037, mume:15287054 and mume:4772178 (ground cover in all four, plus a drips particle in the last), so it would say 3834 rooms against the shipped 3838. FIX.1131 left the four as shipped. Find which input changed and whether the four should keep their cover.
