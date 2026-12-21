@@ -21,6 +21,8 @@ import json
 import math
 import os
 import tempfile
+import time
+from multiprocessing.util import Finalize
 
 from bake.shared import paths
 
@@ -43,6 +45,9 @@ GODOT_SLOT_GB = 8
 ENV = "BAKE_PIECE_WORKERS"
 RECORD_ENV = "BAKE_POOL_PEAKS"
 SLOTS = "godot-slots"
+COUNT_SHARE = 0.02
+_COUNTS = {}
+_PROMISED = [""]
 
 
 def mem_available_mb():
@@ -56,17 +61,41 @@ def mem_available_mb():
     return None
 
 
-def worker_peak_mb():
-    """The most this process held of its own pages, MB: its private memory now and what it held at its resident high-water mark beyond
-    what it holds now (VmHWM less VmRSS: pages it freed since)."""
-    try:
+class _Count:
+    """A process's own pages: its resident high-water mark less the pages it shares, its parent's above all. Counting the shared ones walks every
+    page it holds, so the next count waits until COUNT_SHARE of the time since the last one pays for it."""
+
+    def __init__(self):
+        self.shared_kb, self.due, self.last = 0, 0.0, None
+
+    def again(self):
+        began = time.monotonic()
         with open("/proc/self/smaps_rollup") as f:
-            private = sum(int(line.split()[1]) for line in f if line.startswith(("Private_Clean:", "Private_Dirty:")))
+            self.shared_kb = sum(int(line.split()[1]) for line in f if line.startswith(("Shared_Clean:", "Shared_Dirty:")))
+        self.due = began + (time.monotonic() - began) / COUNT_SHARE
+
+    def peak_mb(self):
         with open("/proc/self/status") as f:
-            status = {line.split(":")[0]: int(line.split()[1]) for line in f if line.startswith(("VmHWM:", "VmRSS:"))}
-    except (OSError, ValueError, IndexError):
+            most = next(int(line.split()[1]) for line in f if line.startswith("VmHWM:"))
+        return max(0, most - self.shared_kb) // 1024
+
+    def note_last(self, step):
+        self.again()
+        note_peak(step, self.peak_mb())
+
+
+def worker_peak_mb():
+    """The most this process held of its own pages, MB. A pool's worker may ask after every task, however short: between two counts the pages it
+    copied from its parent are missing, so a worker that got such an answer counts once more as it ends and notes that in the record."""
+    count = _COUNTS.setdefault(os.getpid(), _Count())
+    try:
+        if time.monotonic() >= count.due:
+            count.again()
+        elif count.last is None and _PROMISED[0] and record_path():
+            count.last = Finalize(None, count.note_last, (_PROMISED[0],), exitpriority=0)
+        return count.peak_mb()
+    except (OSError, ValueError, StopIteration):
         return 0
-    return (private + max(0, status.get("VmHWM", 0) - status.get("VmRSS", 0))) // 1024
 
 
 def jobs():
@@ -188,6 +217,7 @@ class promised:
 
     def __init__(self, step, n):
         self.folder, self.name = slot_dir(), ""
+        _PROMISED[0] = step
         if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
             from bake.shared import slot_charge
             _PROMISES[0] += 1
@@ -195,6 +225,7 @@ class promised:
             slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step) / 1024.0)
 
     def end(self):
+        _PROMISED[0] = ""
         if self.name:
             from bake.shared import slot_charge
             slot_charge.withdraw(self.folder, self.name)

@@ -33,6 +33,7 @@ as SIGTERM.
 from __future__ import annotations
 
 import ctypes
+import gc
 import os
 import signal
 import threading
@@ -89,7 +90,9 @@ def die_with_parent(signum, parent):
 
 def as_worker(parent):
     """A pool's forked worker (bake/shared/piece_runner.py): it holds nothing to commit, so a stop (SIGINT, SIGTERM) ends it at once
-    whatever handler it inherited from its step (stop_on()), and it dies with its step `parent`."""
+    whatever handler it inherited from its step (stop_on()), and it dies with its step `parent`. Its collections pass over what it inherited:
+    a collection writes into every object it looks at, and so copies the parent's whole heap into each worker."""
+    gc.freeze()
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, signal.SIG_DFL)
     die_with_parent(signal.SIGKILL, parent)
