@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-21
+
+By reading only, not reproduced. Found by the stabilization batch of 2026-12-21; evidence and the adviser's reading in <storage>/topics/stabilize-1221/plans/FIX.1126.md and ADVICE.md. out_of_wells also does not ask who already stands on the place it picks. Split from FIX.1126 (a crowd at rest).
