@@ -1,7 +1,7 @@
 ---
 id: "FEAT.104"
 kind: "feature"
-status: "open"
+status: "blocked"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.104"
