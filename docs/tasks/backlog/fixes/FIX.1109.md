@@ -48,3 +48,7 @@ The matcher and its Python import tests passed against the checked-in map seed. 
 ## Current work 2026-12-15
 
 The traversal fix in `a7152db7b4` reached all seven rooms. Applying the match broke the bridge height constraints, so `4b342b2b11` made the area a draft. The no-draft requirement remains open. Preserve HS.772 and HS.773 and verify the floor in 8507 before applying the area.
+
+## Refresh 2026-12-22
+
+The title is out of date: the traversal reaches all seven rooms since a7152db7b4. What is wrong today: the area creaking-stream is a draft (4b342b2b11, data/world/pandora_areas.json), because applying it broke the bridge heights HS.772 and HS.773 and the floor of 8507.
