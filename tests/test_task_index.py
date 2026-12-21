@@ -56,9 +56,11 @@ class HiddenListTest(unittest.TestCase):
     TODAY = datetime.date(2026, 12, 21)
 
     def test_only_tickets_closed_longer_than_the_limit_are_listed(self):
-        rows = [dict(row("FIX.1", status="done"), closed="2026-11-20"),
+        at_limit = self.TODAY - datetime.timedelta(days=task_index.HIDE_AFTER_DAYS)
+        past_limit = at_limit - datetime.timedelta(days=1)
+        rows = [dict(row("FIX.1", status="done"), closed=past_limit.isoformat()),
                 dict(row("FIX.2", status="superseded"), closed="2026-10-01"),
-                dict(row("FIX.3", status="done"), closed="2026-11-21"),
+                dict(row("FIX.3", status="done"), closed=at_limit.isoformat()),
                 row("FIX.4", status="done"),
                 dict(row("FIX.5", status="done"), closed="long ago"),
                 *(dict(row(f"FIX.{n}", status=status), closed="2026-10-01")
