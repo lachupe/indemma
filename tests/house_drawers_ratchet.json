@@ -1,0 +1,11 @@
+{
+ "about": "Rooms and places of the baked world on a house drawer the kit replaces (tools/house_drawers.py); they only fall.",
+ "old": {
+  "roof_older": {"places": 981, "rooms": 1153},
+  "hobbit_hill": {"places": 50, "rooms": 55},
+  "icon_code": {"places": 22, "rooms": 43},
+  "icon_hobbit": {"places": 13, "rooms": 31},
+  "legend_home": {"places": 60, "rooms": 92},
+  "rooms_small": {"places": 138, "rooms": 275}
+ }
+}
