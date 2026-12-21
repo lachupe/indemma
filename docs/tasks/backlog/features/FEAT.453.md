@@ -230,3 +230,7 @@ feat/cave-roots-1220 de3a9d6751 pushed, coordinator 63874f367909. Verified roof 
 ## 2026-12-21 win2200 follow-up
 
 Formations, mushrooms and roots landed with win2200 on main 3695962465. Awaiting cave dressing verification against the room words and clear paths.
+
+## Rescued 2026-12-22 (Orga)
+
+Rescued from branch records/unfinished-tickets-1218 @ fea275eb60 (2026-12-18, hand-over of the closed topic "Finish the unfinished topics"). Its next action was step 5 (the rocks step 4 missed) and then the roof cap from the review. Checked against main 9bb3d5e71c: both are done. Step 5 landed in d00fcdb9de; the roof stays under a built room since e217ba0a04 (headroom() in bake/cave_shell/mesh.py). Still true: nobody has looked at pictures of the step 4 and 5 rock rooms. The hand-over names 119886, 9260, 115690, 115686, 109703 and the slate rooms; they belong in the picture list beside the step 4 rooms. Not checked: the smaller findings 7-10 of <storage>/reviews/claude/feat-453-step4-rocks.md, for example the water lines cut in the wall (8) and obsidian drawn as a rough rock (10).
