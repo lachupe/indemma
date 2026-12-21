@@ -12,39 +12,23 @@ verification: {}
 # FIX.1339 — test_godot_slot is red on main and the whole verifier never runs it: the session scratch folders changed what machine_export answers
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the coordinator, 2026-12-21, after the FIX.1310 worker found the red test: "make the tests hold the rule both ways: a
+plain shell with no agent gets the configured folder, an agent session gets its own folder below it."
+Outcome: tests/test_godot_slot.py is green whoever runs it, and tools/lib/machine.sh follows that rule. Nothing about the verifier.
+Depends on: none. On FIX.1310's branch, whose gate runs this on-demand test.
+Constraints: scratch layout of 0bec167298 for agent sessions stays; SCRATCH given in the environment is used unchanged.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no row in docs/contracts/facts.json; tools/lib/machine.sh (scratch_scoped_path) decides it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A shell without an agent mark gets the SCRATCH folder of machine.conf, or the default storage/tmp.
+- An agent session gets `<base>/<agent>/<session>/<ticket>`.
+- tests.test_godot_slot passes with an agent's environment and without one.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+tests/test_godot_slot.py, tests/test_scratch_layout.py
 
 ## Evidence 2026-12-21
 
