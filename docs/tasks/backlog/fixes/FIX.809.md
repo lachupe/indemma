@@ -67,3 +67,7 @@ Implemented: nothing yet; the registry row label.screen_size lists the copies.
 Validation: none
 Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
 Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.
+
+## Refresh 2026-12-22
+
+Landed 2026-12-17: 589c48a028. In docs/contracts/facts.json `label.screen_size` is settled and lists no copy any more. The handoff above ("nothing yet") is older than the landing. Open: an independent review and the named check (tests/readable_size_smoke.gd).
