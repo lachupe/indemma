@@ -174,3 +174,7 @@ Prototype e331e40f53d1 preserves full sentry house. Replay found 48 m² of new w
 ## Note 2026-12-21
 
 Prototype 82d1d9154348. The inlet turns under the full sentry building. Generated quays clear its west approach. 48 m² of new wet cells below the house. Still requires fresh 11214 east, slit windows, oak door, hidden descent and return views.
+
+## Note 2026-12-21
+
+Sentry and causeway baseline 103 checks passed. Closed 39 hits, open 0 both ways. Current map reports plank, so repeat on prototype bake with oak. Evidence storage/topics/feat-633/review-43/sentry-walk.txt.
