@@ -6,42 +6,65 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "The next bake runs its steps with numpy's wish for huge pages off, and the system seconds of steps 5 and 7 stand in their records"}
+topic_plan: "self"
+fast_check: "A step started through the runner answers that the wish is off, and its user and system seconds are written"
+deep_check: "The next bake: user and system seconds of steps 5 and 7, every file the same"
 ---
 
 # PERF.170 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the study of every bake step: "Where are the bottlenecks and how to speed them up, resolve radically?"
+Outcome: whole-grid work in the bake's Python steps spends its time calculating, not getting memory. One environment setting where the steps are started
+(`NUMPY_MADVISE_HUGEPAGE=0` beside `PYTHONHASHSEED=0` in `bake/release.sh`), and each step's user and system seconds in its record, so the next such
+loss is seen.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Cause: numpy asks the kernel for huge pages for every array of 4 MB or more. The kernel's `defrag` is `madvise`, so each such request tries to join
+free memory into large pieces at once, inside the page fault. After days of running the memory is in small pieces and the attempt fails: 36.4 of
+38.5 million attempts since the start (94 %), 94 million faults that fell back to small pages. Every new large array pays again, and the land's passes
+make a new array for every expression. Without the wish the kernel still gives a huge page where one is free (`enabled` is `always`).
+
+Scope: the environment of the bake's steps, `bake/shared/step_record.py` for the seconds. Not in scope: the machine's own settings (they need root and
+change every program), and the C library's allocator, see the evidence.
+Depends on: none. Related: PERF.166 (the pass that was measured), PERF.76, PERF.77 (the land's whole-map passes), PERF.151.
+Constraints: ADR 0140 (workers do not bake); the same bytes for every file. The setting stays out of `manifest.KNOBS`: it decides no output, so it wakes no step.
+
+Fact and owner: none decided.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every step and worker of a release bake runs with numpy's wish for huge pages off.
+- Setting it runs no step again and changes no file.
+- The step's log or record names its user and system seconds, workers included.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a test that starts a step through the runner and reads numpy's own answer in it (`numpy._core.multiarray._get_madvise_hugepage()`), and one that the
+seconds are written. Deeper: the next bake's user and system seconds of steps 5 and 7.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured 2026-12-21 on the test machine, up for 20 days, load 7 to 15, one process each, on the released land (52.6 million points). Same results and
+same bytes in every row.
+
+| Work | as it is: seconds (in the system) | with the setting |
+|---|---|---|
+| the borders' write of step 5 as it stands on main (`land_mask.write`, 179,690 points) | 77.7 (67.0) | 28.6 (17.5) |
+| the same write after PERF.166, whole program | 2.4 (1.6) | 1.0 (0.4) |
+| six whole-grid expressions, repeated | 15.4 (10.6); 8.2 and 6.0 in calmer minutes | 2.7 (1.7) |
+| bands of 512 rows copied and compared | 9.8 (7.3); 4.1 and 4.7 | 1.9 (1.5) |
+
+- Memory stays the same (1,133 MB). Scripts: `<storage>/bake-review-1221/checks/borders_write.py`, `allocator.py`.
+- Not known: how much of a whole step 5 or 7 this is. Only a bake with the seconds logged can say; no estimate is offered.
+- A second stage, not proposed yet: `MALLOC_MMAP_MAX_=0` with a high `MALLOC_TRIM_THRESHOLD_` keeps freed arrays in the process and took the grid work to
+  1.1 s and the bands to 0.7 s, but a process then holds its largest moment (1,346 MB instead of 1,134 here), and a pool has twelve of them.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 (Europe/Berlin)
+Commit: none
+Implemented: nothing yet
+Validation: the measurements above
+Next action: refine, then set it; a fresh reviewer checks the record first (ADR 0371)
+Blockers / unverified: the gain in a whole step
