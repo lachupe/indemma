@@ -702,3 +702,7 @@ User: “It's not much of a hill for the hobbit house. Actually, I bet the idea 
 ## Study and coverage checkpoint, 2026-12-21
 
 The user directed that study results connect facts across rooms and scales. ADR 0449 governs all settlements. Read the three-town comparison at readings/settlement-dependencies-2026-12-21.md in indemma-knowledge (3c1fd4e). ADR 0448 requires a track check after each verdict. Documentation branch docs/settlement-track-check-1221 at d1c390b720 is separate from the gameplay prototype, pending clearance.
+
+## Note 2026-12-22
+
+The user, 2026-12-22, on the Pony's new framing (goal-4/round-2/bree-pony.png): "Fucking loving it. May be the colour though? And the PPI had this famous prancing pony sign hanging at the door." Frame accepted. Colour by the words of 117079 (planks in a pale blue shade); a hanging sign with the rearing pony at the south door, and on the street-lamp of 117078 as its words say.
