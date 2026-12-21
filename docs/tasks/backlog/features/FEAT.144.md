@@ -385,3 +385,7 @@ over the opening stays (it is not a frame piece of the portal edge: probably the
 ## Update 2026-11-13 (ThinkPad worker, tickets from the user walk)
 
 State (frontmatter stays open, not done): the entrance epic reads finished but most of it sits on unlanded branches (user walk 2026-11-13; S9). Unlanded as of 2026-11-13: feat/224-entrances-joint 8f5a23949 (not on remote; TW11 mines with no mouth about 65 caves, RC3 hidden door keeps its named gate/door look, TW15 every drawn doorway gets a door (42 with none), TW16 side bake walls up a hidden door's gap (6187), mouth tones 120256); Rough Cavern feat/224-rough-cavern 8b8f27bd3 (rock spire + iron gate); RC4 fallbacks place a piece instead of refusing it (553 Inside a Tree TW10, building_fronts inside fallback ratchet 26 -> 24); TW14 size words ignored; TW13 cave mouth leaf never opens; TW6 (86, a 20 m doorway), TW7 120307, TW8 120663, TW9 120826, the 648 slab; doors under the land (120965, 111371); TW1c (87 tower gap); TW12 (709 hut drawn as a stone enclosure). Record branch plus landed SHA per item; an item is done only when its SHA is on main. New related tickets: FIX.483 (slab door class), FIX.485 (portal arch), FEAT.274-FEAT.276.
+
+## Refresh 2026-12-22
+
+Restriction since 2026-12-17: ADR 0427, never a single archway anywhere. The free-standing arches in T2 and T8 and the line "free-standing arches wait for P2.2" are void; an arch needs wall on both sides.
