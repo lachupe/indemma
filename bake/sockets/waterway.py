@@ -18,6 +18,7 @@ def nearest(spec, x, y):
 
 def join(row, box, height, labels, reaches, reach_of):
     spec = row["waterway"]
+    entry, exit_ = spec["gates"]
     start, end = (reach_of[spec[k]] for k in ("inlet", "outlet"))
     high, low = (reaches[k]["level"] for k in (start, end))
     if high < low:
@@ -46,16 +47,16 @@ def join(row, box, height, labels, reaches, reach_of):
         mask = cut & (segment == i)
         if not mask.any():
             continue
-        if i in (0, len(path) - 2):
-            k = start if i == 0 else end
+        if i < entry or i >= exit_:
+            k = start if i < entry else end
         else:
             k = len(reaches)
-            level = high + (low - high) * i / (len(path) - 2)
+            level = high + (low - high) * (i - entry + 1) / (exit_ - entry + 1)
             reaches.append({"level": level, "rooms": [], "kind": "course", "course": row["id"],
                             "flow": delta / np.linalg.norm(delta), "key": f'c{row["id"]}.{i}'})
         tag[mask] = k + 1
     floor = np.array([np.inf] + [r["level"] - 0.65 for r in reaches])
     land_mask.write(height, np.minimum(bed, floor[tag]), mask=cut, win=(j0, j1, i0, i1), keep=~cut)
-    gates = {tuple(spec["path"][1]): high, tuple(spec["path"][-2]): low}
+    gates = {tuple(spec["path"][entry]): high, tuple(spec["path"][exit_]): low}
     row["parts"] = [dict(p, rise=float(gates[tuple(p["at"])]) - row["level"] - 0.12)
                     if tuple(p["at"]) in gates else p for p in row["parts"]]

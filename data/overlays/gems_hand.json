@@ -528,33 +528,33 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"waterway": {"inlet": "mume:1720856", "outlet": "mume:2819588", "portals": ["mume:1593807", "mume:2819588"], "width": 5.2, "path": [[24, 8], [14.15, 8], [-3, 8], [-8, 4], [-8, -14.5], [-8, -24]]},
+			"waterway": {"inlet": "mume:1593807", "outlet": "mume:2819588", "portals": ["mume:1593807", "mume:2819588"], "width": 5.2, "gates": [3, 9], "path": [[24, 24], [16, 20], [14.8, 10], [11.15, 10], [5, 8], [-3, 8], [-7, 4], [-7, -6], [-9, -10], [-11.15, -10], [-14, -10], [-14, -17], [-10, -24]]},
 			"curtain": {"kit": "grey-castle", "height": 4.0, "tower_height": 6.0, "gate": false, "broken": 0.25,
 				"courts": [
-					{"centre": [0, 7.75], "size": [30, 15.5], "towers": ["nw", "ne", "se"], "open": [["north", -12.6, -3.4], ["south", -15, 0], ["south", 3.4, 12.6], ["east", -2.85, 3.35]]},
-					{"centre": [-7.5, -7.75], "size": [15, 15.5], "towers": ["sw", "se"], "open": [["north", -7.5, 7.5], ["south", -3.6, 2.6]]}
+					{"centre": [-1.5, 7.75], "size": [27, 15.5], "towers": ["nw"], "open": [["north", -11.1, -1.9], ["south", -10.5, 1.5], ["south", 4.9, 13.5], ["east", -0.85, 5.35]]},
+					{"centre": [-6, -7.75], "size": [12, 15.5], "towers": ["se"], "open": [["north", -6, 6], ["west", -5.35, 0.85]]}
 				]},
 			"parts": [
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [-8, 11.9], "turn": 0, "scale": 0.3},
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [8, 4.1], "turn": 180, "scale": 0.3},
-				{"piece": "p1_gate_arch", "at": [14.15, 8], "turn": 270, "scale": 0.84},
-				{"piece": "opening_door_leaf_iron_grate", "at": [14.15, 8], "turn": 270, "scale": 2.1},
-				{"piece": "p1_gate_arch", "at": [-8, -14.5], "turn": 180, "scale": 0.84},
-				{"piece": "opening_door_leaf_iron_grate", "at": [-8, -14.5], "turn": 180, "scale": 2.1},
-				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [8, 12.4], "turn": 0, "scale": 0.48},
+				{"piece": "p1_gate_arch", "at": [11.15, 10], "turn": 270, "scale": 0.84},
+				{"piece": "opening_door_leaf_iron_grate", "at": [11.15, 10], "turn": 270, "scale": 2.1},
+				{"piece": "p1_gate_arch", "at": [-11.15, -10], "turn": 90, "scale": 0.84},
+				{"piece": "opening_door_leaf_iron_grate", "at": [-11.15, -10], "turn": 90, "scale": 2.1},
+				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [6, 13.1], "turn": 0, "scale": 0.48},
 				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [0, 12.3], "turn": 180, "scale": 0.33},
 				{"piece": "single_footbridge_stone", "at": [3.4, 8], "turn": 90, "scale": 3.5},
 				{"piece": "ks2_fountain_grey_stone_town", "at": [-1, 4], "turn": 0, "scale": 0.48},
-				{"piece": "mapedit_models_ruined_village_street_mannish", "at": [-12.1, -3], "turn": 90, "scale": 0.32},
+				{"piece": "mapedit_models_ruined_village_street_mannish", "at": [-10.1, -2.4], "turn": 90, "scale": 0.32},
 				{"piece": "urgent_town_house_bree_row", "at": [-3.1, -4], "turn": 90, "scale": 0.34},
 				{"piece": "urgent_town_house_bree_row", "at": [-3.1, -9.6], "turn": 90, "scale": 0.32},
-				{"piece": "singles_c_wooden_pier", "at": [-10.9, -8], "turn": 0, "scale": 1.3}
+				{"piece": "singles_c_wooden_pier", "at": [-9.8, -5], "turn": 0, "scale": 1.3}
 			],
 			"exits": [
 				{"key": "11214 south", "side": "N", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": -8.0},
 				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0}
 			],
-			"reason": "MAPEDIT.1505, user 2026-12-21. Keep the two land gates on the upper row. Return the river port south over the vacant southwest square towards the Greyflood pool 11262. The southeast notch belongs to the raised road 11603. The east channel comes from 11846 through 11845. Keep the Nen Kalthar west of town. Undo by restoring the rectangular frontage.",
+			"reason": "MAPEDIT.1505, user 2026-12-21. Keep the two land gates on the upper row. Face the outlet west and return the water to the pool 11262 around the southwest quay. The southeast notch belongs to the raised road 11603. The east channel comes from 11846 in the northeast. Leave 11845 beside the causeway. Keep the Nen Kalthar west of town. Undo by restoring the rectangular frontage.",
 			"author": "the user",
 			"made": "2026-11-28",
 			"request": "ADR 0154"

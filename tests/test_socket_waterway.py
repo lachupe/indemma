@@ -1,5 +1,4 @@
 """The Greyflood through Tharbad, with two known river reaches and an otherwise dry bed."""
-from copy import deepcopy
 import unittest
 
 import numpy as np
@@ -10,7 +9,10 @@ from bake.sockets import bed_outline, socket_bed, waterway
 
 class RiverTown(unittest.TestCase):
     def setUp(self):
-        self.row = deepcopy(next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad"))
+        path = [[24, 8], [19, 8], [14.15, 8], [-3, 8], [-8, 4], [-8, -14.5], [-8, -19], [-8, -24]]
+        self.row = dict(id="river-town", turn=0, cells=[[247, -173], [248, -173]], bed_cells=[[247, -173], [248, -173], [247, -174]],
+                        waterway=dict(path=path, gates=[2, 5], inlet="in", outlet="out", portals=["in", "out"], width=5.2),
+                        parts=[dict(at=pt.copy(), piece=name) for pt in (path[2], path[5]) for name in ("gate", "grille")])
         self.row.update(centre=[247.5, -173.5], level=2.2)
         self.box = dict(west=245, east=250, north=-171, south=-176)
         self.labels = np.zeros((48, 48), int)
@@ -21,7 +23,7 @@ class RiverTown(unittest.TestCase):
 
     def join(self):
         waterway.join(self.row, self.box, self.height, self.labels, self.reaches,
-                      {"mume:1720856": 0, "mume:2819588": 1})
+                      {"in": 0, "out": 1})
 
     def test_downstream(self):
         self.join()
@@ -57,12 +59,19 @@ class RiverTown(unittest.TestCase):
             self.join()
 
     def test_water_gates_centre_in_curtain_openings(self):
-        path = self.row["waterway"]["path"]
-        courts = self.row["curtain"]["courts"]
-        for court, side, axis, point in ((courts[0], "east", 1, path[1]), (courts[1], "south", 0, path[-2])):
-            _, left, right = next(g for g in court["open"] if g[0] == side)
-            self.assertAlmostEqual(court["centre"][axis] + (left + right) / 2, point[axis])
-            self.assertGreaterEqual(right - left, self.row["waterway"]["width"])
+        for row in hand_layers.gems():
+            way = row.get("waterway")
+            if not way:
+                continue
+            for index in way["gates"]:
+                point = way["path"][index]
+                parts = [p for p in row["parts"] if p["at"] == point]
+                self.assertEqual(len({p["turn"] for p in parts}), 1)
+                side = {270: "east", 90: "west", 0: "north", 180: "south"}[parts[0]["turn"]]
+                axis = int(side in ("east", "west"))
+                self.assertTrue(any(name == side and right - left >= way["width"] and
+                                    abs(court["centre"][axis] + (left + right) / 2 - point[axis]) < 0.001
+                                    for court in row["curtain"]["courts"] for name, left, right in court["open"]))
 
     def test_no_uphill_cut(self):
         self.reaches[1]["level"] = 1.0
@@ -70,5 +79,5 @@ class RiverTown(unittest.TestCase):
             self.join()
 
     def test_no_gate_away_from_channel(self):
-        self.row["waterway"]["path"][1] = [14, 6]
+        self.row["waterway"]["path"][2] = [14, 6]
         self.assertEqual(hand_layers.hints_fault(self.row), "water gate off channel")

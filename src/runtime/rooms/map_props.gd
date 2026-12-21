@@ -27,6 +27,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if not front.is_empty():
 		items.append(front)
 	var key: String = OverlayKeys.stable_key(catalogue, room.id)
+	if not room.ground_facts.road_lines.is_empty():
+		StreetDressing.embankment(room, PropLooks.bridge_room(key))
 	var art: Dictionary = PropWallArt.mural_item(key, items)
 	if not art.is_empty():
 		items.append(art)

@@ -264,14 +264,14 @@
    "placeholder": "stone_bare"
   },
   "embankment": {
-   "title": "Raised road on an embankment (not a bridge)",
-   "rooms": 3,
+   "title": "Raised road on an embankment",
+   "rooms": 4,
    "builds": [
-    "none: the road on its ground (the readings' bridge:stone dropped)"
+    "fitted retaining shoulders on intact stone causeways"
    ],
    "models": [],
    "covered": "partly",
-   "gap": "Not a bridge: the words say a raised road on a bank above mud or wetland, edges eroding. The user, 2026-10-27: \"They should become embankments then\": drawn as ground built up under the road, not as a deck (FEAT.124). Done: the decks dropped. Not done: the ground raised under the road (the land's bake), and the small drain culverts the rooms beside name.",
+   "gap": "Ruined banks still need erosion and broken edges.",
    "things": [],
    "decision": "the user, 2026-10-27: embankments, not bridge decks"
   }
@@ -974,8 +974,23 @@
     "a road on a causeway above mud"
    ],
    "said": "This is an ancient stone road built atop a causeway which rises high above the low and muddy landscape on either side.",
-   "today": "none: the reading's bridge:stone dropped (FEAT.124, the user, 2026-10-27), drawn as the road on its ground",
-   "note": "a raised road, not a bridge: an embankment (the user, 2026-10-27); the ground built up under it is not drawn yet"
+   "today": "Stone shoulders on the raised road around the bend",
+   "note": "FEAT.124 and MAPEDIT.1505. Preserve the walking surface on the embankment."
+  },
+  "mume:109733": {
+   "map_id": 11737,
+   "name": "Old South Road",
+   "kind": "embankment",
+   "role": "span",
+   "material": "stone",
+   "rails": "none",
+   "arch": "flat",
+   "condition": "old",
+   "width": "",
+   "features": ["the long causeway above the swamp"],
+   "said": "The road is built on a long causeway.",
+   "today": "Stone shoulders follow the paved road from the west to the south",
+   "note": "MAPEDIT.1505. The Greyflood is to the north and the swamp to the east."
   },
   "mume:4321347": {
    "map_id": 11691,

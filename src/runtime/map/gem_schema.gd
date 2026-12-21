@@ -332,7 +332,14 @@ static func _waterway_fault(row: Dictionary) -> String:
 	for i: int in path.size():
 		if not _point(path[i]) or (i > 0 and path[i] == path[i - 1]):
 			return "invalid waterway path"
-	for point: Variant in [path[1], path[-2]]:
+	var gates := TypedRead.arr(spec, "gates")
+	if gates.size() != 2 or not _whole(gates[0]) or not _whole(gates[1]):
+		return "invalid water gate positions"
+	var first := TypedRead.int_val(gates[0])
+	var last := TypedRead.int_val(gates[1])
+	if first < 1 or first >= last or last >= path.size() - 1:
+		return "invalid water gate positions"
+	for point: Variant in [path[first], path[last]]:
 		var found := false
 		for part: Variant in TypedRead.arr(row, "parts"):
 			if TypedRead.dict_of(part).get("at") == point:

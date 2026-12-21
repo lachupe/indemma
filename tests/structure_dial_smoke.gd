@@ -36,6 +36,8 @@ func run() -> void:
 	hall_supports()
 	roof_ownership_rule()
 	house_skirt_rule()
+	storey_bed_rule()
+	causeway_rule()
 	settlement_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -742,6 +744,39 @@ func house_skirt_rule() -> void:
 		var box := skirt.get_aabb()
 		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
 		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")
+
+func causeway_rule() -> void:
+	var room := MapRoomView.new()
+	var widths := Vector4(3.8, 0, 0, 3.8)
+	room.ground_facts.road_lines = RoadLines.road_record(widths, widths, Vector4.ONE * 3, Vector4.ZERO, Vector2.ONE)
+	StreetDressing.embankment(room, {"kind": "embankment", "condition": "old", "material": "stone"})
+	var bank := room.get_node_or_null("Causeway") as MeshInstance3D
+	check(bank != null and bank.get_aabb().size.y > 2.5, "retaining faces reach the low ground beside the raised road")
+	if bank != null:
+		var faces := GpuReadback.triangles(bank.mesh)
+		var walk := RoadLines.road_line({"kind": "corner", "sides": [0, 3]}, widths, Vector4.ONE * 3, Vector4.ZERO, Vector2.ONE * Grid.SIZE * 0.5)
+		for point: Vector2 in walk:
+			var at := Vector3(point.x, 0, point.y)
+			check(faces.intersect_segment(at + Vector3.UP, at + Vector3.DOWN).is_empty(), "retaining masonry crosses the walking line")
+	room.free()
+
+func storey_bed_rule() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.rooms["1"] = {"name": "1", "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [0, 0, 0], "exits": {}}
+	catalogue.rooms["2"] = {"name": "2", "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [0, 0, 1], "exits": {}}
+	var layout := MapLayout.new(catalogue)
+	catalogue.layout = layout
+	layout.places.local["1"] = Vector3i(0, 0, 0)
+	layout.places.local["2"] = Vector3i(0, 0, 1)
+	layout.rects.sizes["1"] = Vector2.ONE
+	layout.rects.sizes["2"] = Vector2.ONE
+	layout.take_grounds({"1": {"f": 2.0}, "2": {"f": 6.0}})
+	check(is_equal_approx(ModelFooting.storey_bed(catalogue, "1", 2.0), 0.0),
+		"a ground-storey wall bed reaches the soil under its plot")
+	check(is_equal_approx(ModelFooting.storey_bed(catalogue, "1", 0.2), -0.25),
+		"a level plot keeps the 0.45 m slab below its floor")
+	check(is_equal_approx(ModelFooting.storey_bed(catalogue, "2", 6.0), 5.55),
+		"an upper storey keeps the 0.45 m slab without sampling the land")
 
 func settlement_rule() -> void:
 	var space := "space:bree"
