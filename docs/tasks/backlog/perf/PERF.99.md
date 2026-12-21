@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "mapper drawing session"
+owner: "unassigned"
 ---
 
 # PERF.99 — Long frames on a play walk: side_draw.index 474 ms + shell 235 ms in one frame; room.attach 306 ms
