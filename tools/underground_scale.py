@@ -6,10 +6,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bake.inputs import sky
-from bake.shared import map_seed
+from bake.shared import map_seed, paths
+
+ROOT = Path(paths.ROOT)
 
 CLASSES = ("tight", "chamber", "hall", "great")
 SIZES = {"small": "tight", "cramped": "tight", "medium": "chamber", "large": "hall", "vast": "great"}
