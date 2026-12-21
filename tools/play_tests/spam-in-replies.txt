@@ -19,9 +19,15 @@ someone acts before the answer
   call readers.skills.ask
   lands 5s main lamp-lighter
   lands 2s nowhere Parry
-someone acts inside the answer
+someone acts in the answer's own block, ahead of it
   wait 5
-  world inside prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  world ahead prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
+  call readers.skills.ask
+  lands 5s main lamp-lighter
+  lands 2s nowhere Parry
+someone acts in the answer's own block, behind it
+  wait 5
+  world behind prac The <character>lamp-lighter</character> snuffs a <object>lit street-lamp</object>.
   call readers.skills.ask
   lands 5s main lamp-lighter
   lands 2s nowhere Parry

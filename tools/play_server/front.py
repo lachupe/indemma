@@ -25,7 +25,7 @@ The screen: placed (each line of MUME's and the tabs it landed in) | lands [2s] 
 Checks: expect [15s] [from=WHO] PATTERN | is [5s] PATH VALUE | isnt [5s] PATH VALUE | has [5s] PATH WORDS | above [5s] PATH NUMBER
 React: react NAME [from=WHO] /PATTERN/ do COMMAND | unreact NAME | reactions | note WORDS
 The stand-in: world text WORDS | world gmcp PACKAGE JSON | world person NAME | world room ID | world void | world raw HEX
-              world before COMMAND LINE | world inside COMMAND LINE (spam before or in the next reply to it)
+              world before|ahead|behind COMMAND LINE (spam around the next answer to it: with a prompt of its own, or in the answer's block)
               world drop-link | world replay FILE
 MUME: attended (is the player here?) | line TEXT (with the client gone)        The end: stop"""
 

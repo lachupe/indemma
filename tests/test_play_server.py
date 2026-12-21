@@ -272,13 +272,19 @@ class Playing(unittest.IsolatedAsyncioTestCase):
     async def test_attended_play_keeps_secrets_out_of_the_record_and_never_ends_linkless(self):
         world, one, attended, client = await self.live({"character": "Tester", "allow": []})
         await client.log_in()
+        client.send("list")
+        await client.until("Characters in account")
         client.send("play tester")
         await client.until("The Inn")
         client.send("kill orc")
         await client.until("not on the live list")
         for name in ("mume", "live"):
             with open(os.path.join(self.folder, name, "wire.jsonl"), encoding="utf-8") as handle:
-                self.assertNotIn(stand_in.PASSWORD, handle.read(), name)
+                kept = handle.read()
+                self.assertNotIn(stand_in.PASSWORD, kept, name)
+                if name == "live":
+                    self.assertNotIn('account \\"%s' % stand_in.ACCOUNT, kept)
+                    self.assertIn('account \\"<account>', kept)
         attended["now"] = None
         client.writer.close()
         await asyncio.sleep(0.2)

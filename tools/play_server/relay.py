@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import functools
+import re
 import ssl
 import time
 
@@ -29,6 +30,7 @@ class Guard:
     def __init__(self, attended=attendance.read, clock=time.monotonic):
         self.attended, self.clock = attended, clock
         self.phase, self.tail, self.lines, self.alone_since = "greeting", "", [], None
+        self.private = {}
 
     def heard(self, kind, value):
         if kind == "block" and value[0] == wire.GMCP and wire.package_of(value[1])[0].lower() == "char.name":
@@ -44,7 +46,15 @@ class Guard:
         elif last.endswith("account>"):
             self.phase = "menu"
 
+    def recorded(self, shown):
+        if self.phase != "playing" and "text" in shown:
+            for word, instead in self.private.items():
+                shown["text"] = re.sub(r"(?i)(?<!\w)%s(?!\w)" % re.escape(word), instead, shown["text"])
+        return shown
+
     def sent(self, line):
+        if self.shown(line) != line and line.strip():
+            self.private[line.strip()] = self.shown(line)
         after = {"name": "checking", "password": "checking"}.get(self.phase)
         if self.phase == "menu" and line.strip().lower().startswith("play "):
             after = "playing"
@@ -152,7 +162,7 @@ class Relay:
                 if not data:
                     break
                 for kind, value in inbound.feed(data):
-                    self.record.add("mume", wire.describe(kind, value))
+                    self.record.add("mume", self.guard.recorded(wire.describe(kind, value)))
                     self.guard.heard(kind, value)
                     if kind == "option" and value == (wire.WILL, wire.MCCP2):
                         self.upstream.write(wire.option(wire.DONT, wire.MCCP2))

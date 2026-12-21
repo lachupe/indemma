@@ -237,11 +237,13 @@ class Session:
             return kept[1]
         return ""
 
+    def unasked(self, words):
+        self.say("\r\n%s\r\n\r\n" % words)
+        self.prompt()
+
     def answer(self, words):
-        inside = self.interrupt("inside", self.word)
-        if inside:
-            first, _, rest = words.partition("\r\n")
-            words = "%s\r\n%s\r\n%s" % (first, inside, rest)
+        ahead, behind = self.interrupt("ahead", self.word), self.interrupt("behind", self.word)
+        words = ("\r\n%s\r\n" % ahead if ahead else "") + words + ("\r\n%s" % behind if behind else "")
         self.say(words + "\r\n\r\n")
         self.prompt()
 
@@ -258,8 +260,7 @@ class Session:
         self.word = word
         before = self.interrupt("before", word)
         if before:
-            self.say(before + "\r\n")
-            self.prompt()
+            self.unasked(before)
         act = COMMANDS.get(word)
         if act is None:
             self.answer("Arglebargle, glop-glyf!?!")
@@ -430,9 +431,8 @@ class StandIn:
             person = {"id": 100 + len(session.people), "name": value, "type": "npc", "position": "standing"}
             session.people.append(person)
             session.package("Room.Chars.Add", person)
-            session.say("%s has arrived from the north.\r\n" % escape(value.capitalize()))
-            session.prompt()
-        elif action in ("before", "inside"):
+            session.unasked("%s has arrived from the north." % escape(value.capitalize()))
+        elif action in ("before", "ahead", "behind"):
             word, _, words = value.partition(" ")
             if not words:
                 return "world %s COMMAND LINE" % action
