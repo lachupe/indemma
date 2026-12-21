@@ -19,11 +19,13 @@ def main(words=None):
     for name in ("start", "serve"):
         one = actions.add_parser(name)
         one.add_argument("--name", default="play")
-        one.add_argument("--world", choices=server.WORLDS, default="stand-in")
+        one.add_argument("--world", choices=server.WORLDS + ((server.JOINED,) if name == "serve" else ()), default="stand-in")
         one.add_argument("--pictures", action="store_true")
         one.add_argument("--size", default="1600x900")
         if name == "serve":
             one.add_argument("--folder", required=True)
+    one = actions.add_parser("join", help="look into the game the player runs, developer options on")
+    one.add_argument("--name", default="joined")
     one = actions.add_parser("do")
     one.add_argument("--name", default="play")
     one.add_argument("commands", nargs="+")
@@ -48,6 +50,10 @@ def main(words=None):
     given = parser.parse_args(words)
     if given.action == "start":
         answer = front.start(given.name, given.world, given.pictures, given.size)
+        print(json.dumps(answer, ensure_ascii=False, indent=1))
+        return 0 if answer["ok"] else 1
+    if given.action == "join":
+        answer = front.join(given.name)
         print(json.dumps(answer, ensure_ascii=False, indent=1))
         return 0 if answer["ok"] else 1
     if given.action == "serve":
