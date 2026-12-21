@@ -98,3 +98,7 @@ sizing itself is built in PERF.127 (models cache and both sizes) and PERF.129 (t
 ## Refresh 2026-12-22
 
 Landed since the handoff: the bake's pools sized from free memory, 50914e645a (2026-12-16) and 8e3853a32a (2026-12-19). For the game the step is now ADR 0453 (packed world store): PERF.167, 168 and 169. Left here: the proof on the laptop that the game does not swap.
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-19. Handed over at 8e3853a32a; the message names no separate SHA for the review. Verdict: PASS (LAND). Original: status board, message 3b08b9f29a9c, from agy-perf-1219.
