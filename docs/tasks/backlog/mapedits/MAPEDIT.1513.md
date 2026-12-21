@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "04b19d211121e2dd1240ae2ddbe20445"
 requested_at: "2026-12-19T23:53:16Z"
 topic_plan: "docs/plan/house-kit-track.md"
@@ -16,7 +16,7 @@ implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
 stage: "in-progress"
 branch: "feat/kit-fornost-wear-1221"
 worktree: "mume3d-fornost-tharbad"
-stage_note: "Check 11530 deck and exercise both one-way drops independently before visual verification."
+stage_note: "Offline pass. Main contains 67c31d6a34 without a Fixes trailer. Need visual verification of both arrows and fence absence after clearance."
 assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T12:44:39Z"}
 ---
 
