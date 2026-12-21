@@ -74,3 +74,7 @@ perf/36-props (read, not edited): its 8t producer reads props through the overla
 data/overlays/props.json.gz; 8t keeps `("store", "props_room")` in its reads (ROOM_TILES_READS) so Godot gets INDEMMA_PROPS and a changed room's
 props change its `overlay` bytes (bake/room_tiles/produce.py stamps) and so only that room's tile; if its prop rows become a kind, they take
 their items from props_room pieces and decide nothing again.
+
+## Refresh 2026-12-22
+
+Landed 2026-12-13: 7cb77b4cb4. The step `props` runs from bake/props/transform_props.py. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): PASS with warnings, in batch a (<storage>/bake-split/neon/REVIEW-batch-a-v2.md).
