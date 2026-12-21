@@ -157,3 +157,7 @@ Prototype 09fbb5cb82 adds the east humpback span witnessed in 117068 inside the 
 ## Note 2026-12-21
 
 User re-confirmed both icons and the grey basement under the newer one. Prototype d157939b76. Reviewed original picture. West portal independently accepted HouseKitCrown while the east socket kept five old parts. Socket now owns both road views, refuses partial replacement, keeps original houses on old data, swaps the five house parts on matched dual-gate data. Regenerated 44 above-ground groups with their own supports and 1.5 clear lane, no road portal or slab. Highbluff under-rock rooms and separate taphouse frame left out. Godot structure smoke 714 passed, including transformed bounds and both way lookups. Still requires approved trial, views both ways and live transitions. Keep open.
+
+## Note 2026-12-21
+
+Isolated on fix/bree-miniature-1221 at 2956ba0404 from win1221r. Both roads present in release terrain data. Single enclosure and east bridge separate commits. 22 Python tests, 994 Godot checks passed. Not in active bake. Verify both approaches and grey plinth before closure.
