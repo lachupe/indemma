@@ -60,3 +60,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-21
+
+707 is one of 55 rooms whose `look` names a model while the standing model in `rooms.json.gz` is empty (FIX.1396). Check first whether the cabin is a model or a kit house in the bake.
