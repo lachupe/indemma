@@ -490,3 +490,7 @@ Summit rules through 18b16b4c2e landed in f2aef37242. Later relief and growth ch
 ## 2026-12-21 Walk gradients after relief
 
 Grass footing bdbdddf3456a reported win2200 stage 5 ground floors 7776–7778 at 82.9854, 90.0820, 100.4316 m. Walk deltas increased from 4.92/5.17 to 7.10/10.35 m. Retain for engine relief follow-up after step 10. No local room edits.
+
+## Terrain and growth landed
+
+3695962465 includes 8cf0431125 and 07e71ccf43. Step 10 reported 403 of 668 summit floors met. Short after solve improved from 159 to 146, capped from 18 to 15. Western approaches 7776–7778 remain a follow-up. Package verification passed.
