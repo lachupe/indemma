@@ -52,3 +52,7 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Study and coverage checkpoint, 2026-12-21
 
 Read-only survey using tools/house_census.py on the available pre-release world. 317 open-world sites, 67 flagged, 37 of those tagged house, hut or farm, 26 single-room. These are geometry leads, not verified defects. First compare 118155 west to 117865, 118164 south to 118163, 110305 south to 110170 and unflagged control 118154 east to 118073. All four draw models in the survey. Check actual ownership and measure before changing a renderer. Preserve the supported exterior, cultural and bespoke cases. Keep legacy non-house users. Survey files storage/topics/feat-633/house-inventory-0254.json and .txt on Arch.
+
+## Note 2026-12-21
+
+Prototype a847050450 measures final drawn terrain including cuts at a fitted model envelope, independently of wall-kit flags. Existing data survey storage/topics/feat-633/model-support-0352.json. West Tool Shed 118155 low -1.107 high +0.278. South Cosy Cabin 118164 -0.637 to +0.453. South Small Cottage 110305 front centre level, high +1.26 elsewhere. East Cow Shed control 118154 within 0.056. Verify actual mesh base, threshold and transitions before changing support. The final plane solve replaces initial terrace rims. Hold d7e0ce9f63ba.
