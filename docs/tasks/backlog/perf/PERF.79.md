@@ -336,3 +336,7 @@ The 28 s unchanged replay and verifier-only check above cover perf791215. The su
 ## Carried over from FEAT.163 (2026-12-21)
 
 The user, 2026-10-29: "could we only rebake the area that changed AND the input that changed? Or from that input on. And then analyse, which things like never change and which (user edited positions) change often?" Acceptance to add: a one-room hand edit recomputes only the pieces its area reaches; the count is recorded.
+
+## Carried over from FEAT.223 (2026-12-21)
+
+The user, 2026-11-09: "work in parallel on the bake performance improvements ... for small changes only the small area is rebuilt". Target: a one-room edit release in about 6-8 min (floor about 4-5 min). FEAT.311 (fast place-to-bake cycle) is the longer-term home.
