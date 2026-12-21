@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and result
+
+The user, 2026-12-21: "review the status board code, UI & UX, layout. Shorten the texts, make it more habitable." Branch feat/status-page-calm-1221. Measured on the live data: 16.0 MB to 2.0 MB, 968,000 words to about 100,000. Named checks: tests/test_status_page.py, test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py.
