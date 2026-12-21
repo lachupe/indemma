@@ -61,3 +61,7 @@ Outcome: props/meshy-icons/Fornost_Tile.glb (298,239 triangles, 894,660 vertices
 Validation: asset census, tools/things.py check (no new problem), store check, the one gate.
 Next action: the coordinator lands it. NEEDS BAKE: see the hand-over.
 Blockers / unverified: no capture Godot run; video memory 235 MB is the study's figure, not re-measured.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-16. Judged SHA: a02c4899df. That is the landed commit. Verdict: LAND. Original: <storage>/reviews/feat651-review.md.
