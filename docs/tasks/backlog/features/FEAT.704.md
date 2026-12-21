@@ -11,9 +11,10 @@ topic_plan: "docs/plan/land-improvement-track.md"
 fast_check: "cover_plan_smoke and ground_field_window_smoke"
 deep_check: "Compare 2226, 2234, planted edges and bush lineup"
 implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963"]
-stage: "handed-over"
+stage: "baking"
 branch: "feat/shire-meadow-698"
 worktree: "mume3d"
+stage_note: "package win1300-1221"
 assignment: {"session": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "name": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/shire-meadow-698", "started": "2026-12-21T01:05:03Z"}
 ---
 
