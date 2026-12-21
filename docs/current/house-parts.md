@@ -63,11 +63,16 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 
 ## Ceilings
 
-A roofed room has boards on joists. Stone lies over it where its words say so, where `data/house_kit/ceilings.json` finds a stone temple,
-hall or tower in the names of its building or a place that is no house (a road, a prison, a cellar), and over elven, dwarven, hobbit and
-orcish people, who keep theirs. A whole place keeps stone when its own name is a `strongholds` word (a castle, dungeons, catacombs), or when
-more than half of its rooms under a roof or in the rock are named for stone, as in Angmar's citadel. Only a house model that stands
-(`house_model` of the baked room) makes a room a house; one that was refused says nothing. `RoomCeiling.stone_by_reading` is the one reader.
+A roofed room of worked stone gets boards on joists only where something says house. `RoomCeiling.timber_frame` asks in this order, with the
+words of `data/house_kit/ceilings.json`:
+
+1. A reading of the roof, or the room's own words about its ceiling (`says`), decide.
+2. Elven, dwarven, hobbit and orcish people keep their stone.
+3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a tower, a cellar, a road): stone.
+4. A model that stands (`house_model` of the baked room; a refused one says nothing), a kit house, or a house in the room's name: boards.
+5. The names of the building's rooms say stone, or its walls are read as marble or hewn rock: stone. Then a house among them: boards.
+6. The place is a stronghold: its own name is a `strongholds` word, or more than half of its covered rooms lie in the rock or are named for stone: stone.
+7. Nothing says anything: boards. These are private homes and back rooms.
 
 ## Looks
 
