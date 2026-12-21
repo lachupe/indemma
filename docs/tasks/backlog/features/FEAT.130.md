@@ -64,3 +64,7 @@ Updated: 2026-10-28 CET
 Commit: none (this record)
 Next action: step 1.
 Blockers / unverified: FIX.303 is another session's branch (none alive on 2026-10-28); it was cut from an older main.
+
+## Refresh 2026-12-22
+
+Step 1 is done: FIX.303 (the warp fitted to moved rooms) and MAPEDIT.140 are both done, and the blocker line goes with them. Start at step 2, the ledges.
