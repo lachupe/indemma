@@ -44,3 +44,7 @@ Blockers / unverified: the one-wall slice must land first
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned. Its blocker, FIX.793's one-wall slice, has landed (70a2129752).
+
+## Refresh 2026-12-22
+
+Ready. The one-wall slice it waits for is on main (70a2129752, 2026-12-17); both "must land first" lines are over.
