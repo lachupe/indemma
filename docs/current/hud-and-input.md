@@ -198,9 +198,9 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   became `#mark` and `#level` lines in core.txt with the line engine (FEAT.456), each file kept as `.bak`.
 
 - `system/keys.txt` ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
-  (`W=#walk forward`), Alt the ghost (`#ghost`), Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `#peek exits`,
+  (`W=#walk forward`), Alt the ghost (`#ghost`), Ctrl+Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `#peek exits`,
   `hold:Space=#aim flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
-  `#target next`, keypad 9 `look`, Ctrl+keypad `open exit <dir>`, F1–F10, F12 and 1–4 `#slot N` (a key follows what stands on
+  `#target next`, keypad 9 `look`, Ctrl, Alt and Shift+keypad open, close and set `$door` that way, F1 `hit $target`, F5–F8 `$door`; the slots ship with no key (`#bind 1=#slot 1`; a key follows what stands on
   the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
   `I=#window inventory`), the clicks (`Left on mob=#select $mob`), the Prompted bindings (`T=#prompt -pick=tellers tell: tell $0`).
 - The keys window, `#bind` and a hand edit write `config/core.txt` or the character's file; a later file takes an input

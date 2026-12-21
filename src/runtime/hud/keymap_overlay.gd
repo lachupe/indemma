@@ -69,6 +69,7 @@ const HEIGHT_UNITS: float = 6.5
 
 var bindings: InputBindings = null
 var rows: Array[Dictionary] = []
+var laid_shown: int = -1
 var caps: Array[Cap] = []
 var cap_by_id: Dictionary[String, Array] = {}
 var columns: Dictionary[StringName, VBoxContainer] = {}
@@ -315,9 +316,18 @@ func open() -> void:
 	pinned_cap = ""
 	pinned_row = -1
 	hovered = ""
-	rows = collect()
-	refresh()
+	reread()
 	visible = true
+
+func reread() -> void:
+	rows = collect()
+	laid_shown = bindings.laid if bindings != null else -1
+	refresh()
+
+func _process(_delta: float) -> void:
+	if visible and bindings != null and bindings.laid != laid_shown:
+		pinned_row = -1
+		reread()
 
 func close() -> void:
 	visible = false

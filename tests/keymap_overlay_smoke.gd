@@ -115,6 +115,17 @@ func run() -> void:
 	await settle(2)
 	check(legend_lines(overlay) == before and not other.dim, "clearing the filter brings everything back")
 
+	var f9: KeymapOverlay.Cap = cap_of(overlay, "F9")
+	check(not f9.bound, "F9 is free as shipped")
+	var later := InputProfile.new()
+	later.name = "core"
+	later.bindings["play|F9"] = "#slot 9"
+	later.bindings["play|F1"] = ""
+	bindings.lay_one(later)
+	await settle(2)
+	check(f9.bound and f9.short == "#9", "a key bound while the window is open shows at once: '%s'" % f9.short)
+	check(not cap_of(overlay, "F1").bound, "and one unbound goes dark")
+
 	var asked: Array = [0]
 	overlay.edit_requested.connect(func() -> void: asked[0] += 1)
 	overlay.edit_button.pressed.emit()

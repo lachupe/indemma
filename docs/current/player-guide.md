@@ -54,7 +54,7 @@ it. The profile's body is the player's figure, at its race's height.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills and spells (keys 1–4, F1–F10 and F12), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve slots for skills, spells, commands and aliases (bind your own keys to them), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
@@ -107,15 +107,20 @@ the keys still play while it is open.
 | Ctrl+Tab | Next ally |
 | Keypad 0 | `flee`, also while typing or with a menu open |
 | F | `flee` |
-| Keypad 5 / Shift + keypad 5 / Shift + keypad direction | Peek at exits / escape / escape that way |
+| Keypad 5 / Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Peek at exits / escape / escape that way |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
-| 1–4, F1–F10 and F12 | Use the matching action bar cell. F11 opens a bug report |
+| F1 | Hit the target |
+| F5 / F6 / F7 / F8 | Open / close / unlock / lock the current door |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
-| Ctrl + keypad direction / Ctrl+Shift + keypad direction | Open / close the door that way by its name (`open $map.door.north north` sends `open gate north`, or `open exit north`); keypad 5 the current door |
-| Ctrl+Alt + keypad direction | Make the door that way the current door, `$door` (`thornyshrubs west`), secret doors included as the Discovery setting allows |
+| Ctrl + keypad direction / Alt + keypad direction | Open / close the door that way by its name (`open $map.door.north north` sends `open gate north`, or `open exit north`); keypad 5 the current door |
+| Shift + keypad direction | Make the door that way the current door, `$door` (`thornyshrubs west`), secret doors included as the Discovery setting allows |
 
-Kill, bash, assist and rescue have no key as shipped; bind them in Keys and aliases, or use a class's key file.
+Assist has no key as shipped. A new character's starter file binds F2 to F4 to attacks of its class.
+
+The twelve slots of the action bar have no keys as shipped, but every one can be bound: `#bind 1=#slot 1`, or
+Settings › Keys and aliases. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with
+the slot when you change what it holds. To report a bug, click the flag at the top right.
 The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack on
 a friend or a keeper waits for a second, deliberate press. Each blow plays as an exchange, and the camera closes in
 on a fight. A pick sends nothing.
@@ -151,7 +156,7 @@ never a line typed while MUME hides echo. Ctrl+U clears the line, Ctrl+W deletes
 transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 
 - `;` separates commands: `kill orc;bash`.
-- `#alias tt=tell $target $0` makes an Alias; `#var`, `#bind F5=kill $target`, `#button Flee=f` and `#slot` do the
+- `#alias tt=tell $target $0` makes an Alias; `#var`, `#bind F9=kill $target`, `#button Flee=f` and `#slot` do the
   rest; `-char` keeps a rule for this character only. `#help` lists the Client commands; they are never sent to MUME.
 - The game's data reads as `$gmcp.Char.Vitals.hp`, `$gmcp.Room.Info.name` and so on (what MUME sends), and
   `$map.door.west` is the map's word for the door west (`exit` where no name is known); bare `$map.door` is the room's

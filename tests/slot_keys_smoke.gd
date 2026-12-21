@@ -1,19 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The twelve cells' function keys (HUD v1 round 4; the user, 2026-10-11: "F1 F2 etc do not work. I placed bandage and i
-# placed slashing weapons. didnt work"), synthetic, no map: a warrior's profile, the shipped rules (ActionModel), a
-# skill put in a cell (ActionButtons.put(), as Slots & Quick does), and the very key event asked of the resolver (hud.bindings), whose answer
-# (`#slot N`) presses the cell as the game's input controller does:
-#   - F1 on bandage sends `bandage`; F2 on kick sends `kick`; F7 on a spell in the spells' cells casts it;
-#   - a binding of the player's own on another key leaves the cells their function keys;
-#   - a passive skill (slashing weapons) is not offered as usable: pressed, it sends nothing and says so.
-#
-#   ./run.sh --headless --script tests/slot_keys_smoke.gd
-
 var failed: bool = false
 
-## The key event through the resolver; its `#slot N` presses the cell, as `run_bound` does.
 func press(fight: FightKeys, bindings: InputBindings, chord: String) -> bool:
 	var event: InputEventKey = InputBindings.parse_chord(chord).event()
 	event.pressed = true
@@ -51,6 +40,13 @@ func run() -> void:
 	fight.bind(hud.bindings, null, null, hud.skill_buttons, hud.spell_buttons, director.targets, SessionGate.playing_when(playing))
 	await process_frame
 
+	for number: int in range(1, FightKeys.SLOTS + 1):
+		check(hud.bindings.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
+	var slots := InputProfile.new()
+	for pair: Array in [["1", 1], ["F2", 2], ["F3", 3], ["7", 7], ["F12", 12]]:
+		slots.bindings["play|" + str(pair[0])] = FightKeys.slot_command(int(pair[1]))
+	check(hud.bindings.lay([slots]).is_empty(), "the player's own keys are bound to slots")
+
 	hud.skill_buttons.put(0, "bandage")
 	hud.skill_buttons.put(1, "kick")
 	hud.spell_buttons.put(0, "lightning bolt")
@@ -65,18 +61,16 @@ func run() -> void:
 	sent.clear()
 	check(press(fight, hud.bindings, "7") and sent == ["cast 'lightning bolt'"], "7 casts the spells' first cell: %s" % [sent])
 
-	# A binding of the player's own on Alt+Y: the cells keep F2 and F12.
 	var own := InputProfile.new()
 	own.bindings["play|Alt+Y"] = "cast 'magic missile' $target"
-	hud.bindings.lay([own])
+	hud.bindings.lay([slots, own])
 	await process_frame
 	check(hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord("F2").event()) == "#slot 2"
 		and hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord("F12").event()) == "#slot 12",
-		"with a layer of the player's own the cells keep F2 and F12")
+		"a later layer leaves the slots their keys")
 	sent.clear()
 	check(press(fight, hud.bindings, "F2") and sent == ["kick"], "and F2 still sends kick: %s" % [sent])
 
-	# A passive skill.
 	hud.skill_buttons.put(2, "slashing weapons")
 	await process_frame
 	sent.clear()
@@ -87,5 +81,5 @@ func run() -> void:
 	for frame: int in range(5):
 		await process_frame
 	if not failed:
-		print("PASS: the cells' function keys: picked skills and spells on F1-F12, over a layer of the player's own, a passive one explained")
+		print("PASS: slots ship with no key; the player's own keys use picked skills and spells, a passive one explained")
 	end_test(1 if failed else 0)

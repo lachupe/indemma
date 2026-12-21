@@ -197,7 +197,7 @@
       "body": [
         "#alias tt=tell $target $0",
         "#action ^You are thirsty=drink water",
-        "#bind F5=kill $target",
+        "#bind F9=kill $target",
         "#gag ^You hear",
         "#action ^&1 tells you=#show notice",
         "#var -char cloak=grey cloak"
@@ -280,12 +280,12 @@
     {
       "id": "skills_at_hand",
       "chapter": "good_to_know",
-      "headline": "Twelve slots, a key for each",
+      "headline": "Twelve slots, with the keys you choose",
       "footer": "A right click on a slot chooses what it holds. From the command line: #slot 5 bash, or #slot 6 Heal=cast 'cure light' $target.",
       "body": [
         "A slot holds a skill, a spell, a command or one of your aliases",
-        "The key belongs to the slot, not to what stands in it: 1-4 and F1-F12",
-        "Change what a slot holds and its key follows"
+        "Slots come without keys. Bind any key you like: #bind 1=#slot 1, or Settings › Keys and aliases",
+        "The key belongs to the slot: change what it holds and the key stays"
       ],
       "picture": "res://assets/guide/skills_at_hand.webp"
     },
