@@ -579,7 +579,8 @@
       "data/vocab/terrain_kinds.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
-      "data/world/rule_settings.json"
+      "data/world/rule_settings.json",
+      "src/runtime/houses/sentry_box.tscn"
      ]
     }
    }

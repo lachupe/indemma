@@ -1045,10 +1045,7 @@ static func _encode(colour: Color) -> Color:
 	return encoded
 
 static func _unit(seed: int, key: int, salt: int) -> float:
-	var x: int = (seed + key * 374761393 + salt * 668265263) & 0x7fffffff
-	x = ((x ^ (x >> 13)) * 1274126177) & 0x7fffffff
-	x = (x ^ (x >> 16)) & 0x7fffffff
-	return float(x & 0xffffff) / 16777216.0
+	return ValueHash.lattice(key, salt, seed)
 
 static func _seed_of(text: String) -> int:
 	var h: int = 5381
