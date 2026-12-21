@@ -67,3 +67,7 @@ before the scene, then make the heavy preloads load lazily or in Loading.
 On hold 2026-12-18 (tokens out). A silent verbose off-screen start ran to completion: its log
 <storage>/perf/pcores-1218/boot2/godot.log on the edit machine (26,992 lines, --verbose, --audio-driver Dummy,
 --quit-after 400) is unread. Next: list what loads before MapExplorer._init (the 13.5 s) from that log.
+
+## Refresh 2026-12-22
+
+Part 1 landed 2026-12-19: 1248f106c7, HUD windows are made when first opened, 3,357 fewer nodes at the start. "On hold" is over. Part 2 (the remaining windows) only if the next laptop log still shows them in the first frame. Open for part 1: that log. Reviewed before landing (the record did not say so): findings answered, no second verdict (status board, 2026-12-19).
