@@ -66,3 +66,7 @@ Implemented on fix/1310-slot-memory-1221@9c9bac24fd, not gated. Ran: tests.test_
 ## FIX.1339 on the same branch, 2026-12-21
 
 Branch tip is now 27d564f09c. The one red test of test_godot_slot is fixed there by FIX.1339; the whole module exits 0 with an agent's environment and without. Waits for quick_gate.sh --landing, then the laptop's map-tier run after landing.
+
+## Branch tip, 2026-12-21
+
+Tip 41785ea947: test_beside_a_busy_slot_another_starts_only_into_free_memory failed once under load 27 on a 1 s window and now waits for the event. FIX.1339's tool change is taken back.
