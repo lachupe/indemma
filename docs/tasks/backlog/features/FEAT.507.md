@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.507 — Asset usage audit: which models ship but are unused, where an old model is used though a newer generated one exists, and what can be thrown out
