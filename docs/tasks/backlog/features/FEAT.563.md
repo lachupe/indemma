@@ -1,11 +1,12 @@
 ---
 id: "FEAT.563"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.582"
 ---
 
 # FEAT.563 — After the group reading gr-1: apply it: instance profiles, contradictions report, Emyn canyons, ambient effects and critters
@@ -93,3 +94,7 @@ The user, 2026-12-09: "About gr-1, if you are happy with the reading, continue".
 5. Partly. The suggestions list by theme is in indemma-knowledge readings/gr-1-2026-12-08/suggestions.md (1,858 `fits`
    rows, 20 themes, 622 rows not matched by the word list). Left: the shopping list (the themes against the prop
    catalogue: which have no model) and the per-area curator cards in the Blue Mountains form.
+
+## Superseded 2026-12-21 by FEAT.582
+
+Steps 1 to 4 are done; step 5 is FEAT.582, the user's own follow-up ticket. Audit 2026-12-21, reviewed by Fable.
