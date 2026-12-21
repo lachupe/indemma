@@ -226,11 +226,11 @@ hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or r
 days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
 
 The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
-topic blockers, blocked investigations and outstanding tool alerts. **Team follow-up** separates
-ticket requests between sessions, working sessions waiting on another step and design checks.
-Expand a team wait for the latest explanation and alert actions. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
+topic blockers, blocked investigations and outstanding tool alerts. Team waits (ticket requests between sessions,
+working sessions waiting on another step and design checks) stay off the Overview (the user, 2026-12-21: "Remove the
+“Team follow-up” from the overview"); they remain on their sessions, threads and topics. Decisions are under **Waits on you**. A silent edit machine with no recorded workload
 appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
-on their topics. Pending and working requests appear separately and show the latest update.
+on their topics.
 
 ## Respond to an alert
 

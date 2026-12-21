@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — The Overview no longer shows the Team follow-up section; Issues and blockers stay.
+
 ## 2026-12-21 — Removed the Machines and tickets tab; Machines now live on Overview, Tickets by stage on Topics with explicit Open / In progress / Handed over / Landing / Verify / Closed columns, and a compact Tickets summary widget on Landings.
 
 ## 2026-12-21 — Simplified session and coordinator overhead: inbox folds old broadcasts by default, automatic reconciliation and the Workers tab are disabled, coordinator no longer wakes on plain agent replies, landed tickets without a request screenshot and camera close directly as done, and the status.py wait nag is removed.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Connected cave shell passages now keep one consistent rock material until room descriptions name a different one.
 
 ## 2026-12-19 — Bridge ladders now reach down to the low bank or water clear of rock, align their rungs with the bridge edge, and land climbers on the deck instead of floating beside it.
-
-## 2026-12-19 — A climb face and its shaft rim now match the stone, rock, or timber material named by the room and way instead of always drawing as rough rock.

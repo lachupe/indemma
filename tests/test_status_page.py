@@ -29,7 +29,7 @@ def board(text: str = "plain") -> dict:
 
 
 class Page(unittest.TestCase):
-    def test_team_waits_checks_and_decisions_have_separate_places(self):
+    def test_team_waits_and_checks_stay_off_the_overview(self):
         base = dict(at="2026-12-09T11:59:00Z", machine="one", session="lead")
         events = [dict(base, kind="session", state="working", blocked="Coordinator integration."),
                   dict(base, kind="message", id="a", to="coordinator", request=True, about="FIX.1", text="Land"),
@@ -41,12 +41,10 @@ class Page(unittest.TestCase):
                            dict(base, kind="message_state", of=side, state="done", text="Checked")])
         data = dict(board(), events=events, records=[dict(id="FIX.1", title="Mine cart", status="done")])
         text = status_page.status_overview.issues(data, NOW, True)
-        issues, team = text.split('id="team-followup"')
-        self.assertIn("0 need attention", issues)
+        self.assertNotIn('id="team-followup"', text)
+        self.assertIn("0 need attention", text)
         for value in ("Coordinator integration.", "Internal gate note", "Mine cart review", "0 open · 1 complete"):
-            self.assertNotIn(value, issues)
-            self.assertIn(value, team)
-        self.assertIn("Clarify &amp; close", team)
+            self.assertNotIn(value, text)
         journal = status_page.status_worker_ui.journal(data)
         self.assertNotIn("Internal gate note", journal)
         self.assertIn("Accepted", journal)

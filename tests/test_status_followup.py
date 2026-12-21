@@ -130,7 +130,7 @@ class Followup(unittest.TestCase):
         self.assertFalse(status_followup.review_holds(self.events, "fix/other"))
         html = status_overview.issues(dict(records=[], events=self.events, machines=[], branches=[]), self.now)
         self.assertIn("Missing &lt;hinge&gt; test", html)
-        self.assertIn("Checked plan", html)
+        self.assertNotIn("Checked plan", html)
         with self.assertRaises(ValueError):
             self.resolve("critic", critic, "working", "Looking again")
         self.resolve("critic", critic, "done", "Hinge test passes")
