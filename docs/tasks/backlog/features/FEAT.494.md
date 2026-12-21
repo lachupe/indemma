@@ -43,3 +43,7 @@ Implemented: nothing; filed from the study
 Validation: none
 Next action: after the stabilization goal; slice 1 first (invisible, no bake), then slice 2 with a look
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Slice 2 landed on 2026-12-03 (49035f8db0, MinimapSource). Left: slices 1, 6 and 8. There is no imported_map.gd yet. ADR 0265 (our own text seed, 2026-12-05) already gives the fence between seed and import; read it before slice 1.
