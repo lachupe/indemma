@@ -48,10 +48,10 @@
   },
   "shared": {
     "looks": {
-      "object": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts.",
-      "architecture": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, painted surface detail (stone courses, grain, wear, moss), clear readable shapes, matte, no glow, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size.",
-      "creature": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted colours, painted fur, hide or scale detail, matte, no glow, no magic effects, not low-poly, not faceted, not photoreal, not cartoonish, not glossy. Solid forms.",
-      "figure": "Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, painted cloth, leather and metal detail, matte, not low-poly, not faceted, not photoreal, not cartoonish, not glossy, no glow.",
+      "object": "Richly detailed game art close to reality, natural proportions and believable materials, sober, worn and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, fine surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not a photograph, not cartoonish, not high fantasy, not glossy. Solid forms, no thin or lacy parts.",
+      "architecture": "Richly detailed game art close to reality, natural proportions and believable materials, sober, worn and weathered, Middle-earth in Tolkien's own tone: the material's own muted colours, fine surface detail (stone courses, grain, wear, moss), clear readable shapes, matte, no glow, not low-poly, not faceted, not flat-shaded, not a photograph, not cartoonish, not high fantasy, not glossy. Every part chunky and solid, nothing thin, slender or see-through: thin posts and tracery break into shards at game size.",
+      "creature": "Richly detailed game art close to reality, natural proportions and believable materials, sober, worn and weathered, Middle-earth in Tolkien's own tone: muted colours, fine fur, hide or scale detail, matte, no glow, no magic effects, not low-poly, not faceted, not a photograph, not cartoonish, not high fantasy, not glossy. Solid forms.",
+      "figure": "Richly detailed game art close to reality, natural proportions and believable materials, sober, worn and weathered, Middle-earth in Tolkien's own tone: muted earthy colours, fine cloth, leather and metal detail, matte, not low-poly, not faceted, not a photograph, not cartoonish, not high fantasy, not glossy, no glow.",
       "icon": "Flat game icon, muted earthy colours, Middle-earth in Tolkien's own tone, bold simple silhouette that reads at 64 pixels, a few flat colour areas with a dark outline, matte, no glow, not cartoonish."
     },
     "negative": [
@@ -117,7 +117,7 @@
       "picture_view": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text.",
       "look": "object",
       "picture_close": "Only this one object in the picture.",
-      "model_preamble": "Single stylised, detailed game prop, one object, no base, no plinth, no ground plane. Muted hand-painted colours with surface detail, matte, chunky solid parts. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "model_preamble": "Single detailed, true-to-life game prop, one object, no base, no plinth, no ground plane. Muted natural colours with fine surface detail, matte, chunky solid parts. Sober Middle-earth style, not cartoonish. No text, no glow.",
       "object_word": "The object",
       "size_word": "high",
       "negative": [
@@ -137,7 +137,7 @@
       "picture_view": "A single weapon on a plain light grey background, standing upright with the grip down and the blade or head up, turned to a three-quarter view from slightly above so its thickness shows, the whole weapon in frame, nothing else in the picture, no hand, no stand, no ground, no shadow plate, no text.",
       "look": "object",
       "picture_close": "Only this one weapon in the picture, no scabbard.",
-      "model_preamble": "Single stylised, detailed game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Muted hand-painted colours with surface detail, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "model_preamble": "Single detailed, true-to-life game weapon, one object, upright, grip down, blade or head up, no hand, no stand, no base. Muted natural colours with fine surface detail, matte, a broad readable blade or head. Sober Middle-earth style, not cartoonish. No text, no glow.",
       "object_word": "The weapon",
       "gear": true,
       "size_word": "long",
@@ -432,7 +432,7 @@
       "picture_view": "A single game item on a plain light grey background, three-quarter view from slightly above, the whole item in frame, nothing else in the picture, no ground, no shadow plate, no stand, no mannequin and no body inside armour or clothes, no text.",
       "look": "object",
       "picture_close": "Only this one item in the picture.",
-      "model_preamble": "Single stylised, detailed game item, one object, no stand, no mannequin, no body, no base. Muted hand-painted colours with surface detail, matte, chunky solid parts. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "model_preamble": "Single detailed, true-to-life game item, one object, no stand, no mannequin, no body, no base. Muted natural colours with fine surface detail, matte, chunky solid parts. Sober Middle-earth style, not cartoonish. No text, no glow.",
       "object_word": "The item",
       "gear": true,
       "size_word": "long",
@@ -454,7 +454,7 @@
       "picture_view": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground, no floor, no shadow on the background, no text, no letters, no labels, seen from the front three-quarter and slightly from above, the whole object visible with empty space all round it.",
       "look": "architecture",
       "picture_close": "The back is flat and plain. Only this one object in the picture.",
-      "model_preamble": "Single stylised, detailed wall kit piece, one object, flat plain back, ends cut flat, no ground plane. Chunky solid parts, muted hand-painted colours with surface detail, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "model_preamble": "Single detailed, true-to-life wall kit piece, one object, flat plain back, ends cut flat, no ground plane. Chunky solid parts, muted natural colours with fine surface detail, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
       "object_word": "The object",
       "size_word": "wide",
       "negative": [
@@ -520,7 +520,7 @@
       "look": "architecture",
       "picture_close": "No people, no plants growing on it. Only this one building in the picture.",
       "picture_close_ruined": "No people. Only this one building in the picture.",
-      "model_preamble": "Single stylised, detailed game building, whole from roof to foundation, no ground plane, no people. Chunky solid walls and roof, muted hand-painted colours with surface detail, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
+      "model_preamble": "Single detailed, true-to-life game building, whole from roof to foundation, no ground plane, no people. Chunky solid walls and roof, muted natural colours with fine surface detail, matte. Sober Middle-earth style, not cartoonish. No text, no glow.",
       "object_word": "The building",
       "size_word": "high",
       "negative": [
@@ -542,7 +542,7 @@
       "picture_view": "A single full-body character from head to feet in a T-pose, arms straight out to the sides, legs slightly apart, facing the viewer, realistic adult proportions (the head one eighth of the height), on a plain light grey background, nothing else in the picture, no text.",
       "look": "figure",
       "picture_close": "HANDS: both hands closed into loose fists, fingers curled round as if each hand held the grip of a sword, thumb over the fingers, a round hole through each fist where a grip would pass; not open, not flat, not spread. No weapon, no scabbard, nothing in the hands.",
-      "model_preamble": "Single stylised, detailed game character, full body, T-pose, arms straight out, legs slightly apart, hands in loose fists with a hole for a grip, nothing in the hands, no base. Muted hand-painted colours with surface detail, matte. Sober Middle-earth style, not cartoonish. No glow.",
+      "model_preamble": "Single detailed, true-to-life game character, full body, T-pose, arms straight out, legs slightly apart, hands in loose fists with a hole for a grip, nothing in the hands, no base. Muted natural colours with fine surface detail, matte. Sober Middle-earth style, not cartoonish. No glow.",
       "object_word": "The character",
       "gear": true,
       "size_word": "tall",
@@ -570,7 +570,7 @@
       "picture_view": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole creature in frame, nothing else in the picture, no ground, no shadow plate, no text.",
       "look": "creature",
       "picture_close": "Only this one creature in the picture, no rider, no saddle.",
-      "model_preamble": "Single stylised, detailed game creature, whole body, standing, no rider, no base, no ground plane. Muted natural colours, painted fur or hide detail, matte, solid forms. Sober Middle-earth style, not cartoonish. No glow.",
+      "model_preamble": "Single detailed, true-to-life game creature, whole body, standing, no rider, no base, no ground plane. Muted natural colours, fine fur or hide detail, matte, solid forms. Sober Middle-earth style, not cartoonish. No glow.",
       "object_word": "The creature",
       "size_word": "long",
       "negative": [

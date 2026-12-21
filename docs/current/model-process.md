@@ -57,7 +57,7 @@ Each step's skill moves the row on the same branch as the step (skill indemma-re
 2. **Brief and prompt**: read the rooms' words (both rooms for a way in) and write the block in the next batch file,
    with the house preamble and style of the last batch (`tools/meshy/family.json`): muted, Tolkien-like, before
    T.A. 2941, culture and age stated, the decisions' taste rules (hobbit-holes only in the Shire, Dunland not Bree).
-   Style: stylised, richly detailed hand-painted, never low-poly or faceted (decisions, "Model look", 2026-11-19).
+   Style: close to reality, muted and worn, never low-poly or faceted (ADR 0454; the player models are the yardstick).
 3. **Picture**: the user renders the batch by hand and saves into its inbox; the maker checks each against its block.
 4. **Model**: Meshy image-to-3D (`tools/meshy/meshy.py image3d`, model `meshy-t2.5` (the house standard, smart topology; the tool's default), with `--texture-model meshy-n1` for the required N1 paint; without it meshy-7 paints, as Meshy's v1 default did) for buildings, modules and props; Tripo for complex non-humanoids and anything that
    moves (moving animals only with the user's yes on the list and price). Triangle classes: buildings and towers goal

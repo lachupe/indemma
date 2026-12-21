@@ -28,7 +28,7 @@ class LookRule(unittest.TestCase):
 
     def test_the_house_preamble_passes(self):
         family = json.load(open(os.path.join(ROOT, "tools", "meshy", "family.json")))
-        texts = [v for v in json.dumps(family).split('"') if "low-poly" in v and "hand-painted" in v]
+        texts = [v for v in json.dumps(family).split('"') if "not low-poly" in v]
         self.assertTrue(texts, "family.json still says the rule")
         for text in texts:
             self.assertEqual(look_rule.faults(text), [], text[:120])
@@ -39,7 +39,7 @@ class LookRule(unittest.TestCase):
         self.assertTrue(look_rule.faults("A very light Kenney kit piece."))
 
     def test_negative_prompts_and_settings_pass(self):
-        look_rule.check_body({"prompt": "a barn, stylised hand-painted", "negative_prompt": "low-poly, faceted",
+        look_rule.check_body({"prompt": "a barn, close to reality", "negative_prompt": "low-poly, faceted",
                               "smart_low_poly": True}, "test")
 
     def test_meshy_refuses_before_any_request(self):

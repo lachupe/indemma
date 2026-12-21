@@ -612,7 +612,7 @@ def request(thing, family=None, model="meshy-t2"):
         texture.add(1, family.ages[age]["model"])
     if colour:
         texture.add(1, "Colours: %s." % colour.rstrip("."))
-    texture.add(0, "Muted, matte, flat hand-painted colours, sober Middle-earth style, no glow, no text.")
+    texture.add(0, "Muted, matte natural colours with fine surface detail, sober Middle-earth style, no glow, no text.")
     texture_prompt, _ = texture.build()
 
     negative = [w for w in shared["negative"] + cls["negative"]
