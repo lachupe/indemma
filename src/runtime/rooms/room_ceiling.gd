@@ -183,11 +183,19 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var turn: int = even[(seed / VARIANTS) % even.size()]
 	var sides: Array[String] = []
 	var through: Array[bool] = []
+	var dwarven := vaulted and view.wall_kit == "dwarven" and DwarvenHall.applies(catalogue, view.id)
+	var openings := 0
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
+		if dwarven and m in [1, 3]:
+			var side := posmod(m - turn, 4)
+			var closure := BakedEdges.closure_on(catalogue, view.id, side)
+			var open := side < view.open_sides.size() and view.open_sides[side]
+			if open or view.doors.has(Grid.SIDES[side]) or bool(closure["opening"]) or bool(closure["door"]):
+				openings |= 1 << m
 	return {"skirts": skirts, "scale": scale,
-		"dwarven": vaulted and view.wall_kit == "dwarven" and DwarvenHall.applies(catalogue, view.id),
+		"dwarven": dwarven, "dwarven_openings": openings,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
@@ -801,7 +809,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
 	if bool(plan.get("dwarven", false)):
-		key += "|dwarven"
+		key += "|dwarven|" + str(plan.get("dwarven_openings", 0))
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
 	var surface := SurfaceTool.new()
@@ -1520,7 +1528,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	for rib_x: float in ribs:
 		if carved and not hole.has_area():
 			for side: int in [1, 3]:
-				if side_of(plan, side) != WALL:
+				if side_of(plan, side) != WALL or (int(plan.get("dwarven_openings", 0)) & (1 << side)) != 0:
 					continue
 				var hand := -1.0 if side == 1 else 1.0
 				var y := vault_height(plan, hand * half) - depth - 0.02

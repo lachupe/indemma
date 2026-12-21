@@ -25,6 +25,19 @@ func run() -> void:
 	plan["dwarven"] = true
 	var carved := Ceiling.mesh_for(plan)
 	check(carved != plain and carved == Ceiling.mesh_for(plan), "Cache carved vault separately")
+	for side: int in [1, 3]:
+		plan["dwarven_openings"] = 1 << side
+		var doorway := Ceiling.mesh_for(plan)
+		var points: PackedVector3Array = GpuReadback.arrays(doorway, 0)[Mesh.ARRAY_VERTEX]
+		var over_door := INF
+		var over_wall := INF
+		for point: Vector3 in points:
+			if (point.z < 0.0) == (side == 1):
+				over_door = minf(over_door, point.y)
+			else:
+				over_wall = minf(over_wall, point.y)
+		check(over_door > over_wall, "Only the solid wall carries hanging brackets")
+	plan["dwarven_openings"] = 0
 	plan["sides"] = ["wall", "open", "wall", "open"]
 	var passage := Ceiling.mesh_for(plan)
 	check(passage != carved, "Do not reuse closed supports across a passage")
