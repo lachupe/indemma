@@ -34,3 +34,7 @@ Implemented: only the data classification (live_lines, kind weather)
 Validation: none
 Next action: after the ARCH.22b folder split (no new src/ work before it), a worker designs the ground coat
 Blockers / unverified: the folder split; whether the pools join
+
+## Refresh 2026-12-22
+
+The wait for the folder split (ARCH.22b) is over: src/runtime and src/shared stand on main. The rest of the "Next action" can start.
