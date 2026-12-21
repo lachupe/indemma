@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/landmarks"
 renamed_from: []
-owner: "Cities Icons session"
+owner: "unassigned"
 ---
 
 # FEAT.200 — Settlements: cities and villages as icons that own their walls, gates and entrances; one classification of cities, villages, miniatures and instances; how to place them (Rivendell first)
