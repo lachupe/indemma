@@ -5,7 +5,11 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Vegetation"
+stage: "in-progress"
+branch: "feat/321-oak-levels-1222"
+worktree: "mume3d-oak"
+assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-oak", "branch": "feat/321-oak-levels-1222", "started": "2026-12-21T23:39:12Z"}
 ---
 
 # FEAT.321 — Tree kit looks smoothed and blobby: improve or replace the forest tree models
