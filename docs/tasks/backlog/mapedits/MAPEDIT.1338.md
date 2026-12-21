@@ -127,3 +127,7 @@ Partly covered by FIX.798: the room's height over the water; the fence along the
 ## Carried over from MAPEDIT.1106 (2026-12-21)
 
 The user, 2026-11-20, from room 11897: "to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it." Acceptance: the deck of 11924 meets the ground of 11897.
+
+## Carried over from MAPEDIT.1105 (2026-12-21)
+
+The user: "the bridge needs some landing into the room it goes in. Right now it just hangs there" and "The terrain of the eastern room need to be raised, then the bridge will make landing on the eastern side". Audit 2026-12-21, to confirm before editing: hand height line HS.822 lowered 11923 from 2.25 to 1.04 and left 11897 at 1.04, with the deck at 2.03.
