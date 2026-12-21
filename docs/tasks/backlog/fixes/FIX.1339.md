@@ -49,3 +49,7 @@ The verifier leaves test_godot_slot.py out by design: tests/python_on_demand.txt
 ## Handoff 2026-12-21
 
 Done on fix/1310-slot-memory-1221@27d564f09c, own commit, not gated. The tool changed too: a shell without an agent now gets the configured folder instead of base/manual/worktree/ticket. tests.test_godot_slot exit 0 with an agent's environment and exit 0 without; test_scratch_layout and test_machine likewise. bake/needs.py: fresh. Waits for quick_gate.sh --landing.
+
+## Correction of the handoff, 2026-12-21
+
+The tool change of 27d564f09c is taken back on the branch, tip 41785ea947; machine.sh equals main. Only tests changed. tests.test_godot_slot and tests.test_scratch_layout exit 0 with an agent's environment and without. The Changelog trailer of 27d564f09c is wrong and must not be published. Waits for quick_gate.sh --landing.
