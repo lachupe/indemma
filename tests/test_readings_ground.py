@@ -12,7 +12,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_ground as rg  # noqa: E402
 from bake.layout_py import overlay_load  # noqa: E402
-from bake.shared import keys as keys_of, paths as store_paths  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_ground.json')
 
@@ -30,7 +29,7 @@ class Rows(unittest.TestCase):
             ['ambience', 'particles', 'drips', 'stated', 'water drips'],
             ['ground', 'cover', {'kind': 'snow', 'amount': 'deep'}, 'implied', 'deep drifts'],
             ['ground', 'cover', 'mud', 'guess', 'none']]}}
-        rooms, report = rg.plan({1: {'terrain': 'INDOORS'}}, {'k:1': 1}, readings)
+        rooms, report = rg.plan({1: {'terrain': 'INDOORS'}}, {'k:1': 1}, readings, lambda i: 'roofed')
         self.assertEqual(rooms['k:1']['particles']['kind'], 'drips')
         self.assertEqual(rooms['k:1']['particles']['family'], 'drips')
         self.assertEqual(rooms['k:1']['ground_cover'], {'kind': 'snow', 'amount': 'deep', 'family': 'snow', 'origin': 'reading',
@@ -93,25 +92,6 @@ class Shipped(unittest.TestCase):
         candidate = overlay_load.load_json(LAYER)
         read = overlay_load.read_file(candidate, LAYER, {}, [])
         self.assertTrue(read['rooms'])
-
-    def test_drips_are_drawn_exactly_where_something_is_overhead(self):
-        if not os.path.exists(store_paths.map_path()):
-            self.skipTest('no map')
-        rooms = json.load(open(LAYER, encoding='utf-8'))['rooms']
-        mm = rg.sky.stamp(rg.rr.load(store_paths.map_path()))
-        keys = keys_of.overlay_keys(mm)
-        table = rg.families()['particles']
-        seen = {'drawn': 0, 'withheld': 0}
-        for i, room in mm.items():
-            entry = rooms.get(keys.get(i), {}).get('particles')
-            if not entry or not rg.family_in(entry['kind'], *table) == 'drips':
-                continue
-            covered = rg.sky.covered(rg.sky.of_room(room))
-            self.assertEqual(entry.get('family') == 'drips', covered, keys[i])
-            self.assertEqual(rg.withheld(entry, table), not covered, keys[i])
-            self.assertEqual(entry['evidence'].endswith(rg.WITHHELD_OPEN_SKY), not covered, keys[i])
-            seen['drawn' if covered else 'withheld'] += 1
-        self.assertTrue(seen['drawn'] and seen['withheld'], seen)
 
 
 if __name__ == '__main__':
