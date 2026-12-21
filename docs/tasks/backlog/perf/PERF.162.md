@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "launcher_run_smoke"
 deep_check: "GPU readings and fixed-scene Arch runs"
 implementers: ["01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "Performance track"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "perf/gpu-passes-1220"
 worktree: "mume3d"
-stage_note: "Waiting for Arch test clearance after win2200-1220. GPU profiling implemented at bb7b5b646c. Goblin-town scale and overhead comparison and full landing gate still pending."
+stage_note: "1412f109e0. Landing gate 4/4 plus 18 Python modules. Arch Goblin-town profiling verified, timestamp capacity raised. Repeat comparison pending release verifier. Bake needed."
 assignment: {"session": "01a290c2-06ff-7c60-91dc-9acfb5a0ec71", "name": "Performance track", "machine": "archalpha", "worktree": "mume3d", "branch": "perf/gpu-passes-1220", "started": "2026-12-20T20:31:36Z"}
 ---
 
