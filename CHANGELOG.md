@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — The ticket board records merged work even when a ticket still needs independent review.
+
 ## 2026-12-21 — Grain keeps clear of swinging doors even when the field appears before the room.
 
 ## 2026-12-21 — The lone rooms up a tree outside Lórien, like the one over the long grass by Sandy Ground, and the perches reached by a way up into a tree are now an old broad oak with a plank platform in its branches; climbing up shows the platform.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — The grass of open fields no longer stands in square blocks: tall grass grows across the whole field.
 
 ## 2026-12-19 — A secret door in a dry-stone wall or hedge is now closed, until found, by the same wall continued across the doorway, instead of a row of pale upright panels.
-
-## 2026-12-19 — Replace remaining Kenney and Quaternius prop references with existing own models for tents, carts, crates, coffins, altars, urns, pots, columns, banners, and workshop/ruin props
