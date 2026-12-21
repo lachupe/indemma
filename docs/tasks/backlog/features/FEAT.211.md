@@ -71,3 +71,7 @@ Blockers / unverified: none
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 709a0b5c0 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-09: 709a0b5c0 (old history, came over with the import aed458f614 of 2026-12-01). "Not landed; next: land with the bake" in the handoff is over. Open: an independent review and the named check (tests/test_side_portals.py).
