@@ -133,3 +133,7 @@ Logs: `<storage>/loading-1216/runs/walls-next-*`, table `<storage>/loading-1216/
 Next action: land fix/loading-next-1217
 Blockers / unverified: kept models under swap not measured (PERF.128, PERF.2); the laptop's own numbers (PERF.131);
 a start with the OS file cache empty not measured
+
+## Carried over from PERF.11 (2026-12-21)
+
+Unmet acceptance: no main-thread load() of a model in the tour, on the ThinkPad and on arch. Allowlist left (figures, PERF.12): retargeted_body x3, rig_pool x1, NatureKit.geometry_of, BodyModel.load_scene(), MaterialLibrary.pin(). The user: "We do have loading in C++, we should just make sure we use it, right?"
