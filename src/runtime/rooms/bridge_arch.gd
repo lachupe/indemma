@@ -32,7 +32,14 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if view == null or catalogue == null or catalogue.layout == null:
 		return
 	var layout: MapLayout = catalogue.layout
-	if BridgeModel.owns(view.get_node_or_null("Props/bridge")):
+	var model := view.get_node_or_null("Props/bridge/" + BridgeModel.NODE) as Node3D
+	if model != null:
+		if model.has_meta(BridgeModel.PROFILE):
+			var frame := within(model, view)
+			view.set_meta(DrawnGround.DECK_ARCH, {"origin": frame.origin, "along": frame.basis.x.normalized(),
+				"length": ObjectBridges.DECK_LENGTH * frame.basis.x.length(), "profile": model.get_meta(BridgeModel.PROFILE)})
+			for other: MapRoomView in siblings(view, MapLayout.river_under(layout, view.id)):
+				link(view, other)
 		return
 	if layout.ground.deck_arch(view.id) > 0.0:
 		var record: Dictionary = apply(view, catalogue)
@@ -42,7 +49,7 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 				link(view, other)
 		return
 	var bridge: String = LandRead.under_bridge(layout, view.id)
-	if bridge.is_empty() or layout.ground.deck_arch(bridge) <= 0.0:
+	if bridge.is_empty():
 		return
 	for other: MapRoomView in siblings(view, bridge):
 		if other.has_meta(DrawnGround.DECK_ARCH):

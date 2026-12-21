@@ -29,6 +29,8 @@
 		{"name": "animations", "format": 1, "store": ["animations"]},
 		{"name": "creatures", "format": 1, "store": ["creatures", "creatures_stock"]},
 		{"name": "ground", "format": 1, "store": ["ground"]},
+		{"name": "house_materials", "format": 1, "store": ["house_materials"],
+		 "about": "CC0 ambientCG house surface texture arrays (albedo+height, normal+roughness), FEAT.633"},
 		{"name": "items", "format": 1, "store": ["items"]},
 		{"name": "mountain", "format": 1, "store": ["mountain"]},
 		{"name": "murals", "format": 1, "store": ["murals"]},

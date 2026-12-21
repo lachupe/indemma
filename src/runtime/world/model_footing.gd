@@ -176,13 +176,37 @@ static func base_at(root: LocalSpaceRoot, at: Vector3) -> float:
 
 ## The lowest and the highest ground under `box` (the icon's frame) as it stands under `to_window`, on a 5 x 5 grid.
 static func ground_under(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> Vector2:
+	return sample_site(box, to_window, func(xz: Vector2) -> float: return layout.ground.at_local(xz, origin))
+
+static func storey_bed(catalogue: MapCatalogue, id: String, floor_y: float) -> float:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(id)
+	var low := floor_y - 0.45
+	if layout.storey_of(id) != 0:
+		return low
+	var transform := RectIndex.room_transform(layout, id, frame)
+	var extent := Grid.SIZE + 1.0
+	var box := AABB(Vector3(-extent, 0, -extent) * 0.5, Vector3(extent, 0, extent))
+	if frame == MapLayout.WORLD:
+		return minf(low, ground_under(layout, box, transform, Vector3i.ZERO).x)
+	var land := FrameLandFile.of(catalogue)
+	if not land.has_frame(frame):
+		return low
+	var read := func(xz: Vector2) -> float:
+		var at := land.index_of(frame, Vector2(xz.x, -xz.y) / Grid.SIZE + Vector2.ONE * 0.5)
+		if at < 0 or land.storey_at_index(frame, at) != 0 or land.plane_at_index(frame, 1, at) not in [FrameLandFile.OPEN, FrameLandFile.ROOM]:
+			return floor_y
+		return land.height_at_index(frame, at)
+	return minf(low, sample_site(box, transform, read).x)
+
+static func sample_site(box: AABB, to_window: Transform3D, ground: Callable) -> Vector2:
 	var low: float = INF
 	var high: float = -INF
 	for i: int in range(5):
 		for j: int in range(5):
 			var local := Vector3(lerpf(box.position.x, box.end.x, i / 4.0), 0.0, lerpf(box.position.z, box.end.z, j / 4.0))
 			var at: Vector3 = to_window * local
-			var h: float = layout.ground.at_local(Vector2(at.x, at.z), origin)
+			var h: float = float(ground.call(Vector2(at.x, at.z)))
 			low = minf(low, h)
 			high = maxf(high, h)
 	return Vector2(low, high)

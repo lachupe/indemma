@@ -1093,6 +1093,29 @@ class Rules(unittest.TestCase):
         raw = packing.pack_fields([("1", west, north, depth, floor)])
         self.assertEqual(len(raw), 4 + 16 + depth.size * 3 + 2)
 
+    def test_named_formations_take_their_places_before_random_growth(self):
+        names = R.growth_of_text("Stalactites hang over a stalagmite. Flowstone covers the wall beneath more stalactites.")
+        self.assertEqual(names, ("stalactite", "stalagmite", "flowstone"))
+        self.assertFalse(R.growth_of_text("Stalactite-like teeth, a pillar like a stalagmite and no flowstone."))
+        for seed in range(12):
+            r = room(seed, 10, 10, named_growth=names)
+            f = StoreyField(place([r]), 0)
+            pieces = formations.plan_room(f, r)
+            self.assertEqual(pieces, formations.plan_room(f, r))
+            self.assertEqual(tuple(p["kind"].split("_")[0] for p in pieces[:3]), names)
+            self.assertNotEqual(pieces[1]["kind"], "stalagmite_broken")
+
+    def test_named_growth_respects_floor_models_and_collapses(self):
+        names = R.growth_of_text("Stalactites and stalagmites.")
+        r = room(1, 10, 10, named_growth=names)
+        p = place([r])
+        x, y = r.centre
+        p.floor_models = [(r.id, (x - 9, y - 9, x + 9, y + 9))]
+        self.assertEqual(formations.plan_room(StoreyField(p, 0), r), [])
+        fallen = room(1, 10, 10, wear="collapsed", named_growth=names)
+        pieces = formations.plan_room(StoreyField(place([fallen]), 0), fallen)
+        self.assertLessEqual({p["kind"] for p in pieces}, {"rubble", "stalagmite_broken", "stones"})
+
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])
         f = StoreyField(p, 0)

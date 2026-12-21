@@ -58,6 +58,8 @@ static func plant(groups: Dictionary[String, Array], site: DressingSite, rng: Ra
 		if TerrainPlacing.add(groups, site, kind, point, Vector3.ONE * scale, yaw, foot):
 			crowd.add(point, foot)
 			stood.append(point)
+			if site.stand == "scattered":
+				site.counted.append(groups[kind].back())
 	site.asked = count
 	site.stood = stood.size()
 	return stood

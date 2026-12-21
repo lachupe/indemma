@@ -74,7 +74,13 @@ SHARED_LEAST = 0.2    # cells: the least length of a shared side
 ROCK_DOORS = ("boulder", "heap", "kit", "slab")   # a door of rock: rubble in the arch the shell carves, with no frame
 
 
-GROWTH_WORDS = re.compile(r"\b(?:stalagmites?|stalactites?|dripstone|flowstone)\b", re.I)
+GROWTH_WORDS = re.compile(r"\b(stalagmite|stalactite|dripstone|flowstone)s?\b(?![- ]like\b)", re.I)
+GROWTH_COMPARISON = re.compile(r"\b(?:like|resembling|without|no)(?:\s+an?)?\s+$", re.I)
+
+
+def growth_of_text(text):
+    return tuple(dict.fromkeys(m[1].lower() for m in GROWTH_WORDS.finditer(text)
+                               if not GROWTH_COMPARISON.search(text, 0, m.start())))
 
 
 def wall_art(path="data/props/murals.json"):
@@ -174,7 +180,7 @@ class Room:
     hall: str = ""           # the vast place it is one with
     tone: str = ""           # what its text says of its rock (tone.TONES)
     stone: str = ""          # what its text makes its walls: "ice" or "" (tone.stone_of_text(); the frame's stone, tone.stone_of())
-    named_growth: bool = False   # its text names dripstone: it grows more (formations.py)
+    named_growth: tuple = ()
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
     folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
@@ -812,7 +818,7 @@ def load_from(inputs) -> Place:
     art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
-        room.named_growth = bool(GROWTH_WORDS.search(names[k].get("desc", "") if k in names else ""))
+        room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
         room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")
         room.big = big_of(names[k].get("name", ""), names[k].get("desc", "")) if k in names else False

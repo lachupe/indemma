@@ -48,7 +48,8 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 	match kind:
 		"plank":
 			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y,
-				float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
+				float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0,
+				not secret and not material in STONY and not material in ["iron", "metal"])
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
 				kind, material, float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
@@ -116,6 +117,17 @@ const STONY: Array[String] = ["stone", "marble", "granite"]
 ## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size) at the opening's `depth` through the wall. False where the model is not installed.
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String, depth: float) -> bool:
+	if leaf == "portcullis" and model.has("lift_frame"):
+		var gate := MeshInstance3D.new()
+		gate.name = "LeafPiece"
+		gate.mesh = HouseKitCrown.ironwork(Vector3(size.x, size.y, 0.09), maxi(2, int(model.get("bars", 7))))
+		holder.add_child(gate)
+		WayLid.hang_leaf(view, gate, turn, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
+		var door := Door.of(gate)
+		door.slide = Vector3.UP * (size.y + 0.05)
+		door.lift_holder = holder
+		door.fixed = true
+		return true
 	var kit: String = str(model.get("kit", ""))
 	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
 	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
@@ -125,7 +137,10 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 	match leaf:
 		"iron_gate", "portcullis":
 			own = WayLid.bars_leaf()
-			if own != null:
+			var bars := int(model.get("bars", 0))
+			if own != null and bars >= 2:
+				mesh = HouseKitCrown.ironwork(own.size, bars)
+			elif own != null:
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		"timber_gate":
 			own = WallKits.timber_gate_leaf()
@@ -519,31 +534,66 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 		WayLid.hang_leaf(view, leaf, turn, Vector3.RIGHT if face == 1 else Vector3.LEFT, hinge, Vector3.ONE,
 			Transform3D(Basis(), -hinge) * rest, 1.1)
 
+# Both faces belong to the moving leaf. Keep the hardware within the
+# original swing envelope so the hinge and the collider stay identical.
+static func plank_detail(leaf: MeshInstance3D, width: float, height: float, left: bool) -> void:
+	var boards: Array[AABB] = []
+	var hardware: Array[AABB] = []
+	var pins: Array[AABB] = []
+	var count := maxi(3, roundi(width / 0.21))
+	var pitch := width / count
+	var hinge := -1.0 if left else 1.0
+	for i: int in count:
+		boards.append(AABB(Vector3(-width * 0.5 + pitch * i + 0.007, -height * 0.5, -0.042), Vector3(pitch - 0.014, height, 0.084)))
+	var scale := minf(1.0, minf(width / 0.85, height / 1.8))
+	for face: float in [-1, 1]:
+		for y: float in [-0.32, 0.32]:
+			# Stepped forged strap with a broad heel and a flared end.
+			for band: Vector3 in [Vector3(0.44, 0.12, 0.24), Vector3(0.23, 0.30, 0.15),
+					Vector3(-0.06, 0.28, 0.11), Vector3(-0.24, 0.08, 0.18), Vector3(-0.32, 0.08, 0.08)]:
+				var size := Vector3(width * band.y, scale * band.z, 0.012)
+				var at := Vector3(hinge * width * band.x, y * height, face * 0.047)
+				hardware.append(AABB(at - size * 0.5, size))
+			for x: float in [0.44, 0.23, -0.06, -0.24]:
+				var stud := Vector3(0.045 * scale, 0.045 * scale, 0.007)
+				var pin := Vector3(hinge * width * x, height * y, face * 0.056)
+				pins.append(AABB(pin - stud * 0.5, stud))
+		var latch := Vector3(-hinge * width * 0.34, -height * 0.07, face * 0.047)
+		var plate := Vector3(0.18 * scale, 0.34 * scale, 0.012)
+		hardware.append(AABB(latch - plate * 0.5, plate))
+		for y: float in [-0.085, 0.085]:
+			var bar := Vector3(0.12 * scale, 0.034 * scale, 0.007)
+			pins.append(AABB(latch + Vector3(0, y * scale, face * 0.009) - bar * 0.5, bar))
+		var grip := Vector3(0.038 * scale, 0.14 * scale, 0.007)
+		pins.append(AABB(latch + Vector3(hinge * 0.041 * scale, 0, face * 0.009) - grip * 0.5, grip))
+	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width, height, 0.066))
+	leaf.material_override = HouseKitCrown.material_for("oak", "382a22")
+	HouseKitCrown.add_course(leaf, "Planks", boards, HouseKitCrown.material_for("oak", "a37048"))
+	HouseKitCrown.add_course(leaf, "Straps", hardware, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
+	HouseKitCrown.add_course(leaf, "Rivets", pins, MaterialLibrary.standard(Color("c6a575"), 0.39, 0, 0.48))
+
 ## A plank leaf `gap` wide and `tall` (the row's leaf.size and a rebate), between the posts the bake draws.
 ##
 ## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
 ## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
 static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, rustic: bool, gap: float, tall: float,
-		depth: float = 0.0) -> void:
+		depth: float = 0.0, detailed := false) -> void:
 	var half: float = gap * 0.5 - 0.03
 	var height: float = tall
 	var thickness: float = 0.12
 	var material: Material = Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic \
 		else view.make_material(Color(0.32, 0.23, 0.14))
-	# FIX.922 (Fable's call, 2026-12-05): the board fills the opening; one wider than DoorwayOpenings.PAIR_WIDTH is shut by a pair of boards, each
-	# hinged on its own jamb and meeting in the middle, not one stretched board (until a narrower house-door doorway piece per kit exists).
 	var leaves: int = DoorwayOpenings.leaves("plank", 2.0 * half)
 	var width: float = 2.0 * half / float(leaves)
-	# Hinged at the room face of the opening (its depth, the row's leaf.opening; a gap with no piece: the old 0.12 in from the side).
 	var face: float = depth * 0.5 if depth > 0.0 else 0.12
 	for index: int in range(leaves):
 		var left: bool = index == 1
 		var leaf: MeshInstance3D = view.box(frame, Vector3.ZERO, Vector3(width, height, thickness), material)
 		leaf.name = PIECE_B if left else PIECE
-		# A box is centred on itself, so it is carried out from the hinge by half its size. Hinged at the corner of its room face on its
-		# jamb, like the kit's leaf; the left of a pair on the -X jamb, turning the other way so that both swing into the room.
+		if detailed and width >= 0.45 and height >= 1.0:
+			plank_detail(leaf, width, height, left)
 		WayLid.hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, Vector3(-half if left else half, 0.0, -face), Vector3.ONE,
-			Transform3D(Basis(), Vector3(width / 2.0 if left else -width / 2.0, height / 2.0, thickness / 2.0)), WayLid.DOOR_SWING)
+			Transform3D(Basis(), Vector3(width / 2.0 if left else -width / 2.0, height / 2.0, thickness / 2.0)), PI * 0.5)
 
 ## A door of the wall whose record has a model (`model`): the model over the slab (hang_slab_leaf()), fitted to it and
 ## turning with it, its carved face to the room the door is hidden from and its plain back to the room it is a door
