@@ -15,6 +15,7 @@ Starting, keeping and ending a session; the board, reports and the plan.
 - indemma-context-check — context past 35-40 %: state note at a clean point, keep working.
 - indemma-channel — board messages, questions, acks, waiters, PLEASE LAND and LANDED.
 - indemma-report — the user's standing status report in its fixed format.
+- indemma-track-check — hold the discussion to the track goal at resume, steering, dispatch, landing and review.
 - indemma-goals — goals and progress from tickets and landings.
 - indemma-roadmap — the now / next / later roadmap and where an idea belongs.
 - indemma-overnight — run the project as coordinator while the user is away.
