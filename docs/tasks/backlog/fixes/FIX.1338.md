@@ -24,8 +24,11 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `drawer_of()` in `bake/edges/way_sides.py` gives a doored way to a model only where the model's face carries a leaf. Otherwise the way keeps an ordinary leaf.
+- From outside each of the three houses a shut door shows and blocks. Inside stays as FIX.1327 leaves it.
+- A bake test fails on any such row, without a list of rooms.
+
+Found by the review of FIX.1327 (`<storage>/topics/feat-633/review-43/claude-1221/review-1327.md`, finding 1). Needs a bake: joins the next shared package.
 
 ## Validation
 
