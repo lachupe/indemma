@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "release-build"
+owner: "unassigned"
 ---
 
 # FEAT.458 — Logo and icon: the game's mark for the window, launcher, start screen and desktop entry
