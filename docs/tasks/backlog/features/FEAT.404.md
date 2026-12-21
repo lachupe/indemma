@@ -55,3 +55,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+Nearly done: GeometryOps and the `ops_*` files stand in tools/edit/. Left: src/runtime/map/relax_solver.gd, used only by tools/edit/ops_relax.gd, tools/geo_tool.gd and tests/relax_smoke.gd. Move it there too.
