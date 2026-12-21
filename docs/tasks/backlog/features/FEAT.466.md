@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 verification: {"scenario": "The branch's own tests and proof named in this record pass on current main"}
 topic_plan: "self"
 fast_check: "the tests named in this record"
