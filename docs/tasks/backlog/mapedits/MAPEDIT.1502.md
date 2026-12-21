@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 9051b3aeef joins walks and lowers their ends at openings. Inspect Short Street after all frontage changes. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: walks run along the fronts, but slabs cross the street's east end. A chimney hides the rest of this view.
