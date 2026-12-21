@@ -39,6 +39,9 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 - **No comments in the code.** Write none in code (GDScript, Python, shell, shaders, tests); delete the ones in code you
   change. The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
   stay (a test's `# tier:` header, a shebang, a lint or type directive).
+- **GDScript follows [the style page](docs/current/gdscript-style.md).** Read skill indemma-gdscript before writing or
+  reviewing a `.gd` file: Godot 4.7.2 only, typed, signals and calls by reference never by name, engine names from the
+  class reference never from memory. New code adds no old-way idiom.
 - **No quick fixes: solve the root cause.** Find why it broke and change that; never a patch, a special case, a clamp,
   a retry or a loosened check that makes the symptom go away. Principle 1 says how.
 
