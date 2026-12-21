@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-21
+
+On f8f05de054, tests/test_godot_slot.py MachineLib.test_machine_export_resolves_every_key_with_its_default fails: SCRATCH reads /x/y/claude/WORKTREE/TICKET, the test expects /x/y. Likely since 0bec167298 (scratch under storage/tmp/agent/session/ticket, 2026-12-20). Fails with and without the session's own environment keys unset. The verifier run of f8f05de054 (verify030rt) has no log for test_godot_slot.py, so 'fast 572 of 572' did not include it: find why it is left out and which other test files are. Found by the FIX.1310 worker; that branch edits the same test file but leaves this failure alone.
