@@ -118,3 +118,7 @@ Main 64ebbee49b failed the visual check. See <storage>/ticket-shots/gravel1197-1
 ## 2026-12-21 follow-up verification
 
 The water shore and ground field checks passed (18 + 40). In <storage>/ticket-shots/gravel2-1221/MAPEDIT.1197/ the close view now shows gravel, too pale and regularly spaced, and play north loses its colour. These intermediate pictures are not acceptance evidence for the final tip. The static check also found that the water stones moved with the map window. fix/visible-gravel-1197 @ 0fa5a4683c anchors them, varies the spacing and retains the bed colour at play distance without double encoding it. Final quick gate and handover check passed. Await visual verification of the final tip after release GPU clearance (6228b7a5a362). Compare the four views and check for seams and swimming texture before acceptance.
+
+## 2026-12-21 matched views
+
+Final 0fa5a4683c captured 4/4 in <storage>/ticket-shots/gravel3-1221/MAPEDIT.1197. Red, brown and gold stones read in 5939-close and both play directions. At overview distance the bed blends into the water. The rectangular ground gap near the building in play-south predates the gravel change and was reported to the coordinator. A static view cannot confirm stability while moving. The coordinator confirmed the post-bake runtime package (8e63c9dc61c0). Verify on main after integration.

@@ -73,12 +73,7 @@ FEAT.104's later part).
 
 ## Handoff / resume
 
-Updated: 2026-11-16 CET
-Commit: none (ticket only)
-Implemented: nothing
-Validation: none
-Next action: research note, after FEAT.291
-Blockers / unverified: which of the three designs; decided on pictures by the user
+Updated 2026-12-21. The low orbit prototype is on feat/indoors-293 at 0da5282e74. Static checks only. Run the two camera smoke tests after clearance. Matched lists are in <storage>/topics/indoor293-high.views and indoor293-trial.views. Use tools/verify_capture.sh under the shared lock. Only the trial uses VERIFY_FLAGS=--third-person and INDEMMA_INDOOR_ORBIT=1. Compare both bearings in each room before asking for the design decision.
 
 ## Indoor camera study, 2026-12-21
 
