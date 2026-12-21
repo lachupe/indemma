@@ -57,3 +57,7 @@ Validation: python3 -m unittest tests.test_godot_slot (64 OK); with the stagger 
 Next action: land
 Blockers / unverified: none
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 3c70707734. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/landing-bugs-1224-1223-review.md.
