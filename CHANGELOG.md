@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — The lone rooms up a tree outside Lórien, like the one over the long grass by Sandy Ground, and the perches reached by a way up into a tree are now an old broad oak with a plank platform in its branches; climbing up shows the platform.
+
+## 2026-12-21 — Meadows have fuller grass, wheat grows to knee height along open walks and leafy shrubs have uneven crowns.
+
+## 2026-12-21 — Tools in the launcher can profile the next game and record GPU pass timings and NVIDIA sensor readings.
+
+## 2026-12-21 — Temporary and scratch files are now organized under storage/tmp/<agent>/<session>/<ticket> with tools/sweep_scratch.py for safe cleanup.
+
+## 2026-12-21 — Grass fills ordinary meadow walks with low blades and warm seed heads while marked roads stay clear.
+
 ## 2026-12-21 — The Overview no longer shows the Team follow-up section; Issues and blockers stay.
 
 ## 2026-12-21 — Removed the Machines and tickets tab; Machines now live on Overview, Tickets by stage on Topics with explicit Open / In progress / Handed over / Landing / Verify / Closed columns, and a compact Tickets summary widget on Landings.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Replace remaining Kenney and Quaternius prop references with existing own models for tents, carts, crates, coffins, altars, urns, pots, columns, banners, and workshop/ruin props
 
 ## 2026-12-19 — Slopes in Ost-in-Edhil's narrow temple rooms no longer reach into the next room.
-
-## 2026-12-19 — A trapdoor at the top of a house's stairs no longer hangs over the walls as a plank when you are inside, and the lid of a ruin's way down now lies over the ruin's own opening instead of at its edge.
-
-## 2026-12-19 — Down exits whose ladder or stairs are drawn in the room below now show an opening in the upper room's floor.
-
-## 2026-12-19 — An archway over an open indoor way out now lays its wall and kit arch on both sides of the opening instead of standing nowhere.
-
-## 2026-12-19 — Connected cave shell passages now keep one consistent rock material until room descriptions name a different one.
-
-## 2026-12-19 — Bridge ladders now reach down to the low bank or water clear of rock, align their rungs with the bridge edge, and land climbers on the deck instead of floating beside it.
