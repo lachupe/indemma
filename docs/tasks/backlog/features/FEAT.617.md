@@ -41,3 +41,7 @@ Implemented: nothing yet
 Validation: none
 Next action: pick up on the bake track
 Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opened one by one may add more
+
+## Refresh 2026-12-22
+
+Next step, concrete: bake/ground is gone, and GroundModel lives in tools/found_gd/ground/ground_model.gd. Only two tests call it, tests/far_ground_secrets_smoke.gd and tests/path_land_smoke.gd. Move them to bake/layout_py/ground_model.py, then delete the GDScript file and road_facts.gd.
