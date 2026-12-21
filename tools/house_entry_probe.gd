@@ -433,14 +433,14 @@ func walk(route: PackedStringArray) -> void:
 		var here := route[i - 1]
 		var far := route[i]
 		var directions: Array[String] = []
-		for side: String in Grid.SIDES:
+		for side: String in ["north", "east", "south", "west", "up", "down"]:
 			if far in ExitRule.of_room(app.catalogue.rooms, here, side):
 				directions.append(side)
 		if directions.size() != 1:
 			check(false, here + " needs one unambiguous exit to " + far)
 			return
 		var direction := directions[0]
-		if WayRecords.shuts(WayRecords.side_row(app.catalogue, here, direction)):
+		if direction in Grid.SIDES and WayRecords.shuts(WayRecords.side_row(app.catalogue, here, direction)):
 			await command("open " + direction, here)
 		await command(direction, far)
 		if app.body_view.body_room != far:

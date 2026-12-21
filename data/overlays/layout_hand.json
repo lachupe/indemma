@@ -135,13 +135,13 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mm:11585": {
-			"local": {"at": [215.0, -189.0, 3.0], "evidence": "MAPEDIT.567: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, one south-west, so the way west still meets. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
+			"local": {"at": [216.0, -188.0, 3.0], "evidence": "FEAT.692 (user, 2026-12-21, Tharbad rooftop prototype). West fall over Old Tower Street. Preserve the four western roofs and all existing exits. Replaces MAPEDIT.567 placement.", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
 		},
 		"mm:11587": {
-			"local": {"at": [217.0, -189.0, 3.0], "evidence": "MAPEDIT.567: Off the Tower-roof 11587 (east of the Tower-Roof 11586) moves with it, one south-west, so the way east still meets. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [218.0, -183.0, 1.0]}
+			"local": {"at": [218.0, -188.0, 3.0], "evidence": "FEAT.692 (user, 2026-12-21, Tharbad rooftop prototype). East fall towards the Greyflood. Preserve the four western roofs and all existing exits. Replaces MAPEDIT.567 placement.", "origin": "hand", "space": "space:tharbad", "was": [218.0, -183.0, 1.0]}
 		},
 		"mm:11588": {
-			"local": {"at": [216.0, -188.0, 3.0], "evidence": "MAPEDIT.567: Off the Tower-roof 11588 (north of the Tower-Roof 11586) moves with it, one south-west, so the way north still meets. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -182.0, 1.0]}
+			"local": {"at": [217.0, -187.0, 3.0], "evidence": "FEAT.692 (user, 2026-12-21, Tharbad rooftop prototype). North fall towards the marsh path. Preserve the four western roofs and all existing exits. Replaces MAPEDIT.567 placement.", "origin": "hand", "space": "space:tharbad", "was": [217.0, -182.0, 1.0]}
 		},
 		"mm:117473": {
 			"local": {"at": [204.0, -51.0, 1.0], "evidence": "FIX.133 the farm house by hand (the user, 2026-10-11): the Closet (117473), west of the Large Bedroom, one storey directly over the Living Room (117469); MMapper drew it flat at (204,-49,0). Undo: drop this line (the user, 2026-10-11) (tools/place_by_hand.py, farm-house)", "origin": "hand", "space": "space:barnyard", "was": [204.0, -51.0, 1.0]}
@@ -3524,7 +3524,7 @@
 			"local": {"at": [386.0, -126.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -126.0, -1.0]}
 		},
 		"mume:1505020": {
-			"local": {"at": [216.0, -189.0, 2.0], "evidence": "MAPEDIT.567 (the user, 2026-11-11, at On the Roofs 11583: \"move this room and it's upper room S W. Keep it on the same level, where it is, just place it south west of current location.\"): On the Roofs one south-west of 217,-188, the same storey: straight over the Old Tower Street 11528 (its way down) and east of Atop the Roof 11582 (its way west, MAPEDIT.821's \"back to its neighbours\" after 566's move). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -184.0, 0.0]},
+			"local": {"at": [217.0, -189.0, 2.0], "evidence": "FEAT.692 (user, 2026-12-21, Tharbad rooftop prototype). Eastern roof across Old Tower Street above the Illusionist house. Preserve the four western roofs and all existing exits. Replaces MAPEDIT.567 placement.", "origin": "hand", "space": "space:tharbad", "was": [217.0, -184.0, 0.0]},
 			"ways": {"down": "ladder", "up": "ladder"}
 		},
 		"mume:15065860": {
@@ -5961,7 +5961,7 @@
 			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.257 2026-11-19 (pack-1119; the user, 2026-11-08, answering the coordinator; the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-e2-harlond)", "origin": "hand"}
 		},
 		"mume:4275766": {
-			"local": {"at": [216.0, -189.0, 3.0], "evidence": "MAPEDIT.567 (the user, 2026-11-11, at On the Roofs 11583: \"move this room and it's upper room S W. Keep it on the same level, where it is, just place it south west of current location.\"): its upper room, On the Tower-Roof 11586, one south-west with it, straight over On the Roofs (its way down). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -183.0, 1.0]}
+			"local": {"at": [217.0, -188.0, 3.0], "evidence": "FEAT.692 (user, 2026-12-21, Tharbad rooftop prototype). Centre the cap on Old Tower 11491. Preserve the four western roofs and all existing exits. Replaces MAPEDIT.567 placement.", "origin": "hand", "space": "space:tharbad", "was": [217.0, -183.0, 1.0]}
 		},
 		"mume:4289277": {
 			"local": {"at": [214.75, -190.0, 0.0], "evidence": "MAPEDIT.493 \"move this and western room one east\" (the user, MAPEDIT.493, 2026-11-07) and 427/429 (the inn pair squeezed into one cell): The Thirsty Ranger's Inn (11532) and its Entrance (11533) one cell east, so that Chapman's Lane (11578) takes the cell south of the Grocery that the inn pair stood in Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -191.0, 0.0]},
