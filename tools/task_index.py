@@ -50,7 +50,7 @@ FINAL = {"done", "superseded"}
 TODO_LINES = 80
 CLOSED_FIELD = "closed"
 HIDDEN_LIST = ".rgignore"
-HIDE_AFTER_DAYS = 30
+HIDE_AFTER_DAYS = 14
 STAGES = {
     "in-progress": "picked up by a session; work is underway",
     "handed-over": "finished and gated; handed over to the coordinator to land",

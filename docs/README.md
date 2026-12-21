@@ -49,5 +49,5 @@ Earlier design documents and task workspaces are available at Git tags `docs-arc
 
 The root `.ignore` hides `docs/history/`, finished task workspaces and `*.html` from plain `rg`.
 Use `rg -uu PATTERN` to include them, and `git grep PATTERN docs-archive-2026-10-21 -- docs` for the archived files.
-Tickets closed more than 30 days ago are hidden too ([closed tickets](agents/issue-tracker.md#searching-tickets)).
+Tickets closed more than 14 days ago are hidden too ([closed tickets](agents/issue-tracker.md#searching-tickets)).
 `tools/project_audit.py` lists broken local Markdown links.

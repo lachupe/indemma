@@ -10,7 +10,7 @@ TODO, pipeline, category indexes and the board archive are generated views.
 
 ## Searching tickets
 
-A plain `rg WORD docs/tasks/backlog` skips `done` and `superseded` tickets closed more than 30 days ago. The generated,
+A plain `rg WORD docs/tasks/backlog` skips `done` and `superseded` tickets closed more than 14 days ago. The generated,
 untracked `.rgignore` at the checkout root lists them; `tools/task_index.py` rewrites it with the other views. Every
 other status stays visible, as does a closed ticket without a `closed` day. The tools write `closed` when a ticket
 closes and drop it when it reopens.
