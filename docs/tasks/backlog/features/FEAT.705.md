@@ -1,21 +1,19 @@
 ---
 id: "FEAT.705"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "Indemma: ruff for Python with a ratchet baseline"
+owner: "unassigned"
 verification: {"test": "ruff step passes on main and fails a bad file; gdlint unchanged"}
 topic_plan: "self"
 fast_check: "tests/test_ruff_check.py, tests/test_worker_gate.py, whole-tree ruff_check check on the branch"
 deep_check: "none: a lint step outside the game; the gate test covers its wiring"
 implementers: ["9c745c46-be88-4066-8f37-f094307cb685", "Indemma: ruff for Python with a ratchet baseline", "Python lint (ruff)"]
-stage: "baking"
-branch: "ruff-python-lint@df8e0daa5f"
-worktree: "ruff-python-lint"
-stage_note: "package last030"
-assignment: {"session": "9c745c46-be88-4066-8f37-f094307cb685", "name": "Indemma: ruff for Python with a ratchet baseline", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "ruff-python-lint", "branch": "ruff-python-lint@df8e0daa5f", "started": "2026-12-21T10:02:16Z"}
+landed: "df8e0daa5f46 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FEAT.705 — Python lint in the gate: ruff with a baseline, like gdlint

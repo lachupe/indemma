@@ -1,21 +1,19 @@
 ---
 id: "FIX.1321"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Coordinator"
+owner: "unassigned"
 verification: {"scenario": "Connect remains reachable after Escape"}
 topic_plan: "self"
 fast_check: "Dismiss and restore Connect without connecting"
 deep_check: "Repeat after a nested dialog and verify selected profile"
 implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "Coordinator"]
-stage: "baking"
-branch: "fix/shader-trace030"
-worktree: "mume3d"
-stage_note: "package last030"
-assignment: {"session": "Coordinator", "name": "Coordinator", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/shader-trace030", "started": "2026-12-21T10:28:14Z"}
+landed: "3d8a2486964e 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Connect remains reachable after Escape"
 ---
 
 # FIX.1321 — Restore the Connect window after Escape on the start screen
