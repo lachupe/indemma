@@ -46,3 +46,8 @@ Blockers / unverified: the cause is a guess from the pictures and the code
 ## 2026-12-21 Smoke case pushed, Godot runs and pictures waiting
 
 Branch fix/1289-instance-hut-floor-1221 at fa6630a269, only tests/held_floor_land_smoke.gd changed, no product code. Cause: the slate was a hole, not a floor plate. The room's own Ground is hidden under a house model and one-storey frames had no frame land, so the cell was cut through. Already fixed on main by 881040ae51 (FIX.1070, held rooms; follow-ups 254501893a and 487f159f15; 1d18760072 only changes the record) and ace0344461 (land for every frame with a surface room). With ace0344461's rule undone in memory, two tests in tests.test_frame_land and one in tests.test_hand_face_lines go red; with FIX.1070's bake half undone, one in tests.test_ground_owners goes red. The runtime half was read, not run. Ran green: test_frame_land, test_hand_face_lines, test_ground_owners, test_land_inputs, test_gate_syntax, test_file_sizes, test_tools_conventions. Waiting for Godot, never run: held_floor_land_smoke with the new one-storey case, plate_cut_smoke, frame_land_made_up_smoke, instance_surround_smoke, then quick_gate.sh --landing. The lost house models at 13233, 13234 and 13235 are FIX.1324. The ticket stays open until the user has accepted the pictures of main.
+
+## Capture
+
+Capture rooms: 13228, 13230, 17233, 13964
+Look at the ground round every hut, the east side of the village included.
