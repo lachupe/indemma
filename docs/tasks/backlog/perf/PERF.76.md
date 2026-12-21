@@ -85,3 +85,7 @@ one-room edit; the same land for jobs 1, 2, 4; a ripple stays within the later c
 was given and its pickle none. A visible change (the land between rooms): the proof is the coordinator's cold bake and the user's look.
 
 2026-12-17 audit: still open; slices 1-2 landed (9ef132e31e, ADR 0322) but no cold/warm bake comparison or stage-2 piece count is recorded in this ticket; bake-track.md lists it open.
+
+## Refresh 2026-12-22
+
+Measured in the release bake of 2026-12-21 16:53 (<storage>/bake-logs/20261221-165322-world, step5.log and step7.log): nine changed rooms made 14 of 196 planes tiles dirty, 182 were kept, in stage 1 and in stage 2. On three bakes with new code the same day stage 2 redid 0 of 196. So the "59 of 62" is gone and the count is in the log. Left: the cold comparison with compare.py, and the figure for one edited room.
