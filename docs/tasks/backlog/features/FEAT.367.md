@@ -84,3 +84,7 @@ Notes from branch chore/record-718 copied 2026-12-16; branch deleted. The branch
 - The old "Mouse and more" tab is a fold under the Bindings table, and says what the ghost is (Alt with W A S D Q E or the keypad).
 - The foot: Reset all keys to shipped, and the rules files' Open the folder, Import, Export, Reload.
 - Settings tabs fill the window's height; an unticked box shows as an outline, not a dark square.
+
+## Refresh 2026-12-22
+
+On main since 2026-11-29: a6d5dde49 (old history, came over with the import aed458f614 of 2026-12-01). Its windows were laid out again by e323b49c8f (2026-12-12). "Land with FEAT.386" is over. Open: an independent review and the named check (tests/menu_smoke.gd).
