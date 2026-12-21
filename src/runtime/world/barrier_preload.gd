@@ -56,12 +56,9 @@ func start() -> void:
 			continue
 		var entry: Dictionary = NatureMeshes.making_entry(piece).duplicate(true)
 		jobs.append([piece, path, entry])
-		if entry.has("lod"):
-			var lod_path: String = str(entry["lod"])
-			var far_path: String = lod_path.replace("_Lod.", "_Far.")
-			for extra: String in [lod_path, far_path]:
-				if ResourceLoader.exists(extra) and not extra in lod_paths:
-					lod_paths.append(extra)
+		for extra: String in NatureMeshes.lod_paths_of(entry):
+			if ResourceLoader.exists(extra) and not extra in lod_paths:
+				lod_paths.append(extra)
 	for piece: String in NatureKit.HEDGE_CROWNS:
 		if NatureMeshes.crown_cached(piece):
 			crowns_have[piece] = NatureMeshes.crown(piece)

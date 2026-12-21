@@ -3388,7 +3388,7 @@
 			}
 		},
 		"bush": {
-			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Meshy kit stone-towers-garden's (three round shrubs and three twiggy ones) Also the Meshy kit models-1121's (the wild rose, the blackthorn, the hawthorn (PERF.35))",
+			"_comment": "Also the Meshy kit rustic-timber-stone's (seven leafy bushes) Also the Tevy free shrubs kit's (hazel, juniper, bilberry, heather) Also the Meshy kit models-1121's (the wild rose, the blackthorn, the hawthorn (PERF.35))",
 			"on_land": true,
 			"scatter_max": 8,
 			"place": "edge",
@@ -3407,12 +3407,10 @@
 						"rustic_bush_e",
 						"rustic_bush_f",
 						"rustic_bush_wide",
-						"towers_shrub_bushy_dense",
-						"towers_shrub_bushy_pale",
-						"towers_shrub_bushy_round",
-						"towers_twiggy_shrub_a",
-						"towers_twiggy_shrub_b",
-						"towers_twiggy_shrub_c",
+						"tevy_hazel_shrub",
+						"tevy_juniper_shrub",
+						"tevy_bilberry_bush",
+						"tevy_heather_clump",
 						"m1121_wild_rose",
 						"m1121_blackthorn",
 						"m1121_hawthorn"
