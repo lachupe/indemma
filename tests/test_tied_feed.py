@@ -29,6 +29,7 @@ def git(root, *args):
 
 
 COVERED = "Covered by {root} (the user's root-cause run). Fix it there, not per room.\n"
+CAMERA = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
 
 
 class Scratch(unittest.TestCase):
@@ -65,7 +66,8 @@ class TiedFeed(Scratch):
         write_record(self.root, "FIX.795", "fix", stage="gate", body="The ways up and down, placed once.\n")
         path = self.root / "docs/tasks/backlog/fixes/FIX.795.md"
         path.write_text(path.read_text().replace('"b@abc1234"', '"fix/way-records-795@abc1234"'))
-        write_record(self.root, "MAPEDIT.1", "mapedit", body="Room 1001 has a way down.\n\n" + COVERED.format(root="FIX.795"))
+        write_record(self.root, "MAPEDIT.1", "mapedit",
+                     body="Room 1001 has a way down.\n" + CAMERA + "\n" + COVERED.format(root="FIX.795"))
         write_record(self.root, "MAPEDIT.2", "mapedit", body="Room 1002.\n\n" + COVERED.format(root="FIX.795"))
         write_record(self.root, "MAPEDIT.3", "mapedit", body=COVERED.format(root="FIX.798"))
         write_record(self.root, "MAPEDIT.4", "mapedit", status="done", body=COVERED.format(root="FIX.795"))
@@ -106,6 +108,19 @@ class TiedFeed(Scratch):
         self.assertEqual(land_stages.feed(self.root, judged, sha, day="2026-12-03")["already"], ["MAPEDIT.1"],
                          "a second feed never moves it again")
 
+    def test_a_changed_tied_ticket_without_a_request_camera_closes_done(self):
+        tied = {"MAPEDIT.2": {"root": "FIX.795", "rooms": ["1002"], "tip": "t1"}}
+        judged = room_changes.judge_tied(tied, {"1002": ["room 1002"]}, {"1002": ["room 1002", "way down"]},
+                                         "abc123def456", self.changes, "w9", landed_tips={"t1"})
+        sha = self.commit("landed")
+        result = land_stages.feed(self.root, judged, sha, day="2026-12-03")
+        self.assertEqual(result["staged"], ["MAPEDIT.2"])
+        row = self.record("MAPEDIT.2")
+        self.assertEqual((row["status"], row.get("stage"), row["landed"]),
+                         ("done", None, f"{sha[:12]} 2026-12-03"))
+        queued = Path(os.environ["MUME_STORAGE"]) / "verify-queue"
+        self.assertEqual(list(queued.glob("*.json")) if queued.exists() else [], [])
+
     def test_a_root_whose_branch_did_not_land_judges_nothing(self):
         tied = {"MAPEDIT.1": {"root": "FIX.795", "rooms": ["1001"], "tip": "dropped"}}
         self.assertEqual(room_changes.judge_tied(tied, {"1001": ["a"]}, {"1001": ["b"]}, "x", self.changes,
@@ -130,14 +145,15 @@ class UnchangedFixes(Scratch):
 
     def setUp(self):
         super().setUp()
-        write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n")
-        write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n")
-        write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n")
-        write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n")
+        write_record(self.root, "MAPEDIT.5", "mapedit", body="Room 1005 one west.\n" + CAMERA)
+        write_record(self.root, "MAPEDIT.6", "mapedit", body="Room 1006 one north.\n" + CAMERA)
+        write_record(self.root, "MAPEDIT.7", "mapedit", stage="user", body="Room 1007.\n" + CAMERA)
+        write_record(self.root, "FIX.8", "fix", body="props_smoke reads the cave field. Room 1008.\n" + CAMERA)
         self.base = self.commit("records")
         self.commit("check\n\nFixes: FIX.8", tests__props_smoke_gd="extends SceneTree\n")
-        self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
+        moves = self.commit("moves\n\nFixes: MAPEDIT.5, MAPEDIT.6, MAPEDIT.7", data__layout="rows\n")
         self.head = self.commit("CHANGELOG")
+        task_index.set_field(self.root, self.record("MAPEDIT.7"), "landed", f"{moves[:12]} 2026-12-03")
         land_stages.move(self.root, self.base, day="2026-12-03")
 
     def judged(self):
@@ -261,8 +277,9 @@ class TestOnly(Scratch):
 
     def setUp(self):
         super().setUp()
-        write_record(self.root, "FIX.786", "fix", body="props_smoke red on main: the check reads the cave field. Room 116785.\n")
-        write_record(self.root, "FIX.787", "fix", body="The lamp in props_smoke: the drawer changed.\n")
+        write_record(self.root, "FIX.786", "fix",
+                     body="props_smoke red on main: the check reads the cave field. Room 116785.\n" + CAMERA)
+        write_record(self.root, "FIX.787", "fix", body="The lamp in props_smoke: the drawer changed.\n" + CAMERA)
         self.base = self.commit("records")
 
     def gate(self, sha, passed=(), reds=()):
@@ -340,6 +357,17 @@ class TestOnly(Scratch):
         row = self.record("FIX.786")
         self.assertEqual(row["stage"], "shots")
         self.assertNotIn(land_stages.PROVE_FIELD, row)
+
+    def test_a_non_screenshot_fix_closes_done_on_landing(self):
+        path = self.root / self.record("FIX.787")["path"]
+        path.write_text(path.read_text().replace(CAMERA, ""))
+        self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        row = self.record("FIX.787")
+        self.assertEqual((row["status"], row.get("stage")), ("done", None))
+        self.assertEqual(row["landed"], f"{git(self.root, 'rev-parse', 'HEAD')[:12]} 2026-12-03")
+        queued = Path(os.environ["MUME_STORAGE"]) / "verify-queue"
+        self.assertEqual(list(queued.glob("*.json")) if queued.exists() else [], [])
 
     def test_a_changed_file_alone_is_no_proof_that_its_test_passed(self):
         fixed = self.commit("changed check\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
