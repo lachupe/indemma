@@ -1,7 +1,7 @@
 ---
 id: "FEAT.226"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake/land"
 renamed_from: []
