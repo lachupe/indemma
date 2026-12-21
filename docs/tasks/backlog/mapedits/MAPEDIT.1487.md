@@ -143,3 +143,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Outcome pending visual review, 2026-12-21
 
 The landed world marks 119462 as home, roofed, look_sky underground. The ordinary timber plan alone cannot establish what is drawn. Check the hillside roof, single door and facing from Hummock Lane in both directions.
+
+## Note 2026-12-21
+
+User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. bree-slope1/1487.png and bree-night1/smial.png show the interior. Home record present. offline.log 119462 west shows a single leaf, 0 hits open, 39 closed. The separate Bree-hill change is outside this ticket. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
