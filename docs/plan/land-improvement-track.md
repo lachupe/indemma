@@ -1,12 +1,29 @@
 ---
 status: current
-checked: 2026-12-20
+checked: 2026-12-21
 ---
 # Land improvement
 
 The user, 2026-12-20, “Land and grass”, “Why don't we have grass and landscape like this? :(”, then “Refine this, add additional track for Land improvement” and “You refine, deepseek implements.”
 
 Start with a playable Shire prototype. Judge how one piece of farmland reads as the camera moves from the grass to the horizon. Keep the two original user attachments under `keep/references/land-improvement-2026-12-20/` as private visual references. Use original Indemma art. The buildings, map overlay and exact layout in the pictures are outside this work.
+
+## Current direction · 2026-12-21
+
+A player should recognise the same rolling farmland from the grass at their feet, the bend in the road and the high view. The route back should make sense. Preserve access, plot boundaries and the terrain the character actually walks on.
+
+The user brought wheat and shrubs forward after three meadow passes, then requested all six vegetation commits in the release even after testing. [FEAT.704 release vegetation](../tasks/backlog/features/FEAT.704.md) at 5db442f6d2 passed 8 Godot suites and 17 Python modules and entered win1300-1221. The user liked the prototype wheat comparison. Package integration and the final player view remain separate checks. [FIX.1319 unloaded door clearance](../tasks/backlog/fixes/FIX.1319.md) at ae5cb8c9a0 passed static review and waits for the package and testing clearance. Codex will gate the runtime correction, verify the release views and return to FEAT.699 hill and road. DeepSeek implements corrections.
+
+Apply [the track check](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) and [settlement relationships](../adr/0449-settlement-studies-prove-relationships-across-views.md). Trace the actual connected route from the room exits before treating individual camera positions as a walk. Compare the source and baked height profiles with the game in both directions. Keep the same framing for comparisons.
+
+| Relationship | Evidence and owner | Next proof |
+|---|---|---|
+| Meadow blades give way to the same patches on the slope | Observed in prototype stills for FEAT.698 meadow. CoverSettle and the ground shader share the transition. Some distant areas look flat. | Pull back over 2226 at fixed bearing, then return. Check bare rings, sudden changes and travel cost. Orbit size is a zoom setting. |
+| The hill carries a continuous, usable road | Unverified for FEAT.699 hill and road. ReliefHeight and the road seating code must agree. | Approach 2232 from both flanks, inspect the crest in section, check feet and picking, then look back. |
+| Low wheat, a clear crossing and planted edges coexist | Observed at 2234 on the prototype for FEAT.700 farmland. CoverPlan and CoverClutter use ActiveArea. Unloaded doors, full shrub detail and orchard groups remain unverified in play. | Cross both ways, check the door before and after the room loads and compare the plough, orchard and field. Reject placeholder meshes as evidence. |
+| Road, crest and field groups remain legible above the valley | Unverified for FEAT.701 valley. The wide prototype still predates the new wheat. | Replay the approach, high view and return on the same build under sunlight and overcast. Compare timing and memory. |
+
+The [shared wind proposal](../tasks/backlog/features/FEAT.505.md) remains linked for a separate weather-driven movement study. The user's question about it did not change the order of the land work.
 
 ## Three views of the same country
 
