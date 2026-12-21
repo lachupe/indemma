@@ -153,8 +153,8 @@ func placements() -> void:
 			continue
 		if entry.has("instance_grade"):
 			var local_height: Variant = entry.get("elevation", 0.0)
-			var expected := 0.0 if local_height == null else float(local_height) + float(entry["instance_grade"])
-			check(layout.frame_of(id) != MapLayout.WORLD and absf(layout.ground.raise_of(id) - expected) < TOLERANCE,
+			var expected := 0.0 if local_height == null else float(local_height) + ElevationRead.instance_grade(layout, id, entry)
+			check(layout.frame_of(id) != MapLayout.WORLD and absf(layout.ground.room_floor(id) - expected) < TOLERANCE,
 					"%s must stand on its instance grade with its local offset" % label(id))
 		var place: Array = SpaceSchema.place_of(entry)
 		var position: Variant = place[1]
