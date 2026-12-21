@@ -22,6 +22,12 @@ static func whole_cells(layout: MapLayout, id: String) -> bool:
 			return false
 	return true
 
+static func instance_grade(layout: MapLayout, id: String, entry: Dictionary) -> float:
+	var ground: StringName = layout.drawn_frame(layout.space_of(id))
+	if ground == MapLayout.WORLD or StringName(layout.space(ground).get("parent", MapLayout.WORLD)) != MapLayout.WORLD:
+		return 0.0
+	return float(entry.get("instance_grade", 0.0))
+
 static func on_grid(layout: MapLayout, id: String) -> bool:
 	return layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == 0
 

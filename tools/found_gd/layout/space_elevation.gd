@@ -969,7 +969,7 @@ class Solver:
 				record["evidence"] = "kept on its level by hand in the overlay (elevation: null)%s" % (
 					"; the words and rules gave %.2f" % derived if absf(derived) > SAME else "")
 			else:
-				var height: float = float(entry.get("instance_grade", 0.0)) + clampf(float(value), -HAND_REACH, HAND_REACH)
+				var height: float = ElevationRead.instance_grade(layout, id, entry) + clampf(float(value), -HAND_REACH, HAND_REACH)
 				if absf(height) > 0.0001:
 					heights[id] = height
 				else:
