@@ -61,3 +61,7 @@ Validation: tests/test_readings_materials.py 22 tests OK. Fresh review of f4d2e4
 Timber default: 135 rooms gain planks this way (INDOORS 108, CITY 27); no other field moved. The Pony's five rooms are planks; the stable 117613 (mume:7504729) has no walls in the overlay, so it takes nothing. tests/test_readings_materials.py 23 tests OK.
 Next action: coordinator lands it; bake pictures of 117079 117080 117610 117611 117612 117613 in the package.
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-16. Judged SHA: 4c097828b8. It contains the landed commit f4d2e4e3c2. Verdict: LAND, after a HOLD at f4d2e4e3c2. Original: <storage>/reviews/claude/fix-1197-building-floors.md.
