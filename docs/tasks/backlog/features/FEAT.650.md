@@ -48,3 +48,7 @@ Implemented: nothing
 Validation: none
 Next action: indemma-request-model reuse check for an oval hill opening with a leaf; then a model row and the frame wiring.
 Blockers / unverified: FIX.1173 lands first.
+
+## Refresh 2026-12-22
+
+Ready: FIX.1173 (a full entrance for single-room caves) landed as 8cfaff737d, 2026-12-17, not verified yet.
