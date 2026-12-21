@@ -44,3 +44,7 @@ Implemented: nothing
 Validation: none
 Next action: the list of code-built models with a picture each
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+FEAT.682 (ruin models, landed 2026-12-20, unverified) already replaced a number of kinds built in code. Make the list from what the game still builds after it.
