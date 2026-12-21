@@ -305,6 +305,8 @@ func apply_land_light() -> void:
 var _ambient_scale: float = 1.0
 var land_natural: bool = false
 var atmosphere_enhanced: bool = false
+var day_sun: float = ENHANCED_SUN_BOOST
+var day_fill: float = ENHANCED_AMBIENT_DAY
 const NATURAL_SKY_SHARE: float = 0.25
 const ENHANCED_SKY_SHARE_DAY: float = 0.45
 const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
@@ -1034,7 +1036,7 @@ func apply() -> void:
 	var outside: float = _outside_sun
 	var rock: float = float(shown["sun"])
 	var split: bool = absf(outside - rock) > 0.02
-	var open_boost: float = ENHANCED_SUN_BOOST if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
+	var open_boost: float = lerpf(1.0, day_sun, _daylight) if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
 	sun.light_energy = ((outside if split else rock) * open_boost + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	var apart: bool = split or _warm_view != null
@@ -1054,7 +1056,7 @@ func apply() -> void:
 	rock_sun.basis = sun.basis
 	apply_outside(split, outside, rock)
 	environment.ambient_light_color = shown["ambient_color"]
-	var ambient_factor: float = lerpf(ENHANCED_AMBIENT_DUSK, ENHANCED_AMBIENT_DAY, _daylight) if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
+	var ambient_factor: float = lerpf(ENHANCED_AMBIENT_DUSK, day_fill, _daylight) if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
 	environment.ambient_light_energy = float(shown["ambient"]) * _ambient_scale * ambient_factor + FLASH_AMBIENT * burst
 	environment.background_color = (shown["background"] as Color).lerp(SkyModel.FLASH_BACKGROUND, 0.5 * burst)
 	apply_land_light()
