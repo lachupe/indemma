@@ -159,6 +159,9 @@ static func paragraph_at(label: RichTextLabel, y: float) -> int:
 			high = middle - 1
 	return maxi(low, 0)
 
+func kept_clear() -> Array[Rect2]:
+	return []
+
 func _draw() -> void:
 	if labels.is_empty() or not clock_text.is_valid():
 		return

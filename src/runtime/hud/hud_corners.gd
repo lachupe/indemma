@@ -145,6 +145,9 @@ func alpha_at(point: Vector2) -> float:
 		clear *= 1.0 - ground_alpha(ground, point)
 	return 1.0 - clear
 
+func kept_clear() -> Array[Rect2]:
+	return []
+
 func _draw() -> void:
 	for ground: Dictionary in shown:
 		var rect: Rect2 = ground["rect"]

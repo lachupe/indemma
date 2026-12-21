@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The HUD's key hints and the stats corner (the user, 2026-10-01). Hints: a control's key or short note is
-# not on the control; it is drawn as a small bubble over it only after Alt alone has been held for the
-# hold time (3 s by default, a setting), and goes when Alt is let go. Alt with another key (the ghost's
-# step) asks for nothing. The corner, since HUD v1 the lower right's bottom row: one row -- "OB x ·
-# DB y · PB z · Mood m · Cast e · Alert a" -- with no pill or tooltip around the words, each word still its
-# click, and what a click does as its hint. Synthetic: no map, no MMapper.
-#
-#   ./run.sh --headless --script tests/key_hints_smoke.gd
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -23,8 +14,6 @@ func key_event(code: Key, down: bool, alt: bool = false) -> InputEventKey:
 	event.alt_pressed = alt
 	return event
 
-## The Alt the shipped `Alt=#peek reveal` hands over (HeldKeys, FEAT.478): its press, its release, another key; and
-## Peeks, which times it and shows the hints through their row.
 var held := HeldKeys.new()
 var peeks := Peeks.new()
 
@@ -33,7 +22,6 @@ func alt_down(hints: KeyHints) -> void:
 		peeks.add(hints.peek())
 	check(peeks.watch("reveal", held.down(key_event(KEY_ALT, true, true), InputBindings.PLAY)).is_empty(), "Alt's reveal is asked for")
 
-## Time passes for the peeks and the hints.
 func step(hints: KeyHints, delta: float) -> void:
 	peeks.tick(delta)
 	hints._process(delta)
@@ -46,8 +34,9 @@ func run() -> void:
 	await holding()
 	await corner()
 	await in_the_hud()
+	await in_a_fight()
 	if not failed:
-		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints")
+		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints; in a fight, at every size and scale, no hint covers another or any control's words, and every icon at the lower right shows its name and its key of now")
 	peeks.free()
 	end_test(1 if failed else 0)
 
@@ -76,7 +65,6 @@ func holding() -> void:
 	check(KeyHints.hint_of(hit) == "F1" and KeyHints.hint_of(assist) == "F4 · assist" and KeyHints.hint_of(plain) == ""
 		and KeyHints.worded("", "climb") == "climb" and KeyHints.worded("F4") == "F4", "a control's hint is its key, a note, or both")
 	check(is_equal_approx(hints.hold_seconds, 3.0) and not hints.shown and hints.texts().is_empty(), "hints are hidden to begin with, and the hold is three seconds")
-	# Alt alone, held.
 	alt_down(hints)
 	step(hints, 1.0)
 	check(not hints.shown, "after a second of Alt nothing shows")
@@ -84,10 +72,9 @@ func holding() -> void:
 	check(not hints.shown, "nor just under three")
 	step(hints, 0.2)
 	check(hints.shown and hints.texts() == PackedStringArray(["F1", "F4 · assist"]), "after three the hints of the visible controls show, and no other: %s" % [hints.texts()])
-	var over: Rect2 = hints.bubble_rect(hit, "F1")
+	var over: Rect2 = hints.rects()[0]
 	check(over.end.y <= hit.get_global_rect().position.y and absf(over.get_center().x - hit.get_global_rect().get_center().x) < 1.0
 		and over.size.y < 20.0, "a bubble is small, over its control and centred on it: %s over %s" % [over, hit.get_global_rect()])
-	# Narrow controls side by side: their bubbles do not cover one another.
 	var letters := HBoxContainer.new()
 	letters.position = Vector2(20.0, 300.0)
 	box.get_parent().add_child(letters)
@@ -104,17 +91,17 @@ func holding() -> void:
 	for i: int in range(stood.size()):
 		for j: int in range(i + 1, stood.size()):
 			clear = clear and not stood[i].intersects(stood[j])
-	check(clear, "bubbles of controls that stand close step up clear of one another: %s" % [stood])
+	check(clear, "bubbles of controls that stand close are clear of one another: %s" % [stood])
 	letters.queue_free()
 	await process_frame
 	hints.scope = box
 	hints.look_up()
-	box.position = Vector2(-40.0, 0.0)
+	box.position = Vector2(-10.0, 0.0)
 	await process_frame
-	var kept: Rect2 = hints.bubble_rect(hit, "F1")
+	hints.look_up()
+	var kept: Rect2 = hints.rects()[0]
 	check(kept.position.x >= 0.0 and kept.position.y >= hit.get_global_rect().end.y, "at the window's edge it stays inside, and goes under a control at the top: %s" % kept)
 	box.position = Vector2(300.0, 400.0)
-	# A hint taken away, and a control that comes into view, follow at the next look.
 	KeyHints.set_hint(assist, "")
 	hidden.visible = true
 	step(hints, KeyHints.LOOKUP_SECONDS + 0.01)
@@ -122,7 +109,6 @@ func holding() -> void:
 	alt_up()
 	step(hints, 0.01)
 	check(not hints.shown and hints.texts().is_empty(), "letting Alt go takes them away")
-	# Alt with another key is the ghost's step, not a question.
 	alt_down(hints)
 	step(hints, 2.0)
 	held.down(key_event(KEY_W, true, true), InputBindings.PLAY)
@@ -136,7 +122,6 @@ func holding() -> void:
 		hold.finish(true)
 	step(hints, 0.01)
 	check(not hints.shown, "a window that loses the keyboard loses the hold")
-	# The setting.
 	hints.hold_seconds = 1.0
 	alt_down(hints)
 	step(hints, 1.05)
@@ -159,7 +144,6 @@ func corner() -> void:
 	var stats := StatsBar.new()
 	root.add_child(stats)
 	await process_frame
-	# One row since the status line (docs/current/hud-and-input.md, "Lower right: effects, modes and figures"), now the lower right's bottom row: the figures, the mood, the effort, the alertness.
 	stats.refresh()
 	var row: PackedStringArray = []
 	for node: Node in stats.find_children("*", "Button", true, false):
@@ -172,7 +156,6 @@ func corner() -> void:
 	check(stats.badges.get_children().find(stats.badges.dot) == stats.badges.mood.get_index() + 1
 		and stats.effort.get_index() == stats.badges.dot.get_index() + 1 and stats.badges.alertness.get_index() == stats.effort.get_index() + 2,
 		"a dot stands after the mood, then the effort, a dot and the alertness")
-	# What each word's click does is its hint, not a label.
 	check(KeyHints.hint_of(stats.effort) == "swap · twice: all" and KeyHints.hint_of(stats.badges.alertness) == "click changes"
 		and KeyHints.hint_of(stats.badges.mood) == ModeBadges.PICK_MOOD and KeyHints.hint_of(stats.figure_cells["ob"]) == "stat", "what a click does is each word's hint")
 	await clicks(stats)
@@ -186,7 +169,6 @@ func corner() -> void:
 	stats.queue_free()
 	await process_frame
 
-## A left press on a button, as the pointer makes it; `twice` for the second press of a double click.
 func press_on(button: Button, twice: bool = false, index: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = index
@@ -194,8 +176,6 @@ func press_on(button: Button, twice: bool = false, index: MouseButton = MOUSE_BU
 	event.double_click = twice
 	button.gui_input.emit(event)
 
-## One click swaps between two, after the double-click window; two open the whole list at once and send
-## nothing by themselves (the user, 2026-10-01).
 func clicks(stats: StatsBar) -> void:
 	var sent: Array[String] = []
 	var modes := CharModes.new()
@@ -208,7 +188,6 @@ func clicks(stats: StatsBar) -> void:
 	stats.refresh()
 	var mood: Button = stats.badges.mood
 	check(mood.text == "Mood normal" and stats.effort.text == "Cast normal" and stats.effort.visible, "the mood and the effort as MUME says them: %s, %s" % [mood.text, stats.effort.text])
-	# FEAT.413: one click opens every mood at once, no swap and no wait for a second click.
 	press_on(mood)
 	check(stats.badges.mood_menu.visible and stats.badges.mood_menu.item_count == CharModes.MOODS.size(), "one click opens every mood, at once")
 	stats.badges.mood_menu.hide()
@@ -222,7 +201,6 @@ func clicks(stats: StatsBar) -> void:
 	press_on(mood, false, MOUSE_BUTTON_RIGHT)
 	check(stats.badges.mood_menu.visible and sent.is_empty(), "a right click opens the list too")
 	stats.badges.mood_menu.hide()
-	# The effort: quick and normal.
 	press_on(stats.effort)
 	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
 	check(sent == ["change spellcasting quick"], "one click on the effort goes to quick: %s" % [sent])
@@ -262,7 +240,118 @@ func in_the_hud() -> void:
 	hud.hints.hold_seconds = 0.0
 	hud.hints._process(0.01)
 	check(hud.hints.shown, "with the setting at always, the HUD's hints are shown")
-	# The bottom window's grip joins the tree only with the transcript (Hud.attach()), which a bare Hud never gets.
 	hud.grip.free()
 	hud.queue_free()
 	await process_frame
+
+func feed_fight(link: OfflineLink) -> void:
+	var rows: Array[Dictionary] = []
+	for skill: String in ["Bash", "Kick", "Rescue", "Escape", "Charge", "Disengage"]:
+		rows.append({"name": skill, "knowledge": "Good", "class": "Warrior"})
+	for spell: String in ["Magic missile", "Chill touch", "Burning hands", "Cure light", "Armour", "Shield"]:
+		rows.append({"name": spell, "knowledge": "Good", "class": "Magic User", "mana": 10, "casting": "Very short"})
+	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": true, "paged": false, "rows": rows}]])
+	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10})])
+	link.feed([ProtocolFrames.group_set([
+		{"id": 1, "name": "Tester", "type": "you", "hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90},
+		{"id": 2, "name": "Gandalf", "type": "ally", "hp": 60, "maxhp": 120}, {"id": 3, "name": "Sam", "type": "ally", "hp": 40, "maxhp": 80}])])
+	link.feed([ProtocolFrames.room_chars_set([ProtocolFrames.room_char(8, "a big orc", "npc", "fighting"),
+		ProtocolFrames.room_char(9, "a black wolf")])])
+	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": -5, "pb": 55, "armour": 66, "wimpy": 20, "mood": "normal", "affects": [], "wounds": []})])
+	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "ride": true,
+		"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting", "buffer": "Gandalf", "buffer-hits": "wounded"})])
+
+func words_on(node: Node, seen: Rect2) -> Dictionary[String, Rect2]:
+	var words: Dictionary[String, Rect2] = {}
+	for child: Node in node.get_children():
+		if child is Viewport or child is KeyHints:
+			continue
+		var part: Rect2 = seen
+		var control := child as Control
+		if control != null:
+			if not control.visible:
+				continue
+			var at: Rect2 = control.get_global_rect().intersection(seen)
+			if at.has_area() and control.is_visible_in_tree() and has_words(control):
+				words[str(control.get_path())] = at
+			if control.clip_contents:
+				part = at
+		words.merge(words_on(child, part))
+	return words
+
+func has_words(control: Control) -> bool:
+	if control is Label:
+		return not (control as Label).text.is_empty()
+	return control is Button or control is VitalBar or control is LineEdit
+
+func hints_are_clear(hud: Hud, about: String) -> void:
+	hud.hints.look_up()
+	var texts: PackedStringArray = hud.hints.texts()
+	var stood: Array[Rect2] = hud.hints.rects()
+	var screen: Rect2 = hud.hints.get_viewport_rect()
+	var words: Dictionary[String, Rect2] = words_on(hud, screen)
+	for line: Node in hud.messages.get_children():
+		if line is RichTextLabel:
+			words[str(line.get_path())] = (line as RichTextLabel).get_global_rect()
+	var wrong: PackedStringArray = []
+	for i: int in range(stood.size()):
+		if not screen.encloses(stood[i]):
+			wrong.append("%s leaves the screen" % texts[i])
+		for j: int in range(i + 1, stood.size()):
+			if stood[i].intersects(stood[j]):
+				wrong.append("%s over %s" % [texts[i], texts[j]])
+		for path: String in words:
+			if stood[i].intersects(words[path]):
+				wrong.append("%s over %s" % [texts[i], path])
+	check(hud.target.is_visible_in_tree() and not stood.is_empty() and not words.is_empty() and wrong.is_empty(),
+		"%s: %d hints clear of one another and of %d controls' words: %s" % [about, stood.size(), words.size(), wrong])
+	var unnamed: PackedStringArray = []
+	for pair: Array in SystemButtons.ENTRIES:
+		var called: String = str(pair[0])
+		var button: Button = hud.system.get_node(called)
+		var entry: MenuRegistry.Entry = hud.menu.registry.find(pair[1])
+		var key: String = hud.bindings.hint(entry.key) if entry != null and not entry.key.is_empty() else ""
+		if button.is_visible_in_tree() and not KeyHints.worded(key, called) in texts:
+			unnamed.append(called)
+	check(unnamed.is_empty(), "%s: every icon at the lower right shows its name and its key: missing %s in %s" % [about, unnamed, texts])
+
+func in_a_fight() -> void:
+	root.size = Vector2i(1920, 1080)
+	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+	app.set(&"auto_load", false)
+	app.set(&"persist_settings", false)
+	var link := OfflineLink.new()
+	var shipped: Node = app.get(&"link")
+	shipped.free()
+	app.set(&"link", link)
+	root.add_child(app)
+	await settle(5)
+	var hud: Hud = app.get(&"hud")
+	hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
+	feed_fight(link)
+	hud.hints.hold_seconds = 0.0
+	for shape: Array in [[Vector2i(1920, 1080), UiScale.DEFAULT], [Vector2i(1280, 720), UiScale.DEFAULT], [Vector2i(1920, 1080), &"150"]]:
+		var pixels: Vector2i = shape[0]
+		var scale: StringName = shape[1]
+		root.size = pixels
+		UiScale.apply(root, scale)
+		await settle(5)
+		hud.layout()
+		hud.messages.add("Sam tells you 'hold the bridge'")
+		hud.system.refresh()
+		await settle(3)
+		hints_are_clear(hud, "%s at %s" % [pixels, scale])
+	var before: String = KeyHints.worded(hud.bindings.hint("#window inventory"), "Inventory")
+	var own := InputProfile.new()
+	for key: String in hud.bindings.hints("#window inventory"):
+		own.bindings["play|" + key] = ""
+	own.bindings["play|Alt+Y"] = "#window inventory"
+	hud.bindings.lay([own])
+	hud.system.refresh()
+	hud.hints.look_up()
+	var after: PackedStringArray = hud.hints.texts()
+	check(before != "Inventory" and "Alt+Y · Inventory" in after and not before in after,
+		"after a rebind the icon shows the new key and not '%s': %s" % [before, after])
+	UiScale.apply(root, UiScale.DEFAULT)
+	app.queue_free()
+	await settle(3)

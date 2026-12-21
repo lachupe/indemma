@@ -80,6 +80,12 @@ func process_frame_work(delta: float) -> void:
 static func height_for(rows: int = MOST) -> float:
 	return ROW * rows
 
+func kept_clear() -> Array[Rect2]:
+	var rows: Array[Rect2] = []
+	if not lines.is_empty():
+		rows.append(get_global_transform() * Rect2(0.0, 0.0, size.x, height_for(lines.size())))
+	return rows
+
 func _draw() -> void:
 	var font: Font = get_theme_default_font()
 	var type: int = HudStyle.TITLE_SIZE

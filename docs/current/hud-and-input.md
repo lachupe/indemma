@@ -369,6 +369,17 @@ No HUD control carries a key in its words and play has no tooltips beyond the st
 control's owner sets a hint (`KeyHints.set_hint()`); `hud.hints` draws them as bubbles only while Alt alone is held for
 `hold_seconds` (Settings › Interface › Key hints: 1, 3, 5 s, always, never; saved as `hint_hold`).
 
+One layout places every bubble of the HUD (`KeyHints.look_up()`, `place()`), and runs only while the hints show. It
+first collects the rectangles that must stay readable: hinted controls, labels, buttons, fields, bars and controls that
+draw themselves. Then, from the top left on, each bubble takes the nearest free place over, beside or under its control
+and is itself taken from then on, so no bubble can cover another or a control's words. A bubble that had to go further
+off has a thin line to its control; one with no free place is not drawn. A control whose words are not its whole
+rectangle says which are (`kept_clear() -> Array[Rect2]`, global); the scrolling log and transcript and the large map
+give way to the hints.
+
+The icons at the lower right (`SystemButtons`) have their name and the key bound now as their hint, or the name alone
+where nothing is bound. (`tests/key_hints_smoke.gd`.)
+
 ## Dialogs and the dialog stack
 
 `DialogStack` keeps the open dialogs in opening order; a dialog joins once with how it closes (`join(node, close,
