@@ -45,3 +45,7 @@ On f8f05de054, tests/test_godot_slot.py MachineLib.test_machine_export_resolves_
 ## Correction 2026-12-21
 
 The verifier leaves test_godot_slot.py out by design: tests/python_on_demand.txt:13 lists it, so 'fast 572 of 572' is right. What remains: the test is red on main since the scratch folder change and nobody sees it, because an on-demand test runs only when someone asks. Scope: make the test expect the session scratch folder rule (or run with none), nothing about the verifier.
+
+## Handoff 2026-12-21
+
+Done on fix/1310-slot-memory-1221@27d564f09c, own commit, not gated. The tool changed too: a shell without an agent now gets the configured folder instead of base/manual/worktree/ticket. tests.test_godot_slot exit 0 with an agent's environment and exit 0 without; test_scratch_layout and test_machine likewise. bake/needs.py: fresh. Waits for quick_gate.sh --landing.
