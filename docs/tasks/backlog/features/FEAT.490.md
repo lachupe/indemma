@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.490 — PK switch: in a fight with players, turn off client-computed actions (Save's pick, heard-call rescue, pursue helpers) per MUME's rules
