@@ -688,6 +688,21 @@ def set_in_land(rows, fine, west, north, per, wet=None):
     return out
 
 
+def interior_samples(row, reach, bx, by):
+    import numpy as np
+    (x0, x1), (y0, y1) = held_box(row)
+    if min(x1 - x0, y1 - y0) < 2 * reach:
+        return
+    xs = np.linspace(x0 + reach, x1 - reach, math.ceil((x1 - x0) / reach) - 1)
+    ys = np.linspace(y0 + reach, y1 - reach, math.ceil((y1 - y0) / reach) - 1)
+    x, y = np.meshgrid(xs, ys)
+    inside = np.ones_like(x, dtype=bool)
+    for dx in (-reach, 0.0, reach):
+        for dy in (-reach, 0.0, reach):
+            inside &= held_part(row, x + dx, y + dy, bx, by)
+    yield from zip(x[inside], y[inside], strict=True)
+
+
 def post(rows, land_at, steep_pairs, steep_walks):
     """R6 and the bed on the final land, at the end of the planes' join: for each drawn socket row (surface.json `sockets.list`, edited:
     `drawn`, `fails`), the land at its bed's middle and across its inner part meets its level within FLOOR_TOL, and none of its ways in is
@@ -719,6 +734,11 @@ def post(rows, land_at, steep_pairs, steep_walks):
             x, y = cx * CELL + c * ex - s * ey, cy * CELL + s * ex + c * ey
             worst = max(worst, abs(float(land_at(x, y)) - row["level"]))
             read += 1
+        if not read and (row.get("notches") or row.get("waterway")):
+            for ex, ey in interior_samples(row, reach, bx, by):
+                x, y = cx * CELL + c * ex - s * ey, cy * CELL + s * ex + c * ey
+                worst = max(worst, abs(float(land_at(x, y)) - row["level"]))
+                read += 1
         if not read:
             new.append(fault("R6", next(iter(row.get("floors") or {}), row.get("carrier")),
                              "the bed has no point whose land is all bed (set_in_cover(), held_part())"))
