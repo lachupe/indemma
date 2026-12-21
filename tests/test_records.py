@@ -410,9 +410,32 @@ class RecordsBranchTest(unittest.TestCase):
         git(self.a, "push", "-q", "origin", "HEAD:main")
         self.assertEqual(land_stages.main([f"--base={base}", f"--root={self.a}"]), 0)
         text = self.on_branch("docs/tasks/backlog/fixes/FIX.2.md")
-        self.assertIn('status: "needs-verification"', text)
+        self.assertIn('status: "done"', text)
         self.assertIn(f'landed: "{git(self.a, "rev-parse", "HEAD")[:12]}', text)
         self.assertNotIn("docs/tasks", git(self.a, "ls-tree", "-r", "--name-only", "origin/main"))
+
+    def test_camera_bearing_fix_stages_shots_while_non_camera_and_feature_close_done(self):
+        cam_body = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
+        with records.write("camera fixtures", self.a):
+            (self.a / "docs/tasks/backlog/fixes/FIX.1.md").write_text(record("FIX.1", status="in-progress") + cam_body)
+            (self.a / "docs/tasks/backlog/fixes/FIX.2.md").write_text(record("FIX.2", status="in-progress"))
+            (self.a / "docs/tasks/backlog/features").mkdir(parents=True, exist_ok=True)
+            feat = record("FEAT.9", status="open").replace('kind: "fix"', 'kind: "feature"') + cam_body
+            (self.a / "docs/tasks/backlog/features/FEAT.9.md").write_text(feat)
+        self.assertTrue(land_stages.has_request_camera(cam_body))
+        self.assertFalse(land_stages.has_request_camera("no camera here"))
+        base = git(self.a, "rev-parse", "HEAD")
+        (self.a / "code.txt").write_text("camera test\n")
+        git(self.a, "commit", "-qam", "land all three\n\nFixes: FIX.1, FIX.2, FEAT.9")
+        git(self.a, "push", "-q", "origin", "HEAD:main")
+        self.assertEqual(land_stages.main([f"--base={base}", f"--root={self.a}"]), 0)
+        fix1 = self.on_branch("docs/tasks/backlog/fixes/FIX.1.md")
+        fix2 = self.on_branch("docs/tasks/backlog/fixes/FIX.2.md")
+        feat9 = self.on_branch("docs/tasks/backlog/features/FEAT.9.md")
+        self.assertIn('status: "needs-verification"', fix1)
+        self.assertIn('stage: "shots"', fix1)
+        self.assertIn('status: "done"', fix2)
+        self.assertIn('status: "done"', feat9)
 
     def test_mark_advances_open_tickets_to_baking_without_setting_landed(self):
         head_sha = git(self.a, "rev-parse", "HEAD")[:12]

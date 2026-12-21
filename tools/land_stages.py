@@ -95,17 +95,17 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
     if stage == "shots":
         text = (root / row["path"]).read_text()
         if row.get("kind") in ("fix", "mapedit") and has_request_camera(text):
-            if row["status"] == "open":
+            if row["status"] in ("open", "in-progress"):
                 task_index.set_status(root, row, "needs-verification")
             if previous == row["landed"] and row.get("stage") == "user":
                 return False
             task_index.set_stage(root, row, "shots", note=note)
             return True
-        if row["status"] in ("open", "needs-verification"):
+        if row["status"] in ("open", "in-progress", "needs-verification"):
             task_index.set_status(root, row, "done")
         task_index.set_stage(root, row, "none")
         return False
-    if row["status"] == "open":
+    if row["status"] in ("open", "in-progress"):
         task_index.set_status(root, row, "needs-verification")
     if before(row.get("stage", ""), stage):
         task_index.set_stage(root, row, stage, note=note)

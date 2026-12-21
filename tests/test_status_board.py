@@ -145,6 +145,8 @@ class Lost(unittest.TestCase):
         page_html = status_page.page(board, NOW)
         self.assertNotIn('data-tab="journal"', page_html)
         self.assertNotIn('id="panel-journal"', page_html)
+        self.assertNotIn('data-tab="workers"', page_html)
+        self.assertNotIn('id="panel-workers"', page_html)
 
 
 class InFlight(unittest.TestCase):

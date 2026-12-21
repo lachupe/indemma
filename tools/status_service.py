@@ -68,7 +68,7 @@ def refresh(data: dict, snapshot, root=status_store.ROOT) -> dict:
         data["message"] = "" if data["state"] == "online" else "Repository synchronization is delayed; showing stored state."
         if synced:
             data["last_sync"] = status_store.stamp()
-        data["reconciliation"] = []
+        data["reconciliation"] = {}
     except Exception as error:
         print(f"status service refresh: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
         data.update(state="degraded", message="Status refresh failed; showing stored state. See service journal.")
