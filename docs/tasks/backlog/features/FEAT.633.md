@@ -706,3 +706,7 @@ The user directed that study results connect facts across rooms and scales. ADR 
 ## Note 2026-12-22
 
 The user, 2026-12-22, on the Pony's new framing (goal-4/round-2/bree-pony.png): "Fucking loving it. May be the colour though? And the PPI had this famous prancing pony sign hanging at the door." Frame accepted. Colour by the words of 117079 (planks in a pale blue shade); a hanging sign with the rearing pony at the south door, and on the street-lamp of 117078 as its words say.
+
+## Note 2026-12-22
+
+The user, 2026-12-22, on the Pony's colour: "I mean, wasnt PPI white too?" Outside white between dark timbers; the pale blue planks of 117079's words are its inside walls. Supersedes the colour in the note before.
