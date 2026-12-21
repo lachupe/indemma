@@ -331,7 +331,6 @@ const BODY_HIGH: float = 1.3
 ##   stairwell it stands in a way up or down's well or on a space's footprint (RoomExits.in_stairwell());
 ##   doorway   it stands within a unit of a door or a stair's foot (RoomOccupants.doors);
 ##   water     the room is water (it swims or floats there);
-##   size      it stands at another size than the room draws its people (MapWindow.drawn_scale()).
 static func placement_faults(explorer: Node3D, room: MapRoomView, figure: EntityView, feet: Vector3, figures: Array,
 		solids: Dictionary, taken: Array[Vector3], floor_rect: Rect2) -> PackedStringArray:
 	var faults: PackedStringArray = []
@@ -362,10 +361,9 @@ static func placement_faults(explorer: Node3D, room: MapRoomView, figure: Entity
 			break
 	if not explorer.walker.room_water(room.id).is_empty():
 		faults.append("water")
-	# The size it stands at against the size the room draws its people (MapWindow.drawn_scale()), but the player's own
-	# mount, which keeps the player's.
-	if figure.saddle.mount == null and absf(figure.scale.x - explorer.window.drawn_scale(room.id)) > 0.01:
-		faults.append("size:%.2f/%.2f" % [figure.scale.x, explorer.window.drawn_scale(room.id)])
+	var expected: float = PlayScale.figure(explorer.window, room.id) * float(explorer.occupants.crowd_shown)
+	if figure.saddle.mount == null and absf(figure.scale.x - expected) > 0.01:
+		faults.append("size:%.2f/%.2f" % [figure.scale.x, expected])
 	return faults
 
 ## The obstacle circles the crowd is kept off (NotableMobs.taken_in()), as (x, z, radius) in the world, but each placed
