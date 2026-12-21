@@ -5,9 +5,14 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "a5db81ffb7b622b7f16c08c866317f9f"
 requested_at: "2026-11-14T18:43:37Z"
+stage: "in-progress"
+branch: "mapedit/1221-pkg-1221"
+worktree: "mume3d-me1221pkg"
+stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:23Z"}
 ---
 
 # MAPEDIT.769 — WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at onc

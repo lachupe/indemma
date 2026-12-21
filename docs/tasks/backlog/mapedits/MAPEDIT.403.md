@@ -5,10 +5,15 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "8856f49ab4bf1b9fc00164bfd74423b4"
 requested_at: "2026-11-07T01:09:27Z"
 covered_by: "FIX.375"
+stage: "in-progress"
+branch: "mapedit/1221-pkg-1221"
+worktree: "mume3d-me1221pkg"
+stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:25Z"}
 ---
 
 # MAPEDIT.403 — this whole line to the south is missing a side to the west. there is no exit west!

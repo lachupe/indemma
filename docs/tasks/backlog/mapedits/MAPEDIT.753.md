@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "f0a184f44a2fe753e7a71ae0ea139217"
 requested_at: "2026-11-14T16:49:37Z"
+stage: "in-progress"
+branch: "mapedit/1221-pkg-1221"
+worktree: "mume3d-me1221pkg"
+stage_note: "Map-edit package 2026-12-21: edit written and reviewed, applied after 0.3.0, rides in the next shared bake"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T21:59:20Z"}
 ---
 
 # MAPEDIT.753 — There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed 
