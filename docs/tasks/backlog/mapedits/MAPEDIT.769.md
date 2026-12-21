@@ -89,3 +89,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Block B7 (ground: the planes solve). Floors on today's bake: Greenway 120469 at 5.0, north 120468 10.7, south 120504 7.7, west 120471 15.3 (closed, a drop), east Deep Ditch 120600 11.0 (closed): the room is pulled down instead of the land round it rising. Left for the Caves session.
+
+## Canyon rule 2026-12-21
+
+The user decided the default: a walked path across a canyon goes down some, not much, and is never its deepest room (ADR 0451, built by FIX.1400). The hand lines in the map-edit package of 2026-12-21 stay for this place.
