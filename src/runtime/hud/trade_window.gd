@@ -8,7 +8,7 @@ extends PanelContainer
 # buttons, the primary rightmost (add_footer()). Each window names its size class (WindowPlace.fit(), guide 8.2). The
 # status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an action
 # (add_receipt(): the shop's Buy and Sell, the inn's foot): a request's pending, done, quote, partial or refused state
-# goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks
+# goes to its action's receipt, else to the status line; only that action's button waits. A window asks
 # through ask(), which is TradeState.request(); it never sends a
 # MUME command itself, never runs steps and never answers a pager -- MMapper does. Nothing here
 # takes the keyboard (HudStyle.keep_keys_away) except the search fields, which must be typed in.
@@ -100,8 +100,6 @@ func update_buttons() -> void:
 ## Why an asking control is off while MMapper does not trade (its tooltip, guide 7.2 c).
 const NO_TRADE: String = "MMapper does not trade yet"
 
-## Keeps `button` in its place, enabled when `ok`, MMapper runs `action` and this window waits for no other `action`; off
-## with the reason as its tooltip while MMapper does not trade.
 func enable(button: Button, action: String, ok: bool = true) -> void:
 	button.disabled = not ok or state == null or not state.offers(action) or pending(action)
 	button.tooltip_text = NO_TRADE if state != null and not state.supported else ""
@@ -164,21 +162,31 @@ func on_operation(op: Dictionary) -> void:
 	elif not id.is_empty():
 		mine[id] = true
 	var receipt: ActionReceipt = receipt_for(action)
-	var step: int = TradeState.whole(op.get("step", -1))
-	var steps: int = TradeState.whole(op.get("steps", -1))
 	if bool(op.get("local", false)):
 		(status if receipt.is_pending() else receipt).refused(TradeState.reason_of(op))
 		update_buttons()
 		return
-	var serial: int = int(op.get("serial", 0))
+	if not op.has("args"):
+		mine.erase(id)
+		return
+	var serial: int = int(op["serial"])
 	if how == "sent":
 		_newest[receipt] = serial
 	elif serial < int(_newest.get(receipt, 0)):
 		receipt = status
 	elif over and TradeState.never_sent(op):
 		_newest.erase(receipt)
-	if TradeState.may_have_gone_through(op):
-		how = "unclear"
+	if serial >= int(_newest.get(receipt, 0)) or not receipt.is_pending():
+		report(op, receipt, what)
+	show_cancel()
+	if how == "done" and not bool(op.get("cancelling", false)):
+		operation_done(op)
+	update_buttons()
+
+func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
+	var how: String = "unclear" if TradeState.may_have_gone_through(op) else str(op["status"])
+	var step: int = TradeState.whole(op.get("step", -1))
+	var steps: int = TradeState.whole(op.get("steps", -1))
 	match how:
 		"unclear":
 			receipt.unclear(TradeState.unclear_words(op))
@@ -200,10 +208,6 @@ func on_operation(op: Dictionary) -> void:
 				receipt.partial("%s: %s" % [what, went])
 			else:
 				receipt.refused(line)
-	show_cancel()
-	if how == "done" and not bool(op.get("cancelling", false)):
-		operation_done(op)
-	update_buttons()
 
 ## A finished request on its receipt: a quote stays a quote (QUOTES); a window may name what it did (the shop's deal).
 func report_done(op: Dictionary, receipt: ActionReceipt, what: String) -> void:

@@ -1036,5 +1036,11 @@ func check_late_show() -> void:
 	shop.choose(636)
 	quiet.finish({"status": "done", "lines": ["Previous visit."]})
 	check(shop.show_pane.text == "Not seen yet", "a closed visit cannot fill a new shop window")
+	check(shop.show_chosen() == "quiet" and shop.show_button.disabled and not shop.buy_button.disabled, "a quiet Show locks Show, not Buy")
+	shop.buy_button.pressed.emit()
+	finish("refused", {"step": 0, "steps": 1, "reason": "busy", "unanswered": false})
+	quiet.finish({"status": "done", "lines": ["Third description."]})
+	check(shop.show_pane.text == "Third description." and shop.buy_receipt.text == "Buy: refused — busy",
+		"Show's reply leaves Buy's refusal standing: %s / %s" % [shop.show_pane.text, shop.buy_receipt.text])
 	feature.ctx.session.quiet = null
 	quiet.queue_free()

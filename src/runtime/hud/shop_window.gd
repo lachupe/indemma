@@ -76,7 +76,6 @@ var receipts_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var receipts_scroll: ScrollContainer = HudStyle.scroll_body(receipts_label)
 var buy_receipt: ActionReceipt = add_receipt(["shop.buy", "shop.show"])
 var sell_receipt: ActionReceipt = add_receipt(["shop.sell", "shop.value"])
-var _asked_pieces: Dictionary[String, int] = {}
 var _deal_at_ask: Dictionary = {}
 var _showing: bool = false
 var yours_controls: Dictionary = {}
@@ -655,7 +654,6 @@ func buy_chosen() -> String:
 	var args: Dictionary = chosen_piece()
 	if int(chosen.get("piece", -1)) < 0 and int(count.value) > 1:
 		args["count"] = int(count.value)
-	_asked_pieces["shop.buy"] = int(args.get("count", 1))
 	_deal_at_ask = state.last_deal if state != null else {}
 	return ask("shop.buy", args)
 
@@ -691,7 +689,7 @@ func show_reply(text: String, number: int, requested_visit: int) -> void:
 	if not visible:
 		return
 	shown_for(number, text)
-	if not pending("shop.buy"):
+	if buy_receipt.is_pending() and not pending("shop.buy"):
 		buy_receipt.done("Show: done.")
 	update_buttons()
 
@@ -750,7 +748,8 @@ func report_done(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 	var paid: String = str(deal.get("amount_text", ""))
 	var verb: String = "Bought" if kind == "buy" else "Sold"
 	var price: String = (" (%s)" % paid) if not paid.is_empty() else ""
-	var asked: int = int(_asked_pieces.get(action, 1))
+	var args: Dictionary = op["args"]
+	var asked: int = int(args.get("count", 1)) if kind == "buy" else (args["items"] as Array).size()
 	if not items.is_empty() and items.size() < asked:
 		receipt.partial("%s %d of %d: %s%s" % [verb, items.size(), asked, went, price])
 	else:
@@ -880,7 +879,6 @@ func sell(items: Array, confirmed: bool = false) -> String:
 	for item: Dictionary in ordered:
 		for i: int in range(maxi(1, int(item.get("count", 1)))):
 			selectors.append(str(item["target"]))
-	_asked_pieces["shop.sell"] = selectors.size()
 	_deal_at_ask = state.last_deal if state != null else {}
 	return ask("shop.sell", {"items": selectors})
 

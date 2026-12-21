@@ -223,6 +223,20 @@ func check_buy_endings() -> void:
 		"a late done of the first leaves the second's receipt and lock alone: %s / %s" % [shop.buy_receipt.text, shop.status.text])
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
 	check_unclear_buy("the second")
+	fresh_buy()
+	shop.count.value = 2
+	id = press_buy()
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.COSTLY_ANSWER_S - 1.0
+	trade.expire()
+	shop.count.value = 3
+	press_buy()
+	finish("refused", {"step": 0, "steps": 1, "reason": "busy", "unanswered": false})
+	feed("MMapper.Shop.Deal", {"kind": "buy", "keeper": "Angdil", "items": ["a helm", "a helm"]})
+	late(id, "done")
+	check(shop.buy_receipt.state == ActionReceipt.DONE and shop.buy_receipt.text.begins_with("Bought: a helm, a helm"),
+		"a late done counts what its own request asked for: %s" % shop.buy_receipt.text)
+	shop.count.value = 1
+	give_up_buy(true)
 	id = trade.request("shop.list")
 	finish("running", {"step": 1, "steps": 1, "unanswered": false})
 	trade.operations[id]["heard_at"] = trade.now() - TradeState.QUIET_S - 1.0
@@ -232,6 +246,8 @@ func check_buy_endings() -> void:
 
 	feature.shop.choose(513)
 	check(shop.buy_button.text == "Buy 1", "Buy again belongs to the piece asked for: %s" % shop.buy_button.text)
+	press_buy()
+	finish()
 	feature.shop.choose(470)
 	check(shop.buy_button.text == "Buy again", "and is still unclear when that piece is chosen again: %s" % shop.buy_button.text)
 	fresh_buy()

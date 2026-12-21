@@ -283,6 +283,7 @@ func on_operation(fields: Dictionary) -> void:
 	if bool(op.get("given_up", false)):
 		op.erase("given_up")
 		op.erase("unanswered")
+		op.erase("cancelling")
 	op.merge(fields, true)
 	op["heard_at"] = now()
 	operations[id] = op
@@ -301,7 +302,7 @@ func note_buy(op: Dictionary) -> void:
 	if may_have_gone_through(op):
 		unclear_buy = piece_asked(op["args"])
 		_unclear_serial = int(op["serial"])
-	elif not never_sent(op):
+	elif not never_sent(op) and unclear_buy == piece_asked(op["args"]):
 		unclear_buy = {}
 
 static func piece_asked(args: Dictionary) -> Dictionary:

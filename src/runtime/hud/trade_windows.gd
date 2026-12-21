@@ -445,7 +445,8 @@ func on_answer_ended(op: Dictionary) -> void:
 	var what: String = TradeState.label_of(str(op.get("action", "")))
 	var words: String = "%s: %s." % [what.left(1).to_upper() + what.substr(1), reason if not reason.is_empty() else how]
 	(_answers[id] as Callable).call(TradeState.unclear_words(op) if TradeState.may_have_gone_through(op) else words)
-	_answers.erase(id)
+	if not bool(op.get("given_up", false)):
+		_answers.erase(id)
 
 ## Sell (FEAT.32) asked from the inventory: one shop.sell with `selectors`, the last carried first, as the shop window's
 ## Sell asks it. The request's id, or "" where it was refused here (state.last_refusal says why).
