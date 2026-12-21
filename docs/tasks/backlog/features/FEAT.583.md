@@ -258,3 +258,7 @@ open or fixing. These were reported without closing tickets on landing evidence 
 Validation: the 66 existing status board/page tests pass. A rendered-view check covered
 done and superseded placement, active records, empty archives, nested topics and reopening.
 The full landing gate waits outside the queue until the active baseline package finishes.
+
+## Gap found 2026-12-22
+
+A request addressed to a session that has ended can be resolved only by its sender, the coordinator or the user; a session that took over the same name or topic is refused. About 230 old requests piled up this way. Proposal: the current holder of the recipient's topic may resolve too.
