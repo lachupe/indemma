@@ -55,3 +55,7 @@ Blockers / unverified: no Blender run of the changed tool (the parser is the cha
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the words concern only tools/blender/meshy_finish.py's default flags (smooth, 1024 px); '1024' was read as a room id, and room 1024 (a grassy field with dry-stone walls in all four pictures) has nothing to do with it. No in-game picture can show a tool default.
 Missing view: none in the game: needs a non-picture check (a bare meshy_finish.py run's output) or removal from the picture queue
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. The source names no SHA. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-13-14-review.md.
