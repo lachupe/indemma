@@ -116,3 +116,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Outcome 2026-12-21 (batch 1221): spec ready, not applied
+
+Giant Pile of Garbage 114101 moves from (483,-155) to (481,-154), storey 0, one cell east of Labour Yard 114102 (480,-154), its way west. Both rooms are already members of space:hidden-orkish-outpost; the north door to Falling Ridge 114098 is unchanged. Spec: tools/place_by_hand/mapedit_20261221_cavern_garbage.json on mapedit/1221-cavern-garbage; the hand layer is not applied yet (the batch lead applies it). Checked offline: tests.test_specs_apply, no newly separated exits. Undo: drop the 114101 line. Visual acceptance: pending.
