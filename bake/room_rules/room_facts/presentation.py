@@ -670,6 +670,41 @@ def tree_platform(w, rid):
     return aloft_tree.platform_of(tree_model(w, rid))
 
 
+def trunk_rooms(w):
+    c = w.catalogue
+    out = {}
+    for rid in c.rooms:
+        cell = w.layout.cell_of(rid)
+        exits = {d: c.targets(rid, d) for d in c.rooms[rid]["exits"]}
+        out[rid] = (c.name(rid), c.field(rid, "description"), exits, (cell[0], cell[1]))
+    return out
+
+
+def trunk_of(w, rid):
+    from bake.cave_shell import tone
+    from bake.room_rules.room_facts import reads
+    kept = w.catalogue.__dict__.setdefault("_trunks", {})
+    if id(w.layout) not in kept:
+        kept[id(w.layout)] = reads.unread(lambda: tone.trunks_of(trunk_rooms(w)))
+    trunk = kept[id(w.layout)].get(rid)
+    if trunk is None:
+        return None
+    for member in trunk.members:
+        w.catalogue.name(member)
+        w.layout.cell_of(member)
+        reads.touch_all(t for d in w.catalogue.rooms[member]["exits"] for t in w.catalogue.targets(member, d))
+    return trunk
+
+
+def trunk_outside(w, rid):
+    from bake.room_rules import trunk_outside as outside
+    trunk = trunk_of(w, rid)
+    if trunk is None:
+        return {}
+    exits = lambda r: {d: w.catalogue.targets(r, d) for d in w.catalogue.rooms[r]["exits"]}
+    return outside.outside(trunk, rid, w.layout.cell_of, exits, w.layout.scale_of)
+
+
 def is_bridge(w, rid):
     return any(is_span(kind_of(p)) for p in w.room_props(rid)) or bool(waterfront_deck(w, rid))
 

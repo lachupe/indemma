@@ -209,6 +209,27 @@ class Rules(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_the_rooms_of_one_lying_trunk_carry_one_log_and_other_rooms_none(self):
+        from bake.room_rules.room_facts import facts
+        rooms = {
+            41: ["141", "Inside a Fallen Tree", "Bree", "FOREST", (0, 0, 0), {"east": [42], "west": [43]}, {}, "Inside this tree, fallen long ago."],
+            42: ["142", "Inside a Fallen Tree", "Bree", "FOREST", (1, 0, 0), {"west": [41]}, {}, "Inside this tree, the wood is soft."],
+            43: ["143", "A Glade", "Bree", "FOREST", (-1, 0, 0), {"east": [41]}, {}, "Grass and ferns."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_trunk_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            w = world(tmp)
+            logs = [facts.room_of(w, rid)["trunk_outside"] for rid in ("41", "42")]
+            self.assertTrue(logs[0])
+            self.assertEqual(logs[0], logs[1])
+            self.assertEqual(logs[0]["rooms"], ["41", "42"])
+            self.assertAlmostEqual(logs[0]["size"][0], 32.0)
+            self.assertEqual(facts.room_of(w, "43")["trunk_outside"], {})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_water_walled_by_rock_is_sunless(self):
         self.assertEqual(self.w.sky.sky("2"), "underground")
 

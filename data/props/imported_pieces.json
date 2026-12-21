@@ -7488,7 +7488,14 @@
 			"centre": true,
 			"kit": "icons-1117",
 			"item": 5,
-			"what": "one huge dead hollow oak fallen on its side, 36 m long, an open dark end at each end (a torn root plate at the thick end), mossy furrowed bark, resting on its two ends with the middle clear; slightly bowed in plan"
+			"what": "one huge dead hollow oak fallen on its side, 36 m long, an open dark end at each end (a torn root plate at the thick end), mossy furrowed bark, resting on its two ends with the middle clear; slightly bowed in plan",
+			"entrance": {
+				"looks": [
+					"fallen_trunk"
+				],
+				"root": -1,
+				"body": 3.3
+			}
 		},
 		"icons_hythe_boathouse_elven": {
 			"folk": "elven",

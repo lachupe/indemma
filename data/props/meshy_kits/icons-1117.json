@@ -66,7 +66,8 @@
    "source_file": {"path": "icons-1117-hollow-oak-trunk-fallen-span/model.glb", "name": "model.glb", "md5": "44877893883b8ad8dca6da53132f2d9f", "time": "2026-11-17T17:27:30Z", "bytes": 3052560},
    "tris": 7280,
    "metallic": 0,
-   "height": 6.57
+   "height": 6.57,
+   "entrance": {"looks": ["fallen_trunk"], "root": -1, "body": 3.3}
   },
   "6": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
    "name": "Castle_Ruined_Broken_Road",

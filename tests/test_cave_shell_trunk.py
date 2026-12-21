@@ -6,6 +6,7 @@ rules held by every trunk the shipped map's words make.
 import os
 import sys
 import unittest
+from typing import ClassVar
 
 import numpy as np
 
@@ -82,6 +83,74 @@ class Trunks(unittest.TestCase):
         self.assertNotIn("by", out)
         self.assertEqual(out["a"].axis, (1.0, 0.0))
         self.assertEqual(out["a"].root, (1.0, 0.0))
+
+
+class TrunkOutside(unittest.TestCase):
+    LOG: ClassVar[dict] = {"path": "res://log.glb", "width": 36.0, "depth": 8.0, "height": 6.0, "entrance": {"looks": ["fallen_trunk"], "root": -1, "body": 3.0}}
+    TREE: ClassVar[dict] = {"path": "res://tree.glb", "width": 10.0, "depth": 10.0, "height": 8.0, "entrance": {"looks": ["tree", "trunk"]}}
+
+    def setUp(self):
+        import tempfile
+        self.root = tempfile.mkdtemp()
+        for name in ("log.glb", "tree.glb"):
+            open(os.path.join(self.root, name), "w").close()
+        self.recs = {"log": self.LOG, "tree": self.TREE}
+
+    def place(self, trunk, rid, cells, exits):
+        from bake.room_rules import trunk_outside
+        return trunk_outside.outside(trunk, rid, lambda r: cells[r], lambda r: exits.get(r, {}), recs=self.recs, root=self.root)
+
+    def model_root(self, rec):
+        yaw = rec["yaw"]
+        return (-np.cos(yaw), -np.sin(yaw))
+
+    def test_a_lying_trunk_is_one_log_along_its_axis_spanning_its_rooms_root_at_the_root_end(self):
+        trunk = tone.Trunk(True, (1.0, 0.0), (-1.0, 0.0), ("a", "b", "c"))
+        cells = {"a": (0, 0, 0), "b": (1, 0, 0), "c": (2, 0, 0)}
+        recs = [self.place(trunk, k, cells, {}) for k in "abc"]
+        self.assertTrue(all(r == recs[0] for r in recs))
+        rec = recs[0]
+        self.assertEqual(rec["piece"], "log")
+        self.assertEqual(rec["drawer"], "b")
+        self.assertEqual(rec["rooms"], ["a", "b", "c"])
+        self.assertAlmostEqual(rec["size"][0], 48.0)
+        self.assertAlmostEqual(rec["at"][0], 0.0)
+        np.testing.assert_allclose(self.model_root(rec), (-1.0, 0.0), atol=1e-3)
+
+    def test_a_log_turns_to_a_north_south_axis_and_its_root_end_follows_the_words(self):
+        trunk = tone.Trunk(True, (0.0, 1.0), (0.0, 1.0), ("a",))
+        rec = self.place(trunk, "a", {"a": (5, 5, 0)}, {})
+        np.testing.assert_allclose(self.model_root(rec), (0.0, 1.0), atol=1e-3)
+        self.assertAlmostEqual(rec["size"][0], 16.0)
+
+    def test_a_log_is_never_thinner_than_its_hollow(self):
+        from bake.room_rules import trunk_outside
+        rec = self.place(tone.Trunk(True, (1.0, 0.0), None, ("a",)), "a", {"a": (0, 0, 0)}, {})
+        self.assertGreaterEqual(rec["size"][1] * self.LOG["entrance"]["body"] / self.LOG["height"], trunk_outside.HOLLOW - 1e-6)
+
+    def test_rooms_of_one_trunk_apart_on_the_map_are_each_their_own_log(self):
+        trunk = tone.Trunk(True, (1.0, 0.0), None, ("a", "b"))
+        cells = {"a": (0, 0, 0), "b": (8, 0, 0)}
+        self.assertEqual(self.place(trunk, "a", cells, {})["rooms"], ["a"])
+        self.assertEqual(self.place(trunk, "b", cells, {})["drawer"], "b")
+
+    def test_a_lying_trunk_with_no_axis_draws_nothing_yet(self):
+        self.assertEqual(self.place(tone.Trunk(True, None, None, ("a",)), "a", {"a": (0, 0, 0)}, {}), {})
+
+    def test_a_standing_trunk_stands_round_its_shaft_its_opening_to_the_way_out(self):
+        trunk = tone.Trunk(False, None, None, ("low", "high"))
+        cells = {"low": (3, 3, 0), "high": (3, 3, 1)}
+        exits = {"low": {"up": ["high"], "east": ["out"]}, "high": {"down": ["low"]}}
+        rec = self.place(trunk, "high", cells, exits)
+        self.assertEqual(rec, self.place(trunk, "low", cells, exits))
+        self.assertEqual(rec["piece"], "tree")
+        self.assertGreaterEqual(rec["size"][1], 2 * 4.6)
+        self.assertAlmostEqual(rec["at"][1], -4.6 if rec["drawer"] == "high" else 0.0)
+        np.testing.assert_allclose((np.sin(rec["yaw"]), -np.cos(rec["yaw"])), (1.0, 0.0), atol=1e-3)
+
+    def test_no_installed_model_of_the_look_draws_nothing(self):
+        self.recs = {}
+        self.assertEqual(self.place(tone.Trunk(False, None, None, ("a",)), "a", {"a": (0, 0, 0)}, {}), {})
 
 
 class ShippedTrunks(unittest.TestCase):

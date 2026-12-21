@@ -3939,7 +3939,10 @@
    "stage": "cave shell",
    "owner": "bake/cave_shell/tone.py:trunks_of",
    "record": "",
-   "readers": [],
+   "readers": [
+    "bake/room_rules/room_facts/presentation.py",
+    "bake/room_rules/trunk_outside.py"
+   ],
    "mirrors": [],
    "forbid": [],
    "guards": [
@@ -3947,6 +3950,30 @@
    ],
    "drawn_check": "tests/test_cave_shell_trunk.py test_every_trunk_of_the_shipped_map_holds_the_rules (over the shipped map's rooms, before anything is drawn of them: every trunk read from its own words, whole, a lying one's axis a unit line with its root on it, a standing one's none)",
    "ticket": "FEAT.657 slice 1 (the reading; the shell's tube, the shaft and the outside read it in later slices)",
+   "state": "open"
+  },
+  {
+   "id": "trunk.outside",
+   "sees": "a trunk hollow's outside, drawn once: a lying trunk (room.trunk) is a fallen log model (look `fallen_trunk` in data/props/imported_pieces.json, its `entrance.root` the model's root end) laid on the land along its axis, its root end at the root the reading names (else along the axis), as long as its rooms span and never thinner than a hollow a figure stands in; a standing trunk's rooms stand inside a tree-trunk model (look `trunk`, FIX.903's pool) as tall as its shaft's storeys, its opening (the model's +Z) to the trunk's way out; rooms of one trunk apart on the map are each their own model; one model a run of rooms, built by the run's middle room and hidden while the figure is in any room of it; a lying trunk with no axis has none yet",
+   "stage": "room facts",
+   "owner": "bake/room_rules/trunk_outside.py:outside",
+   "record": "the room facts' `trunk_outside` (rooms.json.gz): {piece, drawer, rooms, at [x, up, z] metres from the drawer room's middle, yaw, size [along, up, across] metres}, the same on every room of the run",
+   "readers": [
+    "bake/room_rules/room_facts/presentation.py",
+    "bake/room_rules/room_facts/facts.py",
+    "bake/shared/game_defaults.py",
+    "src/runtime/rooms/trunk_outside.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/wall_fade.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_trunk.py",
+    "tests/trunk_outside_smoke.gd"
+   ],
+   "drawn_check": "tests/trunk_outside_smoke.gd (the game's transform lays a log's root end and length where the record puts them; the model hides with the figure inside)",
+   "ticket": "FEAT.657 slice 2 (ticket-8, the outside; the hollow's shell membership and round tube follow)",
    "state": "open"
   },
   {
