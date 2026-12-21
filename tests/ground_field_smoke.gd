@@ -171,7 +171,6 @@ func on_map(map_path: String) -> void:
 		failed = true
 		return
 	var walker: Walker = app.walker
-	# 5939, A Gravel-bedded Creek.
 	await visit("5939")
 	var field: GroundField = GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
 	field.origin = app.window.origin  # as the walker sets it (ground_at())
@@ -179,6 +178,13 @@ func on_map(map_path: String) -> void:
 	var creek: MapRoomView = app.window.view_of("5939")
 	check(creek != null and creek.has_meta("pool"), "5939 is built as a lone creek run")
 	if creek != null:
+		var inputs: Dictionary = GroundField.inputs_of(creek)
+		var run: Vector4 = inputs.get("pool", Vector4.ZERO)
+		check(run.x >= 1.5, "5939 draws a creek run rather than a round pond")
+		var surface := creek.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
+		var shader := surface.material_override as ShaderMaterial if surface != null else null
+		check(shader != null and shader.get_shader_parameter("floor_kind") == RoomMaterials.kind_of_floor("gravel")
+			and inputs.get("terrain_type") == GroundKinds.TYPES["WATER"], "5939 draws gravel under its water")
 		var kinds: Dictionary = sample_kinds(field, creek)
 		check(kinds.has(GroundField.SHALLOW) and kinds.has(GroundField.BANK) and not kinds.has(GroundField.OPEN),
 			"5939: its run is SHALLOW, its bank BANK, nothing swum: %s" % [kinds])
