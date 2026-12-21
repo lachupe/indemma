@@ -6,10 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Caves"
-stage: "handed-over"
-branch: "feat/model-evidence-274"
+stage: "package"
+branch: "feat/model-evidence-274@2f43480ebe"
 worktree: "mume3d"
-stage_note: "Room and settlement evidence and storey fit ready for package bake. Recount and verify views after integration. Additional resolver work remains."
+stage_note: "Queued with prep/terrain-ways-1221 in win1300-1221."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/model-evidence-274", "started": "2026-12-20T21:47:02Z"}
 ---
 
