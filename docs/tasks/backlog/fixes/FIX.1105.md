@@ -55,3 +55,7 @@ Log: <storage>/tmp/indemma-gate-2266057/main-map/figures_ground_smoke.log. pkg29
 Capture rooms: 7829
 Capture set-up: #mobs theory
 Look from the south at the stairwell.
+
+## Handoff 2026-12-21
+
+The same fault as FIX.1126: the same figures_ground_smoke line on ca67ec5aba (a goblin in 7829, behind, at 112.259033203125), fixed on main by 1a16dba29e. It closes with FIX.1126. Branch fix/1126-figure-off-stairs-1221 @ f05cddcae4, test only: tests/crowd_wells_smoke.gd, its .uid, tests/tiers.txt. The Python tests passed; no Godot check has run yet. The commands, with the way to show the test red, are in FIX.1126's hand-off note of this date.
