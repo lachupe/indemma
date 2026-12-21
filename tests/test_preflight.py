@@ -137,6 +137,14 @@ class Tier(unittest.TestCase):
             if why == "no data" or (why.startswith("baked: ") and not world):
                 self.assertIn(module, wide)
 
+    def test_no_module_waits_for_a_baked_world_it_never_names(self):
+        self.assertEqual(preflight.declared_in_vain(names=self.names), [], "take `# reads: world` out: the module then runs before the bake")
+        with tempfile.TemporaryDirectory() as folder:
+            for name, body in (("test_reads.py", "PATH = 'data/world/ways.json.gz'\n"), ("test_vain.py", "TOTAL = 2\n")):
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                    handle.write("# reads: world\n" + body)
+            self.assertEqual(preflight.declared_in_vain(folder, self.names), ["test_vain.py"])
+
     def test_the_baked_names_come_from_the_bake_manifest(self):
         from bake.shared import manifest
         self.assertLessEqual(set(manifest.OUTPUTS), set(self.names))

@@ -94,6 +94,17 @@ def classes(folder=TESTS, names=None):
     return out
 
 
+def declared_in_vain(folder=TESTS, names=None):
+    """The modules that say they read the baked world and name nothing of it: they would wait for a bake they do not need."""
+    named = re.compile(r"""(?<![\w.])(%s)(?!\w)|data/world|["']world["']|MUME_WORLD""" % "|".join(re.escape(n) for n in (baked_names() if names is None else names)))
+    found = []
+    for name, why in classes(folder, names).items():
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            if why == "baked: declared" and not named.search(handle.read()):
+                found.append(name)
+    return found
+
+
 def modules(folder=TESTS, names=None, bake=False):
     waits = ("baked: declared", "change-only", "machinery")
     return [name for name, why in classes(folder, names).items() if (not why.startswith(waits) if bake else why == "preflight")]

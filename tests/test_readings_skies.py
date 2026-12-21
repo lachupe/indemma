@@ -5,7 +5,7 @@ Synthetic classes pin what each group writes, the hold on sky and environment un
 the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
 is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
-out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py).
+out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py), over the baked overlay.var.
 """
 # reads: world
 import gzip
