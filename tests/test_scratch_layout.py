@@ -16,7 +16,30 @@ import status_providers  # noqa: E402
 import sweep_scratch  # noqa: E402
 
 
+AGENT_KEYS = ("INDEMMA_AGENT", "INDEMMA_HARNESS", "INDEMMA_SESSION_NAME", "INDEMMA_SESSION_ID", "INDEMMA_TICKET", "CLAUDECODE",
+              "CODEX_THREAD_ID", "CODEX_SANDBOX", "ANTIGRAVITY_CLI_ALIAS", "ANTIGRAVITY_EDITOR_APP_ROOT")
+
+
 class ScratchLayoutTests(unittest.TestCase):
+    def test_a_shell_without_an_agent_gets_the_configured_folder_and_an_agent_its_own_below_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            conf = Path(tmp) / "machine.conf"
+            base = Path(tmp) / "scratch"
+            conf.write_text(f"SCRATCH={base}\n", encoding="utf-8")
+            plain = {k: v for k, v in os.environ.items() if k not in (*AGENT_KEYS, "SCRATCH", "TMPDIR")}
+            plain["MUME_MACHINE_CONF"] = str(conf)
+            named = {"INDEMMA_SESSION_NAME": "session one", "INDEMMA_TICKET": "FIX.7"}
+            cases = [({}, base), (named, base)]
+            for mark, agent in (("INDEMMA_AGENT", "own"), ("INDEMMA_HARNESS", "own"), ("CLAUDECODE", "claude"), ("CODEX_THREAD_ID", "codex"),
+                                ("CODEX_SANDBOX", "codex"), ("ANTIGRAVITY_CLI_ALIAS", "antigravity"), ("ANTIGRAVITY_EDITOR_APP_ROOT", "antigravity")):
+                cases.append(({**named, mark: "own"}, base / agent / "session-one" / "FIX.7"))
+            for given, want in cases:
+                with self.subTest(given=given):
+                    out = subprocess.check_output(["bash", "-c", 'source tools/machine.sh && printf "%s\\n%s\\n" "$SCRATCH" "$TMPDIR"'],
+                                                  cwd=ROOT, env={**plain, **given}, text=True).splitlines()
+                    self.assertEqual(out, [str(want), str(want)])
+                    self.assertTrue(want.is_dir())
+
     def test_machine_sh_scopes_scratch_from_agent_session_ticket(self):
         with tempfile.TemporaryDirectory() as tmp:
             conf = Path(tmp) / "machine.conf"

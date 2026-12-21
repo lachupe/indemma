@@ -1105,6 +1105,10 @@ SCREEN=bogus
 """
 
 
+AGENT_KEYS = ("INDEMMA_AGENT", "INDEMMA_HARNESS", "INDEMMA_SESSION_NAME", "INDEMMA_SESSION_ID", "INDEMMA_TICKET", "CLAUDECODE",
+              "CODEX_THREAD_ID", "CODEX_SANDBOX", "ANTIGRAVITY_CLI_ALIAS", "ANTIGRAVITY_EDITOR_APP_ROOT")
+
+
 class MachineLib(unittest.TestCase):
     """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
     KEYS = tuple(re.search(r"for machine_key in (GODOT_SLOTS [A-Z_ ]+); do", (ROOT / "tools/machine.sh").read_text()).group(1).split())
@@ -1114,7 +1118,7 @@ class MachineLib(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.conf = self.tmp / "machine.conf"
         self.conf.write_text(CONF)
-        self.env = {k: v for k, v in os.environ.items() if k not in self.KEYS and k != "TMPDIR"}
+        self.env = {k: v for k, v in os.environ.items() if k not in (*self.KEYS, *AGENT_KEYS, "TMPDIR")}
         self.env["MUME_MACHINE_CONF"] = str(self.conf)
         self.procs = []
 
@@ -1172,6 +1176,9 @@ class MachineLib(unittest.TestCase):
         self.assertEqual(sorted(exported), sorted(self.KEYS))
         self.assertEqual((exported["GODOT_SLOTS"], exported["NICE"], exported["STAGGER"], exported["GATE_JOBS"]), ("5", "7", "3", "4"))
         self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y", "/opt/godot"))
+        agent = dict(line.split("=", 1) for line in self.sh("machine_export", INDEMMA_AGENT="tester", INDEMMA_SESSION_NAME="one",
+                                                            INDEMMA_TICKET="FIX.7").splitlines())
+        self.assertEqual(agent, {**exported, "SCRATCH": "/x/y/tester/one/FIX.7"}, "an agent session changes the scratch folder only")
         # role and screen facts (AGT.3): a valid value is read, an invalid one falls back to the safe default
         self.assertEqual((exported["ROLE"], exported["SCREEN"], exported["CAPTURES"], exported["TEST_HOST"]), ("integrator", "ask", "ask", ""))
         self.conf.write_text("")
@@ -1191,7 +1198,7 @@ class MachineLib(unittest.TestCase):
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
         old = dict(os.environ)
         try:
-            for key in self.KEYS + ("TMPDIR", "MUME_MACHINE_CONF"):
+            for key in (*self.KEYS, *AGENT_KEYS, "TMPDIR", "MUME_MACHINE_CONF"):
                 os.environ.pop(key, None)
             os.environ["MUME_MACHINE_CONF"] = str(self.conf)
             for key, value in exported.items():
