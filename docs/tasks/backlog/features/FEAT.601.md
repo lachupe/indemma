@@ -58,3 +58,7 @@ Blockers / unverified: none
 Land base (branch feat/layout-land-base, FEAT.599's land modes): 6e's layout is the land-mode layout 6w lays out (one state at every
 boundary B3..B9f, dumped with --mode=6e); its 20943 face answers from the dump equal the store's. 6e becomes MapPresentation.raised_face
 over the ported land layout (workers/layout-land-plan.md, groups G1-G7), not a separate port.
+
+## Refresh 2026-12-22
+
+Landed 2026-12-13: 0f5aa2ef1c. Step 6e runs from bake/edge_land/transform_edge_land.py; "nothing yet" is older. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): land steps HOLD, answered in aef9c09724, no second verdict (<storage>/bake-split/neon/REVIEW-land-switch-codex6.md).
