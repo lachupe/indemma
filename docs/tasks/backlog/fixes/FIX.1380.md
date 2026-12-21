@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Each listed command does what its help says; no # line reaches MUME"}
+topic_plan: "self"
+fast_check: "tests/command_engine_smoke.gd and tests/client_verbs_smoke.gd"
+deep_check: "quick_gate; a live session typing the listed lines"
 ---
 
 # FIX.1380 — Client language: commands and rules that did other than written (review 2026-12-21)
