@@ -46,3 +46,7 @@ Implemented: none (record only)
 Validation: none yet
 Next action: Find where the frame log opens before.other and after.other (the frame owner accounting) and split them into named owners.
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Landed 2026-12-19: 1b5d9eee90, 16 named scopes. "none (record only)" is older. Open: one laptop frame log without a nameless owner, the named check (tests/frame_budget_smoke.gd). Reviewed before landing (the record did not say so): PASS (status board, 2026-12-19).
