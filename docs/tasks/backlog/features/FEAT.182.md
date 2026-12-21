@@ -1,11 +1,12 @@
 ---
 id: "FEAT.182"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "bake/speed"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "PERF.76"
 ---
 
 # FEAT.182 — Planes tiles in parity order: a 4-deep chain instead of 23 (changes the land once)
@@ -30,3 +31,7 @@ for any number of jobs, as today. The user decides whether the gain is worth one
 
 - Bytes independent of BAKE_JOBS (the existing test), the new order's chain depth 4, measured stage times before/after.
 - verify passes; map tier with only main's known reds; seam captures looked at by the user.
+
+## Superseded 2026-12-21 by PERF.76
+
+ADR 0322 (the user, 2026-12-11) decided 16-cell tiles in a fixed colour order; the measured proof stays with PERF.76. Audit 2026-12-21, reviewed by Fable.
