@@ -9,6 +9,7 @@ owner: "unassigned"
 verification: {}
 fast_check: "tests for land_package merge step"
 deep_check: "a package of two branches that each add a tiers.txt line and a facts row lands without a merge red"
+worker_size: "medium"
 ---
 
 # FIX.1212 — A bake package merge regenerates the shared generated lists, and a resume merges origin/main first
