@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Test review"
 verification: {"test": "An edit of a rule that ran beside the sheets runs its check again; an unchanged one is read back"}
 topic_plan: "self"
 fast_check: "tests/test_verify_pieces.py"
 deep_check: "after the next bake verify.land.code names the files verify.sheet.code names"
+implementers: ["Test review", "fea6116c-d17f-5648-b5c1-8cdff82eab75"]
+stage: "in-progress"
+branch: "tools/test-review-1221"
+worktree: "mume3d-testreview"
+assignment: {"session": "fea6116c-d17f-5648-b5c1-8cdff82eab75", "name": "Test review", "machine": "archalpha", "worktree": "mume3d-testreview", "branch": "tools/test-review-1221", "started": "2026-12-21T22:47:15Z"}
 ---
 
 # FIX.1403 — The release check keeps old verdicts when its own rules change: a second code record takes 57 of its files away
