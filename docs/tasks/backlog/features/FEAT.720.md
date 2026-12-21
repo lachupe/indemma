@@ -16,36 +16,43 @@ deep_check: "tools/play_server.py join against a second running client"
 # FEAT.720 — Inspector: look into the running game, from the built-in client and for an attached session
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (user, 2026-12-22): "I would like you to be able to attach a running session (if enabled, sort of developer mode) and have insight in basicaly everything. From graphics and FPS times and stats to mume communication on low level and UI's reactions to that. Each dialog, its stream with mume, its reactions, its state etc. TO simplify this, possibly all of this should be available via the built in client, or godot. OR built in client AND godot scripting."
+Corrections (user, 2026-12-22): "Reaching everything from the client is normal mode. Developer attaching is developer mode just for you"; "Disabled in release, behind the developer options switch"; "Everything you mentioned and anything else you might need to debug - thing yourself about required tools when INSIDE"; "Focus on debugging tooling".
+Outcome: one inspector in the game; an agent on the same machine joins the player's running game through it (`tools/play_server.py join`, MCP `play_join`).
+Not included: the player's `#inspect` command and script API (Client session, its own ticket after FEAT.580); sender and answer of each line (ADR 0520).
+Design and the full list of tools: `<storage>/topics/inspector/design.md`
+Depends on: FEAT.707 (same branch base)
+Constraints: ADR 0520, ADR 0121; developer options are the existing switch (MenuRegistry.developer)
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: client.inspector, `src/runtime/app/inspector.gd`; the branch adds the row
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the developer options off, a running game does not answer a join, records nothing and keeps no file.
+- With them on, `join` gives version, link, renderer and window of the running game, and a sign on the screen says a session is attached.
+- `errors`, `look`, `find`, `frames`, `dialogs`, `story`, `state` answer; `moment` and `save` keep the last ten minutes.
+- Anything that sends to MUME, presses, sets or calls is refused until the player ticks "Attached session may act"; the tick is off at every start.
+- The pass phrase and the account name appear in no answer, record or saved file.
+- After the visit ends, or the developer options go off, nothing is held and the sign is gone.
+- The record's cost per frame in developer mode is measured and named here.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/inspector_smoke.gd`, `tests/test_play_server.py`, `tests/protocol_decoder_smoke.gd`, `tests/architecture_smoke.gd`
+- `tools/play_server.py check data-flow` (the test tool now runs through the same inspector)
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The test tool's own reader and recorder (tools/play_inside.gd, tools/play_flow.gd) moved into the game; no second copy stays.
+- Agreed with the Client session, 2026-12-22: one entry `ask(word, args)` returning copies, one signal `flowed`; reading words only for `#inspect`; one evaluator, theirs.
+- Proposal, open: one tick for everything that acts, code included.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-22
+Commit: branch `feat/720-inspector`, on `feat/707-play-server`
+Implemented: first part written, never compiled or run (the test machine was reserved for the 0.3.0 release)
+Validation: none
+Next action: compile, smoke test, join a second running client
+Blockers / unverified: all of it
+
