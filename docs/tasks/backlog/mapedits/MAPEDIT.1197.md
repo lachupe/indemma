@@ -108,3 +108,9 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-play-south.png
 - <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/MAPEDIT.1197/5939-close.png
+
+## 2026-12-21 gravel visibility
+
+The previous picture failed. The shipped room_floors record already has gravel for 5939. The shared terrain shader faded small grey stones under the water tint and always drew mud at the river bank. Pushed fix/gravel-bed-1197 @ e69e03551b. Wet gravel now has larger stones, varied mineral colours, less tint and a transition onto the bank. The dry road, sand, water margin and wading rules stay unchanged. No room override. Revert this commit to undo the presentation change.
+
+DeepSeek static review prompted coverage of underwater floors and shallow banks. git diff --check clean. The added ground_field_smoke check verifies the creek shape and shader inputs only. General test freeze 970393ee1b5e. After clearance reconcile the shared shader against the package, run ground_field_smoke and room_materials_smoke, check compilation and compare 5939 close and play north/south for a visible gravel run through clear water, wet stones along the bank, unchanged wading and no seam. Compare sand, an unnamed pool and a dry gravel street. Needs fresh review and visual verification before closure.
