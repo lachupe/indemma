@@ -143,9 +143,10 @@ def _targets(e):
     return _ids([e["nb"]]) if e.get("nb") is not None else []
 
 
-def summit_rims(land, known):
+def summit_rims(land, known, uphill=None):
+    uphill = uphill or {}
     return {i: {j for j, relation in land.rows.get(i, {}).get("summit_sides", {}).items()
-                if relation == "below" and j in known}
+                if relation == "below" and j in known and j not in uphill.get(i, ())}
             for hill in land.hills for i in hill["summits"] if i in known}
 
 
@@ -178,9 +179,24 @@ def summit_results(height, rims, before, skip):
     return results
 
 
+def level_pairs(land, members):
+    return sorted({tuple(sorted((a, b))) for a in members
+                   for b, relation in land.rows.get(a, {}).get("summit_sides", {}).items()
+                   if relation == "level" and b in members})
+
+
+def standing_summits(land, rims, results, before, skip):
+    joined = {i for pair in level_pairs(land, land.rows) for i in pair}
+    lower = {j for rim in rims.values() for j in rim}
+    return {i: (sorted(rim), before[i] + FACE_LIFT_MOST) for i, rim in rims.items()
+            if rim and i not in skip and i not in lower and i not in joined and results[i]["met"]}
+
+
 def summit_floors(land, rooms):
     height = {i: row["floor"] for i, row in rooms.items() if row.get("core") and row.get("floor") is not None}
-    rims = summit_rims(land, set(height))
+    uphill = {i: row["summit_solve"]["uphill"] for i, row in rooms.items()
+              if (row.get("summit_solve") or {}).get("uphill")}
+    rims = summit_rims(land, set(height), uphill)
     results = {}
     for top in sorted({i for hill in land.hills for i in hill["summits"]}):
         if top not in height:
@@ -240,9 +256,7 @@ def hill_lifts(height, land, members=None, skip=(), step_max=STEP_MAX, face_leas
                         faces.append((i, j))
                     elif e.get("edge") in ("walk", "smooth") and j in inside:
                         joins.append((i, j))
-        top_pairs = sorted({tuple(sorted((a, b))) for a in body
-                            for b, relation in land.rows.get(a, {}).get("summit_sides", {}).items()
-                            if relation == "level" and b in inside})
+        top_pairs = level_pairs(land, inside)
         bodies.append((faces, joins, top_pairs))
     for _ in range(ROUNDS):
         moved = False

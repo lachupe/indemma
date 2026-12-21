@@ -269,10 +269,23 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				slot["yaw"] = Compass.yaw_of(float(item["facing"]))
 			holder = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 			holder.set_meta("standing", place_kind != "wall")
-		if place_kind != "span" and not bool(slot.get("portal", false)):
+		var ceiling_roots: bool = kind == "hanging_roots" and not fixed and on_host.is_empty()
+		if ceiling_roots:
+			var extent: AABB = extent_of(holder)
+			fit_exact(holder, extent)
+			var ceiling: float = RoomCeiling.height_over(room, catalogue, overlay, holder.position)
+			if extent.size.y > 0.0:
+				size = minf(size, ceiling * 0.8 / extent.size.y)
+			var anchor := Placement.spot(Callable())
+			anchor.level = ceiling - extent.size.y * size
+			Placement.place(holder, anchor, Placement.Footing.HANG)
+			holder.set_meta("hung", true)
+			holder.set_meta("standing", false)
+			slot["position"] = holder.position
+		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
 		holder.scale = Vector3.ONE * size
-		if spec.get("arranged") is bool and bool(spec["arranged"]):
+		if not ceiling_roots and spec.get("arranged") is bool and bool(spec["arranged"]):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
