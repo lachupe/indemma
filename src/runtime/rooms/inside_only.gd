@@ -11,7 +11,7 @@ static func tag_leaves(view: MapRoomView, side: int) -> void:
 	var walled: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
-			tag(way, roofed(view) if WayObject.behind_model(way.row, way.face) else walled)
+			tag(way, roofed(view.catalogue_of(), view.id) if WayObject.behind_model(way.row, way.face) else walled)
 
 static func tag(way: WayObject, rooms: PackedStringArray) -> void:
 	if rooms.is_empty():
@@ -19,10 +19,10 @@ static func tag(way: WayObject, rooms: PackedStringArray) -> void:
 	way.set_meta(META, rooms)
 	way.add_to_group(LEAVES)
 
-static func roofed(view: MapRoomView) -> PackedStringArray:
-	var own: Array[String] = [view.id]
+static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
+	var own: Array[String] = [room]
 	var rooms := PackedStringArray(own)
-	rooms.append_array(SidePieces.taken_off_with(view.catalogue_of(), own))
+	rooms.append_array(SidePieces.taken_off_with(catalogue, own))
 	return rooms
 
 static func follow(tree: SceneTree, room: String) -> void:

@@ -1,8 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-
-## How many secret ways are looked at, spread over the rows.
 const SAMPLE: int = 200
 
 class FakeDoors extends Node:
@@ -36,7 +34,8 @@ func run() -> void:
 				secrets.append(key)
 				break
 	check(not secrets.is_empty(), "the map has secret ways drawn by WayObject")
-	var wrong: Array[String] = []
+	var bare: Array[String] = []
+	var doubled: Array[String] = []
 	for key: String in records.side_rows:
 		var row: Dictionary = records.side_rows[key]
 		if not WayRecords.shuts(row) or str(TypedRead.dict(row, "leaf").get("kind", "none")) in ["none", ""]:
@@ -46,9 +45,13 @@ func run() -> void:
 			continue
 		for f: String in faces:
 			var owners := owners_seen(catalogue, row, f)
-			if owners.size() != 1:
-				wrong.append("%s %s %s" % [key, f, owners])
-	check(wrong.is_empty(), "every way with a door has one owner on each face: %d faces do not, e.g. %s" % [wrong.size(), wrong.slice(0, 8)])
+			if owners.is_empty():
+				bare.append("%s %s" % [key, f])
+			elif owners.size() > 1:
+				doubled.append("%s %s %s" % [key, f, owners])
+	check(bare.is_empty(), "the rule names an owner for each face of a way with a door, falls aside (it does not ask whether a model carries a leaf): %d faces have none, e.g. %s"
+			% [bare.size(), bare.slice(0, 8)])
+	check(doubled.is_empty(), "the rule names no second owner for a face of a way with a door: %d faces have more, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
 	var guardroom: Dictionary = records.side_rows.get("103154:east|103155:west", {})
 	if not guardroom.is_empty():
 		check(WayObject.make(guardroom, "a") == null, "103154:east outside portal model gets no WayObject")
@@ -110,8 +113,7 @@ func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[S
 		var side := TypedRead.dict(faces, seat)
 		if TypedRead.text(side, "frame") != frame or not WayObject.hangs_leaf(row, seat) or not WayObject.refusal(row, seat).is_empty():
 			continue
-		var own: Array[String] = [TypedRead.text(side, "room")]
-		if WayObject.behind_model(row, seat) and not here in own and not here in SidePieces.taken_off_with(catalogue, own):
+		if WayObject.behind_model(row, seat) and not here in InsideOnly.roofed(catalogue, TypedRead.text(side, "room")):
 			continue
 		out.append("way_object " + seat)
 	return out

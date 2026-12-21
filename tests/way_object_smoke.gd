@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# WayObject (FIX.794 step 2), the game's one drawer of a way's leaf, cover and frame, on made-up rows (tests/fixtures/way_sides_rows.json):
-# a plain door, a secret door with its cover, a pair, a cloth, an open arch, and a row a model draws. Rules any map satisfies: open, nothing
-# with a mesh or a collider is in the window, from either face; unknown (the face secret, the way found by neither room), the cover fills
-# the window across and up; found or not secret and shut, the leaf, drawn by the hinge face only; a model's row gets no WayObject. The user (2026-12-02): "The cover of
-# the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
-# FIX.833: a bent exit's one-face row is drawn by its face; a way under another room's wall (SidePieces.over_wall) is its marker alone.
-# FIX.907: a row without the side stage's face walls, depths or seat is refused (check_unstamped()).
-# And on a built room (the looks need its view): a kit, slab, thicket and plug row each draws its look's pieces, not a plain board.
-#
-#   ./run.sh --headless --script tests/way_object_smoke.gd
-
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const WayFixture = preload("res://tests/way_fixture.gd")
 
@@ -87,7 +76,6 @@ func run() -> void:
 							var want: Array = row["leaf"]["size"]
 							check(absf(leaf_box.size.x - float(want[0])) < 0.05 and absf(leaf_box.size.y - float(want[1])) < 0.01,
 									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
-	# Finding from the other room clears the cover at once, on the same node; opening clears the window.
 	var catalogue := MapCatalogue.new()
 	catalogue.rooms["3"] = {"server_id": "S3"}
 	catalogue.rooms["4"] = {"server_id": "S4"}
@@ -103,7 +91,6 @@ func run() -> void:
 	check(secret.shown == WayObject.COVER, "unknown: the cover stands")
 	var made: int = secret.made
 	DiscoveryPolicy.of(catalogue).learn("4", "south")
-	# The leaf hangs on the hinge face (b); the secret face's window empties behind it.
 	check(secret.shown == WayObject.NOTHING and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the cover goes at once, same node")
 	check(hinge.shown == WayObject.LEAF, "found and shut: the hinge face draws the leaf")
 	check(secret.find_child(WayObject.COVER_NODE, true, false) == null, "no cover left once found")
@@ -119,12 +106,10 @@ func run() -> void:
 	check(secret.shown == WayObject.NOTHING and hinge.shown == WayObject.LEAF,
 			"Discovery off, nothing found: the cartographer knows the secret, its leaf and no cover (%s, %s)" % [secret.shown, hinge.shown])
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
-	# FIX.833 (Fable's calls A, D): a bent exit's own one-face row is drawn by its one face; under another room's wall it is its marker
-	# alone, the arrow naming the room it leads to: nothing with a mesh or a collider in the window, whatever the door's state.
 	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)
 	bent["key"] = "3:north|"
 	(bent["faces"] as Dictionary).erase("b")
-	bent["leaf"]["hinge"] = "a"      # FIX.907: a one-face row's seat is its one face (set_walls() writes no hinge that is no face of the row)
+	bent["leaf"]["hinge"] = "a"
 	(bent["faces"]["a"] as Dictionary)["far"] = "4"
 	catalogue.rooms["4"]["name"] = "A Far Room"
 	var one: WayObject = WayObject.make(bent, "a")
@@ -167,8 +152,6 @@ func check_behind_falls(rows: Dictionary) -> void:
 				"%s: the face behind the waterfall's opening gets no WayObject" % key)
 		check(WayObject.draws_face(row, "b") == other, "%s: the other face is drawn as before" % key)
 
-## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
-## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
 func tops(way: WayObject) -> float:
 	var top: float = 0.0
 	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
@@ -285,9 +268,6 @@ func check_creation_orders(row: Dictionary) -> void:
 		doors.free()
 	check(WayObject.doors_in(self) == null, "a door state gone is followed by no way")
 
-## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
-## bake/ways/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
-## default; a doorless way needs no seat. A leaf in a face where nothing stands (depth 0) keeps its own thickness, a board.
 func check_unstamped(rows: Dictionary) -> void:
 	var plain: Dictionary = rows["1:east|2:west"]
 	check(WayObject.refusal(plain).is_empty() and WayObject.make(plain, "a") != null, "a stamped row is drawn")
@@ -329,8 +309,6 @@ func build_map() -> MapCatalogue:
 		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]}
 	return map
 
-## A kit, slab, thicket and plug row, each on a built room: the leaf is its look's pieces (a Door leaf, or a made/piece/growth_look meta),
-## not the one plain board.
 func check_looks() -> void:
 	var map: MapCatalogue = build_map()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
@@ -605,7 +583,7 @@ func check_portal_model_inside() -> void:
 	holder.free()
 
 func house_way(wall_a: String, wall_b: String, hinge: String) -> Dictionary:
-	var leaf: Dictionary = {"kind": "plank", "material": "timber", "size": [1.6, 2.65], "pivot": "left"}
+	var leaf: Dictionary = {"kind": "timber_gate", "material": "timber", "size": [1.6, 2.65], "pivot": "left"}
 	if not hinge.is_empty():
 		leaf["hinge"] = hinge
 	return {
@@ -645,11 +623,15 @@ func check_one_owner(holder: Node3D) -> void:
 		holder.add_child(way)
 		var rooms := PackedStringArray([str(row["faces"][inside]["room"])])
 		InsideOnly.tag(way, rooms)
-		for crossing: int in range(2):
+		for _crossing: int in range(2):
 			for opened: bool in [false, true]:
 				way.draw_state(opened, true)
-				check(way.shown == WayObject.LEAF and way.find_children(WayObject.LEAF_NODE, "", true, false).size() == 1,
-						"%s open=%s: one leaf inside" % [each, opened])
+				var leaves: Array[MeshInstance3D] = WayFixture.pieces(way)
+				check(way.shown == WayObject.LEAF and leaves.size() == 1 and leaves[0].mesh != null and leaves[0].mesh.get_surface_count() > 0,
+						"%s open=%s: one leaf with a mesh inside (%d)" % [each, opened, leaves.size()])
+				var bodies: Array[Node] = way.find_children("*", "CollisionShape3D", true, false)
+				check(bodies.size() == 1 and (bodies[0] as CollisionShape3D).shape != null and (bodies[0] as CollisionShape3D).disabled == opened,
+						"%s open=%s: one body, in the way only while shut (%d)" % [each, opened, bodies.size()])
 				check(WayFixture.swung_open(way) == opened, "%s open=%s: the leaf stands as its door does" % [each, opened])
 				InsideOnly.follow(way.get_tree(), rooms[0])
 				check(way.visible, "%s: shown with the body inside" % [each])
