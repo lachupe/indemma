@@ -6,10 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Caves"
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/model-evidence-274"
 worktree: "mume3d"
-stage_note: "First slice. Trace and unify entrance and in-place building evidence before stock defaults. Freeze active."
+stage_note: "Room and settlement evidence and storey fit ready for package bake. Recount and verify views after integration. Additional resolver work remains."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/model-evidence-274", "started": "2026-12-20T21:47:02Z"}
 ---
 
