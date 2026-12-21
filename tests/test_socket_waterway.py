@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from bake.inputs import hand_layers
-from bake.sockets import bed_outline, curtain_walls, gem_layout, socket_bed, waterway
+from bake.sockets import bed_outline, curtain_walls, gem_layout, socket_bed, socket_fit, waterway
 
 
 class RiverTown(unittest.TestCase):
@@ -146,6 +146,25 @@ class RiverTown(unittest.TestCase):
     def test_no_gate_away_from_channel(self):
         self.row["waterway"]["path"][2] = [14, 6]
         self.assertEqual(hand_layers.hints_fault(self.row), "water gate off channel")
+
+    def test_cut_bed_checks_dry_interior_when_five_probes_miss(self):
+        spec = next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad")
+        row = dict(id=spec["id"], laid=True, carrier="11214", centre=[247.5, -173.5],
+                   half=[15.5, 16], level=2.2, waterway=spec["waterway"], notches=[[247.5, -174.5, 248.5, -173.5]])
+        samples = []
+
+        def level(x, y):
+            samples.append((x, y))
+            return row["level"]
+
+        self.assertFalse(socket_fit.post([row], level, [], []))
+        self.assertGreater(len(samples), 5)
+        for x, y in samples:
+            self.assertTrue(socket_fit.held_part(row, x - 247.5 * 16, y + 173.5 * 16, 15, 15.5))
+        bad = socket_fit.post([dict(row)], lambda x, y: 2.4 if (x, y) == samples[-1] else 2.2, [], [])
+        self.assertIn("off its level", bad[0][1]["detail"])
+        flooded = dict(row, waterway=dict(spec["waterway"], width=100))
+        self.assertIn("no point", socket_fit.post([flooded], level, [], [])[0][1]["detail"])
 
     def test_shipped_tharbad_sentry_over_river(self):
         row = next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad")
