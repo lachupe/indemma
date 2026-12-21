@@ -60,3 +60,7 @@ Updated 2026-12-15 Europe/Berlin. Open epic. FEAT.625 (lighting and shadows) lan
 ## Direction of the near view: realistic (the user, 2026-12-21)
 
 Asked whether the world should look hand-painted and slightly stylised or as realistic as we can get it (recommendation given: hand-painted), the user: 'Oh, well. I am not an artist. I guess I aready went for the more realistic look, for good or for the worse.' So near and at play distance: believable materials, light and scale. The endorsed painted atlas for far zoom (ADR 0373) was not part of the question and stands. Order after FEAT.712 (daylight) and FIX.1346 (crown dots): one physical colour and brightness range per material, water and river edges, lamp shadows and baked sky light.
+
+## The look in the user's words (2026-12-21)
+
+The user on the player and tree models: 'Well, take a look at our player models, our tree models. What are they? Again, I like how they look. Not photorealistic, muted, not really fantasy. But close to reality. Am i wrong?' Seen on their pictures: the player bodies are realistic in proportion, face and cloth, muted and worn; the trees share the colours and believable shapes, with larger, flatter leaves. So the target for light, materials, houses and ground is the player models. ADR 0077's wording 'stylised, hand-painted, not photoreal' is the coordinator's; the user's quoted words there are only about low-poly.
