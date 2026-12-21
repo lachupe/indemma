@@ -153,3 +153,7 @@ Pictures:
 - <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-side-east.png
 - <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-down.png
 - <storage>/topics/feat-633/six-landed030/MAPEDIT.1504/11214-overview.png
+
+## Note 2026-12-21
+
+The player questioned the tower itself as well as the hatch. The former ready-model choice from MAPEDIT.1320 is still pinned to Stonewatch_Tower.glb at mume:7600984 in layout_hand.json. Reconcile this with the newer report and the rectangular sentry box described by 93651. Preserve its western oak door, slit windows, inside-only hatch down to 93650, and world placement under MAPEDIT.474. Check from 11214 before and after the return.
