@@ -56,3 +56,7 @@ Read-only survey using tools/house_census.py on the available pre-release world.
 ## Note 2026-12-21
 
 Prototype a847050450 measures final drawn terrain including cuts at a fitted model envelope, independently of wall-kit flags. Existing data survey storage/topics/feat-633/model-support-0352.json. West Tool Shed 118155 low -1.107 high +0.278. South Cosy Cabin 118164 -0.637 to +0.453. South Small Cottage 110305 front centre level, high +1.26 elsewhere. East Cow Shed control 118154 within 0.056. Verify actual mesh base, threshold and transitions before changing support. The final plane solve replaces initial terrace rims. Hold d7e0ce9f63ba.
+
+## Note 2026-12-21
+
+Outside study using the 05:41 released data under ../mume3d/data/world. 316 open-world sites, 190 instances and 126 in-room or whole-cell. The latter show 94 named models, 1 wall-kit group, 1 gem and 31 other or unclassified. Only 84 had a measured single-model envelope. Of these 12 dip more than 0.25 below floor and 20 rise above by that much, potentially overlapping sets. The catalogue accepts 61 of 161 edge-house records before ground and placement guards across the map. Do not equate this with migrated sites or with evidence of a walk fault. Files storage/topics/feat-633/outside-0920.{json,log}. Check the roof plan against the selected edge model and orientation before widening scope.
