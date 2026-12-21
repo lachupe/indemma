@@ -12,6 +12,7 @@ from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import world
 from bake.shared import grid, keys, vocab, way_shape
 from bake.shared import keyed_table
@@ -220,6 +221,14 @@ def listed(words):
 
 def resource_exists(path):
     return isinstance(path, str) and path.startswith(RES) and os.path.isfile(os.path.join(PROJECT, path[len(RES):]))
+
+
+def valid_house_model(value):
+    if not isinstance(value, str) or not resource_exists(value):
+        return False
+    if value.endswith(".tscn"):
+        return bool(model_doors.standing_house(value))
+    return value.endswith(MODEL_SUFFIX)
 
 
 def imported_pieces(project=PROJECT):
@@ -982,7 +991,7 @@ CHECKS = {
     "one_sided_doors": lambda value: per_side(value, lambda word: not blank(word)),
     "side_kinds": valid_side_kinds,
     "ways": lambda value: way_shape.valid_ways(value),
-    "house_model": lambda value: isinstance(value, str) and value.startswith(RES) and value.endswith(MODEL_SUFFIX) and resource_exists(value),
+    "house_model": lambda value: valid_house_model(value),
     "house_in_place": valid_house_in_place,
     "built_floor": valid_built_floor,
     "way_models": valid_way_models,
