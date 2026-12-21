@@ -96,3 +96,7 @@ The question: Which three rooms make the instance at Inside the Dark Well 7316 (
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > 7316, 7315, 7314
+
+## Spec written, not applied 2026-12-21
+
+7316, 7315 and 7314 one instance, space:inside-the-dark-well, entered down from 7318 (shaft); the foxhole's up leads out to 7291. space:a-small-foxhole-7314 rejected in its favour. Spec tools/place_by_hand/mapedit_20261221_dark_well.json on mapedit/1221-dark-well @ 2d558ef25b. NOT APPLIED: place_by_hand.py apply/check start Godot, held for the 0.3.0 release; layout_hand.json is unchanged. Owed: apply SPEC --force (it rejects a world-caves line), then check. Trial on a scratch layer with the Python layout, Godot probes stubbed: no lost line, no new warning, no other room changed. Visual acceptance: pending. Undo: drop both entries.
