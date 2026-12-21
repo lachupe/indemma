@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Unloaded-door clearance matches loaded swings without closing ordinary walks"}
+topic_plan: "docs/plan/land-improvement-track.md"
+fast_check: "cover_plan_smoke"
+deep_check: "Compare swing exclusion with and without a live view through CoverClutter.clear_of"
 ---
 
 # FIX.1319 — Keep wheat clear of swinging doors before the room view loads
