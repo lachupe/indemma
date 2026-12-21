@@ -11,6 +11,8 @@ and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.m
 
 ## Current direction
 
+[Resume from the 21 December evening handover](house-kit-handover-1221.md) for the release checks, commands and branch inventory.
+
 **Outcome.** From either approach a player recognises the place, reaches one entrance on supported ground,
 uses the actual door, sees the matching interior and returns to the same building. Prove the automatic rule
 on ordinary isolated buildings and a town. Keep the existing exterior where replacement remains unproved.

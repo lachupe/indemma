@@ -16,7 +16,7 @@ tools/status.py coordinator status
 tools/verifier.sh --status
 ```
 
-Coordinator beecdb21 held Godot in e4559b1ffbf9. Our request 5314999fc201 received e34b800d0baa promising first clearance between verifier and release player checks. At 21:02 the 170 map checks had run, serial test in progress, 742 results with way_records_smoke red. Check newer messages before running anything. Wait for explicit clearance even if verifier is idle. Board only. There is no automatic capture job. One serial capture under the lock, no concurrent Godots of our own. Do not start a fresh bake for main proof. Do not use the player's character.
+Coordinator beecdb21 held Godot in e4559b1ffbf9. Our request 5314999fc201 received e34b800d0baa promising first clearance between verifier and release player checks. Verifier finished at 21:02:31 with 743 results, overall red. Entrance position and variance are green again. Last inbox check 21:03 still awaiting explicit clearance. Check newer messages before running anything. Wait for explicit clearance even if verifier is idle. Board only. There is no automatic capture job. One serial capture under the lock, no concurrent Godots of our own. Do not start a fresh bake for main proof. Do not use the player's character.
 
 Read [the working order](house-kit-track.md#current-direction) published at ledger 4f0511024a38. One active topic. Keep costs low. Previous DeepSeek batch finished, no new fan-out. Use scoped DeepSeek work if needed later and check it independently. Prefer targeted tests. No merging mixed prototype branches or landing directly on main.
 
