@@ -50,3 +50,7 @@ Implemented: nothing yet
 Validation: none
 Next action: measure the whole world's tile size; link the minimap ticket's id when known; design the tile record with the bake owner
 Blockers / unverified: needs a coordinator bake to land
+
+## Refresh 2026-12-22
+
+The zone-map half is gone: it is made on a worker, PERF.144 (minimap and zone map ready before they show) is done, 82303cc70a. Only the land tiles near the player are left, and the track decides on them after the next laptop measurement.
