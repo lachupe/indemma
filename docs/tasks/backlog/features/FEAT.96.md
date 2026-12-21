@@ -139,3 +139,7 @@ Source record FEAT.7. The entrance models it landed (Entrance_Castle_Keep, Entra
 ## The user, 2026-10-17
 
 - "We are redoing the whole way terrain is being rendered right now, on the other machine ... entrances heights are being redone." On hold here: the other machine's terrain rework owns it; do not start work on this ticket from this side until that lands.
+
+## Refresh 2026-12-22
+
+The hold of 2026-10-17 is over: that rework of the terrain landed long ago. The list needs one pass against FEAT.659 (one census of models) and FEAT.660 (models built in code) before it is worked.
