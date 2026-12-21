@@ -13,6 +13,7 @@ const MARSH_STONES := Vector2(7.0, 1.0)
 var id: String = ""
 var key: String = ""
 var name: String = ""
+var words: String = ""
 var terrain: String = ""
 var patch: Dictionary = {}
 var variant: int = 0
@@ -22,6 +23,9 @@ var biome_density: float = 0.0
 var mood: String = ""
 var species: String = ""
 var canopy_tier: StringName = Canopy.NONE
+var stand: String = ""
+var under: String = ""
+var bare: bool = false
 var deep: bool = false
 var wood: bool = false
 var tree_raised: bool = false
@@ -79,12 +83,12 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.miniature = layout.realised(room)
 	site.light = kit_light
 	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
-	site.deep = float(site.patch.get("canopy", 0.0)) > 0.0 and site.terrain in TerrainPlacing.DEEP_TERRAINS and not site.tree_raised
-	site.canopy_tier = Canopy.NONE if site.deep or site.tree_raised else BakedRooms.canopy(catalogue, room)
-	site.wood = site.deep or site.canopy_tier == Canopy.CLOSED or site.canopy_tier == Canopy.SHADED
-	if site.wood or site.terrain == "FOREST":
+	site.set_growth(catalogue)
+	if site.wood or site.has_stand():
 		site.mood = NatureKit.room_mood(catalogue, room)
 		site.species = TreeSpecies.room_species(catalogue, room)
+	if site.terrain == "BRUSH":
+		site.words = RoomWords.joined(catalogue, room)
 	var all_ways := WayKnowledge.new()
 	var all_sides: Array[Dictionary] = BakedRooms.all_side_facts(catalogue, room)
 	if site.terrain in TerrainPlacing.BORDER_TERRAINS:
@@ -140,7 +144,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		samples.append_array(sampled(site.ground))
 	site.features = FeatureDressing.entries_for(catalogue, overlay, room, site.terrain, site.relief.is_empty())
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
-		"biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
+		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
 		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
 		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
@@ -150,6 +154,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 		"falloff": side_facts(site.side_edge), "light": kit_light}
 	if site.land or sample_faces:
 		site.input["placed"] = placed
+	if not site.words.is_empty():
+		site.input["brush"] = [TerrainPlacing.brush_look(site.words), TerrainPlacing.brush_amount(site.words)]
 	return site
 
 static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, vertical: Array[String]) -> Dictionary:
@@ -165,7 +171,7 @@ static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: Strin
 static func play_area_of(catalogue: MapCatalogue, room: String, zone: Dictionary, anchors: Dictionary, roads: Dictionary,
 		floor_terrain: String, all_sides: Array[Dictionary] = []) -> ActiveArea:
 	var room_sides: Array[Dictionary] = all_sides if all_sides.size() == 4 else BakedRooms.all_side_facts(catalogue, room)
-	return ActiveArea.of_room(zone, anchors, roads, room_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS")
+	return ActiveArea.of_room(zone, anchors, roads, room_sides, BakedRooms.indoor(catalogue, room) and floor_terrain == "INDOORS", catalogue, room)
 
 static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit_light: bool) -> DressingSite:
 	var site := DressingSite.new()
@@ -176,10 +182,30 @@ static func laid_of(catalogue: MapCatalogue, room: String, look: Dictionary, kit
 	site.patch = look
 	site.light = kit_light
 	site.tree_raised = layout.ground.raise_of(room) > ElevationRead.SAME and str(layout.elevation_record(room).get("kind", "")) == "tree"
-	site.deep = float(look.get("canopy", 0.0)) > 0.0 and site.terrain in TerrainPlacing.DEEP_TERRAINS and not site.tree_raised
-	site.canopy_tier = Canopy.NONE if site.deep or site.tree_raised else BakedRooms.canopy(catalogue, room)
+	site.set_growth(catalogue)
 	site.dial = DistanceDial.numbers(catalogue)
 	return site
+
+func set_growth(catalogue: MapCatalogue) -> void:
+	stand = ""
+	under = ""
+	bare = false
+	var layout: MapLayout = catalogue.layout
+	if layout.ground.land.surface != null and terrain in TerrainPlacing.BORDER_TERRAINS and not tree_raised and not BakedRooms.indoor(catalogue, id):
+		var cover: Dictionary = layout.ground.land.surface.surface_info.get("cover", {})
+		var growth: Dictionary = cover.get("growth", {}).get(id, {})
+		stand = str(growth.get("stand", ""))
+		under = str(growth.get("under", ""))
+		bare = bool(growth.get("bare", false))
+	var allow_canopy: bool = not tree_raised and stand in ["", "deep"]
+	deep = allow_canopy and float(patch.get("canopy", 0.0)) > 0.0 and terrain in TerrainPlacing.DEEP_TERRAINS
+	canopy_tier = BakedRooms.canopy(catalogue, id) if allow_canopy and not deep else Canopy.NONE
+	if not stand.is_empty() and canopy_tier == Canopy.LONE:
+		canopy_tier = Canopy.NONE
+	wood = deep or canopy_tier == Canopy.CLOSED or canopy_tier == Canopy.SHADED
+
+func has_stand() -> bool:
+	return terrain == "FOREST" if stand.is_empty() else stand != "none"
 
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:
 	return DistanceDial.on(numbers) and not small and catalogue.layout != null and catalogue.layout.frame_of(room) == MapLayout.WORLD \
@@ -227,15 +253,18 @@ func place() -> Dictionary:
 			continue
 		positions.append(point)
 	var tree_scale: float = float(patch.get("tree_scale", 0.8))
-	if deep or (terrain == "FOREST" and not wood):
+	if deep or (has_stand() and not wood):
 		SideDressing.wood_sides(self)
 	if deep:
 		TerrainPlacing.dress_deep_forest(groups, self, rng, patch)
 	elif wood:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
+	elif has_stand():
+		TerrainPlacing.dress_forest(groups, self, rng, density, tree_scale)
 	match terrain if not wood else "":
 		"FOREST":
-			TerrainPlacing.dress_forest(groups, self, rng, density, tree_scale)
+			if stand == "none":
+				TerrainPlacing.dress_field(groups, self, rng, density, false)
 		"FIELD", "ROAD":
 			TerrainPlacing.dress_field(groups, self, rng, density, terrain == "ROAD")
 		"BRUSH":
@@ -256,6 +285,8 @@ func place() -> Dictionary:
 	if canopy_tier == Canopy.LONE:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	SideDressing.dress(groups, self)
+	if not under.is_empty():
+		dress_under(groups, rng)
 	if bare_rock:
 		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}
@@ -264,6 +295,20 @@ func place() -> Dictionary:
 	var own: DressingPlan = DressingPlan.of(self, groups, OWN_COLOURS, false)
 	var feature_plan: DressingPlan = DressingPlan.of(self, feature_groups, FEATURE_COLOURS, true) if not feature_groups.is_empty() else null
 	return {"own": own, "features": feature_plan}
+
+func dress_under(groups: Dictionary[String, Array], rng: RandomNumberGenerator) -> void:
+	for piece: String in groups.keys():
+		if (bare and NatureKit.is_plant(piece, light)) or piece.begins_with("bush") or piece in ["plant", "fern"]:
+			groups.erase(piece)
+	if under == "none":
+		return
+	rng.seed = (key + ":under-v1").hash()
+	var shrubs: Array = NatureKit.UNDERGROWTH["shrubs"]
+	if under == "whole":
+		TerrainPlacing.scatter(groups, self, rng, 36, shrubs, 1.1)
+	else:
+		for i: int in range(3 if under == "patches" else 1):
+			TerrainPlacing.thicket(groups, self, rng, TerrainPlacing.lean_point(border_open, rng, 5.5), 1.8, 5, shrubs, 0.9)
 
 func dress_shallow(groups: Dictionary[String, Array], rng: RandomNumberGenerator, positions: Array[Vector3]) -> void:
 	var reeds: int = int(round(lerpf(MARSH_REEDS.x, MARSH_REEDS.y, marsh)))

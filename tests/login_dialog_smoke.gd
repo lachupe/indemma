@@ -189,6 +189,27 @@ func run() -> void:
 	check(dialog.password_field.text == SECRET and link.sent == [ACCOUNT], "the state sent again leaves what is typed, and sends nothing")
 	var wired: Callable = dialog.entry_refusal
 	check(wired.is_valid() and str(wired.call()).is_empty(), "the pass phrase is wired to the sink's entry gate, open with no start under way")
+	var map := made_up_catalogue({"1": {}, "2": {"cell": Vector3i(32, 0, 0)}})
+	bake_made_up(map)
+	var minimap: Minimap = app.hud.minimap
+	minimap.show_map(map, null)
+	minimap.centre_on("1", "1")
+	minimap.prepare_map()
+	dialog.refresh()
+	check(dialog.login_button.disabled and not account.ready_to_play(), "the minimap alone holds login and Play")
+	dialog.password_field.text_submitted.emit(dialog.password_field.text)
+	check(link.sent == [ACCOUNT] and dialog.password_field.text == SECRET, "the password waits for minimap preparation")
+	var policy := DiscoveryPolicy.of(map)
+	policy.enabled = true
+	policy.visit("1")
+	minimap.show_all = false
+	minimap.invalidate()
+	check(not dialog.world_wait_words().is_empty(), "a change of character keeps login waiting")
+	await await_until(func() -> bool: return dialog.world_wait_words().is_empty(), 10.0, "preparing the login map")
+	var cells: Dictionary = minimap.get("_cells")
+	check(cells.has("1") and not cells.has("2") and not minimap.tiles().is_empty() and account.ready_to_play(),
+		"login opens with the new character's map ready while the HUD is hidden")
+	minimap.show_source(null)
 	var ready: Array[bool] = [false]
 	dialog.entry_refusal = func() -> String: return "" if ready[0] else Contexts.MapContext.wait_words(func() -> bool: return false, func() -> float: return 0.4)
 	await settle()

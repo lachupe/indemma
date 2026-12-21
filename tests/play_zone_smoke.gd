@@ -18,6 +18,8 @@ const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
 var failed: bool = false
 
+const Furniture = preload("res://src/runtime/houses/house_furniture.gd")
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "200", Vector3i(0, 0, 0), "CAVERN", {"west": "201", "east": "202"})
@@ -25,6 +27,9 @@ func run() -> void:
 	LayoutOrder.add_room(map, "202", Vector3i(1, 0, 0), "CAVERN", {"west": "200"})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	BakedFixture.land(map.layout, func(_x: int, _y: int) -> float: return 3.0)
+	var overlay := LayoutOrder.empty_overlay()
+	check_eq(BakedFixture.layout(map, overlay), "", "Zone rooms have floors and looks")
+	check_eq(BakedFixture.ways(map, overlay), "", "Zone rooms have measured exits")
 	var strip: Array = [[-2.5, 0.4], [2.5, 0.4], [2.5, -0.4], [-2.5, -0.4]]
 	var folder: String = ProjectSettings.globalize_path(test_path("play_zone_smoke"))
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -32,19 +37,25 @@ func run() -> void:
 	record.store_string(JSON.stringify({"rooms": {"200": {"scale": 0.4, "zone": strip, "stand": [0.0, 0.0]}, "202": {"scale": 0.1, "zone": strip, "stand": [0.0, 0.0], "dressing": PlayZone.BARE}}}))
 	record.close()
 	BakedFixture.twin(folder.path_join(PlayZone.FILE))
+	var files: Array[String] = []
+	for name: String in [BakedEdges.NAME, WayRecords.NAME]:
+		for source: String in [map.bake_folder.path_join(name), WorldPack.twin_of(map.bake_folder.path_join(name))]:
+			var target := folder.path_join(source.get_file())
+			check_eq(DirAccess.copy_absolute(source, target), OK, "Stage zone data " + name)
+			files.append(target)
 	map.bake_folder = folder
-	await BakedFixture.within(folder, zoned.bind(map))
+	await BakedFixture.within(folder, zoned.bind(map, overlay))
+	for path: String in files:
+		DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(folder.path_join(PlayZone.FILE))
 	DirAccess.remove_absolute(WorldPack.twin_of(folder.path_join(PlayZone.FILE)))
 	print("Play zone smoke: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
-func zoned(map: MapCatalogue) -> void:
+func zoned(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(is_equal_approx(PlayZone.scale_of(map, "200"), 0.4) and is_equal_approx(PlayZone.scale_of(map, "201"), 1.0),
 		"the zoned room's scale is its record's, another's 1")
 	check(is_equal_approx(PlayZone.scale_of(map, "202"), PlayZone.SMALLEST), "no figure is drawn under %.1f" % PlayZone.SMALLEST)
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
-	BakedFixture.rooms(map, overlay)
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "200")
@@ -89,6 +100,23 @@ func zoned(map: MapCatalogue) -> void:
 	for frame: int in range(30):
 		size = load("res://src/runtime/app/walker.gd").eased(size, 0.4, 1.0 / 60.0, PlayZone.CHANGE_SECONDS)
 	check(absf(size - 0.4) < 0.04, "after %.1f s it is there: %.3f" % [PlayZone.CHANGE_SECONDS, size])
+	var props := Node3D.new()
+	view.add_child(props)
+	var occupied: Array[Vector3] = []
+	Furniture.build(view, props, "dining", occupied, map, overlay)
+	var furniture := view.get_node_or_null("HouseFurniture") as Furniture.Layout
+	check(furniture != null and not occupied.is_empty(), "Dining groups fit beside the protected strip")
+	if furniture != null:
+		check(furniture.footprints.size() == occupied.size(), "Later props and the visible room reserve matching places")
+		for at: Vector3 in furniture.footprints:
+			if not area.keeps_clear(Vector3(at.x, 0, at.y), at.z):
+				check(false, "Furniture encroaches on a scaled path")
+				break
+		for group: Node3D in furniture.get_children():
+			check(is_equal_approx(group.scale.y, area.play_scale), "Seats follow the figure scale")
+			check(is_equal_approx(group.position.y, DrawnGround.in_room(view, group.position)), "Seats stand on the rendered floor")
+		furniture.free()
+	props.free()
 	check_dressing(map, view, plain)
 	holder.free()
 	items.free()

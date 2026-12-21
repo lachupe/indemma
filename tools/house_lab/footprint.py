@@ -52,6 +52,7 @@ class Opening:
     span: Fraction
     source: str
     hinge: str = "low"
+    opening: P.Opening | None = None
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,7 @@ class Door:
     swing: int
     hinge: str
     hidden: bool
+    opening: P.Opening | None = None
 
 
 @dataclass(frozen=True)
@@ -477,7 +479,7 @@ def _attach(lines: list[Line], rooms: list[Room], shared_specs: list[Shared], op
                                     f"{o.source} is not on an exterior wall of {o.room}"))
             continue
         line = host[0]
-        door = Door(o.source, -1, o.hinge, False) if o.kind == "door" else None
+        door = Door(o.source, -1, o.hinge, False, o.opening) if o.kind == "door" else None
         pending[line.name].append((aperture(o.kind, line.along(x, z), o.span, o.source), door))
     for s in shared_specs:
         if s.kind not in ("door", "secret"):

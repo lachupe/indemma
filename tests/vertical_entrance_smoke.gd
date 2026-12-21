@@ -51,6 +51,7 @@ static func apart(points: Array[Vector3]) -> float:
 
 func synthetic_checks() -> void:
 	var catalogue := MapCatalogue.new()
+	BakedFixture.bake_input(catalogue)
 	var overlay := RoomLook.adopt(MapOverlay.new())
 	catalogue.index_room(room("1", "INDOORS", "Hall", "A bare hall.", [0, 0, 0], {"up": "10"}))
 	catalogue.index_room(room("10", "INDOORS", "Tower Room", "A round room.", [30, 0, 1], {"down": "1", "east": "11"}))

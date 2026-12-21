@@ -102,11 +102,10 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		if beside >= 0 and deck == "ladder":
 			ladder = deck_ladder(layout, deck_id, under, beside, deck_edge)
 			if ladder.is_empty():
-				deck = "flight"
-			else:
-				edge = ladder["head"]
-				foot = ladder["foot"]
-		if beside >= 0 and deck != "ladder":
+				return {}
+			edge = ladder["head"]
+			foot = ladder["foot"]
+		elif beside >= 0:
 			var flights: Array = beside_ends(layout, deck_id, under, beside)
 			edge = flights[0]
 			foot = flights[1]
@@ -128,7 +127,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		result["beside"] = beside
 	if not ladder.is_empty():
 		result["deck_ladder"] = ladder
-	elif beside >= 0:
+	elif beside >= 0 and deck != "ladder":
 		result["deck_flight"] = true
 	if not bool(result["land"]) and hand.is_empty() and str(result["piece"]) == "arrow" and float(result["run"]) >= SAMPLE:
 		return {}
@@ -622,6 +621,11 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 			return "ladder"
 		if ledge_said:
 			way["chosen_by"] = "words"
+			return "ledge"
+		var tallest: float = 0.0
+		for one: Array in way["faces"]:
+			tallest = maxf(tallest, absf(section[int(one[1])].y - section[int(one[0])].y))
+		if wide and tallest > WayShape.ladder_most():
 			return "ledge"
 		var sheer: bool = false
 		for one: Array in way["faces"]:

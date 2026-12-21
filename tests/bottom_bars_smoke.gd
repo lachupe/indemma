@@ -320,7 +320,7 @@ func run() -> void:
 	mark = link.sent.size()
 	await click(target.flee)
 	check(sent_since(mark) == ["flee"], "Flee sends flee: %s" % [sent_since(mark)])
-	link.feed([ProtocolFrames.group_set([{"id": 2, "name": "Gandalf", "type": "ally"}, {"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
+	link.feed([ProtocolFrames.group_set([{"id": 2, "name": "Gandalf", "type": "ally", "leader": true}, {"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_vitals({"buffer": "Gandalf", "buffer-hits": "wounded"})])
 	await settle(3)
 	check(target.assist_ally().get("title", "") == "Gandalf" and target.buffer.visible

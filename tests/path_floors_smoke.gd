@@ -34,6 +34,7 @@ func add(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}, 
 
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	# X over two free cells: east to the room north of it, and back west.
 	add(map, "100", Vector3i(0, 0, 0), {"east": "101"})
 	add(map, "101", Vector3i(0, 1, 0), {"west": "100"})

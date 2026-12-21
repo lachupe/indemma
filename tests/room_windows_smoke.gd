@@ -31,7 +31,13 @@ func run() -> void:
 	var windowed: int = 0
 	var windows: int = 0
 	var buildings := BuildingIndex.new()
-	buildings.configure(map)
+	buildings.configure(map, HouseKitCrown.wall_plans(), SideKitDraw.site_facts)
+	var owners := BuildingIndex.resolved(map, "owners")
+	for room: String in owners:
+		var planned := MapRoomView.new()
+		planned.id = room
+		check(RoomWindows.slots(planned, map).is_empty(), "No second set of window frames on " + room)
+		planned.free()
 	var modelled: int = 0
 	for id: String in rooms:
 		var view := MapRoomView.new()

@@ -99,9 +99,19 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 	var room: String = root.outside_room()
 	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return false
-	var line: Array = side_line(layout, room, str(root.entry.get("dir", "")), float(front.get("along", 0.0)), origin)
-	var normal: Vector3 = line[1]
-	var placed: Transform3D = placed_of(ModelFooting.bounds(root.icon), line[0] as Vector3, normal, front)
+	var direction := TypedRead.text(root.entry, "dir")
+	var placed: Transform3D
+	if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META):
+		var face := HouseDoor.entry_face(root.catalogue, room, direction)
+		if face.is_empty():
+			return false
+		var outside := RectIndex.room_transform(layout, room, MapLayout.WORLD, origin)
+		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
+		placed = HouseDoor.on_threshold(outside, face, foot, side)
+	else:
+		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
+		placed = placed_of(ModelFooting.bounds(root.icon), line[0], line[1], front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
 	if bool(front.get("on_water", false)):
@@ -180,7 +190,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	root.add_icon(shown_of(shown, front))
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		if SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
+		if root.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
 			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")), root.icon.drop_piece)
 		return true
 	root.remove_child(root.icon)
@@ -235,8 +245,6 @@ static func dial_class_of(root: LocalSpaceRoot) -> int:
 	var front: Dictionary = of(root.catalogue, root.entry)
 	return dial_class(str(front.get("piece", "")), SpaceRead.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
 
-## Puts `root`'s model on the dial where dial_class_of() says it is a STRUCTURE: its transform as stood and its door's foot, the middle
-## of its front (-Z, PortalIcon.place_model()) at its base, which the land laid to the door's floor meets at every size.
 static func mark_structure(root: LocalSpaceRoot) -> void:
 	if root.icon == null:
 		return
@@ -246,7 +254,8 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	var box: AABB = ModelFooting.bounds(root.icon)
 	if box.size == Vector3.ZERO:
 		return
-	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, Vector3(box.get_center().x, box.position.y, box.position.z), 1.0, box])
+	var door: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3(box.get_center().x, box.position.y, box.position.z))
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door, 1.0, box])
 
 ## The t a building is drawn at (FEAT.297, ADR 0215), its near box `near` (the world's frame), the figure at `focus`, t_zoom `zoom`:
 ## the dial's t at the box's nearest point on the ground to the figure, as a tree's. No hold: the figure in a room touching the plot

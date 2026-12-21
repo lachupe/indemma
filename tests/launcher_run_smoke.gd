@@ -120,9 +120,19 @@ func fresh_install(install: String) -> void:
 	check(not again.run.offline, "restarted launcher checks online, not offline")
 	check_eq(again.run.notes, "# Release r1", "restarted launcher keeps the release notes")
 	check(again.notes_view.visible and not again.notes_empty.visible, "and shows them in the panel")
+	var game := PackedStringArray([install.path_join("indemma.x86_64")])
+	check_eq(again.run.game_command(), game, "Auto leaves the command alone")
+	again.fill_graphics()
+	var picker: OptionButton = again.graphics_pickers["display_driver"]
+	for driver: String in ["wayland", "x11"]:
+		picker.item_selected.emit(LauncherGraphics.choices_of("display_driver").find(driver))
+		check_eq(again.run.game_command(), game + PackedStringArray(["--display-driver", driver]), "Linux game uses " + driver)
+	again.run.platform = "windows.x86_64"
+	check(not again.run.supports_display_choice(), "other platforms hide display selection")
+	again.run.platform = PLATFORM
 	again.play_button.pressed.emit()
 	check_eq(again.run.step, LauncherRun.Step.STARTING, "Play starts the game")
-	check_eq(starts.back(), PackedStringArray([install.path_join("indemma.x86_64")]),
+	check_eq(starts.back(), game + PackedStringArray(["--display-driver", "x11"]),
 		"the installed engine, which loads the code pack named as itself")
 	check_eq(quits, 2, "and the launcher quits")
 	check_eq(folders.back(), install, "in the install folder")

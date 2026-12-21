@@ -289,7 +289,8 @@ def tick(root, capacity=None):
                 continue
             provider = selected
             data["reason"] = "Capacity available"
-            job.update(state="starting", provider=provider, nickname=status_providers.account_name(data, provider),
+            job.update(state="starting", worker_size=records[job["ticket"]].get("worker_size", "small"),
+                       provider=provider, nickname=status_providers.account_name(data, provider),
                        model=status_providers.model(provider, capacity[provider]), started=now,
                        branch="worker/" + job["id"], main=board["main"], basis=records[job["ticket"]].get("record_blob"), allowance=min(PORTION, data["settings"]["budget"]))
             data["revision"] += 1
@@ -319,6 +320,10 @@ def supervise(root, stop):
 def command(action, named, args):
     data = read()
     if action == "status":
+        if named.get("brief"):
+            jobs = [{k: row[k] for k in ("id", "ticket", "state", "topic", "provider") if k in row}
+                    for row in data["jobs"] if row["state"] in (*ACTIVE, "queued", "review")]
+            data = {**data, "jobs": jobs}
         print(json.dumps(data, indent=2))
         return 0
     if action == "ready" and named.get("topic"):

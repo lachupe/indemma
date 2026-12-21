@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from tools.house_lab import checks, plan, scale, town, town_dump
+from tools.house_lab import bree, checks, fornost, plan, scale, town, town_dump
 
 
 def _variants(items: list[str]) -> dict[str, str]:
@@ -26,7 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     dump.add_argument("--no-detail", action="store_true")
     dump.add_argument("--door-state", default="closed", choices=sorted(plan.DOOR_STATES))
     dump.add_argument("--out", default="")
-    dump.add_argument("--town", action="store_true")
+    dump.add_argument("--town", nargs="?", const="default", default="")
     check = sub.add_parser("check")
     check.add_argument("--fixture", default="all")
     args = parser.parse_args(argv)
@@ -36,7 +36,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{key:18} {','.join(f.tags):7} {f.about}")
         return 0
     if args.cmd == "dump" and args.town:
-        doc = town_dump.build_dump()
+        built = bree.build_bree() if args.town == "bree" else fornost.build_fornost() if args.town == "fornost" else town.build_town()
+        doc = town_dump.build_dump(built)
         text = json.dumps(doc, indent=None, sort_keys=True, separators=(",", ":")) + "\n"
         if args.out:
             with open(args.out, "w", encoding="utf-8") as handle:

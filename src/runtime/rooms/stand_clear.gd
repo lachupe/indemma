@@ -21,6 +21,7 @@ const RINGS: int = 14
 const IN_ROOM: float = Grid.SIZE * 0.5 - 1.0
 ## A box this wide both ways is no solid a body stands in (the room's shell, its ground): left out.
 const TOO_WIDE: float = 14.0
+const WALKABLE := &"walkable_surface"
 const META: StringName = &"stand_solids"
 
 ## `point` (the world) where it is clear, else the nearest clear point round it on the room's floor plane; as it is where the room is
@@ -57,6 +58,9 @@ static func solids(view: MapRoomView) -> Array[AABB]:
 	var boxes: Array[AABB] = []
 	for found: Node in view.find_children("*", "GeometryInstance3D", true, false):
 		var shape := found as GeometryInstance3D
+		# A single curb batch spans both sides of the street, including empty air.
+		if shape.has_meta(WALKABLE):
+			continue
 		var name: String = str(shape.name)
 		if not shape.is_visible_in_tree() or shape is Label3D or shape is SpriteBase3D or name.begins_with("TerrainSurface"):
 			continue

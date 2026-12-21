@@ -4,10 +4,11 @@ extends RefCounted
 const PRESET_CHOICES: Array[String] = ["auto", "minimum", "laptop", "balanced", "full", "custom"]
 const PRESET_WORDS: Dictionary[String, String] = {"auto": "Auto", "minimum": "Minimum", "laptop": "Laptop",
 	"balanced": "Balanced", "full": "Full", "custom": "Custom"}
-const ROW_KEYS: Array[String] = ["renderer", "warm_up", "land", "scale", "fps", "model_textures", "character_textures",
+const DISPLAY_WORDS: Dictionary[String, String] = {"auto": "Auto", "wayland": "Native Wayland", "x11": "X11 (XWayland)"}
+const ROW_KEYS: Array[String] = ["renderer", "warm_up", "land", "scale", "fps", "vsync", "model_textures", "character_textures",
 	"full_textures"]
-const ROW_LABELS: Dictionary[String, String] = {"preset": "Preset", "renderer": "Renderer", "warm_up": "Shader warm-up",
-	"land": "Land detail", "scale": "Render scale", "fps": "Frame rate cap", "model_textures": "Model textures",
+const ROW_LABELS: Dictionary[String, String] = {"display_driver": "Game display driver", "preset": "Preset", "renderer": "Renderer", "warm_up": "Shader warm-up",
+	"land": "Land detail", "scale": "Render scale", "fps": "Frame rate cap", "vsync": "VSync", "model_textures": "Model textures",
 	"character_textures": "Character textures", "full_textures": "Full-quality textures"}
 const WARM_WORDS: Dictionary[String, String] = {"auto": "Auto", "on": "On", "off": "Off"}
 const LAND_WORDS: Dictionary[String, String] = {"off": "Off", "low": "Low", "medium": "Medium", "high": "High"}
@@ -26,6 +27,7 @@ var cfg_path: String = RendererChoice.CFG
 var record_path: String = StartLadder.RECORD
 var machine: Dictionary = {}
 var settings_path: String = ""
+var display_driver: String = "auto"
 var adapter: String = ""
 var pick: Dictionary = {}
 var selection: Dictionary = {}
@@ -40,6 +42,9 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 		record: String = StartLadder.RECORD, rules: Dictionary = StartPick.table()) -> LauncherGraphics:
 	var state := LauncherGraphics.new()
 	state.settings_path = settings
+	var saved := ConfigFile.new()
+	if not settings.is_empty() and saved.load(settings) == OK:
+		state.choose("display_driver", saved.get_value(SECTION, "display_driver", "auto"))
 	state.adapter = str(seen.get("adapter", ""))
 	state.cfg_path = cfg
 	state.record_path = record
@@ -81,7 +86,7 @@ static func remove(path: String) -> void:
 static func default_selection(preset: String, renderer: String = "auto") -> Dictionary:
 	var rows: Dictionary = {"preset": preset, "base": preset if GraphicsSettings.PRESETS.has(preset) else "",
 		"renderer": renderer, "warm_up": GraphicsSettings.WARM_DEFAULT, "land": GraphicsSettings.LAND_DETAIL_DEFAULT,
-		"scale": AUTO_SCALE, "fps": AUTO_FPS, "model_textures": GraphicsSettings.TEXTURES_DEFAULT,
+		"scale": AUTO_SCALE, "fps": AUTO_FPS, "vsync": true, "model_textures": GraphicsSettings.TEXTURES_DEFAULT,
 		"character_textures": GraphicsSettings.CHARACTER_TEXTURES_DEFAULT,
 		"full_textures": GraphicsSettings.FULL_TEXTURES_DEFAULT, "marks": {}}
 	if not GraphicsSettings.PRESETS.has(preset):
@@ -107,6 +112,7 @@ static func read_current(path: String = RendererChoice.CFG) -> Dictionary:
 		rows["scale"] = RendererChoice.scale_in(path)
 	if not RendererChoice.fps_automatic(path) and RendererChoice.fps_in(path) >= 0:
 		rows["fps"] = RendererChoice.fps_in(path)
+	rows["vsync"] = RendererChoice.vsync_in(path)
 	rows["warm_up"] = GraphicsSettings.warm_up_in(path)
 	rows["land"] = GraphicsSettings.land_detail_in(path)
 	rows["model_textures"] = GraphicsSettings.model_textures_in(path)
@@ -128,7 +134,7 @@ static func read_current(path: String = RendererChoice.CFG) -> Dictionary:
 
 static func same_rows(first: Dictionary, second: Dictionary, free: Array[String] = []) -> bool:
 	for key: String in ROW_KEYS:
-		if key in free:
+		if key == "vsync" or key in free:
 			continue
 		var one: Variant = first.get(key)
 		var two: Variant = second.get(key)
@@ -167,6 +173,7 @@ static func with_preset(current: Dictionary, preset: String) -> Dictionary:
 		for key: String in free_rows(preset):
 			if current.has(key) and out.has(key):
 				out[key] = current[key]
+	out["vsync"] = current.get("vsync", true)
 	var held: Dictionary = current.get("marks", {})
 	out["marks"] = held.duplicate()
 	return out
@@ -193,6 +200,9 @@ func choose_preset(preset: String) -> void:
 
 
 func choose(key: String, value: Variant) -> void:
+	if key == "display_driver":
+		display_driver = str(value) if DISPLAY_WORDS.has(str(value)) else "auto"
+		return
 	selection = with_row(selection, key, value)
 
 
@@ -232,12 +242,15 @@ func apply() -> PackedStringArray:
 	var problems: PackedStringArray = write(selection, cfg_path)
 	problems.append_array(write_performance(performance, cfg_path))
 	StartLadder.launch(machine, cfg_path, record_path)
-	note_started()
+	if note_started() != OK:
+		problems.append("launcher graphics preferences")
 	return problems
 
 
 static func write(rows: Dictionary, path: String = RendererChoice.CFG) -> PackedStringArray:
 	var problems := PackedStringArray()
+	if not RendererChoice.write_vsync(TypedRead.flag_of(rows.get("vsync", true)), path):
+		problems.append("VSync")
 	if str(rows["preset"]) == "auto":
 		GraphicsSettings.forget_start_rows(path)
 		RendererChoice.forget(path)
@@ -278,20 +291,23 @@ static func write(rows: Dictionary, path: String = RendererChoice.CFG) -> Packed
 	return problems
 
 
-func note_started() -> void:
+func note_started() -> Error:
 	if settings_path.is_empty():
-		return
+		return OK
 	var file := ConfigFile.new()
 	file.load(settings_path)
 	file.set_value(SECTION, SEEN_KEY, adapter)
+	file.set_value(SECTION, "display_driver", display_driver)
 	DirAccess.make_dir_recursive_absolute(settings_path.get_base_dir())
-	AtomicFile.write_text(settings_path, file.encode_to_text())
+	return AtomicFile.write_text(settings_path, file.encode_to_text())
 
 
 static func choices_of(key: String) -> Array:
 	match key:
 		"preset":
 			return PRESET_CHOICES.duplicate()
+		"display_driver":
+			return DISPLAY_WORDS.keys()
 		"renderer":
 			return RendererChoice.CHOICES.duplicate()
 		"warm_up":
@@ -310,7 +326,7 @@ static func choices_of(key: String) -> Array:
 			return GraphicsSettings.TEXTURE_CHOICES.duplicate()
 		"character_textures":
 			return GraphicsSettings.CHARACTER_TEXTURE_CHOICES.duplicate()
-		"full_textures":
+		"vsync", "full_textures":
 			return [false, true]
 	return []
 
@@ -319,6 +335,8 @@ static func word_of(key: String, value: Variant) -> String:
 	match key:
 		"preset":
 			return PRESET_WORDS.get(str(value), str(value))
+		"display_driver":
+			return DISPLAY_WORDS.get(str(value), "Auto")
 		"renderer":
 			return RendererChoice.NAMES.get(str(value), str(value))
 		"warm_up":
@@ -331,6 +349,6 @@ static func word_of(key: String, value: Variant) -> String:
 			return "Auto" if TypedRead.int_val(value) < 0 else RendererChoice.fps_name(TypedRead.int_val(value))
 		"model_textures", "character_textures":
 			return TEXTURE_WORDS.get(str(value), str(value))
-		"full_textures":
+		"vsync", "full_textures":
 			return "On" if TypedRead.flag_of(value) else "Off"
 	return str(value)

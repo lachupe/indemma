@@ -191,10 +191,12 @@ def cell_peaks(fine, rooms, rise=RISE, prom=PROM):
     return sorted(best.values(), key=lambda r: -r["over"])
 
 
-def stand_intrusions(fine, rooms, rise=RISE, plates=None, box=None):
+def stand_intrusions(fine, rooms, rise=RISE, plates=None, box=None, water=None):
     """[{room, floor, over, points, size, sides, canyon}] each room on the land (its core's median within ON_LAND of its floor) whose
     stand area (the core, the flat a body stands on) holds points more than `rise` over its floor: a face, a canyon's wall or a tilted
-    plane run into where people stand. Worst first."""
+    plane run into where people stand. A room of water (`water`: {room: river?}, read_water()) stands on its round shape only
+    (bake/water/water_shape.py water_core_mask(), the one owner), not on its core's box: land beyond that shape is the bank. Worst first."""
+    from bake.water.water_shape import water_core_mask
     out = []
     for k, v in rooms.items():
         c = v.get("core")
@@ -203,7 +205,12 @@ def stand_intrusions(fine, rooms, rise=RISE, plates=None, box=None):
         if c[1] <= c[0] or c[3] <= c[2]:
             continue
         o = fine[c[2]:c[3], c[0]:c[1]].astype(np.float32) - core_plane(v, (plates or {}).get(k), box)
-        if o.size == 0 or abs(float(np.median(o))) > ON_LAND or float(o.max()) <= rise:
+        if o.size == 0 or abs(float(np.median(o))) > ON_LAND:
+            continue
+        if water and k in water:
+            stand = water_core_mask(c[0], c[1], c[2], c[3], bool(water[k]))
+            o = np.where(stand, o, -np.inf).astype(np.float32)
+        if float(o.max()) <= rise:
             continue
         out.append({"room": k, "floor": round(v["floor"], 2), "over": round(float(o.max()), 2), "points": int((o > rise).sum()),
                     "size": int(o.size), "sides": v.get("sides", ""), "canyon": v.get("canyon_walls", "")})
@@ -311,6 +318,16 @@ def read_plates(folder):
         return {}, None
     with open(os.path.join(folder, doc)) as handle:
         return json.load(handle).get("plates") or {}, world["box"]
+
+
+def read_water(folder):
+    """{room: river?} of water.json's rooms (a river reach's room is True), {} without the file."""
+    path = os.path.join(folder, "water.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path) as handle:
+        doc = json.load(handle)
+    return {str(rid): doc["reaches"][reach - 1].get("kind") == "river" for rid, reach in (doc.get("rooms") or {}).items()}
 
 
 def read_wet(folder, fine):

@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1076,
+ "count": 1086,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -375,6 +375,35 @@
    "kept_at": [
     "/home/db/mume/storage/meshy/kraken/image.png",
     "/home/db/mume/storage/tripo/kraken-p1/image.png"
+   ]
+  },
+  {
+   "id": "beasts/props/nest-large",
+   "file": "nest-large.png",
+   "sha256": "0516ab3cf85db6536a5f6b7449e3fa4801dfcad2f1859716fed1b58919ed67c2",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One large wild nest about 1.5 m across and 0.5 m high: a deep bowl of thick interwoven sticks and twigs, lined with grass, dry leaves, fur and a few grey feathers, three large pale speckled eggs inside, a few sticks poking out of the rim. Muted browns and greys. Chunky solid weave, no thin threads. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-007-nest-large",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-2fc1-74b2-abcf-6698c2046692",
+     "credits": 15,
+     "at": "2026-12-19 17:35"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/007-nest-large.png"
    ]
   },
   {
@@ -10883,6 +10912,35 @@
    ]
   },
   {
+   "id": "men/props/beehive-skep",
+   "file": "beehive-skep.png",
+   "sha256": "b449f9fe01601d76df7d8b4f068ec68c30a5b2054b273501efb3efd592bda94a",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One huge old-fashioned beehive about 1.3 m tall and 1 m wide at the base: a tall pyramidal dome of coiled golden-brown straw rope, bound with bands of split willow, a small dark entrance hole at its foot, standing on a low round flat stone. A few bees as tiny dark dots near the entrance. Warm muted straw colour, chunky solid form, as deep as it is wide. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-006-beehive-skep",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-6a89-74a1-bbd3-b828e95db5bb",
+     "credits": 15,
+     "at": "2026-12-19 17:35"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/006-beehive-skep.png"
+   ]
+  },
+  {
    "id": "men/rangers/ranger-chatgpt",
    "file": "ranger-chatgpt.png",
    "sha256": "8233962deb978d1ece584e52cece87d26c5e086ee2bad952b86ed34dba224cde",
@@ -11021,6 +11079,35 @@
    "credits": 6,
    "kept_at": [
     "/home/db/mume/storage/meshy/tripo-ranger2/image.png"
+   ]
+  },
+  {
+   "id": "men/ruins/burned-farmhouse-ruin",
+   "file": "burned-farmhouse-ruin.png",
+   "sha256": "2a86c95557b2b44cbc35daf4e0b5defd7065959a35963328dfdfa247c8fa84bb",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. The ruin of a small burned farmhouse about 8 m wide and 6 m deep: two crumbling fieldstone walls meeting at a corner, one with a gaping empty window, their tops broken and soot-blackened, a pile of blackened stones and charred rotting roof boards and a fallen beam inside, no roof, the other two sides only low broken footings. Grey stone, black soot, dark wood. Chunky solid masonry, as deep as it is wide. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-010-burned-farmhouse-ruin",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-23ea-73a5-b111-03fc2a8d7e5b",
+     "credits": 15,
+     "at": "2026-12-19 17:35"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/010-burned-farmhouse-ruin.png"
    ]
   },
   {
@@ -14047,6 +14134,64 @@
    ]
   },
   {
+   "id": "spiders/props/cocoon-hanging",
+   "file": "cocoon-hanging.png",
+   "sha256": "a1d28613c3be0d8050ef72be00c656954e8d7b8eeb40d2d886911221170864cb",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. One giant spider cocoon about 1.8 m long hanging from a thick silk cable: a long man-sized bundle tightly wrapped in many layers of dirty grey-white spider silk, the strands tight and strangled around it, the vague shape of a body inside, a torn flap near the top, dust and dry leaves stuck to it, the hanging cable thick and short. Dim greys, ominous. Chunky solid wrapped form, no thin threads. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-008-cocoon-hanging",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-5ec3-755b-af22-c1757aa4b06a",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/008-cocoon-hanging.png"
+   ]
+  },
+  {
+   "id": "spiders/props/spider-egg-sacs",
+   "file": "spider-egg-sacs.png",
+   "sha256": "b75db7b0aefca002e441d8b6e733871a1603a01b325ab7244f3c64fdc267a3eb",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A clump of spider egg sacs about 1.4 m across and 0.8 m high: five round and oval silk sacs of different sizes stuck together in a sticky web mat on the ground, one torn open and empty, the silk thick and pale grey, matted strands binding them. Dim greys, ominous. Chunky solid forms, no thin threads. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-009-spider-egg-sacs",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-00e4-7456-ad92-63b300aefeae",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/009-spider-egg-sacs.png"
+   ]
+  },
+  {
    "id": "spiders/webs/cobweb-sheet-thick",
    "file": "cobweb-sheet-thick.png",
    "sha256": "2773ffce751e5ca99ae2588aa0826b9e322362bde85d0c984966c0844db96b49",
@@ -14160,6 +14305,151 @@
    ],
    "kept_at": [
     "mume3d-knowledge/generations/image-batches/2026-12-19-bridges-inbox/002-bridge-stone-arch.png"
+   ]
+  },
+  {
+   "id": "stone/props/crystal-cluster",
+   "file": "crystal-cluster.png",
+   "sha256": "7ec3cdfb0ce6f8183b45fa7e9dd3706c6ac47a47cd018731be59a79d2a6ebb50",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A cluster of large natural crystals growing out of a rough rock base about 1.2 m across and 1 m high: seven chunky six-sided crystal points of different lengths, thick and blunt-tipped, pointing up and outward, pale clear quartz with a faint cool tint so it can be coloured, inner facets painted softly, the rock base dark and rough. Solid chunky crystals, no thin needles, no glow. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-004-crystal-cluster",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-1844-74a9-a1fe-0380eda2c869",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/004-crystal-cluster.png"
+   ]
+  },
+  {
+   "id": "stone/props/fallen-masonry-blocks",
+   "file": "fallen-masonry-blocks.png",
+   "sha256": "bc4e742e0a4053505d091c7a45c295d26b4055f056f585868fc136a4239ce76a",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A scatter of fallen masonry about 2.5 m across and 0.8 m high: three big broken ashlar blocks tumbled at angles, one cracked in two, a fragment of a moulded cornice, broken pieces and stone chips between them, as if they fell from a ruined wall. Grey weathered stone, dark stains. Solid chunky blocks, low and spread out. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-002-fallen-masonry-blocks",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-474b-704f-86ad-0d82f8ea7374",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/002-fallen-masonry-blocks.png"
+   ]
+  },
+  {
+   "id": "stone/props/ore-vein-rock",
+   "file": "ore-vein-rock.png",
+   "sha256": "99f3502024364523f5199aada8f7c27c9dd6ea29bea5ba500fe8b8eca729331b",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A large rough rock about 1.3 m across and 0.9 m high shot through with thick bright metallic ore veins: twisting bands of pale silvery metal ore across its dark grey surface, a few chunky nuggets breaking the surface, a flat base. The veins are pale and neutral so they can be tinted to copper, gold or iron. Solid chunky rock. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-005-ore-vein-rock",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-0c99-7668-a495-ad59f1178470",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/005-ore-vein-rock.png"
+   ]
+  },
+  {
+   "id": "stone/props/rubble-heap",
+   "file": "rubble-heap.png",
+   "sha256": "e318223135b81247daf3f8487569177509579bfd6c1f8ad6147e27397bc04e77",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A heap of rubble about 2 m across and 1 m high: a sloping mound of broken stones of many sizes, cracked masonry chunks, rough rocks, gravel and dust in the gaps, a broken plank and a bent piece of iron poking out. Grey and dusty brown. Chunky solid mound, not loose separate pebbles. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-003-rubble-heap",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-531e-77bf-a8aa-686662a9d98b",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/003-rubble-heap.png"
+   ]
+  },
+  {
+   "id": "stone/props/stone-blocks-pile",
+   "file": "stone-blocks-pile.png",
+   "sha256": "d9492df0e436eec37d2a7720058dedf5b406fc81e665334c70d8ddbe5121d6eb",
+   "made": "2026-12-19",
+   "provider": "openai",
+   "model": "gpt-image-2",
+   "how": "import",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a high three-quarter angle, the whole object visible with empty space all round it. A small pile of large dressed building stones about 2 m across and 1 m high: four or five squared grey granite blocks of different sizes, cut faces and worn edges, stacked unevenly with one leaning against the others, a few chips at their foot, a little moss in the cracks. Solid heavy chunky blocks, as deep as they are wide. Stylised hand-painted game art with smooth, rounded, chunky sculpted forms and detail in the paint; not low-poly, not faceted, not photorealistic. Even soft studio light, no cast shadows, muted Tolkien-like colours.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "ruins-1219-001-stone-blocks-pile",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a28f27-3b59-77bf-80b9-9ee53e3b12f1",
+     "credits": 15,
+     "at": "2026-12-19 17:34"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-19-ruins-props-inbox/001-stone-blocks-pile.png"
    ]
   },
   {

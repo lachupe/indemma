@@ -25,6 +25,7 @@ func run() -> void:
 	check_the_weak_presets_lower_the_room_cache()
 	check_auto_takes_the_rows_away()
 	check_performance_switches()
+	check_display_driver()
 	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	print("launcher_graphics_smoke: %d checks, %s" % [checks_run, "done"])
 	end_test(0)
@@ -171,6 +172,7 @@ func check_writes_through_the_owners() -> void:
 	panel.choose("land", "low")
 	panel.choose("scale", 0.7)
 	panel.choose("fps", 60)
+	panel.choose("vsync", false)
 	panel.choose("model_textures", "low")
 	panel.choose("character_textures", "high")
 	panel.choose("full_textures", true)
@@ -181,6 +183,9 @@ func check_writes_through_the_owners() -> void:
 		and GraphicsSettings.character_textures_in(cfg) == "high" and GraphicsSettings.full_textures_in(cfg),
 		"read back through the owners the game and its dialog read with")
 	var again: Dictionary = LauncherGraphics.read_current(cfg)
+	check(not again["vsync"] and not RendererChoice.vsync_in(cfg), "launcher saves VSync independently")
+	for preset: String in ["auto", "laptop", "full"]:
+		check(not LauncherGraphics.with_preset(again, preset)["vsync"], "presets preserve VSync")
 	check(LauncherGraphics.same_rows(again, panel.selection), "and the panel reads its own rows back")
 	check(not state(OTHER).first_start or state(OTHER).selection["renderer"] == "gl_compatibility", "a later look shows them")
 
@@ -255,3 +260,21 @@ func check_performance_switches() -> void:
 	again.choose_performance(PerformanceSwitches.PREPARE_PROPS, true)
 	again.apply()
 	check(not FileAccess.file_exists(cfg), "restoring default performance switches under Auto leaves no override file")
+
+
+func check_display_driver() -> void:
+	reset()
+	var panel := state("desktop", "Linux")
+	check_eq(panel.display_driver, "auto", "default display uses the engine choice")
+	panel.choose("display_driver", "wayland")
+	panel.choose_preset("balanced")
+	check(panel.apply().is_empty(), "save the display alongside a preset")
+	var again := state("desktop", "Linux")
+	check_eq(again.display_driver, "wayland", "display survives preset selection and restart")
+	var rows: Dictionary = again.selection.duplicate(true)
+	again.choose("display_driver", "x11")
+	check_eq(again.selection, rows, "display leaves all renderer settings alone")
+	var saved := ConfigFile.new()
+	saved.set_value("graphics", "display_driver", "unsupported")
+	saved.save(settings)
+	check_eq(state("desktop", "Linux").display_driver, "auto", "unknown display falls back to Auto")

@@ -4,6 +4,7 @@ import hashlib
 import re
 
 from bake.props.fields import item_fields
+from bake.room_rules.room_facts.sky import CAVE_TERRAIN
 
 HANGING = re.compile(r'\b(?:hang\w*|hung|dangl\w*|swing\w*|suspended|noose|tied|descend\w*|from (?:the |a |an )?'
                      r'(?:ceiling|roof|beam|rafters?|branch\w*|bough\w*|hooks?|pegs?|bars?))\b')
@@ -85,6 +86,19 @@ def corpse_look(kind, p, key):
     return 'corpse', fits[int(hashlib.md5(key.encode()).hexdigest(), 16) % len(fits)]
 
 
+FUNGUS_LOOK = re.compile(
+    r'\b(glowing|luminous|(?:bio)?luminescent|phosphorescent|red|black|green|huge|giant)\s+'
+    r'(?:(?:black|green|red|white|sickly|cave)\s+){0,2}(?:fungus|fungi|mushrooms?|toadstools?)\b')
+
+
+def fungus_look(what):
+    match = FUNGUS_LOOK.search(what.lower())
+    if not match:
+        return ''
+    look = match[1]
+    return 'glowing' if look in ('luminous', 'luminescent', 'bioluminescent', 'phosphorescent') else look
+
+
 def y13_look(kind, p, terrain, key=''):
     """(kind, appearance, reason) for a reading prop of Y.13's kinds: a corpse the words hang is the hanged one, any other
     by its words (corpse_look(): skeleton, body or carcass); a rope
@@ -92,6 +106,8 @@ def y13_look(kind, p, terrain, key=''):
     its `what` (FIX.48). reason (a census line) when it is not written:
     a nest aloft (props stand on the ground), a pool in a room the map types water (the room is the water)."""
     text = ('%s; %s' % (p.get('what', ''), p.get('where', ''))).lower()
+    if kind == 'mushrooms' and terrain in CAVE_TERRAIN:
+        return kind, fungus_look(str(p.get('what', ''))), ''
     if kind == 'corpse' and HANGING.search(text):
         return 'hanged', '', ''
     if kind in ('corpse', 'bones'):

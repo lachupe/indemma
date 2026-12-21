@@ -504,11 +504,12 @@
     }
    ],
    "guards": [
+    "tests/test_hand_field_answers.py",
     "tests/test_hand_receipts.py",
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every room line of a field bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -1863,6 +1864,41 @@
    "state": "settled"
   },
   {
+   "id": "way.ground_piece",
+   "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
+   "stage": "6w ways on the land",
+   "owner": "bake/ways/ground_piece.py:choose",
+   "record": "data/world/ways.json.gz (each ground way's piece and chosen_by, exported by bake/ways/way_export.py)",
+   "readers": [
+    "bake/ways/ground_between.py:between"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ladder_most_storeys",
+     "paths": [
+      "bake/**/*.py",
+      "src/**/*.gd",
+      "tools/**/*.py",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "bake/ways/ground_piece.py",
+      "src/shared/map/way_shape.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.371 (a ladder's tallest face is read through ground_piece.ladder_most() or WayShape.ladder_most(), never again by the number's name)"
+    }
+   ],
+   "guards": [
+    "tests/test_long_climb_ramp.py",
+    "tests/test_ground_ways.py"
+   ],
+   "drawn_check": "tests/zigzag_ledge_smoke.gd",
+   "ticket": "FIX.371, FEAT.186",
+   "state": "settled"
+  },
+  {
    "id": "way.pieces_export",
    "sees": "the way records the game reads: one file, the way bake's records with every later stage's pieces laid over them in one order (gates, walls, shell, seat)",
    "stage": "3 bake Python",
@@ -2434,7 +2470,7 @@
   },
   {
    "id": "way.side",
-   "sees": "a way through a side: its window, leaf and state; the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
+   "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
    "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged as way_side pieces by bake/ways/land_ways.py:sides_of and exported into data/world/ways.json.gz#sides for the game)",
@@ -2617,7 +2653,7 @@
   },
   {
    "id": "door.found_leaf",
-   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
+   "sees": "what a found secret side door shows in its window: in a built wall (the kit wall of either face of the side, whichever face the door is hung on) its own leaf; a leaf already of the bank's own rock (BANK_LEAVES: a heap, a boulder) itself, so a rockfall stays a heap (FIX.570); else cut branches of growth, a boulder of a rock bank, or the rock's own face (D4, FIX.512, FIX.1020)",
    "stage": "edges",
    "owner": "bake/edges/door_look.py:found_of",
    "record": "data/world/edges.json.gz doors.<room:dir>.found_leaf",
@@ -2671,7 +2707,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -3331,7 +3367,6 @@
       "bake/side_pieces/side_kits.py",
       "src/runtime/rooms/map_roof.gd",
       "src/runtime/rooms/portal_icon.gd",
-      "src/runtime/rooms/room_build.gd",
       "src/runtime/rooms/smial.gd",
       "src/runtime/rooms/smial_model.gd"
      ],
@@ -4105,13 +4140,6 @@
       "tools/found_gd/rooms/side_water.gd",
       "tools/found_gd/ground/water_flow.gd",
       "tools/found_gd/edges/door_look.gd",
-      "tools/arrow_census.py",
-      "tools/proofreading_rules.py",
-      "tools/readings_dryrun_heights.py",
-      "tools/readings_land.py",
-      "tools/readings_stats.py",
-      "tools/rim_rocks_census.gd",
-      "bake/tools/walk_depth.py",
       "src/shared/map/space_schema.gd"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
@@ -4802,6 +4830,28 @@
    "drawn_check": "tests/test_deck_owner.py Shipped (every dock and pier deck in the baked water.json is a room the client draws as a deck)",
    "ticket": "FIX.807",
    "state": "settled"
+  },
+  {
+   "id": "land.growth",
+   "sees": "tree density and standing undergrowth on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
+   "stage": "7c cover",
+   "owner": "bake/surface/cover_stage.py:growth_of",
+   "record": "cover.json rooms[].growth and local_growth outside the raster, projected to world.json surface.cover.growth for the game",
+   "readers": [
+    "src/shared/rooms/dressing_site.gd:set_growth",
+    "src/shared/rooms/forest_stand.gd:plant",
+    "src/shared/rooms/terrain_placing.gd:dress_forest",
+    "src/shared/rooms/side_dressing.gd:dress"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cover_stage.py",
+    "tests/active_area_smoke.gd"
+   ],
+   "drawn_check": "tests/active_area_smoke.gd checks tree stands and clear walking areas on a synthetic map",
+   "ticket": "FIX.798",
+   "state": "open"
   },
   {
    "id": "tree.size",
@@ -5809,6 +5859,67 @@
    "state": "settled"
   },
   {
+   "id": "group.leader",
+   "sees": "who leads the player's group (GroupState.leader_id): MMapper's groupLeader first (MUME's group sentences, FEAT.681), and where it says there is no group (a leave or disband) nobody leads at once, which counts as not known; else MMapper.Char.Followers leader; either names the player (you) or the member of that name; where neither names anybody of the group, a member's own GMCP leader flag; 0 while nobody is known to lead, and then nothing guesses one from the list's order: Assist names no leader (GroupState.leader_member is empty, so with nobody picked nothing is offered or sent) and the frames treat the group as led by nobody",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/group_state.gd:leader_id",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/session/group_state.gd",
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/session/group_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/follow_protect_smoke.gd",
+    "tests/group_manage_smoke.gd",
+    "tests/badges_smoke.gd"
+   ],
+   "drawn_check": "tests/group_manage_smoke.gd leads_tagged (the leads tag stands on the card of the member MMapper names as leader and on no other card; none when the player leads or nobody is known to lead)",
+   "ticket": "FEAT.482",
+   "state": "open"
+  },
+  {
+   "id": "group.commands",
+   "sees": "every `group ...` command the client builds, all by GroupState and none elsewhere: the group's own commands a frame menu offers (GroupState.group_offers): on a player member, for the leader or while nobody is known to lead, Remove from group (`group <word> remove`) and Make leader (`group <word> transfer`); on the player's own frame, with company, Leave group (`group me`) unless the player leads and Disband group (`group <own word>`, asked first) for the leader or while unknown; a menu entry's word is the name's first run of letters (GroupState.command_word) and the entry is not offered where that word begins a word of another member's name (members only, creatures included); each menu entry, one command a click, is checked again against the group as it stands just before it goes (GroupState.fresh_offer: same member, kind, leader and members, the Disband dialog's OK too), then waits five seconds or until the group's members or leader change (GroupState.revision); the 'group' button beside a player who raised a hand or started following (GroupState.add_command): `group <word>`, the same first run of letters of the player's name, not offered where it begins a word of a member's or another follower's name, worked out again on the click (nothing sent where it no longer holds), the button gone on the click, with no five-second wait; the Group verb on a figure and grouping a creature follower from the order bar (GroupState.room_add_command): `group <room keyword>`, the room's own target word for that figure; nothing sent without a click",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/group_state.gd:group_offers",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/group_asks.gd",
+    "src/runtime/hud/subject_verbs.gd",
+    "src/runtime/hud/order_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"group (%s|me\")|\"group \" *\\+",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/group_state.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.482 (every group command built by GroupState)"
+    }
+   ],
+   "guards": [
+    "tests/group_manage_smoke.gd",
+    "tests/group_asks_smoke.gd",
+    "tests/order_bar_smoke.gd",
+    "tests/thing_card_smoke.gd"
+   ],
+   "drawn_check": "tests/group_manage_smoke.gd (the menu's labels and what each click sends)",
+   "ticket": "FEAT.482",
+   "state": "open"
+  },
+  {
    "id": "group.shown_as",
    "sees": "how each player of the group is shown: core (a card with a small avatar, the name and thin hp, mana and moves bars), small (the name and three thin lines hp, mana, moves), no place (counted on a +N chip), hidden, or waiting to be enabled (a chip); the core places and most shown cut to what fits, hand choices first in their stored order, then automatic members in the group's order; hidden or waiting means no card, no minimap mark and no group mark on the figure in the world; stored per profile by name",
    "stage": "game runtime",
@@ -6399,7 +6510,7 @@
   },
   {
    "id": "way.open_air_face",
-   "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike; a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
+   "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike, where the rim is one massive rock from the ground whose top is the landing, rounded at its shoulder, uneven, with worn ledges up its face readable at play distance and drawn in the way pieces' own rock material (FIX.1000 2026-12-20), except a face whose words name timber (FIX.1252), which keeps its timber landing over a timber face; a climb or hole up into a tree (the far room up a tree by its aloft or one_tree mark or by its name: WayMouth.into_tree_of) is never rock-faced: in the room it is a trunk, and its shaft rim, like a tree way's, is a trunk with boughs under the timber landing (FIX.1314); a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:rock_faced",
    "record": "data/world/rooms.json.gz (both rooms' sky, the far room's marks, the way's far end); data/props/way_shapes.json (`open_air_faced`, `overhead_marks`)",
@@ -6423,8 +6534,8 @@
      ]
     }
    ],
-   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and a rock face with its holds; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; a way whose words or walls name stone or timber draws its face and shaft rim in that material while natural rock keeps rock; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
-   "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and is one rock whose crown lies at the requested landing's height and covers its reach (size + 1.4) up to the mass's chamfer, joined to sides that meet the ground at least as wide as the landing, with holds standing out of its face up the climb (an undersized, low or floating crown, a crown on a column and a mass without holds fail the same rules); a wood-faced one keeps the requested timber landing over a timber face from the ground and no rail; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; a way whose words or walls name stone or timber draws its face and shaft rim in that material while natural rock keeps rock; on a made-up map the far room's sky and each overhead mark decide nothing overhead; every hold of the rim's rock is at least 0.5 m across; the rim's rock takes the way pieces' rock material; a climb or hole up into a tree builds a trunk in the room and a trunk from the ground to the landing on the rim, never a rock face, and a far room named up a tree leads into one)",
+   "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426); FIX.1314",
    "state": "settled"
   },
   {
@@ -8075,6 +8186,28 @@
    "state": "settled"
   },
   {
+   "id": "miniature.trunk",
+   "sees": "a space shown as a miniature whose own name names one tree (a tree, trunk, stump, oak, pine, mallorn, an ent-home; not trees, a forest, a path, a garden, a place up in the branches), entered on a side, with no hand's model or icon, seen from outside as a tree trunk with its opening at the way; with the figure in one of its rooms the trunk is off and the rooms show (FIX.903, the user 2026-12-04: \"Trunk with its door\", \"Trunk fades when inside\"). A hand's model always wins",
+   "stage": "2 layout (the space's placement)",
+   "owner": "bake/layout_py/tree_trunk.py:stand",
+   "record": "the layout's space record `model` (the piece's res:// path), `model_height` (its entrance.tallest) and `model_by` \"tree trunk\": an installed piece of data/props/imported_pieces.json whose entrance.looks holds `trunk`, picked by the space's stored seed (model_pool.pool_pick()); the edge bake's front portal carries the same `model`",
+   "readers": [
+    "bake/layout_py/layout_placement.py",
+    "bake/layout_py/layout_land.py",
+    "bake/layout_py/space_doors.py",
+    "bake/edges/houses.py",
+    "src/runtime/world/local_space_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_tree_way_trunk_door.py"
+   ],
+   "drawn_check": "tests/space_shell_smoke.gd trunk_checks(): the first miniature standing in a trunk has its shell from the way's room, its front toward that room, and the shell off with the body inside",
+   "ticket": "FIX.903",
+   "state": "settled"
+  },
+  {
    "id": "overlay.merged",
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
@@ -8907,6 +9040,26 @@
    "state": "open"
   },
   {
+   "id": "land.summit",
+   "sees": "a described summit rises above immediately adjoining ground, respecting uphill paths, walk limits, held rooms and the hill lift cap",
+   "stage": "3 bake Python",
+   "owner": "bake/land/landform_field.py:hill_lifts",
+   "record": "land_hills.summits_of selects outdoor tops. land_sides.summit_sides records adjoining ground and level walks in room_land.json.gz. heights.json rooms[].summit_solve records uphill contacts from accepted height statements. The story keeps independent summits within the original lift ceiling where walks and stronger bounds permit. Step 10 summit_floors excludes those same uphill contacts from the lower ground",
+   "readers": [
+    "bake/land/room_heights.py:room_heights",
+    "bake/land/story.py:keep_summits",
+    "bake/verification/checks.py:verify_summit_floors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landform_field.py"
+   ],
+   "drawn_check": "tests/test_landform_field.py checks solve heights. After baking compare the floor of 116754 with 116732, 116725 and 116753 and look south over Fornost.",
+   "ticket": "FIX.798",
+   "state": "open"
+  },
+  {
    "id": "world.gzip",
    "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
    "stage": "world files",
@@ -9059,6 +9212,22 @@
    "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
    "ticket": "FIX.917",
    "state": "open"
+  },
+  {
+   "id": "figure.rest_match",
+   "sees": "how a body the library animates holds its limbs, hands and fingers: before the retarget its arm and leg lines, each hand's roll (the line along the hand and the knuckle row) and each finger and thumb segment are turned at rest to the library's, so the library's turns carry over as the same bends; the fingers curl toward the palm, never sideways (FIX.1317)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/retargeted_body.gd:match_rest",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finger_curl_smoke.gd"
+   ],
+   "drawn_check": "tests/finger_curl_smoke.gd (every installed body the library animates with finger bones: in Idle, Walk and Punch_Cross each finger and thumb segment points in its hand's frame within 12 degrees of the library's)",
+   "ticket": "FIX.1317",
+   "state": "settled"
   },
   {
    "id": "sound.mix",
@@ -10362,7 +10531,7 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them). VSync stays independent of presets and the frame cap. The launcher and the game use RendererChoice.write_vsync to save it and the game applies it live. LauncherGraphics keeps the Linux display driver in launcher settings independently of graphics presets. LauncherRun.game_command passes an explicit choice to the game only",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
    "record": "",
@@ -10371,12 +10540,13 @@
     "src/runtime/render/start_pick.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/launcher/launcher_graphics.gd",
+    "src/runtime/render/render_snapshot.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "renderer/rendering_method",
+     "pattern": "renderer/rendering_method|window/vsync/vsync_mode",
      "paths": [
       "src/runtime/launcher/*",
       "src/runtime/hud/*"
@@ -13574,6 +13744,26 @@
    "state": "open"
   },
   {
+   "id": "lab.house_surface",
+   "sees": "how a house lab house's surfaces look in the textured looks: each kit material's layer, scale, tint, roughness and relief (data/house_kit/materials.json), the house's own tint and age, and where weathering marks go and how big (streaks under sills and eaves, a damp band and moss at the foot, soot over a chimney, wear on corners and jambs, shade in inside corners and under eaves, a crack over an old lintel, a damp patch)",
+   "stage": "lab drawing",
+   "owner": "tools/lib/house_lab_looks.gd:marks",
+   "record": "data/house_kit/materials.json",
+   "readers": [
+    "tools/lib/house_lab_draw.gd",
+    "tools/house_lab/materials.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_materials.py",
+    "tests/house_lab_looks_smoke.gd"
+   ],
+   "drawn_check": "tests/house_lab_looks_smoke.gd fills every lab town house in look c: every mesh has a material and every mark names its rule with a positive size",
+   "ticket": "FEAT.633 slice 19",
+   "state": "open"
+  },
+  {
    "id": "lab.house_adjacency",
    "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room (the opposite front first, then the nearer side front, then the farther; on each front first to a spot where another storey's opening stands, so it joins that column) and the move and the front that took it are recorded in the doc; a window no spot takes is dropped and recorded, and a variation that shifts a dropped window is a town fault; a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
    "stage": "shared rule",
@@ -13719,6 +13909,27 @@
    ],
    "drawn_check": "tests/house_lab_town_smoke.gd draws every placement the house lab dumps; tools/house_lab/checks.py front_faults() refuses an exterior front whose visible frame area outgrows its family's frame share of the plaster, frame_gaps() refuses a front whose end posts show no trim-wide timber face, a storey with no timber rail across its front, and vertex_faults() refuses a yielding corner that still shows a post; tools/house_lab/town.py exposed_corner_faults() reads the neighbours' built docs and refuses a corner that yields where no neighbour shows a post at that point and storey",
    "ticket": "FEAT.633 slice 18 part B",
+   "state": "open"
+  },
+  {
+   "id": "lab.bree_face",
+   "sees": "how a house lab Bree timber house dresses its exterior bays, infill, paint and windows: Fixture.face names the framing pattern (posts, braces, cross, boards), infill material (plaster, plank, clay, mud_brick, red_brick, stone), wall paint, frame paint and window style (plain, shuttered, multipane, boarded); plan.face_wrong refuses unknown words; vary._face draws unspecified face fields per house on its own seed stream while preserving room words; _bay_framing and _window_dressing place framing relief and shutters only on non-touching exterior stretches inside the family proud reach",
+   "stage": "shared rule",
+   "owner": "tools/house_lab/plan.py:Face",
+   "record": "",
+   "readers": [
+    "tools/house_lab/plan.py",
+    "tools/house_lab/vary.py",
+    "tools/house_lab/checks.py",
+    "tools/house_lab/bree.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lab_bree.py"
+   ],
+   "drawn_check": "tests/test_lab_bree.py checks every framing pattern, infill, paint, window style, touching-stretch exclusion, h5-up/h9-up upper street fronts and the full Bree streets mockup against town_faults and checks.run_all",
+   "ticket": "FEAT.633 Bree face and streets mockup",
    "state": "open"
   },
   {
@@ -13963,6 +14174,27 @@
    ],
    "drawn_check": "tests/props_secret_exits_smoke.gd (props and dressing stand at identical transforms whether a secret door is found or unfound, and none stands in the secret doorway)",
    "ticket": "FIX.1284",
+   "state": "settled"
+  },
+  {
+   "id": "performance.run_report",
+   "sees": "the summary and slowest frames offered for this run",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/run_report.gd:observe",
+   "record": "",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "src/runtime/features/finds_share.gd",
+    "tools/finds.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/run_report_smoke.gd",
+    "tests/test_finds_pull.py"
+   ],
+   "drawn_check": "tests/menu_smoke.gd (the report action is visible under Profiles & Data), tests/run_report_smoke.gd (confirming queues only the current run)",
+   "ticket": "FEAT.695",
    "state": "settled"
   }
  ],

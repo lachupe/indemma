@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
-const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100}
+const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true}
 const BASH_LINE: String = "An orc sends you sprawling with a powerful bash."
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 

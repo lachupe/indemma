@@ -147,6 +147,7 @@ func run() -> void:
 	zoom_checks(minimap)
 	await behind_checks(minimap)
 	budget_checks(map)
+	await preload_checks(map)
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -156,6 +157,31 @@ func run() -> void:
 
 	print("PASS: minimap walls, doors, one-way exits, radius, the view arrow and the large map" if not failed else "FAIL: minimap")
 	end_test(1 if failed else 0)
+
+func preload_checks(map: MapCatalogue) -> void:
+	var view := Minimap.new()
+	view.size = Vector2(170, 170)
+	root.add_child(view)
+	view.show_map(map, null)
+	view.centre_on("1", "1")
+	view.prepare_map()
+	check(view.preparing(), "a fresh minimap holds entry")
+	await await_until(func() -> bool: return not view.preparing(), 10.0, "preparing the minimap")
+	check(not view.preparing() and not view.get("_filling") and not view.tiles().is_empty(), "the initial tiles are ready at entry")
+	var cached: Dictionary = view.get("_cells")
+	check(cached.size() == map.rooms.size(), "rooms on other levels are ready too")
+	check_eq(view.get("_extent"), view.source.extents(), "the first pan already knows all level bounds")
+	view.restyle()
+	view.centre_on("8", "8")
+	fill(view)
+	check(cached.size() == map.rooms.size() and int(view.get("_looks")) == 0, "palette and level changes use prepared rooms")
+	view.reveal(["1"])
+	check(not cached.has("1") and cached.has("6"), "discovery retires the affected rooms only")
+	view.invalidate()
+	check(view.preparing() and cached.is_empty(), "a changed map starts preparation again")
+	view.show_source(null)
+	check(not view.preparing(), "an unloaded map releases the hold")
+	view.queue_free()
 
 func budget_checks(map: MapCatalogue) -> void:
 	var spent := Minimap.new()
@@ -180,35 +206,34 @@ func water_checks() -> void:
 	var map := MapCatalogue.new()
 	var terrains: Array[String] = ["FIELD", "WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 	for index: int in range(terrains.size()):
-		map.index_room({"room_id": "w%d" % index, "server_id": str(200 + index), "name": terrains[index],
+		map.index_room({"room_id": str(index), "server_id": str(200 + index), "name": terrains[index],
 			"map_position_enu": [index, 0, 0], "fields": {"terrain": [terrains[index]]}, "exits": {}})
-	map.index_room({"room_id": "wood", "server_id": "210", "name": "A river in the wood",
+	map.index_room({"room_id": "10", "server_id": "210", "name": "A river in the wood",
 		"map_position_enu": [0, 1, 0], "fields": {"terrain": ["WATER"]}, "exits": {}})
 	var overlay := MapOverlay.new()
-	# The grounds regions.json gives them.
 	overlay.data["terrain"]["FIELD"] = {"ground_color": "666b5a"}
 	for terrain: String in ["WATER", "SHALLOW", "RAPIDS"]:
 		overlay.data["terrain"][terrain] = {"ground_color": "45514e"}
 	overlay.data["regions"]["mirkwood"] = {"ground_color": "3a4234"}
-	overlay.data["rooms"]["wood"] = {"region": "mirkwood"}
-	overlay.data["rooms"]["w1"] = {"ground_color": "666b5a"}
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up waters' layout is baked")
+	overlay.data["rooms"]["10"] = {"region": "mirkwood"}
+	overlay.data["rooms"]["1"] = {"ground_color": "666b5a"}
+	bake_made_up(map, overlay)
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
 	minimap.show_map(map, overlay)
-	minimap.centre_on("w0", "w0")
-	check(minimap.look("w0")["colour"].is_equal_approx(Color("666b5a").lightened(0.22)),
-		"the land is its ground lightened: %s" % minimap.look("w0")["colour"])
+	minimap.centre_on("0", "0")
+	check(minimap.look("0")["colour"].is_equal_approx(Color("666b5a").lightened(0.22)),
+		"the land is its ground lightened: %s" % minimap.look("0")["colour"])
 	for index: int in range(1, terrains.size()):
-		var colour: Color = minimap.look("w%d" % index)["colour"]
+		var colour: Color = minimap.look(str(index))["colour"]
 		check(colour == HudStyle.ink(null, Minimap.WATER_TOKENS[terrains[index]]), "%s is drawn in its own colour: %s" % [terrains[index], colour])
 		check(colour.b > colour.g and colour.g > colour.r and colour.b - colour.r > 0.15,
 			"and it is blue: %s" % colour)
-	check(minimap.look("wood")["colour"] == HudStyle.ink(null, &"map_water"), "a river in a region with a ground of its own is blue too")
+	check(minimap.look("10")["colour"] == HudStyle.ink(null, &"map_water"), "a river in a region with a ground of its own is blue too")
 	var deep: Color = HudStyle.ink(null, &"map_water")
 	check(HudStyle.ink(null, &"map_underwater").get_luminance() < deep.get_luminance()
-		and deep.get_luminance() < minimap.look("w0")["colour"].get_luminance()
+		and deep.get_luminance() < minimap.look("0")["colour"].get_luminance()
 		and deep.get_luminance() < HudStyle.ink(null, &"map_shallow").get_luminance()
 		and deep.get_luminance() < HudStyle.ink(null, &"map_rapids").get_luminance(),
 		"deep water is darker than the land, the shallows and rapids, and the way under it darker still")

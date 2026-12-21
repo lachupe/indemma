@@ -49,7 +49,7 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
                    'residual': len(residual), 'name_facts': len(facts)},
         'h_rel': {str(i): h for i, h in sorted(h_rel.items())}, 'residual': residual,
         'name_facts': {str(i): f for i, f in sorted(facts.items())},
-        'hill': land_hills.hills(rooms, facts, h_rel), 'perch': {str(i): p for i, p in land_heights.perches(rooms).items()},
+        'hill': land_hills.hills(rooms, facts), 'perch': {str(i): p for i, p in land_heights.perches(rooms).items()},
         'fall': land_falls.falls(rooms, facts, h_rel), 'trench': land_trench.trenches(rooms, facts, h_rel, bridges, surface, open_sides, not_canyon),
         'patch': land_patch.patches(rooms),
     }

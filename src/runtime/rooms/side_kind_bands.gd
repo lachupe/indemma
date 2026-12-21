@@ -14,8 +14,8 @@ extends RefCounted
 ##   band, scree at its foot, along a natural line, no fake drop"): low crags and boulders along the line, the top broken,
 ##   gaps in stretches, tapering at free ends, scree strewn at their foot. Stands on the ground as it is: no face, no rise.
 ## - scree (rock): low loose stones strewn across the band, a bigger one now and then.
-## - ruin_wall (stone, drawn as a band in open country: RoomSides.build_side()): low blocks of broken masonry along the
-##   line, the top stepping, gaps, fallen blocks either side.
+## - ruin_wall (stone, drawn as a band in open country: RoomSides.build_side()): the ruined Mannish wall models (a standing
+##   run, a breach) along the line, 1 to 2.2 high, gaps, fallen masonry either side.
 ## - thorns (hedge): low, dense tangles of bramble and thorn scrub, two deep, each reaching into the next; a great one
 ##   the words call high or tall the hedgerow's own tall thicket.
 ## - brush (hedge): scattered low bushes and scrub, with gaps.
@@ -41,6 +41,13 @@ const STYLE_BANK: String = "bank"
 const STYLE_THORNS: String = "thorns"
 const STYLE_BRUSH: String = "brush"
 const STYLE_WOOD_EDGE: String = "wood_edge"
+const RUIN_RUN: String = "desolation_models_ruin_wall_mannish_run"
+const RUIN_BREACH: String = "desolation_models_ruin_wall_mannish_breach"
+const RUIN_FALLEN: String = "ruins1219_fallen_masonry_blocks"
+const RUIN_BREACHES: float = 0.35
+const RUIN_FALLS: float = 0.3
+const RUIN_LOW: float = 1.0
+const RUIN_HIGH: float = 2.2
 ## The tall rocks of a cliff's face: the Nature Kit's crags.
 const CLIFF_ROCKS: Array[String] = ["outcrop", "outcrop_b", "outcrop_c", "outcrop_d", "outcrop_f", "outcrop_g", "rock_tall",
 	"grey_crag"]
@@ -417,8 +424,9 @@ static func ruin(ctx: Dictionary) -> void:
 	var key: String = str(ctx["key"]) + ":ruin"
 	var side: int = ctx["side"]
 	var tall: float = float(ctx.get("tall", 1.0))
-	var block: Mesh = BandKit.kit_mesh(ctx, "plinth")
-	if block == null:
+	var walls: Array[Mesh] = [BandKit.kit_mesh(ctx, RUIN_RUN), BandKit.kit_mesh(ctx, RUIN_BREACH)]
+	var fallen_mesh: Mesh = BandKit.kit_mesh(ctx, RUIN_FALLEN)
+	if walls.has(null) or fallen_mesh == null:
 		BandGrowth.band_rocks(ctx)
 		return
 	var base_yaw: float = 0.0 if side % 2 == 1 else PI * 0.5
@@ -430,33 +438,33 @@ static func ruin(ctx: Dictionary) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = (key + ":" + str(step)).hash()
 		step += 1
-		var length: float = rng.randf_range(0.9, 1.6)
+		var wall: Mesh = walls[1 if rng.randf() < RUIN_BREACHES else 0]
+		var box: AABB = wall.get_aabb()
+		var along_z: bool = box.size.z > box.size.x
+		var course: float = clampf(RoomHedges.hedge_noise(RoomBands.band_map(ctx, RoomBands.band_at(ctx, along, 0.0)) * 0.33 + Vector2(2.1, 4.4)) * 0.9 + 0.55, 0.15, 1.0)
+		var height: float = lerpf(RUIN_LOW, RUIN_HIGH, course) * tall * rng.randf_range(0.9, 1.1) \
+			* lerpf(0.7, 1.0, inverse_lerp(0.35, 1.0, RoomBands.band_open(ctx, along)))
+		var grown: float = height / box.size.y
+		var length: float = (box.size.z if along_z else box.size.x) * grown
 		var centre: float = along + length * 0.5
-		along += length * rng.randf_range(0.98, 1.05)
+		along += length * rng.randf_range(1.0, 1.15)
 		var spot: Vector2 = RoomBands.band_map(ctx, RoomBands.band_at(ctx, centre, 0.0))
 		var shade: int = (ctx["stone_shades"] as Array)[step % 2]
 		var tone: Color = (ctx["tones"] as Array)[0 if rng.randf() < 0.75 else 1]
-		var turn := Vector3(rng.randf_range(-0.04, 0.04), base_yaw + rng.randf_range(-0.06, 0.06), rng.randf_range(-0.04, 0.04))
-		var fallen: bool = rng.randf() < 0.35
-		var towards: float = -1.0 if rng.randf() < 0.5 else 1.0
-		var fallen_size := Vector3(rng.randf_range(0.4, 0.8), rng.randf_range(0.25, 0.4), rng.randf_range(0.35, 0.6))
-		var fallen_turn := Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(0.0, TAU), rng.randf_range(-0.3, 0.3))
-		var fallen_at := Vector2(centre + rng.randf_range(-0.8, 0.8), rng.randf_range(0.8, 1.6))
+		var turn := Vector3(0.0, base_yaw + (PI * 0.5 if along_z else 0.0) + (PI if rng.randf() < 0.5 else 0.0) + rng.randf_range(-0.05, 0.05), 0.0)
 		var limits: Vector2 = RoomBands.band_limits(ctx, centre)
 		var across: float = clampf(rng.randf_range(-0.2, 0.2), limits.x + 0.4, maxf(limits.y - 0.4, limits.x + 0.4))
-		# Broken: gaps in stretches, and now and then a block gone.
 		var whole: bool = RoomHedges.hedge_noise(spot * 0.21 + Vector2(-5.3, 8.8)) <= 0.4 and rng.randf() >= 0.1
-		if whole:
-			var course: float = clampf(RoomHedges.hedge_noise(spot * 0.33 + Vector2(2.1, 4.4)) * 0.9 + 0.55, 0.15, 1.0)
-			var height: float = lerpf(0.45, 1.6, course) * tall * rng.randf_range(0.9, 1.1) \
-				* lerpf(0.6, 1.0, inverse_lerp(0.35, 1.0, RoomBands.band_open(ctx, centre)))
-			var fit: float = BandGrowth.band_fit(ctx, centre, length)
-			if fit >= 0.5:
-				RoomBands.band_piece(ctx, "plinth", "body", block, BandKit.token_shaded(block, shade, tone),
-					Vector3(fit * 0.97, height, rng.randf_range(0.55, 0.75)), turn, centre, across, deg_to_rad(8.0), 0.06)
-		if fallen:
-			RoomBands.band_piece(ctx, "plinth", "rubble", block, BandKit.token_shaded(block, shade, tone), fallen_size,
-				fallen_turn, fallen_at.x, across + towards * fallen_at.y, RoomBands.MAX_BANK_LEAN, 0.2)
+		if whole and BandGrowth.band_fit(ctx, centre, length) >= 0.9:
+			RoomBands.band_piece(ctx, RUIN_RUN, "body", wall, BandKit.token_shaded(wall, shade, tone), box.size * grown, turn,
+				centre, across, deg_to_rad(4.0), 0.06)
+		if rng.randf() < RUIN_FALLS:
+			var fallen_box: AABB = fallen_mesh.get_aabb()
+			var fallen_grown: float = rng.randf_range(0.35, 0.6) / fallen_box.size.y
+			var towards: float = -1.0 if rng.randf() < 0.5 else 1.0
+			RoomBands.band_piece(ctx, RUIN_FALLEN, "rubble", fallen_mesh, BandKit.token_shaded(fallen_mesh, shade, tone),
+				fallen_box.size * fallen_grown, Vector3(0.0, rng.randf_range(0.0, TAU), 0.0), centre + rng.randf_range(-0.8, 0.8),
+				across + towards * rng.randf_range(0.9, 1.6), RoomBands.MAX_BANK_LEAN, 0.1)
 
 ## A thorny side's band (see the class).
 static func thorns(ctx: Dictionary) -> void:

@@ -182,6 +182,25 @@ func prioritize_play(budget: FrameBudget) -> void:
 	budget.pacing.update(Time.get_ticks_usec(), link.is_open(), facts.enemy_here == ActionFacts.YES, fight, known, budget.delays)
 	FrameBudget.end(&"session.present")
 
+const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
+
+func render_snapshot() -> Dictionary:
+	var context: Dictionary = startup.memory_now()
+	if world_terrain != null and world_terrain.land_bake != null:
+		var land := world_terrain.land_bake as LandBakeScript
+		if land != null:
+			context["terrain"] = {"idle": land.idle(), "tiles": land.stats["chunks"], "passes": land.stats["passes"],
+				"texels": land.texels, "detail": world_terrain.land_detail}
+	context.merge(RenderSnapshot.preferences(get_window()))
+	context.merge(RenderSnapshot.scene_settings(lighting.environment, lighting.sun))
+	context.merge({"room": window.current, "settled": startup.is_settled(),
+		"cache": window.cache.counters(), "play": play_snapshot(),
+		"props": GraphicsSettings.live_prop_detail(),
+		"tree_shadows": GraphicsSettings.live_tree_shadows(), "cascades": GraphicsSettings.live_cascades(),
+		"land_detail": GraphicsSettings.live_land_detail(), "clouds_drawn": lighting.dome.clouds,
+		"warming": lighting.feature_warm.groups() if lighting.feature_warm.running() else PackedStringArray()})
+	return context
+
 func play_snapshot() -> Dictionary:
 	var facts: ActionFacts = readers.actions.current_facts()
 	var state: Dictionary = {"online": link.is_open(), "enemy_here": facts.enemy_here,
@@ -306,7 +325,7 @@ func _ready() -> void:
 	contexts.map.host_loading = func() -> bool: return loading
 	contexts.map.host_starting = func() -> bool: return loading or not startup.is_settled()
 	contexts.map.host_world_ready = func() -> bool:
-		return not loading and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
+		return not loading and not hud.minimap.preparing() and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
 	contexts.map.zones = zones.book
@@ -317,6 +336,7 @@ func _ready() -> void:
 	_fill_editor_context(contexts.editor)
 	ExplorerRoot.wire_controllers(self)
 	window.budget.play_source = play_snapshot
+	window.budget.history.source = render_snapshot
 	window.budget.play_turn = prioritize_play
 	combat_feed.blow.connect(window.budget.pacing.blow)
 	PackageRouter.of(link).on_terminal(window.budget.delays.terminal_output)

@@ -122,7 +122,6 @@ CITE_EXEMPT = (
     ("tests/test_capture_review.py", "docs/menu-and-keys.md"),             # copied from data/ui/capture_wishlist.json
     ("tests/test_project_audit.py", "*"),
     ("tools/project_audit.py", "*"),                                       # this list
-    ("tests/test_quick_gate_cache.py", "docs/x.md"),
     ("tests/test_test_cache_inputs.py", "docs/task.md"),
     ("tests/test_records.py", "docs/adr/0001-x.md"),
 )
@@ -163,7 +162,7 @@ def stale_citations(root: Path, files: list[str]) -> list[dict]:
 # Rule citations (AGT.3): a section citation `X.md §Section`, `X.md "Heading"` or `(X.md, Heading)` must name an existing
 # heading of an existing tracked file (the file by its path, or by its basename when one tracked file has it), and a bare
 # `*.md` name in an entry doc must exist. The 2026-10-28 review found four cites of a `CLAUDE.md` section that was gone.
-CITATION_AREAS = ("src/", "bake/", "tools/", "tests/", "docs/", ".claude/", "AGENTS.md", "CLAUDE.md")
+CITATION_AREAS = ("src/", "bake/", "tools/", "tests/", "docs/", ".claude/", "skills/", "AGENTS.md", "CLAUDE.md")
 CITATION_SKIP = ("docs/tasks/", "docs/history/", "docs/readings-proposals/", "docs/proofreading/", "docs/reviews/",
                  "docs/references/", "tools/project_audit.py", "tests/test_project_audit.py")
 ENTRY_DOCS = ("AGENTS.md", "CLAUDE.md", "docs/agent-workflow.md")

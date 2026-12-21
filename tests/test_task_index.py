@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from tests.status_support import copy_status_tools
+from tests.status_support import copy_status_tools, status_env
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -215,7 +215,7 @@ class Scratch:
     @staticmethod
     def tool(clone, *args, check=True):
         return subprocess.run([sys.executable, str(Path(clone, "tools/task_index.py")), *args], cwd=clone,
-                              capture_output=True, text=True, check=check, env={**os.environ, **AUTHOR})
+                              capture_output=True, text=True, check=check, env=status_env(AUTHOR))
 
 
 AUTHOR = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
@@ -401,6 +401,13 @@ class PipelineStageTest(unittest.TestCase):
     def land(self, ident, value=None):
         value = value or git(self.root, "rev-parse", "--short=12", "HEAD").stdout.strip() + " 2026-12-02"
         task_index.set_landed(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), value)
+
+    def test_worker_estimate_round_trips_and_rejects_unknown_sizes(self):
+        shutil.copy(ROOT / "tools/agent_types.py", self.root / "tools")
+        shutil.copytree(ROOT / "docs/agents/types", self.root / "docs/agents/types")
+        self.tool("set", "FIX.1", "--worker-size=medium")
+        self.assertNotEqual(self.tool("set", "FIX.1", "--worker-size=giant", check=False).returncode, 0)
+        self.assertEqual(task_index.load(self.root)[0]["worker_size"], "medium")
 
     def test_set_several_ids_then_clear(self):
         self.tool("stage", "FIX.1", "FIX.2", "package")

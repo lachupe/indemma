@@ -188,7 +188,7 @@ func run() -> void:
 	# found_leaf (D4): natural, of the surround; in a built wall the door's own leaf (FIX.512).
 	var found: Array = [["branches", facts({"named": "bushes", "family": "growth", "secret": true})],
 		["branches", facts({"named": "", "secret": true, "cover": "curtain"})],
-		["boulder", facts({"named": "rocks", "family": "rock", "secret": true, "cover": "rocks"})],
+		["boulder", facts({"named": "", "secret": true, "cover": "rocks"})],
 		["rock", facts({"named": "", "secret": true}, {"side_kind": "rock", "kit": cave})]]
 	var built_secret: Dictionary = DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "stone", "kit": stone, "built_kit": stone}))
 	check(str(built_secret["found_leaf"]).is_empty() and str(built_secret["leaf"]) == "kit",
@@ -199,6 +199,10 @@ func run() -> void:
 	check(str(DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "rock", "kit": cave}))["found_material"]) == "rock",
 		"a found secret in natural rock is of that rock, never a built frame")
 	check(str(look["found_leaf"]).is_empty(), "a door not secret has no found leaf")
+	for heap_name: String in ["rocks", "looserocks", "rockpile"]:
+		var bank: Dictionary = DoorLook.of(facts({"named": heap_name, "names": [heap_name, ""], "family": "rock", "look": "rock", "secret": true, "cover": "rocks"}))
+		check(str(bank["leaf"]) == "heap" and str(bank["found_leaf"]).is_empty(),
+			"a secret heap of rock (%s) stays a heap once found, never one boulder (FIX.570; got %s/%s)" % [heap_name, bank["leaf"], bank["found_leaf"]])
 
 	# A way's lid (RoomExits.hang_lid()).
 	var lids: Array = [["hatch", "", "", "up"], ["trapdoor", "", "trapdoor", "down"], ["carpet", "cloth", "rug", "down"], ["growth", "growth", "roots", "down"],

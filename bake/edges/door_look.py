@@ -9,7 +9,7 @@ from bake.room_rules.side_records import boundary
 INLAID_LOOKS = ("inlay", "rockdoor")
 PICTURE_AREAS = ("moria",)
 MADE_LOOKS = ("growth", "rock", "ground", "fence", "log", "cloth", "barred") + INLAID_LOOKS
-HEAP_NAMES = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|garbage|garbagepile|bones|corpsepile|detritus|collapse)$|^(rubble|rockslide|rockfall)"
+HEAP_NAMES = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
 LOG_LENGTH = (9.0, 11.5)
 LOG_THICK = (1.0, 1.35)
 IRON_KEY = "cave_mouth.IRON_WORDS"
@@ -49,6 +49,7 @@ WORD_LEAVES = {"growth": "thicket", "cloth": "cloth", "rock": "boulder"}
 BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
 SURFACE_GROWTH = "moss|lichen|algae|fung|mou?ld|slime"
 OWN_CONCEALING = ("cloth", "furniture")
+BANK_LEAVES = ("heap", "boulder")
 OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
 
 
@@ -196,6 +197,8 @@ def read_leaf(facts, made, kind, by):
     read = read_of(facts)
     family = str(read.get("family", ""))
     if not family or family in SEEN_FAMILIES or (made and made != "barred") or facts.get("door", {}).get("secret", False):
+        return {}
+    if facts.get("shuts") and family in ("archway", "gap_in_hedge"):
         return {}
     leaf = {"trapdoor": "plank", "archway": "none", "gap_in_hedge": "none", "curtain": "cloth"}.get(family, "")
     by["leaf"] = "read as %s: %s (read_of())" % (family, str(read.get("by", "")))
@@ -400,6 +403,9 @@ def found_of(facts, leaf, by):
         return {}
     if leaf in OWN_CONCEALING:
         by["found_leaf"] = "D4: a %s leaf is of the room's own stuff: found, it stays itself (OWN_CONCEALING)" % leaf
+        return {}
+    if leaf in BANK_LEAVES:
+        by["found_leaf"] = "D4: a %s leaf is of the bank's own rock: found, it stays itself (BANK_LEAVES)" % leaf
         return {}
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"

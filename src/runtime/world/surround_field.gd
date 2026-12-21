@@ -175,7 +175,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	level_floor = total / maxi(cut_count, 1)
 	var land: Dictionary = look.get("land_cap", {})
 	if not land.is_empty():
-		var said: Dictionary = (land["file"] as FrameLandFile).cap_of(StringName(str(land["frame"])))
+		var said: Dictionary = (land["file"] as FrameLandFile).cap_of(StringName(str(land["frame"])), int(land.get("storey", 127)))
 		if not said.is_empty():
 			var origin: Vector3i = land["origin"]
 			cap = said["cap"]

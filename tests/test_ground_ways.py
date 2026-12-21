@@ -194,7 +194,7 @@ class Between(unittest.TestCase):
 
     def test_a_ladder_on_the_land_climbs_its_face_in_stages(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}}, height=cliff(2.0, 0.0, 9.0))
-        way = ground_between.between(laid, (0.0, 0.0, 0.0), (4.0, 9.0, 0.0), True)
+        way = ground_between.between(laid, (0.0, 0.0, 0.0), (4.0, 9.0, 0.0), True, "ladder")
         self.assertEqual(way["piece"], "ladder")
         stages = way["stages"]
         self.assertEqual(len(stages), 2)
@@ -355,6 +355,11 @@ class PierWays(unittest.TestCase):
         self.assertAlmostEqual(ladder["head"][1], pier.laid.stand_height("pier"), places=4)
         self.assertEqual(ladder["foot"][1], 0.5)
         self.assertTrue(ladder["pier"])
+
+    def test_the_water_rooms_words_choose_no_way_it_has_no_exit_for(self):
+        pier = Pier()
+        pier.w.catalogue.rooms["sea"]["fields"]["description"] = ["The land rises up out of the waters in a very gentle slope."]
+        self.assertEqual(deck_ends.deck_mode(pier.w, "sea", "pier"), "ladder")
 
     def test_a_named_or_defaulted_ladder_from_a_deck_is_the_decks_ladder_never_stairs_or_a_well(self):
         pier = Pier()

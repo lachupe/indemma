@@ -2615,7 +2615,15 @@
 				}
 			],
 			"max": 1,
+			"facets": {
+				"_comment": "Thermal Baths 3914. Only a floor mosaic with water imagery replaces the cloth prop. Wall mosaics are independent.",
+				"near": "\\bmosaic\\b(?:(?!\\bwalls?\\b)[^.]){0,100}\\b(?:covers?|on|in|across) (?:the )?floor\\b|\\bfloor (?:is (?:a )?)?mosaic\\b",
+				"who": [["water_mosaic", "\\b(?:waters?|waves?|sea|ocean)\\b"]]
+			},
 			"appearances": {
+				"water_mosaic": {
+					"pieces": [{"procedural": "water_mosaic"}]
+				},
 				"ornate": {
 					"pieces": [
 						{
@@ -2815,7 +2823,22 @@
 					"widest": 1.6
 				}
 			],
+			"facets": {
+				"_comment": "Writing Room 3916 calls its workbenches special writing-tables. Reuse the inclined desk with papers and a stool within the existing wall slot.",
+				"near": "\\bwriting[- ]tables?\\b",
+				"who": [["copying", "\\bwriting[- ]tables?\\b"]],
+				"cultures": {"dwarven": "dwarven"}
+			},
 			"appearances": {
+				"copying": {
+					"pieces": [
+						{
+							"piece": "bmh_drafting_desk",
+							"height": 1.05,
+							"widest": 1.6
+						}
+					]
+				},
 				"dwarven": {
 					"_comment": "By hand (the Blue Mountains halls, set 2 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the dwarven oak bench on stone legs.",
 					"pieces": [
@@ -3712,9 +3735,15 @@
 			"max": 2,
 			"pieces": [
 				{
-					"procedural": "cocoon"
+					"procedural": "cocoon",
+					"model": "ruins1219_cocoon_hanging"
 				}
-			]
+			],
+			"appearances": {
+				"eggs": {
+					"model": "ruins1219_spider_egg_sacs"
+				}
+			}
 		},
 		"wall_painting": {
 			"place": "wall",
@@ -4130,15 +4159,19 @@
 			]
 		},
 		"beehive": {
+			"_comment": "Drawn by the Meshy kit ruins-props-1219 (data/props/meshy_kits/ruins-props-1219.json): the straw skep in place of the built cones (\"a huge, pyramidal beehive\")",
 			"scatter_max": 4,
 			"place": "edge",
-			"footprint": 0.6,
+			"footprint": 1.0,
 			"max": 2,
 			"pieces": [
 				{
-					"procedural": "beehive"
+					"piece": "ruins1219_beehive_skep",
+					"height": 1.3,
+					"widest": 1.2
 				}
-			]
+			],
+			"appearances": {"huge": {"height": 2.4, "widest": 2.2}, "giant": {"height": 2.4, "widest": 2.2}, "pyramidal": {"height": 2.4, "widest": 2.2}}
 		},
 		"shackles": {
 			"_comment": "By hand (2026-10-07): in a room built by orcs or trolls (MapProps.culture_appearance(): the room's `materials.culture`) the pair is the Demon Dungeon Wall kit's hook chains, which stand nowhere else. Drawn by the Meshy kit arcane-workshop (data/props/meshy_kits/arcane-workshop.json): the Arcane Workshop kit's six chains in place of the built irons, a pair hung from plates on the wall (`hang`: the height of their tops, docs/meshy-kits.md \"Hung at a wall\"); an orc hold's are the Demon Dungeon Wall kit's hook chains (its `orcish` and `trollish` looks, by hand)",
@@ -4788,14 +4821,16 @@
 		}
 ,
 		"rubble": {
+			"_comment": "Fallen stone the words name: rubble, a cave-in, a rockfall, heaps of broken stone. A heap of broken blocks with a pile of stone and a boulder beside it, tumbled at the edge of the floor where there is room (a corner has four places, and a field's scatter takes most of them). Also the Meshy kit rustic-timber-stone's (five heaps of stones) Also the Meshy kit singles-2026-10-07b's (the same three rocks as the boulder beside the heap, held to a metre) The heap is the Meshy kit ruins-props-1219's rubble heap in place of the built boxes (2026-12-19); the stones and the boulder beside it stay.",
 			"scatter_max": 10,
-			"_comment": "Fallen stone the words name: rubble, a cave-in, a rockfall, heaps of broken stone. A heap of broken blocks with a pile of stone and a boulder beside it, tumbled at the edge of the floor where there is room (a corner has four places, and a field's scatter takes most of them). Also the Meshy kit rustic-timber-stone's (five heaps of stones) Also the Meshy kit singles-2026-10-07b's (the same three rocks as the boulder beside the heap, held to a metre)",
 			"place": "edge",
 			"footprint": 1.15,
 			"max": 1,
 			"pieces": [
 				{
-					"procedural": "rubble"
+					"piece": "ruins1219_rubble_heap",
+					"height": 0.8,
+					"widest": 2.2
 				},
 				{
 					"piece": "rustic_stones_heap_dark",
@@ -4948,8 +4983,9 @@
 			"footprint": 0.8,
 			"max": 2,
 			"pieces": [
-				{"procedural": "crystals"}
-			]
+				{"procedural": "crystals", "model": "ruins1219_crystal_cluster"}
+			],
+			"appearances": {"ore": {"model": "ruins1219_ore_vein_rock"}, "copper": {"model": "ruins1219_ore_vein_rock"}, "gold": {"model": "ruins1219_ore_vein_rock"}, "golden": {"model": "ruins1219_ore_vein_rock"}, "silver": {"model": "ruins1219_ore_vein_rock"}, "iron": {"model": "ruins1219_ore_vein_rock"}, "mithril": {"model": "ruins1219_ore_vein_rock"}}
 		},
 		"tool_rack": {
 			"_comment": "Tools the words name standing or hanging about: workshop oak A-frame tool rack (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch2.json) with a pick at its foot (dwarven or stone pickaxe by culture; smith look uses bmh_smith_tool_board).",
@@ -5253,14 +5289,26 @@
 			]
 		},
 		"stone_blocks": {
+			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot. The blocks are the Meshy kit ruins-props-1219's stone block pile in place of the built boxes, ruined and broken ones the fallen masonry (state tags, 2026-12-19); the piles and the hand's wagon stay.",
 			"scatter_max": 8,
-			"_comment": "A quarry or a mason's yard: squared blocks stacked and the chips of the work, a pile of stone beside. Also the Meshy kit arcane-workshop's (six piles of cut blocks) By hand (2026-10-16, the Meshy singles of 2026-10-11): a wagon heaped with rough stone stands behind the blocks, its length across the slot.",
 			"place": "edge",
 			"footprint": 3.0,
 			"max": 1,
 			"pieces": [
 				{
-					"procedural": "stone_blocks"
+					"piece": "ruins1219_stone_blocks_pile",
+					"any": [
+						"ruins1219_stone_blocks_pile",
+						{
+							"piece": "ruins1219_fallen_masonry_blocks",
+							"state": [
+								"ruined",
+								"broken"
+							]
+						}
+					],
+					"height": 1.0,
+					"widest": 2.0
 				},
 				{
 					"piece": "arcane_block_pile_38",
@@ -5415,7 +5463,7 @@
 			"place": "edge",
 			"footprint": 0.9,
 			"max": 1,
-			"pieces": [{"procedural": "corpse"}],
+			"pieces": [{"piece": "corpse_lying_human", "height": 0.36, "widest": 1.8, "any": ["corpse_lying_human", "m3_corpse_traveller"], "widest_of": {"m3_corpse_traveller": 1.8}}],
 			"appearances": {
 				"skeleton": {
 					"_comment": "By hand (MAPEDIT.658, the user, 2026-11-13, at The Lost Trail 17754: \"HUNDREDS of decayed bones and scarred armor\"; decided by Fable, 2026-11-14): an old skeleton lying full length, the Meshy piece of the kit corpses-2026-11-13 (Y.13); chosen by the words (corpse_look() in tools/props_bake.py) or named by a hand (`corpse:skeleton`).",
@@ -5442,12 +5490,18 @@
 			}
 		},
 		"nest": {
+			"_comment": "TODO Y.13: a big bird's nest of sticks on the ground, a ledge or a crag top (a vulture's, an eagle's). A nest the words put in a tree or out of reach is not written: props stand on the ground. Drawn by the Meshy kit ruins-props-1219 (data/props/meshy_kits/ruins-props-1219.json): the large nest in place of the built ring of bowls",
 			"scatter_max": 6,
-			"_comment": "TODO Y.13: a big bird's nest of sticks on the ground, a ledge or a crag top (a vulture's, an eagle's). A nest the words put in a tree or out of reach is not written: props stand on the ground.",
 			"place": "edge",
 			"footprint": 0.7,
 			"max": 1,
-			"pieces": [{"procedural": "nest"}]
+			"pieces": [
+				{
+					"piece": "ruins1219_nest_large",
+					"height": 0.5,
+					"widest": 1.4
+				}
+			]
 		},
 		"pool": {
 			"_comment": "TODO Y.13: still water in a hollow of the floor or the ground, a pool or a small pond; `frozen` grey ice, `murky` stagnant brown-green. Not written in a room the map types water: that room is the water. FEAT.28 (the user, 2026-10-15: \"relatively ugly ... pool\"): several pieces in place of the built pool's three flat discs and six pebbles: still dark water in a ring of broken rock (Meshy kit props-from-images, item 1, from the item picture of the dark pool), 2.2 across and set 0.2 into the ground so that the water lies at the ground's level and the rocks rise about half a metre round it; two clumps of reeds and a grass tuft on its rim, a large and a small lily pad on the water (the nature kit's and the rustic kit's). The built pool stands where the model does not load (`built`).",

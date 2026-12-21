@@ -32,6 +32,7 @@ func side_bounds(view: MapRoomView, side: int, node: MeshInstance3D, local: Tran
 func run() -> void:
 	var wording: String = check_wording()
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var overlay := MapOverlay.new()
 	var pairs: Dictionary = {"natural": ["10", "11", "CAVERN"], "worked": ["20", "21", "INDOORS"], "field": ["30", "31", "FIELD"]}
 	var row: int = 0
@@ -333,8 +334,9 @@ func check_box_doorway(view: MapRoomView) -> String:
 	var half: float = gap * 0.5
 	check(shut.position.x >= -half - 0.01 and shut.end.x <= half + 0.01 and shut.size.x >= gap - 0.1, "The box leaf fills the record's gap: %s" % shut)
 	check(absf(shut.position.y) < 0.02 and absf(shut.end.y - tall) < 0.01, "and stands as tall as the record's leaf: %s" % shut)
-	WayLid.turn_leaf(view, WayLid.DOOR_SWING, leaf)
+	WayLid.turn_leaf(view, Door.of(leaf).open_angle, leaf)
 	var open: AABB = side_bounds(view, 1, leaf, leaf.transform)
+	check(open.size.x < 0.13, "Only the thickness of the open plank occupies the passage")
 	check(open.position.x >= -half - 0.01 and open.end.x <= half + 0.01, "Open, the box leaf keeps inside the gap: %s" % open)
 	check(open.end.z <= shut.end.z + 0.05, "and swings into the room")
 	view.remove_child(frame)

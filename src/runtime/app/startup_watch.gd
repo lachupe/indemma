@@ -50,6 +50,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
+	ports.map.window().budget.history.begin(monitor.run_key())
 	models_ahead.begin(monitor, PackedStringArray(), played_files())
 	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
 	_load_held = true
@@ -150,6 +151,13 @@ func begin_warmup() -> void:
 	warmup.features_compiled = ports.ui.lighting.feature_warm.see
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
+	startup.graphics_extra["scene_at_warmup"] = RenderSnapshot.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)
+	var root := ports.ui.viewport() as Window
+	if root != null:
+		startup.graphics_extra["display_at_warmup"] = RenderHistory.display(root).merged(RenderSnapshot.preferences(root))
+	startup.graphics_extra["warm_groups"] = warmup.feature_groups
+	startup.graphics_extra["warm_features"] = warmup.features_on
+	startup.graphics_extra["warm_enabled"] = warmup.begun
 
 func finish_load(result: Dictionary) -> void:
 	ports.map.set_loading(false)
@@ -268,6 +276,8 @@ func finish_load(result: Dictionary) -> void:
 	begin_settling()
 
 func begin_settling() -> void:
+	startup.begin("minimap")
+	ports.ui.hud.minimap.prepare_map()
 	startup.begin("rooms")
 	startup.begin("tiles")
 	startup.begin("distant")
@@ -315,6 +325,13 @@ func watch_startup() -> void:
 				meshes_ready = not ports.map.window().barrier_preload.enabled or ports.map.window().barrier_preload.done
 		models_ahead.follow(startup, startup.state_of("rooms") in ["done", "skipped"] and meshes_ready)
 		if startup.settling():
+			if startup.state_of("minimap") == "running":
+				var minimap: Minimap = ports.ui.hud.minimap
+				var progress: Vector2i = minimap.preparation_progress()
+				if minimap.preparing():
+					startup.count("minimap", progress.x, progress.y)
+				else:
+					startup.end("minimap", {"done": progress.x, "total": progress.y})
 			if startup.state_of("rooms") == "running":
 				var made: int = ports.map.window().created_count
 				if ports.map.window().drawn_whole():
@@ -324,7 +341,10 @@ func watch_startup() -> void:
 			if startup.state_of("tiles") == "running":
 				var tiles: RoomFill = RoomFill.of(ports.map.catalogue())
 				if tiles.ready():
-					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made, "note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})
+					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made,
+						"main_usec_by_stage": tiles.spent_usec.duplicate(), "read_ms": tiles.read_ms,
+						"elapsed_ms": tiles.took_ms, "slices": tiles.slices, "kit_waits": tiles.kit_waits,
+						"note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})
 				else:
 					var made: Vector2i = tiles.progress()
 					startup.count("tiles", made.x, made.y)

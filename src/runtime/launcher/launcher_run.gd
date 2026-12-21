@@ -274,16 +274,20 @@ func disk_bytes_done() -> int:
 	return disk_bytes_before + maxi(0, mini(installer.disk_progress_in_file(), current_disk_bytes))
 
 
-## The installed game's command: [executable, arguments...]; empty when the install does not have it whole. The
-## engine's executable loads the code pack named as itself (indemma.x86_64 and indemma.pck); release templates refuse
-## --main-pack, so the name is the only way.
+func supports_display_choice() -> bool:
+	return platform.begins_with("linux.")
 func game_command() -> PackedStringArray:
 	var installed: ReleaseManifest = ReleaseManifest.read(root)
 	var code: ReleaseManifest.Entry = installed.entry(CODE) if installed != null else null
 	if code == null:
 		return PackedStringArray()
 	var program: String = runner_of(_engine_file(installed), code.file)
-	return PackedStringArray([root.path_join(program)]) if _installed(program, code.file) else PackedStringArray()
+	if not _installed(program, code.file):
+		return PackedStringArray()
+	var command := PackedStringArray([root.path_join(program)])
+	if supports_display_choice() and graphics != null and graphics.display_driver != "auto":
+		command.append_array(["--display-driver", graphics.display_driver])
+	return command
 
 
 ## The installed launcher's command, on the Compatibility renderer: the engine's executable named after the launcher's

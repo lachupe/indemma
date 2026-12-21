@@ -76,6 +76,18 @@ static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String
 static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if view.surfaced:
 		return
+	if view.terrain == "CITY" and view.sky == BakedRooms.ROOFED and view.vertical_exits.is_empty():
+		var layout := catalogue.layout
+		var space := layout.frame_of(view.id)
+		if space != MapLayout.WORLD:
+			var land := FrameLandFile.of(catalogue)
+			var centre := layout.rect_of(view.id).get_center()
+			var water := land.body_at(space, centre)
+			if not water.is_empty() and int(water["storey"]) + 1 == layout.storey_of(view.id):
+				var floor_y := SpaceRead.floor_in_frame(layout, view.id, space)
+				if floor_y - float(water["level"]) > 2.8:
+					RoomGroundFrame.ground_node(view).add_child(river_piers(floor_y - land.bed_at(space, centre)))
+					return
 	var under: Array[String] = []
 	var gap: float = terrace_gap(catalogue, view.id, under)
 	if gap <= 0.0:
@@ -185,3 +197,20 @@ static func terrace_slab(gap: float, tint: Color, detail: int = Palette.DETAIL_R
 	slab.material_override = Palette.shade(null, tint * Color(0.82, 0.78, 0.72), 1.0, 0.0, detail)
 	return slab
 
+
+static func river_piers(drop: float) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var size := Grid.SIZE
+	var height := drop + BridgeAbutment.FOOT
+	HouseKitCrown._append_box(tool, Vector3(size, 0.42, size), Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.22))
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			var centre := Vector3(x, 0, z) * (size * 0.5 - 1.15)
+			HouseKitCrown._append_box(tool, Vector3(1.7, height, 1.7), Transform3D(Basis.IDENTITY, centre + Vector3.DOWN * (height * 0.5 + 0.02)))
+			HouseKitCrown._append_box(tool, Vector3(2.2, 0.56, 2.2), Transform3D(Basis.IDENTITY, centre + Vector3.DOWN * 0.65))
+	var piers := MeshInstance3D.new()
+	piers.name = "RiverPiers"
+	piers.mesh = GpuReadback.made(tool)
+	piers.material_override = Palette.shade(null, Color("7c7668"), Palette.SATURATION, 0.0, Palette.DETAIL_MASONRY)
+	return piers

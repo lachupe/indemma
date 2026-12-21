@@ -26,7 +26,8 @@ class Pack(unittest.TestCase):
             with self.subTest(path=path.name):
                 head = yaml.safe_load(path.read_text(encoding="utf-8").split("---")[1])
                 self.assertIs(head["omitClaudeMd"], True)
-                self.assertEqual(head["autoCompactWindow"], 120000)
+                suffix = path.stem.rsplit("-", 1)[-1]
+                self.assertEqual(head["autoCompactWindow"], {"medium": 250000, "large": 400000}.get(suffix, 120000))
                 self.assertTrue(head["tools"])
                 self.assertEqual(head["name"], path.stem)
 

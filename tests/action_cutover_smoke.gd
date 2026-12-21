@@ -29,7 +29,7 @@ const Keys = preload("res://tests/hud_keys_support.gd")
 const ASSIST_WORDS: String = "No way! You are fighting for your life!"
 const NO_FOLLOWERS: String = "You have no loyal subjects here."
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
-const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100}
+const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true}
 
 var failed: bool = false
 var sent: Array[String] = []

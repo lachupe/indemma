@@ -759,7 +759,7 @@ def session_agent(one: dict) -> str:
 
 
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
-    items = [f"{t['id']} {t.get('priority', '?')} {t['column']}: {ticket_title(t)}" for t in one["backlog"]]
+    items = [f"{t['id']} {t.get('priority', '?')} {stage_label(t['column'])}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
     label = " · ".join(filter(None, (session_name(one), session_agent(one))))
     return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
@@ -847,6 +847,8 @@ def activity(job: dict) -> tuple[str, str]:
     if match := INSIDE.search(said):
         return "Waiting", f"in the landing queue behind {match[1]}"
     command = job.get("what", "")
+    if not phase and "preview_bake" in command:
+        return "Running", "Preview"
     if not phase and kind_of(command) == "bake":
         return "Baking", ""
     text = phase or said or command
@@ -1179,7 +1181,7 @@ def lost_lines(board: dict, now: datetime.datetime, rows: int = 30) -> list[str]
                f"(and {missing['forgotten branches']} older than {FORGOTTEN_DAYS} days)")
     out += [f"    {b['name']}, {span(b['hours'])}" for b in missing["silent branches"][:rows]]
     out.append(f"  tickets in work whose branch is landed, gone or silent for {ADRIFT_DAYS} days: {len(missing['tickets adrift'])}")
-    out += [f"    {r['id']} {r['priority']} {r['stage']}: {r['why']}" for r in missing["tickets adrift"][:rows]]
+    out += [f"    {r['id']} {r['priority']} {stage_label(r['stage'])}: {r['why']}" for r in missing["tickets adrift"][:rows]]
     out.append(f"  worktrees with uncommitted files and no commit for {SILENT_HOURS} h: {len(missing['dirty worktrees'])}")
     out += [f"    {w['machine']}: {w['name']} ({w.get('branch', '?')}), {w['dirty']} file(s)" for w in missing["dirty worktrees"][:rows]]
     out.append(f"  messages awaiting an answer or acknowledgment for {status_messages.UNANSWERED_MINUTES} min: "

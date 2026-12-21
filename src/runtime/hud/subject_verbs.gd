@@ -140,7 +140,7 @@ static func figure(mob: Dictionary, target: String, offers: Array[Dictionary], m
 			&"follow" if kind in [FollowersState.FOLLOW, FollowersState.UNFOLLOW] else &"protect")
 		bond["offer"] = offer
 		verbs.append(bond)
-	verbs.append(verb(&"group", "Group", SEND, "group " + target, named, "" if not target.is_empty() else NO_WORD, &"group"))
+	verbs.append(verb(&"group", "Group", SEND, GroupState.room_add_command(target), named, "" if not target.is_empty() else NO_WORD, &"group"))
 	var marks: Array = [[&"mark.friend", "Mark as friend", FriendRules.FRIEND, marked != FriendRules.FRIEND],
 		[&"mark.anger", "Do not anger", FriendRules.ANGER, marked != FriendRules.ANGER],
 		[&"mark.clear", "Clear mark" if not marked.is_empty() or ruled.is_empty() else "Not a friend", CLEAR,

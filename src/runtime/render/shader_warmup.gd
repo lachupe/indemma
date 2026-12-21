@@ -202,6 +202,7 @@ var seal: PipelineCacheSeal = PipelineCacheSeal.new()
 var _chunk_before_seal: Variant = null
 ## A stamp exists for this device, matching or not (cold_by()).
 var _stamped: bool = false
+var cache_evidence: Dictionary = {}
 ## A warm start's tail compiled a shader from its source: the stamp lied, and was deleted.
 var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
@@ -447,7 +448,7 @@ func modes_default() -> bool:
 		and ((chunk_mb <= 0.0 and chunk_default <= 0.0) or is_equal_approx(chunk_mb, chunk_default))
 
 func graphics_extra() -> Dictionary:
-	var extra: Dictionary = {}
+	var extra: Dictionary = {"cache_check": cache_evidence} if not cache_evidence.is_empty() else {}
 	if not modes_default():
 		extra["warm_flags"] = flags()
 	return extra
@@ -942,15 +943,20 @@ func begin(force: bool = false) -> void:
 		_kick.clear()
 	_wait = CompileWait.new()
 	_wait.cap_ms = VIEW_CAP_MS
-	_cache_files0 = cache_files.call()
+	var observed: Dictionary = stamp_now()
+	_cache_files0 = int(observed["shader_cache_files"])
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
 	_wait_frames = 0
 	stage = Stage.PUMP
 	var stamps: Dictionary = read_stamps(stamp_path)
 	_stamped = not sentinel_key.is_empty() and stamps.has(sentinel_key)
-	if _stamped and pass_mode == Pass.BACKGROUND and stamps[sentinel_key] is Dictionary \
-			and warm_by(stamps[sentinel_key], stamp_now()):
+	var saved: Dictionary = TypedRead.dict_of(stamps[sentinel_key]) if _stamped else {}
+	cache_evidence = {"background": pass_mode == Pass.BACKGROUND,
+		"shader_files": _cache_files0, "previous_shader_files": TypedRead.int_of(saved, "shader_cache_files", -1),
+		"pipeline_cache": observed["pipeline_cache"], "pipeline_bytes": observed["pipeline_cache_bytes"],
+		"previous_pipeline_bytes": TypedRead.int_of(saved, "pipeline_cache_bytes", -1)}
+	if warm_by(saved, observed, cache_evidence) and pass_mode == Pass.BACKGROUND:
 		_begin_warm()
 
 ## A start proven warm (warm_by()): every kind goes to the tail, which runs after the view with its own view and
@@ -1502,7 +1508,11 @@ func _end_set() -> void:
 	if tail:
 		_end_tail()
 		return
-	cold = cold_by(_stamped, _cache_files0, cache_files.call()) or capped
+	var files_after: int = cache_files.call()
+	cache_evidence["shader_files_after"] = files_after
+	cache_evidence["pipeline_bytes_after"] = int(PipelineCacheSeal.state_of(cache_file())[0])
+	cache_evidence["capped"] = capped
+	cold = cold_by(_stamped, _cache_files0, files_after) or capped
 	set_done = true
 	set_ms = Time.get_ticks_msec() - _started_ms
 	pipelines = pipelines_all() - _pipelines0
@@ -1665,25 +1675,36 @@ static func pipeline_cache_state(file: String) -> String:
 ## warm-up", docs/contracts/facts.json `start.warm_verdict`): the same Godot, build, device and view settings, the
 ## shader cache with at least the files it had, and the pipeline cache still there with at least the bytes it had when
 ## the stamp was written, which is only once it was saved after the pass (PipelineCacheSeal; FIX.1009), or off.
-static func warm_by(saved: Dictionary, now: Dictionary) -> bool:
+static func warm_by(saved: Dictionary, now: Dictionary, evidence: Dictionary = {}) -> bool:
+	var reason: String = stamp_reason(saved, now)
+	evidence["reason"] = reason
+	return reason == "match"
+
+static func stamp_reason(saved: Dictionary, now: Dictionary) -> String:
+	if saved.is_empty():
+		return "no_device_stamp"
 	for key: String in ["engine", "build", "device", "view"]:
 		if not saved.has(key) or str(saved[key]) != str(now.get(key, "")):
-			return false
+			return key + "_changed"
 		if key != "view" and str(saved[key]).is_empty():
-			return false
+			return key + "_missing"
 	var files_then: int = TypedRead.int_of(saved, "shader_cache_files", -1)
 	var files_now: int = TypedRead.int_of(now, "shader_cache_files", -1)
 	if files_then >= 0 and files_now < files_then:
-		return false
+		return "shader_files_decreased"
 	if files_then < 0 and files_now >= 0:
-		return false
+		return "previous_shader_count_unknown"
 	var cache: String = str(now.get("pipeline_cache", ""))
-	if not cache in ["present", "off"] or str(saved.get("pipeline_cache", "")) != cache:
-		return false
+	if not cache in ["present", "off"]:
+		return "pipeline_missing"
+	if str(saved.get("pipeline_cache", "")) != cache:
+		return "pipeline_mode_changed"
 	if cache == "off":
-		return true
+		return "match"
 	var bytes_then: int = TypedRead.int_of(saved, "pipeline_cache_bytes", -1)
-	return bytes_then > 0 and TypedRead.int_of(now, "pipeline_cache_bytes", -1) >= bytes_then
+	if bytes_then <= 0:
+		return "previous_pipeline_size_unknown"
+	return "match" if TypedRead.int_of(now, "pipeline_cache_bytes", -1) >= bytes_then else "pipeline_shrank"
 
 ## The stamps by device key ({} where there is no file, or it is not readable).
 static func read_stamps(path: String) -> Dictionary:

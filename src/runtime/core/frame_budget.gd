@@ -3,6 +3,7 @@ extends RefCounted
 
 enum Mode { REST, FILLING, STEP, HOLD }
 
+const RunReport = preload("res://src/runtime/core/run_report.gd")
 const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
 const SLICE_FLOOR_USEC: int = 4000
@@ -55,6 +56,7 @@ var last_frame: Dictionary = {}
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
 var cores: CoreMeter = CoreMeter.new()
+var history := RenderHistory.new()
 var play_source: Callable
 var play_turn: Callable
 var pacing := PlayPacing.new()
@@ -102,6 +104,7 @@ var _queued_at_draw: int = 0
 var main_waits: MainThreadWaits = MainThreadWaits.new()
 var _frame_waits: Dictionary = {}
 var _now_lock: Mutex = Mutex.new()
+var run_report := RunReport.new()
 var long_frames: int = 0
 var longest_usec: int = 0
 
@@ -598,10 +601,13 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
 	meter.add(held, closed_at, gpu)
+	if _tree != null and history.source.is_valid():
+		history.sample(closed_at, frame_usec, held, gpu, _tree.root, log_path, work_usec)
 	cores.sample(closed_at)
 	sample_play(closed_at, held, _cap_used, cap_usec)
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
+		minute["run"] = history.run
 		minute["time"] = Time.get_datetime_string_from_system(true)
 		minute.merge(delays.summary())
 		minute.merge(cores.take())
@@ -637,6 +643,7 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		last_frame["phases"] = frame_phases_now
 		last_frame["top"] = top_owners(frame_phases_now)
 		note_long(frame_usec, work_usec, cap_usec, over)
+	run_report.observe(last_frame)
 	if not _lines.is_empty() and Time.get_ticks_usec() - _flushed_at >= FLUSH_USEC:
 		flush_in_background()
 
@@ -777,7 +784,7 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 	for part: String in frame_phases:
 		phases_ms[part] = snappedf(TypedRead.int_val(frame_phases[part]) / 1000.0, 0.01)
 	var top: Array = last_frame.get("top", [])
-	var line: Dictionary = {"time": Time.get_datetime_string_from_system(true), "frame": _frame, "mode": MODE_NAMES[mode],
+	var line: Dictionary = {"run": history.run, "time": Time.get_datetime_string_from_system(true), "frame": _frame, "mode": MODE_NAMES[mode],
 		"work_ms": snappedf(work_usec / 1000.0, 0.01) if work_usec >= 0 else -1,
 		"frame_ms": snappedf(frame_usec / 1000.0, 0.01), "cap_ms": cap_usec / 1000.0,
 		"owners_ms": snappedf(_total / 1000.0, 0.01), "over": over, "owners": owners, "forced": forced,
