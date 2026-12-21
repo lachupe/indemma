@@ -71,3 +71,7 @@ zone_models_smoke, exit_teardown_smoke. Deep: walls tour, Laptop warm, with "a y
 after_ready 0 (PERF.127's Handoff).
 Next action: land with fix/loading-next-1217
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 094e3f4fec. It contains the landed commit 56496e7b81. Verdict: LAND, acceptance "met". The review covers PERF.127 (the models loaded at start) as well. Original: <storage>/reviews/loading-next-1217-review.md.
