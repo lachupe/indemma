@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The user picks the light from before and after pictures of five places"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "lighting_smoke"
+deep_check: "Five places by day, dusk and night on Forward+ and Mobile"
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
