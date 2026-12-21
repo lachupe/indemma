@@ -56,3 +56,7 @@ Implemented: nothing yet
 Validation: none
 Next action: an owner checks whether _ended's callers share the race, then fixes the test or the code
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: fresh reviewer 017372b0, 2026-12-20. Handed over at 750efaf91e; the message names no separate SHA for the review. That is the landed commit. Verdict: PASS. Original: status board, message 92460959ead9, from agy-ca702afd.
