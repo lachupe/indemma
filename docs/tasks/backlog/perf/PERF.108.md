@@ -59,3 +59,7 @@ Blockers / unverified: NEEDS BAKE. No pictures, laptop timing or post-bake Halls
 ## Current work 2026-12-15
 
 The side index in `a9b5ef3028` and PERF.36 approach plans in `d28cc872c5` are on main. Performance retains both prototype holds in PERF.36. Verify the paired reader and export with matching world and native library, then check Halls and Bree and profile remaining ground and side work.
+
+## Refresh 2026-12-22
+
+On main: a9b5ef3028, d8766b6bec and d28cc872c5, with several release bakes since, so "NEEDS BAKE" is over. Next: one check of the Halls and Bree for the landed part. What is still made per room at run time belongs to FEAT.664 (the world prepared at start).
