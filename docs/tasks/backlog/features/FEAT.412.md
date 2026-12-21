@@ -90,3 +90,7 @@ Validation: effects_strip_smoke rewritten for the column (rows, slide, "+N", nar
 click on a trouble), hud_top_band_smoke, unit_frame_smoke, group_frames_smoke, test_message_places; a capture.
 Next action: land C; the user looks at it in play.
 Blockers / unverified: none.
+
+## Refresh 2026-12-22
+
+Part C is on main as well (ADR 0191): src/runtime/hud/effects_strip.gd draws the troubles as a mirrored column at the right edge. "Next action: land C" is over. Open: an independent review and the named checks (tests/effects_strip_smoke.gd, tests/hud_top_band_smoke.gd).
