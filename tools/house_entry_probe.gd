@@ -20,6 +20,8 @@ func run() -> void:
 	for value: String in _World.values("partition"):
 		entries.append(value)
 		partitions[value] = true
+	for route: String in _World.values("walk"):
+		entries.append(route.get_slice(",", 0) + ":walk," + route)
 	for value: String in _World.values("entry"):
 		entries.append(value)
 	if entries.is_empty():
@@ -147,6 +149,9 @@ func partition(room: String, direction: String) -> void:
 		check(shown, key + " missing from " + id)
 
 func exercise(room: String, direction: String) -> void:
+	if direction.begins_with("walk,"):
+		await walk(direction.trim_prefix("walk,").split(","))
+		return
 	if partitions.has(room + ":" + direction):
 		await partition(room, direction)
 		return
@@ -431,3 +436,27 @@ func swing_clear(leaf: MeshInstance3D, prop: Node3D, box: AABB) -> bool:
 		if box.intersects(pose * panel) and panel.intersects(pose.affine_inverse() * box):
 			return false
 	return true
+
+func walk(route: PackedStringArray) -> void:
+	check(route.size() >= 2, "A walk needs at least two stops")
+	app.navigator.request_room(route[0], true)
+	await settle(4)
+	if not await await_until(func() -> bool: return app.window.current == route[0] and app.window.drawn_whole(), 60, route[0]):
+		return
+	for i: int in range(1, route.size()):
+		var here := route[i - 1]
+		var far := route[i]
+		var directions: Array[String] = []
+		for side: String in Grid.SIDES:
+			if far in ExitRule.of_room(app.catalogue.rooms, here, side):
+				directions.append(side)
+		if directions.size() != 1:
+			check(false, here + " needs one unambiguous exit to " + far)
+			return
+		var direction := directions[0]
+		if WayRecords.shuts(WayRecords.side_row(app.catalogue, here, direction)):
+			await command("open " + direction, here)
+		await command(direction, far)
+		if app.body_view.body_room != far:
+			return
+	print("Walked ", " -> ".join(route))
