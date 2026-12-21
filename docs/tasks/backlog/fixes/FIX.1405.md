@@ -12,36 +12,33 @@ verification: {}
 # FIX.1405 — The room card drops a missing thing on the same side as a drawn one
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the test review of 2026-12-21 (the user: "find uncovered places").
+Outcome: the room card names a missing thing that stands on the same side as another drawn thing. `tools/room_notes.py` `stem_set()` takes the side word
+as a word of the thing, so "ridge south" (stems ridg, sout) shares half its stems with a drawn "cliff south" and `room_entry()` leaves it out as the same
+thing read twice.
+Depends on: none
+Constraints: FIX.490 (one thing, one line: a thing both drawn and missing stays on Drawn).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none decided; the card's text only
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With "cliff south" drawn and "ridge south" missing, the card names both.
+- A "long hedge north" drawn and "hedge north" missing is still one line on Drawn (FIX.490).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test-only: `tests/test_room_record.py` with a case for each line above; then the shipped room notes before and after, with the number of lines that come back.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read and run 2026-12-21: `stem_set("cliff south") & stem_set("ridge south") == {"sout"}`, half of two stems.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine and review, then fix
+Blockers / unverified: how many rooms lose a line today is not counted
