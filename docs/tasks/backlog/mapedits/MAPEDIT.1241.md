@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.1241"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "616eaf0f7e111e1ea16e9ae5982fc0a0"
 requested_at: "2026-11-26T21:37:57Z"
+superseded_by: "MAPEDIT.227"
 ---
 
 # MAPEDIT.1241 — may be double ticket, but eentrance west is veeeery high up on the wall
@@ -80,3 +81,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Superseded 2026-12-21 by MAPEDIT.227
+
+The same entrance west of 113001, MAPEDIT.227's last user verdict. Audit 2026-12-21, reviewed by Fable.
