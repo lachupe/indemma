@@ -129,3 +129,7 @@ not this ticket.
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the elven gate or its right jamb: 1607-close, play-north, play-south and overview show only the street and the city wall on the east (with a second wall stretch standing inside it), seen from high above; no gate is in view
 Missing view: room 1607, the east gate, close at eye height from inside on the gate's right jamb (and from outside)
+
+## Independent review
+
+Reviewer: a fresh reviewer, third round, 2026-12-17. Judged SHA: 3704ec55af. It contains the landed commit d10b4f1471. Verdict: LAND. Original: <storage>/ticket-analysis-1216/gate-94-r3-review.md.
