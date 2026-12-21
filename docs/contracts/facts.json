@@ -14316,7 +14316,7 @@
   },
   {
    "id": "land.hill_face",
-   "sees": "Only closed hill sides without a horizontal exit in either direction, a named barrier or a local gentle slope qualify for a forced cliff. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water.",
+   "sees": "Only closed hill sides without a horizontal exit in either direction, a named barrier, a local gentle slope or a hand slope line qualify for a forced cliff; a hand slope line leaves the hill its height and lays a slope. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water.",
    "stage": "3 bake Python",
    "owner": "bake/planes/abrupt_face.py:hill_points",
    "record": "height_fine.bin",

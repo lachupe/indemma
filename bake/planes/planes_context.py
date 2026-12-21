@@ -44,6 +44,7 @@ class PlanesContext:
     waded: set = field(default_factory=set)
     abrupt_faces: dict = field(default_factory=dict)
     hill_exclusions: dict = field(default_factory=dict)
+    hand_slopes: dict = field(default_factory=dict)
     canyons: list = field(default_factory=list)
     crests: list = field(default_factory=list)
     saddles: list = field(default_factory=list)

@@ -39,7 +39,7 @@ from bake.water import marsh as marsh_rule
 from bake.land import landform_field
 from bake.sockets import waterway
 from bake.land import house_solve
-from bake.side_plan import closed_sides, side_record  # noqa: E402
+from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
@@ -445,7 +445,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hill_faces = landform_field.face_pairs(land)     # FEAT.226: held at the side by the planes, drawn as rock cliffs
     canyon_walls = landform_field.canyon_pairs(land)     # FEAT.227 R2: the canyons' walls, the same (rim, member, depth)
     pc.hill_exclusions.update({frozenset((i, j)): why for i, j, why in landform_field.hill_boundaries(land) if why})
-    pc.abrupt_faces.update(abrupt_face.faces_of(hill_faces, "hill"))
+    pc.hand_slopes.update(side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS)))
+    pc.abrupt_faces.update(abrupt_face.hill_faces(land, pc.hand_slopes))
     pc.abrupt_faces.update(abrupt_face.canyon_faces(land.canyons, canyon_walls))      # (inside a member's cell too: its walls stand there)
     pc.canyons[:] = land.canyons
     pc.crests[:], pc.saddles[:] = land.crests, land.saddles       # FEAT.227 Ridges B: the crests before the canyons (crest_planes.py)
