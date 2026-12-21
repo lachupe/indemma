@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+worker_size: "small"
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
