@@ -64,3 +64,7 @@ branch of its own, then one trial bake.
 Blocked by FIX.738 (2026-11-30): the floors landed in s1130i but data/overlays/readings_materials.json was never regenerated, and a
 regeneration now drifts in 848 rooms worldwide, not only floor_look. The floors wait for FIX.738. The painted and carved ceilings
 are on feat/bm-props2-285 (a smooth vault between stone ribs, ADR 0190).
+
+## Refresh 2026-12-22
+
+The block is over: FIX.738 (readings_materials.json out of step) is done, so the floors no longer wait. Next: check that the floors stand in the current data, then the ceilings.
