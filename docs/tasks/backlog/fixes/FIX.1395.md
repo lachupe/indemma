@@ -30,7 +30,10 @@ Fact and owner: `mesh.levels`, owner `src/runtime/render/model_meshes.gd:leveled
 ## Validation
 
 test_plant_levels.py and far_levels_smoke.
-Then one picture of the four shrubs, near and at the last level, before and after.
+Capture rooms: 2226
+The picture that decides is the line-up of each shrub's levels, from the front and turned round, before and after:
+`tools/bush_lineup.gd --levels=tevy_bilberry_bush,tevy_heather_clump,tevy_hazel_shrub,tevy_juniper_shrub`.
+Room 2226 is the room FEAT.113's comparison used.
 
 ## Decisions and evidence
 
