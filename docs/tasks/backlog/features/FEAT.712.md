@@ -12,9 +12,9 @@ fast_check: "lighting_smoke"
 deep_check: "Five places by day, dusk and night on Forward+ and Mobile"
 implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics review"]
 stage: "in-progress"
-branch: "feat/anti-aliasing-706"
-worktree: "mume3d-aa706"
-assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics review", "machine": "archalpha", "worktree": "mume3d-aa706", "branch": "feat/anti-aliasing-706", "started": "2026-12-21T21:55:47Z"}
+branch: "feat/daylight-712"
+worktree: "mume3d-light712"
+assignment: {"session": "3b786bc1-5468-50ca-bf93-782cf7ba770d", "name": "Graphics review", "machine": "archalpha", "worktree": "mume3d-light712", "branch": "feat/daylight-712", "started": "2026-12-21T21:57:25Z"}
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
