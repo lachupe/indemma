@@ -129,3 +129,7 @@ Validation: none
 Next action: MMapper reader and package (spec section first), then TrackState and the pill, then map and 3D marks
 Blockers / unverified: today's wording on a current MUME (the logs end 2026-02); the room-list header "You see:"
 also opens other lists, so the reader keys on the line before it
+
+## Refresh 2026-12-22
+
+The pill on the HUD is built (12faf78019, 2026-12-13, src/runtime/hud/track_pill.gd: Pursue, Tracks, dismiss). No track package is in session/protocol.gd, so the MMapper reader and its package are the next step, then the trail on the map and in 3D.
