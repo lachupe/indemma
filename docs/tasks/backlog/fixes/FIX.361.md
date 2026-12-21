@@ -48,3 +48,7 @@ Validation: on main's socials.json the libs table (419 rows) agrees; one line of
 regenerating fails the parity test with the row named, and passes again when restored.
 Next action: none
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 6376a6786c. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-3-review.md.
