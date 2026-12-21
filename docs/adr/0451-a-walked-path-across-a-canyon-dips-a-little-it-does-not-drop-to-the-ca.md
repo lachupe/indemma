@@ -5,7 +5,7 @@ Tags: land, canyons, bake, heights   Tickets: FIX.1400, MAPEDIT.769, MAPEDIT.955
 
 ## Evidence
 The user, 2026-12-21, asked whether a short canyon with a walked way should still sink by its whole depth: "the path should
-\"react\" and go down some. [...] It shouldn't be the deepest room of the canyon for sure. So, i would per default rule: drop the
+"react" and go down some. [...] It shouldn't be the deepest room of the canyon for sure. So, i would per default rule: drop the
 height by some, but not awfully much."
 
 ## Context
