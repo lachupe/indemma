@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "2a810ee749b9e026b59f200483ff1f01"
 requested_at: "2026-12-01T21:01:55Z"
+stage: "in-progress"
+branch: "mapedit/1221-cavern-garbage"
+worktree: "mume3d-me1221h"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221h", "branch": "mapedit/1221-cavern-garbage", "started": "2026-12-21T20:27:58Z"}
 ---
 
 # MAPEDIT.1332 — move the room next to its western room. also it must be in the same instance as western room

@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "553498d634ba13a51d43e435c4d8af8d"
 requested_at: "2026-12-01T21:14:23Z"
+stage: "in-progress"
+branch: "mapedit/1221-cavern-garbage"
+worktree: "mume3d-me1221h"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221h", "branch": "mapedit/1221-cavern-garbage", "started": "2026-12-21T20:27:58Z"}
 ---
 
 # MAPEDIT.1335 — may be move this room next to the rooms with exit D into it and just lower it a little bit. Like pla
