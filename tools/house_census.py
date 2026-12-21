@@ -44,6 +44,7 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import numpy as np  # noqa: E402
 
+from bake.planes import building_size, house_footprint  # noqa: E402
 from bake.tools import place_walls_census as walls  # noqa: E402
 from bake.shared import found_layer, land_samples, mapxml  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -156,6 +157,27 @@ class Land:
         return (max(v) - min(v), min(v), max(v)) if v else (0.0, 0.0, 0.0)
 
 
+def model_support(house, rect, size, floor, sample):
+    """Signed soil height relative to the floor, on the fitted envelope.
+    The face centre is a reference point, not a measured mesh door socket.
+    A roof overhang can extend past a wall, so these are inspection leads.
+    """
+    side = (house.get("front") or {}).get("dir")
+    if side not in COMPASS or not size or floor is None:
+        return {"unknown": "missing front, model bounds or floor"}
+    x, y, w, h = rect[:4]
+    (cx, cy), (hx, hy) = house_footprint.footprint([(x, y, x + w, y + h)], size, (side,))
+    a, b = hx / CELL, hy / CELL
+    points = rect_line((cx - a, cy - b, 2 * a, 2 * b), step=0.25 / CELL)
+    dx, dy = {"west": (-a, 0), "east": (a, 0), "north": (0, b), "south": (0, -b)}[side]
+    points.append((cx + dx, cy + dy))
+    offsets = np.asarray(sample(*np.asarray(points).T)) - floor
+    return {"front": side, "to": house["front"].get("to"),
+            "span": [round(2 * hx, 3), round(2 * hy, 3)],
+            "low": round(float(offsets.min()), 3), "high": round(float(offsets.max()), 3),
+            "front_centre": round(float(offsets[-1]), 3)}
+
+
 def rect_line(rect, step=0.125):
     w, s, dw, dh = rect[:4]
     n = max(2, int(max(dw, dh) / step))
@@ -211,6 +233,12 @@ def run(world, map_path, found_path):
     places, of = walls.places_of(table, found, terrain, {i: m.area for i, m in rooms.items()}, {i: (m.x, m.y) for i, m in rooms.items()})
     head, rec, px, py, pframe, pstorey, pkit = piece_table(world)
     land = Land(world)
+    cuts = land_samples.load_cuts(world)
+    singles = {h["rooms"][0]: h for h in table["houses"] if len(h["rooms"]) == 1}
+
+    def drawn_land(x, y):
+        return land_samples.sample_drawn_many(land.fine, cuts, land.box, x, y)
+
     brows = walls.run(world, map_path, found_path, buildings=True)
     verdicts = collections.defaultdict(collections.Counter)
     for r in brows:
@@ -320,6 +348,15 @@ def run(world, map_path, found_path):
             heights = [land.at(a, b) for a in pad[0] for b in pad[1]]
             row["worst"]["pad_move"] = round(max(abs(h - level) for h in heights), 2)
         row["drawn"] = "gem" if set(members) & gem_rooms else "model" if model else "kit walls" if kit_any else "other or none"
+        if row["drawn"] == "model" and len(members) == 1:
+            rid = members[0]
+            house = singles.get(rid)
+            if house and house["model"] == table["models"].get(rid):
+                plot = table["world"].get(rid) or [rooms[rid].x - .5, rooms[rid].y - .5, 1, 1]
+                row["model_support"] = model_support(house, plot, building_size.model_size(house["model"]),
+                                                     floors.get(rid), drawn_land)
+            else:
+                row["model_support"] = {"unknown": "no matching single-house record"}
         if set(members) <= spoken and row["drawn"] not in ("kit walls", "model"):       # a dwelling drawn as its model where it stands stays a building
             left["no indoors terrain, words name a building, no kit wall"] += 1
             continue
@@ -505,7 +542,7 @@ def main():
         want = set(args.near.split(","))
         for r in rows:
             if want & set(r["rooms"]) or r.get("front") in want:
-                print(r["where"], r["kind"], r["name"], r["rooms"][:8], r["drawn"], sorted(r["faults"]), r["worst"])
+                print(r["where"], r["kind"], r["name"], r["rooms"][:8], r["drawn"], sorted(r["faults"]), r["worst"], r.get("model_support", ""))
     if args.json:
         with open(args.json, "w", encoding="utf-8") as handle:
             json.dump([dict(r, faults=sorted(r["faults"])) for r in rows], handle, indent=0)
