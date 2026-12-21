@@ -186,7 +186,7 @@ check_lint() {
   local files=() result=0
   grep -E '\.gd$' "$checks" > "$out/lint-files.txt"
   [[ -f tools/gdlint_check.py ]] || return 0
-  if ! grep -qxE 'gdlintrc|tools/gdlint_(check\.py|baseline\.json)' "$checks"; then
+  if ! grep -qxE 'gdlintrc|tools/(gdlint_check|lint_baseline)\.py|tools/gdlint_baseline\.json|tools/requirements-dev\.txt' "$checks"; then
     if [[ ! -s "$out/lint-files.txt" ]]; then
       echo "quick_gate: gdlint: no script changed"
       return 0
@@ -206,7 +206,7 @@ check_ruff() {
   local files=() result=0
   grep -E '\.py$' "$checks" > "$out/ruff-files.txt"
   [[ -f tools/ruff_check.py ]] || return 0
-  if ! grep -qxE 'ruff\.toml|tools/(ruff_check|lint_baseline)\.py|tools/ruff_baseline\.json' "$checks"; then
+  if ! grep -qxE 'ruff\.toml|tools/(ruff_check|lint_baseline)\.py|tools/ruff_baseline\.json|tools/requirements-dev\.txt' "$checks"; then
     if [[ ! -s "$out/ruff-files.txt" ]]; then
       echo "quick_gate: ruff: no Python script changed"
       return 0

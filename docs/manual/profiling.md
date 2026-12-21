@@ -115,7 +115,8 @@ stays a report: reformatting the tree would conflict with every open branch.
 ## ruff (in the quick gate)
 
 **For**: Python lint, the same way as gdlint. `tools/quick_gate.sh` runs it on the branch's changed `.py` files (all of
-them when `ruff.toml`, `tools/ruff_check.py`, `tools/lint_baseline.py` or the baseline changed): `quick_gate: ruff: N
+them when `ruff.toml`, `tools/ruff_check.py`, `tools/lint_baseline.py`, `tools/requirements-dev.txt` or the baseline
+changed): `quick_gate: ruff: N
 scripts, nothing new` or `FAILED` with the new findings and their lines. The rules are in `ruff.toml` (E, F, W, I, B, UP,
 SIM, RUF, PT, matched to our style: lines to 200, unittest asserts, `sys.path` before imports, one-line statements,
 %-formatting allowed); `tools/ruff_baseline.json` holds the findings of 2026-12-21 per script and rule (4443 in 1220
