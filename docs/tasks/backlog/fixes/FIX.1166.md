@@ -45,3 +45,7 @@ The [Sound plan](../../../plan/sound.md#what-to-listen-for) records coverage, me
 ## Handoff / resume
 
 15 December 2026 CET · Implementation and measurements complete. Local listening copy at `<storage>/ui/sound/FIX.1166-dec15/Listen.wav` alongside the original stereo bus WAVs and report.json. Sound retains listening by ear as a live check, including the recurrent shop transient and the tell during impact. No listening verdict or player acceptance yet. Coordinator agreed on that separation in board reply 3d6827bc5300.
+
+## Independent review
+
+Reviewer: Coordinator 1e1563461e1b, "no implementation contribution", 2026-12-15. Judged SHA: 2cab3ae346. That is older than what landed: the landed commit 796826e358 was made on top of it. Verdict: both corrections verified, listening still open. Original: status board, message e4a0de0d8391, from Coordinator 1e1563461e1b.
