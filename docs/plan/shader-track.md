@@ -54,12 +54,20 @@ So batches are still bound and shown one after another; a finished marker opens 
 once, after the last batch and the model stage. `WorkerClock.through()` stays for proven warm starts only. Off Linux there
 is no proof that compiling has ended, only a wait of up to 5 s; an exact proof (a task on every worker at once) is an idea to try later.
 
+## The user's decisions, 2026-12-21
+
+- Start a session on the missing shaders ("how to fix this once and for all. How to make sure this NEVER happens?"), old
+  hardware and wasted work. "The rest as you suggest": step 1 first, the track last in the goal order.
+- Step 2 (anti-aliasing) goes to the graphics and rendering review session.
+- "Make sure shader code does what it has, is ultra lean, optimized and at the same time optimal for compilation."
+- Step 1's check must fail, not warn: today `tests/warm_kinds_smoke.gd` only warns of an unheld file, and it looks through the same
+  folder list that misses the houses.
+
 ## Waiting for the user
 
-1. This track's place in the goal order. It stands last until the user says otherwise.
-2. The anti-aliasing default per renderer, by pictures in step 2. Proposal: SMAA on Forward+, FXAA on Mobile, none on
+1. The anti-aliasing default per renderer, by pictures in step 2. Proposal: SMAA on Forward+, FXAA on Mobile, none on
    Minimum and OpenGL.
-3. Whether a cut-away wall or crown should also lose its shadow (P6), by a picture in step 7.
+2. Whether a cut-away wall or crown should also lose its shadow (P6), by a picture in step 7.
 
 ## Numbers on 2026-12-20 and 21
 
