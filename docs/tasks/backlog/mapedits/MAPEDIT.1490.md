@@ -156,3 +156,7 @@ Prototype 69338af90e uses the between-house measure including curbs. Offline mes
 ## Note 2026-12-21
 
 All 17 profiled streets exercised on continuous return routes (81 checks including courtyard and under-bridge). Old East Road paired wall samples from north to south measure 2.66–2.70, 4.04–4.07, 5.43–5.46 m. The 117075 bend to west and east passed. See storage/topics/feat-633/review-43/street-results.md. Visual pairs pending release clearance.
+
+## Note 2026-12-21
+
+Prototype 90af8efe5c8c. New street probe passed 393 checks across all 17 profiles including dry centre samples, physical opening intervals, multi-height clearance and paired distances where present. Continuous walking passed separately. Visual checks still pending.
