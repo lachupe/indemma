@@ -141,3 +141,7 @@ The House Kit proposal 5a16156244 fits a 5.02 m boardwalk with an east landing. 
 ## Bridge replacement approved
 
 User decision, 2026-12-21 (ADR 0332): “Yes, replace the old Tharbad bridge with the new timber walk and east landing. Resume the bake and land everything. Keep the coordinator stopped.”
+
+## Timber walk landed
+
+Approved timber walk with east landing in 3695962465. Original br1219_plank_rotten retained in model_swapped_out with the user decision. Earlier kit-boardtrip 13/13. Capture set kit-win2200-joint.
