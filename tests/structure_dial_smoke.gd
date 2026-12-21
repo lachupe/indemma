@@ -534,6 +534,20 @@ func roof_ownership_rule() -> void:
 	cluster["capped"] = [true, false, false]
 	check(BuildingIndex.planned_parts(cluster, owners).is_empty(), "A stacked building keeps its storeys together")
 
+	var keys := {"a": "x", "b": "y"}
+	var single := {
+		"x": {"rooms": ["a"], "cells": [cells[0]], "roof": {"ways": [[cells[0], 2, "b", true, "a"]]}},
+		"y": {"rooms": ["b"], "cells": [cells[1]], "roof": {"ways": [[cells[1], 0, "a", true, "b"], [cells[1], 3, "lane", true, "b"]]}}}
+	var shared := BuildingIndex.join_planned_rooms(["a", "b"], keys, single)
+	check_eq(shared["rooms"], ["a", "b"], "A verified footprint can span independent roof records")
+	check_eq(shared["roof"]["ways"], [[cells[1], 3, "lane", true, "b"]], "Only a street door becomes the front")
+	check_eq(single["y"]["roof"]["ways"].size(), 2, "Joining leaves the original roof records untouched")
+	single["y"]["capped"] = [true]
+	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Upper floors stay with their building")
+	single["y"]["capped"] = [false]
+	single["y"]["roof"]["model_over"] = true
+	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Existing models keep their own roofs")
+
 	var turf := MapRoof.new()
 	turf.roof_facts = {"wall_entrances": true, "ways": [[cells[0], 0, "lane", true, "home"]]}
 	var covered: Array[Vector3i] = [cells[0]]

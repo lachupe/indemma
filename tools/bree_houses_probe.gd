@@ -39,7 +39,7 @@ func run() -> void:
 		app.navigator.request_room(room, true)
 		for frame: int in 4:
 			await process_frame
-		if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole(), 60.0, room):
+		if not await await_until(func() -> bool: return app.window.current == room and app.window.drawn_whole() and not app.window.sides.building(), 60.0, room):
 			return
 		if stop.size() == 3 and stop[2] == "":
 			var view := app.window.view_of(room)
