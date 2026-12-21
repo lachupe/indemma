@@ -53,3 +53,7 @@ Implemented: Step `3l` (`bake/steps/layout_rooms.gd`, `bake/layout_rooms/transfo
 Validation: Re-ran 3l and 4; verified 0/23 settle_input diffs and 0/30,057 census_storyoff diffs vs Godot reference (cold and with prior data/world present); touched Python unit and contract tests passing.
 Next action: Owner merges into feat/bake-batch-a and runs batch gate + resumed bake.
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Landed 2026-12-13: 26e94bb0e1. The release has no step 4 any more; "owner merges into feat/bake-batch-a" is done. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): HOLD at cfda627bc4; the port was reworked since, no second verdict by name (<storage>/bake-split/neon/REVIEW-600-opus.md).
