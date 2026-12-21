@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 verification: {"scenario": "Reproduce the recorded probe on current main and see the stated outcome"}
 topic_plan: "self"
 fast_check: "the recorded probe or named smoke"
