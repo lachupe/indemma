@@ -63,3 +63,7 @@ docs/perf/godot-features-study-2026-11-27.md section 5.
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+## Carried over from PERF.16 (2026-12-21)
+
+Census: side kits 1,702 MultiMesh nodes for 2,092 pieces, 1.2 a batch, every one a shadow caster; room props 2,579 nodes for 2,579 pieces; draws 713 at play zoom, 3,478 at zoom 150. First step: batch the side kits per tile part, mesh and look, with the edge's fade per instance in INSTANCE_CUSTOM (check against FEAT.655 first: side kits may already be chunk rows).
