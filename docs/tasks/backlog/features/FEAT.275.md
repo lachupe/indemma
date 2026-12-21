@@ -7,8 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 stage: "package"
-branch: "feat/fallback-275@7340b1a42b"
-stage_note: "Queued for 13:00 CET on 2026-12-21. Keep the terrain classification branch separate per landing_kind."
+branch: "prep/terrain-ways-1221@73a134dc2b"
+stage_note: "Joint tip in win1300-1221. Three original tips retained."
 ---
 
 # FEAT.275 — S2 Fallback census with a ratchet, and 'fallback' shown in the room panel's Drawn line

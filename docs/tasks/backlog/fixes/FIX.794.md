@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "Caves"
 stage: "package"
-branch: "fix/walk-openings-794@c54e6bc184"
+branch: "prep/terrain-ways-1221@73a134dc2b"
 worktree: "mume3d"
-stage_note: "Queued for 13:00 CET on 2026-12-21. Keep the terrain classification branch separate per landing_kind."
+stage_note: "Joint tip in win1300-1221. Three original tips retained."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/walk-openings-794", "started": "2026-12-21T00:08:08Z"}
 ---
 
