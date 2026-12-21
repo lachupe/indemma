@@ -265,3 +265,7 @@ Blockers: none. Depends on FEAT.137's frame relief (P7) for drawing the heights 
 
 The user: "Another idea! Sorry. The endless stairs in moria!" and "We have an idea and implementation in the game, but it's not flawless."
 The map has 18 rooms named Durin's Chimney in Moria (for example 37452, 37453): a shaft from the deepest dungeons to Zirakzigil around a slender central tower, "A great winding stairway once encircled the tower, and a multitude of catwalks and bridges would allow one access to any of the various levels of Khazad-dum. Most of this was destroyed". The house kit (FEAT.633) has dwarven stairs, landings, balustrades and arches that could dress the stair, its broken stubs and the surviving bridges. First step: a reading of the 18 chimney rooms (level, exits up and down, which are bridges). A concept picture: keep/image-batches/house-ideas-2026-12-17/endless-stair-chimney.png.
+
+## Refresh 2026-12-22
+
+The user on 2026-12-08 about the route of Moria (FEAT.153): "We will come back to this. derived layout had issues, for sure, but possibly some nice ideas too". So this waits with FEAT.153, which is parked; the "Next action" above is not to be started.
