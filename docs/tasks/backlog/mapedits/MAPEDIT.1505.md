@@ -199,3 +199,7 @@ Prototype e331e40f53d1 aligns both water grilles with room exits and extends qua
 ## Note 2026-12-21
 
 Prototype 82d1d9154348. Checked actual generated modules against the 5.2m river and 11603. Quays stay out of the causeway room. Gate and corner abutments retain full depth. 144 tests pass. Next inspect 11603 west, south and east and walk both directions after scoped bake. Evidence storage/topics/feat-633/review-43/fit.png and river-replay.txt.
+
+## Note 2026-12-21
+
+User: “If not yet done - please, don\x27t do this southern additional walls. Keep the entrance as it is then.” 426e28cee4 removes both added southern wall extensions and keeps the entrance, river and causeway. Added check that no quay extends beyond the southern bed edge. 144 tests and local replay passed.
