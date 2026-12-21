@@ -11,9 +11,10 @@ topic_plan: "docs/plan/land-improvement-track.md"
 fast_check: "cover_plan_smoke"
 deep_check: "Compare swing exclusion with and without a live view through CoverClutter.clear_of"
 implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963", "Land improvement"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/wheat-door-1319"
 worktree: "mume3d"
+stage_note: "Reviewed by Codex and Astra, targeted 10602 checks clean. Gate approved under 705b3ed59aac. Two-file runtime delta atop packaged vegetation 5db442f6d2."
 assignment: {"session": "01a2944b-bd5a-7442-af5b-d60c47aa7963", "name": "Land improvement", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/wheat-door-1319", "started": "2026-12-21T01:20:06Z"}
 ---
 
