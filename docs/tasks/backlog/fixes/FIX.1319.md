@@ -12,36 +12,28 @@ verification: {}
 # FIX.1319 — Keep wheat clear of swinging doors before the room view loads
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Release review of FEAT.704 (Astra on 5db442f6d2, 2026-12-21) found CoverClutter.clear_of uses a plain outdoor walking area for rooms without live views. That area has no reserved swings. A chunk can retain the plan when its room appears. The user asked “Submit all for landing, notify the bake session, that this must be part of the release, even after the tests”. The manual coordinator requested a separate runtime correction after the vegetation tip entered the package.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: ActiveArea.reserve_swing owns the reserved rectangle, using WayRecords for the existing leaf and doorway. CoverClutter.clear_of supplies the area to both planning paths. Preserve the walking rule of ADR 0447 and the existing plain fallback for unrelated rooms.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Plan a chunk before the view appears. The full sheaf footprint clears every applicable door sweep in that room. Verify the same sweep with a loaded view.
+- Keep low grain on eligible open walks. No dependency on an asynchronously arriving scene node or change to the bake.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+cover_plan_smoke, active_area_smoke and cover_cells_smoke. Exercise the caller with a real swing and a missing view, then a present view. Check no-view rooms without a matching door.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Astra flagged the missing view path after the full-reach check passed in isolation. Keep the vegetation package tip frozen as requested by the coordinator.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 CET
+Commit: baseline 5db442f6d2
+Implemented: Pending runtime correction by DeepSeek
+Validation: Pending post-package checks
+Next action: Review and gate the delta after clearance
+Blockers / unverified: Bake in progress, no new tests until clearance.
