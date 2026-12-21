@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1494"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,10 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Trace the visible model to its owner independently of the town socket and verify both directions."
 deep_check: "Revisit 117063 at the reported camera and from adjacent rooms after exit and return. The road east of Bree has no unexplained hut obstructing it. Identify its source first and retain any real entrance at the correct location."
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "3695962465 2026-12-21"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1494 — Where the hell this hut to the east comes from??

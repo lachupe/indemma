@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1486"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,10 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Check current frame membership, the north exit and reciprocal route before changing layout."
 deep_check: "Revisit 117712 at the reported camera and from adjacent rooms after exit and return. The north way reaches an adjacent house entrance without a remote arrow. Preserve the route to 117717 through the requested instance."
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "3695962465 2026-12-21"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1486 — Why is exit north jumping somewhere with an arrow connection? This should about never be the case. I

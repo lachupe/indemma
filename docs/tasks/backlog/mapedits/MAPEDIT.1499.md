@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1499"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,6 +12,10 @@ verification: {"visual": "Check every requested change in the reported room and 
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare hinge and opening coordinates within the hallway frame."
 deep_check: "Revisit 102536 at the reported camera and from adjacent rooms after exit and return. The north door fits its opening and clears the way."
+implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+landed: "3695962465 2026-12-21"
+stage: "shots"
+stage_note: "Verifier \u00b7 visual \u00b7 Check every requested change in the reported room and inspect the whole room \u00b7 capture --queue"
 ---
 
 # MAPEDIT.1499 — The door north is sitting at the wrong place
