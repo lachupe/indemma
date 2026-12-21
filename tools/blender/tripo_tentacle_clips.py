@@ -404,6 +404,18 @@ class Rig:
         pose.loc[self.parts["root"]] = self.root_R @ (self.front * forward + UP * up)
 
 
+def lowest_skin(arm, meshes, without):
+    """The lowest point of the skin that follows none of the bones in `without`, above the lowest point of all."""
+    lows = {True: [], False: []}
+    for m in meshes:
+        names = {g.index: g.name for g in m.vertex_groups}
+        for v in m.data.vertices:
+            if v.groups:
+                first = names[max(v.groups, key=lambda g: g.weight).group]
+                lows[first in without].append((m.matrix_world @ v.co).z)
+    return max(0.0, min(lows[False]) - min(lows[True] + lows[False])) if lows[False] else 0.0
+
+
 def animated_bones(rig):
     names = {rig.parts["root"], rig.parts["head"], rig.parts["mantle"]}
     for a in rig.arms:
@@ -588,7 +600,7 @@ def clip_death(rig, pose, t):
     """one spasm, then the arms go slack and lie flat and straightened; the mantle sags and sinks; ends held"""
     sp = env(t, [(0, 0), (0.12, 1, "out"), (0.3, 0.2), (0.4, 0.7, "out"), (0.7, 0)])
     slack = env(t, [(0, 0), (0.35, 0), (1.4, 1, "out"), (2.0, 1)])
-    rig.move(pose, up=rig.size * (0.012 * sp - 0.01 * slack))
+    rig.move(pose, up=rig.size * 0.012 * sp - rig.sink * slack)
     rig.lean(pose, -10 * sp + 10 * slack)
     rig.mantle(pose, scale=1 + 0.06 * sp - 0.03 * slack, squash=1 - 0.25 * slack, droop=24 * slack)
     for a in rig.arms:
@@ -679,6 +691,8 @@ def main():
     parts["weights"] = dominant_weights(meshes)
     arms = describe_arms(arm, parts, front)
     rig = Rig(arm, parts, arms, front)
+    armed = {n for a in arms for n in a["bones"]}
+    rig.sink = max(0.01 * rig.size, 0.9 * lowest_skin(arm, meshes, armed))
 
     acts = {}
     for name, secs, fn in CLIPS:

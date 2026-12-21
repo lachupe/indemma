@@ -1919,7 +1919,7 @@
 			"archetype": "spider",
 			"height": 2.0,
 			"evidence": "a zone page (theddin's mines); resolves to spider by name. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
-			"stand_in": "Its body is Tripo's (Great_Dark_Weaver_Tripo.glb, 2026-12-21, FEAT.662), with the spider clips of tools/blender/tripo_spider_clips.py; as big as Mormaeg by MUME's words (\"a descendant of none other than the mighty Ungoliant\").",
+			"stand_in": "Its body is Tripo's (Great_Dark_Weaver_Tripo.glb, 2026-12-21, FEAT.662), with the spider clips of tools/blender/tripo_spider_clips.py; as tall as Mormaeg by MUME's words (\"a descendant of none other than the mighty Ungoliant\").",
 			"clips": {
 				"attack_heavy": "PoisonBite",
 				"cast_start": "RearUp",
@@ -2047,7 +2047,7 @@
 			"role": "notable",
 			"title": "Frychra",
 			"archetype": "spider",
-			"height": 1.5,
+			"height": 1.9,
 			"evidence": "SUPER_MOB at Foul Nest (Old Forest Road, the new Mirkwood); \"much larger than its brethren\", bone-white (docs/tripo-generation-list.md entry 5).",
 			"clips": {
 				"attack_heavy": "PoisonBite",
@@ -2065,7 +2065,7 @@
 			"role": "notable",
 			"title": "brood mother",
 			"archetype": "spider",
-			"height": 1.4,
+			"height": 1.0,
 			"evidence": "SUPER_MOB at A Horrifying Chamber (Old Forest Road, the new Mirkwood); the bloated nest mother (docs/tripo-generation-list.md entry 5).",
 			"clips": {
 				"attack_heavy": "PoisonBite",

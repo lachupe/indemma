@@ -449,7 +449,6 @@ tripo/Boar_Tripo_Color_21e82364-8540-40f6-8c61-f68b05575ea8.jpg
 tripo/Border_Walker_Tripo.glb
 tripo/Border_Walker_Tripo_Image_0.jpg
 tripo/Brood_Mother_Tripo.glb
-tripo/Brood_Mother_Tripo_Image_0.jpg
 tripo/Brownhide_Ork_Tripo.glb
 tripo/Brownhide_Ork_Tripo_Image_0.jpg
 tripo/Bullfrog_Tripo.glb
@@ -500,9 +499,7 @@ tripo/Eldar_Lord_Tripo_Image_0.jpg
 tripo/Falcon_Tripo.glb
 tripo/Falcon_Tripo_tripo_rgb_9495feab-3662-41bf-96bb-50468c85c034.jpg
 tripo/Fell_Beast_Tripo.glb
-tripo/Fell_Beast_Tripo_Color_d41fa871-9bea-4ac3-b863-958e898ba9a8.jpg
 tripo/Fell_Drake_Tripo.glb
-tripo/Fell_Drake_Tripo_Color_5385d804-bfac-4e46-a4e4-c1b625ada982.jpg
 tripo/Feral_Canid_Tripo.glb
 tripo/Feral_Canid_Tripo_tripo_rgb_1423d936-2775-4404-9cf5-7daa58fa7963.jpg
 tripo/Ferocious_Wolfkin_Tripo.glb
@@ -514,11 +511,9 @@ tripo/Flame_Of_Udun_Tripo_Image_0.jpg
 tripo/Forest_Araneid_Tripo.glb
 tripo/Forest_Araneid_Tripo_Image_0.jpg
 tripo/Fornost_Cephalopod_Tripo.glb
-tripo/Fornost_Cephalopod_Tripo_Image_0.jpg
 tripo/Forsaken_Host_Tripo.glb
 tripo/Forsaken_Host_Tripo_Image_0.jpg
 tripo/Frychra_Tripo.glb
-tripo/Frychra_Tripo_Image_0.jpg
 tripo/Gallus_Speckled_Tripo.glb
 tripo/Gallus_Speckled_Tripo_tripo_rgb_2ac5cd6d-100a-4e87-bf62-e2b4be462701.jpg
 tripo/Gate_Gobbler_Tripo.glb
@@ -609,7 +604,6 @@ tripo/Mere_Leviathan_Tripo_tripo_rgb_95115c97-e741-48e5-a29d-b800a3a85fc9.jpg
 tripo/Mire_Sucker_Tripo.glb
 tripo/Mire_Sucker_Tripo_tripo_rgb_416f6c4e-1859-4346-a9d2-7ee9be632c1a.jpg
 tripo/Mithnaur_Tripo.glb
-tripo/Mithnaur_Tripo_Image_0.jpg
 tripo/Morgundul_Uruk_Tripo.glb
 tripo/Morgundul_Uruk_Tripo_Image_0.jpg
 tripo/Mormaeg_Tripo.glb
@@ -683,7 +677,6 @@ tripo/Roots_Tangle_Tripo_tripo_rgb_adafddcc-081a-4b0a-8306-8001cc8b311c.jpg
 tripo/Sable_Steed_Tripo.glb
 tripo/Sable_Steed_Tripo_tripo_rgb_d943a850-384c-4cbf-8947-04bebf3f174a.jpg
 tripo/Scaly_Tripo.glb
-tripo/Scaly_Tripo_Image_0.jpg
 tripo/Shackled_Silvan_Tripo.glb
 tripo/Shackled_Silvan_Tripo_Image_0.jpg
 tripo/Shaggy_Equus_Tripo.glb

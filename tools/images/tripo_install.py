@@ -13,7 +13,7 @@
     python3 tools/images/tripo_install.py beast NAME BATCH/finished/SLUG.glb --mob KEY [--mob KEY ...]
         a beast finished with its own clips (tools/blender/tripo_quadruped_retarget.py, tripo_body_clips.py; the path
         under keep/tripo-studio) as assets/creatures/tripo/NAME_Tripo.glb, with no texture tiers, bound to its mobs; a NAME
-        already installed is replaced, and keeps its name even with a pool word in it (Fell_Drake).
+        already installed is replaced with the pictures Godot took out of it, and keeps its name even with a pool word in it (Fell_Drake).
     python3 tools/images/tripo_install.py body BATCH SLUG NAME --recolour 70:170=215 [--recolour 15:40=0] [--sat X]
         the same body with its texture's hues moved (tools/blender/recolour_texture.py): a variant of a shared body
         under its own NAME, the mesh and rig unchanged (a guard in grey for the prison, the elf in Galadhrim grey).
@@ -195,6 +195,8 @@ def beast(args):
     source = studio_file(args.source)
     path = TRIPO % args.name
     whole = os.path.join(ROOT, path)
+    for picture in glob.glob(glob.escape(os.path.splitext(whole)[0]) + "_*"):
+        os.remove(picture)
     shutil.copyfile(source, whole + ".new")
     os.replace(whole + ".new", whole)
     compress_pictures(pathlib.Path(whole))

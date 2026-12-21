@@ -730,7 +730,7 @@
       "height": 3.20, "tint": "#6a5f50"
     },
     "dragon": {
-      "stand_in": {"models": ["mithnaur"], "clips": {"run": "Gallop", "hit_body": "HitReact", "hit_head": "HitReact", "sleep": "Sleep"}, "note": "Mithnaur's Tripo body, smaller and tinted, for any dragon without a body of its own (docs/tripo-generation-list.md entry 1: the same body is the stand-in for any dragon name); the silhouette stood in before."},
+      "stand_in": {"models": ["mithnaur"], "height": 4.3, "clips": {"run": "Gallop", "hit_body": "HitReact", "hit_head": "HitReact", "sleep": "Sleep"}, "note": "Mithnaur's Tripo body, smaller and tinted (4.3 m to its raised wings, 2026-12-21), for any dragon without a body of its own (docs/tripo-generation-list.md entry 1: the same body is the stand-in for any dragon name); the silhouette stood in before."},
       "exclude": ["tripo"],
       "names": ["dragon", "dragons", "drake", "drakes", "wyrm", "wyrms"],
       "models": ["dragon", "drake", "wyrm"],

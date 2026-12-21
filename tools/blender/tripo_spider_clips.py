@@ -380,7 +380,8 @@ def find_front(mesh):
     mean point: the head, fangs and palps have many more vertices than the big, low-poly abdomen.)"""
     surf, legs, owner, *_ = legs_of(mesh)
     C = sum((l["joints"][0] for l in legs), Vector()) / len(legs)
-    body = [surf.pts[i] for i in range(surf.n_real) if i not in owner]
+    loose = {i for piece in surf.loose for i in piece}
+    body = [surf.pts[i] for i in range(surf.n_real) if i not in owner and i not in loose]
     far = max(body, key=lambda p: (p.x - C.x) ** 2 + (p.y - C.y) ** 2)
     want = -Vector((far.x - C.x, far.y - C.y, 0)).normalized()
     name, ax = max(AXES.items(), key=lambda kv: kv[1].dot(want))
@@ -408,7 +409,8 @@ def find_parts(mesh, front):
     # cephalothorax centre: middle of the leg roots; the waist: narrowest body between it and the abdomen
     roots = [l["joints"][0] for l in legs]
     C = sum(roots, Vector()) / len(roots)
-    body = [i for i in range(len(pts)) if i not in owner]
+    loose = {i for piece in surf.loose for i in piece}
+    body = [i for i in range(len(pts)) if i not in owner and i not in loose]
     s_of = lambda p: (p - C).dot(front)
     back = min(s_of(pts[i]) for i in body)
     s_roots_back = min(s_of(r) for r in roots)
@@ -1076,7 +1078,8 @@ def main():
     print("SEAMS eased", ease_seams([mesh], rounds=6, rings=2))
     rig = Rig(arm, mesh, parts, args.fangs)
     # how far the body may sink in Death: until its lowest point (excluding legs) nearly reaches the ground
-    body_low = min(parts["surf"].pts[i].z for i in range(len(parts["surf"].pts)) if i not in parts["owner"])
+    loose = {i for piece in parts["surf"].loose for i in piece}
+    body_low = min(p.z for i, p in enumerate(parts["surf"].pts) if i not in parts["owner"] and i not in loose)
     rig.sink = max(0.0, body_low - 0.01 * rig.size)
 
     baked, rig.planted = {}, {}
