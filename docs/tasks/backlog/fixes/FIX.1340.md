@@ -6,7 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a headless client that reads models on demand finishes its start and logs in (tools/play_server.py check)"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "room_tiles_smoke"
+deep_check: "tools/play_server.py check"
 ---
 
 # FIX.1340 — A start whose models are read on demand never ends: the room fill waits for a models step that was skipped, and Log in stays refused
