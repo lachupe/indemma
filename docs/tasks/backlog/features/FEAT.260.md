@@ -49,3 +49,7 @@ water_crash.gd, waterfall.gdshader (falls from overlay entries).
 ## Handoff / resume
 
 2026-12-15. Refined for the [Improving visuals track](../../../plan/visuals-track.md#city-ground-and-water). Open for implementation. Use FEAT.259 ground edges and check FEAT.258 flow evidence first. Verify FIX.908 river continuity on the current bake before changing river membership.
+
+## Refresh 2026-12-22
+
+"Open for implementation" is out of date: slices landed on 2026-12-20 (ace0344461, 7bd9832dfd, 5a242ec059), also for FEAT.259 (city ground). Next: compare the acceptance with the current bake and list what is left.
