@@ -34,11 +34,11 @@ func run() -> void:
 		var target: Vector3 = (pair[2] as Vector3) * Grid.SIZE
 		if pair[1] == "tower":
 			target.y += Grid.LEVEL_HEIGHT
-		var forward := RoofWalk.route(pair[0], pair[1], Vector3.ZERO, target)
-		var back := RoofWalk.route(pair[1], pair[0], target, Vector3.ZERO)
+		var forward := RoofWalk.route(str(pair[0]), str(pair[1]), Vector3.ZERO, target)
+		var back := RoofWalk.route(str(pair[1]), str(pair[0]), target, Vector3.ZERO)
 		check(forward.size() == 33 and back.size() == 33, "route both ways")
 		for i: int in range(32):
 			check(forward[i].is_equal_approx(back[31 - i]), "same support on return")
-		check(is_equal_approx(forward[-1].y, target.y + RoofWalk.height(pair[1], Vector3.ZERO)), "land on roof")
+		check(is_equal_approx(forward[-1].y, target.y + RoofWalk.height(str(pair[1]), Vector3.ZERO)), "land on roof")
 	check(RoofWalk.route("tower", "air", Vector3.ZERO, Vector3.RIGHT * Grid.SIZE).is_empty(), "never walk on air")
 	end_test()

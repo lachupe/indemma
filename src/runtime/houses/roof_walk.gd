@@ -12,7 +12,7 @@ const TILE := Color("584740")
 static func profile(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id) or catalogue.layout.storey_of(id) < 1:
 		return ""
-	return TypedRead.text(JsonFile.fixed(PLANS), catalogue.stable_key(id))
+	return TypedRead.text(TypedRead.dict_of(JsonFile.fixed(PLANS)), catalogue.stable_key(id))
 
 static func on_beam(kind: String, local: Vector3) -> bool:
 	return kind == "saddle" and local.x >= HALF and local.x <= HALF + Grid.SIZE and absf(local.z) <= 0.455
