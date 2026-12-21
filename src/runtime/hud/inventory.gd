@@ -632,7 +632,8 @@ func on_trade_operation(op: Dictionary) -> void:
 	var status: String = str(op.get("status", ""))
 	if _selling.is_empty() or str(op.get("id", "")) != _selling or status not in TradeState.FINISHED:
 		return
-	_selling = ""
+	if not bool(op.get("given_up", false)):
+		_selling = ""
 	var outcome: String = "Sold."
 	if TradeState.may_have_gone_through(op):
 		outcome = TradeState.unclear_words(op)

@@ -43,6 +43,7 @@ var head_row: HBoxContainer
 var words_reserved: bool = false
 ## The ids of the requests this window made.
 var mine: Dictionary = {}
+var _newest: Dictionary[ActionReceipt, int] = {}
 var _asking: bool = false
 ## The window's foot (add_footer()): the status line at the left, Cancel and the window's buttons at the right.
 var foot: HBoxContainer = null
@@ -99,10 +100,10 @@ func update_buttons() -> void:
 ## Why an asking control is off while MMapper does not trade (its tooltip, guide 7.2 c).
 const NO_TRADE: String = "MMapper does not trade yet"
 
-## Keeps `button` in its place, enabled when `ok`, MMapper runs `action` and no request of this window is pending; off
+## Keeps `button` in its place, enabled when `ok`, MMapper runs `action` and this window waits for no other `action`; off
 ## with the reason as its tooltip while MMapper does not trade.
 func enable(button: Button, action: String, ok: bool = true) -> void:
-	button.disabled = not ok or state == null or not state.offers(action) or pending()
+	button.disabled = not ok or state == null or not state.offers(action) or pending(action)
 	button.tooltip_text = NO_TRADE if state != null and not state.supported else ""
 
 func _notification(what: int) -> void:
@@ -128,13 +129,12 @@ func add_receipt(actions: PackedStringArray, size: int = HudStyle.TINY_SIZE) -> 
 func receipt_for(action: String) -> ActionReceipt:
 	return receipts.get(action, status)
 
-func pending() -> bool:
-	if status.is_pending() or (state != null and state.busy() and mine.has(state.current)):
-		return true
-	for action: String in receipts:
-		if receipts[action].is_pending():
-			return true
-	return false
+func pending(action: String = "") -> bool:
+	return state != null and state.busy() and mine.has(state.current) \
+		and (action.is_empty() or str(state.operation(state.current)["action"]) == action)
+
+func show_cancel() -> void:
+	cancel_button.visible = pending() and not bool(state.operation(state.current).get("cancelling", false))
 
 ## What the status line says on opening while MMapper does not trade.
 func say_support() -> void:
@@ -148,8 +148,6 @@ func ask(action: String, args: Dictionary = {}, auto_source: String = "", said: 
 	_asking = true
 	var id: String = state.request(action, args, auto_source, said)
 	_asking = false
-	if not id.is_empty():
-		mine[id] = true
 	return id
 
 func on_operation(op: Dictionary) -> void:
@@ -160,8 +158,11 @@ func on_operation(op: Dictionary) -> void:
 	var what: String = TradeState.label_of(action)
 	what = what.left(1).to_upper() + what.substr(1)
 	var how: String = str(op.get("status", ""))
-	if how in TradeState.FINISHED:
+	var over: bool = how in TradeState.FINISHED
+	if over and not bool(op.get("given_up", false)):
 		mine.erase(id)
+	elif not id.is_empty():
+		mine[id] = true
 	var receipt: ActionReceipt = receipt_for(action)
 	var step: int = TradeState.whole(op.get("step", -1))
 	var steps: int = TradeState.whole(op.get("steps", -1))
@@ -169,6 +170,13 @@ func on_operation(op: Dictionary) -> void:
 		(status if receipt.is_pending() else receipt).refused(TradeState.reason_of(op))
 		update_buttons()
 		return
+	var serial: int = int(op.get("serial", 0))
+	if how == "sent":
+		_newest[receipt] = serial
+	elif serial < int(_newest.get(receipt, 0)):
+		receipt = status
+	elif over and TradeState.never_sent(op):
+		_newest.erase(receipt)
 	if TradeState.may_have_gone_through(op):
 		how = "unclear"
 	match how:
@@ -192,7 +200,7 @@ func on_operation(op: Dictionary) -> void:
 				receipt.partial("%s: %s" % [what, went])
 			else:
 				receipt.refused(line)
-	cancel_button.visible = how in ["sent", "running"] and not bool(op.get("cancelling", false))
+	show_cancel()
 	if how == "done" and not bool(op.get("cancelling", false)):
 		operation_done(op)
 	update_buttons()
@@ -230,7 +238,7 @@ func reset_footer() -> void:
 	say("")
 	for action: String in receipts:
 		receipts[action].clear()
-	cancel_button.visible = false
+	show_cancel()
 
 ## A button in the window's look (HudStyle.window_button()).
 static func small_button(text: String, size: int = HudStyle.SMALL_SIZE, role: StringName = &"") -> Button:

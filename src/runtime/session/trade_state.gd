@@ -70,6 +70,7 @@ const REQUEST: String = Protocol.MMAPPER_TRADE_REQUEST
 const CANCEL: String = Protocol.MMAPPER_TRADE_CANCEL
 ## The statuses after which an operation is over.
 const FINISHED: PackedStringArray = ["done", "refused", "stopped", "failed", "cancelled"]
+const COSTLY_ANSWER_S: float = 6.0
 const FIRST_ANSWER_S: float = 10.0
 const QUIET_S: float = 60.0
 const PAGED_QUIET_S: float = 360.0
@@ -113,6 +114,7 @@ var pieces: Dictionary = {}
 var closed: bool = false
 var last_deal: Dictionary = {}
 var unclear_buy: Dictionary = {}
+var _unclear_serial: int = 0
 var values: Dictionary = {}
 var receipts: Array[Dictionary] = []
 ## The guild: each teacher's table by the teacher's name, in the order they came, and the last.
@@ -230,7 +232,7 @@ func request(action: String, args: Dictionary = {}, auto_source: String = "", sa
 	sent.append(payload)
 	var at: float = now()
 	var op: Dictionary = {"id": id, "action": action, "args": args.duplicate(true), "status": "sent",
-		"sent_at": at, "heard_at": at, "room": room, "visit": visit}
+		"sent_at": at, "heard_at": at, "room": room, "visit": visit, "serial": _serial}
 	operations[id] = op
 	current = id
 	_trim_operations()
@@ -278,6 +280,9 @@ func on_operation(fields: Dictionary) -> void:
 	var op: Dictionary = operations.get(id, {"id": id})
 	if str(op.get("status", "")) in FINISHED and not str(fields.get("status", "")) in FINISHED:
 		return
+	if bool(op.get("given_up", false)):
+		op.erase("given_up")
+		op.erase("unanswered")
 	op.merge(fields, true)
 	op["heard_at"] = now()
 	operations[id] = op
@@ -290,10 +295,12 @@ func on_operation(fields: Dictionary) -> void:
 	operation_changed.emit(op)
 
 func note_buy(op: Dictionary) -> void:
-	if str(op.get("action", "")) != "shop.buy" or not str(op.get("status", "")) in FINISHED or int(op.get("visit", -1)) != visit:
+	if str(op.get("action", "")) != "shop.buy" or not str(op.get("status", "")) in FINISHED or int(op.get("visit", -1)) != visit \
+			or int(op["serial"]) < _unclear_serial:
 		return
 	if may_have_gone_through(op):
 		unclear_buy = piece_asked(op["args"])
+		_unclear_serial = int(op["serial"])
 	elif not never_sent(op):
 		unclear_buy = {}
 
@@ -375,6 +382,8 @@ func expire() -> void:
 	var op: Dictionary = operations[current]
 	var quiet: float = PAGED_QUIET_S if str(op.get("action", "")) in PAGED else QUIET_S
 	var limit: float = FIRST_ANSWER_S if str(op.get("status", "")) == "sent" else quiet
+	if str(op.get("action", "")) in COSTLY:
+		limit = COSTLY_ANSWER_S
 	if now() - float(op.get("heard_at", now())) > limit:
 		finish(op, "failed", "No answer from MMapper." if str(op.get("status", "")) == "sent" else "MMapper went quiet.")
 
@@ -382,6 +391,7 @@ func finish(op: Dictionary, status: String, reason: String) -> void:
 	op["status"] = status
 	op["reason"] = reason
 	op["unanswered"] = true
+	op["given_up"] = true
 	if current == str(op.get("id", "")):
 		current = ""
 	note_buy(op)

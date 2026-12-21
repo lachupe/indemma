@@ -4226,7 +4226,7 @@ present.
 | `done` | every step had the reply it wanted, or `guild.practise` reached its limit |
 | `refused` | not started (the table above), or MUME refused the first step |
 | `stopped` | ended early by something else: no clear answer to a step that costs or gives something, MUME refused a later step, a foreign line, the player's input, too many pages, the session released, the link lost, the character leaving the game, echo changing |
-| `failed` | the command was not seen reaching MUME within 15 seconds, or a reading step had no recognised reply in its time |
+| `failed` | the command was not seen reaching MUME within 5 seconds, or a reading step had no recognised reply in its time |
 | `cancelled` | the frontend's `MMapper.Trade.Cancel` |
 
 - `reason` is empty for `running` and a plain `done`, else one of: the refusals above;
@@ -4244,11 +4244,11 @@ present.
 | no clear answer: every other action | `failed` `no reply` or `timeout` | true |
 | ended early | `cancelled`, or `stopped` with `player input`, `overlapping command`, `disconnected`, `session released`, `echo changed`, `left the game`, `too many pages` | true |
 | not started | `refused`, `step` 0 | false |
-| not seen reaching MUME within 15 seconds | `failed` `timeout` | false |
+| not seen reaching MUME within 5 seconds | `failed` `timeout` | false |
 | MUME's own refusal | `refused`, or `stopped` after the first step | false |
 
-  An accepted operation gets exactly one final status, normally within 15 seconds of sending
-  and at most about 45 seconds for a step; a paged list can take longer. An answer that comes
+  An accepted operation gets exactly one final status. A step that costs or gives something ends
+  at most 5 seconds after its command left; a paged list can take longer. An answer that comes
   after it is published only as its reader's package, a `Shop.Deal` without `request`.
 - `text` is what MUME said during the last step, as plain lines (at most 32 lines of at most
   1024 characters), for `refused` after a step, `stopped` and `failed`; empty otherwise. The
@@ -4256,7 +4256,10 @@ present.
 
 What a frontend does with it:
 
-- Asking stays locked while the operation runs, and nothing is asked again by itself.
+- Only the action asked for stays locked while the operation runs, and nothing is asked again by
+  itself.
+- When no status of a costly action comes for a little over 5 seconds (an older core waits 15), it
+  gives the action up and unlocks it. A final status that comes later replaces its words.
 - After `unanswered` true on an action that costs or gives something it says that the action may
   have gone through and what to check, and does not give the last line of `text` as the reason.
 - Its own endings (it gave up, it cancelled before an answer, the link went) are unanswered too.

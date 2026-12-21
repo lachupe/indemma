@@ -127,6 +127,23 @@ func fresh_buy() -> void:
 	feature.shop.choose(470)
 	check(feature.shop.buy_button.text == "Buy 1", "with nothing unclear it is a first Buy: %s" % feature.shop.buy_button.text)
 
+func give_up_buy(running: bool) -> String:
+	fresh_buy()
+	var id: String = press_buy()
+	if running:
+		finish("running", {"step": 1, "steps": 1, "unanswered": false})
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.COSTLY_ANSWER_S + 1.0
+	trade.expire()
+	check(trade.busy() and feature.shop.buy_button.disabled, "MMapper has 5 s for its answer: not given up before")
+	trade.operations[id]["heard_at"] = trade.now() - TradeState.COSTLY_ANSWER_S - 1.0
+	trade.expire()
+	return id
+
+func late(id: String, status: String, extra: Dictionary = {}) -> void:
+	var op: Dictionary = {"id": id, "action": "shop.buy", "status": status, "step": 1, "steps": 1, "unanswered": false}
+	op.merge(extra, true)
+	feed("MMapper.Trade.Operation", op)
+
 func check_buy_endings() -> void:
 	var shop: Variant = feature.shop
 	fresh_buy()
@@ -184,20 +201,28 @@ func check_buy_endings() -> void:
 		finish("failed", {"step": 1, "steps": 1, "reason": reason, "text": ["A troll has arrived."]})
 		check_unclear_buy("an older core's " + reason)
 
-	fresh_buy()
-	id = press_buy()
-	trade.operations[id]["heard_at"] = trade.now() - TradeState.FIRST_ANSWER_S - 1.0
-	trade.expire()
-	check_unclear_buy("no first answer from MMapper")
-	fresh_buy()
-	id = press_buy()
-	finish("running", {"step": 1, "steps": 1, "unanswered": false})
-	trade.operations[id]["heard_at"] = trade.now() - 46.0
-	trade.expire()
-	check(trade.busy(), "MMapper may take 45 s for a step: not given up before")
-	trade.operations[id]["heard_at"] = trade.now() - TradeState.QUIET_S - 1.0
-	trade.expire()
-	check_unclear_buy("MMapper went quiet")
+	for running: bool in [false, true]:
+		give_up_buy(running)
+		check_unclear_buy("given up, running %s" % running)
+	id = give_up_buy(true)
+	late(id, "done")
+	check(shop.buy_receipt.state == ActionReceipt.DONE and shop.buy_button.text == "Buy 1", "a late done replaces the words: %s" % shop.buy_receipt.text)
+	id = give_up_buy(true)
+	late(id, "refused", {"reason": "refused", "text": ["You can't afford it."]})
+	check_clear_buy("a late refusal replaces the words", "Buy: refused — You can't afford it.")
+	id = give_up_buy(true)
+	press_buy()
+	finish("refused", {"step": 0, "steps": 1, "reason": "busy", "unanswered": false})
+	check(shop.buy_button.text == "Buy again", "MMapper still busy with the first: it stays unclear")
+	late(id, "done")
+	check(shop.buy_receipt.state == ActionReceipt.DONE and shop.buy_button.text == "Buy 1", "and its late done clears it: %s" % shop.buy_receipt.text)
+	id = give_up_buy(true)
+	press_buy()
+	late(id, "done")
+	check(trade.busy() and shop.buy_receipt.is_pending() and shop.buy_button.disabled and shop.status.text.begins_with("Buy"),
+		"a late done of the first leaves the second's receipt and lock alone: %s / %s" % [shop.buy_receipt.text, shop.status.text])
+	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
+	check_unclear_buy("the second")
 	id = trade.request("shop.list")
 	finish("running", {"step": 1, "steps": 1, "unanswered": false})
 	trade.operations[id]["heard_at"] = trade.now() - TradeState.QUIET_S - 1.0
@@ -466,11 +491,13 @@ func bare_explorer() -> void:
 	asked = last_request()
 	check(asked.get("action") == "shop.buy" and int(asked.get("number", 0)) == 636 and int(asked.get("count", 0)) == 3,
 		"Buy sends the number and the count: %s" % asked)
-	# FEAT.433: the request is pending beside Buy, and every asking button waits; the deal names a partial result there.
 	check(feature.shop.buy_receipt.is_pending() and feature.shop.buy_receipt.get_parent() == feature.shop.buy_button.get_parent(),
 		"Buy's request is pending in the receipt beside Buy: %s" % feature.shop.buy_receipt.text)
-	check(feature.shop.buy_button.disabled and feature.shop.show_button.disabled and feature.shop.sell_ticked.disabled,
-		"Buy, Show and Sell wait while it is pending")
+	check(feature.shop.buy_button.disabled and not feature.shop.show_button.disabled, "only Buy waits while it is pending")
+	var before: int = link.frames.size()
+	feature.shop.show_button.pressed.emit()
+	check(requests(before).is_empty() and feature.shop.status.text == "Waiting for MMapper to finish Buy." and feature.shop.buy_receipt.is_pending(),
+		"Show pressed meanwhile says what is waited for: %s" % feature.shop.status.text)
 	feed("MMapper.Shop.Deal", {"kind": "buy", "keeper": "Angdil", "amountCopper": 9700, "amountText": "4 gold 17 silver",
 		"items": ["a blood-encrusted helm"], "said": "May it serve you well! I'll take 4 gold 17 silver"})
 	finish()
@@ -502,7 +529,7 @@ func bare_explorer() -> void:
 	check_sale_endings()
 
 	# -- The filters --
-	var before: int = link.frames.size()
+	before = link.frames.size()
 	(feature.shop._chip_buttons[4] as Button).pressed.emit() # Edible
 	check(requests(before).size() == 1 and requests(before)[0].get("filter") == "edible", "a chip is MUME's list filter")
 	finish()
@@ -672,7 +699,7 @@ func bare_explorer() -> void:
 	check(requests(before).is_empty() and inn.confirm.visible, "Rent asks first")
 	inn.confirm_yes.pressed.emit()
 	check(last_request().get("action") == "inn.rent", "then rents")
-	check(inn.inn_receipt.is_pending() and inn.offer_button.disabled and inn.rent_button.disabled, "Rent is pending and the inn's buttons wait")
+	check(inn.inn_receipt.is_pending() and not inn.offer_button.disabled and inn.rent_button.disabled, "Rent is pending and only Rent waits")
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "text": ["A troll has arrived."], "unanswered": true})
 	check(inn.inn_receipt.state == ActionReceipt.UNCLEAR and inn.inn_receipt.text == "No clear answer. You may have rented. Check whether you are still in the game."
 		and not inn.rent_button.disabled, "an unclear rent says so: %s" % inn.inn_receipt.text)

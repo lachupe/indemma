@@ -78,6 +78,7 @@ var buy_receipt: ActionReceipt = add_receipt(["shop.buy", "shop.show"])
 var sell_receipt: ActionReceipt = add_receipt(["shop.sell", "shop.value"])
 var _asked_pieces: Dictionary[String, int] = {}
 var _deal_at_ask: Dictionary = {}
+var _showing: bool = false
 var yours_controls: Dictionary = {}
 var yours_picked: String = ""
 var mend_picked: String = ""
@@ -207,6 +208,9 @@ func _init() -> void:
 	visibility_changed.connect(func() -> void:
 		if not visible:
 			clear_show_info())
+	buy_receipt.settled.connect(func() -> void:
+		_showing = false
+		update_buttons())
 	buy_button.name = "BuyButton"
 	buy_button.pressed.connect(buy_chosen)
 	count.name = "BuyCount"
@@ -364,6 +368,7 @@ func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) ->
 	expanded.clear()
 	chosen = {}
 	visit += 1
+	_showing = false
 	show_texts.clear()
 	show_box.visible = false
 	narrow.text = ""
@@ -494,7 +499,7 @@ func rebuild_stock() -> void:
 
 func empty_words(answer: Dictionary) -> String:
 	if answer.is_empty():
-		if state != null and state.supported and (state.lists.is_empty() or pending()):
+		if state != null and state.supported and (state.lists.is_empty() or pending("shop.list")):
 			return "Asking the keeper…"
 		return "Nothing listed yet · type what you want and press Enter to ask the keeper"
 	var typed: String = narrow.text.strip_edges()
@@ -667,18 +672,28 @@ func show_number() -> int:
 
 func show_chosen() -> String:
 	var number: int = show_number()
-	if number < 0 or pending():
+	if number < 0 or _showing or pending("shop.show"):
 		return ""
-	if feature != null and feature.can_show_quietly() and feature.show_item(number, show_reply.bind(number, visit)):
-		buy_receipt.pending("Show: asked the keeper…")
-		return "quiet"
+	if feature != null and feature.can_show_quietly():
+		_showing = true
+		if feature.show_item(number, show_reply.bind(number, visit)):
+			if _showing and not pending("shop.buy"):
+				buy_receipt.pending("Show: asked the keeper…")
+			update_buttons()
+			return "quiet"
+		_showing = false
 	return ask("shop.show", {"number": number})
 
 func show_reply(text: String, number: int, requested_visit: int) -> void:
-	if not visible or visit != requested_visit:
+	if visit != requested_visit:
+		return
+	_showing = false
+	if not visible:
 		return
 	shown_for(number, text)
-	buy_receipt.done("Show: done.")
+	if not pending("shop.buy"):
+		buy_receipt.done("Show: done.")
+	update_buttons()
 
 func shown_for(number: int, text: String) -> void:
 	if number >= 0:
@@ -1047,7 +1062,7 @@ func purse_copper() -> int:
 
 func update_buttons() -> void:
 	var open_shop: bool = state == null or not state.closed
-	show_button.disabled = chosen.is_empty() or state == null or not (state.offers("shop.show") or feature != null) or pending()
+	show_button.disabled = chosen.is_empty() or state == null or not (state.offers("shop.show") or feature != null) or _showing or pending("shop.show")
 	enable(buy_button, "shop.buy", not chosen.is_empty() and open_shop)
 	var many: int = int(count.value) if int(chosen.get("piece", -1)) < 0 else 1
 	var price: Array = prices.get(Vector2i(int(chosen.get("number", -99)), int(chosen.get("piece", -1))), [-1, false])
