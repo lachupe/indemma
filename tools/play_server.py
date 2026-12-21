@@ -30,6 +30,7 @@ def main(words=None):
     one = actions.add_parser("log")
     one.add_argument("--name", default="play")
     one.add_argument("--from", dest="who", default="")
+    one.add_argument("--raw", action="store_true", help="every line as recorded: telnet, packages, payloads")
     actions.add_parser("plans")
     one = actions.add_parser("plan")
     one.add_argument("plan")
@@ -60,7 +61,7 @@ def main(words=None):
         return 0 if answers[-1]["ok"] else 1
     if given.action == "log":
         try:
-            return front.follow(given.name, given.who)
+            return front.follow(given.name, given.who, given.raw)
         except KeyboardInterrupt:
             return 0
     if given.action in ("plans", "plan"):

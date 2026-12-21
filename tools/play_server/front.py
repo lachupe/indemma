@@ -3,11 +3,14 @@ from __future__ import annotations
 import base64
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
+import textwrap
 import time
 
+from tools import play_story
 from tools.play_server import attendance, plans, server
 
 HELP = """The client: ready [SECONDS] | connect | login | enter | send TEXT | typed TEXT | walk ROOM | find WORDS | state | log [N] | wait SECONDS
@@ -114,15 +117,39 @@ def line_of(entry, colour=True):
     return "\033[%sm%s\033[0m" % (COLOURS.get(entry["from"], "0"), text) if colour else text
 
 
-def follow(name, who=""):
-    since = 0
+LOOKS = {"mume": "", "sent": "33;1", "game": "32", "dropped": "31", "blocked": "31;1", "test": "1", "passed": "32;1", "failed": "31;1", "session": "2", "note": "95"}
+
+
+def told(entry, before="", colour=True, width=100):
+    one = play_story.told(entry)
+    if one is None:
+        return "", before
+    clock = time.strftime("%H:%M:%S", time.localtime(entry["t"]))
+    rows = []
+    for line in one["text"].split("\n"):
+        rows += textwrap.wrap(line, max(30, width - 19), subsequent_indent="  ", drop_whitespace=True) or [""]
+    look = LOOKS[one["kind"]] if colour else ""
+    out = []
+    for number, row in enumerate(rows):
+        head = "%-8s  %-8s " % (clock if number == 0 and clock != before else "", one["label"] if number == 0 else "")
+        out.append(("\033[2m%s\033[0m" % head if colour else head) + ("\033[%sm%s\033[0m" % (look, row) if look else row))
+    return "\n".join(out), clock
+
+
+def follow(name, who="", raw=False):
+    since, clock, colour = 0, "", sys.stdout.isatty()
     while True:
         answer = request(name, "watch since=%d limit=500%s" % (since, " from=" + who if who else ""), 10)
         if not answer["ok"]:
             print(answer["error"])
             return 0 if since else 1
         for entry in answer["lines"]:
-            print(line_of(entry, sys.stdout.isatty()), flush=True)
+            if raw or who:
+                print(line_of(entry, colour), flush=True)
+                continue
+            words, clock = told(entry, clock, colour, shutil.get_terminal_size((100, 40)).columns)
+            if words:
+                print(words, flush=True)
         since = answer["lines"][-1]["n"] if answer["lines"] else since
         time.sleep(0.4)
 

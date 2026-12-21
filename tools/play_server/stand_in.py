@@ -82,6 +82,9 @@ class Session:
     def say(self, words):
         self.write(wire.text(words))
 
+    def show(self, words):
+        self.say(escape(words) if self.xml_on else words)
+
     def package(self, name, payload=None):
         if self.gmcp_on:
             self.write(wire.gmcp(name, payload))
@@ -152,7 +155,7 @@ class Session:
             self.prompt()
             return
         self.state = "menu"
-        self.say("\r\n\r\n" + MENU)
+        self.show("\r\n\r\n" + MENU)
         self.prompt()
 
     def in_menu(self, line):
@@ -167,7 +170,7 @@ class Session:
                 return
             self.say("You have no character by that name.\r\n")
         elif word == "menu":
-            self.say(MENU)
+            self.show(MENU)
         elif word == "quit":
             self.hang_up()
             return

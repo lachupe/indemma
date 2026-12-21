@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
+from tools import play_story  # noqa: E402
 from tools.play_server import attendance, front, plans, reactions, relay, server, stand_in, wire  # noqa: E402
 
 
@@ -350,6 +351,37 @@ class Plans(unittest.TestCase):
 
     def test_the_log_prints_no_terminal_codes_of_others(self):
         self.assertNotIn("\x1b", front.line_of({"n": 1, "t": 0, "from": "mume", "text": "\x1b]0;owned\x07hi"}, colour=False))
+
+
+class Story(unittest.TestCase):
+    def told(self, **entry):
+        one = play_story.told({"n": 1, "t": 0, **entry})
+        return one and (one["kind"], one["text"])
+
+    def test_mumes_words_are_told_once_and_without_markup(self):
+        self.assertEqual(self.told(**{"from": "mume"}, text="<room><name>The Inn\r\n</name></room>\r\n\r\n&lt;hi&gt; \x1b[1m"),
+                         ("mume", "The Inn\n<hi>  [1m"))
+        self.assertIsNone(self.told(**{"from": "mume"}, text="<prompt>*#&gt;</prompt>"))
+        self.assertEqual(self.told(**{"from": "mume"}, text="<prompt>Account password: </prompt>"), ("mume", "Account password:"))
+        for quiet in ({"from": "mume", "telnet": "GA"}, {"from": "mume", "gmcp": "Char.Vitals", "payload": "{}"},
+                      {"from": "core", "package": "MMapper.Terminal.Output", "payload": "{}", "kept": True},
+                      {"from": "engine", "changed": {"clock.hour": [11, 12]}}):
+            self.assertIsNone(self.told(**quiet), quiet)
+
+    def test_changes_read_as_words(self):
+        for changed, words in (({"vitals.hp": [52.0, 17.0]}, "vitals: hp 52 → 17"),
+                               ({"vitals.hp": [None, 52.0], "vitals.maxhp": [None, 60.0]}, "vitals: hp 52/60"),
+                               ({"room.id": ["1", "3926"], "room.name": ["A", "The Inn"]}, "room: The Inn (3926)"),
+                               ({"people.7": [None, '{"id":7,"name":"a grey wolf"}']}, "people: + a grey wolf"),
+                               ({"vitals.hp": [5, None], "vitals.mp": [5, None]}, "vitals: cleared"),
+                               ({"inventory": ["[]", '[{"name":"a torch"}]']}, "inventory: a torch")):
+            self.assertEqual(self.told(**{"from": "core"}, package="X", kept=True, changed=changed), ("game", words))
+
+    def test_what_went_wrong_stands_out(self):
+        self.assertEqual(self.told(**{"from": "guard"}, refused="kill orc", why="not on the live list"), ("blocked", "kill orc: not on the live list"))
+        self.assertEqual(self.told(**{"from": "core"}, package="A.B", kept=False, why="bad-json"), ("dropped", "A.B: bad-json"))
+        self.assertEqual(self.told(**{"from": "test"}, test="failed x | two: `is a b`: it is c"), ("failed", "two: `is a b`: it is c"))
+        self.assertIsNotNone(self.told(**{"from": "core"}, changed={"broken": 3}))
 
 
 class Mcp(unittest.TestCase):

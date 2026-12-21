@@ -37,7 +37,7 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
   after 30 minutes without a command, and its client after 15 minutes of running.
 - `expect PATTERN` hears what MUME sent since the last command that did something; `expect from=core PATTERN` hears the core.
 - `is`, `isnt`, `has` and `above` check a value of the state (`is 5s room.id 3926`) and wait for it as long as told.
-- `connect` opens the link again where it was closed: MUME hangs up after 30 seconds at its name prompt.
+- `connect` opens the link again where it was closed: MUME hangs up on a login that waits, after half a minute to five minutes.
 - `send` is a line as the client sends it; `typed` is one as the player types it, aliases and client commands included.
 - `world ...` makes the stand-in do what a test needs: a line, a GMCP package, a person, another room, raw bytes, a lost
   link, or MUME's side of an earlier recording (`world replay FILE`).
@@ -62,7 +62,9 @@ Everything is one ordered record. Each line says who it is `from`:
 | `engine` | state the client changed without a package (its clock, a finished walk) |
 | `guard`, `server`, `test`, `note`, `reaction` | what the relay refused, the session itself, the plan's steps, remarks, reactions |
 
-- See it: **Play tests** on the status board (`/play`), `tools/play_server.py log` in a terminal, or `watch`.
+- See it: **Play tests** on the status board (`/play`) or `tools/play_server.py log` in a terminal. Both tell it as a short story
+  (`tools/play_story.py`): MUME's words, what was sent, what changed in the game, what was dropped or blocked, the test's steps.
+  `log --raw`, the page's "Everything" box and `watch` show every line as recorded.
 - Read inside: `state`, `look PATH`, `engine` (frames, nodes, memory, waiting packages). A PATH starts at `MapExplorer`:
   `look readers.vitals`. `follow PATH` adds any value to the state, so its changes appear in the flow.
 - Change it: `set PATH VALUE`, `call PATH [ARGUMENTS]`, `feed PACKAGE JSON` (read as if the core had made it, marked `by_hand`).

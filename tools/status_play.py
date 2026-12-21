@@ -5,6 +5,7 @@ import re
 import time
 from pathlib import Path
 
+import play_story
 import status_store
 
 place = functools.lru_cache(maxsize=1)(status_store.storage)
@@ -55,52 +56,39 @@ def lines(storage, session: str, since: int) -> dict | None:
         except ValueError:
             continue
         if isinstance(entry, dict):
-            found.append(entry)
+            found.append({**entry, "story": play_story.told(entry)})
     return {"lines": found, "next": min(since, size) + end, "more": min(since, size) + end < size and end > 0}
 
 
 STYLE = """
-:root{color-scheme:light dark;--line:#8884;--mume:#2b7de0;--core:#8a5cd6;--engine:#1f9d6b;--client:#c77d14;--guard:#d0392b;--test:#555;--note:#b0378f}
-body{font:15px/1.45 system-ui;margin:0}header{position:sticky;top:0;background:Canvas;border-bottom:1px solid var(--line);padding:.6rem 1rem;z-index:1}
-h1{font-size:1.1rem;margin:0 0 .4rem}header a,li a{color:LinkText}label{margin-right:.8rem;white-space:nowrap}
-#test{margin:.4rem 0;font-weight:600}main{padding:.4rem 1rem 3rem}
-.row{display:grid;grid-template-columns:5.5rem 5rem minmax(0,1fr);gap:.6rem;border-bottom:1px solid var(--line);padding:.25rem 0}
-.row time,.dim{color:GrayText;font-size:.85em}.who{font-weight:600}
-.row pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,monospace}
-.mume .who{color:var(--mume)}.core .who{color:var(--core)}.engine .who{color:var(--engine)}.client .who,.server .who{color:var(--client)}
-.guard .who{color:var(--guard)}.test .who{color:var(--test)}.note .who,.reaction .who{color:var(--note)}
-.changed{color:var(--engine)}.failed pre{color:var(--guard);font-weight:600}
-@media(max-width:40rem){.row{grid-template-columns:4.5rem minmax(0,1fr)}.row time{display:none}}
+:root{color-scheme:light dark;--line:#8883;--good:#1a8f5f;--bad:#cf3a2d;--sent:#b86e08;--note:#b0378f}
+body{font:16px/1.5 system-ui;margin:0}header{position:sticky;top:0;background:Canvas;border-bottom:1px solid var(--line);padding:.6rem 1rem;z-index:1}
+h1{font-size:1.1rem;margin:0 0 .3rem}header a,li a{color:LinkText}label{margin-right:1rem;white-space:nowrap}
+#test{margin:.3rem 0;font-weight:600}main{max-width:62rem;padding:.6rem 1rem 3rem}
+.row{display:grid;grid-template-columns:6.2rem 5.2rem minmax(0,1fr);gap:.6rem;padding:.12rem 0}
+.row time,.who,.dim{color:GrayText;font-size:.88em}.row pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.mume pre.story{font:14px/1.5 ui-monospace,monospace}.sent pre.story{color:var(--sent);font-weight:600}.game pre.story,.passed pre.story{color:var(--good)}
+.passed pre.story,.test pre.story{font-weight:600}.failed pre.story,.blocked pre.story,.dropped pre.story{color:var(--bad);font-weight:600}
+.session pre.story{color:GrayText}.note pre.story{color:var(--note)}.test{border-top:1px solid var(--line);margin-top:.5rem;padding-top:.5rem}
+pre.raw{display:none}.everything pre.raw{display:block;font:12px/1.45 ui-monospace,monospace;color:GrayText}.quiet{display:none}.everything .quiet{display:grid}
+.row[hidden]{display:none}@media(max-width:40rem){.row{grid-template-columns:4.6rem minmax(0,1fr)}.row time{display:none}}
 """
 
 SCRIPT = """
 const box=document.getElementById('lines'),test=document.getElementById('test'),state=document.getElementById('state'),find=document.getElementById('find');
-const off=new Set();let since=-1,stay=true;
-function words(e){
- if(e.test)return e.test;
- if(e.note)return e.note;
- if(e.package!==undefined){let s=(e.package||(e.changed?'the client itself':'dropped'))+(e.payload?' '+e.payload:'');
-  if(e.kept===false)s+='\\n  dropped: '+(e.why||'');if(e.by_hand)s+='\\n  given by hand';return s}
- if(e.changed)return 'by itself';
- if(e.refused)return 'refused '+e.refused+': '+(e.why||'');
- if(e.gmcp)return e.gmcp+' '+(e.payload||'');
- if(e.text!==undefined)return e.text.replace(/\\r/g,'');
- const rest={...e};for(const k of['n','t','from'])delete rest[k];
- return JSON.stringify(rest)}
+let since=-1,stay=true,clock='';
+function put(tag,cls,words){const one=document.createElement(tag);one.className=cls;one.textContent=words;return one}
 function add(e){
- const row=document.createElement('div');row.className='row '+String(e.from).replace(/[^a-z]/g,'');
- const at=document.createElement('time');at.textContent=new Date(e.t*1000).toLocaleTimeString();
- const who=document.createElement('span');who.className='who';who.textContent=e.from;
- if(e.wire){who.title='made from line '+e.wire}
- const pre=document.createElement('pre');pre.textContent=words(e);
- if(e.changed)for(const [path,pair] of Object.entries(e.changed)){const c=document.createElement('div');c.className='changed';
-  c.textContent='  '+path+': '+JSON.stringify(pair[0])+' → '+JSON.stringify(pair[1]);pre.append(c)}
- if(e.test){test.textContent=e.test;if(e.test.startsWith('failed'))row.classList.add('failed')}
- row.append(at,who,pre);box.append(row);show(row);while(box.childElementCount>3000)box.firstChild.remove()}
-function show(row){const kind=row.classList[1];row.hidden=off.has(kind)||(find.value&&!row.textContent.toLowerCase().includes(find.value.toLowerCase()))}
-function all(){for(const row of box.children)show(row)}
-document.querySelectorAll('[data-kind]').forEach(c=>c.addEventListener('change',()=>{c.checked?off.delete(c.dataset.kind):off.add(c.dataset.kind);all()}));
-find.addEventListener('input',all);document.getElementById('stay').addEventListener('change',e=>{stay=e.target.checked});
+ const s=e.story,raw={...e};for(const k of['story','t'])delete raw[k];
+ const row=put('div','row '+(s?s.kind:'quiet'),''),now=new Date(e.t*1000).toLocaleTimeString();
+ row.append(put('time','',s&&now===clock?'':now),put('span','who',s?s.label:e.from));if(s)clock=now;
+ const cell=put('div','','');if(s)cell.append(put('pre','story',s.text));cell.append(put('pre','raw',JSON.stringify(raw)));row.append(cell);
+ if(s&&['test','passed','failed'].includes(s.kind))test.textContent=s.label+': '+s.text;
+ box.append(row);show(row);while(box.childElementCount>4000)box.firstChild.remove()}
+function show(row){row.hidden=!!find.value&&!row.textContent.toLowerCase().includes(find.value.toLowerCase())}
+find.addEventListener('input',()=>{for(const row of box.children)show(row)});
+document.getElementById('all').addEventListener('change',e=>box.classList.toggle('everything',e.target.checked));
+document.getElementById('stay').addEventListener('change',e=>{stay=e.target.checked});
 async function turn(){let wait=700;
  try{const r=await fetch(location.pathname+'/lines?since='+since,{cache:'no-store'});
   if(!r.ok)throw 0;const d=await r.json();since=d.next;d.lines.forEach(add);state.textContent='';if(d.more)wait=0;
@@ -109,8 +97,6 @@ async function turn(){let wait=700;
  setTimeout(turn,wait)}
 turn();
 """
-KINDS = (("mume", "MUME"), ("core", "Core packages"), ("engine", "Engine by itself"), ("client", "Client"), ("server", "Test server"),
-         ("guard", "Guard"), ("test", "Test"), ("note", "Notes"))
 
 
 def top(title: str) -> str:
@@ -129,9 +115,8 @@ def index(storage, now=None) -> str:
 def page(storage, session: str) -> str | None:
     if not SESSION.match(session) or not (folder(storage) / session / "wire.jsonl").is_file():
         return None
-    kinds = "".join(f'<label><input type="checkbox" data-kind="{kind}" checked> {label}</label>' for kind, label in KINDS)
     return (top(f"{session} · play test") + f'<header><h1>{session}</h1><a href="/play">All play tests</a><div id="test"></div>'
-            f'<div>{kinds}<label><input type="checkbox" id="stay" checked> Follow</label>'
+            '<div><label><input type="checkbox" id="stay" checked> Follow</label><label><input type="checkbox" id="all"> Everything, as recorded</label>'
             '<label>Find <input type="search" id="find"></label></div><div id="state" role="status"></div></header>'
             f'<main id="lines"></main><script>{SCRIPT}</script></body></html>')
 
