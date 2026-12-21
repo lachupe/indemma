@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-21
+
+By reading only (the FIX.1310 worker). AGENTS.md Verify: exit 75 is neither pass nor failure. tools/land.sh treats a gate's 75 as failed tests, and a package answers a gate red by dropping branches. FIX.1310 gives a package's job a 600 s limit when other programs hold the memory, after which it exits 75 with its reason, so this path becomes likelier. Wanted: a landing or package that got no slot stops with that reason, keeps every branch, and can be resumed. Check on the merged state of FIX.1212 and FIX.1310.
