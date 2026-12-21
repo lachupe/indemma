@@ -57,3 +57,7 @@ Implemented: nothing yet
 Validation: none
 Next action: trace which process holds `:1` during a cage run, then fix the display choice in headless_gpu_run.sh
 Blockers / unverified: the exact clash is not yet traced
+
+## Refresh 2026-12-22
+
+Landed 2026-12-20: 5189b94ba1 (headless_gpu_run stays off the desktop's X display). The handoff above ("nothing yet") is older than the landing. Test-only. Open: an independent review.
