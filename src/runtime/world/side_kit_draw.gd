@@ -725,10 +725,12 @@ static func gate_threshold(apron: AABB, centre: Vector3, normal: Vector3, openin
 	return apron.expand(point)
 
 
-static func ring_foot(apron: AABB, gate: bool, bottom: float, height: float) -> AABB:
+static func ring_foot(apron: AABB, gate: bool, run: AABB) -> AABB:
+	var bottom := run.position.y
 	var foot := apron.expand(Vector3(apron.position.x, bottom, apron.position.z)) if bottom < apron.position.y else apron
 	if not gate:
-		foot.size.y += height
+		var walk := minf(apron.end.y + Grid.LEVEL_HEIGHT - 0.5, run.end.y - run.size.y * 0.25)
+		foot.size.y = maxf(foot.size.y, walk - foot.position.y)
 	return foot
 
 static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mesh: Mesh, rows: PackedFloat32Array,
@@ -770,8 +772,7 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			if gate:
 				var opening := pieces.entrance_of(BakedEdges.of(catalogue), id, side)
 				apron = gate_threshold(apron, centre, normal, opening)
-			var height := 0.48 if BakedRooms.sky(catalogue, id) == BakedRooms.OPEN else Grid.LEVEL_HEIGHT - 0.5
-			return ring_foot(apron, gate, run.position.y, minf(height, run.end.y - centre.y))
+			return ring_foot(apron, gate, run)
 	return AABB()
 
 # Closed outdoor boundaries can have a surveyed fence instead of house
