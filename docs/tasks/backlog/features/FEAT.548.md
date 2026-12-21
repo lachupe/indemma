@@ -51,3 +51,7 @@ Blockers / unverified: FEAT.457 slice 3, and step 5 (FEAT.547) before it in Fabl
 ### 2026-12-09 (ADR 0302: powwow form stays)
 
 Shrunk by ADR 0302 item 4 (the user: "a bit more minimalistic client for now"): the windows only (`#window` over one registry); `#config` for every Settings entry is later.
+
+## Refresh 2026-12-22
+
+The block is over: FEAT.457 is superseded, and ADR 0302 item 4 left only the windows (`#window` over one registry). The title still promises every setting. Next action as written, for the windows alone.
