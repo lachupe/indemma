@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from bake.shared import vocab
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import words
 from bake.room_rules.room_facts.catalogue import OFFSETS
 from bake.room_rules.side_records import boundary
+from bake.shared import vocab
 
 ACCENT_OF_STYLE = {"fence": "fence", "hedge": "hedge", "bank": "hedge", "brush": "hedge", "thorns": "hedge", "wood_edge": "trees",
                    "scree": "rocks", "crag": "lip", "cliff": "lip", "ruin_wall": "wall", "low_wall": "wall", "town_wall": "wall"}

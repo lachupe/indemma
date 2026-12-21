@@ -5,7 +5,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-
 TRUNK = r"\b(?:tree|treetrunk|tree-trunk|trunk|oak|willow|bole|stump)\b(?![-\s](?:trunks|cluster|harp|door))"
 TRUNK_GAP = r"(?:[\s,]+(?!(?:with|made|and|which|at|from|among|to|on|by|near|under|mass|of|forest|woods|is|are)\b)[\w'-]+){0,5}?[\s,]+"
 TRUNK_INSIDE = re.compile(r"(?<!from )\b(?:inside(?: of)?|interior of|within|hollow(?:ed)?(?: out)? of|belly of|(?:room|space|chamber) of (?:a|an|the|this) hollowed(?: out)?)" + TRUNK_GAP + TRUNK +
@@ -62,7 +61,7 @@ def _line(v):
     if n < 1e-9:
         return None
     x, y = float(v[0]) / n, float(v[1]) / n
-    return (x, y) if x > 1e-9 or abs(x) <= 1e-9 and y > 0 else (-x, -y)
+    return (x, y) if x > 1e-9 or (abs(x) <= 1e-9 and y > 0) else (-x, -y)
 
 
 def _axis(members, exits, places):
@@ -110,7 +109,7 @@ def trunks_of(rooms):
                     todo.append(t)
         members = tuple(sorted(group))
         upright = any(d in VERTICAL for k in members for ds in links[k].values() for d in ds)
-        lying = any(read[k][1] for k in members) or len(members) > 1 and not upright
+        lying = any(read[k][1] for k in members) or (len(members) > 1 and not upright)
         beside = {t for k in members for tos in exits[k].values() for t in tos if t not in hollow and t in rooms}
         root = next((read[k][2] for k in members if read[k][2]), None) or next((r for t in sorted(beside) for r in [_fall(*rooms[t][:2])] if r), None)
         axis = None
