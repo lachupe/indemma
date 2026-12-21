@@ -1213,9 +1213,9 @@ class HillBehindThePlate(unittest.TestCase):
             behind = across & (out >= line)
             need = np.minimum(15.0 + top - ml.TOLERANCE, h.astype(np.float64))
             self.assertTrue(behind.any() and (new[behind] >= need[behind] - 1e-4).all(),
-                            (name, [(float(o), float(z)) for o, z in zip(out[behind & (new < need)], new[behind & (new < need)])]))
+                            (name, [(float(o), float(z)) for o, z in zip(out[behind & (new < need)], new[behind & (new < need)], strict=True)]))
             back_row = across & (out >= line) & (out < line + 2.0)
-            for j, i in zip(*np.nonzero(back_row)):           # north: the point south of a back row's is the last floor row
+            for j, i in zip(*np.nonzero(back_row), strict=True):
                 b = int(bits[j, i])
                 self.assertTrue(b & lc.CUT_SOUTH, (name, float(out[j, i]), float(along[j, i])))
                 drawn = float(out[j, i]) - (((b >> lc.SOUTH_Q_SHIFT) & 7) + 0.5) / lc.Q_STEPS * 2.0

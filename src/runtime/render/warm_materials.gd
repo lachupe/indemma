@@ -4,7 +4,6 @@ extends RefCounted
 const FOLDER: String = "res://src/runtime/world/shaders"
 const SHARED_FOLDER: String = "res://src/shared/world/shaders"
 const FOLDERS: PackedStringArray = [FOLDER, SHARED_FOLDER]
-static var _reported_loads: Dictionary[String, bool] = {}
 
 static func shader_paths() -> Array[String]:
 	var found: Array[String] = []
@@ -36,9 +35,8 @@ static func of(ids: Array[String]) -> Array[Material]:
 static func made(paths: Array[String]) -> Array[Material]:
 	var found: Array[Material] = []
 	for path: String in paths:
-		var first: bool = not _reported_loads.has(path)
+		var first: bool = not ResourceLoader.has_cached(path)
 		if first:
-			_reported_loads[path] = true
 			ShaderWarmup.report_shader("material_load", "%s load" % path, path)
 		var shader := load(path) as Shader if ResourceLoader.exists(path) else null
 		if shader == null or shader.get_mode() != Shader.MODE_SPATIAL:

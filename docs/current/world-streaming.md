@@ -359,7 +359,7 @@ also check the engine log `godot.log` or redirect the console to a file. The gam
 Share just the relevant diagnostic lines, since other parts of a player log may contain personal data.
 
 - `SHADER limits` gives device ceilings. Compare texture settings at startup and Apply with
-  `texture_mb`, `buffer_mb` and `video_mb` from Godot, sampled once per frame. Shared graphics
+  `texture_mb`, `buffer_mb` and `video_mb` from Godot, sampled at each logged step. Shared graphics
   memory can overlap process memory. Do not add these numbers together.
 - `tex_declared` and `tex_used` count texture slots declared and referenced from shader entry points
   for the renderer's base shader, including arrays. They exclude engine internals and do not measure
@@ -372,7 +372,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   can differ from the bind index because batches overlap and missing pieces are skipped.
   A `wait_end` records a wait returning. Pipeline counters cover the whole renderer. Neither
   a counter change nor a final submitted kind proves which driver task failed.
-- Memory is sampled once per frame with shader activity. Values are in MiB, with `-1` for
+- Memory is sampled at each logged step with shader activity. Values are in MiB, with `-1` for
   missing readings. Compare resident memory (`rss_mb`), its peak, swap and available system RAM.
   A kernel OOM kill can leave no shader error at all.
 - For a narrower reproduction on Forward+ or Mobile, pass `-- --warm-up=on --warm-pass=plain --warm-trace`

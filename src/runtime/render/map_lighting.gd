@@ -670,7 +670,7 @@ func warm_up() -> void:
 	view.add_child(spot)
 	_warm_box = ShapeLibrary.make_box(Vector3.ONE * 0.5)
 	var materials: Array[Material] = []
-	ShaderWarmup.report_shader("compat_warm", ShaderWarmup.graphics_context())
+	ShaderWarmup.report_shader("compat_start", ShaderWarmup.graphics_context())
 	if warm_materials.is_valid():
 		materials.assign(warm_materials.call())
 	for wanted: bool in [true, false]:

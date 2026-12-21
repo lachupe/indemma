@@ -597,29 +597,23 @@ func _exit_tree() -> void:
 
 # --- The kinds ----------------------------------------------------------------------------------------------------
 
-static var _sample_frame: int = -1
-static var _sample: String = ""
-
-
 static func report_shader(phase: String, detail: String, shader_path: String = "") -> void:
-	if _sample_frame < 0:
+	if phase in ["start", "apply", "compat_start"]:
 		say_now("SHADER limits=" + JSON.stringify(SystemReport.limits()))
 	if not shader_path.is_empty():
 		var inputs := TypedRead.dict_of(JsonFile.fixed("res://data/render/shader_inputs.json"))
 		var counts := TypedRead.arr(TypedRead.dict(inputs, RenderPath.method()), shader_path)
 		detail += " tex_declared=%d tex_used=%d" % counts if counts.size() == 2 else " tex_declared=unknown tex_used=unknown"
 	var frame := Engine.get_process_frames()
-	if _sample_frame != frame:
-		_sample_frame = frame
-		var memory := ProcessMemory.read()
-		var available := TypedRead.num(OS.get_memory_info(), "available", -1.0)
-		_sample = "pipelines=%d rss_mb=%d peak_mb=%d swap_mb=%d available_mb=%d" % [pipelines_all(), memory["rss_mb"], memory["peak_mb"],
-			memory["swap_mb"], roundi(available / 1048576.0) if available >= 0.0 else -1]
-		_sample += " video_mb=%s texture_mb=%d buffer_mb=%d" % [SystemReport.video_mem_used_mb(),
-			roundi(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
-			roundi(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0)]
+	var memory := ProcessMemory.read()
+	var available := TypedRead.num(OS.get_memory_info(), "available", -1.0)
+	var sample := "pipelines=%d rss_mb=%d peak_mb=%d swap_mb=%d available_mb=%d" % [pipelines_all(), memory["rss_mb"], memory["peak_mb"],
+		memory["swap_mb"], roundi(available / 1048576.0) if available >= 0.0 else -1]
+	sample += " video_mb=%s texture_mb=%d buffer_mb=%d" % [SystemReport.video_mem_used_mb(),
+		roundi(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0),
+		roundi(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0)]
 	say_now("SHADER phase=%s ms=%d frame=%d %s %s" % [
-		phase, Time.get_ticks_msec(), frame, _sample, detail])
+		phase, Time.get_ticks_msec(), frame, sample, detail])
 
 
 static func graphics_context() -> String:
