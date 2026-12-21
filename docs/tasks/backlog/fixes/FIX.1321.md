@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Connect remains reachable after Escape"}
+topic_plan: "self"
+fast_check: "Dismiss and restore Connect without connecting"
+deep_check: "Repeat after a nested dialog and verify selected profile"
 ---
 
 # FIX.1321 — Restore the Connect window after Escape on the start screen
