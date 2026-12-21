@@ -258,3 +258,7 @@ The open check on memory pressure: in play on 2026-12-17 with 7.2 GB of the game
 ## Audit 2026-12-21, allocations
 
 A headless start with all switches holds 41.0 M live allocations: 6,681 MB of heap for 5,487 MB that Godot counts, 1.2 GB of it overhead. 15.1 M are 96-byte chunks, by size most likely Dictionary entries (1,381 MB). So prepared data kept as fewer dictionaries saves more than Godot's own count shows. Evidence: <storage>/perf/audit-1221/REPORT.md item 4.
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-19. Handed over at 0ecb187073; the message names no separate SHA for the review. It contains the landed commit 93254969d9. Verdict: PASS. The branch is the one with the performance switches; earlier slices are not named in it. Original: status board, message a7406b34616b, from agy-perf-1219.
