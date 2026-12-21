@@ -242,3 +242,7 @@ and compared with the fill's rows, 174/174 equal; pictures off vs on within the 
 made in the build (9 misses a Bree leg). Validation: room_tiles_smoke (faces switch), cliff_face_smoke.
 Blockers / unverified: not measured on the laptop. The landing gate's only reds are FEAT.655's bake-waiting ones
 (side_draw_smoke, side_one_drawer_smoke, variance_smoke).
+
+## Carried over from PERF.129 (2026-12-21)
+
+Open check: a laptop run under memory pressure shows no rebuild and no long stall when swapped pages return. The user: "this last bit with construct, prepare and keep models ready should work well even if memory gets swapped out".
