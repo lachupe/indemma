@@ -140,6 +140,12 @@ class Write(unittest.TestCase):
         self.assertTrue((h[out] == land[out]).all())
         self.assertEqual(new_spikes(land, h), (0, 0))
 
+    def test_a_bound_is_read_at_its_own_point_of_the_window(self):
+        for name, value in (("floor", 0.8), ("ceiling", 0.2)):
+            h, new, bound = np.zeros((12, 12), np.float32), np.zeros((6, 6), np.float32), np.full((6, 6), np.nan, np.float32)
+            new[2, 2], bound[2, 2] = 5.0, value
+            lm.write(h, new, None, win=(3, 9, 4, 10), **{name: bound})
+            self.assertAlmostEqual(float(h[5, 6]), value, places=5, msg=name)
 
     def test_the_settling_looks_only_at_the_points_changed_and_those_beside_them(self):
         land, asked = steep_land(), []
