@@ -53,3 +53,7 @@ Implemented: nothing
 Validation: none
 Next action: land feat/517-mask-needles-1216, then move the planes stages' writes first
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Its first step is done: the needles branch is on main (508bbc4cb4, 2026-12-16). Next: the raw writes of the planes stages, by the list in tests/land_mask_ratchet.json. PERF.166 (masked land writes) is changing land_mask.py now; start after it.
