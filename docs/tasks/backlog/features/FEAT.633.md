@@ -698,3 +698,7 @@ Local ac65f17ae2 gives Tidy 117659, Secluded 117696 and Cosy 117697 chimney plac
 ## Bree-hill correction, 2026-12-21
 
 User: “It's not much of a hill for the hobbit house. Actually, I bet the idea was that they live in the bree-hill, not some small bump.” Room 117672 describes a northern hillside with the entrance exposed. Rooms 117696 and 117697 explicitly place both homes inside Bree-hill. Connect matching plots geometrically and keep independent door and cutaway ownership. Tidy is a separate portal in a different location.
+
+## Study and coverage checkpoint, 2026-12-21
+
+The user directed that study results connect facts across rooms and scales. ADR 0449 governs all settlements. Read the three-town comparison at readings/settlement-dependencies-2026-12-21.md in indemma-knowledge (3c1fd4e). ADR 0448 requires a track check after each verdict. Documentation branch docs/settlement-track-check-1221 at d1c390b720 is separate from the gameplay prototype, pending clearance.

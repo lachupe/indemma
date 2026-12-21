@@ -48,3 +48,7 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Handoff / resume
 
 2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
+
+## Study and coverage checkpoint, 2026-12-21
+
+Read-only survey using tools/house_census.py on the available pre-release world. 317 open-world sites, 67 flagged, 37 of those tagged house, hut or farm, 26 single-room. These are geometry leads, not verified defects. First compare 118155 west to 117865, 118164 south to 118163, 110305 south to 110170 and unflagged control 118154 east to 118073. All four draw models in the survey. Check actual ownership and measure before changing a renderer. Preserve the supported exterior, cultural and bespoke cases. Keep legacy non-house users. Survey files storage/topics/feat-633/house-inventory-0254.json and .txt on Arch.

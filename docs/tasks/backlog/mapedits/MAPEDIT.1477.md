@@ -145,3 +145,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1477.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Study and coverage checkpoint, 2026-12-21
+
+Bree's declared western way was absent from the resolved exterior's room list. This affects the approach and which exterior draws on that side. Prototype 36f28a68d1 fixes the shared lookup. No visual pass. Compare both original roads, the hill, perimeter, crossings and terrain contact. Check specifically for any second icon and both reported grey surfaces. Keep FIX.773 dike visibility separate.

@@ -48,3 +48,7 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Handoff / resume
 
 2026-12-20 CET. Local prototype only. Start with the focused check above. Keep open through independent review and user recheck.
+
+## Study and coverage checkpoint, 2026-12-21
+
+The user reaffirmed external views and fixing ordinary buildings everywhere as core goals. The available surface hands Bree to GemStand. The separate outer plan has 3329 pieces including gables over both earth homes and cannot replace the site yet. Prototype 36f28a68d1 includes every declared entrance in the detached site's approach list. Recheck both sides at 117097 and 117063, then 11214 and 11603. One drawn site, no extra portal, no false passage. Verify gate and hedge, ditch and crossings separately. Preserve Fornost at 3373.
