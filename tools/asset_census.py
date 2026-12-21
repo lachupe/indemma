@@ -613,6 +613,15 @@ def add_piece_aliases(census, root):
             census.keys[key].add(rel)
             census.piece_keys.add(key)
             census.whole_only.add(key)
+        lods = row.get("lod")
+        if isinstance(lods, dict):
+            lods = list(lods.values())
+        if isinstance(lods, str):
+            lods = [lods]
+        for lod in lods or ():
+            lod_rel = res_rel(str(lod))
+            if census.known(lod_rel):
+                census.use(lod_rel, "imported_pieces:" + name, "lod of piece %s" % name)
     return pieces
 
 

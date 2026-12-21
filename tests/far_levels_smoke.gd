@@ -29,11 +29,37 @@ func run() -> void:
 		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh != null:
 			checked += check_mesh(piece, mesh, missing)
+	check_tevy_bush_lods()
 	if checked == 0:
 		skip("no kit or prop model installed")
 		return
 	check(missing.is_empty(), "every heavy kit module and prop model has far levels (%d of %d without: %s)" % [missing.size(), checked, ", ".join(missing.slice(0, 12))])
 	end_test(1 if failed else 0)
+
+func check_tevy_bush_lods() -> void:
+	if not NatureKit.available():
+		return
+	for piece: String in ["tevy_hazel_shrub", "tevy_juniper_shrub", "tevy_bilberry_bush", "tevy_heather_clump"]:
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		check(mesh != null, "%s: a tevy bush has a mesh" % piece)
+		if mesh == null:
+			continue
+		var whole: Array = mesh.get_meta(GpuReadback.WHOLE) if mesh.has_meta(GpuReadback.WHOLE) else []
+		var enough: bool = mesh.get_surface_count() > 0 and whole.size() == mesh.get_surface_count()
+		var coarsest_key: float = -1.0
+		for surface: int in range(mesh.get_surface_count()):
+			var lods: Dictionary = (whole[surface] as Dictionary) if enough and whole[surface] is Dictionary else {}
+			enough = enough and lods.size() >= 2
+			for key: Variant in lods:
+				coarsest_key = maxf(coarsest_key, float(key))
+		var triangles: int = 0
+		if enough and coarsest_key >= 0.0:
+			for surface: int in range(mesh.get_surface_count()):
+				var lods: Dictionary = whole[surface] as Dictionary
+				if lods.has(coarsest_key):
+					triangles += (lods[coarsest_key] as PackedInt32Array).size() / 3
+		check(enough and triangles > 0 and triangles <= 300,
+			"%s: carries its LODs (at least two levels a surface) and its coarsest level is at most 300 triangles (%d)" % [piece, triangles])
 
 ## Checks `mesh`'s surfaces; 1 where it is heavy (a surface of TRIANGLES_LEAST or more), its name added to `missing` where such a surface
 ## has no levels.
