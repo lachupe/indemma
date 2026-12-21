@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "f2527a89dc5d12ce82ef55756d1239ae"
 requested_at: "2026-12-06T17:40:39Z"
+stage: "in-progress"
+branch: "mapedit/1221-ledge"
+worktree: "mume3d-me1221d"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221d", "branch": "mapedit/1221-ledge", "started": "2026-12-21T20:22:19Z"}
 ---
 
 # MAPEDIT.1365 — this shelf or ledge room should be lower, like at the middle below the bridge
