@@ -89,3 +89,7 @@ Next action (parked by the user 2026-12-01, "lets leave it for now"): 1) diagnos
 edges offline; 2) tune strengths on full8d (half heights, soft landform, no lowland streaks) and re-capture;
 3) only then the full-16 or adaptive bake (dem32k-f16c) and the user's FINE16 decision
 Blockers / unverified: the full-16 bake never ran to the end; the Redhorn gap; the ME-DEM licence
+
+## Refresh 2026-12-22
+
+Parked by the user on 2026-12-01, "lets leave it for now", and on FINE16 "wait with that". The status still says open; nothing here is to be started without a new word.
