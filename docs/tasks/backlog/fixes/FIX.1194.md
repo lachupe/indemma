@@ -120,3 +120,7 @@ Both tickets are in the capture list; the user's words for them:
 106590 does not belong here. It has no lid because its reading says open sky (MAPEDIT.1411, FIX.1366). It is taken out of the acceptance here.
 
 Capture lines: `lid:8010:orbit:90:0.5:30`, `blue-trout:118157:orbit:0:0.5:12`
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-16. Handed over at cdb4d3b347; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND, with one medium-low note. Original: status board, message c3a67ff97a7c, from mume-bf. A later commit 301b904895 (the fascia's height) was handed over afterwards and is not in that review.
