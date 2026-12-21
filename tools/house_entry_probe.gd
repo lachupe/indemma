@@ -37,7 +37,6 @@ func run() -> void:
 	app.link = offline
 	root.add_child(app)
 	current_scene = app
-	app.initial_reference = "local:" + entries[0].get_slice(":", 0)
 	app.startup_watch.begin_load(path, _World.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return

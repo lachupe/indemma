@@ -23,7 +23,6 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	app.initial_reference = "local:" + str(VISITS[0][0])
 	app.startup_watch.begin_load(path, _World.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return

@@ -2,8 +2,13 @@ from __future__ import annotations
 
 import gzip
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
 
 from bake.ways import way_records
 
@@ -11,7 +16,6 @@ from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
-ROOT = Path(__file__).resolve().parents[2]
 OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
 BREE_CROWNS_PATH = ROOT / "data" / "house_kit" / "bree_crowns.json"
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
