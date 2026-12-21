@@ -46,3 +46,7 @@ transcript (bottom left) and the loading panel (bottom centre) may stand near ea
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: eb1da1a90 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-09: c4cbc3e2c (old history, came over with the import aed458f614 of 2026-12-01). The start screen was rebuilt in December, so the place of the online character list needs one fresh check. Open: an independent review and the named check (tests/startup_in_game_smoke.gd).
