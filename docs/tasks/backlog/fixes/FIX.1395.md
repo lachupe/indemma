@@ -58,3 +58,7 @@ Implemented: in work on `fix/1395-far-shrubs-1221`
 Validation: none yet
 Next action: write the tool, install the four shrubs again, gate
 Blockers / unverified: seen in the files and the code; not yet in a picture of the game
+
+## Note 2026-12-22
+
+2026-12-22: gate PASSED on daf4739484 (job plants-gate-1395b). Pictures ordered from pictures-and-tests (message 3de534a58842); fresh review running.
