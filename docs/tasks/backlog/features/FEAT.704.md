@@ -52,3 +52,7 @@ Capture rooms: 2226 2234 2230 2239 2229 2240
 ## Release proof and boundaries
 
 The coordinator included 5db442f6d2 in win1300-1221 and accepted FIX.1319 unloaded door clearance at 9143982ec8 after that package. On 2026-12-21 the full-detail lineup rendered using synchronous meshes and the previous material and shape settings for the before row. See <storage>/land698/bush/real/bushes.png and visual-review.md. The new leaves and greener sides are visible, with angular cores remaining. One surface each, near triangles up by 160, 192 and 176. Reduced triangle counts unchanged. The earlier placeholder rows were invalid. Framing shifts slightly across rows. The user has seen the prototype field and meadow comparisons. The lineup alone cannot prove the in-world transition or travel performance. The package is still awaiting publication.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-21. The source names no SHA. Verdict: "cleared merge", followed by a correction of one function after the gate. Original: status board, message 64f540d521da, from session 01a2944b-bd5a-7442-af5b-d60c47aa7963.
