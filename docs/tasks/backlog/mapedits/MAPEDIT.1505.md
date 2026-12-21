@@ -5,17 +5,20 @@ status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a290a3-bbc2-75e1-8f13-df40e1108778"
 request_id: "b08697bf6591c1bc58423286ee6c40e1"
 requested_at: "2026-12-19T23:50:41Z"
 topic_plan: "docs/plan/house-kit-track.md"
 verification: {"visual": "From 11603 show west, south and east clear of the extra wall kit, including projecting sections and rubble. Preserve the actual city wall and the east to north bend."}
 fast_check: "Identify the owners of the projecting west section and broken south pieces. Preserve 11737 east and 11602 north."
 deep_check: "Inspect west, south and east at eye level, then the overview. Walk the causeway in both directions. Do not add exits to match compass sides."
-implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "55669987954f 2026-12-21"
-stage: "shots"
-stage_note: "Verifier \u00b7 visual \u00b7 From 11603 show west, south and east clear of the extra wall kit, including projecting sections and rubble. Preserve the actual city wall and the east to north bend. \u00b7 capture --queue"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "handed-over"
+branch: "prep/tharbad-1221@9c5625a236"
+worktree: "mume3d"
+stage_note: "For win1221r shared world bake. Gate, handover and 135 focused tests green. Verify first-tharbad.views before visual acceptance."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d", "branch": "prep/tharbad-1221@9c5625a236", "started": "2026-12-21T13:34:00Z"}
 ---
 
 # MAPEDIT.1505 — Get rid of the stupid walls kit around this rooms W, S and E exits. They are useless here. Make the 

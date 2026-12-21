@@ -14,11 +14,11 @@ verification: {"visual": "From 11214 east show a small stone sentry building wit
 fast_check: "Trace the hand override for 93651 and verify west door ownership and down to 93650."
 deep_check: "Compare the original and east eye views. Check the oak door, four slit openings, enclosed interior and hidden trapdoor from both sides of the threshold."
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
-stage: "in-progress"
-branch: "feat/kit-fornost-wear-1221"
+stage: "handed-over"
+branch: "prep/tharbad-1221@9c5625a236"
 worktree: "mume3d-fornost-tharbad"
-stage_note: "Prototype only. Trace the sentry building selection and the causeway wall sources before visual retest."
-assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T10:11:25Z"}
+stage_note: "For win1221r shared world bake. Gate, handover and 135 focused tests green. Verify first-tharbad.views before visual acceptance."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "prep/tharbad-1221@9c5625a236", "started": "2026-12-21T13:34:00Z"}
 ---
 
 # MAPEDIT.1504 — Well, fuck, again. East is somehow a tower, exit down which is INSIDE the building is out there in t
