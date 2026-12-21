@@ -162,3 +162,7 @@ Capture plan: 29c34449193494de269f305b42cb6c152a5ab8ce8b189426c1e940a3ddfdee96
 ## Note 2026-12-21
 
 Offline route rechecked on prototype 69338af90e with the existing bake. The house north of 117712 led to space:bree-taphouse. Closed blocked both ways (39 hits), open admitted both ways (zero hits); the western arch to 117718 and return worked. One door owner, no prop swing hits. Retake remains for the inside view facing south and the return facing north. See storage/topics/feat-633/review-43/offline.log.
+
+## Note 2026-12-21
+
+Bree Taphouse retake. A direct 117717 start initially failed three wall checks before meshes loaded. Waiting on render hooks preserves the visibility test and passes 30 checks. The courtyard entry route passes 126 checks. Keep open for pictures.
