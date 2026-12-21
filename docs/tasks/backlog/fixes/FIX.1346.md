@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "No dot grid in Mirkwood, still and moving"}
+topic_plan: "docs/plan/visuals-track.md"
+fast_check: "graphics_settings_smoke"
+deep_check: "Forest pictures and a slow sweep at 100 and 75 percent"
 ---
 
 # FIX.1346 — Opened tree crowns show as a dot grid in forests instead of fading out
