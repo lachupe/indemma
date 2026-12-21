@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence and plan 2026-12-22
+
+Split from FIX.1289 (the holes under the Dunland huts, gone on main). Picture: <storage>/topics/stabilize-1221/shots/FIX.1289/dwaling-square.png, upper left (17233, orbit 180). Cause: MapRoof.build_turf_model() lays a TurfApron because on_house_floor() is false for a smial with no named model; it takes the fallback colour Smial.TURF #666b5a where the outside room is paving. The frame's land is baked under it. Count: 22 houses in 13 instances share their frame with a room that could see it. Proposed: no apron where the frame has land (on_house_floor() asks FrameLandFile.has() for the lid's frame, legend_house.gd passes the parent frame); world and planned houses unchanged; no bake. To accept with it: the raised turf bank and the worn earth at the door go too in those instances. Needs src/runtime/rooms/map_roof.gd, held by House Kit. Full plan with the smoke to write: <storage>/topics/stabilize-1221/plans/FIX.1289-hut-patch.md. Views: 17233:orbit:180:0.8:50, 17235:orbit:0:0.8:50, 119749, 2444.
