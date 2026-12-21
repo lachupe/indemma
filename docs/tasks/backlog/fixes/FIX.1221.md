@@ -44,3 +44,7 @@ Implemented: nothing
 Validation: none
 Next action: after FIX.94 lands, choose mesh-per-kit or a per-piece fit in side_kits.table().
 Blockers / unverified: FIX.94 must land first.
+
+## Refresh 2026-12-22
+
+FIX.94 (the shard at the elven gate) has landed: d10b4f1471, 2026-12-17, not verified yet. So this can start. It still names FIX.1195 (the arch centred on the one wall), which is open and also ready.
