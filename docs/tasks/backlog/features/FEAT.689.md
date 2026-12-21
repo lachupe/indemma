@@ -68,3 +68,7 @@ User: “I mean, for that the bree hill in the city needs greater elevation”. 
 ## Study and coverage checkpoint, 2026-12-21
 
 Correction to the earlier grade. 117672 describes a rise east to the flat playground. Prototype 4260ca1984 plans +11.1 m to +11.5 m, homes +11.4 m and +11.8 m. Both offsets stay 0.3 m. Verify the cooked climb, flat play area, ridge seam, both return trips and the Pony roof sightline. The 76-room grade spec awaits application after clearance.
+
+## Note 2026-12-21
+
+Bree-hill isolated on fix/bree-hill-1221 @ da6d61699c. Dry run preserved local offsets for 76 graded rooms. Peak 8.7 to 11.8 m. Both home steps 0.3 m. 368 directed connections checked within the profile, max rise 2.3 m. 17 Python and 935 structure checks green. Pending actual bake, walk, screenshots and review. Separate from win1221r.
