@@ -155,3 +155,7 @@ Hand-over: quick_gate --landing passed (203 modules); handover_check refuses onl
 changed on main since this branch's base: the seed + git rm step above resolves them). Next action: coordinator cutover (above), then a live trial with a package running and a status change beside it
 Blockers / unverified: the laptop (edit machine) flow, a real package's feed on ledger, the status page served from the
 shared checkout after cutover, Codex's .agents skill links (they point at the same skill files)
+
+## Independent review
+
+Reviewer: Claude (indemma-reviewer), 2026-12-18. Judged SHA: ae157e0a31. It contains the landed commit 2c9f1501d6. Verdict: LAND, the last of several rounds with a HOLD between. Original: <storage>/reviews/claude/feat-648-ledger-r2.md.
