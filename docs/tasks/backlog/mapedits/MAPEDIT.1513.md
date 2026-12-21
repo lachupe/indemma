@@ -152,3 +152,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Offline independent drops from 11530 east and west each reached 11595. Both FarWay labels visible in tree simultaneously, no Passage stairs on either. Walked 11523 to 11531 via deck and back. 22 checks passed. The water has no direct exit back up, so each drop starts on deck. Screenshots of actual arrows and fence absence still pending. See storage/topics/feat-633/review-43/bridge.txt and bridge.gd.
+
+## Note 2026-12-21
+
+User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. kit-deck-shots/top.png and crossing.png show both arrows and no grey fence across the openings. bridge.txt independently checks both drops into 11595. Keep stone parapet. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
