@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Combined package checks
 
 House Kit 66c72127c3 in win2200-1220. On the shipped map, the Forward+ probe house-streets4 passed all 50 checks, including all 17 minimum paving widths and three chest-height readings on each of eight surveyed fronts. The probe counts instanced panes. Use a rendering device for --streets since dummy headless runs miss centre panes. Visual acceptance on the new world remains pending.
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 12e1e5c7a3 fits sealed frontages on closed sides. Compare the 17 surveyed streets and verify doors and clear paths. Keep individual visual acceptance pending.

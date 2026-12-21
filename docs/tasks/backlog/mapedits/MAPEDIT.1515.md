@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1515.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype d3fd25179e straightens the ring and fills the dry recess with a sealed house. Check 11527 and the quay after re-entry. Keep individual visual acceptance pending.

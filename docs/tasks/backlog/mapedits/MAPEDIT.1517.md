@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1517.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 722414a14c fits the timber fence across grades. Inspect the street surface for duplicate posts. Keep individual visual acceptance pending.

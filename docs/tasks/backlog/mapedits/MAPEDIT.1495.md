@@ -132,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1495.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype gate travel passed 76 checks in kit-foot-1220. Preserve the existing exterior at 3373 and confirm the inside grille lifts at 3855. Keep individual visual acceptance pending.

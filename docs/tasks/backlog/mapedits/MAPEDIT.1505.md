@@ -140,3 +140,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1505.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Removed the stray defensive ring from 11603. Confirm west, south and east are still open. Keep individual visual acceptance pending.

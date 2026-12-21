@@ -135,3 +135,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1500.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Inspect the west side of 103261 with and without the foreground cutaway. Keep individual visual acceptance pending.

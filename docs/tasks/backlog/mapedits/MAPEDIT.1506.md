@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1506.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. The preview corrected the approach mesh at 11602 from minus 4.47 m to minus 0.02 m. Check the shadow meets the approach. Keep individual visual acceptance pending.

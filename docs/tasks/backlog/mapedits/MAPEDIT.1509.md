@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1509.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype f3cccc6262 fits sealed frontages on dry plots. Confirm the north facade leaves the existing routes clear and has no invented exit. Keep individual visual acceptance pending.

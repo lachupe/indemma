@@ -136,3 +136,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1482.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Integration and verification, 2026-12-21
+
+Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Use bree_houses_probe.gd and inspect the bed from outside and through the cutaway. Keep individual visual acceptance pending.
