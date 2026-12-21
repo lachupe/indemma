@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.932"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "eb51c46b4e79ee75e8eac49dd3487446"
 requested_at: "2026-11-17T14:42:47Z"
+superseded_by: "MAPEDIT.672"
 ---
 
 # MAPEDIT.932 — still, no ruins? Citadel?
@@ -82,3 +83,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 See also (ticket cleanup 2026-12-01): MAPEDIT.672 and MAPEDIT.726 (the same citadel ruins, both at shots). Same room, related ask: the verifier judges them together.
+
+## Superseded 2026-12-21 by MAPEDIT.672
+
+A re-report of the same ruin, room 4574. Audit 2026-12-21, reviewed by Fable.
