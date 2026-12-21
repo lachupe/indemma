@@ -29,7 +29,7 @@ CROWN_PARTS = frozenset((
     "chimney", "chimney_cap", "chimney_pot", "gable_beam", "gable_post",
     "bargeboard", "dormer_wall", "dormer_roof", "thatch_eave",
 ))
-EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
+EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
 
@@ -128,7 +128,7 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str]) -> dict:
     plinth_y = round(PLINTH_TOP - plinth_h * 0.5, 4)
     kept = []
     for p in doc["placements"]:
-        if p["role"] in ("reserve", "clear", "interior", "furnishing", "anchor"):
+        if p["role"] in ("reserve", "clear", "interior", "furnishing"):
             continue
         is_roof = p["layer"] == "roof" or p["part"] in CROWN_PARTS
         st = int(p.get("storey", 0))
@@ -150,7 +150,7 @@ def _extract_outer(fixture: plan.Fixture, member_rooms: list[str]) -> dict:
             continue
         cp = _compact(p, ox, oz)
         kept.append(cp)
-        if p["part"] in ("wall", "wall_half") and not is_roof and st == 0:
+        if p["part"] in ("wall", "wall_half") and p["role"] != "anchor" and not is_roof and st == 0:
             kept.append({
                 "key": cp["key"] + "/plinth",
                 "part": "plinth",
@@ -199,7 +199,7 @@ def _build_city_miniature(crowns_path: Path, space_id: str, target_span: float =
         source = crowns[anchor]
         for p in source["placements"] + source.get("miniature_ground", []):
             part = p.get("part", "")
-            if part not in MINI_PARTS:
+            if part not in MINI_PARTS or p["role"] == "anchor":
                 continue
             ox, oy, oz = p["origin"]
             sx_p, sy_p, sz_p = p["size"]

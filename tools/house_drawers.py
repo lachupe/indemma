@@ -109,19 +109,20 @@ def row(drawer, place, rooms, world, people, frame, cells=0):
 
 def roofs(world):
     kit = {room for crowns in (world.bree, world.fornost) for crown in crowns.values() for room in crown["rooms"]}
+    planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
         members = list(dict.fromkeys(cluster["rooms"]))
         roof = cluster["roof"]
         people = roof["culture_around"]
         frame = world.frame_of.get(key, "")
-        for drawer, rooms in split(world, members, roof, people, kit):
+        for drawer, rooms in split(world, members, roof, people, kit, planned):
             sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"]) if room in rooms}
             found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites)))
     return found
 
 
-def split(world, members, roof, people, kit):
+def split(world, members, roof, people, kit, planned):
     owned = [room for room in members if room in kit]
     rest = [room for room in members if room not in kit]
     if owned:
@@ -132,7 +133,7 @@ def split(world, members, roof, people, kit):
         yield "roof_model", rest
     elif roof["smial"]:
         yield "hobbit_hill", rest
-    elif people in STAY_PEOPLE or named_type(world, rest) in STAY_KINDS:
+    elif not planned.issuperset(rest) and (people in STAY_PEOPLE or named_type(world, rest) in STAY_KINDS):
         yield "roof_stays", rest
     else:
         yield "roof_older", rest

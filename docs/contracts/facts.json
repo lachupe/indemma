@@ -13872,6 +13872,25 @@
    "state": "open"
   },
   {
+   "id": "building.kit_part_mesh",
+   "sees": "which authored mesh stands at a house plan's window, door, beam, post, shutter, leaf and chimney, how far it stretches and which rows of the plan it replaces; a slot with no fitting file keeps the plan's boxes",
+   "stage": "drawing",
+   "owner": "src/runtime/houses/house_kit_parts.gd:fill",
+   "record": "data/house_kit/parts.json",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_house_parts.py",
+    "tests/house_parts_smoke.gd"
+   ],
+   "drawn_check": "tests/house_parts_smoke.gd fills a window bay, a chimney and a stud: the mesh surrounds the clear opening, only its own boxes give way, a bay with an unknown row and a miniature keep theirs",
+   "ticket": "FEAT.633",
+   "state": "settled"
+  },
+  {
    "id": "lab.house_adjacency",
    "sees": "which house lab houses in the town stand wall to wall: touching is read from the laid plots, each touching house keeps its own walls and materials, its roof ends flush on the shared plot line with its wall closed up to the roof edge, and nothing of one house stands over the other's plot; a window on a touching stretch moves to a free front of its room (the opposite front first, then the nearer side front, then the farther; on each front first to a spot where another storey's opening stands, so it joins that column) and the move and the front that took it are recorded in the doc; a window no spot takes is dropped and recorded, and a variation that shifts a dropped window is a town fault; a real room with no free front left for its last window is refused, and a door on a touching stretch is refused",
    "stage": "shared rule",

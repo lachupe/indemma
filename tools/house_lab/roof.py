@@ -579,6 +579,8 @@ class RoofBuilder:
         storey = f["height"] - 1
         self.b.sockets.append({"key": "roof/chimney", "purpose": "chimney", "at": self.b.world(x, roof_y, z),
                                "source": {"rule": "chimney socket on the roof field", "field": f["key"]}})
+        self.b.add("roof/chimney/anchor", "chimney_foot", "anchor", "anchor", "roof", {"rule": "the chimney leaves the roof here"},
+                   (x, roof_y, z), (0.0, 0.0, 0.0), storey=storey)
         self.b.add("roof/chimney", "chimney", "box", "cutaway", "roof", {"rule": "chimney stands on its socket",
                    "socket": "roof/chimney"}, (x, (low + high) / 2, z), (1.2, high - low, 1.2), storey=storey,
                    group="lid", parent=f["key"])

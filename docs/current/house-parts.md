@@ -23,3 +23,59 @@ and "everywhere" is reached when they are 0. A building with a model outside and
 
 Caves, mines and ships are in no row. The wall kits under the older lids keep their dwarven, elven, Numenorean and orcish meshes. Their
 placement moves to the plan. `--json=FILE` writes every place with its rooms, people, building type and frame.
+
+## The parts table
+
+`data/house_kit/parts.json` says which mesh stands where. `HouseKitParts.fill()` is its one reader, for Bree, Fornost, the street
+houses and single houses alike. It reads the rows of a plan and answers which rows a mesh replaces. A slot
+without a file, a size out of its range, or a bay holding a row the table does not know keeps today's boxes, so nothing disappears.
+
+| Section | A slot is | Placed by |
+|---|---|---|
+| `bays` | window, door: a set round an opening | the bay's `anchor` row (`<bay>/anchor`). The clear opening is what the plan's lintel and sill leave free |
+| `pieces` | beam, post, shutter, door leaf, and any run | one row of the plan, a box or an `anchor`. A side given as 0 keeps the mesh's own size |
+| `stacks` | chimney: head, repeated course, foot | the shaft's row. The foot stands on the roof at the `chimney_foot` row |
+| `families` | per family, and in it per state (`ruined`), the fields of a slot that differ | the plan's `family` and `state` |
+
+A building may own any number of rooms and cells: slots belong to the plan, never to a room.
+
+## The socket contract
+
+| Item | Rule |
+|---|---|
+| Axes | 1 unit = 1 m. X along the wall, Y up, +Z out of the wall |
+| Pivot | the middle of the slot's `made` size. An opening set: the middle of the clear opening, Z = 0 on the wall's face. Chimney parts: on the shaft's axis, Y = 0 at the shaft's top (head), the roof (foot), the middle (course) |
+| Size | `made` is the size modelled, `hold` the ends that never stretch, the middle takes the rest. `size` or `clear` is the range accepted. Stretch the middle of plain lengths only, never ornament |
+| Bay | 4.0, 2.0 and 1.0 wide. Wall 4.15 high for every family, plus a 0.45 `storey_course`. Family scale from `data/folk_sizes.json` goes to openings and roof rise only |
+| Face depth | per family: 0.3 in the kit's own plans, 0.6 elven, 1.0 dwarven, each drawn at its full depth. `CaveKit.FACE_DEPTH` halves today's wall kits and goes when their bays become slots |
+| Proud of the wall | beams 0.05 to 0.08, corner posts 0.10, sills and shutters 0.20, eaves 0.80 |
+| Openings | clear width and height come from the plan or the way record, never from the mesh |
+| Surfaces | at most three materials, named `body`, `trim`, `accent`. `surfaces` maps each to a row of the plan, whose material and paint it takes, or to a fixed material. No pictures in the file |
+| UV | UV0 in metres, U along the grain. UV2 is the house shader's |
+| Vertex colour | rgb is baked shade and wear, 1 = none. The game writes alpha 0 on authored parts and 1 on boxes, the flag for a shader branch that reads UV0 |
+| Mesh | one untransformed node, closed, no edge open, chamfered by 1 to 2.5 cm with weighted normals |
+| Triangles | beam 48, shutter 200, post 150, window 900, door frame or leaf 600, chimney part 700. One 16 m room of a house 16,000 |
+| Distance | parts are poured into the house's mesh for now, so they have one level. A repeated part becomes a MultiMesh with the file's three levels (all, 30, 8 percent) when the UV branch exists. A miniature never takes a near mesh: its rows are under every slot's size |
+
+`tests/test_house_parts.py` measures each file against this table.
+
+## Named, not modelled yet
+
+Each is a piece slot unless said otherwise, and draws nothing until its row and its file exist.
+
+| Slot | Size, pivot | Who writes its row |
+|---|---|---|
+| `eave_run`, `ridge_run` 4.0, `verge_run`, `valley_run`, `hip_run` 2.0 | a run along X, middle at the covering's line, up = the roof's outward normal | the roof plan |
+| `eave_corner`, `spire` | their own size, at the corner of two eaves, at a ridge's end | the roof plan |
+| `aperture` (dwarven 2.4 x 1.2), `window` of a family | a bay, as today's window | the wall plan |
+| `storey_course` 4.0 x 0.45 | the wall's head, face line | the wall plan |
+| `porch` 4.0 x 2.0, `bracket` | the door bay's foot, face line | the wall plan |
+| `ceiling_bay` 4.0 x 4.0, `beam_head`, `skylight` | the middle of the board plane | the room's ceiling |
+| `rib` 1.0 along the arc, `springer` | as a run | the room's ceiling |
+| `stair_step`, `stair_cheek` 1.0, `landing` 2.0 x 2.0, `rail` 2.0 | the middle of the tread, of the flight's line | the way's record, one per way |
+| `arch_front` (hobbit), `quoin`, `parapet` | the way record's radius, a stone corner, a battlement run | the wall plan |
+
+**Roofs are planned per joined block, not per cell.** The plan takes the block's outline and gives fields, ridges, valleys and hips, each with one
+profile: `pitch`, `sag`, `lift` at the eave. Flat roofs are `sag` 0. Every edge is written as runs of at most 2 m, each row with the
+pitch and roll of its own chord, so a straight mesh follows the curve: with a sag of 0.6 over 8 m a chord misses it by 4 cm. A
+corner cell therefore owns a valley and a hip and never a pyramid.

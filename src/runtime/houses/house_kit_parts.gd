@@ -1,0 +1,394 @@
+class_name HouseKitParts
+extends RefCounted
+
+const PATH: String = "res://data/house_kit/parts.json"
+const SHAPES: StringName = &"house_part_shapes"
+const LEAST: float = 0.001
+
+
+class Laid:
+	extends RefCounted
+
+	var material: String = ""
+	var colour: String = ""
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var coords := PackedVector2Array()
+	var tones := PackedColorArray()
+
+
+class Fill:
+	extends RefCounted
+
+	var taken: Dictionary[int, bool] = {}
+	var panes: Dictionary[int, Transform3D] = {}
+	var rests: Array[Dictionary] = []
+	var laid: Array[Laid] = []
+
+
+class Bay:
+	extends RefCounted
+
+	var anchor: int = -1
+	var tails: Dictionary[String, PackedInt32Array] = {}
+
+
+static func table() -> Dictionary:
+	return TypedRead.dict_of(JsonFile.fixed(PATH))
+
+
+static func kit_for(family: String, state: String) -> Dictionary:
+	var base := table()
+	var own := TypedRead.dict(TypedRead.dict(base, "families"), family)
+	if own.is_empty():
+		return base
+	var worn := TypedRead.dict(own, state) if not state.is_empty() else {}
+	var kit := base.duplicate(true)
+	var bays := TypedRead.dict(kit, "bays")
+	for held: Dictionary in [TypedRead.dict(bays, "slots"), TypedRead.dict(kit, "pieces"), TypedRead.dict(kit, "stacks")]:
+		for name: String in held.keys():
+			var slot := TypedRead.dict(held, name)
+			slot.merge(TypedRead.dict(own, name), true)
+			slot.merge(TypedRead.dict(worn, name), true)
+	return kit
+
+
+static func kit_of(plan: Dictionary) -> Dictionary:
+	return kit_for(TypedRead.text(plan, "family"), TypedRead.text(plan, "state"))
+
+
+static func point(row: Dictionary, field: String) -> Vector3:
+	return triple(TypedRead.arr(row, field))
+
+
+static func triple(values: Array) -> Vector3:
+	if values.size() < 3:
+		return Vector3.ZERO
+	return Vector3(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]), TypedRead.num_of(values[2]))
+
+
+static func turn_of(row: Dictionary) -> Basis:
+	return Basis.from_euler(Vector3(deg_to_rad(TypedRead.num(row, "pitch")), deg_to_rad(TypedRead.num(row, "yaw")),
+		deg_to_rad(TypedRead.num(row, "roll"))))
+
+
+static func shapes(file: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var mesh := CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+	if mesh == null or ModelMeshes.is_stand_in(mesh):
+		return found
+	if mesh.has_meta(SHAPES):
+		found.assign(TypedRead.arr_of(mesh.get_meta(SHAPES)))
+		return found
+	for surface: int in mesh.get_surface_count():
+		var material := mesh.surface_get_material(surface)
+		var shape := spread(GpuReadback.arrays(mesh, surface))
+		if material == null or shape.is_empty():
+			return []
+		shape["surface"] = material.resource_name
+		found.append(shape)
+	mesh.set_meta(SHAPES, found)
+	return found
+
+
+static func spread(arrays: Array) -> Dictionary:
+	if arrays.size() <= Mesh.ARRAY_INDEX or not arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array \
+			or not arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array or not arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+		return {}
+	var from: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var painted: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var shaded := PackedColorArray()
+	if arrays[Mesh.ARRAY_COLOR] is PackedColorArray:
+		shaded = arrays[Mesh.ARRAY_COLOR]
+	var order := PackedInt32Array(range(from.size()))
+	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		order = arrays[Mesh.ARRAY_INDEX]
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var coords := PackedVector2Array()
+	var tones := PackedColorArray()
+	for at: int in order:
+		vertices.append(from[at])
+		normals.append(facing[at])
+		coords.append(painted[at])
+		var tone := shaded[at] if at < shaded.size() else Color.WHITE
+		tones.append(Color(tone.r, tone.g, tone.b, 0.0))
+	return {"vertices": vertices, "normals": normals, "coords": coords, "tones": tones}
+
+
+static func sliced(at: float, made: float, hold: float, want: float) -> float:
+	var middle := made * 0.5 - hold
+	var more := (want - made) * 0.5
+	if absf(at) >= middle:
+		return at + signf(at) * more
+	return at * (middle + more) / middle
+
+
+static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vector3, want: Vector3, along: bool = false) -> Laid:
+	var out := Laid.new()
+	var vertices: PackedVector3Array = shape["vertices"]
+	var normals: PackedVector3Array = shape["normals"]
+	out.coords = shape["coords"]
+	out.tones = shape["tones"]
+	if not made.is_equal_approx(want):
+		vertices = vertices.duplicate()
+		out.coords = out.coords.duplicate()
+		for i: int in vertices.size():
+			var from := vertices[i]
+			var to := Vector3(sliced(from.x, made.x, hold.x, want.x), sliced(from.y, made.y, hold.y, want.y), sliced(from.z, made.z, hold.z, want.z))
+			vertices[i] = to
+			if along:
+				out.coords[i] += Vector2(to.x - from.x, 0.0)
+	out.vertices = pose * vertices
+	out.normals = Transform3D(pose.basis, Vector3.ZERO) * normals
+	return out
+
+
+static func within(size: Vector3, limits: Array) -> bool:
+	if limits.size() != 2:
+		return false
+	var low := triple(TypedRead.arr_of(limits[0]))
+	var high := triple(TypedRead.arr_of(limits[1]))
+	for axis: int in 3:
+		if size[axis] < low[axis] - LEAST or size[axis] > high[axis] + LEAST:
+			return false
+	return true
+
+
+static func holds(size: Vector3, hold: Vector3) -> bool:
+	return size.x >= hold.x * 2.0 and size.y >= hold.y * 2.0 and size.z >= hold.z * 2.0
+
+
+static func fill(plan: Dictionary) -> Fill:
+	var out := Fill.new()
+	var rows := TypedRead.arr(plan, "placements")
+	var kit := kit_of(plan)
+	var bays := bays_in(rows)
+	for key: String in bays:
+		_fill_bay(out, rows, bays[key], kit)
+	_fill_stacks(out, rows, kit)
+	for at: int in rows.size():
+		if not out.taken.has(at):
+			_fill_piece(out, at, TypedRead.dict_of(rows[at]), kit)
+	return out
+
+
+static func bays_in(rows: Array) -> Dictionary[String, Bay]:
+	var bays: Dictionary[String, Bay] = {}
+	for at: int in rows.size():
+		var row := TypedRead.dict_of(rows[at])
+		if TypedRead.text(row, "shape") == "anchor":
+			var bay := Bay.new()
+			bay.anchor = at
+			bays[TypedRead.text(row, "key").get_base_dir()] = bay
+	for at: int in rows.size():
+		var key := TypedRead.text(TypedRead.dict_of(rows[at]), "key")
+		var home := key.get_base_dir()
+		while not home.is_empty() and not bays.has(home):
+			home = home.get_base_dir()
+		if home.is_empty():
+			continue
+		var tail := key.trim_prefix(home + "/")
+		var held: PackedInt32Array = bays[home].tails.get(tail, PackedInt32Array())
+		held.append(at)
+		bays[home].tails[tail] = held
+	return bays
+
+
+static func matches(tail: String, patterns: Array) -> bool:
+	return patterns.any(func(pattern: Variant) -> bool: return tail.match(str(pattern)))
+
+
+static func _row_at(rows: Array, bay: Bay, tail: String) -> Dictionary:
+	var held: PackedInt32Array = bay.tails.get(tail, PackedInt32Array())
+	return TypedRead.dict_of(rows[held[0]]) if not held.is_empty() else {}
+
+
+static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary) -> void:
+	var anchor := TypedRead.dict_of(rows[bay.anchor])
+	var held := TypedRead.dict(kit, "bays")
+	var slot := TypedRead.dict(TypedRead.dict(held, "slots"), TypedRead.text(anchor, "part"))
+	if slot.is_empty():
+		return
+	var takes := TypedRead.arr(slot, "takes")
+	var known := takes + TypedRead.arr(held, "kept")
+	for piece: Dictionary in TypedRead.dict(kit, "pieces").values():
+		if piece.has("tail"):
+			known.append(piece["tail"])
+	for tail: String in bay.tails:
+		if not matches(tail.get_slice("/", 0), known):
+			return
+	var lintel := _row_at(rows, bay, "lintel")
+	var sill_tail := TypedRead.text(slot, "sill")
+	var sill := _row_at(rows, bay, sill_tail) if not sill_tail.is_empty() else {}
+	if lintel.is_empty() or (sill.is_empty() and not sill_tail.is_empty()):
+		return
+	var turn := turn_of(anchor)
+	var foot := point(anchor, "origin")
+	var over := turn.inverse() * (point(lintel, "origin") - foot)
+	var low := 0.0
+	if not sill.is_empty():
+		low = point(sill, "origin").y - foot.y + point(sill, "size").y * 0.5
+	var high := over.y - point(lintel, "size").y * 0.5
+	var clear := Vector2(point(lintel, "size").x, high - low)
+	var limits := TypedRead.arr(slot, "clear")
+	if limits.size() != 2 or not within(Vector3(clear.x, clear.y, 0.0), limits.map(func(pair: Array) -> Array: return pair + [0.0])):
+		return
+	var parts := shapes(TypedRead.text_of(TypedRead.arr(slot, "files").front()))
+	if parts.is_empty():
+		return
+	var made := triple(TypedRead.arr(slot, "made") + [1.0])
+	var hold := triple(TypedRead.arr(slot, "hold") + [0.0])
+	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
+	var surfaces := TypedRead.dict(slot, "surfaces")
+	for shape: Dictionary in parts:
+		var laid := lay(shape, pose, made, hold, Vector3(clear.x, clear.y, 1.0))
+		var source: Variant = surfaces.get(shape["surface"])
+		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
+		_finish(laid, finish if not finish.is_empty() else lintel)
+		out.laid.append(laid)
+	for tail: String in bay.tails:
+		for at: int in bay.tails[tail]:
+			if matches(tail, takes):
+				out.taken[at] = true
+			elif slot.has("glass") and is_pane(TypedRead.dict_of(rows[at])):
+				var deep := maxf(point(TypedRead.dict_of(rows[at]), "size").z, 0.08)
+				var back := pose * Vector3(0.0, 0.0, TypedRead.num(slot, "glass") - deep * 0.5)
+				out.panes[at] = Transform3D(turn * Basis.from_scale(Vector3(clear.x, clear.y, deep)), back)
+
+
+static func is_pane(row: Dictionary) -> bool:
+	return TypedRead.text(row, "part") in ["window_pane", "blind_glass"] or TypedRead.text(row, "material") == "glass"
+
+
+static func _finish(laid: Laid, row: Dictionary) -> void:
+	laid.material = TypedRead.text(row, "material", "timber")
+	laid.colour = TypedRead.text(row, "colour")
+
+
+static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) -> void:
+	if TypedRead.text(row, "shape") not in ["box", "anchor"]:
+		return
+	var spec := piece_for(row, kit)
+	if spec.is_empty() or TypedRead.flag(spec, "hung"):
+		return
+	var size := size_in(row, spec)
+	var pose := Transform3D(turn_of(row), point(row, "origin"))
+	var deep := TypedRead.num(TypedRead.dict(spec, "deep"), TypedRead.text(row, "part"), size.z)
+	pose = pose.translated_local(Vector3(0.0, 0.0, (deep - size.z) * 0.5))
+	size.z = deep
+	if TypedRead.flag(spec, "along") and size.y > size.x:
+		pose = pose.rotated_local(Vector3.BACK, PI * 0.5)
+		size = Vector3(size.y, size.x, size.z)
+	var grow := TypedRead.num(spec, "grow") * 2.0
+	size += Vector3(grow, 0.0, grow)
+	var files := TypedRead.arr(spec, "files")
+	var hold := triple(TypedRead.arr(spec, "hold"))
+	var file := TypedRead.text_of(files[absi(TypedRead.text(row, "key").hash()) % files.size()])
+	var parts := shapes(file)
+	if parts.is_empty() or not holds(size, hold):
+		return
+	for shape: Dictionary in parts:
+		var laid := lay(shape, pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
+		_finish(laid, row)
+		out.laid.append(laid)
+	out.taken[at] = true
+
+
+static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
+	var size := point(row, "size")
+	var made := triple(TypedRead.arr(spec, "made"))
+	for axis: int in 3:
+		if size[axis] < LEAST:
+			size[axis] = made[axis]
+	return size
+
+
+static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
+	var part := TypedRead.text(row, "part")
+	for spec: Dictionary in TypedRead.dict(kit, "pieces").values():
+		if not TypedRead.arr(spec, "takes").has(part) and not TypedRead.dict(spec, "deep").has(part):
+			continue
+		if spec.has("tail") and TypedRead.text(row, "key").get_file() != spec["tail"]:
+			continue
+		if spec.has("roles") and not TypedRead.arr(spec, "roles").has(row.get("role")):
+			continue
+		var size := size_in(row, spec)
+		var laid_out := Vector3(maxf(size.x, size.y), minf(size.x, size.y), size.z) if TypedRead.flag(spec, "along") else size
+		if within(laid_out, TypedRead.arr(spec, "size")):
+			return spec
+	return {}
+
+
+static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Laid:
+	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
+	if not TypedRead.flag(spec, "hung"):
+		return null
+	var hold := triple(TypedRead.arr(spec, "hold"))
+	var parts := shapes(TypedRead.text_of(TypedRead.arr(spec, "files")[0 if hinge_left else 1]))
+	if parts.size() != 1 or not holds(size, hold):
+		return null
+	return lay(parts[0], Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
+
+
+static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary) -> void:
+	for spec: Dictionary in TypedRead.dict(kit, "stacks").values():
+		var takes := TypedRead.arr(spec, "takes")
+		var stacks: Dictionary[String, Dictionary] = {}
+		for at: int in rows.size():
+			var row := TypedRead.dict_of(rows[at])
+			var part := TypedRead.text(row, "part")
+			if not takes.has(part) and part != spec["socket"]:
+				continue
+			var key := TypedRead.text(row, "key")
+			var root := key if part == takes.front() else key.get_base_dir()
+			if not stacks.has(root):
+				stacks[root] = {}
+			stacks[root][part] = at
+		for root: String in stacks:
+			_fill_stack(out, rows, stacks[root], spec)
+
+
+static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Dictionary) -> void:
+	var takes := TypedRead.arr(spec, "takes")
+	if not takes.all(func(part: Variant) -> bool: return stack.has(part)):
+		return
+	var shaft := TypedRead.dict_of(rows[TypedRead.int_of(stack, takes.front())])
+	var size := point(shaft, "size")
+	var head := shapes(TypedRead.text(spec, "head"))
+	var course := shapes(TypedRead.text(spec, "course"))
+	if not within(size, TypedRead.arr(spec, "size")) or head.is_empty() or course.is_empty():
+		return
+	var turn := turn_of(shaft)
+	var middle := point(shaft, "origin")
+	var top := middle.y + size.y * 0.5
+	var bottom := middle.y - size.y * 0.5
+	var least := bottom
+	var placed: Array[Array] = [[head, top]]
+	if stack.has(spec["socket"]):
+		var roof := point(TypedRead.dict_of(rows[TypedRead.int_of(stack, spec["socket"])]), "origin").y
+		var foot := shapes(TypedRead.text(spec, "foot"))
+		if not foot.is_empty():
+			placed.append([foot, roof])
+			least = maxf(bottom, roof - TypedRead.num(spec, "sunk"))
+	var rise := TypedRead.num(spec, "rise")
+	var at := top
+	while at > least and at - rise >= bottom - LEAST:
+		placed.append([course, at - rise * 0.5])
+		at -= rise
+	for each: Array in placed:
+		var parts: Array[Dictionary] = each[0]
+		var height: float = each[1]
+		for shape: Dictionary in parts:
+			var laid := lay(shape, Transform3D(turn, Vector3(middle.x, height, middle.z)), Vector3.ONE, Vector3.ZERO, Vector3.ONE)
+			var part := TypedRead.text(TypedRead.dict(spec, "surfaces"), shape["surface"], str(takes.front()))
+			_finish(laid, TypedRead.dict_of(rows[TypedRead.int_of(stack, part)]))
+			out.laid.append(laid)
+	for part: Variant in takes:
+		out.taken[TypedRead.int_of(stack, part)] = true
+	if at - bottom > LEAST:
+		var rest := shaft.duplicate()
+		rest["size"] = [size.x, at - bottom, size.z]
+		rest["origin"] = [middle.x, (at + bottom) * 0.5, middle.z]
+		out.rests.append(rest)
