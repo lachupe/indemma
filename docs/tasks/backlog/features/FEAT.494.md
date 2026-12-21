@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.494 — Map split: the imported MMapper map, its pairing to our seed and the minimap reading its grid through one source (slices 1, 2, 6, 8)
