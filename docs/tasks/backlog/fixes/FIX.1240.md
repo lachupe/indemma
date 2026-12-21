@@ -65,3 +65,7 @@ Blockers / unverified: the pictures only; nothing measured yet.
 For the verifier: MAPEDIT.1428, 119746. The user: "double ticket, but it is still tiwsted, plus the beam in the middle". Look for a straight picture on the ceiling and no beam across it.
 
 Capture lines: `mapedit1428:119746:eyes:0`
+
+## Pictures read 2026-12-22
+
+A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: the orbit views hide the ceilings and the eye views are level. View wanted: 119746:eyes:0:1.2, 103161:eyes:0:1.2, 37253:eyes:0:0.9. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
