@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-18"
 verification: {"measurement": "In the next cold bake side_land's pool takes under 2 ms a way and its workers hold far less than 5,737 MB each"}
 topic_plan: "self"
 fast_check: "test_piece_runner: the count's share of the time, the record of a short pool, a collection in a worker; test_runner_reads"
 deep_check: "The worker peaks and the pools' seconds of the next cold bake against bake-pools/worker-peaks.json and the ticket's figures"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "mume-18"]
+stage: "in-progress"
+branch: "perf/bake-slow-spots-1221"
+worktree: "mume3d-bakeslow"
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "mume-18", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-slow-spots-1221", "started": "2026-12-21T22:16:02Z"}
 ---
 
 # PERF.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
