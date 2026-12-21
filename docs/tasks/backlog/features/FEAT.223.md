@@ -1,11 +1,12 @@
 ---
 id: "FEAT.223"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "bake/performance"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "PERF.79"
 ---
 
 # FEAT.223 — The planes stage's global parts by area: a one-room edit bakes in minutes
@@ -61,3 +62,7 @@ J3 (perf/223-j3-stage1-lean): world_bake --lean-land (release-land tier of bake/
 side_pieces.after_planes; stage 1 still writes sides.json (fine_field_stage), stage 2 recomposes it from fine_field and runs both with the T0/T1/T3/T7/T8/T9
 stop. release.sh checks, after stage 1, that world.json, heights.json and height_fine.bin exist and are from this run. The "ledges.json equal with and
 without" proof needs one real stage-1 run: done at validation (J11) or from the coordinator's next package log (the ledge count line of step 6).
+
+## Superseded 2026-12-21 by PERF.79
+
+Its items name the old planes parts; the piece store replaced them (ADR 0322, 0362). Audit 2026-12-21, reviewed by Fable.
