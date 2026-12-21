@@ -89,3 +89,7 @@ The relay does put in three things of its own: a line a person at the test tool 
 ## Concept ready, 2026-12-22
 
 Core half: <storage>/topics/feat-715/concept.md (first page and seven decisions for the user, then rules, steps, evidence). UI half: ui.md. Tests and wire evidence: live-tests.md. In review by Game UX/UI and MUME Testing; the decisions are with the user. No code before they answer.
+
+## Review by Game UX/UI, 2026-12-22
+
+ui.md section 6, seven objections, all taken into concept.md: a waiting costly button is dropped by a step, flee, fight or a line that touches the player`s things, and after a few seconds; Give and Drop never wait in a fight; the lock after an unclear purchase ends after about 10 s even where no check was possible; done always carries its ground; a stopped series gives three numbers; pretype is told to the user.
