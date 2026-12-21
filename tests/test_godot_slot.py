@@ -240,11 +240,11 @@ class GodotSlot(unittest.TestCase):
     def test_beside_a_busy_slot_another_starts_only_into_free_memory(self):
         """The second Godot waits while MemAvailable less the player's reserve and less the growth the first still owes (its
         charge less what it holds now) is under its own charge, and starts once it fits."""
-        meminfo = self.root / "meminfo"
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   13631488 kB\n")
         self.limit(3)
-        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "4.5"}
-        first = self.marked("first", 3, **env)
+        env = self.memory(13)
+        body = (f'echo "first start $(date +%s.%N)" >> "{self.log}"; for i in $(seq 200); do grep -q "second start" "{self.log}" && break; '
+                f'sleep 0.1; done; echo "first end $(date +%s.%N)" >> "{self.log}"')
+        first = self.start("sh", "-c", body, **env)
         deadline = time.time() + 10
         while not self.log.exists():
             self.assertLess(time.time(), deadline, "the first never started")
@@ -252,10 +252,10 @@ class GodotSlot(unittest.TestCase):
         second = self.marked("second", 0, **env)
         time.sleep(1.0)
         self.assertNotIn(("second", "start"), self.events(), "13 GB less 8 kept less the 4.5 the first still owes is under 4.5")
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")
+        self.memory(15)
         time.sleep(1.0)
         self.assertNotIn(("second", "start"), self.events(), "15 GB less 8 kept less the 4.5 GB the first still owes is under 4.5")
-        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   18874368 kB\n")
+        self.memory(18)
         self.finish(first, second)
         got = self.events()
         self.assertLess(got[("second", "start")], got[("first", "end")], "the second waited for the first instead of the memory")
