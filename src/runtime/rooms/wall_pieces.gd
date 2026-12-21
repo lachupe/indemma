@@ -382,15 +382,15 @@ static func sheet(st: SurfaceTool, points: Array[PackedVector3Array], colours: A
 		normals: Array[PackedVector3Array]) -> void:
 	for j: int in range(points.size() - 1):
 		for i: int in range(points[j].size() - 1):
-			patch(st, [points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i]],
+			facet(st, [points[j][i], points[j][i + 1], points[j + 1][i + 1], points[j + 1][i]],
 				[colours[j][i], colours[j][i + 1], colours[j + 1][i + 1], colours[j + 1][i]],
 				[normals[j][i], normals[j][i + 1], normals[j + 1][i + 1], normals[j + 1][i]])
 
 static func quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color, normal: Vector3) -> void:
 	var n: Vector3 = normal.normalized()
-	patch(st, [a, b, c, d], [colour, colour, colour, colour], [n, n, n, n])
+	facet(st, [a, b, c, d], [colour, colour, colour, colour], [n, n, n, n])
 
-static func patch(st: SurfaceTool, corners: Array[Vector3], colours: Array[Color], normals: Array[Vector3]) -> void:
+static func facet(st: SurfaceTool, corners: Array[Vector3], colours: Array[Color], normals: Array[Vector3]) -> void:
 	var turn: Vector3 = (corners[1] - corners[0]).cross(corners[2] - corners[0])
 	if turn.length_squared() < 1e-12:
 		turn = (corners[2] - corners[0]).cross(corners[3] - corners[0])
