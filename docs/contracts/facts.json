@@ -1021,7 +1021,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_bridge_deck_arms.py",
+    "tests/bridge_deck_crowd_smoke.gd",
     "tests/bridge_placeholders_smoke.gd"
    ],
    "drawn_check": "tests/bridge_deck_crowd_smoke.gd (in the game: every known dry way out of a level deck on the real map is reached by the deck or an arm, no other side has an arm, and a hidden door's arm is built once the door is found)",
