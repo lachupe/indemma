@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX review"
 verification: {"test": "log_off_smoke: refused, failed, cancelled and stopped rents each leave the Renting step"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/log_off_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "UX review"]
+stage: "in-progress"
+branch: "fix/logoff-rent-1222"
+worktree: "mume3d-logoff1222"
+assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "UX review", "machine": "archalpha", "worktree": "mume3d-logoff1222", "branch": "fix/logoff-rent-1222", "started": "2026-12-21T23:13:33Z"}
 ---
 
 # FIX.1409 — Log off shows how the rent ended and never stays on Renting
