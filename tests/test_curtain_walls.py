@@ -135,6 +135,16 @@ class Curtain(unittest.TestCase):
         self.assertEqual(cw.parts(dict(row, turn="auto"), None, RECORDS), [], "no doors to solve a turn by: no walls")
         self.assertEqual(cw.parts(dict(row, piece="x"), None, RECORDS), [], "a row whose piece has no gem block is not walled")
 
+    def test_quays_keep_full_depth_at_corners_and_openings(self):
+        court = dict(centre=[0, 0], size=[32, 16], towers=[],
+                     open=[["north", -4, 4], ["south", -16, 16], ["west", -8, 8], ["east", -8, 8]])
+        spec = dict(kit="grey-castle", height=6, broken=1, courts=[court])
+        row = dict(id="gem.port", curtain=spec, waterway={"width": 8})
+        parts = cw.parts(row, GEM, RECORDS)
+        self.assertEqual(sorted(p["at"][0] for p in walls(parts)), [-14, -6, 6, 14])
+        self.assertEqual(len(parts), 6)
+        self.assertTrue(all(p["quay"] for p in parts))
+
     def test_broken_walls_are_the_same_every_bake(self):
         spec = {"kit": "numenorean-ashlar", "height": 4.5, "broken": 0.5}
         self.assertEqual(lay(spec), lay(spec))
