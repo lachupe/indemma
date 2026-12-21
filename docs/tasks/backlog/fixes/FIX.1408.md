@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence 2026-12-22
+
+Picture <storage>/ticket-shots/stabilize-nobake-1219/laptop/fix1240_37253_vault.png (2026-12-19): brown rutted tracks with earth edges cross flagstones and tiles in every room in view. Found while judging FIX.1240. To find: which rule gives a way inside a hall the trodden earth look instead of none on a laid floor (style of the exit's road, tools/facts.py who trodden). Not a per-room fix.
