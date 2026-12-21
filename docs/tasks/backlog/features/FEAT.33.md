@@ -152,3 +152,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed on main: 7d965219f (2026-10-15) names it; nothing reopened it (ticket cleanup 2026-12-01)
 
 Audit 2026-12-17: still open: the figure part is covered by FEAT.58's Doll button, but FEAT.58 is open and examining an item is not built; `CharItems.show_others_equipment()` is still an empty stub.
+
+## Refresh 2026-12-22
+
+The examine card for a figure is built and FEAT.58 (the Doll button) is done, so the audit line of 2026-12-17 ("FEAT.58 is open") is out of date. Left is only examining an item: its stats card and what examining it says. The empty stub `show_others_equipment()` in src/runtime/session/char_items.gd can go.
