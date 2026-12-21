@@ -49,3 +49,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a worker adds the shared clean-environment helper for status tests
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Landed 2026-12-20: aa0998fc84 (the status tests run without the session's INDEMMA_* variables). The handoff above ("nothing yet") is older than the landing. Test-only. Open: an independent review.
