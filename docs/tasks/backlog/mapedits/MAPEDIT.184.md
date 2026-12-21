@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.184"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "634fc3a842abcf21da84a7b7454ab446"
 requested_at: "2026-10-31T12:01:14Z"
+superseded_by: "MAPEDIT.183"
 ---
 
 # MAPEDIT.184 — yes, this is one big legendhome. Merge all rooms to the west to this legendhome and preferably "hide
@@ -94,3 +95,7 @@ Capture rooms: 17262 102653
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261031_blue_mountains.json
+
+## Superseded 2026-12-21 by MAPEDIT.183
+
+The same legend home. Audit 2026-12-21, reviewed by Fable.
