@@ -9,7 +9,7 @@ owner: "Big Stabilization"
 worker_size: "medium"
 verification: {"visual": "15242, 15599, 7860, 8562 and 15870 show a rock shelf standing against the face, no floating or buried lane", "judgement": "The user accepts rock shelves out of the face, from pictures made before the bake"}
 topic_plan: "self"
-fast_check: "test_ground_ways, test_ledge_points, test_ledge_courses, test_ledge_rule_owner, zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke"
+fast_check: "test_ground_ways, test_ground_ways_verified, test_ledge_points, test_ledge_courses, test_ledge_rule_owner, zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke"
 deep_check: "verify_ground_ways on the bake: no notch lost, the ways without a course listed by key"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 stage: "in-progress"
@@ -44,11 +44,17 @@ Part a (ledges as rock shelves; the outcome is "against the face", no longer "on
   (no steeper than ground that is no face, never through rock, air or the shelf's own rock), and the shelf between stands against its face at
   every tread and between treads: buried at most 0.45, hanging at most 0.35 (`ledge_course.holds`). The GDScript twin gives the same points
   (tests/fixtures/ledge_points.json).
-- A figure's height (2.0) is free over every tread, but for the turn itself and the middle of lanes too short for both (`ledge_shelf.py`, twin `LedgeShelf`).
+- The whole walk is free of the rock a ledge draws, door to door: the rock ends beside the walker, over the head (2.0), or at most a step over the feet
+  (`ledge_shelf.room`, twin `LedgeShelf`). A figure's body (1.7 tall, 0.37 to each side) swept along the route (`tests/ledge_walk.py`, on the shared fixture in
+  both languages) has its middle line in no rock on the legs and the two steps, and there no rock over 0.45 above the feet. No rock comes out behind a crest by
+  more than 0.35 past its own depth, and no lane jumps more than 3 out of the face between two treads.
+- What stays, on the shipped land with the courses of world4: the body brushes rock on the shelf of 27 of 107 ledges, 45 units in all (358 on 99 before), at turns
+  where short lanes close up over the head or the face juts; the middle line on 10, 11.7 units, most 3.5 at 6545|6546. The legs and steps: 2.1 units, at most 0.38
+  over the feet (281 before). `python3 -m tests.ledge_walk data/world` gives the numbers again on a bake.
 - Only a ledge carries a course and legs (`ground_between.as_piece`); verify refuses them on any other piece.
 - A way with no such course is a staged ladder chosen by "no course". No count or list of keys is pinned: the land changes at the bake (6w's cuts).
-  Today's count, on the world shipped 2026-12-21: 105 ledges, 24 ladders for want of a course (14 no shelf, 5 no foot leg, 4 no top leg, 1 never both);
-  both steep-path climbs (8695|8749, 8579|8580) are ladders.
+  Today's count, on the world shipped 2026-12-21: 107 ledges, 22 ladders for want of a course; of the two steep-path climbs 8695|8749 is a ledge,
+  8579|8580 a ladder.
 - The user has accepted the look from pictures made before the bake.
 
 Part b (after that acceptance): the notch, the 6w `ledge_course` pieces and ledges.json are retired; the stage-two switch keeps selecting the answered edges.
@@ -60,7 +66,7 @@ Moved to FIX.371: 8551 Below a Ledge to 8563 Dark Valley drawn as a ledge. Its l
 test_ground_ways, test_ledge_courses, test_ledge_rule_owner, test_long_climb_ramp, test_way_records_contract, test_ledge_points, test_ground_ways_verified, zigzag_ledge_smoke, ledge_points_smoke, ledge_rock_smoke.
 On the bake: bake/verification/checks.py verify_ground_ways.
 
-Capture rooms: 15242, 15599, 7860, 8562, 15870, 6545
+Capture rooms: 15242, 15599, 7860, 8562, 15870, 6545, 115210
 
 ## Decisions and evidence
 
