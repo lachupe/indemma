@@ -285,6 +285,9 @@ def hints_fault(row):
         if not isinstance(spec.get("portals"), list) or len(spec["portals"]) != 2 or not all(
                 isinstance(k, str) and k for k in [spec.get("inlet"), spec.get("outlet"), *spec["portals"]]):
             return "waterway needs two ends and two portals"
+        directions = spec.get("directions")
+        if not isinstance(directions, list) or len(directions) != 2 or any(d not in curtain_spec.SIDES for d in directions):
+            return "waterway needs two compass directions"
         path = spec.get("path")
         if not isinstance(path, list) or len(path) < 4 or any(
                 not isinstance(p, list) or len(p) != 2 or not all(map(_number, p)) for p in path) or any(

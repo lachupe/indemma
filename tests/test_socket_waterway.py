@@ -11,7 +11,8 @@ class RiverTown(unittest.TestCase):
     def setUp(self):
         path = [[24, 8], [19, 8], [14.15, 8], [-3, 8], [-8, 4], [-8, -14.5], [-8, -19], [-8, -24]]
         self.row = dict(id="river-town", turn=0, cells=[[247, -173], [248, -173]], bed_cells=[[247, -173], [248, -173], [247, -174]],
-                        waterway=dict(path=path, gates=[2, 5], inlet="in", outlet="out", portals=["in", "out"], width=5.2),
+                        waterway=dict(path=path, gates=[2, 5], inlet="in", outlet="out", portals=["in", "out"],
+                                      directions=["west", "east"], width=5.2),
                         parts=[dict(at=pt.copy(), piece=name) for pt in (path[2], path[5]) for name in ("gate", "grille")])
         self.row.update(centre=[247.5, -173.5], level=2.2)
         self.box = dict(west=245, east=250, north=-171, south=-176)
@@ -69,9 +70,67 @@ class RiverTown(unittest.TestCase):
                 self.assertEqual(len({p["turn"] for p in parts}), 1)
                 side = {270: "east", 90: "west", 0: "north", 180: "south"}[parts[0]["turn"]]
                 axis = int(side in ("east", "west"))
-                self.assertTrue(any(name == side and right - left >= way["width"] and
-                                    abs(court["centre"][axis] + (left + right) / 2 - point[axis]) < 0.001
-                                    for court in row["curtain"]["courts"] for name, left, right in court["open"]))
+                half = way["width"] / 2.0
+                gaps = [(court["centre"][axis] + left, court["centre"][axis] + right)
+                        for court in row["curtain"]["courts"] for name, left, right in court["open"] if name == side]
+                self.assertTrue(any(start <= point[axis] - half + 1e-6 and end >= point[axis] + half - 1e-6
+                                    for start, end in gaps),
+                                "%s: the %s curtain has no wall gap across the channel at %s" % (row["id"], side, point))
+
+    def town(self):
+        row = dict(id="waterway-town", centre=[247.5, -173.5],
+                   waterway=dict(path=[[24, 24], [16, 24], [8, 0], [0, -24], [0, -30]], gates=[1, 3],
+                                 portals=["11846", "11262"], directions=["west", "east"], width=5.2),
+                   parts=[dict(at=[16, 24], piece="gate", turn=270), dict(at=[16, 24], piece="grille", turn=270),
+                          dict(at=[0, -24], piece="gate", turn=90), dict(at=[0, -24], piece="grille", turn=90)],
+                   exits=[dict(key="11214 south", room="11214", direction="south", side="N", at=-8.0),
+                          dict(key="11603 north", room="11603", direction="north", side="S", at=8.0)])
+        rooms = {
+            "11846": {"rect": (248.5, -172.5, 1.0, 1.0), "exits": [("west", ["11591"], ["EXIT"])]},
+            "11262": {"rect": (246.5, -175.5, 1.0, 1.0), "exits": [("east", ["11599"], ["EXIT"])]},
+            "11214": {"rect": (246.5, -172.5, 1.0, 1.0), "exits": [("south", ["1258012"], ["EXIT"])]},
+            "11603": {"rect": (247.5, -174.5, 1.0, 1.0), "exits": [("north", ["1258012"], ["EXIT"])]},
+        }
+        walks = [{"room": "11214", "direction": "north", "at": [247.0, -172.5], "out": [0.0, 1.0]},
+                 {"room": "11603", "direction": "south", "at": [248.0, -173.5], "out": [0.0, -1.0]}]
+        return row, rooms, walks
+
+    def test_water_gate_positions_and_orientations_from_resolved_rooms(self):
+        row, rooms, _walks = self.town()
+        self.assertEqual(waterway.gate_faults(row, rooms), [])
+
+    def test_refuse_misplaced_water_gate_even_when_channel_and_walls_agree(self):
+        row, rooms, _walks = self.town()
+        row["waterway"]["path"][1] = [14, 24]
+        row["parts"][0]["at"] = [14, 24]
+        row["parts"][1]["at"] = [14, 24]
+        row["curtain"] = {"courts": [{"centre": [1.5, 10.0], "open": [["east", -2.6, 2.6]]}]}
+        self.assertIn("edge", waterway.gate_faults(row, rooms)[0][1])
+
+    def test_refuse_wrong_water_gate_orientation(self):
+        row, rooms, _walks = self.town()
+        for part in row["parts"][:2]:
+            part["turn"] = 90
+        self.assertIn("face", waterway.gate_faults(row, rooms)[0][1])
+
+    def test_refuse_wrong_or_missing_portal_directions_against_map_exits(self):
+        row, rooms, _walks = self.town()
+        row["waterway"]["directions"] = ["east", "west"]
+        self.assertIn("no east exit", waterway.gate_faults(row, rooms)[0][1])
+        row["waterway"]["directions"] = ["west"]
+        self.assertIn("two portal directions", waterway.gate_faults(row, rooms)[0][1])
+
+    def test_land_approaches_align_with_actual_exit_faces(self):
+        row, rooms, walks = self.town()
+        self.assertEqual(waterway.approach_faults(row["exits"], rooms, walks), [])
+        walks[0]["at"] = [246.0, -172.5]
+        self.assertIn("exit face", waterway.approach_faults(row["exits"], rooms, walks)[0][1])
+        walks[0]["at"] = [247.0, -172.5]
+        walks[1]["out"] = [0.0, 1.0]
+        self.assertIn("faces away", waterway.approach_faults(row["exits"], rooms, walks)[0][1])
+        walks[1]["out"] = [0.0, -1.0]
+        rooms["11214"]["exits"] = [("north", ["1258012"], ["EXIT"])]
+        self.assertIn("not an exit", waterway.approach_faults(row["exits"], rooms, walks)[0][1])
 
     def test_no_uphill_cut(self):
         self.reaches[1]["level"] = 1.0

@@ -62,7 +62,13 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		holder.add_child(model)
 	var gate := GemLeaves.outer_pair(catalogue, view.id, row)
 	var halves: Array[MeshInstance3D] = []
-	for part: Variant in town_parts(holder, row) + TypedRead.arr(row, "plug"):
+	var parts := town_parts(holder, row) + TypedRead.arr(row, "plug")
+	var quay_base := 0.0
+	var masonry: Array[AABB] = []
+	if row.has("waterway"):
+		for part: Dictionary in parts:
+			quay_base = minf(quay_base, float(part.get("rise", 0.0)))
+	for part: Variant in parts:
 		var p: Dictionary = part
 		var asked: Dictionary = {"piece": str(p["piece"])}
 		if p.get("tint") is String:
@@ -73,8 +79,19 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		lift(node, view)
 		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
+		if TypedRead.flag(p, "quay") and quay_base < 0:
+			var bounds := node.transform * node.get_aabb()
+			var bottom := quay_base - 0.65
+			var foot := bounds.position
+			foot.y = bottom
+			var size := bounds.size
+			size.y = bounds.position.y - bottom + 0.05
+			if size.y > 0.0:
+				masonry.append(AABB(foot, size))
 		if p["piece"] == gate.get("outer_pair"):
 			halves.append(node)
+	if not masonry.is_empty():
+		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
 	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)

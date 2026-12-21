@@ -36,6 +36,7 @@ from bake.shared import exit_rule
 from bake.shared import keyed_table
 from bake.sockets import bed_outline
 from bake.sockets import curtain_walls, gem_layout
+from bake.sockets import waterway
 from bake.inputs import ditch_spec, hand_layers
 from bake.shared.surface_recipe import CLASS_OF
 
@@ -710,6 +711,12 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
         if row["fails"]:
             row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
             continue
+        if s.get("waterway"):
+            bad = waterway.gate_faults(row, rooms)
+            if bad:
+                row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
+                row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                continue
         sill, why = sill_of(s)
         if why:
             row["fails"] = [socket_fit.fault("R14", (members or away)[0], why)]
@@ -731,6 +738,12 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             # when every way climbs): the bed is cut to it, never above it
             bid = bed_id(s["id"])
             walks = approaches(s, rooms, away, (cx, cy), half, gates)
+            if s.get("waterway"):
+                bad = waterway.approach_faults(s.get("exits"), rooms, walks)
+                if bad:
+                    row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
+                    row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                    continue
             ways = [(floor_of[w["room"]], w["room"], bid, w["direction"], w["climb"]) for w in walks]
             level, source = away_level(s, [w[0] for w in ways if not w[4]] or [w[0] for w in ways])
             if sill > 0.0:

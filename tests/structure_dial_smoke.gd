@@ -745,6 +745,16 @@ func house_skirt_rule() -> void:
 		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
 		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")
 
+	var path := PackedVector2Array([Vector2(4, 0), Vector2(1, 0), Vector2(1, 4)])
+	var support := ModelFooting.waterway_support(rim, 0, func(_point: Vector2) -> float: return -2.0, 1, {"path": path, "half": 0.5})
+	check(support != null, "a channel under the house needs a spanning floor")
+	if support != null:
+		var faces := GpuReadback.triangles(support)
+		check(faces.intersect_segment(Vector3(3, -1, 0), Vector3(1, -1, 0)).is_empty(), "inlet under the house stays open")
+		check(faces.intersect_segment(Vector3(1, -1, 0), Vector3(1, -1, 3)).is_empty(), "the bend stays open to the outlet")
+		check(not faces.intersect_segment(Vector3(1, 1, 0), Vector3(1, -1, 0)).is_empty(), "a floor spans the bend")
+		check(not faces.intersect_segment(Vector3(-3, -1, 0), Vector3(-1, -1, 0)).is_empty(), "dry masonry still supports the house")
+
 func causeway_rule() -> void:
 	var room := MapRoomView.new()
 	var widths := Vector4(3.8, 0, 0, 3.8)

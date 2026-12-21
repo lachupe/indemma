@@ -528,19 +528,21 @@
 			"height_class": "city",
 			"share": "auto",
 			"replaces": ["sides"],
-			"waterway": {"inlet": "mume:1593807", "outlet": "mume:2819588", "portals": ["mume:1593807", "mume:2819588"], "width": 5.2, "gates": [3, 9], "path": [[24, 24], [16, 20], [14.8, 10], [11.15, 10], [5, 8], [-3, 8], [-7, 4], [-7, -6], [-9, -10], [-11.15, -10], [-14, -10], [-14, -17], [-10, -24]]},
+			"waterway": {"inlet": "mume:1593807", "outlet": "mume:2819588", "portals": ["mume:1593807", "mume:2819588"], "directions": ["west", "east"], "width": 5.2, "gates": [1, 11], "path": [[24, 24], [16, 24], [12, 24], [12, 10], [5, 8], [-3, 8], [-7, 4], [-7, -9], [-4, -14], [2, -18], [2, -24], [0, -24], [-8, -24]]},
 			"curtain": {"kit": "grey-castle", "height": 4.0, "tower_height": 6.0, "gate": false, "broken": 0.25,
 				"courts": [
-					{"centre": [-1.5, 7.75], "size": [27, 15.5], "towers": ["nw"], "open": [["north", -11.1, -1.9], ["south", -10.5, 1.5], ["south", 4.9, 13.5], ["east", -0.85, 5.35]]},
-					{"centre": [-6, -7.75], "size": [12, 15.5], "towers": ["se"], "open": [["north", -6, 6], ["west", -5.35, 0.85]]}
+					{"centre": [0.5, 8], "size": [31, 16], "towers": ["nw"], "open": [["north", -13.6, -4.4], ["north", -0.5, 15.5], ["south", -12.5, -0.5], ["south", 2.9, 12.1]]},
+					{"centre": [8.8, 24], "size": [16, 16], "towers": [], "open": [["north", -8, 8], ["west", -8, 8], ["south", -8, 8], ["east", -3.2, 3.2]]},
+					{"centre": [-6, -8], "size": [12, 16], "towers": [], "open": [["north", -6, 6], ["south", -2, 6], ["east", -8, -3]]},
+					{"centre": [2.35, -21.5], "size": [6.3, 21], "towers": [], "open": [["north", -3.15, 3.15], ["west", -5.7, 10.5]]}
 				]},
 			"parts": [
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [-8, 11.9], "turn": 0, "scale": 0.3},
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [8, 4.1], "turn": 180, "scale": 0.3},
-				{"piece": "p1_gate_arch", "at": [11.15, 10], "turn": 270, "scale": 0.84},
-				{"piece": "opening_door_leaf_iron_grate", "at": [11.15, 10], "turn": 270, "scale": 2.1},
-				{"piece": "p1_gate_arch", "at": [-11.15, -10], "turn": 90, "scale": 0.84},
-				{"piece": "opening_door_leaf_iron_grate", "at": [-11.15, -10], "turn": 90, "scale": 2.1},
+				{"piece": "p1_gate_arch", "at": [16, 24], "turn": 270, "scale": 0.84},
+				{"piece": "opening_door_leaf_iron_grate", "at": [16, 24], "turn": 270, "scale": 2.1},
+				{"piece": "p1_gate_arch", "at": [0, -24], "turn": 90, "scale": 0.84},
+				{"piece": "opening_door_leaf_iron_grate", "at": [0, -24], "turn": 90, "scale": 2.1},
 				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [6, 13.1], "turn": 0, "scale": 0.48},
 				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [0, 12.3], "turn": 180, "scale": 0.33},
 				{"piece": "single_footbridge_stone", "at": [3.4, 8], "turn": 90, "scale": 3.5},

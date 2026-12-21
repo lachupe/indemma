@@ -326,6 +326,9 @@ static func _waterway_fault(row: Dictionary) -> String:
 	for key: Variant in portals + [spec.get("inlet"), spec.get("outlet")]:
 		if not key is String or str(key).is_empty():
 			return "waterway needs two ends and two portals"
+	var directions := TypedRead.arr(spec, "directions")
+	if directions.size() != 2 or not directions[0] in CURTAIN_SIDES or not directions[1] in CURTAIN_SIDES:
+		return "waterway needs two compass directions"
 	var path := TypedRead.arr(spec, "path")
 	if path.size() < 4:
 		return "invalid waterway path"

@@ -70,6 +70,8 @@ def parts(row, gem, records):
             x, y = court["centre"]
             sub = {**base, "towers": court["towers"], "open": court["open"]}
             for part in parts({"id": row["id"], "curtain": sub}, {"size": court["size"]}, records):
+                if row.get("waterway"):
+                    part["quay"] = True
                 part["at"] = [round(part["at"][0] + x, 3), round(part["at"][1] + y, 3)]
                 out.append(part)
         return out
