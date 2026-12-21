@@ -457,6 +457,10 @@ class Pour:
 	var parts: Dictionary[String, Array] = {}
 	var materials: Dictionary[String, Material] = {}
 	var waits := PackedStringArray()
+	var only_shown: bool = false
+
+	func _init(shown: bool = false) -> void:
+		only_shown = shown
 
 	func key_of(kind: String, colour: String) -> String:
 		var key := kind + "|" + colour
@@ -482,7 +486,7 @@ class Pour:
 	func mesh_of(key: String) -> ArrayMesh:
 		var mesh: ArrayMesh
 		if tools.has(key) and not (parts.has(key) or plain.has(key) or middle.has(key) or far.has(key)):
-			mesh = GpuReadback.made(tools[key])
+			mesh = GpuReadback.shown(tools[key]) if only_shown else GpuReadback.made(tools[key])
 		else:
 			mesh = Sheet.new().made(self, key)
 		ModelMeshes.mark(mesh, waits)
@@ -546,7 +550,8 @@ class Sheet:
 			normals.append_array(laid.normals)
 			coords.append_array(laid.coords)
 			tones.append_array(laid.tones)
-			near.append_array(PackedInt32Array(range(from, vertices.size())))
+			for at: int in laid.index:
+				near.append(from + at)
 			for at: int in laid.bold:
 				middle.append(from + at)
 		marks.resize(vertices.size())
@@ -566,7 +571,11 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var mesh := ArrayMesh.new()
-		GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)})
+		var levels := {MIDDLE_ERROR: drawable(middle), FAR_ERROR: drawable(far)}
+		if pour.only_shown:
+			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
+		else:
+			GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		return mesh
 
 
@@ -788,7 +797,7 @@ static func ground_frame(finish: Dictionary, room: String, side: String, window:
 
 static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3) -> void:
 	var offset := TypedRead.arr(finish, "offset")
-	var pour := Pour.new()
+	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
 	_append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
 	for node: MeshInstance3D in pour.nodes():
@@ -800,7 +809,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var pour := Pour.new()
+	var pour := Pour.new(true)
 	var panes := Panes.new(anchor_id, false)
 	var is_old: bool = false
 	var wall_top: float = 0.0
@@ -876,6 +885,7 @@ static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_
 		laid.material = kind
 		laid.colour = colour
 		pour.lay(laid)
+		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
 	return pour.mesh_of(pour.key_of(kind, colour))
 
 

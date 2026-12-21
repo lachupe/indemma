@@ -421,7 +421,7 @@ static func _measure_crown(roof: MapRoof, authored: Dictionary, faults: Array[St
 			continue
 		var local: Transform3D = inverse * piece.global_transform
 		for surface: int in range(piece.mesh.get_surface_count()):
-			var arrays: Array = GpuReadback.arrays(piece.mesh, surface)
+			var arrays: Array = piece.mesh.surface_get_arrays(surface) if GpuReadback.is_shown(piece.mesh) else GpuReadback.arrays(piece.mesh, surface)
 			if arrays.size() <= Mesh.ARRAY_VERTEX:
 				continue
 			var verts_v: Variant = arrays[Mesh.ARRAY_VERTEX]

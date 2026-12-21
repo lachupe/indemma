@@ -17,6 +17,7 @@ class Laid:
 	var normals := PackedVector3Array()
 	var coords := PackedVector2Array()
 	var tones := PackedColorArray()
+	var index := PackedInt32Array()
 	var bold := PackedInt32Array()
 	var rows := PackedInt32Array()
 
@@ -31,10 +32,16 @@ class Fill:
 
 	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
 		var level: Level = Level.RELIEF if flat else Level.BOTH
-		if parts.any(func(shape: Dictionary) -> bool: return not (shape["bold"] as PackedInt32Array).is_empty()):
+		if parts.any(func(shape: Dictionary) -> bool: return (shape["bold"] as PackedInt32Array).size() < (shape["index"] as PackedInt32Array).size()):
 			level = Level.FAR
 		for at: int in rows:
 			taken[at] = level
+
+	func keep(part: Laid, rows: PackedInt32Array) -> void:
+		part.rows = rows
+		if taken[rows[0]] != Level.FAR:
+			part.bold = PackedInt32Array()
+		laid.append(part)
 
 
 class Bay:
@@ -115,23 +122,16 @@ static func spread(arrays: Array) -> Dictionary:
 	var order := PackedInt32Array(range(from.size()))
 	if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array:
 		order = arrays[Mesh.ARRAY_INDEX]
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var coords := PackedVector2Array()
 	var tones := PackedColorArray()
 	var bold := PackedInt32Array()
-	for i: int in order.size() / 3:
-		if shaded.is_empty() or range(3).all(func(corner: int) -> bool: return shaded[order[i * 3 + corner]].a > 0.5):
-			bold.append_array(PackedInt32Array([i * 3, i * 3 + 1, i * 3 + 2]))
-	if bold.size() == order.size():
-		bold.clear()
-	for at: int in order:
-		vertices.append(from[at])
-		normals.append(facing[at])
-		coords.append(painted[at])
+	for at: int in from.size():
 		var tone := shaded[at] if at < shaded.size() else Color.WHITE
 		tones.append(Color(tone.r, tone.g, tone.b, 0.0))
-	return {"vertices": vertices, "normals": normals, "coords": coords, "tones": tones, "bold": bold}
+	for i: int in range(0, order.size(), 3):
+		var corners := order.slice(i, i + 3)
+		if shaded.is_empty() or Array(corners).all(func(corner: int) -> bool: return shaded[corner].a > 0.5):
+			bold.append_array(corners)
+	return {"vertices": from, "normals": facing, "coords": painted, "tones": tones, "index": order, "bold": bold}
 
 
 static func sliced(at: float, made: float, hold: float, want: float) -> float:
@@ -148,6 +148,7 @@ static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vecto
 	var normals: PackedVector3Array = shape["normals"]
 	out.coords = shape["coords"]
 	out.tones = shape["tones"]
+	out.index = shape["index"]
 	out.bold = shape["bold"]
 	if not made.is_equal_approx(want):
 		vertices = vertices.duplicate()
@@ -277,8 +278,7 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary) -> void
 		var source: Variant = surfaces.get(shape["surface"])
 		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
 		_finish(laid, finish if not finish.is_empty() else lintel)
-		laid.rows = given
-		out.laid.append(laid)
+		out.keep(laid, given)
 	for tail: String in bay.tails:
 		for at: int in bay.tails[tail]:
 			if not matches(tail, takes) and slot.has("glass") and is_pane(TypedRead.dict_of(rows[at])):
@@ -318,12 +318,12 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary) ->
 	var parts := shapes(file)
 	if parts.is_empty() or not holds(size, hold):
 		return
+	var given := PackedInt32Array([at])
+	out.take(given, parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail")
 	for shape: Dictionary in parts:
 		var laid := lay(shape, pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
 		_finish(laid, row)
-		laid.rows = PackedInt32Array([at])
-		out.laid.append(laid)
-	out.take(PackedInt32Array([at]), parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail")
+		out.keep(laid, given)
 
 
 static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
@@ -433,5 +433,4 @@ static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Diction
 			var laid := lay(shape, pose, Vector3(1.0, rise, 1.0), Vector3.ZERO, Vector3(1.0, tall, 1.0))
 			var part := TypedRead.text(TypedRead.dict(spec, "surfaces"), shape["surface"], str(takes.front()))
 			_finish(laid, TypedRead.dict_of(rows[TypedRead.int_of(stack, part)]))
-			laid.rows = given
-			out.laid.append(laid)
+			out.keep(laid, given)

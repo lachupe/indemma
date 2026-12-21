@@ -6,8 +6,8 @@ goal: the plan and the placement are generated, the visible parts are authored m
 ## Who draws a house
 
 `python3 tools/house_drawers.py` reads the baked world and counts every drawer by places and rooms.
-`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`: each
-family's share of old places, and of old and staying ones together, only falls, and "everywhere" is reached when they are 0. A building with a model outside and rooms inside is two places, one for each view.
+`tests/test_house_drawers_ratchet.py` holds the old ones to `tests/house_drawers_ratchet.json`, the rooms on an old drawer when it
+was written: a room may leave that set and never join it, unless it is new to the map. "Everywhere" is reached when the set is empty. A building with a model outside and rooms inside is two places, one for each view.
 
 | Drawer | Code | Draws | Replaced by |
 |---|---|---|---|
@@ -56,7 +56,8 @@ A building may own any number of rooms and cells: slots belong to the plan, neve
 | Vertex colour | rgb is baked shade and wear, 1 = none, alpha 0 a fine piece the middle level drops. The game writes alpha 0 on authored parts and 1 on boxes, the flag for a shader branch that reads UV0 |
 | Mesh | one untransformed node, closed, no edge open, chamfered by 1 to 2.5 cm with weighted normals |
 | Triangles | beam 48, shutter 200, post 150, window 900, door frame or leaf 600, chimney part 700. One 16 m room of a house 16,000 |
-| Distance | Three levels in the house's own mesh. Near: the parts. Middle, from an error of 2 cm: windows, doors and shutters without their fine pieces (vertex alpha 0 in the file marks them), relief beams as three faces, the rest as the plan's boxes. Far, from 4.5 cm: the plan's boxes, relief beams as one face. A miniature never takes a near mesh: its rows are under every slot's size |
+| Distance | Three levels in the house's own mesh. Near: the parts. Middle, from an error of 2 cm: windows, doors and shutters without their fine pieces (vertex alpha 0 in the file marks them), relief beams as three faces, the rest as the plan's boxes. Far, from 4.5 cm: the plan's boxes, relief beams as one face. A material without fine pieces keeps its whole form at the middle level. A miniature never takes a near mesh: its rows are under every slot's size |
+| Memory | A crown and a ground frame are only shown: indexed as the files are, with no copy kept on the CPU (`GpuReadback.add_shown`). Leaves and way-in houses keep theirs, their seats read it |
 | Loading | A house poured while a part is still read carries the files it waits for (`ModelMeshes.mark`), so `StandInRenew` and the side tiles pour it again |
 
 `tests/test_house_parts.py` measures each file against this table.

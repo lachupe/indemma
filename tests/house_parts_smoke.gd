@@ -141,9 +141,12 @@ func levels() -> void:
 		var keys := own.keys()
 		keys.sort()
 		check_eq(keys.size(), 2, "A house with authored parts carries a middle and a far level")
+		check((own[keys[0]] as PackedInt32Array).size() > 3, "Every material of a house still shows at the middle level")
 		for i: int in keys.size():
 			counts[i + 1] += (own[keys[i]] as PackedInt32Array).size() / 3
 		node.free()
+	for each: Dictionary in HouseKitParts.shapes("window") + HouseKitParts.shapes("door-frame"):
+		check(not (each["bold"] as PackedInt32Array).is_empty(), "The %s of a window or door keeps a form at the middle level" % each["surface"])
 	check(counts[1] < counts[0] * 0.75 and counts[2] < counts[0] * 0.25, "Each level is cheaper than the one before: %s" % counts)
 
 
