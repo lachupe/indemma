@@ -61,3 +61,7 @@ Implemented: nothing of this ticket's slices
 Validation: none
 Next action: slice 1 after feat/505b-logger-ring lands
 Blockers / unverified: none
+
+## Carried over from FEAT.560 (2026-12-21)
+
+Filed on the user's word (2026-12-08). Keep: kind (bug, idea, map; idea is new here); a record kind `feedback` with size limits and rate limits per install id; optional screenshot. Depends on FEAT.559 (credit name) and FEAT.561 (the player sees the result).
