@@ -1,11 +1,12 @@
 ---
 id: "FEAT.373"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.625"
 ---
 
 # FEAT.373 — Bounce light trial: SSAO/SSIL and SDFGI as graphics options
@@ -54,3 +55,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/373-bounce-light@7e90629dd
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Superseded 2026-12-21 by FEAT.625
+
+FEAT.625 reconciles the bounce light trial by name and carries its measured costs. Audit 2026-12-21, reviewed by Fable.
