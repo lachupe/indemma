@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "The page holds recent and unread threads, lists every thread once and finds the rest by search"}
+topic_plan: "self"
+fast_check: "tests/test_status_page.py"
+deep_check: "tests/test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py"
 ---
 
 # FEAT.713 — Status page: short texts, a light page and a calm layout
