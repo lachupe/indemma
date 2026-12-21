@@ -9901,7 +9901,8 @@
 			"drawn": "front"
 		},
 		"11262:east": {
-			"drawn": "model"
+			"drawn": "none",
+			"why": "a gem is its front"
 		},
 		"112653:east": {
 			"drawn": "model"
@@ -10727,7 +10728,8 @@
 			"drawn": "pocket"
 		},
 		"11846:west": {
-			"drawn": "model"
+			"drawn": "none",
+			"why": "a gem is its front"
 		},
 		"118483:west": {
 			"drawn": "front"
