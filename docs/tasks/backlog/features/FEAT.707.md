@@ -73,3 +73,7 @@ The user, 2026-12-22, verbatim: "But still, do we need sort of MCP for UI testin
 ## Insight into a running session, 2026-12-22
 
 The user, verbatim: "I would like you to be able to attach a running session (if enabled, sort of developer mode) and have insight in basicaly everything. From graphics and FPS times and stats to mume communication on low level and UI's reactions to that. Each dialog, its stream with mume, its reactions, its state etc. TO simplify this, possibly all of this should be available via the built in client, or godot. OR built in client AND godot scripting. THis time align with the Clent session" and "Reaching everything from the client is normal mode. Developer attaching is developer mode just for you". This replaces the on-screen Allow of the note above: developer mode on is the permission to look; sending stays a second switch the player turns on. Design draft: <storage>/topics/inspector/design.md, sent to the Client session (FEAT.580) and the C++ libraries session (FEAT.715). Its own ticket once the split is agreed.
+
+## Developer switch, 2026-12-22
+
+The user, verbatim, on "developer mode only, never in a release": "Disabled in release, behind the developer options switch". The attach ships in every build and is off until the player turns on the developer options (MenuRegistry.developer).
