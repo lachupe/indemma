@@ -17,20 +17,36 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 	var clusters: Dictionary = TypedRead.dict(_held(), "clusters")
 	var by_cluster: Dictionary[String, Dictionary] = {}
 	var candidates := compatible_plans(plans)
+	var frames := {}
 	for anchor: String in candidates:
+		frames[map_data.layout.frame_of(anchor)] = true
 		var key: String = TypedRead.text(keys, anchor)
 		var members: Array = TypedRead.arr(TypedRead.dict(candidates, anchor), "rooms")
 		if key.is_empty():
 			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.rooms.has(anchor):
 				register_hillside_home(anchor)
 			continue
-		if not members.has(anchor) or not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
+		if not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
+			var joined := join_planned_rooms(members, keys, clusters)
+			if not joined.is_empty():
+				planned_clusters[anchor] = joined
+				for room: String in members:
+					planned_keys[room] = anchor
 			continue
 		if not by_cluster.has(key):
 			by_cluster[key] = {}
 		var owners: Dictionary = by_cluster[key]
 		for room: String in members:
 			owners[room] = anchor
+	if not frames.is_empty():
+		for key: String in clusters:
+			var cluster := TypedRead.dict(clusters, key)
+			var members := TypedRead.arr(cluster, "rooms")
+			if members.size() != 1 or not plain_roof(cluster):
+				continue
+			var room: String = members[0]
+			if map_data.layout.frame_of(room) in frames and BakedRooms.sky(map_data, room) == BakedRooms.OPEN:
+				planned_keys[room] = ""
 	for key: String in by_cluster:
 		var cluster := TypedRead.dict(clusters, key)
 		var outdoors: Array[String] = []
@@ -226,11 +242,44 @@ func register_hillside_home(room: String) -> void:
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
 	planned_keys[room] = room
 
+static func plain_roof(cluster: Dictionary) -> bool:
+	var roof := TypedRead.dict(cluster, "roof")
+	return not TypedRead.arr(cluster, "capped").has(true) and not TypedRead.flag(roof, "smial") \
+			and not TypedRead.flag(roof, "model_over") and TypedRead.dict(roof, "house").is_empty()
+
+static func join_planned_rooms(members: Array, keys: Dictionary, clusters: Dictionary) -> Dictionary:
+	var cells: Array[Vector3i] = []
+	var ways: Array[Array] = []
+	var eaves: Array = []
+	var roof := {}
+	for room: String in members:
+		var cluster := TypedRead.dict(clusters, TypedRead.text(keys, room))
+		if TypedRead.arr(cluster, "rooms") != [room] or not plain_roof(cluster):
+			return {}
+		var sites := TypedRead.arr(cluster, "cells")
+		if sites.size() != 1:
+			return {}
+		cells.append(sites[0])
+		var edges := TypedRead.arr(cluster, "eaves")
+		eaves.append(edges[0] if not edges.is_empty() else [true, true, true, true])
+		var cover := TypedRead.dict(cluster, "roof")
+		if roof.is_empty():
+			roof = cover.duplicate()
+		for way: Array in TypedRead.arr(cover, "ways"):
+			if way[2] not in members:
+				ways.append(way)
+	if cells.is_empty():
+		return {}
+	roof["ways"] = ways
+	var indices := range(members.size())
+	return footprint_part({"anchor": members[0], "rooms": members, "cells": cells, "eaves": eaves, "roof": roof,
+			"house": {"rooms": members, "front": front_of(roof, cells)}}, indices)
+
 static func planned_parts(cluster: Dictionary, owners: Dictionary, outdoors: Array[String] = []) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var rooms: Array = TypedRead.arr(cluster, "rooms")
 	var roof: Dictionary = TypedRead.dict(cluster, "roof")
-	if rooms.size() < 2 or TypedRead.arr(cluster, "capped").has(true) or TypedRead.flag(roof, "smial") or not TypedRead.dict(roof, "house").is_empty():
+	if rooms.size() < 2 or not plain_roof(cluster):
 		return parts
 	var groups: Dictionary[String, Array] = {}
 	for i: int in rooms.size():
