@@ -62,3 +62,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-21
+
+Scope: acceptance point 5 covers every way this branch decides. The three rows whose model carries no leaf outside (21052, 21107, 98301 north) are a bake cause and go to FIX.1338 with their own test.
