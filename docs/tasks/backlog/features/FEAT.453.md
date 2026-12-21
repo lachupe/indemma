@@ -226,3 +226,7 @@ feat/cave-roots-1220 de3a9d6751 pushed, coordinator 63874f367909. Verified roof 
 ## Cave additions landed
 
 3695962465 includes bccaead8fe formations, d6c76301a4 mushrooms and de3a9d6751 hanging roots. Package verification and post-bake gate passed. Broader topic remains open.
+
+## 2026-12-21 win2200 follow-up
+
+Formations, mushrooms and roots landed with win2200 on main 3695962465. Awaiting cave dressing verification against the room words and clear paths.

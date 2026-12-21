@@ -90,3 +90,7 @@ The outdoor part was superseded on 2026-11-16 by FEAT.291–300. The old analysi
 ## Capture
 
 Capture rooms: 34276, 38018
+
+## 2026-12-21 win2200 follow-up
+
+WP-S3 on feat/underground-scale-104 @ a55434eebd. The report uses the seed, recorded sky, ceiling groups and stated or implied place readings. It proposes 764 tight, 1313 chamber, 681 hall and 290 great. It keeps 2656 unresolved apart, including 73 with ceiling information alone. High uncertainty includes 1445 proposals. No runtime edits. Moria 34276 hall, 38018 tight, 34280 chamber, 34062 hall and 34445 great. Seven focused tests passed. Reproduce with python3 tools/underground_scale.py --out PATH. Local report at <storage>/topics/scale104-underground-1221.json. WP-S4 waits for the in-game dwarven kit.

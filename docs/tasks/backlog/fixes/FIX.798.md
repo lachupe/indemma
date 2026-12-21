@@ -494,3 +494,7 @@ Grass footing bdbdddf3456a reported win2200 stage 5 ground floors 7776–7778 at
 ## Terrain and growth landed
 
 3695962465 includes 8cf0431125 and 07e71ccf43. Step 10 reported 403 of 668 summit floors met. Short after solve improved from 159 to 146, capped from 18 to 15. Western approaches 7776–7778 remain a follow-up. Package verification passed.
+
+## 2026-12-21 win2200 follow-up
+
+Relief and growth landed with win2200 on main 3695962465. The coordinator reported 403 of 668 summit floors met, short after solve down from 159 to 146, capped down from 18 to 15 and 27 outside ground. Acceptance still requires the visual and walk checks. No room-by-room adjustment.
