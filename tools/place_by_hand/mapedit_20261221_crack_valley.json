@@ -1,0 +1,35 @@
+{
+ "name": "mapedit-20261221-crack-valley",
+ "who": "the user, 2026-12-01 (MAPEDIT.1337, Mountain Stream 8553), written 2026-12-21",
+ "rooms": [
+  {
+   "room": "map:8553",
+   "frame": "",
+   "at": [
+    455.0,
+    -44.5,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1337 (the user, 2026-12-01, at Mountain Stream 8553: \"move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern\"): from (455,-45) half a cell north, half in its old cell and half in the empty cell north of it (455,-44); its way east still meets Mountain River 8552 (456,-45) and its way west Mountain Stream 8554 (454,-44.75), each along half a cell. The half cell it leaves is between the stream and the ridge end 8548. Kept: the rock sides 8553 north, 8553 south and 8555 east (sides_hand.json mapedit-322-mountain-stream-gorge) and HS.772, HS.773. Undo: drop this line and apply hand_20261128_crack_valley.json again (455,-45) (tools/place_by_hand/mapedit_20261221_crack_valley.json)"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  8537,
+  8538,
+  8546,
+  8548,
+  8549,
+  8550,
+  8552,
+  8553,
+  8554,
+  8555,
+  8556,
+  8557
+ ]
+}
