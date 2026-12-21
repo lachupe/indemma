@@ -51,3 +51,7 @@ Branch fix/1126-figure-off-stairs-1221 @ f05cddcae4, test only: tests/crowd_well
 ## Carried over from FIX.1105 (2026-12-21)
 
 Capture rooms: 7829. Capture set-up: #mobs theory. Look from the south at the stairwell. Red since 9e6194950. Named check to keep: a new test mob_rest_off_stairs_smoke.gd (no mob at rest stands in a stairwell).
+
+## Handoff 2026-12-21, after review
+
+Branch now @ f468357443 (test only). Review's risk was real for small wells, by another cause than the depth score: the first figure goes to the free place nearest FIRST_DEPTH, the well's middle, but walker.doors_of() counts the way's mouth as a door, whose 1.5 clearance can cover a ladder's, trapdoor's or climb's whole well. Each room of crowd_wells_smoke now also keeps a 5 x 5 well in its middle; 'someone stands in a well' is asked only there (12 set-ups), 'nobody after dressing' at all 30. A Python copy of the placement found no miss at the middle well for 3, 10 and 30 figures, map and eyes, with the up and down mouths anywhere within 4.5 of the middle. In the red run the 12 middle set-ups must fail 'once the room is dressed nobody stands in a well'; the others may. The rest of the earlier hand-off note stands. No Godot check has run.
