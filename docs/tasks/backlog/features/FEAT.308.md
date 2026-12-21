@@ -48,3 +48,7 @@ Implemented: nothing
 Validation: none
 Next action: find who sets Minimap.heading in first person and give it the rig yaw in third person
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+The place is known: src/runtime/app/map_explorer.gd:897 gives the minimap `fps.bearing()` in first person and NAN otherwise. Give it the rig's yaw in third person.
