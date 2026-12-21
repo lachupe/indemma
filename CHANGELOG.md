@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — Closed the gap behind cave entrances beside paths without raising the paths.
+
 ## 2026-12-21 — Corrected roof and window placement, bridge access, cave mouths, shoreline boundaries and map caching.
 
 ## 2026-12-21 — The ticket board records merged work even when a ticket still needs independent review.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Low rock borders such as Rocky Crag's eastern edge now place properly between open city tiles instead of being left unlaid.
 
 ## 2026-12-19 — Stone arch, narrow stone, ruined, rotten plank, fallen trunk, elven and spider-web bridges now have real models instead of plain built decks, and cobwebs are thick hanging webs instead of a see-through square.
-
-## 2026-12-19 — The grass of open fields no longer stands in square blocks: tall grass grows across the whole field.
