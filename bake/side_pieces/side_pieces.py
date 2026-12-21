@@ -41,6 +41,7 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
+from bake.shared import walk_opening
 from bake.side_pieces import closer_band
 from bake.side_pieces import entrance_stretch
 from bake.side_pieces import hold_proofs
@@ -493,12 +494,8 @@ def entrance_gap(g, rec):
 
 
 def exit_way(g, uc, width, e=None, scale=1.0, leaf=False):
-    """The ONE window of a way through side `g` (FIX.833 hole 2): its corridor, a rectangle centred on the line at `uc`, along the side's normal
-    (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line, clear of every piece over CLEAR_H; a way with a
-    leaf (`leaf`: leaf_way()) of every piece, LEAF_CLEAR_H (FIX.949: the leaf hangs and swings in its opening, so a tuft under CLEAR_H stood
-    in it); at a room's `scale` (FEAT.210: a room drawn smaller than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
-    (flagged_ways()) and a town ring's way laid apart (city_ring.way_apart()); the pass clears its pieces out of it (clear_ways()), verify()'s T3
-    holds it (way_clear.corridor_hits()) and writes it beside the file (way_row(), side_frames.WAYS_FILE), where the census of the drawn file reads it."""
+    if e:
+        walk_opening.require_width(e, width)
     cx, cy = g.xy(uc, 0.0)
     w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, way_clear.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
          "to": str((e or {}).get("across") or (e or {}).get("b") or ""), "h": way_clear.LEAF_CLEAR_H if leaf else way_clear.CLEAR_H}

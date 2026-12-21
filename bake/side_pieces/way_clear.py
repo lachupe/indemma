@@ -1,11 +1,11 @@
 import numpy as np
 
+from bake.shared.walk_opening import CLEAR_WAY as CLEAR_WAY
 from bake.side_pieces.walk_step import WALK_STEP
 
 WALL_H = 0.5
 CLEAR_H = 0.4
 LEAF_CLEAR_H = 0.0
-CLEAR_WAY = 2.6
 NONBLOCK_ROLES = ("ford", "mouth", "kit_door", "kit_mouth")
 BRIDGE_CLEAR_H = 0.05
 BRIDGE_HALF_W = 6.0

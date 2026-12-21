@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 
+from bake.shared import walk_opening
 from bake.room_rules import wall_kits
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -412,8 +413,13 @@ def doorway(record):
         return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}
     named = "client" if piece == "gate" and not mouth and open_arch["own"] and not wall_kits.hangs_leaf(open_arch["kit"]) else piece
     file = worn_file(record, stands)
+    opening = doorway_openings.of(file)
+    if walk_opening.natural(record) and opening and opening["width"] < walk_opening.CLEAR_WAY:
+        if record.get("arch") or prop_stands(record) or piece not in ("gate", "gate_rock"):
+            walk_opening.require_width(record, opening["width"])
+        return {"piece": "", "file": "", "family": family, "kit": stands["kit"], "arch": ""}
     return {"piece": named, "file": file, "family": family, "kit": stands["kit"], "arch": arch["file"], "of": stands["piece"],
-            "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
+            "opening": opening, "drawn": doorway_openings.drawn_file(file)}
 
 
 def blind(record):
