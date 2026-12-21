@@ -5704,7 +5704,6 @@
    "record": "data/overlays/house_census.json#rooms.house_in_place (written through tools/house_waves.py write_census())",
    "readers": [
     "bake/room_rules/side_records/door_models.py:building_model",
-    "bake/layout_py/map_buildings.py:chosen",
     "tools/found_gd/rooms/map_buildings.gd:chosen",
     "tools/found_gd/rooms/settlements.gd",
     "src/shared/map/map_overlay.gd:house_models",
@@ -10204,8 +10203,8 @@
    "id": "house.inside",
    "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/layout_rooms/layout_emit.py): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
-   "owner": "tools/found_gd/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts); data/world layout rooms[id].keeps_inside (bake/layout_rooms/layout_emit.py), read by the edge step",
+   "owner": "bake/layout_py/map_buildings.py:keeps_inside",
+   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (roof_facts()); data/world layout rooms[id].keeps_inside (bake/layout_rooms/layout_emit.py), read by the edge step",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -10235,6 +10234,38 @@
    "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
    "ticket": "FIX.951",
    "state": "settled"
+  },
+  {
+   "id": "house.unwalled",
+   "sees": "a building on the land whose asked model is refused and which has no kit house: nothing stands there, so its rooms are lit as open, have no first-person ceiling and carry no lid; in a frame its kit walls stand and it is roofed as any other. The room's own sky (look_sky) is unchanged",
+   "stage": "bake (layout: the buildings' roof facts); the game adds only whether a kit house owns the room",
+   "owner": "bake/layout_py/map_buildings.py:unwalled",
+   "record": "data/world/layout.var buildings.clusters[key].roof.unwalled (records()), asked in the game through BuildingIndex.unwalled() and BuildingIndex.sky_over() alone",
+   "readers": [
+    "src/runtime/map/building_index.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"unwalled\"",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/map/building_index.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_edges_houses.py",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (one room, refused or not: its light, its ceiling and its lid's answer agree, and a kit house walls it)",
+   "ticket": "FIX.1396",
+   "state": "open"
   },
   {
    "id": "house.model_over",

@@ -46,7 +46,7 @@ def ruined(w, rooms):
 
 
 def asked(w, rooms):
-    return any(room in w.catalogue.rooms and door_models.building_model(w, room) for room in rooms)
+    return bool(door_models.asked_for(w, rooms)[1])
 
 
 def house_inside(w, rooms):
