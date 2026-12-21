@@ -68,3 +68,7 @@ Correction to the preceding subtotal from the JSON grouping. 189 instances and 1
 ## Note 2026-12-21
 
 21 Dec Tharbad roofs. User saw old roofs. b8003c82d8 removed the whole city from HouseKitCrown to preserve the inn and walkable roofs. Read-only run on bf67bc4ef6 yields 9 candidate buildings in 10 rooms. Keep split inn rooms 11532/11533, upstairs routes and any overlapping room such as 11587 above 11493 clear. Verify entrances and walking before replacing these roofs. Evidence storage/topics/feat-633/review-43/tharbad-roof-audit.md.
+
+## Note 2026-12-21
+
+Correction after reading the Thirsty Ranger’s Inn and tower routes. 11587 is falling through air, no floor. 11586 is one cell southwest of 11491. Keep four-roof loop, test west shoulder and cap above actual tower, preserve all drop destinations and hatch. See storage/topics/feat-633/review-43/inn-roofs.md.
