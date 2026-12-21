@@ -10,6 +10,10 @@ stage: "in-progress"
 branch: "feat/indoors-293"
 worktree: "mume3d"
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/indoors-293", "started": "2026-12-21T01:18:49Z"}
+verification: {"visual": "Figure visible under low indoor orbit in a house, covered street, instance cave and Moria from two yaws"}
+topic_plan: "self"
+fast_check: "Compare the existing chamber, roof, instance and sight rules against ADR 0069"
+deep_check: "Matched low orbit views at two yaws in four rooms and camera smoke tests"
 ---
 
 # FEAT.293 — Third person indoors: lid and near-wall cutaway
