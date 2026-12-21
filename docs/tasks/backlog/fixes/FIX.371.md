@@ -89,3 +89,7 @@ Needs a bake. Capture rooms: 8551, 8563 (look from the south at the face).
 ## From FIX.1305, 2026-12-21
 
 8551|8563 moves here from FIX.1305. It is still a 27.5-unit ladder chosen by 'profile', not by a lost notch: replaying ground_piece.choose() gives a ledge with wide=True and a ladder with wide=False, so ground_ends.wide_enough() (the rooms' width) decides it. The planner finds a whole course on that face. Next: a small branch on top of FIX.1305 part a in which, for a face taller than ladder_most(), the band the face holds decides, not the rooms' width. Acceptance: 8551 to 8563 is drawn as a ledge zigzag up the face.
+
+## Independent review
+
+Reviewer: a fresh reviewer, 2026-12-17. Judged SHA: 348d222f43. That is older than what landed: the landed commit 624ae509c1 was made on top of it. Verdict: LAND, with one nit: point at the switchback plan of FEAT.186 (steep level exits). Original: <storage>/ticket-analysis-1216/oldbugs-3-review.md.
