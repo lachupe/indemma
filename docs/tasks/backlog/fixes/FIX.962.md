@@ -122,3 +122,7 @@ Pictures:
 - <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-overview.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-close.png
 - <storage>/ticket-shots/2026-12-18-164613/FIX.962/117089-far.png
+
+## Refresh 2026-12-22
+
+The landing 5ed4910574 changed only the hobbit-hole rule (ADR 0422). The verifier still saw the mound and the patched floor north of 117089. Next: find which piece draws the mound there, before any other change.
