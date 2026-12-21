@@ -1,6 +1,7 @@
 {
  "_comment": [
   "The place readings' lines accepted for the generated layer data/overlays/readings_places.json (tools/readings_places.py; docs/tasks/place-readings/APPLY-2026-10-08.md). A row a room: the place (its stored reading's name), the room's key, the batch it was accepted in; `with` adds fields (`building`, `masonry`); `over_skies` writes over another sky of readings_skies.json; `why` is added to the room's note. Run the tool after every change.",
+  "`dressed` (2026-12-21): a row a place whose cut rock is its people's finished stonework: its hewn rooms are written `worked`, but for a room whose own words say living rock.",
   "Batch P3b-look (2026-10-10, TODO B.6 P3b): the P3 lines stopped on the found run, as `look_sky` lines (a sky for the look alone) and their masonry lines; `over_hand` lets a look_sky line draw the reading over a hand's environment (Bear Market, the user's word)."
  ],
  "rooms": [
@@ -11695,6 +11696,13 @@
    "batch": "P3b-look",
    "why": "the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves)",
    "line": "look_sky"
+  }
+ ],
+ "dressed": [
+  {
+   "place": "sleeping-chambers-10872425",
+   "batch": "K1",
+   "why": "the halls of Thrain's folk are finished work in their own words (\"smooth walls and well-cut floor\", \"smooth, finely wrought\", \"Great pillars tower\", \"Dwarven statues\", a throne of slate-blue stone), so one dwarven dressing for the place (ADR 0104, FEAT.652); drop this row to undo"
   }
  ],
  "spaces": [
