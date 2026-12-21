@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Big Stabilization"
 verification: {"test": "tests/test_godot_slot.py and tests/test_scratch_layout.py pass with and without an agent's environment"}
 topic_plan: "self"
 fast_check: "tests.test_godot_slot and tests.test_scratch_layout pass"
 deep_check: "The same two with an agent's environment and without one"
+implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+stage: "in-progress"
+branch: "fix/1310-slot-memory-1221"
+worktree: "mume3d-f1310"
+assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "fix/1310-slot-memory-1221", "started": "2026-12-21T21:10:16Z"}
 ---
 
 # FIX.1339 — test_godot_slot is red on main and the whole verifier never runs it: the session scratch folders changed what machine_export answers
