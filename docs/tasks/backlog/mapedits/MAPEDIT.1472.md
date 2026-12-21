@@ -13,9 +13,8 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "place_by_hand.py check + test_specs_apply"
 deep_check: "quick_gate --landing + bake + visual check"
 implementers: ["agy-ca702afd"]
-landed: "0a09419d7406 2026-12-20"
+landed: "5749931cb6ca 2026-12-21"
 stage: "shots"
-branch: "mapedit/dec17-batch-a-1219"
 stage_note: "Verifier \u00b7 visual \u00b7 Full-size stable 11534 on piers above 11593, street 11525 intact and swimmer visible \u00b7 capture --queue"
 ---
 

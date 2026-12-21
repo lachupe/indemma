@@ -1,21 +1,19 @@
 ---
 id: "FIX.1318"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Models generator procedural model replacement"
+owner: "unassigned"
 verification: {"test": "native_bands_smoke: every ruin_wall body alike between GDScript and native; meshy_looks_smoke: a quarry keeps its wagon"}
 topic_plan: "self"
 fast_check: "native_bands_smoke"
 deep_check: "meshy_looks_smoke"
 implementers: ["159b905a-063f-431f-a5ec-0fb8f01f11b7", "Models generator procedural model replacement"]
-stage: "baking"
-branch: "fix/ruin-band-native-1220"
-worktree: "mume3d-ruinnative-1220"
-stage_note: "package win2200-1220"
-assignment: {"session": "159b905a-063f-431f-a5ec-0fb8f01f11b7", "name": "Models generator procedural model replacement", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-ruinnative-1220", "branch": "fix/ruin-band-native-1220", "started": "2026-12-20T20:11:13Z"}
+landed: "5bde9c8cd1da 2026-12-21"
+stage: "live"
+stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 ---
 
 # FIX.1318 — FEAT.682 follow-up: the native ruin band mirrors the new ruin wall models, and stone blocks and rubble keep their companion pieces
