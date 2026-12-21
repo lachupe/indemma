@@ -88,3 +88,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.747 covers it; this place is in its note of 2026-12-21.
+
+## Map-edit audit 2026-12-22
+
+The flicker half has no known cause, and the floor planned in FIX.747 is not expected to cure it. Check it first with a slow camera move (`deck:118677:orbit:0:0.8:20`); file it alone if it still flickers.
