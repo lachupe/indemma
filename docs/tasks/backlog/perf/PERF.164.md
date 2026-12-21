@@ -23,13 +23,10 @@ Fact and owner: none new
 
 Each line is done, or has its reason written here:
 
-- `room_tiles_map_smoke`: the same rules over fewer tiles, chosen by kind.
-- `ship_moorings_smoke`: on a made-up map with one ship.
 - `drawn_ground_smoke` (68 s): the shared world instead of a world of its own.
 - `found_fresh_smoke`: about 70 s go into `LayoutFacts.fill`, which its answer does not appear to need. Prove that, then drop it.
-- The rule on sloping runs: a check of the land at step 7y.
+- Two rooms joined by a slope meet at their side on the shipped land: a check at step 7y. Until then `elevation_frames_smoke` and `test_cave_shell.py` hold it on made-up rooms.
 - `test_house_walls_baked` (22-35 s): split `tools/house_census.py` so the test asks only for the walls.
-- `feature_dressing_smoke`: seven pinned rooms become rooms chosen by the kind of their entry.
 - Summed test seconds before and after stand in the handoff.
 
 ## Validation
@@ -38,6 +35,7 @@ The changed tests by name, each with a planted fault that turns it red, then the
 
 ## Decisions and evidence
 
+The user, 2026-12-21: "Dont just file dropping tests, just drop them". So the branch itself dropped `room_tiles_map_smoke`, `ship_moorings_smoke`, `sloping_runs_smoke`, `water_flume_smoke` and the `@quick` variants, and `feature_dressing_smoke` chooses its rooms; this ticket holds only what makes tests cheaper.
 Stay on the real map: `exit_teardown_smoke`, `console_lines_smoke`, `notables_smoke`, and the map halves of `travel_zoom_smoke` and `body_scale_smoke`; their rule is about the real world or its size.
 A kept cache of made-up bakes was considered and left out: little gain, and a stale entry would answer wrongly.
 Measurements: storage/test-review-1221/work/small-world.md.
