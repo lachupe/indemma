@@ -145,3 +145,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Outcome pending visual review, 2026-12-21
 
 Painted house. The shipped lower wall ends at 4.15 m and the upper starts at 4.60 m. Local a4ca0652c8 retains the missing 0.45 m floor slab across the full sealed plot. No exit changes. 44 generator and city ring tests passed. Hold for a visual check on the corrected build.
+
+## Note 2026-12-21
+
+DeepSeek review and independent Godot mesh check on prototype ed272faa163e. Room 11514 has continuous slab 4.15–4.60 m. All 156 samples hit across 4 faces, 3 heights and 13 offsets. Actual generated data matches generator. Evidence storage/topics/feat-633/review-43/check-slabs.txt and face-final.txt. Keep pending matched view and acceptance.
