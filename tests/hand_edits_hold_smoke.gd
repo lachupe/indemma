@@ -151,6 +151,11 @@ func placements() -> void:
 		var id: String = room_id(str(key))
 		if id.is_empty() or stale.has(id) or massif.has(id):
 			continue
+		if entry.has("instance_grade"):
+			var local_height: Variant = entry.get("elevation", 0.0)
+			var expected := 0.0 if local_height == null else float(local_height) + float(entry["instance_grade"])
+			check(layout.frame_of(id) != MapLayout.WORLD and absf(layout.ground.raise_of(id) - expected) < TOLERANCE,
+					"%s must stand on its instance grade with its local offset" % label(id))
 		var place: Array = SpaceSchema.place_of(entry)
 		var position: Variant = place[1]
 		var size: Variant = (entry as Dictionary).get("size")

@@ -936,11 +936,11 @@ class Solver:
         rooms = self.overlay.data.get("rooms", {})
         for rid in rooms:
             entry = rooms[rid]
-            if "elevation" not in entry or rid not in self.catalogue.rooms:
+            if ("elevation" not in entry and "instance_grade" not in entry) or rid not in self.catalogue.rooms:
                 continue
             if map_layout.frame_of(self.layout, rid) == map_layout.WORLD:
                 continue
-            value = entry["elevation"]
+            value = entry.get("elevation", 0.0)
             record = records.get(rid, {"derived": 0.0, "group": "", "kind": ""})
             derived = float(record.get("derived", 0.0))
             hands += 1
@@ -951,7 +951,7 @@ class Solver:
                 record["evidence"] = "kept on its level by hand in the overlay (elevation: null)%s" % (
                     "; the words and rules gave %.2f" % derived if abs(derived) > SAME else "")
             else:
-                height = clampf(float(value), -HAND_REACH, HAND_REACH)
+                height = float(entry.get("instance_grade", 0.0)) + clampf(float(value), -HAND_REACH, HAND_REACH)
                 if abs(height) > 0.0001:
                     heights[rid] = height
                 else:
