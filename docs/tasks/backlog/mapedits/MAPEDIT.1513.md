@@ -8,10 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "04b19d211121e2dd1240ae2ddbe20445"
 requested_at: "2026-12-19T23:53:16Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Trace fence and arrow ownership independently at both sides."
-deep_check: "Revisit 11530 at the reported camera and from adjacent rooms after exit and return. East and west grey fences are gone and both arrows remain visible and usable."
+verification: {"visual": "Show both sides of bridge 11530 without grey fences, with both east and west arrows visible. Exercise both ways to 11595 and back."}
+deep_check: "Capture with navigation markers enabled. Verify east and west separately even though the destination is shared. Walk north and south without obstruction."
 ---
 
 # MAPEDIT.1513 — Also, remove this grey fences west and east of the bridge. Keep the arrows
