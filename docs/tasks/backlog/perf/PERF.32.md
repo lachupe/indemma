@@ -5,7 +5,7 @@ status: "open"
 priority: "P3"
 area: "perf"
 renamed_from: []
-owner: "Blue Mountains"
+owner: "unassigned"
 ---
 
 # PERF.32 — bridges as prettier models
