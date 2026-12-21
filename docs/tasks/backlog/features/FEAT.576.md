@@ -75,3 +75,7 @@ Open questions (recommended first):
 ## Carried over from FEAT.411 (2026-12-21)
 
 The user, 2026-11-29: "When user is created, when profile is clicked - there should be some proper and easy ways to select users settings profile." Acceptance to add: clicking a profile shows and changes the same choice without typing a command.
+
+## Refresh 2026-12-22
+
+The block is over: FEAT.575 and FEAT.577 are done. Next: the chooser for a new character and the layer shown in the Keys window.
