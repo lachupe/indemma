@@ -372,6 +372,10 @@ func pass_spreads() -> void:
 	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	check(not warmup.holding_load() and not warmup.progress()["active"], "before it begins nothing is held")
+	var journal := GameLog.made(folder)
+	OS.add_logger(journal)
+	var sampled := ShaderWarmup.SHADER_FOLDER + "/world_terrain_sampled.gdshader"
+	ShaderWarmup.report_shader("apply_bind", "kind=" + sampled, sampled)
 	warmup.begin(true)
 	# The shipped, their twins (the see-through plain ones, the palette's faded), less the one that cannot be made.
 	var wanted: int = lines.size() + formats.size() + 3
@@ -385,6 +389,37 @@ func pass_spreads() -> void:
 		frames += 1
 		most_in_frame = maxi(most_in_frame, warmup.shown - seen)
 		seen = warmup.shown
+	OS.remove_logger(journal)
+	IoQueue.settle(journal.path)
+	var log_text := FileAccess.get_file_as_string(journal.path)
+	var first_bind := -1
+	var first_show := -1
+	var missing_skipped := false
+	var missing_shown := false
+	var lines_logged := log_text.split("\n")
+	for index: int in lines_logged.size():
+		var entry := lines_logged[index]
+		if entry.contains("kind=%s/terrain.gdshader#%d#" % [ShaderWarmup.SHADER_FOLDER, formats[0]]):
+			if entry.contains("SHADER phase=bind "):
+				first_bind = index
+			if entry.contains("SHADER phase=show "):
+				first_show = index
+		if entry.contains("kind=res://no/such.gdshader#"):
+			missing_skipped = missing_skipped or entry.contains("SHADER phase=skipped ")
+			missing_shown = missing_shown or entry.contains("SHADER phase=show ")
+	check(log_text.contains("SHADER phase=start ") and log_text.contains("renderer=") and log_text.contains("choices=")
+		and log_text.contains("texture_mb=") and log_text.contains("buffer_mb=") and log_text.contains("video_mb=")
+		and log_text.contains("model_textures=") and log_text.contains("character_textures=") and log_text.contains("atlas=")
+		and log_text.contains("rss_mb=") and log_text.contains("available_mb="), "The shader log records settings and memory")
+	check(first_bind >= 0 and lines_logged[first_bind].contains("tex_declared=3 tex_used=2"),
+		"The terrain bind reports texture inputs for this renderer")
+	var expected := TypedRead.int_of({"forward_plus": 15, "mobile": 16, "gl_compatibility": 13}, RenderPath.method())
+	check(log_text.contains("kind=%s tex_declared=%d tex_used=%d" % [sampled, expected, expected]),
+		"The sampled terrain texture count follows the renderer")
+	check(first_bind >= 0 and first_show > first_bind and log_text.contains("SHADER phase=pass_end ")
+		and missing_skipped and not missing_shown,
+		"The log distinguishes shader variants requested, skipped and shown in order")
+	DirAccess.remove_absolute(journal.path)
 	check(warmup.set_done and frames < 2000, "the set that holds the load ends (%d frames)" % frames)
 	check(warmup.shown == wanted - 1 and warmup.skipped == 1 and int(warmup.progress()["left"]) == 0,
 		"the load is let go with every kind shown, the twins too: %d shown, %d left, the one that cannot be made counted (%d)" % [
