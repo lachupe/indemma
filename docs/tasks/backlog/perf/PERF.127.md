@@ -137,3 +137,7 @@ a start with the OS file cache empty not measured
 ## Carried over from PERF.11 (2026-12-21)
 
 Unmet acceptance: no main-thread load() of a model in the tour, on the ThinkPad and on arch. Allowlist left (figures, PERF.12): retargeted_body x3, rig_pool x1, NatureKit.geometry_of, BodyModel.load_scene(), MaterialLibrary.pin(). The user: "We do have loading in C++, we should just make sure we use it, right?"
+
+## Refresh 2026-12-22
+
+Landed: 24179234cd, 254a40480b (2026-12-16), 56496e7b81 (2026-12-17). "Next action: land fix/loading-next-1217" is over. Open: the laptop's numbers with all six performance switches on, a start with an empty file cache. Reviewed before landing (the record did not say so): LAND (<storage>/reviews/loading-next-1217-review.md).
