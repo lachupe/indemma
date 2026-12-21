@@ -32,8 +32,9 @@ Fact and owner: none decided; the verdict store stays `bake/verification/checks.
 
 ## Validation
 
-Fast: a test that runs a check, changes a module only the inner record saw, and expects the check to run. Deeper: after the next bake
-`verify.code` names every file `verify.sheet.code` names that a check outside the sheets runs.
+Test-only: `tests/test_verify_pieces.py` (SheetRecord: a check run beside the sheets' record is read back unchanged, and runs again when a rule only
+the inner record saw is edited). Deeper: after the next bake `verify.land.code` names every file `verify.sheet.code` names that a check outside the
+sheets runs.
 
 ## Decisions and evidence
 
