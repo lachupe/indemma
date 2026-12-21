@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "Hold Alt in a fight: every hint readable, every icon named"}
 worker_size: "small"
+verification: {"scenario": "key_hints_smoke over a full fight band at 1920x1080 and 1280x720: no two hints overlap, every icon button named with its current key"}
 topic_plan: "self"
 fast_check: "tests/key_hints_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
