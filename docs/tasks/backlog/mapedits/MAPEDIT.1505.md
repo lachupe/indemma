@@ -179,3 +179,7 @@ Keep the 2 by 1 exterior at [247..248,-173]. Read the adjacent room descriptions
 ## Note 2026-12-21
 
 Follow-up on causeway and water gates. HS.49 holds 11603 at 3.469 vs 11845 at 0.725, but the exterior picture shows no distinct continuous stone embankment. The composed gates are centred on row -173. The actual west portal goes east from 11262 (247,-175), two rows south. The water directly west is Nen Kalthar 11259, not the Greyflood. The east portal starts at 11846 (249,-172), one row north. Preserve navigation and the small footprint. Trace the channels to the original portal rooms before changing gates.
+
+## Note 2026-12-21
+
+Prototype d062fa400a. The southwest cell 247,-174 has no map room. Seat L around 11603, pave both turns through 11737. Connect 11845 to 11262 through the water gates. Initial dry fit accepted, water.bin replay reached both. Remains open for trial bake, exits, navigation, screenshots and review.
