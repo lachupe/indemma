@@ -55,3 +55,7 @@ Form by ADR 0302 item 6: one `#reaction ID level=N zone=ZONE colour=C sound=ID|o
 ### 2026-12-09 (ADR 0304)
 
 The Log level is set by `#level` (ADR 0304 items 1-2); `#reaction` keeps zone, colour and sound. A right click on a Log line offers "Set level" and writes the `#level` line into the player's file.
+
+## Refresh 2026-12-22
+
+The block is over. FEAT.457 (its slice 3) is superseded by ADR 0302, and FEAT.541 (event rules) is no condition for listing the shipped reactions. The "Next action" can start as written. It would also carry FEAT.395 (heard group calls as a shipped action), whose code still sits in group_calls.gd.
