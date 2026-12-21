@@ -80,3 +80,7 @@ rule deck_ends_record). Still open: (b) the bank's other level sides, and renami
 bake/planes/deck_ends.py. Waiting on purpose: branch fix/462-unheld-deck-clearance-1217 (c022637c39, FIX.462, in package bake1217y)
 rewrites settle_surface() around the deck_ends() call and adds checks in bake/verification/checks.py; the rename and (b) start after it
 lands, on its settle.py.
+
+## Refresh 2026-12-22
+
+The wait is over: FIX.462 (decks close over the water) landed as 22f90e8e69, 2026-12-17, not verified yet. Left of this ticket: (b), the bank's other level sides, and the new name for `deck_ends()` in bake/land/settle.py. (a) and (c) are on main.
