@@ -79,3 +79,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: a hobbit farm fence in the Shire and a ruined orc yard fence, room view and side view
 
 Pictures:
+
+## Refresh 2026-12-22
+
+Landed: 695a127a99 (2026-12-18), with the bakes since; "no bake yet" in the handoff of 2026-12-17 is over. The verdict of 2026-12-19 named no fault, it only lacked a room. Open: an independent review and the named check (tests/test_side_variants.py).
