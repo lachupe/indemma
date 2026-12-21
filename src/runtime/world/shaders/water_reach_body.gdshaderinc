@@ -109,11 +109,13 @@ void fragment() {
 	vec3 shallow_here = mix(srgb_in(shallow_color), srgb_in(marsh_shallow_color), marsh);
 	vec3 water = mix(shallow_here, mix(srgb_in(deep_color), srgb_in(marsh_deep_color), marsh), smoothstep(0.05, 0.7, depth));
 	float bed_pixel = max(length(fwidth(p)), 0.0005);
-	float gravel_share = gravel * near_fade * (1.0 - smoothstep(0.06, 0.24, bed_pixel));
-	if (gravel_share > 0.0) {
+	if (gravel > 0.0) {
 		vec2 stones_at = p + vec2(world_origin.x, -world_origin.y) * 16.0 + slope * 0.3;
-		vec3 stones = gravel_stones(stones_at, vec3(0.48, 0.42, 0.34), bed_pixel, true);
-		water = mix(water, srgb_in(stones), gravel_share * 0.82);
+		vec3 bed_tone = mix(vec3(0.30, 0.25, 0.18), vec3(0.56, 0.49, 0.36), noise_d(stones_at * 0.83).x);
+		if (bed_pixel < 0.24) {
+			bed_tone = gravel_stones(stones_at, bed_tone, bed_pixel, true);
+		}
+		water = mix(water, bed_tone, gravel * mix(0.52, 0.78, near_fade));
 	}
 	water *= 0.97 + (swell.x - 0.5) * 0.05 * near_fade;
 	float moving = running * (1.0 - sea) * (1.0 - marsh);

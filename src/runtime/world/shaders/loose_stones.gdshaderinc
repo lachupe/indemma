@@ -20,9 +20,13 @@ vec3 road_stones(vec2 p, float cell, float chance, float pixel) {
 }
 
 vec3 gravel_stones(vec2 p, vec3 bed, float pixel, bool wet_bed) {
+	if (wet_bed) {
+		vec2 drift = vec2(noise_d(p * 1.2).x, noise_d(p * 1.2 + vec2(3.1, 7.7)).x);
+		p += (drift - 0.5) * 0.37;
+	}
 	for (int layer = 0; layer < 2; layer++) {
 		float cell = layer == 0 ? (wet_bed ? 0.46 : 0.3) : (wet_bed ? 0.21 : 0.14);
-		vec3 stone = road_stones(p + float(layer) * 17.3, cell, wet_bed ? 0.95 : (layer == 0 ? 0.55 : 0.75), pixel);
+		vec3 stone = road_stones(p + float(layer) * 17.3, cell, wet_bed ? 0.78 : (layer == 0 ? 0.55 : 0.75), pixel);
 		vec3 pebble = mix(vec3(0.44, 0.42, 0.38), vec3(0.64, 0.61, 0.55), stone.z);
 		if (wet_bed) {
 			pebble = mix(vec3(0.26, 0.20, 0.16), vec3(0.75, 0.41, 0.27), stone.z);
