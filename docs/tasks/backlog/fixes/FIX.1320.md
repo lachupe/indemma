@@ -47,3 +47,7 @@ Board 4155f5f58209. Omen reports a kernel OOM kill on Linux, AMD Radeon 740M int
 ## Note 2026-12-21
 
 User 2026-12-21: Anyways, put enough debug information in the log, so that we could trace the process. We should have the GPU data in the logs as well, right - some things like how many textures are enabled etc?
+
+## Note 2026-12-21
+
+Forward+ RTX 3060 Ti Apply 375 checks passed. Sky 2/2, water_reach 3/2, water_surface 1/1 reported along with device limits, texture settings, video/texture/buffer and process memory. Watchdog abrupt kill and crash 23 checks passed. Headless warmup 94 passed. Cold GPU test hit 2000-frame limit at 30 fps then completed uncapped; retesting with shared shader cache and 12 fps. Verify default logs in staged export.
