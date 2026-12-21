@@ -16,8 +16,9 @@ resolve_script_conflicts() {
   return 0
 }
 
-regenerate_shared_lists() {
+regenerate_shared_lists_here() {
   local log="$1" i cmd
+  local -a ran=()
   local generators=("tools/tiers.py --write" "tools/facts.py table --write")
   local outputs=("tests/tiers.txt" "docs/architecture/where-things-are-decided.md")
   : > "$log"
@@ -25,11 +26,26 @@ regenerate_shared_lists() {
     read -ra cmd <<< "${generators[i]}"
     [[ -f "${cmd[0]}" && -f "${outputs[i]}" ]] || continue
     echo "== ${generators[i]}" >> "$log"
+    ran+=("${outputs[i]}")
     python3 "${cmd[@]}" >> "$log" 2>&1 \
       || { echo "${generators[i]} failed on the merged tree ($(tail -n 1 "$log"))"; return 1; }
   done
-  git diff --quiet -- "${outputs[@]}" 2>/dev/null && return 0
-  git add -- "${outputs[@]}" && git -c user.email=lachupe@gmail.com commit -q -m "Regenerate the shared lists after the merge" -- "${outputs[@]}" \
+  (( ${#ran[@]} )) || return 0
+  git diff --quiet -- "${ran[@]}" 2>/dev/null && return 0
+  git add -- "${ran[@]}" && git -c user.email=lachupe@gmail.com commit -q -m "Regenerate the shared lists after the merge" -- "${ran[@]}" \
     || { echo "committing the regenerated shared lists failed"; return 2; }
   echo "regenerated the shared lists after the merge ($(git diff --name-only HEAD~1 HEAD | paste -sd' '))"
+}
+
+regenerate_shared_lists() {
+  local log="$1" aside f said rc
+  local -a untracked=()
+  mapfile -t untracked < <(git ls-files --others --exclude-standard -- 'tests/*_smoke.gd')
+  aside="$(mktemp -d)"
+  for f in "${untracked[@]+"${untracked[@]}"}"; do mv -- "$f" "$aside/${f//\//__}"; done
+  said="$(regenerate_shared_lists_here "$log")" && rc=0 || rc=$?
+  for f in "${untracked[@]+"${untracked[@]}"}"; do mv -- "$aside/${f//\//__}" "$f"; done
+  rmdir "$aside" 2>/dev/null
+  [[ -z "$said" ]] || echo "$said"
+  return "$rc"
 }

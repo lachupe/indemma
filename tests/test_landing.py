@@ -597,6 +597,16 @@ class LandShTest(LandBase):
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertNotIn("Regenerate", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
 
+    def test_an_untracked_smoke_in_the_worktree_is_not_listed_on_main_and_stays_where_it_is(self):
+        self.lists_seed()
+        wt = self.worktree("untracked")
+        self.commit(wt, "notes", docs__n_dot_md="n\n")
+        (wt / "tests/scratch_try_smoke.gd").write_text("# tier: fast\nextends Node\n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertNotIn("scratch_try", git(self.scratch.origin, "show", "main:tests/tiers.txt").stdout)
+        self.assertTrue((wt / "tests/scratch_try_smoke.gd").exists())
+
     def test_a_generator_failure_stops_the_landing_before_the_push(self):
         self.lists_seed()
         before = git(self.scratch.origin, "rev-parse", "main").stdout
@@ -965,6 +975,18 @@ class MainMovedByABakeInput(LandBase):
     def test_a_disjoint_bake_input_is_planned_again_and_not_pushed_unbaked(self):
         code, out = self.land_while_main_moves(data__input_dot_txt="b")
         self.assertEqual(code, 5, out)
+        self.assertIn("main moved by a bake input", out)
+        self.assertIn("needs a bake", out)
+        self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+
+    def test_a_bake_input_that_moves_while_the_merged_lists_are_stale_is_still_planned_again(self):
+        other = self.worktree("seed-lists")
+        self.commit(other, "a smoke header and its list", tests__architecture_smoke_dot_gd="# tier: fast\n# head\n# tail\n",
+                    tests__tiers_dot_txt="architecture_smoke fast\n")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        code, out = self.land_while_main_moves(data__input_dot_txt="b", tests__newer_smoke_dot_gd="# tier: fast\nextends Node\n")
+        self.assertEqual(code, 5, out)
+        self.assertIn("the lists were stale after the moved main merged", out)
         self.assertIn("main moved by a bake input", out)
         self.assertIn("needs a bake", out)
         self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)

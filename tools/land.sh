@@ -703,15 +703,17 @@ for round in 1 2 3; do
         if (( regen_rc != 0 )); then
           git reset -q --hard "$pre_moved_merge"; note "regenerating the shared lists failed on the moved main: $regen_said; nothing pushed" >&2; release; exit 1
         fi
-        if [[ "$(git rev-parse HEAD)" != "$pre_regen" ]]; then
-          git reset -q --hard "$pre_moved_merge"; note "the lists were stale after the moved main merged; merging again so the gate sees the regenerated tree"; release; continue
-        fi
+        again=()
+        [[ "$(git rev-parse HEAD)" == "$pre_regen" ]] || again+=("the lists were stale after the moved main merged")
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/needs.py ]] \
             && ! python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1; then
-          note "main moved by a bake input while the tests ran (bake/needs.py on the merge result): planning again"
-          git reset -q --hard "$pre_moved_merge"; release; replan=1; continue
+          again+=("main moved by a bake input while the tests ran (bake/needs.py on the merge result)"); replan=1
+        fi
+        if (( ${#again[@]} )); then
+          note "${again[*]}: planning and testing again"
+          git reset -q --hard "$pre_moved_merge"; release; continue
         fi
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)'; then result="$result, not retested after main moved by other files"; fi
         note "main moved by text or by files this branch does not touch; merged under the lock without another test round"

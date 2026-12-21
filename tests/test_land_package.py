@@ -413,6 +413,18 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertNotIn("Regenerate the shared lists", git(self.wt, "log", "--format=%s", "land/pkg"))
 
+    def test_the_lists_are_made_from_the_commit_and_not_from_an_untracked_smoke_in_the_folder(self):
+        self.seed_lists()
+        git(self.home, "worktree", "add", "-q", "-b", "probe", str(self.tmp / "probe"), "origin/main")
+        probe = self.tmp / "probe"
+        self.put(probe, "tests/untracked_smoke.gd", "# tier: fast\nextends Node\n")
+        done = subprocess.run(["bash", "-c", f'source "{ROOT}/tools/lib/conflict_resolvers.sh"; regenerate_shared_lists "{self.tmp}/regen.log"; echo "rc=$?"'],
+                              cwd=probe, capture_output=True, text=True)
+        self.assertIn("rc=0", done.stdout + done.stderr)
+        self.assertNotIn("untracked_smoke", (probe / "tests/tiers.txt").read_text())
+        self.assertTrue((probe / "tests/untracked_smoke.gd").exists())
+        self.assertEqual(git(probe, "status", "--short", "--untracked-files=no"), "")
+
     def test_a_generator_that_fails_fails_the_package_naming_it_and_its_log(self):
         self.seed_lists()
         self.branch("feat/bad", **{"tests/bad_smoke.gd": "extends Node\n"})
