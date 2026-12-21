@@ -43,3 +43,7 @@ Next action: pick up when unblocked; claim with tools/claim.sh
 Blockers / unverified: depends on feat/builder-kits landing; models from Model generation (rows 20 to 24)
 
 Model request: `module:orc-palisade-crooked-banded-gate` (P2), `prop:log-bench-rough` (P3), `module:warg-pen-fence` (P3); the skull pole, black tent and lean-to shelter already exist in docs/model-requests.md (2026-11-15)
+
+## Refresh 2026-12-22
+
+"When unblocked" no longer means feat/builder-kits: that branch of November is gone, and city houses follow ADR 0384 (roofed models and shared pieces). The models of rows 20 to 24 are still needed.
