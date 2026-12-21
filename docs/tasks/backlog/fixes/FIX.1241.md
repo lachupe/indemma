@@ -136,3 +136,7 @@ Blockers / unverified: no bake, no pictures; the counts of blind arches and of c
 ## Carried over from FIX.896 (2026-12-21)
 
 Capture room 117667 from above, facing north: no frame on the north side; show where the archway stands. The room's words say "A large wooden archway marks the entrance to the Westhill" while stone is drawn, and it stands in a corner, not over the entrance.
+
+## Independent review
+
+Reviewer: indemma-reviewer, 2026-12-18. Judged SHA: 287db6143c. It contains the landed commit 5c999d3f6f. Verdict: LAND, on condition that a ticket for 96683 north is filed and the bake follows. The ticket was filed as FIX.1256 (dwarven gate at 96683). Original: <storage>/ticket-analysis-1216/review-1241.md.
