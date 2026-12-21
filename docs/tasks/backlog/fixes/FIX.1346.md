@@ -12,36 +12,35 @@ verification: {}
 # FIX.1346 — Opened tree crowns show as a dot grid in forests instead of fading out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on "I'd look at the crown dots right after it, since they are the worst fault in forests": "Yes, please." A slice of [FEAT.624, advanced graphics](../features/FEAT.624.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: where crowns open over the player or the view, they fade cleanly. No grid of dots over ground, trunks and shadows.
+
+Today: `palette_canopy.gdshader` (`OPEN_FAR` 0.45, a 4x4 Bayer discard) keeps a share of the crown's pixels at a fixed pattern, so a wide part of the forest shows dots. In two forest views 64 to 74 % of the 16-pixel blocks held the pattern.
+
+The session "Shaders track" asked to be told before that shader changes, and agreed to ask here in turn.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In Mirkwood (8778) from the play camera no dot grid shows at 100 % and at 75 %, still and moving.
+- The player, routes and occupants under the crowns stay as visible as now.
+- No new shader compile in play, and forest GPU time does not rise noticeably.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 8778, 20326
+
+Pictures before and after, still and in a slow sweep (`tools/edge_trial.gd`).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Anti-aliasing does not cure it (FEAT.706, Forward+ pictures at 75 %): SMAA and MSAA 2x leave the dots, FXAA only fades them.
+- The cause is read from the shader and the pictures. The replacement is not chosen yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21, Europe/Berlin
+Commit: none
+Implemented: nothing
+Next action: see the acceptance
+Blockers / unverified: none

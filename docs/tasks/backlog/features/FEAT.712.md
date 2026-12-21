@@ -12,36 +12,38 @@ verification: {}
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on "Should I start recalibrating the light after this?" (before and after pictures of five places, nothing lands before the user has judged them): "Yes, please." A slice of [FEAT.624, advanced graphics](FEAT.624.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: daylight looks like daylight. Sunlit walls and grass are bright, shade stays readable, and the picture uses its whole range.
+
+Today (measured on existing clear daytime captures): the brightest 1 % of pixels sit at 139 to 170 of 255, shaded crowns at about 10 to 20. Owners: `src/runtime/render/map_lighting.gd` (sun 0.74, `ENHANCED_SUN_BOOST` 1.00) and `src/runtime/render/graphics_settings.gd` (`ENHANCED_TONEMAP_WHITE` 4.5 while the AgX white, `tonemap_agx_white`, is never set). The land and the water are lit apart from the sun and must follow.
+
+Excluded: night and indoor levels beyond what keeps them as they are; lamp shadows; new light effects.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Five fixed places, before and after at the same pose, hour and weather: the brightest sunlit surfaces come clearly nearer white without clipping, and shade keeps its detail.
+- Land, water, buildings and trees change together. No seam between room ground and land.
+- Dawn, dusk, night, rain, caves and interiors look as before.
+- Classic atmosphere, Mobile and OpenGL stay readable.
+- The user picks from the pictures before anything lands.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 117078, 117089, 117097, 8778, 2432
+
+Pictures go to the laptop first, one batch per candidate. Compare histograms as well as looks. lighting_smoke and graphics_settings_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Estimated only, by a model of the tone curve: sun x2.5 with fill x1.25 takes sunlit grass from 113 to 156 and white walls from 172 to 206.
+- Contact shadows (SSAO) are not the cause of the black shade: on and off differ by 0.72, two equal runs by 0.74.
+- FEAT.609 and FEAT.625 set the present values. Read their decisions before changing one.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21, Europe/Berlin
+Commit: none
+Implemented: nothing
+Next action: see the acceptance
+Blockers / unverified: none
