@@ -1,0 +1,5 @@
+[configuration]
+entry_symbol = "world_store_poc_init"
+compatibility_minimum = "4.7"
+[libraries]
+linux.x86_64 = "native/libworld_store_poc.so"
