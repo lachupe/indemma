@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "One spoken line heard from markup, channel package and group package is one entry in either order; a hyperlink shows its words and nothing of its address"}
+topic_plan: "self"
+fast_check: "tests/ansi_strip_smoke.gd, tests/wave4_text_core_smoke.gd, tests/session_smoke.gd"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FIX.1337 — MUME's own channels are listened to: one spoken line stays one line, and a hyperlink shows its words, not its address
