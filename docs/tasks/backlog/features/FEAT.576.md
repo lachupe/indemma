@@ -71,3 +71,7 @@ Open questions (recommended first):
    back to Graphics.
 2. Buttons tab (`#button`, buttons.txt) is gone from the editor, its lines move into cells once (ActionBar): (a) retire
    `#button` for `#slot` in the client language (ticket); (b) bring a Buttons list back inside Slots & Quick.
+
+## Carried over from FEAT.411 (2026-12-21)
+
+The user, 2026-11-29: "When user is created, when profile is clicked - there should be some proper and easy ways to select users settings profile." Acceptance to add: clicking a profile shows and changes the same choice without typing a command.
