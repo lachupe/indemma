@@ -5,7 +5,7 @@ status: "parked"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "Spells and skills"
+owner: "unassigned"
 ---
 
 # FEAT.549 — Speedwalk and paths
