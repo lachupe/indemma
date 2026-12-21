@@ -139,3 +139,7 @@ feature_dressing_smoke, terrain_facts_smoke, distance_dial_smoke, piece_placer_s
 emit byte-identical on the fixture probe.
 Next action: the gate's verdict, then the coordinator lands it with the next batched bake (bake inputs changed).
 Blockers / unverified: none.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 63679cd258. That is the landed commit. Verdict: LAND, no blockers, four notes. Original: <storage>/reviews/fix1201-rereview.md.
