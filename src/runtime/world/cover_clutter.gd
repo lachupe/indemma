@@ -243,6 +243,10 @@ func ask(window: MapWindow, until: int) -> void:
 func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var out: Array = []
 	var seen: Dictionary = {}
+	var catalogue: MapCatalogue = window.catalogue
+	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
+		or WorldPack.exists(BakeFolder.in_map(catalogue, WayRecords.NAME)))
+	var swings: bool = has_ways and WayRecords.ours(catalogue)
 	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
 		for j: int in range(-CLEAR_RING, size + CLEAR_RING):
 			for room: Array in cell_open(window, Vector2i(chunk.x * size + i, chunk.y * size + j))[1]:
@@ -250,9 +254,21 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 				if seen.has(id):
 					continue
 				seen[id] = true
-				var view: MapRoomView = window.views.get(id) as MapRoomView if window.views.has(id) else null
-				out.append(PiecePlacer.clear_of(RoomArea.of(view), room[1]))
+				var view: MapRoomView = window.views.get(id) as MapRoomView
+				var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
+				out.append(PiecePlacer.clear_of(area, room[1]))
 	return out
+
+static func missing_area(catalogue: MapCatalogue, id: String, swings: bool) -> ActiveArea:
+	var area: ActiveArea = RoomArea.plain()
+	if not swings or catalogue == null or WayRecords.sides_of(catalogue, id).is_empty():
+		return area
+	var sides: Array[Dictionary] = BakedRooms.all_side_facts(catalogue, id)
+	for side: int in range(sides.size()):
+		if TypedRead.arr(sides[side], "targets").is_empty():
+			continue
+		area.reserve_swing(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id, side)
+	return area
 
 func cell_open(window: MapWindow, cell: Vector2i) -> Array:
 	if not _cells.has(cell):

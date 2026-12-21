@@ -7,6 +7,12 @@ const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 const WEST: int = 0
 const NORTH: int = 10
 
+class TestRoomView extends MapRoomView:
+	var test_catalogue: MapCatalogue = null
+
+	func catalogue_of() -> MapCatalogue:
+		return test_catalogue
+
 func base(kind: String, kind_b: String, share: float, state: String, variant: int, row: int) -> PackedByteArray:
 	var a: int = CoverCodecs.BASE_KINDS.find(kind)
 	var b: int = CoverCodecs.BASE_KINDS.find(kind_b)
@@ -921,6 +927,119 @@ func check_wheat_clearance(src: CoverPlan.Source, dial: Dictionary, detail: Dict
 		"an outdoor door swing clears every growing sheaf whose reach crosses its sweep (%d blocked, %d by overhang)" % [swing_blocked, swing_overhang])
 	check(swing_walk > 0 and kept_walk > 0 and kept_capped,
 		"the outdoor swing cuts wheat from open walks while other open-walk wheat keeps its knee height (%d cut, %d kept)" % [swing_walk, kept_walk])
+	check_clutter_clear(src, dial, detail, swing_stalks)
+
+func clutter_map(name: String) -> MapCatalogue:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 10, 0), "name": name, "exits": {"north": "2"}},
+		"2": {"cell": Vector3i(10, 10, 0), "name": "Far room"}})
+	map.layout.grounds["1"] = {"h": true}
+	return map
+
+func check_clutter_clear(src: CoverPlan.Source, dial: Dictionary, detail: Dictionary, expected_stalks: Array) -> void:
+	var found: Array = []
+	var hidden: Array = []
+	for side: int in range(Grid.SIDES.size()):
+		found.append({"targets": ["2"] if Grid.SIDES[side] == "north" else [], "partner": ""})
+		hidden.append({"targets": [], "partner": ""})
+	var side_rows: Dictionary = {"sides": {"found": found, "hidden": hidden}}
+	var door_row: Dictionary = {"key": "1:north|2:south", "kind": "door", "states": ["open", "closed"],
+		"leaf": {"kind": "plank", "size": [2.0, 3.2]},
+		"faces": {"a": {"room": "1", "dir": "north", "window": {"at": [0.0, 8.0]}},
+			"b": {"room": "2", "dir": "south", "window": {"at": [0.0, -8.0]}}}}
+	var east_row: Dictionary = {"key": "1:east|3:west", "kind": "door", "states": ["open", "closed"],
+		"leaf": {"kind": "plank", "size": [2.0, 3.2]},
+		"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0]}},
+			"b": {"room": "3", "dir": "west", "window": {"at": [-8.0, 0.0]}}}}
+	var map: MapCatalogue = clutter_map("Field room")
+	BakedFixture.room_rows(map, {"1": side_rows})
+	var records := WayRecords.new()
+	records.found = true
+	records.rooms = {"1": {"north": {"room_name": "Field room"}}}
+	records.side_rows = {"1:north|2:south": door_row, "1:east|3:west": east_row}
+	map.set_meta(&"way_records", records)
+	var window := MapWindow.new()
+	window.catalogue = map
+	var clutter: Node = CoverClutterScript.new()
+	var no_view: Array = clutter.clear_of(window, Vector2i(0, 5), 2)
+	var no_view_clear: PiecePlacer.Clear = no_view[0] if no_view.size() == 1 else null
+	check(no_view_clear != null and not no_view_clear.area.swings.is_empty(),
+		"CoverClutter.clear_of reserves a catalogue door swing before the room view loads")
+	check(no_view_clear != null and no_view_clear.area.ways.size() == ActiveArea.every_side().size(),
+		"CoverClutter.clear_of keeps the missing view's plain every_side open walks")
+	var room_view: TestRoomView = TestRoomView.new()
+	room_view.id = "1"
+	room_view.test_catalogue = map
+	window.views["1"] = room_view
+	var with_view: Array = clutter.clear_of(window, Vector2i(0, 5), 2)
+	var with_view_clear: PiecePlacer.Clear = with_view[0] if with_view.size() == 1 else null
+	check(with_view_clear != null and no_view_clear != null and with_view_clear.area.swings == no_view_clear.area.swings,
+		"CoverClutter.clear_of keeps the same catalogue door swing once the view is built")
+	check(no_view_clear != null and with_view_clear != null
+		and no_view_clear.area.swings.size() == 1 and with_view_clear.area.swings.size() == 1
+		and no_view_clear.area.clears_swing(Vector3(7.0, 0.0, 0.0), 0.0)
+		and with_view_clear.area.clears_swing(Vector3(7.0, 0.0, 0.0), 0.0),
+		"a valid door row on a non-target side adds no swing to CoverClutter.clear_of")
+	check(no_view_clear != null and with_view_clear != null
+		and not no_view_clear.area.clears_swing(Vector3(0.0, 0.0, -6.8), 0.65)
+		and not with_view_clear.area.clears_swing(Vector3(0.0, 0.0, -6.8), 0.65)
+		and no_view_clear.area.clears_swing(Vector3(0.0, 0.0, -5.0), 0.65),
+		"the catalogue door swing clears the sheaf reach both before and after the view loads")
+	var planned: Array = CoverPlan.plan_cell(src, Vector2i(0, 0), detail, dial, no_view).filter(
+		func(r: Array) -> bool: return r[0] == "stalks")
+	check(planned == expected_stalks,
+		"planning through CoverClutter.clear_of before the view loads clears the same wheat sheaves")
+	window.views.erase("1")
+	room_view.free()
+	clutter.free()
+	window.free()
+	var plain_map: MapCatalogue = clutter_map("Plain field room")
+	BakedFixture.room_rows(plain_map, {"1": side_rows})
+	var plain_window := MapWindow.new()
+	plain_window.catalogue = plain_map
+	var plain_clutter: Node = CoverClutterScript.new()
+	var plain: Array = plain_clutter.clear_of(plain_window, Vector2i(0, 5), 2)
+	var plain_clear: PiecePlacer.Clear = plain[0] if plain.size() == 1 else null
+	check(plain_clear != null and plain_clear.area.swings.is_empty()
+		and plain_clear.area.ways.size() == ActiveArea.every_side().size(),
+		"with no baked way records CoverClutter.clear_of keeps the plain every_side open walk and no swing")
+	plain_clutter.free()
+	plain_window.free()
+	var open_row: Dictionary = door_row.duplicate(true)
+	open_row["states"] = ["open"]
+	var open_map: MapCatalogue = clutter_map("Open doorway room")
+	BakedFixture.room_rows(open_map, {"1": side_rows})
+	var open_records := WayRecords.new()
+	open_records.found = true
+	open_records.rooms = {"1": {"north": {"room_name": "Open doorway room"}}}
+	open_records.side_rows = {"1:north|2:south": open_row}
+	open_map.set_meta(&"way_records", open_records)
+	var open_window := MapWindow.new()
+	open_window.catalogue = open_map
+	var open_clutter: Node = CoverClutterScript.new()
+	var open_clears: Array = open_clutter.clear_of(open_window, Vector2i(0, 5), 2)
+	var open_clear: PiecePlacer.Clear = open_clears[0] if open_clears.size() == 1 else null
+	check(open_clear != null and open_clear.area.swings.is_empty()
+		and open_clear.area.ways.size() == ActiveArea.every_side().size(),
+		"a non-shutting door way keeps CoverClutter.clear_of's plain open walk without a swing")
+	open_clutter.free()
+	open_window.free()
+	var foreign := WayRecords.new()
+	foreign.found = true
+	foreign.rooms = {"1": {"north": {"room_name": "Other map room"}}}
+	foreign.side_rows = {"1:north|2:south": door_row}
+	var foreign_map: MapCatalogue = clutter_map("Foreign field room")
+	BakedFixture.room_rows(foreign_map, {"1": side_rows})
+	foreign_map.set_meta(&"way_records", foreign)
+	var foreign_window := MapWindow.new()
+	foreign_window.catalogue = foreign_map
+	var foreign_clutter: Node = CoverClutterScript.new()
+	var foreign_clears: Array = foreign_clutter.clear_of(foreign_window, Vector2i(0, 5), 2)
+	var foreign_clear: PiecePlacer.Clear = foreign_clears[0] if foreign_clears.size() == 1 else null
+	check(foreign_clear != null and foreign_clear.area.swings.is_empty()
+		and foreign_clear.area.ways.size() == ActiveArea.every_side().size(),
+		"a way record that is not ours leaves CoverClutter.clear_of's plain open walk without a swing")
+	foreign_clutter.free()
+	foreign_window.free()
 
 func check_wheat_geometry() -> void:
 	var spec: Dictionary = CoverPlan.CLUMPS["stalks"]
