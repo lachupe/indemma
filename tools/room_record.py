@@ -317,7 +317,12 @@ def feature_rows(ctx, rec, rr):
                 state = chk.d('drawn', 'readings_mist.json', mist) if (mist and not smoke) else chk.d('missing', 'readings_mist.json', None)
             elif field == 'particles':
                 part = (ctx.overlay('ground') or {}).get('particles')
-                state = chk.d('drawn', 'readings_ground.json:particles', part.get('family')) if part and part.get('family') else chk.d('missing', 'readings_ground.json:particles', None)
+                if part and part.get('family'):
+                    state = chk.d('drawn', 'readings_ground.json:particles', part.get('family'))
+                elif part and part.get('withheld'):
+                    state = chk.d('parked', 'readings_ground.json:particles', part.get('withheld'))
+                else:
+                    state = chk.d('missing', 'readings_ground.json:particles', None)
             else:
                 state = chk.d('parked', '', None)
         elif category == 'light':

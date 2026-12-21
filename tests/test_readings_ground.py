@@ -80,9 +80,25 @@ class Shipped(unittest.TestCase):
             self.assertLessEqual(set(entry), {'particles', 'ground_cover'}, key)
             for field, value in entry.items():
                 named = rg.family_in(value['kind'], *table[field])
-                self.assertIn(value.get('family', ''), (named, '') if named == 'drips' else (named,), key)
+                if named == 'drips':
+                    self.assertEqual(bool(value.get('family')), 'withheld' not in value, key)
+                    self.assertEqual(value.get('family') or value['withheld'], 'drips' if value.get('family') else rg.WITHHELD_OPEN_SKY, key)
+                else:
+                    self.assertEqual(value.get('family', ''), named, key)
+                    self.assertNotIn('withheld', value, key)
                 self.assertTrue(value['kind'] and value['origin'] == 'reading', key)
                 self.assertTrue(value['evidence'].startswith('reading (tools/readings_ground.py, Y.12)'), key)
+
+    def test_drips_follow_the_found_skies(self):
+        rooms = json.load(open(LAYER, encoding='utf-8'))['rooms']
+        skies = rg.sky.recorded()
+        covered = [key for key, found in skies.items() if rg.sky.covered(found) and (rooms.get(key) or {}).get('particles', {}).get('kind') == 'drips']
+        self.assertTrue(covered)
+        for key in covered:
+            self.assertEqual(rooms[key]['particles'].get('family'), 'drips', key)
+        for key, found in skies.items():
+            if found == rg.sky.OPEN and 'particles' in (rooms.get(key) or {}):
+                self.assertNotEqual(rooms[key]['particles'].get('family'), 'drips', key)
 
 
 if __name__ == '__main__':

@@ -732,7 +732,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"Water filters in through countless crevices\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mm:17158": {
@@ -1781,7 +1782,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The top is jagged and broken, and through a wide cleft at the top a small trickle of water flows, dampening the rocks\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:10278925": {
@@ -2458,7 +2460,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Some water is dripping to the ground from a trough standing next to the rack\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:10600191": {
@@ -2551,7 +2554,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"amounts of water seep through it\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1064925": {
@@ -2881,7 +2885,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water is seeping from an embankment, forming a puddle at the bottom of the hollow\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:10817081": {
@@ -3224,7 +3229,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"drips down on the forest\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11017477": {
@@ -3427,7 +3433,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The water from the gently flowing Anduin trickles in from the east\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11096575": {
@@ -4342,7 +4349,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The stream is knee-deep here, and the riverbed is still visible under the rushing water, although the water begins to take on a more brown hue as the stream is fed by numerous small trickling streams from the giant forest to the west of here\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11586183": {
@@ -4411,7 +4419,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Water drops steadily\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11619540": {
@@ -4631,7 +4640,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"As the ground slopes into the south rainfall and moisture from the fields in the north seeps through these fields, leaving them soft and wet\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11688731": {
@@ -4756,7 +4766,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The road here is cracked and broken in places, partly due to the expansive roots from the surrounding trees, but also to the erosion caused by a small trickle of water that flows across the road from a nearby spring\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11772441": {
@@ -4919,7 +4930,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"And there, among the towering bluffs, the dale narrows slowly into a gorge through which the Bruinen river flows like a trickle of silvery water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11839028": {
@@ -5188,7 +5200,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Streams of water drip\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:11974211": {
@@ -5235,7 +5248,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"There is a faint trickling sound in the westward direction, hinting towards a source of water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1198635": {
@@ -5264,7 +5278,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A trickle of water coming from the north makes the muddy stream slightly clearer here, but it is still only a meagre flow compared to the mighty river that once carried sail-barges\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12006226": {
@@ -5486,7 +5501,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"distinct dripping sounds at\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12123956": {
@@ -5905,7 +5921,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The grass on the slope is quite lush, fed by the rain water that drips down the hill before being absorbed into the topsoil\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12317325": {
@@ -6071,7 +6088,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water stains indicate a few trickles which feed the brushy plants at the bottom of this gully\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12416631": {
@@ -6232,7 +6250,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A stream of water trickles over the edge of an opening high up a cliff to the east\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12491710": {
@@ -6272,7 +6291,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"the dew dripping off\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12517282": {
@@ -6414,7 +6434,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A trickle of water can just be made out to the north\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12595576": {
@@ -6875,7 +6896,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"To the west, the remnants of an ancient stone bridge form a series of stepping stones across a mountain stream that flows in from the north, adding its water to the trickle of the Sirannon\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1278436": {
@@ -6939,7 +6961,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A few small trickles of water can be seen cascading down from the heights above\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12815774": {
@@ -7091,7 +7114,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A large part of this vegetation has dried, which indicates the water that can be heard dripping inside the ravine is not available for plants on the surface\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1287974": {
@@ -7130,7 +7154,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"the sound of water slowly dripping\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:12905228": {
@@ -7375,7 +7400,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Shades of greys and a few streaks of rusty brown from water trickling through the cracks, colour a high, steep rock face\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13022898": {
@@ -7430,7 +7456,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A soft trickle of water runs along the circular base of the great green hill that is the foundation of the city of Caras Galadhon\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13035810": {
@@ -7546,7 +7573,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The forest floor is wet and muddy here, most likely a result of river water seeping up through the soil\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13074875": {
@@ -7592,7 +7620,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Small trickles of water dribble down the rocky slopes among the roots and grasses into the ground\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1308392": {
@@ -7734,7 +7763,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"It appears that the water has slowly trickled from the dip in the grassland in the west, forming the small mere from all of the buildup\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13196461": {
@@ -7749,7 +7779,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Emerald moss stretches up the steep face, nourished by water that seeps from cracks in a cliff wall\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13206767": {
@@ -7772,7 +7803,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The slope of the bed steepens slightly as the water trickles down to warmer lands\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13217732": {
@@ -8416,7 +8448,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"continues to\ndrip from the overhanging trees\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13601832": {
@@ -9023,7 +9056,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The clucking sound of trickling water reaches you from the west, a stream must be near\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13851660": {
@@ -9244,7 +9278,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The sound of trickling water can be heard echoing through the foothills, adding to the tranquil atmosphere of the region\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13948694": {
@@ -9275,7 +9310,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Droplets of water can be seen\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:13966851": {
@@ -9592,7 +9628,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small trickle of water flows from the spring quietly to the east, following the contours of the high plains\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14124279": {
@@ -9828,7 +9865,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The quiet trickle of the stream creates a soothing background as the arch of the bridge enhances and magnifies the sounds of the lively water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14237493": {
@@ -9905,7 +9943,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"trickles of water leak around\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14256863": {
@@ -10036,7 +10075,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Trickles of water glisten on the rocky surface of the cliff, but they vanish immediately into the soil when they reach the bottom\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14311645": {
@@ -10489,7 +10529,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Slender rowans grow in the few places where trees can easily take root; most of the slope remains barren, even though water is trickling through the cracks in the cliff\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1448338": {
@@ -10542,7 +10583,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The small trickle of water is bending south and east here, flowing downstream toward its inevitable meeting with the Glanduin\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14504568": {
@@ -10884,7 +10926,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A clear brook runs from the north to the south, its water slowly trickling through the grasslands\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14662915": {
@@ -11019,7 +11062,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A few barrels with rusty hoops here are obviously used to collect water that drips from rooftops during rain\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:14743360": {
@@ -11647,7 +11691,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"At the end of the valley a small mountain spring wells from between two rocks, and drips slowly into a pool of water, ice cold and crystal clear\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15091381": {
@@ -11695,7 +11740,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Through a fissure in the rock, a tiny trickle of water saturates the ground nourishing the subtle array of fern, fungi and lichen\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15116905": {
@@ -11767,7 +11813,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The flow of the stream is not even close to what it was in years past, now bearing only a trickle of muddy water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15135785": {
@@ -11891,7 +11938,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"great bubbles\nfloat\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15179098": {
@@ -12194,7 +12242,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The sound of trickling water comes from the south\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15373799": {
@@ -12256,7 +12305,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water seeps over the dam and flows down westward as more continues to gush forth from under the pond\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1540027": {
@@ -12296,14 +12346,16 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"There is a tiny spring trickling up from the earth, but is quickly absorbed by the surrounding soil, making it unusable as a water source\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1541950": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"To the east, the sounds of water streaming by can be heard, and from the north, the smell of swamp-mud seeps in\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15425600": {
@@ -12638,7 +12690,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A trickle of water runs down the northwest wall, but it provides just enough moisture for a long curtain of moss to grow the entire height of the wall\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15595078": {
@@ -12651,7 +12704,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The Sirannon once babbled forcefully through this channel, but now the streambed is little more than a rocky trail with a trickle of water flowing from the higher portions of the valley\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15596417": {
@@ -12703,7 +12757,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Brown water trickles up from under ground, its trace yet unseen\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15610109": {
@@ -13235,7 +13290,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Small trickling streams of water, slowly making their way here from the nearby hills, gather to form the beginning of one of the tributaries to the mighty and powerful river Bruinen\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15853171": {
@@ -13376,7 +13432,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Water pours and drips down along\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15904378": {
@@ -13470,7 +13527,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small spring trickles into a tiny ribbon of water that flows to the river bordering on the north\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:15950435": {
@@ -13886,7 +13944,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"As the water flows south it seems to spread out and seep into the thirsty soil\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16120355": {
@@ -13955,7 +14014,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Small rivulets of water trickle down from a succession of finger-width springs, and the environs have a crisp, pleasant demeanour all told\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16148024": {
@@ -14289,7 +14349,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"To the east, barely a trickle of water is draining from the valley leading to the gates of Khazad-dum\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16286198": {
@@ -14897,7 +14958,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The rocky ground does not allow for much growth, and the water trickling down along cracks and crevices continues down towards the fields, not being able to sink into the bedrock\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16559219": {
@@ -15011,7 +15073,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"From the south, a slight whisper of water can be heard trickling away\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16605078": {
@@ -15049,7 +15112,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water trickles into the lake from the glacier snout, and several large chunks of ice float on the surface\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16650398": {
@@ -15165,7 +15229,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The cool fragrance in the air about the flowers seems as refreshing as the water of the stream that trickles down into the small gully eastwards\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16715273": {
@@ -15237,7 +15302,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The clear water, that began its journey many miles away in the snow-covered mountain peaks to the east, trickles gently along, slowly gathering up speed to reach the Sea\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:16733962": {
@@ -15650,7 +15716,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water seeping into this land from a nearby spring has made this land moist\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1820826": {
@@ -15792,7 +15859,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Among the rocks a rare sight is visible: a trickle of clear water emerging from the hillside, running among the rocks, and disappearing again to the ground\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:1904185": {
@@ -16346,7 +16414,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water seeping down from the Dimrill Stair and Naragul destroyed this particular section\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:2129408": {
@@ -16536,7 +16605,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small trickle of water flows north, coming from the eastern hills\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:2197490": {
@@ -17146,7 +17216,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A wide fissure opens in the sloping ground to the south, and the trickling of water can be heard from within\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:2520577": {
@@ -17377,7 +17448,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Trickles of water squeeze out from the layers of rock, merging to form a tiny rivulet that gathers into a small pool before disappearing into the grass\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:2669676": {
@@ -17468,7 +17540,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"tiny streams of water dripping\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:2713808": {
@@ -17624,7 +17697,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Mosses grow over the rocks here and the sound of dripping water can be heard nearby\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:279434": {
@@ -17842,7 +17916,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"weeping through the ceiling webs\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:2899322": {
@@ -18555,7 +18630,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The water trickles down from the side of the cliff into a crystal clear collecting pond\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3230311": {
@@ -18723,7 +18799,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small trickle of water flows west, coming from the boggy plain south\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3306464": {
@@ -18813,7 +18890,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The sound of water can be heard trickling away faintly\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3353509": {
@@ -18876,7 +18954,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"You feel chilled as the water condenses on your clothes and begins to seep through to your skin\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3374424": {
@@ -18931,7 +19010,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Two tiny stream beds, one from the northeast and one from the northwest, meet here creating a single stream with a visible trickle of water in it\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3395378": {
@@ -19212,7 +19292,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"This small trickle of water twists its way down the centre of the streambed\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:352269": {
@@ -19338,7 +19419,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"You hear the sound of water trickling to the west, though the rocks momentarily block your view of it\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3594656": {
@@ -19465,7 +19547,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The grass and bushes are slightly richer in colour from the additional water that has seeped through the ground\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3730992": {
@@ -19559,7 +19642,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"water drips from its sides\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3763358": {
@@ -19590,7 +19674,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The water, flowing from the sprinkled hills to the south, is a trickle of clear water running down the middle of this riverbed\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3777635": {
@@ -19671,7 +19756,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small spring trickles water which forms a pool off to the north side of the trail, giving travellers a chance to drink before heading off in either direction\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3809814": {
@@ -19837,7 +19923,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The ground slopes gently around this tranquil spring where the crystal-clear water slowly trickles out of the ground\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:3891549": {
@@ -20275,7 +20362,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A few rivulets of water trickle over the moss covered stones, one of which seems to have had something carved upon it\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4135139": {
@@ -20673,7 +20761,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A thin trickle of water runs across the ground making the area very boggy and the air damp and humid\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4324909": {
@@ -20750,7 +20839,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The marsh must be formed by a combination of the run-off water from the grounds to the north and the underground water source that seems to seep into the soil from deep under the ground\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4360316": {
@@ -21008,7 +21098,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Rivulets of clear water seep from small cracks in the western cliff, forming a large pool in the marshy ground below\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4510794": {
@@ -21271,14 +21362,16 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"themselves drip with a thick\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4606394": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"dripping from above.\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4608402": {
@@ -21436,7 +21529,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water trickles from many tiny gullies, meeting to form a small stream\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:4680821": {
@@ -22023,7 +22117,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The walls of the gully are cut of stone and are stained dark rust from water seeping down the sides\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:493760": {
@@ -22873,7 +22968,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"It is clear that most of the flow of water through this valley is of ground water seeping southward through the porous sand and gravel, and that the stream and pools observed on the surface are only a small fraction of the total\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:543854": {
@@ -22943,7 +23039,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"few drips a minute into a\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:5458478": {
@@ -23038,7 +23135,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"subsoil water dripping down\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:5520559": {
@@ -23331,7 +23429,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Nary a sound is heard on these hills except for the trickling of water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:5622236": {
@@ -23753,7 +23852,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A little trickle of water filters into a pool bordering some rocks\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:5819477": {
@@ -23804,7 +23904,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"occasionally bubbles slowly work their way\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:5827537": {
@@ -24634,7 +24735,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"To the south there is a sound of water faintly trickling as the fields meet a creek\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:620219": {
@@ -25051,7 +25153,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"it falls into the pool, drop by drop\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6373021": {
@@ -25138,7 +25241,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water flows in trickles through the sand where a rivulet joins the great river Anduin\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6414453": {
@@ -25247,7 +25351,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"If even the gentlest pressure is applied the water beneath the grass seeps up and tries to cover the object displacing it\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6480684": {
@@ -25339,7 +25444,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The small trickle of water that runs down from the mountains must have been much larger at one time to have carved such a deep ravine\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6514574": {
@@ -25470,7 +25576,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"From the grassy banks the slow trickle of water can be heard\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6575225": {
@@ -25509,7 +25616,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"North-west and south the trail follows the trickle of water through the southern lands of Enedwaith\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6584598": {
@@ -25880,7 +25988,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Water trickles in a small brook from the west, having somehow found its way through the impassable-looking thicket that stands there\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6764596": {
@@ -26088,7 +26197,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Farther along the river, the water quietly trickles around rocks making many perfect ripples across its surface\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6834569": {
@@ -26346,7 +26456,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Rising from numerous points in the cracked bedrock little trickles of water gather together and run down small channels to form a small stream flowing down to the west\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:6993948": {
@@ -26377,7 +26488,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The faint sound of trickling water can be made out, as there is a small rivulet winding among the reddish rocks - barely enough to moisten one's lips\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7006296": {
@@ -26484,7 +26596,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Run-off and rain water from the lakes and slopes of the Misty Mountains have trickled down and accumulated into a pool here, where the land has been eroded into a slight depression\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7071946": {
@@ -26578,7 +26691,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small trickle of water can be found flowing in from the east and into the depression, only to disappear below one large boulder that is standing there alone\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7116218": {
@@ -26948,7 +27062,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The cavernous walls of this steep ravine are heavily worn from erosion, a direct result of water constantly dripping from the humid forest above\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7337144": {
@@ -27203,7 +27318,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Small streams trickle down beside you and the sound of falling water can be heard ahead of you, although not very loud over the sound of the wind\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7424127": {
@@ -27412,7 +27528,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Originating from a small tunnel beneath a big boulder, the water trickles forth creating a natural waterhole\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7491179": {
@@ -28101,7 +28218,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"drips down from the cliffs above\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7795447": {
@@ -28140,7 +28258,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The soil is wet and often marshy, and trickles of water slip along the flagstones, making the way down quite hazardous for the hasty\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7802824": {
@@ -28231,7 +28350,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"moisture droplets collecting on\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7846957": {
@@ -28325,7 +28445,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The trickle of muddy water can do little to support any life now, in fact the only movement you can see is that of mosquitos breeding above the foetid waters\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7900417": {
@@ -28338,7 +28459,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The moss when squeezed gives off a trickle of murky water, which runs down your thumb\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:7906923": {
@@ -28949,7 +29071,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Nestled and hidden in the mountains, a small clear spring of water has formed, as water trickles down the mossy rocks of this slope\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8220749": {
@@ -29066,7 +29189,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"which drips slowly even now\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8294815": {
@@ -29142,7 +29266,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"the dew dripping off\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8331179": {
@@ -29186,7 +29311,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A tiny stream of water emerges from one side of the hollow trickling down the wall\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8358600": {
@@ -29420,7 +29546,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"From the moraine barrier to the north, a trickle of water slips gently into a small basin, where a few leeches wave harmlessly\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8475792": {
@@ -30002,7 +30129,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small trickle of water flows in from the east - its soft murmur almost inaudible - and then turns to the south\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8796098": {
@@ -30088,7 +30216,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Clear water springs out from the mountainside and softly trickles down into a clearing in the forest\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8830704": {
@@ -30175,7 +30304,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Muddy water trickles southward at the base of the stones\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:8865902": {
@@ -30583,7 +30713,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"To the south water trickles out of these wetlands and on through the plains in a small stream\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9033211": {
@@ -30612,7 +30743,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Not only is it out of the elements, but there's also a small spring that provides a trickle of water for this natural shelter\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:904212": {
@@ -30635,7 +30767,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"The liquid that comes dripping out\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9058589": {
@@ -30760,7 +30893,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A soft trickling can be heard from the north, the faraway sound of water flowing\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9160234": {
@@ -30849,7 +30983,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The ground begins to slope down to the east, where you catch the sound of water trickling down the side of the valley\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:920858": {
@@ -30942,7 +31077,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Cool water emerges from an opening on its top and trickles down the side, and the ground around it is covered with pale flowers of niphredil\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9257356": {
@@ -31326,7 +31462,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"constant dripping from\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:945356": {
@@ -31347,7 +31484,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"The ground squelches underfoot as water from a small filthy pond leeches into the soil and seeps away westward into a foreboding hollow\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9459848": {
@@ -31393,7 +31531,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Clearly visible near the centre of the ground is a strange dark hole; a faint echo of water dripping can be heard emanating from its dark depths\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9485418": {
@@ -31500,7 +31639,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"To the south, the stream joins a tiny trickle of water that flows out of the valley to the east -- judging from the size of the streambed, something farther up in the valley must have staunched the flow of water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9541723": {
@@ -31516,7 +31656,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"From small trickling rivulets the grass absorbs enough water to flourish on these rolling fields\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9552829": {
@@ -31644,21 +31785,24 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"the sound of dripping\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9625418": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A few scrub bushes grow in the rocky ground and a small trickle of water from the top of the canyon suggests at how it was carved\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9625580": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"In the distance you hear what could be laughter or perhaps just the trickling of water\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9628585": {
@@ -31705,7 +31849,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"A small, water channel runs through them, and empties its trickle of water into the river\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9648032": {
@@ -31825,7 +31970,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Viscous mud drips from a looming\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9695258": {
@@ -32006,7 +32152,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"drips down with little splashes\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:978027": {
@@ -32232,7 +32379,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Drops of moisture collect along\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9926762": {
@@ -32263,7 +32411,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Moisture seeping up from the forest floor has created a boggy depression between these trees that almost prevents passage to the north\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9938543": {
@@ -32404,7 +32553,8 @@
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): the words \"Tiny trickles of water run down the bedrock in the few places where it is visible, indicating that some groundwater might break through the surface here\"",
     "kind": "drips",
-    "origin": "reading"
+    "origin": "reading",
+    "withheld": "open_sky"
    }
   },
   "mume:9991446": {

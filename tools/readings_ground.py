@@ -16,7 +16,7 @@ readings.json and every hand layer.
 Each entry's `family` is the drawn family its kind names (ARCH.26: the tool maps the readers' free words to a closed
 vocabulary, the client reads it): data/vocab/ground_families.json's words, sorted as family_in() says; an entry whose
 kind names none (a wall, a mark, the weather) has no `family` and is not drawn; nor has a `drips` entry under the open
-sky (nothing is overhead to drip from; the sky is the found layer's, data/overlays/found.json facts.sky, so a change of it asks
+sky, which says why in `withheld` (nothing is overhead to drip from; the sky is the found layer's, data/overlays/found.json facts.sky, so a change of it asks
 for this tool again). src/runtime/world/place_cover.gd and
 place_particles.gd read `family` and nothing else of the words.
 
@@ -39,6 +39,7 @@ LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_ground.json')
 FAMILIES = os.path.join(rr.ROOT, 'data', 'vocab', 'ground_families.json')
 QUOTED = ('stated', 'implied')
 ON_THE_GROUND = ('moss', 'mud', 'puddle', 'snow', 'frost', 'ash')
+WITHHELD_OPEN_SKY = 'open_sky'
 ROWS = {('ambience', 'particles'): 'particles', ('ground', 'cover'): 'ground_cover'}
 
 
@@ -159,6 +160,7 @@ def plan(mm, index, readings, table=None):
         drips = room.get('particles')
         if drips and drips.get('family') == 'drips' and not covered:
             del drips['family']
+            drips['withheld'] = WITHHELD_OPEN_SKY
             count['particles: drips under the open sky (nothing overhead, not drawn)'] += 1
         if 'ground_cover' not in room and r.get('text_hash') == rr.text_hash(mm, i):
             entry = stated_ground(r, table['ground_cover'])

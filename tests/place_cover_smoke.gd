@@ -63,6 +63,7 @@ func shipped() -> void:
 	var air: Dictionary[String, int] = {}
 	var cover_all: int = 0
 	var air_all: int = 0
+	var withheld: int = 0
 	for id: Variant in layer["rooms"]:
 		var entry: Dictionary = layer["rooms"][id]
 		if entry.get("ground_cover") is Dictionary:
@@ -72,11 +73,14 @@ func shipped() -> void:
 		if entry.get("particles") is Dictionary:
 			air_all += 1
 			var family: String = str(entry["particles"].get("family", ""))
+			if family == "" and str(entry["particles"].get("withheld", "")) == "open_sky":
+				withheld += 1
+				continue
 			air[family] = air.get(family, 0) + 1
 	print("Cover: %d entries, %d drawn: %s" % [cover_all, cover_all - cover.get("", 0), str(cover)])
-	print("Particles: %d entries, %d drawn: %s" % [air_all, air_all - air.get("", 0), str(air)])
+	print("Particles: %d entries, %d drawn, %d withheld under the open sky: %s" % [air_all, air_all - air.get("", 0) - withheld, withheld, str(air)])
 	check(cover_all > 1500 and cover.get("", 0) < cover_all * 0.1, "Nine in ten cover entries find a family")
-	check(air_all > 400 and air.get("", 0) < air_all * 0.05, "Nearly every particles entry finds a family")
+	check(air_all > 400 and air.get("", 0) < air_all * 0.05, "Nearly every particles entry finds a family or says why it is withheld")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
 	var built: Dictionary = {}
