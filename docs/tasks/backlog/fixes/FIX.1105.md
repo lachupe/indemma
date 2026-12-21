@@ -11,17 +11,22 @@ owner: "unassigned"
 # FIX.1105 — A goblin in 7829 stands in the stairwell at rest (red since 9e6194950)
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+A goblin of the crowd behind the player in 7829 stood in the stairwell at rest. The same fault as FIX.1126: the same
+line of `figures_ground_smoke`, room, figure and height (112.259033203125) on ca67ec5aba. The crowd was laid before its
+room's view was there, so no well was known, and it was not laid again when the view came. Fixed on main by 1a16dba29e.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `figure.spot`, `src/runtime/world/figure_floor.gd:allows`.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- No figure of the crowd at rest stands in the well of a way up or down, on the map or from the eyes.
+- A crowd laid before its room's view is there is laid again, out of the wells, once the room is dressed.
+- `figures_ground_smoke` has no "stands stairwell at rest" line for 7829 on the map tier.
 
 ## Validation
-Named checks: a new test: mob_rest_off_stairs_smoke.gd (to be written by the fix: no mob at rest stands in a stairwell).
+
+`tests/crowd_wells_smoke.gd` (FIX.1126's rule test; it takes the place of the mob_rest_off_stairs_smoke.gd named here
+before) and `tests/figures_ground_smoke.gd` (map tier). Fighters' places are FIX.1323.
 
 ## Decisions and evidence
 

@@ -27,7 +27,7 @@ Fact and owner: where figures stand (`tools/facts.py who figure`).
 
 ## Validation
 
-`tests/figures_ground_smoke.gd` with `tools/figures_ground_probe.gd` (map tier); `tools/quick_gate.sh`.
+`tests/crowd_wells_smoke.gd` (fast tier, the rule on a made-up map); `tests/figures_ground_smoke.gd` with `tools/figures_ground_probe.gd` (map tier); `tools/quick_gate.sh`. Fighters' places are FIX.1323.
 
 ## Decisions and evidence
 
