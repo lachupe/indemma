@@ -148,3 +148,7 @@ Release 3695962465 contains wall and lining on both sides of 3887 north and 3926
 ## Note 2026-12-21
 
 Fornost 3926/3887 on ed272faa163e. DeepSeek review and independent Godot offline check with retained instance transforms. 11 of 11 mesh samples hit from each side along the actual common span at eye level. storage/topics/feat-633/review-43/face-final.txt. Check cutaway and original camera in face-review.views after clearance.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: the south wall shows only as the cutaway's ghost here. One view facing south from 3926 decides.
