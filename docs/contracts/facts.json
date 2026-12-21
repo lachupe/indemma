@@ -570,7 +570,7 @@
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every room line of a field bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "bake/verification/checks.py verify_hand_receipts() (in every bake, made-up reds in tests/test_hand_receipts_baked.py: every room line of a field bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -1113,7 +1113,7 @@
     "tests/exit_rule_smoke.gd",
     "tests/test_exit_rule.py"
    ],
-   "drawn_check": "tests/test_side_record.py test_letters_keep_the_exits_rule() (on the shipped heights.json and map: every side a walked exit crosses by the rule, NO_MATCH ways too, is no C and no L letter, a climb exit's side is L; side_record.exit_kind() asks exit_rule)",
+   "drawn_check": "bake/verification/checks.py verify_side_letters() (in every bake, on the shipped heights.json and map: every side a walked exit crosses by the rule, NO_MATCH ways too, is no C and no L letter, a climb exit's side is L; side_record.exit_kind() asks exit_rule)",
    "ticket": "FIX.925",
    "state": "settled"
   },
@@ -1887,7 +1887,7 @@
     "tests/test_ground_ways.py",
     "tests/test_way_placement.py"
    ],
-   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py); tests/test_way_supports.py (the records: every climbed end leans on a support or stands free as its climbed kind, branch \"free\"; the game draws a record's kind at its spot, src/runtime/rooms/room_ways_builder.gd, with no support read)",
+   "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py); bake/verification/checks.py verify_way_records() (in every bake, the records: every climbed end leans on a support or stands free as its climbed kind, branch \"free\"; the game draws a record's kind at its spot, src/runtime/rooms/room_ways_builder.gd, with no support read)",
    "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open; FIX.1200 (a waterfront deck's way down is its ladder beside the deck, deck_ends.deck_of()); FIX.1207 (ADR 0408: a climbed way with no support stands free as its own kind, branch \"free\"); FIX.1249 (ADR 0081: an open-land or off-plate vertical exit into a deathtrap is arrow-only, never a floating solid piece or ground way)",
    "state": "settled"
   },
@@ -2291,7 +2291,7 @@
     "tests/test_edges_frames.py",
     "tests/test_side_frames.py"
    ],
-   "drawn_check": "tests/test_frame_water_baked.py (after the bake: every frame of frame_land.bin, laid from these rows, keeps the five rule checks)",
+   "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: every frame of frame_land.bin, laid from these rows, keeps the five rule checks)",
    "ticket": "the edges port, the frames slice (FrameGeometry.of / mark_pools and mark_fronts in Python: bake/edges/frames.py; the pool mark's ground answer is the layout piece's `grounds_differ` until the ground step is ported)",
    "state": "open"
   },
@@ -5047,7 +5047,7 @@
     "tests/masonry_rule_smoke.gd",
     "tests/test_masonry_record.py"
    ],
-   "drawn_check": "tests/test_masonry_drawn.py (every room the baked cave shell draws, cave_shell.bin's `forms`, in the owner's recorded form or the hand's pilot finish: a hall of a place that states its walls drawn by its kit, a passage or mine the owner cut drawn by the shell); tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it)",
+   "drawn_check": "bake/verification/checks.py verify_masonry() (in every bake: every room the baked cave shell draws, cave_shell.bin's `forms`, in the owner's recorded form or the hand's pilot finish: a hall of a place that states its walls drawn by its kit, a passage or mine the owner cut drawn by the shell); tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it)",
    "ticket": "FIX.816",
    "state": "open"
   },
@@ -7941,7 +7941,7 @@
    "guards": [
     "tests/test_frame_land.py"
    ],
-   "drawn_check": "tests/test_frame_water_baked.py (after the bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults())",
+   "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults())",
    "ticket": "FIX.908",
    "state": "settled"
   },
@@ -7961,7 +7961,7 @@
    "guards": [
     "tests/test_frame_land.py"
    ],
-   "drawn_check": "tests/test_frame_water_baked.py (the banks and beds of the baked land; the rooms' footing in tests/test_frame_land.py on made frames)",
+   "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: the banks and beds of the baked land; the rooms' footing in tests/test_frame_land.py on made frames)",
    "ticket": "FIX.908 (the copies of the instance study's section 1, side_frames.flat_ground() and the runtime surround's noise, stand until its option A/C)",
    "state": "open"
   },

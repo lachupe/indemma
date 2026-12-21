@@ -1793,6 +1793,8 @@
   "bake.tools.two_surfaces_census",
   "bake.tools.verify",
   "bake.verification.checks",
+  "bake.verification.way_rules",
+  "bake.verification.world_rules",
   "bake.tools.vertical_ways_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",

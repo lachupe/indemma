@@ -418,7 +418,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
-- **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here (25 of 30), so a bad
+- **7y verify of the land** (`bake/tools/verify.py --stage=land`): every check whose files are finished here (29 of 41), so a bad
   land stops the bake before the side pieces, the cave shell, the far levels and the room tiles. It writes verdicts only.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
@@ -492,9 +492,10 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   of the code it ran and the data it read (its `in/done/<tag>.json`, the `("done", "*")` read); it runs again when one of
   those records moved.
 - **10** (`bake/tools/verify.py`): reads every output back as the game will and checks it (sums, floors, doors, ledges,
-  pits, layout, far tiles). Each check's verdict is a piece, reused where the check's code and reads are unchanged. The land's
+  pits, way records, sides, receipts, frames' water, layout, far tiles). Each check's verdict is a piece, reused where the check's code and reads are unchanged. The land's
   checks ran in 7y: 10 reads their verdicts back, and a verdict missing or made on other files fails (`checks.Judged`). A pass
-  writes `verified.json`.
+  writes `verified.json`. A new check gets its row in `data/verify_bands.json`: only 7y and 10 read it, while `data/count_bands.json`
+  is an input of steps 5 and 7, and a change of it bakes the land again.
 - **11** (`bake/place.py`): copies the release into `data/world/.next` and renames the files in one by one, `manifest.json`
   and `verified.json` last; a half-placed world has no stamp, and `tools/store_check.py world-pending` refuses it.
 - **12**: `tools/store.sh push`.

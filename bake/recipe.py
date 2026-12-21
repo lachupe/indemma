@@ -165,7 +165,7 @@ LAND_VERIFY_FILES = ("classes.bin", "cuts.bin", "edges.json.gz", "faces.bin", "h
                      "room_land.json.gz", "sea_mask.bin", "sea_mask.json", "side_probes.json", "sites.json", "surface.json", "surface_mask.bin",
                      "water.bin", "water.json", "world.json")
 LAND_VERDICTS = ("store", "verify_land_verdict")
-VERIFY_DATA = ("data/count_bands.json", "data/world/mouths_hand.json")
+VERIFY_DATA = ("data/count_bands.json", "data/verify_bands.json", "data/world/mouths_hand.json")
 ROOM_TILE_PIECES = tuple(("store", kind) for kind in (room_tiles_kinds.IN, *room_tiles_kinds.PAYLOADS))
 ROOM_TILES_READS = world_files((
     "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "ground_field.bin", "height.bin",
@@ -250,7 +250,7 @@ RELEASE_STEPS = {
                reads=tuple(("7", name) for name in ("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
-    "7y": Code(data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES) + (("store", way_pieces.LEDGE),),
+    "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES) + (("store", way_pieces.LEDGE),),
                writes=(LAND_VERDICTS,) + tuple(("store", kind) for kind in ("verify.land.code", "verify.sheet.code", "verify.sheet.window"))),
     "7s": Code(sources=PLACEMENT, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json"),
                reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
@@ -306,7 +306,7 @@ RELEASE_STEPS = {
                 writes=(side_chunks_kinds.OUT, ("store", side_chunks_kinds.EXPORT))),
     "9": Code(files=("bake/shared/manifest.py",), entry="bake.bake_inputs",
               reads=RELEASE_FILES + (("done", "*"),), writes=("manifest.json",)),
-    "10": Code(data=VERIFY_DATA, files=("tools/store_check.py", "bake/shared/manifest.py"), entry="bake.tools.verify",
+    "10": Code(sources=True, data=VERIFY_DATA, files=("tools/store_check.py", "bake/shared/manifest.py"), entry="bake.tools.verify",
                reads=RELEASE_FILES + (("9", "*"), ("store", way_pieces.LEDGE), LAND_VERDICTS, ("store", "verify.land.code")) + tuple(("store", kind) for kind in LAYOUT_KINDS + ("baked_export", "far_packed.tile")),
                writes=("verified.json",) + tuple(("store", kind) for kind in ("verify.code", "verify_verdict"))),
     "11": Code(always="writes data/world, outside the release", reads=RELEASE_FILES + (("9", "*"), ("10", "verified.json"))),
