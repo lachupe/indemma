@@ -71,3 +71,7 @@ Unverified: no cold start with the study probe nor a town hall picture (deep che
 Hand-over 2026-12-19: PLEASE LAND claude/fix-1225-1237-1230-models-a21b41 @ 09e3a9bf71 (board fa5bd7d08cf8), plain quick_gate PASSED
 on arch after merging origin/main, handover_check ok. Stage not set: `task_index.py stage FIX.1225 package` is refused because
 tools/verification_routes.py resolves docs/plan (a link into .records) and then finds it outside docs/.
+
+## Independent review
+
+Reviewer: Coordinator 7263952b01b1, 2026-12-19. Judged SHA: 09e3a9bf71. It contains the landed commit 159e9180a9. Verdict: PASSED, for the ownership rule of ADR 0212 only. Original: status board, message b3028610daa0, from Coordinator 7263952b01b1.
