@@ -187,3 +187,7 @@ Prototype d062fa400a. The southwest cell 247,-174 has no map room. Seat L around
 ## Note 2026-12-21
 
 Prototype cff69b7599 supersedes d062fa400a. The inlet follows 11846 west towards 11591. Outlet faces west from 11599 toward the 11262 pool. Keep 11845 north of the 11603/11737 bend. No mapped south river across the road. Thick stone embankment follows both road arcs. Fit and water-map replay passed. Needs post-release trial and captures.
+
+## Note 2026-12-21
+
+Player correction 2026-12-21. The NE water room 11846 west leads to 11591. The Greyflood pool 11262 east leads to 11599. cff69b7599 joins the water but both grilles miss their exit lines by 14 m. Reject current grille placement. Keep 11214 north approach, 93651 sentry, 11603 causeway and 11781 hill. Require proof from each water room facing the exit. Compare a compact core with extended water gatehouses to a 2 by 3 plan. No river move approved.
