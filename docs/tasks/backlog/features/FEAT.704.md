@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Fuller meadow, knee-height wheat across walks and irregular shrub silhouettes"}
+topic_plan: "docs/plan/land-improvement-track.md"
+fast_check: "cover_plan_smoke and ground_field_window_smoke"
+deep_check: "Compare 2226, 2234, planted edges and bush lineup"
 ---
 
 # FEAT.704 — Shire release vegetation — fuller meadow, knee-high grain on walks and leafy shrubs
