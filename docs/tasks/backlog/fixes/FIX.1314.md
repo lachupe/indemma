@@ -72,3 +72,7 @@ Capture rooms: 21382, 6109, 110881
 ## Note 2026-12-21
 
 The user, 2026-12-21: 'If images are ready - render it and wire' / 'Use codex on arch and simplier model.' The source picture is rendered with the local Codex CLI on arch (keep/image-batches/2026-12-21-tree-platform-inbox/001-tree-platform-eriador.png, verdict ok). A worker agent of Laptop stabilization is making building:tree-platform-eriador with Meshy t2.5 at about 3000 faces (about 15 credits) and wiring it for lone rooms up a tree and tree-space rims, on branch models/tree-platform-1221.
+
+## Note 2026-12-21
+
+The user, 2026-12-21, asked whether the webbed-tree (6109) and fir (110881) tree spaces should keep the oak tree-platform model: "Keep oak for now". The oak stays for every lone room up a tree; species-specific tree models are a later decision.
