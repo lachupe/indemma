@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.726"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "624c51106a46bee175795886a5dc0ddf"
 requested_at: "2026-11-14T15:57:26Z"
+superseded_by: "MAPEDIT.672"
 ---
 
 # MAPEDIT.726 — we need better entrances for instances leading down. Actually I asked for ruins of a citadel - gener
@@ -90,3 +91,7 @@ See also (ticket cleanup 2026-12-01): MAPEDIT.672 (this should be ruins of a cit
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Superseded 2026-12-21 by MAPEDIT.672
+
+Same ruin, room 4574. Audit 2026-12-21, reviewed by Fable.
