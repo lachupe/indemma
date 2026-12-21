@@ -124,3 +124,7 @@ Implemented: nothing yet
 Validation: code paths checked; current input-key census recorded in the linked study; no replacement shader timed
 Next action: PERF.15's owner evaluates the offline recipe consumer with the advisory review, then paired views and tour
 Blockers / unverified: resulting look, exact recipe set, imported memory, cold compile time and runtime GPU saving
+
+## Refresh 2026-12-22
+
+Check the premise first: the full land shader this wants to replace is gone. The land and its cover are baked into levels and read from them, there is no second drawing in play (docs/current/performance.md, docs/current/ground-and-ways.md). What is left to gain is the cost of making those levels.
