@@ -595,7 +595,13 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return true
 		"ways": return WayShape.valid_ways(value)
 		"house_model":
-			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))
+			if not value is String or not str(value).begins_with("res://"):
+				return false
+			var path := str(value)
+			if path.begins_with("res://src/runtime/houses/") and path.ends_with(".tscn"):
+				var designs: Dictionary = JsonFile.fixed("res://data/house_kit/standing.json")
+				return designs.has(path) and ResourceLoader.exists(path, "PackedScene")
+			return path.ends_with(".glb") and ResourceLoader.exists(path)
 		"house_in_place":
 			return value is Dictionary and str((value as Dictionary).get("icon", "")) in IN_PLACE_ICONS \
 				and not str((value as Dictionary).get("with", "")).is_empty() and (value as Dictionary).size() == 2
