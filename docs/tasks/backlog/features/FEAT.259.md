@@ -50,3 +50,7 @@ clipmap is not reusable (another lattice, world-box textures).
 ## Handoff / resume
 
 2026-12-15. Refined for the [Improving visuals track](../../../plan/visuals-track.md#city-ground-and-water). Open for implementation. Check FEAT.258 coastal inputs before changing shared shore data. Hand the common bank boundary to FEAT.260.
+
+## Refresh 2026-12-22
+
+"Open for implementation" is out of date: slices landed on 2026-12-20 (ace0344461, 7bd9832dfd), also for FEAT.260 (city rivers and banks). Next: compare the acceptance with the current bake and list what is left.
