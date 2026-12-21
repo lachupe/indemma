@@ -53,3 +53,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/zone-pictures-pack
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-30: the pack is in the store and `ZoneBook` reads it. Open: one start of a released game that shows a zone card's painting. No other work is left here. Freyja's permission for a public release stays its own step, as written above.
