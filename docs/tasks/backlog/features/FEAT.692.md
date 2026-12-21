@@ -71,3 +71,7 @@ Correction to the preceding subtotal from the JSON grouping. 189 instances and 1
 ## Note 2026-12-21
 
 Correction after reading the Thirsty Ranger’s Inn and tower routes. 11587 is falling through air, no floor. 11586 is one cell southwest of 11491. Keep four-roof loop, test west shoulder and cap above actual tower, preserve all drop destinations and hatch. See storage/topics/feat-633/review-43/inn-roofs.md.
+
+## Note 2026-12-21
+
+Tharbad roof prototype d8bbf9b70f on proto/tharbad-roofs-1221 only. User requested keeping four western roofs and falls. Moved eastern roof over Illusionist house and cap over tower, followed by three air rooms. Added a narrow crossing and a ladder. Map fixture passed. Await slot for offline and picture checks. No request to land.
