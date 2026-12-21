@@ -382,3 +382,7 @@ Unchanged status (open), noted. Landed and baked (release bake of bake1218b (b8e
 and the leaf stands in its doorway's throat (cf32fe976b, fix/794-leaf-in-doorway-1217): requests 956ec68d and f9346ea3 of Kizdin
 Crafts are addressed and owe a picture of Kizdin Crafts 1 north, shut and open. Open in this record: (b) one door state from both
 rooms (MAPEDIT.1412, 1413), (c) the leaf-in-opening census; the troll doorway is FIX.1218.
+
+## 2026-12-21 exit audit
+
+The 19 December landing above supersedes the older reconciliation. Keep the two-room state and leaf census. Next check step 4 in bake/side_pieces/side_pieces.py. entrance_gap reads the entrance centre and width. Compare the resulting opening with the shared walk in both directions, including offset, narrow and asymmetric sides. Require the passage to clear the walk and reject impossible fits. Step 5 still needs authored way lines and migration of door_leaves. Step 6 still uses loose_arch and needs the actual flanking walls. Coordinate wall ends with House Kit. Check 2426 and 2428 shut and open, including a faded wall. DeepSeek audit in <storage>/topics/FIX.794-1221.txt.

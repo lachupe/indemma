@@ -26,15 +26,15 @@ ceiling height, darkness, fog and dressing, never by cell width; one per-room `s
 
 ## Acceptance
 
-- Nothing that closes a way is lower than about 4.5 units (2.5 figures), or else it is land (WP-S1; also FEAT.91's rule).
-- A town seen from outside reads bigger than a farm shed; Fornost against the hills reads as a city.
-- Moria's Great Hall and a small alcove read differently (ceiling, darkness, dressing), the cells unchanged.
-- No change to the grid, the walk, the minimap.
+Underground only, [goal 2](../../../plan/goals.md#the-unfinished-topics-goal-2). FEAT.91 retains the barrier rule. The distance dial owns outdoor scale.
+
+- WP-S3 can proceed independently as a report. Classify tight, chamber, hall and great from room evidence. Show the source and uncertainty for every proposed class, separate unknowns and report counts. Respect explicit author choices. Check ceiling readings and joined halls before applying weaker terrain or word cues. A high ceiling alone cannot decide floor area. Avoid a second ceiling authority.
+- Moria's A Great Hall (34276) must read larger than Small Alcove (38018) across their shared door. Their hidden doorway must not propagate the hall class into the alcove. Compare an ordinary tunnel, a connected hall and a chasm as controls.
+- WP-S4 waits for the in-game dwarven kit. Use the existing ceiling and hall joins, darkness and dressing to express scale. Preserve explicit heights, open passages, sight lines, cell width, figure size, walk and minimap. No new geometry or fog defaults during WP-S3.
 
 ## Validation
 
-Captures before/after (the folder's img/ set: bree-outside, fornost-gates, moria-great-hall, moria-alcove, small-cave,
-hollin-road, weathertop-trail); a laptop walk (docs/tasks/natural-separators/PERF-CONTEXT.md). Not started. NO SLOT.
+Check the evidence report for the Moria pair, ambiguous rooms and hand overrides with the existing ceiling reading tests. After the kit lands run tests/ceiling_halls_smoke.gd and compare matched walk-height views and travel across the pair, a joined hall and a tight cave.
 
 ## Decisions and evidence
 
@@ -72,22 +72,8 @@ hollin-road, weathertop-trail); a laptop walk (docs/tasks/natural-separators/PER
 ## Order against the house kit (2026-12-17)
 
 The user, 2026-12-17: "Possibly, align with the house kit topic? May be some of the tickets only make sense afterwards?"
-AFTER KIT. The underground scale classes size halls whose walls, columns and doorways the house kit's dwarven stage
-(FEAT.633 stage 12) will draw. Sizing them before that stage would fit them to pieces that are going away. Start once
-that stage has landed.
+2026-12-21 refinement per user request. FEAT.633 lists dwarven work in lab slice 10. The dependency is the landed in-game family, not a lab slice number. Only sizing and visual integration depend on it.
 
 ## Handoff / resume
 
-Updated: 2026-10-23 CEST
-Commit: docs only (branch docs/natural-separators)
-Implemented: analysis only
-Validation: none (no code)
-Next action: the user's decision on the design; then WP-S1 (the height rule) with FEAT.91's packages
-Blockers / unverified: the counts of the scale classes are guesses (about 500 tight, 600 hall, 150 great)
-Proposed TODO / changelog text: none yet
-
-### 2026-11-16: outdoor part replaced
-
-The outdoor part of this record (two layers, town symbols sized to the land, landmark pointers, WP-S2, S5, S6) is replaced
-by the distance dial and the landscape camera: docs/tasks/distance-dial/ (map.md; FEAT.291-300). The underground part
-(scale classes for halls and caverns, WP-S3, S4) stands and is not covered there.
+The outdoor part was superseded on 2026-11-16 by FEAT.291–300. The old analysis predates the loaded ceiling overlay. Reuse tools/readings_ceilings.py and src/runtime/rooms/room_ceiling.gd. Next produce the WP-S3 evidence report before choosing runtime storage. DeepSeek audit in <storage>/topics/FEAT.104-1221.txt. No scale changes shipped.

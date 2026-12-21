@@ -150,9 +150,18 @@ reference for Bree rows).
 On 2026-12-21 the user moved the Houses topic here — “Remove houses from this track, it is its own track.”
 House Kit owns close-up building fit, storey height, door scale and model selection. The former Houses tickets are complete.
 FIX.797 covers the shared model chooser, FEAT.271 covers outdoor models on prepared sockets and FEAT.455 retains the fixed 4.3 m storey.
-The settlement use of the shared chooser remains linked from Landmarks and special places.
+The same chooser serves settlements.
 
 Related work includes FEAT.399 (old building pieces, Media), FEAT.634 (paving scale, Improving visuals) and FEAT.200 (settlement icons, Landmarks and special places).
+
+### Walls and miniatures, landmarks and special places
+
+Transferred 2026-12-21 by user request, board message 34c1c3dad85a. Check the shared building plan (ADR 0439) against each original case before retiring older fixes. FIX.1291 and FIX.1292 cover wall finishes and openings. Check non-house sides separately and keep the live miniature check. Coordinate settlement icons with Cities Icons under the existing hold. Terrain relief stays with Caves.
+
+| Group | Scope | Tickets | Track |
+|---|---|---|---|
+| Walls and miniatures | **Walls and miniatures**: one owner per stretch of side (S3), the closed-side check for mouths and frames; miniatures' walls and ground | FIX.1174 (miniature wall visibility, landed 2026-12-17, live check), FIX.793 (S1-S4 and C2 landed, C2 on 2026-12-17; S5 MaterialRule.surface_of, the deletions and the check on the user's rooms remain), blocks B6/B7 folded into FIX.793; FIX.799 is done; the Pony belongs to House Kit (goal 9), FIX.963 | House Kit |
+| Landmarks and special places | **Models** use the room words and authored choices. **Cities as icons** still needs Bree hill and Rivendell’s valley. | FEAT.200 (settlement icons), with terrain work shared with FIX.798. FIX.797, FEAT.393 and FIX.308 are done. MAPEDIT.903 was superseded. | House Kit |
 
 ## Order
 
