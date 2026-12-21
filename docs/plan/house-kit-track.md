@@ -124,10 +124,10 @@ The three appearance studies are research only. Test pedestrian wear and dry gro
 - Keep each original camera and acceptance outcome. A shared repair can address several reports. No report closes by association.
 
 ## Resume and references
- 
- - Run `tools/status.py brief --topic="House kit track"`. Use the current direction at the top.
+
+- Run `tools/status.py brief --topic="House kit track"`. Use the current direction at the top.
    The December 18 lab handover is historical.
- 
+
  - **Design and decisions:**
   - [Bree art brief](bree-art.md)
   - [the Pony](prancing-pony-art.md)
@@ -150,10 +150,10 @@ All are in the indemma-knowledge repository. Read them before designing anything
 | `readings/tharbad-2026-12-18/` | Tharbad, the same four readings and 6 pictures |
 
 The December 18 studies are on knowledge main at 6cb6968. The implementation review
- `readings/settlement-dependencies-2026-12-21.md` on knowledge branch
- `readings/settlement-dependencies-1221` at 3c1fd4e links the routes and open checks for all three towns.
- 
- The originals of the pictures are in `keep/image-batches/looksmax-1218/` (studies) and
+`readings/settlement-dependencies-2026-12-21.md` on knowledge branch
+`readings/settlement-dependencies-1221` at 3c1fd4e links the routes and open checks for all three towns.
+
+The originals of the pictures are in `keep/image-batches/looksmax-1218/` (studies) and
 `keep/image-batches/house-ideas-2026-12-17/` (the concept pictures, among them `narrow-row-bree.png`, the user's
 reference for Bree rows).
 
@@ -193,6 +193,8 @@ Transferred 2026-12-21 by user request, board message 34c1c3dad85a. Check the sh
 
 ## Order
 
+Historical lab sequence from December 18. Follow [current direction](#current-direction) for active work.
+
 1. **The Bree face.**
    - framing patterns per bay;
    - infill and paint per bay;
@@ -218,10 +220,9 @@ Dunland huts and hobbit smials: the kit builds only their insides, later (the us
 - Terrain supports the full footprint and meets thresholds in the active instance. Bridge ends meet their roads while the span stays clear. Check real slopes and intentional level changes.
 - Preserve the Fornost entrance, existing routes, non-house structures and all unproved miniature sites. Keep the original representation until a whole replacement fits.
 
-On 2026-12-20 the user put the rollout on hold during Bree testing. “Do not push out into the wild yet.
-Research, refine, get ready.” “But first we will have to fix the bugs”. Coordinator confirmation 4704bfdf0eed covers
-b8003c82d8. The miniature is local WIP 5e6605efd0. Do not expand city or cultural kits during the hold.
-The December 18 sequence above resumes only after the bugs and release of the hold.
+The December 20 hold below scoped the first review. The user later authorised the release fixes
+merged at a6577f6e0f. The newer grade, miniature and family changes still await their own proof.
+The earlier hold and lab sequence remain historical context.
 
 - Establish a single floor datum for terrain, door, building and roof. Check placed vertices at street level on flat
   and rising plots, including adjacent rooms at different heights. The West Gate view must show the ground storey.
@@ -247,6 +248,8 @@ The automatic single-house fixture also needs an opening audit before release. A
 south door, six have a south exit and six need separate investigation. Check offsets even when the direction matches.
 
 ### Prototype boundary, 2026-12-20
+
+Historical request. See the later release boundary under [topic acceptance](#topic-acceptance).
 
 The user in the House Kit chat asked to fix Bree in this order, “First the sinking houses, then the walls and doors.
 Keep it all on the prototype branch until I have checked it again.” The user also said “I am actually almost happy
