@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.700"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "2b10a83d918b4ba84494240305d017e5"
 requested_at: "2026-11-13T21:40:22Z"
+superseded_by: "MAPEDIT.745"
 ---
 
 # MAPEDIT.700 — there is no exit north!
@@ -87,3 +88,7 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Not a hand edit: the north side of A Small River 5443 (no exit, water on both sides) belongs to block B4 (docs/tasks/blocks/BLOCKS.md, open-land sides with no exit; one-rule fix "water beyond a no-exit side draws its shore"), with MAPEDIT.750 on the same edge. Left for the Caves session.
+
+## Superseded 2026-12-21 by MAPEDIT.745
+
+The same edge, 5443 north and 5444 south. Audit 2026-12-21, reviewed by Fable.
