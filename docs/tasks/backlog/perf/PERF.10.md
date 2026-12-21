@@ -1,11 +1,12 @@
 ---
 id: "PERF.10"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.338"]
-owner: "Coordinator"
+owner: "unassigned"
+superseded_by: "PERF.127"
 ---
 
 # PERF.10 — streaming: every model read through the cache and read ahead
@@ -40,3 +41,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then measure with the tour
 Blockers / unverified: the tour (PERF.1)
+
+## Superseded 2026-12-21 by PERF.127
+
+Every model is preloaded in Loading (ADR 0404 as amended), which replaces reading ahead; the KitLoad routing landed with PERF.11 slice 1. Audit 2026-12-21, reviewed by Fable.
