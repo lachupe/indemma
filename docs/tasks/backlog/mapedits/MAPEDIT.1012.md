@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1012"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,7 @@ owner: "unassigned"
 request_id: "a5abb686aa6d65b82df3508a30719424"
 requested_at: "2026-11-18T23:30:14Z"
 landed: "0b5f16233bb8 2026-12-19"
-stage: "shots"
-stage_note: "landed 2026-12-19: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+superseded_by: "MAPEDIT.1467"
 ---
 
 # MAPEDIT.1012 — east is a FORTRESS, not a village
@@ -112,3 +111,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-21 by MAPEDIT.1467
+
+The Moria West Gate tower east of 9096; the user's words of 2026-12-17 govern. Audit 2026-12-21, reviewed by Fable.
