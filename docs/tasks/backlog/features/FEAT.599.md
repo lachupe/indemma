@@ -139,3 +139,7 @@ front_stairs.json byte-equal. Tickets: FIX.1133 (prop selection), FIX.1134 (grou
 Land modes & switch (feat/layout-land-base -> feat/layout-land-switch-final; notes workers/wSWITCH-notes.md, plan workers/layout-land-plan.md):
 6e, 6w, 8s and 8 switched off Godot onto bake/layout_py (WorldSurface, LandCellFacts, WorldRows, GroundLand, land_input.of_step,
 found_tool, layout_facts, baked_layout). Deleted bake_ways.gd, edge_land.gd and layout_dump.gd.
+
+## Refresh 2026-12-22
+
+Landed 2026-12-13: a58b640626. The steps 3l, 6e, 6w, 8s and 8 run on bake/layout_py; the "Next action" lines above are done work. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake. Reviewed before landing (the record did not say so): step 3l PASS with warnings; land steps HOLD, answered in aef9c09724, no second verdict (<storage>/bake-split/neon/REVIEW-layout-switch-c.md, <storage>/bake-split/neon/REVIEW-land-switch-codex6.md).
