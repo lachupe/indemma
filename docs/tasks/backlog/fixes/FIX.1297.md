@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Handoff 2026-12-21
+
+Branch fix/1297-way-receipts-1221 @ ca77b9422f7c7caa3844fbc7d7efb7e12c369780 (pushed, base f8f05de054). Implemented: bake/ways/way_receipts.py, called by step 8w; seven fields moved to receipt, open fields 66 to 59. Ran, all exit 0: the Python modules test_way_receipts, test_bake_recipe, test_step_folders, test_way_records_contract, test_hand_field_answers, test_hand_receipts, test_one_canopy_rule, test_bake_folders, test_bake_import_contracts, test_fact_owners and other covering ones; tools/facts.py check. Read-only trial on the worktree's baked world: 40 lines, 40 receipts (36 taken, 2 moved, 2 waiting). test_hand_receipts_baked skipped: no baked hand_receipts.json yet. Not run: bake, Godot, quick_gate, an independent review. NEEDS BAKE (step 8w), then test_hand_receipts_baked, tests/hand_edits_hold_smoke.gd and the landing gate. For review: tests/test_one_canopy_rule.py allows two exact lines of way_receipts.py that name the up_a_tree field to compare it, not to decide it.
