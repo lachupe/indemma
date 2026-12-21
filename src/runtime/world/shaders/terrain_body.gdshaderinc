@@ -649,17 +649,25 @@ vec3 rushes(vec2 p, float pixel) {
 	return mix(mix(earth_floor(p, pixel), straw, 0.45), straw, strew * fade);
 }
 vec3 gravel_floor(vec2 p, vec3 ground, float pixel) {
+	bool wet_bed = OWN_BED || terrain_type == 7;
 	vec3 bed = mix(ground, mix(vec3(0.5, 0.48, 0.43), vec3(0.6, 0.57, 0.51), road_fbm(p * 3.0, pixel)), 0.55);
 	for (int layer = 0; layer < 2; layer++) {
-		vec3 stone = road_stones(p + float(layer) * 17.3, layer == 0 ? 0.3 : 0.14, layer == 0 ? 0.55 : 0.75, pixel);
-		vec3 pebble = mix(vec3(0.44, 0.42, 0.38), vec3(0.64, 0.61, 0.55), stone.z) * (0.85 + stone.y * 0.3);
-		bed = mix(bed, pebble, stone.x * 0.85);
+		float cell = layer == 0 ? (wet_bed ? 0.46 : 0.3) : (wet_bed ? 0.21 : 0.14);
+		vec3 stone = road_stones(p + float(layer) * 17.3, cell, wet_bed ? 0.95 : (layer == 0 ? 0.55 : 0.75), pixel);
+		vec3 pebble = mix(vec3(0.44, 0.42, 0.38), vec3(0.64, 0.61, 0.55), stone.z);
+		if (wet_bed) {
+			pebble = mix(vec3(0.26, 0.20, 0.16), vec3(0.75, 0.41, 0.27), stone.z);
+			pebble = mix(pebble, vec3(0.94, 0.79, 0.52), smoothstep(0.52, 0.93, stone.z));
+		}
+		bed = mix(bed, pebble * (0.85 + stone.y * 0.3), stone.x * 0.85);
 	}
 	return bed;
 }
 const vec3 BED_SILT = vec3(0.285, 0.27, 0.21);
 const vec3 BED_WET = vec3(0.78, 0.8, 0.8);
-const float BED_TINT = 0.35;
+float bed_tint() {
+	return floor_kind == 10 ? 0.18 : 0.35;
+}
 const float BED_CLEAR_REACH = 8.0;
 vec3 built_floor(vec2 p, vec2 sp, vec3 color, float pixel, out vec3 stones_out) {
 	stones_out = vec3(0.0, 0.0, 0.6);
@@ -1096,7 +1104,7 @@ vec3 stream_sheet(vec2 p, vec3 ripple, float lines, float share, float channel, 
 	vec3 sheet = peat_water(p, ripple);
 	if (OWN_BED) {
 		vec3 bed_relief;
-		sheet = mix(built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET, sheet, BED_TINT);
+		sheet = mix(built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET, sheet, bed_tint());
 	}
 	vec3 pebble = road_stones(p, 0.34, 0.35 * (1.0 - share) * channel, pixel);
 	sheet = mix(sheet, mix(vec3(0.25, 0.24, 0.21), vec3(0.36, 0.34, 0.30), pebble.z) * (0.8 + pebble.y * 0.3), pebble.x * 0.5);
@@ -1877,14 +1885,14 @@ void fragment() {
 	bool own_stream = OWN_SHALLOWS && marsh <= STREAM_SHARE && blending;
 	if (own_stream || (river && blending && channel > 0.001)) {
 		float stream_wet = smoothstep(0.38, 0.62, channel);
-		// Round a pond the earth is wet and dark a step or two back from the water, as round a river's.
 		ground = mix(ground, ground * vec3(0.62, 0.58, 0.5), smoothstep(-1.8, -0.2, pond) * 0.55);
-		if (stream_wet > 0.001) {
+		float bed_cover = own_stream && OWN_BED && floor_kind == 10 ? smoothstep(0.06, 0.62, channel) : stream_wet;
+		if (bed_cover > 0.001) {
 			if (river) {
 				ripple = flowing(p, flow, 1.3, 1.8, TIME);
 				lines = streaks(p, flow, along, TIME) * (1.0 - still);
 			}
-			ground = mix(ground, stream_sheet(p, ripple, lines, own_stream ? marsh : 0.0, channel, stream_wet, pixel), stream_wet);
+			ground = mix(ground, stream_sheet(p, ripple, lines, own_stream ? marsh : 0.0, channel, stream_wet, pixel), bed_cover);
 			pooled = max(pooled, stream_wet);
 		}
 		if (own_stream) {
@@ -1988,7 +1996,7 @@ void fragment() {
 			bed = built_floor(p, p, BED_SILT, pixel, bed_relief) * BED_WET;
 		}
 		vec3 deep = tint * vec3(0.50, 0.58, 0.61);
-		vec3 shallow = mix(mix(bed, tint, mix(0.55, BED_TINT, clear)), peat_water(p, swell), marshy);
+		vec3 shallow = mix(mix(bed, tint, mix(0.55, bed_tint(), clear)), peat_water(p, swell), marshy);
 #ifndef LAND_FLOOR
 		if (open_sea > 0.5 || any(equal(sea_ring_a, vec4(1.0))) || any(equal(sea_ring_b, vec4(1.0)))) {
 			sea = sea_share(real, p);
@@ -2029,9 +2037,12 @@ void fragment() {
 		float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + rapids * 0.4) * (1.0 - marshy);
 		foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
 		water = mix(water, vec3(0.53, 0.57, 0.57) * water_light, foam * 0.85);
-		// The bank: the ground of the land across, wet earth down to the waterline.
 		vec3 mud = ground * vec3(0.58, 0.54, 0.47) * (0.9 + noise(p * 2.7) * 0.2);
 		vec3 bank_color = mix(ground, mud, smoothstep(-1.1, -0.1, margin) * (1.0 - marshy * 0.85) * stream_fade);
+		if (OWN_BED && floor_kind == 10) {
+			float gravel_edge = smoothstep(-0.95, -0.12, margin) * stream_fade * (1.0 - marshy);
+			bank_color = mix(bank_color, bed, gravel_edge);
+		}
 		float open = smoothstep(-0.25, 0.15, margin) * stream_fade;
 		ground = mix(bank_color, water, open);
 		water_cover = open + (1.0 - open) * pooled;
