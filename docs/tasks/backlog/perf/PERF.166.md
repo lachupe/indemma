@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "mume-18"
+owner: "Bake"
 verification: {"measurement": "The blades: line of a cold step 5 is under 60 s where it was 299 to 341 s on 2026-12-21, and the land files are the same"}
 topic_plan: "self"
 fast_check: "test_land_mask: no needle or pit made, held points and bounds kept, only the changed points and those beside them looked at"
 deep_check: "Step 5 of the next bake that computes its blade bands: the same land files, the blades: line in seconds"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "mume-18"]
-stage: "in-progress"
-branch: "perf/bake-slow-spots-1221"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
+stage: "handed-over"
+branch: "perf/bake-slow-spots-1221@8a419f706a85dd708e3d1129546982312882c46a"
 worktree: "mume3d-bakeslow"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "mume-18", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-slow-spots-1221", "started": "2026-12-21T22:16:31Z"}
+stage_note: "Gate passed, reviewed (LAND). Contains perf/bake-pool-memory-1221. Needs a bake: steps 5 and 7 run once, the same bytes are expected."
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-slow-spots-1221@8a419f706a85dd708e3d1129546982312882c46a", "started": "2026-12-21T23:54:50Z"}
 ---
 
 # PERF.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
