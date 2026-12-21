@@ -5,7 +5,8 @@ extends RefCounted
 ## cave kits. Moved out of MapRoomView as a group (the optimisation plan's R2); each function takes the room it builds in
 ## as `view`, which keeps the state; callers call it here (no forwarders).
 
-## What a settlement leaves standing in a room. No buildings along a street: the pack's cottages and the houses made for
+## No random house fronts along streets. Only explicitly requested, surveyed plots are built.
+## Previously, the pack's cottages and the houses made for
 ## our rooms stood against a street's sides as fronts, and in a town they looked silly whichever model (the user,
 ## 2026-11-07: "Please remove them from all cities. They may be placed outside in the outdoor map"; FEAT.116). A house
 ## beside a room of the open land stays (the readings' frontage props, MapProps).
@@ -13,8 +14,13 @@ static func build_town(view: MapRoomView) -> void:
 	if not TownKit.available() or not view.terrain in ["CITY", "INDOORS"] or view.bridge:
 		return
 	# A town's room of natural ground (MapPresentation.natural_city(), MAPEDIT.37: Rocky Crag 1619) has no street's houses or props.
-	if view._catalogue != null and BakedRooms.flag(view._catalogue, view.id, "natural_city"):
+	var catalogue: MapCatalogue = view._catalogue
+	if catalogue != null and BakedRooms.flag(catalogue, view.id, "natural_city"):
 		return
+	StreetDressing.build(view, catalogue)
+	if catalogue != null and view.terrain == "CITY":
+		street_plot(view, catalogue)
+		alley_houses(view, catalogue)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()
 	# A city room under a roof -- a dwarves' delving, a shop -- is furnished, not a street.
@@ -64,8 +70,88 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 		node.rotation = Vector3(0.0, TownKit.facing(piece) + rng.randf_range(0.0, TAU), 0.0)
 		# On the ground there, which slopes towards a side where a room beside is raised.
 		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * DrawnGround.in_room(view, point)
+		if view.has_node("AlleyHouses") and overlaps_alley(view, node.transform * mesh.get_aabb()):
+			node.free()
+			continue
 		node.set_meta("decorative", true)
 		things.add_child(node)
+
+static func alley_plot(lane: Vector4, side: int) -> Rect2:
+	if lane.y <= 0.0 or side < 0 or side >= Grid.SIDES.size() or side % 2 != int(lane.w):
+		return Rect2()
+	var half_run := Grid.SIZE * 0.30
+	var edge := maxf(StreetDressing.lane_edge(lane, -half_run), StreetDressing.lane_edge(lane, half_run))
+	var near := maxf(edge, lane.y * 0.5) + StreetDressing.CURB_WIDTH + 0.15
+	var far := Grid.SIZE * 0.5
+	if far - near < 4.0:
+		return Rect2()
+	var normal := RectIndex.side_normal(side)
+	var across := Vector2(normal.x, normal.z)
+	var size := across.abs() * (far - near) + across.orthogonal().abs() * half_run * 2.0
+	return Rect2(across * (near + far) * 0.5 - size * 0.5, size)
+
+class AlleyHouses extends Node3D:
+	var plots: Array[Rect2] = []
+
+static func alley_plots(view: Node) -> Array[Rect2]:
+	var houses := view.get_node_or_null("AlleyHouses") as AlleyHouses
+	if houses == null:
+		return []
+	return houses.plots
+
+static func overlaps_alley(view: MapRoomView, box: AABB) -> bool:
+	var rect := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+	for plot: Rect2 in alley_plots(view):
+		if plot.intersects(rect):
+			return true
+	return false
+
+static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var profile := HouseKitCrown.street_profile(view.id)
+	var fronts := TypedRead.dict(profile, "fronts")
+	if fronts.is_empty() or view.miniature or not StreetDressing.is_street(catalogue, view.id):
+		return
+	if catalogue.layout.rect_of(view.id).size != Vector2.ONE or PlayZone.has(catalogue, view.id):
+		return
+	var lane := HouseKitCrown.street_widths(view.id)
+	var plots: Array[Rect2] = []
+	var group := AlleyHouses.new()
+	group.name = "AlleyHouses"
+	for direction: String in fronts:
+		var side := Grid.SIDES.find(direction)
+		var plot := alley_plot(lane, side)
+		if not plot.has_area() or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+			continue
+		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
+			continue
+		var top := -INF
+		var bottom := INF
+		for u: float in [0.0, 0.5, 1.0]:
+			for v: float in [0.0, 0.5, 1.0]:
+				var at := plot.position + plot.size * Vector2(u, v)
+				var level := DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
+				top = maxf(top, level)
+				bottom = minf(bottom, level)
+		if not is_finite(top) or not is_finite(bottom) or top - bottom > 1.0:
+			continue
+		if plots.is_empty():
+			view.add_child(group)
+		plots.append(plot)
+		var holder := Node3D.new()
+		holder.name = direction
+		group.add_child(holder)
+		var middle := plot.get_center()
+		var centre := Vector3(middle.x, top + StreetDressing.SIDEWALK_HEIGHT, middle.y)
+		var size := Vector3(plot.size.x, centre.y - bottom + 0.35, plot.size.y)
+		var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
+		HouseKitCrown.add_course(holder, "Foundation", [base], HouseKitCrown.material_for("stone"))
+		var stretch := Vector3(plot.size.x / Grid.SIZE, 0.68, plot.size.y / Grid.SIZE)
+		HouseKitCrown.stand_house(holder, TypedRead.text(fronts, direction), centre, view.id + direction,
+				stretch, TypedRead.text(profile, "finish"))
+	if plots.is_empty():
+		group.free()
+	else:
+		group.plots = plots
 
 ## The town pack in this room's colours.
 ##
@@ -80,3 +166,41 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 static func town_material(view: MapRoomView) -> ShaderMaterial:
 	return Palette.shade(TownKit.source_material(), view.kit_tint.lerp(Color.WHITE, 0.55),
 		maxf(view.kit_saturation, 0.55), 0.03)
+
+# Only sealed scenery, never a playable building or a substitute for one.
+static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
+	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
+	if plot.is_empty():
+		return
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var direction := TypedRead.text(plot, "side")
+	var side := Grid.SIDES.find(direction)
+	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
+		return
+	var lot := layout.rect_of(view.id)
+	if lot.size != Vector2.ONE or not ExitRule.of_room(catalogue.rooms, view.id, direction).is_empty():
+		return
+	var normal := RectIndex.side_normal(side)
+	lot.position += Vector2(normal.x, -normal.z)
+	var level := layout.storey_of(view.id)
+	for floor_index: int in range(level - 1, level + 3):
+		if not layout.is_free(lot, frame, floor_index):
+			return
+	var land := FrameLandFile.of(catalogue)
+	var floor_y := SpaceRead.floor_in_frame(layout, view.id, frame)
+	var bottom := floor_y
+	var per := TypedRead.int_of(land.header, "per", 8)
+	for y: int in per:
+		for x: int in per:
+			var sample := lot.position + Vector2(x + 0.5, y + 0.5) / float(per)
+			var ground := land.bed_at(frame, sample)
+			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
+				return
+			bottom = minf(bottom, ground)
+	var centre := normal * Grid.SIZE
+	var size := Vector3(Grid.SIZE * 0.86, floor_y - bottom + 0.35, Grid.SIZE * 0.86)
+	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
+	HouseKitCrown.add_course(view, "PlotBase", [base], HouseKitCrown.material_for("stone"))
+	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id)

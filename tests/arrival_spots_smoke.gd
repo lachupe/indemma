@@ -54,4 +54,18 @@ func run() -> void:
 	check(StandClear.is_free([AABB(Vector3(-1.0, 0.0, -1.0), Vector3(2.0, 0.1, 2.0))] as Array[AABB], Vector3(0.0, 0.0, 0.0)), "A flat lid under the feet band is no solid")
 	check(StandClear.is_free([AABB(Vector3(-3.0, -6.0, -8.0), Vector3(6.0, 7.2, 16.0))] as Array[AABB], Vector3(0.0, 0.0, 0.0)),
 		"A bridge model's box, reaching down under the deck the body stands on, is no solid (MAPEDIT.1147)")
+	var alley := MapRoomView.new()
+	root.add_child(alley)
+	var curb := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(16, 0.4, 12.98)
+	curb.mesh = shape
+	curb.position.y = 0.15
+	curb.set_meta(StandClear.WALKABLE, true)
+	alley.add_child(curb)
+	check(StandClear.clear(alley, Vector3.ZERO) == Vector3.ZERO, "Paired curbs leave the street centre clear")
+	curb.remove_meta(StandClear.WALKABLE)
+	alley.remove_meta(StandClear.META)
+	check(not StandClear.solids(alley).is_empty(), "An actual solid of the same size still blocks standing")
+	alley.free()
 	end_test(1 if failed else 0)

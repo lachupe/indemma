@@ -41,7 +41,204 @@ func made_up(kind: String = "sea") -> PackedByteArray:
 	raw.append_array(PackedByteArray([0, 0, 1, 1, 0, 0, 1, 1]))
 	return raw
 
+func check_dry_dike() -> void:
+	check_eq(RoomFloor.straight_span([0, 2]), Vector2.RIGHT, "An east-west crossing uses both approaches")
+	check_eq(RoomFloor.straight_span([3, 1]), Vector2.DOWN, "A north-south crossing works in either order")
+	check_eq(RoomFloor.straight_span([1, 2]), Vector2.ZERO, "A bend cannot cut a straight channel")
+	check_eq(RoomFloor.straight_span([0, 1, 2]), Vector2.ZERO, "A branch preserves its third approach")
+	check_eq(RoomFloor.straight_span([3]), Vector2.ZERO, "A pier has no far landing")
+	var rect := Rect2(-8, -8, 16, 16)
+	for axis: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		var holes: Array[Dictionary] = [{"rect":rect, "floor":0.6, "dry_dike":axis}]
+		var cuts := FrameLand.floors_of(holes)
+		check_eq(cuts.size(), 3, "The dry channel has two sloping banks and a bed")
+		for cut: Dictionary in cuts:
+			var band: Rect2 = cut["rect"]
+			check(not band.has_point(axis * 7.0) and not band.has_point(axis * -7.0), "Both landings remain at approach height")
+			check(band.has_point(axis.orthogonal() * 7.0) and band.has_point(axis.orthogonal() * -7.0), "The channel continues either side of the deck")
+		check(is_equal_approx(cuts.back()["floor"], 0.6 - RoomFloor.DRY_BRIDGE_DROP), "Room and frame agree on dry channel depth")
+		var frame := {"wide":3, "deep":3, "west":-1, "north":1}
+		var heights := PackedFloat32Array()
+		heights.resize(24 * 24)
+		heights.fill(0.6)
+		var kinds := PackedByteArray()
+		kinds.resize(heights.size())
+		kinds.fill(FrameLand.OPEN)
+		var water := PackedByteArray()
+		water.resize(heights.size())
+		var corners := PackedFloat32Array()
+		corners.resize(25 * 25)
+		corners.fill(NAN)
+		FrameLand.under_floors(heights, frame, 8, Vector3i.ZERO, cuts)
+		FrameLand.join_banks(corners, heights, kinds, water, cuts[0]["banks"], frame, 8, Vector3i.ZERO)
+		var stride := 1 if axis == Vector2.RIGHT else 25
+		var middle := 12 * 25 + 12
+		check(is_equal_approx(corners[middle], heights[12 * 24 + 12]), "The shared bed stays at its measured depth")
+		for signum: int in [-1, 1]:
+			var landing := middle + signum * stride * 4
+			check(is_equal_approx(corners[landing], 0.6), "Slope meets its approach")
+			for n: int in 4:
+				var k := middle + signum * stride * n
+				check(corners[k] < corners[k + signum * stride], "Every bank segment rises continuously")
+			check(is_nan(corners[landing + signum * stride]), "Keep neighbouring terrain intact")
+		water[12 * 24 + 12] = 1
+		corners.fill(NAN)
+		FrameLand.join_banks(corners, heights, kinds, water, cuts[0]["banks"], frame, 8, Vector3i.ZERO)
+		check(is_nan(corners[middle]), "No bank cuts a water sheet")
+		holes[0].erase("dry_dike")
+		check_eq(FrameLand.floors_of(holes), holes, "Ordinary plots keep their floor")
+
+func check_step_seam() -> void:
+	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
+		for shared: int in 4:
+			var verts := PackedVector3Array()
+			var norms := PackedVector3Array()
+			var cols := PackedColorArray()
+			FrameLand.step_face(verts, norms, cols, Vector3.ZERO, axis, 2.0, 0.4 if shared & 1 else NAN,
+				1.2 if shared & 2 else NAN, axis.cross(Vector3.UP), Color.WHITE)
+			check_eq(verts.size(), [12, 6, 6, 0][shared], "Each unjoined end needs one double-sided triangle")
+			check_eq(norms.size(), verts.size(), "Every seam vertex has a normal")
+			check_eq(cols.size(), verts.size(), "Every seam vertex has a colour")
+			if shared in [1, 2]:
+				var foot := axis if shared == 1 else Vector3.ZERO
+				var tip := Vector3.UP * 0.4 if shared == 1 else axis + Vector3.UP * 1.2
+				for start: int in [0, 3]:
+					var triangle := verts.slice(start, start + 3)
+					check(triangle.has(foot) and triangle.has(foot + Vector3.UP * 2.0) and triangle.has(tip), "The step closes exactly at the shared corner")
+
+func check_plot_datum() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up()), "Read a room and adjacent open land")
+	land.body[16 + 2] = FrameLand.ROOM
+	land.body.encode_s16(2 * 3, 303)
+	var expected := 3.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var floors := [{"floor": 3.0, "rect": Rect2(8, -8, 8, 8)}]
+	var drawn := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, 1, floors)
+	check(is_equal_approx(drawn[2], expected), "A plotted floor uses the rank offset once")
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 1, floors)["ground"]
+	var joined := false
+	var dry := false
+	var wet := false
+	for i: int in ground[0].size():
+		var vertex: Vector3 = ground[0][i]
+		var normal: Vector3 = ground[1][i]
+		var colour: Color = ground[2][i]
+		if normal == Vector3.UP:
+			if is_equal_approx(vertex.y, -1.5):
+				wet = colour.a < 0.9
+			if is_equal_approx(vertex.y, expected):
+				dry = colour.a >= 0.9
+		elif absf(normal.x) > 0.9 and is_equal_approx(vertex.x, 16.0) and is_equal_approx(vertex.y, expected):
+			joined = true
+	check(dry and wet, "Only the dry surface takes the soil texture")
+	check(joined, "A centimetre step meets the actual drawn floor")
+
+func check_open_corners() -> void:
+	var corners := PackedFloat32Array()
+	corners.resize(9)
+	var heights := PackedFloat32Array([0.0, 0.4, 0.6, 1.0])
+	var kinds := PackedByteArray([0, 0, 0, 0])
+	var water := PackedByteArray([0, 0, 0, 0])
+	for kind: int in [FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROCK, FrameLand.WATER]:
+		kinds[1] = kind
+		corners.fill(NAN)
+		FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+		if kind == FrameLand.OPEN:
+			check(is_equal_approx(corners[4], 0.5), "Dry slopes share the corner of all four samples")
+		else:
+			check(is_nan(corners[4]), "Keep occupied ground intact")
+	kinds[1] = FrameLand.OPEN
+	water[3] = 1
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(is_nan(corners[4]), "Water beds never slope onto dry ground")
+	water[3] = 0
+	heights[3] = 2.0
+	var gradients := FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(gradients[4].is_equal_approx(Vector3(-1.8, 4.0, -2.2).normalized()), "Adjoining slopes share the same lighting gradient")
+	check(is_equal_approx(corners[4], 0.75), "Open ground under a one-to-one grade flows across the old terrace break")
+	corners.fill(NAN)
+	heights[3] = 4.6
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(is_nan(corners[4]), "A storey drop retains its vertical face")
+	heights[3] = 1.0
+	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
+		[{"rect": Rect2(0, 0, 8, 8), "floor": 1.0}], kinds)
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
+	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
+
+func check_socket() -> void:
+	var plots := PackedByteArray([FrameLand.OPEN, FrameLand.ROOM, FrameLand.ROOM, FrameLand.OPEN])
+	var heights := PackedFloat32Array([-2.0, 6.0, -0.5, 3.0])
+	var holes: Array[Dictionary] = [{"rect":Rect2(-8,-8,8,16), "floor":2.3, "socket":true}]
+	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO, FrameLand.floors_of(holes), plots)
+	var grade := 2.3 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	check(is_equal_approx(heights[0], grade) and is_equal_approx(heights[2], grade), "A socket raises low terrain to its floor")
+	check(heights[1] == 6.0 and heights[3] == 3.0, "The neighbouring terrain keeps its own height")
+
+	var levels := PackedByteArray([255, 0, 0, 0])
+	var layered := PackedFloat32Array([-4.6, 0, -4.6, 0])
+	holes[0]["storey"] = -1
+	FrameLand.under_floors(layered, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
+			FrameLand.floors_of(holes), plots, PackedByteArray(), PackedByteArray(), levels)
+	check(is_equal_approx(layered[0], grade) and is_equal_approx(layered[2], -4.6), "A socket follows its signed storey without filling the other level")
+	holes[0]["storey"] = 0
+	var field := PackedFloat32Array()
+	field.resize(64)
+	field.fill(-1.0)
+	var mask := PackedByteArray()
+	mask.resize(64)
+	var water := mask.duplicate()
+	water[4] = 1
+	mask[12] = FrameLand.ROCK
+	mask[20] = FrameLand.ROOM
+	field[2] = 9.0
+	FrameLand.under_floors(field, {"west":0, "north":0, "wide":1, "deep":1}, 8, Vector3i.ZERO, FrameLand.floors_of(holes), mask, water)
+	check(is_equal_approx(field[2], grade), "High ground is cut below the floor")
+	check(field[4] == -1.0 and field[12] == -1.0 and field[20] == -1.0, "The apron skips water, rock and neighbouring plots")
+	check(is_equal_approx(field[28], grade) and mask[28] == FrameLand.OPEN, "The ground beside the foundation keeps its surface")
+	check(field[29] > -1.0 and field[29] < grade and field[30] == -1.0, "Dry soil eases back to its original grade")
+
+func check_dry_profile() -> void:
+	var land := FrameLandFile.new()
+	var entry := {"west":0, "north":0, "wide":1, "deep":1, "offset":0, "count":64, "cover_offset":384}
+	land.header = {"frames":{"s":entry}, "per":8}
+	land.body.resize(7 * 64)
+	land.loaded = true
+	for k: int in 64:
+		var col := k % 8
+		land.body.encode_s16(k * 2, (col + k / 8) * 115 if col < 5 else 1600)
+		land.body[384 + k] = CoverCodecs.LAYER_GRASS_SHORT if col < 5 else CoverCodecs.LAYER_ROCK
+	var layers := land.cover_plane(&"s")
+	check(layers[4] == CoverCodecs.LAYER_GRASS_SHORT and layers[5] == CoverCodecs.LAYER_ROCK, "The land reads the room's ground layer")
+	var surface: Array = FrameLand.make(land, &"s", Vector3i.ZERO, [Color.WHITE], 4)["ground"]
+	var slope := false
+	var wall := false
+	for k: int in (surface[0] as PackedVector3Array).size():
+		var vertex: Vector3 = surface[0][k]
+		var normal: Vector3 = surface[1][k]
+		if is_equal_approx(vertex.x, -2.0) and is_equal_approx(vertex.z, 0.0):
+			check(is_equal_approx(vertex.y, 6.9) and normal.y > 0.0 and normal.y < 1.0, "The diagonal grade has one shared corner without a riser")
+			slope = true
+		if is_equal_approx(vertex.x, 2.0) and is_zero_approx(normal.y) and is_equal_approx(vertex.y, 16.0):
+			wall = true
+	check(slope and wall, "Both a continuous grade and a retained steep edge reach the mesh")
+
 func run() -> void:
+	var stacked := FrameLandFile.new()
+	check(stacked.from_raw(made_up()), "Stacked room fixture loads")
+	stacked.body[18] = FrameLand.ROCK
+	stacked.body[19] = FrameLandFile.SHELL
+	for shown: int in [0, 1, 0]:
+		var surface := stacked.kinds_on(&"f", shown)
+		var surround: PackedByteArray = stacked.cap_of(&"f", shown)["rock"]
+		check(surface[2] == (FrameLand.ROCK if shown else FrameLand.OPEN) and surround[2] == shown, "Ground and rock agree across storey changes")
+		check(surface[3] == FrameLandFile.SHELL and surround[3] == 1, "The cave shell retains its own storey mask")
+	check_dry_profile()
+	check_socket()
+	check_open_corners()
+	check_plot_datum()
+	check_step_seam()
+	check_dry_dike()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")
@@ -142,6 +339,8 @@ func check_edge() -> void:
 	check(land.from_raw(made_up_wide()), "the wide made-up file decodes (%s)" % land.reason)
 	var made: Dictionary = FrameLand.make(land, &"w", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], 0)
 	var verts: PackedVector3Array = (made["ground"] as Array)[0]
+	var colours: PackedColorArray = (made["ground"] as Array)[2]
+	check(not colours.has(Color.BLACK), "Dry slopes use ground colour at every corner")
 	var e: Dictionary = land.entry(&"w")
 	var west: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 0)
 	var east: float = FrameLand.window_x(e, 2, Vector3i.ZERO, 24)

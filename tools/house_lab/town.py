@@ -186,7 +186,8 @@ def _h5() -> plan.Fixture:
     rooms = (room("h5-front", 0, 16, 16, 32), room("h5-back", 0, 0, 16, 16), room("h5-up", 0, 0, 16, 32, 1, decorative=True))
     shared = (Shared("h5-back", "h5-front", "door", P.q(8), source="way:h5-front-back"),)
     openings = (_w("h5-front", "south", 8, "door", source="way:lane"), _w("h5-back", "west", 8, "door", source="way:alley"),
-                _w("h5-front", "east", 24, source="window:front"), _w("h5-back", "east", 8, source="window:back"))
+                _w("h5-front", "east", 24, source="window:front"), _w("h5-back", "east", 8, source="window:back"),
+                _w("h5-up", "south", 8, source="window:upper-lane"))
     return _fixture("h5", "two doors: front to the lane, back to the alley; a decorative upper storey", rooms, shared, openings,
                     (16, 32), roof="z")
 
@@ -214,7 +215,8 @@ def _h8() -> plan.Fixture:
 def _h9() -> plan.Fixture:
     rooms = (room("h9", 0, 0, 16, 16), room("h9-up", 0, 0, 16, 16, 1, decorative=True))
     openings = (_w("h9", "east", 4, "door", source="way:cross street corner"), _w("h9", "south", 8, source="window:lane"),
-                _w("h9", "east", 12, source="window:cross"))
+                _w("h9", "east", 12, source="window:cross"),
+                _w("h9-up", "south", 8, source="window:upper-lane"), _w("h9-up", "east", 12, source="window:upper-cross"))
     return _fixture("h9", "corner house of the lane and the cross street: door on the corner face, two fronts", rooms, (),
                     openings, (16, 16), roof="x")
 

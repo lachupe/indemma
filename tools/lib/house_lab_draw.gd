@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Looks = preload("res://tools/lib/house_lab_looks.gd")
 
 const DEBUG_COLOURS: Dictionary[String, String] = {
 	"exterior": "e3d3a8", "interior": "6f9ccc", "frame": "5a3d2b", "solid": "8c8c8c", "cutaway": "b0482e",
@@ -10,6 +11,7 @@ const CLEAN_COLOURS: Dictionary[String, String] = {
 	"plaster": "e8dfcc", "rubble": "9a948a", "timber": "4a3526", "plank": "6a4a30", "glass": "3a4a58", "boards": "8a6a48",
 	"stone": "8f8f8a", "shingle": "6b4a3a", "ridge": "5a3a2c", "lead": "707880", "paint": "c8a040", "iron": "303030",
 	"oak": "7a5a38", "earth": "6f7a5c", "rock": "5a5650", "thatch": "b09a5c", "slate": "4c5058",
+	"clay": "d8c298", "mud_brick": "b5946e", "red_brick": "9e4f3b", "shutter": "4a5a42",
 }
 const STREET_COLOURS: Dictionary[String, String] = {
 	"lane": "8a7f6a", "alley": "7a705c", "cross": "8a7f6a", "wide": "9a8f78", "square": "a89c82", "slope": "7d7461", "narrow": "6f6655",
@@ -19,7 +21,7 @@ const LOT_COLOURS: Dictionary[String, String] = {
 	"walkable_outer_house": "8a7f3f", "underground_hall": "6a5a44",
 }
 const RING_HEIGHTS: Dictionary[String, float] = {"town_wall": 6.0, "palisade": 3.0, "castle_wall": 12.0}
-const TINTED: Array[String] = ["plaster", "timber", "plank", "boards", "shingle", "oak", "thatch", "slate"]
+const TINTED: Array[String] = ["plaster", "timber", "plank", "boards", "shingle", "oak", "thatch", "slate", "clay", "mud_brick", "red_brick", "shutter"]
 const RING_COLOUR: String = "6a6560"
 const GATE_WIDTH: float = 6.0
 const SEE_THROUGH: Array[String] = ["clear", "reserve"]
@@ -128,12 +130,15 @@ static func hull(points: Array, faces: Array) -> Mesh:
 
 
 static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
-	var clean: bool = bool(options.get("clean", false))
+	var look: String = str(options.get("look", "debug"))
+	var clean: bool = look != "debug"
+	var textured: bool = look in Looks.TEXTURED
 	var roof_off: bool = bool(options.get("roof_off", false))
 	var underside: bool = bool(options.get("underside", false))
 	var section: bool = bool(options.get("section", false))
 	var skip: Array = options.get("skip_roles", []) as Array
 	var tint: float = float((doc.get("inputs", {}) as Dictionary).get("tint", 0.0))
+	var family: String = str((doc.get("inputs", {}) as Dictionary).get("family", ""))
 	var bounds := AABB()
 	var first: bool = true
 	for entry: Variant in doc["placements"] as Array:
@@ -146,11 +151,27 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 		if underside and str(p.get("group", "")) != "lid":
 			continue
 		var node := MeshInstance3D.new()
-		node.mesh = hull(p["points"] as Array, p["faces"] as Array) if str(p["shape"]) == "hull" else shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
 		var painted: String = str(p.get("colour", ""))
-		node.material_override = MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, str(p.get("material", "")), clean, tint)
+		var kind: String = str(p.get("material", ""))
+		var part: String = str(p.get("part", ""))
+		var kit: Dictionary = Looks.kit_mesh(part, kind, family) if look == "d" and str(p["shape"]) == "box" and role in ["exterior", "solid", "detail", "leaf"] else {}
+		if not kit.is_empty():
+			var mesh: Mesh = kit["mesh"] as Mesh
+			var src: AABB = kit["box"] as AABB
+			var sz: Vector3 = vec(p["size"])
+			node.mesh = mesh
+			node.scale = Vector3(sz.x / src.size.x, sz.y / src.size.y, sz.z / src.size.z)
+		else:
+			node.mesh = hull(p["points"] as Array, p["faces"] as Array) if str(p["shape"]) == "hull" else shape(str(p["shape"]), vec(p["size"]), float(p.get("apex", 0.5)))
+			var made: Material = Looks.material(kind, look, painted) if textured else null
+			node.material_override = made if made != null else MaterialLibrary.standard(Color(painted)) if painted != "" else material(role, kind, clean, tint)
+			if textured:
+				Looks.dress(node, doc)
 		node.rotation = Vector3(deg_to_rad(float(p["pitch"])), deg_to_rad(float(p["yaw"])), deg_to_rad(float(p.get("roll", 0.0))))
 		node.position = vec(p["origin"])
+		if not kit.is_empty():
+			var src_off: Vector3 = (kit["box"] as AABB).get_center() * node.scale
+			node.position -= Basis.from_euler(node.rotation) * src_off
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if role in SEE_THROUGH else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		if role in SEE_THROUGH:
 			node.set_meta(EXTRA, true)
@@ -165,6 +186,8 @@ static func fill(house: Node3D, doc: Dictionary, options: Dictionary) -> AABB:
 			if mesh != null and mesh.position.z > cut:
 				house.remove_child(mesh)
 				mesh.free()
+	if look in ["c", "d"] and not bool(options.get("bare", false)) and not roof_off and not underside and not section:
+		Looks.place(house, doc)
 	if not clean and not bool(options.get("bare", false)):
 		for entry: Variant in doc["markers"] as Array:
 			marker(house, entry as Dictionary)
@@ -365,7 +388,7 @@ static func draw_role(node: Node3D, h: Dictionary, role: String, options: Dictio
 		opts["skip_roles"] = MINIATURE_SKIP
 	if bool(options.get("far", false)):
 		opts["bare"] = true
-		fill(node, {"placements": h["far"], "markers": [], "sockets": [], "inputs": h["inputs"]}, opts)
+		fill(node, {"placements": h["far"], "markers": [], "sockets": [], "inputs": h["inputs"], "key": h["key"], "variation": h.get("variation", {}), "role": h.get("role", "")}, opts)
 	else:
 		fill(node, h, opts)
 	if role == "instance_entrance":

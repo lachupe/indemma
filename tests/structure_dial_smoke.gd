@@ -27,6 +27,12 @@ func run() -> void:
 	follows_rule(DistanceDial.with("classes", {"tree": {"size_far": 0.5}, "structure": {"follows": "tree"}}))
 	door_rule()
 	await follow_rule()
+	await khuzur_portal_rule()
+	house_wall_rule()
+	wall_tile_rule()
+	glazed_bays()
+	front_walks()
+	roof_ownership_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
@@ -66,7 +72,18 @@ func follows_rule(dial: Dictionary) -> void:
 	check(same, "at every t a building is drawn at a tree's factor")
 
 func door_rule() -> void:
-	# a model 6 wide, 5 tall, 4 deep, its door on its -Z face, stood turned and scaled down to its row
+	var portal := {"kind":"portal", "drawer":WayObject.DRAWER, "key":"3373:north|3855:south", "states":["closed","open"],
+			"faces":{"a":{"frame":"world"}, "b":{"frame":"space:fornost-erain"}}, "leaf":{"kind":"none"}, "opening":{"width":1.1}}
+	var inner := WayObject.portal_gate(portal, "b")
+	check(WayObject.hangs_leaf(inner, "b") and not WayObject.hangs_leaf(WayObject.portal_gate(portal, "a"), "a"), "Only the playable side receives a portcullis")
+	var holder := Node3D.new()
+	check(WayLooks.hang_model(null, inner["leaf"]["model"], holder, Transform3D.IDENTITY, true, Vector2(1.1, 2.6), "portcullis", "iron", 1.1), "Portcullis hung")
+	var grille := holder.get_child(0) as MeshInstance3D
+	var lift := Door.of(grille)
+	var shut := lift.transform_at(0.0) * grille.get_aabb()
+	var raised := lift.transform_at(lift.open_angle) * grille.get_aabb()
+	check(shut.has_point(Vector3.UP) and raised.position.y > 2.6 and is_equal_approx(raised.get_center().x, shut.get_center().x), "Gate rises clear of the sill without swinging")
+	holder.free()
 	var box := AABB(Vector3(-3.0, 0.0, -2.0), Vector3(6.0, 5.0, 4.0))
 	var door := Vector3(box.get_center().x, box.position.y, box.position.z)
 	var stood := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3.ONE * 0.8), Vector3(12.0, 3.0, -5.0))
@@ -115,7 +132,67 @@ func follow_rule() -> void:
 	house.queue_free()
 	tower.queue_free()
 
-## A space root entered from room `outside`, its icon at `at`.
+func khuzur_portal_rule() -> void:
+	var dial: Dictionary = DistanceDial.numbers()
+	var khuzur := made_root("15104", Vector3(40.0, 2.0, -30.0))
+	khuzur.space = &"space:house-15120"
+	var built: bool = HouseKitCrown.build_portal(khuzur.icon, "space:house-15120")
+	check(built, "HouseKitCrown.build_portal builds space:house-15120")
+	check(khuzur.icon.pieces.size() >= 3, "Khuzur portal has batched wall/timber/roof pieces")
+	var panes := khuzur.icon.get_node_or_null("HouseKitWindowPanes") as MultiMeshInstance3D
+	check(panes != null and panes.multimesh != null and panes.multimesh.instance_count >= 4, "Khuzur portal has batched HouseKitWindowPanes")
+	var plinth := khuzur.icon.get_node_or_null(Placement.FOOT) as MeshInstance3D
+	check(plinth != null and Placement.is_foot(plinth), "Khuzur portal has a deep plinth labelled Foot")
+	var box: AABB = ModelFooting.bounds(khuzur.icon)
+	check(box.position.y >= -0.05 and box.size.x > 10.0 and box.size.y > 6.0, "Khuzur bounds exclude deep plinth and start at floor y=0")
+	check(khuzur.icon.has_meta(HouseKitCrown.DOOR_FOOT_META), "Khuzur portal carries DOOR_FOOT_META")
+	var door_local: Vector3 = khuzur.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
+	var boards: Array[MeshInstance3D] = []
+	var closed := AABB()
+	for leaf: MeshInstance3D in khuzur.icon.pieces:
+		if not leaf.has_meta(HouseDoor.LEAF):
+			continue
+		HouseDoor.hang(leaf)
+		var bounds := leaf.transform * leaf.get_aabb()
+		closed = bounds if boards.is_empty() else closed.merge(bounds)
+		boards.append(leaf)
+	check(not boards.is_empty() and boards.size() == DoorwayOpenings.leaves("plank", closed.size.x), "The kit hangs the same number of leaves as the room opening")
+	check(is_equal_approx(closed.position.y, door_local.y) and is_equal_approx(closed.get_center().x, door_local.x), "The closed door meets its threshold")
+	WayLid.swing_leaves(null, boards, true, false)
+	for leaf: MeshInstance3D in boards:
+		var open_box := leaf.transform * leaf.get_aabb()
+		check(open_box.end.x < door_local.x or open_box.position.x > door_local.x, "The swung leaf clears the threshold centre")
+	WayLid.swing_leaves(null, boards, false, false)
+	for leaf: MeshInstance3D in boards:
+		check(leaf.transform.is_equal_approx(Door.of(leaf).shut_transform()), "The closing leaf returns to its jamb")
+	for direction: String in Grid.SIDES:
+		var outside := Transform3D(Basis.from_scale(Vector3(0.75, 1, 0.5)), Vector3(15, 2, 33))
+		var face := {"dir": direction, "window": {"at": [2.25, -5.0]}}
+		var placed := HouseDoor.on_threshold(outside, face, door_local, "north")
+		check((placed * door_local).is_equal_approx(outside * Vector3(2.25, 0, 5)), direction + " entrance follows recorded offset and floor")
+		check(placed.basis.z.is_equal_approx(RectIndex.side_normal(Grid.SIDES.find(direction))), direction + " entrance faces the way")
+	var front: Dictionary = {"width": 10.39, "depth": 8.69}
+	var stood: Transform3D = BuildingFront.placed_of(box, Vector3(40.0, 2.0, -30.0), Vector3.BACK, front)
+	khuzur.icon.transform = stood
+	khuzur.icon.set_meta(BuildingFront.STRUCTURE_META, [stood, door_local, 1.0, box])
+	await process_frame
+	var door_world_near: Vector3 = khuzur.icon.global_transform * door_local
+	var base_scale: float = stood.basis.get_scale().x
+	var roots: Array = [khuzur]
+	var focus: Vector3 = door_world_near + Vector3(0.0, 0.0, -2.0)
+	for zoom: float in [0.0, 0.5, 1.0, 0.0]:
+		BuildingFront.hold_structures(roots, dial, focus, zoom)
+		var expected_factor: float = DistanceDial.structure_at(dial, zoom)
+		var expected_scale: float = base_scale * expected_factor
+		var cur_scale: float = khuzur.icon.transform.basis.get_scale().x
+		check(is_equal_approx(cur_scale, expected_scale), "Khuzur scales to %.3f at zoom %.1f" % [expected_factor, zoom])
+		var door_world: Vector3 = khuzur.icon.global_transform * door_local
+		check(door_world.is_equal_approx(door_world_near), "Khuzur door foot stays pinned at zoom %.1f" % zoom)
+		check(panes.global_transform.is_equal_approx(khuzur.icon.global_transform), "HouseKitWindowPanes stays locked to Khuzur transform at zoom %.1f" % zoom)
+		check(plinth.global_transform.is_equal_approx(khuzur.icon.global_transform), "Khuzur plinth stays locked to Khuzur transform at zoom %.1f" % zoom)
+	check(khuzur.icon.transform.is_equal_approx(stood), "Khuzur restores to exact 1.0 near transform")
+	khuzur.queue_free()
+
 func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 	var made := LocalSpaceRoot.new()
 	made.entry = {"room": outside, "dir": "north"}
@@ -125,3 +202,453 @@ func made_root(outside: String, at: Vector3) -> LocalSpaceRoot:
 	made.add_child(made.icon)
 	made.icon.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.9), at)
 	return made
+
+func glazed_bays() -> void:
+	var item := {"part":"blind_glass", "origin":[-16.0,2.1,8.13], "yaw":0.0, "size":[1.56,1.86,0.1]}
+	var plan := {"miniature_ground":[item, item.merged({"part":"window_pane"}, true)]}
+	var side := Grid.SIDES.find("south")
+	var windows := TypedRead.arr(BuildingIndex.ground_windows(plan, [-1,0]), side)
+	check_eq(windows.size(), 1, "The design gives one window even when a pane overlays the glass")
+	check(BuildingIndex.ground_windows(plan, [0,0]).is_empty(), "A neighbouring room cannot acquire this window")
+	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
+	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
+	var seats: Array[Vector3] = [Vector3(2.3,4.6,side)]
+	var bases: Array[AABB] = []
+	var draw := SideKitDraw.new()
+	var wall := {"width":4.0, "height":4.0, "depth":1.0, "piece":"wall_detail"}
+	var panes := {}
+	var count := 0
+	for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, Vector3.ZERO, 2.3, bases, false):
+		var glass := SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, spans)
+		if not glass.has_area():
+			continue
+		count += 1
+		check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, gate).has_area(), "The whole frame must clear a gate")
+		var panel := draw.wall_panel(wall.merged({"glass":glass}))
+		check(panel.get_aabb().is_equal_approx(draw.wall_panel(wall).get_aabb()), "The window retains the wall envelope")
+		var channels: PackedVector2Array = GpuReadback.arrays(panel, 0)[Mesh.ARRAY_TEX_UV2]
+		var glazed := false
+		for channel: Vector2 in channels:
+			if channel.x < -1.5:
+				glazed = true
+				panes[channel.x] = true
+		check(glazed and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
+	check_eq(panes.size(), 6, "All six panes survive across a panel joint")
+	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
+
+func wall_tile_rule() -> void:
+	var floor_y := 2.25
+	var level := -1
+	var socket := Vector2(floor_y + level * Grid.LEVEL_HEIGHT, 4.15)
+	for side: int in Grid.SIDES.size():
+		var normal := RectIndex.side_normal(side)
+		var slide := Vector3.UP.cross(normal).abs() * Vector3(1, 0, -1) * SidePieces.TILE
+		var edge := "a:%s|b:%s" % [Grid.SIDES[side], Grid.SIDES[(side + 2) % 4]]
+		var window := {"at":[normal.x * Grid.SIZE * 0.5, -normal.z * Grid.SIZE * 0.5],"width":2.5,"height":3.4}
+		var way := {"drawer":WayObject.DRAWER, "faces":{"a":{"room":"a","window":window}}}
+		var spans := SideKitDraw.course_spans(way, "a")
+		var reference: Array[Transform3D] = []
+		var frame: Array[AABB] = []
+		for sockets: Dictionary in [{"a":socket}, {"a":socket,"b":socket}]:
+			var seats := SideKitDraw.wall_seats(edge, sockets, level)
+			for bed: float in [floor_y - 8.0, floor_y - 0.25]:
+				var actual: Array[Transform3D] = []
+				var bases: Array[AABB] = []
+				var headers: Array[AABB] = []
+				for line: Vector3 in [Vector3.ZERO, slide]:
+					for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, line, bed, bases):
+						actual.append(pose.translated(-line))
+					SideKitDraw.doorway(spans, seats[0], line, window, bed, bases, headers)
+				check_eq(actual.size(), 4, edge + " four bays across two tiles")
+				check_eq(headers.size(), 3, edge + " one door frame across two tiles")
+				check_eq(bases.size(), 5, edge + " one footing for each bay and the threshold")
+				for base: AABB in bases:
+					check(is_equal_approx(base.position.y, bed) and is_equal_approx(base.end.y, floor_y), edge + " only the foot extends downhill")
+				if reference.is_empty():
+					reference = actual
+					frame = headers
+				check(actual == reference and headers == frame, edge + " grade and adjacent room type cannot move either face or its doorway")
+
+func board_rule() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	preload("res://src/runtime/rooms/room_ceiling.gd").build_timber(tool, {"edge":4.15, "hole":Rect2(), "variant":1})
+	var data := GpuReadback.arrays(GpuReadback.made(tool), 0)
+	var points: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+	var grain: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+	var boards := 0
+	var supported := true
+	for i: int in points.size():
+		if grain[i].x < 0.5:
+			continue
+		boards += 1
+		var x := absf(points[i].x)
+		if minf(absf(x - 2.0), minf(absf(x - 6.0), absf(x - 8.0))) > 0.01:
+			supported = false
+	check(boards > 0 and supported, "Ceiling board ends rest on beams or walls")
+
+func house_wall_rule() -> void:
+	board_rule()
+	var shape := [{"kind":"wall", "from":-8, "to":-2}, {"kind":"gate", "from":-2, "to":2}, {"kind":"wall", "from":2, "to":8}]
+	for sign_x: int in [-1, 1]:
+		var moved := RoomBuild.located_spans(shape, {"dir":"east", "window":{"at":[8, 4 * sign_x]}})
+		check(moved[1]["from"] == -2 - sign_x * 4 and moved[2]["from"] == 2 - sign_x * 4 and shape[1]["from"] == -2, "An offset arch leaves the shared centred shape intact")
+		for sign_z: int in [-1, 1]:
+			var outward := Vector3(sign_x, 0, sign_z)
+			for timber: bool in [true, false]:
+				var blocks: Array[AABB] = []
+				var posts: Array[AABB] = []
+				SideKitDraw.corner_blocks(Vector3.ZERO, outward, 3.0, 1.4, timber, blocks, posts)
+				var solids := blocks + posts
+				for y: float in [-1.39, -0.02, 0.1, 1.5, 2.98]:
+					var point := outward * 0.49 + Vector3.UP * y
+					check(solids.any(func(box: AABB) -> bool: return box.has_point(point)), "Corner closes the outer quarter down to grade")
+				check(posts.is_empty() != timber and not solids.any(func(box: AABB) -> bool: return box.has_point(-outward * 0.5 + Vector3.UP)), "Corner keeps the inside lining clear")
+	var fence := Node3D.new()
+	SideKitDraw.yard_fence(fence, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0)
+	var limits := MapProps.extent_of(fence)
+	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
+	fence.free()
+	for left: bool in [true, false]:
+		var oak := MeshInstance3D.new()
+		WayLooks.plank_detail(oak, 1.25, 2.4, left)
+		for piece: String in ["Planks", "Straps", "Rivets"]:
+			check(oak.has_node(piece), piece + " moves with the leaf")
+		var fittings := MapProps.extent_of(oak)
+		check(fittings.size.x <= 1.251 and fittings.size.z <= 0.121 and fittings.size.y <= 2.401, "Planks and ironwork keep the leaf envelope")
+		oak.free()
+	var gate_model := HouseKitCrown.gate_model("120214:west|120219:east")
+	var bars := int(gate_model.get("bars", 0))
+	check(bars >= 2 and HouseKitCrown.gate_model("117700:west|123191:east").is_empty(), "Only the planned city gate gets reinforced bars")
+	if bars >= 2:
+		var iron := WallKits.iron_gate_leaf()
+		var grille := HouseKitCrown.ironwork(iron.size, bars)
+		check(grille.get_aabb().size.is_equal_approx(iron.size), "The ironwork retains the paired leaf size and pivot reach")
+	var draw := SideKitDraw.new()
+	var pose := PackedFloat32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.5, 0])
+	var wall := {"width":4.0, "height":4.15, "depth":0.5, "piece":"wall"}
+	var meshes := {"outer":wall, "gate":{"piece":"gate"}}
+	var groups := {"a":["outer", [], 0, 1, pose], "b":["inner:lining", [], 0, 1, pose], "c":["gate", [], 0, 1, pose]}
+	check(SideKitDraw.paired_panels(groups, meshes), "Two finishes at one support share a panel")
+	check(not SideKitDraw.panel_facts(meshes["gate"]), "A doorway must retain its opening")
+	var panel := draw.wall_panel(wall)
+	var braced := draw.wall_panel(wall.merged({"piece":"wall_detail"}, true))
+	check(braced != panel and braced.get_aabb().is_equal_approx(panel.get_aabb()), "A braced bay uses the same measured wall envelope")
+	var brace_points: PackedVector3Array = GpuReadback.arrays(braced, 0)[Mesh.ARRAY_VERTEX]
+	for hand: float in [-1.0, 1.0]:
+		var bearing := PackedFloat32Array()
+		var shoulder := PackedFloat32Array()
+		for point: Vector3 in brace_points:
+			if not is_equal_approx(point.z, 0.99) or point.x * hand < 0:
+				continue
+			if is_equal_approx(point.y, 4.15 - 0.16):
+				bearing.append(point.x)
+			if is_equal_approx(absf(point.x), 0.08):
+				shoulder.append(point.y)
+		bearing.sort()
+		shoulder.sort()
+		check(bearing.size() >= 2 and bearing[-1] - bearing[0] > 0.2, "Brace bears flat against the underside of the rail")
+		check(shoulder.size() >= 2 and shoulder[-1] - shoulder[0] > 0.2, "Brace seats against the full post shoulder")
+	var box_pose := BatchPoses.from_rows(pose, 0)
+	for style: Array in [[], ["battens"], ["stud"], ["stud","mid_rail"], ["stud","mid_rail","brace"]]:
+		var variant_panel := draw.wall_panel(wall.merged({"framing":style}, true))
+		check(variant_panel.get_aabb().is_equal_approx(panel.get_aabb()), "The plan can change its timber without moving the wall")
+	var panel_box := box_pose * panel.get_aabb()
+	check(panel_box.position.is_equal_approx(Vector3(-2, 0, -0.5)) and panel_box.end.is_equal_approx(Vector3(2, 4.15, 0.5)), "One panel spans both half walls at their original bearing")
+	var sockets := {"a":Vector2(2.3, 4.6), "b":Vector2(2.3, 4.6)}
+	var seats := SideKitDraw.wall_seats("a:north|b:south", sockets, 0)
+	check_eq(seats.size(), 1, "A partition on one floor has one support")
+	var bases: Array[AABB] = []
+	var panel_spans := [{"from":-8.0, "to":-2.0, "kind":"wall"}, {"from":-2.0, "to":2.0, "kind":"gate"}, {"from":2.0, "to":8.0, "kind":"wall"}]
+	var unit := AABB(Vector3(-0.5, 0, -0.5), Vector3.ONE)
+	for ground: float in [-1.0, 2.3, 7.65]:
+		var panels := SideKitDraw.panel_runs(panel_spans, seats, Vector3.ZERO, ground, bases, false)
+		check_eq(panels.size(), 4, "One run either side of the opening")
+		for placed: Transform3D in panels:
+			var box := placed * unit
+			check(is_zero_approx(box.get_center().z), "A raised terrain tier cannot push the wall outside the plot")
+			check(box.end.x <= -2.0 or box.position.x >= 2.0, "The wall leaves the passage free")
+			check(is_equal_approx(box.position.y, 2.3) and is_equal_approx(box.end.y, 6.9), "The uphill wall and downhill wall have one floor and ceiling")
+	check_eq(bases.size(), 4, "Only exposed foundations get masonry")
+	check(is_equal_approx(bases[0].position.y, -1.0) and is_equal_approx(bases[0].end.y, 2.3), "The foundation fills the gap to the downhill ground")
+	var doorway := {"room":"a","window":{"at":[0,-8],"width":2.75,"height":3.4}}
+	var side_record := {"drawer":"way_object","faces":{"a":doorway}}
+	var course := SideKitDraw.course_spans(side_record, "a")
+	check_eq(course.size(), 3, "A low outdoor course at a planned entrance needs both walls and the opening")
+	check_eq(str(course[1]["kind"]), "gate", "The way owns the centre")
+	doorway["secret"] = true
+	check(SideKitDraw.course_spans(side_record, "a").is_empty(), "A secret way keeps its discovery cover")
+	doorway["secret"] = false
+	side_record["drawer"] = "model:space:other"
+	check(SideKitDraw.course_spans(side_record, "a").is_empty(), "Keep a model-owned opening intact")
+	var frame_boxes: Array[AABB] = []
+	SideKitDraw.doorway(panel_spans, seats[0], Vector3.ZERO, {"width":2.75, "height":3.4}, 1.0, bases, frame_boxes)
+	check_eq(frame_boxes.size(), 3, "The way makes two jambs and one lintel")
+	check(is_equal_approx(frame_boxes[0].position.x, 1.375) and is_equal_approx(frame_boxes[1].end.x, -1.375), "The recorded passage is clear")
+	check(is_equal_approx(frame_boxes[2].position.y, 5.7) and is_equal_approx(frame_boxes[2].end.y, 6.9), "The lintel spans from the clear height to the planned ceiling")
+	check(is_equal_approx(bases.back().end.y, 2.3), "The door stands on its storey foundation")
+	sockets["b"] = Vector2(4.0, 4.6)
+	var split := SideKitDraw.panel_runs(panel_spans, SideKitDraw.wall_seats("a:north|b:south", sockets, 0), Vector3.ZERO, 0.0, bases, false)
+	check_eq(split.size(), 8, "Adjoining houses at different levels retain their own inside faces")
+	var near := split[0] * unit
+	var far := split[7] * unit
+	check(is_equal_approx(near.position.z, far.end.z) and near.position.y < far.position.y, "The two skins meet at the party wall centre")
+	var other_pose := pose.duplicate()
+	other_pose[3] = 4.0
+	groups["b"][4] = other_pose
+	check(not SideKitDraw.paired_panels(groups, meshes), "Separate spans keep their original linings")
+	var finishes := {"house": {"material": "plank", "lining": "plaster", "colour": "4e8a4e"}}
+	var street := draw.wall_finish("street:north|house:south", finishes)
+	check(street != null, "A house finish applies to the actual edge even when the street owns it")
+	if street != null:
+		var plaster := HouseKitCrown.material_for("plaster") as ShaderMaterial
+		var frame := draw.piece_finish(street, "kit:wallkits/timber/gate")
+		check(frame != null and frame != street and Palette.cuts(frame) and Palette.fades(frame), "Timber frames follow the wall cut and fade")
+		check_eq(Palette.faded(street).get_shader_parameter("frame_layer"), frame.get_shader_parameter("layer"), "The timber survives wall fading")
+		check_eq(draw.piece_finish(street, "kit:look/earth/gate:m"), frame, "Mirrored gate keeps the same reveal")
+		check_eq(draw.piece_finish(street, "kit:look/earth/wall"), street, "Gate material leaves the actual lining intact")
+		check(draw.piece_finish(null, "kit:wallkits/timber/gate") == null, "Unplanned gates keep their own materials")
+		var plank := HouseKitCrown.material_for("plank") as ShaderMaterial
+		check_eq(street.get_shader_parameter("layer"), plaster.get_shader_parameter("layer"), "The room keeps its planned plaster")
+		check_eq(street.get_shader_parameter("outer_layer"), plank.get_shader_parameter("layer"), "Exterior boards stay outside")
+		check_eq(street.get_shader_parameter("outer_metres"), plank.get_shader_parameter("metres"), "Outside board scale follows the outer material")
+		check_eq(Palette.cut(street, 1.5).get_shader_parameter("layer"), plaster.get_shader_parameter("layer"), "Cutaway retains plaster")
+		check(Palette.cuts(street) and Palette.fades(street), "House walls support storey cuts and obstruction fading")
+		var faded := Palette.faded(street)
+		check_eq(faded.get_shader_parameter("plank_siding"), true, "Faded siding keeps its weathering")
+		check_eq(faded.shader, Palette.HOUSE_WALL_FADE, "Fading keeps the house material")
+		check_eq(faded.get_shader_parameter("albedo_height"), street.get_shader_parameter("albedo_height"), "Faded timber keeps its texture array")
+		check_eq(Palette.cut(street, 1.5).get_shader_parameter("cut_y"), 1.5, "The cut height applies to the house finish")
+		check_eq(street.get_shader_parameter("outer_normal"), Vector3.BACK, "The paint faces south toward the street")
+		check(draw.wall_finish("house:south|street:north", finishes) == street, "Edge order does not change the finish")
+	var white := finishes.duplicate(true)
+	white["house"]["frame_colour"] = "e8e4da"
+	var beams := draw.wall_finish("street:north|house:south", white)
+	check(beams != street and beams.get_shader_parameter("frame_tint") == Color("e8e4da"), "Painted frames have a separate cached finish")
+	check_eq(Palette.faded(beams).get_shader_parameter("frame_paint"), 0.72, "Whitewashed beams survive fading")
+	white["neighbour"] = {"lining": "plaster"}
+	var common := draw.wall_finish("house:south|neighbour:north", white)
+	check_eq(common.get_shader_parameter("plank_siding"), false, "Interior partitions stay dry")
+	check_eq(common.get_shader_parameter("frame_paint"), 0.0, "A shared partition does not inherit whitewashed exterior beams")
+	check(draw.wall_finish("field:east|street:west", finishes) == null, "A street edge keeps its own material")
+	finishes["neighbour"] = {"material": "plank", "lining": "stone", "colour": "d0a840"}
+	var shared := draw.wall_finish("house:south|neighbour:north", finishes)
+	check(shared != null and shared != street, "A shared partition does not inherit the street paint")
+	if shared != null:
+		check(shared.get_shader_parameter("outer_layer") != shared.get_shader_parameter("layer"), "Each neighbouring room sees its own material")
+		check_eq(Palette.faded(shared).get_shader_parameter("outer_layer"), shared.get_shader_parameter("outer_layer"), "Faded partitions preserve both materials")
+		var other := draw.wall_finish("neighbour:north|house:south", finishes)
+		check_eq(other.get_shader_parameter("layer"), shared.get_shader_parameter("outer_layer"), "Reversing a partition preserves the opposite lining")
+		check_eq(other.get_shader_parameter("outer_layer"), shared.get_shader_parameter("layer"), "The near lining follows the room")
+	var spans := [{"kind":"wall", "from":-8.0, "to":0.0}, {"kind":"wall", "from":0.0, "to":8.0}]
+	var painted := {"a":{"material":"plank", "lining":"boards", "inside_colour":"aecbd5", "faces":{"north":{"lining":"stone"}}},
+			"b":{"material":"plank", "lining":"boards"}}
+	var pair := draw.wall_finish("a:east|b:west", painted)
+	var reverse_pair := draw.wall_finish("b:west|a:east", painted)
+	check_eq(pair.get_shader_parameter("outer_paint"), 0.0, "Same boards can remain unpainted on the far face")
+	check_eq(pair.get_shader_parameter("tint"), reverse_pair.get_shader_parameter("outer_tint"), "Paint stays with its room")
+	check_eq(pair.get_shader_parameter("exterior"), false, "Interior partitions stay dry")
+	painted["a"]["wainscot"] = 1.2
+	var panelled := draw.wall_finish("a:east|b:west", painted)
+	var reversed := draw.wall_finish("b:west|a:east", painted)
+	check(panelled != pair, "Low lining changes the wall finish even when both walls use boards")
+	check_eq(panelled.get_shader_parameter("wainscot"), Vector2(1.2, 0.0), "Panelling stays in the room that owns it")
+	check_eq(Palette.faded(reversed).get_shader_parameter("wainscot"), Vector2(0.0, 1.2), "Panelling stays on the far face during a fade")
+	check_eq(draw.wall_finish("a:east", painted).get_shader_parameter("wainscot"), Vector2(1.2, 0.0), "Siding stays unpanelled")
+	var north := draw.wall_finish("a:north", painted)
+	check_eq(north.get_shader_parameter("wainscot"), Vector2.ZERO, "Stone replaces the complete lining")
+	check_eq(north.get_shader_parameter("painted_coat"), 0.0, "Bare north stone replaces the room's painted boards")
+	check_eq(north.get_shader_parameter("exterior"), true, "Only a street face receives rain")
+	check_eq(north.get_shader_parameter("outer_paint"), 0.0, "Inside paint never colours the siding")
+	var baked := {"walled":true, "stretches":spans}
+	var finish: Dictionary = finishes["house"]
+	check_eq(RoomFaces.retaining_lining(baked, finish), "plaster", "An enclosed uphill side continues the room finish")
+	check_eq(RoomFaces.retaining_lining(baked, {}), "", "A bare hillside keeps its terrain")
+	check_eq(RoomFaces.retaining_finish(baked, finishes, "street", "house"), "stone", "Street sees the exposed foundation")
+	check_eq(RoomFaces.retaining_finish(baked, finishes, "house", "neighbour"), "plaster", "Downhill room keeps its inside finish")
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(1, 3.4, -7.91), Vector3(3, -0.25, -8.13)])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP])
+	var flat := RoomFaces.wall_face(arrays, Vector3.FORWARD, 3.4, 7.5)
+	check_eq(flat[Mesh.ARRAY_VERTEX], PackedVector3Array([Vector3(1, 3.4, -7.5), Vector3(3, -0.25, -7.5)]), "Keep ground and crest heights at the measured inside face")
+	check_eq(flat[Mesh.ARRAY_NORMAL][0], Vector3.BACK, "The retaining face looks downhill")
+	check(arrays[Mesh.ARRAY_NORMAL][0] == Vector3.UP, "Cached terrain stays unchanged")
+	spans[1]["from"] = 1.0
+	check_eq(RoomFaces.retaining_lining(baked, finish), "", "A partial wall cannot paint the whole bank")
+	check(not RoomFaces.full_wall(baked, true), "A beam cannot cross an unplanned opening")
+	spans[1]["from"] = 0.0
+	spans[1]["kind"] = "door"
+	check_eq(RoomFaces.retaining_lining(baked, finish), "", "An opening is not a continuous retaining wall")
+	spans[1]["kind"] = "gate"
+	check(RoomFaces.full_wall(baked, true) and not RoomFaces.full_wall(baked, false), "A framed gate carries a beam without closing its opening")
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array()
+	var uphill := RoomFaces.wall_face(arrays, Vector3.FORWARD, -3.4, 7.5)
+	check_eq(uphill[Mesh.ARRAY_VERTEX][0].z, -8.5, "Opposite ownership still puts the face downhill")
+	check_eq(uphill[Mesh.ARRAY_INDEX].size(), 6, "The upper return joins the foundation to the slope")
+	var roof := MapRoof.new()
+	roof.fits_wall_top = true
+	var beam := MeshInstance3D.new()
+	beam.mesh = BoxMesh.new()
+	roof.add_child(beam)
+	roof.pieces.append(beam)
+	roof.window_panes = MultiMeshInstance3D.new()
+	roof.add_child(roof.window_panes)
+	var start: float = roof.base
+	roof.seat_on(start + 0.5, start)
+	roof.seat_on(start + 0.5, start)
+	check_eq(beam.position.y, 0.5, "Reseating a crown uses the measured wall top once")
+	check_eq(roof.window_panes.position.y, beam.position.y, "Glazing moves with the upper wall")
+	roof.anchor_id = "a"
+	roof.rooms.assign(["a", "b"])
+	roof.cells.assign([Vector3i.ZERO, Vector3i.RIGHT])
+	roof.labels.append("beam")
+	roof.bearings["a"] = PackedFloat32Array([0.0, 5.65, 1.0, 4.0])
+	roof.seat_on(5.65, 4.0)
+	var box := roof.bearing.mesh.get_aabb()
+	check(is_equal_approx(box.position.y, 4.0), "Only the exterior wall carries a beam above its opening")
+	check(is_equal_approx(box.end.y, roof.base), "The short edge meets the common roof")
+	check(box.position.z > 7.5, "Open sides and internal partitions stay clear")
+	roof.seat_on(6.0, 4.0)
+	check_eq(roof.bearing.position.y, 0.0, "The beam foot stays on the wall as new rooms arrive")
+	check_eq(roof.pieces.size(), 2, "One mesh for the entire stepped perimeter")
+	roof.free()
+
+func roof_ownership_rule() -> void:
+	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]
+	var cluster := {"anchor": "1", "rooms": ["1", "2", "3"], "cells": cells,
+		"roof": {"ways": [[cells[0], 3, "street", false, "1"], [cells[2], 3, "street", false, "3"]]}}
+	var owners := {"1": "1", "2": "1", "3": "3"}
+	var parts := BuildingIndex.planned_parts(cluster, owners)
+	check_eq(parts.size(), 2, "Two authored houses touching on a slope have independent roofs")
+	if parts.size() == 2:
+		check_eq(parts[0]["rooms"], ["1", "2"], "The rooms of one house stay together")
+		check_eq(parts[1]["anchor"], "3", "The next house uses its own floor")
+		check_eq(TypedRead.arr(TypedRead.dict(parts[1], "roof"), "ways").size(), 1, "The next house keeps only its own entrance")
+	var street: Array[String] = ["3"]
+	var only_house := BuildingIndex.planned_parts(cluster, {"1":"1", "2":"1"}, street)
+	check_eq(only_house.size(), 1, "An open yard does not receive its own roof")
+	if only_house.size() == 1:
+		check_eq(only_house[0]["rooms"], ["1", "2"], "The yard stays out of the adjacent building")
+		check_eq(TypedRead.arr(TypedRead.dict(only_house[0], "roof"), "ways").size(), 1, "Yard exits do not become house entrances")
+	cluster["capped"] = [true, false, false]
+	check(BuildingIndex.planned_parts(cluster, owners).is_empty(), "A stacked building keeps its storeys together")
+
+	var turf := MapRoof.new()
+	turf.roof_facts = {"wall_entrances": true, "ways": [[cells[0], 0, "lane", true, "home"]]}
+	var covered: Array[Vector3i] = [cells[0]]
+	var present: Dictionary[Vector3i, bool] = {cells[0]: true}
+	var eaves: Dictionary[Vector3i, Array] = {}
+	turf.build_turf(covered, present, eaves, cells[0], {}, null)
+	check_eq(turf.turf_open.size(), 1, "The real gate stays open under the bank")
+	check(turf.turf_front.is_empty(), "A gate in the existing wall needs no second front")
+	check(turf.labels.has("Eaves") and turf.labels.has("Turf"), "Earth and stone cover the wall above the entrance")
+	check(not turf.labels.has("Door") and not turf.has_meta("turf_model"), "The roof brings no extra door")
+	turf.take_off(true)
+	check(not turf.visible, "Entering a hillside home leaves only the structural walls and door")
+	turf.free()
+
+func front_walks() -> void:
+	for room: String in ["117620", "117629", "117666", "3918", "3921", "11552"]:
+		var lane := HouseKitCrown.street_widths(room)
+		check(lane.y >= 1.5 and lane.y <= 3.2, "A narrow lane in " + room)
+		check(is_equal_approx(2 * StreetDressing.lane_edge(lane, 0), lane.y), "The two raised curbs fit " + room)
+	check(HouseKitCrown.street_widths("117621").z == HouseKitCrown.street_widths("117620").x, "Brick alley narrows east")
+	var designs: Dictionary = JsonFile.fixed(HouseKitCrown.RING_PATH)
+	for id: String in ["117620", "3918", "3921", "11499", "11524"]:
+		var profile := HouseKitCrown.street_profile(id)
+		var fronts := TypedRead.dict(profile, "fronts")
+		var lane := HouseKitCrown.street_widths(id)
+		check(fronts.size() == (1 if id in ["3921", "11524"] else 2), "Surveyed house sides in " + id)
+		for direction: String in fronts:
+			var side := Grid.SIDES.find(direction)
+			var plot := RoomTown.alley_plot(lane, side)
+			var normal := RectIndex.side_normal(side)
+			var along := Vector2(normal.x, normal.z).orthogonal()
+			var inward := -Vector2(normal.x, normal.z)
+			var centre := plot.get_center()
+			var front_edge := centre + inward * plot.size.dot(inward.abs()) * 0.5
+			check(plot.has_area() and front_edge.dot(-inward) < 3.0, "House reaches the alley in " + id)
+			for t: float in [-1.0, 0.0, 1.0]:
+				var at := t * plot.size.dot(along.abs()) * 0.5
+				check(front_edge.dot(-inward) > StreetDressing.lane_edge(lane, at) + StreetDressing.CURB_WIDTH, "Curb stays clear in " + id)
+			var design := TypedRead.dict(designs, TypedRead.text(fronts, direction))
+			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
+			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
+	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
+	var north := HouseKitCrown.street_widths("117077")
+	var centre_widths := HouseKitCrown.street_widths("117076")
+	var south := HouseKitCrown.street_widths("117075")
+	check(north.z == centre_widths.x and centre_widths.z == south.x, "The narrow street joins both neighbours without a width step")
+	check(is_equal_approx(north.y, 2.74) and is_equal_approx(south.y, 5.49), "Old East Road widens from three yards to six")
+	check(north.x == 0.0 and south.z == 0.0 and HouseKitCrown.street_widths("117074") == Vector4.ZERO,
+		"The square and wagon bend are clear")
+	for normal: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var edge := normal * 8.0
+		var size := normal.abs() * 1.4 + Vector3.UP.cross(normal).abs() * 18.0 + Vector3.UP * 6
+		var wall := AABB(edge + normal * 2.2 + Vector3.UP * 2.75 - size * 0.5, size)
+		var slab := SideKitDraw.wall_apron(wall, edge, normal)
+		check(slab.has_volume() and slab.intersects(wall) and slab.end.y < 0.0, "Street paving reaches into the wall base")
+		check(slab.grow(0.02).has_point(edge), "The pavement meets the street edge")
+		check(not SideKitDraw.wall_apron(wall, edge, -normal).has_volume(), "The other side stays clear")
+		var foot := SideKitDraw.ring_foot(slab, false, -1.2, 0.48)
+		check(foot.intersects(wall) and foot.position.y < -1.19 and foot.end.y > 0.4, "City wall footing closes the drop")
+		check(foot.has_point(edge + normal * 0.1) and not foot.has_point(edge - normal * 0.1), "Foot stays outside the room")
+		var backing := SideKitDraw.ring_foot(slab, false, -1.2, 4.1)
+		check(backing.has_point(edge + normal * 0.1 + Vector3.UP * 4.0), "Roofed rooms join the rampart up to the eaves")
+		var threshold := SideKitDraw.ring_foot(slab, true, -1.2, 4.1)
+		check(threshold.end.y <= 0.0 and threshold.grow(0.02).has_point(edge), "A gate has a flush threshold")
+	var flanks := SidePieces.ring_boundaries({
+		"5:south|": ["stone", "", 1, 1, "space:town", "ring:town/4#5.0"],
+		"6:east|": ["stone", "", 0, 1, "space:town", ""],
+		"7:west|": ["stone", "shore", 0, 0, "space:town", ""],
+		"8:north|": ["hedge", "", 0, 1, "space:town", ""]})
+	check(flanks.size() == 2 and flanks.has("6:east|"), "Only built stone runs take a wall foot")
+	check(flanks.get("ring:town/4#5.0") == ["5:south|", true, "space:town"], "Gate uses its original room despite a separate drawing key")
+	var face := {"dir": "west", "window": {"at": [-8, 2], "width": 2.0}}
+	var runs := StreetDressing.front_runs(face, Vector3.BACK)
+	check(runs.size() == 2 and runs[0].y < -3 and runs[1].x > -1, "The pavement leaves a clear path at an off-centre door")
+	check(StreetDressing.lamp_sites(Vector2(1.0, 2.0), 0.3).is_empty(), "No post on a dropped curb")
+	for run: Vector2 in runs:
+		var sites := StreetDressing.lamp_sites(run, 0.3)
+		check(not sites.is_empty(), "Lamp sites remain beside a doorway")
+		for along: float in sites:
+			check(along - 0.3 >= run.x + 0.84 and along + 0.3 <= run.y - 0.84, "Lamp feet clear both approach ramps")
+	check(runs[0].x == -8 and runs[1].y == 8, "Each pavement meets the neighbouring frontage")
+	face["window"] = {"at": [-8, 6], "width": 2.0}
+	check(StreetDressing.front_runs(face, Vector3.BACK).size() == 1, "No detached sliver between corner and jamb")
+	check(StreetDressing.reaches(runs, 1) and StreetDressing.reaches(runs, 3), "The two approach walks span both corners")
+	var street := MapRoomView.new()
+	for side: int in range(4):
+		var n := FaceInput.NORMALS[side]
+		var other := FaceInput.NORMALS[(side + 1) % 4]
+		var corner := (n + other) * Grid.SIZE * 0.5
+		var first := StreetDressing.section(street, corner, -n, true)
+		var second := StreetDressing.section(street, corner, -other, true)
+		var walk := SurfaceTool.new()
+		var curb := SurfaceTool.new()
+		walk.begin(Mesh.PRIMITIVE_TRIANGLES)
+		curb.begin(Mesh.PRIMITIVE_TRIANGLES)
+		StreetDressing.strip(walk, curb, first, second)
+		var surface := GpuReadback.triangles(GpuReadback.made(walk))
+		var lip := GpuReadback.triangles(GpuReadback.made(curb))
+		var middle := corner - (n + other) * StreetDressing.SIDEWALK_WIDTH * 0.25
+		var rim := corner - (n + other) * StreetDressing.SIDEWALK_WIDTH * 0.5
+		check(not surface.intersect_segment(middle + Vector3.UP, middle).is_empty(), "A solid walking surface joins the two streets")
+		check(not lip.intersect_segment(rim + Vector3.UP, rim).is_empty(), "The curb follows the turn")
+		check(surface.intersect_segment(rim + Vector3.UP, rim).is_empty(), "The curb has no second slab beneath it")
+		var lowered := StreetDressing.section(street, corner, -n, false)
+		check(lowered[0] == lowered[1] and lowered[4] == lowered[5], "Both surfaces meet the street at a door")
+	street.shell_facts = ShellFacts.new()
+	street.shell_facts.floor = {"floor": "", "street": "earth"}
+	var dirt := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
+	check(dirt[3].y < dirt[1].y and dirt[4] == dirt[5], "Packed earth tapers to the road without a stone curb")
+	street.shell_facts.floor["floor"] = "gravel"
+	check(StreetDressing.surface_of(street) == "gravel", "Hill Road's gravel takes precedence over town-wide earth")
+	var gravel := StreetDressing.section(street, Vector3.ZERO, Vector3.RIGHT, true)
+	check(gravel[3].y > gravel[1].y and gravel[4].y > gravel[5].y, "Stone edge blocks stand above the gravel")
+	var stone := StreetDressing.edge_material("gravel", true) as ShaderMaterial
+	var paving := StreetDressing.edge_material("cobbles", true) as ShaderMaterial
+	check(stone != null and paving != null and stone.get_shader_parameter("tint") != paving.get_shader_parameter("tint"),
+		"Pale gravel edging differs from the paving of the stone street")
+	street.free()

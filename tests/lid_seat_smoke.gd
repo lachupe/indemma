@@ -47,6 +47,16 @@ func way_lid_follows(made: Array) -> void:
 	WindowRoofs.follow_way_lids(views, roof, true)
 	check(way_lid.visible, "and stays with a lid that stays while the body is inside")
 	roof.keeps_inside = false
+	var down := Node3D.new()
+	down.name = RoomExits.HATCH + "down"
+	view.add_child(down)
+	WindowRoofs.follow_way_lids(views, roof, false)
+	check(down.visible, "Ordinary roofs preserve the floor hatch")
+	roof.set_meta("turf_model", true)
+	for inside: bool in [false, true, false]:
+		WindowRoofs.follow_way_lids(views, roof, inside)
+		check(down.visible == inside, "Only the model interior shows the descent")
+	roof.remove_meta("turf_model")
 
 func house(scale: float, walls: Array, ascent: float) -> Array:
 	var holder := Node3D.new()

@@ -36,6 +36,13 @@ constexpr double SLOPED_BANK = 0.25;
 constexpr double STEEP_BANK = 0.7;
 const double MAX_BANK_LEAN = 30.0 * (GD_PI / 180.0);
 const double MAX_HEDGE_LEAN = 15.0 * (GD_PI / 180.0);
+const char *const RUIN_RUN = "desolation_models_ruin_wall_mannish_run";
+const char *const RUIN_BREACH = "desolation_models_ruin_wall_mannish_breach";
+const char *const RUIN_FALLEN = "ruins1219_fallen_masonry_blocks";
+const double RUIN_BREACHES = 0.35;
+const double RUIN_FALLS = 0.3;
+const double RUIN_LOW = 1.0;
+const double RUIN_HIGH = 2.2;
 const double MARK_SCREE_LEAN = 40.0 * (GD_PI / 180.0);
 const double BEYOND_ALONG_X = f32(10.0), BEYOND_ALONG_Y = f32(2.0);
 const double BEYOND_OUT[4] = { 0.0, 1.0, 2.0, 3.2 };
@@ -2007,8 +2014,9 @@ void ruin(Ctx &c) {
 	String key = c.key + String(":ruin");
 	int side = c.side;
 	double tall = c.tall;
-	Piece block = kit_mesh(c, "plinth");
-	if (!block.ok()) {
+	Piece walls[2] = {kit_mesh(c, RUIN_RUN), kit_mesh(c, RUIN_BREACH)};
+	Piece fallen_mesh = kit_mesh(c, RUIN_FALLEN);
+	if (!walls[0].ok() || !walls[1].ok() || !fallen_mesh.ok()) {
 		band_rocks(c);
 		return;
 	}
@@ -2019,43 +2027,39 @@ void ruin(Ctx &c) {
 	while (along < GRID * 0.5) {
 		Rng rng(seed_of(key + String(":") + num(step)));
 		step += 1;
-		double length = rng.randf_range(0.9, 1.6);
+		const Piece &wall = walls[rng.randf() < RUIN_BREACHES ? 1 : 0];
+		Vector3 size = wall.bounds.size;
+		bool along_z = size.z > size.x;
+		Vector2 here = band_map(c, band_at(c, along, 0.0));
+		double course = gclamp(hedge_noise(here * 0.33f + Vector2(2.1, 4.4)) * 0.9 + 0.55, 0.15, 1.0);
+		double height = glerp(RUIN_LOW, RUIN_HIGH, course) * tall * rng.randf_range(0.9, 1.1);
+		height = height * glerp(0.7, 1.0, ginvlerp(0.35, 1.0, band_open(c, along)));
+		double grown = height / size.y;
+		double length = (along_z ? size.z : size.x) * grown;
 		double centre = along + length * 0.5;
-		along += length * rng.randf_range(0.98, 1.05);
+		along += length * rng.randf_range(1.0, 1.15);
 		Vector2 spot = band_map(c, band_at(c, centre, 0.0));
 		int64_t shade = c.stone_shades[step % 2];
 		Variant tone = c.tones[rng.randf() < 0.75 ? 0 : 1];
-		double tx = rng.randf_range(-0.04, 0.04);
-		double ty = base_yaw + rng.randf_range(-0.06, 0.06);
-		double tz = rng.randf_range(-0.04, 0.04);
-		Vector3 turn(tx, ty, tz);
-		bool fallen = rng.randf() < 0.35;
-		double towards = rng.randf() < 0.5 ? -1.0 : 1.0;
-		double fx = rng.randf_range(0.4, 0.8);
-		double fy = rng.randf_range(0.25, 0.4);
-		double fz = rng.randf_range(0.35, 0.6);
-		Vector3 fallen_size(fx, fy, fz);
-		Vector3 fallen_turn = turn_of(rng, 0.3, 0.3);
-		double fa = centre + rng.randf_range(-0.8, 0.8);
-		double fb = rng.randf_range(0.8, 1.6);
-		Vector2 fallen_at(fa, fb);
+		double flip = rng.randf() < 0.5 ? GD_PI : 0.0;
+		double ty = base_yaw + (along_z ? GD_PI * 0.5 : 0.0) + flip + rng.randf_range(-0.05, 0.05);
+		Vector3 turn(0.0, ty, 0.0);
 		Vector2 limits = band_limits(c, centre);
 		double across = gclamp(rng.randf_range(-0.2, 0.2), (double)limits.x + 0.4, gmax((double)limits.y - 0.4, (double)limits.x + 0.4));
 		bool whole = hedge_noise(spot * 0.21f + Vector2(-5.3, 8.8)) <= 0.4 && rng.randf() >= 0.1;
-		if (whole) {
-			double course = gclamp(hedge_noise(spot * 0.33f + Vector2(2.1, 4.4)) * 0.9 + 0.55, 0.15, 1.0);
-			double height = glerp(0.45, 1.6, course) * tall * rng.randf_range(0.9, 1.1);
-			height = height * glerp(0.6, 1.0, ginvlerp(0.35, 1.0, band_open(c, centre)));
-			double fit = band_fit(c, centre, length);
-			if (fit >= 0.5) {
-				double deep = rng.randf_range(0.55, 0.75);
-				band_piece(c, "plinth", "body", block, token_shaded(block, shade, tone), Vector3(fit * 0.97, height, deep), turn, centre, across,
-						8.0 * (GD_PI / 180.0), 0.06);
-			}
+		if (whole && band_fit(c, centre, length) >= 0.9) {
+			band_piece(c, RUIN_RUN, "body", wall, token_shaded(wall, shade, tone), size * (float)grown, turn, centre, across,
+					4.0 * (GD_PI / 180.0), 0.06);
 		}
-		if (fallen) {
-			band_piece(c, "plinth", "rubble", block, token_shaded(block, shade, tone), fallen_size, fallen_turn, fallen_at.x,
-					across + towards * (double)fallen_at.y, MAX_BANK_LEAN, 0.2);
+		if (rng.randf() < RUIN_FALLS) {
+			Vector3 fallen_size = fallen_mesh.bounds.size;
+			double fallen_grown = rng.randf_range(0.35, 0.6) / fallen_size.y;
+			double towards = rng.randf() < 0.5 ? -1.0 : 1.0;
+			Vector3 fallen_turn(0.0, rng.randf_range(0.0, GD_TAU), 0.0);
+			double fallen_along = centre + rng.randf_range(-0.8, 0.8);
+			double fallen_across = across + towards * rng.randf_range(0.9, 1.6);
+			band_piece(c, RUIN_FALLEN, "rubble", fallen_mesh, token_shaded(fallen_mesh, shade, tone), fallen_size * (float)fallen_grown,
+					fallen_turn, fallen_along, fallen_across, MAX_BANK_LEAN, 0.1);
 		}
 	}
 }

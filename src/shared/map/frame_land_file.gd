@@ -106,6 +106,11 @@ func entry(frame: StringName) -> Dictionary:
 func point_count(frame: StringName) -> int:
 	return int(entry(frame).get("count", 0))
 
+func cover_plane(frame: StringName) -> PackedByteArray:
+	var e := entry(frame)
+	var start := int(e.get("cover_offset", -1))
+	return body.slice(start, start + point_count(frame)) if start >= 0 else PackedByteArray()
+
 func height_at_index(frame: StringName, index: int) -> float:
 	var e: Dictionary = entry(frame)
 	return float(body.decode_s16(int(e["offset"]) + 2 * index)) / 100.0
@@ -120,8 +125,19 @@ func storey_at_index(frame: StringName, index: int) -> int:
 	var e: Dictionary = entry(frame)
 	return body.decode_s8(int(e["offset"]) + 2 * int(e["count"]) + (STOREY_PLANE - 1) * int(e["count"]) + index)
 
-func cap_of(frame: StringName) -> Dictionary:
-	var key: String = "%s|%d" % [frame, get_instance_id()]
+func kinds_on(frame: StringName, shown: int) -> PackedByteArray:
+	var e := entry(frame)
+	var count := int(e["count"])
+	var at := int(e["offset"])
+	var kinds := body.slice(at + 2 * count, at + 3 * count)
+	var levels := at + 5 * count
+	for k: int in count:
+		if kinds[k] == ROCK and body.decode_s8(levels + k) > shown:
+			kinds[k] = OPEN
+	return kinds
+
+func cap_of(frame: StringName, shown: int = 127) -> Dictionary:
+	var key: String = "%s|%d|%d" % [frame, shown, get_instance_id()]
 	if _caps.has(key):
 		return _caps[key]
 	var e: Dictionary = entry(frame)
@@ -139,8 +155,9 @@ func cap_of(frame: StringName) -> Dictionary:
 	rock.resize(count)
 	var lo := Vector2i(wide, deep)
 	var hi := Vector2i(-1, -1)
+	var kinds := kinds_on(frame, shown)
 	for k: int in range(count):
-		var kind: int = body[at + 2 * count + k]
+		var kind: int = kinds[k]
 		if kind == ROOM or kind == WATER:
 			own[k] = float(body.decode_s16(at + 2 * k)) / 100.0
 		rock[k] = 1 if kind == ROCK or kind == SHELL else 0
@@ -220,7 +237,10 @@ func index_of(frame: StringName, lattice: Vector2) -> int:
 		return -1
 	return row * int(e["wide"]) * per + column
 
-## The body standing at a room's middle (its layout rectangle's, in the frame's cells), {} where there is none.
+func bed_at(frame: StringName, middle: Vector2) -> float:
+	var index := index_of(frame, middle + Vector2(0.5, 0.5))
+	return height_at_index(frame, index) if index >= 0 else NAN
+
 func body_at(frame: StringName, middle: Vector2) -> Dictionary:
 	var index: int = index_of(frame, middle + Vector2(0.5, 0.5))
 	if index < 0:

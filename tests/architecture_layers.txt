@@ -32,6 +32,7 @@ src/runtime/ground/* ground
 src/runtime/render/* render
 src/runtime/bodies/* bodies
 src/runtime/rooms/* rooms
+src/runtime/houses/* rooms
 src/runtime/world/* world
 src/runtime/features/* features
 src/runtime/hud/* features
