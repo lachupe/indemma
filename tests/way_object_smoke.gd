@@ -648,6 +648,10 @@ func check_one_owner(holder: Node3D) -> void:
 	unhung["drawer"] = WayObject.DRAWER
 	check(WayObject.seats(unhung) == ["a"], "a model with no leaf of its own: the way's one leaf hangs on the model's face (%s)" % [WayObject.seats(unhung)])
 	check(InsideOnly.viewers(unhung, "a", walled, walled).is_empty(), "a leaf on a model that carries none is seen from every side")
+	var small := house_way("model:space:hut", "kit", "b")
+	small["drawer"] = WayObject.DRAWER
+	check(WayObject.seats(small) == ["b"], "a model drawn smaller than its cell: the leaf hangs in the house's own front (%s)" % [WayObject.seats(small)])
+	check(InsideOnly.viewers(small, "b", walled, walled).is_empty(), "a leaf in the front of a model that carries none is seen from every side")
 	var inner := house_way("kit", "kit", "a")
 	inner["drawer"] = WayObject.DRAWER
 	check(InsideOnly.viewers(inner, "a", walled, PackedStringArray()) == walled, "a leaf in a wall shown only inside is seen with that wall")

@@ -2,6 +2,7 @@
 import collections
 import gzip
 import json
+import math
 import os
 import types
 import unittest
@@ -77,6 +78,27 @@ class WindowsMeetTheirGates(unittest.TestCase):
                 met += 1
                 if apart >= CLOSE:
                     off["%s %s" % (key, f)] = round(apart, 2)
+        self.assertGreater(met, 0)
+        self.assertEqual(off, {})
+
+    def test_a_leaf_on_a_house_model_that_carries_none_stands_in_the_houses_doorway(self):
+        edges = table("edges.json.gz")
+        rooms, stood = rooms_drawn(edges), gates()
+        off, met = {}, 0
+        for key, row in table("ways.json.gz")["sides"]["rows"].items():
+            faces, hinge = row["faces"], row["leaf"].get("hinge")
+            if "closed" not in row["states"] or row["drawer"] != "way_object" or len({face["frame"] for face in faces.values()}) != 1:
+                continue
+            doorways = [gate for side in [key] + ["%s|" % half for half in key.split("|")] for gate in stood.get(side, ())]
+            if not doorways or not any(face["wall"].startswith("model:") for face in faces.values()):
+                continue
+            face = faces[hinge]
+            rect = rooms[(face["frame"], face["room"])][0]
+            at = [(rect[k] + rect[2 + k] / 2) * UNITS + face["window"]["at"][k] * rect[2 + k] for k in (0, 1)]
+            apart = min(math.dist(at, gate) for gate in doorways)
+            met += 1
+            if apart >= CLOSE:
+                off["%s %s" % (key, hinge)] = round(apart, 2)
         self.assertGreater(met, 0)
         self.assertEqual(off, {})
 
