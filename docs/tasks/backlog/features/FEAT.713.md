@@ -46,3 +46,7 @@ Implemented: page, message search, manual
 Validation: all board tests pass; second review pending
 Next action: review, then PLEASE LAND (no bake); restart the board service after landing
 Blockers / unverified: none
+
+## Review and proof 2026-12-21
+
+Second review by a fresh Claude context at c9376dda96: LAND. Its finding on Mark read is fixed at 071d3a5337 with a test. Browser run on live data (headless Chrome, before 071d3a5337): older list 52, after more 84, search FIX.1212 8 results, list and search kept after a refresh and after a whole-page replacement, Reply opens the form. Gate quick_gate --landing passed at 071d3a5337, 16 Python modules, no Godot tests.
