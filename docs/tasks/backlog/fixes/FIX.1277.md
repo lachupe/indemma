@@ -51,3 +51,7 @@ Implemented: none
 Validation: none
 Next action: Fix `LauncherRun.notes` population in `src/runtime/launcher/launcher_run.gd` (and installed-manifest fallback if needed) with regression test in `tests/launcher_install_smoke.gd`.
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at 9c5f16425a; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message 9d6edf668283, from side-tickets-f34ea953.
