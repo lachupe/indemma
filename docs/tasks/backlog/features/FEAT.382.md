@@ -277,3 +277,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: A, B and C landed 2026-11-28; next: tools/verify_tickets.py capture --stage=shots, verdicts, apply; the user chooses whether SDFGI's sky light stays on with Natural
 - the branch field was: main@2919b388e
+
+## Refresh 2026-12-22
+
+On main since 2026-11-28: 2919b388e (old history, came over with the import aed458f614 of 2026-12-01). All three parts are on main. The choice of a default per preset is still open above. Open: an independent review and the named check (tests/graphics_settings_smoke.gd).
