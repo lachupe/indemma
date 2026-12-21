@@ -85,3 +85,7 @@ Built on fix/752-deck-arms-1221 @ df8eb6afcc (base f8f05de054). No Godot has run
 ## Handoff 2026-12-21: review holds answered, waits for Godot
 
 fix/752-deck-arms-1221 @ 6ddb4538b6 answers REVIEW-2's three holds, in the smokes. Still no Godot run. check_armed asks PropSlots.span_slot() and DeckArms.level_deck(): no census list, no L skip. check_arms asks one whole walked line out of three across the arm, no look excepted. The hidden-door case configures the room as visited, checks the door unknown, learns it, checks one arm. The Godot steps and their order in the note before this one stand unchanged.
+
+## Handoff 2026-12-21: each bare side guarded, waits for Godot
+
+fix/752-deck-arms-1221 @ ef1a0e0395. tests/bridge_placeholders_smoke.gd check_made_up_decks(): 14 made-up decks, one per reason a side stays bare, answers stated by hand; a Python model of the rule turns the matching case red for each broken reason. tests/bridge_deck_crowd_smoke.gd check_kept_bare(): 11530 as drawn. tests/test_bridge_deck_arms.py is gone from the branch. No Godot has run; the Godot steps of the first handoff note stand.
