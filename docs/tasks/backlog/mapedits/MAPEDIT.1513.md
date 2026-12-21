@@ -148,3 +148,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 67c31d6a34 removes the side platforms. Verify both arrows still work on the bridge. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Offline independent drops from 11530 east and west each reached 11595. Both FarWay labels visible in tree simultaneously, no Passage stairs on either. Walked 11523 to 11531 via deck and back. 22 checks passed. The water has no direct exit back up, so each drop starts on deck. Screenshots of actual arrows and fence absence still pending. See storage/topics/feat-633/review-43/bridge.txt and bridge.gd.
