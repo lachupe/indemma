@@ -6,7 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Game UX/UI"
-worker_size: "small"
 verification: {"scenario": "key_hints_smoke over a full fight band at 1920x1080 and 1280x720: no two hints overlap, every icon button named with its current key"}
 topic_plan: "self"
 fast_check: "tests/key_hints_smoke.gd"
@@ -16,6 +15,7 @@ stage: "in-progress"
 branch: "fix/alt-hints-1222"
 worktree: "mume3d-althints1222"
 assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-althints1222", "branch": "fix/alt-hints-1222", "started": "2026-12-21T23:46:25Z"}
+worker_size: "medium"
 ---
 
 # FIX.1399 — Key hints on Alt never overlap, and the lower right's icon buttons have names
