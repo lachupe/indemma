@@ -171,3 +171,7 @@ Clarification from the original picture and released room data. West, south and 
 ## Note 2026-12-21
 
 Prototype 2eabe679ed. Release side_pieces.bin shows 9 wall pieces on 11603 west and 63 blocks on the shared south edge with 11781, separate from the ring. Both sides accepted by the closed-side writer as bramble verges. Verify after bake with north gate and east road.
+
+## Note 2026-12-21
+
+Keep the 2 by 1 exterior at [247..248,-173]. Read the adjacent room descriptions again on 21 December. The northern row is the walled approach 11214 and guard room 93651 (MAPEDIT.474). South is a raised road 11603 with the city wall in the distance, then Small Hill 11781 looking north to town. The hill sees water west and a road east. 11737 and 11845 put that causeway beside the river. Keep both river grilles, the offset land gates and the north approach walls. Offline walked 11603 east and back and north to 11602 and back. Check the actual verges after bake.
