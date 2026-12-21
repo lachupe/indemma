@@ -56,3 +56,7 @@ and line. Without union_merge the two order tests fail; without the refusal the 
 Next action: land
 Blockers / unverified: a conflict on machines/<machine>.json (two checkouts using one machine name) is undone and
 reported on every sync, never merged: such a store needs its own machine name (INDEMMA_MACHINE).
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: ae6d4e180e. It contains the landed commit 93a0a91cb7. Verdict: LAND. Original: <storage>/ticket-analysis-1216/refresh-order-1223-review.md.
