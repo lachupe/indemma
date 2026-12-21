@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/5290c84fccdbee1ba825f06c63362e02.webp` (Barazinbar (72))
+
+## Pictures read 2026-12-22
+
+A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: fail: no: the big dark polygons in the middle are gone, but a brown see-through ring still arcs over the floor and the stair, with torn dark shards left, right and at the bottom (fix1275_72_barazinbar). View wanted: room 72, the whole floor from above. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay.
