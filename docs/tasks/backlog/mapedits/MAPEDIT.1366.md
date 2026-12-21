@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1366.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Spec ready 2026-12-21 (mapedit/1221-animal-pen)
+
+SPEC READY, not applied. Animal Pen 8343, End of the Path 8344 and the hut's way in (space:inside-the-hut) go 0.25 cell west together; the hut blocks the pen alone, and the gate and the hut's door keep meeting (MAPEDIT.91, 793, 876 kept). Sizes and storeys unchanged. Baked land before: floor 61.5 falling to 42.6 at the pen's east edge. Spec: tools/place_by_hand/mapedit_20261221_animal_pen.json, needs --force (takes lines of mapedit91-animal-pen and hand-20261116-hut-rocky-path). Undo: drop its 8343, 8344 and hut lines together. To prove: the floor where 8343/8344 share the hut's cell (461,-57). Visual acceptance: pending.
