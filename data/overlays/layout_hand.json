@@ -9496,6 +9496,15 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
+		"space:a-lonely-hill": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1225 (the user, 2026-11-25, at Narrow Tunnel 99972: \"make this and eastern rooms an instance\"): the Narrow Tunnel (99972) and A Lonely Hill (99973), the one room its only exit, east, leads to, one instance. The hill is \"not reachable from any direction except the small tunnel to the west\", and its only other exit, south by the hidden rock, comes out in the open Dense Grove (7268), which has no way back, so no room beyond belongs to it. Entered east from Vast Plains (7285) by the hidden bush, a way in only. It takes the place of space:narrow-tunnel-99972, the tunnel's own instance. Undo: drop this entry and the rejection of space:narrow-tunnel-99972 (the user, 2026-12-08 (MAPEDIT.1224's answer; MAPEDIT.1225 asked 2026-11-25; batch 1221)) (tools/place_by_hand.py, mapedit-20261221-dark-well)",
+			"front": "mume:3523471 east",
+			"into": "mume:14447451",
+			"name": "A Lonely Hill",
+			"origin": "hand",
+			"rooms": ["mume:14447451", "mume:4712106"]
+		},
 		"space:a-long-hallway": {
 			"display": "instance",
 			"evidence": "A Long Hallway (102530) a legend home: the rules' space of its nine rooms (102530..102538) kept and drawn as a legend home (sdraw legendhome), entered from The King's Road (3910) by its east way, drawn only as a door there, taking no cell; why a legend home: the shared home of Night, Graug and Tumeric behind a door off the King's Road: a hallway, a kitchen, a training room, their bedchambers, Graug's armoury, a living room and a meditation chamber; drawn until now as the rules' space space:a-long-hallway with FIX.64's icon house (the fornost spec), FIX.64's room lines inside it kept; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes)",
@@ -9688,14 +9697,15 @@
 		},
 		"space:a-small-foxhole-7314": {
 			"display": "instance",
-			"evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 7314 A Small Foxhole laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 7315 (Damp Passage), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line (the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)) (tools/place_by_hand.py, world-caves)",
+			"evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 7314 A Small Foxhole laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 7315 (Damp Passage), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line (the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)) (tools/place_by_hand.py, world-caves); MAPEDIT.1224 (the user, 2026-12-08: \"7316, 7315, 7314\"): the foxhole's one-room instance gives way to space:inside-the-dark-well, which holds all three rooms. Undo: drop this line (the user, 2026-12-08 (MAPEDIT.1224's answer; MAPEDIT.1225 asked 2026-11-25; batch 1221)) (tools/place_by_hand.py, mapedit-20261221-dark-well)",
 			"front": "mume:1161320 north",
 			"icon": "cave",
 			"kind": "cave",
 			"name": "A Small Foxhole",
 			"number": 1711,
 			"origin": "hand",
-			"rooms": ["mume:9544139"]
+			"rooms": ["mume:9544139"],
+			"state": "rejected"
 		},
 		"space:a-small-garden": {
 			"display": "instance",
@@ -14218,6 +14228,18 @@
 			"origin": "hand",
 			"rooms": ["mume:2962725", "mume:2657416"]
 		},
+		"space:inside-the-dark-well": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1224 (the user, 2026-11-25, at Inside the Dark Well 7316: \"this 3 rooms -> instance\"; asked which three, the user, 2026-12-08: \"7316, 7315, 7314\"): the well's bottom (7316), the Damp Passage north of it (7315) and A Small Foxhole north of that (7314) one instance, entered down the rope from At the Withered Well (7318); the foxhole's way up leads out to Vast Plains (7291), whose way down leads in. The icon is a shaft, as Bottom of the Well 17874's (7318: \"a pitch black hole extending deep into the ground\"). It takes the place of space:a-small-foxhole-7314, the foxhole's own instance. Undo: drop this entry and the rejection of space:a-small-foxhole-7314 (the user, 2026-12-08 (MAPEDIT.1224's answer; MAPEDIT.1225 asked 2026-11-25; batch 1221)) (tools/place_by_hand.py, mapedit-20261221-dark-well)",
+			"front": "mume:8398894 down",
+			"icon": "shaft",
+			"into": "mume:9063911",
+			"kind": "shaft",
+			"name": "Inside the Dark Well",
+			"number": 1837,
+			"origin": "hand",
+			"rooms": ["mume:9063911", "mume:1161320", "mume:9544139"]
+		},
 		"space:inside-the-farmstead": {
 			"evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\") and MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): the rules' miniature of the 13 farmstead rooms at A Belt of Tall and Very Ancient Oaks 115027 is now two instances, space:beorns-farmstead and space:beorns-hall. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)",
 			"origin": "hand",
@@ -16042,14 +16064,15 @@
 		},
 		"space:narrow-tunnel-99972": {
 			"display": "instance",
-			"evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 99972 Narrow Tunnel laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 99973 (A Lonely Hill), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line (the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)) (tools/place_by_hand.py, world-caves)",
+			"evidence": "FEAT.212 step 2 (the user, 2026-11-25: \"no kit walls in the open world\"; 2026-11-10: \"default instance; underground always\"): 99972 Narrow Tunnel laid on the world's open land, its sides in the cave kit, is a cave instance of its own entered from 99973 (A Lonely Hill), drawn by the cave shell (tools/world_caves_spec.py). Undo: drop this line (the user, 2026-11-25 (via the Coordinator: no kit walls in the open world; FEAT.212 step 2, A)) (tools/place_by_hand.py, world-caves); MAPEDIT.1225 (the user, 2026-11-25: \"make this and eastern rooms an instance\"): the tunnel's one-room instance gives way to space:a-lonely-hill, which holds the tunnel and the hill east of it. Undo: drop this line (the user, 2026-12-08 (MAPEDIT.1224's answer; MAPEDIT.1225 asked 2026-11-25; batch 1221)) (tools/place_by_hand.py, mapedit-20261221-dark-well)",
 			"front": "mume:4712106 west",
 			"icon": "cave",
 			"kind": "cave",
 			"name": "Narrow Tunnel",
 			"number": 1718,
 			"origin": "hand",
-			"rooms": ["mume:14447451"]
+			"rooms": ["mume:14447451"],
+			"state": "rejected"
 		},
 		"space:natural-chimney": {
 			"display": "instance",
