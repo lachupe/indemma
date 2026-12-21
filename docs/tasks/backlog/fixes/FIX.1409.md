@@ -50,3 +50,7 @@ Updated: 2026-12-22 (CET)
 Commit: none
 Implemented: nothing yet
 Next action: build it in its own worktree
+
+## Built 2026-12-22
+
+On fix/logoff-rent-1222 @ eb39ffddc6, on top of the client half of FIX.1331 (a second trade click can buy twice), whose TradeState.may_have_gone_through() it asks. Fresh review 2026-12-22: ready to land after FIX.1331; its two open points (the asking step could stand after the room was left; 'still in the game' where it is not sure) are fixed after it. Game tests queued, not run yet.
