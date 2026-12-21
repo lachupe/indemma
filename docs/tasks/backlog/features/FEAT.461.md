@@ -45,3 +45,7 @@ Implemented: default on, checkbox and port field in Preferences > General
 Validation: build OK, ctest 22/23 (the red is FIX.812, not this change)
 Next action: land with `land.sh --mmapper=feat/frontend-settings` (the Coordinator)
 Blockers / unverified: not started with a GUI; not connected to MUME
+
+## Refresh 2026-12-22
+
+Landed: MMapper `lachupe/mume3d` holds 4a21604908, and configuration.cpp reads the endpoint as on by default. "Next action: land with land.sh" is over. Open: one start of the fork with its window, an independent review.
