@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
