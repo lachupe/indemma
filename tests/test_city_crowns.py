@@ -50,6 +50,22 @@ class CityCrownsTest(unittest.TestCase):
                 self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)
                 self.assertFalse(any("door" in part for part in parts))
 
+    def test_sealed_storeys_meet_across_the_whole_footprint(self) -> None:
+        from tools.house_lab import city_crowns
+        for levels in (1, 2, 3):
+            fixture, origin = city_crowns._build_fixture("sample", "Sample", [(0, 0)], levels, "x", "gable",
+                                                         "shingle", 39, door_side="", old=True)
+            cover = city_crowns._extract_crown(fixture, origin, [])
+            floors = [p for p in cover["placements"] if p["part"] == "ceiling"]
+            self.assertEqual(len(floors), levels - 1)
+            for i, floor in enumerate(sorted(floors, key=lambda p: p["origin"][1])):
+                x, y, z = floor["origin"]
+                w, h, d = floor["size"]
+                self.assertEqual((x, z), (0, 0))
+                self.assertEqual((w, d), fixture.size)
+                self.assertAlmostEqual(y - h / 2, float((i - 1) * city_crowns.P.LEVEL + city_crowns.P.STOREY))
+                self.assertAlmostEqual(y + h / 2, float(i * city_crowns.P.LEVEL))
+
     def test_requested_street_plots_have_sealed_fronts(self) -> None:
         from tools.house_lab import city_crowns
         with open(os.path.join(ROOT, "data", "house_kit", "street_plots.json"), encoding="utf-8") as handle:
