@@ -193,3 +193,7 @@ The user, 2026-12-17: "Disable the LET ME IN button, just hide it." After a star
   worst frame in play 0.15 s; Full 28 s, 0.12 s; Minimum before ADR 0410 no warm-up, 12.4 s at the start of play and
   0.99 s walking; after, 29 s and 0.11 s.
 - Landed: perf/132-let-me-in @ 1f651931b0, perf/132-minimum-warm @ 283eed1e07.
+
+## Rescued 2026-12-22 (Orga)
+
+Rescued from branch review/perf-132-1216 @ dc68163d17. The record held only the first review (HOLD @ 2e57a46dab). Two re-reviews by the same independent reviewer (claude-opus) followed, both LAND: - 2026-12-16 @ 81e36ad199: findings 1-6 pass. Finding 2 (the note in the Graphics dialog) passes in code only; its picture was still pending, and all three rows of the normal-roughness group say "Compiling" even if one is on (cosmetic). Finding 3 passes as a boundary: the rows that swap shaders are PERF.133. shader_warmup_smoke 95 checks, lighting_smoke 363 checks ok. - 2026-12-17 @ c8916d6962: the ARCH.27 fix (FeatureWarm.seen is an instance variable) changes no behaviour. architecture_smoke 46 checks ok on the merged tree. Remaining from the reviews: a picture of the compiling note in the dialog. The LET ME IN button needs none (ADR 0429 hides it).
