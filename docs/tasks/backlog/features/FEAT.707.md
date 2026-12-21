@@ -77,3 +77,7 @@ The user, verbatim: "I would like you to be able to attach a running session (if
 ## Developer switch, 2026-12-22
 
 The user, verbatim, on "developer mode only, never in a release": "Disabled in release, behind the developer options switch". The attach ships in every build and is off until the player turns on the developer options (MenuRegistry.developer).
+
+## Tools inside, 2026-12-22
+
+The user, verbatim: "Everything you mentioned and anything else you might need to debug - thing yourself about required tools when INSIDE". List and order of building: <storage>/topics/inspector/design.md.
