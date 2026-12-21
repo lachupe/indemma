@@ -103,3 +103,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261119_stone_staircase.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
 - the branch field was: mapedit/pack-1119
+
+## Map-edit audit 2026-12-22
+
+Current data: the floor of 5426 and the gate both stand at -9.0, so the gate should no longer float. Close after its picture (`mapedit743:5426:side:west`).
