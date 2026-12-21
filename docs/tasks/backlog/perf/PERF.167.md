@@ -6,43 +6,53 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "The heap with every switch on falls by about 560 MB, every room answers the same and room building is not slower"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "room_tiles_smoke over prepared, changed and reconfigured facts"
+deep_check: "Heap before and after, one matched picture pair"
 ---
 
 # PERF.167 — The wall facts of every room as shared records and packed columns (ADR world store, step 1)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21: "May we invent a nice optimal in memory structure for the world storage? Which would profit all access types we have?", then on the study: "Ok, this may be done, centralized room data. File a ticket, add to the track, start a subsession implementing it".
+Design: [ADR 0453](../../../adr/0453-the-world-lives-in-packed-columns-and-shared-records-behind-the-typed.md). Study and logs: `<storage>/perf/world-store-1221/STUDY.md`; prototype on `poc/world-store-1221`, `tools/poc_world` (never to land).
+Outcome: `RoomFill` keeps the walls' facts of every room as shared records and number columns instead of one `ShellFacts` of dictionaries a room. Measured in the study: 652 MB of heap to 90 MB, 119,948 sides are 9,141 different records, every room rebuilt equal.
+Constraints: every performance switch stays as it is and on by default (the user, 2026-12-19: "Enable all of the options per default"). No bake, no change of what is drawn. One form: the switch on and off and the listed-openings path answer through the same readers, and the old kept form is deleted in the same change (ADR 0453, AGENTS.md principle 1).
+Out of scope: the room table (PERF.168), the overlay and land (PERF.169), C++.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+What the prototype did not cover, to design first:
+- Rooms arrive in chunks and in no order (`RoomFill.close_some`), made on worker threads and added on the main one.
+- A found secret or new knowledge remakes a room and its neighbours (`forget_closures`, `settle_knowledge`); a new configuration drops all. A range in a shared list cannot grow in place: keep changed rooms in a small layer over the columns, or say why another way is better.
+- `known`'s four `lists` are one array shared by the four sides; its readers ask for `beside`, `targets`, `partner`, `along`, `toward` (`map_room_view.gd`, `room_hedges.gd`, `active_area.gd`, `road_lines` through `room_floor.gd`, which works its own). Rebuilding the old dictionaries costs twice today's read (7.9 against 3.9 us a room): move the readers.
+- Shared records are read-only (`make_read_only`), so a writer fails at once.
+
+Fact and owner: run `tools/facts.py who shell_facts.gd` and `who room_fill.gd`; add or change the row in the same branch.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For every drawn room the packed facts answer what `ShellFacts.of` works out, before and after a secret is found and after the knowledge is configured again.
+- No dictionary or object is kept a room for these facts once the fill is done.
+- The heap with all switches on, measured the same way before and after on one machine, is written here; the study expects about 560 MB less.
+- A room's build is not slower: `room.sides` and `fill.ladder` before and after on the same walk, written here.
+- The same rooms look the same.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: `room_tiles_smoke` (extend `fill_prepares_shell_facts`), `architecture_smoke`, and the smokes `tools/context_pack.py` names for the files changed.
+- Deep: one headless heap measurement before and after; one matched picture pair in Bree and in a forest through the laptop (pictures-and-tests), one batch.
+- Machine time is scarce (the user, 2026-12-21): read and review first, no Godot run a reading can replace, no bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-21, the first count by the laptop: 4,921 of 115,370 unsegmented sides distinct; 0 of 2,000 rooms unequal after sharing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: design the changed-rooms layer, then build
+Blockers / unverified: none
