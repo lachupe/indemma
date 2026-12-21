@@ -12,36 +12,44 @@ verification: {}
 # FIX.1330 — Emotes, says and tells are read as game facts: another player can fake a rent, a death, a door, an item or a price
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: text a character says or acts out reaches only the communication readers, never the readers of game facts.
+
+`MumeXmlParser` feeds every line to every reader (mumecore/src/parser/mumexmlparser.cpp, the block after `parseMudCommands`);
+only the arrivals reader asks whether the line is communication, and it sees only elements closed on that line, not `openTags()`.
+- `Bob stores your stuff in the safe, and helps you into your chamber.` as an emote: the state becomes `rented`, a running trade
+  operation is aborted and new ones are refused until the next Room.Info (GameStateLines.cpp, `endsWith`).
+- `Bob is dead! R.I.P.`, `Bob sends you sprawling.`, `Bob opens the gate.`, `Bob gives you a sword.`: a death, a bash on you, a door, an item.
+- The socials `bite` and `give ... look`: a blow and an item received.
+- `Bob tells you 'I give 900 gold for it'` during `value`: taken as the shopkeeper's price; also closed shops and inn offers.
+- `Bob tells you 'Kili tells the group 'come''`: a group tell from someone else.
+- A plausible `time` line in someone's text resets the clock.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: what a line of MUME's text is, owner mumecore/src/parser/mumexmlparser.cpp (one check before the readers, no per-reader guards).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A line inside a communication element, closed on the line or still open, publishes no game state, combat, item, door, follower, clock or need fact.
+- Shopkeepers' and innkeepers' tells still give Shop.Deal and Inn.Offer; a player's tell never does.
+- A tell that quotes a group tell stays a tell.
+- The same facts from MUME's own lines are published as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A parser test in indemma-libs that sends each line above inside its element and asserts that no fact package follows, and the same line bare. Before the fix, confirm from a kept capture that MUME wraps emotes in `<emote>`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the C++ review of 2026-12-21 on indemma-libs 841c82a: `<storage>/readings/cpp-review-1221/mumetext.md`. M1, M2, M5, M6, M8, and `mumeproto-mumesync.md` 3 and 7. The readers were run and the missing check was read in the source. That MUME wraps every emote is plausible, not shown.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix on an indemma-libs branch.
+Blockers / unverified: none

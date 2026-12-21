@@ -12,36 +12,40 @@ verification: {}
 # FIX.1331 — A trade click can take another command's reply for its own, so a second click buys twice; skipped replies name the wrong spell, skill or label
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: an answer is paired with the command it answers, or with none.
+
+- CommandRunner::judge takes the first prompt after any line as the end of the step's reply, though `m_owed` counts the prompts still due.
+  With `look` typed and shop.buy sent before the look is answered, the operation ends `failed, no reply`; MUME then does sell the item, and
+  a second click buys twice. A dwarf arriving during shop.value is published as the valuation.
+- The queues in CombatLines (casts), TradeLines (prac, list) and CharFollowers (label) are popped only by the expected answer, never by a
+  refusal: `cast 'fireball' orc`, refused, then `cast 'armour'` is reported as fireball; the trade queue stays off by one for the session.
+- CharConsider loses its target when a stranger's line and a prompt come first.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: which command a reply answers, owner mumeproto/src/mumeproto/CommandRunner.cpp for operations.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- shop.buy sent behind an unanswered command reports the buy's own reply, and never fails while MUME's answer is still due.
+- A line that is not a reply does not end shop.value, shop.mend, shop.resize, shop.list, inn.rent or inn.retire.
+- After a refused cast, practise, list or label the next answer names its own command.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+CommandRunner and reader tests in indemma-libs with the sequences above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the C++ review of 2026-12-21 on indemma-libs 841c82a: `<storage>/readings/cpp-review-1221/mumeproto-mumesync.md`. Finding 5, and `mumetext.md` M4 and L5. Shown by running the libraries; `judge` and `onPrompt` read again in the source.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix on an indemma-libs branch.
+Blockers / unverified: none

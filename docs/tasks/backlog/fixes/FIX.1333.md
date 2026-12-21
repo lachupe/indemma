@@ -12,36 +12,36 @@ verification: {}
 # FIX.1333 — A listing cut by MUME's pager is published as complete and its rest is dropped (equipment, stat)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a listing that goes on after a pager is published once, whole.
+
+MUME sends a blank line before the pager line (249 of 261 pager lines in the kept logs). ItemLines and CharLines close a listing at a blank
+line, so the items after the pager are lost, and `stat` cut inside `Affected by:` removes affects that are still active. ContainerLines
+closes the same way (not shown). TradeLines and AccountLines already go on after a pager.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: the pager's state, owner mumetext/src/mumetext/ChunkFrame.cpp.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `equipment` and `stat` cut by a pager publish every row, as the uncut listing does.
+- A listing without a pager is published as soon as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Reader tests in indemma-libs with a pager inside equipment, stat, info effects and a container listing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the C++ review of 2026-12-21 on indemma-libs 841c82a: `<storage>/readings/cpp-review-1221/mumetext.md`. M3.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix on an indemma-libs branch.
+Blockers / unverified: none

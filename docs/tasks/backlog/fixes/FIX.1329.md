@@ -12,36 +12,38 @@ verification: {}
 # FIX.1329 — A date line that any player can write closes the link and stops the core's timers until the game restarts
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a line ending in "of the Third Age." with impossible values no longer reaches the clock, and an exception in one
+timer handler no longer disables every core timer.
+
+Before the fix, `3 pm on Highday, the 18th of Halimath, year 2800 of the Third Age.` in any text (a description, a letter, a
+board note, another player's words) put the clock's epoch in the future. The next tick threw `array::at`, the guard closed the
+link, and `CoreTimerSchedule`'s running flag stayed set, so no ping and no Time.State came again until the game restarted.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: MUME's time, owner mumeproto/src/mumeproto/mumeclock.cpp.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A date or clock line with an impossible year, month, day, hour or minute changes nothing in the clock.
+- After an exception in a timer handler the other core timers still fire.
+- Real `time` replies set the clock as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+mumeproto TestClock (impossible dates) and mumecore TestProxy `coreTimerFaultTest`, both run by ctest in indemma-libs.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the C++ review of 2026-12-21 on indemma-libs 841c82a: `<storage>/readings/cpp-review-1221/mumeproto-mumesync.md`. Findings 1 and 2. A plausible but false date line still moves the clock; that is the ticket on communication read as game facts.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: on a branch, being gated
+Validation: none
+Next action: gate and hand over.
+Blockers / unverified: none

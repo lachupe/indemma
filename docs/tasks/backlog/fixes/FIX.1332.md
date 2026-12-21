@@ -12,36 +12,39 @@ verification: {}
 # FIX.1332 — State of the last connection or character carries over: echo stays off, the position sync and the Log keep the old one's room and hit points
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a new connection starts with echo on, and a new character starts with no room, hit points, race or group of the last.
+
+- A link lost at the password prompt leaves echo off in CommandRunner, FrontendPublishers and AbstractTelnet; trade is refused `echo off`
+  until MUME sends WONT ECHO.
+- FrontendServer resets the sync on disconnect only: rent, enter with another character in the dark, and Map.Position says `tracked` in the
+  first character's room.
+- ImportantLog::reset runs on connect only and never clears the race: the first prompt of a 40 hp character after a 400 hp one can count as a loss.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: the session's start, owner mumecore/src/frontend/FrontendServer.cpp (registerOwnHandlers).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After a drop at the password prompt and a reconnect, Session.State says echo true.
+- After a rent or quit, Map.Position names no room until MUME shows the new character one.
+- The Log's rules see none of the last character's figures.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+TestMumeCore cases in indemma-libs for the three sequences.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the C++ review of 2026-12-21 on indemma-libs 841c82a: `<storage>/readings/cpp-review-1221/mumeproto-mumesync.md`. Findings 4, 6 and 14.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix on an indemma-libs branch.
+Blockers / unverified: none

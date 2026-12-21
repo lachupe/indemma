@@ -12,36 +12,39 @@ verification: {}
 # FIX.1337 — MUME's own channels are listened to: one spoken line stays one line, and a hyperlink shows its words, not its address
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: the client is ready for the core of MMapper 26.12, which enables each channel MUME lists (Comm.Channel.Enable) and passes
+`<link href>` on as an OSC 8 hyperlink. This change lands before or with that core.
+
+- MUME then sends the same speech twice, as marked-up text and as Comm.Channel.Text. The comms feed keeps it as one entry, whichever comes
+  first, and the same words said twice stay two.
+- MUME's channel names (says, tells, tales, songs, yells, prayers, emotes, socials) go to their chips.
+- strip(), scrub() and the terminal leave a hyperlink's address out and show its words.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: a spoken line heard from several sources, owner src/runtime/session/comms_feed.gd `_is_other_copy`; the end of an escape sequence, owner src/runtime/session/ansi_text.gd `escape_end`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A tell, say, narrate, song, yell, prayer, emote or social heard both ways is one entry in the right channel, in either order.
+- The same words said twice, or by two speakers, are separate entries.
+- A hyperlink shows its text in its colour in the terminal and nothing of its address anywhere.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/ansi_strip_smoke.gd and tests/wave4_text_core_smoke.gd. A live look at the Comms tab once the new core has landed.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+That MUME sends Comm.Channel.Text only for enabled channels is upstream's comment in GmcpUtils; it was not checked live.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: on a branch, being gated
+Validation: none
+Next action: gate and hand over.
+Blockers / unverified: none

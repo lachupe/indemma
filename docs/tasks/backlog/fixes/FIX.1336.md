@@ -12,36 +12,42 @@ verification: {}
 # FIX.1336 — Small faults from the C++ review of the shared libraries
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user, 2026-12-21: "Review the C++ libs we use. [...] The review the WHOLE code we use in indemma. For the pieces that we use shared with mmapper - try to avoid changes whatsoever. However warn for real critical things."
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: each small fault below is fixed or answered here with the reason it stays.
+
+mumeproto and mumesync (`mumeproto-mumesync.md`): 10 the sync drops its candidates above 50; 11 `onStepSent` has no caller, so `onRefused` does
+nothing; 12 a weather event can set the clock an hour back; 13 an `off` reaction cancels earlier ones on lines it does not match; 15 the
+core's log lines are never drained; 16 one unanswered ping makes later ones count as lost; 17 numbers cast to int before the range check;
+18 the pass phrase's wipe clears a copy.
+mumetext (`mumetext.md`): L1 an unclosed element keeps growing; L2 smother never listed; L3 one line gives two facts; L4 hunger and thirst
+never end on three lines; L6 a new corpse inherits the old one's state; L7 a person's name hides objects; L8 two followers of one name are
+one; L9 item wording and timeout; L10 overflow in number words; L12 watched room and letter case; L13 contradicting tables.
+Shared with upstream MMapper, so to be offered there and not changed here: MudTelnet::onLoginCredentials puts name and password into JSON
+without escaping (`"` or `\` breaks Char.Login); doubled IAC bytes in a subnegotiation pass the size cap.
+
+Constraints: indemma-libs code is also built into the MMapper fork, so its own suites and the fork's ctest both hold.
+
+Fact and owner: none new.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every item is fixed with a test, or closed here with a reason.
+- Files byte-identical to upstream MMapper stay so.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The indemma-libs suites; one test per fixed item.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Found by the C++ review of 2026-12-21 on indemma-libs 841c82a: `<storage>/readings/cpp-review-1221/mumeproto-mumesync.md`. Details, inputs and proposed fixes stand in the two files; their numbers are used here.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-21 Europe/Berlin
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: refine, then fix on an indemma-libs branch.
+Blockers / unverified: none
