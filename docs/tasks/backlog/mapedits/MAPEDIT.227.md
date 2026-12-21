@@ -105,3 +105,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: tower_hills_chimney.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119
+
+## Carried over from MAPEDIT.1241 (2026-12-21)
+
+Capture room 113001 looking west. What is left is the height of the entrance.
