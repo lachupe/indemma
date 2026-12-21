@@ -144,3 +144,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 User believes this was already fixed in earlier screenshots. Rechecked evidence under storage/. bree-joins1/pony.png and ponyroom.png show the opening. offline.log 117078 north to 117079 is an arch without a leaf. Treat as verification only unless concrete contrary evidence emerges. Pending independent review.
+
+## Note 2026-12-21
+
+Accepted by the user, 2026-12-21 16:21 CET, in the Codex House Kit chat: "The 5 don't need a review, this was the review, close them" (1484, 1485, 1487, 1489, 1513). No further review or user look is due; this replaces "Pending independent review" above. The status stays open only because tools/accept.py apply refuses a done status without a review record (task_index.py set_status, ADR 0371).
