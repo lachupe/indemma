@@ -191,3 +191,7 @@ Prototype cff69b7599 supersedes d062fa400a. The inlet follows 11846 west towards
 ## Note 2026-12-21
 
 Player correction 2026-12-21. The NE water room 11846 west leads to 11591. The Greyflood pool 11262 east leads to 11599. cff69b7599 joins the water but both grilles miss their exit lines by 14 m. Reject current grille placement. Keep 11214 north approach, 93651 sentry, 11603 causeway and 11781 hill. Require proof from each water room facing the exit. Compare a compact core with extended water gatehouses to a 2 by 3 plan. No river move approved.
+
+## Note 2026-12-21
+
+Prototype e331e40f53d1 aligns both water grilles with room exits and extends quay walls. 141 Python tests plus 1130 Godot checks passed. Await baked pictures and review.
