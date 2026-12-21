@@ -461,6 +461,9 @@ static func add_wheat_poses(out: Array, piece: String, poses: Array, tint: Color
 					allowed = false
 					break
 				continue
+			if not c.area.clears_swing(local, reach) or c.area.at_door(local, reach):
+				allowed = false
+				break
 			var gap: float = ease_gap(c.area, local, reach)
 			if gap >= WHEAT_KNEE_EASE:
 				continue

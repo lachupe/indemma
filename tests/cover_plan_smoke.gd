@@ -595,6 +595,27 @@ func check_meadow(noise: Image) -> void:
 		"grass reads the distance of a flagged trail")
 	check(absf(CoverSettle.path_distance(p_way, WEST, NORTH, marked, Vector2i.ZERO, "grass") - 0.1) < 0.01,
 		"grass reads the distance of a marked road")
+	var edge_paint: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	edge_paint.fill(Color8(0, 26, 0, 0))
+	for at: Vector2i in [Vector2i(5, 5), Vector2i(6, 5), Vector2i(5, 6)]:
+		edge_paint.set_pixel(at.x, at.y, Color8(0, 26, 255, 0))
+	var edge_distance: float = CoverSettle.path_distance(p_way, WEST, NORTH, edge_paint, Vector2i.ZERO, "grass")
+	check(edge_paint.get_pixel(6, 6).b < CoverSettle.PATH_MARKED and absf(edge_distance - 26.0 / 255.0) < 0.01
+		and edge_distance < CoverSettle.PATH_CLEAR,
+		"grass reads a marked road's nonuniform edge bilinearly, not its nearest unmarked texel")
+	var worn_edge: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	worn_edge.fill(Color8(0, 102, 0, 0))
+	for at: Vector2i in [Vector2i(5, 5), Vector2i(6, 5), Vector2i(5, 6)]:
+		worn_edge.set_pixel(at.x, at.y, Color8(0, 102, 255, 0))
+	var worn_edge_distance: float = CoverSettle.path_distance(p_way, WEST, NORTH, worn_edge, Vector2i.ZERO, "grass")
+	var edge_row: Array = ["fine_grass", p_way, 0.0, 0.5, Color.WHITE, 0.0, 0.0, 1.0]
+	var edge_adjusted: Array = CoverSettle.adjust_row("fine_grass", edge_row, "grass", worn_edge_distance)
+	check(worn_edge_distance >= CoverSettle.PATH_CLEAR and worn_edge_distance < CoverSettle.WORN_EDGE
+		and absf(worn_edge_distance - 102.0 / 255.0) < 0.01,
+		"grass reads a nonuniform trail edge's blended distance inside the worn band")
+	check(edge_adjusted.is_empty() or (str(edge_adjusted[0]) == "fine_worn"
+		and absf(float(edge_adjusted[1]) - CoverPlan.height_of("fine_worn", CoverPlan.hash_at(p_way, 92))) < 1e-5),
+		"a nonuniform edge's worn grass takes its worn piece and height, not its nearest unmarked ground")
 	var wheat_foot: float = 1.0
 	var near_trail: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	near_trail.fill(Color(1.0, 1.0, 0.0, 0.0))
@@ -868,6 +889,38 @@ func check_wheat_clearance(src: CoverPlan.Source, dial: Dictionary, detail: Dict
 		walled_ok = walled_ok and walled.area.grows(local) and walled.area.keeps_clear(local, reach) and not walled.area.at_door(local, reach) \
 			and float(r[3]) >= 0.75 - 1e-4 and float(r[3]) <= 1.05 + 1e-4
 	check(walled_ok, "a walled room's area, ways and door stay clear of the whole wheat sheaf")
+	var swing_row: Dictionary = {"states": ["open", "closed"], "leaf": {"kind": "plank", "size": [2.0, 3.2]},
+		"faces": {"a": {"room": "house", "dir": "north", "window": {"at": [0.0, 8.0]}}}}
+	var outside: ActiveArea = ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
+	outside.reserve_swing(swing_row, "house", Grid.SIDES.find("north"))
+	check(not outside.indoor and not outside.swings.is_empty(), "the open outdoor test room lays a real door swing")
+	var swing_clear: PiecePlacer.Clear = PiecePlacer.clear_of(outside, middle)
+	var swing_stalks: Array = CoverPlan.plan_cell(src, c0, detail, dial, [swing_clear]).filter(func(r: Array) -> bool: return r[0] == "stalks")
+	var expected_swing: Array = []
+	var swing_blocked: int = 0
+	var swing_overhang: int = 0
+	var swing_walk: int = 0
+	var kept_walk: int = 0
+	var kept_capped: bool = true
+	for r: Array in room_stalks:
+		var p: Vector2 = r[1]
+		var local := Vector3(p.x - middle.x, 0.0, p.y - middle.y)
+		var reach: float = CoverPlan.wheat_reach(float(r[CoverPlan.ROW_FOOT]))
+		if outside.clears_swing(local, reach):
+			expected_swing.append(r)
+			if outside.on_way(local, 0.0) or outside.on_area(local, 0.0):
+				kept_walk += 1
+				kept_capped = kept_capped and float(r[3]) <= CoverPlan.WHEAT_KNEE_CAP + 1e-6
+		else:
+			swing_blocked += 1
+			if outside.clears_swing(local, 0.0):
+				swing_overhang += 1
+			if outside.on_way(local, 0.0) or outside.on_area(local, 0.0):
+				swing_walk += 1
+	check(swing_stalks == expected_swing and swing_blocked > 0 and swing_overhang > 0,
+		"an outdoor door swing clears every growing sheaf whose reach crosses its sweep (%d blocked, %d by overhang)" % [swing_blocked, swing_overhang])
+	check(swing_walk > 0 and kept_walk > 0 and kept_capped,
+		"the outdoor swing cuts wheat from open walks while other open-walk wheat keeps its knee height (%d cut, %d kept)" % [swing_walk, kept_walk])
 
 func check_wheat_geometry() -> void:
 	var spec: Dictionary = CoverPlan.CLUMPS["stalks"]

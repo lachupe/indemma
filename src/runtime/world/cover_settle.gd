@@ -141,8 +141,10 @@ class LushBuild:
 		for one: int in [at, at + 1, at + 2, at + 1, at + 3, at + 2]:
 			indices.append(one)
 
-	func ear(root: Vector3, out: Vector3, side: Vector3, tall: float, bend: float, bow: float, start_t: float,
+	func ear(root: Vector3, out: Vector3, side: Vector3, tall: float, bend_bow: Vector2, start_t: float,
 			half_width: float, c_low: Color, c_mid: Color, c_tip: Color) -> void:
+		var bend: float = bend_bow.x
+		var bow: float = bend_bow.y
 		var low_at: Vector3 = _at(root, out, side, tall, bend, bow, start_t)
 		var lower_t: float = lerpf(start_t, 1.0, 0.3)
 		var upper_t: float = lerpf(start_t, 1.0, 0.72)
@@ -321,18 +323,20 @@ static func water_refuses(p: Vector2, west: int, north: int, width: int, classes
 	var v: int = clampi(floori((north + 0.5 + p.y / Grid.SIZE) * per), 0, classes.get_height() - 1)
 	return LandClasses.is_water(classes.get_pixel(u, v))
 
-static func path_paint(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i) -> Color:
+static func path_paint(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, blended: bool = false) -> Color:
 	if paint == null:
 		return Color(1.0, 1.0, 0.0, 0.0)
-	var fine: float = WorldSurfaceScript.FINE_PER_CELL
-	var fx: int = floori((p.x / Grid.SIZE - (west - 0.5)) * fine) - paint_origin.x
-	var fy: int = floori(((north + 0.5) + p.y / Grid.SIZE) * fine) - paint_origin.y
+	var coords: Vector2 = _path_coords(p, west, north, paint_origin)
+	if blended:
+		return _bilinear(paint, coords.x, coords.y, Color(1.0, 1.0, 0.0, 0.0))
+	var fx: int = floori(coords.x)
+	var fy: int = floori(coords.y)
 	if fx >= 0 and fy >= 0 and fx < paint.get_width() and fy < paint.get_height():
 		return paint.get_pixel(fx, fy)
 	return Color(1.0, 1.0, 0.0, 0.0)
 
 static func path_distance(p: Vector2, west: int, north: int, paint: Image, paint_origin: Vector2i, layer: String) -> float:
-	return path_distance_of(path_paint(p, west, north, paint, paint_origin), layer)
+	return path_distance_of(path_paint(p, west, north, paint, paint_origin, layer == "grass"), layer)
 
 static func path_distance_of(pixel: Color, layer: String) -> float:
 	return 1.0 if (layer == "grass" or layer == "wheat") and pixel.b < PATH_MARKED else pixel.g
@@ -734,7 +738,7 @@ static func _wheat_arrays(spec: Dictionary, tint: Color, variant: int) -> Array:
 			var c_ear_low: Color = ear_low.lerp(tone, 0.45)
 			var c_ear_mid: Color = tone.lerp(ear_tip, 0.35)
 			var c_ear_high: Color = ear_tip.lerp(tone, 0.22)
-			build.ear(root, out, side, tall, bend, bow, end_t, ear_half, c_ear_low, c_ear_mid, c_ear_high)
+			build.ear(root, out, side, tall, Vector2(bend, bow), end_t, ear_half, c_ear_low, c_ear_mid, c_ear_high)
 	for l: int in range(leaves):
 		var b: int = parents[l]
 		var frame: Array = frames[b]
