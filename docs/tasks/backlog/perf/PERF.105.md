@@ -98,3 +98,6 @@ drawn pose, a partly hidden batch and the fade line count. Open nits for a follo
 the shared prop mesh cache keyed by a label (object_view.gd), and props_smoke's size
 check true by construction.
 
+## Independent review
+
+Reviewer: a read-only Claude subagent, 2026-12-16. Judged SHA: e032032e2c. That is older than what landed: the landed commit 796826e358 was made on top of it. Verdict: LAND, two points to fix. Original: <storage>/reviews/perf105-review.md.
