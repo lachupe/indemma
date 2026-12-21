@@ -156,3 +156,7 @@ machine (main is red on architecture_smoke, tools/house_census.py, not this bran
 ## Carried over from PERF.137 (2026-12-21)
 
 Laptop check: tiles in reach are complete when the view opens, at start and after a relocation (when filed 1.7-4.7 s late, all tiles 2.6-11.9 s); measured with the side probe. The user: "I said, I want everything to be loaded before we actually let player in." For relocation the user's later word of 2026-12-20 on instant zone entry governs.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: bb2fe872b4. That is older than what landed: the landed commit 881bebc593 was made on top of it. Verdict: LAND, subject to the package bake with the three side and variance smokes green; after a HOLD. A board message of 2026-12-18 calls a later port new since this review. Original: <storage>/reviews/feat655-rereview.md.
