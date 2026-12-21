@@ -33,3 +33,7 @@ Implemented: MMapper runs shop.mend and shop.resize (`mend <item>`, `resize <ite
 Validation: MMapper ctest 38/38 on arch (TestTradeLines keeperReplyTest, TestCommandRunner shopValueMendResizeTest); shop_window, trade_windows, inventory_actions, keeper_card, quiet_looks, place_trade, explorer_root smokes pass on arch; live 2026-11-11 with Idwar at The King's Armoury #3887 (sandbox MMapper of the branch, shots arch storage-notes/shop-package-2026-11-11/40-44): the Mend tab listed only the jerkin (Resize; the 2c quote from the Offer), not the apples, torches, cup, map or sack; no paid mend or resize (the user's choice). Mend/resize wording taken from the user's MUME logs (keep/info/logs) into MMapper's tests
 Next action: land with the package; FEAT.254 for the gestures
 Blockers / unverified: a live mend and resize (costs money; ask the user); worn pieces get no verb (the user's logs show `resize`/`mend` on carried things, then `wear`): whether MUME takes a worn one is unchecked
+
+## Refresh 2026-12-22
+
+On main: `repair_verbs()` gives Mend and Resize in the inventory and the shop window. "Next action: land with the package" is over. The gestures are FEAT.254. Open: an independent review, the named check (tests/inventory_actions_smoke.gd), and the live mend and resize, which cost the character money.
