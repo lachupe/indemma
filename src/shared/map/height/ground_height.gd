@@ -10,6 +10,8 @@ const DECK_WATER_REACH: float = 4.0
 
 var land: GroundLand = GroundLand.new()
 var _layout: WeakRef = null
+var building_sockets: Dictionary = {}
+var building_approaches: Dictionary = {}
 var ring0_tiled: bool = false
 
 func _init(layout: MapLayout = null) -> void:
@@ -29,6 +31,8 @@ func hold(held: GroundLand) -> GroundHeight:
 func frozen() -> GroundHeight:
 	var copy := GroundHeight.new()
 	copy.hold(land)
+	copy.building_sockets = building_sockets
+	copy.building_approaches = building_approaches
 	copy._land_rooms = land_room_ids()
 	return copy
 
@@ -800,12 +804,20 @@ func holes_in(frame: StringName) -> Array[Vector3i]:
 	return kept
 
 func relief(id: String) -> PackedFloat32Array:
+	if building_approaches.has(id):
+		return building_approaches[id]
+	if building_sockets.has(id):
+		return PackedFloat32Array()
 	return _floats(id, "rl")
 
 func edge(id: String) -> PackedFloat32Array:
+	if building_sockets.has(id):
+		return PackedFloat32Array()
 	return _floats(id, "ed")
 
 func plain_relief(id: String) -> PackedFloat32Array:
+	if building_sockets.has(id):
+		return PackedFloat32Array()
 	return _floats(id, "rf") if _record(id).has("rf") else relief(id)
 
 func _floats(id: String, key: String) -> PackedFloat32Array:

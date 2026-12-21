@@ -44,6 +44,7 @@ var fixed: bool = false
 ## How far it moves when open, in the frame, where it moves and does not turn (a gem's stone block, pushed out and slid aside: FEAT.324).
 ## ZERO for a leaf that swings; `open_angle` is then 1, the share of the move.
 var slide: Vector3 = Vector3.ZERO
+var lift_holder: Node3D = null
 ## Where it turns about when it swings away (MapRoomView.away_hinge()); worked out the first time it does.
 var away_hinge: Vector3 = Vector3.ZERO
 ## Whether away_hinge has been worked out yet (it was a meta set only then).

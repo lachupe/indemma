@@ -26,10 +26,13 @@ def extents(placement: dict) -> tuple[float, float, float, float, float, float]:
     sx, sy, sz = placement["size"]
     yaw = math.radians(placement["yaw"])
     pitch = math.radians(placement["pitch"])
+    roll = math.radians(placement.get("roll", 0.0))
+    cr, sr = abs(math.cos(roll)), abs(math.sin(roll))
+    tx, ty = sx * cr + sy * sr, sx * sr + sy * cr
     cp, sp = abs(math.cos(pitch)), abs(math.sin(pitch))
-    rz, ry = sz * cp + sy * sp, sz * sp + sy * cp
-    hx = abs(math.cos(yaw)) * sx / 2 + abs(math.sin(yaw)) * rz / 2
-    hz = abs(math.sin(yaw)) * sx / 2 + abs(math.cos(yaw)) * rz / 2
+    rz, ry = sz * cp + ty * sp, sz * sp + ty * cp
+    hx = abs(math.cos(yaw)) * tx / 2 + abs(math.sin(yaw)) * rz / 2
+    hz = abs(math.sin(yaw)) * tx / 2 + abs(math.cos(yaw)) * rz / 2
     hy = ry / 2
     o = placement["origin"]
     return o[0] - hx, o[1] - hy, o[2] - hz, o[0] + hx, o[1] + hy, o[2] + hz
@@ -1228,13 +1231,16 @@ def _front_pieces(doc: dict, run: dict) -> list[tuple[float, float, float, float
 
 def front_shares(doc: dict) -> list[tuple[str, float, float]]:
     out = []
+    face = doc["inputs"].get("face", {})
+    if face.get("pattern") == "boards" or face.get("infill") == "stone":
+        return out
     for run in doc["runs"]:
         if run["kind"] != "exterior":
             continue
         pieces = _front_pieces(doc, run)
         length = run["length"]
         frame = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat == "timber")
-        plaster = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat == "plaster")
+        plaster = sum(max(0.0, min(t1, length) - max(t0, 0.0)) * (y1 - y0) for t0, t1, y0, y1, mat in pieces if mat in P.INFILL_MATERIALS)
         if plaster > 0:
             out.append((run["key"], frame, plaster))
     return out
@@ -1250,6 +1256,9 @@ def _spans_cover(spans: list[tuple[float, float]], a: float, c: float) -> bool:
 
 
 def frame_gaps(doc: dict, m) -> list[str]:
+    face = doc["inputs"].get("face", {})
+    if face.get("pattern") == "boards" or face.get("infill") == "stone":
+        return []
     beam = float(m.trim)
     foot_line = doc["inputs"]["stone_to"]
     vertices = {v["key"]: v for v in doc["vertices"]}
@@ -1258,7 +1267,7 @@ def frame_gaps(doc: dict, m) -> list[str]:
         if run["kind"] != "exterior":
             continue
         pieces = _front_pieces(doc, run)
-        if not any(mat == "plaster" for *_, mat in pieces):
+        if not any(mat in P.INFILL_MATERIALS for *_, mat in pieces):
             continue
         foot, top, length = max(run["base"], foot_line), run["top"], run["length"]
         timber = [(t0, t1, y0, y1) for t0, t1, y0, y1, mat in pieces if mat == "timber"]

@@ -7,6 +7,7 @@ from bake.shared.common import PROJECT
 OVERLAYS = os.path.join(PROJECT, "data", "overlays")
 WORLD = os.path.join(PROJECT, "data", "world")
 LAYERS = {
+    "growth": ("growth_hand.json", ()),
     "heights": ("heights_hand.json", ("statements",)),
     "land": ("land_hand.json", ("summits", "lakes", "ridges", "horns", "walks")),
     "rivers": ("rivers_hand.json", ("courses",)),

@@ -29,11 +29,65 @@ static func bind_floor_maps(catalogue: MapCatalogue, maps: Dictionary[String, Te
 	params.merge(maps)
 	catalogue.derived_set(FLOOR_MAPS, GroundProducer.LAND, params)
 
-static func ground_material(catalogue: MapCatalogue, key: String, params: Dictionary) -> Material:
+static func frontage_span(rect: Rect2, neighbour: Rect2, side: int) -> Vector2:
+	var axis := 1 - side % 2
+	var overlap := RectIndex.overlap_along(rect, neighbour, side) - Vector2.ONE * rect.get_center()[axis]
+	return (Vector2(-overlap.y, -overlap.x) if axis == 1 else overlap) * Grid.SIZE
+
+static func doorway(face: Dictionary, side: int, scale: Vector2) -> Vector2:
+	if face.is_empty() or TypedRead.flag(face, "secret"):
+		return Vector2.ZERO
+	var opening := WayObject.window_transform(face).origin
+	var width := TypedRead.num(TypedRead.dict(face, "window"), "width")
+	return Vector2(opening.z if side % 2 == 0 else opening.x, width * 0.5) * scale[1 - side % 2]
+
+static func frontage(view: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
+	if view.bridge or view.aloft or catalogue == null or catalogue.layout == null or not catalogue.rooms.has(view.id):
+		return {}
+	if BakedRooms.sky(catalogue, view.id) != BakedRooms.OPEN:
+		return {}
+	var layout := catalogue.layout
+	var rect := layout.rect_of(view.id)
+	var owners := BuildingIndex.resolved(catalogue, "owners")
+	var spans: Array = [[], [], [], []]
+	var centres := Vector4.ZERO
+	var widths := Vector4.ZERO
+	var found := false
+	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
+	for side: int in Grid.SIDES.size():
+		var neighbours := layout.beside(view.id, side)
+		var face := HouseDoor.entry_face(catalogue, view.id, Grid.SIDES[side])
+		var target := TypedRead.text(face, "far")
+		if street.y > 0.0:
+			var access := doorway(face, side, rect.size)
+			centres[side] = access.x
+			widths[side] = access.y
+		for id: String in neighbours:
+			if not owners.has(id) and (BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED or not layout.terrain_of(id) in ["CITY", "INDOORS"]):
+				continue
+			var span := frontage_span(rect, layout.rect_of(id), side)
+			if span.y <= span.x:
+				continue
+			found = true
+			spans[side].append(span)
+			if id == target and street.y == 0.0:
+				var entry := doorway(face, side, rect.size)
+				centres[side] = entry.x
+				widths[side] = entry.y
+	if not found and street.y == 0.0:
+		return {}
+	var params := {"house_fronts": RoadLines.span_vectors(spans), "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
+	if street.y > 0.0:
+		params["street_widths"] = street
+	return params
+
+static func ground_material(catalogue: MapCatalogue, key: String, params: Dictionary, yard: bool = false) -> Material:
 	if catalogue != null and key == GroundProducer.LAND:
 		var maps: Variant = catalogue.derived_get(FLOOR_MAPS, key)
 		if maps is Dictionary:
 			params = params.merged(maps)
+			if yard and RenderPath.method() != "gl_compatibility":
+				params["yard_sample"] = floor_sample(CoverCodecs.LAYER_WORN_GROUND)
 	return MaterialLibrary.of_shader(KEYED_SHADERS[key], params)
 
 static func warm_drawn() -> Array[Dictionary]:
@@ -53,6 +107,8 @@ static func warm_drawn() -> Array[Dictionary]:
 
 static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 	var ground_batches: Array[Dictionary] = sink.of_part(RoomSink.GROUND)
+	var site := frontage(view, view.catalogue_of()) if not ground_batches.is_empty() else {}
+	var yard := view.terrain == "FIELD" and not site.is_empty()
 	for k: int in ground_batches.size():
 		var batch: Dictionary = ground_batches[k]
 		var record: Dictionary = batch["record"]
@@ -62,7 +118,10 @@ static func ground(view: MapRoomView, sink: RoomSink, plans: RoomPlans) -> void:
 		node.mesh = sink.floors[k] if k < sink.floors.size() else ground_mesh(batch, plans)
 		if bool(record.get("relief", false)):
 			view.set_meta("floor_mesh", node.mesh)
-		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), record.get("params", {}))
+		var params := TypedRead.dict(record, "params")
+		if batch["key"] == GroundProducer.LAND and not site.is_empty():
+			params = params.merged(site)
+		node.material_override = ground_material(view.catalogue_of(), str(batch["key"]), params, yard)
 		DrawReach.none(node)
 		node.visible = not bool(record.get("hidden", false)) and not view.has_meta(CaveRoomField.META)
 		RoomGroundFrame.ground_node(view).add_child(node)

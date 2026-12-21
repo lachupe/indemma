@@ -123,6 +123,83 @@ def top_two(weights):
     return [(k, round(w / total, 3)) for w, k in best] if total > 0 else []
 
 
+TREE_STANDS = {"none": "none", "scattered": "scattered", "open": "light", "thick": "ordinary", "impenetrable": "deep"}
+
+
+UNDERGROWTH = ("thicket", "bushes", "brambles", "gorse", "thorns")
+
+
+def growth_hands(rows, rooms, ids):
+    from bake.inputs import hand_layers
+    out = {}
+    for key, row in hand_layers.room_rows(hand_layers.path_of("growth"), rows).items():
+        rid = str(ids.get(key))
+        if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
+            raise ValueError(f"growth needs a dry land room: {key}")
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "reason", "request"}
+                or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
+                or not {"trees", "under", "bare"}.intersection(row)
+                or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
+                or ("under" in row and row["under"] not in cc.SIZES)
+                or ("bare" in row and (row["bare"] is not True or "trees" in row or "under" in row))):
+            raise ValueError(f"invalid growth request for room {key}")
+        out[rid] = row
+    return out
+
+
+def room_growth(mm, keys, readings, hands):
+    out = {}
+    for i, room in mm.items():
+        rid, terrain = str(i), room["terrain"]
+        if terrain not in OPEN or terrain == "SHALLOW":
+            continue
+        row = readings.get(keys.get(i))
+        if not row and rid not in hands:
+            continue
+        cover = own_cover(row, terrain) if row and row.get("name_facts", {}).get("trees") else None
+        growth = growth_of(row, terrain, cover, hands.get(rid))
+        if growth:
+            out[rid] = growth
+    return out
+
+
+def growth_of(reading, terrain, cover, hand=None):
+    if terrain not in OPEN or terrain == "SHALLOW":
+        return None
+    growth = tree_growth(reading, terrain, cover) or {}
+    accents = ((reading or {}).get("cover") or {}).get("accents") or []
+    sizes = [cc.S[a[2]] for a in accents if a[0] in UNDERGROWTH
+             and a[2] in cc.S and a[3] >= OPEN_CONF]
+    if sizes and max(sizes):
+        growth.update(under=cc.SIZES[max(sizes)], under_basis="reading")
+    if hand:
+        growth.update(request=hand["request"], reason=hand["reason"])
+        if hand.get("bare") or "trees" in hand:
+            density = hand.get("trees", "none")
+            growth.update(density=density, stand=TREE_STANDS[density], age="unknown", canopy="unknown", basis="hand")
+        if hand.get("bare") or "under" in hand:
+            growth.update(under=hand.get("under", "none"), under_basis="hand")
+        if hand.get("bare"):
+            growth["bare"] = True
+    return growth or None
+
+
+def tree_growth(reading, terrain, cover):
+    if not reading or terrain not in OPEN or terrain == "SHALLOW":
+        return None
+    trees = reading.get("trees")
+    if trees and trees[5] >= OPEN_CONF:
+        density, _, age, canopy = trees[:4]
+        basis = "reading"
+    else:
+        fact = reading.get("name_facts", {}).get("trees")
+        if cover or not fact or fact[1] < OPEN_CONF:
+            return None
+        density, age, canopy, basis = fact[0], "unknown", "unknown", "name"
+    stand = "deep" if density == "thick" and canopy == "closed" else TREE_STANDS[density]
+    return {"density": density, "stand": stand, "age": age, "canopy": canopy, "basis": basis}
+
+
 def own_cover(reading, terrain, census=None):
     """A room's own cover from its lc-3 entry (rule 1): {"base": [(kind, share)], "accents": [(kind, size)], "state", "variant", "conf"}, or None
     where its words say nothing of the ground (no base row of OPEN_CONF). Words that name only accents give a record with an empty base:
@@ -587,18 +664,25 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     box = meta["box"]
     shape = (box["north"] - box["south"] + 1, box["east"] - box["west"] + 1)
     mm = rr.load(map_path)
-    keys, _ = rr.by_key(mm)
+    keys, ids = rr.by_key(mm)
     shores = {}
-    rooms, own, placed, bloom, census = map_rooms(mm, keys, world.load("heights.json")["rooms"], load_readings(readings_path), box,
-                                                  load_areas(areas_path), shores_out=shores)
-    records = fill(rooms, own)
     heights = world.load("heights.json")["rooms"]
     readings = load_readings(readings_path)
+    rooms, own, placed, bloom, census = map_rooms(mm, keys, heights, readings, box, load_areas(areas_path), shores_out=shores)
+    from bake.inputs import hand_layers
+    hands = growth_hands(hand_layers.read("growth").get("rooms", {}), {str(i): m for i, m in mm.items()}, ids)
+    profiles = room_growth(mm, keys, readings, hands)
+    records = fill(rooms, own)
     desol, desol_census = desolation.record(map_path, say=say)
     apply_desolation(records, desol, desol_census)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}
     for rid, rec in records.items():
+        growth = profiles.get(rid)
+        if growth:
+            rec["growth"] = growth
+            if growth.get("under") == "none":
+                rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
@@ -641,11 +725,13 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         region_of = {rid: regions.get(cell, ([], 0)) for cell, rid in owner.items()}
         doc = {"schema": SCHEMA, "rooms": {rid: {"cell": cell_of.get(rid), "base": [list(b) for b in r["base"]],
                                                   "accents": [list(a) for a in r["accents"]], "state": r["state"], "variant": r["variant"],
+                                                  **({"growth": r["growth"]} if "growth" in r else {}),
                                                   **({"desolation": r["desolation"]} if "desolation" in r else {}),
                                                   "basis": r["basis"], "region": [list(b) for b in region_of.get(rid, ([], 0))[0]],
                                                   "patch": cc.PATCHES[region_of.get(rid, ([], 0))[1]], **({"rows": round(float(np.degrees(cc.row_angle(r["row"]))), 1)}
                                                                           if "row" in r else {}), **({"road": list(roads[rid])} if rid in roads else {})}
                                 for rid, r in sorted(records.items(), key=lambda e: int(e[0]))},
+               "local_growth": {rid: v for rid, v in profiles.items() if rid not in records},
                "roads": {rid: list(v) for rid, v in sorted(roads.items(), key=lambda e: int(e[0])) if rid not in records},
                "census": {k: v for k, v in census.items()}}
         world.dump("cover.json", doc, separators=(",", ":"))
@@ -654,6 +740,8 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
+                                    "growth": {rid: {k: v for k, v in profile.items() if k in ("stand", "under", "bare")}
+                                               for rid, profile in profiles.items()},
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
         meta["surface"]["ground_field"] = ground_field(world, tex, box, field_step, workers, say)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)

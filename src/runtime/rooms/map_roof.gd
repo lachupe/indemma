@@ -90,6 +90,9 @@ var kit: String = ""
 var rise: float = RISE
 var anchor_id: String = ""
 var base: float = BASE
+var bearings: Dictionary[String, PackedFloat32Array] = {}
+var bearing: MeshInstance3D
+var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
 var map_overlay: MapOverlay
@@ -166,14 +169,16 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
-	else:
-		if lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
-			if covering == "elven":
-				build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
-			elif covering == "stone":
-				build_stone_roof(covered, present, eaves, anchor, look)
-			else:
-				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
+	elif HouseKitCrown.build(self, anchor_id):
+		if fits_wall_top:
+			seat_on_plan(RoomBuild.new(catalogue, overlay))
+	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
+		if covering == "elven":
+			build_elven_roof(covered, present, eaves, anchor, ridge_x, look)
+		elif covering == "stone":
+			build_stone_roof(covered, present, eaves, anchor, look)
+		else:
+			build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 		add_domes(covered, anchor, look)
 	refresh_extent()
 
@@ -199,7 +204,7 @@ const BANK_TIGHT: float = 0.8
 
 func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], eaves: Dictionary[Vector3i, Array],
 		anchor: Vector3i, look: Dictionary, catalogue: MapCatalogue) -> void:
-	var door_side: Array = entrance(catalogue, covered, present)
+	var door_side: Array = [] if TypedRead.flag(roof_facts, "wall_entrances") else entrance(catalogue, covered, present)
 	turf_front = door_side
 	var level: float = offset(covered[0] - anchor).y
 	var fronted: bool = not door_side.is_empty()
@@ -231,8 +236,13 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				banks.append(BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if not fronted:
-		add_mesh(Smial.hill_mesh(specs, Smial.exterior_edges(specs), level),
+		var edges := Smial.exterior_edges(specs)
+		add_mesh(Smial.hill_mesh(specs, edges, level),
 			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		if not turf_open.is_empty():
+			var trim := Smial.eaves_mesh(specs, edges, level)
+			if trim != null:
+				add_mesh(trim, HouseKitCrown.material_for("stone"), "Eaves")
 		turf_extent = AABB()
 		for spec: Dictionary in specs:
 			var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
@@ -352,7 +362,11 @@ func dress_windows(seat: Transform3D) -> void:
 
 func show_windows() -> void:
 	if window_panes != null:
-		window_panes.visible = not taken_inside and not faded
+		if window_panes.material_override is ShaderMaterial and (window_panes.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
+			window_panes.visible = not taken_inside
+			window_panes.set_instance_shader_parameter("house_cutaway", faded)
+		else:
+			window_panes.visible = not taken_inside and not faded
 
 func on_house_floor() -> bool:
 	var catalogue: MapCatalogue = map_catalogue
@@ -456,8 +470,23 @@ static func wall_height() -> float:
 				_wall_height = maxf(_wall_height, mesh.get_aabb().end.y)
 	return _wall_height
 
+func seat_on_plan(building: RoomBuild) -> void:
+	var supported: Array[float] = []
+	for room: String in rooms:
+		var facts := building.bake_sides(room)
+		var relief := building.layout.ground.relief(room)
+		var heights := PackedFloat32Array()
+		for side: int in facts.size():
+			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
+			heights.append(top if RoomFaces.full_wall(facts[side], true) else 0.0)
+			if top > 0.0:
+				supported.append(top)
+		bearings[room] = heights
+	if not supported.is_empty():
+		seat_on(supported.max(), supported.min())
+
 func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
-	if pieces.is_empty():
+	if pieces.is_empty() or fits_wall_top:
 		return
 	for room: String in rooms:
 		var view: MapRoomView = views.get(room, null) as MapRoomView
@@ -478,6 +507,27 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 	if tops.is_empty():
 		return
 	seat_on(tops.values().max(), lows.values().min())
+
+func fit_bearings() -> void:
+	var mesh := HouseKitCrown.bearing_mesh(self)
+	if mesh == null:
+		if bearing != null:
+			var index := pieces.find(bearing)
+			pieces.remove_at(index)
+			labels.remove_at(index)
+			bearing.queue_free()
+			bearing = null
+	elif bearing == null:
+		var timber := HouseKitCrown.material_for("timber")
+		add_mesh(mesh, timber, "WallHead")
+		bearing = pieces.back()
+		if faded:
+			if timber is ShaderMaterial and (timber as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+				bearing.set_instance_shader_parameter("house_cutaway", true)
+			else:
+				bearing.material_override = Chamber.translucent_copy(timber)
+	else:
+		bearing.mesh = mesh
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
@@ -512,15 +562,22 @@ static func over_face(piece: Node, node: Node) -> bool:
 	return false
 
 func seat_on(height: float, lowest: float) -> void:
-	if covering == "turf":
+	if covering == "turf" or (not fits_wall_top and get_node_or_null("HouseKitCrown") != null):
 		return
 	var amount: float = height - base
 	base = height
 	for i: int in range(finials.size()):
 		finials[i].y += amount
+	var moving: Array[Node3D] = []
 	for piece: MeshInstance3D in pieces:
-		if piece != fascia:
-			piece.position.y += amount
+		if piece != fascia and piece != bearing:
+			moving.append(piece)
+	if fits_wall_top and window_panes != null:
+		moving.append(window_panes)
+	for part: Node3D in moving:
+		part.position.y += amount
+	if not bearings.is_empty():
+		fit_bearings()
 	if fascia != null:
 		set_fascia(lowest)
 	refresh_extent()
@@ -1200,6 +1257,9 @@ func set_faded(value: bool) -> void:
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
+		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+			piece.set_instance_shader_parameter("house_cutaway", value)
+			continue
 		piece.material_override = Chamber.translucent_copy(material) if value else material
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D

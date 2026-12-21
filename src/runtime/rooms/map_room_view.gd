@@ -290,6 +290,8 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	WayObject.hang_all(self, id, catalogue, overlay)
+	if RoomArea.built_interior(self):
+		RoomArea.of(self)
 	sides_known = []
 	soil = {}
 	room_sink = null
