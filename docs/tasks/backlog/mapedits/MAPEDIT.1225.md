@@ -86,3 +86,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: the room sits in a nested rule space (narrow-tunnel-99972 inside a-lonely-hill); which rooms form the instance is unclear. Not staged.
+
+## Spec written, not applied 2026-12-21
+
+99972 and 99973 one instance, space:a-lonely-hill, entered east from 7285 by the hidden bush. One reading only: 99972's sole exit is east to 99973, whose words say it is not reachable except by the tunnel; its south exit is one-way out to the open grove 7268. space:narrow-tunnel-99972 rejected in its favour. Spec tools/place_by_hand/mapedit_20261221_dark_well.json on mapedit/1221-dark-well @ 2d558ef25b. NOT APPLIED: place_by_hand.py apply/check start Godot, held for the 0.3.0 release; layout_hand.json is unchanged. Owed: apply SPEC --force (it rejects a world-caves line), then check. Trial on a scratch layer with the Python layout, Godot probes stubbed: no lost line, no new warning, no other room changed. Visual acceptance: pending. Undo: drop both entries.
