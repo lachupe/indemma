@@ -150,3 +150,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Outcome pending visual review, 2026-12-21
 
 The user likes the gatehouse and questions the door. Preserve the silhouette. Earlier kit-both-gates.log had 185 checks, 39 blocked rays shut and zero open. Inspect the wicket and its frame close up on both sides.
+
+## South Gate follow-up, 2026-12-21
+
+Carries forward MAPEDIT.1452 at 11602. Compare both request pictures, including the original 346.6 degree approach. Preserve the gatehouse the user likes. Check door surface, frame depth, wall returns and threshold from both sides with the wicket closed and open. Release door run kit-lift-1221 measured 39 blocked rays closed and none open. Appearance remains open.
