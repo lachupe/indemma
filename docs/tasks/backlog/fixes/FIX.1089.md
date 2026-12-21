@@ -89,3 +89,7 @@ Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you 
 ## Guard survey 2026-12-20
 
 The survey for the guard (run from this session on the laptop) put the user's game into swap: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5. Filed as FIX.1310 (the slot counts Godots, not memory); not a bypass of the slot.
+
+## Refresh 2026-12-22
+
+The guard is built: 58771924cb, 2026-12-20 (reading a map that never went through the bake fails the test). "Not started" of 2026-12-18 and the "Next action" above are older. The change is in tests only. Open: an independent review.
