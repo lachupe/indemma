@@ -76,6 +76,10 @@ The design in full: docs/tasks/client-language/design-1209.md.
    presets become templates or include files.
 10. **Scripting is later** (FEAT.580): GDScript from the player's own folder, off by default, never from a shared file.
     This overturns item 9 of Fable's client review ("never script files") on the user's word.
+    Built 2026-12-21 when the user asked ("Implement builtin command to run godot script"): `#script NAME ARGS` and
+    `#gd EXPRESSION`, `ClientScripts` the one owner. Only a line typed by hand or the setting switches scripts on; an
+    include, an import or an AI reply that holds either verb loses that rule when it is read; a variable cannot bring
+    one into a `#quick` button. Scripts stop with the link and send at most 20 lines a second together.
 
 ## Why
 The user's words above. Powwow's form is what runs, what the user's own files are written in and what the shipped
