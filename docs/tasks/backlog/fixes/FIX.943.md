@@ -125,3 +125,7 @@ Pictures:
 ## Refresh 2026-12-22
 
 Landed: 372874b0bd (2026-12-16) and f0273c15be. The verdict of 2026-12-19 read the old handoff ("nothing yet"). What is left stands in the user's answer of 2026-12-17: narrow `guarantee_faults` to channel pairs, and name the later pass that lifts 7431 over 7457 (0.11).
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: f0273c15be. That is the landed commit. Verdict: LAND, after two rounds with verdict FIX. The picture check of 2026-12-19 failed after it. Original: <storage>/ticket-analysis-1216/review-943.md.
