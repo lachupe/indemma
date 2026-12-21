@@ -1899,6 +1899,112 @@ func foliage_check_clump(name: String, clump: Mesh, parts: Array, leaves: Dictio
 		and coarse_box.end.y <= near_box.end.y + slack and coarse_box.end.z <= near_box.end.z + slack
 	check(inside, "%s far LOD stays within the combined near extent" % label)
 
+func foliage_centre_coverage(points: PackedVector3Array, indices: PackedInt32Array, box: AABB, across_x: bool) -> float:
+	if points.is_empty() or indices.is_empty() or box.size.x <= 1e-6 or box.size.y <= 1e-6 or box.size.z <= 1e-6:
+		return 0.0
+	var columns: int = 24
+	var rows: int = 12
+	var filled: PackedByteArray = PackedByteArray()
+	filled.resize(columns * rows)
+	filled.fill(0)
+	var low_side: float = box.position.x if across_x else box.position.z
+	var span_side: float = box.size.x if across_x else box.size.z
+	var low_y: float = box.position.y
+	var span_y: float = box.size.y
+	for t: int in range(0, indices.size() - 2, 3):
+		var ia: int = indices[t]
+		var ib: int = indices[t + 1]
+		var ic: int = indices[t + 2]
+		if ia < 0 or ib < 0 or ic < 0 or ia >= points.size() or ib >= points.size() or ic >= points.size():
+			continue
+		var a: Vector3 = points[ia]
+		var b: Vector3 = points[ib]
+		var c: Vector3 = points[ic]
+		var ax: float = ((a.x if across_x else a.z) - low_side) / span_side * float(columns)
+		var ay: float = (a.y - low_y) / span_y * float(rows)
+		var bx: float = ((b.x if across_x else b.z) - low_side) / span_side * float(columns)
+		var by: float = (b.y - low_y) / span_y * float(rows)
+		var cx: float = ((c.x if across_x else c.z) - low_side) / span_side * float(columns)
+		var cy: float = (c.y - low_y) / span_y * float(rows)
+		var denom: float = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+		if absf(denom) < 1e-12:
+			continue
+		var min_x: int = maxi(0, int(floor(minf(ax, minf(bx, cx)))))
+		var max_x: int = mini(columns - 1, int(ceil(maxf(ax, maxf(bx, cx)))))
+		var min_y: int = maxi(0, int(floor(minf(ay, minf(by, cy)))))
+		var max_y: int = mini(rows - 1, int(ceil(maxf(ay, maxf(by, cy)))))
+		for j: int in range(min_y, max_y + 1):
+			var py: float = float(j) + 0.5
+			for i: int in range(min_x, max_x + 1):
+				var cell: int = j * columns + i
+				if filled[cell] != 0:
+					continue
+				var px: float = float(i) + 0.5
+				var u: float = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / denom
+				var v: float = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / denom
+				if u >= -0.000001 and v >= -0.000001 and u + v <= 1.000001:
+					filled[cell] = 1
+	var count: int = 0
+	var covered: int = 0
+	for j: int in range(rows):
+		var ny: float = (float(j) + 0.5) / float(rows)
+		if ny < 0.10 or ny > 0.76:
+			continue
+		for i: int in range(columns):
+			var nx: float = (float(i) + 0.5) / float(columns)
+			if nx < 0.25 or nx > 0.75:
+				continue
+			count += 1
+			if filled[j * columns + i] != 0:
+				covered += 1
+	return float(covered) / float(maxi(count, 1))
+
+func foliage_opacity_range(mesh: Mesh, box: AABB) -> Dictionary:
+	if mesh == null or mesh.get_surface_count() != 1:
+		return {"low": 0.0, "mean": 0.0}
+	var arrays: Array = GpuReadback.arrays(mesh, 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var levels: Array[PackedInt32Array] = []
+	levels.append(foliage_indices_of(arrays, points.size()))
+	var lods: Dictionary = foliage_lod_table(mesh)
+	var keys: Array = lods.keys()
+	keys.sort()
+	for i: int in range(keys.size()):
+		levels.append(lods[keys[i]] as PackedInt32Array)
+	var low: float = 1.0
+	var total: float = 0.0
+	var samples: int = 0
+	for level: PackedInt32Array in levels:
+		for view: int in range(2):
+			var coverage: float = foliage_centre_coverage(points, level, box, view == 0)
+			low = minf(low, coverage)
+			total += coverage
+			samples += 1
+	return {"low": low, "mean": total / float(maxi(samples, 1))}
+
+func check_thicket_opacity(dense: Array[Mesh], airy: Array[Mesh], dense_box: AABB, airy_box: AABB) -> void:
+	check(dense.size() == 2 and airy.size() == 2, "both thicket looks build normal and light detail")
+	var dense_low: float = 1.0
+	var dense_total: float = 0.0
+	var airy_total: float = 0.0
+	var count: int = 0
+	for i: int in range(mini(dense.size(), airy.size())):
+		var solid: Dictionary = foliage_opacity_range(dense[i], dense_box)
+		var open: Dictionary = foliage_opacity_range(airy[i], airy_box)
+		var solid_low: float = float(solid["low"])
+		var solid_mean: float = float(solid["mean"])
+		var open_mean: float = float(open["mean"])
+		dense_low = minf(dense_low, solid_low)
+		dense_total += solid_mean
+		airy_total += open_mean
+		count += 1
+		check(solid_low >= 0.95, "dense thicket centre stays solid at every LOD and view (lowest %.2f)" % solid_low)
+		check(solid_mean - open_mean >= 0.05,
+			"dense thicket reads solid where the open thicket stays airy (%.2f against %.2f)" % [solid_mean, open_mean])
+	var divisor: float = float(maxi(count, 1))
+	check(dense_low >= 0.95 and dense_total / divisor - airy_total / divisor >= 0.05,
+		"dense thicket is substantially more opaque than the open thicket across normal and light levels")
+
 func check_bushes() -> void:
 	if not NatureKit.available():
 		return
@@ -1913,6 +2019,7 @@ func check_bushes() -> void:
 		{"piece": "grass", "family": "grass", "light": true},
 		{"piece": "grass_large", "family": "grass_large", "light": true},
 		{"piece": "m1121_thicket_dense", "family": "thicket", "light": true},
+		{"piece": "m1121_thicket_open", "family": "thicket", "light": true},
 		{"piece": "bush", "family": "bush", "light": true},
 		{"piece": "bush_small", "family": "bush"},
 		{"piece": "bush_c", "family": "bush"},
@@ -1950,6 +2057,10 @@ func check_bushes() -> void:
 	var scene_cache: Dictionary = {}
 	var source_cache: Dictionary = {}
 	var near_shapes: Dictionary = {}
+	var dense_meshes: Array[Mesh] = []
+	var airy_meshes: Array[Mesh] = []
+	var dense_box: AABB = AABB()
+	var airy_box: AABB = AABB()
 	for spec: Dictionary in roles:
 		var piece: String = str(spec["piece"])
 		var family: String = str(spec["family"])
@@ -1973,6 +2084,12 @@ func check_bushes() -> void:
 		var limits: Array = budgets[family] as Array
 		var made: Mesh = NatureMeshes.from_scene(scene, entry)
 		foliage_check(made, piece, entry, source_box, bool(entry.get("reduced", false)), limits)
+		if piece == "m1121_thicket_dense":
+			dense_meshes.append(made)
+			dense_box = source_box
+		elif piece == "m1121_thicket_open":
+			airy_meshes.append(made)
+			airy_box = source_box
 		if piece in variety_roles and made != null and made.get_surface_count() == 1:
 			var shape_arrays: Array = GpuReadback.arrays(made, 0)
 			near_shapes[piece] = shape_arrays[Mesh.ARRAY_VERTEX]
@@ -1981,6 +2098,10 @@ func check_bushes() -> void:
 			light_entry["light"] = true
 			var light: Mesh = NatureMeshes.from_scene(scene, light_entry)
 			foliage_check(light, "%s light" % piece, light_entry, source_box, true, limits)
+			if piece == "m1121_thicket_dense":
+				dense_meshes.append(light)
+			elif piece == "m1121_thicket_open":
+				airy_meshes.append(light)
 			if light != null and light.get_surface_count() == 1 and made != null and made.get_surface_count() == 1:
 				var light_arrays: Array = GpuReadback.arrays(light, 0)
 				var light_points: PackedVector3Array = light_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
@@ -2015,7 +2136,8 @@ func check_bushes() -> void:
 			if not near_shapes.has(left) or not near_shapes.has(right) or near_shapes[left] == near_shapes[right]:
 				varied = false
 	check(varied, "the four families and bush forms build varied geometry")
-	var other_roles: Array[String] = ["m1121_thicket_open", "fern"]
+	check_thicket_opacity(dense_meshes, airy_meshes, dense_box, airy_box)
+	var other_roles: Array[String] = ["fern"]
 	for other: String in other_roles:
 		var other_entry: Dictionary = foliage_entry(other, false)
 		var other_path: String = NatureKit.path_of(other, false)

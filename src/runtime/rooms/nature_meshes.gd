@@ -89,7 +89,7 @@ const FAR: StringName = &"far_copy"
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
-		or source == FieldFoliage.THICKET_FILE:
+		or source == FieldFoliage.THICKET_FILE or source == FieldFoliage.THICKET_OPEN_FILE:
 		return true
 	return source in FieldFoliage.BUSH_FILES
 
