@@ -37,3 +37,7 @@ Implemented: none
 Validation: none
 Next action: after FIX.823
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Ready: FIX.823 (native crash guards) is done, 1b2807aedc.
