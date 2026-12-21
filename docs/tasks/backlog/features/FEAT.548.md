@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Spells and skills"
+owner: "unassigned"
 ---
 
 # FEAT.548 — Every window and setting is a command
