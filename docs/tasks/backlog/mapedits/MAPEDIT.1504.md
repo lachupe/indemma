@@ -166,3 +166,7 @@ The player questioned the tower itself as well as the hatch. The former ready-mo
 ## Note 2026-12-21
 
 Prototype cc98183496 and f81a50c76d. Replaced the pointed tower with a low stone box, four narrow reveals and a single oak leaf, registered for door fitting and masonry support. The world plot and hidden hatch are unchanged. The layout check retains the known offset to the dungeon frame at 93650. Check the west door, descent and return on a fresh bake.
+
+## Note 2026-12-21
+
+Prototype e331e40f53d1 preserves full sentry house. Replay found 48 m² of new water under it with west door and centre dry. Still needs baked picture and entry/return check.
