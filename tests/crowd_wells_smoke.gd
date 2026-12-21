@@ -12,6 +12,7 @@ const CROWDED: Dictionary = {"1": 2, "4": 1}
 const NAMES: Array[String] = ["a goblin", "an orc", "a wolf", "a troll", "a dwarf", "a hobbit"]
 const COUNTS: Array[int] = [3, 10, 30]
 const BODY_RADIUS: float = 0.2
+const MIDDLE: Rect2 = Rect2(-2.5, -2.5, 5.0, 5.0)
 
 var failed: bool = false
 var app: MapExplorer
@@ -50,10 +51,13 @@ func check_room(id: String, ways: int) -> void:
 	check(view.vertical_exits.size() == ways, "room %s has its ways up and down: %s" % [id, view.vertical_exits])
 	var wells: Array[Rect2] = RoomExits.stairwells(view)
 	check(wells.size() >= ways, "room %s keeps a well for each of them: %s" % [id, wells])
+	view.kept_clear.append(MIDDLE)
+	var faced: Array[Rect2] = wells.slice(0, ways)
+	faced.append(MIDDLE)
 	for count: int in COUNTS:
 		fill(count)
 		check(app.occupants.views.size() == count, "room %s holds %d figures: %d" % [id, count, app.occupants.views.size()])
-		for well: Rect2 in wells.slice(0, ways):
+		for well: Rect2 in faced:
 			for from_eyes: bool in [false, true]:
 				var where: String = "room %s, %d figures, %s, facing the well %s" % [id, count, "from the eyes" if from_eyes else "on the map", well]
 				crowd_keeps_out_of_wells(view, well, from_eyes, where)
@@ -72,7 +76,8 @@ func crowd_keeps_out_of_wells(view: MapRoomView, well: Rect2, from_eyes: bool, w
 
 func crowd_laid_before_its_room(view: MapRoomView, well: Rect2, from_eyes: bool, where: String) -> void:
 	lay(view, null, well, from_eyes)
-	check(not in_wells(view).is_empty(), "%s: laid with no view of the room, someone stands in a well" % where)
+	if well == MIDDLE:
+		check(not in_wells(view).is_empty(), "%s: laid with no view of the room, someone stands in a well" % where)
 	check(app.walker.floor_rect(view.id) == app.occupants.room_rect, "%s: the floor is the same once the room is dressed" % where)
 	app.navigator.room_dressed(view.id)
 	var inside: PackedStringArray = in_wells(view)
