@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.495 — Richer minimap: lines, one-way arrowheads, MMapper text/line/arrow marks, the Map info layers, button, ticks and N (slices 3-4)
