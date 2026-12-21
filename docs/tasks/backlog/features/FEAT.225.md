@@ -62,3 +62,7 @@ Blockers / unverified: none
 - Budget: the $100 of 2026-11-11 was for the narrower reading; the full run waits for the measured estimate from a
   50-room trial (claude_batch.py estimate on the real prompt), told to the user before submit.
 - The API key: the user's "dec 2026" key (linked as the batch tool's user config; never in a repository or log).
+
+## Refresh 2026-12-22
+
+Part of it is done, against "Implemented: nothing": the group reading gr-1 of 1,533 groups is stored (f4b329d5ea, 2026-12-09). Left: the room reading (lc-2) and what FEAT.582 (follow-up of gr-1) lists.
