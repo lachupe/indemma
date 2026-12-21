@@ -50,3 +50,7 @@ Implemented: nothing yet
 Validation: none
 Next action: a fixer in the house lab, after FEAT.633 slice 17 lands.
 Blockers / unverified: none
+
+## Note 2026-12-21
+
+Prototype a229fc9cda. Cross post selection now reads actual passage ownership. Open columns, mixed intersections and closed piers covered including a widened pier mutation. 223 town tests, 109 focused lab checks and 1158 town smoke assertions passed. Blue Mountains hall smoke separately passed 129. Pending fresh review and pictures.
