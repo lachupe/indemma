@@ -12,36 +12,48 @@ verification: {}
 # PERF.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the bake review (`<storage>/bake-review-1221/REVIEW.md`, bug A): "Yes, please, fix two bugs."
+Outcome: a bake pool costs its work and nothing else. Two faults with one place each, both in runner modules (bake/folders.json
+`runner`), so no step's code key holds them and landing this wakes no step.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+1. `pool_size.worker_peak_mb()` read `/proc/self/smaps_rollup`, which walks every page the worker holds, after every task
+   (piece_runner `_run_chunk()`, `_in_order_task()`, the cave shell's `_pooled_call()`, the planes tiles). The walk costs 6 to 9 ms a GB; a
+   side land worker holds 5.7 GB, and one way's grading takes 1 to 2 ms.
+2. A pool's worker ran Python's collector over the heap it inherited. A collection writes into every object it looks at, so each worker copied
+   its parent's heap. Only the planes tiles froze it first (planes_faces_stage.py, since 2026-12-15).
+
+Scope: `bake/shared/pool_size.py`, `bake/shared/dirty.py as_worker()`, their tests. Not in scope: `piece_runner.py` (in the key of most steps),
+the pools' worker counts, the recorded peaks.
+Depends on: none. Related: PERF.2 (one memory rule for the pools), PERF.77, PERF.110, PERF.151 (the study of the single-core steps).
+Constraints: ADR 0324 (the runner decides no output), ADR 0140 (workers do not bake).
+
+Fact and owner: none decided; the memory rule stays `pool_size.workers_for()`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The count of a worker's pages takes at most COUNT_SHARE of the time between two counts, whatever the length of its tasks.
+- The peak a pool leaves in the record holds what its workers copied up to their end, also when the pool lives under a second.
+- A collection in a pool's worker copies nothing of the parent's heap.
+- A pool's values are the same for any worker count, as before. No step is redone because of this change.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`test_piece_runner`, `test_runner_reads`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured 2026-12-21 on the test machine without a bake, at load 11 to 20.
 
-## Handoff / resume
+- The grading pool on 2,500 real way positions, parent 800 MB, 4 workers: 11.57 ms an item before, 0.35 after, 0.28 with no reading at all. The noted
+  peak is 8 MB before and after.
+- 2,000 tasks that build small objects, parent 800 MB, 4 workers: 12.9 s before, 1.95 with the cheap count alone, 0.91 with both. A worker's own memory
+  287 MB before, 287 with the cheap count (the same peak noted), 4 MB with both.
+- One worker making 8 million small objects under an 890 MB heap: 29.0 s and 340 MB of its own as it was, 8.4 s and 2 MB frozen.
+- The planes tiles and side land fork from the same process: 973 MB a worker frozen, 5,737 MB not frozen (`bake-pools/worker-peaks.json`).
+- Real bakes the same morning: all 24,526 ways graded in 42 s (repair030) and in 966 s (lip030).
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Both new tests of the record and of the collector fail without their half of the change.
+
+For the coordinator, after the next cold bake: the record keeps the largest peak ever seen (edges 4,465 MB, side_land 5,737), so the pools stay sized
+for the old memory. Compare the new bake's peaks with it before lowering any entry; never delete the file blindly, the floors are lower than some
+real peaks were.

@@ -12,36 +12,37 @@ verification: {}
 # PERF.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-21, on the bake review (`<storage>/bake-review-1221/REVIEW.md`, bug B): "Yes, please, fix two bugs."
+Outcome: `land_mask.write()` costs what it changes. It built whole-window float64 arrays and ran the needle test twice over the whole window for every
+write, also for an empty mask. The blade pass writes 11 times a band of 512 x 10576 points, 10 bands, mostly with nearly empty masks.
+The settling now looks at the points the write changed and those beside them; nothing changed, nothing looked at. `needles.py` stays the one owner of
+the needle rule: `spikes()` over a grid and `spikes_at()` at single points share one comparison.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Scope: `bake/shared/land_mask.py`, `bake/shared/needles.py`, `tests/test_land_mask.py`. Not in scope: the passes that call it.
+Depends on: none. Related: PERF.151 (proposal B1 of its study), FEAT.517 (the needles).
+Constraints: the same bytes for every land; ADR 0140 (workers do not bake).
+
+Fact and owner: a needle of land, `bake/shared/needles.py` (unchanged).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every write gives the same land and the same counts as before, byte for byte.
+- A write that changes nothing never runs the needle test; one that changes n points asks about 9 n points at most.
+- The blade pass of a cold land bake takes seconds, not minutes (it took 299 to 341 s on 2026-12-21).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`test_land_mask`. Deeper: the `blades:` line of step 5's log in the next bake that computes its bands, against 299 to 341 s.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Measured 2026-12-21 on the test machine without a bake.
 
-## Handoff / resume
+- 30,000 random cases against the old module (windows at the grid's edge, held points, bounds, NaN and infinite heights, float16/32/64, masks from empty
+  to full): equal bytes and equal counts in all. 20,474 changed land, 12,400 settled points, 4,629 gave way, 4,663 left held ones.
+- One real band (rows 2560 to 3072 of the released land) through `_blade_band()`: 64.5 s before, 2.4 s after, of which the 11 writes 61.2 s and 0.41 s;
+  same bytes. The same with 1 % of its points raised by 6: 50.5 s and 3.7 s; same bytes.
+- A rough write over a quarter of the band (349,582 points settled): 6.3 s and 1.1 s; same bytes.
+- Step 5's own clocks on 2026-12-21: `blades: 735 points ... in` 341.0, 305.8 and 299.4 s (three bakes that computed the bands), 7.4 s where they were read back.
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The module is in the code key of the land steps, so they run once more: it belongs in a package that redoes the land anyway.
