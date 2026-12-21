@@ -78,7 +78,8 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 
 ## Boundaries
 
-- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility. No addons in what the
+- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization; see [GDScript style](docs/current/gdscript-style.md));
+  Forward+, Mobile, Compatibility. No addons in what the
   game runs or ships; a tool that helps debug or test may be added if it never ships and needs no editor for any test
   ([ADR 0220](docs/adr/0220-addons-only-for-debugging-and-testing.md)).
   MUME text parsing and the protocol live in the shared C++ libraries, used by the embedded core and
