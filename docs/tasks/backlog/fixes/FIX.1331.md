@@ -65,3 +65,7 @@ The user, asked whether to fix the double buy first and start the concept sessio
 ## Core half done, 2026-12-22
 
 indemma-libs fix/1331-reply-order-1222 @ 837dcd41 on 309c8a90, pushed, read by mume-c6; TestCommandRunner 41, ctest 32/32; the new cases failed on the old code. A step lets the prompts owed to earlier commands pass, then only a recognised answer ends it. A costly step without one ends stopped / "no clear answer", never failed. New field `unanswered` in MMapper.Trade.Operation. Price: refusals no reader knows ("You cannot rent here.", "You can`t carry that many items.") now end after 15 s instead of at once; FEAT.715 can restore that with the empty line that starts an unasked block. Open: the client half (Game UX/UI), the field in the protocol spec section 34.4, the fork`s ctest, and an entry left in m_sent when a step never reaches MUME (read only, not shown). Not handed over until the client half is there.
+
+## Client half 2026-12-22
+
+The client half (Buy stays locked while an answer is due; an unanswered end says so and never reads as a failed purchase) is built on fix/1331-client-1222, worktree mume3d-1331client1222, by the session Game UX/UI. Brief: <storage>/topics/ux-review-1221/fixer-1331.md. The words and the Buy again button are an interim rule until the user decides on FEAT.715 (one owner for the channel to MUME).
