@@ -73,3 +73,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/water-ssr@a957e79c9
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-27: a957e79c9 (old history, came over with the import aed458f614 of 2026-12-01). Foam, caustics and the swell are in the water shaders. Open: an independent review and the named check (tests/shader_compile_smoke.gd).
