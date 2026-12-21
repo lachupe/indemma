@@ -75,3 +75,46 @@ Implemented: nothing
 Validation: none
 Next action: research note, after FEAT.291
 Blockers / unverified: which of the three designs; decided on pictures by the user
+
+## Indoor camera study, 2026-12-21
+
+Capture rooms: 120173, 11578, 3310, 36309
+
+At the low tilt of 0.27 radians and a 40° field of view, a zoom size of 21 puts the eye about 29 units from its target at 16:10. The normal third-person preset of 36 puts it about 49 units away. These are unobstructed distances at full scale. From the middle of a 16-unit room even its farthest corner is only 11.3 units away horizontally. The camera will usually look through another room, a roof or rock. Moving the camera to the wall on every crossing risks sudden zoom changes.
+
+Today the controller normally switches third person to the high pose when a room is indoors or in an instance. A low view is already supported by ViewRegime.THIRD. Chamber.fades checks the near wall against the line to the figure and its projected height. WindowRoofs.update_roofs takes off the lid over the body and can fade another blocking roof. A cave shell cuts walls and ceiling around the low view. InstanceSurround.update_view samples the line to fade blocking rock when see-through is enabled. Ordinary room ceilings still follow first person. A street below a workshop can remain open to the sky in the room data, so it needs a separate check.
+
+Each sketch shows a side view. E is the camera, @ the figure and dots the line of sight.
+
+    A   E             open top
+          . . .             |
+               . . . @      |
+              ______________|
+
+    B   E
+          . . ___    _______
+             |   . .        |
+             |       @      |
+             |______________|
+
+    C         ______________
+             | E            |
+             |   . . @      |
+             |______________|
+
+- A keeps the roof off and fades the near wall. Least new rendering work. The player can see adjoining rooms but may lose the sense of a ceiling. The cave shell keeps its own cutaway.
+- B keeps most of the ceiling and cuts a hole along the sightline. Stronger sense of enclosure. Higher cost because ceilings, decorations, roofs and upper floors must agree on the hole. Check for bright seams and popping at room boundaries.
+- C brings the camera inside the room. No roof hole is required in a wide room. Narrow turns and stairs risk large changes of zoom or a wall between camera and player.
+
+First person keeps an uninterrupted ceiling, shows details overhead and lets the player look through a narrow doorway from the character's position. Keep it available in every design.
+
+The first debug comparison uses A to isolate what the existing cutaways can already do. This is a prototype choice, pending pictures and the user's design decision. Branch feat/indoors-293 at 0da5282e74. Enable INDEMMA_INDOOR_ORBIT=1 in a debug build and choose third person. The default stays unchanged. No release integration requested.
+
+| Room | Why it exercises the view | Bearings |
+|---|---|---|
+| 120173 Living Room, Bree | House with a bedroom upstairs and three lateral exits | 45°, 225° |
+| 11578 Chapman's Lane, Tharbad | Humble Workshop 11580 and rooftop 11579 share the lane's cell one and two levels above it | 0°, 90° |
+| 3310 A Cavern, Shire | Michel Delving cave instance with a western passage and concealed way up | 90°, 270° |
+| 36309 A Ceremonial Hall, Moria | High ceiling, pillars and stairs, without changing hall scale | 0°, 180° |
+
+Compare high orbit at 0.8 and low orbit at 0.27, size 21. Check that the entire figure and floor at the feet remain visible, with no upper storey across the sightline. A forced orbit picture alone cannot prove the normal transition. Check view_modes_smoke and third_person_camera_smoke and walk through a covered entrance and back using the test navigator. Camera tests and pictures are pending the bake freeze d7e0ce9f63ba.
