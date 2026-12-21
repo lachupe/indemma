@@ -10,6 +10,13 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Track direction and settlement studies (2026-12-21)
+
+[ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) keeps discussion with
+the lead and the current outcome and next proof in one ledger plan. Check it at resume, steering, dispatch,
+landing and review. [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md)
+requires settlement studies to connect geography, buildings and travel and show the result across views.
+
 ## Summit heights (2026-12-20)
 
 Classify summits from room descriptions. Compare each summit with its immediate surroundings and

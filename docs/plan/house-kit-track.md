@@ -2,16 +2,39 @@
 status: current
 checked: 2026-12-21
 ---
-# House kit track: Bree's streets from the rooms' words
+# House kit track — one building from the approach to the interior
 
-Goal 8 in [the goals](goals.md). The user opened this track on 2026-12-18: "Make it new it's own track. Move all
-belonging tickets to it. Link and reference the studies." The goal it serves, from the same day: "Keep working, you
-final great goal is to have a prototype of bree streets in the POC". Also: "continue work on getting the kit ready, get
-the bree look first."
+Goal 8 in [the goals](goals.md). The user made this one track on 2026-12-18. On 2026-12-21 they
+reaffirmed the worldwide repair of ordinary buildings and the exterior miniature as core outcomes.
+Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
+and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
 
-The POC is the house lab (`tools/house_lab/`, ticket [FEAT.633](../tasks/backlog/features/FEAT.633.md)). Its procedural
-houses are built from fixtures by rule: every choice is offered only where it fits, drawn once, and guarded by a check
-that cannot be reached. The Pony block in the game comes after the lab prototype.
+## Current direction
+
+**Outcome.** From either approach a player recognises the place, reaches one entrance on supported ground,
+uses the actual door, sees the matching interior and returns to the same building. Prove the automatic rule
+on ordinary isolated buildings and a town. Keep the existing exterior where replacement remains unproved.
+Keep Fornost's outside entrance, Tharbad's stable over the river and the accepted south gatehouse silhouette.
+
+**Current step.** House Kit lead owns the following work on the prototype. The global coordinator owns the
+release. Use the board for current build and freeze status. Resume the first available proof after questions.
+
+| Order | Work, dependencies and next proof |
+|---|---|
+| 1 | Verify the six reports already at screenshots on the landed build. Compare the original cameras and apply fresh verdicts for MAPEDIT.1486 (courtyard), .1494 (hut), .1499 (north door), .1504 (hatch), .1505 (exterior walls), .1515 (east frontage). Keep new prototype evidence separate. |
+| 2 | FEAT.689 terrain and FEAT.633 houses. Apply the grade spec after clearance, check the climb from 117090 through 117672 east to 117673, both home thresholds and the reverse view of the Pony. Exercise separate cutaways. Preserve flat play space and upper/lower routes. |
+| 3 | FEAT.691 exterior fit and MAPEDIT.1477 placement. Compare both exterior approaches and return on a baked candidate. Verify one owner, gate, hedge, visible dike and crossings (FIX.773), no slabs, and hill silhouette. Check Tharbad north and south too. Do not select the generated icon until it fits. |
+| 4 | FEAT.692 coverage with FIX.1293 foundations and FEAT.690 audit. Independently inventory actual owners. Start with shed 118155, cabin 118164 and cottage 110305 plus a clean comparison. Measure socket, threshold and visible spans, door cycle, return and distance. Repair shared causes. Keep models on level sockets per ADR 0134. |
+| 5 | Revisit the remaining three-city dependencies in the study below. Preserve special models, non-house uses, and elven, dwarven and orcish work until separate family proof. Retire the old house path only at zero uncovered or double-owned spans. |
+
+**Evidence.** Main a6577f6e0f includes the shared wall, footing, threshold and floor changes. The 452 door
+checks covered selected routes. They cannot establish worldwide readiness. The pre-release survey of 317
+open-world buildings flagged 67 for inspection, including 26 single-room house, farm or hut candidates.
+Familiar names can hide exceptional sites. Confirm each actual rendering path before migration.
+The 2026-12-21 prototype and release are separate. See the latest topic handover for proof and holds.
+
+**Resume after discussion.** Keep proposals for more decoration and new family rollouts linked under
+the relevant track section. An unanswered visual question stays open. Do not restart from the lab sequence.
 
 ## Prototype roadmap
 
@@ -28,7 +51,7 @@ The older lab sequence below records the design history. This sequence governs t
 | Throughout | [FEAT.690](../tasks/backlog/features/FEAT.690.md) Turn each measured failure into a repeatable local inspection with positive and negative controls. Check changed fixtures first against the existing bake. Reserve broad tests and matched captures for milestones. |
 | User checkpoint | Show Bree exterior, entry, interior, exit and return at the same camera. Include remaining failures. Keep all game changes local until the user checks again. |
 | After clearance | Validate bridges, gates and defensive walls in Tharbad. Check half plots and real openings inside Fornost while preserving its exterior. Finish room-specific linings, exterior wear, timber detail and consistent variation with FIX.1231, FIX.1234 and FIX.1235. |
-| Later | [FEAT.691](../tasks/backlog/features/FEAT.691.md) Fit one miniature per existing socket. Rivendell needs separate terrain proof. [FEAT.692](../tasks/backlog/features/FEAT.692.md) Replace whole buildings and retire the old house path only after the coverage audit. Keep FEAT.652 and further cultures paused. |
+| Parallel investigation | [FEAT.691](../tasks/backlog/features/FEAT.691.md) exterior fit and [FEAT.692](../tasks/backlog/features/FEAT.692.md) worldwide coverage follow the current direction above. Rivendell needs separate terrain proof. |
 
 ### Engine work, 2026-12-20
 
@@ -100,12 +123,12 @@ The three appearance studies are research only. Test pedestrian wear and dry gro
 - Tharbad MAPEDIT.1504–1516 cover exposed interiors, roads, gate, shadows, missing frontage, mansion support, bridges, arrows and defensive wall alignment.
 - Keep each original camera and acceptance outcome. A shared repair can address several reports. No report closes by association.
 
-## Start here
-
-- **The handover:** [FEAT.633, "Topic handover, 2026-12-18"](../tasks/backlog/features/FEAT.633.md#topic-handover-2026-12-18-house-kit-session-for-the-next-owner).
-  It holds what the lab builds, the open branches, the next jobs, the follow-ups and the decisions not to reopen.
-  The board topic is "Houses" (`tools/status.py brief --topic="Houses"`).
-- **Design and decisions:**
+## Resume and references
+ 
+ - Run `tools/status.py brief --topic="House kit track"`. Use the current direction at the top.
+   The December 18 lab handover is historical.
+ 
+ - **Design and decisions:**
   - [Bree art brief](bree-art.md)
   - [the Pony](prancing-pony-art.md)
   - [the city house kit](city-house-kit.md)
@@ -126,10 +149,11 @@ All are in the indemma-knowledge repository. Read them before designing anything
 | `readings/fornost-2026-12-18/` | Fornost, the same four readings and 6 pictures |
 | `readings/tharbad-2026-12-18/` | Tharbad, the same four readings and 6 pictures |
 
-On 2026-12-18 the 2026-12-18 studies were on the knowledge branch `readings/looksmax-1218`. Pushing that branch to the
-knowledge main was refused to the session by its auto-mode guard. Merge it before relying on the main.
-
-The originals of the pictures are in `keep/image-batches/looksmax-1218/` (studies) and
+The December 18 studies are on knowledge main at 6cb6968. The implementation review
+ `readings/settlement-dependencies-2026-12-21.md` on knowledge branch
+ `readings/settlement-dependencies-1221` at 3c1fd4e links the routes and open checks for all three towns.
+ 
+ The originals of the pictures are in `keep/image-batches/looksmax-1218/` (studies) and
 `keep/image-batches/house-ideas-2026-12-17/` (the concept pictures, among them `narrow-row-bree.png`, the user's
 reference for Bree rows).
 
