@@ -30,6 +30,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 240.0, "map"):
 		return
 	check_plans()
+	check_hill_route()
 	var stops := VISITS.duplicate()
 	if "--all-plans" in OS.get_cmdline_user_args():
 		for member: String in BuildingIndex.resolved(app.catalogue, "sockets"):
@@ -76,6 +77,19 @@ func run() -> void:
 	app.queue_free()
 	await process_frame
 	end_test()
+
+func check_hill_route() -> void:
+	var layout := app.catalogue.layout
+	var route := ["117090", "117663", "117664", "117665", "117672", "117673"]
+	var floor_y := -INF
+	for room: String in route:
+		var next_y := SpaceRead.floor_in_frame(layout, room, layout.frame_of(room))
+		check(is_finite(next_y) and next_y > floor_y, room + " must continue the climb toward the playground")
+		floor_y = next_y
+	for pair: Array in [["117672", "117696"], ["117673", "117697"]]:
+		var frame := layout.frame_of(pair[0])
+		var step := SpaceRead.floor_in_frame(layout, pair[1], frame) - SpaceRead.floor_in_frame(layout, pair[0], frame)
+		check(step > 0.0 and step < 0.4, str(pair[1]) + " has an uphill doorstep within one step")
 
 func check_plans() -> void:
 	var index := app.window.buildings

@@ -86,7 +86,7 @@ class BreeHillSlopeRulesTest(unittest.TestCase):
         self.assertEqual(elev["120219"], 0.0)
         self.assertGreater(elev["117078"], elev["117094"])
         self.assertGreater(elev["117079"], elev["117078"])
-        hill_road = ["117090", "117663", "117664", "117665", "117672"]
+        hill_road = ["117090", "117663", "117664", "117665", "117672", "117673"]
         for low, high in zip(hill_road, hill_road[1:]):
             self.assertGreater(elev[high], elev[low], f"Hill Road should climb {low}->{high}")
         self.assertGreaterEqual(elev["117678"], 3.5)

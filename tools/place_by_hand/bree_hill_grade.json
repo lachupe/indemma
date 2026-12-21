@@ -158,9 +158,9 @@
 			"room": "map:117673",
 			"frame": "space:bree",
 			"fields": {
-				"instance_grade": 2.5
+				"instance_grade": 3.5
 			},
-			"evidence": "User 2026-12-21, “the bree hill in the city needs greater elevation”. Lift the flank above the central road, carrying its houses and approaches together. Floor 10.5 m over the gates. Undo: drop this line (spec bree-hill-grade)."
+			"evidence": "User 2026-12-21, “the bree hill in the city needs greater elevation”. 117672 describes the ground rising east to the playground. Keep its flat play area and the home above its doorstep. Floor 11.5 m over the gates. Undo: drop this line (spec bree-hill-grade)."
 		},
 		{
 			"room": "map:117674",
@@ -246,9 +246,9 @@
 			"room": "map:117697",
 			"frame": "space:bree",
 			"fields": {
-				"instance_grade": 2.5
+				"instance_grade": 3.5
 			},
-			"evidence": "User 2026-12-21, “the bree hill in the city needs greater elevation”. Lift the flank above the central road, carrying its houses and approaches together. Floor 10.8 m over the gates. Undo: drop this line (spec bree-hill-grade)."
+			"evidence": "User 2026-12-21, “the bree hill in the city needs greater elevation”. 117672 describes the ground rising east to the playground. Keep its flat play area and the home above its doorstep. Floor 11.8 m over the gates. Undo: drop this line (spec bree-hill-grade)."
 		},
 		{
 			"room": "map:117698",
