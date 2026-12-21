@@ -19,7 +19,7 @@ and 42 are `piece: ladder, chosen_by: "notch lost"` (3 of them over faces taller
 each shipped course on the final land (ledge_course.seated()) and finds it no longer whole. This is FIX.533's bug (the planes stage
 writes the land again after surface_bake.notch_ledges()), which was closed 2026-12-11 as a duplicate of FIX.365 and FIX.365 closed by
 the bulk close without re-checking. It is still there.
-Outcome: every ledge course the bake ships stands whole on the land the game loads, so it is drawn as a ledge, not as a ladder:
+Outcome as filed (revised 2026-12-21: see Acceptance): every ledge course the bake ships stands whole on the land the game loads, so it is drawn as a ledge, not as a ladder:
 one owner of the course on the final land (plan after the last pass that writes the land, or keep the notch through those passes).
 Depends on: none. FIX.371 (a face taller than ladder_most() is a ledge) adds about 77 more planned ledges; they only draw once this holds.
 Constraints: ADR 0140 (one builder, the coordinator's bake); the facts row way.ground (owner bake/ways/seat_queue.py:seated) and
@@ -45,7 +45,9 @@ Moved to FIX.371: 8551 Below a Ledge to 8563 Dark Valley drawn as a ledge. Its l
 ## Validation
 
 test_ground_ways, test_ledge_courses, test_ledge_rule_owner, test_long_climb_ramp, test_way_records_contract, zigzag_ledge_smoke, ledge_rock_smoke.
-On the bake: bake/verification/checks.py verify_ground_ways. Visual: Capture rooms: 15242 8748 15599 7860.
+On the bake: bake/verification/checks.py verify_ground_ways.
+
+Capture rooms: 15242, 8748, 15599, 7860
 
 ## Decisions and evidence
 
