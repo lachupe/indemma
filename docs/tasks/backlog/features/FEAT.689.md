@@ -60,3 +60,7 @@ Each linked player report needs separate evidence. A passing fixture alone leave
 ## Handoff / resume
 
 Keep open for visual verification, independent review and the user’s prototype check. See the [walkthrough](../../../plan/house-kit-track.md#bree-overnight-work-2026-12-20).
+
+## Greater elevation inside Bree, 2026-12-21
+
+User: “I mean, for that the bree hill in the city needs greater elevation”. Local 63ef119262 plans a 76-room grade under the streets and houses, gate datum unchanged. Hill Road from +2.4 via +4.4, +6.5 and +8.8 to +11.1. Preserve 0.3 m home thresholds. 05141edf31 shapes the shared ridge separately. Spec unapplied during d7e0ce9f63ba. Recheck vertical neighbours and foundations, both gate approaches, Hummock and Westhill, and capture the 117672 orbit 36, 0.68, 45 before accepting.
