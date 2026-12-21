@@ -254,3 +254,7 @@ Check: perf_quick at room 85 (loaded_to_settled), the Halls loop: the start plac
 ## Audit 2026-12-21
 
 The open check on memory pressure: in play on 2026-12-17 with 7.2 GB of the game in swap, 131 frames over 250 ms cost 92 s, 66 s of it blocked, mostly on the disk; two sessions with nothing in swap had 1 and 4. Start memory with all six switches is 12.1 GB. Under measurement: sharing equal wall facts between rooms (probe/facts-memory-1221), which keeps every switch on. Evidence: <storage>/perf/audit-1221/REPORT.md.
+
+## Audit 2026-12-21, allocations
+
+A headless start with all switches holds 41.0 M live allocations: 6,681 MB of heap for 5,487 MB that Godot counts, 1.2 GB of it overhead. 15.1 M are 96-byte chunks, by size most likely Dictionary entries (1,381 MB). So prepared data kept as fewer dictionaries saves more than Godot's own count shows. Evidence: <storage>/perf/audit-1221/REPORT.md item 4.
