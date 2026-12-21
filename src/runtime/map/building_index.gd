@@ -87,7 +87,7 @@ func approaches(sockets: Dictionary) -> Dictionary:
 			var side := Grid.SIDES.find(TypedRead.text(face, "dir"))
 			if side < 0 or sockets.has(far) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
 				continue
-			if layout.storey_of(far) != layout.storey_of(id) or layout.rect_of(far).size != Vector2.ONE or layout.ground.surfaced(far):
+			if layout.storey_of(far) != layout.storey_of(id) or not is_equal_approx(layout.scale_of(far), 1.0) or layout.ground.surfaced(far):
 				continue
 			if not result.has(far):
 				var raw := layout.ground.relief(far).duplicate()
@@ -119,6 +119,7 @@ func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
 	if catalogue == null or catalogue.layout == null or rooms.is_empty() or rooms.front() != anchor or offsets.size() != rooms.size():
 		return false
 	var layout := catalogue.layout
+	var plot := layout.dims_of(anchor)
 	for i: int in rooms.size():
 		var id: String = rooms[i]
 		var offset := TypedRead.arr_of(offsets[i])
@@ -129,7 +130,7 @@ func fits(anchor: String, rooms: Array, offsets: Array) -> bool:
 		var dx: float = offset[0]
 		var dy: float = offset[1]
 		var rect := layout.rect_of(id)
-		if rect.size != Vector2.ONE or rect.get_center() - layout.centre_of(anchor) != Vector2(dx, dy):
+		if rect.size != plot or not is_equal_approx(layout.scale_of(id), 1.0) or rect.get_center() - layout.centre_of(anchor) != Vector2(dx, dy) * plot:
 			return false
 		if not is_equal_approx(layout.ground.room_floor(id), layout.ground.room_floor(anchor)):
 			return false

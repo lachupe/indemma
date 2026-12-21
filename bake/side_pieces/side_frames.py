@@ -242,7 +242,7 @@ def plank_pieces(world, room, side, facts, key):
     """A plank door's wall (FIX.133, the user 2026-10-11: "an ordinary farmhouse door, set flush in the wall"): plain boxes of the kit's stone
     (the family's wall file drawn as a box, "kit:<file>:box": SideKitDraw), PLANK_WALL deep and high, either side of the gap and over its head, on
     the room's floor; the gap is the leaf's (the room hangs it: RoomDoors, a slab of the wall for a door the words call plank). Role kit_plain:
-    no kit module, so the room's door path is the plain wall's, not a kit arch's."""
+    no kit module, so the room's door path is the plain wall's, not a kit arch's. With them the stretch they stand on (line_span())."""
     from bake.side_pieces import side_pieces as sp
     r = world["rooms"][room]
     p, q = pw.corners_of(r, side)
@@ -256,7 +256,7 @@ def plank_pieces(world, room, side, facts, key):
     for lo, hi, foot, tall in ((0.0, mid - PLANK_GAP, 0.0, PLANK_WALL[1]), (mid + PLANK_GAP, g.L, 0.0, PLANK_WALL[1]),
                                (mid - PLANK_GAP, mid + PLANK_GAP, PLANK_OVER, PLANK_WALL[1] - PLANK_OVER)):
         out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, foot > 0.0))
-    return out
+    return out, sp.line_span(g, 1.0)
 
 
 def storey_decks(base, frame_rooms, rids):
@@ -306,10 +306,13 @@ def storey_rooms(base, frame_rooms, rids):
     return rooms
 
 
+REST = "rest:"
+
+
 def rest_key(room, side, i):
     """The pseudo side of room `room`'s own wall on its side `side` past the stretches its ways share (rests()): "rest:<side>/<room>#<i>", shown with
     `room` (SidePieces.rooms_of())."""
-    return "rest:%s/%s#%d" % (side, room, i)
+    return "%s%s/%s#%d" % (REST, side, room, i)
 
 
 REST_LEAST = 0.01
@@ -462,7 +465,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         seen.add(e["key"])
         plank = plank_face(e, here)
         if plank:
-            planks[face_key(*plank[:2])] = (plank_pieces(world, plank[0], plank[1], plank[2], face_key(*plank[:2])), plank_look(e))
+            planks[face_key(*plank[:2])] = (*plank_pieces(world, plank[0], plank[1], plank[2], face_key(*plank[:2])), plank_look(e))
             continue
         how = kit_edge(world, e)
         if (e.get("kind") in COURSE_KINDS or sc.hand_bordered(world, e) or sc.hand_walled(world, e)) and e["key"] not in city and side_hand.hand_of(world.get("hand_sides"), [(r, None, d) for r, d in faces(e) if r]):
@@ -499,11 +502,11 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["interface"], drops = list(result["interface"]) + sorted(near), drops - near
     result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | near}
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops] for t, fs in result["failures"].items()}
-    for key, (ps, _look) in planks.items():
-        result["pieces"][key] = ps
+    for key, (ps, span, _look) in planks.items():
+        result["pieces"][key], result["line_spans"][key] = ps, span
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
-    for key, (_ps, look) in planks.items():
+    for key, (_ps, _span, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
     result["land"] = []
     kept_holds = {k: v for k, v in result["held"].items() if v in ("model", sp.stretches.HELD)}
@@ -1022,16 +1025,17 @@ def write(path, result, framed=(), memo=None):
 EDGE_CLOSED, EDGE_JOINED, EDGE_KIT, EDGE_PLAIN = 1, 2, 4, 8
 
 
-def wall_spans(kit, entrance):
-    half = grid.CELL_UNITS / 2
+def wall_spans(kit, entrance, length=grid.CELL_UNITS):
+    half = length / 2
     if entrance is None:
-        spans = [(-half + i * sk.SEGMENT, -half + (i + 1) * sk.SEGMENT, "wall") for i in range(int(grid.CELL_UNITS / sk.SEGMENT))]
+        count = max(1, round(length / sk.SEGMENT))
+        spans = [(-half + i * length / count, -half + (i + 1) * length / count, "wall") for i in range(count)]
     else:
         way = str(entrance[3]).removeprefix("kit:") if kit and len(entrance) > 3 else ""
         width = sk.WAY_GAP if kit else (0.0 if entrance[2] == "model" else float(np.float32(entrance[1])))
-        gap = width / 2
+        gap = min(width / 2, half)
         spans = [(-half, -gap, "wall"), (-gap, gap, "gate" if way not in ("", "-") else "gap"), (gap, half, "wall")]
-    return [{"kind": kind, "from": start, "to": end, "face": half - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]
+    return [{"kind": kind, "from": start, "to": end, "face": grid.CELL_UNITS / 2 - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]
 
 
 def index_part(bits, rows, counts):
@@ -1088,7 +1092,7 @@ def index_parts(bits, tiles, rec, names, memo):
         yield offset, storey, parts[key]
 
 
-def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None, memo=None):
+def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None, memo=None, line_spans=None):
     from bake.side_pieces.side_stretches import KIT_ROLES
 
     courses = {"core", "hero", "cover", "small", "filler", "kit_plain"} | KIT_ROLES
@@ -1115,9 +1119,10 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None
     for edge, profile in profiles.items():
         kit = int(flags[edge]) & EDGE_KIT
         entrance = entrances.get(edges[edge])
-        signature = (kit, tuple(entrance[1:4]) if entrance is not None else None)
+        length = (line_spans or {}).get(edges[edge], (0.0, 0.0, grid.CELL_UNITS))[2]
+        signature = (kit, tuple(entrance[1:4]) if entrance is not None else None, length)
         if signature not in spans_by_kind:
-            spans_by_kind[signature] = wall_spans(kit, entrance)
+            spans_by_kind[signature] = wall_spans(kit, entrance, length)
         spans = spans_by_kind[signature]
         if spans not in shapes:
             shapes.append(spans)
@@ -1192,7 +1197,8 @@ def encode(result, framed=(), memo=None):
     tiles = tile_rows(order, tx, ty, c.get("frame"), c.get("storey"))
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
-    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo)
+    line_spans = {k: v for _, _, r in parts for k, v in (r.get("line_spans") or {}).items() if k in drawn}
+    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo, line_spans)
     kit_names = sk.names(ps)
     kits = sk.table(kit_names)
     sizes = [kit_batches.kit_size(kits["meshes"][name]) for name in kit_names]
@@ -1211,6 +1217,7 @@ def encode(result, framed=(), memo=None):
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
                        "bodies": result.get("bodies") or {}, "entrances": entrances,
                        "inside_only": inside, "tiles": tiles,
+                       "rests": {k: line_spans[k][:2] for k in sorted(line_spans) if k.startswith(REST)},
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),

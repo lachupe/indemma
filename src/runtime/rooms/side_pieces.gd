@@ -31,6 +31,7 @@ var _role_flags: PackedByteArray = PackedByteArray()
 var _walls: PackedInt32Array = PackedInt32Array()
 var _layouts: Array = []
 var _shapes: Array = []
+var rests: Dictionary = {}
 const STANDS_FROM: float = 0.1
 var kit_meshes: Dictionary = {}
 var kit_looks: Array = []
@@ -99,12 +100,13 @@ static func is_lip(key: String) -> bool:
 	return key.begins_with("lip:")
 
 const WAY_PSEUDO: PackedStringArray = ["steps:"]
+const REST: String = "rest:"
 
 static func pseudo(key: String) -> bool:
 	return is_lip(key) or is_ring(key) or is_rest(key) or way_key(key) != key
 
 static func is_rest(key: String) -> bool:
-	return key.begins_with("rest:")
+	return key.begins_with(REST)
 
 static func is_ring(key: String) -> bool:
 	return key.begins_with("ring:")
@@ -114,6 +116,15 @@ static func way_key(key: String) -> String:
 		if key.begins_with(prefix):
 			return key.substr(prefix.length())
 	return key
+
+static func sides_of(key: String) -> Array[Array]:
+	var found: Array[Array] = []
+	if is_rest(key):
+		found.append([rooms_of(key)[0], Grid.SIDES.find(key.get_slice("/", 0).trim_prefix(REST))])
+		return found
+	for face: String in key.split("|", false):
+		found.append([face.get_slice(":", 0), Grid.SIDES.find(face.get_slice(":", 1))])
+	return found
 
 static func rooms_of(key: String) -> PackedStringArray:
 	if is_lip(key) or is_ring(key) or is_rest(key):
@@ -289,6 +300,60 @@ func wall_layout(key: String) -> Array:
 func wall_spans(wall: Array) -> Array:
 	return _shapes[int(wall[0])] if not wall.is_empty() else []
 
+func stretch_of(layout: MapLayout, key: String, id: String) -> Vector2:
+	if rests.has(key):
+		var kept := TypedRead.arr(rests, key)
+		return Vector2(TypedRead.num_of(kept[0]), TypedRead.num_of(kept[1]))
+	var faces := sides_of(key)
+	var first := str(faces[0][0])
+	if faces.size() > 1 and (not layout.rooms.has(first) or layout.frame_of(first) != layout.frame_of(id) or layout.storey_of(first) != layout.storey_of(id)):
+		faces.reverse()
+	return RectIndex.edge_stretch(layout, str(faces[0][0]), int(faces[0][1]), str(faces[1][0]) if faces.size() > 1 else "")
+
+func keys_along(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> PackedStringArray:
+	var own := key_of(ways, id, side)
+	if own.is_empty() or stretch_of(layout, own, id) == RectIndex.side_span(layout.rect_of(id), side):
+		return PackedStringArray([own])
+	var keys := PackedStringArray([own])
+	var face := "%s:%s" % [id, Grid.SIDES[side]]
+	for other: String in layout.beside(id, side):
+		var far := "%s:%s" % [other, Grid.SIDES[(side + 2) % 4]]
+		for key: String in [face + "|" + far, far + "|" + face]:
+			if edge_index.has(key) and not keys.has(key):
+				keys.append(key)
+	var i := 0
+	while rests.has("%s%s/%s#%d" % [REST, Grid.SIDES[side], id, i]):
+		keys.append("%s%s/%s#%d" % [REST, Grid.SIDES[side], id, i])
+		i += 1
+	return keys
+
+func room_spans(layout: MapLayout, key: String, id: String, side: int, spans: Array) -> Array:
+	return placed_spans(spans, stretch_of(layout, key, id), layout.rect_of(id), side)
+
+static func placed_spans(spans: Array, stretch: Vector2, rect: Rect2, side: int) -> Array:
+	if spans.is_empty():
+		return spans
+	var half := Grid.SIZE * 0.5
+	var whole := RectIndex.side_span(rect, side)
+	var length := whole.y - whole.x
+	var low := half * (2.0 * (stretch.x - whole.x) / length - 1.0)
+	var high := half * (2.0 * (stretch.y - whole.x) / length - 1.0)
+	var start := low if side < 2 else -high
+	var end := high if side < 2 else -low
+	var from := float(spans[0]["from"])
+	var to := float(spans[-1]["to"])
+	var units := (stretch.y - stretch.x) * Grid.SIZE / (to - from)
+	var deep := units / (rect.size.x if side % 2 == 0 else rect.size.y)
+	if is_equal_approx(start, from) and is_equal_approx(end, to) and is_equal_approx(deep, 1.0):
+		return spans
+	var placed := spans.duplicate(true)
+	for span: Dictionary in placed:
+		for bound: String in ["from", "to"]:
+			var share := (float(span[bound]) - from) / (to - from)
+			span[bound] = start * (1.0 - share) + end * share
+		span["face"] = half - (half - float(span["face"])) * deep
+	return placed
+
 func wall_top(wall: Array, floor: float) -> float:
 	var top: float = 0.0
 	if not wall.is_empty():
@@ -405,6 +470,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 			row["path"] = ""
 	kit_looks = kits.get("looks", []) as Array if kits.get("looks", []) is Array else []
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
+	rests = TypedRead.dict(header, "rests")
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	together.clear()
 	for key: Variant in inside_only:

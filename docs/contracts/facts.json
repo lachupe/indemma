@@ -677,6 +677,36 @@
    "state": "settled"
   },
   {
+   "id": "edge.stretch",
+   "sees": "the part of a room's side one edge covers, so where its wall, its windows, its posts and its fence begin and end: what the two rooms' rectangles share, the whole side where nothing stands against it, a smaller miniature's side where the two are not on one line",
+   "stage": "3 bake Python",
+   "owner": "bake/coarse_plan/plan_world.py:stretch_of",
+   "record": "data/world/side_pieces.bin header rests (the stretches no two rooms share) and side_index shapes (each wall's length)",
+   "readers": [
+    "bake/side_pieces/side_pieces.py",
+    "bake/side_pieces/side_frames.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/houses/street_dressing.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/rect_index.gd:edge_stretch",
+     "of": "bake/coarse_plan/plan_world.py:stretch_of",
+     "parity": "tests/room_windows_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_frames.py",
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/room_windows_smoke.gd (each baked wall of a frame fills the stretch the game reads from the two rectangles)",
+   "ticket": "MAPEDIT.1490",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.layout",
    "sees": "which sides the exported pieces cover, which tiles contain each side, the wall heights and the stretches available to wall art before live layout exclusions",
    "stage": "3 bake Python",

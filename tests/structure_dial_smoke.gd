@@ -312,6 +312,10 @@ func house_wall_rule() -> void:
 	var limits := MapProps.extent_of(fence)
 	check(limits.position.y < -1.0 and limits.end.y > 3.6 and is_equal_approx(limits.size.z, Grid.SIZE), "The boundary spans both street grades")
 	fence.free()
+	var short := Node3D.new()
+	SideKitDraw.yard_fence(short, Vector3.ZERO, Vector3.RIGHT, 3.65, 1.0, 5.0)
+	check(is_equal_approx(MapProps.extent_of(short).size.z, 10.0), "A fence ends with the stretch it stands on")
+	short.free()
 	for left: bool in [true, false]:
 		var oak := MeshInstance3D.new()
 		WayLooks.plank_detail(oak, 1.25, 2.4, left)
