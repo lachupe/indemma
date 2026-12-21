@@ -1,7 +1,7 @@
 ---
 id: "PERF.129"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -10,6 +10,7 @@ verification: {"scenario": "An evicted room reloads from the disk level without 
 topic_plan: "docs/plan/loading-track.md"
 fast_check: "A smoke evicts a room, asks for it again and counts builds and reads, and one with a changed stamp"
 deep_check: "A Bree walk out and back under a small RAM level, build counts before and after"
+superseded_by: "FEAT.664"
 ---
 
 # PERF.129 — A disk cache of constructed rooms in the user folder: an evicted or swapped-out room reloads, not rebuilds
@@ -49,3 +50,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine with PERF.36's owner
 Blockers / unverified: none
+
+## Superseded 2026-12-21 by FEAT.664
+
+ADR 0428 keeps prepared rooms in RAM and voids the disk cache with eviction. Audit 2026-12-21, reviewed by Fable.
