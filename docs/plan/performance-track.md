@@ -1,11 +1,23 @@
 ---
 status: current
-checked: 2026-12-20
+checked: 2026-12-21
 ---
 # Performance track plan (2026-12-19)
 
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
+
+## Current checkpoint (2026-12-21)
+
+The user on 2026-12-21: "take a step back to the general track and general question". The order, by evidence (`<storage>/perf/audit-1221/REPORT.md`):
+
+1. **Memory.** The largest stutter source in the logged play: with 7.2 GB of the game in swap, 131 frames over 250 ms in one session, one and four in sessions without. PERF.167 (walls' facts, in work), PERF.168 (room table), PERF.169 (the rest), ADR 0453. About 2 GB held only by the drawn game has no name yet (Shaders track measures pipelines a start).
+2. **One measurement of the current main**, on the laptop first: the East of Bree walk and the drawn triangles by class. 18 landed PERF tickets wait for one; it also says whether item 3 or 4 comes next.
+3. **Building rooms while walking**: FEAT.664 slice 5, static room parts handed to the renderer without nodes.
+4. **Foliage**: triangles and overdraw, FEAT.113 (the vegetation session owns every plant).
+5. **The 46 ms GPU frame on an RTX 4070** (PERF.162): the tool to see it is in 0.3.0; it needs a log from that player.
+
+Not worth a ticket's time now: levels for models drawn as scenes (PERF.65, 9,723 of about 9 M triangles at Bree), giving freed heap back (FIX.821, 0.14 GB), numbering rooms by place (no gain).
 
 ## Current checkpoint (2026-12-20)
 
