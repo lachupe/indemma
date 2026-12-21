@@ -131,6 +131,53 @@ class Fixture(FactRegistry, unittest.TestCase):
         self.assertTrue(any("over the ceiling" in line for line in facts.problems(self.root, data)))
 
 
+SEARCHED = {"bake/door.py": "if storey == 0:\n    draw(Door)\n", "bake/gate.py": "GATE = DOOR  # x\n", "src/lamp.gd": "\tvar lamp := 46\n",
+            "tools/two.py": "alpha\nbeta\n"}
+FOUND = {
+    "Door|lamp": {"bake/door.py", "src/lamp.gd"},
+    "(?:Door|GATE|absent)": {"bake/door.py", "bake/gate.py"},
+    "(?i)door": {"bake/door.py", "bake/gate.py"},
+    "(?i:door)": {"bake/door.py", "bake/gate.py"},
+    "(?i:door)  # x": {"bake/gate.py"},
+    r"(?<!\()\bDoor|DOOR(?!\))": {"bake/gate.py"},
+    "(?=.*Door)draw|(?<=lamp )": {"bake/door.py", "src/lamp.gd"},
+    "(?!.*DOOR)GATE|^if": {"bake/door.py"},
+    r"alpha\s+beta|alpha\nbeta": set(),
+    "(?m)^beta$": {"tools/two.py"},
+    r"alpha$|\A\tvar": {"tools/two.py", "src/lamp.gd"},
+    "(?:storey)?lamp": {"src/lamp.gd"},
+    "(?:Door)*(lamp|)46": {"src/lamp.gd"},
+    "(?:al){1,2}pha": {"tools/two.py"},
+    "(?>GATE)|(Door)?draw": {"bake/door.py", "bake/gate.py"},
+    "(?x) st or ey": {"bake/door.py"},
+    "[Dd]oor": {"bake/door.py"},
+    r"\d\d": {"src/lamp.gd"},
+    r"[^\W\d_]{6}\b": {"bake/door.py"},
+    "": set(SEARCHED),
+}
+
+
+class Search(FactRegistry, unittest.TestCase):
+    """Tree.matches() skips a file that lacks a pattern's needed literals: never one with a matching line, whatever the pattern's form."""
+
+    def setUp(self):
+        super().setUp()
+        shutil.rmtree(self.root)
+        for rel, text in SEARCHED.items():
+            self.put(rel, text)
+
+    def test_every_form_of_pattern_finds_its_files(self):
+        tree = facts.Tree(self.root)
+        self.assertEqual({pattern: tree.matches(pattern) for pattern in FOUND}, FOUND)
+
+    def test_paths_narrow_the_files(self):
+        self.assertEqual(facts.Tree(self.root).matches("Door|lamp", ["src/*.gd"]), {"src/lamp.gd"})
+
+    def test_a_pattern_without_a_certain_literal_is_searched_everywhere(self):
+        for pattern in ("(?i)door", "(?i:door)", r"\d\d", "", "(?:storey)?", "Door|", "(?!Door)", "(?<!Door)x*"):
+            self.assertEqual(facts.needed_literals(pattern), (), pattern)
+
+
 DIFF_ONE_SIDE = """diff --git a/bake/shared/keys.py b/bake/shared/keys.py
 --- a/bake/shared/keys.py
 +++ b/bake/shared/keys.py

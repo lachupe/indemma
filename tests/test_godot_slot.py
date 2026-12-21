@@ -330,7 +330,10 @@ class GodotSlot(unittest.TestCase):
 
     def test_no_more_at_once_than_the_limit(self):
         self.limit(2)
-        runs = [self.marked(f"r{i}", 0.6, GODOT_SLOTS="8") for i in range(5)]
+        script = f'''echo "$1 start $(date +%s.%N)" >> "{self.log}"
+            for _ in $(seq 200); do [ "$(grep -c " start " "{self.log}")" -ge 2 ] && break; sleep 0.05; done
+            sleep 0.3; echo "$1 end $(date +%s.%N)" >> "{self.log}"'''
+        runs = [self.start("sh", "-c", script, "sh", f"r{i}", GODOT_SLOTS="8") for i in range(5)]
         self.finish(*runs)
         events = self.events()
         most = 0
@@ -1086,10 +1089,11 @@ class MachineLib(unittest.TestCase):
         self.assertEqual(self.sh("conf_get NOSUCH"), "")
 
     def test_machine_export_resolves_every_key_with_its_default(self):
+        self.env.update(INDEMMA_AGENT="worker", INDEMMA_SESSION_NAME="here", INDEMMA_TICKET="FIX.1")
         exported = dict(line.split("=", 1) for line in self.sh("machine_export").splitlines())
         self.assertEqual(sorted(exported), sorted(self.KEYS))
         self.assertEqual((exported["GODOT_SLOTS"], exported["NICE"], exported["STAGGER"], exported["GATE_JOBS"]), ("5", "7", "3", "4"))
-        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y", "/opt/godot"))
+        self.assertEqual((exported["PYTHON_JOBS"], exported["BAKE_WORKERS"], exported["SCRATCH"], exported["GODOT_BIN"]), ("6", "", "/x/y/worker/here/FIX.1", "/opt/godot"))
         # role and screen facts (AGT.3): a valid value is read, an invalid one falls back to the safe default
         self.assertEqual((exported["ROLE"], exported["SCREEN"], exported["CAPTURES"], exported["TEST_HOST"]), ("integrator", "ask", "ask", ""))
         self.conf.write_text("")

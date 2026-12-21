@@ -1564,7 +1564,7 @@
   },
   "bake/verification/checks.py": {
    "F401": 1,
-   "I001": 5,
+   "I001": 4,
    "SIM115": 3
   },
   "bake/water/banks.py": {
@@ -3344,7 +3344,6 @@
   "tests/test_transform_rules.py": {
    "I001": 1,
    "RUF012": 1,
-   "SIM115": 1,
    "SIM117": 1
   },
   "tests/test_ui_theme_files.py": {
@@ -3378,8 +3377,7 @@
   },
   "tests/test_verify_pieces.py": {
    "I001": 1,
-   "PT008": 1,
-   "RUF012": 1
+   "PT008": 1
   },
   "tests/test_verify_tickets.py": {
    "F541": 1,
@@ -3441,9 +3439,6 @@
    "I001": 2,
    "RUF012": 3
   },
-  "tests/test_way_columns.py": {
-   "I001": 1
-  },
   "tests/test_way_encode.py": {
    "B905": 1
   },
@@ -3451,9 +3446,6 @@
    "B905": 1
   },
   "tests/test_way_heights.py": {
-   "I001": 1
-  },
-  "tests/test_way_in_walk.py": {
    "I001": 1
   },
   "tests/test_way_kinds.py": {
@@ -3473,14 +3465,10 @@
    "I001": 1
   },
   "tests/test_way_records_contract.py": {
-   "E501": 1,
-   "I001": 3
+   "E501": 1
   },
   "tests/test_way_seat.py": {
    "SIM117": 1
-  },
-  "tests/test_way_supports.py": {
-   "I001": 1
   },
   "tests/test_way_trace.py": {
    "I001": 2

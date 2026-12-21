@@ -486,7 +486,7 @@ def build(src, out, only=None):
     for area, rooms in sorted(by_area.items()):
         rooms.sort(key=lambda t: t[1])
         total += dump(os.path.join(out, area + '.jsonl.gz'), (build_record(src, rid, key) for rid, key in rooms))
-    if not only:   # the whole world: its disagree census beside the records (tests/test_room_record_ratchet.py)
+    if not only:   # the whole world: its disagree census beside the records
         with open(os.path.join(out, 'disagree_census.json'), 'w', encoding='utf-8') as handle:
             json.dump(census(out), handle, indent=1, sort_keys=True, ensure_ascii=False)
             handle.write('\n')
@@ -495,7 +495,7 @@ def build(src, out, only=None):
 
 def census(records):
     """{category: {"word→drawn": rooms' rows}} of every disagree row of the records in `records` (RC5: what is drawn contradicts what
-    the words say; tests/room_record_ratchet.json holds each count, which may only fall)."""
+    the words say)."""
     out = collections.defaultdict(collections.Counter)
     for path in sorted(glob.glob(os.path.join(records, '*.jsonl.gz'))):
         for line in read_lines(path):
