@@ -46,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: the census of web, cocoon and spider rooms with pictures
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Two parts have landed, unverified: cocoons and nests with FEAT.682 (69b45213aa) and new cobwebs with MAPEDIT.1219 (83f9b6ab6d). Left: webbed tunnels as silk, webs on rock, and the exits closed by webs (FEAT.193).
