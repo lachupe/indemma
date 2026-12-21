@@ -63,7 +63,7 @@ Follow each ticket for current work and the board for pending answers.
 | Orga (session workflow, status board, board topics, agent efficiency and evaluations) | FEAT.583, FEAT.713; closed: FIX.1155, FEAT.608, FEAT.620, FEAT.621, FEAT.622, FEAT.623, FEAT.627, FEAT.685, FEAT.688, FIX.1167, FIX.1169 |
 | Readings (gr-1) | FEAT.582 |
 
-One name per goal, plus **Orga** and **coordinator**. Use the goal's name for board notes; a name without "track" finds its goal.
+One name per goal, plus **Orga** and **coordinator**. Use the goal's full name for board notes, topic reports and briefs.
 Merged 2026-12-22:
 
 - Into Stabilize: Stabilization, Laptop stabilization, Map edits and pictures.
