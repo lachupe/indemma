@@ -83,3 +83,7 @@ Next: land branch `fix/1238-door-click-instance-1217`; then a picture of 891 zoo
 ## Pictures read 2026-12-22
 
 A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: no region mark is drawn, but no picture shows the state after a click on the scree door. View wanted: 891:orbit:0:0.6:18 after a live click. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-18. Judged SHA: 1dee8aa7e4. That is older than what landed: the landed commit ea5f662b15 was made on top of it. Verdict: LAND, "The picture of 891 is still owed after landing". Original: <storage>/ticket-analysis-1216/review-1238.md.
