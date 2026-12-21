@@ -598,6 +598,16 @@ func front_walks() -> void:
 		check(backing.has_point(edge + normal * 0.1 + Vector3.UP * 4.0), "Roofed rooms join the rampart up to the eaves")
 		var threshold := SideKitDraw.ring_foot(slab, true, -1.2, 4.1)
 		check(threshold.end.y <= 0.0 and threshold.grow(0.02).has_point(edge), "A gate has a flush threshold")
+		var tangent := Vector3.UP.cross(normal).abs()
+		for dims: Vector2 in [Vector2(0.5, 1.5), Vector2(1.5, 0.5)]:
+			var half := Vector3(dims.x, 0, dims.y) * 8.0
+			var centre := Vector3(12, 1.5, -4)
+			var plot_edge := centre + normal * half
+			var shifted := AABB(wall.position + plot_edge - edge - tangent * 7.0, wall.size + tangent * 14.0)
+			var fitted := SideKitDraw.room_apron(shifted, centre, normal, dims)
+			check(fitted.intersects(shifted) and fitted.grow(0.02).has_point(plot_edge), "Scaled defensive wall meets the real plot")
+			check(is_equal_approx(fitted.size.dot(tangent), half.dot(tangent) * 2.0), "No paving under adjacent plots")
+			check(not fitted.has_point(plot_edge - normal * 0.1 - Vector3.UP * 0.1), "Backing stays outside fractional rooms")
 	var flanks := SidePieces.ring_boundaries({
 		"5:south|": ["stone", "", 1, 1, "space:town", "ring:town/4#5.0"],
 		"6:east|": ["stone", "", 0, 1, "space:town", ""],

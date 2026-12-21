@@ -652,14 +652,19 @@ static func doorway(spans: Array, seat: Vector3, line: Vector3, window: Dictiona
 			var beam := section + Vector3.UP * (seat.y - height)
 			frame.append(AABB(line + Vector3.UP * (height + beam.y * 0.5) - beam * 0.5, beam))
 
-static func wall_apron(run: AABB, edge: Vector3, normal: Vector3) -> AABB:
+static func room_apron(run: AABB, centre: Vector3, normal: Vector3, cells: Vector2) -> AABB:
+	var half := Vector3(cells.x, 0, cells.y) * (Grid.SIZE * 0.5)
+	return wall_apron(run, centre + normal * half, normal, Vector3.UP.cross(normal).abs().dot(half))
+
+
+static func wall_apron(run: AABB, edge: Vector3, normal: Vector3, half_span := Grid.SIZE * 0.5) -> AABB:
 	var axis := normal.abs().max_axis_index()
 	var along := Vector3.UP.cross(normal).abs().max_axis_index()
 	var beyond := (run.get_center() - edge).dot(normal)
 	if beyond <= run.size[axis] * 0.5 or beyond > Grid.SIZE * 0.25 or run.position.y > edge.y or run.end.y < edge.y:
 		return AABB()
-	var low := maxf(run.position[along], edge[along] - Grid.SIZE * 0.5)
-	var high := minf(run.end[along], edge[along] + Grid.SIZE * 0.5)
+	var low := maxf(run.position[along], edge[along] - half_span)
+	var high := minf(run.end[along], edge[along] + half_span)
 	if low >= high:
 		return AABB()
 	var start := edge
@@ -720,7 +725,10 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 				continue
 		elif BakedRooms.sky(catalogue, id) != BakedRooms.OPEN:
 			continue
-		if layout.rect_of(id).size != Vector2.ONE or layout.storey_of(id) != tile.y:
+		if layout.storey_of(id) != tile.y:
+			continue
+		var cells := layout.rect_of(id).size
+		if cells != Vector2.ONE and (ring.is_empty() or not design.is_empty()):
 			continue
 		var normal := RectIndex.side_normal(side)
 		var centre := RectIndex.room_transform(layout, id, layout.frame_of(id)).origin
@@ -729,7 +737,7 @@ static func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, mes
 			if not holder.has_node("RingHouse"):
 				ring_house(holder, design, edge, catalogue, id, centre + normal * Grid.SIZE, normal, run)
 			return AABB()
-		var apron := wall_apron(run, centre + normal * Grid.SIZE * 0.5, normal)
+		var apron := room_apron(run, centre, normal, cells)
 		if apron.has_volume():
 			if ring.is_empty():
 				return apron
