@@ -64,3 +64,7 @@ Validation: none needed.
 Next action: pick item 1 or 3.
 Blockers / unverified: none.
 Proposed TODO / changelog text: none.
+
+## Refresh 2026-12-22
+
+Point 1 is done: tests/architecture_allowlist.json allows no forwarder any more. Points 2 to 6 were not checked.
