@@ -154,7 +154,7 @@ def sample(picture):
 
 
 def alike(first, second):
-    small = tuple(min(a, b) for a, b in zip(first.size, second.size))
+    small = tuple(min(a, b) for a, b in zip(first.size, second.size, strict=True))
     a, b = (sample(p if p.size == small else p.resize(small, Image.Resampling.BOX)) for p in (first, second))
     return float(np.sqrt(((a - b) ** 2).mean())) < ALIKE
 
@@ -240,17 +240,17 @@ def share_sheet(full, levels, material):
     full.set_picture(sources[0], sheet, "%s_levels_color" % role(whole["name"]))
     if sources[1] is not None:
         normals = [model.picture(model.sheet(m, "normal")) for model, m in tiles]
-        ratio = max(normal.width / colour.width for normal, colour in zip(normals, colours))
+        ratio = max(normal.width / colour.width for normal, colour in zip(normals, colours, strict=True))
         if GUTTER * ratio != int(GUTTER * ratio):
             raise Refused("%s: normal sheets %s times the colour sheets' size" % (whole["name"], ratio))
         sized = [normal.resize((int(colour.width * ratio), int(colour.height * ratio)), Image.Resampling.LANCZOS)
-                 if normal.width != colour.width * ratio else normal for normal, colour in zip(normals, colours)]
+                 if normal.width != colour.width * ratio else normal for normal, colour in zip(normals, colours, strict=True)]
         full.set_picture(sources[1], side_by_side(sized, int(GUTTER * ratio)), "%s_levels_normal" % role(whole["name"]))
     size = np.array(sheet.size, np.float64)
     lefts = np.cumsum([0] + [colour.width + 2 * GUTTER for colour in colours])
     spots = [(np.array([lefts[n] + GUTTER, GUTTER]) / size, np.array(colour.size) / size) for n, colour in enumerate(colours)]
     move_uvs(full, material, *spots[0])
-    for (level, own), fits in zip(levels, chosen):
+    for (level, own), fits in zip(levels, chosen, strict=True):
         move_uvs(level, own, *spots[fits])
 
 
@@ -279,12 +279,12 @@ def pack(files):
     full, levels = models[0], models[1:]
     pairs = [match_materials(full, level) for level in levels]
     for material, whole in enumerate(full.doc["materials"]):
-        users = [(level, own) for level, matched in zip(levels, pairs) for own, theirs in matched.items() if theirs == material]
+        users = [(level, own) for level, matched in zip(levels, pairs, strict=True) for own, theirs in matched.items() if theirs == material]
         share_sheet(full, users, material)
         for level, own in users:
             if whole.get("doubleSided", False) and not level.doc["materials"][own].get("doubleSided", False):
                 part_sides(level, own)
-    for level, matched in zip(levels, pairs):
+    for level, matched in zip(levels, pairs, strict=True):
         for own, theirs in matched.items():
             level.doc["materials"][own]["name"] = full.doc["materials"][theirs]["name"]
         level.drop_pictures()

@@ -162,7 +162,7 @@ class InstalledLevels(unittest.TestCase):
             seen += 1
             full, *levels = [plant_levels.Model(pathlib.Path(path).read_bytes()) for path in paths]
             names = {material["name"] for material in full.doc["materials"]}
-            for path, level in zip(row["lod"], levels):
+            for path, level in zip(row["lod"], levels, strict=True):
                 self.assertFalse(level.doc.get("images"), "%s: %s holds a picture; install it with tools/plant_levels.py" % (piece, path))
                 self.assertLessEqual({m["name"] for m in level.doc["materials"]}, names, "%s: %s" % (piece, path))
         if not seen:

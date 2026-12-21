@@ -142,8 +142,6 @@ const BUSH_LOD_ERROR: float = 0.012
 const FAR: StringName = &"far_copy"
 const LEVEL_PIXELS: Array[float] = [200.0, 66.0, 25.0]
 const FAR_LOD_TRIANGLES: int = 300
-const FAR_LOD_RATIO: float = 0.2
-const FAR_LOD_ANGLES: Array[float] = [60.0, 25.0]
 
 static func _is_field_source(source: String) -> bool:
 	if source == FieldFoliage.TUSSOCK_FILE or source == FieldFoliage.LARGE_TUFT_FILE \
@@ -296,29 +294,6 @@ static func _triangle_count(mesh: Mesh) -> int:
 			count += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 	return count
 
-static func _simplified_level(source: Mesh, ratio: float) -> Mesh:
-	var importer := ImporterMesh.new()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
-		importer.add_surface(source.surface_get_primitive_type(surface), arrays, [], {},
-			source.surface_get_material(surface), str(source.surface_get_name(surface)), 0)
-	importer.generate_lods(FAR_LOD_ANGLES[0], FAR_LOD_ANGLES[1], [ratio])
-	var result := ArrayMesh.new()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays[Mesh.ARRAY_INDEX] == null:
-			arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
-		if importer.get_surface_lod_count(surface) > 0:
-			var indices: PackedInt32Array = PackedInt32Array(importer.get_surface_lod_indices(surface, 0))
-			if not indices.is_empty():
-				arrays[Mesh.ARRAY_INDEX] = indices
-		GpuReadback.add_surface(result, source.surface_get_primitive_type(surface), arrays)
-		result.surface_set_material(surface, source.surface_get_material(surface))
-		result.surface_set_name(surface, source.surface_get_name(surface))
-	return result
-
 static func _outline_far(source: Mesh) -> Mesh:
 	var result := ArrayMesh.new()
 	var box: AABB = source.get_aabb()
@@ -335,17 +310,7 @@ static func _outline_far(source: Mesh) -> Mesh:
 	return result
 
 static func _far_level(source: Mesh) -> Mesh:
-	if source == null or _triangle_count(source) <= FAR_LOD_TRIANGLES:
-		return null
-	var made: Mesh = _simplified_level(source, FAR_LOD_RATIO)
-	var count: int = _triangle_count(made)
-	if count > 0 and count <= FAR_LOD_TRIANGLES:
-		return made
-	made = _simplified_level(source, FAR_LOD_RATIO * 0.5)
-	count = _triangle_count(made)
-	if count > 0 and count <= FAR_LOD_TRIANGLES:
-		return made
-	return _outline_far(source)
+	return null if source == null or _triangle_count(source) <= FAR_LOD_TRIANGLES else _outline_far(source)
 
 static func with_lod(full: Mesh, levels: Array[Mesh], material: Material, step: int = 1) -> ArrayMesh:
 	var whole: Array = GpuReadback.arrays(full, 0)
