@@ -19,6 +19,7 @@ LEAVING = {"rent", "quit", "yes", "no", "flee", "stand", "wake", "look", "l", "n
            "up", "u", "down", "d"}
 ENDING = {"rent", "quit", "yes"}
 BARE_ONLY = {"practice", "prac", "who"}
+CLIENT_LINES = {"change viewer external"}
 MENU_WORDS = {"list", "li", "menu", "quit"}
 QUIET_PACKAGES = ("core.hello", "core.supports.", "core.keepalive", "core.ping", "mume.client.xml", "external.discord.")
 
@@ -71,6 +72,8 @@ class Guard:
             if words == ["play", present["character"].lower()]:
                 return self.pace()
             return "at the account menu only list, menu, quit and play %s pass" % present["character"]
+        if " ".join(words) in CLIENT_LINES:
+            return self.pace()
         if words and words[0] not in LOOKING | MOVING | HANDLING | LEAVING | set(present.get("allow", [])):
             return "'%s' is not on the live list; the player allows it with attend --allow=%s" % (words[0], words[0])
         if len(words) > 1 and words[0] in BARE_ONLY:

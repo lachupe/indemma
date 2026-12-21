@@ -14,7 +14,7 @@ const SECRET_LEAST: int = 4
 var app: MapExplorer
 var inside: Inside
 var flow := Flow.new()
-var secrets: Dictionary[String, String] = {}
+var secrets: Dictionary[RegEx, String] = {}
 var server := StreamPeerTCP.new()
 var login_file: String = ""
 var received: PackedByteArray = []
@@ -106,12 +106,15 @@ func hide_login() -> void:
 	for field: String in ["password", "account"]:
 		var word: String = fields.get(field, "")
 		if word.length() >= SECRET_LEAST:
-			secrets[JSON.stringify(word).trim_prefix("\"").trim_suffix("\"")] = "<pass phrase>" if field == "password" else "<account>"
+			var written: String = JSON.stringify(word).trim_prefix("\"").trim_suffix("\"")
+			for sign: String in "\\.^$|?*+()[]{}":
+				written = written.replace(sign, "\\" + sign)
+			secrets[RegEx.create_from_string(written if field == "password" else "(?i)\\b%s\\b" % written)] = "<pass phrase>" if field == "password" else "<account>"
 
 func tell(message: Dictionary) -> void:
 	var words_told: String = JSON.stringify(message)
-	for secret: String in secrets:
-		words_told = words_told.replacen(secret, secrets[secret])
+	for secret: RegEx in secrets:
+		words_told = secret.sub(words_told, secrets[secret], true)
 	server.put_data((words_told + "\n").to_utf8_buffer())
 
 func listen() -> bool:

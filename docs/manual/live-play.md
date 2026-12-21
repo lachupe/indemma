@@ -89,6 +89,7 @@ What the relay holds to, whatever the client or its interface sends:
 - only the attended character enters; the account menu passes `list`, `menu`, `quit`;
 - in the game only looking, moving, handling single items and leaving pass, by whole word, so an abbreviation of anything
   else is refused. Speech, fighting, trade and `drop all` need `--allow` where they pass at all;
+- `change viewer external` passes: the client sends that one line at every login;
 - one answer to each login prompt, at most 20 lines in 10 seconds;
 - when the attendance ends, only the way out passes: moving for ten more minutes, then `rent` and `quit` alone;
 - when the client dies in the game the relay keeps the connection: finish with `do "line rent"`. `stop` refuses while the

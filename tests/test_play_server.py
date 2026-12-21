@@ -38,6 +38,7 @@ def small_world():
 class Client:
     def __init__(self, port):
         self.port, self.text, self.packages, self.split = port, "", [], wire.Splitter()
+        self.last = {}
 
     async def open(self):
         self.reader, self.writer = await asyncio.open_connection("127.0.0.1", self.port)
@@ -58,7 +59,9 @@ class Client:
                     if kind == "text":
                         self.text += value.decode()
                     elif kind == "block" and value[0] == wire.GMCP:
-                        self.packages.append(wire.package_of(value[1])[0])
+                        name, payload = wire.package_of(value[1])
+                        self.packages.append(name)
+                        self.last[name] = json.loads(payload or "null")
         try:
             await asyncio.wait_for(read(), seconds)
         except asyncio.TimeoutError:
@@ -165,6 +168,13 @@ class Guarding(unittest.TestCase):
         for line in ("look", "east", "drop torch", "cast 'light'", "practice", "rent"):
             self.assertFalse(guard.refusal(line), line)
 
+    def test_the_line_the_client_sends_at_every_login_passes_alone(self):
+        guard = self.guard({"character": "Tester", "allow": []}, "playing")
+        self.assertFalse(guard.refusal("change viewer external"))
+        for line in ("change", "change password x", "change viewer external; kill orc", "change viewer off"):
+            self.assertTrue(guard.refusal(line), line)
+        self.assertTrue(self.guard(None, "playing").refusal("change viewer external"))
+
     def test_a_flood_stops(self):
         guard = self.guard({"character": "Tester", "allow": []}, "playing")
         answers = [guard.refusal("look") for _ in range(relay.LINES_PER_WINDOW + 1)]
@@ -194,7 +204,9 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         client.send("play tester")
         self.assertIn("A &lt;plain&gt; room.", await client.until("</prompt>"))
         self.assertTrue({"Char.Name", "Char.Vitals", "Room.Info", "Room.Chars.Set"} <= set(client.packages))
-        for line, words in (("n", "oakdoor seems to be closed"), ("open oakdoor", "Ok."), ("n", "The Yard"), ("rent", "cannot rent here"),
+        self.assertEqual(client.last["Room.Info"]["id"], stand_in.START_ROOM * 10)
+        self.assertEqual(client.last["Room.Info"]["exits"]["e"]["id"], 20)
+        for line, words in (("info MMXP %l %x %X %t %T", "MMXP 2 4,477 1,523 11 109"), ("n", "oakdoor seems to be closed"), ("open oakdoor", "Ok."), ("n", "The Yard"), ("rent", "cannot rent here"),
                             ("s", "The Inn"), ("e", "The Street"), ("e", "cannot go that way"), ("w", "The Inn"), ("rent", "Account> ")):
             client.send(line)
             await client.until(words)

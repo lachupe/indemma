@@ -31,6 +31,9 @@ MENU = ("Available commands:\r\n"
         "Where <sort> can be one of: side, race, level, alphabetic, and custom.\r\n\r\n")
 DIRECTIONS = ("north", "east", "south", "west", "up", "down")
 START_ROOM = 3926
+PRACTICE = "\r\n".join(("You have 0 practice sessions left.",
+                        "Skill / Spell        Knowledge  Difficulty  Class       Mana  Casting time",
+                        "Bandage              Average    Easy        None       "))
 VOID = "You have been idle, and are pulled into a void."
 SELF = 1
 
@@ -189,13 +192,13 @@ class Session:
             if "HIDDEN" in way.door_flags:
                 continue
             target = self.world.room(way.to[0])
-            ways[name[0]] = {"id": target.server} if target.server is not None else {}
+            ways[name[0]] = {"id": int(target.server)} if target.server is not None else {}
             if "DOOR" in way.flags:
                 ways[name[0]].update({"name": way.door_name or "door", "flags": [] if self.is_open(name) else ["closed"]})
         info = {"name": room.first("name", ""), "area": room.first("area", ""), "desc": room.first("description", ""),
                 "environment": (room.first("terrain", "") or "").lower(), "exits": ways}
         if room.server is not None:
-            info["id"] = room.server
+            info["id"] = int(room.server)
         self.package("Room.Info", info)
         self.package("Room.Chars.Set", self.people)
         self.look()
@@ -223,8 +226,9 @@ class Session:
         self.prompt()
 
     def in_playing(self, line):
-        word, _, rest = line.strip().lower().partition(" ")
-        rest = rest.strip()
+        word, _, rest = line.strip().partition(" ")
+        word = word.lower()
+        rest = rest.strip() if word == "info" else rest.strip().lower()
         if not word:
             self.prompt()
             return
@@ -310,6 +314,11 @@ class Session:
     def in_gone(self, line):
         pass
 
+    def info(self, form):
+        for sign, value in (("%l", "2"), ("%x", "4,477"), ("%X", "1,523"), ("%t", "11"), ("%T", "109")):
+            form = form.replace(sign, value)
+        self.answer(form or "You are %s the Man." % CHARACTER)
+
     def inventory(self):
         self.answer("You are carrying:\r\n" + ("\r\n".join(self.carried) if self.carried else "Nothing."))
 
@@ -324,6 +333,9 @@ COMMANDS = {
     "score": lambda s, rest: s.answer("%d/52 hits, %d/64 mana, and %d/126 moves." % (s.hp, s.mana, s.moves)),
     "stat": lambda s, rest: s.answer("OB: 20%, DB: 26%, PB: 26%, Armour: 19%. Wimpy: 13. Mood: normal.\r\n"
                                      "Needed: 1,523 xp, 109 tp. Gold: 0. Alert: normal."),
+    "info": lambda s, rest: s.info(rest),
+    "prac": lambda s, rest: s.answer(PRACTICE),
+    "practice": lambda s, rest: s.answer(PRACTICE),
     "open": lambda s, rest: s.turn_door(rest, True),
     "close": lambda s, rest: s.turn_door(rest, False),
     "sit": lambda s, rest: s.settle("sitting", "You sit down."),
