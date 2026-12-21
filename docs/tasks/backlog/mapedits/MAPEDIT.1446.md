@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1446.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Cause found 2026-12-21, still open: needs bake code
+
+Rooms, by the exits: the eastern room is the temple's outside cell (325,-74), behind 103154's east door; E then S is Among the Ruins 5705. The earlier fix HS.990 (5705 at 11.5, 2026-12-11) raised only 5705; the temple's cell stayed at its neighbours' mean, because the bake then ignored stands: room on a portal that is not the front. MAPEDIT.1463 (68715f704e) removed HS.990 and laid the cell at 5705's floor. In the current bake heights.json has both at 7.1494, but the drawn ground (height_fine.bin) is still about 4.5 in the west of the temple's cell and 6.2 in much of the east, against about 6.3 to 8.0 in 5705's core. Cause of the 4.5, from the code and matching sizes, not proved by a bake: bake/planes/planes_faces.py door_openings() (the floor = planes[rid][0] line) holds a building front's opening at the front room's floor, 103154's 4.5117 + 0.05, 11 units deep and 6.5 either side for a chapel; it does not read the space's ground_room. The 6.2 part is not traced. No hand key states this level, so no spec was written and no data changed. Needed: door_openings(), and probably the surface's door_area() and the front's seat, take the ground_room's floor for a front whose space has one, with a decision on how 103154's door meets a pad 2.6 higher.
