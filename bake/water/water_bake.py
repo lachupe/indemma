@@ -1005,7 +1005,7 @@ def line_windows(lines, rows, columns, pieces, say):
         if core[0] >= core[1] or core[2] >= core[3]:
             continue
         sub = lines.near(core)
-        d = wp.Hasher(wp.VERSION, "lines", core)
+        d = wp.Hasher("lines", core)
         for name in ("x", "y", "hw"):
             d.array(lines.seeds[name][sub])
         digest = d.hexdigest()
