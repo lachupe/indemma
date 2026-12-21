@@ -64,3 +64,7 @@ Prototype a56e64954f. Door and land use one shipped floor. Single ordinary entra
 ## Note 2026-12-21
 
 Prototype f81a50c76d extends measured ground support to registered standing scenes and uses the door registry for their actual dimensions. 103 targeted Python tests passed including standalone foundations and model fitting. No trial bake yet.
+
+## Map-edit audit 2026-12-22
+
+MAPEDIT.919, 2026-11-17, 11509 north, Tharbad. The user: "north if flickering, like a lot". It is the same mansion as MAPEDIT.1511 (2026-12-19: "This mansion to the north also flies in the air"), which this ticket already has as a case. MAPEDIT.919 waits on FIX.796, which is done but was not checked by picture on this room. The surfaces changed after the complaint: the House Kit now builds the mansion, and the room's own archway at the north line is dropped in favour of the portal's (`bake/edges/doors.py:212-217`). The old pair of surfaces was never named. The offline census of coplanar surfaces finds nothing at 11509 and 11567, but it does not read a miniature's runtime model or props flush with a floor, so it does not clear this side. Whether it still flickers is open. Please add to the acceptance: when the seat of the mansion is checked, move the camera slowly across the north side of 11509; no surface shimmers at the threshold, the steps or the foot of the walls. If one does, name the two surfaces and their heights before changing anything. Capture lines: `north:11509:side:north`
