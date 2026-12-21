@@ -85,3 +85,7 @@ The user's words in this session that bear on this ticket, verbatim and complete
 ## Correction from Play server, 2026-12-22
 
 The relay does put in three things of its own: a line a person at the test tool types with `line` goes straight to MUME, past the client; a refused line is answered to the client with '[play server] not sent: ...'; compression (MCCP2) is declined. Prompts, counted: 42 of 43 unasked arrivals, departures, hunger, thirst and lamp lines in the recording are followed by a prompt before the next command; hunger and thirst come together with one.
+
+## Concept ready, 2026-12-22
+
+Core half: <storage>/topics/feat-715/concept.md (first page and seven decisions for the user, then rules, steps, evidence). UI half: ui.md. Tests and wire evidence: live-tests.md. In review by Game UX/UI and MUME Testing; the decisions are with the user. No code before they answer.
