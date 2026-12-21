@@ -53,3 +53,7 @@ Implemented: nothing yet
 Validation: none
 Next action: refine, then fix on an indemma-libs branch.
 Blockers / unverified: none
+
+## The user's decision 2026-12-21
+
+The user: "emotes, says and tells should be at least coloured or packed into XML tags. We DO know when it is an emote, say or tell. Make sure we place them into communications buckets accordingly." Settled: MUME`s help CHANGE XML lists say, emote and social among its tags, and mumetext/XmlElement.h already files them all under COMMUNICATION. The open doubt whether emotes are wrapped is gone; the parser must use the category before it hands a line to the fact readers. A keeper`s answer is speech too: only the shop and inn readers may read it, and only from the keeper.
