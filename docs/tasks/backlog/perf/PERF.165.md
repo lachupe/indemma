@@ -5,16 +5,17 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "mume-18"
-implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "mume-18"]
-stage: "in-progress"
-branch: "perf/bake-slow-spots-1221"
-worktree: "mume3d-bakeslow"
-assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "mume-18", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-slow-spots-1221", "started": "2026-12-21T22:16:02Z"}
+owner: "Bake"
 verification: {"measurement": "side_land.apply in the 'clock join' line of step 5's log is under 100 s in the next bake that grades all ways (965, 980 and 1,023 s on 2026-12-21, 32 s where they were read back)"}
 topic_plan: "self"
 fast_check: "test_piece_runner: the count's share of the time, the pages a worker copied, what the parent wrote is no worker's, a collection in a worker; test_runner_reads"
 deep_check: "The seconds of side_land.apply in step 5's log of the next bake that grades all ways; the record of the peaks shows nothing, it keeps only larger numbers (PERF.171)"
+implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
+stage: "handed-over"
+branch: "perf/bake-pool-memory-1221@99e80a7f6d2c62adede478c5783c441c5c4c800b"
+worktree: "mume3d-bakeslow"
+stage_note: "Gate passed, reviewed (LAND with the repair, which is in). Needs no bake: the gate says data/world is fresh, no step's key holds pool_size.py or dirty.py."
+assignment: {"session": "2745cdd2-aab8-5221-8987-7075e448bfa1", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-bakeslow", "branch": "perf/bake-pool-memory-1221@99e80a7f6d2c62adede478c5783c441c5c4c800b", "started": "2026-12-21T23:54:46Z"}
 ---
 
 # PERF.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
