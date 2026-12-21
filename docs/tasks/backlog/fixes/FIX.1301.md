@@ -14,6 +14,7 @@ verification: {}
 
 Request: FIX.832 (P0, Fable H2 2026-12-03): "every hand row (file, id or room key, field) ends each bake with exactly one receipt: taken | moved (why) | waiting (the frame it names) | dropped (the user's words); never absent, never ignored". Split from FIX.832 on 2026-12-20 (its 2026-12-17 state note: "a worker should take one field family per branch").
 Outcome: the 594 `waiting` elevation lines of rooms in spaces (story_clues(): the layout's frame lifts them) get their final answer from the Godot layout (found.gd's `hand` section of its record, merged into the book by bake/inputs/hand_receipts.py), so `waiting` names a frame that then answers.
+Also here since 2026-12-21 (from FIX.1297, decided by Big Stabilization's adviser): the room field `climb` (7 lines of layout_hand.json). Its raised pairs are solved in bake/layout_py/space_elevation.py with the same elevation groups, and the layout step 8w reads leaves those groups out. ROOM_FIELD_ANSWERS holds `climb` as open, naming this ticket. FIX.1297 answers the other seven way fields.
 Depends on: none (FIX.1294 helps).
 Constraints: ADR 0216 (a hand-chosen model is never dropped by a rule); Fable's plan in FIX.832 (one writer: bake/inputs/hand_receipts.py note(); every reader of a hand row calls note() where it uses the row; never `ignored`).
 
@@ -22,6 +23,7 @@ Fact and owner: hand.receipt, owner bake/inputs/hand_receipts.py:note (docs/cont
 ## Acceptance
 
 - After the bake no elevation receipt is `waiting` for the layout's frame.
+- After the bake every `climb` line has exactly one receipt: `taken` where its pair stands at the rise the line asks, else `moved` with the rise that stands.
 
 ## Validation
 
