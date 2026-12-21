@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.423 — One home for our MMapper additions: the text parsing and the frontend protocol as libraries both MMapper builds use
