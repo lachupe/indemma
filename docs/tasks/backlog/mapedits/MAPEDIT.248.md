@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.248"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "12bbce9699a79c46a59b4995883c0beb"
 requested_at: "2026-10-31T22:56:32Z"
+superseded_by: "MAPEDIT.247"
 ---
 
 # MAPEDIT.248 — same with the second entrance to the west here - it could also take one full room
@@ -88,3 +89,7 @@ Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Superseded 2026-12-21 by MAPEDIT.247
+
+The same farmhouse; this is its west door. Audit 2026-12-21, reviewed by Fable.
