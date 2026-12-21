@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a290a3-bbc2-75e1-8f13-df40e1108778"
 verification: {"scenario": "Four closed walls share a flush pier, a widened cross fails validation and four open sides retain a full column."}
 topic_plan: "self"
 fast_check: "tests.test_lab_town tests.test_house_lab"
 deep_check: "house_lab_town_smoke"
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778"]
+stage: "in-progress"
+branch: "feat/kit-fornost-wear-1221"
+worktree: "mume3d-fornost-tharbad"
+stage_note: "User resumed dwarven kit. Closed timber crosses follow family projection as at tees, keeping the 1.3 half-width. Free columns retain their section and style. Prototype only."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "01a290a3-bbc2-75e1-8f13-df40e1108778", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "feat/kit-fornost-wear-1221", "started": "2026-12-21T08:19:34Z"}
 ---
 
 # FIX.1234 — House lab: a four-way wall joint in a dwarven hall gets a column, not a flush pier
