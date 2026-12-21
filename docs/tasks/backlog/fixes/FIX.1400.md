@@ -10,38 +10,44 @@ verification: {}
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth
-## Goal and scope
+## The user's words
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+- MAPEDIT.769, Greenway 120469:
+  > The cliffs should be raising up, not this room dropping like 100m down all at once
+- The user, 2026-12-21, on the rule (ADR 0451):
+  > the path should "react" and go down some. [...] It shouldn't be the deepest room of the canyon for sure. So, i would per default rule: drop the height by some, but not awfully much.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Symptom
+
+- Greenway 120469 stands at 5.0; its road neighbours stand at 10.7 (120468, north) and 7.7 (120504, south).
+- Of 119 one-room canyon bodies, 23 stand more than 4.6 under every level way they have. The largest: 120760 (17.0), 7845 (15.1), 111448 (10.0), 7234 (9.6), 110570 (9.0). Some may be meant.
+
+## Cause
+
+- Read: `bake/land/landform_field.py` `canyon_clamps()` holds every walled member (`walled_members()`) at the depth its words give, "the canyon wins" (2026-11-12). A room the path only crosses is not told apart from the canyon's bottom.
+
+## What to change
+
+- Tell a crossing from the rest: a canyon member that a walked path enters from outside the canyon and leaves again to outside it. A room with one way in is a destination, not a crossing.
+- A crossing goes down some under the lower of the path's rooms outside. Start from 0.5 to 1.5 units; the user has not set the number.
+- Where the canyon has other members, the crossing is never its deepest room.
+- The walls keep their height over the crossing, so the cliffs rise beside the path.
+- A hand line for a room wins over the default. List the hand exceptions NC.1 to NC.6 that the rule makes unnecessary; do not remove them unseen.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Made-up cases: a one-room crossing dips by the set amount; a longer canyon keeps its depth away from the crossing; a quarry with one way in keeps its depth.
+- The ticket lists every room whose floor changes, old and new height, each read against its words before landing.
+- No walk over its limit that was within it before.
 
-## Validation
+Capture lines:
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+```
+greenway-gorge:120469:orbit:180:0.6:40
+greenway-gorge-eyes:120469:eyes:0
+```
 
-## Decisions and evidence
+## Related
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- ADR 0451, ADR 0054, FEAT.227, FIX.596
+- Map edits: MAPEDIT.769, MAPEDIT.955, MAPEDIT.1341 (single places, corrected by hand in the map-edit package of 2026-12-21)
