@@ -58,3 +58,7 @@ corridors.bin rows carry the negative bed id.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: d49ee0689 (2026-11-21) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-21: d49ee0689 (old history, came over with the import aed458f614 of 2026-12-01). MAPEDIT.1089 (the gem row it waited for) is done and the bakes have run; "next: the one landing bake" is over. Open: an independent review and the named check (tests/test_socket_bed.py).
