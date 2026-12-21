@@ -123,7 +123,7 @@ func add_roof(key: String) -> void:
 	var level: int = roof_level(key)
 	var top: int = top_storey()
 	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top, window.catalogue.layout)
-	if cluster.is_empty() or walked_over(key, cluster, level):
+	if cluster.is_empty() or TypedRead.flag(TypedRead.dict(cluster, "roof"), "unwalled") or walked_over(key, cluster, level):
 		return
 	var roof := MapRoof.new()
 	roof.map_catalogue = window.catalogue
