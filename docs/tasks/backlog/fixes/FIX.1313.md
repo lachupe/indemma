@@ -13,23 +13,25 @@ worker_size: "medium"
 # FIX.1313 — Room prints miss PortalIcon and way geometry drawn by a room's local space: tools/room_fingerprint.gd walks only the MapRoomView, so a rim or entrance change (FIX.1000 at 10037) prints unchanged and is sent back
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: "tools/room_fingerprint.gd prints only a room's MapRoomView, so entrance and rim geometry drawn under the room's LocalSpaceRoot never shows, and a real visible change is reported unchanged and sent back" (FIX.1000 at 10037).
+Outcome: a room's print also carries the space roots and side doors a window draws for it (icons, shaft rims, stair heads, cave mouths, hatches), built by one shared builder (tools/lib/space_roots.gd) that tools/space_dump.gd --nodes and tools/entrance_position_census.gd also use. The print file carries `_format`; two prints of different formats give no word (never "changed"). Excludes: the window's own code, bake, any product file.
+Depends on: none.
+Constraints: adviser 2026-12-21: frame_of(room); one rule (the window's own SpaceRead.spaces_held_by index) for every room, inside a space too; no facts.json row.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none (a tool's coverage is not a product fact).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- room_prints.sh 10037 on a2508980ca against 05ce5f4bd3 differs and names the entrance of space:upon-a-mossy-rock.
+- Two runs of the same print are byte-equal, also with --reverse.
+- tools/space_dump.gd --nodes output is byte-equal to the output of main before this change.
+- A window standing in a portal room, a side-door room and a room inside a space holds every root SpaceRoots.wanted() names (tests/room_entrances_smoke.gd).
+- Prints of two formats judge nothing: room_changes.judge/judge_tied return no word, a landed word is never "changed" across formats (tests/test_room_changes.py).
+- Cost: ms per room reported by the print's own summary line.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: python3 -m unittest tests.test_room_changes. Deep: tests/room_entrances_smoke.gd (map tier), then the Godot proof commands in the handoff note. The package that lands this gives no word to any ticket with rooms: those go by pictures.
 
 ## Decisions and evidence
 
