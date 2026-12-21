@@ -118,3 +118,7 @@ DeepSeek static review prompted coverage of underwater floors and shallow banks.
 ## 2026-12-21 world water follow-up
 
 Main 64ebbee49b failed the visual check. See <storage>/ticket-shots/gravel1197-1221/MAPEDIT.1197/5939-close.png and the play views there. The room shader has the gravel input but a dark water surface covers the bed. The world reach renderer has its own water mesh and had no floor input. The follow-up reads the same baked floor for surface water and uses the spare second UV channel to carry gravel coverage, leaving marshes and the sea alone. Check the creek through the normal camera before accepting.
+
+## 2026-12-21 follow-up verification
+
+The water shore and ground field checks passed (18 + 40). In <storage>/ticket-shots/gravel2-1221/MAPEDIT.1197/ the close view now shows gravel, too pale and regularly spaced, and play north loses its colour. These intermediate pictures are not acceptance evidence for the final tip. The static check also found that the water stones moved with the map window. fix/visible-gravel-1197 @ 0fa5a4683c anchors them, varies the spacing and retains the bed colour at play distance without double encoding it. Final quick gate and handover check passed. Await visual verification of the final tip after release GPU clearance (6228b7a5a362). Compare the four views and check for seams and swimming texture before acceptance.
