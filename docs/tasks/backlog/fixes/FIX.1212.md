@@ -52,3 +52,7 @@ Implemented: nothing yet
 Validation: none
 Next action: an owner implements it (coordinator's tools)
 Blockers / unverified: none
+
+## Note 2026-12-21
+
+2026-12-21: branch fix/1212-package-merge-1221 @ 93cb019bee pushed. land_package.sh: merge_one, regenerate_lists (tiers --write, facts table --write), resume merges origin/main first, --bake-manual refused when main brings commits. Ran tests.test_land_package (22 OK; the clean-merge facts test red on the old script), test_tiers_declared, test_fact_owners, test_tools_conventions, test_gate_syntax, test_file_sizes, test_write_guard, test_adr_index: OK. No Godot needed. Waits: the next real multi-branch package.
