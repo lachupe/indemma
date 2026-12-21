@@ -145,3 +145,7 @@ Proposed TODO / changelog text: Bushes: the Kenney bushes replaced by the Meshy 
 copies by distance and for hedges) and a MegaKit flowering bush; Light tier proposal with Quaternius.
 
 The user, 2026-10-25, on the bush lineup (https://claude.ai/artifact/1TPr58cMbr76RjwN1rThgi): the MegaKit models (Bush_Common, Bush_Common_Flowers, Plant_1, Plant_1_Big, Plant_7, Plant_7_Big, Fern_1; also the rustic Thorn Dry in the same picture) "are ok"; "The rest is quite crappy. We need replacements and ok, this will be done on 6th (or 7th) of november." Next: Meshy bush prompts after the credits reset (about 2026-11-06).
+
+## Close vegetation prototype · 2026-12-21
+
+The user asked “Agreed, go on with the high priority group. You refine, DeepSeek implements. Show me before and after in the game, both close up and from a distance. Keep an eye on performance.” “Also, the amount of polygons, real good LOD are defining here as well. Obviously often used piece”. Scope from the audit covers tussock, large grass tuft, dense thicket and Rustic bush roles including hedges. Exclude the angular hydrangea. Keep placement, grounding, clearance, existing aliases, reduced detail and shared meshes. Require clear leaves or blades near, coherent silhouettes at distance, decreasing measured triangle counts under the normal renderer, and matched scene timing and draw calls. Check the same meadow and a dense repeat case on the same GPU. No rollout on a screenshot alone. See docs/plan/land-improvement-track.md and FEAT.700 field margins.
