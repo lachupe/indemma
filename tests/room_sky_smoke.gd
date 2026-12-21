@@ -6,6 +6,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	var overlay := RoomLook.adopt(MapOverlay.new())
 	for i: int in range(1, 5):
 		map.index_room({"room_id": str(i), "server_id": "", "name": "Town", "attributes": {},

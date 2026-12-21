@@ -81,6 +81,7 @@ func check_pieces() -> void:
 
 func check_rooms() -> void:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "INDOORS")

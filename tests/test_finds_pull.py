@@ -62,6 +62,17 @@ class Queue(unittest.TestCase):
         self.fake = FakeWorker([record(1), record(2, "examine"), record(3), record(4, "look")])
         self.worker = finds.Worker("http://w", "t", fetch=self.fake)
 
+    def test_run_reports_stored_apart_from_map_requests(self):
+        report = record(5, summary={"frames": 5}, slowest=[])
+        report["payload"]["kind"] = "run_report"
+        self.fake.records.append(report)
+        self.assertEqual([r["seq"] for r in finds.waiting(self.worker, self.root)], [1, 3])
+        summary = finds.pull(self.worker, self.out, self.root, keep_pictures=False)
+        self.assertEqual(summary["run_reports"], 1)
+        self.assertEqual(self.fake.ids(), [1, 3])
+        saved = next((self.out / "run-reports" / "records").glob("*.jsonl"))
+        self.assertEqual(json.loads(saved.read_text())["payload"], report["payload"])
+
     def logged(self):
         return [json.loads(line) for f in sorted((self.out / "records").glob("*.jsonl")) for line in f.read_text().splitlines()]
 

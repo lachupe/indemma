@@ -12,6 +12,7 @@ var indoor: bool = false
 var reach: float = RADIUS
 var area_rect: Rect2 = Rect2()
 var ways: Array[PackedVector3Array] = []
+var swings: Array[Rect2] = []
 var zone: PackedVector2Array = PackedVector2Array()
 var play_scale: float = 1.0
 
@@ -43,15 +44,54 @@ const ROAD_STEP: float = 0.25
 const ON_ROAD: float = 0.2
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
-static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides: Array[Dictionary],
-		interior: bool) -> ActiveArea:
-	var doors: Array[Vector3] = doors_of(sides)
+static func of_room(play_zone: Dictionary, anchors: Dictionary, road_lines: Dictionary, sides_known: Array[Dictionary],
+		interior: bool, catalogue: MapCatalogue = null, room: String = "") -> ActiveArea:
+	var doors: Array[Vector3] = doors_of(sides_known)
+	var area: ActiveArea
 	if not play_zone.is_empty():
-		return zoned(PlayZone.outline_of(play_zone), PlayZone.stand_of(play_zone), PlayZone.scale_in(play_zone), doors)
-	if interior:
+		area = zoned(PlayZone.outline_of(play_zone), PlayZone.stand_of(play_zone), PlayZone.scale_in(play_zone), doors)
+	elif interior:
 		var half: float = Grid.SIZE * 0.5
-		return inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)
-	return outdoor(stand_of(anchors, road_lines), doors)
+		area = inside(Rect2(-half, -half, Grid.SIZE, Grid.SIZE), doors)
+	else:
+		area = outdoor(stand_of(anchors, road_lines), doors)
+	if catalogue != null and not doors.is_empty() and WayRecords.ours(catalogue):
+		for side: int in sides_known.size():
+			if TypedRead.arr(sides_known[side], "targets").is_empty():
+				continue
+			var row := WayRecords.side_row(catalogue, room, Grid.SIDES[side])
+			area.reserve_swing(row, room, side)
+	return area
+
+func reserve_swing(row: Dictionary, room: String, side: int) -> void:
+	var leaf := TypedRead.dict(row, "leaf")
+	var kind := TypedRead.text(leaf, "kind")
+	var size := TypedRead.arr(leaf, "size")
+	if kind != "plank" or not WayRecords.shuts(row) or size.size() != 2:
+		return
+	for face: Dictionary in TypedRead.dict(row, "faces").values():
+		if face.get("room") != room or face.get("dir") != Grid.SIDES[side]:
+			continue
+		var at := TypedRead.arr(TypedRead.dict(face, "window"), "at")
+		if at.size() != 2:
+			continue
+		var width: float = size[0]
+		var east: float = at[0]
+		var north: float = at[1]
+		var centre := Vector2(east, -north)
+		var normal := Vector2(SIDE_NORMALS[side].x, SIDE_NORMALS[side].z)
+		var tangent := normal.orthogonal()
+		var reach := width / DoorwayOpenings.leaves(kind, width)
+		var first := centre - tangent * width * 0.5
+		var last := centre + tangent * width * 0.5 - normal * reach
+		swings.append(Rect2(first, last - first).abs())
+
+func clears_swing(point: Vector3, radius: float) -> bool:
+	var at := Vector2(point.x, point.z)
+	for sweep: Rect2 in swings:
+		if sweep.has_point(at) or at.distance_squared_to(at.clamp(sweep.position, sweep.end)) < radius * radius:
+			return false
+	return true
 
 static func doors_of(sides: Array[Dictionary]) -> Array[Vector3]:
 	var doors: Array[Vector3] = []
@@ -148,14 +188,15 @@ func keeps_clear(point: Vector3, radius: float) -> bool:
 
 func allows(point: Vector3, radius: float, height: float, trunk: float = -1.0) -> bool:
 	var tree: bool = trunk >= 0.0
-	if at_door(point, trunk if tree else radius):
+	var footprint := trunk if tree else radius
+	if not clears_swing(point, footprint) or at_door(point, footprint):
 		return false
 	if not on_way(point, trunk if tree else radius) and not on_area(point, radius * 0.5 if tree else radius):
 		return true
 	return not tree and height <= LOW and low_kept(point)
 
 func grows(point: Vector3) -> bool:
-	return not at_door(point)
+	return clears_swing(point, 0.0) and not at_door(point)
 
 func at_door(point: Vector3, radius: float = 0.0) -> bool:
 	if not indoor:

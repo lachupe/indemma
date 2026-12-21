@@ -17,5 +17,30 @@ class LevelExits(unittest.TestCase):
         self.assertEqual(gc.level_exits(edges), [("1", "e", "2"), ("5", "s", "6")])
 
 
+class WaterStand(unittest.TestCase):
+    def _world(self):
+        import numpy as np
+        fine = np.zeros((64, 64), np.float32)
+        rooms = {"1": {"core": [8, 24, 8, 24], "floor": 0.0}}
+        return np, fine, rooms
+
+    def test_land_outside_the_round_stand_is_bank(self):
+        from bake.water.water_shape import water_core_mask
+        np, fine, rooms = self._world()
+        m = water_core_mask(8, 24, 8, 24, True)
+        j, i = np.argwhere(~m)[0]
+        fine[8 + j, 8 + i] = 5.0
+        self.assertEqual(len(gc.stand_intrusions(fine, rooms)), 1)
+        self.assertEqual(gc.stand_intrusions(fine, rooms, water={"1": True}), [])
+
+    def test_land_inside_the_round_stand_is_a_spike(self):
+        from bake.water.water_shape import water_core_mask
+        np, fine, rooms = self._world()
+        m = water_core_mask(8, 24, 8, 24, True)
+        j, i = np.argwhere(m)[0]
+        fine[8 + j, 8 + i] = 5.0
+        self.assertEqual(len(gc.stand_intrusions(fine, rooms, water={"1": True})), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

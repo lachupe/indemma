@@ -20,6 +20,9 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	arch_checks()
+	imported_profile()
+	high_span()
+	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -224,3 +227,82 @@ func arch_checks() -> void:
 		and is_zero_approx(DrawnGround.deck_lift(root.get_child(0) as Node3D, Vector3.ZERO) if root.get_child(0) is Node3D else 0.0),
 		"A view with the record lifts the deck over it; one without lifts nothing")
 	view.free()
+
+func imported_profile() -> void:
+	# Two long slopes, no vertices on the centreline. A vertex search
+	# cannot distinguish the walking surface from the parapet.
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		var a := Vector3(8 * side, 1, -2)
+		var b := Vector3(8 * side, 1, 2)
+		var c := Vector3(0, 3, 2)
+		var d := Vector3(0, 3, -2)
+		for point: Vector3 in [a, b, c, a, c, d]:
+			tool.add_vertex(point)
+	var profile := BridgeModel.road_profile(GpuReadback.made(tool))
+	check(profile.size() == BridgeModel.INTERVALS + 1, "The roadway is sampled through faces between vertices")
+	if profile.is_empty():
+		return
+	check(is_equal_approx(profile[0], profile[-1]) and is_equal_approx(profile[BridgeModel.INTERVALS >> 1], 3.0),
+			"Both banks and the crown are measured")
+	var deck := Node3D.new()
+	root.add_child(deck)
+	deck.set_meta(DrawnGround.DECK_ARCH, {"origin":Vector3.ZERO, "along":Vector3.FORWARD, "length":16.0,
+			"profile":PackedFloat32Array([0.0, 1.5, 0.0])})
+	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, -4)), 0.75), "Walk follows the sampled road")
+	check(is_zero_approx(DrawnGround.deck_lift(deck, Vector3(0, 0, 8))), "The measured deck meets the bank")
+	deck.free()
+
+func high_span() -> void:
+	var slot := {}
+	var look := PropLooks.catalogue_look("mume:1529262", "stone", slot)
+	check(look == BridgeModel.LOOK + BridgeModel.HIGH and BridgeModel.stands(look, slot), "Tharbad selects the built high span")
+	var span := BridgeModel.make(BridgeModel.HIGH, 1.0, 0.0, true, 6.1)
+	var road := span.get_node("BridgeModel") as MeshInstance3D
+	var feet := span.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D
+	var profile: PackedFloat32Array = span.get_meta(BridgeModel.PROFILE)
+	check(feet.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
+	check(profile[16] > 2.8 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "High crown with street-level ends")
+	WallFade.fade_all(span, true)
+	check(not feet.has_meta("solid_materials") and road.has_meta("solid_materials"), "Only the span over the swimmer fades")
+	WallFade.fade_all(span, false)
+	var surface := GpuReadback.triangles(road.mesh)
+	var landing := GpuReadback.triangles(feet.mesh)
+	for i: int in range(-18, 19):
+		for z: float in [-2.4, 0.0, 2.4]:
+			var point := Vector3(i * 0.5, 0, z)
+			var hit := (landing if absi(i) > 12 else surface).intersect_segment(point + Vector3.UP*4, point + Vector3.DOWN)
+			check(not hit.is_empty(), "Road reaches into both streets at %s" % point)
+			if not hit.is_empty():
+				var at: Vector3 = hit["position"]
+				check(absf(at.y - profile[clampi(i+16, 0, 32)]) < 0.02, "Road meets walk at %s" % point)
+	var room := MapRoomView.new()
+	var props := Node3D.new()
+	props.name = "Props"
+	var bridge := Node3D.new()
+	bridge.name = "bridge"
+	root.add_child(room)
+	room.add_child(props)
+	props.add_child(bridge)
+	bridge.add_child(span)
+	check(WindowRoofs.shells_of(room).is_empty(), "A high bridge with deep piers is never cut open as a building")
+	room.free()
+
+func mud_crossing() -> void:
+	var slot := {}
+	var look := PropLooks.catalogue_look("mume:1395213", "plank_ruined", slot)
+	check(look == BridgeModel.LOOK + BridgeModel.BOARDWALK and BridgeModel.stands(look, slot), "Small Bridge has a built deck")
+	var holder := Node3D.new()
+	var deck := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1, "landings": [Vector2(-4, 8)]})
+	holder.add_child(deck)
+	var walk := (deck.get_node("BridgeModel") as MeshInstance3D).get_aabb()
+	check(walk.position.x < -8 and walk.end.x > 8, "planks reach both banks")
+	check(walk.end.z > 8 and walk.position.z > -3, "walk reaches the east quay only")
+	check(TypedRead.num_of(holder.get_meta(ObjectBridges.WIDTH_META)) > 4.9, "wider usable walk")
+	check((deck.get_node("Piles") as MeshInstance3D).get_aabb().position.y < -6.1, "piles reach bed")
+	var mesh := (deck.get_node("BridgeModel") as MeshInstance3D).mesh
+	for p: Vector3 in mesh.get_faces():
+		if p.z > 3.0:
+			check(absf(p.x + 4.0) < 1.21, "alley joins off centre")
+	holder.free()

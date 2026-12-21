@@ -60,7 +60,8 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if bool((NatureKit.entry_of(piece).get("gem", {}) as Dictionary).get("lift", false)):
 			lift(model, view)       # a model its gem block marks dark as made (the orc camp's black-stained stakes and tents)
 		holder.add_child(model)
-	# its parts, and the pieces its row stands in the model's openings no way uses (`plug`, bake/sockets/socket_bed.py plug_parts(): parts too)
+	var gate := GemLeaves.outer_pair(catalogue, view.id, row)
+	var halves: Array[MeshInstance3D] = []
 	for part: Variant in (row.get("parts", []) as Array) + (row.get("plug", []) as Array):
 		var p: Dictionary = part
 		var asked: Dictionary = {"piece": str(p["piece"])}
@@ -72,6 +73,10 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		lift(node, view)
 		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
+		if p["piece"] == gate.get("outer_pair"):
+			halves.append(node)
+	if halves.size() == 2:
+		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
 	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
 	if ring != null:
 		holder.add_child(ring)

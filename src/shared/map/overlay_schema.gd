@@ -173,7 +173,7 @@ const SPACE_FIELDS: Dictionary = {
 	"stairwell_model": "model",
 	"footing": "space_footing",
 	"model_rim": "model_rim",
-	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag",
+	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag",
 	"town_gate": "town_gate",
 	"earthworks": "earthworks",
 	"frame": "frame", "parent": "space_parent",

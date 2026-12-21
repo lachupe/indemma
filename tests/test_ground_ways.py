@@ -356,6 +356,11 @@ class PierWays(unittest.TestCase):
         self.assertEqual(ladder["foot"][1], 0.5)
         self.assertTrue(ladder["pier"])
 
+    def test_the_water_rooms_words_choose_no_way_it_has_no_exit_for(self):
+        pier = Pier()
+        pier.w.catalogue.rooms["sea"]["fields"]["description"] = ["The land rises up out of the waters in a very gentle slope."]
+        self.assertEqual(deck_ends.deck_mode(pier.w, "sea", "pier"), "ladder")
+
     def test_a_named_or_defaulted_ladder_from_a_deck_is_the_decks_ladder_never_stairs_or_a_well(self):
         pier = Pier()
         way = {"kind": "ladder", "origin": "deck", "evidence": "a way between a deck and the water under it", "material": "wood",

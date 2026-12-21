@@ -64,22 +64,11 @@ static func reach_up() -> float:
 	return WINDOW_HEIGHT * 0.5 + TRIM_REACH
 
 static func wall_holds(facts: Dictionary, along: float, middle_y: float) -> bool:
-	if not TypedRead.flag(facts, "drawn") or not TypedRead.flag(facts, "walled") or TypedRead.flag(facts, "outside_model"):
+	if not TypedRead.flag(facts, "drawn"):
 		return false
 	if TypedRead.num(facts, "foot", INF) > middle_y - reach_up() or TypedRead.num(facts, "top", 0.0) < middle_y + reach_up():
 		return false
-	var from: float = along - reach_along()
-	var to: float = along + reach_along()
-	var spans: Array = TypedRead.arr(facts, "stretches").duplicate()
-	spans.sort_custom(func(a: Variant, b: Variant) -> bool: return TypedRead.num(TypedRead.dict_of(a), "from") < TypedRead.num(TypedRead.dict_of(b), "from"))
-	var reached: float = from
-	for span: Dictionary in spans:
-		if TypedRead.text(span, "kind") != "wall" or TypedRead.num(span, "from") > reached + 0.01:
-			continue
-		reached = maxf(reached, TypedRead.num(span, "to"))
-		if reached >= to:
-			return true
-	return false
+	return RoomBuild.wall_run(facts, along - reach_along(), along + reach_along())
 
 static func outer_face(facts: Dictionary) -> float:
 	var half: float = Grid.SIZE * 0.5
@@ -91,6 +80,10 @@ static func outer_face(facts: Dictionary) -> float:
 static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if room == null or room.miniature or catalogue == null or catalogue.layout == null:
+		return found
+	# The accepted building plan already cuts and frames its own glazing.
+	# Its blank bays are deliberate too. Rejected plans keep the fallback.
+	if BuildingIndex.resolved(catalogue, "owners").has(room.id) or HouseKitCrown.owns_room(room.id):
 		return found
 	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
 		return found

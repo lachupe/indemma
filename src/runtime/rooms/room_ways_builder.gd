@@ -73,7 +73,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
 		+ ("|%s" % [anchor["lining_skirt_tops"]] if anchor.has("lining_skirt_tops") else "") \
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
-			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)]
+			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -361,6 +361,9 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	if not up:
 		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
 	if WayShape.arrow_only(anchor):
+		return
+	if WayMouth.tree_faced(kind, direction, anchor):
+		m.trunk(Vector3(0.3 * sx, 0.0, 0.3), h, 0.42, sx, 0.7)
 		return
 	if WayMouth.rock_faced(kind, direction, anchor):
 		m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, WayMouth.face_material(material))
@@ -930,30 +933,56 @@ class Mesher:
 				box(Vector3(x, y, z), Vector3(0.24, 0.11, 0.16), stuff, 0.3 * ((k % 3) - 1))
 
 	const ROCK_DEPTHS: Array[float] = [0.85, 0.62, 0.42]
-	const MASS_BATTER: float = 0.7
-	const MASS_FACE_BATTER: float = 0.22
 	const MASS_SUNK: float = 0.25
-	const MASS_LEVELS: Array[float] = [0.42, 0.78]
 	const MASS_CHAMFER: float = 0.3
+	const MASS_SHARES: Array[float] = [0.3, 0.6]
+	const MASS_SHOULDERS: Array[float] = [0.75, 0.3]
+	const MASS_SIDES: Array[float] = [0.95, 0.78, 0.62, 0.56, 0.34, 0.0]
+	const MASS_FACES: Array[float] = [0.32, 0.24, 0.15, 0.08, 0.03, 0.0]
+	const MASS_CHAMFERS: Array[float] = [0.95, 0.85, 0.75, 0.7, 0.55, 0.3]
+	const MASS_SHADES: Array[float] = [0.86, 0.92, 0.97, 1.0, 1.04]
 	const MASS_JITTER: Array[float] = [0.06, -0.08, 0.12, 0.02, -0.05, 0.1, -0.1, 0.04, 0.09, -0.03, 0.0, 0.11, -0.07, 0.05, -0.12, 0.08]
+	const MASS_BULGE: float = 2.4
+	const MASS_LIFT: float = 1.1
+	const MASS_GRAIN: float = 1.3
+	const HOLD_STEP: float = 0.6
+	const HOLD_SIZE := Vector3(0.8, 0.18, 0.34)
+	const HOLD_SUNK: float = 0.08
+	const HOLD_SWAY: float = 0.5
+	const HOLD_WORN: float = 1.22
+
+	static func mass_levels(top_y: float) -> Array[float]:
+		var levels: Array[float] = [-MASS_SUNK]
+		for share: float in MASS_SHARES:
+			levels.append(top_y * share)
+		for drop: float in MASS_SHOULDERS:
+			levels.append(top_y - drop)
+		levels.append(top_y)
+		return levels
+
+	static func mass_face(top_y: float, y: float) -> float:
+		var levels: Array[float] = mass_levels(top_y)
+		for i: int in range(levels.size() - 1):
+			if y <= levels[i + 1]:
+				return lerpf(MASS_FACES[i], MASS_FACES[i + 1], clampf((y - levels[i]) / (levels[i + 1] - levels[i]), 0.0, 1.0))
+		return 0.0
 
 	func rock_mass(top: Rect2, top_y: float, stuff: String) -> void:
-		var levels: Array[float] = [-MASS_SUNK]
-		for share: float in MASS_LEVELS:
-			levels.append(top_y * share)
-		levels.append(top_y)
+		var levels: Array[float] = mass_levels(top_y)
 		var rings: Array[PackedVector3Array] = []
 		for i: int in range(levels.size()):
-			var below: float = 1.0 - clampf(levels[i] / top_y, 0.0, 1.0)
-			var side: float = MASS_BATTER * below
-			var face: float = MASS_FACE_BATTER * below
+			var side: float = MASS_SIDES[i]
+			var face: float = MASS_FACES[i]
 			var r := Rect2(top.position.x - side, top.position.y - face, top.size.x + side * 2.0, top.size.y + face + side)
-			var ring: PackedVector3Array = mass_ring(r, MASS_CHAMFER * (1.0 + below), levels[i])
-			if i > 0 and i < levels.size() - 1:
+			var ring: PackedVector3Array = halved(mass_ring(r, MASS_CHAMFERS[i], levels[i]))
+			if i < levels.size() - 1:
 				var centre := Vector3(r.get_center().x, levels[i], r.get_center().y)
-				for k: int in range(2, ring.size()):
+				for k: int in range(3, ring.size()):
+					var jitter: float = MASS_JITTER[(i * 5 + k * 3) % MASS_JITTER.size()]
 					var out: Vector3 = (ring[k] - centre) * Vector3(1.0, 0.0, 1.0)
-					ring[k] += out.normalized() * MASS_JITTER[(i * ring.size() + k) % MASS_JITTER.size()]
+					ring[k] += out.normalized() * jitter * MASS_BULGE
+					if i > 0:
+						ring[k].y += MASS_JITTER[(i * 7 + k) % MASS_JITTER.size()] * MASS_LIFT
 			rings.append(ring)
 		for i: int in range(rings.size() - 1):
 			var lower: PackedVector3Array = rings[i]
@@ -962,19 +991,27 @@ class Mesher:
 			for k: int in range(lower.size()):
 				var next: int = (k + 1) % lower.size()
 				var toward: Vector3 = (lower[k] + lower[next] + upper[k] + upper[next]) / 4.0 - middle
-				quad(lower[k], lower[next], upper[next], upper[k], toward * Vector3(1.0, 0.0, 1.0), stuff, [1.0, 0.94, 0.88][mini(i, 2)])
+				var shade: float = MASS_SHADES[mini(i, MASS_SHADES.size() - 1)] * (1.0 + MASS_JITTER[(i * 11 + k) % MASS_JITTER.size()] * MASS_GRAIN)
+				quad(lower[k], lower[next], upper[next], upper[k], toward * Vector3(1.0, 0.0, 1.0), stuff, shade)
 		var crown: PackedVector3Array = rings[rings.size() - 1]
 		var centre_top := Vector3(top.get_center().x, top_y, top.get_center().y)
 		for k: int in range(crown.size()):
 			triangle(centre_top, crown[k], crown[(k + 1) % crown.size()], Vector3.UP, stuff)
 
 	func mass_holds(top: Rect2, top_y: float, stuff: String) -> void:
-		var rows: int = int(top_y / 0.34)
+		var rows: int = int(top_y / HOLD_STEP)
 		for k: int in range(rows):
 			var y: float = (k + 0.5) * top_y / rows
-			var z: float = top.position.y - MASS_FACE_BATTER * (1.0 - y / top_y) - 0.06
-			var x: float = top.get_center().x + (-0.3 if k % 2 == 0 else 0.28) * top.size.x * 0.4
-			box(Vector3(x, y, z), Vector3(0.26, 0.11, 0.16), stuff, 0.3 * ((k % 3) - 1))
+			var z: float = top.position.y - mass_face(top_y, y) - HOLD_SIZE.z * 0.5 + HOLD_SUNK
+			var x: float = top.get_center().x + (-HOLD_SWAY if k % 2 == 0 else HOLD_SWAY)
+			box(Vector3(x, y, z), HOLD_SIZE, stuff, 0.12 * ((k % 3) - 1), HOLD_WORN)
+
+	static func halved(ring: PackedVector3Array) -> PackedVector3Array:
+		var out := PackedVector3Array()
+		for k: int in range(ring.size()):
+			out.append(ring[k])
+			out.append((ring[k] + ring[(k + 1) % ring.size()]) * 0.5)
+		return out
 
 	static func mass_ring(r: Rect2, chamfer: float, y: float) -> PackedVector3Array:
 		var c: float = minf(chamfer, minf(r.size.x, r.size.y) * 0.3)

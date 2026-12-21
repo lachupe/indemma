@@ -8,7 +8,7 @@ static func dress(groups: Dictionary[String, Array], site: DressingSite) -> void
 	edge_rng.seed = (site.key + ":side-edge-v1").hash()
 	if site.side.edge.band:
 		edge_band(groups, site, edge_rng)
-	if site.side.edge.facing != 0 and site.terrain in SPILL_TERRAINS:
+	if site.stand.is_empty() and site.side.edge.facing != 0 and site.terrain in SPILL_TERRAINS:
 		spill(groups, site, edge_rng)
 
 class Wood:

@@ -15,7 +15,38 @@ const PIECE: String = "fixture_cut_model"
 
 func _initialize() -> void: call_deferred("run")
 
+func curtain_pair() -> void:
+	for side: int in 4:
+		var view := MapRoomView.new()
+		root.add_child(view)
+		var model := Node3D.new()
+		view.add_child(model)
+		model.transform = Transform3D(Basis(Vector3.UP, RectIndex.side_normal(side).signed_angle_to(Vector3.FORWARD, Vector3.UP)).inverse().scaled(Vector3.ONE * 0.75), Vector3(3, 5, 6))
+		var halves: Array[MeshInstance3D] = []
+		var poses: Array[Transform3D] = []
+		for x: int in [-1, 1]:
+			var leaf := MeshInstance3D.new()
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(2.0, 3.2, 0.2)
+			leaf.mesh = mesh
+			model.add_child(leaf)
+			leaf.transform = Transform3D(Basis(Vector3.UP, PI if x < 0 else 0.0), Vector3(x, 1.6, -7.0))
+			halves.append(leaf)
+			poses.append(leaf.global_transform)
+		var direction: String = Grid.SIDES[side]
+		GemLeaves.hang_pair(view, model, direction, halves)
+		check(WayLid.door_leaves(view, direction).size() == 2, "Both existing leaves respond to the gate")
+		for open: bool in [false, true, false]:
+			WayLid.set_door_open(view, direction, open, false)
+			for i: int in 2:
+				if open:
+					check((halves[i].global_position - poses[i].origin).dot(RectIndex.side_normal(side)) > 0.65, "Gate halves swing into the town")
+				else:
+					check(halves[i].global_transform.is_equal_approx(poses[i]), "Shut gate preserves the original model")
+		view.free()
+
 func run() -> void:
+	curtain_pair()
 	_body()
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()

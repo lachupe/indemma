@@ -146,6 +146,17 @@ session places the body by MUME's `serverId` alone and does not compare MMapper'
   neither write nor offer it.
 - Loading another map or overlay, the default overlay, or closing the window asks first when changes are unsaved.
 
+## Standing growth on dry land
+
+Use `data/overlays/growth_hand.json` for a map request that changes automatic trees or shrubs.
+Under `rooms`, use the portable room key and include a nonempty `reason` and `request` (the ticket ID).
+The next cover bake (7c) uses the hand value before the reading for each supplied field.
+
+- `trees` accepts `none`, `scattered`, `open`, `thick` or `impenetrable`.
+- `under` accepts `none`, `few`, `patches` or `whole`. Omit either field to keep its own reading and defaults.
+- Use `"bare": true` alone with the reason and request to remove automatic trees and undergrowth.
+  This preserves the ground covering and separately placed props.
+
 ## The commands
 
 The verbs of `GeometryOps` are the language of map-edit scripts, run from the shell by `tools/geo.gd plan|apply`

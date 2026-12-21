@@ -9,6 +9,7 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	check_frontage()
 	check_floor_maps()
 	check_vocabulary()
 	check_rules()
@@ -27,6 +28,17 @@ func run() -> void:
 	print("Room materials smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func check_frontage() -> void:
+	var site := Rect2(-1, -2, 2, 4)
+	check_eq(RoomAttach.frontage_span(site, Rect2(1, 0.5, 1, 1), 2), Vector2(-24, -8), "An east wall only marks its northward span")
+	check_eq(RoomAttach.frontage_span(site, Rect2(-2, 2, 1.5, 1), 1), Vector2(-16, -8), "A north wall clips at the street corner")
+	var face := {"dir": "north", "window": {"at": [1.25, 8.0], "width": 1.5}}
+	check_eq(RoomAttach.doorway(face, 1, site.size), Vector2(2.5, 1.5), "Door wear follows the scaled opening")
+	face["secret"] = true
+	check_eq(RoomAttach.doorway(face, 1, site.size), Vector2.ZERO, "Secret entrances leave no outward trail")
+	check_eq(RoomAttach.doorway({}, 2, site.size), Vector2.ZERO, "No door trace on a solid wall")
+
+
 func check_floor_maps() -> void:
 	var catalogue := MapCatalogue.new()
 	var params: Dictionary = {"floor_kind": 2}
@@ -40,6 +52,10 @@ func check_floor_maps() -> void:
 		maps[key] = Texture2DArray.new()
 	RoomAttach.bind_floor_maps(catalogue, maps)
 	var street := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	var yard := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params, true) as ShaderMaterial
+	check_eq(yard.get_shader_parameter("yard_sample"), RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND), "Yards use the installed worn ground scan")
+	check(street.get_shader_parameter("yard_sample") != yard.get_shader_parameter("yard_sample"), "Yard treatment does not leak into streets")
+	check(not params.has("yard_sample"), "Yards leave the shared ground record intact")
 	var other := RoomAttach.ground_material(MapCatalogue.new(), GroundProducer.LAND, params) as ShaderMaterial
 	check(other.get_shader_parameter("floor_grain_on") != true, "floor scans stay with the map that supplied them")
 	var river := RoomAttach.ground_material(catalogue, GroundProducer.WATER, params) as ShaderMaterial

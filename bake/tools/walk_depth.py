@@ -14,11 +14,12 @@ import sys
 import numpy as np
 
 from bake.shared import paths as store_paths
+from bake.shared import vocab
 from bake.water.wade import PLAYER_INSET  # noqa: F401
 
 ROOT = store_paths.ROOT
 
-SWUM = ('WATER', 'RAPIDS', 'UNDERWATER')
+SWUM = vocab.terrain('water_deep_and_under')
 from bake.shared.grid import CELL_UNITS as CELL
 WADE_MOST = 0.8             # units: SHALLOW's channel depth (bake/planes_faces.CHANNEL, 0.7) and a hair for the float16 land
 

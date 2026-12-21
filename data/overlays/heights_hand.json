@@ -5315,6 +5315,240 @@
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.993",
+			"kind": "above",
+			"rooms": ["16327", "16326"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Lofty Zenith is the apex of the western mountain. Verdant Mesa immediately north is flat ground between a summit and a drop, with its own climb west to Mountain Summit. Keep a metre of relief over the mesa so the crest clears the local summit minimum (ADR 0443) after rounding, without ordering the two peaks. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.994",
+			"kind": "above",
+			"rooms": ["16327", "16328"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The south climb leaves the apex for Sheltered Basin, shaded by the surrounding mountains except at noon. Keep the basin below the summit by the climb the terrain reading asks for. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.995",
+			"kind": "above",
+			"rooms": ["16327", "16392"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The east climb from the apex leads into the flowered Sheltered Basin. The summit looks across to lower peaks in the east. Keep this end of the basin below Zenith by the same climb as the south approach. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.996",
+			"kind": "above",
+			"rooms": ["16390", "16391"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. Cloudcapt Mountains describes a peak high above the meadows. The north climb leads into the hidden flowered floor of Sheltered Basin. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.997",
+			"kind": "above",
+			"rooms": ["16269", "16391"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The northernmost of the three cloud-covered peaks stands above the fertile basin at the foot of its west climb. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.998",
+			"kind": "above",
+			"rooms": ["16269", "16270"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Keep that northern peak above the grassy Regal Cliffs on its north climb. The cliffs in turn overlook the valley to the east. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.999",
+			"kind": "above",
+			"rooms": ["16390", "16268"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. The sunflowers of Shallow Basin are hidden by the surrounding mountains. The climb east goes up to the misty summit, as does the approach from Sheltered Basin. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1000",
+			"kind": "above",
+			"rooms": ["16408", "16409"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. Highland Dale explicitly looks down on the canyon to the north. Keep the start of the walk down from this plateau above Angular Canyon. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1001",
+			"kind": "above",
+			"rooms": ["16409", "16410"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. Angular Canyon connects the high plateau in the south to low land in the north. The north walk descends to Hidden Hollow under the cliffs, where only half the mountainside is visible. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1002",
+			"kind": "above",
+			"rooms": ["118541", "118540"],
+			"by_at_least": 2.0,
+			"reason": "FIX.798. Steep Slope climbs through snow and ice toward Craggy Summit to the east. Keep the final approach uphill without making this lower summit dominate the surrounding peaks. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1003",
+			"kind": "above",
+			"rooms": ["118541", "118542"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. Snow-covered Slope gives rocky footholds on the eastern approach to Craggy Summit. Keep the summit above the slope, leaving the other snow caps free to rise higher. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1004",
+			"kind": "above",
+			"rooms": ["118541", "118538"],
+			"by_at_least": 4.6,
+			"reason": "FIX.798. Narrow Pass describes a tall mountain immediately north with an impassable smooth slope. The closed side below Craggy Summit needs a full steep rise. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1005",
+			"kind": "above",
+			"rooms": ["118540", "118537"],
+			"by_at_least": 1.5,
+			"reason": "FIX.798. From the western stretch of Narrow Pass the northern route climbs Steep Slope before turning east to the summit. Keep both legs rising. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1006",
+			"kind": "above",
+			"rooms": ["118542", "118547"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Mountains above a Valley describes a narrow pass beneath tall mountains to the north. Keep the rocky Snow-covered Slope above that pass. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1007",
+			"kind": "above",
+			"rooms": ["111890", "111889"],
+			"by_at_least": 1.25,
+			"reason": "FIX.798. Thorny Bluff rises as a wooded knoll among the forest. The western walk comes up from the berry bushes in Dusky Copse. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1008",
+			"kind": "above",
+			"rooms": ["111890", "111899"],
+			"by_at_least": 1.25,
+			"reason": "FIX.798. The knoll of Thorny Bluff rises above the surrounding forest. The northern walk descends to Bent Woods. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1009",
+			"kind": "above",
+			"rooms": ["112135", "111890"],
+			"by_at_least": 4.6,
+			"reason": "FIX.798. The bare apex of Twisted Ridgeline drops north in steep cliffs toward the canopy below. Keep the wooded bluff at the foot of this closed side below the ridge. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1010",
+			"kind": "above",
+			"rooms": ["112100", "111890"],
+			"by_at_least": 3.5,
+			"reason": "FIX.798. Rugged cliffs line the ridge immediately east of Thorny Bluff and continue south to the rocky apex. The wooded knoll rises over the forest below this ridge. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1011",
+			"kind": "above",
+			"rooms": ["111901", "111899"],
+			"by_at_least": 1.0,
+			"reason": "FIX.798. Grassy Knoll rises above Mirkwood. Keep the trees of Bent Woods in the dip between that knoll and Thorny Bluff. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1012",
+			"kind": "above",
+			"rooms": ["118542", "118571"],
+			"by_at_least": 1.0,
+			"by_at_most": 4.6,
+			"reason": "FIX.798. Snow-covered Slope is high on the mountain. Treat the sheltered stretch beyond its smooth northern slope as the lower end of that snowy approach. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1013",
+			"kind": "above",
+			"rooms": ["118548", "118547"],
+			"by_at_least": 1.0,
+			"by_at_most": 4.6,
+			"reason": "FIX.798. The narrow pass above the valley continues east into a boulder-strewn pass among higher mountains. Keep the climb rough but passable. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1014",
+			"kind": "above",
+			"rooms": ["118547", "118570"],
+			"by_at_least": 1.0,
+			"by_at_most": 2.4,
+			"reason": "FIX.798. Mountains above a Valley opens south onto Thriving Valley Floor. The walk descends to the grass without a cliff at the edge of the field. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
+		},
+		{
+			"id": "HS.1015",
+			"kind": "above",
+			"rooms": ["118550", "118548"],
+			"by_at_least": 1.0,
+			"by_at_most": 4.6,
+			"reason": "FIX.798. Windswept Ridge describes a gradual descent to the south into the rugged pass, unlike its sheer northern drop. Undo: remove this statement.",
+			"author": "Codex",
+			"made": "2026-12-20",
+			"request": "FIX.798"
 		}
 	]
 }
