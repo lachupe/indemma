@@ -167,3 +167,7 @@ Pictures:
 ## Note 2026-12-21
 
 Clarification from the original picture and released room data. West, south and east are the three sides to clear of stray kit pieces. The real causeway bends from 11737 east to 11602 north. Preserve those routes, the approved city gate and the miniature defenses. Do not invent west or south routes. Inspect the west spur and low south fragments separately.
+
+## Note 2026-12-21
+
+Prototype 2eabe679ed. Release side_pieces.bin shows 9 wall pieces on 11603 west and 63 blocks on the shared south edge with 11781, separate from the ring. Both sides accepted by the closed-side writer as bramble verges. Verify after bake with north gate and east road.
