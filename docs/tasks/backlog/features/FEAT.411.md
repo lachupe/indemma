@@ -1,11 +1,12 @@
 ---
 id: "FEAT.411"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FEAT.576"
 ---
 
 # FEAT.411 — Settings profiles: pick which shipped/own rule sets a character loads, at creation and from the profile card
@@ -63,3 +64,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-21 by FEAT.576
+
+Copied templates replaced links (ADR 0302, 0304, 0305). Audit 2026-12-21, reviewed by Fable.
