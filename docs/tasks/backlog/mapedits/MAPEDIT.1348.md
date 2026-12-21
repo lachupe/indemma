@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "c99a1b3e0f9f15b5b93f19ea4b3fc5da"
 requested_at: "2026-12-01T22:44:37Z"
+stage: "in-progress"
+branch: "mapedit/1221-swirling-pool"
+worktree: "mume3d-me1221g"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221g", "branch": "mapedit/1221-swirling-pool", "started": "2026-12-21T20:22:28Z"}
 ---
 
 # MAPEDIT.1348 — move this room 1west
