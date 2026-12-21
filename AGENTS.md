@@ -54,9 +54,10 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    a timing or load check warns. Nor a source file's wording: no test that a script or shader contains some text (a check
    that FORBIDS an old way across the tree stays). Reason: we edit geometry a lot, and four of five reds one day were
    stale snapshots; on 2026-11-07 a landing failed on a test that land.sh still held an old sentence.
-3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers, model and rough time
-   before starting; at most two workers and one adviser at once (board workers: the user's Workers limit, ADR 0397); which job runs where and on which model:
-   [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models) (ADR 0160). New findings become tickets; fix
+3. **One track at a time, priced first.** Finish and hand over the assigned track before starting another. State workers,
+   model and rough time before starting. A main session holds topic, plan and checks; the work runs in subsessions on Opus at
+   medium effort, which may start quick Sonnet workers; Codex only makes images (ADR 0455). Which job runs where and on
+   which model: [fresh agents and models](docs/agent-workflow.md#fresh-agents-and-models). New findings become tickets; fix
    at once only what breaks main. Reason: every task exploded in tokens, time and workers.
 4. **Keep a job one problem long.** A worker whose job outgrows its brief commits WIP plus a short state note and a fresh
    one continues. Reason: each step re-reads the whole context, so cost grows with the square of the job.
@@ -105,8 +106,8 @@ rules only. Procedures are skills, commands are the manual, and task state lives
   thermal safeguards or another session's lock. Limits and scratch: `tools/machine.sh --show` ([setup](docs/setup.md)).
 - SCREEN `ask`: ask and wait before opening anything on the user's screen. CAPTURES `ask`: off-screen captures only
   when requested; `ok`: verification captures need no ask (Light jobs, never while a package runs).
-- Before hand-over run `tools/quick_gate.sh` once (plain, no `--auto`), then `tools/handover_check.sh`; a text-only
-  branch needs neither (ADR 0057). Exit 75 is neither pass nor failure ([tests and gates](docs/manual/tests-and-gates.md)).
+- Before hand-over run `tools/quick_gate.sh --landing` once on the tip (ADR 0409), no `--auto`, then
+  `tools/handover_check.sh`; a text-only branch needs neither (ADR 0057). Exit 75 is neither pass nor failure ([tests and gates](docs/manual/tests-and-gates.md)).
 - **Workers do not bake** ([ADR 0140](docs/adr/0140-one-builder-batched-bakes.md)): the landing package's bake is the
   release; any separate trial needs the coordinator's explicit scope ([coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons)).
 - A ratchet (a `tests/*ratchet*.json` ceiling, a size limit) rises only by the user's word, never to land a package.

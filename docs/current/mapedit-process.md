@@ -1,12 +1,12 @@
 ---
 status: current
-checked: 2026-11-10
+checked: 2026-12-22
 ---
 # Map edits: from request to landing
 
 The one process for the user's map-edit requests (`#createticket` in the client, or a chat request), from the inbox to the
 package the integrator lands. Set up 2026-11-07: a standing **map-edit coordinator** session owns the MAPEDIT queue;
-Sonnet workers make the edits, an Opus verifier checks each ticket against the user's words, and the integrator bakes
+Opus subsessions make the edits, an Opus verifier checks each ticket against the user's words, and the integrator bakes
 the result together with the other tracks. Commands: [manual: map edits](../manual/map-edits.md); batch steps and
 proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the user's taste:
 [decisions](../decisions/current-project-decisions.md).
@@ -16,7 +16,7 @@ proofs: [agent workflow](../agent-workflow.md#small-map-edits-in-batches); the u
 | Role | Who | Does | Never |
 |---|---|---|---|
 | Map-edit coordinator | one standing session (Opus) | intake, triage, batches, briefs, verification, hand-over branch | lands main, writes `found.json`, bakes |
-| Worker | one Sonnet agent per batch | edits one batch on its own branch, smokes, Outcome lines | edits shared files (below), touches another batch's rooms |
+| Worker | one Opus subsession per batch | edits one batch on its own branch, smokes, Outcome lines | edits shared files (below), touches another batch's rooms |
 | Verifier | one Opus agent per finished batch | checks every ticket against the user's words, diff and its own captures | edits; it sends findings back |
 | Integrator | the main coordinator | applies the specs, one release bake + gate per package, lands | — |
 
