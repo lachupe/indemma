@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-21 — Ruined field walls look the same with fast rooms on, and stone-block yards keep their wagon of stones and the rubble its stones and boulder beside the new models.
+
+## 2026-12-21 — A later terrain pass can keep hilltops above the surrounding ground without steepening paths past their limits.
+
+## 2026-12-21 — The paths climb to Craggy Summit, and Thorny Bluff stands above the woods below Twisted Ridgeline.
+
+## 2026-12-21 — The approaches to Cloudcapt Mountains climb from the basin, and the walk from Highland Dale descends into Hidden Hollow.
+
+## 2026-12-21 — Lofty Zenith rises above the approaches from Sheltered Basin.
+
+## 2026-12-21 — Outdoor paths in local spaces now follow their own tree and shrub descriptions.
+
+## 2026-12-21 — Described thickets stand on dry land and map edits can set trees and undergrowth independently.
+
+## 2026-12-21 — Roots described as dangling from cave ceilings now hang overhead.
+
+## 2026-12-21 — Outdoor tree density follows room descriptions, including sparse stands and forested mountains.
+
+## 2026-12-21 — Cave mushrooms use their described glow, colour or size.
+
+## 2026-12-21 — Natural caves now favour the formations described in the room and leave space around floor models.
+
 ## 2026-12-20 — Grass and other terrain plants meet slopes after room tiles load.
 
 ## 2026-12-20 — Mountain tops follow local slopes and preserve climbs between peaks.
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Mixed yard/indoor doors keep the indoor face's own leaf when the outdoor yard face uses a field gate.
 
 ## 2026-12-19 — Trees and coarse forest borders no longer grow inside moved rooms like Animal Pen
-
-## 2026-12-19 — Door leaves now match and sit in the opening they close, including cave mouths, boulder doors, and low field walls.
-
-## 2026-12-19 — Doors inside buildings and fortresses entered through an exterior model now show their door leaf in the doorway instead of standing empty.
-
-## 2026-12-19 — Cave rock corners where a cave shell room touches another room on the same level no longer show a stray step of surround rock.
-
-## 2026-12-19 — Move the underwater room below On the Shore of a Lake into its own instance and add the missing small lake beside the shore
-
-## 2026-12-19 — Lower Dum Khazdul room 97310 to match the surrounding level section.
-
-## 2026-12-19 — Multi-room miniatures whose shell model only covers part of their footprint now keep their outer walls visible from the street on the uncovered sides, closing the gap north of Old East Road and south of Sharp Bend in the Cobble Street in Bree.
-
-## 2026-12-19 — Cave crystal clusters no longer appear on the floor of built halls, cities, roads, or indoor rooms such as Felak Barazinkheled.
-
-## 2026-12-19 — Fix the cave shell no longer swallowing timber- or tent-walled indoor rooms such as Bree's East Gate guardhouse and blocking its north door.
-
-## 2026-12-19 — A named house model now fits inside its drawn room.
-
-## 2026-12-19 — Oversized named house models shrink evenly to stay inside their room instead of poking out past the doorway.
-
-## 2026-12-19 — Named house models keep their proportions under a lid drawn smaller than its cell
