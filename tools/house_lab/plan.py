@@ -2196,7 +2196,7 @@ def lone_or_rooms(fixture: Fixture):
         colonnaded = frozenset(c.hall for c in fixture.colonnades)
         lines, wrong = derive(rooms, list(fixture.shared), list(fixture.openings), fixture.family, fixture.setting == "rock",
                               colonnaded)
-        return lines, wrong, vertices_of(rooms, fixture.family, colonnaded)
+        return lines, wrong, vertices_of(rooms, fixture.family, colonnaded, fixture.shared)
     declared = [_as_line(r, fixture.family) for r in fixture.runs]
     table = run_vertices(declared, fixture.family)
     return trim_ends(declared, tables_of(table)), [], table

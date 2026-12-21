@@ -571,6 +571,20 @@ class DwarvenHall(unittest.TestCase):
         self.assertTrue(piers)
         self.assertEqual(checks.joint_faults(self.doc), [])
 
+    def test_closed_cross_uses_a_pier_and_open_cross_keeps_its_column(self):
+        rooms = tuple(room(key, x, z, x + 16, z + 16) for key, x, z in
+                      (("a", 0, 0), ("b", 16, 0), ("c", 0, 16), ("d", 16, 16)))
+        fixture = plan.Fixture("cross", "Four rooms", rooms=rooms, family="dwarven")
+        passages = tuple(Shared(a, b, "open") for a, b in ("ab", "ac", "bd", "cd"))
+        for shared, part, width in (((), "pier_wall", 2), (passages[1:], "pier_wall", 2), (passages, "column", 2.6)):
+            doc = plan.build(replace(fixture, shared=shared), 0)
+            post = next(p for p in doc["placements"] if p["source"].get("kind") == "cross" and p["part"] == part)
+            self.assertEqual(post["size"][::2], [width, width])
+            self.assertEqual(checks.joint_faults(doc), [])
+            if part == "pier_wall":
+                post["size"][0] += 0.3
+                self.assertTrue(any("(cross)" in f for f in checks.joint_faults(doc)))
+
     def test_a_pier_wider_than_its_walls_is_refused(self):
         wide = replace(P.MEASURES["dwarven"], corner=P.MEASURES["dwarven"].wall_depth + P.q("0.3"))
         with unittest.mock.patch.dict(P.MEASURES, {"dwarven": wide}):

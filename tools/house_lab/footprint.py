@@ -251,7 +251,7 @@ def derive(rooms: list[Room], shared_specs: list[Shared], openings: list[Opening
     lines: list[Line] = []
     storeys = sorted({r.storey for r in rooms})
     specs = {tuple(sorted((s.a, s.b))): s for s in shared_specs}
-    vertices = vertices_of(rooms, family, colonnaded)
+    vertices = vertices_of(rooms, family, colonnaded, shared_specs)
     tables = {storey: {at: v for (s, at), v in vertices.items() if s == storey} for storey in storeys}
     for storey in storeys:
         level = [r for r in rooms if r.storey == storey]
@@ -310,10 +310,10 @@ def kind_of(quads: tuple, walls: dict[str, bool]) -> str | None:
     return {2: "along", 3: "tee"}.get(count, "cross")
 
 
-def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool], family: str):
+def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool], family: str, free_column: bool = False):
     x, z = at
     m = P.MEASURES[family]
-    c = m.column if kind == "cross" else m.corner
+    c = m.column if free_column else m.corner
     if kind in ("outside", "inside"):
         want = kind == "outside"
         index = next(i for i, k in enumerate(quads) if (k != "") == want)
@@ -332,7 +332,8 @@ def _post_box(kind: str, at, quads: tuple, walls: dict[str, bool], family: str):
 
 
 def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
-                colonnaded: frozenset[str] = frozenset()) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+                colonnaded: frozenset[str] = frozenset(), shared=()) -> dict[tuple[int, tuple[Fraction, Fraction]], Vertex]:
+    passages = {frozenset((s.a, s.b)) for s in shared if s.kind == "open"}
     out = {}
     for storey in sorted({r.storey for r in rooms}):
         level = [r for r in rooms if r.storey == storey]
@@ -346,13 +347,18 @@ def vertices_of(rooms: list[Room], family: str = P.DEFAULT_FAMILY,
             if kind is None:
                 continue
             part = P.KITS[family].posts[kind]
+            free_column = kind == "cross" and all(
+                frozenset((quads[i], quads[j])) in passages
+                for direction, (i, j) in HALF_EDGE_QUADS.items() if walls[direction])
+            if kind == "cross" and not free_column and part == P.COLUMNS["square"]:
+                part = P.KITS[family].posts["tee"]
             chosen = {r.columns for r in found if r is not None}
             if part == P.COLUMNS["square"] and len(chosen) == 1 and "" not in chosen:
                 part = P.COLUMNS[chosen.pop()]
             through = kind in ("cross", "tee") and all(r is None or r.hall in colonnaded for r in found)
             if through:
                 part = None
-            box = _post_box(kind, at, quads, walls, family) if part is not None else None
+            box = _post_box(kind, at, quads, walls, family, free_column) if part is not None else None
             legs = _legs(at, quads) if kind == "inside" else _through_legs(at, walls, found) if through else ()
             out[(storey, at)] = Vertex(at, storey, kind, quads, box, legs, part if box is not None else None, through)
     return out

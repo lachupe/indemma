@@ -242,7 +242,7 @@ def _band(r: dict, t0: float, t1: float) -> list[float]:
     return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
 
 
-JOINT_KINDS = ("outside", "inside", "tee")
+JOINT_KINDS = ("outside", "inside", "tee", "cross")
 
 
 def _grown(r: dict, proud: float, depth: float) -> list[float]:
@@ -271,6 +271,10 @@ def joint_faults(doc: dict) -> list[str]:
         bands = walls.get(v["key"], [])
         spots = [(x, z) for x in (x0, (x0 + x1) / 2, x1) for z in (z0, (z0 + z1) / 2, z1)]
         wide = [s for s in spots if not any(_inside(s, (b[0], b[2], b[1], b[3]), JOINT_TOLERANCE) for b in bands)]
+        if v["kind"] == "cross":
+            if not bands:
+                continue
+            wide = max(x1 - x0, z1 - z0) > 2 * (depth + proud) + JOINT_TOLERANCE
         if wide:
             out.append(f"{p['key']} ({v['kind']}) is {x1 - x0:g} by {z1 - z0:g}, wider than its walls and the kit's "
                        f"{proud:g} projection")
