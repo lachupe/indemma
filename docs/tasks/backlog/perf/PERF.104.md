@@ -38,3 +38,7 @@ Implemented: nothing yet
 Validation: none
 Next action: wait for the bake split to finish, then take it in the track's order
 Blockers / unverified: the bake split (docs/plan/bake-track.md)
+
+## Refresh 2026-12-22
+
+The bake split no longer blocks this. FEAT.664 (the world prepared at start) has landed, and its switch `prepare_props`, on by default, makes each prop's meshes in Loading. The numbers here are from before that. The costly sort for a torch's place is fixed (e38e7f9337). Next: measure again, then keep or close.
