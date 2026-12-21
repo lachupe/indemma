@@ -100,20 +100,12 @@ static func _dry(entry: Dictionary) -> bool:
 	return str(entry.get("role", "")) == "dry" or entry.has("albedo")
 
 static func _material(entry: Dictionary) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
-	material.metallic = 0.0
-	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	material.cull_mode = BaseMaterial3D.CULL_BACK
+	var albedo: Color = Color.WHITE
 	if entry.has("albedo"):
 		var dry: Color = Color(str(entry.get("albedo", "ffffff")))
 		var gain: float = float(entry.get("gain", 1.0))
-		material.albedo_color = Color(dry.r * gain, dry.g * gain, dry.b * gain, 1.0)
-	else:
-		material.albedo_color = Color.WHITE
-	return material
+		albedo = Color(dry.r * gain, dry.g * gain, dry.b * gain, 1.0)
+	return MaterialLibrary.standard(albedo, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE)
 
 static func _grass(frame: AABB, seed: int, clusters: int, blades: int, segments: int, stalks: int,
 		stalk_segments: int, width_mult: float, width_frac: float, dry: bool) -> Array:
