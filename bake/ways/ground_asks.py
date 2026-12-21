@@ -38,7 +38,7 @@ SECTIONS = ("profile", "course")
 
 
 def as_godot(way):
-    """A climb's way as GroundWays.between holds it in the ground record: its ends Vector3, its profile and course PackedVector3Array, each
+    """A climb's way as GroundWays.between holds it in the ground record: its ends Vector3, its profile, course and legs PackedVector3Array, each
     stage an Array of Vector3."""
     out = dict(way)
     for name in POINTS:
@@ -47,6 +47,8 @@ def as_godot(way):
     for name in SECTIONS:
         if name in out:
             out[name] = gv.PackedVector3Array(gv.Vector3(*p) for p in out[name])
+    if "legs" in out:
+        out["legs"] = [gv.PackedVector3Array(gv.Vector3(*p) for p in leg) for leg in out["legs"]]
     if "stages" in out:
         out["stages"] = [[gv.Vector3(*p) for p in stage] for stage in out["stages"]]
     return out

@@ -24,7 +24,7 @@ const OVER_TOP: float = 0.6
 
 ## The node the way is built into, named, as children of `parent` (the drawing room's Ground): `points` the profile in
 ## that frame (WayShape.local_profile()), `piece` and `faces` (the faces a ladder climbs, GroundWays.faces_of()) as GroundWays.plan()
-## gives them; `course` a ledge's lanes in the same frame (GroundLedges.ledge_course()).
+## gives them; `course` a ledge's lanes in the same frame (its way record's `course`).
 ## `rock`: the material of the face the way climbs (MapRoomView.face_material()) where the room is natural, which a ledge's rock and the
 ## treads of steps are drawn in ("Rock"); null in a built room (a city, a building), whose treads are laid stone. A ledge's rock is
 ## the land's (E25): given in the tone "cliff" (MapRoomView.face_material(false, true)), its facets take the land's relief light
@@ -274,7 +274,7 @@ const LEDGE_SIZE := Vector3(1.9, 0.3, 0.6)
 const FACE_CLEAR: float = 0.12
 const LEAN_MOST: float = 0.6
 
-## A ledge's lanes (GroundLedges.ledge_course()) cut in the rock of the face it climbs, as the R.3 ledge was before 163de5b9c (review
+## A ledge's lanes (its way record's `course`) cut in the rock of the face it climbs, as the R.3 ledge was before 163de5b9c (review
 ## 2026-10-18 round 4: "The ledges still look greyish and not as rocky as they used to look"): at each point of the course a section of
 ## thirteen points round it (ledge_cut()) -- from the outer foot of the rock below the lane up its battered outer side to a low lip, across the tread
 ## worn into the rock, up the inner cheek at the face, on into the land, and back out along an underside that runs up from the rock behind to

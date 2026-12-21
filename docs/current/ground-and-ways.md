@@ -242,10 +242,12 @@ room's own way). A deck's edge down to the room under it is a `rope`; a hand's s
 A ledge's course (lanes zigzagging up the face, `LEDGE_LANE_GRADE`, `LEDGE_LANE_LONG`) is the bake's: `bake/ways/ground_between.py` plans it
 once on the final land (release step 8s, `bake/ways/ledge_course.py`) and the game draws the record's `course`. Its lanes are a rock shelf
 0.75 out from the face, each tread at its planned height, never on the height grid, which holds one height per point and so no stacked lanes; `against_face()` refuses a course buried in
-the land or hanging off it (FIX.1305). Release step 6w still puts the courses of stage 1's land as `ledge_course` pieces (`bake/ways/ledge_courses.py`), which the
+the land or hanging off it, at a tread or on the shelf between two treads (FIX.1305). Its two legs (the record's `legs`), from each room's end of the way to the first and the last tread, follow the land:
+no steeper than ground that is no face, never through rock, air or the shelf's own rock (`leg_walks()`). Where the first start of the lanes has no
+such leg they start elsewhere on the face (`starts()`: the other side, along the band, more and shorter lanes), else the way is a ladder ("no course"). Release step 6w still puts the courses of stage 1's land as `ledge_course` pieces (`bake/ways/ledge_courses.py`), which the
 world bake notches and ships as `ledges.json`; no way reads them. A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
 piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks `GroundWays.route()`:
-the profile, with a ledge's face walked by its course.
+the profile, or a ledge's foot leg, lanes and top leg (`WayShape.walked()`).
 
 ## Trodden paths
 

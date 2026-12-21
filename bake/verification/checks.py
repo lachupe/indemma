@@ -1023,7 +1023,9 @@ def verify_ground_ways(folder, fine, world, expect):
         if way.get("piece") == "ledge":
             course = way.get("course") or []
             drawn += 1
-            if not ledge_course.ledge_whole(course) or not ledge_course.against_face(at, course, 0.01):
+            legs = way.get("legs") or []
+            doors = {tuple(way["profile"][0]), tuple(way["profile"][-1])}
+            if not ledge_course.holds(at, course, legs, 0.01) or {tuple(leg[0]) for leg in legs} != doors:
                 broken.append(key)
             points += [course[0], course[-1]] if course else []
         elif way.get("chosen_by") == ground_between.NO_COURSE:
@@ -1034,7 +1036,7 @@ def verify_ground_ways(folder, fine, world, expect):
                 off.append((round(worst, 3), key, way.get("piece")))
     off.sort(reverse=True)
     expect(not off and not broken, "ground ways on the shipped land: %d ways, %d ledges drawn, %d ladders where the face holds no course %s; "
-           "%d off the land by more than 0.01 %s; %d ledges not whole or not against their face %s" % (
+           "%d off the land by more than 0.01 %s; %d ledges not whole, not against their face or not walked to from both ends %s" % (
                len(seen), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8]), "ground_ways", len(off) + len(broken))
 
 

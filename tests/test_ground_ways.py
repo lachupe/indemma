@@ -199,6 +199,22 @@ class Ledges(unittest.TestCase):
             reached = 4.0 + min(max(p[1], ledge_course.END_IN), 6.0 - ledge_course.END_IN)
             self.assertAlmostEqual(p[0], reached - ledge_course.LEDGE_OFF, 4)
 
+    def test_a_ledge_is_walked_from_door_to_door_by_its_legs_and_treads(self):
+        laid = laid_out(PAIR, on_grid(cliff(9.0, 0.0, 14.0)))
+        for a, b in (((0.0, 0.0, 0.0), (16.0, 14.0, 0.0)), ((16.0, 14.0, 0.0), (0.0, 0.0, 0.0))):
+            way = ground_between.between(laid, a, b, True)
+            route = ground_anchor.walked(way)
+            self.assertEqual((route[0], route[-1]), (a, b))
+            treads = way["course"][1:-1]
+            self.assertTrue(all(p in route for p in treads))
+            for p, q in zip(route, route[1:]):
+                level = math.hypot(q[0] - p[0], q[2] - p[2])
+                self.assertLess(level, 1.3)
+                self.assertLessEqual(abs(q[1] - p[1]), 0.81 * max(level, 0.05))
+            for p in route:
+                if p not in treads:
+                    self.assertAlmostEqual(laid.at(p[0], p[2]), p[1], 2)
+
     def test_a_shelf_buried_or_off_its_face_is_refused(self):
         course = [(0.0, 0.0, 0.0), (4.0, 1.0, -1.0), (4.0, 1.4, 0.0), (4.0, 1.8, 1.0), (8.0, 2.0, 0.0)]
         self.assertTrue(ledge_course.against_face(cliff(4.5, 0.0, 2.0), course))

@@ -1,5 +1,5 @@
 """The ground way between two ends (GroundWays.between, land_stages): the profile sampled over the land (or the two rooms' floors),
-its piece, a ledge's course planned on the land it is given (no whole course: a ladder, chosen by "no course"), and a ladder's stages up each face of the land."""
+its piece, a ledge's course and its two legs planned on the land it is given (none that stands: a ladder, chosen by "no course"), and a ladder's stages up each face of the land."""
 from __future__ import annotations
 
 import math
@@ -37,9 +37,10 @@ def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=Fa
     result["piece"] = "model" if laid_model else "rope" if decked else ground_piece.choose(result, hand, said, wide)
     if result["piece"] == "ledge":
         result["faces"] = [result["face"]]
-        course = ledge_course.ledge_course(laid.at, result)
-        if ledge_course.ledge_whole(course) and ledge_course.against_face(laid.at, course):
+        course, legs = ledge_course.planned(laid.at, result)
+        if course:
             result["course"] = Packed(course)
+            result["legs"] = [Packed(leg) for leg in legs]
         else:
             result["piece"] = "ladder"
             result["chosen_by"] = NO_COURSE

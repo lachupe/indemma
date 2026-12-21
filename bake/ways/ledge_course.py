@@ -1,12 +1,16 @@
-"""A ledge's course up a face (GroundLedges.ledge_course on the land: zigzag, tread, shelf_along, ledge_band, ledge_whole, against_face): world units,
-x east, y up, z south; the foot, the lanes zigzagging up the face inside the band the face holds, the top. The lanes are a rock shelf
-built out from the face: each tread keeps its planned height and stands LEDGE_OFF out from where the face reaches that height. The land holds it from behind (against_face): it is never under the tread."""
+"""A ledge up a face (GroundLedges on the land: planned, starts, zigzag, tread, shelf_along, ledge_band, ledge_whole, against_face, leg_of,
+leg_walks, holds): world units, x east, y up, z south. The course is the face's foot, the lanes zigzagging up it inside the band it holds, the face's top. The
+lanes are a rock shelf built out from the face: each tread keeps its planned height and stands LEDGE_OFF out from where the face reaches
+that height. Its two legs are the walk from each room's end of the way to the first and the last tread: they follow the land, leaving
+the way's own line clear of the shelf's rock, no steeper than ground that is no face. A course stands only with both (holds()); where the
+first start has none, planned() starts the lanes elsewhere: the other side first, the middle moved along the band, more and shorter lanes."""
 from __future__ import annotations
 
 import math
 
 from bake.room_rules.model_pool import godot_hash
 from bake.shared import vec32 as v
+from bake.ways.ground_faces import FACE_GRADE, SAMPLE
 
 NAN = float("nan")
 LANE_GRADE = 0.5
@@ -25,6 +29,12 @@ LANES_MOST = 8
 END_IN = 0.3
 BACK = 6.0
 REAL_DECIMALS = 6
+LANES_MORE = 2
+SHELF_OUT = 1.25
+SHELF_UNDER = 0.85
+HEAD_ROOM = 2.0
+ON_LAND = 0.01
+NEAR = 0.0001
 
 
 def clampf(value, low, high):
@@ -51,10 +61,8 @@ def flipped(section):
     return abs(godot_hash("%s|%s" % (vector_text(section[0]), vector_text(section[-1])))) % 2 == 1
 
 
-def ledge_course(height_at, way):
+def _frame(way):
     section = way["profile"]
-    if not way.get("faces") or len(section) < 2:
-        return []
     first, last = int(way["face"][0]), int(way["face"][1])
     foot = section[first] if section[first][1] <= section[last][1] else section[last]
     top = section[last] if foot == section[first] else section[first]
@@ -65,7 +73,22 @@ def ledge_course(height_at, way):
     aside = (-up_line[1], up_line[0])
     if flipped(section):
         aside = (-aside[0], -aside[1])
-    return zigzag(height_at, foot, top, up_line, aside)
+    below, above = list(section[:first + 1]), list(reversed(section[last:]))
+    return (foot, top, up_line, aside) + ((below, above) if foot == section[first] else (above, below))
+
+
+def planned(height_at, way):
+    if not way.get("faces") or len(way["profile"]) < 2:
+        return [], []
+    foot, top, up_line, aside, below, above = _frame(way)
+    for side, centre, lanes in starts(height_at, foot, top, up_line, aside):
+        course = lanes_up(height_at, foot, top, up_line, side, centre, lanes)
+        if not ledge_whole(course) or not against_face(height_at, course):
+            continue
+        legs = [leg_of(height_at, course, below, up_line, -1.0), leg_of(height_at, course, above, up_line, 1.0)]
+        if all(legs):
+            return course, legs
+    return [], []
 
 
 def _from(foot, aside, across):
@@ -119,22 +142,28 @@ def ledge_band(height_at, foot, top, up_line, aside, span):
     return band[0], band[1]
 
 
-def zigzag(height_at, foot, top, up_line, aside):
+def starts(height_at, foot, top, up_line, aside):
     rise = top[1] - foot[1]
     span = v.length(v.v2(top[0] - foot[0], top[2] - foot[2]))
     if rise <= 0.0 or span < 0.01:
-        return []
+        return
     low_band, high_band = ledge_band(height_at, foot, top, up_line, aside, span)
     half = (high_band - low_band) * 0.5 - BAND_MARGIN
     if half < BAND_LEAST:
-        return []
-    centre = (low_band + high_band) * 0.5
-    lane_long = min(half * 2.0, LANE_LONG)
-    lanes = int(math.ceil(rise / (lane_long * LANE_GRADE) - 0.0001))
-    if lanes > LANES_MOST:
-        return []
-    lanes = max(lanes, 1)
-    lane_rise = rise / lanes
+        return
+    middle = (low_band + high_band) * 0.5
+    least = max(int(math.ceil(rise / (min(half * 2.0, LANE_LONG) * LANE_GRADE) - 0.0001)), 1)
+    for lanes in range(least, min(least + LANES_MORE, LANES_MOST) + 1):
+        slack = half - rise / lanes / LANE_GRADE * 0.5
+        for k in range(int(math.floor(max(slack, 0.0) / BAND_STEP + 0.0001)) + 1):
+            for moved in ((0.0,) if k == 0 else (k * BAND_STEP, -k * BAND_STEP)):
+                yield aside, middle + moved, lanes
+                yield (-aside[0], -aside[1]), -(middle + moved), lanes
+
+
+def lanes_up(height_at, foot, top, up_line, aside, centre, lanes):
+    span = v.length(v.v2(top[0] - foot[0], top[2] - foot[2]))
+    lane_rise = (top[1] - foot[1]) / lanes
     half_lane = lane_rise / LANE_GRADE * 0.5
     pieces = max(int(math.ceil(half_lane * 2.0 / STEP)), 2)
     course = [foot]
@@ -157,6 +186,12 @@ def zigzag(height_at, foot, top, up_line, aside):
     return course
 
 
+def zigzag(height_at, foot, top, up_line, aside):
+    for side, centre, lanes in starts(height_at, foot, top, up_line, aside):
+        return lanes_up(height_at, foot, top, up_line, side, centre, lanes)
+    return []
+
+
 def ledge_whole(course):
     for k in range(1, len(course) - 2):
         a, b = course[k], course[k + 1]
@@ -165,11 +200,19 @@ def ledge_whole(course):
     return len(course) >= 4
 
 
+def walked_shelf(course):
+    points = list(course[1:2])
+    for a, b in zip(course[1:-2], course[2:-1]):
+        count = max(int(math.ceil(_apart(a, b) / SAMPLE - NEAR)), 1)
+        points += [v.lerp(a, b, k / count) for k in range(1, count)] + [b]
+    return points
+
+
 def contact(height_at, course):
     foot, top = course[0], course[-1]
     up_line = v.normalized(v.v2(top[0] - foot[0], top[2] - foot[2]))
     buried = hanging = -math.inf
-    for p in course[1:-1]:
+    for p in walked_shelf(course):
         at = (p[0], p[2])
         buried = max(buried, float(height_at(*at)) - p[1])
         held = max(float(height_at(*v.add(at, v.mul(up_line, u)))) for u in BEHIND)
@@ -180,3 +223,54 @@ def contact(height_at, course):
 def against_face(height_at, course, slack=0.0):
     buried, hanging = contact(height_at, course)
     return buried <= BURIED_MOST + slack and hanging <= HANGING_MOST + slack
+
+
+def _apart(a, b):
+    return math.sqrt((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2)
+
+
+def _line(a, b):
+    count = int(math.ceil(_apart(a, b) / SAMPLE - NEAR))
+    return [v.v3(a[0] + (b[0] - a[0]) * k / count, 0.0, a[2] + (b[2] - a[2]) * k / count) for k in range(1, count + 1)]
+
+
+def leg_of(height_at, course, side, up_line, out):
+    end = course[1] if out < 0.0 else course[-2]
+    for k in range(len(side) - 1, -1, -1):
+        left = side[k]
+        clear = ((left[0] - end[0]) * up_line[0] + (left[2] - end[2]) * up_line[1]) * out
+        if clear < SHELF_OUT and k > 0:
+            continue
+        clear = max(clear, 0.0) * out
+        turn = v.v3(end[0] + up_line[0] * clear, 0.0, end[2] + up_line[1] * clear)
+        beside = [p for p in _line(left, turn) + _line(turn, end) if _apart(p, end) >= LEDGE_OFF - NEAR]
+        leg = side[:k + 1] + [v.with_y(p, height_at(p[0], p[2])) for p in beside]
+        if leg_walks(height_at, course, leg, end):
+            return leg
+    return []
+
+
+def leg_walks(height_at, course, leg, end, slack=0.0):
+    if not leg:
+        return False
+    for a, b in zip(leg, leg[1:]):
+        level = _apart(a, b)
+        if level > SAMPLE + ON_LAND or abs(b[1] - a[1]) > FACE_GRADE * max(level, 0.05) + slack:
+            return False
+    if any(abs(float(height_at(p[0], p[2])) - p[1]) > ON_LAND + slack for p in leg[1:]):
+        return False
+    last = leg[-1]
+    level = _apart(last, end)
+    if level > LEDGE_OFF + SAMPLE + ON_LAND or abs(end[1] - last[1]) > STRETCH_MOST * max(level, 0.05) + slack:
+        return False
+    for t in (0.25, 0.5, 0.75):
+        p = v.lerp(last, end, t)
+        if float(height_at(p[0], p[2])) - p[1] > BURIED_MOST + slack:
+            return False
+    over = [c for c in course[1:-1] if c[1] > end[1] + LANE_GRADE * SHELF_OUT]
+    return not any(p[1] < c[1] < p[1] + HEAD_ROOM + SHELF_UNDER and _apart(p, c) < SHELF_OUT for p in leg for c in over)
+
+
+def holds(height_at, course, legs, slack=0.0):
+    return len(legs) == 2 and ledge_whole(course) and against_face(height_at, course, slack) and \
+        leg_walks(height_at, course, legs[0], course[1], slack) and leg_walks(height_at, course, legs[1], course[-2], slack)

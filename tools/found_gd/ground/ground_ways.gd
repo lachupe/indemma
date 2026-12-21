@@ -503,9 +503,9 @@ static func between(layout: MapLayout, a: Vector3, b: Vector3, land: bool, hand:
 	result["piece"] = "model" if laid else "rope" if decked else choose(result, hand, words, wide)
 	if str(result["piece"]) == "ledge":
 		result["faces"] = [result["face"]]
-		var course: PackedVector3Array = GroundLedges.ledge_course(layout, result)
-		if GroundLedges.ledge_whole(course) and GroundLedges.against_face(ground.at, course):
-			result["course"] = course
+		var ledge: Dictionary = GroundLedges.planned(ground.at, result)
+		if not ledge.is_empty():
+			result.merge(ledge)
 		else:
 			result["piece"] = "ladder"
 			result["chosen_by"] = "no course"
