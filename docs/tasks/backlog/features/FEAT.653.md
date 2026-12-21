@@ -55,3 +55,7 @@ Implemented: see Acceptance
 Validation: pending
 Next action: gate and hand over
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: a fresh Sonnet reviewer, 2026-12-17. Judged SHA: b58de988e0. That is the landed commit. Verdict: LAND, after a HOLD at 3d2b229ede. Original: <storage>/reviews/claude/feat-board-routing-1217.md.
