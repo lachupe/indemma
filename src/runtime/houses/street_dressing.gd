@@ -307,3 +307,53 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		DrawReach.none(curb)
 		curb.set_meta(StandClear.WALKABLE, true)
 		holder.add_child(curb)
+
+static func bank_section(view: MapRoomView, at: Vector2, outward: Vector2, radius: float, scale: Vector2) -> PackedVector3Array:
+	var centre := Vector3(at.x / scale.x, 0, at.y / scale.y)
+	var axis := Vector3(outward.x / scale.x, 0, outward.y / scale.y)
+	var edge := centre + axis * radius
+	edge.y = DrawnGround.in_room(view, centre)
+	var cap := edge + Vector3.UP * 0.08
+	var lip := cap + axis * 0.65
+	return PackedVector3Array([edge + Vector3.DOWN * 2.6, cap, lip, lip + axis * 0.45 + Vector3.DOWN * 2.7])
+
+static func embankment(view: MapRoomView, spec: Dictionary) -> void:
+	if spec.get("kind") != "embankment" or spec.get("material") != "stone" or spec.get("condition") == "ruined":
+		return
+	var road := view.ground_facts.road_lines
+	var widths: Vector4 = road["widths"]
+	var edges: Vector4 = road["edges"]
+	var styles: Vector4 = road["styles"]
+	var offsets: Vector4 = road["offsets"]
+	var reach: Vector2 = road["reach"]
+	var scale: Vector2 = road["scale"]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var built := false
+	for part: Dictionary in road["parts"]:
+		var sides: Array = part["sides"]
+		if sides.size() != 2:
+			continue
+		var line := RoadLines.road_line(part, widths, styles, offsets, reach, 0.6)
+		for hand: float in [-1.0, 1.0]:
+			var prev := PackedVector3Array()
+			for i: int in line.size():
+				var along := line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]
+				var outward := along.normalized().orthogonal() * hand
+				var span := lerpf(edges[sides[0]], edges[sides[1]], float(i) / (line.size() - 1))
+				var next := bank_section(view, line[i], outward, span * 0.5, scale)
+				if not prev.is_empty():
+					var face := Vector3(outward.x, 0, outward.y)
+					_quad(tool, prev[0], prev[1], next[1], next[0], -face)
+					_quad(tool, prev[1], prev[2], next[2], next[1], Vector3.UP)
+					_quad(tool, prev[2], prev[3], next[3], next[2], face)
+					built = true
+				prev = next
+	if built:
+		var bank := MeshInstance3D.new()
+		bank.name = "Causeway"
+		bank.mesh = GpuReadback.made(tool)
+		bank.material_override = edge_material("stone", true)
+		bank.set_meta(StandClear.WALKABLE, true)
+		DrawReach.none(bank)
+		view.add_child(bank)

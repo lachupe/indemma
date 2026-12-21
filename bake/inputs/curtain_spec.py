@@ -25,6 +25,17 @@ def fault(spec):
         return "curtain is not an object"
     if spec.get("kit") not in WALL_KITS:
         return "curtain kit is not one of %s" % ", ".join(sorted(WALL_KITS))
+    if "courts" in spec:
+        if not isinstance(spec["courts"], list) or not spec["courts"]:
+            return "curtain courts need a list of rectangles"
+        for court in spec["courts"]:
+            if not isinstance(court, dict) or not all(isinstance(court.get(k), list) for k in ("centre", "size", "towers", "open")):
+                return "curtain court needs centre, size, towers and open"
+            if any(len(court[k]) != 2 or not all(map(number, court[k])) for k in ("centre", "size")) or min(court["size"]) <= 0:
+                return "invalid curtain rectangle"
+            why = fault(dict(kit=spec["kit"], towers=court["towers"], open=court["open"]))
+            if why:
+                return why
     for key in ("height", "tower_height", "gate_scale"):
         if key in spec and not (number(spec[key]) and spec[key] > 0):
             return "curtain %s is not a number over 0" % key

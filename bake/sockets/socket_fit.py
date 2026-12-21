@@ -222,7 +222,7 @@ def pre(s, rooms, centre, box, share, rivers=()):
         elif r["rect"][2] < 1.0 - NEAR or r["rect"][3] < 1.0 - NEAR:
             out.append(fault("R1", i, "squeezed to %.2f x %.2f of its cell" % (r["rect"][2], r["rect"][3])))
     # R2 big enough
-    ok, why = socket_bed.fits(box, s["span"], share)
+    ok, why = socket_bed.fits(box, bed_outline.span_of(s), share)
     if not ok:
         out.append(fault("R2", members[0] if members else None, why))
     # R3 no water in the bed

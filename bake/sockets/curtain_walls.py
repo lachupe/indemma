@@ -63,6 +63,18 @@ def parts(row, gem, records):
         gem = pieceless_gem(row)
     if not spec or fault(spec) or not gem or not gem.get("size"):
         return []
+    if spec.get("courts"):
+        base = {k: v for k, v in spec.items() if k != "courts"}
+        out = []
+        for court in spec["courts"]:
+            x, y = court["centre"]
+            sub = {**base, "towers": court["towers"], "open": court["open"]}
+            for part in parts({**row, "curtain": sub}, {"size": court["size"]}, records):
+                if row.get("waterway"):
+                    part["quay"] = True
+                part["at"] = [round(part["at"][0] + x, 3), round(part["at"][1] + y, 3)]
+                out.append(part)
+        return out
     kit = WALL_KITS[spec["kit"]]
     wall = records.get(kit["wall"])
     if not wall:
@@ -154,7 +166,8 @@ def parts(row, gem, records):
                 # the ends flush with the run's ends (nothing reaches into a gate or a tower), the pieces between overlapping evenly
                 along = (lo + hi) / 2.0 if n == 1 else lo + length / 2.0 + i * (hi - lo - length) / (n - 1)
                 piece, scale = kit["wall"], k
-                if ruined and broken > 0 and _share(row.get("id", ""), side, i) < broken:
+                abutment = row.get("waterway") and i in (0, n - 1)
+                if not abutment and ruined and broken > 0 and _share(row.get("id", ""), side, i) < broken:
                     piece = ruined[zlib.crc32(("%s|%s|%d|r" % (row.get("id", ""), side, i)).encode()) % len(ruined)]
                     scale = length / float(records[piece]["width"])
                 if side in ("north", "south"):

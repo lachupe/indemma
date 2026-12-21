@@ -8,6 +8,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index as rx
 from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Vector3i
+from bake.room_rules import model_doors
 from bake.room_rules.room_facts import presentation, words
 from bake.room_rules.side_records import boundary, door_models
 from bake.shared import exit_rule
@@ -143,7 +144,10 @@ def house_record(w, plan, ways):
         way = next((way for way in ways if way[4] == front["room"] and SIDES[way[1]] == front["dir"]), None)
         if way is None:
             return {}
-    return {"rooms": rooms, "model": choice["model"], "front": way}
+    record = {"rooms": rooms, "model": choice["model"], "front": way}
+    if model_doors.standing_house(choice["model"]):
+        record["masonry_foundation"] = True
+    return record
 
 
 def roof_facts(w, rooms_of, rooms, cells, around):

@@ -2376,7 +2376,13 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Harlond's Stable (1674, grey-havens), a building: proofreading class A1 (I1), \"spacious barn has obviously been\"; roofed and indoors."
 		},
+		"mume:109733": {
+			"trodden": {"west": "paved", "south": "paved"},
+			"curated": true,
+			"note": "MAPEDIT.1505, Old South Road. The long causeway turns west to Tharbad here. Leave the river and marsh approaches unpaved."
+		},
 		"mume:15428556": {
+			"trodden": {"east": "paved", "north": "paved"},
 			"curated": true,
 			"note": "FEAT.124 (the user, 2026-10-27: \"They should become embankments then\"): a raised road on an embankment, not a bridge; its reading's bridge:stone dropped, drawn as the road on its ground as the rest of the causeway is. Was: read from the room's words: a stone bridge, axis unclear, over marshland. Stone road atop a causeway raised high above muddy land; the causeway bends here from east to north (L-shape, exits east and north), so it fits neither straight axis."
 		},

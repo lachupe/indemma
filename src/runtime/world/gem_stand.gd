@@ -62,7 +62,13 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		holder.add_child(model)
 	var gate := GemLeaves.outer_pair(catalogue, view.id, row)
 	var halves: Array[MeshInstance3D] = []
-	for part: Variant in (row.get("parts", []) as Array) + (row.get("plug", []) as Array):
+	var parts := TypedRead.arr(row, "parts") + TypedRead.arr(row, "plug")
+	var quay_base := 0.0
+	var masonry: Array[AABB] = []
+	if row.has("waterway"):
+		for part: Dictionary in parts:
+			quay_base = minf(quay_base, float(part.get("rise", 0.0)))
+	for part: Variant in parts:
 		var p: Dictionary = part
 		var asked: Dictionary = {"piece": str(p["piece"])}
 		if p.get("tint") is String:
@@ -73,8 +79,19 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		lift(node, view)
 		node.transform = part_spot(p, float(row.get("sink", 0.0))) * node.transform
 		holder.add_child(node)
+		if TypedRead.flag(p, "quay") and quay_base < 0:
+			var bounds := node.transform * node.get_aabb()
+			var bottom := quay_base - 0.65
+			var foot := bounds.position
+			foot.y = bottom
+			var size := bounds.size
+			size.y = bounds.position.y - bottom + 0.05
+			if size.y > 0.0:
+				masonry.append(AABB(foot, size))
 		if p["piece"] == gate.get("outer_pair"):
 			halves.append(node)
+	if not masonry.is_empty():
+		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
 	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
@@ -193,7 +210,8 @@ static func way_piece(layout: MapLayout, portal: Dictionary, space: String, room
 static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
-	return (layout.ground.land.surface.socket_of_space(space).get("rooms", {}) as Dictionary).has(room)
+	var row := layout.ground.land.surface.socket_of_space(space)
+	return TypedRead.dict(row, "rooms").has(room) or room in TypedRead.arr(TypedRead.dict(row, "waterway"), "portals")
 
 ## Where the gem's model stands in the frame of the room in `cell` whose floor is `room_floor`: its bottom at the bed's level less its
 ## sink, its middle at the socket's centre, turned by its turn, at its `scale` (sockets S3: uniform, the bake's solved one; the model, its

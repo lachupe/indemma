@@ -31,6 +31,9 @@ func run() -> void:
 	house_wall_rule()
 	wall_tile_rule()
 	glazed_bays()
+	sentry_box()
+	house_skirt_rule()
+	causeway_rule()
 	front_walks()
 	roof_ownership_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
@@ -688,3 +691,60 @@ func front_walks() -> void:
 	check(stone != null and paving != null and stone.get_shader_parameter("tint") != paving.get_shader_parameter("tint"),
 		"Pale gravel edging differs from the paving of the stone street")
 	street.free()
+
+func sentry_box() -> void:
+	var path := "res://src/runtime/houses/sentry_box.tscn"
+	check(OverlaySchema.valid_value("house_model", path), "registered standalone house scene")
+	check(not OverlaySchema.valid_value("house_model", "res://src/runtime/launcher/launcher.tscn"), "other scenes cannot be houses")
+	var parts := MapRoof.file_parts(path)
+	var bounds := AABB()
+	var leaves := 0
+	for part: Array in parts:
+		var frame: Transform3D = part[1]
+		var mesh: Mesh = part[0]
+		var box := frame * mesh.get_aabb()
+		bounds = bounds.merge(box)
+		if str(part[3]) == "leaf_oak":
+			leaves += 1
+			check_eq(box.size.is_equal_approx(Vector3(1.6, 2.65, 0.14)), true, "oak door matches opening")
+			check_eq(is_zero_approx(box.position.y) and is_zero_approx(box.get_center().x), true, "door stands on the centred threshold")
+			check_eq(is_equal_approx(frame.origin.x, box.position.x), true, "hinge at edge")
+	check_eq(leaves, 1, "one operable leaf")
+	check_eq(bounds.size.is_equal_approx(Vector3(16, 4.65, 16)), true, "sentry box fits its one-storey socket")
+
+func house_skirt_rule() -> void:
+	var rim := PackedVector2Array([Vector2(-2, -2), Vector2(2, -2), Vector2(2, 2), Vector2(-2, 2), Vector2(-2, -2)])
+	var flat := func(_at: Vector2) -> float: return 0.0
+	check(ModelFooting.house_skirt(rim, 0.0, flat, 0.25) == null, "level ground needs no house skirt")
+	var slope := func(at: Vector2) -> float: return at.x * 2.0
+	var skirt := ModelFooting.house_skirt(rim, 0.0, slope, 0.25)
+	check(skirt != null, "the low bank is supported")
+	if skirt != null:
+		var box := skirt.get_aabb()
+		check(is_zero_approx(box.end.y) and box.position.y < -4.0, "support reaches below soil but never above threshold")
+		check(box.size.x <= 4.001 and box.size.z <= 4.001, "support stays inside the wall outline")
+
+	var path := PackedVector2Array([Vector2(4, 0), Vector2(1, 0), Vector2(1, 4)])
+	var support := ModelFooting.waterway_support(rim, 0, func(_point: Vector2) -> float: return -2.0, 1, {"path": path, "half": 0.5})
+	check(support != null, "a channel under the house needs a spanning floor")
+	if support != null:
+		var faces := GpuReadback.triangles(support)
+		check(faces.intersect_segment(Vector3(3, -1, 0), Vector3(1, -1, 0)).is_empty(), "inlet under the house stays open")
+		check(faces.intersect_segment(Vector3(1, -1, 0), Vector3(1, -1, 3)).is_empty(), "the bend stays open to the outlet")
+		check(not faces.intersect_segment(Vector3(1, 1, 0), Vector3(1, -1, 0)).is_empty(), "a floor spans the bend")
+		check(not faces.intersect_segment(Vector3(-3, -1, 0), Vector3(-1, -1, 0)).is_empty(), "dry masonry still supports the house")
+
+func causeway_rule() -> void:
+	var room := MapRoomView.new()
+	var widths := Vector4(3.8, 0, 0, 3.8)
+	room.ground_facts.road_lines = RoadLines.road_record(widths, widths, Vector4.ONE * 3, Vector4.ZERO, Vector2.ONE)
+	StreetDressing.embankment(room, {"kind": "embankment", "condition": "old", "material": "stone"})
+	var bank := room.get_node_or_null("Causeway") as MeshInstance3D
+	check(bank != null and bank.get_aabb().size.y > 2.5, "retaining faces reach the low ground beside the raised road")
+	if bank != null:
+		var faces := GpuReadback.triangles(bank.mesh)
+		var walk := RoadLines.road_line({"kind": "corner", "sides": [0, 3]}, widths, Vector4.ONE * 3, Vector4.ZERO, Vector2.ONE * Grid.SIZE * 0.5)
+		for point: Vector2 in walk:
+			var at := Vector3(point.x, 0, point.y)
+			check(faces.intersect_segment(at + Vector3.UP, at + Vector3.DOWN).is_empty(), "retaining masonry crosses the walking line")
+	room.free()

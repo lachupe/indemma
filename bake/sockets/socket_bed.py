@@ -36,6 +36,7 @@ from bake.shared import exit_rule
 from bake.shared import keyed_table
 from bake.sockets import bed_outline
 from bake.sockets import curtain_walls, gem_layout
+from bake.sockets import waterway
 from bake.inputs import ditch_spec, hand_layers
 from bake.shared.surface_recipe import CLASS_OF
 
@@ -412,6 +413,15 @@ def resolve(rows, id_of, pieces):
             out[-1]["turn_auto"] = True
         if "level" in row:
             out[-1]["level"] = row["level"]
+        if row.get("waterway"):
+            way = row["waterway"]
+            try:
+                out[-1]["waterway"] = dict(way, inlet=id_of[way["inlet"]], outlet=id_of[way["outlet"]],
+                                           portals=[id_of[k] for k in way["portals"]])
+            except KeyError as missing:
+                refused.append((ident, f"unmapped waterway room {missing}"))
+                out.pop()
+                continue
         if row.get("ditch"):
             out[-1]["ditch"] = dict(row["ditch"])       # the dike before its gate, held under the bed's level (socket_fit.ditch_part())
         told = row.get("told") if row.get("told") is not None else (gem or {}).get("told")
@@ -575,7 +585,11 @@ def door_point(s, half, centre, side, offset):
         gx, gy, nx, ny = (o, hy, 0.0, 1.0) if side == "north" else (o, -hy, 0.0, -1.0)
     a = math.radians(s["turn"])
     c, sn = math.cos(a), math.sin(a)
-    return (centre[0] + (c * gx - sn * gy) / CELL, centre[1] + (sn * gx + c * gy) / CELL), (c * nx - sn * ny, sn * nx + c * ny)
+    point = (centre[0] + (c * gx - sn * gy) / CELL, centre[1] + (sn * gx + c * gy) / CELL)
+    normal = (c * nx - sn * ny, sn * nx + c * ny)
+    if s.get("bed_cells"):
+        point = bed_outline.threshold(s["bed_cells"], point, normal)
+    return point, normal
 
 
 def measured_at(s, side):
@@ -667,6 +681,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
                "fallback": socket_fit.fallback()}
         if s["cells"] is not None:
             row["cells"] = [list(c) for c in s["cells"]]
+        if s.get("waterway"):
+            row["waterway"] = s["waterway"]
         if s.get("plug"):
             row["plug"] = [dict(pl) for pl in s["plug"]]      # the pieces the game stands in the model's unused openings (GemStand.stand_plugs())
         if s.get("ditch"):
@@ -695,6 +711,12 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
         if row["fails"]:
             row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
             continue
+        if s.get("waterway"):
+            bad = waterway.gate_faults(row, rooms)
+            if bad:
+                row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
+                row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                continue
         sill, why = sill_of(s)
         if why:
             row["fails"] = [socket_fit.fault("R14", (members or away)[0], why)]
@@ -716,6 +738,12 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             # when every way climbs): the bed is cut to it, never above it
             bid = bed_id(s["id"])
             walks = approaches(s, rooms, away, (cx, cy), half, gates)
+            if s.get("waterway"):
+                bad = waterway.approach_faults(s.get("exits"), rooms, walks)
+                if bad:
+                    row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
+                    row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
+                    continue
             ways = [(floor_of[w["room"]], w["room"], bid, w["direction"], w["climb"]) for w in walks]
             level, source = away_level(s, [w[0] for w in ways if not w[4]] or [w[0] for w in ways])
             if sill > 0.0:

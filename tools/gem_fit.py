@@ -45,7 +45,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import keys
 from bake.shared.common import PROJECT as ROOT  # noqa: E402
 from bake.shared import found_layer  # noqa: E402
-from bake.sockets import gem_nodes, socket_bed, socket_fit
+from bake.sockets import bed_outline, gem_nodes, socket_bed, socket_fit
 from bake.inputs import hand_layers
 from bake.shared import mapxml  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -165,7 +165,7 @@ def dry_fit(rows, rooms, id_of, pieces=None, beds=None, nodes=None, map_rooms=No
             if key in row:
                 res[key] = row[key]
         if "half" in row:
-            span = next(s["span"] for s in sockets if s["id"] == row["id"])
+            span = next(bed_outline.span_of(s) for s in sockets if s["id"] == row["id"])
             box = next(b for b in (socket_bed.bed_half((s["size"][0] * s.get("scale", 1.0), s["size"][1] * s.get("scale", 1.0)), s["turn"])[1]
                                    for s in sockets if s["id"] == row["id"]))
             res["bed"] = [round(2.0 * row["half"][0], 3), round(2.0 * row["half"][1], 3)]

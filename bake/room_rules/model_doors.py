@@ -34,6 +34,12 @@ def key_of(file):
     return name[:-4] if name.endswith(".glb") else name
 
 
+def standing_house(file):
+    if not str(file).startswith("res://src/runtime/houses/") or not str(file).endswith(".tscn"):
+        return {}
+    return table().get(key_of(file)) or {}
+
+
 def doorways(file):
     """The faces of model `file` that offer a way through (the table's `doorways`, tools/model_doors.py)."""
     return (table().get(key_of(file)) or {}).get("doorways") or []

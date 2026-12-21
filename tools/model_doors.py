@@ -175,7 +175,10 @@ def names(root=HERE):
 
 def table(root=HERE):
     recorded = record_faces(root)
-    return {name: measure(os.path.join(root, "assets", name + ".glb"), recorded.get(name, ())) for name in names(root)}
+    models = {name: measure(os.path.join(root, "assets", name + ".glb"), recorded.get(name, ())) for name in names(root)}
+    with open(os.path.join(root, "data", "house_kit", "standing.json")) as handle:
+        models.update(json.load(handle))
+    return models
 
 
 def key_of(file):
