@@ -5,9 +5,14 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "febc9b87dcc72e76dd62840b2a0ab7a8"
 requested_at: "2026-12-09T23:25:36Z"
+stage: "in-progress"
+branch: "mapedit/1221-pkg-1221"
+worktree: "mume3d-me1221pkg"
+stage_note: "Open sky for 1020 rides in the map-edit package 2026-12-21"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-pkg-1221", "started": "2026-12-21T22:05:31Z"}
 ---
 
 # MAPEDIT.1419 — no exit north. its fully sealed. Who intalled who model
