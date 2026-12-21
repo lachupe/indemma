@@ -41,3 +41,7 @@ Blockers / unverified: a live v2 task has not been run on main
 ## Branch notes 2026-12-16 (branch cleanup)
 
 Branch origin/feat/meshy-v2 is worth landing (small, low risk, has a deadline); it is not deleted by this record.
+
+## Refresh 2026-12-22
+
+Landed 2026-12-16: ea62e75b67, 556c320e2d. tools/meshy/meshy.py speaks openapi/v2 and no v1 address is left in tools/. "Nothing on main; land feat/meshy-v2" is over. Reviewed before landing (the record did not say so): LAND with notes, notes fixed (<storage>/branch-review-1216/review-meshy-v2b.md). Open: the named check (tests/test_meshy_v2.py, tests/test_meshy_dry.py). No paid v2 job has been run from main as far as the record shows.
