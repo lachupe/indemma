@@ -84,3 +84,7 @@ Blockers / unverified: none
 ## Closed 2026-12-21
 
 The user, 2026-12-21: "Skip the reiew, land the ticket and close". Landed at 7c152163df (last030, combined gate passed); the independent review is skipped by the user's word. Proof: landing gate on the test machine (ruff: 1917 scripts, nothing new), tests named in Validation green.
+
+## Closed by the user's word 2026-12-21
+
+The user, 2026-12-21, after being told the tools refuse done (the review needs a test-only proof, refused because ruff.toml sits at the repo root; route is locked after landing): "Close". Status set to done by hand under that word; the independent review is skipped. Landed df8e0daa5f in 7c152163df.
