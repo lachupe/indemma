@@ -74,3 +74,7 @@ lore study (indemma-knowledge/proposals/lore-2026-10-28/LORE.md) gives shapes fo
 
 Updated: 2026-10-29 CET
 Next action: K1, then K2's first three generated ruins for the user's look.
+
+## Refresh 2026-12-22
+
+The list above is older than FEAT.682 (ruin walls and rubble as models, landed 2026-12-20) and ADR 0384 (city houses). K1 as a builder of ruins from code is no longer the first step. Left: which pieces with damage the models do not cover.
