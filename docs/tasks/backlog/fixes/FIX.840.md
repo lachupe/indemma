@@ -43,3 +43,7 @@ Implemented: none
 Validation: none
 Next action: after FIX.822 (FindsShare's reader) and FEAT.466 (the link probe)
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+The upload half can start: FIX.822 (one reader for the uploads Worker's answers) is done, f689d03870. Only the link-probe half still waits for FEAT.466 (link quality), whose branch has not landed.
