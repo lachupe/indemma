@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1106"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "5be6796ff044abd1f5cdc80ccdfe4967"
 requested_at: "2026-11-20T00:01:50Z"
 covered_by: "FIX.798"
+superseded_by: "MAPEDIT.1338"
 ---
 
 # MAPEDIT.1106 — to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to 
@@ -95,3 +96,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-21 by MAPEDIT.1338
+
+One bank: the bridge 11924 landing at 11897. Audit 2026-12-21, reviewed by Fable.
