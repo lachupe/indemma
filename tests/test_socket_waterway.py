@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from bake.inputs import hand_layers
-from bake.sockets import bed_outline, socket_bed, waterway
+from bake.sockets import bed_outline, curtain_walls, gem_layout, socket_bed, waterway
 
 
 class RiverTown(unittest.TestCase):
@@ -140,3 +140,35 @@ class RiverTown(unittest.TestCase):
     def test_no_gate_away_from_channel(self):
         self.row["waterway"]["path"][2] = [14, 6]
         self.assertEqual(hand_layers.hints_fault(self.row), "water gate off channel")
+
+    def test_shipped_tharbad_sentry_over_river(self):
+        row = next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad")
+        way = row["waterway"]
+        half = way["width"] / 2.0
+        self.assertEqual([way["path"][i] for i in way["gates"]], [[16, 24], [0, -24]])
+        under, _ = waterway.nearest(way, np.array([12, 12]), np.array([22, 18]))
+        self.assertTrue(np.all(under < half), "the river must turn underneath sentry 93651")
+        approach, _ = waterway.nearest(way, np.linspace(-8, 8, 65), 24)
+        self.assertGreater(float(approach.min()), half, "keep the west door and walk to the centre dry")
+
+    def test_shipped_tharbad_quays_clear_channel_and_causeway(self):
+        row = next(r for r in hand_layers.gems() if r["id"] == "gem.tharbad")
+        way = row["waterway"]
+        records = gem_layout.pieces()
+        generated = curtain_walls.parts(row, None, records)
+        self.assertTrue(generated)
+        for part in generated + row["parts"]:
+            if part["piece"] in {"p1_gate_arch", "opening_door_leaf_iron_grate",
+                                 "single_footbridge_stone", "singles_c_wooden_pier"}:
+                continue
+            rec = records[part["piece"]]
+            w, d = np.array([rec["width"], rec["depth"]]) * part["scale"] / 2
+            if part.get("turn", 0) % 180:
+                w, d = d, w
+            x, y = part["at"]
+            xs, ys = np.meshgrid(np.linspace(x - w, x + w, 31), np.linspace(y - d, y + d, 31))
+            distance, _ = waterway.nearest(way, xs, ys)
+            self.assertGreaterEqual(float(distance.min()), way["width"] / 2, part)
+            if part.get("quay"):
+                self.assertFalse(x + w > 0.001 and x - w < 16 and y + d > -16 and y - d < -0.001, part)
+                self.assertFalse(x - w < 8 and x + w > -8 and y - d < 25 and y + d > 23, part)
