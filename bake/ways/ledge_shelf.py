@@ -1,4 +1,6 @@
-"""The rock a ledge's lanes are drawn on (LedgeShelf): how far a lane stands out from its face, and what the rock at each tread leaves free.
+"""The rock a ledge's lanes are drawn on (LedgeShelf) and the walk it leaves free: how far a lane stands out from its face (stand_out), and,
+for the whole walk from door to door (walk: a leg, the treads, a leg), what the rock at each tread may be (room) so that a figure's body passes:
+ending beside it, over its head, or no more than a step (LIFT) over its feet. A leg the rock can not be cut clear of is refused (clear).
 Two lanes meet at a turn. There the lower one stands out, so the upper one's rock ends beside whoever walks the lower; farther from the turn,
 where the upper lane is over HEAD_ROOM up, the lower one goes back under it and the upper one's underside thins to keep that room."""
 from __future__ import annotations
@@ -14,7 +16,13 @@ BODY = 0.4
 EDGE_LEAST = 0.5
 STEP_UP = 0.05
 FREE = 9.0
-SAME = 0.01
+LIFT = 0.22
+RAMP_MOST = 1.03
+RAMP_OVER = 0.3
+WIDE = 1.65
+BACK = 2.1
+WALK_STEP = 0.2
+SAME = 0.007
 
 
 def stand_out(lane, lanes, gone, left):
@@ -27,12 +35,17 @@ def stand_out(lane, lanes, gone, left):
     return STAND_OUT * min(max((full + ease - left) / ease, 0.0), 1.0)
 
 
-def _frame(course):
+def _plane(course):
     foot, top = course[0], course[-1]
     x, z = foot[0] - top[0], foot[2] - top[2]
     span = math.sqrt(x * x + z * z)
     out = (x / span, z / span) if span > 0.01 else (0.0, 1.0)
-    return [(p[0] * out[1] - p[2] * out[0], p[0] * out[0] + p[2] * out[1], p[1]) for p in course[1:-1]]
+    return lambda p: (p[0] * out[1] - p[2] * out[0], p[0] * out[0] + p[2] * out[1], p[1])
+
+
+def _frame(course):
+    plane = _plane(course)
+    return [plane(p) for p in course[1:-1]]
 
 
 def _turns(points):
@@ -60,28 +73,68 @@ def outs(course):
     return found
 
 
-def room(course):
+def _walked(points):
+    found = list(points[:1])
+    for a, b in zip(points, points[1:]):
+        count = max(int(math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / WALK_STEP - SAME)), 1)
+        found += [tuple(a[n] + (b[n] - a[n]) * k / count for n in range(3)) for k in range(1, count + 1)]
+    return found
+
+
+def _met(points, stands, walk):
+    """Where the body of whoever stands at a point of `walk` is over the rock between two treads: (tread, the height of the rock's tread
+    over the feet at the body's near and far side, how far out of the two treads the body stands, the feet)."""
+    for k, (a, b) in enumerate(zip(points, points[1:])):
+        wide = b[0] - a[0]
+        low, high = min(a[0], b[0]) - BODY - SAME, max(a[0], b[0]) + BODY + SAME
+        back = BACK + max(stands[k], stands[k + 1])
+        for p in walk:
+            if not low <= p[0] <= high:
+                continue
+            near, far = p[1] - max(a[1], b[1]), p[1] - min(a[1], b[1])
+            if near - BODY >= WIDE or far + BODY <= -back:
+                continue
+            ends = [a[2] + (b[2] - a[2]) * (min(max((p[0] + side - a[0]) / wide, 0.0), 1.0) if abs(wide) > 0.0001 else 0.5) - p[2]
+                    for side in (-BODY, BODY)]
+            yield k, min(ends), max(ends), near, far, p
+
+
+def room(course, legs=()):
     if len(course) < 4:
         return []
-    points = _frame(course)
-    found = [[out, FREE, FREE, FREE] for out in outs(course)]
-    first_turn = _turns(points)[1]
-    for i, own in enumerate(points):
-        over_foot = own[2] - points[0][2]
-        if i > first_turn and over_foot >= HEAD_ROOM + THIN:
-            found[i][2] = over_foot - HEAD_ROOM
-        for k, (a, b) in enumerate(zip(points, points[1:])):
-            wide = b[0] - a[0]
-            if k in (i - 1, i) or abs(wide) < 0.0001 or not min(a[0], b[0]) - SAME <= own[0] <= max(a[0], b[0]) + SAME:
+    points, stands, plane = _frame(course), outs(course), _plane(course)
+    walk = [plane(p) for p in course[1:-1]]
+    if len(legs) == 2:
+        walk = [plane(p) for p in legs[0]] + walk + [plane(p) for p in reversed(legs[1])]
+    found = [[out, FREE, FREE, FREE, FREE, FREE] for out in stands]
+    for k, low, high, near, far, feet in _met(points, stands, _walked(walk)):
+        for i in (k, k + 1):
+            row, out, up = found[i], feet[1] - points[i][1], feet[2] - points[i][2]
+            if high > LIFT:
+                if low >= HEAD_ROOM + THIN - SAME:
+                    row[2] = min(row[2], max(-up - HEAD_ROOM, THIN))
+                    continue
+                row[1] = min(row[1], max(out - BODY, EDGE_LEAST))
+                if near - BODY < EDGE_LEAST:
+                    if low <= RAMP_MOST and out > SAME:
+                        row[5] = min(row[5], up + LIFT)
+                    else:
+                        row[2] = THIN
                 continue
-            t = min(max((own[0] - a[0]) / wide, 0.0), 1.0)
-            out, up = a[1] + (b[1] - a[1]) * t - own[1], own[2] - (a[2] + (b[2] - a[2]) * t)
-            if up < 0.0:
-                found[i][3] = min(found[i][3], max(-up - STEP_UP, 0.0))
-            elif up < HEAD_ROOM + THIN:
-                found[i][1] = min(found[i][1], max(out - BODY, EDGE_LEAST))
-                if out - BODY < EDGE_LEAST:
-                    found[i][2] = THIN
-            else:
-                found[i][2] = min(found[i][2], up - HEAD_ROOM)
-    return [tuple([row[0]] + [min(near[k] for near in found[max(i - 1, 0):i + 2]) for k in (1, 2, 3)]) for i, row in enumerate(found)]
+            if near - BODY < -EDGE_LEAST:
+                row[3] = min(row[3], max(up - STEP_UP, 0.0))
+            if far + BODY > EDGE_LEAST:
+                row[4] = min(row[4], max(up, 0.0))
+    return [tuple(row) for row in found]
+
+
+def clear(course, leg, end, slack=0.0):
+    """Whether the rock can be cut clear of a leg and the step from it to the tread `end`."""
+    points, plane = _frame(course), _plane(course)
+    for _k, low, high, near, _far, _feet in _met(points, outs(course), _walked([plane(p) for p in leg] + [plane(end)])):
+        if high <= LIFT or low >= HEAD_ROOM + THIN - SAME or near - BODY >= EDGE_LEAST:
+            continue
+        ramp = min(max((near - BODY) / EDGE_LEAST, 0.0), 1.0)
+        if low > RAMP_MOST + slack or (high - LIFT) * (1.0 - ramp) > RAMP_OVER + slack:
+            return False
+    return True

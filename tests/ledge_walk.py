@@ -1,0 +1,210 @@
+"""FIX.1305: the walk over a ledge, measured. The rock GroundWayBuilder draws for a course and its two legs (sections, facets and the blocks on the
+lip), here in Python, and a figure's body swept along the route the game walks, from door to door: where any of it is in that rock, from a
+step over the feet to its height. tests/ledge_points_smoke.gd does the same sweep over the sections the game's own builder makes; the fixture
+tests/fixtures/ledge_points.json holds the sections for both.
+
+    python3 -m tests.ledge_walk WORLD      the ledges of a bake folder (data/world, or a preview), measured on that folder's land"""
+import json
+import math
+import os
+import re
+import sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake.shared import way_shape  # noqa: E402
+from bake.ways import ledge_shelf  # noqa: E402
+
+PARTS = ("foot leg", "step on", "shelf", "step off", "top leg")
+EVERY = 0.1
+RINGS = 8
+
+
+def source(*parts):
+    with open(os.path.join(ROOT, "src", *parts), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def numbers(text, name):
+    said = re.search(r"^const %s(?:: \w+)? :?= (?:Vector[23]\()?([-0-9., ]+)\)?$" % name, text, re.M)
+    found = [float(n) for n in said.group(1).split(",")]
+    return found if len(found) > 1 else found[0]
+
+
+BUILDER = source("runtime", "rooms", "ground_way_builder.gd")
+TREAD, CHEEK, NOTCH, UNDER = (numbers(BUILDER, "LEDGE_" + name) for name in ("TREAD", "CHEEK", "NOTCH", "UNDER"))
+HALF, BLOCK_EVERY, WANDER = (numbers(BUILDER, "LEDGE_" + name) for name in ("HALF", "BLOCK_EVERY", "WANDER"))
+RAMPED = {int(k): (float(part), float(under)) for k, part, under in
+          re.findall(r"(\d+): Vector2\(([0-9.]+), ([0-9.]+)\)", re.search(r"^const LEDGE_RAMPED.*$", BUILDER, re.M).group(0))}
+PULL = numbers(BUILDER, "LUMP_PULL")
+TALL = numbers(source("runtime", "bodies", "entity_view.gd"), "HEIGHT")
+BESIDE = TALL * numbers(source("runtime", "world", "room_occupants.gd"), "BODY_SHARE")
+STEP = numbers(BUILDER, "STEP_RISE")
+INTO = way_shape.number("ledge_into")
+HEIGHTS = np.arange(STEP, TALL + 0.001, 0.06)
+BODY = np.array([(0.0, 0.0)] + [(BESIDE * math.cos(k * math.tau / RINGS), BESIDE * math.sin(k * math.tau / RINGS)) for k in range(RINGS)])
+
+
+def hashed(n, salt):
+    h = math.sin(n * 127.1 + salt * 311.7) * 43758.5453
+    return h - math.floor(h)
+
+
+def between(pair, weight):
+    return pair[0] + (pair[1] - pair[0]) * weight
+
+
+def smooth(along, salt):
+    whole = math.floor(along / WANDER)
+    part = along / WANDER - whole
+    return between((hashed(whole, salt), hashed(whole + 1.0, salt)), part * part * (3.0 - 2.0 * part))
+
+
+def cut(along, room, seat):
+    """GroundWayBuilder.ledge_cut(): the thirteen points of a section, each (out, up) from the course's point."""
+    tread, cheek, notch = (between(pair, smooth(along, salt)) for pair, salt in ((TREAD, 1.0), (CHEEK, 2.0), (NOTCH, 3.0)))
+    shape = ((HALF, -UNDER[0]), (HALF + 0.05, cheek * 0.5 - 0.35), (tread + 0.35, cheek), (tread, 0.0), (tread * 0.5, -0.03), (0.0, -0.05),
+             (-tread * 0.5, -0.03), (-tread, 0.0), (-(tread + 0.3), notch), (-INTO, notch * 0.85), (-(INTO + 0.7), -0.9),
+             (-(INTO + 0.7), -UNDER[2]), (0.2, -UNDER[1]))
+    stand, edge, under, cheek_most, lip_most, ramp = room
+    points = []
+    for k, (x, y) in enumerate(shape):
+        rough = 0.06 if 3 <= k <= 7 else 0.28 if k <= 1 else 0.18
+        x += (hashed(seat * len(shape) + k, 31.0) - 0.5) * 2.0 * rough
+        y += (hashed(seat * len(shape) + k, 37.0) - 0.5) * 2.0 * rough
+        x = min(x - (stand if 9 <= k <= 11 else 0.0), edge)
+        if k in (1, 2):
+            y = min(y, lip_most)
+        if k in (8, 9):
+            y = min(y, cheek_most)
+        elif k in (0, 1, 11, 12):
+            y = max(y, -under)
+        elif k == 10:
+            y = max(y, -under * 0.5)
+        if k in RAMPED:
+            y = min(y, ramp * RAMPED[k][0] - RAMPED[k][1])
+        points.append((x, y))
+    return points
+
+
+def cuts(course, legs):
+    along, found = 0.0, []
+    for i, room in enumerate(ledge_shelf.room(course, legs)):
+        if i:
+            along += math.hypot(course[i + 1][0] - course[i][0], course[i + 1][2] - course[i][2])
+        found.append((along, room, cut(along, room, i)))
+    return found
+
+
+class Rock:
+    """The drawn rock of a ledge in its own frame: x along the lanes, y out from the face, height."""
+
+    def __init__(self, course, legs):
+        self.plane = ledge_shelf._plane(course)
+        self.treads = [self.plane(p) for p in course[1:-1]]
+        self.cuts = cuts(course, legs)
+        self.rings = [np.array([(p[1] + x, p[2] + y) for x, y in points]) for p, (_along, _room, points) in zip(self.treads, self.cuts)]
+        self.blocks = []
+        next_at = BLOCK_EVERY * (0.3 + 0.7 * smooth(0.0, 6.0))
+        for p, (along, room, points) in zip(self.treads, self.cuts):
+            if along < next_at or min(room[1], room[4]) < ledge_shelf.FREE:
+                continue
+            next_at = along + BLOCK_EVERY * (0.6 + 0.8 * smooth(along, 7.0))
+            size = [between(pair, smooth(along, salt)) for pair, salt in (((0.35, 0.75), 8.0), ((0.3, 0.6), 9.0), ((0.4, 0.9), 10.0))]
+            size = [n * min(1.0, (points[2][0] - ledge_shelf.BODY) / (PULL[1] * 0.5 * math.hypot(size[0], size[2]))) for n in size]
+            self.blocks.append((p[0], p[1] + points[2][0], p[2] + points[2][1] + size[1] * 0.2, size))
+
+    def holds(self, across, out, heights):
+        """Whether each point is in the rock: `across` and `out` one a column, `heights` a row of heights for each. A slice of a strip at `across` is
+        the ring its facets make there; a block counts as the round of its corners at their farthest."""
+        got = np.zeros(heights.shape, bool)
+        for i, (a, b) in enumerate(zip(self.rings, self.rings[1:])):
+            near, far = self.treads[i][0], self.treads[i + 1][0]
+            if near == far:
+                continue
+            t = (across - near) / (far - near)
+            lies = np.nonzero((t >= 0.0) & (t <= 1.0) & (out >= min(a[:, 0].min(), b[:, 0].min())) & (out <= max(a[:, 0].max(), b[:, 0].max())))[0]
+            if not len(lies):
+                continue
+            t = t[lies][:, None, None]
+            first = np.array([hashed(i * len(a) + k, 43.0) < 0.5 for k in range(len(a))])[:, None]
+            from_a, to_b = np.where(first, a, np.roll(a, -1, 0)), np.where(first, np.roll(b, -1, 0), b)
+            ring = np.empty((len(lies), 2 * len(a), 2))
+            ring[:, ::2] = a + (b - a) * t
+            ring[:, 1::2] = from_a + (to_b - from_a) * t
+            after, x = np.roll(ring, -1, 1), out[lies][:, None]
+            turns = ((ring[..., 0] <= x) & (after[..., 0] > x)) * 1 - ((ring[..., 0] > x) & (after[..., 0] <= x)) * 1
+            wide = after[..., 0] - ring[..., 0]
+            y = ring[..., 1] + (after[..., 1] - ring[..., 1]) * (x - ring[..., 0]) / np.where(wide == 0.0, 1.0, wide)
+            got[lies] |= ((y[:, :, None] > heights[lies][:, None, :]) * turns[:, :, None]).sum(1) != 0
+        for x, y, high, size in self.blocks:
+            within = np.hypot(across - x, out - y) < PULL[1] * 0.5 * math.hypot(size[0], size[2])
+            got |= within[:, None] & (np.abs(heights - high) < PULL[1] * 0.5 * size[1])
+        return got
+
+
+def route(course, legs):
+    """The route ground_anchor.walked() gives, every EVERY of it: (its part, the length it stands for, the point)."""
+    treads = list(course[1:-1])
+    found = []
+    for part, points in zip(PARTS, (list(legs[0]), [legs[0][-1], treads[0]], treads, [treads[-1], legs[1][-1]], list(reversed(legs[1])))):
+        for a, b in zip(points, points[1:]):
+            level = math.hypot(b[0] - a[0], b[2] - a[2])
+            count = max(int(math.ceil(level / EVERY)), 1)
+            found += [(part, level / count, tuple(between((a[n], b[n]), (k + 0.5) / count) for n in range(3))) for k in range(count)]
+    return found
+
+
+def sweep(course, legs, height_at=None):
+    """For each part of the walk: how far of it the body is in rock ("body"), its middle line is ("middle"), and rock no higher than the hip stands
+    before it ("low"); the most that low rock stands over the feet ("top"), and the most the land does ("land")."""
+    rock, walked = Rock(course, legs), route(course, legs)
+    feet = np.array([rock.plane(p) for _part, _level, p in walked])
+    across, out = ((feet[:, n, None] + BODY[None, :, n]).ravel() for n in (0, 1))
+    hit = rock.holds(across, out, np.repeat(feet[:, 2], len(BODY))[:, None] + HEIGHTS[None]).reshape(len(walked), len(BODY), len(HEIGHTS))
+    low = np.cumprod(hit, axis=2).sum(2).max(1)
+    level, part = np.array([row[1] for row in walked]), np.array([row[0] for row in walked])
+    land = np.array([height_at(p[0], p[2]) - p[1] for _part, _level, p in walked]) if height_at else np.zeros(len(walked))
+    found = {}
+    for name in PARTS:
+        its = part == name
+        found[name] = {"body": float(level[its & hit.any((1, 2))].sum()), "middle": float(level[its & hit[:, 0].any(1)].sum()),
+                       "low": float(level[its & (low > 0)].sum()), "top": float((STEP + 0.06 * (low[its].max() - 1)) if its.any() and low[its].max() else 0.0),
+                       "land": float(land[its].max()) if its.any() else 0.0}
+    return found
+
+
+def ledges_of(folder):
+    from bake.ways import way_records
+    found = {}
+    for _room, _direction, end in way_records.ends(way_records.read(way_records.path_in(folder))):
+        way = way_records.ground_way(end)
+        if way and way.get("piece") == "ledge" and way.get("legs"):
+            found["%s|%s" % (way["lo"], way["hi"])] = ([tuple(p) for p in way["course"]], [[tuple(p) for p in leg] for leg in way["legs"]])
+    return found
+
+
+def main(folder):
+    from bake.shared import land_samples
+    from bake.shared.grid import CELL_UNITS
+    fine, held = land_samples.load_fine(folder), land_samples.load_cuts(folder)
+    with open(os.path.join(folder, "world.json"), encoding="utf-8") as handle:
+        box = json.load(handle)["box"]
+    ledges = ledges_of(folder)
+    got = {key: sweep(course, legs, lambda x, z: float(land_samples.sample_drawn(fine, held, box, x / CELL_UNITS, -z / CELL_UNITS)))
+           for key, (course, legs) in ledges.items()}
+    print("%d ledges; in rock from %.2f over the feet to %.2f, %.2f to each side" % (len(got), STEP, TALL, BESIDE))
+    for part in PARTS:
+        for word in ("body", "middle", "low", "top", "land"):
+            rows = sorted(((round(parts[part][word], 2), key) for key, parts in got.items()), reverse=True)
+            least = 0.05 if word in ("body", "middle", "low") else STEP
+            print("%-9s %-7s %3d ledges, %6.1f in all, most %s" % (part, word, sum(n > least for n, _key in rows), sum(max(n, 0.0) for n, _key in rows), rows[:6]))
+    steps = [(math.hypot(b[0] - a[0], b[2] - a[2]), abs(b[1] - a[1]), key) for key, (course, legs) in ledges.items()
+             for a, b in zip(*(lambda walk: (walk, walk[1:]))(list(legs[0]) + course[1:-1] + list(reversed(legs[1]))))]
+    print("steps: farthest %s, highest %s" % (max(steps), max((high, level, key) for level, high, key in steps)))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

@@ -3,7 +3,8 @@ extends "res://tests/test_support.gd"
 
 # A ledge's course and its two legs, point by point (FIX.1305): GroundLedges.planned() on the made-up lands of
 # tests/fixtures/ledge_points.json gives the points the Python planner gave (tests/test_ledge_points.py holds bake/ways/ledge_course.py to
-# the same file), nothing where it gave nothing, and refuses the same legs. No map is read.
+# the same file), nothing where it gave nothing, and refuses the same legs; GroundWayBuilder cuts the sections the Python sweep measured
+# (tests/ledge_walk.py), and a figure's body swept here along the whole walk, door to door, meets no more of them. No map is read.
 #
 #   ./run.sh --headless --script tests/ledge_points_smoke.gd
 
@@ -41,27 +42,115 @@ static func off(got: PackedVector3Array, wanted: PackedVector3Array) -> float:
 		worst = maxf(worst, (got[i] - wanted[i]).abs()[(got[i] - wanted[i]).abs().max_axis_index()])
 	return worst
 
-## The room the drawn rock leaves is the fixture's (LedgeShelf.room()), and the sections drawn keep to it: none reaches past its edge, below its
-## underside or, at the face, over the lane above.
-func check_room(name: String, course: PackedVector3Array, wanted: Array) -> void:
-	var room: Array[PackedFloat64Array] = LedgeShelf.room(course)
-	check(room.size() == wanted.size(), "%s: %d treads with their room" % [name, wanted.size()])
+const PARTS: Array[String] = ["foot leg", "step on", "shelf", "step off", "top leg"]
+const EVERY: float = 0.2
+const SWEPT_NEAR: float = 0.6
+
+## The room the walk needs is the fixture's (LedgeShelf.room()), and so are the sections the builder cuts to it, point by point; the blocks on
+## the lip keep off the body on their own lane.
+func check_sections(name: String, course: PackedVector3Array, legs: Array, shelf: Array, wanted: Array) -> void:
+	var room: Array[PackedFloat64Array] = LedgeShelf.room(course, legs)
+	var sections: Array = GroundWayBuilder.ledge_sections(course, legs)
+	check(room.size() == shelf.size() and sections.size() == wanted.size(), "%s: %d treads with their room and section" % [name, shelf.size()])
 	var worst: float = 0.0
-	for i: int in range(mini(room.size(), wanted.size())):
-		for k: int in range(4):
-			worst = maxf(worst, absf(room[i][k] - float(wanted[i][k])))
+	for i: int in range(mini(room.size(), shelf.size())):
+		for k: int in range(room[i].size()):
+			worst = maxf(worst, absf(room[i][k] - float(shelf[i][k])))
 	check(worst < NEAR, "%s: the room at every tread, off by %.4f" % [name, worst])
-	var past: int = 0
-	for section: Array in GroundWayBuilder.ledge_sections(course):
-		var free: PackedFloat64Array = section[4]
-		var p: Vector3 = section[1]
-		var cut: Array[Vector3] = GroundWayBuilder.ledge_cut(p, section[3], section[2], free)
+	worst = 0.0
+	var cuts: Array = []
+	for i: int in range(mini(sections.size(), wanted.size())):
+		var section: Array = sections[i]
+		var cut: Array[Vector3] = GroundWayBuilder.ledge_cut(section[1], section[3], section[2], section[4], section[5])
+		cuts.append(cut)
 		for k: int in range(cut.size()):
-			var off_tread: Vector3 = cut[k] - p
-			past += int(off_tread.dot(section[3]) > free[1] + NEAR)
-			past += int(off_tread.y < -free[2] - NEAR)
-			past += int(k in [8, 9] and off_tread.y > free[3] + NEAR)
-	check(past == 0, "%s: the rock drawn keeps to its room: %d points past it" % [name, past])
+			var off_tread: Vector3 = cut[k] - (section[1] as Vector3)
+			worst = maxf(worst, absf(off_tread.dot(section[3]) - float(wanted[i][2 * k])))
+			worst = maxf(worst, absf(off_tread.y - float(wanted[i][2 * k + 1])))
+	check(worst < NEAR, "%s: the sections drawn, off by %.4f" % [name, worst])
+	for block: Dictionary in GroundWayBuilder.ledge_blocks(sections, cuts):
+		var size: Vector3 = block["size"]
+		var near: float = INF
+		for section: Array in sections:
+			var away: Vector3 = (block["at"] as Vector3) - (section[1] as Vector3)
+			if absf(away.y) < 0.6:
+				near = minf(near, Vector2(away.x, away.z).length())
+		check(near - GroundWayBuilder.LUMP_PULL.y * 0.5 * Vector2(size.x, size.z).length() > EntityView.HEIGHT * RoomOccupants.BODY_SHARE - NEAR,
+			"%s: a block on the lip keeps off the body, %.2f from the lane" % [name, near])
+
+## The rock over a point `out` from the face `across` the lanes: every stretch of height [from, to] a strip's slice there holds.
+static func rock_at(rings: Array, treads: Array[Vector3], across: float, out: float) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for i: int in range(treads.size() - 1):
+		var wide: float = treads[i + 1].x - treads[i].x
+		if absf(wide) < 0.000001:
+			continue
+		var t: float = (across - treads[i].x) / wide
+		if t < 0.0 or t > 1.0:
+			continue
+		var a: PackedVector2Array = rings[i]
+		var b: PackedVector2Array = rings[i + 1]
+		var slice := PackedVector2Array()
+		for k: int in range(a.size()):
+			var next: int = (k + 1) % a.size()
+			slice.append(a[k].lerp(b[k], t))
+			slice.append(a[k].lerp(b[next], t) if GroundWayBuilder.hashed(i * a.size() + k, 43.0) < 0.5 else a[next].lerp(b[k], t))
+		var ups: Array[Vector2] = []
+		for k: int in range(slice.size()):
+			var from: Vector2 = slice[k]
+			var to: Vector2 = slice[(k + 1) % slice.size()]
+			if (from.x <= out) != (to.x <= out):
+				ups.append(Vector2(from.y + (to.y - from.y) * (out - from.x) / (to.x - from.x), 1.0 if from.x <= out else -1.0))
+		ups.sort()
+		var turns: float = 0.0
+		for k: int in range(ups.size() - 1):
+			turns += ups[k].y
+			if turns != 0.0:
+				found.append(Vector2(ups[k].x, ups[k + 1].x))
+	return found
+
+## How far of each part of the walk a figure's body is in the rock drawn: from a step over the feet (STEP_RISE) to its height, at its middle
+## line and at four points round it.
+static func swept(course: PackedVector3Array, legs: Array, cut_clear: bool = true) -> Dictionary[String, float]:
+	var treads: Array[Vector3] = LedgeShelf.plane_of(course, course.slice(1, -1))
+	var rings: Array = []
+	for section: Array in GroundWayBuilder.ledge_sections(course, legs if cut_clear else []):
+		var ring := PackedVector2Array()
+		var tread: Vector3 = treads[rings.size()]
+		for point: Vector3 in GroundWayBuilder.ledge_cut(section[1], section[3], section[2], section[4], section[5]):
+			var off_tread: Vector3 = point - (section[1] as Vector3)
+			ring.append(Vector2(tread.y + off_tread.dot(section[3]), tread.z + off_tread.y))
+		rings.append(ring)
+	var first: PackedVector3Array = legs[0]
+	var last: PackedVector3Array = legs[1]
+	last = last.duplicate()
+	last.reverse()
+	var foot: Array[Vector3] = LedgeShelf.plane_of(course, first)
+	var top: Array[Vector3] = LedgeShelf.plane_of(course, last)
+	var ways: Array = [foot, [foot[-1], treads[0]], treads, [treads[-1], top[0]], top]
+	var beside: float = EntityView.HEIGHT * RoomOccupants.BODY_SHARE
+	var found: Dictionary[String, float] = {}
+	for part: int in range(PARTS.size()):
+		var met: float = 0.0
+		var way: Array = ways[part]
+		for i: int in range(1, way.size()):
+			var a: Vector3 = way[i - 1]
+			var b: Vector3 = way[i]
+			var level: float = Vector2(b.x - a.x, b.y - a.y).length()
+			var count: int = maxi(int(ceilf(level / EVERY)), 1)
+			for k: int in range(count):
+				var feet: Vector3 = a.lerp(b, (k + 0.5) / count)
+				var struck: bool = false
+				for body: Vector2 in [Vector2.ZERO, Vector2(beside, 0.0), Vector2(-beside, 0.0), Vector2(0.0, beside), Vector2(0.0, -beside)]:
+					for rock: Vector2 in rock_at(rings, treads, feet.x + body.x, feet.y + body.y):
+						struck = struck or (rock.x < feet.z + EntityView.HEIGHT and rock.y > feet.z + GroundWayBuilder.STEP_RISE + NEAR)
+				met += level / count if struck else 0.0
+		found[PARTS[part]] = met
+	return found
+
+static func swept_uncut(course: PackedVector3Array, legs: Array) -> float:
+	var met: Dictionary[String, float] = swept(course, legs, false)
+	return met["step off"] + met["top leg"]
 
 func run() -> void:
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
@@ -76,7 +165,15 @@ func run() -> void:
 		check(legs.size() == (case["legs"] as Array).size(), "%s: %d legs" % [case["name"], (case["legs"] as Array).size()])
 		for k: int in range(mini(legs.size(), (case["legs"] as Array).size())):
 			check(off(legs[k], points(case["legs"][k])) < NEAR, "%s: leg %d's points" % [case["name"], k])
-		check_room(str(case["name"]), course, case["shelf"])
+		if not course.is_empty():
+			var walked: Array = [points(case["legs"][0]), points(case["legs"][1])]
+			check_sections(str(case["name"]), course, walked, case["shelf"], case["cuts"])
+			var met: Dictionary[String, float] = swept(course, walked)
+			for part: String in PARTS:
+				check(met[part] <= float(case["walk"][part]) + (SWEPT_NEAR if float(case["walk"][part]) > 0.0 else 0.0),
+					"%s: the body in rock on the %s: %.2f, the fixture %.2f" % [case["name"], part, met[part], float(case["walk"][part])])
+			if str(case["name"]) == "a sheer face":
+				check(swept_uncut(course, walked) > 0.3, "the sweep finds the curb of a shelf cut without its legs")
 		for word: String in case.get("refused", {}):
 			var said: Dictionary = case["refused"][word]
 			var end: Vector3 = course[1] if str(said["end"]) == "foot" else course[course.size() - 2]

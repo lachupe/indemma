@@ -35,7 +35,8 @@ class LedgeRuleOwner(unittest.TestCase):
                             ("LEDGE_BAND_MARGIN", ledge_course.BAND_MARGIN), ("LEDGE_LANES_MOST", ledge_course.LANES_MOST),
                             ("LEDGE_END_IN", ledge_course.END_IN), ("LEDGE_BACK", ledge_course.BACK),
                             ("LEDGE_LANES_MORE", ledge_course.LANES_MORE), ("LEDGE_SHELF_OUT", ledge_course.SHELF_OUT),
-                            ("LEDGE_SHELF_UNDER", ledge_course.SHELF_UNDER), ("LEDGE_ON_LAND", ledge_course.ON_LAND), ("LEDGE_NEAR", ledge_course.NEAR),
+                            ("LEDGE_BESIDE", ledge_course.BESIDE), ("LEDGE_JUT_MOST", ledge_course.JUT_MOST),
+                            ("LEDGE_BACK_TOP", ledge_course.BACK_TOP), ("LEDGE_ON_LAND", ledge_course.ON_LAND), ("LEDGE_NEAR", ledge_course.NEAR),
                             ("LEDGE_BURIED_MOST", ledge_course.BURIED_MOST), ("LEDGE_HANGING_MOST", ledge_course.HANGING_MOST)):
             found = re.search(r"^const %s: (?:float|int) = ([0-9.]+)$" % name, twin, re.M)
             self.assertIsNotNone(found, name)

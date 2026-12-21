@@ -7,7 +7,7 @@ const LEDGE_OFF: float = 0.75
 const LEDGE_STEP: float = 0.4
 const LEDGE_LANES_MORE: int = 2
 const LEDGE_SHELF_OUT: float = 1.25
-const LEDGE_SHELF_UNDER: float = 0.85
+const LEDGE_BESIDE: float = 1.25
 const LEDGE_ON_LAND: float = 0.01
 const LEDGE_NEAR: float = 0.0001
 
@@ -37,7 +37,7 @@ static func planned(height_at: Callable, way: Dictionary) -> Dictionary:
 	var up_line: Vector2 = frame["up_line"]
 	for start: Array in starts(height_at, frame["foot"], frame["top"], up_line, frame["aside"]):
 		var course: PackedVector3Array = lanes_up(height_at, frame["foot"], frame["top"], up_line, start[0], start[1], start[2])
-		if not ledge_whole(course) or not against_face(height_at, course):
+		if not ledge_whole(course) or not even(course) or not against_face(height_at, course):
 			continue
 		var foot_leg: PackedVector3Array = leg_of(height_at, course, frame["below"], up_line, -1.0)
 		var top_leg: PackedVector3Array = leg_of(height_at, course, frame["above"], up_line, 1.0)
@@ -51,13 +51,22 @@ static func ledge_whole(course: PackedVector3Array) -> bool:
 	for k: int in range(1, course.size() - 2):
 		var a: Vector3 = course[k]
 		var b: Vector3 = course[k + 1]
-		if absf(b.y - a.y) > LEDGE_STRETCH_MOST * maxf(sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z)), 0.05):
+		if absf(b.y - a.y) > LEDGE_STRETCH_MOST * maxf(apart(a, b), 0.05):
 			return false
 	return course.size() >= 4
+
+const LEDGE_JUT_MOST: float = 3.0
+
+static func even(course: PackedVector3Array) -> bool:
+	for k: int in range(1, course.size() - 2):
+		if apart(course[k], course[k + 1]) > LEDGE_JUT_MOST:
+			return false
+	return true
 
 const LEDGE_BEHIND: Array[float] = [0.75, 1.2, 1.55, 1.9]
 const LEDGE_BURIED_MOST: float = 0.45
 const LEDGE_HANGING_MOST: float = 0.35
+const LEDGE_BACK_TOP: float = 0.9
 
 static func walked_shelf(course: PackedVector3Array) -> Array:
 	var outs: PackedFloat64Array = LedgeShelf.outs(course)
@@ -81,10 +90,12 @@ static func contact(height_at: Callable, course: PackedVector3Array) -> Vector2:
 		var p: Vector3 = walked[0]
 		buried = maxf(buried, float(height_at.call(p.x, p.z)) - p.y)
 		var held: float = -INF
+		var last: float = -INF
 		for u: float in LEDGE_BEHIND:
 			var at: Vector2 = Vector2(p.x, p.z) + up_line * (u + float(walked[1]))
-			held = maxf(held, float(height_at.call(at.x, at.y)))
-		hanging = maxf(hanging, p.y - held)
+			last = float(height_at.call(at.x, at.y))
+			held = maxf(held, last)
+		hanging = maxf(hanging, maxf(p.y - held, p.y - LEDGE_BACK_TOP - last))
 	return Vector2(buried, hanging)
 
 static func against_face(height_at: Callable, course: PackedVector3Array) -> bool:
@@ -208,21 +219,28 @@ static func line(a: Vector3, b: Vector3) -> PackedVector3Array:
 
 static func leg_of(height_at: Callable, course: PackedVector3Array, side: PackedVector3Array, up_line: Vector2, out: float) -> PackedVector3Array:
 	var end: Vector3 = course[1] if out < 0.0 else course[course.size() - 2]
+	var inner: Vector3 = course[2] if out < 0.0 else course[course.size() - 3]
+	var lane := Vector2(-up_line.y, up_line.x)
+	if (end.x - inner.x) * lane.x + (end.z - inner.z) * lane.y <= 0.0:
+		lane = -lane
 	for k: int in range(side.size() - 1, -1, -1):
 		var left: Vector3 = side[k]
 		var clear: float = Vector2(left.x - end.x, left.z - end.z).dot(up_line) * out
 		if clear < LEDGE_SHELF_OUT and k > 0:
 			continue
 		clear = maxf(clear, 0.0) * out
-		var turn := Vector3(end.x + up_line.x * clear, 0.0, end.z + up_line.y * clear)
-		var beside: PackedVector3Array = line(left, turn)
-		beside.append_array(line(turn, end))
-		var leg: PackedVector3Array = side.slice(0, k + 1)
-		for p: Vector3 in beside:
-			if apart(p, end) >= LEDGE_OFF - LEDGE_NEAR:
-				leg.append(Vector3(p.x, float(height_at.call(p.x, p.z)), p.z))
-		if leg_walks(height_at, course, leg, end):
-			return leg
+		for aside: float in [0.0, LEDGE_BESIDE]:
+			var by := Vector3(end.x + lane.x * aside, 0.0, end.z + lane.y * aside)
+			var turn := Vector3(by.x + up_line.x * clear, 0.0, by.z + up_line.y * clear)
+			var beside: PackedVector3Array = line(left, turn)
+			beside.append_array(line(turn, by))
+			beside.append_array(line(by, end))
+			var leg: PackedVector3Array = side.slice(0, k + 1)
+			for p: Vector3 in beside:
+				if apart(p, end) >= LEDGE_OFF - LEDGE_NEAR:
+					leg.append(Vector3(p.x, float(height_at.call(p.x, p.z)), p.z))
+			if leg_walks(height_at, course, leg, end):
+				return leg
 	return PackedVector3Array()
 
 static func leg_walks(height_at: Callable, course: PackedVector3Array, leg: PackedVector3Array, end: Vector3) -> bool:
@@ -242,13 +260,4 @@ static func leg_walks(height_at: Callable, course: PackedVector3Array, leg: Pack
 		var p: Vector3 = last.lerp(end, t)
 		if float(height_at.call(p.x, p.z)) - p.y > LEDGE_BURIED_MOST:
 			return false
-	var shelf: Array[PackedFloat64Array] = LedgeShelf.room(course)
-	for i: int in range(1, course.size() - 1):
-		var over: Vector3 = course[i]
-		if over.y <= end.y + LedgeShelf.LANE_GRADE * LEDGE_SHELF_OUT:
-			continue
-		var under: float = over.y - minf(LEDGE_SHELF_UNDER, shelf[i - 1][2])
-		for p: Vector3 in leg:
-			if p.y < over.y and under < p.y + LedgeShelf.HEAD_ROOM and apart(p, over) < LEDGE_SHELF_OUT:
-				return false
-	return true
+	return LedgeShelf.clear(course, leg, end)
