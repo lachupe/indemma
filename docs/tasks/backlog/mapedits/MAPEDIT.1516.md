@@ -5,13 +5,19 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "e3397bc045441b62ad53917c71dbf457"
 requested_at: "2026-12-19T23:55:10Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Measure wall offsets relative to both adjoining segments."
 deep_check: "Revisit 11546 at the reported camera and from adjacent rooms after exit and return. The corner wall follows the room without an oversized empty strip."
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit"]
+stage: "in-progress"
+branch: "fix/house-release-1221"
+worktree: "mume3d-fornost-tharbad"
+stage_note: "Release verification for a6577f6e0f on main. Check each reported view against the baked package after coordinator clearance. Shared walls need both sides and gates need both states."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:25:19Z"}
 ---
 
 # MAPEDIT.1516 — And this distance between city walls and the room - it's real bad

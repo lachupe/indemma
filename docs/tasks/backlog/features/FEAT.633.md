@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "presentation/towns"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"visual": "Complete and modular houses share convincing detail at street and roof level across different widths", "scenario": "Instance, miniature and placeholder respect their access and visibility. The five-room inn stays at town scale."}
 topic_plan: "docs/plan/bree-art.md"
 fast_check: "Compare a compact house and extended frontage for aligned openings, posts, eaves and roof joins"
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
-implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
+stage: "in-progress"
+branch: "fix/house-release-1221"
+worktree: "mume3d-fornost-tharbad"
+stage_note: "Release verification for a6577f6e0f on main. Check each reported view against the baked package after coordinator clearance. Shared walls need both sides and gates need both states."
+assignment: {"session": "01a290a3-bbc2-75e1-8f13-df40e1108778", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-tharbad", "branch": "fix/house-release-1221", "started": "2026-12-21T01:25:15Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
