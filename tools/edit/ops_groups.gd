@@ -59,7 +59,8 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 			after["scale"] = OverlayIO.whole_or_float(snappedf(scale, 0.001))
 		else:
 			after.erase("scale")
-		var lift: float = ops.layout.ground.band_lift(room)
+		var lift: float = ops.layout.ground.band_lift(room) if frame == MapLayout.WORLD else ops.layout.ground.room_floor(room)
+		lift -= ElevationRead.instance_grade(ops.layout, room, before)
 		if absf(lift) > 0.005:
 			after["elevation"] = snappedf(clampf(lift, -9.2, 9.2), 0.01)
 		else:
