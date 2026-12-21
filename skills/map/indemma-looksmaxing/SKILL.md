@@ -2,9 +2,8 @@
 name: indemma-looksmaxing
 disable-model-invocation: true
 description: >-
-  Give one place (a temple, a keep, a halls, a village) its full look, place by place: read every room in and around
-  it, draw a new layout from the words and compare it with today's, study what makes the inside special, picture rooms
-  with Codex to find props, then apply the layout, prompts, doors and new floors, ceilings, columns, murals and props.
+  Reconstruct a place from the zone, room words and user decisions. Connect geography, routes, buildings and
+  interiors, then make the relationships visible in the game from outside and within.
   Use for "looksmaxing", "do the Blue Mountains treatment", "make this place look right", or a place-wide look pass.
 ---
 
@@ -18,6 +17,12 @@ looksmaxing skill, we will likely apply it place per place".
 Everything studied goes into one indemma-knowledge folder `readings/<place>-<date>/`; what the game reads goes on one
 Indemma branch. One bake at the end (ADR 0140), never a trial per step.
 
+## Start with the place
+
+Follow the [settlement manual](../../../docs/manual/looksmaxing.md) for every settlement, including revisits.
+Write the intended player experience, the route that reveals it and the parts the user wants kept.
+Link the current ledger plan. Check the latest decision before reviving an old study proposal.
+
 ## 1. Read the place
 
 - Every room of the place's space(s) (`data/overlays/layout_hand.json`, the space's `add`) and every room one or two
@@ -26,7 +31,7 @@ Indemma branch. One bake at the end (ADR 0140), never a trial per step.
 - Note the user's own words about the place (tickets, ADR, evidence lines of the space) first; they win over the text.
 - Pull new requests first (skill indemma-intake-requests), then list EVERY open ticket on the place and its neighbours: the
   MAPEDITs and FIXes whose rooms (keys, map ids or names) fall in a box round the place, the lower floors and cellars
-  included. Each becomes a row of the run's work list and is finished in it, not left for later (the user, 2026-12-10:
+  included. Track each through completion or an explicit blocker and next action (the user, 2026-12-10:
   "Check all mapedits in the area", "Please, finish all open points"); an answered question in a ticket is a decision.
 - Write `README.md`: the outside as the neighbours see it (quote per room), rooms by size (large, middle, small, with
   the words that say so: "enormous", "small", "high ceiling lost in the gloom"), the props each text names, the way the
@@ -43,6 +48,18 @@ Indemma branch. One bake at the end (ADR 0140), never a trial per step.
 - Write `layout.md`: the new plan (an ASCII or SVG plan per level, a cross-section for stacked places) and a numbered
   list of proposed fixes, each with its quote. A proposal that makes a visible change goes to the user before step 5.
 
+### Connect facts before choosing assets
+
+- Read across rooms and scales. For every defining relationship record the evidence, what it implies
+  on screen, which system draws it, the gap, the ticket and the view or walk that would prove it.
+- Sketch the terrain section and sightlines. Follow the outside miniature through every approach to the
+  full-size streets and interiors. Compare the actual bake and runtime owner with the study. A plan or
+  mesh that exists on disk may never be selected.
+- Example. A rising hillside and two homes dug into it imply one landform, separate working entrances
+  and a believable view looking back downhill. Check the direction of the climb and both cutaways.
+- Carry unanswered relationships into the track plan. If a local change leaves the larger experience
+  wrong, fix that dependency first.
+
 ## 3. A case study of the inside
 
 What makes this place unlike any other: floors, walls, ceilings, domes and vaults, columns, light (fire, lamps, none),
@@ -51,7 +68,8 @@ fitting props not named (marked inferred, with the reason), the one thing that m
 
 ## 4. Picture the rooms with Codex
 
-Where we do not know what a room should hold, ask for a picture and read it.
+Use a study picture only for an unresolved visual question. Start with silhouette, scale and use.
+For a question about a room's contents, ask for a picture and read it.
 
 - One prompt per key room from steps 1 and 3: the room's own words verbatim, its size, its light, the floor, walls
   and ceiling, and "an empty game room interior, eye level from the doorway, no people". Keep prompts in the folder.
@@ -65,7 +83,7 @@ Where we do not know what a room should hold, ask for a picture and read it.
 ## 5. Apply
 
 On the Indemma branch, in this order:
-1. The layout fixes the user accepted (skill indemma-map-edits; `tools/place_by_hand.py`; sizes and moves, never by
+1. Ground, water, route continuity, skyline and the layout fixes the user accepted (skill indemma-map-edits; `tools/place_by_hand.py`; sizes and moves, never by
    editing an `at` alone).
 2. The place's model (skill indemma-create-models; a Codex picture from the reading's prompt, then Meshy
    `tools/meshy/meshy.py image3d`, finished by the class's `finish` line in `tools/meshy/family.json`).
@@ -75,12 +93,18 @@ On the Indemma branch, in this order:
 4. Existing prompts and readings for the rooms (floors, ceilings, lights) where the place has none yet.
 5. New pieces from the step 4 pictures: floors, ceilings, columns, murals, special props, each through
    indemma-request-model and placed with its quote (indemma-place-assets).
-6. Every open ticket of the area from step 1, each with its `Fixes:` trailer; a drawing defect goes on a FIX and is fixed
-   at its cause, a place wish as a hand edit.
+6. Reconcile every ticket from step 1. Use `Fixes:` only for work delivered by the commit. Link related
+   reports and verify them separately. Keep the exact missing outcome on any open ticket.
 7. Store push for new models (`tools/store.sh push --only props`), commit `data/store.json`, gate, hand over with
    PLEASE LAND. Pictures of the result come from the coordinator's bake.
 
 ## 6. Show it in the game
+
+Replay the route in the actual game. Compare matched exterior, skyline, street and reverse views,
+plus affected entry, exit and return. Mark each relationship observed, contradicted, unverified or
+superseded with evidence. Hand visible work to a fresh reviewer against the user's words. Move tickets
+and run the [track check](../../session/indemma-track-check/SKILL.md) after each landing and verdict.
+Keep missing evidence explicit. Dressing volume and asset counts cannot close a place study.
 
 The pictures and the reading are worth keeping and showing (the user, 2026-12-10: "embed some images in the game,
 similar to the zone images. Add special places images and texts"). Keep every picture and study in the knowledge

@@ -52,7 +52,7 @@ Rooms, layouts and the look of places.
 - indemma-map-edits — move, size or house rooms by hand (MAPEDIT tickets, hand specs).
 - indemma-new-map-intake — take a new MMapper map export in (rekey, found, stamps).
 - indemma-curate-rooms — dress a zone room by room: props, murals, ceilings, floors.
-- indemma-looksmaxing — one place's full look: layout from the words, props, doors.
+- indemma-looksmaxing — a place from its words, terrain, routes and buildings, verified on screen across scales.
 - indemma-place-assets — make a room or entrance draw a model; hand specs, wall kits.
 
 ## Models and assets
