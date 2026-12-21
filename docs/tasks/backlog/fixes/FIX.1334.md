@@ -6,8 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The player's cache, stamp and start record are unchanged after a drawn tool run"}
 topic_plan: "docs/plan/performance-track.md"
+fast_check: "tests/test_tool_user.py"
+deep_check: "One drawn animation lab run with checksums before and after"
 ---
 
 # FIX.1334 — A drawn tool run overwrites the player's compiled shaders, warm-up stamp and start record
