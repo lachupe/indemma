@@ -27,6 +27,7 @@ const LEAST_BRIGHTNESS: float = 0.45
 const NODE_NAME: String = "Gem"
 ## A gem model's front faces north at turn 0, as a prop facing 0 does (Compass.yaw_of(0.0)); `turn` turns it counter clockwise.
 const FRONT_YAW: float = PI
+const CHANNEL_BED: float = 0.65
 
 ## Stands the drawn gem room `view` carries (carrier()) under it; null where it carries none, or its model is not installed. A gem that
 ## failed the fit check and keeps the place's old drawing (the row's `fallback` "old", the bake's switch) stands its model alone (old()).
@@ -66,8 +67,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	var quay_base := 0.0
 	var masonry: Array[AABB] = []
 	if row.has("waterway"):
-		for part: Dictionary in parts:
-			quay_base = minf(quay_base, float(part.get("rise", 0.0)))
+		quay_base = channel_foot(row)
 	for part: Variant in parts:
 		var p: Dictionary = part
 		var asked: Dictionary = {"piece": str(p["piece"])}
@@ -81,7 +81,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		holder.add_child(node)
 		if TypedRead.flag(p, "quay") and quay_base < 0:
 			var bounds := node.transform * node.get_aabb()
-			var bottom := quay_base - 0.65
+			var bottom := quay_base
 			var foot := bounds.position
 			foot.y = bottom
 			var size := bounds.size
@@ -211,7 +211,14 @@ static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
 	var row := layout.ground.land.surface.socket_of_space(space)
-	return TypedRead.dict(row, "rooms").has(room) or room in TypedRead.arr(TypedRead.dict(row, "waterway"), "portals")
+	return TypedRead.dict(row, "rooms").has(room) or TypedRead.arr(TypedRead.dict(row, "waterway"), "openings").any(
+		func(opening: Dictionary) -> bool: return str(opening.get("portal", "")) == room)
+
+static func channel_foot(row: Dictionary) -> float:
+	var foot := 0.0
+	for level: Variant in TypedRead.arr(TypedRead.dict(row, "waterway"), "levels"):
+		foot = minf(foot, float(level) - float(row["level"]) - CHANNEL_BED)
+	return foot
 
 ## Where the gem's model stands in the frame of the room in `cell` whose floor is `room_floor`: its bottom at the bed's level less its
 ## sink, its middle at the socket's centre, turned by its turn, at its `scale` (sockets S3: uniform, the bake's solved one; the model, its

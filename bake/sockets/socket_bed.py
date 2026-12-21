@@ -414,10 +414,8 @@ def resolve(rows, id_of, pieces):
         if "level" in row:
             out[-1]["level"] = row["level"]
         if row.get("waterway"):
-            way = row["waterway"]
             try:
-                out[-1]["waterway"] = dict(way, inlet=id_of[way["inlet"]], outlet=id_of[way["outlet"]],
-                                           portals=[id_of[k] for k in way["portals"]])
+                out[-1]["waterway"] = waterway.resolved(row["waterway"], id_of)
             except KeyError as missing:
                 refused.append((ident, f"unmapped waterway room {missing}"))
                 out.pop()
@@ -712,7 +710,7 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])
             continue
         if s.get("waterway"):
-            bad = waterway.gate_faults(row, rooms)
+            bad = waterway.course_faults(row, rooms)
             if bad:
                 row["fails"] = [socket_fit.fault("R8", room, detail) for room, detail in bad]
                 row["reason"] = "the fit check: " + "; ".join("%(rule)s %(room)s %(detail)s" % f for f in row["fails"])

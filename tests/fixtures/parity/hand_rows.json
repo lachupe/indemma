@@ -430,5 +430,531 @@
    },
    "ok": false
   }
+ ],
+ "waterway_fault": [
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 0,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway needs a positive width and unturned bed"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    },
+    "turn": 90
+   },
+   "fault": "waterway needs a positive width and unturned bed"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway needs two ends"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway path"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": []
+    }
+   },
+   "fault": "waterway needs two openings"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      },
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway opening positions"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 4,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway opening positions"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1.5,
+       "side": "east",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "invalid waterway opening positions"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "up",
+       "crown": 3.5,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway opening needs a side and a crown"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 0,
+       "portal": "mume:1"
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway opening needs a side and a crown"
+  },
+  {
+   "value": {
+    "waterway": {
+     "inlet": "mume:1",
+     "outlet": "mume:2",
+     "width": 5.2,
+     "path": [
+      [
+       24,
+       0
+      ],
+      [
+       16,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       -16,
+       0
+      ],
+      [
+       -24,
+       0
+      ]
+     ],
+     "openings": [
+      {
+       "vertex": 1,
+       "side": "east",
+       "crown": 3.5,
+       "portal": ""
+      },
+      {
+       "vertex": 3,
+       "side": "west",
+       "crown": 2.7
+      }
+     ]
+    }
+   },
+   "fault": "waterway opening portal is not a room"
+  }
  ]
 }

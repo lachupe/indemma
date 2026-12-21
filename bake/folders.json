@@ -124,7 +124,8 @@
     "bake.inputs.space_records",
     "bake.inputs.spaces",
     "bake.inputs.transform",
-    "bake.inputs.tree_flag"
+    "bake.inputs.tree_flag",
+    "bake.inputs.waterway_spec"
    ]
   },
   {

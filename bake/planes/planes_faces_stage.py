@@ -37,6 +37,7 @@ from bake.surface import surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
 from bake.land import landform_field
+from bake.sockets import waterway
 from bake.land import house_solve
 from bake.side_plan import closed_sides, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
@@ -461,11 +462,13 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
                                            surface_now["plates"], pc.global_planes)
-    if followed:
+    pc.waterways[:] = waterway.settle(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], water_today)
+    if followed or pc.waterways:
         with open(os.path.join(world, "surface.json"), "w", encoding="utf-8") as handle:
             handle.write(json.dumps(surface_now, separators=(",", ":")) + "\n")
         kept_inputs = pickle.load(open(inputs_path, "rb"))          # (the later stages lay the beds again from this file)
         socket_fit.pads_follow_ways(kept_inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], {}, pc.global_planes)
+        waterway.settle(kept_inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [], water_today)
         with open(inputs_path, "wb") as handle:
             pickle.dump(kept_inputs, handle, protocol=4)
         say("planes and faces: pads at their ways' floors: %s" % ", ".join("%s %.2f" % kv for kv in sorted(followed.items())))

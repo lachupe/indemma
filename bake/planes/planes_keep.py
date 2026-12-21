@@ -117,6 +117,7 @@ TILE_READS = {
     "pc.waded": ROOM,
     "pc.front_stairs": ROOM,
     "pc.front_stairs_at_face": ROOM,
+    "pc.waterways": WHOLE,
     "pc.footprint_cells": CELLS,
     "pc.vacated_cells": CELLS,
     "pc.abrupt_faces": PAIRS,

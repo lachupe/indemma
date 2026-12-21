@@ -1309,10 +1309,6 @@ def water_reaches(C, h, say=print, pieces=None):
             P["open_apron"][a0:a1, b0:b1] |= apron_c
     if kept is not None:
         say("  water: %d of %d windows solved, %d read back as pieces" % (len(wins) - read_back, len(wins), read_back))
-    from bake.sockets import waterway
-    for row in getattr(C, "sockets", ()):
-        if row.get("laid") and row.get("waterway"):
-            waterway.join(row, C.box, h, final, reaches, reach_of)
     levels = np.array([r["level"] for r in reaches], np.float32)
     records = {r["key"]: reach_record(r) for r in reaches}
     change_log = wp.put_records(pieces, records) if pieces is not None else []

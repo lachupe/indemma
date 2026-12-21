@@ -487,6 +487,11 @@
      "parity": "tests/test_hand_parity.py"
     },
     {
+     "file": "bake/inputs/waterway_spec.py:fault",
+     "of": "src/runtime/map/gem_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
      "file": "tools/place_envelopes.py:valid_envelope",
      "of": "src/shared/map/overlay_schema.gd",
      "parity": "tests/test_hand_parity.py"
@@ -14348,6 +14353,39 @@
    "drawn_check": "tests/test_room_fallbacks.py",
    "ticket": "FEAT.275",
    "state": "open"
+  },
+  {
+   "id": "water.waterway",
+   "sees": "the river led through a composed place (Tharbad's Greyflood): where its channel runs, its water's level on each stretch and its bed",
+   "stage": "3 bake Python",
+   "owner": "bake/sockets/waterway.py:window",
+   "record": "data/world/surface.json sockets[].waterway.levels; water.bin and height_fine.bin",
+   "readers": [
+    "bake/planes/planes_faces.py",
+    "bake/planes/planes_faces_stage.py",
+    "bake/sockets/socket_fit.py",
+    "bake/sockets/bed_outline.py",
+    "src/runtime/world/gem_stand.gd",
+    "src/runtime/world/model_footing.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bwaterway\\.join\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1505 (the surface stage drew the channel and the planes stage lost it)",
+     "sample": [
+      "            waterway.join(row, C.box, h, final, reaches, reach_of)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/test_socket_waterway.py"
+   ],
+   "drawn_check": "tests/test_socket_waterway.py (the planes stage's final land is wet and cut from the inlet's water to the outlet's, and nowhere else)",
+   "ticket": "MAPEDIT.1505",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

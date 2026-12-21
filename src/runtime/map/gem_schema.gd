@@ -320,38 +320,33 @@ static func _waterway_fault(row: Dictionary) -> String:
 	var spec := TypedRead.dict(row, "waterway")
 	if not OverlaySchema.finite_number(spec.get("width")) or TypedRead.num(spec, "width") <= 0.0 or row.get("turn", 0) != 0:
 		return "waterway needs a positive width and unturned bed"
-	var portals := TypedRead.arr(spec, "portals")
-	if portals.size() != 2:
-		return "waterway needs two ends and two portals"
-	for key: Variant in portals + [spec.get("inlet"), spec.get("outlet")]:
-		if not key is String or str(key).is_empty():
-			return "waterway needs two ends and two portals"
-	var directions := TypedRead.arr(spec, "directions")
-	if directions.size() != 2 or not directions[0] in CURTAIN_SIDES or not directions[1] in CURTAIN_SIDES:
-		return "waterway needs two compass directions"
+	for key: String in ["inlet", "outlet"]:
+		if not spec.get(key) is String or str(spec[key]).is_empty():
+			return "waterway needs two ends"
 	var path := TypedRead.arr(spec, "path")
 	if path.size() < 4:
 		return "invalid waterway path"
 	for i: int in path.size():
 		if not _point(path[i]) or (i > 0 and path[i] == path[i - 1]):
 			return "invalid waterway path"
-	var gates := TypedRead.arr(spec, "gates")
-	if gates.size() != 2 or not _whole(gates[0]) or not _whole(gates[1]):
-		return "invalid water gate positions"
-	var first := TypedRead.int_val(gates[0])
-	var last := TypedRead.int_val(gates[1])
-	if first < 1 or first >= last or last >= path.size() - 1:
-		return "invalid water gate positions"
-	var outlet: Variant = spec.get("outlet_gate", path[last])
-	if not _point(outlet):
-		return "invalid outlet gate"
-	for point: Variant in [path[first], outlet]:
-		var found := false
-		for part: Variant in TypedRead.arr(row, "parts"):
-			if TypedRead.dict_of(part).get("at") == point:
-				found = true
-		if not found:
-			return "water gate off channel"
+	var openings := TypedRead.arr(spec, "openings")
+	if openings.size() < 2:
+		return "waterway needs two openings"
+	var last := 0
+	for raw: Variant in openings:
+		if not raw is Dictionary:
+			return "waterway needs two openings"
+		var opening: Dictionary = raw
+		if not _whole(opening.get("vertex")):
+			return "invalid waterway opening positions"
+		var vertex := TypedRead.int_val(opening["vertex"])
+		if vertex <= last or vertex >= path.size() - 1:
+			return "invalid waterway opening positions"
+		last = vertex
+		if not opening.get("side") in CURTAIN_SIDES or not OverlaySchema.finite_number(opening.get("crown")) or TypedRead.num(opening, "crown") <= 0.0:
+			return "waterway opening needs a side and a crown"
+		if opening.has("portal") and (not opening["portal"] is String or str(opening["portal"]).is_empty()):
+			return "waterway opening portal is not a room"
 	return ""
 
 
