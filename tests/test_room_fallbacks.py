@@ -18,6 +18,7 @@ from test_room_record import made_up
 class Fallbacks(unittest.TestCase):
     def test_primary_and_secondary_space_use_their_own_face(self):
         src = made_up()
+        src.keys = {rid: f'mume:{rid}' for rid in src.mm}
         src.instances = {'fort': {'type': 'fort'}, 'city': {'type': 'city'}}
         portal = {'face': 'b', 'space': 'fort', 'piece': 'house', 'by': 'front',
                   'spaces': [{'face': 'a', 'space': 'city', 'by': 'front'}],
