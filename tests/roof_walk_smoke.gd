@@ -4,6 +4,15 @@ extends "res://tests/test_support.gd"
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	var pieces: Array[Dictionary] = [{"rect": Rect2(-8, -8, 16, 16), "sides": ["bank", "bank", "bank", "front"]}]
+	var required := ["Door", "Stonework", "Turf", "Front"]
+	for part: Array in Smial.build(pieces, Vector3.BACK * (8.0 + Smial.FACE_OUT), Vector3.BACK, {}, "porch"):
+		if part[2] in required:
+			var mat := part[1] as ShaderMaterial
+			check(mat != null and mat.get_shader_parameter("normal_rough") != null and mat.get_shader_parameter("albedo_height") != null,
+					"full material maps on " + str(part[2]))
+			required.erase(part[2])
+	check(required.is_empty(), "complete entrance")
 	for kind: String in ["air", "east", "high", "saddle", "slope", "planks", "tower"]:
 		var view := MapRoomView.new()
 		view.roof_walk = kind

@@ -66,6 +66,13 @@ func run() -> void:
 		and RoomCeiling.roof_of({"roof": "timber", "how": {"roof": "building"}}) == [RoomCeiling.TIMBER, false]
 		and RoomCeiling.roof_of(null) == ["", false], "roof_of() reads `materials.roof` and whether it is said of the roof")
 
+	var guardroom := MapCatalogue.new()
+	guardroom.index_room(room("9", "INDOORS", "Stone walls and a worn stone floor.", "NO_SUNDEATH", [0, 0, 0]))
+	var guard_look := MapOverlay.new()
+	guard_look.set_room_entry("9", {"house_model": "res://src/runtime/houses/sentry_box.tscn", "masonry": "worked",
+			"materials": {"roof": "stone", "how": {"roof": "implied"}}})
+	bake_made_up(guardroom, guard_look)
+	check(RoomCeiling.ceiling_kind(guardroom, guard_look, "9") == RoomCeiling.TIMBER, "stone walls alone do not specify a vault")
 	var catalogue := MapCatalogue.new()
 	catalogue.index_room(room("1", "FIELD", "A meadow under the sky.", "SUNDEATH", [0, 0, 0]))
 	catalogue.index_room(room("2", "TUNNEL", "A narrow way through the earth.", "NO_SUNDEATH", [1, 0, 0]))

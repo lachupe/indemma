@@ -6,8 +6,8 @@ const HALF := Grid.SIZE * 0.5
 const RADIAL := 32
 const CAP := 2.4
 const PITCH := 1.65
-const WOOD := Color("75523b")
-const TILE := Color("584740")
+const WOOD := Color("eee3cf")
+const TILE := Color("e6e1d9")
 
 static func profile(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id) or catalogue.layout.storey_of(id) < 1:
@@ -40,16 +40,22 @@ static func build(view: MapRoomView) -> void:
 			var shade := WOOD.lightened(float((i * 13) % 7) * 0.012)
 			GroundWayBuilder.box(st, centre, Vector3.BACK, Vector3(Grid.SIZE, 0.18, 0.398), shade)
 	else:
-		hip(st, kind)
+		var tiles := SurfaceTool.new()
+		tiles.begin(Mesh.PRIMITIVE_TRIANGLES)
+		hip(tiles, st, kind)
+		skin(view, tiles, "Slates", "slate")
 		if kind == "saddle":
 			for side: float in [-1.0, 1.0]:
 				GroundWayBuilder.box(st, Vector3(Grid.SIZE, -0.2, side * 0.23), Vector3.RIGHT,
 						Vector3(0.45, 0.4, Grid.SIZE), WOOD)
+	skin(view, st, "RoofWalk", "oak")
+
+static func skin(view: MapRoomView, st: SurfaceTool, label: String, finish: String) -> void:
 	st.generate_normals()
 	var surface := MeshInstance3D.new()
-	surface.name = "RoofWalk"
+	surface.name = label
 	surface.mesh = GpuReadback.made(st)
-	surface.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE)
+	surface.material_override = HouseKitCrown.material_for(finish)
 	view.add_child(surface)
 
 static func tower(view: MapRoomView, st: SurfaceTool) -> void:
@@ -63,13 +69,13 @@ static func tower(view: MapRoomView, st: SurfaceTool) -> void:
 	drum.name = "BrickDrum"
 	drum.mesh = ShapeLibrary.make_cylinder(HALF, HALF, Grid.LEVEL_HEIGHT, RADIAL, 1)
 	drum.position.y = -Grid.LEVEL_HEIGHT * 0.5
-	drum.material_override = MaterialLibrary.standard(Color("874b39"))
+	drum.material_override = HouseKitCrown.material_for("red_brick")
 	view.add_child(drum)
 	var slope := MeshInstance3D.new()
 	slope.name = "BrickCap"
 	slope.mesh = ShapeLibrary.make_cylinder(HALF, CAP, PITCH, RADIAL, 1)
 	slope.position.y = PITCH * 0.5
-	slope.material_override = MaterialLibrary.standard(Color("994f37"))
+	slope.material_override = HouseKitCrown.material_for("red_brick")
 	view.add_child(slope)
 	for i: int in range(16):
 		var z := (i - 7.5) * CAP / 8.0
@@ -77,7 +83,7 @@ static func tower(view: MapRoomView, st: SurfaceTool) -> void:
 		GroundWayBuilder.box(st, Vector3(0, PITCH - 0.04, z), Vector3.BACK,
 				Vector3(span, 0.1, CAP / 8.0 - 0.008), WOOD.darkened(float(i % 4) * 0.05))
 
-static func hip(st: SurfaceTool, kind: String) -> void:
+static func hip(st: SurfaceTool, trim: SurfaceTool, kind: String) -> void:
 	for outward: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 		var across := outward.cross(Vector3.UP)
 		for row: int in range(20):
@@ -93,7 +99,7 @@ static func hip(st: SurfaceTool, kind: String) -> void:
 			var tint := TILE.lightened(float((row * 17) % 5) * 0.015)
 			GroundWayBuilder.facet(st, a, b, c, Vector3.UP, tint)
 			GroundWayBuilder.facet(st, a, c, d, Vector3.UP, tint)
-		GroundWayBuilder.box(st, outward * (HALF - 0.1) - Vector3.UP * 0.12, across,
+		GroundWayBuilder.box(trim, outward * (HALF - 0.1) - Vector3.UP * 0.12, across,
 				Vector3(0.2, 0.24, Grid.SIZE), WOOD)
 
 static func route(first: String, last: String, a: Vector3, b: Vector3) -> PackedVector3Array:

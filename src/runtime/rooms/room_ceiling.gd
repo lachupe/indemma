@@ -660,7 +660,7 @@ static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var patch := overlay.resolve(catalogue, id)
 	if patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null:
 		return false
-	if HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
+	if not TypedRead.text(patch, "house_model").is_empty() or HouseKitCrown.owns_room(id) or BuildingIndex.resolved(catalogue, "sockets").has(id):
 		return true
 	for direction: String in Grid.SIDES:
 		var way := WayRecords.side_row(catalogue, id, direction)

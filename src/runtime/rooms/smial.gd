@@ -50,8 +50,7 @@ const RING_OUTER: float = 1.55
 const DOOR_PAINTS: Array[Color] = [Color(0.25, 0.37, 0.22), Color(0.25, 0.37, 0.22), Color(0.21, 0.29, 0.37),
 	Color(0.6, 0.49, 0.22), Color(0.46, 0.21, 0.16)]
 const BRASS := Color(0.74, 0.61, 0.3)
-const FIELDSTONE := Color(0.52, 0.49, 0.44)
-const RING_STONE := Color(0.6, 0.58, 0.53)
+const FACE_SHADER := preload("res://src/runtime/houses/shaders/house_face.gdshader")
 ## The grass of the hill, where nobody says: a field's (Vocab.ground_colour("FIELD")). MapRoof passes the ground
 ## colour of the room the hole opens onto, so the hill is the same grass as the field before it.
 const TURF := Color("666b5a")
@@ -90,51 +89,78 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.4)
 	var parts: Array[Array] = []
 	var turf: Color = look.get("turf", TURF)
-	parts.append([hill_mesh(pieces, edges, level), Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "Turf"])
+	parts.append([hill_mesh(pieces, edges, level), sod(turf), "Turf"])
 	var front := front_mesh(pieces, edges, level, false)
 	if front != null:
-		parts.append([front, Palette.shade(null, tint * FIELDSTONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Front"])
+		parts.append([front, HouseKitCrown.material_for("rubble", "", FACE_SHADER), "Front"])
 	# The front's shoulders across the banks are the hill's: they go with it while the character is inside (MapRoof.take_off(); MAPEDIT.808's
 	# shots: "a tall thin black sheet, longer than the room, outside the north wall by the round green door").
 	var shoulders := front_mesh(pieces, edges, level, true)
 	if shoulders != null:
-		parts.append([shoulders, Palette.shade(null, tint * FIELDSTONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Shoulders"])
+		parts.append([shoulders, HouseKitCrown.material_for("rubble", "", FACE_SHADER), "Shoulders"])
 	var eaves := eaves_mesh(pieces, edges, level)
 	if eaves != null:
-		parts.append([eaves, Palette.shade(null, tint * FIELDSTONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Eaves"])
+		parts.append([eaves, HouseKitCrown.material_for("rubble", "", FACE_SHADER), "Eaves"])
 	var turn := Basis.looking_at(-door_out.normalized(), Vector3.UP)
 	var door := Transform3D(turn, door_at + Vector3.UP * level)
 	var stone := SurfaceTool.new()
 	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var ring := ShapeLibrary.make_torus(DOOR_RADIUS - 0.05, RING_OUTER, 20, 6)
-	GpuReadback.append(stone, ring, 0, door * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, DOOR_MIDDLE, 0.02)))
+	for i: int in range(32):
+		var angle := TAU * i / 32.0
+		if DOOR_MIDDLE + sin(angle) * RING_OUTER < -0.05:
+			continue
+		var depth := 0.26 if i == 8 else 0.18 + 0.028 * sin(7.0 * i)
+		var radius := RING_OUTER + (0.09 if i == 8 else 0.015 * cos(4.0 * i))
+		var corners: Array[Vector3] = []
+		for z: float in [-0.06, depth]:
+			for r: float in [DOOR_RADIUS + 0.008, radius]:
+				for side: float in [-1.0, 1.0]:
+					var theta := angle + side * (PI / 32 - 0.004)
+					corners.append(door * Vector3(r * cos(theta), DOOR_MIDDLE + r * sin(theta), z))
+		var centre := (corners[0] + corners[7]) * 0.5
+		for face: Array in [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]]:
+			var away := (corners[face[0]] + corners[face[2]]) * 0.5 - centre
+			var block := Color.WHITE.darkened(0.035 * (i % 5))
+			GroundWayBuilder.facet(stone, corners[face[0]], corners[face[1]], corners[face[2]], away, block)
+			GroundWayBuilder.facet(stone, corners[face[0]], corners[face[2]], corners[face[3]], away, block)
 	var step := ShapeLibrary.make_box(Vector3(2.2, 0.22, 0.9))
 	GpuReadback.append(stone, step, 0, door * Transform3D(Basis(), Vector3(0.0, 0.11, 0.55)))
 	var chimney_at: Vector3 = chimney_spot(pieces, edges, rng)
 	if chimney_at != Vector3.INF:
-		var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 8)
+		var stack := ShapeLibrary.make_cylinder(0.34, 0.26, 1.9, 20)
 		var top: float = height_at(Vector2(chimney_at.x, chimney_at.z), pieces, edges)
 		GpuReadback.append(stone, stack, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 0.5, chimney_at.z)))
-		var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
+		var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 20)
 		GpuReadback.append(stone, pot, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 1.6, chimney_at.z)))
 	stone.generate_normals()
-	parts.append([GpuReadback.made(stone), Palette.shade(null, tint * RING_STONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Stonework"])
+	parts.append([GpuReadback.made(stone), HouseKitCrown.material_for("rock", "", FACE_SHADER), "Stonework"])
 	# The door: a disc of planks, the planks' joints a shade darker, and the knob in its very middle.
 	var paint: Color = DOOR_PAINTS[rng.randi() % DOOR_PAINTS.size()]
 	var leaf := SurfaceTool.new()
 	leaf.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var disc := ShapeLibrary.make_cylinder(DOOR_RADIUS, DOOR_RADIUS, 0.14, 28)
+	var disc := ShapeLibrary.make_cylinder(DOOR_RADIUS, DOOR_RADIUS, 0.14, 64)
 	GpuReadback.append(leaf, disc, 0, door * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, DOOR_MIDDLE, 0.0)))
 	for x: float in [-0.72, -0.36, 0.0, 0.36, 0.72]:
 		var joint := ShapeLibrary.make_box(Vector3(0.035, 2.0 * sqrt(maxf(DOOR_RADIUS * DOOR_RADIUS - x * x, 0.0)) - 0.08, 0.02))
 		GpuReadback.append(leaf, joint, 0, door * Transform3D(Basis(), Vector3(x, DOOR_MIDDLE, 0.08)))
 	leaf.generate_normals()
-	parts.append([GpuReadback.made(leaf), Palette.shade(null, paint, 1.0, 0.0, Palette.DETAIL_NONE), "Door"])
-	var knob_mesh := ShapeLibrary.make_sphere(0.1, 0.2, 10, 5)
+	parts.append([GpuReadback.made(leaf), HouseKitCrown.material_for("oak", paint.lightened(0.14).to_html(false), FACE_SHADER), "Door"])
+	var iron := SurfaceTool.new()
+	iron.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for rise: float in [-0.46, 0.46]:
+		var y := DOOR_MIDDLE + rise
+		var strap := ShapeLibrary.make_box(Vector3(0.82, 0.084, 0.038))
+		GpuReadback.append(iron, strap, 0, door * Transform3D(Basis(), Vector3(-0.61, y, 0.112)))
+		for x: float in [-0.95, -0.64, -0.27]:
+			var stud := ShapeLibrary.make_sphere(0.034, 0.068, 10, 5)
+			GpuReadback.append(iron, stud, 0, door * Transform3D(Basis(), Vector3(x, y, 0.135)))
+	iron.generate_normals()
+	parts.append([GpuReadback.made(iron), MaterialLibrary.standard(Color("413c33"), 0.68, 0, 0.82), "Straps"])
+	var knob_mesh := ShapeLibrary.make_sphere(0.1, 0.2, 24, 12)
 	var knob := SurfaceTool.new()
 	knob.begin(Mesh.PRIMITIVE_TRIANGLES)
 	GpuReadback.append(knob, knob_mesh, 0, door * Transform3D(Basis(), Vector3(0.0, DOOR_MIDDLE, 0.12)))
-	parts.append([GpuReadback.made(knob), Palette.shade(null, BRASS, 1.0, 0.0, Palette.DETAIL_NONE), "Knob"])
+	parts.append([GpuReadback.made(knob), MaterialLibrary.standard(BRASS, 0.42, 0, 0.78), "Knob"])
 	var windows: Mesh = windows_mesh(door, face_reach(pieces, edges, door_at, door_out))
 	if windows != null:
 		parts.append([windows, Palette.shade(null, tint.lerp(Color.WHITE, 0.3), 1.0, 0.0, Palette.DETAIL_NONE), "Windows"])
@@ -547,24 +573,25 @@ static func add_part(surface: SurfaceTool, mesh: Mesh, place: Transform3D, colou
 static func garden_mesh(door: Transform3D, rng: RandomNumberGenerator) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var leaves := Color(0.3, 0.4, 0.24)
-	# All within a step of the face: the garden is part of the lid, and a lid reaching further out would
-	# stand in the way of whoever is in the room in front of the door.
-	for x: float in [-1.9 - rng.randf() * 0.5, 1.9 + rng.randf() * 0.5]:
-		var bush := SphereMesh.new()
-		bush.radius = rng.randf_range(0.4, 0.5)
-		bush.height = bush.radius * 1.6
-		bush.radial_segments = 8
-		bush.rings = 4
-		add_part(surface, bush, door * Transform3D(Basis(), Vector3(x, bush.radius * 0.7, 0.45)), leaves * rng.randf_range(0.85, 1.1))
-	var blooms: Array[Color] = [Color(0.86, 0.76, 0.38), Color(0.88, 0.86, 0.8), Color(0.55, 0.47, 0.66), Color(0.72, 0.32, 0.26)]
-	for i: int in range(10):
-		var side: float = -1.0 if i % 2 == 0 else 1.0
-		var at := Vector3(side * rng.randf_range(1.2, 3.8), 0.0, rng.randf_range(0.3, 0.8))
-		var stem := ShapeLibrary.make_sphere(0.16, 0.22, 6, 3)
-		add_part(surface, stem, door * Transform3D(Basis(), at + Vector3.UP * 0.1), leaves)
-		var bloom := ShapeLibrary.make_sphere(0.09, 0.14, 6, 3)
-		add_part(surface, bloom, door * Transform3D(Basis(), at + Vector3.UP * 0.24), blooms[rng.randi() % blooms.size()])
+	var blooms: Array[Color] = [Color("c7af78"), Color("dcd2b8"), Color("857ea3")]
+	for side: float in [-1.0, 1.0]:
+		for i: int in range(23):
+			var x := rng.randf_range(1.48, 3.9)
+			var foot := Vector3(side * x, 0, rng.randf_range(0.22, 0.65))
+			var height := rng.randf_range(0.16, 0.37) + 0.28 * exp(-pow((x - 2.2) / 0.42, 2))
+			for j: int in range(7):
+				var t := rng.randf_range(0.0, TAU)
+				var axis := Vector3(cos(t), 0, sin(t))
+				var wide := axis.cross(Vector3.UP) * rng.randf_range(0.025, 0.06)
+				var bend := foot + Vector3.UP * height * 0.62 + axis * 0.08
+				var tip := foot + Vector3.UP * height * rng.randf_range(0.65, 1.12) + axis * 0.24
+				var shade := Color("44542c").lerp(Color("879052"), rng.randf())
+				var normal := door.basis * (axis + Vector3.UP)
+				GroundWayBuilder.facet(surface, door * foot, door * (bend + wide), door * tip, normal, shade)
+				GroundWayBuilder.facet(surface, door * foot, door * tip, door * (bend - wide), normal, shade.darkened(0.15))
+			if i % 4 == 0:
+				var bloom := ShapeLibrary.make_sphere(0.043, 0.055, 9, 4)
+				add_part(surface, bloom, door * Transform3D(Basis(), foot + Vector3.UP * height), blooms[i % 3])
 	return GpuReadback.made(surface)
 
 ## Where the chimney stands: a point on the hill's top well in from every edge, or Vector3.INF where
@@ -577,3 +604,11 @@ static func chimney_spot(pieces: Array[Dictionary], edges: Array[Dictionary], rn
 		if float(nearest(p, pieces, edges)[0]) > 3.0:
 			return Vector3(p.x, 0.0, p.y)
 	return Vector3.INF
+
+
+static func sod(colour: Color) -> Material:
+	var mat := HouseKitCrown.material_for("earth")
+	if mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("tint", colour.lerp(Color("99a46b"), 0.42))
+		(mat as ShaderMaterial).set_shader_parameter("metres", 2.4)
+	return mat

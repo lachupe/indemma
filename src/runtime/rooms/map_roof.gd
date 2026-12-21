@@ -235,10 +235,13 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				sides.append("bank")
 				banks.append(BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
+	if not fronted and not named_model.is_empty() and not dug_in:
+		build_plain_roof(covered, present, eaves, anchor, true, look)
+		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
 		add_mesh(Smial.hill_mesh(specs, edges, level),
-			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+			Smial.sod(look.get("turf", Smial.TURF) as Color), "Turf")
 		if not turf_open.is_empty():
 			var trim := Smial.eaves_mesh(specs, edges, level)
 			if trim != null:
@@ -271,9 +274,12 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	if model_over and (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
 		return
+	if not named_model.is_empty() and not dug_in:
+		build_plain_roof(covered, present, eaves, anchor, true, look)
+		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
 		var material: Material = part[1]
-		if str(part[2]) in FRONT_PARTS and material is ShaderMaterial:
+		if str(part[2]) in FRONT_PARTS and material is ShaderMaterial and Palette.is_palette((material as ShaderMaterial).shader):
 			material = Palette.both(material as ShaderMaterial)
 		add_mesh(part[0], material, str(part[2]))
 	turf_extent = AABB()
@@ -345,7 +351,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
-			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
+			Smial.sod(turf), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
@@ -445,7 +451,7 @@ var turf_front: Array = []
 var turf_open: Array[Array] = []
 var _front_at := Vector3.ZERO
 var _front_out := Vector3.BACK
-const FRONT_PARTS: Array[String] = ["Front", "Stonework", "Door", "Knob", "Windows", "Garden"]
+const FRONT_PARTS: Array[String] = ["Front", "Stonework", "Door", "Straps", "Knob", "Windows", "Garden"]
 
 static func eave_height() -> float:
 	if _eave_height >= 0.0:
