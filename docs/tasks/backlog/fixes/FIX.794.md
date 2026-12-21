@@ -5,7 +5,11 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves"
+stage: "in-progress"
+branch: "fix/walk-openings-794"
+worktree: "mume3d"
+assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/walk-openings-794", "started": "2026-12-21T00:08:08Z"}
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
