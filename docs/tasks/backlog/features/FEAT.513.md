@@ -39,3 +39,7 @@ Implemented: nothing
 Validation: none
 Next action: look at the picture and reproduce
 Blockers / unverified: none
+
+## Carried over from FEAT.270 (2026-12-21)
+
+The user, 2026-11-13: "fresh corpses should be just simply 'dead' models of the actually killed mobs or players. We have the death animation." Acceptance: a mob killed in sight lies on in its death pose as its corpse; no swap to a generic shape when the corpse line arrives; players too.
