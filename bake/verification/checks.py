@@ -646,12 +646,12 @@ def verify_edge_table(w, expect):
 
 def verify_side_letters(w, expect):
     """heights.json's final side letters and faces against the map's exits, and the walked ways into a miniature's land rooms."""
-    from bake.shared import paths
+    from bake.shared import found_layer
     from bake.verification import world_rules
     rows = w.heights()["rooms"]
     faults = world_rules.face_word_faults(rows) + world_rules.letter_faults(rows, w.rooms())
     expect(not faults, told("the side letters keep the exits rule", faults), "side_letters", len(faults))
-    land_rooms = (paths.read_json(os.path.join(PROJECT, "data", "overlays", "found.json")).get("bake") or {}).get("land_rooms") or {}
+    land_rooms = (found_layer.load().get("bake") or {}).get("land_rooms") or {}
     floors = {room: row["floor"] for room, row in rows.items() if "floor" in row}
     faults = world_rules.way_in_faults(floors, land_rooms, w.rooms())
     expect(not faults, told("a walked way into a miniature is a walk", faults), "way_in_walks", len(faults))
