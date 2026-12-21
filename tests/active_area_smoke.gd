@@ -51,10 +51,38 @@ func run() -> void:
 	check_forests(views)
 	check_growth(views, overlay)
 	check_low_on_ways()
+	check_swings()
 	for view: MapRoomView in views.values():
 		view.free()
 	print("Active area smoke: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
+
+func swung(leaf: Dictionary, states: Array = ["open", "closed"]) -> ActiveArea:
+	var area := ActiveArea.outdoor(Vector3.ZERO, ActiveArea.every_side())
+	area.reserve_swing({"states": states, "leaf": leaf, "faces": {"a": {"room": "1", "dir": "north", "window": {"at": [0.0, 8.0]}}}},
+		"1", Grid.SIDES.find("north"))
+	return area
+
+func check_swings() -> void:
+	var cut := {"depth": 1.2}
+	var tall := {"file": "leaf", "size": [1.5, 3.0, 0.2]}
+	var swings: Dictionary[String, float] = {"plank": 1.2 + 0.6, "kit": 2.4 + 0.6, "field_gate": 2.4 - 0.6, "slab": 2.4 - 0.6, "thicket": 1.2}
+	for kind: String in swings:
+		var leaf := {"kind": kind, "size": [2.4, 3.0], "opening": cut}
+		if kind == "kit":
+			leaf["model"] = {"file": "leaf", "size": [2.4, 3.0, 0.2]}
+		var area := swung(leaf)
+		check(area.swings.size() == 1 and is_equal_approx(area.swings[0].size.y, swings[kind]), "a %s keeps its swing of %.2f free (%s)" % [kind, swings[kind], area.swings])
+		check(not area.clears_swing(Vector3(0.0, 0.0, -7.5), 0.0) and area.clears_swing(Vector3(0.0, 0.0, -8.0 + swings[kind] + 0.3), 0.2),
+			"nothing stands in the swing of a %s, and what stands past it stays" % kind)
+		check(swung(leaf, ["open"]).swings.is_empty(), "a %s that never shuts keeps nothing free" % kind)
+	var pair := swung({"kind": "kit", "size": [2.4, 3.0], "opening": cut, "per_face": {"a": {"model": tall.merged({"pair": true})}}})
+	check(is_equal_approx(pair.swings[0].size.y, 1.2 + 0.6), "a pair of the wall's own leaves sweeps half the width (%s)" % [pair.swings])
+	var narrow := swung({"kind": "kit", "size": [3.6, 3.0], "opening": cut, "model": tall})
+	check(is_equal_approx(narrow.swings[0].size.y, 1.8 + 0.6), "a leaf hung twice for its shape sweeps half the width (%s)" % [narrow.swings])
+	for kind: String in ["cloth", "none"]:
+		check(swung({"kind": kind, "size": [2.4, 3.0], "opening": cut}).swings.is_empty(), "%s sweeps no floor" % kind)
+	check(swung({"kind": "portcullis", "size": [2.4, 3.0], "opening": cut, "model": {"lift_frame": "world"}}).swings.is_empty(), "a gate that lifts sweeps no floor")
 
 func check_low_on_ways() -> void:
 	var doors: Array[Vector3] = [Vector3(8.0, 0.0, 0.0)]
