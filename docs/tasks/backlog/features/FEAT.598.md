@@ -54,3 +54,7 @@ Validation: Re-ran 3l and 1t; 47/47 elevation records and 0/885 fact diffs + 0/2
 Next action: Owner merges into `feat/bake-batch-a` and runs batch gate + resumed bake.
 Review round (fix/bake-598-review): the readers of the retired file read the pieces, the file routes are gone, 3l stamps its schema in the `layout_room` meta piece and 1t refuses an older one, a rule test holds the step order of every store read. Not rerun: a `try 3l` then `try 1t` on this branch (the next batch bake does it).
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+Landed 2026-12-13: e21c1a54a1. Step 1t runs from bake/facts/terrain_facts.py; "owner merges into feat/bake-batch-a" is done. It is part of every release bake since. Left: the shared proof of FEAT.586 (a bake without Godot): a cold bake compared, a one-room edit against a clean bake, an independent review.
