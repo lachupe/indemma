@@ -57,6 +57,7 @@ func run() -> void:
 
 func fresh() -> Dictionary:
 	var map: MapCatalogue = made_up_catalogue(ROOMS)
+	BakedFixture.bake_input(map)
 	var edited: String = scratch_file({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}})
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [edited]

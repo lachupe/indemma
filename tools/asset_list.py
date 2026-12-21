@@ -127,7 +127,7 @@ def piece_values(node, pieces, out):
 
 
 def entry_names(entries, pieces):
-    """(exact, may) of a `pieces` list: a lone `piece` is exact, an `any` list's models are may."""
+    """(exact, may) of a `pieces` list: a lone `piece` is exact, and so is the `model` a built piece stands; an `any` list's models are may."""
     exact, may = set(), set()
     for entry in entries if isinstance(entries, list) else ():
         if not isinstance(entry, dict):
@@ -136,6 +136,8 @@ def entry_names(entries, pieces):
             may |= piece_values(entry["any"], pieces, set())
         elif entry.get("piece") in pieces:
             exact.add(entry["piece"])
+        if entry.get("model") in pieces:
+            exact.add(entry["model"])
     return exact, may
 
 

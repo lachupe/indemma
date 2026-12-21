@@ -179,6 +179,15 @@ size); "used" is those named in code reachable from `vertex`, `fragment`, `light
 on top. **Traps**: a new variant made in code is named in the data file's `variants`, or its count is never taken (the test
 checks the land's `variant("...")` calls); a ceiling rises only by the user's word.
 
+## A test's map goes through the bake
+
+The game reads only baked rows, so a test reads its map as the game does: a made-up map through `bake_made_up()`
+(`BakedFixture`), the real map through `open_baked_map()` (`BakedMapLoad.open_map`). A map with no bake folder that a test
+reads anyway is an error starting `BakeFolder: a map that never went through the bake was read`, and the test fails
+(FIX.1089). A rule test of the bake's own steps, whose made-up map is the bake's input, says so with
+`BakedFixture.bake_input(map)`. The tests that still read such a map are named in `tests/unbaked_reads_ratchet.json`; the
+list only falls: a listed test that no longer reads one fails until it is taken off. `unbaked_read_smoke` holds the guard.
+
 ## Timing checks warn
 
 A check by the clock uses `timing_check()` (`tests/test_support.gd`) in a `nightly` test whose line says `idle`. On a

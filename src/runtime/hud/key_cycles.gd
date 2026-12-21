@@ -155,6 +155,7 @@ func escape() -> bool:
 func cancel() -> void:
 	if session.is_empty():
 		return
+	print("Key cycle %s: cut off before its key was let go; stays at %s." % [session["name"], session["from"]])
 	var was_shown: bool = session["stepped"]
 	session = {}
 	if was_shown:

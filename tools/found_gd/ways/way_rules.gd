@@ -145,9 +145,6 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 							anchor["way"] = "stairs"
 					if planned.has("deck_ladder"):
 						anchor["branch"] = "deck ladder"
-					elif how == "ladder":
-						anchor["branch"] = "no support"
-						anchor["support"] = {"kind": "none"}
 				if not anchor.has("support"):
 					anchor["support"] = ground_support(layout, id, planned)
 				anchor["way_origin"] = way["origin"]

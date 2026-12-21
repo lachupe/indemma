@@ -11,6 +11,7 @@ var plan: DressingPlan = null
 var feature_plan: DressingPlan = null
 var marks: Dictionary = {}
 var row: int = -1
+var packed_plan: bool = false
 var key: Array = []
 var looks: Dictionary = {}
 
@@ -19,6 +20,7 @@ func deferrable(_plans: RoomPlans) -> bool:
 
 func compute(_frozen: bool) -> void:
 	var ready: ReadyDressing = RoomFill.of(catalogue).dressing(row, key, catalogue) if row >= 0 else null
+	packed_plan = ready != null
 	if ready != null:
 		site.on_dial = ready.on_dial
 		looks = ready.looks
@@ -117,6 +119,15 @@ func lay_rows(view: MapRoomView, rows: DressingRows, look: Array, prefix: String
 	instances.instance_count = count
 	var laid: PackedFloat32Array = rows.laid if count == rows.count else rows.laid.slice(0, count * rows.stride)
 	if count > 0:
+		if packed_plan and view.surfaced and prefix == "Terrain_" and NatureKit.is_plant(kind, site.light):
+			laid = laid.duplicate()
+			var layout: MapLayout = catalogue.layout
+			var ground: Callable = LandPoints.ground_through(layout, Vector3i.ZERO, RectIndex.room_transform(layout, view.id))
+			for offset: int in range(0, laid.size(), rows.stride):
+				var at := Vector3(laid[offset + 3], laid[offset + 7], laid[offset + 11])
+				var height: float = ground.call(at)
+				if roundi(height * TileStore.QUANTUM) == roundi(at.y * TileStore.QUANTUM):
+					laid[offset + 7] = height
 		instances.buffer = laid
 	var batch := MultiMeshInstance3D.new()
 	batch.name = prefix + kind

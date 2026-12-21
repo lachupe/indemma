@@ -565,11 +565,12 @@
     }
    ],
    "guards": [
+    "tests/test_hand_field_answers.py",
     "tests/test_hand_receipts.py",
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every room line of a field bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -2530,7 +2531,7 @@
   },
   {
    "id": "way.side",
-   "sees": "a way through a side: its window, leaf and state; the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
+   "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
    "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged as way_side pieces by bake/ways/land_ways.py:sides_of and exported into data/world/ways.json.gz#sides for the game)",
@@ -2767,7 +2768,7 @@
   },
   {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -4201,13 +4202,6 @@
       "tools/found_gd/rooms/side_water.gd",
       "tools/found_gd/ground/water_flow.gd",
       "tools/found_gd/edges/door_look.gd",
-      "tools/arrow_census.py",
-      "tools/proofreading_rules.py",
-      "tools/readings_dryrun_heights.py",
-      "tools/readings_land.py",
-      "tools/readings_stats.py",
-      "tools/rim_rocks_census.gd",
-      "bake/tools/walk_depth.py",
       "src/shared/map/space_schema.gd"
      ],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
@@ -6556,7 +6550,7 @@
   },
   {
    "id": "way.open_air_face",
-   "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike, where the rim is one massive rock from the ground whose top is the landing (FIX.1000 2026-12-19), except a face whose words name timber (FIX.1252), which keeps its timber landing over a timber face; a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
+   "sees": "how a way up with nothing overhead stands: a climb or hole up (way_shapes.json `open_air_faced`) whose room and far room are under the open sky (BakedRooms.look_sky), the far room with none of way_shapes.json `overhead_marks` (a tree, house, bridge, deck, platform, wall top: something drawn above; WayMouth.open_air) and no model of its own is a rock face with its holds, never a rope, frame, slab or railed landing in the air, in the room and on the shaft rim of a way into a local space alike, where the rim is one massive rock from the ground whose top is the landing, rounded at its shoulder, uneven, with worn ledges up its face readable at play distance and drawn in the way pieces' own rock material (FIX.1000 2026-12-20), except a face whose words name timber (FIX.1252), which keeps its timber landing over a timber face; a climb or hole up into a tree (the far room up a tree by its aloft or one_tree mark or by its name: WayMouth.into_tree_of) is never rock-faced: in the room it is a trunk, and its shaft rim, like a tree way's, is a trunk with boughs under the timber landing (FIX.1314); a trapdoor, rope, rope ladder, ladder, tree and any way under a roof keep their own look (ADR 0426)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:rock_faced",
    "record": "data/world/rooms.json.gz (both rooms' sky, the far room's marks, the way's far end); data/props/way_shapes.json (`open_air_faced`, `overhead_marks`)",
@@ -6580,8 +6574,8 @@
      ]
     }
    ],
-   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and is one rock whose crown lies at the requested landing's height and covers its reach (size + 1.4) up to the mass's chamfer, joined to sides that meet the ground at least as wide as the landing, with holds standing out of its face up the climb (an undersized, low or floating crown, a crown on a column and a mass without holds fail the same rules); a wood-faced one keeps the requested timber landing over a timber face from the ground and no rail; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; a way whose words or walls name stone or timber draws its face and shaft rim in that material while natural rock keeps rock; on a made-up map the far room's sky and each overhead mark decide nothing overhead)",
-   "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426)",
+   "drawn_check": "tests/open_air_climb_smoke.gd (every open_air_faced kind up with nothing overhead builds no timber and a rock face with its holds to the way's top; the shaft rim of such a way into a local space has no rail and is one rock whose crown lies at the requested landing's height and covers its reach (size + 1.4) up to the mass's chamfer, joined to sides that meet the ground at least as wide as the landing, with holds standing out of its face up the climb (an undersized, low or floating crown, a crown on a column and a mass without holds fail the same rules); a wood-faced one keeps the requested timber landing over a timber face from the ground and no rail; a trapdoor, rope or rope ladder keeps its rails and is never rock-faced; a way whose words or walls name stone or timber draws its face and shaft rim in that material while natural rock keeps rock; on a made-up map the far room's sky and each overhead mark decide nothing overhead; every hold of the rim's rock is at least 0.5 m across; the rim's rock takes the way pieces' rock material; a climb or hole up into a tree builds a trunk in the room and a trunk from the ground to the landing on the rim, never a rock face, and a far room named up a tree leads into one)",
+   "ticket": "FIX.1000 (the user 2026-12-17, ADR 0426); FIX.1314",
    "state": "settled"
   },
   {
@@ -9086,6 +9080,25 @@
    "state": "open"
   },
   {
+   "id": "land.summit",
+   "sees": "a described summit rises above immediately adjoining ground, respecting uphill paths, walk limits, held rooms and the hill lift cap",
+   "stage": "3 bake Python",
+   "owner": "bake/land/landform_field.py:hill_lifts",
+   "record": "land_hills.summits_of selects outdoor tops. land_sides.summit_sides records adjoining ground and level walks in room_land.json.gz. heights.json rooms[].summit_solve and step 10 summit_floors use the same contacts",
+   "readers": [
+    "bake/land/room_heights.py:room_heights",
+    "bake/verification/checks.py:verify_summit_floors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_landform_field.py"
+   ],
+   "drawn_check": "tests/test_landform_field.py checks solve heights. After baking compare the floor of 116754 with 116732, 116725 and 116753 and look south over Fornost.",
+   "ticket": "FIX.798",
+   "state": "open"
+  },
+  {
    "id": "world.gzip",
    "sees": "the same world JSON text gives the same gzip bytes from a given writer. The header has zero modification time and no filename. Python writers use the shared gzip writer. Godot's gzip compression already uses zlib's zero-time, nameless header.",
    "stage": "world files",
@@ -9238,6 +9251,22 @@
    "drawn_check": "tests/head_ties_smoke.gd (every installed body the library animates: every vertex held by the head at least as much as its reach; in the cast clips the face's skin stays where the head carries it, within 0.002 of the body's height)",
    "ticket": "FIX.917",
    "state": "open"
+  },
+  {
+   "id": "figure.rest_match",
+   "sees": "how a body the library animates holds its limbs, hands and fingers: before the retarget its arm and leg lines, each hand's roll (the line along the hand and the knuckle row) and each finger and thumb segment are turned at rest to the library's, so the library's turns carry over as the same bends; the fingers curl toward the palm, never sideways (FIX.1317)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/retargeted_body.gd:match_rest",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finger_curl_smoke.gd"
+   ],
+   "drawn_check": "tests/finger_curl_smoke.gd (every installed body the library animates with finger bones: in Idle, Walk and Punch_Cross each finger and thumb segment points in its hand's frame within 12 degrees of the library's)",
+   "ticket": "FIX.1317",
+   "state": "settled"
   },
   {
    "id": "sound.mix",
@@ -10541,7 +10570,7 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them). VSync stays independent of presets and the frame cap. The launcher and the game use RendererChoice.write_vsync to save it and the game applies it live",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them). VSync stays independent of presets and the frame cap. The launcher and the game use RendererChoice.write_vsync to save it and the game applies it live. LauncherGraphics keeps the Linux display driver in launcher settings independently of graphics presets. LauncherRun.game_command passes an explicit choice to the game only",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
    "record": "",
@@ -14143,6 +14172,27 @@
    ],
    "drawn_check": "tests/props_secret_exits_smoke.gd (props and dressing stand at identical transforms whether a secret door is found or unfound, and none stands in the secret doorway)",
    "ticket": "FIX.1284",
+   "state": "settled"
+  },
+  {
+   "id": "performance.run_report",
+   "sees": "the summary and slowest frames offered for this run",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/run_report.gd:observe",
+   "record": "",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "src/runtime/features/finds_share.gd",
+    "tools/finds.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/run_report_smoke.gd",
+    "tests/test_finds_pull.py"
+   ],
+   "drawn_check": "tests/menu_smoke.gd (the report action is visible under Profiles & Data), tests/run_report_smoke.gd (confirming queues only the current run)",
+   "ticket": "FEAT.695",
    "state": "settled"
   }
  ],

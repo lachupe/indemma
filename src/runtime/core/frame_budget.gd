@@ -3,6 +3,7 @@ extends RefCounted
 
 enum Mode { REST, FILLING, STEP, HOLD }
 
+const RunReport = preload("res://src/runtime/core/run_report.gd")
 const PlayPacing = preload("res://src/runtime/core/play_pacing.gd")
 
 const SLICE_FLOOR_USEC: int = 4000
@@ -103,6 +104,7 @@ var _queued_at_draw: int = 0
 var main_waits: MainThreadWaits = MainThreadWaits.new()
 var _frame_waits: Dictionary = {}
 var _now_lock: Mutex = Mutex.new()
+var run_report := RunReport.new()
 var long_frames: int = 0
 var longest_usec: int = 0
 
@@ -641,6 +643,7 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		last_frame["phases"] = frame_phases_now
 		last_frame["top"] = top_owners(frame_phases_now)
 		note_long(frame_usec, work_usec, cap_usec, over)
+	run_report.observe(last_frame)
 	if not _lines.is_empty() and Time.get_ticks_usec() - _flushed_at >= FLUSH_USEC:
 		flush_in_background()
 

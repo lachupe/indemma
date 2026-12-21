@@ -21,6 +21,7 @@ func run() -> void:
 
 func fixture(side: int, indoors: bool = false) -> MapCatalogue:
 	var map := MapCatalogue.new()
+	BakedFixture.bake_input(map)
 	LayoutOrder.add_room(map, "1", Vector3i.ZERO, "INDOORS" if indoors else "CITY", {}, {"area": "Test town"}, "Test Street")
 	LayoutOrder.add_room(map, "2", Grid.OFFSETS[side], "INDOORS", {}, {"area": "Test town"})
 	var at: Vector2 = Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)

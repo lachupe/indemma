@@ -73,10 +73,9 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
         if beside >= 0 and deck == "ladder":
             ladder = deck_ends.deck_ladder(laid, w, deck_id, under, beside, deck_edge)
             if not ladder:
-                deck = "flight"
-            else:
-                edge, foot = ladder["head"], ladder["foot"]
-        if beside >= 0 and deck != "ladder":
+                return {}
+            edge, foot = ladder["head"], ladder["foot"]
+        elif beside >= 0:
             edge, foot = deck_ends.beside_ends(laid, deck_id, under, beside)
             hand = "stairs"
         a, b = (edge, foot) if deck_id == lo else (foot, edge)
@@ -94,7 +93,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
         result["beside"] = beside
     if ladder:
         result["deck_ladder"] = ladder
-    elif beside >= 0:
+    elif beside >= 0 and deck != "ladder":
         result["deck_flight"] = True
     if not result["land"] and not hand and result["piece"] == "arrow" and float(result["run"]) >= SAMPLE:
         return {}

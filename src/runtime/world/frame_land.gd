@@ -19,7 +19,7 @@ const BED_SHADE: float = 0.55
 ## carried 3000 units out at its own height: a slab at the horizon, and a wall striped along it wherever two border points stood apart).
 ## The land's own points within EDGE_CELLS cells of its border fall to the far level (far_level()) along a wandering line (EDGE_WANDER of
 ## the band, a noise of the world's position), drawn as slopes; past the border a far plane at that level reaches FAR into the haze, and
-## where a sea body reaches the border its sheet goes on over the far plane to the horizon. The taper only ever lowers a point and never
+## each stretch of border points that is a sea body's carries its sheet on over the far plane to the horizon, the rest stays land (MAPEDIT.1465). The taper only ever lowers a point and never
 ## touches a room's (ROOM) point or a corner of one.
 const EDGE_CELLS: float = 2.0
 const EDGE_WANDER: float = 0.45

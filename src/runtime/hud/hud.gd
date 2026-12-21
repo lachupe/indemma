@@ -439,6 +439,7 @@ func set_view_mode(mode: String, keep: bool = true) -> String:
 		view_kept.emit()
 	if mode == view_mode:
 		return ""
+	print("View: %s -> %s." % [view_mode, mode])
 	view_mode = mode
 	apply_view()
 	return ""

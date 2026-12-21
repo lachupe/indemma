@@ -6,6 +6,58 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-20 — Grass and other terrain plants meet slopes after room tiles load.
+
+## 2026-12-20 — Mountain tops follow local slopes and preserve climbs between peaks.
+
+## 2026-12-20 — The bake reports which hilltops still fall short after the final terrain adjustments.
+
+## 2026-12-20 — A high neighbouring summit can no longer pull a hilltop above its lift limit.
+
+## 2026-12-20 — A hilltop can rise above surrounding paths even when no cliff marks its sides.
+
+## 2026-12-20 — Tests fail when they read a map that never went through the bake; the remaining readers are listed in a ratchet that only falls.
+
+## 2026-12-20 — The way in behind the Glanduin falls (12353 east) shows the waterfall's dark opening only, no rock door over it.
+
+## 2026-12-20 — A climb up to a bridge with no drop beside the deck stays a climb instead of becoming bank stairs.
+
+## 2026-12-20 — Every hand room field now names how it is answered (receipt, held check, or the ticket that will answer it); new fields cannot go unanswered and the open ones only fall.
+
+## 2026-12-20 — A pier's way down to water with no way back up is the ladder past its end again, not a stair flight read from the shore's words.
+
+## 2026-12-20 — The census and readings tools ask the one list of water terrains instead of their own.
+
+## 2026-12-20 — Refit the troll doorway model to 1.4 m deep centred on its origin so door leaves seat properly in its throat.
+
+## 2026-12-20 — Stone blocks, rubble, beehives, nests, crystals, cocoons, corpses and ruined field walls are now real models instead of boxes, cones and stretched stones.
+
+## 2026-12-20 — Huts and houses that only stand side by side inside a place are separate buildings again (one roof only where a hand says so, as for the east priest's temple), and the land beyond a place like the Grey Havens is no longer drawn as sea along a whole side when its water touches the edge in one spot.
+
+## 2026-12-20 — The rocky cliffs and scree along the roads no longer show black triangles on their faces.
+
+## 2026-12-20 — Brush rooms now grow the bushes their descriptions name, several kinds mixed, instead of fields of identical grey cones.
+
+## 2026-12-20 — The rock you climb onto at open-air ways up (such as the mossy rock at 10037) is now grey, textured and uneven with worn ledges up its face instead of a dark block, and a climb up into a tree is drawn as a trunk with a platform in its branches instead of a rock.
+
+## 2026-12-20 — Two player bodies (an elf warrior, a man cleric) now curl every finger properly.
+
+## 2026-12-20 — Send a performance report from Settings → Profiles & Data, including frame statistics and the slowest frames.
+
+## 2026-12-20 — The missing scenery tool ranks local fixed props from registry decisions.
+
+## 2026-12-20 — The Tripo bodies close their hands in the idle, the walk and the punches instead of holding them open with the palms up.
+
+## 2026-12-20 — The minimap prepares its rooms and starting tiles before login so travel can reuse them.
+
+## 2026-12-20 — The Linux launcher can start the game on native Wayland or X11. Startup logs show how long each room preparation stage took.
+
+## 2026-12-20 — Rings around chests and corpses no longer compile a shader during play; they share one material that loads with the others.
+
+## 2026-12-20 — Offline play gets a World menu and three buttons under the minimap for time of day, weather and ground; the day lasts two minutes and the weather changes slowly by itself.
+
+## 2026-12-20 — A Ctrl+T you set to switch the view moves to the new keys (Ctrl+L the view, Ctrl+T the target), and view switches are written to the game log.
+
 ## 2026-12-20 — The coordinator wakes on direct messages, its own job endings, explicit retries and bake calls. Automated reminders wait in the inbox.
 
 ## 2026-12-20 — The coordinator checks unchanged work hourly, uses shorter reports and responds to new requests and job completion.
@@ -245,55 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-19 — Oversized named house models shrink evenly to stay inside their room instead of poking out past the doorway.
 
 ## 2026-12-19 — Named house models keep their proportions under a lid drawn smaller than its cell
-
-## 2026-12-19 — Agents have a new skill for drawing player body pictures for Tripo (proportions and five open fingers checked before any credit) and the steps for making bodies through the Tripo Studio MCP.
-
-## 2026-12-19 — Mountain, cavern, and carved-rock room floors now render with crisp fractured rock plates, grain, and surface relief instead of a washed-out blur, including on the Laptop preset.
-
-## 2026-12-19 — Entering the world for the first time no longer freezes while building the ground mask or loading culture floor textures
-
-## 2026-12-19 — Floor props and littered clutter in cave rooms now place across the real cave floor instead of being blocked by the cave play zone, and every asked prop reports an explicit drawn, partial, or dropped fate via tools/props_drawn.py.
-
-## 2026-12-19 — Travelling across multiple areas no longer stalls or logs shader instance buffer errors.
-
-## 2026-12-19 — Players and mobs now walk in and out briskly (under a second) and spamming in/out no longer leaves a duplicate figure walking away
-
-## 2026-12-19 — Opening a room's details right after a map loads no longer stops with a script error.
-
-## 2026-12-19 — Keys follow one rule now: a plain letter acts (T tell, R reply, G group tell, N narrate), Alt with a letter is its alternative, and Ctrl with a letter sets something (Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L switches the world, the log and the full transcript). #tellto and #reply are gone: the tell keys are ordinary #prompt bindings over the new $tell and $tellers, and your own files are rewritten once.
-
-## 2026-12-19 — Entering an instance now draws its walls with its floor, instead of a bare floor for many seconds after starting the game.
-
-## 2026-12-19 — Entering an instance now draws its walls with its floor, instead of a bare floor for many seconds after starting the game.
-
-## 2026-12-19 — Landings refuse a ticket branch that does not name its ticket in a Fixes: or Root: trailer, and scratch test runs no longer post to the live status board.
-
-## 2026-12-19 — Ceilings across open indoor doorways now match scale, size, alignment, and floor height before running on as one, closing seams in halls like the Hall of Lore.
-
-## 2026-12-19 — Deduplicate the water-bed floor set across Python tools and bake rules.
-
-## 2026-12-19 — Sound settings page now shares the engine's sound catalogue, bed stingers cache settings across frames, and voiced mobs reach kind-level heavy hurt cries before falling back to boosted cries.
-
-## 2026-12-19 — Multi-storey buildings no longer poke through upper floors or hide your character beneath upper storeys.
-
-## 2026-12-19 — Fixed flickering ground west of End of the Path and under other standalone portal buildings whose footprint is drawn by the world terrain.
-
-## 2026-12-19 — Rock floors now show carved rock texture and relief instead of a washed-out blur, and outdoor land keeps ground texture detail even when live land baking is off or still filling in.
-
-## 2026-12-19 — Fix room_materials_smoke test setup so floor records are seeded before room views build their shell facts.
-
-## 2026-12-19 — Curtains now hang flush against their wall instead of floating out in the room.
-
-## 2026-12-19 — Domed and vaulted ceilings no longer have a splitting bar down their middle, and dome murals follow the dome's curve without stretching.
-
-## 2026-12-19 — In an instance, clicking a door opens the door instead of the outside map's region, and outside region marks stay hidden there.
-
-## 2026-12-19 — Fixed: in an instance, the door is clicked instead of the outside map's region, whose marks are hidden there.
-
-## 2026-12-19 — Fixed: in an instance a click on a door no longer picks the outside region behind it, and region names and tint are no longer shown there.
-
-## 2026-12-19 — Entering a new zone no longer freezes for the ground mask or a 50 ms arrival budget: you can see, move, read text and run commands at once while the surrounding rooms stream in
-
-## 2026-12-19 — Eliminates periodic minimap re-renders caused by the FPS counter and turns on dynamic resolution scaling for the Laptop preset
-
-## 2026-12-19 — Default keybindings now put doors on F5-F8 and Ctrl/Alt/Shift+Numpad, hit target on F1, and class combat bindings on F2-F4

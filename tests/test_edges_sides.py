@@ -1,5 +1,6 @@
 import os
 import sys
+import types
 import unittest
 from unittest import mock
 
@@ -220,6 +221,23 @@ class TheCoverOfASecretFace(MadeUpSides):
 
     def test_a_way_with_no_discovery_has_no_secret_face(self):
         self.assertFalse(self.row()["faces"]["a"]["secret"])
+
+
+class TheWayBehindAWaterfall(MadeUpSides):
+    def falls(self, **fall):
+        self.step.overlay = types.SimpleNamespace(rooms=lambda: {"1": {"waterfall": fall}})
+        return self.row(way_kind="hidden", door=door(found_leaf="rock"), discovery=TheCoverOfASecretFace.SECRET)
+
+    def test_a_face_behind_its_rooms_waterfall_opening_is_the_falls_and_the_other_face_is_not(self):
+        made = self.falls(side="east", behind="opening")
+        self.assertEqual((made["faces"]["a"].get("falls"), made["faces"]["b"].get("falls")), (True, None))
+        self.assertIn("falls", made["by"])
+
+    def test_a_waterfall_with_no_opening_behind_or_on_another_side_leaves_the_face_alone(self):
+        for fall in ({"side": "east"}, {"side": "north", "behind": "opening"}, {"side": "east", "behind": ""}):
+            made = self.falls(**fall)
+            self.assertNotIn("falls", made["faces"]["a"], fall)
+            self.assertNotIn("falls", made["by"], fall)
 
 
 class TheLeaf(MadeUpSides):

@@ -5,6 +5,7 @@
     put_book(store, book, stage) / book_of(reader, stage)   # the story's book as a piece, world bake to release step 7s
     elevation_receipts(book, entries, floors)         # the rooms' `elevation` lines, after the story's floors are read back
     set_in_receipts(book, raw, results)               # the heights' `set_in` statements
+    ROOM_FIELD_ANSWERS / room_field_rows(layers, field)   # how each room field of a hand line is answered (FIX.1294), and its lines
 
 A receipt is (file, row, field) -> {verdict, why}: `taken` (applied as written), `moved` (applied otherwise: why says how and how far),
 `waiting` (another stage or frame answers it: why names it) or `dropped` (the user's words). Never absent, never "ignored": a row its
@@ -20,8 +21,33 @@ import datetime
 import json
 import os
 
+from bake.shared import hand_layer_files
+
 VERDICTS = ("taken", "moved", "waiting", "dropped")
 FILE = "hand_receipts.json"
+ANSWER_KINDS = ("receipt", "held", "words", "open")
+ROOM_LAYERS = ("layout", "readings")
+HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
+HOUSES, DOORS, WAYS, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1296", "FIX.1297", "FIX.1298", "FIX.1299", "FIX.1300"
+ROOM_FIELD_ANSWERS = {
+    "elevation": ("receipt", "bake/land/story.py"),
+    **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "boundaries", "side_kinds", "suppress", "hand")},
+    "note": ("words", "a note for people: applies nothing"),
+    "server_id": ("words", "names the room: applies nothing"),
+    "fingerprints": ("words", "names the room: applies nothing"),
+    **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
+                                             "complex")},
+    **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
+    **{field: ("open", WAYS) for field in ("way_models", "ways", "climb", "path_course", "trodden", "road_style", "streets",
+                                           "up_a_tree")},
+    **{field: ("open", LOOKS) for field in ("sky", "look_sky", "lamp", "environment", "culture", "region", "biome", "ground_color",
+                                            "palette", "saturation", "mist", "particles", "ground_cover", "looks_out", "gloom", "eyes",
+                                            "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")},
+    **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
+                                           "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
+                                           "town_edge", "envelope")},
+    **{field: ("open", PROPS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
+}
 TOLERANCE = 0.05                # a floor this close to what the line asks is taken as written (the story's STORY_LEVEL_TOLERANCE is wider)
 
 
@@ -81,6 +107,26 @@ def book_of(reader, stage):
     if book is None:
         raise LookupError("no %s piece in the store: the world bake of stage %s has not put its receipt book" % (book_kind(stage), stage))
     return book
+
+
+def receipt_fields():
+    return sorted(field for field, (kind, _by) in ROOM_FIELD_ANSWERS.items() if kind == "receipt")
+
+
+def room_layers(folder=hand_layer_files.OVERLAYS):
+    out = {}
+    for layer in ROOM_LAYERS:
+        name = hand_layer_files.LAYERS[layer][0]
+        path = os.path.join(folder, name)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                out[name] = json.load(handle)
+    return out
+
+
+def room_field_rows(layers, field):
+    return {(name, str(key)) for name, data in layers.items() for key, entry in ((data or {}).get("rooms") or {}).items()
+            if isinstance(entry, dict) and entry.get(field) is not None}
 
 
 def elevation_receipts(book, entries, floors):

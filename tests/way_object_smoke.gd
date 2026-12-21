@@ -142,6 +142,7 @@ func run() -> void:
 	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
+	check_behind_falls(rows)
 	check_covers()
 	check_kit_fronts()
 	check_both_secret()
@@ -152,6 +153,18 @@ func run() -> void:
 	check_creation_orders(rows["3:north|4:south"])
 	sides.free()
 	end_test(0)
+
+func check_behind_falls(rows: Dictionary) -> void:
+	for key: String in rows:
+		var row: Dictionary = (rows[key] as Dictionary).duplicate(true)
+		var faces: Dictionary = row["faces"]
+		if not faces.has("a"):
+			continue
+		var other: bool = WayObject.draws_face(row, "b")
+		(faces["a"] as Dictionary)["falls"] = true
+		check(not WayObject.draws_face(row, "a") and WayObject.make(row, "a") == null,
+				"%s: the face behind the waterfall's opening gets no WayObject" % key)
+		check(WayObject.draws_face(row, "b") == other, "%s: the other face is drawn as before" % key)
 
 ## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
 ## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
