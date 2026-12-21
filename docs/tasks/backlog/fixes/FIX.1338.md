@@ -56,3 +56,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-21
+
+Independent review 2026-12-21: HOLD. 21052 and 21107 north seat the leaf behind the house front (side_stretches.py:641). Back with goal 1.
