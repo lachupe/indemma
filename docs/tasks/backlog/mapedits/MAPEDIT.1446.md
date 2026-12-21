@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "1eefc66a3b25d5b156472615fb4baa76"
 requested_at: "2026-12-12T02:17:52Z"
+stage: "in-progress"
+branch: "mapedit/1221-temple-wall"
+worktree: "mume3d-me1221f"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221f", "branch": "mapedit/1221-temple-wall", "started": "2026-12-21T20:27:27Z"}
 ---
 
 # MAPEDIT.1446 — The height is still wrong. eastern room must be raise, room E S lowered. They should be SAME HEIGHT
