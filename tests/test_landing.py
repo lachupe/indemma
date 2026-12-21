@@ -602,10 +602,12 @@ class LandShTest(LandBase):
         wt = self.worktree("untracked")
         self.commit(wt, "notes", docs__n_dot_md="n\n")
         (wt / "tests/scratch_try_smoke.gd").write_text("# tier: fast\nextends Node\n")
+        stat = os.stat(wt / "tests/scratch_try_smoke.gd")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertNotIn("scratch_try", git(self.scratch.origin, "show", "main:tests/tiers.txt").stdout)
         self.assertTrue((wt / "tests/scratch_try_smoke.gd").exists())
+        self.assertEqual((stat.st_ino, stat.st_mtime_ns), (os.stat(wt / "tests/scratch_try_smoke.gd").st_ino, os.stat(wt / "tests/scratch_try_smoke.gd").st_mtime_ns))
 
     def test_a_generator_failure_stops_the_landing_before_the_push(self):
         self.lists_seed()
@@ -614,7 +616,7 @@ class LandShTest(LandBase):
         self.commit(wt, "a smoke without its header", tests__bad_smoke_dot_gd="extends Node\n")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
-        self.assertIn("regenerating the shared lists failed: tools/tiers.py --write failed on the merged tree", done.stderr)
+        self.assertIn("regenerating the shared lists failed: tools/tiers.py --write --tracked failed on the merged tree", done.stderr)
         self.assertIn("nothing pushed", done.stderr)
         self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
 

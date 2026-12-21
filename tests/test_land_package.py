@@ -418,11 +418,13 @@ class LandPackage(unittest.TestCase):
         git(self.home, "worktree", "add", "-q", "-b", "probe", str(self.tmp / "probe"), "origin/main")
         probe = self.tmp / "probe"
         self.put(probe, "tests/untracked_smoke.gd", "# tier: fast\nextends Node\n")
+        stat = os.stat(probe / "tests/untracked_smoke.gd")
         done = subprocess.run(["bash", "-c", f'source "{ROOT}/tools/lib/conflict_resolvers.sh"; regenerate_shared_lists "{self.tmp}/regen.log"; echo "rc=$?"'],
                               cwd=probe, capture_output=True, text=True)
         self.assertIn("rc=0", done.stdout + done.stderr)
         self.assertNotIn("untracked_smoke", (probe / "tests/tiers.txt").read_text())
         self.assertTrue((probe / "tests/untracked_smoke.gd").exists())
+        self.assertEqual((stat.st_ino, stat.st_mtime_ns), (os.stat(probe / "tests/untracked_smoke.gd").st_ino, os.stat(probe / "tests/untracked_smoke.gd").st_mtime_ns))
         self.assertEqual(git(probe, "status", "--short", "--untracked-files=no"), "")
 
     def test_a_generator_that_fails_fails_the_package_naming_it_and_its_log(self):
@@ -432,7 +434,7 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertEqual(calls, [])
         steps = (self.storage / "packages/pkg/steps.log").read_text()
-        self.assertIn("tools/tiers.py --write failed on the merged tree ", steps)
+        self.assertIn("tools/tiers.py --write --tracked failed on the merged tree ", steps)
         self.assertIn("no merge conflict", steps)
         self.assertIn("bad_smoke", (self.storage / "packages/pkg/regenerate.log").read_text())
 
