@@ -8,10 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e4d52aafc393c3822916af66e1cc7653"
 requested_at: "2026-12-19T23:36:46Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Compare the home record and the selected renderer with the other legend homes."
 deep_check: "Revisit 119462 at the reported camera and from adjacent rooms after exit and return. Sapo’s Smial is treated as a legend home and keeps a reachable west entrance from Hummock Lane."
+verification: {"visual": "Show Sapo\u2019s Smial at 119462 as a furnished legend home embedded in the northern slope of Bree Hill. Show its west door from inside and the Hummock Lane approach with the same roof and grade."}
 ---
 
 # MAPEDIT.1487 — this is a legendhome
