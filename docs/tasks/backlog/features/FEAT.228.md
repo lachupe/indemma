@@ -1,11 +1,12 @@
 ---
 id: "FEAT.228"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "bake/instances"
 renamed_from: []
-owner: "Cities Icons session"
+owner: "unassigned"
+superseded_by: "FEAT.229"
 ---
 
 # FEAT.228 — Footprints, plinths, instance sites and icons (Prancing Pony, Ost-in-Edhil)
@@ -45,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: after canyons and land cover; the last phase of the plan
 Blockers / unverified: none
+
+## Superseded 2026-12-21 by FEAT.229
+
+Its own split note (2026-11-10) moves its parts to FEAT.224 and FEAT.229. This ticket was P1, FEAT.229 is P2. Audit 2026-12-21, reviewed by Fable.
