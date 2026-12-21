@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FIX.840 — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)
