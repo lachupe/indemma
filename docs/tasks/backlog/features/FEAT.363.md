@@ -70,3 +70,7 @@ No bake. Client + Worker + intake tool.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 42184d577 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Refresh 2026-12-22
+
+On main since 2026-11-27: 42184d577 (old history, came over with the import aed458f614 of 2026-12-01). Two parts are unproven: that intake writes what the picture shows into the ticket, and that pictures are deleted after 30 days. Check those two, then an independent review.
