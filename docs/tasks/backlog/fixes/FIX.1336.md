@@ -55,3 +55,7 @@ Blockers / unverified: none
 ## Shared with upstream, read last 2026-12-21
 
 Two more for upstream, not changed here (branch-review.md S1, S2). S1: MMapper's TLS socket only warns when MUME's certificate fails its check and then goes on, so a remembered name and password would be sent to whoever answers; the game is not affected, Godot's TLS checks certificate and host name. S2, plausible: the fallback socket deletes a socket inside that socket's own error signal.
+
+## The user's decision 2026-12-21
+
+On S1, MMapper going on after a failed certificate check: "Leave it be." No change and no ticket.
