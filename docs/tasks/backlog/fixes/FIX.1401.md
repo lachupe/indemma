@@ -57,6 +57,16 @@ Fast: a Python test over a small made-up map with a one-way space, laid out by b
 Measured on the store of 2026-12-21 (after rt030) with `checks/spaces_two_places2.py`; found independently by two readers (`steps/3l.md`, `steps/8.md`).
 What a player sees at the eleven places has not been looked at.
 
+Two ways to bring cause 1 to one place, both open:
+- **Bake follows the release** (tried, `steps/3l.md` part 12): two lines in `bake/layout_rooms/seat_vertical.py`, `vertical_ways()` answers nothing where the
+  front room has no such exit. On a layout of 1,451 rooms with three of these spaces exactly the three changed, and they came out as in the release. Nothing
+  drawn moves for the nine spaces of cause 1; their ways, sides and doors come to the released places.
+- **Release follows the bake**: a record also for the one-way space. The spaces move in the game, six by 3 to 11 units (a cell is 16), and three change
+  scale or kind (damp-ledge, the-cellar, muddy-entrance).
+Of 396 spaces entered up or down exactly seven lack the exit in their front room, and exactly these seven lose their seat; the-cellar and muddy-entrance follow
+from the-lorien-surroundings-2, which takes a cell the cellar needs.
+Cause 2, a-hobbit-hole: room 119480 is the user's own edit in the editor. Ask before it moves to a layer all layouts read.
+
 ## Handoff / resume
 
 Updated: 2026-12-21 (Europe/Berlin)
