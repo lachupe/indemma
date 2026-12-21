@@ -86,3 +86,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: 'same instance as D' is unclear (which room D is, which instance); needs the user. Not staged.
+
+## Outcome 2026-12-21
+
+Spec ready 2026-12-21 (batch 1221, branch mapedit/1221-tree-village): tools/place_by_hand/mapedit_20261221_tree_village.json, not applied yet. D is read as Between Two Hulls 116555, where the exit down leads (the lead's reading, not the user's); both rooms already share space:the-river-bottom. A Flooded Shaft 116556 goes from (244,-187,0) to (242,-188,0), over it. The Captain's Cabin 116553 holds the cell over 116555, so 116555 becomes 1x2 at (242,-187.5,-1) and A Sunken, Buried Wreck 116565 goes to (242,-189,-1). Undo: drop the ticket's lines from the spec and the hand layer. Godot checks owed. Visual acceptance: pending.
