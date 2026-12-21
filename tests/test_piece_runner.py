@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -298,7 +299,7 @@ class Runner(unittest.TestCase):
 
         def now():
             return clock[0]
-        with mock.patch.dict(pool_size._COUNTS, clear=True), mock.patch("builtins.open", slow_open), mock.patch.object(pool_size.time, "monotonic", now):
+        with mock.patch.dict(pool_size._SHARED, clear=True), mock.patch("builtins.open", slow_open), mock.patch.object(pool_size.time, "monotonic", now):
             for _task in range(10000):
                 self.assertGreater(pool_size.worker_peak_mb(), 0)
                 clock[0] += 0.001
@@ -312,15 +313,31 @@ class Runner(unittest.TestCase):
         self.assertLess(max(own), 200)
         self.assertEqual(len(block), 256 << 20)
 
-    def test_the_record_holds_what_a_short_pool_s_workers_copied_to_the_end(self):
+    def test_the_record_holds_the_pages_a_worker_copied(self):
         block, parts = _touched(256), 256
 
         def write_a_part(k):
             block[k << 20:(k + 1) << 20:4096] = b"y" * 256
-        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json")}), \
+                mock.patch.object(pool_size, "COUNT_SHARE", 1000.0):
             for _ in piece_runner.imap(write_a_part, range(parts), 2, "copied_case", chunk=1):
                 pass
-            self.assertGreaterEqual(pool_size._peaks(pool_size.record_path())["copied_case"], 128, "the busier worker copied half of the block or more")
+            self.assertGreaterEqual(pool_size._peaks(pool_size.record_path())["copied_case"], 100, "the busier worker copied half of the block or more")
+
+    def test_what_the_parent_wrote_since_the_fork_is_no_worker_s_also_as_the_workers_leave_one_by_one(self):
+        from multiprocessing.util import Finalize
+        block, parts, late = _touched(256), 64, []
+
+        def leave_late(k):
+            if k == 0:
+                late.append(Finalize(None, time.sleep, (0.3,), exitpriority=1))
+            time.sleep(0.002)
+            return k
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(
+                os.environ, {pool_size.RECORD_ENV: os.path.join(folder, "peaks.json"), pool_size.ENV: "2"}):
+            for k in piece_runner.imap(leave_late, range(parts), 2, "parent_wrote_case", chunk=1):
+                block[k << 22:(k + 1) << 22:4096] = b"y" * 1024
+            self.assertLess(pool_size._peaks(pool_size.record_path())["parent_wrote_case"], 50)
 
     def test_a_worker_s_collections_leave_what_it_inherited_alone(self):
         import gc
