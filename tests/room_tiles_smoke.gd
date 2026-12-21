@@ -36,6 +36,7 @@ func run() -> void:
 	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	columns_hold_changed_rooms()
+	finds_change_the_facts()
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	local_dressing_keeps_its_stamp_between_storeys("7")
@@ -256,10 +257,10 @@ func switch_env(key: String, word: String) -> void:
 func flat_facts(walls: RoomWalls) -> String:
 	return var_to_str([walls.sides, walls.floor, walls.own, walls.toward])
 
-func walls_answer(fill: RoomFill, ids: Array, when: String) -> void:
+func walls_answer(fill: RoomFill, ids: Array, when: String, map: MapCatalogue = catalogue) -> void:
 	for id: String in ids:
-		if catalogue.drawn(id):
-			check_eq(flat_facts(fill.shell_facts(catalogue, overlay, id, null)), flat_facts(ShellFacts.of(catalogue, overlay, id, null)),
+		if map.drawn(id):
+			check_eq(flat_facts(fill.shell_facts(map, overlay, id, null)), flat_facts(ShellFacts.of(map, overlay, id, null)),
 				"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 
 func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
@@ -284,17 +285,53 @@ func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: Disco
 	fill.shell_facts(catalogue, overlay, learnt, null)
 	check_eq(fill.closures_produced, produced + 1, "and they are kept again")
 	walls_answer(fill, chosen.keys(), "after a secret is found")
-	var was_enabled: bool = policy.enabled
-	policy.configure(catalogue, {}, true)
-	policy.visit(learnt)
-	produced = fill.closures_produced
-	walls_answer(fill, chosen.keys(), "under Discovery")
-	check(fill.closures_produced > produced, "a room entered under Discovery has its shell facts made")
-	policy.configure(catalogue, {}, was_enabled)
+	policy.configure(catalogue, {}, policy.enabled)
 	produced = fill.closures_produced
 	fill.shell_facts(catalogue, overlay, str(chosen.keys()[-1]), null)
 	check_eq(fill.closures_produced, produced + 1, "new knowledge makes every room's shell facts anew")
 	walls_answer(fill, chosen.keys(), "after the knowledge is configured again")
+
+func secret_corridor() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var ways: Dictionary = {"1": {"east": "2"}, "2": {"west": "1", "east": "3"}, "3": {"west": "2", "east": "4"}, "4": {"west": "3"}}
+	for id: String in ways:
+		LayoutOrder.add_room(map, id, Vector3i(id.to_int(), 0, 0), "CAVERN", ways[id])
+	for hidden: Array in [["2", "east"], ["3", "west"]]:
+		var entry: Dictionary = map.rooms[hidden[0]]["exits"][hidden[1]]
+		entry["flags"] = ["EXIT", "DOOR"]
+		entry["door_flags"] = ["HIDDEN"]
+		entry["door_name"] = "slab"
+	check_eq(BakedFixture.layout(map, overlay), "", "the corridor's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the corridor's edges and ways are baked")
+	return map
+
+func finds_change_the_facts() -> void:
+	var map: MapCatalogue = secret_corridor()
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	for id: String in ["1", "2", "4"]:
+		policy.visit(id)
+	var fill := RoomFill.new()
+	fill.prepare_walls = true
+	var ids: Array = map.rooms.keys()
+	walls_answer(fill, ids, "with a room not entered", map)
+	policy.visit("3")
+	var produced: int = fill.closures_produced
+	fill.shell_facts(map, overlay, "2", null)
+	check_eq(fill.closures_produced, produced + 1, "a room entered has its neighbour's facts made anew")
+	walls_answer(fill, ids, "once the room is entered", map)
+	produced = fill.closures_produced
+	walls_answer(fill, ids, "asked again", map)
+	check_eq(fill.closures_produced, produced, "nothing new is known, so no facts are made")
+	var before: Dictionary = {}
+	for id: String in ids:
+		before[id] = flat_facts(fill.shell_facts(map, overlay, id, null))
+	policy.learn("2", "east")
+	for id: String in ["2", "3"]:
+		check(flat_facts(fill.shell_facts(map, overlay, id, null)) != before[id], "%s: the secret door found changes the facts of the rooms on both its sides" % id)
+	walls_answer(fill, ids, "once the secret door is found", map)
+	policy.configure(map, {}, false)
+	walls_answer(fill, ids, "with Discovery off", map)
 
 func some_walls(kind: String, across: String) -> RoomWalls:
 	var made := RoomWalls.new()
