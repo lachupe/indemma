@@ -12,36 +12,22 @@ verification: {}
 # FIX.1320 — Record shader warm-up progress for GPU failures
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+User, 2026-12-21
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Addition needed, shader compilation fails on integrated AMD gpu. Minimal config works, bigger one does not. We need report or a way to understand from the logs - which shader was compiled
+
+Record startup and Graphics Apply shader work in the existing player logs, including a failure during warm-up. Keep the warm-up queue, cache policy and renderer choices intact under ADRs 0419, 0420 and 0429.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Identify GPU, graphics features, shader resource or generated key and mesh variant in order before submission, including the final interrupted batch.
+- Distinguish requests from observed compiler progress. Do not equate the last request with a driver failure or claim individual GPU completion.
+- Keep diagnostics usable after a failed start. No raw shader sources, character data or per-frame logging during play.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test startup and Apply with shader_warmup_smoke and feature warm-up checks. Compare log order and inspect a real off-screen run. Integrated AMD reproduction requires that adapter.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The available pipeline counters are aggregate. Preserve the ordered request context and provide an isolated diagnostic mode.
