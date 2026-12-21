@@ -60,4 +60,4 @@ Blockers / unverified: the exact clash is not yet traced
 
 ## Refresh 2026-12-22
 
-Landed 2026-12-20: 5189b94ba1 (headless_gpu_run stays off the desktop's X display). The handoff above ("nothing yet") is older than the landing. Test-only. Open: an independent review.
+Landed 2026-12-20: 5189b94ba1 (headless_gpu_run stays off the desktop's X display). The handoff above ("nothing yet") is older than the landing. Test-only. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-20). Open: the named check (tests/test_headless_gpu_run.py).

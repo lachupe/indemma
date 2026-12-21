@@ -46,4 +46,4 @@ Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opene
 
 ## Refresh 2026-12-22
 
-Landed 2026-12-14 with FIX.1139 (the `cells`/`banks` second names on the land): 1db1528e86, merge 3ab8651f44. `Land._json(self, name)` (bake/layout/land_layout.py:62) takes no fallback. The handoff above ("nothing yet") is older than the landing. Open: an independent review and the named check (tests/test_land_layout.py).
+Landed 2026-12-14 with FIX.1139 (the `cells`/`banks` second names on the land): 1db1528e86, merge 3ab8651f44. `Land._json(self, name)` (bake/layout/land_layout.py:62) takes no fallback. The handoff above ("nothing yet") is older than the landing. Reviewed before landing (the record did not say so): HOLD, answered in 30862e3fa3, no second verdict (<storage>/bake-split/neon/REVIEW-1139-1140-codex.md). Open: the named check (tests/test_land_layout.py).

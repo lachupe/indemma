@@ -82,4 +82,4 @@ Pictures:
 
 ## Refresh 2026-12-22
 
-Landed: 695a127a99 (2026-12-18), with the bakes since; "no bake yet" in the handoff of 2026-12-17 is over. The verdict of 2026-12-19 named no fault, it only lacked a room. Open: an independent review and the named check (tests/test_side_variants.py).
+Landed: 695a127a99 (2026-12-18), with the bakes since; "no bake yet" in the handoff of 2026-12-17 is over. The verdict of 2026-12-19 named no fault, it only lacked a room. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/review-963.md). Open: the named check (tests/test_side_variants.py).

@@ -86,4 +86,4 @@ Pictures:
 
 ## Refresh 2026-12-22
 
-Landed 2026-12-17: 26aacfad80. No hand lift is listed on main, so nothing on the map shows the change and pictures cannot judge it. Open: an independent review and the named check (tests/test_world_bake.py, HandLifts).
+Landed 2026-12-17: 26aacfad80. No hand lift is listed on main, so nothing on the map shows the change and pictures cannot judge it. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/review-950-946.md). Open: the named check (tests/test_world_bake.py, HandLifts).

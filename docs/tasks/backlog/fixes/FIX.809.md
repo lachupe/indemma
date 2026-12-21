@@ -70,4 +70,4 @@ Blockers / unverified: the counts and line numbers are from the read-only sweep 
 
 ## Refresh 2026-12-22
 
-Landed 2026-12-17: 589c48a028. In docs/contracts/facts.json `label.screen_size` is settled and lists no copy any more. The handoff above ("nothing yet") is older than the landing. Open: an independent review and the named check (tests/readable_size_smoke.gd).
+Landed 2026-12-17: 589c48a028. In docs/contracts/facts.json `label.screen_size` is settled and lists no copy any more. The handoff above ("nothing yet") is older than the landing. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/oldbugs-15-review.md). Open: the named check (tests/readable_size_smoke.gd).

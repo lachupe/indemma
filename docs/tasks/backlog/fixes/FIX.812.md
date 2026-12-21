@@ -75,4 +75,4 @@ Pictures:
 
 ## Refresh 2026-12-22
 
-Landed 2026-12-17: ed7966f6c5 here, and MMapper `lachupe/mume3d` holds a7ca8abe39. The verdict "failed" of 2026-12-19 judged the old line "Implemented: none" in the handoff, not the code. Open: an independent review; the named check is MMapper's ctest (24 of 24 in the record).
+Landed 2026-12-17: ed7966f6c5 here, and MMapper `lachupe/mume3d` holds a7ca8abe39. The verdict "failed" of 2026-12-19 judged the old line "Implemented: none" in the handoff, not the code. Reviewed before landing (the record did not say so): ready to land, record remarks fixed (<storage>/ticket-analysis-1216/oldbugs-16-review.md). The named check is MMapper's ctest (24 of 24 in the record).

@@ -55,4 +55,4 @@ Next action: give to a worker.
 
 ## Refresh 2026-12-22
 
-Landed 2026-12-20: 0ca33f0a4f. "Next action: give to a worker" is older. Test-only. Open: an independent review and the named check (tests/test_sync_checkout.py).
+Landed 2026-12-20: 0ca33f0a4f. "Next action: give to a worker" is older. Test-only. Reviewed before landing (the record did not say so): PASS (status board, 2026-12-20). Open: the named check (tests/test_sync_checkout.py).
