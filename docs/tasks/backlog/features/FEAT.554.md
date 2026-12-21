@@ -49,3 +49,7 @@ Implemented: nothing yet
 Validation: none
 Next action: design the two-step plan in launcher_plan.gd
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+It was meant for v0.2.0 and is in no release up to the tag v0.3.0. Every release without it leaves one more launcher that cannot update itself first. No code yet.
