@@ -1,15 +1,18 @@
 """One level for an ordinary house, its entrance and the terrain supporting it."""
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from bake.inputs import miniature_levels
+from bake.room_rules.side_records import door_models
 from bake.planes import house_footprint, planes_faces, room_planes
 
 
 def fixture():
     return {
         "houses": [{"rooms": ["1"], "model": "shed", "front": {"room": "1", "dir": "west", "to": "2"}}],
+        "foundation_models": ["shed"],
         "house_sizes": {"shed": (4, 3, 4)},
         "map": {"1": {"terrain": "INDOORS", "exits": [("west", ["2"], ["DOOR"])]},
                 "2": {"terrain": "FIELD", "exits": [("east", ["1"], ["DOOR"])]}},
@@ -53,6 +56,21 @@ class Foundations(unittest.TestCase):
     def fit(self):
         box = dict(west=0, east=0, south=0, north=0)
         return house_footprint.hold_foundations(self.inputs, self.plates, self.heights, box, self.fine, (self.keep,), 3.1)
+
+    def test_roof_and_surface_share_the_model_rule(self):
+        plan = {"rooms": ["1"], "front": []}
+        for look in ("cabin", "farm", "barn", "tent", "tree", "smial", "elven_house", "ruined_house", ""):
+            with self.subTest(look=look), patch.object(door_models, "model_looks", return_value={look}), \
+                    patch.object(door_models, "building_model", return_value="example"):
+                record = door_models.house_record(None, plan)
+                self.assertEqual(record.get("masonry_foundation", False), look in {"cabin", "farm", "barn"})
+                self.assertEqual(door_models.masonry_foundation("example"), record.get("masonry_foundation", False))
+
+    def test_special_models_keep_their_own_ground_and_door(self):
+        self.inputs["foundation_models"] = []
+        self.assertFalse(self.doors())
+        self.assertEqual(self.fit()["plots"], 0)
+        self.assertTrue(np.all(self.fine == 9))
 
     def test_only_house_moves_to_its_trail(self):
         planes = {"1": (9, 0, 0), "2": (10, 0, 0), "3": (11, 0, 0)}

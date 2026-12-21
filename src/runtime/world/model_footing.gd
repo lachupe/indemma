@@ -828,6 +828,8 @@ static func house_skirt(outline: PackedVector2Array, top: float, soil: Callable,
 
 
 static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) -> void:
+	if not TypedRead.flag(roof.house, "masonry_foundation"):
+		return
 	if not roof.has_meta("turf_model") or roof.named_model.is_empty() or roof.dug_in or roof.rooms.size() != 1:
 		return
 	if not layout.has_land() or not layout.on_its_ground(roof.anchor_id) or layout.terrain_of(roof.anchor_id) != "INDOORS":

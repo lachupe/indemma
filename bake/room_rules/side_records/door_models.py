@@ -244,10 +244,19 @@ def offers(model, front_side, sides):
     return all(model_doors.model_face(front_side, side) in doorways for side in sides)
 
 
+def model_looks(model):
+    table = pieces()
+    return {look for name, path in keyed_table.column(table, "path").items() if str(path) == model
+            for look in keyed_table.value(table, name, "entrance", "looks", default=()) or ()}
+
+
+def masonry_foundation(model):
+    return bool(model_looks(model) & {"cabin", "farm", "barn", "inn", "shelter", "house", "hut", "mill"})
+
+
 def family(model):
     table = pieces()
-    looks = {look for name, path in keyed_table.column(table, "path").items() if str(path) == model
-             for look in keyed_table.value(table, name, "entrance", "looks", default=()) or ()}
+    looks = model_looks(model)
     return sorted({str(table[name].get("path", "")) for look in looks for name in pieces_of(look)} - {model})
 
 
@@ -286,5 +295,8 @@ def house_record(w, plan):
     for room in plan.get("rooms", []):
         model = building_model(w, str(room))
         if model:
-            return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
+            record = {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
+            if masonry_foundation(model):
+                record["masonry_foundation"] = True
+            return record
     return {}

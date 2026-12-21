@@ -27,6 +27,8 @@ def ground_houses(inputs):
     excluded.update(inputs.get("fixed") or {})
     excluded.update(inputs.get("land_rooms") or {})
     for house in inputs.get("houses") or ():
+        if house.get("model") not in inputs.get("foundation_models", ()):
+            continue
         members = tuple(map(str, house["rooms"]))
         size = (inputs.get("house_sizes") or {}).get(house["model"])
         if not members or not size or min(size[0], size[2]) <= 0 or excluded.intersection(members):

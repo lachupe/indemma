@@ -207,8 +207,10 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}
+    from bake.room_rules.side_records import door_models
     extras["houses"] = edge_houses(solved.get("edges"))
     extras["house_sizes"] = {h["model"]: model_size(h["model"]) for h in extras["houses"] if h.get("model")}
+    extras["foundation_models"] = sorted(path for path in extras["house_sizes"] if door_models.masonry_foundation(path))
     if solved.get("resume"):
         missing = [path for path, size in extras["house_sizes"].items() if size is None]
         if missing:
