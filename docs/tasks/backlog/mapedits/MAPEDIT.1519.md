@@ -141,3 +141,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 ## Note 2026-12-21
 
 Prototype 82b7a2a0a0 checks open leaves, aperture and facade obstructions. Offline 117093 north, 117712 north and 102536 north passed 412 checks on current data. Retain for visual acceptance.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: doors are good. Walls and windows stay plain: goal 4's parts and framing.
