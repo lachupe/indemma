@@ -14217,6 +14217,25 @@
    "drawn_check": "tests/test_abrupt_face.py",
    "ticket": "FEAT.226",
    "state": "open"
+  },
+  {
+   "id": "room.model_fallback",
+   "sees": "The Drawn line and the per-kind census identify the same substitute pieces from the baked choice and the place or door reading.",
+   "stage": "3 bake Python",
+   "owner": "tools/room_fallbacks.py:placements",
+   "record": "data/world/room_notes.json.gz rooms.d",
+   "readers": [
+    "tools/room_record.py",
+    "tools/room_notes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_room_fallbacks.py"
+   ],
+   "drawn_check": "tests/test_room_fallbacks.py",
+   "ticket": "FEAT.275",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

@@ -501,4 +501,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | the side closures a room's props and dressing plan against: every exit of the map, secret or not, is kept clear regardless of Discovery knowledge (`props.side_closures`) | game runtime | `src/runtime/rooms/map_props.gd:build` | none | settled (FIX.1284) |
 | the summary and slowest frames offered for this run (`performance.run_report`) | game runtime | `src/runtime/core/run_report.gd:observe` | none | settled (FEAT.695) |
 | Only closed hill sides without a horizontal exit in either direction, a named barrier or a local gentle slope qualify for a forced cliff. The full-strength band holds its profile through the solve and join outside stands, openings, ledges and water. (`land.hill_face`) | 3 bake Python | `bake/planes/abrupt_face.py:hill_points` | none | open (FEAT.226) |
+| The Drawn line and the per-kind census identify the same substitute pieces from the baked choice and the place or door reading. (`room.model_fallback`) | 3 bake Python | `tools/room_fallbacks.py:placements` | none | open (FEAT.275) |
 <!-- end of the facts table -->

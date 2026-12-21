@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One record per room: what its words say, what the bake drew, what is missing (plan: fable-room-record-2026-11-12.md).
 
+    python3 tools/room_record.py fallbacks [--lower]
     python3 tools/room_record.py build [--area=bree] [--out=data/world/room_records]
     python3 tools/room_record.py report [--area=X] [--date=YYYY-MM-DD]   # the review pages (tools/room_record_report.py)
     python3 tools/room_record.py notes      # the room card's Drawn / Missing lines -> data/world/room_notes.json.gz (tools/room_notes.py)
@@ -31,6 +32,7 @@ from bake.shared.gzip_io import gzip_writer  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import discover  # noqa: E402
+import room_fallbacks
 import room_record_checks as chk  # noqa: E402
 from readings_materials import natural_cave  # noqa: E402
 
@@ -74,8 +76,8 @@ def slug(area):
     return re.sub(r'[^a-z0-9]+', '-', (area or '').lower()).strip('-') or 'no-area'
 
 
-class Sources:
-    """Every file the record joins, loaded once."""
+class FallbackSources:
+    """Read the map, words and baked edges without needing the full terrain or model store."""
 
     def __init__(self, map_path=None):
         from bake.inputs import pandora_survey
@@ -83,11 +85,32 @@ class Sources:
         self.map_path = map_path or paths.map_path()
         self.mm = pandora_survey.load_mmapper(self.map_path)
         self.keys = room_keys.overlay_keys(self.mm)
-        self.rr, self.sd = {}, {}      # key -> (area, row)
+        self.rr, self.sd = {}, {}
         for path in sorted(glob.glob(os.path.join(ROOT, 'data/world/readings/*.jsonl.gz'))):
             area = os.path.basename(path)[:-len('.jsonl.gz')]
             for row in read_lines(path):
                 self.rr[row['key']] = (area, row)
+        self.layers = {}
+        for name in LAYERS:
+            path = os.path.join(ROOT, 'data/overlays/%s%s.json' % ('' if name in ('readings', 'layout_hand', 'places_envelopes') else 'readings_', name))
+            self.layers[name] = (json_of(path).get('rooms') or {}) if os.path.exists(path) else {}
+        edges = json_of(world_file('edges.json.gz'), gzip.open)
+        self.instances = json_of(os.path.join(ROOT, 'data/overlays/readings_instances.json'))['rows']
+        self.doors = edges['doors']
+        self.edges_by_room = collections.defaultdict(list)
+        for edge in edges['edges']:
+            for end in edge['key'].split('|'):
+                rid, _, direction = end.partition(':')
+                if rid:
+                    self.edges_by_room[rid].append({'dir': direction, 'edge': edge})
+        self.props, self.heights, self.features_by_id = {}, {}, {}
+
+
+class Sources(FallbackSources):
+    """Every file the record joins, loaded once."""
+
+    def __init__(self, map_path=None):
+        super().__init__(map_path)
         for path in sorted(glob.glob(os.path.join(ROOT, 'data/world/readings/sides/*.jsonl.gz'))):
             for row in read_lines(path):
                 self.sd[row['key']] = row
@@ -106,10 +129,6 @@ class Sources:
                         row = json.loads(line)
                         self.special.setdefault(row['key'], []).append(row)
         self.props = props_released.rooms()
-        self.layers = {}
-        for name in LAYERS:
-            path = os.path.join(ROOT, 'data/overlays/%s%s.json' % ('' if name in ('readings', 'layout_hand', 'places_envelopes') else 'readings_', name))
-            self.layers[name] = (json_of(path).get('rooms') or {}) if os.path.exists(path) else {}
         heights = json_of(world_file('heights.json'))
         self.heights = heights['rooms']
         self.land_faces, self.beside_floors = land_faces(self.heights, os.path.dirname(world_file('world.json')),
@@ -118,14 +137,6 @@ class Sources:
         self.bridge_water = {rid: row for rid, row in (heights.get('fixed') or {}).items() if row.get('kind') == 'bridge' and row.get('river')}
         bridges = os.path.join(ROOT, 'data/props/bridges.json')    # the hand reading of every bridge room, by overlay key
         self.bridges = json_of(bridges).get('rooms') or {} if os.path.exists(bridges) else {}
-        edges = json_of(world_file('edges.json.gz'), gzip.open)
-        self.doors = edges['doors']
-        self.edges_by_room = collections.defaultdict(list)
-        for edge in edges['edges']:
-            for end in edge['key'].split('|'):
-                rid, _, direction = end.partition(':')
-                if rid:
-                    self.edges_by_room[rid].append({'dir': direction, 'edge': edge})
         self.features_by_id = {}
         for fkey, room in json_of(world_file('features.json.gz'), gzip.open)['rooms'].items():
             self.features_by_id[str(room['id'])] = room['features']
@@ -445,7 +456,7 @@ def build_record(src, rid, key):
         'flags': sorted(mm.get('load') or []), 'text_hash': (rr or {}).get('text_hash'),
         'readings': 'none' if not rr else 'rr-6',
         'ceiling': ({k: ceil[k] for k in ('ceiling_rise', 'ceiling_hall') if k in ceil} if ceil else None),
-        'groups': out_groups,
+        'groups': out_groups, 'fallbacks': room_fallbacks.placements(ctx, rr, cave),
         'notice': ({'what': top[2]['what'], 'source': top[2]['source'], 'group': top[1]} if top and top[0] > 0 else None),
         'score': round(sum(t[0] for t in scored), 3),
     }
@@ -497,9 +508,19 @@ def census(records):
     return {category: dict(counts) for category, counts in out.items()}
 
 
+def fallback_records(src):
+    for rid in sorted(src.mm):
+        key = src.keys[rid]
+        ctx = chk.Ctx(src, rid, key)
+        reading = src.rr.get(key, (None, None))[1]
+        yield {'id': rid, 'fallbacks': room_fallbacks.placements(ctx, reading, natural_cave(src.mm[rid], reading))}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = ap.add_subparsers(dest='cmd', required=True)
+    f = sub.add_parser('fallbacks', help='count distinct substitute pieces from current baked edges and readings')
+    f.add_argument('--lower', action='store_true')
     b = sub.add_parser('build')
     b.add_argument('--area')
     b.add_argument('--out', default=os.path.join(ROOT, 'data/world/room_records'))
@@ -526,8 +547,13 @@ def main(argv=None):
         count, size = room_notes.make(args.records, args.out)
         print('room_record: notes for %d rooms, %.2f MB gz in %s' % (count, size / 1e6, args.out))
         return
-    src = Sources(args.map)
-    total, rooms = build(src, args.out, args.area)
+    if args.cmd == 'fallbacks':
+        src = FallbackSources()
+        if not src.instances or not src.edges_by_room or not src.rr:
+            ap.error('missing instance, edge or reading data')
+        print(json.dumps(room_fallbacks.report(fallback_records(src), src.mm, args.lower), indent=2))
+        return
+    total, rooms = build(Sources(args.map), args.out, args.area)
     print('room_record: %d rooms, %.1f MB gz in %s' % (rooms, total / 1e6, args.out))
 
 
