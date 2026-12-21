@@ -81,3 +81,7 @@ Implemented: ruff config, checker, baseline, shared lint_baseline module, quick-
 Validation: unit tests and gate test green on the test machine; gate run pending.
 Next action: quick gate, review, hand-over.
 Blockers / unverified: none
+
+## Closed 2026-12-21
+
+The user, 2026-12-21: "Skip the reiew, land the ticket and close". Landed at 7c152163df (last030, combined gate passed); the independent review is skipped by the user's word. Proof: landing gate on the test machine (ruff: 1917 scripts, nothing new), tests named in Validation green.
