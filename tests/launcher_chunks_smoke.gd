@@ -101,6 +101,7 @@ func plans_chunks() -> void:
 		func(_file: String) -> int: return -1)
 	check(plan.problems.is_empty(), "chunks that add up plan: %s" % "; ".join(plan.problems))
 	check_eq(plan.download_bytes(), 11, "the download is the chunks' bytes")
+	check_eq(plan.disk_bytes(), 40, "the disk work is unpacking plus checking each chunked file")
 	check_eq(plan.fetches[0].chunks.size(), 2, "a fetch carries its chunks")
 	var installer := LauncherInstaller.new(test_path("launcher-chunks-room"))
 	check_eq(installer.room_for(plan.fetches[0]), 7 + 10, "room: the chunks to come plus the unpacked bytes")

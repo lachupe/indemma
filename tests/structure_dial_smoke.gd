@@ -534,6 +534,20 @@ func roof_ownership_rule() -> void:
 	cluster["capped"] = [true, false, false]
 	check(BuildingIndex.planned_parts(cluster, owners).is_empty(), "A stacked building keeps its storeys together")
 
+	var keys := {"a": "x", "b": "y"}
+	var single := {
+		"x": {"rooms": ["a"], "cells": [cells[0]], "roof": {"ways": [[cells[0], 2, "b", true, "a"]]}},
+		"y": {"rooms": ["b"], "cells": [cells[1]], "roof": {"ways": [[cells[1], 0, "a", true, "b"], [cells[1], 3, "lane", true, "b"]]}}}
+	var shared := BuildingIndex.join_planned_rooms(["a", "b"], keys, single)
+	check_eq(shared["rooms"], ["a", "b"], "A verified footprint can span independent roof records")
+	check_eq(shared["roof"]["ways"], [[cells[1], 3, "lane", true, "b"]], "Only a street door becomes the front")
+	check_eq(single["y"]["roof"]["ways"].size(), 2, "Joining leaves the original roof records untouched")
+	single["y"]["capped"] = [true]
+	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Upper floors stay with their building")
+	single["y"]["capped"] = [false]
+	single["y"]["roof"]["model_over"] = true
+	check(BuildingIndex.join_planned_rooms(["a", "b"], keys, single).is_empty(), "Existing models keep their own roofs")
+
 	var turf := MapRoof.new()
 	turf.roof_facts = {"wall_entrances": true, "ways": [[cells[0], 0, "lane", true, "home"]]}
 	var covered: Array[Vector3i] = [cells[0]]
@@ -591,13 +605,35 @@ func front_walks() -> void:
 		check(slab.has_volume() and slab.intersects(wall) and slab.end.y < 0.0, "Street paving reaches into the wall base")
 		check(slab.grow(0.02).has_point(edge), "The pavement meets the street edge")
 		check(not SideKitDraw.wall_apron(wall, edge, -normal).has_volume(), "The other side stays clear")
-		var foot := SideKitDraw.ring_foot(slab, false, -1.2, 0.48)
+		var deep := wall.expand(Vector3(wall.position.x, -1.2, wall.position.z))
+		var foot := SideKitDraw.ring_foot(slab, false, deep)
 		check(foot.intersects(wall) and foot.position.y < -1.19 and foot.end.y > 0.4, "City wall footing closes the drop")
 		check(foot.has_point(edge + normal * 0.1) and not foot.has_point(edge - normal * 0.1), "Foot stays outside the room")
-		var backing := SideKitDraw.ring_foot(slab, false, -1.2, 4.1)
-		check(backing.has_point(edge + normal * 0.1 + Vector3.UP * 4.0), "Roofed rooms join the rampart up to the eaves")
-		var threshold := SideKitDraw.ring_foot(slab, true, -1.2, 4.1)
+		check(foot.has_point(edge + normal * 0.1 + Vector3.UP * 3.9), "The inner wall meets the room at every height below the walk")
+		check(foot.end.y < wall.end.y - 1.0, "The walk leaves the parapet exposed")
+		var low := AABB(wall.position, wall.size - Vector3.UP * 3.0)
+		check(SideKitDraw.ring_foot(slab, false, low).end.y < low.end.y, "Low walls keep their own skyline")
+		var threshold := SideKitDraw.ring_foot(slab, true, deep)
 		check(threshold.end.y <= 0.0 and threshold.grow(0.02).has_point(edge), "A gate has a flush threshold")
+		var tangent := Vector3.UP.cross(normal).abs()
+		for dims: Vector2 in [Vector2(0.5, 1.5), Vector2(1.5, 0.5)]:
+			var half := Vector3(dims.x, 0, dims.y) * 8.0
+			var centre := Vector3(12, 1.5, -4)
+			var plot_edge := centre + normal * half
+			var shifted := AABB(wall.position + plot_edge - edge - tangent * 7.0, wall.size + tangent * 14.0)
+			var fitted := SideKitDraw.room_apron(shifted, centre, normal, dims)
+			check(fitted.intersects(shifted) and fitted.grow(0.02).has_point(plot_edge), "Scaled defensive wall meets the real plot")
+			check(is_equal_approx(fitted.size.dot(tangent), half.dot(tangent) * 2.0), "No paving under adjacent plots")
+			check(not fitted.has_point(plot_edge - normal * 0.1 - Vector3.UP * 0.1), "Backing stays outside fractional rooms")
+	var south_tile := AABB(Vector3(-10.2, -0.32, 1.48), Vector3(2.2, 0.31, 6.52))
+	var north_tile := AABB(Vector3(-10.2, -0.32, -8.0), Vector3(2.2, 0.31, 6.52))
+	var passage := Vector2(0, 2.75)
+	var south_sill := SideKitDraw.gate_threshold(south_tile, Vector3.ZERO, Vector3.LEFT, passage)
+	var north_sill := SideKitDraw.gate_threshold(north_tile, Vector3.ZERO, Vector3.LEFT, passage)
+	check(is_zero_approx(south_sill.position.z) and is_zero_approx(north_sill.end.z), "Fornost west thresholds meet across the tile boundary")
+	check(south_sill.end.y < 0 and north_sill.end.y < 0 and not south_sill.intersects(north_sill), "No slab overlap or raised gate sill")
+	for absent: Vector2 in [Vector2(NAN, NAN), Vector2(0, 0.4), Vector2(4, 2.75)]:
+		check(SideKitDraw.gate_threshold(south_tile, Vector3.ZERO, Vector3.LEFT, absent) == south_tile, "Do not extend unrelated flanks")
 	var flanks := SidePieces.ring_boundaries({
 		"5:south|": ["stone", "", 1, 1, "space:town", "ring:town/4#5.0"],
 		"6:east|": ["stone", "", 0, 1, "space:town", ""],

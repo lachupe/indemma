@@ -184,11 +184,29 @@ func covered_rooms(catalogue: MapCatalogue, edge: String) -> PackedStringArray:
 		return PackedStringArray()
 	var listed: Array = inside_only[edge]
 	var fronts := BuildingIndex.resolved(catalogue, "fronts")
+	var rooms := PackedStringArray()
 	for face: String in edge.split("|", false):
 		var id := face.get_slice(":", 0)
+		rooms.append(id)
 		if id in listed and fronts.has(id):
 			return PackedStringArray()
-	return PackedStringArray(listed)
+	return shared_viewers(catalogue, rooms, PackedStringArray(listed))
+
+static func shared_viewers(catalogue: MapCatalogue, rooms: PackedStringArray, owners: PackedStringArray) -> PackedStringArray:
+	if owners.is_empty() or rooms.size() != 2 or catalogue == null or catalogue.layout == null:
+		return owners
+	var other := 1 if rooms[0] in owners else 0
+	if rooms[other] in owners or rooms[1 - other] not in owners:
+		return owners
+	var layout := catalogue.layout
+	for id: String in rooms:
+		if not layout.rooms.has(id) or not BakedRooms.flag(catalogue, id, "encloses"):
+			return owners
+	if layout.frame_of(rooms[0]) != layout.frame_of(rooms[1]) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
+		return owners
+	var viewers := owners.duplicate()
+	viewers.append(rooms[other])
+	return viewers
 
 static func taken_off_with(catalogue: MapCatalogue, rooms: Array[String]) -> PackedStringArray:
 	var found := PackedStringArray()

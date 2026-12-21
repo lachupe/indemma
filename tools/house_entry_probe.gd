@@ -1,6 +1,7 @@
 extends "res://tools/lib/tool_base.gd"
 
 var app: MapExplorer
+var partitions: Dictionary[String, bool] = {}
 var instances: Dictionary[String, String] = {}
 
 func run() -> void:
@@ -16,6 +17,9 @@ func run() -> void:
 		var pair := value.split(",", false, 1)
 		entries.append(pair[0])
 		instances[pair[0]] = pair[1]
+	for value: String in _World.values("partition"):
+		entries.append(value)
+		partitions[value] = true
 	for value: String in _World.values("entry"):
 		entries.append(value)
 	if entries.is_empty():
@@ -103,7 +107,30 @@ func frontage_distance(mesh: Mesh, local: Transform3D, start: Vector3, normal: V
 		return INF
 	return start.distance_to(local.affine_inverse() * (hit["position"] as Vector3))
 
+func visible_wall(key: String) -> bool:
+	var holder_name := SideKitDraw.EDGE_PREFIX + key.replace(":", "_").replace("|", "__")
+	var holders := app.window.find_children(holder_name, "Node3D", true, false)
+	return holders.any(func(holder: Node) -> bool: return (holder as Node3D).is_visible_in_tree() and holder.get_child_count() > 0)
+
+func partition(room: String, direction: String) -> void:
+	var edges := BakedEdges.of(app.catalogue)
+	var key := SidePieces.of(edges).key_of(edges, room, Grid.SIDES.find(direction))
+	var faces := key.split("|", false)
+	check(faces.size() == 2, room + ":" + direction + " needs a shared partition, got " + key)
+	for face: String in faces:
+		var id := face.get_slice(":", 0)
+		app.navigator.request_room(id, true)
+		await settle(4)
+		if not await await_until(func() -> bool: return app.window.current == id and app.window.drawn_whole(), 60, id):
+			return
+		var shown := visible_wall(key)
+		print(key, " from ", id, " visible ", shown)
+		check(shown, key + " missing from " + id)
+
 func exercise(room: String, direction: String) -> void:
+	if partitions.has(room + ":" + direction):
+		await partition(room, direction)
+		return
 	if direction == "street":
 		await street(room)
 		return
@@ -219,10 +246,7 @@ func verify_arch(row: Dictionary, room: String, direction: String) -> void:
 		var width := TypedRead.num(TypedRead.dict(face_row, "window"), "width")
 		check(walled_outside(sill, width), label + " missing visible exterior beside the opening")
 	elif TypedRead.flag(wall, "walled"):
-		var holder_name := SideKitDraw.EDGE_PREFIX + wall_key.replace(":", "_").replace("|", "__")
-		var holders := app.window.find_children(holder_name, "Node3D", true, false)
-		check(holders.any(func(holder: Node) -> bool: return (holder as Node3D).is_visible_in_tree() and holder.get_child_count() > 0),
-				label + " missing visible walls around the opening")
+		check(visible_wall(wall_key), label + " missing visible walls around the opening")
 	var normal := RectIndex.side_normal(side)
 	var along := opening.origin.dot(Vector3(-normal.z, 0, normal.x))
 	check(not RoomBuild.wall_run(wall, along - 0.3, along + 0.3), label + " wall closes arch")
@@ -301,7 +325,7 @@ func verify_door(row: Dictionary, room: String, direction: String, opened: bool)
 	for leaf: MeshInstance3D in leaves:
 		var door := Door.of(leaf)
 		var target := door.open_angle if opened else 0.0
-		var reached := await await_frames_until(func() -> bool: return door.open == opened and absf(door.angle - target) < 0.001, 3.0)
+		var reached := await await_frames_until(func() -> bool: return door.open == opened and is_equal_approx(door.angle, target), 3.0)
 		check(reached, label + " leaf did not reach its target")
 		if door.lift_holder != null:
 			check(door.lift_holder.visible != opened, label + " raised grille must retract inside the frame")

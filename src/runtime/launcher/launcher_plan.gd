@@ -57,7 +57,6 @@ class Fetch:
 	## The file's zstd chunks, fetched one by one and unpacked into it (slice 4); empty: the file is fetched as it is.
 	var chunks: Array[ReleaseManifest.Chunk] = []
 
-	## Bytes this file downloads: its chunks' when it has them.
 	func download_size() -> int:
 		if chunks.is_empty():
 			return bytes
@@ -65,6 +64,11 @@ class Fetch:
 		for chunk: ReleaseManifest.Chunk in chunks:
 			total += chunk.bytes
 		return total
+
+	func disk_size() -> int:
+		if chunks.is_empty():
+			return bytes
+		return bytes * 2
 
 
 var fetches: Array[Fetch] = []
@@ -271,9 +275,15 @@ static func is_running_program(name: String) -> bool:
 	return is_engine(name) or name == LAUNCHER
 
 
-## Bytes the plan downloads (the chunks' bytes for a file fetched as chunks).
 func download_bytes() -> int:
 	var total: int = 0
 	for fetch: Fetch in fetches:
 		total += fetch.download_size()
+	return total
+
+
+func disk_bytes() -> int:
+	var total: int = 0
+	for fetch: Fetch in fetches:
+		total += fetch.disk_size()
 	return total

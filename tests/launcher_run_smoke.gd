@@ -80,14 +80,24 @@ func window(install: String) -> LauncherWindow:
 func fresh_install(install: String) -> void:
 	var shown: LauncherWindow = window(install)
 	var seen: Array[String] = []
+	var verify_gaps: Array[float] = []
 	shown.run.changed.connect(func() -> void:
 		if shown.run.step == LauncherRun.Step.FETCHING:
-			seen.append(shown.step_text()))
+			seen.append(shown.step_text())
+		if shown.run.step == LauncherRun.Step.VERIFYING:
+			verify_gaps.append(shown.progress() - shown.disk_progress()))
+	check(shown.bar != null and shown.disk_bar != null, "the launcher shows separate download and disk bars")
 	check_eq(shown.run.game_command(), PackedStringArray(), "nothing is installed before the first check")
 	await shown.run.check()
 	check_eq(seen.size(), 5, "each of the five files is said as it downloads")
 	check(not seen.is_empty() and seen[0].begins_with("Downloading 1 of 5"), "file N of M: %s" % str(seen))
+	check(verify_gaps.any(func(gap: float) -> bool: return gap > 0.0),
+		"disk progress tracks checking behind download progress: %s" % str(verify_gaps))
 	check_eq(shown.run.bytes_done(), shown.run.bytes_total, "every byte counted")
+	check_eq(shown.run.disk_bytes_done(), shown.run.disk_bytes_total, "every disk byte counted")
+	check(shown.run.disk_bytes_total > 0, "disk work total is recorded")
+	check_eq(shown.bar.value, 1.0, "download bar finishes full")
+	check_eq(shown.disk_bar.value, 1.0, "disk bar finishes full")
 	check_eq(shown.run.step, LauncherRun.Step.RESTARTING, "a new engine and launcher restart the launcher")
 	for program: String in ["indemma.x86_64", "launcher.x86_64"]:
 		var mode: int = FileAccess.get_unix_permissions(ProjectSettings.globalize_path(install.path_join(program)))
