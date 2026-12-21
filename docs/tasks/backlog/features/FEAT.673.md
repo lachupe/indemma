@@ -61,3 +61,7 @@ at the room's scale. Facts row crowd.spacing.
 Validation: plain quick_gate PASSED on the laptop (crowd_smoke green).
 Next action: land.
 Blockers / unverified: not seen in play; the shrink's look (0.6 s ease) not inspected.
+
+## Carried over from FEAT.444 (2026-12-21)
+
+The user, 2026-12-01: "scaling of players should be applied when it gets too crowded. Automatically. We dont have it yet", for cities and Moria. Open taste question for the live look: threshold and smallest size (today 0.75); the user answered "haven't seen it yet".
