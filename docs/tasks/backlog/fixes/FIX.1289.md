@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+worker_size: "medium"
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
