@@ -158,3 +158,7 @@ Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's packa
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): 117712-player and overview show a small roofed house immediately north on the cobbles with no remote arrow. Side-north shows its door. All three are outside, so none shows the requested instance or where the door leads.
 Missing view: Enter north from 117712. Show 117717 at eye height looking south from inside the instance toward the return door, then the return to 117712 at player height facing north.
 Capture plan: 29c34449193494de269f305b42cb6c152a5ab8ce8b189426c1e940a3ddfdee96
+
+## Note 2026-12-21
+
+Offline route rechecked on prototype 69338af90e with the existing bake. The house north of 117712 led to space:bree-taphouse. Closed blocked both ways (39 hits), open admitted both ways (zero hits); the western arch to 117718 and return worked. One door owner, no prop swing hits. Retake remains for the inside view facing south and the return facing north. See storage/topics/feat-633/review-43/offline.log.
