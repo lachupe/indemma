@@ -131,3 +131,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 - Existing models checked: assets.py find citadel, ruin: old-castle-lone-lands-gem installed and placed; the ruin kit rows are installed or modelled; the stair row requested
 - Verdict: READY: the castle models exist and are placed; judge the look. The better stair up is the requested ruined stair flight (MAPEDIT.683 added to that row) plus a code rule.
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Carried over from MAPEDIT.1111 (2026-12-21)
+
+The user: "i bet all of this is a ruined numenor style. Is it?" and, 2026-12-01, "Still not numenorean".
