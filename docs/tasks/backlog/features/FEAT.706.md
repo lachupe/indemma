@@ -65,3 +65,7 @@ Implemented: nothing
 Validation: none
 Next action: build the row on a branch, then the pictures and GPU times
 Blockers / unverified: the default waits for the user's look
+
+## The user's decision, 2026-12-21
+
+The user on the Forward+ pictures (question: is SMAA right as the Forward+ default?): '1 sounds good to me. Could it be a setting?' SMAA is the Forward+ default. It is a setting: Graphics > Anti-aliasing (Auto, Off, FXAA, SMAA). Mobile's default waits for the laptop's pictures. Forward+ measured at d8f41ebc0a (17 of 32 pictures, <storage>/topics/aa706/FINDINGS.md): compiles on switching FXAA 0, SMAA 0, MSAA 2x 148 and 42; edge crawl against off SMAA -2 to -9 %, FXAA -15 to -28 %; the GPU times of that run are invalid (base moved 3.7 to 6.2 ms). Open: GPU times on a quiet card, debanding on a night sky, Mobile, and Minimum installs from before the row, which read Auto.
