@@ -37,6 +37,7 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
   after 30 minutes without a command, and its client after 15 minutes of running.
 - `expect PATTERN` hears what MUME sent since the last command that did something; `expect from=core PATTERN` hears the core.
 - `is`, `isnt`, `has` and `above` check a value of the state (`is 5s room.id 3926`) and wait for it as long as told.
+- `connect` opens the link again where it was closed: MUME hangs up after 30 seconds at its name prompt.
 - `send` is a line as the client sends it; `typed` is one as the player types it, aliases and client commands included.
 - `world ...` makes the stand-in do what a test needs: a line, a GMCP package, a person, another room, raw bytes, a lost
   link, or MUME's side of an earlier recording (`world replay FILE`).
@@ -81,7 +82,7 @@ The checkout's `.mcp.json` offers it as `indemma-play` to a session started ther
 1. The user says yes to this test in this session (ADR 0201), and stays to watch.
 2. The agent: `tools/play_server.py start --world=mume`, then `do "ready" "expect By what name"`.
 3. The player, in their own terminal: `tools/play_server.py attend --character=Idwar --minutes=30`. `--allow=cast,kill` lets
-   further words through; `leave` ends it early.
+   further words through; `leave` ends it early. It opens the session `play` alone; `--name=OTHER` names another.
 4. The agent: `check live-first-steps --name=play`, or `do "login" "enter"` and the test. Say when the character goes online.
 5. Walk to an inn, `do "send rent" "expect Account>" "stop"`. Say that it is rented and offline, and list what was done.
 

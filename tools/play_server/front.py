@@ -10,7 +10,7 @@ import time
 
 from tools.play_server import attendance, plans, server
 
-HELP = """The client: ready [SECONDS] | login | enter | send TEXT | typed TEXT | walk ROOM | find WORDS | state | log [N] | wait SECONDS
+HELP = """The client: ready [SECONDS] | connect | login | enter | send TEXT | typed TEXT | walk ROOM | find WORDS | state | log [N] | wait SECONDS
             (a client may first wait for one of the machine's Godot slots: `status` says so, `ready` waits)
 Its interface: buttons [WORDS] | press WORDS | click X Y | rclick X Y | key Ctrl+K | type HINT|TEXT | windows | shot NAME
 Inside the engine: look [PATH] | set PATH VALUE | call PATH [ARGUMENTS] | engine | follow PATH | unfollow PATH
@@ -213,7 +213,7 @@ def reply(sink, number, result=None, error=None):
     sink.flush()
 
 
-def attend(character, minutes, allow):
-    why = attendance.ask(character, minutes, allow)
+def attend(character, minutes, allow, session):
+    why = attendance.ask(character, minutes, allow, session)
     print(why or "Attended for %d minutes. `tools/play_server.py leave` ends it." % minutes)
     return 1 if why else 0

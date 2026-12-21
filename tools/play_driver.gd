@@ -20,6 +20,7 @@ var login_file: String = ""
 var received: PackedByteArray = []
 var asks: Array[Dictionary] = []
 var words: Dictionary[String, Callable] = {
+	"connect": connect_again,
 	"login": log_in,
 	"send": send_line,
 	"typed": type_command,
@@ -166,6 +167,13 @@ func unfinished() -> String:
 func wait_for(rest: String) -> Dictionary:
 	await until(func() -> bool: return false, clampf(rest.to_float(), 0.0, 60.0))
 	return {}
+
+func connect_again(_rest: String) -> Dictionary:
+	if app.link.state != "connected":
+		app.session_controller.open_link()
+	if not await until(func() -> bool: return app.link.state == "connected" and app.login_dialog.kind == LoginDialog.KIND_NAME, PROMPT_S):
+		return failed("no name prompt: the link is %s %s" % [app.link.state, app.link.last_error])
+	return {"link": app.link.state}
 
 func login_fields() -> Dictionary[String, String]:
 	var fields: Dictionary[String, String] = {}

@@ -39,7 +39,7 @@ class PlayServer:
         self.login_file = login_file
         self.token = secrets.token_hex(16)
         self.record = wire.Record(os.path.join(folder, "wire.jsonl"))
-        self.upstream = upstream or (Relay() if world == "mume" else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
+        self.upstream = upstream or (Relay(session=name) if world == "mume" else stand_in.StandIn(os.path.join(ROOT, "data", "map")))
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
         self.problem = ""
@@ -222,7 +222,7 @@ class PlayServer:
         if word == "reactions":
             return {"reactions": self.reactions.told()}
         if word == "attended":
-            if self.world == "mume" and attendance.read() is None:
+            if self.world == "mume" and self.present() is None:
                 raise PlayError(NOBODY)
             return {}
         if word == "world":
@@ -241,7 +241,7 @@ class PlayServer:
         if word == "ready":
             await self.wait_until_ready(int(rest) if rest.isdigit() else READY_S)
             return {}
-        present = attendance.read()
+        present = self.present()
         if word in ("login", "enter") and self.world == "mume" and present is None:
             raise PlayError(NOBODY)
         async with self.turn:
@@ -250,6 +250,9 @@ class PlayServer:
                 name = present["character"] if self.world == "mume" else stand_in.CHARACTER
                 return await self.drive_client("send", "play " + name)
             return await self.drive_client(word, rest)
+
+    def present(self):
+        return self.upstream.guard.attended() if isinstance(self.upstream, Relay) else None
 
     def last_client_line(self):
         try:
@@ -331,7 +334,7 @@ class PlayServer:
             text = "".join(e.get("text", "") for e in heard)
             packages = "\n".join("%s %s" % (e["gmcp"], e["payload"]) if "gmcp" in e else json.dumps(e, ensure_ascii=False)
                                  for e in heard if "text" not in e)
-            match = pattern.search(text) or pattern.search(packages)
+            match = pattern.search(text) or pattern.search(wire.plain(text)) or pattern.search(packages)
             if match:
                 return {"found": match.group(0)}
             if time.monotonic() > deadline:

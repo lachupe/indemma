@@ -69,7 +69,7 @@ class Session:
         self.server, self.writer = server, writer
         self.world = server.world
         self.state, self.room, self.position = "name", START_ROOM, "standing"
-        self.gmcp_on = False
+        self.gmcp_on = self.xml_on = False
         self.modules, self.open_doors = set(), set()
         self.people, self.carried, self.pile = [], ["a torch"], {}
         self.partial = b""
@@ -87,6 +87,8 @@ class Session:
             self.write(wire.gmcp(name, payload))
 
     def end_prompt(self, words):
+        if self.xml_on and self.state != "playing":
+            words = "<prompt>%s</prompt>" % escape(words)
         self.write(wire.text(words) + bytes([wire.IAC, wire.GA]))
 
     def prompt(self):
@@ -122,6 +124,9 @@ class Session:
     def take_package(self, name, payload):
         if name in ("Core.Supports.Set", "Core.Supports.Add"):
             self.modules |= {str(m).split(" ")[0] for m in json.loads(payload or "[]")}
+        elif name == "MUME.Client.XML":
+            self.xml_on = bool(json.loads(payload or "{}").get("enable"))
+            self.prompt()
         elif name == "Char.Login":
             fields = json.loads(payload)
             self.log_in(str(fields.get("name", "")), str(fields.get("password", "")))

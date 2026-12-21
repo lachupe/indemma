@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import html
 import json
 import os
+import re
 import time
 
 IAC, DONT, DO, WONT, WILL, SB, GA, SE = 255, 254, 253, 252, 251, 250, 249, 240
@@ -91,6 +93,10 @@ def gmcp(package, payload=None):
 
 def text(words):
     return words.encode("utf-8").replace(b"\xff", b"\xff\xff")
+
+
+def plain(words):
+    return html.unescape(re.sub(r"<[^<>]*>", "", words))
 
 
 def encode(kind, value):

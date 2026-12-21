@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import functools
 import ssl
 import time
 
@@ -35,7 +36,7 @@ class Guard:
         if kind != "text":
             return
         self.tail = (self.tail + value.decode("utf-8", "replace"))[-400:]
-        last = self.tail.rstrip().lower()
+        last = wire.plain(self.tail).rstrip().lower()
         if last.endswith("by what name do you wish to be known?") and self.phase != "playing":
             self.phase = "name"
         elif last.endswith(("password:", "pass phrase:")) and self.phase != "playing":
@@ -106,9 +107,9 @@ class Guard:
 class Relay:
     name = "mume"
 
-    def __init__(self, host=HOST, port=PORT, tls=True, guard=None):
+    def __init__(self, host=HOST, port=PORT, tls=True, guard=None, session=attendance.SESSION):
         self.host, self.port, self.tls = host, port, tls
-        self.guard = guard or Guard()
+        self.guard = guard or Guard(attended=functools.partial(attendance.read, session))
         self.upstream, self.record, self.client, self.refused = None, None, None, 0
         self.partial = b""
 
@@ -204,10 +205,10 @@ class Relay:
         return ""
 
     def status(self):
-        present = attendance.read()
+        present = self.guard.attended()
         return {"client": "connected" if self.client else "not connected", "mume": "connected" if self.upstream else "not connected",
                 "phase": self.guard.phase, "refused": self.refused, "attended": present["character"] if present else "",
-                "attended_minutes_left": round((present["until"] - time.time()) / 60, 1) if present else 0}
+                "attended_minutes_left": round((present.get("until", time.time()) - time.time()) / 60, 1) if present else 0}
 
     def play(self, action, value):
         return "MUME itself is on the other end: stand-in actions work only with the stand-in"

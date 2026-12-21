@@ -5,7 +5,7 @@ touches: the attended character, in the inn where it stands: look, score, rent
 the player attends and MUME greets the client
   attended
   ready
-  expect 60s By what name
+  connect
 the login is answered once
   login
   expect 30s Account>

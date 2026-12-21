@@ -41,6 +41,7 @@ def main(words=None):
     one.add_argument("--character", required=True)
     one.add_argument("--minutes", type=int, default=30)
     one.add_argument("--allow", default="")
+    one.add_argument("--name", default=attendance.SESSION)
     actions.add_parser("leave")
     actions.add_parser("mcp")
     given = parser.parse_args(words)
@@ -79,7 +80,7 @@ def main(words=None):
             print("%s  %s%s" % ("ok  " if ok else "FAIL", step, ": " + why if why else ""))
         return 0 if all(ok for _, ok, _ in results) else 1
     if given.action == "attend":
-        return front.attend(given.character, given.minutes, [w.strip().lower() for w in given.allow.split(",") if w.strip()])
+        return front.attend(given.character, given.minutes, [w.strip().lower() for w in given.allow.split(",") if w.strip()], given.name)
     if given.action == "leave":
         attendance.clear()
         return 0

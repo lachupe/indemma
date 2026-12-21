@@ -116,6 +116,12 @@ class Attending(unittest.TestCase):
         self.assertEqual(attendance.read(now=1059)["character"], "Tester")
         self.assertIsNone(attendance.read(now=1061))
 
+    def test_attendance_opens_the_named_session_alone(self):
+        attendance.write("Tester", 1)
+        self.assertIsNotNone(attendance.read())
+        self.assertIsNone(relay.Relay(session="look").guard.attended())
+        self.assertTrue(relay.Relay(session="look").guard.refusal("tester"))
+
     def test_no_agent_tool_attends(self):
         self.assertFalse([t["name"] for t in front.TOOLS if "attend" in t["name"]])
         self.assertNotIn("attend", {c.split()[0] for c in front.HELP.replace("|", "\n").split("\n") if c.split()})
@@ -280,6 +286,19 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await one.answer({"command": "line rent"}))["ok"])
         self.assertTrue((await one.answer({"command": "expect 2s Account>"}))["ok"])
         self.assertTrue((await one.answer({"command": "stop"}))["ok"])
+
+    async def test_the_login_is_understood_in_mumes_markup(self):
+        world, one, _, client = await self.live({"character": "Tester", "allow": []})
+        await client.until(stand_in.NAME_PROMPT)
+        client.writer.write(wire.gmcp("MUME.Client.XML", {"enable": True, "silent": True}))
+        await client.until("<prompt>" + stand_in.NAME_PROMPT + "</prompt>")
+        for line, words in (("nobody", "No character or account"), (stand_in.ACCOUNT, stand_in.PASSWORD_PROMPT), (stand_in.PASSWORD, "Account&gt; "),
+                            ("play tester", "The Inn")):
+            client.send(line)
+            await client.until(words)
+        self.assertTrue((await one.answer({"command": "expect 1s from=client play tester"}))["ok"])
+        with open(os.path.join(self.folder, "live", "wire.jsonl"), encoding="utf-8") as handle:
+            self.assertNotIn(stand_in.PASSWORD, handle.read())
 
     async def test_a_second_answer_to_one_password_prompt_is_refused_and_hidden(self):
         guard = relay.Guard(attended=lambda: {"character": "Tester", "allow": []})

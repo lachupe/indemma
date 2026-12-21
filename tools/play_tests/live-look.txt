@@ -4,7 +4,6 @@ touches: one connection to mume.org; no name is given
 
 MUME greets the client
   ready
-  expect 60s By what name
-  is 20s session.login_prompt name
+  connect
 nothing of a character is in the client
   is session.playing false
