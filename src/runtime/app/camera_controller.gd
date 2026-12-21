@@ -224,6 +224,7 @@ var _reset_offer: QuickButtons.Entry
 ## Whether the body's room is under a roof or in an instance (under_cover()), as keep_view() last found it, and for
 ## which room and frame.
 var _covered: bool = false
+var _indoor_trial: bool = OS.is_debug_build() and OS.get_environment("INDEMMA_INDOOR_ORBIT") == "1"
 var _covered_for: String = ""
 ## Whether the map camera stands at a pose a mode put it at (put_view()), and so is the player's to keep: not before.
 var _pose_shown: bool = false
@@ -272,7 +273,7 @@ static func mode_in(saved: Variant, otherwise: StringName = HIGH_VIEW) -> String
 ## V and Shift+V: the next mode, or the one before.
 func cycle_view(steps: int = 1) -> void:
 	set_view_mode(next_mode(mode(), steps))
-	ports.ui.tell(NAMES[mode()] + ("; under a roof the camera looks down as in the high view." if mode() == THIRD_PERSON and _covered else "."))
+	ports.ui.tell(NAMES[mode()] + ("; under a roof the camera looks down as in the high view." if mode() == THIRD_PERSON and covered_pose() else "."))
 
 ## The furthest out the pace takes third person from the player's zoom `base`, as a camera size at full size
 ## (TravelZoom.most_size): at `walking` normal twice the closest zoom, one and a half times third person as made, less the
@@ -379,7 +380,7 @@ func set_high_framing(which: StringName) -> void:
 	var chosen: StringName = high_framing_in(which)
 	high_framing = chosen
 	_poses[HIGH_VIEW] = high_preset()
-	if mode() == HIGH_VIEW or (mode() == THIRD_PERSON and _covered):
+	if mode() == HIGH_VIEW or (mode() == THIRD_PERSON and covered_pose()):
 		put_view(_poses[HIGH_VIEW])
 	ports.ui.remember_settings()
 
@@ -405,7 +406,7 @@ func set_view_mode(which: StringName, as_made: bool = false) -> void:
 	if not which in ORDER:
 		return
 	var from: StringName = mode()
-	if from != which and from != FIRST_PERSON and _pose_shown and not (_covered and from == THIRD_PERSON):
+	if from != which and from != FIRST_PERSON and _pose_shown and not (covered_pose() and from == THIRD_PERSON):
 		_poses[from] = shown_pose()
 	if which == FIRST_PERSON:
 		set_first_person(true)
@@ -455,7 +456,7 @@ func reset_view() -> void:
 ## `keep_turn`, third person keeps the way it faces. Under a roof or in an instance the high view's pose stands in for
 ## third person's (keep_view()).
 func put_view(pose: Vector2, keep_turn: bool = false) -> void:
-	if mode() == THIRD_PERSON and _covered:
+	if mode() == THIRD_PERSON and covered_pose():
 		pose = _poses[HIGH_VIEW]
 	fit_rig()
 	ports.body.travel_zoom.reset()
@@ -477,14 +478,20 @@ func put_view(pose: Vector2, keep_turn: bool = false) -> void:
 ## Whether the map camera is third person's (OrbitRig.third, ThirdPersonCamera's rules): third person shown, not under a
 ## roof or in an instance (there it stands as the high view, keep_view()).
 func third_rules() -> bool:
-	return mode() == THIRD_PERSON and not _covered
+	return mode() == THIRD_PERSON and not covered_pose()
+
+func covered_pose() -> bool:
+	return use_cover(mode(), _covered, _indoor_trial)
+
+static func use_cover(which: StringName, covered: bool, indoor_trial: bool) -> bool:
+	return covered and not (which == THIRD_PERSON and indoor_trial)
 
 ## The rig set for the mode shown: third person's rules or the high view's, and the lowest tilt the player has there
 ## (third person's under the figure's level, the high view's PITCH_LEAST, under cover PITCH_LEAST_COVERED). The tilt is
 ## brought up to it where it stood lower.
 func fit_rig() -> void:
 	ports.body.rig.third = third_rules()
-	ports.body.rig.least_pitch = least_tilt(mode(), _covered)
+	ports.body.rig.least_pitch = least_tilt(mode(), covered_pose())
 	ports.body.rig.pitch = maxf(ports.body.rig.pitch, ports.body.rig.least_pitch)
 
 ## The lowest tilt the player has in `which` mode, `covered` or not.
@@ -539,19 +546,18 @@ func keep_view(delta: float) -> void:
 	var key: String = "%s|%s" % [ports.body_view.current, ports.map.window().active_frame if ports.map.window() != null else ""]
 	if key != _covered_for:
 		_covered_for = key
-		var covered: bool = under_cover()
-		if covered != _covered:
-			if mode() == THIRD_PERSON and covered:
-				# Kept to come back to: third person as the player left it outdoors.
-				_poses[THIRD_PERSON] = shown_pose()
-			_covered = covered
+		var before: bool = covered_pose()
+		_covered = under_cover()
+		if covered_pose() != before:
 			if mode() == THIRD_PERSON:
+				if _covered:
+					_poses[THIRD_PERSON] = shown_pose()
 				put_view(_poses[THIRD_PERSON])
 				ports.body.rig.settle_keep()
 			else:
 				fit_rig()
 			return
-	if _covered and mode() == THIRD_PERSON:
+	if covered_pose() and mode() == THIRD_PERSON:
 		return
 	var pose: Vector2 = shown_pose()
 	if pose.is_equal_approx(_pose_saved) or ports.body.combat_camera.framing:

@@ -128,6 +128,8 @@ func run() -> void:
 	check(mode() == CameraController.THIRD_PERSON and is_equal_approx(app.rig.pitch, third.x) and is_equal_approx(app.zoom_base, third.y),
 		"Escape puts third person back as made: %.2f, %.1f" % [app.rig.pitch, app.zoom_base])
 
+	var trial_before: bool = app.camera_controller._indoor_trial
+	app.camera_controller._indoor_trial = false
 	# Under a roof and in an instance: the high view's tilt; out again: third person's.
 	app.navigator.confirm_room(indoors, true)
 	await settle(5)
@@ -149,6 +151,25 @@ func run() -> void:
 		check(is_equal_approx(app.rig.pitch, third.x), "and out of it third person again: %.2f" % app.rig.pitch)
 	else:
 		print("view modes: no instance room found on this map; the instance case is not checked")
+	app.camera_controller._indoor_trial = true
+	for covered_room: String in [indoors, instance]:
+		if covered_room.is_empty():
+			continue
+		app.navigator.confirm_room(covered_room, true)
+		await settle(8)
+		check(app.rig.third and is_equal_approx(app.rig.pitch, third.x) and app.window.view_regime() == ViewRegime.THIRD,
+			"The indoor orbit stays low and cuts the sightline in %s" % covered_room)
+		app.camera_controller.focus_room()
+		await settle(2)
+		check(not app.rig.third and app.rig.least_pitch >= OrbitRig.PITCH_LEAST_COVERED,
+			"Switching to high view keeps the indoor tilt limit")
+		app.camera_controller.third_person()
+		await settle(2)
+		check(app.rig.third and is_equal_approx(app.rig.pitch, third.x), "Third person can start under cover")
+		app.navigator.confirm_room(outdoors, true)
+		await settle(5)
+		check(app.rig.third and is_equal_approx(app.rig.pitch, third.x), "Leaving cover preserves the low orbit")
+	app.camera_controller._indoor_trial = trial_before
 	# First person and back from third person, indoors and out.
 	app.commands.run_bound("#view first")
 	await settle(2)

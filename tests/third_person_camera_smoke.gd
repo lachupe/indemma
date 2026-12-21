@@ -26,6 +26,7 @@ const SIZE: float = 36.0
 var failed: bool = false
 
 func run() -> void:
+	indoor_rule()
 	thin_rule()
 	hill_rule()
 	cliff_rule()
@@ -35,6 +36,15 @@ func run() -> void:
 	close_rule()
 	print("Third person camera smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
+
+func indoor_rule() -> void:
+	var third: StringName = CameraController.THIRD_PERSON
+	check(CameraController.use_cover(third, true, false), "Covered third person keeps its default high pose")
+	check(not CameraController.use_cover(third, true, true), "The indoor trial keeps the third-person pose")
+	check(CameraController.use_cover(CameraController.HIGH_VIEW, true, true), "High view keeps its covered tilt limit")
+	check(not CameraController.use_cover(third, false, true), "The indoor trial leaves open ground alone")
+	check(ViewRegime.of(false, TILT, 49.5) == ViewRegime.THIRD, "The low orbit selects the cave cutaway")
+	check(ViewRegime.of(true, TILT, 49.5) == ViewRegime.EYES, "First person keeps the intact ceiling")
 
 ## A rig of its own, low behind the figure at the origin looking north (the camera south, +z), over level ground.
 func low_rig(ground: Callable, solid: Callable = Callable()) -> OrbitRig:
