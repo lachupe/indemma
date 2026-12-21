@@ -1,0 +1,27 @@
+{
+ "rows": [
+  {"name":"Inside", "own_names":"Ruined Hall", "want":"ruined_house"},
+  {"name":"Inside", "own_names":"Old Road . The Square", "want":""},
+  {"name":"Main Hall", "own_names":"The Pantry . Ruined Shed", "region":"bree", "want":"cottage"},
+  {"name":"A Mill", "inside_name":"Guard Room", "want":"mill"},
+  {"name":"A Village Road", "own_names":"An Inn", "want":""},
+  {"name":"Main Hall", "region":"bree", "description":"You see light inside a tent across the street.", "want":"cottage"},
+  {"name":"The Mill", "inside_name":"Hay Barn", "instance_look":"tent", "want":"mill"},
+  {"name":"The Seven Stars Inn", "own_names":"Old Mill . Small Barn", "want":"inn"},
+  {"name":"A Cottage", "outside_name":"Guardpost", "want":"cabin"},
+  {"name":"Main Hall", "region":"bree", "outside_name":"Ruins of an Inn", "want":"cottage"},
+  {"name":"The Guildhall", "region":"dunland", "want":"dunland_house"},
+  {"name":"An Old Manor", "region":"rivendell", "want":"elven_house"},
+  {"name":"A Mansion", "region":"bree", "want":"cottage"},
+  {"name":"Inside", "inside_name":"Old Boathouse", "description":"You enter a large tent.", "want":"boathouse"},
+  {"name":"Main Hall", "description":"You enter a large smial and see a round table.", "instance_look":"inn", "want":"smial"},
+  {"name":"Mess Hall", "description":"A mill stands across the road.", "instance_look":"tent", "want":"tent"},
+  {"name":"Common Room", "description":"This place is a cosy pub.", "want":"inn"},
+  {"name":"A House", "region":"bree", "description":"Oak and pine furniture fills this room.", "named":"oak door", "want":"cottage"},
+  {"name":"A House", "region":"bree", "own_names":"A Barn . A Mill", "want":"cottage"},
+  {"name":"A House", "region":"bree", "named":"barn door", "want":"barn"},
+  {"name":"A House", "region":"bree", "own_names":"A Mill", "instance_look":"tent", "want":"tent"},
+  {"name":"The Alehouse", "region":"shire", "want":"hobbit_house"},
+  {"name":"A House", "region":"bree", "city":true, "want":""}
+ ]
+}

@@ -321,7 +321,7 @@ class Emit:
             "authored_storey": lambda rid: rx.authored_cell(layout, rid)[2],
             "stands": lambda rid: r.stands(rid),
             "house": lambda rid: strs(r.plan_of(rid).get("rooms", [])),
-            "house_front": lambda rid: house_front_of(r.plan_of(rid)),
+            "house_front": lambda rid: map_buildings.house_front_of(r.plan_of(rid)),
             "house_key": lambda rid: r.key_of(rid),
             "keeps_inside": lambda rid: r.keeps_inside(rid),
             "is_deck": lambda rid: ml.is_deck(layout, rid),
@@ -371,13 +371,6 @@ class Emit:
                 if str(frame) not in spaces:
                     spaces[str(frame)] = frame_space(layout, frame)
         return rooms, spaces
-
-
-def house_front_of(plan):
-    front = plan.get("front", [])
-    if not front:
-        return {}
-    return {"room": str(front[4]), "dir": SIDES[int(front[1])], "to": str(front[2]), "door": bool(front[3])}
 
 
 def elevation_of(layout):

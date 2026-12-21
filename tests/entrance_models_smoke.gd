@@ -20,6 +20,12 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func look_checks() -> void:
+	var evidence_path := "res://tests/fixtures/house_evidence.json"
+	var evidence_rows: Array = TypedRead.arr(TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(evidence_path))), "rows")
+	check(not evidence_rows.is_empty(), "House evidence fixtures load")
+	for evidence: Dictionary in evidence_rows:
+		var facts: Dictionary = evidence.merged({"front_way": true, "icon": "house", "kind": "house"})
+		check(DoorLook.entrance_model_of(facts) == str(evidence["want"]), "house selection from %s" % [evidence])
 	var cases: Array[Array] = [
 		["door", "temple", false, false, "eriador", "Ruined Temple", "", "ruin"],
 		["stair", "stair", false, false, "", "Steps", "the crumbling steps lead down", "ruin"],

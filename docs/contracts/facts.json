@@ -3133,11 +3133,12 @@
   },
   {
    "id": "space.kind",
-   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
-   "stage": "1 layout (GDScript)",
-   "owner": "tools/found_gd/rooms/space_kind.gd:of",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, a trusted whole-space settlement reading over a generic house or hut, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
+   "stage": "1 layout (Python)",
+   "owner": "bake/layout_py/space_kind.py:of",
    "record": "MapLayout space record icon, icon_by, icon_rung, kind, icon_rooms (written by LayoutPlacement.take_kind() alone); found.json spaces icon (the rules' rung, SpaceRules.kind_of() asking SpaceKind.named_over() and settlement_icon())",
    "readers": [
+    "bake/layout_py/layout_placement.py:take_kind",
     "tools/found_gd/layout/layout_placement.gd:take_kind",
     "tools/found_gd/layout/space_rules.gd:kind_of",
     "tools/place_by_hand.py:kind_disagreements"
@@ -3180,6 +3181,7 @@
     }
    ],
    "guards": [
+    "tests/test_edges_portals.py",
     "tests/space_kind_smoke.gd",
     "tests/test_place_by_hand.py",
     "tests/local_spaces_smoke.gd",
@@ -3191,11 +3193,13 @@
   },
   {
    "id": "wayin.look",
-   "sees": "which kind of model a place's way in gets: a cabin, a farm, a tent, an inn, a tree, a town house... (the look; entrance_fronts then picks a piece of it)",
-   "stage": "2 edge bake (GDScript)",
+   "sees": "The entrance model family for a building. The place name, inside name and what the description calls the building precede a confident site reading, other room names, the door name and regional defaults. The edge bake and in-place buildings share the chooser.",
+   "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:entrance_model",
    "record": "data/world/edges.json.gz#portal.entrance_model",
    "readers": [
+    "bake/edges/portal_look.py:entrance_model_of",
+    "bake/edges/portals.py:site_type",
     "bake/planes/entrance_fronts.py",
     "src/runtime/rooms/entrance_models.gd"
    ],
@@ -3225,13 +3229,28 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 3a: the waves name no way-in model; the chooser's look, picked by the bake, draws it (111 rule rows migrated)"
+    },
+    {
+     "pattern": "^def (entrance_model|house_look|named_house)\\(",
+     "paths": [
+      "bake/**/*.py"
+     ],
+     "allow": [
+      "bake/room_rules/side_records/door_models.py"
+     ],
+     "known": [],
+     "removed_by": "FEAT.274",
+     "sample": [
+      "def entrance_model(icon, kind):"
+     ]
     }
    ],
    "guards": [
-    "tests/entrance_models_smoke.gd"
+    "tests/entrance_models_smoke.gd",
+    "tests/test_edges_portals.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd: no house outside a town falls to the town cottage; every look has an installed piece",
-   "ticket": "FIX.797 (the entrance review, agreed 2026-12-02)",
+   "ticket": "FIX.797 and FEAT.274",
    "state": "open"
   },
   {
@@ -5635,6 +5654,7 @@
    "owner": "bake/room_rules/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
    "readers": [
+    "bake/room_rules/side_records/door_models.py:in_place_model",
     "bake/planes/building_fronts.py:pick",
     "bake/planes/entrance_fronts.py:piece_of_way",
     "bake/side_pieces/side_houses.py:record",
@@ -8024,7 +8044,7 @@
   },
   {
    "id": "house.front",
-   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/surface/house_pads.py). The model that stands is the one chooser's (bake/room_rules/side_records/door_models.py standing(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else none and the house is built of its kit walls; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216); the census tool's rows take the same fit (tools/house_waves.py standing(): door_models.fit(), so a type the census proposes is one the bake stands)",
+   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/surface/house_pads.py). The roof and edge records use the same storey and doorway selection (bake/room_rules/side_records/door_models.py standing_for(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else none and the house is built of its kit walls; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216); the census tool's rows take the same fit (tools/house_waves.py standing(): door_models.fit(), so a type the census proposes is one the bake stands)",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "bake/edges/houses.py:record_of",
    "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/ways/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_pieces/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface/surface_io.py edge_houses() hands the records to bake/surface/house_pads.py lay() (surface.json house_pads)",
