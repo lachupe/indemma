@@ -6,8 +6,11 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 worker_size: "medium"
+verification: {"visual": "No dark square ground round the huts from 13228 and 13230, east side included"}
+topic_plan: "self"
+fast_check: "tests/held_floor_land_smoke.gd, the one-storey instance"
+deep_check: "Pictures of 13228 and 13230 and two other villages"
 ---
 
 # FIX.1289 — Instance huts: the hut rooms' square cells show as dark slate ground round the round house models (Dunlending village, MAPEDIT.1390, MAPEDIT.1471)
