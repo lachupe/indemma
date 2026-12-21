@@ -12,9 +12,10 @@ fast_check: "python3 -m pytest tests/test_cave_shell_trunk.py"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "fb64f151d5 2026-12-18"
 implementers: ["933a3b65", "c67ccd5f-3872-563f-9b98-3787ef7966cf", "fixer-657-outside"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/657-trunk-outside-1221"
 worktree: "mume3d-657"
+stage_note: "slice 2 outside ready for the coordinator; needs the package bake"
 assignment: {"session": "933a3b65", "name": "fixer-657-outside", "machine": "archalpha", "worktree": "mume3d-657", "branch": "feat/657-trunk-outside-1221", "started": "2026-12-21T11:48:29Z"}
 ---
 
