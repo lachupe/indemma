@@ -690,3 +690,7 @@ User, verbatim (2026-12-17): "How do you plan to fill the houses with actual tex
 ## House Kit landed
 
 3695962465 includes the combined House Kit through 12e1e5c7a3, stable on its piers, and user-approved Tharbad east landing. House checks 26 Godot, 44 Python, Forward+ street probe 50/50. Separate lab-material and mural handovers remain on the waiting board. Verification images under <storage>/kit-win2200-{narrow,joint,return}.
+
+## Bree hillside homes, 2026-12-21
+
+Local ac65f17ae2 gives Tidy 117659, Secluded 117696 and Cosy 117697 chimney placement and varied turf while keeping the playable door. See storage/kit-smial-gate-shots/tidy.png, secluded.png and cosy.png on Arch. The mound and entrance still need better integration. Prototype only.
