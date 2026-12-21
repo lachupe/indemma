@@ -72,3 +72,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 > no look needed (an MMapper test-settings fix), but the note says 'Implemented: none', so there is nothing to accept
 
 Pictures:
+
+## Refresh 2026-12-22
+
+Landed 2026-12-17: ed7966f6c5 here, and MMapper `lachupe/mume3d` holds a7ca8abe39. The verdict "failed" of 2026-12-19 judged the old line "Implemented: none" in the handoff, not the code. Open: an independent review; the named check is MMapper's ctest (24 of 24 in the record).
