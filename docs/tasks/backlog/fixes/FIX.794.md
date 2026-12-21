@@ -6,9 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Caves"
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/walk-openings-794"
 worktree: "mume3d"
+stage_note: "Natural openings step 4, gate 49s, needs package bake. Keep ticket open for steps 5 and 6."
 assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/walk-openings-794", "started": "2026-12-21T00:08:08Z"}
 ---
 
