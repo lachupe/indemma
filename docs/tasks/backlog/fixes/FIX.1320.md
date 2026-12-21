@@ -43,3 +43,7 @@ The available pipeline counters are aggregate. Preserve the ordered request cont
 ## Note 2026-12-21
 
 Board 4155f5f58209. Omen reports a kernel OOM kill on Linux, AMD Radeon 740M integrated with RADV, Forward+ selected over suggested Mobile Laptop. 21673112 kB anonymous RSS at termination, 28.5 GiB RAM. Progress 72, Minimum works. Include resident, peak and available memory. Track Escape separately in FIX.1321.
+
+## Note 2026-12-21
+
+User 2026-12-21: Anyways, put enough debug information in the log, so that we could trace the process. We should have the GPU data in the logs as well, right - some things like how many textures are enabled etc?
