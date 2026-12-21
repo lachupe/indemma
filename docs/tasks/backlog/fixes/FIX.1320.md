@@ -39,3 +39,7 @@ Test startup and Apply with shader_warmup_smoke and feature warm-up checks. Comp
 ## Decisions and evidence
 
 The available pipeline counters are aggregate. Preserve the ordered request context and provide an isolated diagnostic mode.
+
+## Note 2026-12-21
+
+Board 4155f5f58209. Omen reports a kernel OOM kill on Linux, AMD Radeon 740M integrated with RADV, Forward+ selected over suggested Mobile Laptop. 21673112 kB anonymous RSS at termination, 28.5 GiB RAM. Progress 72, Minimum works. Include resident, peak and available memory. Track Escape separately in FIX.1321.
