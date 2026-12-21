@@ -154,6 +154,10 @@ def uncut_inside(patch, description):
             and look.walls_said_uncut(materials, description))
 
 
+def builds_its_own(step, rid):
+    return p.walled_building(step, rid) and not p.in_rock(step, rid) and not p.natural_city(step, rid)
+
+
 def room_face(step, rid, side, narrowed, walled_arch=False):
     c, layout = step.catalogue, step.layout
     beside = layout.beside(rid, side)
@@ -172,6 +176,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     built = roofed_here or town_wall
     cause = "cave"
     family = p.cave_masonry(step, rid, side, beside)
+    if family and builds_its_own(step, rid):
+        family = room_wear.family_of(step, rid, patch)
     if not family or not available(family):
         family = str(patch.get("masonry", look.default_family(terrain, step.sky.look_sky(rid))))
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not available(family):
