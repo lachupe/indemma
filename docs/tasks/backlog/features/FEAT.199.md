@@ -45,3 +45,7 @@ Implemented: none
 Validation: none
 Next action: the census (Sonnet, about 2 h)
 Blockers / unverified: none
+
+## Refresh 2026-12-22
+
+The numbers of 2026-11-04 are older than the tiles from the bake: FEAT.655 (all side tiles kept, 881bebc593) and FEAT.664 (the world prepared at start, 93254969d9). Count again before any change.
