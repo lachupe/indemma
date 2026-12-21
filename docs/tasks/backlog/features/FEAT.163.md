@@ -1,11 +1,12 @@
 ---
 id: "FEAT.163"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.163"
 owner: "unassigned"
+superseded_by: "PERF.79"
 ---
 
 # FEAT.163 — Incremental release bake: start at the earliest changed stage, re-solve only the touched tiles
@@ -162,3 +163,7 @@ are held by content (deterministic: the same bytes twice).
 - The tiles: surface_tile.py keys a quick tile by what it reads; planes tiles hand each other the world in memory (B7), so a per-tile
   rerun needs the joins redone first. An input-to-area map (an overlay entry's rooms -> cells) is the missing piece.
 - Disk: a kept release is about 6 GB (two snapshot runs, stage 1's land, the surface resume).
+
+## Superseded 2026-12-21 by PERF.79
+
+The piece store replaced this mechanism (ADR 0328, 0346, 0362). Audit 2026-12-21, reviewed by Fable.
