@@ -28,11 +28,11 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 |---|---|---|---|---|
 | 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | pictures ordered |
 | 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | starting |
-| 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | starting |
+| 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | done 2026-12-22, `<storage>/topics/bree-finish/STREET-STUDY.md` |
 | 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | House Kit, FEAT.633 | in House Kit's hands |
 | 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | House Kit, FEAT.633 | in House Kit's hands |
-| 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms | after 3 | |
-| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates | after 2 | |
+| 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | starting |
+| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | after 2 |
 | 8 | Evening | Warm windows and lamps with shadows, cool street | after 4 to 6 | |
 | 9 | The whole town | The street's standard on every Bree street, checked by a walk | after the user approves the street | |
 
@@ -48,5 +48,7 @@ The user looks three times: at the light (step 1), at the finished street (after
 
 ## Later
 
+- The neighbour room's true floor kind across the side, joined wheel tracks (a bake).
+- Hedges as tall, thick and green as the words. Rows of bushes along a street (117729, 117710).
 - One brightness and colour range for every material outside Bree.
 - Baked sky light, water and river edges.
