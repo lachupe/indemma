@@ -213,3 +213,7 @@ Next action: after the next bake, `python3 -m bake.tools.part_wakes_proof --rev 
 list no whole step; then time one replay of the FIX.562 change (acceptance's timing line).
 Blockers / unverified: no bake since this fix, so the record still shows 5 and 7 whole; the timing line is unmeasured; 8t and step 5
 are step-level inside (see above).
+
+## Independent review
+
+Reviewer: Claude (indemma-reviewer), 2026-12-17. Judged SHA: ff1f9bcbab. That is older than what landed: the landed commit 9305a8a0dd was made on top of it. Verdict: LAND, after two rounds with HOLD. A fresh Opus review of the later branch at 9305a8a0dd says "PASS WITH NITS (nit fixed)" (status board, message d99912a1913f, 2026-12-19). Original: <storage>/reviews/claude/perf-146-piece-views.md.
