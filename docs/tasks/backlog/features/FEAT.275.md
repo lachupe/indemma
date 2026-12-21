@@ -5,12 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Caves"
-stage: "in-progress"
-branch: "feat/fallback-275"
-worktree: "mume3d"
-stage_note: "Trace default pieces in Drawn and count supported fallback evidence by kind. Freeze in effect."
-assignment: {"session": "01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "name": "Caves", "machine": "archalpha", "worktree": "mume3d", "branch": "feat/fallback-275", "started": "2026-12-20T21:05:18Z"}
+owner: "unassigned"
 ---
 
 # FEAT.275 — S2 Fallback census with a ratchet, and 'fallback' shown in the room panel's Drawn line
