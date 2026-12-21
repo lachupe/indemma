@@ -5,9 +5,13 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits batch processing"
 request_id: "eb5d5309eb604035a00d5e11cb0e864e"
 requested_at: "2026-12-09T23:25:47Z"
+stage: "in-progress"
+branch: "mapedit/1221-plains-ruin"
+worktree: "mume3d-me1221pkg"
+assignment: {"session": "f2e52c7c-4b4f-5760-984a-1531eee40cce", "name": "Mapedits batch processing", "machine": "archalpha", "worktree": "mume3d-me1221pkg", "branch": "mapedit/1221-plains-ruin", "started": "2026-12-21T20:25:50Z"}
 ---
 
 # MAPEDIT.1420 — also no exit west
