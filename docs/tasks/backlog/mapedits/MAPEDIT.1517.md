@@ -137,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Integration and verification, 2026-12-21
 
 Covered by FEAT.633 for the integrated House Kit at 31244c7133. The user's package approval replaces the prototype hold. Prototype 722414a14c fits the timber fence across grades. Inspect the street surface for duplicate posts. Keep individual visual acceptance pending.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: a timber fence, with light slits in the middle bay and a dark shard at the lower right.
