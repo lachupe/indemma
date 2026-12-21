@@ -164,3 +164,7 @@ Prototype 90af8efe5c8c. New street probe passed 393 checks across all 17 profile
 ## Note 2026-12-21
 
 21 Dec user flagged sparse pedestrian walks and central lamps in Tharbad. kit-deck-shots predates pavement and post fixes. Later kit-win2200-joint/street still shows broad plain paving at 11527. StreetDressing excludes decks and embankments, drops open edges, and moves only automatic approach lamps. Inspect pavement continuity and actual lamp positions on both sides before claiming parity. Prepared streets.views in storage/topics/feat-633/review-43.
+
+## Note 2026-12-21
+
+Pictures on main f8f05de054, 2026-12-21, original camera, read by the lead and by an independent reviewer. PART: verges narrow the lane, the fronts stand as far apart as before. The player asked for the narrow street of the POC. To goal 2 with Bree-hill.
