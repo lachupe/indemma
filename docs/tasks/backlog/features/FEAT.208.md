@@ -38,3 +38,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Carried over from FEAT.123 (2026-12-21)
+
+Also covers: a room narrower in one direction only (a narrow bridge, a ledge, a corridor), with the player and mobs in it scaled to fit. 118738 uses it instead of the hand exception.
