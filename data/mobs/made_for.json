@@ -60,9 +60,6 @@
    "model": "res://assets/creatures/tripo/Arwen_Tripo.glb",
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21",
-   "mobs": [
-    "arwen undómiel"
-   ],
    "notables": [
     "arwen"
    ]
@@ -612,9 +609,6 @@
    "model": "res://assets/creatures/tripo/Galadriel_Tripo.glb",
    "on": "2026-12-21",
    "pack": "tripo-creatures-2026-12-21",
-   "mobs": [
-    "galadriel the lady of lórien"
-   ],
    "notables": [
     "galadriel"
    ]

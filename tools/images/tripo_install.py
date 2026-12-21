@@ -132,21 +132,25 @@ def body(args):
     converted, bones = rigged(args)
     source, changes = reshaped(args, converted)
     full = os.path.join(store_paths.scratch(), "%s_full.glb" % args.name)
-    facing = blender("facing.py", "FACING", "--input", converted)
-    if facing.get("left_on_left") is False:
-        sys.exit("tripo_install.py: %s: its left hand is on its right" % args.slug)
+    turn = args.turn
+    if turn is None:
+        facing = blender("facing.py", "FACING", "--input", converted)
+        if "error" in facing or facing.get("left_on_left") is False:
+            sys.exit("tripo_install.py: %s: cannot tell which way it faces (%s); give --turn" % (args.slug, facing))
+        turn = facing["turn"]
     finished = blender("meshy_finish.py", "MESHY", "--input", source, "--output", full, "--smooth", "--texture", "4096",
-                       "--turn", str(facing.get("turn", 0.0)))
+                       "--turn", str(turn))
     path = TRIPO % args.name
     subprocess.run([sys.executable, os.path.join(HERE, "..", "meshy", "character_tiers.py"), "install", "--master", full,
                     "--model", path, "--class", args.cls, "--canonical", "--source",
-                    os.path.relpath(converted, store_paths.keep()), "--finish=--smooth"], check=True, cwd=ROOT)
+                    os.path.relpath(converted, store_paths.keep()), "--finish=--smooth --turn %s" % turn], check=True, cwd=ROOT)
     os.remove(full)
     if source != converted:
         os.remove(source)
     made_for.bind(ROOT, "res://" + path, mobs=keys, notables=nkeys, said=args.said or "", pack=args.pack or "",
                   request=args.request or "")
-    print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": bones, "turn": facing.get("turn", 0.0), "tris": finished.get("tris"),
+    print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": bones, "turn": turn,
+                                "tris": finished.get("tris"),
                                 "made_for": keys + ["notable " + k for k in nkeys], **changes}))
 
 
@@ -290,6 +294,7 @@ def main():
     one.add_argument("--class", dest="cls", default="big", choices=["big", "player"])
     one.add_argument("--pool", action="store_true", help="the pool words in NAME are wanted: the body joins that pool")
     one.add_argument("--glb", help="a rigged GLB mended in Blender, its path under keep/tripo-studio, instead of the zip")
+    one.add_argument("--turn", type=float, help="degrees about the vertical, for a rig without feet facing.py can read")
     four = sub.add_parser("beast")
     four.add_argument("name", help="the file's stem before _Tripo.glb, free of pool words")
     four.add_argument("source", help="the finished GLB, its path under keep/tripo-studio")

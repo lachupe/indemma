@@ -324,7 +324,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/009-arwen-undomiel.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb": {
 			"class": "big",
@@ -390,7 +390,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Broghha_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/021-broghha.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb": {
 			"class": "big",
@@ -402,7 +402,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/029-brushman.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb": {
 			"class": "big",
@@ -450,7 +450,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eblees_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/017-eblees.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Eldar_Lord_Tripo.glb": {
 			"class": "big",
@@ -474,7 +474,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Galadriel_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/013-galadriel.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Gate_Gobbler_Tripo.glb": {
 			"class": "big",
@@ -558,7 +558,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hobwill_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/033-hobwill.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Hooded_Delver_Tripo.glb": {
 			"class": "big",
@@ -600,7 +600,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Linden_Spirit_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/043-linden-spirit.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Linen_Haunt_Tripo.glb": {
 			"class": "big",
@@ -817,7 +817,7 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/025-small-wood-sprite.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Star_Captain_Tripo.glb": {
 			"class": "big",
@@ -871,13 +871,13 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wuda_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/001-wuda.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Wyrdda_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wyrdda_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/005-wyrdda.glb",
-			"finish": "--smooth"
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Young_Stonehide_Tripo.glb": {
 			"class": "big",

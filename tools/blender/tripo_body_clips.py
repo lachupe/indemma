@@ -180,11 +180,10 @@ def legs(arm, meshes):
 
 
 def own_skin(arm, meshes, found_legs):
-    """Every vertex of a leg or a head keeps only the bones near it. Tripo tied the great bustard's beak to a toe and the
-    whimbrel's toes to its tail and its other foot, so a step dragged them across the ground (2026-12-21): a weight on a
-    leg's or a head's bone, or any weight below a thigh, goes when its bone lies further off than the nearest one by more
-    than a tenth of the body, a foot keeps no weight on another leg at all, and a vertex left with none follows its nearest bone. Returns the number of
-    vertices mended."""
+    """Every vertex of a leg or a head keeps only the bones near it: a weight on a leg's or a head's bone, or any weight
+    below the thigh of a leg under the body, goes when its bone lies further off than the nearest one by more than a tenth
+    of the body; a foot keeps no weight on another leg at all; a vertex left with none follows its nearest bone. Returns
+    the number of vertices mended."""
     bones = arm.data.bones
     limb = {}
     thighs = {leg["bones"][0] for leg in found_legs}
@@ -206,6 +205,9 @@ def own_skin(arm, meshes, found_legs):
         d = b - a
         t = max(0.0, min(1.0, (p - a).dot(d) / max(d.length_squared, 1e-12)))
         return (p - a - d * t).length
+
+    below = {i: min(z for a, b in [spans[leg["bones"][0]]] for z in (a.z, b.z)) for i, leg in enumerate(found_legs)
+             if leg["style"] == "hang"}
 
     def feet(m, nearest):
         """Which leg each vertex below the thighs is part of: a piece of connected skin belongs to the leg its upper part
@@ -253,7 +255,7 @@ def own_skin(arm, meshes, found_legs):
                 nearest = min((n for n in shins if limb[n] == leg), key=lambda n: distance(p, n))
             closest = distance(p, nearest)
             held = {names[g.group]: g.weight for g in v.groups if g.weight > 0.0 and names[g.group] in spans}
-            wrong = [n for n in held if (n in limb or nearest in shins) and limb.get(n) != limb.get(nearest)
+            wrong = [n for n in held if (n in limb or (nearest in shins and p.z < below.get(limb[nearest], p.z))) and limb.get(n) != limb.get(nearest)
                      and (distance(p, n) > closest + 0.1 * size or (leg is not None and isinstance(limb.get(n), int)))]
             if not wrong:
                 continue
@@ -274,7 +276,7 @@ def part_limbs(meshes, found_legs):
     weight, to bones of different limbs, one of them a leg, is removed. The heron's toes cross and the crayfish's leg tips
     touch its pincers, so one skin ran from foot to foot and tore across the ground once the legs stepped (2026-10-30);
     the bridges are slivers where the two touch, nothing shows at rest. The ring where a leg's first bone meets the body is
-    no bridge: cutting it left the whimbrel's thighs hanging in holes (2026-12-21). Returns the number of faces removed."""
+    no bridge. Returns the number of faces removed."""
     import bmesh
     thighs = {leg["bones"][0] for leg in found_legs}
     limb = {name: i for i, leg in enumerate(found_legs) for name in leg["bones"]}

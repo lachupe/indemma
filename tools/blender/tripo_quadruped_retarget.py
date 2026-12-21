@@ -16,9 +16,8 @@ What it does, in order:
    from hind by where they hang, left from right by the side they hang on (the animal's left, facing forward). Every
    bone gets a plain name: Root, Spine, Chest, Neck, Head, Jaw, Pelvis, TailBase, Tail1.., and per side
    FrontUpper/FrontLower/FrontFoot and HindUpper/HindLower/HindFoot/HindToe .L/.R.
-   A short bone between the body and the leg (a shoulder: it drops less than a fifth of the way to the ground) is no leg
-   segment; counted as one it put every joint below it a bone too high, and the ashen aberration and the tentacled beast
-   folded their forelegs back in a walk (2026-12-21).
+   A short bone that starts both forelegs (a shoulder: it drops less than a fifth of the way to the ground) is no leg
+   segment.
 3. If one hind (or front) leg has fewer bones than its twin (Tripo gave the warg's right hind leg three bones where
    the left has four, the foot fused into the shin), that leg is rebuilt as the mirror of its twin, bones and skin
    weights both (weights are copied from the mirrored vertex). Vertices on the other side that the short leg also
@@ -188,14 +187,20 @@ def read_tripo_skeleton(arm, meshes):
         while p is not None and p.parent is not None and len(p.children) == 1:
             chain.insert(0, p)
             p = p.parent
-        shoulder = []
-        reach = (mw @ chain[0].head_local).z - floor
-        if len(chain) > 3 and (mw @ chain[0].head_local).z - (mw @ chain[0].tail_local).z < 0.2 * reach:
-            shoulder.append(chain.pop(0).name)
-        legs.append({"chain": [b.name for b in chain], "shoulder": shoulder, "branch": p.name if p else None,
+        legs.append({"chain": [b.name for b in chain], "shoulder": [], "branch": p.name if p else None,
                      "top": mw @ chain[0].head_local, "foot": mw @ leaf.tail_local})
     legs.sort(key=lambda leg: leg["top"].dot(FORWARD), reverse=True)  # most forward first
     front, hind = legs[:2], legs[2:]
+
+    def starts_with_shoulder(leg):
+        first = bones[leg["chain"][0]]
+        top = (mw @ first.head_local).z
+        return len(leg["chain"]) > 3 and top - (mw @ first.tail_local).z < 0.2 * (top - floor)
+
+    if all(starts_with_shoulder(leg) for leg in front):
+        for leg in front:
+            leg["shoulder"] = [leg["chain"].pop(0)]
+            leg["top"] = mw @ bones[leg["chain"][0]].head_local
     parts = {"root": root.name}
     for kind, pair in (("front", front), ("hind", hind)):
         # Left of the pair's middle, not of the origin: a body Tripo did not centre (the mouse, 2026-10-09). Judged at

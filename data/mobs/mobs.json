@@ -32769,6 +32769,15 @@
     "archetype": "falcon",
     "at": "2026-12-21",
     "by": "hand",
+    "clips": {
+     "attack": "Fly",
+     "attack_unarmed": "Fly",
+     "die": "Death",
+     "fly": "Fly",
+     "idle": "Fly",
+     "run": "Fly",
+     "walk": "Fly"
+    },
     "height": 0.178
    }
   },
