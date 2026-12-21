@@ -152,3 +152,7 @@ rows.py copies the record's variant into the row's `pick` (a tree row keeps its 
 pose_chunk takes no model list, the game's picking is deleted; side_chunks.bin VERSION 2; tile_pieces reads through
 side_pieces_file.of_bytes. test_side_chunks checks the row carries the bake's variant. Gate: gate-feat655m on the test
 machine (main is red on architecture_smoke, tools/house_census.py, not this branch). Still lands alone with cold+warm bakes.
+
+## Carried over from PERF.137 (2026-12-21)
+
+Laptop check: tiles in reach are complete when the view opens, at start and after a relocation (when filed 1.7-4.7 s late, all tiles 2.6-11.9 s); measured with the side probe. The user: "I said, I want everything to be loaded before we actually let player in." For relocation the user's later word of 2026-12-20 on instant zone entry governs.
