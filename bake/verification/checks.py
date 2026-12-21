@@ -1004,7 +1004,7 @@ def verify_ground_ways(folder, fine, world, expect):
     def at(x, z):
         return land_samples.sample_drawn(fine, cuts, box, x / CELL_UNITS, -z / CELL_UNITS)
 
-    seen, off, broken, without, drawn = set(), [], [], [], 0
+    seen, off, broken, stray, without, drawn = set(), [], [], [], [], 0
     for _room, _direction, end in way_records.ends(way_records.read(path)):
         way = way_records.ground_way(end)
         if not way or not way.get("land"):
@@ -1028,6 +1028,8 @@ def verify_ground_ways(folder, fine, world, expect):
             if not ledge_course.holds(at, course, legs, 0.01) or {tuple(leg[0]) for leg in legs} != doors:
                 broken.append(key)
             points += [course[0], course[-1]] if course else []
+        elif way.get("course") or way.get("legs"):
+            stray.append((key, way.get("piece")))
         elif way.get("chosen_by") == ground_between.NO_COURSE:
             without.append(key)
         if points:
@@ -1035,9 +1037,11 @@ def verify_ground_ways(folder, fine, world, expect):
             if worst > 0.01:
                 off.append((round(worst, 3), key, way.get("piece")))
     off.sort(reverse=True)
-    expect(not off and not broken, "ground ways on the shipped land: %d ways, %d ledges drawn, %d ladders where the face holds no course %s; "
-           "%d off the land by more than 0.01 %s; %d ledges not whole, not against their face or not walked to from both ends %s" % (
-               len(seen), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8]), "ground_ways", len(off) + len(broken))
+    expect(not off and not broken and not stray, "ground ways on the shipped land: %d ways, %d ledges drawn, %d ladders where the face holds no course %s; "
+           "%d off the land by more than 0.01 %s; %d ledges not whole, not against their face or not walked to from both ends %s; "
+           "%d other pieces that carry a ledge's course or legs %s" % (
+               len(seen), drawn, len(without), sorted(without), len(off), off[:8], len(broken), broken[:8], len(stray), stray[:8]),
+           "ground_ways", len(off) + len(broken) + len(stray))
 
 
 def verify_ground(folder, expect):

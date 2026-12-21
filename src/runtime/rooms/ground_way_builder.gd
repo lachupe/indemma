@@ -291,9 +291,9 @@ const LEDGE_UNDER := Vector3(0.85, 1.25, 2.1)
 ## How far along the course a block of rock stands on the lip, about.
 const LEDGE_BLOCK_EVERY: float = 3.0
 
-## The course's points with what a section is cut from (ledge()): each [inner, point, along, out] -- the point LEDGE_INTO into the face
+## The course's points with what a section is cut from (ledge()): each [inner, point, along, out, room] -- the point LEDGE_INTO into the face
 ## at the tread's height (where the shelf meets the land, which the census measures against at()), the course's point, the distance
-## along the course, and the way off the face. Pure.
+## along the course, the way off the face, and what the rock there leaves free for the lanes above and below (LedgeShelf.room()). Pure.
 static func ledge_sections(course: PackedVector3Array) -> Array:
 	var sections: Array = []
 	if course.size() < 4:
@@ -303,15 +303,16 @@ static func ledge_sections(course: PackedVector3Array) -> Array:
 	var out := Vector3(foot.x - top.x, 0.0, foot.z - top.z)
 	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
 	var along: float = 0.0
+	var room: Array[PackedFloat64Array] = LedgeShelf.room(course)
 	for i: int in range(1, course.size() - 1):
 		var p: Vector3 = course[i]
 		if i > 1:
 			along += Vector2(p.x - course[i - 1].x, p.z - course[i - 1].z).length()
-		sections.append([p - out * WayShape.ledge_into(), p, along, out])
+		sections.append([p - out * (WayShape.ledge_into() + room[i - 1][0]), p, along, out, room[i - 1]])
 	return sections
 
-## The thirteen points of a ledge's section at course point `p` (ledge()), a closed ring, outer foot first.
-static func ledge_cut(p: Vector3, out: Vector3, along: float) -> Array[Vector3]:
+## The thirteen points of a ledge's section at course point `p` (ledge()), a closed ring, outer foot first, cut back to `room`.
+static func ledge_cut(p: Vector3, out: Vector3, along: float, room := PackedFloat64Array([0.0, LedgeShelf.FREE, LedgeShelf.FREE, LedgeShelf.FREE])) -> Array[Vector3]:
 	var tread: float = lerpf(LEDGE_TREAD.x, LEDGE_TREAD.y, smooth(along, 1.0))
 	var cheek: float = lerpf(LEDGE_CHEEK.x, LEDGE_CHEEK.y, smooth(along, 2.0))
 	var notch: float = lerpf(LEDGE_NOTCH.x, LEDGE_NOTCH.y, smooth(along, 3.0))
@@ -324,6 +325,13 @@ static func ledge_cut(p: Vector3, out: Vector3, along: float) -> Array[Vector3]:
 		var rough: float = 0.06 if k >= 3 and k <= 7 else (0.28 if k <= 1 else 0.18)
 		var x: float = float(shape[k][0]) + (hashed(along * 7.3 + k, 31.0) - 0.5) * 2.0 * rough
 		var y: float = float(shape[k][1]) + (hashed(along * 5.1 + k, 37.0) - 0.5) * 2.0 * rough
+		x = minf(x - (room[0] if k >= 9 and k <= 11 else 0.0), room[1])
+		if k in [8, 9]:
+			y = minf(y, room[3])
+		elif k in [0, 11, 12]:
+			y = maxf(y, -room[2])
+		elif k == 10:
+			y = maxf(y, -room[2] * 0.5)
 		points.append(p + out * x + Vector3.UP * y)
 	return points
 
@@ -333,7 +341,7 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array) -> void:
 		return
 	var cuts: Array = []
 	for section: Array in sections:
-		cuts.append(ledge_cut(section[1], section[3], float(section[2])))
+		cuts.append(ledge_cut(section[1], section[3], float(section[2]), section[4]))
 	var out: Vector3 = sections[0][3]
 	# The way each strip of the section faces, outer foot to inner foot: out and down, out, the lip's back, the tread four times, the notch's
 	# foot, the cheek's top, the land, the back in the rock, the underside twice.
@@ -374,7 +382,7 @@ static func ledge(st: SurfaceTool, course: PackedVector3Array) -> void:
 	var next_at: float = LEDGE_BLOCK_EVERY * (0.3 + 0.7 * smooth(0.0, 6.0))
 	for i: int in range(cuts.size()):
 		var along: float = float(sections[i][2])
-		if along < next_at:
+		if along < next_at or float(sections[i][4][1]) < LedgeShelf.FREE:
 			continue
 		next_at = along + LEDGE_BLOCK_EVERY * (0.6 + 0.8 * smooth(along, 7.0))
 		var lip: Vector3 = (cuts[i] as Array[Vector3])[2]

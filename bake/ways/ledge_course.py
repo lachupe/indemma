@@ -1,7 +1,7 @@
 """A ledge up a face (GroundLedges on the land: planned, starts, zigzag, tread, shelf_along, ledge_band, ledge_whole, against_face, leg_of,
 leg_walks, holds): world units, x east, y up, z south. The course is the face's foot, the lanes zigzagging up it inside the band it holds, the face's top. The
 lanes are a rock shelf built out from the face: each tread keeps its planned height and stands LEDGE_OFF out from where the face reaches
-that height. Its two legs are the walk from each room's end of the way to the first and the last tread: they follow the land, leaving
+that height, farther where a lane turns (ledge_shelf.stand_out). Its two legs are the walk from each room's end of the way to the first and the last tread: they follow the land, leaving
 the way's own line clear of the shelf's rock, no steeper than ground that is no face. A course stands only with both (holds()); where the
 first start has none, planned() starts the lanes elsewhere: the other side first, the middle moved along the band, more and shorter lanes."""
 from __future__ import annotations
@@ -10,10 +10,11 @@ import math
 
 from bake.room_rules.model_pool import godot_hash
 from bake.shared import vec32 as v
+from bake.ways import ledge_shelf
 from bake.ways.ground_faces import FACE_GRADE, SAMPLE
+from bake.ways.ledge_shelf import HEAD_ROOM, LANE_GRADE
 
 NAN = float("nan")
-LANE_GRADE = 0.5
 LANE_LONG = 8.0
 LEDGE_OFF = 0.75
 BEHIND = (0.75, 1.2, 1.55, 1.9)
@@ -32,7 +33,6 @@ REAL_DECIMALS = 6
 LANES_MORE = 2
 SHELF_OUT = 1.25
 SHELF_UNDER = 0.85
-HEAD_ROOM = 2.0
 ON_LAND = 0.01
 NEAR = 0.0001
 
@@ -113,12 +113,12 @@ def shelf_along(height_at, foot, up_line, aside, span, across, h):
     return NAN
 
 
-def tread(height_at, foot, top, up_line, aside, span, across, h):
+def tread(height_at, foot, top, up_line, aside, span, across, h, out=0.0):
     found = clampf(h, foot[1] + END_IN, top[1] - END_IN)
     along = shelf_along(height_at, foot, up_line, aside, span, across, found)
     if math.isnan(along):
         return None
-    at = v.add(_from(foot, aside, across), v.mul(up_line, along - LEDGE_OFF))
+    at = v.add(_from(foot, aside, across), v.mul(up_line, along - LEDGE_OFF - out))
     return v.v3(at[0], h, at[1])
 
 
@@ -167,7 +167,8 @@ def lanes_up(height_at, foot, top, up_line, aside, centre, lanes):
     half_lane = lane_rise / LANE_GRADE * 0.5
     pieces = max(int(math.ceil(half_lane * 2.0 / STEP)), 2)
     course = [foot]
-    first = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, foot[1])
+    first = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, foot[1],
+                  ledge_shelf.stand_out(0, lanes, 0.0, half_lane * 2.0))
     if first is None:
         return []
     course.append(first)
@@ -177,7 +178,8 @@ def lanes_up(height_at, foot, top, up_line, aside, centre, lanes):
         for k in range(1, pieces + 1):
             t = float(k) / pieces
             a, b = half_lane * side, -half_lane * side
-            p = tread(height_at, foot, top, up_line, aside, span, centre + (a + (b - a) * t), low + lane_rise * t)
+            p = tread(height_at, foot, top, up_line, aside, span, centre + (a + (b - a) * t), low + lane_rise * t,
+                      ledge_shelf.stand_out(lane, lanes, half_lane * 2.0 * t, half_lane * 2.0 * (1.0 - t)))
             if p is None:
                 return []
             course.append(p)
@@ -201,10 +203,11 @@ def ledge_whole(course):
 
 
 def walked_shelf(course):
-    points = list(course[1:2])
-    for a, b in zip(course[1:-2], course[2:-1]):
+    outs = ledge_shelf.outs(course)
+    points = [(course[1], outs[0])] if outs else []
+    for a, b, near, far in zip(course[1:-2], course[2:-1], outs, outs[1:]):
         count = max(int(math.ceil(_apart(a, b) / SAMPLE - NEAR)), 1)
-        points += [v.lerp(a, b, k / count) for k in range(1, count)] + [b]
+        points += [(v.lerp(a, b, k / count), near + (far - near) * k / count) for k in range(1, count)] + [(b, far)]
     return points
 
 
@@ -212,10 +215,10 @@ def contact(height_at, course):
     foot, top = course[0], course[-1]
     up_line = v.normalized(v.v2(top[0] - foot[0], top[2] - foot[2]))
     buried = hanging = -math.inf
-    for p in walked_shelf(course):
+    for p, out in walked_shelf(course):
         at = (p[0], p[2])
         buried = max(buried, float(height_at(*at)) - p[1])
-        held = max(float(height_at(*v.add(at, v.mul(up_line, u)))) for u in BEHIND)
+        held = max(float(height_at(*v.add(at, v.mul(up_line, u + out)))) for u in BEHIND)
         hanging = max(hanging, p[1] - held)
     return buried, hanging
 
@@ -267,8 +270,8 @@ def leg_walks(height_at, course, leg, end, slack=0.0):
         p = v.lerp(last, end, t)
         if float(height_at(p[0], p[2])) - p[1] > BURIED_MOST + slack:
             return False
-    over = [c for c in course[1:-1] if c[1] > end[1] + LANE_GRADE * SHELF_OUT]
-    return not any(p[1] < c[1] < p[1] + HEAD_ROOM + SHELF_UNDER and _apart(p, c) < SHELF_OUT for p in leg for c in over)
+    over = [(c, c[1] - min(SHELF_UNDER, free[2])) for c, free in zip(course[1:-1], ledge_shelf.room(course)) if c[1] > end[1] + LANE_GRADE * SHELF_OUT]
+    return not any(p[1] < c[1] and under < p[1] + HEAD_ROOM and _apart(p, c) < SHELF_OUT for p in leg for c, under in over)
 
 
 def holds(height_at, course, legs, slack=0.0):

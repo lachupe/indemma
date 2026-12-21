@@ -1,5 +1,5 @@
 """The ground way between two ends (GroundWays.between, land_stages): the profile sampled over the land (or the two rooms' floors),
-its piece, a ledge's course and its two legs planned on the land it is given (none that stands: a ladder, chosen by "no course"), and a ladder's stages up each face of the land."""
+its piece, a ledge's course and its two legs planned on the land it is given (none that stands: a ladder, chosen by "no course"; as_piece() is how a way becomes another piece, and only a ledge keeps course and legs), and a ladder's stages up each face of the land."""
 from __future__ import annotations
 
 import math
@@ -18,6 +18,14 @@ NO_COURSE = "no course"
 
 def clampf(value, low, high):
     return low if value < low else high if value > high else value
+
+
+def as_piece(way, piece, by):
+    way["piece"] = piece
+    way["chosen_by"] = by
+    if piece != "ledge":
+        way.pop("course", None)
+        way.pop("legs", None)
 
 
 def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=False, land_b=False, said="", wide=True):
@@ -42,8 +50,7 @@ def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=Fa
             result["course"] = Packed(course)
             result["legs"] = [Packed(leg) for leg in legs]
         else:
-            result["piece"] = "ladder"
-            result["chosen_by"] = NO_COURSE
+            as_piece(result, "ladder", NO_COURSE)
     if result["piece"] == "ladder" and land:
         result["stages"] = land_stages(laid, result)
     return result

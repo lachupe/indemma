@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import vec32  # noqa: E402
 from bake.side_pieces import way_clear  # noqa: E402
-from bake.ways import ground_between, ledge_course  # noqa: E402
+from bake.ways import ground_between, ledge_course, ledge_shelf  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "ledge_points.json")
 STEP, LOW, COUNT = 2.0, -20.0, 29
@@ -36,6 +36,7 @@ LANDS = {
     "a rim that falls away behind one side": lambda x, z: 0.0 if x >= 10.0 and z <= -2.0 else sheer(x, z),
     "a rim that falls away on both sides": lambda x, z: 0.0 if x >= 10.0 and abs(z) >= 2.0 else sheer(x, z),
     "a boulder before the face": lambda x, z: 5.0 if x == 2.0 and z == 2.0 else sheer(x, z),
+    "a narrow face": lambda x, z: 9.0 if x >= 8.0 and abs(z) < 4.0 else 0.0,
     "a trench before the face": lambda x, z: -6.0 if x == 6.0 and abs(z) >= 2.0 else sheer(x, z),
 }
 
@@ -92,7 +93,8 @@ def made():
         ends = [vec32.v3(x, grid.at(x, z), z) for x, z in DOORS]
         way = ground_between.between(grid, ends[0], ends[1], True, "ledge")
         case = {"name": name, "heights": heights, "profile": rounded(way["profile"]), "face": list(way["face"]),
-                "course": rounded(way.get("course") or []), "legs": [rounded(leg) for leg in way.get("legs") or []]}
+                "course": rounded(way.get("course") or []), "legs": [rounded(leg) for leg in way.get("legs") or []],
+                "shelf": rounded(ledge_shelf.room(way.get("course") or []))}
         if name == "a sheer face":
             case["refused"] = {word: {"end": end, "leg": rounded(leg)} for word, (end, leg) in refused_legs(grid, way).items()}
         cases.append(case)
@@ -102,6 +104,23 @@ def made():
 
 def written(doc):
     return json.dumps(doc, separators=(",", ":")).replace('{"name"', '\n{"name"') + "\n"
+
+
+def met(course):
+    """For each turn, how far the lower lane is walked without a figure's height free: no rock of the lane above ends beside it (BODY) nor over it (HEAD_ROOM)."""
+    points, room = ledge_shelf._frame(course), ledge_shelf.room(course)
+    ends = ledge_shelf._turns(points)
+    found = []
+    for lane in range(len(ends) - 2):
+        low, high = range(ends[lane], ends[lane + 1] + 1), range(ends[lane + 1] + 1, ends[lane + 2] + 1)
+        length = 0.0
+        for i, j in ((i, j) for i in low for j in high if abs(points[i][0] - points[j][0]) < 0.001):
+            beside = points[i][1] - points[j][1] - room[j][1] >= ledge_shelf.BODY - 0.001
+            above = points[j][2] - points[i][2] - min(room[j][2], 1.25) >= ledge_shelf.HEAD_ROOM - 0.001
+            if not beside and not above:
+                length += abs(points[i][0] - points[i - 1][0] if i else points[1][0] - points[0][0])
+        found.append(length)
+    return found
 
 
 class LedgePoints(unittest.TestCase):
@@ -122,6 +141,7 @@ class LedgePoints(unittest.TestCase):
         for case in self.cases:
             course, legs = ledge_course.planned(Grid(case["heights"]).at, self.way(case))
             self.near(course, case["course"], case["name"])
+            self.near(ledge_shelf.room(course), case["shelf"], case["name"])
             self.assertEqual(len(legs), len(case["legs"]), case["name"])
             for got, wanted in zip(legs, case["legs"]):
                 self.near(got, wanted, case["name"])
@@ -152,13 +172,12 @@ class LedgePoints(unittest.TestCase):
         case = next(case for case in self.cases if case["name"] == "a boulder before the face")
         at = Grid(case["heights"]).at
         first = ledge_course.zigzag(at, *ledge_course._frame(self.way(case))[:4])
-        up_line = (1.0, 0.0)
         for p in first[1:-1]:
             self.assertLessEqual(at(p[0], p[2]) - p[1], ledge_course.BURIED_MOST)
-            self.assertLessEqual(p[1] - max(at(p[0] + up_line[0] * u, p[2]) for u in ledge_course.BEHIND), ledge_course.HANGING_MOST)
+            self.assertLessEqual(p[1] - max(at(p[0] + u, p[2]) for u in ledge_course.BEHIND + (3.05,)), ledge_course.HANGING_MOST)
         self.assertTrue(ledge_course.ledge_whole(first))
         self.assertFalse(ledge_course.against_face(at, first))
-        shelf = ledge_course.walked_shelf(case["course"])
+        shelf = [p for p, _out in ledge_course.walked_shelf(case["course"])]
         self.assertLessEqual(max(math.dist(a, b) for a, b in zip(shelf, shelf[1:])), 0.75)
         self.assertTrue(ledge_course.against_face(at, case["course"], 0.001))
 
@@ -170,6 +189,20 @@ class LedgePoints(unittest.TestCase):
             self.assertFalse(ledge_course.leg_walks(at, case["course"], refused["leg"], end), word)
             legs = [refused["leg"], case["legs"][1]] if refused["end"] == "foot" else [case["legs"][0], refused["leg"]]
             self.assertFalse(ledge_course.holds(at, case["course"], legs), word)
+
+    def test_a_figure_stands_free_on_every_tread_but_where_two_short_lanes_meet(self):
+        turns = 0
+        for case in self.cases:
+            if not case["course"]:
+                continue
+            found = met(case["course"])
+            turns += len(found)
+            if case["name"] == "a narrow face":
+                self.assertGreater(len(found), 1)
+                self.assertLess(max(found), 1.6, case["name"])
+            else:
+                self.assertEqual(sum(found), 0.0, case["name"])
+        self.assertGreater(turns, 10)
 
     def test_the_shelf_a_leg_keeps_clear_of_is_the_one_drawn(self):
         with open(os.path.join(ROOT, "src", "runtime", "rooms", "ground_way_builder.gd"), encoding="utf-8") as handle:

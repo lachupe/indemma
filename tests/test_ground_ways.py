@@ -15,7 +15,7 @@ from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
 from bake.shared import ground_reach, plate_rim  # noqa: E402
 from bake.ways import (deck_ends, ground_anchor, ground_between, ground_ends, ground_faces, ground_look, ground_passage,  # noqa: E402
-                       ground_piece, ground_placed, ground_plan, ledge_course)
+                       ground_piece, ground_placed, ground_plan, ledge_course, ledge_shelf)
 
 
 class MadeLand:
@@ -195,9 +195,9 @@ class Ledges(unittest.TestCase):
     def test_every_tread_stands_out_from_where_the_face_reaches_its_height(self):
         ramp = lambda x, z: max(0.0, min(6.0, x - 4.0))
         course = ledge_course.zigzag(ramp, (2.0, 0.0, 0.0), (12.0, 6.0, 0.0), (1.0, 0.0), (0.0, 1.0))
-        for p in course[1:-1]:
+        for p, out in zip(course[1:-1], ledge_shelf.outs(course)):
             reached = 4.0 + min(max(p[1], ledge_course.END_IN), 6.0 - ledge_course.END_IN)
-            self.assertAlmostEqual(p[0], reached - ledge_course.LEDGE_OFF, 4)
+            self.assertAlmostEqual(p[0], reached - ledge_course.LEDGE_OFF - out, 4)
 
     def test_a_ledge_is_walked_from_door_to_door_by_its_legs_and_treads(self):
         laid = laid_out(PAIR, on_grid(cliff(9.0, 0.0, 14.0)))
@@ -465,6 +465,21 @@ class Plan(unittest.TestCase):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}}, held=("1", "2"), water={"1": 3, "2": 3})
         way = ground_plan.plan(ways_of(laid, {"1": {"up": ["2"]}, "2": {}}), "1", "2")
         self.assertEqual((way["piece"], way["chosen_by"]), ("arrow", "water"))
+
+    def test_a_ledge_that_becomes_an_arrow_keeps_no_course_and_is_walked_over_the_land(self):
+        cells = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 0)}}
+        cases = (({"up": ["2"]}, None, "ledge"), ({"east": ["2"], "up": ["2"]}, None, "side"), ({"up": ["2"]}, {"1": 3, "2": 3}, "water"))
+        for exits, water, by in cases:
+            laid = laid_out(cells, on_grid(cliff(16.0, 0.0, 14.0)), held=("1", "2"), floors={"2": 14.0}, water=water)
+            way = ground_plan.plan(ways_of(laid, {"1": exits, "2": {}}), "1", "2")
+            if by == "ledge":
+                self.assertEqual(way["piece"], "ledge")
+                self.assertGreater(len(ground_anchor.walked(way)), len(way["profile"]))
+                continue
+            self.assertEqual((way["piece"], way["chosen_by"]), ("arrow", by))
+            self.assertNotIn("course", way)
+            self.assertNotIn("legs", way)
+            self.assertEqual(ground_anchor.walked(way), list(way["profile"]))
 
 
 class Passage(unittest.TestCase):

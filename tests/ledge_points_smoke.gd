@@ -41,6 +41,28 @@ static func off(got: PackedVector3Array, wanted: PackedVector3Array) -> float:
 		worst = maxf(worst, (got[i] - wanted[i]).abs()[(got[i] - wanted[i]).abs().max_axis_index()])
 	return worst
 
+## The room the drawn rock leaves is the fixture's (LedgeShelf.room()), and the sections drawn keep to it: none reaches past its edge, below its
+## underside or, at the face, over the lane above.
+func check_room(name: String, course: PackedVector3Array, wanted: Array) -> void:
+	var room: Array[PackedFloat64Array] = LedgeShelf.room(course)
+	check(room.size() == wanted.size(), "%s: %d treads with their room" % [name, wanted.size()])
+	var worst: float = 0.0
+	for i: int in range(mini(room.size(), wanted.size())):
+		for k: int in range(4):
+			worst = maxf(worst, absf(room[i][k] - float(wanted[i][k])))
+	check(worst < NEAR, "%s: the room at every tread, off by %.4f" % [name, worst])
+	var past: int = 0
+	for section: Array in GroundWayBuilder.ledge_sections(course):
+		var free: PackedFloat64Array = section[4]
+		var p: Vector3 = section[1]
+		var cut: Array[Vector3] = GroundWayBuilder.ledge_cut(p, section[3], section[2], free)
+		for k: int in range(cut.size()):
+			var off_tread: Vector3 = cut[k] - p
+			past += int(off_tread.dot(section[3]) > free[1] + NEAR)
+			past += int(off_tread.y < -free[2] - NEAR)
+			past += int(k in [8, 9] and off_tread.y > free[3] + NEAR)
+	check(past == 0, "%s: the rock drawn keeps to its room: %d points past it" % [name, past])
+
 func run() -> void:
 	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
 	var refused: int = 0
@@ -54,6 +76,7 @@ func run() -> void:
 		check(legs.size() == (case["legs"] as Array).size(), "%s: %d legs" % [case["name"], (case["legs"] as Array).size()])
 		for k: int in range(mini(legs.size(), (case["legs"] as Array).size())):
 			check(off(legs[k], points(case["legs"][k])) < NEAR, "%s: leg %d's points" % [case["name"], k])
+		check_room(str(case["name"]), course, case["shelf"])
 		for word: String in case.get("refused", {}):
 			var said: Dictionary = case["refused"][word]
 			var end: Vector3 = course[1] if str(said["end"]) == "foot" else course[course.size() - 2]

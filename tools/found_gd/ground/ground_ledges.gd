@@ -2,14 +2,12 @@ class_name GroundLedges
 extends RefCounted
 
 
-const LEDGE_LANE_GRADE: float = 0.5
 const LEDGE_LANE_LONG: float = 8.0
 const LEDGE_OFF: float = 0.75
 const LEDGE_STEP: float = 0.4
 const LEDGE_LANES_MORE: int = 2
 const LEDGE_SHELF_OUT: float = 1.25
 const LEDGE_SHELF_UNDER: float = 0.85
-const LEDGE_HEAD_ROOM: float = 2.0
 const LEDGE_ON_LAND: float = 0.01
 const LEDGE_NEAR: float = 0.0001
 
@@ -61,13 +59,16 @@ const LEDGE_BEHIND: Array[float] = [0.75, 1.2, 1.55, 1.9]
 const LEDGE_BURIED_MOST: float = 0.45
 const LEDGE_HANGING_MOST: float = 0.35
 
-static func walked_shelf(course: PackedVector3Array) -> PackedVector3Array:
-	var points: PackedVector3Array = course.slice(1, 2)
+static func walked_shelf(course: PackedVector3Array) -> Array:
+	var outs: PackedFloat64Array = LedgeShelf.outs(course)
+	if outs.is_empty():
+		return []
+	var points: Array = [[course[1], outs[0]]]
 	for i: int in range(2, course.size() - 1):
 		var count: int = maxi(int(ceilf(apart(course[i - 1], course[i]) / GroundWays.SAMPLE - LEDGE_NEAR)), 1)
 		for k: int in range(1, count):
-			points.append(course[i - 1].lerp(course[i], float(k) / count))
-		points.append(course[i])
+			points.append([course[i - 1].lerp(course[i], float(k) / count), lerpf(outs[i - 2], outs[i - 1], float(k) / count)])
+		points.append([course[i], outs[i - 1]])
 	return points
 
 static func contact(height_at: Callable, course: PackedVector3Array) -> Vector2:
@@ -76,11 +77,12 @@ static func contact(height_at: Callable, course: PackedVector3Array) -> Vector2:
 	var up_line: Vector2 = Vector2(top.x - foot.x, top.z - foot.z).normalized()
 	var buried: float = -INF
 	var hanging: float = -INF
-	for p: Vector3 in walked_shelf(course):
+	for walked: Array in walked_shelf(course):
+		var p: Vector3 = walked[0]
 		buried = maxf(buried, float(height_at.call(p.x, p.z)) - p.y)
 		var held: float = -INF
 		for u: float in LEDGE_BEHIND:
-			var at: Vector2 = Vector2(p.x, p.z) + up_line * u
+			var at: Vector2 = Vector2(p.x, p.z) + up_line * (u + float(walked[1]))
 			held = maxf(held, float(height_at.call(at.x, at.y)))
 		hanging = maxf(hanging, p.y - held)
 	return Vector2(buried, hanging)
@@ -108,9 +110,9 @@ static func starts(height_at: Callable, foot: Vector3, top: Vector3, up_line: Ve
 	if half < LEDGE_BAND_LEAST:
 		return found
 	var middle: float = (band.x + band.y) * 0.5
-	var least: int = maxi(int(ceilf(rise / (minf(half * 2.0, LEDGE_LANE_LONG) * LEDGE_LANE_GRADE) - 0.0001)), 1)
+	var least: int = maxi(int(ceilf(rise / (minf(half * 2.0, LEDGE_LANE_LONG) * LedgeShelf.LANE_GRADE) - 0.0001)), 1)
 	for lanes: int in range(least, mini(least + LEDGE_LANES_MORE, LEDGE_LANES_MOST) + 1):
-		var slack: float = half - rise / lanes / LEDGE_LANE_GRADE * 0.5
+		var slack: float = half - rise / lanes / LedgeShelf.LANE_GRADE * 0.5
 		for k: int in range(int(floorf(maxf(slack, 0.0) / LEDGE_BAND_STEP + 0.0001)) + 1):
 			for moved: float in ([0.0] if k == 0 else [k * LEDGE_BAND_STEP, -k * LEDGE_BAND_STEP]):
 				found.append([aside, middle + moved, lanes])
@@ -127,11 +129,12 @@ static func lanes_up(height_at: Callable, foot: Vector3, top: Vector3, up_line: 
 	var course := PackedVector3Array()
 	var span: float = Vector2(top.x - foot.x, top.z - foot.z).length()
 	var lane_rise: float = (top.y - foot.y) / lanes
-	var half_lane: float = lane_rise / LEDGE_LANE_GRADE * 0.5
+	var half_lane: float = lane_rise / LedgeShelf.LANE_GRADE * 0.5
 	var pieces: int = maxi(int(ceilf(half_lane * 2.0 / LEDGE_STEP)), 2)
 	course.append(foot)
 	var side: float = 1.0
-	var first: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, foot.y)
+	var first: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + half_lane, foot.y,
+		LedgeShelf.stand_out(0, lanes, 0.0, half_lane * 2.0))
 	if is_nan(first.y):
 		return PackedVector3Array()
 	course.append(first)
@@ -139,7 +142,8 @@ static func lanes_up(height_at: Callable, foot: Vector3, top: Vector3, up_line: 
 		var low: float = foot.y + lane_rise * lane
 		for k: int in range(1, pieces + 1):
 			var t: float = float(k) / pieces
-			var p: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + lerpf(half_lane * side, -half_lane * side, t), low + lane_rise * t)
+			var p: Vector3 = tread(height_at, foot, top, up_line, aside, span, centre + lerpf(half_lane * side, -half_lane * side, t), low + lane_rise * t,
+				LedgeShelf.stand_out(lane, lanes, half_lane * 2.0 * t, half_lane * 2.0 * (1.0 - t)))
 			if is_nan(p.y):
 				return PackedVector3Array()
 			course.append(p)
@@ -147,12 +151,12 @@ static func lanes_up(height_at: Callable, foot: Vector3, top: Vector3, up_line: 
 	course.append(top)
 	return course
 
-static func tread(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float, h: float) -> Vector3:
+static func tread(height_at: Callable, foot: Vector3, top: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float, h: float, out: float = 0.0) -> Vector3:
 	var found: float = clampf(h, foot.y + LEDGE_END_IN, top.y - LEDGE_END_IN)
 	var along: float = shelf_along(height_at, foot, up_line, aside, span, across, found)
 	if is_nan(along):
 		return Vector3(0.0, NAN, 0.0)
-	var at: Vector2 = Vector2(foot.x, foot.z) + aside * across + up_line * (along - LEDGE_OFF)
+	var at: Vector2 = Vector2(foot.x, foot.z) + aside * across + up_line * (along - LEDGE_OFF - out)
 	return Vector3(at.x, h, at.y)
 
 static func shelf_along(height_at: Callable, foot: Vector3, up_line: Vector2, aside: Vector2, span: float, across: float, h: float) -> float:
@@ -238,11 +242,13 @@ static func leg_walks(height_at: Callable, course: PackedVector3Array, leg: Pack
 		var p: Vector3 = last.lerp(end, t)
 		if float(height_at.call(p.x, p.z)) - p.y > LEDGE_BURIED_MOST:
 			return false
+	var shelf: Array[PackedFloat64Array] = LedgeShelf.room(course)
 	for i: int in range(1, course.size() - 1):
 		var over: Vector3 = course[i]
-		if over.y <= end.y + LEDGE_LANE_GRADE * LEDGE_SHELF_OUT:
+		if over.y <= end.y + LedgeShelf.LANE_GRADE * LEDGE_SHELF_OUT:
 			continue
+		var under: float = over.y - minf(LEDGE_SHELF_UNDER, shelf[i - 1][2])
 		for p: Vector3 in leg:
-			if p.y < over.y and over.y < p.y + LEDGE_HEAD_ROOM + LEDGE_SHELF_UNDER and apart(p, over) < LEDGE_SHELF_OUT:
+			if p.y < over.y and under < p.y + LedgeShelf.HEAD_ROOM and apart(p, over) < LEDGE_SHELF_OUT:
 				return false
 	return true

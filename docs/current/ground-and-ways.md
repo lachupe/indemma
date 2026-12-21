@@ -239,15 +239,17 @@ Off the land a step at the middle takes steps up to `STAIR_MOST`, a ladder where
 room's own way). A deck's edge down to the room under it is a `rope`; a hand's stair model (`way_models`) is laid as a
 `model` no steeper than `MODEL_GRADE`. Only up and down exits get a piece; a compass exit's way is the land.
 
-A ledge's course (lanes zigzagging up the face, `LEDGE_LANE_GRADE`, `LEDGE_LANE_LONG`) is the bake's: `bake/ways/ground_between.py` plans it
+A ledge's course (lanes zigzagging up the face, `LedgeShelf.LANE_GRADE`, `LEDGE_LANE_LONG`) is the bake's: `bake/ways/ground_between.py` plans it
 once on the final land (release step 8s, `bake/ways/ledge_course.py`) and the game draws the record's `course`. Its lanes are a rock shelf
 0.75 out from the face, each tread at its planned height, never on the height grid, which holds one height per point and so no stacked lanes; `against_face()` refuses a course buried in
 the land or hanging off it, at a tread or on the shelf between two treads (FIX.1305). Its two legs (the record's `legs`), from each room's end of the way to the first and the last tread, follow the land:
 no steeper than ground that is no face, never through rock, air or the shelf's own rock (`leg_walks()`). Where the first start of the lanes has no
-such leg they start elsewhere on the face (`starts()`: the other side, along the band, more and shorter lanes), else the way is a ladder ("no course"). Release step 6w still puts the courses of stage 1's land as `ledge_course` pieces (`bake/ways/ledge_courses.py`), which the
+such leg they start elsewhere on the face (`starts()`: the other side, along the band, more and shorter lanes), else the way is a ladder ("no course"). At a turn the lower lane stands 1.15 farther out and
+the upper lane's rock ends beside it; away from the turn the lower lane goes back under the upper one, whose underside thins, so that a figure's height (2.0) is free over
+the treads but for the turn itself and the middle of lanes too short for both (`ledge_shelf.py`, its twin `LedgeShelf`, which the drawn section reads). Release step 6w still puts the courses of stage 1's land as `ledge_course` pieces (`bake/ways/ledge_courses.py`), which the
 world bake notches and ships as `ledges.json`; no way reads them. A ladder on the land stands in stages against each face (`land_stages()`). `GroundWayBuilder` builds the
 piece in the drawing room's `Ground`, the room at the pair's lower end (`drawer()`). A figure walks `GroundWays.route()`:
-the profile, or a ledge's foot leg, lanes and top leg (`WayShape.walked()`).
+the profile, or a ledge's foot leg, lanes and top leg (`WayShape.walked()`); only a ledge carries a course and legs (`as_piece()`).
 
 ## Trodden paths
 

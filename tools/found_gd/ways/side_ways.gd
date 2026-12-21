@@ -4,8 +4,7 @@ extends RefCounted
 
 static func mark(way: Dictionary, layout: MapLayout, lo: String, hi: String, hand: String) -> void:
 	if hand.is_empty() and not mapped_door(layout, lo, hi) and side_joined(layout, lo, hi):
-		way["piece"] = "arrow"
-		way["chosen_by"] = "side"
+		GroundWays.as_piece(way, "arrow", "side")
 
 static func side_joined(layout: MapLayout, a: String, b: String) -> bool:
 	for pair: Array in [[a, b], [b, a]]:

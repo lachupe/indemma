@@ -131,8 +131,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 	if not bool(result["land"]) and hand.is_empty() and str(result["piece"]) == "arrow" and float(result["run"]) >= SAMPLE:
 		return {}
 	if hand.is_empty() and ground.reach_of(lo) > 0 and ground.reach_of(lo) == ground.reach_of(hi):
-		result["piece"] = "arrow"
-		result["chosen_by"] = "water"
+		as_piece(result, "arrow", "water")
 	SideWays.mark(result, layout, lo, hi, hand); result["lo"] = lo
 	result["hi"] = hi
 	look_of(result, hand, text, "|".join(PackedStringArray(pair)))
@@ -176,8 +175,7 @@ static func passage(layout: MapLayout, way: Dictionary, kind: String, text: Stri
 		reach = maxf(reach, run)
 		low = Vector3(high.x + away.x * reach, low.y, high.z + away.y * reach)
 	var result: Dictionary = between(layout, low if low_id == lo else high, high if low_id == lo else low, false, "", false, true)
-	result["piece"] = "path" if kind == "slope" else "steps"
-	result["chosen_by"] = "side passage"
+	as_piece(result, "path" if kind == "slope" else "steps", "side passage")
 	result["branch"] = "side passage"
 	result["lo"] = lo
 	result["hi"] = hi
@@ -482,6 +480,13 @@ static func plate_head(layout: MapLayout, high_id: String, low_id: String, head:
 	at.y = layout.ground.stand_height(high_id)
 	return at
 
+static func as_piece(way: Dictionary, piece: String, by: String) -> void:
+	way["piece"] = piece
+	way["chosen_by"] = by
+	if piece != "ledge":
+		way.erase("course")
+		way.erase("legs")
+
 static func between(layout: MapLayout, a: Vector3, b: Vector3, land: bool, hand: String = "", decked: bool = false,
 		laid: bool = false, land_a: bool = false, land_b: bool = false, words: String = "", wide: bool = true) -> Dictionary:
 	var ground: GroundHeight = layout.ground
@@ -507,8 +512,7 @@ static func between(layout: MapLayout, a: Vector3, b: Vector3, land: bool, hand:
 		if not ledge.is_empty():
 			result.merge(ledge)
 		else:
-			result["piece"] = "ladder"
-			result["chosen_by"] = "no course"
+			as_piece(result, "ladder", "no course")
 	if str(result["piece"]) == "ladder" and land:
 		result["stages"] = land_stages(layout, result)
 	return result
