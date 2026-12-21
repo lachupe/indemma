@@ -1,11 +1,12 @@
 ---
 id: "FEAT.143"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "props/archways"
 legacy_id: "FEAT.143"
 owner: "unassigned"
+superseded_by: "FIX.1241"
 ---
 
 # FEAT.143 — Special archways (FEAT.97 kind 3): spec choosing the looks, generated placeholders first, Meshy after ~11-06
@@ -55,3 +56,7 @@ Validation: none
 Next action: count the rooms per candidate kind and write the spec
 Blockers / unverified: Meshy credits until ~11-06
 Proposed TODO / changelog text: none
+
+## Superseded 2026-12-21 by FIX.1241
+
+ADR 0427, addition 2026-12-18: no free-standing arches, no exceptions. Audit 2026-12-21, reviewed by Fable.
