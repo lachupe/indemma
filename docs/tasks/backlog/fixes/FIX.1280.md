@@ -55,3 +55,7 @@ Implemented: none
 Validation: none
 Next action: Tighten departure/entrance duration in `room_occupants.gd` and deduplicate/reclaim departing figures on rapid re-entry in `room_occupants_departure.gd` / `room_occupants.gd`, with smoke regression coverage.
 Blockers / unverified: none
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at 369aa81e03; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message ed1e28ef3851, from side-tickets-f34ea953.
