@@ -1,11 +1,12 @@
 ---
 id: "FIX.896"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.1241"
 ---
 
 # FIX.896 — A lone stone arch at Bree 117667 north (a portal into the Grand Hall of Eriador): a way's frame drawn where its side does not close
@@ -61,3 +62,7 @@ north side; where the archway stands. Two look questions the picture may raise, 
 "wooden" while the `worked` appearance draws stone (the archway kind has no timber appearance), and the archway stands in a
 corner rather than over the entrance it "marks". If the picture shows no frame on an open side, close FIX.896 as not this bug
 and file the archway's look as its own ticket if wanted.
+
+## Superseded 2026-12-21 by FIX.1241
+
+The lone arch at 117667 is the archway-desc prop that the never-a-single-archway rule covers. Audit 2026-12-21, reviewed by Fable.
