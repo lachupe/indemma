@@ -540,7 +540,6 @@
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [8, 2.82], "turn": 180, "scale": 0.235},
 				{"piece": "p1_gate_arch", "at": [16, 24], "turn": 270, "scale": 0.84},
 				{"piece": "opening_door_leaf_iron_grate", "at": [16, 24], "turn": 270, "scale": 2.1},
-				{"piece": "p1_gate_arch", "at": [0, -24], "turn": 90, "scale": 0.88},
 				{"piece": "opening_door_leaf_iron_grate", "at": [0, -24], "turn": 90, "scale": 2.1},
 				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [6, 13.9], "turn": 0, "scale": 0.48},
 				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [1.4, 13.35], "turn": 180, "scale": 0.33},
