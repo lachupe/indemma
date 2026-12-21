@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Request picture
 
 - `<keep>/finds/request-pictures/7dd80c4008089f029b1670287a8704ee.webp` (On the Shore of a Lake (606))
+
+## Pictures read 2026-12-22
+
+A fresh verifier read the pictures of 2026-12-19 (<storage>/ticket-shots/stabilize-nobake-1219/laptop and its two retake folders; full text in <storage>/topics/stabilize-1221/VERDICTS-1222.md). Reading: retake: the torn ground wall and the pit stand in the picture of 2026-12-19, but main changed the room below since (01bdd0946b). View wanted: 606:orbit:30:0.65:26. Not applied as a verdict: tools/verify_tickets.py takes only its own capture as evidence, and these were custom views, so stage and status stay. Retake ordered 2026-12-22 (board 51ff0b5d986d).
