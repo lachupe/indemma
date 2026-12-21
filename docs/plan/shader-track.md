@@ -1,14 +1,82 @@
 ---
 status: current
-checked: 2026-12-17
+checked: 2026-12-21
 ---
-# Shaders: warm-up, compiles in play, baking and packaging
+# Shaders: looks, cost, compiling and old hardware
 
-The track for shader compiling at start, in play and on Apply, and for the baked shaders a release ships. It is
-written so another session can take it over: start with `tools/status.py brief --topic="Shaders"`, then the ticket
-named in its Next. Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0404).
+The one track for every shader in the game: what it draws, what it costs, how it compiles, and whether old machines can
+run it. Widened 2026-12-21 from the warm-up track, whose rules and history stay below. The user, 2026-12-21: "Create new
+track shaders, write down a plan. Advice with fable." Findings by number (W1, F13 ...) are in the
+[review](shader-review-1221.md). Start with `tools/status.py brief --topic="Shaders"`, then the first open step.
+Loading models and rooms is a separate track ([loading](loading-track.md), ADR 0404); house looks stay with the
+[House kit track](house-kit-track.md).
 
-## Topic acceptance
+## Track acceptance
+
+- No shader compiles in play: every shader file the game can draw is held, houses included, and a new folder of shaders
+  cannot be missed.
+- A start waits for compiling, not for fixed pauses.
+- Each renderer compiles only what it can draw, OpenGL included.
+- The GLSL standard is kept: no undefined operation, no hash that differs by graphics card. The gate checks it.
+- Floors take at most half of today's GPU time on the integrated laptop chip (FIX.575); the same pictures unless a step says otherwise.
+- Edges, water and window bars hold still while the camera moves.
+- Unchanged: at most 16 textures a shader (ADR 0293), every drawn kind before entry (ADR 0419), no main-thread pause.
+- Forbidden: raising a ratchet, a second noise or hash beside the shared one, a look change without the user's look.
+
+## The plan
+
+One step at a time. Sizes are worker sessions, guesses. No ticket is filed yet for a step marked "new".
+
+| # | Step | What the player gets | Findings | Proof | Size | Bake, look | Ticket |
+|---|---|---|---|---|---|---|---|
+| 1 | Hold every drawn shader; each renderer warms only what it can draw | no freeze on first sight of Bree's houses; OpenGL starts without compiling the land bake | W1, W4 | census: 0 unheld files over all of src/; a Bree walk logs 0 "drawn but not held"; the OpenGL start log names no bake, lit land or SSR shader | 1-2 | none | PERF.126, PERF.18, FIX.996 |
+| 2 | Smooth edges: anti-aliasing row and debanding | calmer roofs, fences, leaves; no bands in the night sky | V1, V2 | pictures and GPU time per choice, on the desktop and the laptop | 1 | look | new, under FEAT.624 |
+| 3 | One quiet wait in a pass, not one a batch | first start shorter by most of a minute or more | W2, PERF.159 | cold and unstamped-warm logs: quiet under 5 s in all, 0 pipelines at a draw in the Bree tour, 0 engine errors; five clean cold starts on the integrated laptop | 2-3 | none | new, beside FEAT.422 |
+| 4 | Measure the long frame of a warm start | tells whether 3.4-6.3 s are rooms or shaders | W3 | one warm start with the room timers and the pipeline counters for that frame; hand rooms to the loading track | 1 | none | PERF.18 |
+| 5 | No undefined GLSL, and a gate that counts | river banks, dwarven floors and house walls the same on every card | F1, F4, F5, F9, H2, S1, S5, L2, F27 | shader rules test (pow of a difference, sine hash, reversed smoothstep); counts of varyings, discards and instance uniforms beside the texture count; pictures on Vulkan and OpenGL | 2 | check what enters the land bake | new |
+| 6 | Cheaper floors without a new variant | more frames on laptops in towns, caves and open land | F14, F17, F13, F12, F16, F15, F18, F22 | FIX.575's four views before and after each change; compile time of the floor shader | 3-4 | look only for F16, F18 | FIX.575 |
+| 7 | Cheaper walls and models, one surface rule | more frames in Bree; rain wets rocks, steps and trees as it wets walls | H1, H3, P1, P3 | GPU time in Bree on both machines; the count of pieces with instance uniforms; pictures in rain | 2-3 | look | new, with the House kit track |
+| 8 | Looks | window bars and far sea stop shimmering, polished halls and marble shine, street stones stop popping | H4, S3, F28, F29, F2, F6; S4 last | half-pixel difference pictures; the user's look at each | 2-3 | look | FEAT.624 |
+| 9 | Old cards by name, fewer pipelines | 2 GB cards start on settings that fit | W6, W5; F23, F19 only if step 6 misses its target | adapter table test; pipelines a start before and after | 2 | none | FEAT.573, FIX.575 |
+
+First step: **1**. It is a bug players meet now, small, and it puts later variants under the same check.
+
+After these, if wanted: F3 (streets of unlike stone meet on a ruled line; count the rooms first), F7 and F25 (the land
+bake's mixed ground and border; both need a bake), F20 (ground round houses uses the water shader), L1 (cave roof).
+
+Left out on the adviser's word: a model shader without discard (doubles its pipelines, gain unmeasured), P5 and F11
+(no known failure), temporal anti-aliasing (no motion vectors, screen-door fades would smear).
+
+## Why step 3 keeps the batches
+
+Binding every shader first and showing them at the end is the pattern under which the Intel laptop hung on 2026-10-02.
+So batches are still bound and shown one after another; a finished marker opens the next one, and the quiet proof is asked
+once, after the last batch and the model stage. `WorkerClock.through()` stays for proven warm starts only. Off Linux there
+is no proof that compiling has ended, only a wait of up to 5 s; an exact proof (a task on every worker at once) is an idea to try later.
+
+## Waiting for the user
+
+1. This track's place in the goal order. It stands last until the user says otherwise.
+2. The anti-aliasing default per renderer, by pictures in step 2. Proposal: SMAA on Forward+, FXAA on Mobile, none on
+   Minimum and OpenGL.
+3. Whether a cut-away wall or crown should also lose its shadow (P6), by a picture in step 7.
+
+## Numbers on 2026-12-20 and 21
+
+| Measure | Value |
+|---|---|
+| Cold pass, Forward+, test machine | 1220 pipelines, 247 kinds, 190-201 s in the usual runs (292 s the slowest); fixed quiet waits about half of it |
+| Warm caches, no stamp | 62.7 s, of it 48.2 s quiet over 27 markers |
+| Proven warm start | nothing held; one frame of 3.4-6.3 s; 20-62 s of background pipelines (107 s once) |
+| House shaders held | 0 of 5 files; seen "drawn but not held" on three vertex formats |
+| House wall pixel | 18 texture reads at any distance |
+| Plain grass floor pixel | about 13 noises, 9 of them unused |
+
+# Warm-up: rules and history
+
+What follows is the warm-up track as written 2026-12-17. Its decisions stand; its ticket states are of that day.
+
+## Warm-up acceptance
 
 - A warm-cache start compiles no pipeline in play: the long-frame log counts 0 pipelines and 0 kinds drawn but not
   held after the start (PERF.18).
