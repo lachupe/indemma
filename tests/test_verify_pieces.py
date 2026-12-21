@@ -19,10 +19,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake.shared import paths  # noqa: E402
 from bake.tools import verify  # noqa: E402
+from bake.verification import checks as checks_module  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 
-class Verdicts(unittest.TestCase):
+class Folder(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="verify-pieces-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -57,6 +58,8 @@ class Verdicts(unittest.TestCase):
             records.append({"check": name, "ok": total < 50, "count": total, "line": "sum %d" % total})
         return fn
 
+
+class Verdicts(Folder):
     def verify(self, checks):
         store = Store(os.path.join(self.tmp, "store.sqlite"))
         p = verify.Verdicts(store=store)
@@ -241,6 +244,63 @@ class Verdicts(unittest.TestCase):
             })
         r3, p3 = run_once(True)
         self.assertEqual((p3.ran, p3.reused, r3["ok"], r3["count"]), (["ledges_parity"], ["hand"], False, 2))
+
+
+class Stages(Folder):
+    LAND_CHECKS = [("floors", ["a.json"]), ("doors", ["b.json", "?c.json", "hand"])]
+    REST = [("support", ["a.json"])]
+
+    def staged(self, stage, checks, judged=False):
+        with contextlib.closing(Store(os.path.join(self.tmp, "store.sqlite"))) as store:
+            pieces = (checks_module.Judged if judged else checks_module.Verdicts)(store=store, stage=stage)
+            pieces.folder = os.path.abspath(self.folder)
+            records = []
+            with redirect_stdout(io.StringIO()):
+                for name, reads in checks:
+                    fn = self.check(name, reads)
+                    pieces.run(name, lambda fn=fn: fn(records), records)
+            pieces.done()
+        return records, pieces
+
+    def release(self):
+        judged, back = self.staged("land", self.LAND_CHECKS, judged=True)
+        rest, _pieces = self.staged("release", self.REST)
+        return judged + rest, back
+
+    def test_the_release_reads_the_lands_verdicts_back_and_runs_none_of_them(self):
+        land, _pieces = self.staged("land", self.LAND_CHECKS)
+        rows, back = self.release()
+        self.assertEqual(rows[:2], land)
+        self.assertEqual((back.reused, back.ran), (["floors", "doors"], []))
+        self.assertEqual(self.calls, {"floors": 1, "doors": 1, "support": 1})
+        self.assertTrue(all(row["ok"] for row in rows))
+
+    def test_a_release_without_the_lands_verdicts_fails(self):
+        rows, _back = self.release()
+        self.assertEqual([row["ok"] for row in rows], [False, False, True])
+        self.assertNotIn("floors", self.calls)
+
+    def test_a_file_changed_after_the_lands_verify_fails_the_checks_that_read_it(self):
+        self.staged("land", self.LAND_CHECKS)
+        self.write("b.json", {"n": 3})
+        self.assertEqual([row["ok"] for row in self.release()[0]], [True, False, True])
+
+    def test_a_file_the_lands_verify_missed_and_the_release_holds_fails(self):
+        self.staged("land", self.LAND_CHECKS)
+        self.write("c.json", {"n": 0})
+        self.assertEqual([row["ok"] for row in self.release()[0]], [True, False, True])
+
+    def test_a_failed_land_verdict_fails_the_release_too(self):
+        self.write("a.json", {"n": 60})
+        land, _pieces = self.staged("land", self.LAND_CHECKS)
+        self.assertEqual([row["ok"] for row in land], [False, True])
+        self.assertFalse(self.release()[0][0]["ok"])
+
+    def test_the_lands_verdicts_and_the_releases_are_two_kinds(self):
+        self.assertEqual(len(set(checks_module.VERDICTS.values())), len(checks_module.STAGES))
+        self.assertEqual(len(set(checks_module.STEPS.values())), len(checks_module.STAGES))
+        self.assertEqual({checks_module.stage_of(name) for name in checks_module.RELEASE_CHECKS}, {checks_module.RELEASE})
+        self.assertLessEqual(set(verify.EDGE_TOPOLOGY) & set(checks_module.RELEASE_CHECKS), set())
 
 
 if __name__ == "__main__":

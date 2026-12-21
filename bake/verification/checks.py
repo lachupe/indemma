@@ -33,12 +33,26 @@ from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 
-def checked(folder, ledges=False, exported=False):
-    pieces = Verdicts()
-    rows = verify_fine(folder, ledges, pieces=pieces, exported=exported)
-    pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
-    pieces.done()
-    return all(row["ok"] for row in rows), pieces.reused, pieces.ran
+LAND, RELEASE = "land", "release"
+STAGES = (LAND, RELEASE)
+RELEASE_CHECKS = ("fine_file", "far_levels", "ground_ways", "layout_pieces", "support")
+
+
+def stage_of(name):
+    return RELEASE if name in RELEASE_CHECKS else LAND
+
+
+def checked(folder, ledges=False, exported=False, stages=STAGES, judged=()):
+    rows, reused, ran = [], [], []
+    for stage in tuple(judged) + tuple(stages):
+        pieces = Judged(stage=stage) if stage in judged else Verdicts(stage=stage)
+        rows += verify_fine(folder, ledges, pieces=pieces, exported=exported)
+        if stage == RELEASE:
+            pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
+        pieces.done()
+        reused += pieces.reused
+        ran += pieces.ran
+    return all(row["ok"] for row in rows), reused, ran
 
 
 def planned_courses(store=None):
@@ -136,9 +150,9 @@ class _World:
         return self.fine_flat().reshape((box["north"] - box["south"] + 1) * FINE, (box["east"] - box["west"] + 1) * FINE)
 
 
-VERDICT = "verify_verdict"
+VERDICTS = {LAND: "verify_land_verdict", RELEASE: "verify_verdict"}
+STEPS = {LAND: "verify.land", RELEASE: "verify"}
 OUTSIDE = "~outside"
-STEP = "verify"
 SHEET_STEP = "verify.sheet"
 def _plain(value):
     """`value` as JSON gives it back (tuples as lists, numpy numbers as numbers): a reused record and a fresh one look the same."""
@@ -160,14 +174,15 @@ class Verdicts:
     """The checks' verdicts in the store (bake/shared/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
     done(). `reused` / `ran` name the checks each way."""
 
-    def __init__(self, store=None, quiet=False):
+    def __init__(self, store=None, quiet=False, stage=RELEASE):
         from bake.shared import common, paths, step_record
         from bake.shared.dirty import Dirty
         from bake.shared.store import load
         scratch = common.env("BAKE_STEP_SCRATCH")
         self.portal = paths.read_json(os.path.join(scratch, "portal_change.json"), missing_ok=True) if scratch else None
-        self.d = Dirty(STEP, [], store=store, calculation=__file__)
-        self.kept = {} if self.d.all else {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
+        self.stage, self.kind = stage, VERDICTS[stage]
+        self.d = Dirty(STEPS[stage], [], store=store, calculation=__file__)
+        self.kept = {} if self.d.all else {k: load(v) for k, v in self.d.all_bytes(self.kind).items()}
         self.quiet = quiet
         self.folder = None
         self.named = {}
@@ -229,8 +244,11 @@ class Verdicts:
         if self.portal.get("after") != self.digest("f", edge) or ["f", edge, self.portal.get("before")] not in entry["reads"]:
             return False
         updated = [[k, n, self.digest(k, n)] for k, n, _ in entry["reads"]]
-        self.d.put(VERDICT, name, dict(entry, reads=updated))
+        self._moved(name, entry, updated)
         return True
+
+    def _moved(self, name, entry, reads):
+        self.d.put(self.kind, name, dict(entry, reads=reads))
 
     def run(self, name, fn, records, code=""):
         """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept."""
@@ -262,15 +280,35 @@ class Verdicts:
                 seen.append([kind, n, self.digest(kind, n)])
             else:
                 self.outside[(kind, n)] = self.digest(kind, n)
-        self.d.put(VERDICT, name, {"code": code, "reads": seen, "records": records[first:], "out": buffer.getvalue()})
+        self.d.put(self.kind, name, {"code": code, "reads": seen, "records": records[first:], "out": buffer.getvalue()})
         self.ran.append(name)
 
     def done(self):
         """Puts the verdicts and the shared reads (one transaction); returns the store's counts."""
-        self.d.put(VERDICT, OUTSIDE, {"reads": [[k, n, d] for (k, n), d in sorted(self.outside.items())]})
+        self.d.put(self.kind, OUTSIDE, {"reads": [[k, n, d] for (k, n), d in sorted(self.outside.items())]})
         counts = self.d.done()
         self.d.close()
         return counts
+
+
+class Judged(Verdicts):
+    def _moved(self, name, entry, reads):
+        pass
+
+    def run(self, name, fn, records, code=""):
+        entry = self.kept.get(name)
+        if self._fresh(name, entry, code):
+            if not self.quiet:
+                sys.stdout.write(entry["out"])
+            records.extend(entry["records"])
+            self.reused.append(name)
+            return
+        line = "%s: no verdict of the %s verify on these files (release step 7y judges them)" % (name, self.stage)
+        say("FAIL: " + line)
+        records.append({"check": name, "ok": False, "count": None, "line": line})
+
+    def done(self):
+        self.d.close()
 
 
 def verify_fine(folder, ledges=False, quiet=False, pieces=None, exported=False):
@@ -314,7 +352,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     def run(name, fn, code=""):
         if pieces is None:
             fn()
-        else:
+        elif stage_of(name) == pieces.stage:
             pieces.run(name, fn, records, code)
 
     def fine_file():
@@ -468,7 +506,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
     from bake.land.land_pieces import StepPieces
     from bake.water.water_verdict import WindowSheets
-    sheets = WindowSheets(StepPieces(SHEET_STEP, store=pieces.d.store) if pieces is not None else None)
+    sheets = WindowSheets(StepPieces(SHEET_STEP, store=pieces.d.store) if type(pieces) is Verdicts and pieces.stage == LAND else None)
     if w.world().get("surface"):
         run("held", lambda: verify_held(folder, w.fine(), expect, sheets))
         run("straight_faces", lambda: verify_straight_faces(folder, w.fine(), expect))

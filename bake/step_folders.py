@@ -1303,7 +1303,7 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
     if sides:
         paths.write_json(os.path.join(tmp, "portal_change.json"), sides[1])
-    if tag == "10" and not (recalculate or from_run):
+    if tag == "7y" and not (recalculate or from_run):
         world = _done_record(work, "7") or {}
         change = world.get("portal_change") or {}
         if change.get("world") and change.get("previous_edges"):

@@ -394,6 +394,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 7; store (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
 | 7v | the ways through a gem's ring gate | Python | 7 (surface.json); store (way ends, sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
+| 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 3 7 7p 7c; store (ledges) | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, hand_receipts.json | Python | 7; store (shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin, hand_receipts.json; side kinds, way_wall | |
 | 7k | the cave shell and the play zones | Python, parallel | 7 (edges.json.gz); store (way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 8s | the ground ways seated on the final land, every way's heights | Godot | 2p 3l 3r 6e 7; store 17 | 8 kinds | 201.0 s |
@@ -408,9 +409,9 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
-| 10 | verify the release | Python | every release file, 9; store 7 | verified.json | 47.9 s |
+| 10 | verify the release: what 7y could not judge, 7y's verdicts read back | Python | every release file, 9; store 7 7y | verified.json | 18 s |
 
-Step 7's tail (7p 7v 7c 7s 7k, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. In all: 10 Godot steps, 22 Python steps; 25 steps still write files, 7 write only pieces (6c, 6w, 7v, 8s, 8g, 8t, 8tp). The four
+Step 7's tail (7p 7v 7c 7y 7s 7k, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. In all: 10 Godot steps, 23 Python steps; 25 steps still write files, 8 write only pieces (6c, 6w, 7v, 7y, 8s, 8g, 8t, 8tp). The four
 longest (3, 5, 7, 8f) are two thirds of the bake. The end results: the release files in `data/world` (step 11), manifest.json,
 verified.json, and the pieces pushed with the store (step 12).
 
