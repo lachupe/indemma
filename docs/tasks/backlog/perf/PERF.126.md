@@ -134,3 +134,7 @@ Blockers / unverified: a cold start's load now waits for the 106 kinds that were
 player in meanwhile; not timed on hardware); hover_rim and spirit are held on every format of their sources, a
 superset; the ceiling_art piece is a quad, the timber ceiling's own surface format is not checked to match; no walk run
 with expiry; with the warm-up off a drawn twin may count as unheld
+
+## Independent review
+
+Reviewer: indemma-reviewer (Claude Opus 5.5), 2026-12-17. Judged SHA: 1a7423ac75. That is the landed commit. Verdict: LAND-WITH-NOTES, after FIX-FIRST. The note asks for a one-line fix or a rewording of ADR 0419 item 5 before landing. Original: <storage>/reviews/perf126-1217.md.
