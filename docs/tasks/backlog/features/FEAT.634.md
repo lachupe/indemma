@@ -101,3 +101,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FEAT.634/44d42d870c35239b799a735743db044d14eb7a4db30f505caf930cd8d29a0709-2026-12-19-117078-play-south.png
 - <keep>/finds/after-pictures/FEAT.634/063b567c9b67faea7c9d007117043b46bffda100357388c8db4f24ef149f308d-2026-12-19-117078-overview.png
 - <keep>/finds/after-pictures/FEAT.634/0339749e778a0ce4aa324ece5aac8f659055f97de1168c60f2c93093204ffdf3-2026-12-19-117078-close.png
+
+## Independent review
+
+Reviewer: session 01a27bd1-c990-7730-b2b5-88691f389d0b, 2026-12-15. Judged SHA: a280824d17. That is the landed commit. Verdict: PASS before the bake; shimmer in motion, room-to-land travel and a low-end run stay open. Original: status board, message 680d767e58d3, from the reviewer.
