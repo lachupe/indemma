@@ -126,6 +126,13 @@ class PatchChecks(unittest.TestCase):
                 self.assertTrue(oc.valid_value(kind, good), good)
                 self.assertFalse(oc.valid_value(kind, bad), bad)
 
+    def test_a_house_model_may_be_a_registered_standing_house_scene(self):
+        standing = "res://src/runtime/houses/sentry_box.tscn"
+        self.assertTrue(oc.valid_value("house_model", standing))
+        self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/sentry_box.gd"))
+        self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
+        self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
+
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
 
