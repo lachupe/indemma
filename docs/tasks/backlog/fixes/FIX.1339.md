@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_godot_slot.py and tests/test_scratch_layout.py pass with and without an agent's environment"}
+topic_plan: "self"
+fast_check: "tests.test_godot_slot and tests.test_scratch_layout pass"
+deep_check: "The same two with an agent's environment and without one"
 ---
 
 # FIX.1339 — test_godot_slot is red on main and the whole verifier never runs it: the session scratch folders changed what machine_export answers
