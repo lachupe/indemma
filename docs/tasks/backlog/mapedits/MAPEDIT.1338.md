@@ -123,3 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Partly covered by FIX.798: the room's height over the water; the fence along the whole south side is FIX.793's. The request was REQ of the root-cause folder 2026-12-02.
+
+## Carried over from MAPEDIT.1106 (2026-12-21)
+
+The user, 2026-11-20, from room 11897: "to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it." Acceptance: the deck of 11924 meets the ground of 11897.
