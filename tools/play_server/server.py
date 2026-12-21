@@ -338,7 +338,7 @@ class PlayServer:
             if match:
                 return {"found": match.group(0)}
             if time.monotonic() > deadline:
-                raise PlayError("%s never said /%s/; it said: %s" % ("MUME" if who == "mume" else who, found.group(3), (text or packages)[-300:] or "nothing"))
+                raise PlayError("%s never said /%s/; it said: %s" % ("MUME" if who == "mume" else who, found.group(3), (wire.plain(text) or packages)[-300:] or "nothing"))
             await asyncio.sleep(0.05)
 
     async def stop(self):

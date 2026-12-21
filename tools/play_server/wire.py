@@ -96,7 +96,7 @@ def text(words):
 
 
 def plain(words):
-    return html.unescape(re.sub(r"<[^<>]*>", "", words))
+    return html.unescape(re.sub(r"\x1b\[[0-9;]*[A-Za-z]|<[^<>]*>", "", words))
 
 
 def encode(kind, value):

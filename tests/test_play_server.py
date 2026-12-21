@@ -360,7 +360,7 @@ class Story(unittest.TestCase):
 
     def test_mumes_words_are_told_once_and_without_markup(self):
         self.assertEqual(self.told(**{"from": "mume"}, text="<room><name>The Inn\r\n</name></room>\r\n\r\n&lt;hi&gt; \x1b[1m"),
-                         ("mume", "The Inn\n<hi>  [1m"))
+                         ("mume", "The Inn\n<hi>"))
         self.assertIsNone(self.told(**{"from": "mume"}, text="<prompt>*#&gt;</prompt>"))
         self.assertEqual(self.told(**{"from": "mume"}, text="<prompt>Account password: </prompt>"), ("mume", "Account password:"))
         for quiet in ({"from": "mume", "telnet": "GA"}, {"from": "mume", "gmcp": "Char.Vitals", "payload": "{}"},

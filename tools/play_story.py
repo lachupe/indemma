@@ -6,6 +6,7 @@ import re
 
 PROMPT = re.compile(r"<prompt>[^<]*</prompt>")
 TAG = re.compile(r"<[^<>]*>")
+COLOUR = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 BLANKS = re.compile(r"\n\s*\n+")
 NAMED = re.compile(r'"name":\s*"((?:[^"\\]|\\.)*)"')
 SHORT = 60
@@ -14,6 +15,7 @@ LABELS = {"mume": "MUME", "sent": "sent", "game": "game", "dropped": "dropped", 
 
 
 def spoken(text):
+    text = COLOUR.sub("", text)
     text = PROMPT.sub(lambda m: m[0] if re.search(r"[A-Za-z]{2}", html.unescape(TAG.sub("", m[0]))) else "", text)
     words = html.unescape(TAG.sub("", text)).replace("\r", "")
     words = "".join(c if c.isprintable() or c == "\n" else " " for c in words)
@@ -94,7 +96,7 @@ def story(entry):
         kind, _, words = str(entry.get("test", "")).partition(" ")
         name, _, words = words.partition(" | ")
         if kind in ("ok", "failed"):
-            return "passed" if kind == "ok" else "failed", words
+            return "passed" if kind == "ok" else "failed", spoken(words)
         return "test", "%s %s: %s" % (name, kind, words)
     if who == "note":
         return "note", str(entry.get("note", ""))

@@ -342,6 +342,7 @@ COMMANDS = {
     "stat": lambda s, rest: s.answer("OB: 20%, DB: 26%, PB: 26%, Armour: 19%. Wimpy: 13. Mood: normal.\r\n"
                                      "Needed: 1,523 xp, 109 tp. Gold: 0. Alert: normal."),
     "info": lambda s, rest: s.info(rest),
+    "change": lambda s, rest: s.answer("Ok." if rest == "viewer external" else "Arglebargle, glop-glyf!?!"),
     "prac": lambda s, rest: s.answer(PRACTICE),
     "practice": lambda s, rest: s.answer(PRACTICE),
     "open": lambda s, rest: s.turn_door(rest, True),
