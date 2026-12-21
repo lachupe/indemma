@@ -417,8 +417,8 @@ class RecordsBranchTest(unittest.TestCase):
     def test_camera_bearing_fix_stages_shots_while_non_camera_and_feature_close_done(self):
         cam_body = '\n```json\n{"picture": {"camera": {"position": [1, 2, 3], "fov_degrees": 40}}}\n```\n'
         with records.write("camera fixtures", self.a):
-            (self.a / "docs/tasks/backlog/fixes/FIX.1.md").write_text(record("FIX.1", status="in-progress") + cam_body)
-            (self.a / "docs/tasks/backlog/fixes/FIX.2.md").write_text(record("FIX.2", status="in-progress"))
+            (self.a / "docs/tasks/backlog/fixes/FIX.1.md").write_text(record("FIX.1", status="open").replace('owner: "unassigned"', 'owner: "unassigned"\nstage: "in-progress"') + cam_body)
+            (self.a / "docs/tasks/backlog/fixes/FIX.2.md").write_text(record("FIX.2", status="open").replace('owner: "unassigned"', 'owner: "unassigned"\nstage: "in-progress"'))
             (self.a / "docs/tasks/backlog/features").mkdir(parents=True, exist_ok=True)
             feat = record("FEAT.9", status="open").replace('kind: "fix"', 'kind: "feature"') + cam_body
             (self.a / "docs/tasks/backlog/features/FEAT.9.md").write_text(feat)
