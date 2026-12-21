@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Perf session"
+owner: "unassigned"
 ---
 
 # PERF.108 — Ground and side layouts of a room baked: the game reads the ground and side facts instead of working them out per room
