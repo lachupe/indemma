@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Refresh 2026-12-22
+
+Probably covered: `prepare_pieces`, on by default since FEAT.664, makes every door cover in Loading (src/runtime/render/performance_switches.gd). `cover_cut()` in src/runtime/rooms/way_object.gd still has two call sites. Next: one log of a first look at a hidden door, then close or keep.
