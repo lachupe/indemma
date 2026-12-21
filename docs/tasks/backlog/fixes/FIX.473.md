@@ -73,3 +73,7 @@ names are filtered by charAffectName()). charNeedsTest covers both lines; ctest 
 Waiting (stage gate). indemma-libs fix/473-needs-not-affects-1217 @ 5464e68 was handed over 2026-12-18 11:20; the coordinator
 queued it (board a62f1aac96bb): libs main fast-forwards after Indemma main is green and a quick gate against it passes. Then the client
 follow-up (EffectNotices need filter, hud_lower_right_smoke need case) closes the ticket.
+
+## Rescued 2026-12-22 (Orga)
+
+From branch tickets/stabilize-reconcile-1218 @ 66c4af9d5f (2026-12-18): "queued by the coordinator 2026-12-18: libs main fast-forwards after Indemma main is green; then the client need filter closes it". State today: not landed. indemma-libs fix/473-needs-not-affects-1217 @ 5464e68 is 2 commits ahead of and 3 behind libs main, so a fast-forward no longer works. A trial merge (git merge-tree) has no conflict. Next: the coordinator merges it into libs main, then the client follow-up named above closes the ticket.
