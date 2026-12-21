@@ -56,3 +56,7 @@ Implemented: on a branch, being gated
 Validation: none
 Next action: gate and hand over.
 Blockers / unverified: none
+
+## Checked against the old code and upstream 2026-12-21
+
+Both new tests fail on the code before the fix (df7222c) and pass after it. Unmodified upstream MMapper 4e53da7b has the same fault: the year-2800 line gives month -3 and toTimeOfDay throws array::at. Not tried on live MUME.
