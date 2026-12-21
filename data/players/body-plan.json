@@ -1628,12 +1628,21 @@
      }
     },
     {
-     "zip": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-front.zip",
+     "zip": "tripo-studio/player-bodies/pb29/replaced-2026-12-22/pb29-orc-shaman-female-02-mcp-front.zip",
      "at": "2026-12-20 10:45",
      "size": 2401423,
      "installed": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
      "rig": "65 bones",
      "triangles": 25391,
+     "turn": -90.0
+    },
+    {
+     "zip": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-tusks.zip",
+     "at": "2026-12-22 00:54",
+     "size": 2494602,
+     "installed": "res://assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
+     "rig": "65 bones",
+     "triangles": 27452,
      "turn": -90.0
     }
    ]
