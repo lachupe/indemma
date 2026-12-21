@@ -50,3 +50,7 @@ every skeleton_updated connection is a node's; red on the old code: "<anonymous 
 tests/weapons_smoke.gd green.
 Next action: land; no bake (runtime only).
 Blockers / unverified: none.
+
+## Independent review
+
+Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 11974f0f39. That is the landed commit. Verdict: LAND. Original: <storage>/ticket-analysis-1216/oldbugs-17-review.md.
