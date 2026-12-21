@@ -92,3 +92,7 @@ the proof tour is a separate step (deep check on Forward+ and Mobile).
 ## Audit 2026-12-20
 
 Cleared deleted branch `perf/133-rows-apply-1217` and stale `gate`: `53e9a60b43` is on `origin/main`; moved to `live` for on-screen proof tour.
+
+## Independent review
+
+Reviewer: a fresh indemma-reviewer session, 2026-12-17. Judged SHA: 139cc36288. That is older than what landed: the landed commit 53e9a60b43 was made on top of it. Verdict: LAND-WITH-NOTES, after FIX-FIRST. Original: <storage>/reviews/perf133-1217.md.
