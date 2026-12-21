@@ -48,6 +48,7 @@ var _group := PackedInt32Array()
 var _parted: Dictionary = {}
 var _sheets: Dictionary = {}
 var _cell_drawn: Dictionary = {}
+var _gravel: Dictionary = {}
 var _cell_beyond: Dictionary = {}
 var stats: Dictionary = {"chunks": 0, "quads": 0, "falls": 0, "build_us": 0, "most_build_us": 0}
 
@@ -111,6 +112,7 @@ func clear() -> void:
 	_wanted = []
 	_focus = Vector2i(-99999, -99999)
 	_cell_drawn = {}
+	_gravel = {}
 	_cell_beyond = {}
 	RenderingServer.global_shader_parameter_set("water_level_rect", Vector4.ZERO)
 
@@ -199,6 +201,17 @@ func point_scene(i: float, j: float) -> Vector2:
 	var cell_x: float = float(surface.west) - 0.5 + (i + 0.5) / 8.0
 	var cell_y: float = float(surface.north) + 0.5 - (j + 0.5) / 8.0
 	return Vector2((cell_x - origin.x) * Grid.SIZE, -(cell_y - origin.y) * Grid.SIZE)
+
+func gravel_at(x: int, y: int) -> bool:
+	var key := Vector2i(x, y)
+	if not _gravel.has(key):
+		var layout: MapLayout = catalogue.layout
+		_gravel[key] = false
+		for id: String in layout.rooms_at(MapLayout.WORLD, Vector3i(x, y, 0)):
+			if layout.storey_of(id) == 0 and layout.terrain_of(id) in REACH_TERRAINS and RoomFloors.of(catalogue, id) == "gravel":
+				_gravel[key] = true
+				break
+	return _gravel[key]
 
 func cell_drawn(x: int, y: int) -> bool:
 	var key := Vector2i(x, y)
@@ -340,13 +353,15 @@ func build_chunk(key: Vector2i) -> void:
 							+ absf(height - levels[reach]) * RUN_PER_RAMP, 0.0, 1.0)
 						colours.append(Color(flow.x * 0.5 + 0.5, -flow.y * 0.5 + 0.5, running, 0.0 if marsh else 1.0))
 						var look: int = own if own > 0 else reach
+						var of_marsh: bool = look < surface.water_marsh.size() and surface.water_marsh[look] == 1
 						var of_sea: bool = look < surface.water_sea.size() and surface.water_sea[look] == 1
 						var cell_x: int = floori(float(surface.west) + (i0 + q.x + 0.5) / 8.0)
 						var cell_y: int = floori(float(surface.north) + 1.0 - (j0 + q.y + 0.5) / 8.0)
 						var beyond: bool = of_sea and cell_beyond(cell_x, cell_y)
 						uvs.append(Vector2(1.0 if of_sea else 0.0, 1.0 if beyond else 0.0))
 						uv2s.append(Vector2(edge_blend(float(surface.west) + (i0 + q.x + 0.5) / 8.0,
-							float(surface.north) + 1.0 - (j0 + q.y + 0.5) / 8.0) if of_sea else 0.0, 0.0))
+							float(surface.north) + 1.0 - (j0 + q.y + 0.5) / 8.0) if of_sea else 0.0,
+							1.0 if not of_sea and not of_marsh and gravel_at(cell_x, cell_y) else 0.0))
 					corner.append(index_of[vkey])
 				indices.append_array(PackedInt32Array([corner[0], corner[1], corner[2], corner[0], corner[2], corner[3]]))
 				quads += 1

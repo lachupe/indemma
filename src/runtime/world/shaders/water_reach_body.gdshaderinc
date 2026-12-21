@@ -2,6 +2,7 @@ render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
 #include "res://src/shared/world/shaders/world_surface.gdshaderinc"
 #include "res://src/shared/world/shaders/water.gdshaderinc"
+#include "res://src/runtime/world/shaders/loose_stones.gdshaderinc"
 #ifdef WATER_SSR
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 #endif
@@ -37,6 +38,7 @@ varying vec3 world_point;
 varying vec2 flow;
 varying float running;
 varying float marsh;
+varying float gravel;
 varying float sea;
 varying float open_sea;
 varying float deep_sea;
@@ -51,6 +53,7 @@ void vertex() {
 	marsh = 1.0 - COLOR.a;
 	sea = UV.x;
 	open_sea = UV2.x;
+	gravel = UV2.y;
 	deep_sea = UV.y;
 }
 
@@ -105,6 +108,15 @@ void fragment() {
 	float alpha = clamp(1.0 - exp(-mix(clarity, marsh_clarity, marsh) * through), 0.0, mix(opacity, marsh_opacity, marsh));
 	vec3 shallow_here = mix(srgb_in(shallow_color), srgb_in(marsh_shallow_color), marsh);
 	vec3 water = mix(shallow_here, mix(srgb_in(deep_color), srgb_in(marsh_deep_color), marsh), smoothstep(0.05, 0.7, depth));
+	float bed_pixel = max(length(fwidth(p)), 0.0005);
+	if (gravel > 0.0) {
+		vec2 stones_at = p + vec2(world_origin.x, -world_origin.y) * 16.0 + slope * 0.3;
+		vec3 bed_tone = mix(vec3(0.30, 0.25, 0.18), vec3(0.56, 0.49, 0.36), noise_d(stones_at * 0.83).x);
+		if (bed_pixel < 0.24) {
+			bed_tone = gravel_stones(stones_at, bed_tone, bed_pixel, true);
+		}
+		water = mix(water, bed_tone, gravel * mix(0.52, 0.78, near_fade));
+	}
 	water *= 0.97 + (swell.x - 0.5) * 0.05 * near_fade;
 	float moving = running * (1.0 - sea) * (1.0 - marsh);
 	float foam_here = 0.0;
