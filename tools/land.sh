@@ -688,6 +688,8 @@ for round in 1 2 3; do
     # every few minutes on 2026-10-01 by such commits, and code landings starved (the performance session's idea).
     # Likewise when main's new commits touch none of this branch's files (a hand landing past the queue).
     mapfile -t main_moved < <(git diff --name-only "$base" "$moved")
+    moved_code=0
+    ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || moved_code=1
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
@@ -712,18 +714,19 @@ for round in 1 2 3; do
           again+=("main moved by a bake input while the tests ran (bake/needs.py on the merge result)"); replan=1
         fi
         if (( ${#again[@]} )); then
-          note "${again[*]}: planning and testing again"
+          note "${again[*]}: going round again"
           git reset -q --hard "$pre_moved_merge"; release; continue
         fi
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)'; then result="$result, not retested after main moved by other files"; fi
         note "main moved by text or by files this branch does not touch; merged under the lock without another test round"
       else
         note "main moved by text only, but the merge conflicts; merging again" >&2
-        git merge --abort 2>/dev/null; release; continue
+        git merge --abort 2>/dev/null; release; replan=$(( replan || moved_code )); continue
       fi
     else
       note "main moved while the tests ran; merging again"
       release
+      replan=$(( replan || moved_code ))
       continue
     fi
   fi

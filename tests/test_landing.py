@@ -958,9 +958,9 @@ class MainMovedByABakeInput(LandBase):
         self.commit(other, "a baked world", data__input_dot_txt="a", data__world__stamp_dot_txt="a")
         git(other, "push", "-q", "origin", "HEAD:main")
 
-    def land_while_main_moves(self, **moved):
+    def land_while_main_moves(self, own=None, **moved):
         wt = self.worktree("feat")
-        self.commit(wt, "one\n\nChangelog: One (T.5)", one_dot_txt="1")
+        self.commit(wt, "one\n\nChangelog: One (T.5)", one_dot_txt="1", **(own or {}))
         mark = Path(self.tmp.name, "gate-started")
         first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=wt,
                                  env={**self.env, "STUB_GATE_SLEEP": "3", "STUB_GATE_MARK": str(mark)},
@@ -990,6 +990,17 @@ class MainMovedByABakeInput(LandBase):
         self.assertEqual(code, 5, out)
         self.assertIn("the lists were stale after the moved main merged", out)
         self.assertIn("main moved by a bake input", out)
+        self.assertIn("needs a bake", out)
+        self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
+
+    def test_a_bake_input_that_moves_together_with_a_file_the_branch_touches_is_planned_again(self):
+        other = self.worktree("seed-shared")
+        self.commit(other, "a shared file", shared_dot_txt="a\n" + "x\n" * 5 + "z\n")
+        git(other, "push", "-q", "origin", "HEAD:main")
+        code, out = self.land_while_main_moves(own={"shared_dot_txt": "A\n" + "x\n" * 5 + "z\n"},
+                                               data__input_dot_txt="b", shared_dot_txt="a\n" + "x\n" * 5 + "Z\n")
+        self.assertEqual(code, 5, out)
+        self.assertIn("main moved while the tests ran; merging again", out)
         self.assertIn("needs a bake", out)
         self.assertNotIn("one.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
 
