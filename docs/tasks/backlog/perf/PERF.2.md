@@ -94,3 +94,7 @@ The user decided on 2026-12-16 that the game requires a models cache and a const
 sized from free memory at start (ADR 0404, plan `docs/plan/loading-track.md`). That revises in part ADR 0244 (the room
 cache's size) and ADR 0316 (the preset ceilings under 4 GB). This ticket's no-swap proof on the edit machine stays; the
 sizing itself is built in PERF.127 (models cache and both sizes) and PERF.129 (the rooms cache's disk level).
+
+## Refresh 2026-12-22
+
+Landed since the handoff: the bake's pools sized from free memory, 50914e645a (2026-12-16) and 8e3853a32a (2026-12-19). For the game the step is now ADR 0453 (packed world store): PERF.167, 168 and 169. Left here: the proof on the laptop that the game does not swap.
