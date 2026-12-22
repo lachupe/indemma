@@ -12,6 +12,7 @@ const INCLUDES: String = "include"
 const CHARACTERS: String = "characters"
 const IMPORTS: String = "import"
 const EMPTY_CORE: String = "# Shared by all your characters. Your own lines go here, in Settings › Client Settings or by hand.\n"
+const UNREADABLE: String = ":-1"
 const MAX_DEPTH: int = 8
 const MIRROR_HEADER: String = "# A copy of what this release ships, here to read and compare. The game never reads this file and writes it\n" \
 	+ "# again when the release changes: an edit here is lost. Your own lines go in core.txt and characters/NAME.txt.\n"
@@ -59,11 +60,22 @@ static func wrote(path: String, text: String) -> bool:
 static func holds(path: String, text: String) -> bool:
 	return FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text
 
+static func whole_text(path: String) -> Variant:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return null
+	var length: int = file.get_length()
+	var bytes: PackedByteArray = file.get_buffer(length)
+	return bytes.get_string_from_utf8() if bytes.size() == length else null
+
+static func unread(path: String) -> String:
+	return "%s cannot be read" % path.get_file()
+
 static func stamp_of(path: String) -> String:
 	if not FileAccess.file_exists(path):
 		return ""
 	var file := FileAccess.open(path, FileAccess.READ)
-	return "%d:%d" % [FileAccess.get_modified_time(path), file.get_length() if file != null else -1]
+	return "%d%s" % [FileAccess.get_modified_time(path), ":%d" % file.get_length() if file != null else UNREADABLE]
 
 func include_path(name: String) -> String:
 	if not valid(name):
@@ -127,6 +139,9 @@ func _read(layer: InputProfile, path: String) -> void:
 	if not has(path):
 		return
 	var text: String = text_at(path)
+	if text.is_empty() and FileAccess.file_exists(path) and whole_text(path) == null:
+		notices.append("%s: its rules are not in use" % unread(path))
+		return
 	layer.clear()
 	layer.seen = text
 	notices.append_array(layer.read_text(text, path.get_file()))

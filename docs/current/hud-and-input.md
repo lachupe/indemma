@@ -220,7 +220,9 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   They run on the writer (`IoQueue.ask()`), and their buttons are off until the answer comes.
 - **A change of a rule is written off the main thread** (`RuleSave`, one a file): `ConfigTree.save()` hands a copy of the
   layer to the writer, saves in a row become one write, and the job reads the file again, joins what changed outside the
-  game (`InputProfile.take_outside()`), keeps a `.bak` on a clash and writes. `ConfigTree.saved` brings the answer back.
+  game (`InputProfile.take_outside()`), keeps a `.bak` on a clash or where lines went, and writes. `ConfigTree.saved` brings the answer back.
+  A file that is there and cannot be read (`ConfigTree.whole_text()` gives null) is not saved over or replaced, and the
+  player is told; the poll keeps the rules it has. One read again with no rule left has what stood before kept as `.bak`.
   `ConfigTree.finish()` settles what waits before a profile's rules are read; the queue's close does at exit.
 - **The import** (`ClientDocsDialog`) takes pasted text, a file or `config/import/`; `ConfigText.cleaned()` turns script
   lines and lines that cannot be read into comments and lists them.

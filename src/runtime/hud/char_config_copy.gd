@@ -15,18 +15,38 @@ static func backup_path(path: String) -> String:
 	return path + BACKUP
 
 static func keep(path: String) -> String:
-	if not ConfigTree.has(path):
+	if not FileAccess.file_exists(path):
 		return ""
-	var now: String = ConfigTree.text_at(path)
+	var now: Variant = ConfigTree.whole_text(path)
+	return ConfigTree.unread(path) if now == null else keep_text(path, str(now))
+
+static func keep_text(path: String, now: String) -> String:
 	var kept: String = backup_path(path)
-	if ConfigTree.has(kept):
-		var before: String = ConfigTree.text_at(kept)
+	if FileAccess.file_exists(kept):
+		var held: Variant = ConfigTree.whole_text(kept)
+		if held == null:
+			return ConfigTree.unread(kept)
+		var before: String = str(held)
 		if before == now:
 			return ""
 		var older: String = older_path(kept, before)
 		if not ConfigTree.wrote(older, before):
 			return unwritten(older)
 	return "" if ConfigTree.wrote(kept, now) else unwritten(kept)
+
+static func kept_as(path: String, text: String) -> String:
+	for file: String in kept_files(path):
+		if ConfigTree.whole_text(file) == text:
+			return file.get_file()
+	return backup_path(path).get_file()
+
+static func keep_lost(path: String, known: String) -> String:
+	var now: Variant = ConfigTree.whole_text(path) if FileAccess.file_exists(path) else ""
+	if now == null or ConfigTree.rules_in(known) == 0 or ConfigTree.rules_in(str(now)) > 0:
+		return ""
+	var why: String = keep_text(path, known)
+	return "%s holds no rule any more: %s" % [path.get_file(),
+		"the file as it stood before is kept as %s" % kept_as(path, known) if why.is_empty() else why]
 
 static func keep_all(paths: PackedStringArray) -> String:
 	for path: String in paths:
@@ -81,12 +101,15 @@ static func kept_files(path: String) -> PackedStringArray:
 static func restore(user_root: String, character: String, kept: String) -> Outcome:
 	if character.is_empty() or not ConfigTree.has(kept) or ScriptRun.refuses(user_root, "CharConfigCopy"):
 		return Outcome.new("%s is not there" % kept.get_file())
-	var texts: Dictionary[String, String] = {ConfigTree.character_path(user_root, character): ConfigTree.text_at(kept)}
+	var text: Variant = ConfigTree.whole_text(kept)
+	if text == null:
+		return Outcome.new(ConfigTree.unread(kept))
+	var texts: Dictionary[String, String] = {ConfigTree.character_path(user_root, character): str(text)}
 	return replace_all(texts)
 
 static func older_path(kept: String, text: String) -> String:
 	var number: int = 1
-	while ConfigTree.has("%s-%d" % [kept, number]) and ConfigTree.text_at("%s-%d" % [kept, number]) != text:
+	while FileAccess.file_exists("%s-%d" % [kept, number]) and ConfigTree.whole_text("%s-%d" % [kept, number]) != text:
 		number += 1
 	return "%s-%d" % [kept, number]
 
@@ -137,6 +160,8 @@ static func restart(user_root: String, character: String, class_id: String, from
 	if not from_character.is_empty() and (into == ConfigTree.character_path(user_root, from_character)
 			or not ConfigTree.has(ConfigTree.character_path(user_root, from_character))):
 		return Outcome.new("%s has no file to copy" % from_character)
+	if not from_character.is_empty() and ConfigTree.whole_text(ConfigTree.character_path(user_root, from_character)) == null:
+		return Outcome.new(ConfigTree.unread(ConfigTree.character_path(user_root, from_character)))
 	var texts: Dictionary[String, String] = {
 		into: ConfigTree.start_text(user_root, character, class_id, InputProfile.KINDS, from_character)}
 	if not ConfigTree.has(ConfigTree.core_path(user_root)):
