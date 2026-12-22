@@ -76,6 +76,7 @@ PATCH_VALUES = {
     "envelope": (ENVELOPE, dict(ENVELOPE, reach=100.0)),
     "lamp": ({"kind": "torch", "from": "above"}, {"kind": "torch", "from": "inside"}),
     "water_pace": ({"pace": 1.0, "origin": "x"}, 5.0),
+    "water_dry": ({"ground": "bed", "origin": "reading", "evidence": "x"}, {"ground": "marsh"}),
     "landmark": ({"family": "x", "slot": "edge_north"}, {"family": "x", "slot": "middle"}),
 }
 
