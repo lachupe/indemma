@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 topic_plan: "docs/plan/shader-track.md"
 verification: {"measurement": "ns per pixel before and after on the weak stand-in and the RTX (the audit's glbench); pixel difference 0 at the water views the worker names; instruction counts by count_ref.py"}
 fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare"
 deep_check: "the pixel-difference views and glbench"
+implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
+stage: "in-progress"
+branch: "perf/185-waves-faded-1222"
+worktree: "mume3d-water-185"
+assignment: {"session": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-water-185", "branch": "perf/185-waves-faded-1222", "started": "2026-12-22T03:10:01Z"}
 ---
 
 # PERF.185 — Water works out its waves where they are faded to nothing: far water and the shore's broken line
