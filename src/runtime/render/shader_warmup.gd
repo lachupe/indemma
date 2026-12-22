@@ -938,9 +938,7 @@ func note(kind: Dictionary) -> bool:
 	return true
 
 func count_play(rose: Dictionary[String, int], frame_ms: float) -> PackedStringArray:
-	var budget: FrameBudget = FrameBudget.shared()
-	var long_usec: int = (budget if budget != null else FrameBudget.new()).long_frame_usec()
-	return play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF), frame_ms, long_usec)
+	return play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF), frame_ms, FrameBudget.long_frame_usec())
 
 func save_walk() -> void:
 	if _dirty_since_ms < 0 or walk_path.is_empty():

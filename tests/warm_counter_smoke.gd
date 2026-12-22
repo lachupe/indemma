@@ -9,6 +9,11 @@ const SHORT_MS: float = 10.0
 var failed: bool = false
 
 
+class PlantedRise extends WarmPlayCount:
+	func read() -> Dictionary[String, int]:
+		return {"draw": 1, "surface": 0, "canvas": 0}
+
+
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -20,6 +25,7 @@ func run() -> void:
 		shared_before.unshare()
 	budget.share()
 	the_first_view_starts_the_counter()
+	each_frame_reads_the_counter()
 	draw_after_the_start(budget)
 	surface_inside_and_after_the_warm_up(budget)
 	canvas_counted_not_red()
@@ -45,6 +51,15 @@ func the_first_view_starts_the_counter() -> void:
 	warm.stage = ShaderWarmup.Stage.AWAIT_VIEW
 	warm.view_opening(null)
 	check(warm.play.running, "the first view shown starts the counter")
+	warm.free()
+
+
+func each_frame_reads_the_counter() -> void:
+	var warm := ShaderWarmup.new()
+	warm.play = PlantedRise.new()
+	warm.play.start()
+	warm.process_frame_work(0.0)
+	check_eq(warm.play.counts["draw"], 1, "the warm-up's frame reads the running counter and counts its rise")
 	warm.free()
 
 

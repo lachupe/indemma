@@ -379,11 +379,11 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   hovered, so they are not bare); a kind stays bare only while no other taker but the walk carries it, so a format a
   bare owner shares with an owner that is not bare, a figure or a catalogue piece keeps its overs (a walk sighting is
   no proof an over is drawn on it). A sky or fog shader is declared `{"shader": path, "warmed": how}`; a canvas_item
-  shader needs no owner: `WarmFirst` draws every one `ShaderCatalogue` finds once, 2x2 in the root canvas under the
-  loading panel, while the pass runs (on Compatibility the warm-up does not run, so it compiles at its first draw as
-  every shader does there). On Mobile `WarmFirst` also draws two 2x2 views with a camera that sees nothing, one at
-  render scale 0.5 and one at 1.0, so both sticky post-pass bits are set before the pass and a later glow, scale or
-  screen-reading switch does not recompile every surface (PERF.18). An entry may carry
+  shader needs no owner: `WarmFirst`, added in `begin()` at PUMP before the first kind, draws every one
+  `ShaderCatalogue` finds once, 2x2 in the root canvas under the loading panel (on Compatibility the warm-up does not
+  run, so it compiles at its first draw as every shader does there). On Mobile `WarmFirst` also draws two 2x2 views
+  with a camera that sees nothing, one at render scale 0.5 and one at 1.0, so both sticky post-pass bits are set before
+  the first kind and a later glow, scale or screen-reading switch does not recompile every surface (PERF.18). An entry may carry
   `"needs"` (heavy, setting, `device`: drawn only through a RenderingDevice, left out on OpenGL); the census writes it
   as the material's needs row and regenerates the owners' rows whole, so a need an owner withdraws leaves the table. A heavy kind compiles last and alone; a kind whose setting is
   off is left out (ADR 0419): `FeatureGroups.CHOICES` maps the water, atmosphere and terrain lighting words to
@@ -413,6 +413,13 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   died in it comes up with the warm-up off.
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
+- Compiles in play (`render.play_compiles`): `ShaderWarmup.count_play()` and `WarmPlayCount` start when the first view
+  is shown and read the engine's counters every frame. A DRAW compile is always an escape; a SURFACE one is an escape
+  outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
+  CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
+  at its end (`draw`, `draw_long`, `surface`, `surface_long`, `canvas`, `running`, `unheld`); `tools/perf_tour.py add`
+  refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
+  or Mobile whose counter never ran ("unmeasured"); on Compatibility or headless it only says so.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
