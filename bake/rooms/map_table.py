@@ -20,7 +20,7 @@ LONG_KEYS = ("description", "contents", "note")
 NONE = -1
 
 
-class Pool:
+class Shared:
     def __init__(self):
         self.numbers, self.items = {}, []
 
@@ -61,7 +61,7 @@ def shape_key(shape):
 
 def packed(rooms):
     numbers = {rid: number for number, rid in enumerate(rooms)}
-    names, texts, records, shapes, sets, absent = Pool(), Pool(), Pool(), Pool(), Pool(), Pool()
+    names, texts, records, shapes, sets, absent = Shared(), Shared(), Shared(), Shared(), Shared(), Shared()
     places, name_of, record_of, set_of, first_target, targets, text_of = [], [], [], [], [], [], []
     for room in rooms.values():
         places.extend(room["map_position_enu"])
