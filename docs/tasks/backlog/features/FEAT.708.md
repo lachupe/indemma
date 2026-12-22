@@ -45,3 +45,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the user or the coordinator orders it; no worker is started from the review
 Blockers / unverified: none
+
+## Third run: an edit (Bake session, 2026-12-22)
+
+Rule 3.7 of docs/contracts/bake-rules.md: one edit on a kept store leaves the same pieces, byte for byte, as a cold run of the edited map. A third run of the rehearsal can prove it for every step at once: a moved room, a changed exit, a removed room. Read test by test on 2026-12-22, these steps have no such proof of their own: 6e, 6c, 7p, 7c, 7s, 8i, 8t, 8tp, 8c. Their tests count what was made again, or there is none. When the third run stands, its branch takes line 3.7 out of part 10 of the page.
