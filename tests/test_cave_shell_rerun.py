@@ -10,6 +10,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.edge_land import way_side_pieces  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import shell_pieces, way_pieces, way_records  # noqa: E402
 from tests import cave_shell_table  # noqa: E402
@@ -23,7 +24,8 @@ class Rerun(unittest.TestCase):
             store = Store(pieces)
             self.addCleanup(store.close)
             with store.tx() as tx:
-                way_pieces.put(tx, given["ends"], way_records.sides(given))
+                way_pieces.put(tx, given["ends"])
+                way_side_pieces.put(tx, way_records.sides(given))
                 tx.set_step(way_pieces.BY, "ran")
             runs = []
             for _ in range(2):

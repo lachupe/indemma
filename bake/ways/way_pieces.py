@@ -1,16 +1,16 @@
 from __future__ import annotations
 
+from bake.edge_land import way_side_pieces
+
 END = "way_end"
-SIDE = "way_side"
 READS = "way_reads"
-KINDS = (END, SIDE)
+KINDS = (END,)
 BY = "way_land"
 
 
-def put(tx, ends, sides):
+def put(tx, ends):
     from bake.ways import way_records
-    way_records.put_kind(tx, END, ends, BY)
-    return way_records.put_kind(tx, SIDE, sides, BY)
+    return way_records.put_kind(tx, END, ends, BY)
 
 
 def put_reads(tx, held):
@@ -18,8 +18,7 @@ def put_reads(tx, held):
     return way_records.put_kind(tx, READS, held, BY)
 
 
-def put_delta(tx, ends, sides, held, done, gone, update_sides=True):
-    from bake.ways import way_records
+def put_delta(tx, ends, held, done, gone):
     for rid in sorted(done):
         if rid in ends:
             tx.put(END, rid, ends[rid], BY)
@@ -29,8 +28,6 @@ def put_delta(tx, ends, sides, held, done, gone, update_sides=True):
     for rid in sorted(gone):
         tx.remove(END, rid, BY)
         tx.remove(READS, rid, BY)
-    if update_sides:
-        way_records.put_kind(tx, SIDE, sides, BY)
     return dict(tx.puts)
 
 
@@ -39,4 +36,4 @@ def doc(tx, schema):
         return None
     ends = tx.all(END)
     return {"schema": schema, "tool": "bake/ways/land_ways.py", "ends": {k: ends[k] for k in sorted(ends)},
-            "sides": {"rows": tx.all(SIDE), "schema": schema}}
+            "sides": {"rows": tx.all(way_side_pieces.KIND), "schema": schema}}

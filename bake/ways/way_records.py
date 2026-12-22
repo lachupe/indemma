@@ -1,7 +1,7 @@
 """The way records (FIX.795 step 1): the ONE reader of the way facts for the bake's Python stages and tools.
 
-bake/ways/land_ways.py decides every end of every way up or down on the land and puts the base pieces into the piece store
-(way_end, way_side; bake/shared/store.py). The stages after it never rewrite a file: each writes its own per-room pieces into
+bake/ways/land_ways.py decides every end of every way up or down on the land and puts them into the piece store (way_end;
+bake/shared/store.py) beside the ways through a side, which step 6e puts (bake/edge_land/way_side_pieces.py). The stages after it never rewrite a file: each writes its own per-room pieces into
 the store, one kind one writer, and taken() lays them over the base in LAYERS' order:
 
   gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());

@@ -15,10 +15,11 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.edge_land import way_side_pieces  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import gate_pieces, seat_pieces, way_pieces, shell_pieces, wall_pieces, way_export, way_records  # noqa: E402
 
-WRITERS = {way_pieces: way_pieces.KINDS, gate_pieces: (gate_pieces.KIND,), wall_pieces: (wall_pieces.KIND,), shell_pieces: shell_pieces.KINDS, seat_pieces: seat_pieces.KINDS}
+WRITERS = {way_pieces: way_pieces.KINDS, way_side_pieces: (way_side_pieces.KIND,), gate_pieces: (gate_pieces.KIND,), wall_pieces: (wall_pieces.KIND,), shell_pieces: shell_pieces.KINDS, seat_pieces: seat_pieces.KINDS}
 
 
 def face(room, frame, side, at):
@@ -89,8 +90,10 @@ class Folder:
     def bake(self, answers=ANSWERS, seated=SEATED, widths=WIDTHS, crossings=CROSSINGS):
         moved = {}
         with self.store.tx() as tx:
-            way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]))
+            way_pieces.put(tx, copy.deepcopy(self.base["ends"]))
             tx.set_step(way_pieces.BY, "ran")
+            way_side_pieces.put(tx, copy.deepcopy(self.base["sides"]["rows"]))
+            tx.set_step(way_side_pieces.BY, "ran")
         gate_pieces.step(self.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))
@@ -136,7 +139,8 @@ class Pieces(unittest.TestCase):
         base["ends"] = {}
         folder = Folder(self, base)
         with folder.store.tx() as tx:
-            way_pieces.put(tx, {}, copy.deepcopy(base["sides"]["rows"]))
+            way_pieces.put(tx, {})
+            way_side_pieces.put(tx, copy.deepcopy(base["sides"]["rows"]))
             tx.set_step(way_pieces.BY, "ran")
         doc = way_records.taken(folder.store)
         self.assertIsNotNone(doc, "the way bake ran: its records are the store's, never another map's")
@@ -207,13 +211,13 @@ class Pieces(unittest.TestCase):
         check([])
         check(SOCKETS)
         with folder.store.tx() as tx:
-            tx.remove(way_pieces.SIDE, key, way_pieces.BY)
+            tx.remove(way_side_pieces.KIND, key, way_side_pieces.BY)
         check(SOCKETS)
         with folder.store.tx() as tx:
-            tx.put(way_pieces.SIDE, key, folder.base["sides"]["rows"][key], way_pieces.BY)
+            tx.put(way_side_pieces.KIND, key, folder.base["sides"]["rows"][key], way_side_pieces.BY)
         check(SOCKETS)
 
-    def test_the_gates_need_the_way_bake(self):
+    def test_the_gates_need_the_ways_through_the_sides(self):
         folder = Folder(self)
         with self.assertRaises(way_records.NoWayBake):
             gate_pieces.step(folder.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
@@ -221,7 +225,7 @@ class Pieces(unittest.TestCase):
         before = folder.store.reader().all(gate_pieces.KIND)
         self.assertTrue(before)
         with folder.store.tx() as tx:
-            tx.forget([way_pieces.BY])
+            tx.forget([way_side_pieces.BY])
         with self.assertRaises(way_records.NoWayBake):
             gate_pieces.step(folder.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         self.assertEqual(folder.store.reader().all(gate_pieces.KIND), before)

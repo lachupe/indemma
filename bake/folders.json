@@ -988,6 +988,7 @@
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
     "bake.edge_land.answered_edges": "load_answered: the edge table answered by the land, read from the store",
+    "bake.edge_land.way_side_pieces": "the piece kind and the writer of the ways through a side, which the way records are read from",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
@@ -1527,7 +1528,8 @@
     "bake.edge_land.land_cells",
     "bake.edge_land.land_cells_step",
     "bake.edge_land.side_banks",
-    "bake.edge_land.transform_edge_land"
+    "bake.edge_land.transform_edge_land",
+    "bake.edge_land.way_side_pieces"
    ],
    "imports": {
     "bake.coarse_plan.coarse_bodies": "the coarse marks the land was laid by, laid on the answered edge table (lay_marks, write_marked)",

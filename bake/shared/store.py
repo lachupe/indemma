@@ -285,6 +285,15 @@ class Tx:
         """The live pieces of kinds no step writes any more, removed in their last writer's name. Returns how many."""
         return sum(self.remove(kind, key, self._owner(kind)) for kind in kinds for key in self.keys(kind))
 
+    def take_over(self, kind, before, by):
+        """The writing of `kind` moved from step `before` to step `by`: every row of it, removed ones too, names its new owner. No byte and no
+        seq moves, so no reader wakes. Rows of any other owner stay, and the guard stops the first put."""
+        if self._owner(kind) != before:
+            return
+        _note("w", kind)
+        self.db.execute("UPDATE piece SET by=? WHERE kind=? AND by=?", (by, kind, before))
+        del self.owners[kind]
+
     def _field_change(self, kind, key, value):
         """One bounded record per watched piece. Each field retains its last change across independent reader cursors."""
         previous = self.db.execute("SELECT seq,value FROM piece WHERE kind=? AND key=?", (kind, key)).fetchone()

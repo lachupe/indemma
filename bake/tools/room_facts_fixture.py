@@ -363,6 +363,7 @@ def _write_ways_state(layout_state, world, land, folder):
     import shutil
     import tempfile
     from unittest import mock
+    from bake.edge_land import way_side_pieces
     from bake.shared import code_ran, paths
     from bake.shared.store import Store
     from bake.ways import land_ways, wall_pieces, way_export
@@ -374,8 +375,9 @@ def _write_ways_state(layout_state, world, land, folder):
         try:
             land_ways.put(store, layout_state)
             with store.tx() as tx, mock.patch.object(code_ran.Kept, "settle", _unrecorded):
-                land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}),
-                                  land_ways.sides_of(paths.read_json(edges_file)), say=quiet)
+                land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}), say=quiet)
+                rows = way_records.sides(paths.read_json(edges_file))
+                way_side_pieces.put(tx, {key: way_side_pieces.row_of(row) for key, row in rows.items()})
             table_doc = pw.read_edges(edges_file)
             answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(store, "gates")),
                                                                  {e["key"]: e for e in table_doc["edges"]})

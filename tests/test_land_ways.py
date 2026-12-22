@@ -1,5 +1,5 @@
 """The ways step on the land (release step 6w, bake/ways/land_ways.py): the way ends decided in Python on the land's layout are put
-as pieces (way_end per room, way_side per edge key), every later reader takes them from the store, and no records file passes between
+as pieces (way_end per room), every later reader takes them and step 6e's side rows from the store, and no records file passes between
 steps.
 
     python3 -m unittest tests.test_land_ways
@@ -13,6 +13,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake.edge_land import way_side_pieces  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import land_ways, way_pieces, way_records  # noqa: E402
 
@@ -50,16 +51,13 @@ def store_of(test):
 
 def put(store, ends, sides):
     with store.tx() as tx:
-        way_pieces.put(tx, json.loads(json.dumps(ends)), sides)
+        way_pieces.put(tx, json.loads(json.dumps(ends)))
+        way_side_pieces.put(tx, sides)
         tx.set_step(way_pieces.BY, "ran")
     return [(kind, key) for kind, key in store.db.execute("SELECT kind, key FROM journal ORDER BY seq, kind, key")]
 
 
 class LandWays(unittest.TestCase):
-    def test_the_side_rows_lose_their_prose(self):
-        table = {"sides": {"schema": 1, "rows": {"1:up|2:down": {"kind": "open", "by": "why", "disagree": ["x"], "faces": {}}}}}
-        self.assertEqual(land_ways.sides_of(table), {"1:up|2:down": {"kind": "open", "faces": {}}})
-
     def test_an_end_where_the_room_has_no_exit_refuses_the_step(self):
         ways = Ways({"1": {"up": "2"}})
         with self.assertRaises(land_ways.Refused):
@@ -125,8 +123,7 @@ class LandWays(unittest.TestCase):
             return "made"
         def fake_ways_of(tx, made, stage=baked_layout.LAND):
             return land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, stage)
-        with mock.patch.object(land_ways, "answered_table", return_value={"sides": {"rows": {}}}), \
-                mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+        with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
                 mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
             first = land_ways.step(store, folder, land_dir, say=lambda _m: None)
             self.assertEqual(first.woken, set(given["rooms"]))
@@ -138,8 +135,7 @@ class LandWays(unittest.TestCase):
             self.assertEqual(len(laid_calls), 1)
         cold, cold_folder = store_of(self)
         ingest(cold, given)
-        with mock.patch.object(land_ways, "answered_table", return_value={"sides": {"rows": {}}}), \
-                mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+        with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
                 mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
             land_ways.step(cold, cold_folder, land_dir, say=lambda _m: None)
         self.assertEqual(pieces(store), pieces(cold))
@@ -163,8 +159,7 @@ class LandWays(unittest.TestCase):
             return "made"
         def fake_ways_of(tx, made, stage=baked_layout.LAND):
             return land_ways.ways_on(tx, room_facts_fixture.world_of(current[0]), land_layout.SampledLand(folder, current[0]["land"]), {}, stage)
-        with mock.patch.object(land_ways, "answered_table", return_value={"sides": {"rows": {}}}), \
-                mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+        with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
                 mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
             land_ways.step(store, folder, land_dir, say=lambda _m: None)
             after = copy.deepcopy(given)
@@ -181,30 +176,10 @@ class LandWays(unittest.TestCase):
             self.assertEqual(recovered.woken, {"3", "4"})
         cold, cold_folder = store_of(self)
         ingest(cold, current[0])
-        with mock.patch.object(land_ways, "answered_table", return_value={"sides": {"rows": {}}}), \
-                mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+        with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
                 mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
             land_ways.step(cold, cold_folder, land_dir, say=lambda _m: None)
         self.assertEqual(pieces(store), pieces(cold))
-
-    def test_side_row_change_updates_way_side_without_waking_rooms(self):
-        from bake.layout import land_layout
-        from bake.tools import room_facts_fixture
-        from tests.test_way_trace import ingest, made_up, stage_of
-        store, folder = store_of(self)
-        given = made_up()
-        ingest(store, given)
-        land_ways.put(store, stage_of(given))
-        with store.tx() as tx:
-            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {})
-            land_ways.decided(tx, ways, {"1:up|2:down": {"kind": "open"}}, say=lambda _m: None)
-        with store.tx() as tx:
-            tx.put("side_row", "1:up|2:down", {"kind": "door"}, "edges")
-        with store.tx() as tx:
-            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {})
-            made = land_ways.decided(tx, ways, {"1:up|2:down": {"kind": "door"}}, say=lambda _m: None)
-        self.assertEqual(made.woken, set())
-        self.assertEqual(store.reader().all(way_pieces.SIDE), {"1:up|2:down": {"kind": "door"}})
 
     def test_recipe_reads_and_land_layout_field_contracts(self):
         import ast
@@ -250,7 +225,7 @@ class LandWays(unittest.TestCase):
         land_ways.put(store, stage_of(given))
         with store.tx() as tx:
             ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {})
-            land_ways.decided(tx, ways, {}, say=lambda _m: None)
+            land_ways.decided(tx, ways, say=lambda _m: None)
         after = copy.deepcopy(given)
         after["overlay"] = {"rooms": {"1": {"place": {"exit:up": {"at": [3.0, -2.0]}}}}}
         ingest(store, after)
@@ -258,7 +233,7 @@ class LandWays(unittest.TestCase):
         with store.tx() as tx:
             ways = land_ways.ways_on(tx, room_facts_fixture.world_of(after), land_layout.SampledLand(folder, after["land"]), {})
             before = dict(tx.puts)
-            made = land_ways.decided(tx, ways, {}, say=lambda _m: None)
+            made = land_ways.decided(tx, ways, say=lambda _m: None)
             touched = sum(tx.puts[k] - before[k] for k in ("changed", "same", "removed"))
         self.assertEqual(made.woken, {"1", "2"})
         self.assertLessEqual(touched, 6)
@@ -267,7 +242,7 @@ class LandWays(unittest.TestCase):
         land_ways.put(cold, stage_of(after))
         with cold.tx() as tx:
             ways = land_ways.ways_on(tx, room_facts_fixture.world_of(after), land_layout.SampledLand(cold_folder, after["land"]), {})
-            land_ways.decided(tx, ways, {}, say=lambda _m: None)
+            land_ways.decided(tx, ways, say=lambda _m: None)
         self.assertEqual(pieces(store), pieces(cold))
 
 

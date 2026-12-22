@@ -10,7 +10,6 @@ from bake.layout import baked_layout
 from bake.ways import way_pieces
 
 STEP = "6w"
-PROSE = ("by", "disagree")
 LAND_FILES = (
     "classes.bin", "cuts.bin", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin",
     "massifs.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "surface.json", "surface.var", "surface_mask.bin",
@@ -49,11 +48,6 @@ def ways_on(tx, world, land, front, stage=baked_layout.LAND):
     laid = land_layout.LandLayout.of_store(tx, stage, land, positions)
     asked = land_ask.Asked(tx.all("land_answer"))
     return placed_ways.Ways(world, asked, laid, shell_members.record_of(tx)["rooms"], ground_placed.Ground(), front)
-
-
-def sides_of(table):
-    rows = (table.get("sides") or {}).get("rows") or {}
-    return {key: {k: v for k, v in row.items() if k not in PROSE} for key, row in rows.items()}
 
 
 def checked(ways, ends, say=print, project=None):
@@ -114,13 +108,12 @@ def relevant_changes(tx, kinds, since):
     return [(kind, key) for kind, key in tx.changed(kinds, since) if reads_change(tx, kind, key)]
 
 
-def decide(store, made, edges, project=None, say=print, outer_run=None, land_stamp=None):
-    sides = sides_of(edges)
+def decide(store, made, project=None, say=print, outer_run=None, land_stamp=None):
     with store.tx() as tx:
-        return decided(tx, ways_of(tx, made), sides, project, say, outer_run=outer_run, land_stamp=land_stamp)
+        return decided(tx, ways_of(tx, made), project, say, outer_run=outer_run, land_stamp=land_stamp)
 
 
-def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, outer_run=None, land_stamp=None):
+def decided(tx, ways, project=None, say=print, stage=baked_layout.LAND, outer_run=None, land_stamp=None):
     from bake.shared import code_ran
     from bake.ways import way_trace
     state = tx.step(way_pieces.BY)
@@ -130,12 +123,11 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
         before = dict(tx.puts)
         if made.whole:
             ends = checked(ways, made.ends, say, project)
-            after = way_pieces.put(tx, ends, sides)
+            after = way_pieces.put(tx, ends)
             way_pieces.put_reads(tx, made.held)
         else:
             ends = checked(ways, made.ends, say, project) if (made.woken or made.gone) else {}
-            update_sides = bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.has_live(way_pieces.SIDE))
-            after = way_pieces.put_delta(tx, ends, sides, made.held, made.woken, made.gone, update_sides=update_sides)
+            after = way_pieces.put_delta(tx, ends, made.held, made.woken, made.gone)
         return kept, made, ends, before, after
     if outer_run is None:
         with code_ran.step(way_pieces.BY) as run:
@@ -148,9 +140,8 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     tx.set_step(way_pieces.BY, kept.settle(tx, settle_run))
     moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
-    by.update("side " + str(row.get("kind", "")) for row in sides.values())
-    say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s); pieces %d changed, %d the same, %d removed" % (
-        len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides),
+    say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways (%s); pieces %d changed, %d the same, %d removed" % (
+        len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends),
         ", ".join("%s %d" % kv for kv in sorted(by.items())), moved["changed"], moved["same"], moved["removed"]))
     return made
 
@@ -211,15 +202,14 @@ def step(store, map_folder, land=None, say=print, project=None):
             say("ways on the land: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
             return way_trace.Traced({}, set(), {}, set(), False)
     with code_ran.step(way_pieces.BY) as run:
-        edges = answered_table(store, map_folder)
-        made = laid_out(store, map_folder, land, edges, say)
-        return decide(store, made, edges, project, say, outer_run=run, land_stamp=stamp)
+        made = laid_out(store, map_folder, land, say=say)
+        return decide(store, made, project, say, outer_run=run, land_stamp=stamp)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.land_ways",
                                      description="The land's layout (the layout in Python, put as the land stage's layout pieces "
-                                     "land.baked_*), then every room's way ends and the side ways decided on it, put as pieces (way_end, way_side).")
+                                     "land.baked_*), then every room's way ends decided on it, put as pieces (way_end).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--store", default=None)
     from bake.layout_rooms import solve

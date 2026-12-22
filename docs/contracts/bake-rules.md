@@ -36,7 +36,8 @@ last release in `data/world/`. Of the bake before it may read only its own piece
 `test_step_folders.NoGuessedReleasePaths`, the runner. *From* 0458, 0461.
 
 **1.3 One writer.** Exactly one step writes a file or a kind of piece. A wrong result is corrected in the step that writes it, never
-by a later one.
+by a later one. When the writing of a kind moves to another step, that step names the writer before it (`takes` of its `Dirty`), and the
+pieces change their owner with its first commit.
 *Held by* `test_step_folders.Declared.test_every_file_has_one_writing_step` for files,
 `test_step_folders.Declared.test_every_store_kind_has_one_writing_step`, `test_piece_store.Store.test_one_owner_a_kind` and the store for
 pieces. *From* 0472, 0523.

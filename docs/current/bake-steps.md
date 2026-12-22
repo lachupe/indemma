@@ -176,9 +176,9 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 5 | the land | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | the 40 land files **E** (`recipe.LAND_FILES`); store `land_surface.land`, `side_ground`, `coarse_mark`, `world_meta.world`, `surface_doc.world`, `surface_inputs.world`, `hand_receipts.world`, land kinds, resume |
-| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
+| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, the land's cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked`, `way_side` |
 | 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
-| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end`, `way_side` |
+| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end` |
 | 7 | answered edges, side plan | Python | 68 s | store edge kinds, `land_answer`, `side_ground`, `coarse_mark` | `edges.json.gz`/`.var`, `sides.json` **E**; store `world_edges.world` |
 | 7p | paint | Python | 29 s | 5's files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | store `surface_doc.world`, sides | store `way_gate` |
@@ -379,8 +379,11 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   banks, land and sea from the `side_bank` and `land_cells` pieces; rock faces by the Python layout on `land_surface.land`
   (`bake/layout_py`, `MapPresentation.raised_face`), asked when the code, face questions or land moved
   (`faces_key()`, `:70`, guarded by `Dirty`).
-- **Writes**: `land_answer`, `land_asked` (read by 6c, 6w, 7 and 8s via `answered_edges.load_answered()`; no `edges_land.json.gz`).
-- **Redo**: the questions whose answer moved pick the records that change (`pick()`, `:77`).
+- **Writes**: `land_answer`, `land_asked` (read by 6c, 6w, 7 and 8s via `answered_edges.load_answered()`; no `edges_land.json.gz`);
+  `way_side`, every way through a side: the edge's side row, or the row of the alternative the answers pick, without its prose
+  (`way_side_pieces.py`; read by 7v, 7k and 8w).
+- **Redo**: a changed edge, side row or alternative that asks the land nothing new is checked alone, without the map, the land or the
+  other edges (`reuse()`); everything else runs the whole step. Only a row that differs moves its piece.
 - **Trap**: the land was laid before the answers: 5's own coarse bodies and side plan do not see the banks and shores 7's do.
 - **Tickets**: FEAT.601 (faces from the Python land-mode layout).
 
@@ -395,8 +398,8 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
 ### 6w: the ways on the land
 
 - **Does**: Python (`bake/layout_py` via `bake/layout_rooms/transform_layout_rooms.py`) lays the map out on step 5's land,
-  puts it as `land.baked_*` pieces and decides every room's way ends and the side ways (`bake/ways/land_ways.py`).
-- **Writes**: `way_end`, `way_side`, `way_reads`, read by 7v, 7k, 8s and 8w.
+  puts it as `land.baked_*` pieces and decides every room's way ends (`bake/ways/land_ways.py`).
+- **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time.
 - **Tickets**: FEAT.599 (the land-mode layout port), FEAT.586.
 

@@ -33,7 +33,7 @@ from bake.inputs import hand_receipts
 from bake.land import landform_field, side_ground
 from bake.layout import baked_layout
 from bake.layout_rooms import transform_layout_rooms
-from bake.edge_land import answered_sides, transform_edge_land
+from bake.edge_land import answered_sides, transform_edge_land, way_side_pieces
 from bake.people import transform_people
 from bake.props import prop_queue, transform_props
 from bake.props import kinds as props_kinds
@@ -214,7 +214,7 @@ RELEASE_STEPS = {
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS)),
     "6e": Code(sources=MAP, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
-               writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.inputs", "edge_land.code"))),
+               writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", way_side_pieces.KIND, "edge_land.inputs", "edge_land.code"))),
     "6c": Code(sources=MASONRY,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members", queued=True,
                reads=EDGE_LAND_READS + (("store", "edge_kept"),),
@@ -232,7 +232,7 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in (constraint_pieces.inputs_kind("world"),) + CONSTRAINT_KINDS + PAINT_KINDS),
                writes=TAIL_FILES["7p"] + tuple(("store", kind) for kind in PAINT_KINDS)),
     "7v": Code(rows=("way_gates",), entry="bake.ways.gate_pieces",
-               reads=(WORLD_SURFACE, ("store", way_pieces.SIDE)),
+               reads=(WORLD_SURFACE, ("store", way_side_pieces.KIND)),
                writes=(("store", gate_pieces.KIND),)),
     "7c": Code(sources=MASONRY, rows=("cover_field",), data=(os.path.relpath(hand_layer_files.path_of("growth"), PROJECT),),
                entry="bake.surface.cover_stage",
@@ -246,7 +246,7 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),
     "7k": Code(sources=MASONRY, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
-               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
+               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, way_side_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
                reads=world_files(WAY_SEAT_FILES)

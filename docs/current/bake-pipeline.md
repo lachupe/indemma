@@ -308,7 +308,7 @@ A set does not depend on what the process ran before. `python3 -m bake.tools.cod
 that holds a folder it must never hold (a cave-shell file in land, water, planes, paint, surface or the windows).
 
 **Way records as pieces** (the ways port, 2026-12-11; the user: "The pythin scripts must be writing directly into store"): no Python step
-rewrites ways.json.gz. The way bake's file (step 6w/6m) is the base; each later writer puts its own kind, keyed by room or side row,
+rewrites ways.json.gz. The ends of step 6w (`way_end`) and the ways through a side of step 6e (`way_side`) are the base; each later writer puts its own kind, keyed by room or side row,
 read-on-write: the ring gates `way_gate` (planes stage), the face walls `way_wall` (side stage), the cave shell's `way_shell_seat`,
 `way_shell_window` and `way_shell_crossing`, the seat on the final land `way_ground_seat` and `way_height` (step 8s).
 `bake/ways/way_records.py` `taken()` lays them over the base in that order; `bake/ways/way_export.py` writes the game's file and its twin
@@ -390,16 +390,16 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
 | 5 | the land, laid once: heights, surface, planes and faces, banks, side land; the pieces later steps read of it | Python, parallel tiles | store 1m 1r 1t 2 2p 3 3l 3r | 40 land files (88 MB), 66 kinds | 745.4 s |
-| 6e | edges on the land: the edge table answered by step 5's land | Python | store 2p props 3l 3 5 | 4 kinds (no file) | 92.8 s as Godot |
+| 6e | edges on the land: the edge table answered by step 5's land | Python | store 2p props 3l 3 5 | 5 kinds (no file) | 92.8 s as Godot |
 | 6c | the cave shell's rooms and frames | Python | store 3 6e | 2 kinds | 7.7 s |
-| 6w | the land's layout, then every way end on it | Python | store 2p props 3l 3 5 6e 6c | 8 kinds | 227.6 s as Godot |
+| 6w | the land's layout, then every way end on it | Python | store 2p props 3l 3 5 6e 6c | 7 kinds | 227.6 s as Godot |
 | 7 | the edge table with the land's answers, and the side plan on it; opens no land grid (BAKE.102) | Python | store 3 5 6e | edges.json.gz/var, sides.json, `world_edges` | 68 s |
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 5; store 5 (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
-| 7v | the ways through a gem's ring gate | Python | store 5 (surface.json) 6w (sides) | way_gate | |
+| 7v | the ways through a gem's ring gate | Python | store 5 (surface.json) 6e (sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 5; store 5 7p (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |
 | 7y | verify the land: every check whose files are finished here; a fault stops the bake | Python | 5 7 7p 7c; the hand's places and side lines | verdict pieces | 53 s |
 | 7s | the side pieces, the frames' land, the way walls, the hand lines' sides in the receipt book | Python | 5 7; store 2p 5 6c 7 (edge table, shell, receipt book) | side_pieces.bin, side_ways.json.gz, frame_land.bin; side kinds, way_wall, receipt book | |
-| 7k | the cave shell and the play zones | Python, parallel | store 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
+| 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c 7k; store 2p props 3l 3 6e 6c 6w 7v 7s 7k | 8 kinds | 201.0 s as Godot |
 | 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 7k 8w; store 2p props 3l | found_land.json, overlay.var, 4 kinds | 102.1 s as Godot |
@@ -423,8 +423,8 @@ verified.json, and the pieces pushed with the store (step 12).
 map -> bake begin (cell, room, exit, reading into the store)
   1m (store) -> 1r      2p -> props -> 3l -> 1t, 3, 3r      2 (store)
   1m 1r 1t 2 2p 3 3l 3r -> 5 (the land) -> 6e -> 6c -> 6w
-  3 5 6e -> 7 (answered edges, side plan)      5 -> 7p -> 7c      5 6w -> 7v
-  5 7 7p 7c -> 7y (verify the land)            5 6c 7 -> 7s -> 7k (with 6w 7v)
+  3 5 6e -> 7 (answered edges, side plan)      5 -> 7p -> 7c      5 6e -> 7v
+  5 7 7p 7c -> 7y (verify the land)            5 6c 7 -> 7s -> 7k (with 6e 6w 7v)
   5 7c 7k and the pieces of 3l..7k -> 8s -> 8w -> 8 -> 8x, 8o, 8i, 8g -> 8f (with 5 7 7c 7s)
   3r 5 7 7c 7s 7k 8w 8 8x -> 8t -> 8tp -> 8te      7s -> 8c -> 8ce
   all release files -> 9 manifest -> 10 verify -> 11 place into data/world -> 12 store push

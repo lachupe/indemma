@@ -19,7 +19,8 @@ seq when the Dirty was made (what the step read), not the seq of done(): a chang
 for the next run. A put or removal of a kind another step owns raises WrongOwner at once (the guard of bake/shared/store.py); two writes of one
 (kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done(), checkpoint() or the close() of a run that
 checkpointed; a step that fails leaves the cursor. done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
-Inputs are only read: a step lists the kinds it reads in `input_kinds` and writes its own kinds.
+Inputs are only read: a step lists the kinds it reads in `input_kinds` and writes its own kinds. `takes` {kind: the step that wrote it before}
+names a kind whose writing moved here: its rows change their owner in the transaction of the first commit (Tx.take_over()).
 
 The user (2026-12-13): "every step is RESUMABLE", "Partial results have to be extended, not thrown out". checkpoint() commits the puts
 and removals so far with the code the run has run so far (the store's `held` row; the keys in `held_key`), never the cursor. The next
@@ -99,9 +100,10 @@ def as_worker(parent):
 
 
 class Dirty:
-    def __init__(self, step, input_kinds, store=None, own_line=False, *, calculation=None):
+    def __init__(self, step, input_kinds, store=None, own_line=False, *, calculation=None, takes=None):
         from bake.shared import manifest
         self.step, self.input_kinds, self.own_line = step, list(input_kinds), own_line
+        self.takes = dict(takes or {})
         store_mod._note("s", step)
         self._own = store is None
         self.store = store if store is not None else Store(store_path())
@@ -185,7 +187,7 @@ class Dirty:
 
     def _owned(self, kind, key):
         owner = self._read._owner(kind)
-        if owner is not None and owner != self.step:
+        if owner is not None and owner not in (self.step, self.takes.get(kind)):
             raise WrongOwner(kind, key, owner, self.step)
         if kind in self.input_kinds:
             raise WrongOwner(kind, key, "(input of %s)" % self.step, self.step)
@@ -206,6 +208,8 @@ class Dirty:
         return set(self._held.get(kind, ()))
 
     def _write(self, tx):
+        for kind, before in self.takes.items():
+            tx.take_over(kind, before, self.step)
         for (kind, key), data in sorted(self.puts.items()):
             tx.put_bytes(kind, key, data, self.step)
         for kind, key in sorted(self.removals):

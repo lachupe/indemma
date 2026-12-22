@@ -87,7 +87,7 @@ def run(store, folder, given):
     land_ways.put(store, stage_of(given))
     with store.tx() as tx:
         ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {})
-        return land_ways.decided(tx, ways, {}, say=lambda _m: None)
+        return land_ways.decided(tx, ways, say=lambda _m: None)
 
 
 def pieces(store):

@@ -2593,11 +2593,11 @@
    "sees": "a way through a side: its window, leaf and state, and a face behind its room's waterfall opening (`falls`: the falling water and its opening are the way in, nothing of the way drawn there, mouth_water.opening_behind(), FIX.1095); the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
-   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged as way_side pieces by bake/ways/land_ways.py:sides_of and exported into data/world/ways.json.gz#sides for the game)",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; put as way_side pieces by step 6e, bake/edge_land/transform_edge_land.py, with the row of the alternative the land answers pick, and exported into data/world/ways.json.gz#sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "bake/ways/way_records.py:sides",
-    "bake/ways/land_ways.py:sides_of"
+    "bake/edge_land/way_side_pieces.py:row_of"
    ],
    "mirrors": [],
    "forbid": [
@@ -10895,6 +10895,7 @@
    "record": "",
    "readers": [
     "bake/shared/store.py:drop_orphan_kinds",
+    "bake/shared/store.py:take_over",
     "bake/bake_store_driver.py:begin"
    ],
    "mirrors": [],
