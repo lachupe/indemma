@@ -183,6 +183,55 @@ class Handover(FactRegistry, unittest.TestCase):
         self.assertEqual(facts.refusals(self.data, other, "x\n", self.root), [])
 
 
+class ShaderCompileRows(FactRegistry, unittest.TestCase):
+    ROWS = ("render.base_materials", "render.global_features", "render.shader_sources")
+
+    def rules(self):
+        registry = {entry["id"]: entry for entry in facts.load(ROOT)["rows"]}
+        for ident in self.ROWS:
+            self.assertTrue(registry[ident]["forbid"], ident)
+            for rule in registry[ident]["forbid"]:
+                yield ident, dict(rule, known=[])
+
+    def planted(self, rule):
+        if not rule.get("files"):
+            return "src/runtime/planted.gd"
+        return "elsewhere/planted" + rule["files"][0].lstrip("*")
+
+    def found(self, ident, rule):
+        return facts.problems(self.root, self.registry(row(id=ident, forbid=[rule])))
+
+    def test_a_plant_of_each_pattern_is_red_naming_file_line_and_row_and_green_once_removed(self):
+        for ident, rule in self.rules():
+            where = self.planted(rule)
+            for sample in rule["sample"]:
+                with self.subTest(row=ident, sample=sample):
+                    self.put(where, "\n" + sample + "\n")
+                    found = self.found(ident, rule)
+                    self.assertEqual(len(found), 1, found)
+                    self.assertTrue(found[0].startswith("%s: %s copies it at line 2 " % (ident, where)), found[0])
+                    os.remove(os.path.join(self.root, where))
+                    self.assertEqual(self.found(ident, rule), [])
+
+    def test_the_owners_and_allowed_places_may_hold_it(self):
+        for ident, rule in self.rules():
+            for allowed in rule["allow"]:
+                where = allowed.replace("*", "planted" + (rule.get("files") or ["*.gd"])[0].lstrip("*"))
+                with self.subTest(row=ident, allowed=allowed):
+                    self.put(where, rule["sample"][0] + "\n")
+                    self.assertEqual(self.found(ident, rule), [])
+                    os.remove(os.path.join(self.root, where))
+
+    def test_a_script_comment_naming_it_is_no_copy(self):
+        for ident, rule in self.rules():
+            if rule.get("files"):
+                continue
+            for sample in rule["sample"]:
+                with self.subTest(row=ident, sample=sample):
+                    self.put("src/runtime/planted.gd", "# " + sample + "\n\t## " + sample + "\n")
+                    self.assertEqual(self.found(ident, rule), [])
+
+
 class Registry(unittest.TestCase):
     def test_the_registry_is_json_with_rows(self):
         with open(os.path.join(ROOT, facts.REGISTRY), encoding="utf-8") as handle:

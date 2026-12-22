@@ -18,6 +18,8 @@ tests that already hold it], "drawn_check" (a check that reads what is drawn, or
 "open")}. Top level: "rows", "mirror_phrases" {"pattern", "known"} (a file that says it copies a rule and is not a
 registered mirror), "unchecked_ceiling" (rows without a drawn_check; only falls), "unmatched_ceiling" (forbid patterns
 that match no line of the tree and have no `sample`: a pattern that can match nothing guards nothing; only falls).
+A forbid may name "files" (globs over every file of the tree, dot folders skipped) instead of "paths", for resources and
+shaders; its "allow" may hold globs. A copy is named with its first matching line.
 
 The handover refusals (`handover`): (1) a branch that changes one side of a registered mirror and not the other, unless
 a commit says `Mirror-checked: <fact id>: <why>`; (2) a branch whose changed lines in a `known` copy match that copy's
@@ -83,10 +85,28 @@ def read(root: str, rel: str) -> str:
         return ""
 
 
-def matches(root: str, pattern: str, paths: list[str] | None = None) -> set[str]:
-    """The scanned files with a line the pattern matches."""
+def tree(root: str, globs: list[str]) -> list[str]:
+    """Every file of the tree (repo-relative) matching one of `globs`, dot folders skipped."""
+    out = []
+    for folder, dirs, files in os.walk(root):
+        dirs[:] = [name for name in dirs if not name.startswith(".")]
+        for name in files:
+            rel = os.path.relpath(os.path.join(folder, name), root).replace(os.sep, "/")
+            if rel not in SELF and any(fnmatch.fnmatch(rel, glob) for glob in globs):
+                out.append(rel)
+    return sorted(out)
+
+
+def matches(root: str, pattern: str, paths: list[str] | None = None, files: list[str] | None = None) -> dict[str, int]:
+    """The scanned files with a line the pattern matches, each with its first such line."""
     regex = re.compile(pattern)
-    return {rel for rel in sources(root, paths) if any(regex.search(line) for line in read(root, rel).splitlines())}
+    out = {}
+    for rel in tree(root, files) if files else sources(root, paths):
+        for number, line in enumerate(read(root, rel).splitlines(), 1):
+            if regex.search(line):
+                out[rel] = number
+                break
+    return out
 
 
 def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
@@ -135,25 +155,27 @@ def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
         if record.startswith(COMMITTED_LAYERS) and not os.path.exists(os.path.join(root, record)):
             out.append("%s: its record %s does not exist (a layer under %s is a committed file)" % (ident, record, COMMITTED_LAYERS))
         for forbid in row.get("forbid", []):
-            found = matches(root, forbid["pattern"], forbid.get("paths"))
+            found = matches(root, forbid["pattern"], forbid.get("paths"), forbid.get("files"))
             regex = re.compile(forbid["pattern"])
             for line in forbid.get("sample", []):
                 if not regex.search(line):
                     out.append("%s: its forbid /%s/ does not match its sample %r" % (ident, forbid["pattern"], line))
             if not found and not forbid.get("sample"):
                 unmatched.append("%s /%s/" % (ident, forbid["pattern"]))
-            allowed = set(forbid.get("allow", [])) | set(forbid.get("known", []))
-            for rel in sorted(found - allowed):
-                out.append("%s: %s copies it (/%s/): call or import the owner %s instead, or register it"
-                           % (ident, rel, forbid["pattern"], row.get("owner")))
-            for rel in sorted(set(forbid.get("known", [])) - found):
+            known = set(forbid.get("known", []))
+            for rel in sorted(found):
+                if rel in known or any(fnmatch.fnmatch(rel, glob) for glob in forbid.get("allow", [])):
+                    continue
+                out.append("%s: %s copies it at line %d (/%s/): call or import the owner %s instead, or register it"
+                           % (ident, rel, found[rel], forbid["pattern"], row.get("owner")))
+            for rel in sorted(known - set(found)):
                 out.append("%s: %s is listed as a known copy but holds none any more: take it off `known`" % (ident, rel))
     phrases = registry.get("mirror_phrases", {})
     if phrases:
         registered = {file_of(m.get("file", "")) for row in rows for m in row.get("mirrors", [])}
         registered |= {file_of(r) for row in rows for r in row.get("readers", [])}
         registered |= {file_of(row.get("owner", "")) for row in rows}
-        found = matches(root, phrases["pattern"], phrases.get("paths"))
+        found = set(matches(root, phrases["pattern"], phrases.get("paths")))
         known = set(phrases.get("known", []))
         for rel in sorted(found - registered - known):
             out.append("%s says it copies a rule (/%s/) and is no registered mirror: register it with a parity test, or "
