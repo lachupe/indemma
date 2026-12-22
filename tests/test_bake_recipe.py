@@ -211,7 +211,7 @@ class StubRelease(unittest.TestCase):
     def build(self, tmp):
         self.at(tmp)
         real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
-                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
+                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/keyed_table.py", "bake/shared/overlay_defaults.py", "bake/shared/pool_size.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest
@@ -223,7 +223,7 @@ class StubRelease(unittest.TestCase):
             "tools/machine.sh": "source tools/lib/machine.sh\nNICE=0\n[[ \"${1:-}\" != --export ]] || echo \"SCRATCH=$SCRATCH\"\n",
             "tools/godot_slot.sh": "#!/usr/bin/env bash\nexit 1\n",
             "tools/store.sh": "#!/usr/bin/env bash\necho 12 >> \"$STUB_TRACE\"\n",
-            "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
+            "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else %r)\n" % (self.storage, os.path.join(self.tmp, "git")),
             "tools/store_check.py": "",
             "tools/preflight.py": "",
             "tools/entrance_report.py": "",
