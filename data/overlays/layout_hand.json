@@ -7144,6 +7144,9 @@
 		"mume:6473083": {
 			"elevation": -0.5
 		},
+		"mume:647885": {
+			"local": {"at": [481.0, -154.0, 0.0], "evidence": "MAPEDIT.1332 (the user, 2026-12-01, at Giant Pile of Garbage 114101: \"move the room next to its western room. also it must be in the same instance as western room\"): Giant Pile of Garbage 114101 one cell east of Labour Yard 114102 (480,-154), its way west, in the same instance (Hidden Orkish Outpost); it stood three cells east and one south of the yard, at 483,-155. Its door north to Falling Ridge 114098 stays the outpost's second way in. Undo: drop this line (the user, 2026-12-01 (MAPEDIT.1332, map-edit batch 1221)) (tools/place_by_hand.py, mapedit-20261221-cavern-garbage)", "origin": "hand", "space": "space:hidden-orkish-outpost", "was": [483.0, -155.0, 0.0]}
+		},
 		"mume:6488040": {
 			"elevation": 4.0,
 			"local": {"at": [243.0, -101.0, 0.0], "evidence": "FIX.52 (the user's answer 6, streets are the skeleton) Hummock Lane's quarter one cell south against Stone Passage (117618): Oak Hill Road, moved with it (+0, -1) (the user, 2026-10-03) (tools/place_by_hand.py, bree)", "origin": "hand", "space": "space:bree", "was": [243.0, -100.0, 0.0]}
