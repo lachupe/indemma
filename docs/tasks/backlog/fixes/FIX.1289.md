@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "tests/held_floor_land_smoke.gd, the one-storey instance"
 deep_check: "Pictures of 13228 and 13230 and two other villages"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
+stage: "baking"
 branch: "prep/stabilize-b-1222@43dd80cfeb"
 worktree: "mume3d-f1289"
-stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
+stage_note: "package stabb1222"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1289", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:49:08Z"}
 ---
 

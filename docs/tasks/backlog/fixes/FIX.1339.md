@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "tests.test_godot_slot and tests.test_scratch_layout pass"
 deep_check: "The same two with an agent's environment and without one"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
+stage: "baking"
 branch: "prep/stabilize-b-1222@43dd80cfeb"
 worktree: "mume3d-f1310"
-stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
+stage_note: "package stabb1222"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1310", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:48:55Z"}
 ---
 

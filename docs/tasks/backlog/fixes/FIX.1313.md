@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "tests/test_room_changes.py and tests/room_entrances_smoke.gd"
 deep_check: "10037 printed before and after FIX.1000 differs; two runs are byte-equal"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
-stage: "handed-over"
+stage: "baking"
 branch: "prep/stabilize-b-1222@43dd80cfeb"
 worktree: "mume3d-f1313"
-stage_note: "Handed over 2026-12-22 by Big Stabilization; reviews REVIEW-1..7.md in <storage>/topics/stabilize-1221"
+stage_note: "package stabb1222"
 assignment: {"session": "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "name": "Big Stabilization", "machine": "archalpha", "worktree": "mume3d-f1313", "branch": "prep/stabilize-b-1222@43dd80cfeb", "started": "2026-12-22T01:48:59Z"}
 ---
 
