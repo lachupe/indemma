@@ -7863,7 +7863,10 @@
 			"local": {"at": [357.0, -187.0, 0.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Craggy Crater (MMapper 60181): the Craggy Crater, over its lake: as today", "origin": "hand", "space": "space:dunland"}
 		},
 		"mume:4745324": {
-			"elevation": 0.9
+			"elevation": 0.9,
+			"look_sky": "underground",
+			"note": "hobbit home in the ground of Bree-hill's foot, as 117696 and 117697 (roofed inside, a turf hill outside: BuildingIndex.hillside_ways()): 117659 \"built into the ground\", \"comfortable tunnel-like hall\", \"The wooden wall to the south\". Its hall is only like a tunnel, so the sky is stated. The user, 2026-12-22, of its size (FIX.1539): \"May we, if needed, put a smaller house on a 1 room hill? I dont know the situation too much. Up to you\"; decided: the hill one room wide. HERE only this replaces the user's words of 2026-10-07 for this home (\"may be pick some very small very cozy model for such a home and make it an instance or so?\"); every other hobbit home keeps its small model. Undo: drop sky, look_sky and note, and put back space:tidy-hobbit-hole (display instance, ground FIELD, origin hand)",
+			"sky": "roofed"
 		},
 		"mume:4755795": {
 			"elevation": 0.0
@@ -20919,12 +20922,6 @@
 			"origin": "hand",
 			"portals": {"mume:14610018 south": {"look": "door"}},
 			"rooms": ["mm:18852", "mm:18853", "mm:18854"]
-		},
-		"space:tidy-hobbit-hole": {
-			"display": "instance",
-			"evidence": "Tidy Hobbit Hole (117659) in Bree, north of the Tranquil Grassy Park (117087): an instance by hand, entered through a small hobbit-hole model on its square (SmialModel.cosy()), on grass; the user, 2026-10-07, on this home drawn as a mound of grey rock with boulders (a cave drawn in place: its room reads as underground, \"built into the ground\"): \"why is this a rock/hill?\", \"I think hobbit homes are drawn incorrectly\", \"Can you use one of the new hobbit homes for such places?\", and on hobbit-holes outside the Shire: \"I guess we can lift my rule, but may be pick some very small very cozy model for such a home and make it an instance or so?\"",
-			"ground": "FIELD",
-			"origin": "hand"
 		},
 		"space:tindomiel-s-garden-of-twilight": {
 			"display": "instance",
