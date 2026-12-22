@@ -45,7 +45,6 @@ var _houses_read: bool = false
 var entrances: Dictionary = {}
 var ring_houses: Dictionary = {}
 var ring_faces: Dictionary = {}
-var tower_ways: Dictionary = {}
 var arches: Dictionary = {}
 var inside_only: Dictionary = {}
 var concealed_frames: Dictionary = {}
@@ -458,9 +457,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	entrances = header.get("entrances", {}) as Dictionary if header.get("entrances", {}) is Dictionary else {}
 	ring_houses = TypedRead.dict(header, "ring_houses")
 	ring_faces = ring_boundaries(TypedRead.dict(header, "ring"))
-	tower_ways.clear()
-	for key: Variant in header.get("tower_ways", []):
-		tower_ways[str(key)] = true
 	arches.clear()
 	for key: Variant in header.get("arches", []):
 		arches[str(key)] = true
@@ -657,10 +653,6 @@ func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 		return Vector2(NAN, 0.0)
 	var along: float = float(row[5]) if row.size() > 5 and room_b[edge_index[key]] == id else float(row[0])
 	return Vector2(along * (-1.0 if side % 2 == 0 else 1.0), float(row[1]))
-
-func under_tower(ways: BakedEdges, id: String, side: int) -> bool:
-	var key: String = key_of(ways, id, side)
-	return not key.is_empty() and tower_ways.has(key)
 
 func arch_stands(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)

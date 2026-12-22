@@ -7,6 +7,7 @@ that the ring has ONE owner: no other file of the bake or the game lays a town's
 import os
 import re
 import unittest
+from unittest import mock
 
 from bake.side_pieces import city_ring as ring
 
@@ -118,20 +119,6 @@ class Outline(unittest.TestCase):
 class Gates(unittest.TestCase):
     """FIX.540 (the user, 2026-11-14, at Outside the North Gate of Tharbad: "The gate is the whole room to the south"; 2026-11-15: "new
     fornost south gate"): the gate room is the gate."""
-
-    def test_the_gatehouse_is_as_deep_as_the_rooms_the_gate_is(self):
-        names = {"t1": "Outside the North Gate of Town", "t2": "Inside the North Gate of Town", "t3": "Before the North Gate of Town"}
-        world, edges = town({"t1": (0, 2), "t2": (0, 1), "t3": (0, 0)}, names=names)
-        across = {}
-        for e in edges:
-            if e.get("b"):
-                across[(e["a"], e["dir_a"])] = e["b"]
-                across[(e["b"], e["dir_b"])] = e["a"]
-        self.assertEqual(ring.gate_rooms(world, {"room": "t1", "side": "north"}, across), 2)     # Outside and Inside: the whole gate
-        world["rooms"]["t2"]["name"] = "A Street"
-        self.assertEqual(ring.gate_rooms(world, {"room": "t1", "side": "north"}, across), 1)
-        world["rooms"]["t1"]["name"] = "A Street"
-        self.assertEqual(ring.gate_rooms(world, {"room": "t1", "side": "north"}, across), 1)
 
     def test_a_way_out_under_a_room_of_another_storey_is_still_the_gate(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0)}, others={"f1": (0, -1)})
@@ -317,9 +304,105 @@ class Gap(unittest.TestCase):
         self.assertTrue(all("gap" not in r for r in rows.values()))
         self.assertFalse(hasattr(ring, "GAP"))
 
-    def test_the_gatehouse_stands_only_where_it_is_kept(self):
-        self.assertEqual(ring.GATEHOUSE_KEPT, frozenset({"11215"}))      # the user, 2026-11-17: Tharbad north only, the others the opening
 
+class GateTower(unittest.TestCase):
+    """MAPEDIT.1522 (the user, 2026-12-22, of the gate tower at its own size over Tharbad's north gate: "Yes, big tower"): the tower stands on the
+    ring's gate whatever the rooms before it are called, at its own size, the ring runs into its body, nothing else stands on the gate's side."""
+    CELLS = {"in": (1, 1), "out": (1, 2), "back": (1, 0), "west": (0, 0), "east": (2, 0)}
+    BODY = ([-15.415, 0.0, -11.97], [15.415, 17.5, 11.97])
+    GATE = "in:north|out:south"
+
+    def setUp(self):
+        from bake.shared import gate_tower
+        from bake.side_pieces import side_kits
+        self.tower = gate_tower
+        box = side_kits.box
+        for held in (mock.patch.object(gate_tower, "GATES", {"in": "north"}),
+                     mock.patch.object(side_kits, "box", lambda file: self.BODY if file == ring.GATEHOUSE else ([-2.0, 0.0, -0.7], [2.0, 6.0, 0.7])),
+                     mock.patch.dict(side_kits.PROPS)):
+            held.start()
+            self.addCleanup(held.stop)
+
+    def lay(self, kind="drawn", names=None):
+        from collections import Counter
+        import numpy as np
+        from bake.side_pieces import side_pieces as sp
+        names = names or {"in": "Inside the North Gate of Town", "out": "Outside the North Gate of Town"}
+        rows = {r: [x, y, 1, 1, 0, 0.0, 1.0, "cccc", "open"] for r, (x, y) in self.CELLS.items()}
+        world, edges = town(self.CELLS, names=names, texts={r: "The alley runs beside the city walls." for r in self.CELLS})
+        world["ring"] = ring.towns({"frames": {"space:town": {"rooms": rows}}, "edges": []}, world["rooms"], None)
+        for e in edges:
+            if e["key"] == self.GATE:
+                e["kind"] = kind
+        by_key = {e["key"]: e for e in edges}
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        course = {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}
+        geos = {}
+        for e in edges:
+            seg = ring.segment(sp, world, e)
+            if seg:
+                geos[e["key"]] = sp.Geo(e["key"], seg[0], seg[1], ring.pw.SIDES[e["dir_a"]], -3.0, 3.0, course)
+        R = ring.plan_ring(sp, world, edges, by_key, geos, ground, {}, {}, Counter())
+        laid = ring.place_rings(sp, R, lambda key: (), world, frozenset(), {}, {}, Counter(), {})
+        return world, R, laid, geos
+
+    def test_a_room_called_outside_the_gate_still_has_its_tower(self):
+        world, R, laid, _ = self.lay()
+        self.assertNotIn("out", world["ring"]["kind"])
+        towers = [p for ps in laid["pieces"].values() for p in ps if ring.GATEHOUSE in p.mesh]
+        self.assertEqual(len(towers), 1)
+        self.assertEqual([key for _, key in R["towers"]], [self.GATE])
+        self.assertEqual(ring.towerless([R["rows"]], world["rooms"]), [])
+
+    def test_the_tower_stands_at_its_own_size_with_its_middle_on_the_gates_line(self):
+        _, R, laid, geos = self.lay()
+        tower = next(p for ps in laid["pieces"].values() for p in ps if ring.GATEHOUSE in p.mesh)
+        lo, hi = self.BODY
+        self.assertAlmostEqual(2.0 * tower.wr, hi[0] - lo[0], places=3)
+        self.assertAlmostEqual(tower.h, hi[1] - lo[1], places=3)
+        from bake.side_pieces import side_kits
+        self.assertEqual(side_kits.PROPS[ring.GATEHOUSE], 1.0)
+        self.assertEqual((round(tower.x, 3), round(tower.y, 3)), tuple(round(v, 3) for v in geos[self.GATE].xy(8.0, 0.0)))
+
+    def test_the_ring_runs_into_the_towers_body_and_never_into_its_passage(self):
+        _, R, laid, geos = self.lay()
+        (X, Y, *_), _ = R["towers"][0]
+        modules = [p for ps in laid["pieces"].values() for p in ps if p.role == "kit_wall"]
+        self.assertTrue(modules)
+        for p in modules:
+            self.assertFalse(abs(p.x - X) < 8.0 and abs(p.y - Y) < 12.0, "a module stands in the passage: %.1f, %.1f" % (p.x - X, p.y - Y))
+        half, deep = self.tower.FOOT[0]
+        for hand in (-1, 1):
+            beside = [p for p in modules if abs(p.x - X - hand * (8.0 + ring.OUT)) < 0.01 and abs(p.y - Y) < 16.0]
+            self.assertTrue(beside, "the ring joins the tower on each side")
+            self.assertGreaterEqual(max(p.y + p.wr for p in beside), Y - deep, "no gap between the ring's last module and the body")
+            self.assertLess(8.0 + ring.OUT, half)
+        self.assertFalse(any(p.role == "kit_wall" for p in laid["pieces"].get(self.GATE, ())))
+
+    def test_the_rooms_on_both_sides_lay_round_the_footprint(self):
+        _, R, _, geos = self.lay()
+        spans = ring.tower_spans(R, geos)
+        for room in ("in", "out"):
+            for side in ("east", "west"):
+                key = "%s:%s|" % (room, side)
+                self.assertAlmostEqual(sum(b - a for a, b in spans[key]), self.tower.FOOT[0][1], places=3)
+        self.assertEqual(R["gate_side"], {self.GATE})
+
+    def test_a_tower_that_finds_no_gate_is_told(self):
+        world, R, _, _ = self.lay(kind="closed")
+        self.assertEqual(R["towers"], [])
+        told = ring.towerless([R["rows"]], world["rooms"])
+        self.assertEqual([room for room, _ in told], ["in:north"])
+        self.assertIn("no gate", told[0][1])
+        self.assertIn("not on the map", ring.towerless([{}], {})[0][1])
+
+    def test_the_footprint_along_a_line(self):
+        tower = (0.0, 0.0, 1.0, 0.0, 0.0, 1.0)
+        (half, deep), (stub, thick) = self.tower.FOOT
+        self.assertEqual(self.tower.covered(tower, 0.0, 0.0, 1.0, 0.0), [(-stub, stub)])
+        self.assertEqual(self.tower.covered(tower, half - 1.0, 0.0, 0.0, 1.0), [(-deep, deep)])
+        self.assertEqual(self.tower.covered(tower, half + 1.0, 0.0, 0.0, 1.0), [(-thick, thick)])
+        self.assertEqual(self.tower.covered(tower, stub + 1.0, 0.0, 0.0, 1.0), [])
 
 
 class SharedRectangle(unittest.TestCase):

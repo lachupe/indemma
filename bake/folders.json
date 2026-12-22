@@ -18,6 +18,7 @@
     "bake.shared.exit_rule",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
+    "bake.shared.gate_tower",
     "bake.shared.game_file",
     "bake.shared.game_rows",
     "bake.shared.glb",

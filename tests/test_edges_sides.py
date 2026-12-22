@@ -480,6 +480,19 @@ class TheFrame(MadeUpSides):
         self.assertEqual(self.row(doorway_prop={"loose_arch": True, "kind": "ruin"})["frame"], {"kind": "arch", "file": "", "piece": "ruin"})
         self.assertEqual(self.row(portal={"entrance_model": "m.glb", "piece": "house", "space": "s"})["frame"], {"kind": "portal", "file": "m.glb", "piece": "house"})
 
+    def test_a_gate_under_a_gate_tower_is_one_pair_of_leaves_at_their_own_size_in_the_towers_frame(self):
+        from bake.edges import kit_face
+        from bake.shared import gate_tower
+        with mock.patch.object(gate_tower, "GATES", {"1": "east"}):
+            made = {"doorway": kit_face.doorway(edge(way_kind="door", door=door(leaf=gate_tower.LEAF)))}
+            row = self.row(way_kind="door", door=door(leaf=gate_tower.LEAF), **made)
+            self.assertEqual(kit_face.doorway(edge(way_kind="open"))["piece"] == gate_tower.KIND, False)
+        leaf = LEAVES["wallkits/shared/timber-leaf"]
+        self.assertEqual((row["frame"]["kind"], row["drawer"]), (gate_tower.KIND, "way_object"))
+        self.assertEqual(row["leaf"]["size"], [2.0 * leaf["width"], leaf["height"]])
+        self.assertEqual(made["doorway"]["opening"]["depth"], leaf["depth"])
+        self.assertGreater(row["frame"]["passage"]["half"], 0.0)
+
     def test_a_palisades_gate_stands_between_towers_from_the_towns_named_gate_on(self):
         for ring, kind in ((0, "none"), (1, "none"), (2, "gate_towers"), (3, "gate_towers")):
             frame = self.row(way_kind="door", door=door(palisade=ring))["frame"]

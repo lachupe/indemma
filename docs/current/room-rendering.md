@@ -127,7 +127,14 @@ town's rooms (flooded from the border, so a yard the town encloses is inside), a
 edge table's stated facts (a pier's, quay's or ship's room, the sea or the water named on that side, a side open by `open_by`, water on
 the line, a way into a place of the town); `lay()` stands the kind's modules 2.2 out of the outline (clear of a roof's eaves) (stone 6 m, a ruin where the words
 say the wall is broken, the village palisade), the runs meeting where the ring turns outwards, a tower there on a stone ring, a gate
-where the town's way leaves (the stone gatehouse, a palisaded settlement's own gate), any other way's corridor left clear. The pieces
+where the town's way leaves (the course's own opening, a palisaded settlement's own gate, or the gate tower of a side that
+`bake/shared/gate_tower.py` `GATES` names: Tharbad's north gate, MAPEDIT.1522), any other way's corridor left clear. A gate tower stands at
+its model's own size, its middle on the gate's line and its passage along the way; the ring and the walls of the two rooms the gate joins
+end in its body (`covered()`), no side piece stands on the gate's side, the timber leaves and the planks and bars round them are the way
+object's (`WayObject.TowerGate`), props and figures keep out of its two legs (`KeptClear.tower_legs()`), and it is see-through while the
+character stands in its footprint or behind it for the camera (`SideKitDraw.fade_over()`). A named side whose room has no gate in a stone
+ring is a T0 failure of the side stage (`city_ring.towerless()`), so the bake stops; a room that is not on the map is told in the
+stage's report. The pieces
 are the side's own: an open street's side gets the ring in place of FIX.530's room-high town wall, a building's keeps its wall with the
 ring behind it; a way the city keeps has its flanks under `ring:town/<room>#n`. Deleted: the rectangle palisade ring
 (`side_frames.ring_pieces()`), the stated town wall as the game's own builders' side (`side_city.own_keys()`'s wall branch,

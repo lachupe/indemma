@@ -190,6 +190,13 @@ class Owner(unittest.TestCase):
         self.assertEqual([answers[KEY]["faces"][f]["wall"] for f in ("a", "b")], ["model:world", "kit"])
         self.assertEqual((answers[KEY]["hinge"], unseated), ("b", []))
 
+    def test_a_gate_under_a_gate_tower_hangs_its_leaf_though_no_side_lays_a_piece_there(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        self.assertEqual(walls(bare)[1], [(KEY, "a")])
+        answers, unseated, unlaid = walls(dict(bare, ring={"tower_gate": [KEY]}))
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
+        self.assertEqual((unseated, unlaid), ([], []))
+
     def test_a_face_walked_through_is_its_models(self):
         rows = {KEY: leaf_row()}
         rows[KEY]["faces"]["b"]["frame"] = "space:house"
