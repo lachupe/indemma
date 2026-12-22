@@ -12,7 +12,7 @@ fast_check: "land bake smoke; offline compile counts"
 deep_check: "the laptop batch of FIX.1415 on this branch"
 ---
 
-# PERF.179 — Land shaders write ring 0's snapping out 48 times in every pipeline; in the bake it is dead code
+# PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
 ## Goal and scope
 
 Request: the user, 2026-12-21: "Make sure shader code does what it has, is ultra lean, optimized and at the same time optimal for
@@ -34,14 +34,24 @@ ADR 0465 (16 texture inputs); one noise and hash (topic acceptance).
 
 Fact and owner: `tools/facts.py who land_vertex` (src/shared/world/shaders/land_vertex.gdshaderinc and its land owners).
 
+Widened 2026-12-22 (the session "Shader", relaying the user's go: "make sure you eradicate silly, stupid, unnecessary and slow things
+out of our shaders"): three cuts that cannot change a picture, proven by the shader audit (<storage>/topics/shader-audit-1222/
+first-report.md, findings.md F12, F13): (1) ring 0's snapping out of the land bake's vertex stage (by the preprocessor; the bake sets
+split_on false); (2) terrain_land (all floors but water rooms): the river, gravel and sea-bottom code behind OWN_BED, OWN_SHALLOWS,
+OWN_RIVER and their like is still compiled, because `#define X false` only makes `if (false)` and glslang keeps it: take it out with
+`#ifndef LAND_FLOOR` or its like; (3) terrain (rooms with water): the street-stone function stands in it 67 times since 034d6ad8f0
+(MAPEDIT.1197, 17 December; 27 before): bring it down without changing the result. The sampled lands' ring 0 snapping as one loop is
+NOT in this ticket (it can change heights): it goes to PERF.182 with numbers. Floors: agree the order with FEAT.716 of the session
+"Graphics", which changes terrain_body.
+
 ## Acceptance
 
 - The bake variant holds no split code (preprocessor, never a uniform or `if (false)`), checked by the audit's scripts
   (<storage>/topics/shader-audit-1222/scripts/: copies.py, optone.sh, pipestat.c) before and after.
-- The sampled variants' ring 0 snapping is written once as a loop; instructions and compile time of each land pipeline before and after,
-  on the desktop, then on the laptop with the next laptop batch.
-- The same pictures: the land at 5702 and 1882 at play distance, before and after, identical by pixel difference (the user's look only
-  if any pixel differs).
+- terrain_land holds no river, gravel or sea-bottom code (preprocessor); terrain's stone function is written out far fewer than 67 times;
+  instructions and compile time of each changed pipeline before and after, on the desktop, then on the laptop with the next laptop batch.
+- The same pictures: the land at 5702 and 1882 and a water room and a dry floor at play distance, before and after, identical by pixel
+  difference (the user's look only if any pixel differs).
 
 ## Validation
 
