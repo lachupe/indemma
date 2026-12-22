@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "capture_console_smoke: after #hide cover no clutter piece of either layer is drawn in the shot's frame, #hide none brings both back, and each shot reply carries the clutter layers' totals and caps"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "tests/capture_console_smoke.gd"
+deep_check: "PERF.179's proof runs on the test machine with @hide figure,particles,boats,cover; the first view 5939 with the clutter shown reports its totals"
 ---
 
 # FIX.1493 — Captures draw the ground clutter, whose chunks fill a shared budget in thread order, and cannot leave it out
