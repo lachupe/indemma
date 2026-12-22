@@ -1,7 +1,7 @@
 ---
 id: "FIX.1406"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,9 @@ topic_plan: "self"
 fast_check: "mume3d-libs TestCommandRunner"
 deep_check: "tools/play_server.py check spam-in-replies"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "C++ libraries review and sync"]
+landed: "indemma-libs:3b9f3ba41c4e 2026-12-22"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 tools/play_server.py check spam-in-replies passes with the real client against the stand-in"
 ---
 
 # FIX.1406 — A line MUME sends just before or inside the answer to the client's own command is hidden, or spills the answer into the terminal
