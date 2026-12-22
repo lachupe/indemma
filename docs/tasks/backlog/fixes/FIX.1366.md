@@ -70,3 +70,7 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Refined 2026-12-22: plan only, the cause above is wrong for 106590
+
+106590 has sky open but look_sky roofed (readings_places.json, batch P3b-look), so it is already drawn roofed; group A8 is not what opens it. Since MAPEDIT.1469 (5089b6801f, 2026-12-19) MasonryRule.drawer() gives a TUNNEL room to the house kit unless its structural sky is underground or its name has a cave word: 30 of the 46 A8 rooms left the cave shell (found.json facts.masonry, 46 to 16) and lost their web tube, 106590 among them. Put back into the shell, today's code builds them with web walls and lid on a bark floor, no rock (built for 29 of them, no picture). Not explained: the user's picture of 2026-12-08 is older than that change. Proposed: A, a tunnel said to be up a tree stays the shell's (30 rooms, no sky or place moves); B, look_sky roofed for the 13 flagged A8 rooms still drawn under open sky. A8 was accepted by the user on 2026-10-03, so nothing is built. Do not drop their structural sky: it moves their places. Plan: <storage>/topics/stabilize-1221/plans3/FIX.1366.md
