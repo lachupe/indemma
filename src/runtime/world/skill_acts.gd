@@ -30,6 +30,7 @@ class Act:
 	var home: Vector3 = Vector3.ZERO
 	var facing: Vector3 = Vector3.ZERO
 	var away: bool = false
+	var thrusting: bool = false
 	var victim: EntityView = null
 	var victim_name: String = ""
 	var kept: int = -1
@@ -287,6 +288,7 @@ func on_stab(attacker: EntityView, victim: EntityView, attacker_id: int, unhurt:
 				attacker.set_stalking(false)
 				travel(attacker, path, RUSH_SECONDS, _towards(attacker, victim))
 				wait = RUSH_SECONDS
+		act.thrusting = true
 		act.until = _now() + wait + LATE_SECONDS + STAY_SECONDS
 		_keep(act, victim)
 	elif attacker != null and skill_of(attacker) == BACKSTAB:
@@ -457,7 +459,7 @@ func end(view: EntityView) -> void:
 
 func give_way(view: EntityView) -> void:
 	var act: Act = act_of(view)
-	if act != null:
+	if act != null and not act.thrusting:
 		_release(act)
 
 func left_room() -> void:

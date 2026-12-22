@@ -383,6 +383,14 @@ func cast_checks() -> void:
 	feed.receive(EVENT, {"kind": "cast", "phase": "started", "actor": "you"})
 	check(director.acts.act_of(actor) == null and actor.held.is_empty() and actor.casting, "and gives way to a cast")
 	await end_room(room)
+	room = await fight_room(["a burly orc"])
+	actor = room["actor"]
+	feed = room["feed"]
+	var orc: EntityView = (room["occupants"] as RoomOccupants).views[10]
+	feed.receive(EVENT, {"kind": "backstab", "actor": "you", "target": "a burly orc"})
+	feed.receive(EVENT, {"kind": "cast", "phase": "started", "actor": "you"})
+	check(await until(func() -> bool: return orc.actions.acting == "stabbed"), "a thrust under way still lands when a cast follows it")
+	await end_room(room)
 
 func shared_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])
