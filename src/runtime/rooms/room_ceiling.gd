@@ -706,7 +706,7 @@ static func building_names(catalogue: MapCatalogue, id: String) -> Array:
 	var held := TypedRead.dict_of(catalogue.layout.buildings)
 	var building := TypedRead.dict(TypedRead.dict(held, "clusters"), TypedRead.text(TypedRead.dict(held, "keys"), id))
 	var rooms: Array = [id] if building.is_empty() else TypedRead.arr(building, "rooms")
-	return rooms.map(name_of.bind(catalogue))
+	return rooms.map(func(room: Variant) -> String: return catalogue.room_table.name_of(str(room)))
 
 static func bears(title: String, words: Array) -> bool:
 	var plain := title.to_lower()
