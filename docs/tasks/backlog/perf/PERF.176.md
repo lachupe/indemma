@@ -36,3 +36,7 @@ Fast: the facts contract check (tools/facts.py check, tests/test_fact_owners.py)
 ## Decisions and evidence
 
 - 2026-12-22, the lead (Shaders track) on the adviser's word: L3 as "MaterialLibrary's closed set", not "the maker declares warm_drawn()": an owner can declare and still build a combination it never declared. Global features: the full list of section 6 of step1-advice.md, read in the engine with file:line.
+
+## Added scope 2026-12-22 (from PERF.126's review, F11)
+
+The shader catalogue covers res://src only. Add forbid rows for: a .gdshader outside src/ and tools/ that the game loads; a Shader embedded as a sub-resource in a .tres/.tscn (no file the catalogue can see); and ShaderMaterial resources whose shader is not a catalogue file. tools/ shaders (house lab) stay allowed.
