@@ -48,7 +48,7 @@ Fact and owner: run `tools/facts.py who map_catalogue.gd`; the file's shape gets
 
 - The mechanical move of the readers suits a Sonnet worker once the typed functions stand; the file, the bake step and the functions are the Opus part.
 
-### Design (part 1, 2026-12-22, awaiting review)
+### Design (part 1, 2026-12-22, reviewed: go, with the changes under "Review outcome")
 
 Measured on the seed with Python, no Godot: 30,057 rooms hold 3,248 distinct exit sets, 1,592 exit shapes, 4,853 distinct sets of short fields, 15,893 names and 11.2 MB of distinct texts; every one of 85,646 targets is a room of the map. `map_seed.read` takes 2.0 s, the sha256 of the 20 MB seed 21 ms (warm). Scripts: `<storage>/perf/world-store-1221/perf168/`.
 Correction to the scope: a text count finds far more than 75 readers, about 540 uses of `.rooms` on a map in `src/`, 420 in `tools/found_gd`, 340 in other tools and 790 in tests. So the class below keeps the calls that can keep their text.
@@ -90,11 +90,32 @@ Risk: a reader left on `entry.get("outgoing", [])` would silently get an empty l
 
 Not known yet: heap and `map` stage after the change, step 8m's run time, the packed size on disk.
 
+### Review outcome (Opus, 2026-12-22): go, with changes
+
+Full text with file and line: `<storage>/perf/world-store-1221/perf168/review.md`. It confirms that no existing bake key changes, that (b) is right for the bake, a checkout, a release and a stale store pull, and that the counts hold to about 20 percent, except loops over the table in `src` (24, not 7). Where this list differs from the design above, this list holds.
+
+Must be in the build:
+- **Discovery.** `outgoing` on the table is unfiltered. MapCatalogue gets a filtered one beside `exits_of`; an entry that came from `exits_of` moves to that one. Otherwise an unfound secret exit would show its target. Test it with an unfound secret exit.
+- **Numbers.** A room takes its number when it is added, not when it is first mentioned; an unresolved target is held apart. `ids()` and `rooms_at` keep the order added. `has` and `size` count real rooms only.
+- **Whole-table users.** `tools/lib/baked_fixture.gd:651` writes the table as JSON and needs a room as a record, for the fixture only. The table needs a sealed state in place of `make_read_only()` (`layout_pipeline.gd:139`, `tests/readonly_world.gd`). `layout_pipeline_smoke` needs another equality. Three tests assign literal tables. `finish_doors` must write new exit-set numbers.
+- **Step 8m is declared** in `manifest.py` OUTPUTS, `.gitignore`, `RELEASE_FILES`, `release.sh`, `folders.json`, `docs/current/bake-steps.md` and the recipe tests.
+
+Taken as well:
+- The property keeps the name `room_table` and `rooms` is deleted, so a forgotten `rooms[id]` should fail to compile (not tried in Godot). The "text unchanged" callers then need one mechanical edit.
+- `fields(id)` is dropped: without the long texts it would silently lose `description`. `values` and `field` answer every key. `cell_of` is called `coordinate`.
+- The file's head also carries a rules version, for changes of the door rule or the parser. A check asserts that the placed file matches the shipped seed and is the source used.
+- Step 8m builds on `bake/layout_py/map_catalogue.py`, which already has the seed hash's formula. The text path packs file by file.
+- `RULES_CODE` is set in the commits that touch `RulesHash.SOURCES`; `RULES_VERSION` stays.
+- All commits land together: a changed script makes step 8t redo every room.
+- ADR 0464 point 11 needs an exception for the GDScript packer.
+- Heap can be measured after commit 3, before the file is built; the file then has to earn only the `map` stage.
+
 ## Handoff / resume
 
 Updated: 2026-12-22
-Commit: none on the branch yet
-Implemented: nothing; the design is in Decisions
-Validation: none
-Next action: the design's review, then commit 1 of (e)
-Blockers / unverified: needs a coordinator bake to land
+Commit: perf/168-room-table-packed @ 6894487de1 (WIP, pushed, not for landing)
+Implemented: part 1, the design and its review. Of part 2 only `src/shared/map/room_table.gd`, the table's functions over today's dictionaries; no reader has moved
+Validation: none. The WIP code was never parsed or run by Godot
+On hold: Performance, 2026-12-22 (board ee328a14786c), quoting the user: "I am more interested in runtime speed, ram usually is ok". The room table waits behind speed work
+Next action: when Performance takes it up again, merge main, bring `room_table.gd` in line with "Review outcome" (filtered targets, no `fields`, sealed state), add its `.uid`, then commit 1 of (e)
+Blockers / unverified: heap, `map` stage, step 8m's time and the packed size are not measured; needs a coordinator bake to land
