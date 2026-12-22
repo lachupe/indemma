@@ -30,7 +30,7 @@ Fact and owner: new: landing.place, tools/status_landings.py:where
 ## Acceptance
 
 - `tools/status.py plan` writes the planned packages; the terminal and the page show them with owner, tickets and "tip moved since"; a branch leaves the plan once its commit is on main.
-- A request to the coordinator that names a branch and one of its commits is a hand-over whatever its words; a newer commit replaces an older one; no commit, no hand-over.
+- Only a positive PLEASE LAND / LAND PLEASE that names a branch and one of its commits is a hand-over; a newer commit replaces an older one. Any other request that names branch and commit stands in its own group "named in a request, read it" with an excerpt, outside the Waiting count.
 - Branches with commits in the last 48 hours in no plan, package or hand-over are listed folded; one inside a taken branch is named there.
 - `tools/status.py landings` sets and shows open or closed, why and what to send.
 
@@ -45,11 +45,16 @@ the SHA was the pushed tip. The `handover` event of handover_check.sh never fed 
 `WITHDRAW BRANCH @ SHA` takes a hand-over back (a session wrote that on 2026-12-22 and the old rule could not read it).
 PLEASE LAND without the request flag counts too: several of the day's hand-overs came that way.
 
+First independent review 2026-12-22: FIX FIRST. The order "whatever the words around it" was wrong and Orga corrected it
+(acceptance line 2). Also changed: withdrawal by commit in several forms, withdrawn and blocked marks in the plan, landed
+and in-package decided by commit, rewritten commits, the count of older branches, one package per branch, the bake label
+of the commit taken, option errors, and the skill line (it says when and what to send, never which checks).
+
 ## Handoff / resume
 
 Updated: 2026-12-22 CET
-Commit: branch fix/board-shows-queue-1222 @ ad2f16e5e7
+Commit: branch fix/board-shows-queue-1222 @ a750816bbc
 Implemented: tools/status_landings.py, the commands plan and landings, terminal, page, manual, skills
 Validation: the Python tests above, test_status_topic, test_status_followup, test_fact_owners and test_handover_check pass; live data read-only
-Next action: independent review, then the landing; restart the board service and enter the plan afterwards
+Next action: second independent review, then the landing; restart the board service and enter the plan afterwards
 Blockers / unverified: no landing gate (frozen), no browser look at the page
