@@ -71,3 +71,7 @@ Read only, no run: <storage>/topics/shaders-1221/fix1415-reading.md. The land's 
 ## Note 2026-12-22
 
 2026-12-22 review r1 (fresh, high effort; <storage>/topics/shaders-1221/1415-review-r1.md): PASS WITH FIXES. Lead decisions: F1 fix as proposed (compiled_ahead only after the warm-up's shown pieces went through; a stamped warm start shows the pieces and waits one round); F2 (a) count the engine's background specializations in the log lines, (b) drop the low-priority marker, (c) whether to keep the land's three variants out of the cap on a capped start waits for the laptop batch's numbers (PERF.179 also cuts the bake variant's vertex code by about 90 %, which changes them); F4 one owner, the land's wait through CompileWait; F3, F5, F6 and F7 fixed on the branch.
+
+## Note 2026-12-22
+
+2026-12-22 05:10 review r2 (fresh, high effort; <storage>/topics/shaders-1221/1415-review-r2.md): FAIL/HOLD. R1 blocker: land_bake.gd declared warmed() twice (no overloading in GDScript: the script would not parse; from round 1, missed by review r1). Lead decision R2: two rounds of through() on every start, the stamp way deleted: the stamp cannot see shader edits in a checkout (releases are covered: pack_loader.gd sets application/config/version per release, which is in the stamp), and one round could then freeze a frame; two rounds cost tens of ms on a warm start. R3 (let-go markers collected without a main-thread wait), R4, R5 fixed in round 3.
