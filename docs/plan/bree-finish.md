@@ -26,13 +26,13 @@ Other trees the rooms name: 117631 Mason Road and 117728 Western Square (a state
 
 | # | Step | Result on screen | Ticket | State |
 |---|---|---|---|---|
-| 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | pictures expected in the night of 2026-12-22 |
+| 1 | Daylight | Sun, fill, land and water use the full range | FEAT.712 | the user chooses from `<storage>/topics/light712/choose-daylight.jpg`; medium recommended. Farm, Mirkwood and Hobbiton without haze still to take |
 | 2 | Tree crowns | No dot grid where crowns open | FIX.1346 | written, reviewed, tests green, pictures ordered |
 | 3 | Street study | Ground, verges, trees and hedges of the example places listed: what draws each, what is wrong, the smallest cure | FEAT.624 | done 2026-12-22, `<storage>/topics/bree-finish/STREET-STUDY.md` |
 | 4 | Walls | Uneven plaster, stains, grain on beams, a stone foot, a frame that joins | House Kit, FEAT.633 | in House Kit's hands |
 | 5 | Roofs | Old and new patches, softer rows, ridges and eaves that read | House Kit, FEAT.633 | in House Kit's hands |
-| 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | written, reviewed, reworked, pictures ordered. Before landing: cheaper wall search per room |
-| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | working. Bushes and their greens: Vegetation session, FEAT.113 |
+| 6 | Ground | Dirt along walls, worn paths, wheel marks, no straight edge between rooms. Shader only, no bake | FEAT.716 | written, reviewed, reworked, pictures ordered. Lands after PERF.179 and PERF.191. Before landing: cheaper wall search per room |
+| 7 | Trees of Bree | The oak crossing, the named trees, foliage without big flat plates. Runtime, no bake to see it | FEAT.717 | written, first review HOLD (fallen trees, main thread), in rework. Bushes and their greens: Vegetation session, FEAT.113 |
 | 8 | Evening | Warm windows and lamps with shadows, cool street | after 4 to 6 | |
 | 9 | The whole town | The street's standard on every Bree street, checked by a walk | after the user approves the street | |
 
