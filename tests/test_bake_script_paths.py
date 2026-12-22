@@ -5,7 +5,7 @@ move script and failed 13 minutes into a bake. Read statically, so no bake runs:
     PROJECT, TOOLS and __file__) to a .py/.sh/.gd path under the project;
   - the repo paths (tools|bake|src|tests/....py|sh|gd) named in the string literals of the bake's runners (world_bake.py, recipe.py,
     manifest.py, needs.py, planes_faces_stage.py) and in the non-comment lines of the shell scripts that drive the bake;
-  - manifest.GODOT_CODE's scripts and manifest.CODE's entry modules."""
+  - manifest.godot_scripts() and manifest.CODE's entry modules."""
 import ast
 import glob
 import os
@@ -93,7 +93,7 @@ class BakeScriptPaths(unittest.TestCase):
 
     def test_manifest_steps_exist(self):
         from bake.shared import manifest
-        missing = [s for scripts in manifest.GODOT_CODE.values() for s in scripts if not os.path.exists(os.path.join(ROOT, s))]
+        missing = [s for scripts in manifest.godot_scripts().values() for s in scripts if not os.path.exists(os.path.join(ROOT, s))]
         for step, modules in manifest.CODE.items():
             for module in modules:
                 places = [os.path.join(base, module.replace(".", os.sep)) for base in manifest.ROOTS]

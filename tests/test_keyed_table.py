@@ -290,7 +290,7 @@ class GodotParts(unittest.TestCase):
         self.assertNotEqual(produce.step_data(held), before)
 
     def test_no_godot_step_declares_a_recorded_table_whole(self):
-        for step, scripts in manifest.GODOT_CODE.items():
+        for step, scripts in manifest.godot_scripts().items():
             self.assertFalse(set(manifest.gd_data(*scripts)) & set(keyed_table.RECORDERS), step)
 
 

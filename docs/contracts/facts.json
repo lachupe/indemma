@@ -10646,6 +10646,39 @@
    "state": "settled"
   },
   {
+   "id": "bake.waking_paths",
+   "sees": "nothing in the game: whether a change of a file can change what a bake makes, and so whether the gate, the landing and the board ask for a bake. A Godot step's scripts, its shaders with their includes and the data files they name come from the step's own row (STEP_CODE), the same list that keys the step",
+   "stage": "landing",
+   "owner": "bake/shared/manifest.py:godot_reach",
+   "record": "",
+   "readers": [
+    "bake/bake_inputs.py",
+    "tools/landing_kind.py",
+    "tools/gate_auto.py",
+    "tools/folder_split_census.py",
+    "tools/rename_repos.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGODOT_CODE\\b",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/test_godot_reach.py",
+    "tests/test_landing_kind.py"
+   ],
+   "drawn_check": "tests/test_godot_reach.py (every script, shader and include of a step's row is a bake or a Godot path to kind_of_path()) and tests/test_landing_kind.py (a branch that changes only such an include needs a bake)",
+   "ticket": "FIX.1419",
+   "state": "settled"
+  },
+  {
    "id": "bake.code_a_piece_ran",
    "sees": "which code files a step's stored pieces were made by: the files whose functions ran and the modules they read a value of, in the step's process and in every process it forks",
    "stage": "piece store",

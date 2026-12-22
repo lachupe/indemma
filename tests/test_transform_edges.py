@@ -372,7 +372,6 @@ class StepKey(unittest.TestCase):
         for folder in self.FOLDERS:
             self.assertTrue(any(f.startswith(folder) for f in files), folder)
         self.assertEqual(row.godot, ())
-        self.assertNotIn(transform_edges.NAME, manifest.GODOT_CODE)
         for rel in self.DATA:
             self.assertIn(rel, row.data)
         for rel in keyed_table.TABLES:
